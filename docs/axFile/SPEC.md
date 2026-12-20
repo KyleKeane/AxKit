@@ -720,8 +720,9 @@ diagnostics", "<name>, <size>, modified <date>, n selected" (F8 with marks), "Fa
 terminal or an app runs in it, or the file is open", "Failed: Access denied: a file inside is open in another program,
 or Windows protects the place" (AF-4.5); and the guards "No folder" (nothing
 listed yet), "No items in this folder" (a command on an empty folder's one item, AF-2.2), "No names contain <text>"
-(the same under a filter, AF-3.8), "Not shown: …" (the same on the list's last line, AF-2.2), "Nothing selected",
-"Choose a drive first" (a folder command at This PC, AF-3.10), "Not a file" (Open with… on a folder), "Not
+(the same under a filter, AF-3.8), "Not shown: …" (the same on the list's last line, AF-2.2), "Nothing selected"
+(a command on an entry and the selection keys refuse with these as every list window refuses, the refused sound
+before the words, bundle AX-7.3c), "Choose a drive first" (a folder command at This PC, AF-3.10), "Not a file" (Open with… on a folder), "Not
 a zip file" (Extract here, AF-4.12), "Name unchanged" (a rename to the same name), "Nothing to paste" (no files on the
 clipboard), "Already in this folder" (a cut entry pasted where it is), "Already pasting" (a cut still on its way,
 AF-4.5), "Reads the same as <name>, which is already here" (AF-4.2), "Type a name" and the other reasons of `FileOperations.CheckName`. A new selection is NVDA's own

@@ -73,13 +73,11 @@ public sealed partial class FileForm
         return entry is not null;
     }
 
-    /// <summary>The guard of every command on an entry (AF-7): "No folder", the line the selection is on when it is not an entry (the empty folder's, the filter's, the not-shown line), or "Nothing selected".</summary>
-    private void SayNoEntry()
-    {
-        var index = _list.SelectedIndex;
-        var line = index >= Rows.Count && index < _list.Items.Count ? _list.Items[index].ToString() : null;
-        Announce(_folder is null ? "No folder" : line ?? "Nothing selected", true);
-    }
+    /// <summary>The guard of every command on an entry (AF-7), refused: "No folder", else the item window's own guard (the line the selection is on when it is not an entry, the empty folder's, the filter's, the not-shown line, or "Nothing selected").</summary>
+    private void SayNoEntry() => Refuse(NoEntrySaid());
+
+    /// <summary>The words of <see cref="SayNoEntry"/>: "No folder", or what the item window's guard says (<c>NoRowSaid</c>).</summary>
+    private string NoEntrySaid() => _folder is null ? "No folder" : NoRowSaid();
 
     /// <summary>The entry under the selection; null on the lines after the entries (an empty list's, the not-shown line), which are not entries.</summary>
     private Entry? CurrentEntry() => SelectedRow()?.Tag as Entry;
@@ -330,7 +328,7 @@ public sealed partial class FileForm
     // The shared piece makes each item (an entry's label, with ", selected" while it is, its hidden characters
     // made visible), rewrites the items whose mark flipped and says what the key says; its keys are the item
     // window's commands (Space, Shift+Space, Ctrl+A, Ctrl+Shift+A, Shift with the arrows, Home and End), which on
-    // a line that is no entry say that line (NothingToSelect). A change of the marks is no operation of the
+    // a line that is no entry are refused with that line (NothingToSelect). A change of the marks is no operation of the
     // window's history (AF-9.2): Space and Escape take a selection back, and the status bar says how many are selected.
 
     // The entry's Context acts on what the keys act on (bundle AX-8.16, AX-9.11; the maintainer's word of 2026-12-19):
@@ -339,8 +337,8 @@ public sealed partial class FileForm
     // Shift with Up, Down, Home or End in the list (AF-3.7) are the shared piece's four commands
     // (ListSelection.MoveCommands, registered by the item window): the current entry moves and every entry between
     // where the range began and there is marked, as in File Explorer. Each entry passed reads ", selected" on its
-    // own; nothing else is said. On a line after the entries (an empty folder's, the not-shown line) the keys say
-    // that line (SayNoEntry).
+    // own; nothing else is said. On a line after the entries (an empty folder's, the not-shown line) the keys are
+    // refused with that line (NothingToSelect, said by the item window).
 
     /// <summary>The selected entries among those shown, in the list's order; none when nothing is selected.</summary>
     private List<Entry> SelectedEntries() => Selection.Count == 0 ? [] : [.. RowsInHand().Select(row => (Entry)row.Tag!)];

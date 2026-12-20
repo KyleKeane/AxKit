@@ -147,7 +147,11 @@ public abstract partial class ItemForm : AxKitForm
     {
     }
 
-    /// <summary>Why Right and Enter do not go into this list, said in place of the move; null (every list of most apps) when they do.</summary>
+    /// <summary>
+    /// Why Right and Enter do not go into this list, said in place of the move through the window base's Refuse (the
+    /// refused sound, then the words: the item window raises it, the app never does); null (every list of most apps)
+    /// when they do; empty when the app has said or asked something itself.
+    /// </summary>
     protected virtual string? EntryRefused(ItemRow row) => null;
 
     /// <summary>The app's state set to the level above, and the key of the row to select there; null at the top, where nothing changes, which a navigator of one level always is.</summary>
@@ -167,7 +171,8 @@ public abstract partial class ItemForm : AxKitForm
     }
 
     /// <summary>
-    /// F2 in the navigator (AX-8.7): why this row cannot be renamed, said instead of the box; null when it can. Nothing
+    /// F2 in the navigator (AX-8.7): why this row cannot be renamed, said instead of the box through the window base's
+    /// Refuse (the item window raises the refused sound, the app never does); null when it can. Nothing
     /// is renamed by default: an app that renames says when it cannot, and one that never does leaves the key out
     /// (<see cref="KeysWithoutUse"/>), so that this default and the three below are said only where nothing else is.
     /// </summary>
@@ -176,7 +181,7 @@ public abstract partial class ItemForm : AxKitForm
     /// <summary>How much of the row's name the rename box selects as it opens, from its start: all of it by default; axFile, a file's name before its extension.</summary>
     protected virtual int RenameSelectionLength(ItemRow row) => row.Name.Length;
 
-    /// <summary>Why a typed name is refused for the row, said with the box kept open; null when it is fine.</summary>
+    /// <summary>Why a typed name is refused for the row, said through the window base's Refuse with the box kept open; null when it is fine.</summary>
     protected virtual string? RefusedName(ItemRow row, string name) => null;
 
     /// <summary>The row renamed to a name <see cref="RefusedName"/> took, once the box has closed; an item's rename by default, as its Title field's (axTask renames a list its own way).</summary>
@@ -341,8 +346,43 @@ public abstract partial class ItemForm : AxKitForm
     /// <summary>Whether a row can be selected, in an app that <see cref="HasSelection"/>: a heading never can; the app says which of the others (axTask: an item, not a list).</summary>
     protected virtual bool CanSelectRow(ItemRow row) => true;
 
-    /// <summary>Space on a row that cannot be selected, and the keys that select all in a level with nothing to select: the app's words for why; the edge sound alone by default.</summary>
-    protected virtual void NothingToSelect(ItemRow? row) => EventDoor.Raise(EventKind.NoCommand, EventSound.Edge);
+    /// <summary>
+    /// The app's words for why a row cannot be selected (<paramref name="row"/> null: the level has nothing to select),
+    /// or null for none. Space, Shift+Space and Ctrl+A there say them through the window base's Refuse, or give the edge
+    /// sound alone without them; a Shift key that moves onto such a row and selects nothing says them after the move,
+    /// without interrupting the screen reader's reading of the row (AX-8.16). The app only gives the words: the item
+    /// window says them and raises the kind.
+    /// </summary>
+    protected virtual string? NothingToSelect(ItemRow? row) => null;
+
+    /// <summary>
+    /// Space, Shift+Space or Ctrl+A where nothing can be selected: the app's words through Refuse, or the edge sound
+    /// alone when it has none.
+    /// </summary>
+    private void RefuseSelecting(ItemRow? row)
+    {
+        if (NothingToSelect(row) is { } words)
+        {
+            Refuse(words);
+        }
+        else
+        {
+            EventDoor.Raise(EventKind.NoCommand, EventSound.Edge);
+        }
+    }
+
+    /// <summary>
+    /// A Shift key moved onto the row at <paramref name="index"/>, which cannot be selected, and selected nothing: the
+    /// app's words for that row, said after the move and without interrupting, so that the screen reader reads the row
+    /// first (AX-8.16; nothing at all where the app has no words, the row reading itself).
+    /// </summary>
+    private void SelectedNothingOn(int index)
+    {
+        if (index >= 0 && index < _rows.Count && NothingToSelect(_rows[index]) is { } words)
+        {
+            Announce(words, false);
+        }
+    }
 
     /// <summary>The app's word for a row, in the names of the commands that select as they move ("Select to the next item"); axMedia: file.</summary>
     protected virtual string RowNoun => "item";
@@ -394,7 +434,7 @@ public abstract partial class ItemForm : AxKitForm
     {
         if (!Selection.Toggle())
         {
-            NothingToSelect(SelectedRow());
+            RefuseSelecting(SelectedRow());
         }
     }
 
@@ -403,7 +443,7 @@ public abstract partial class ItemForm : AxKitForm
     {
         if (!Selection.ToHere())
         {
-            NothingToSelect(SelectedRow());
+            RefuseSelecting(SelectedRow());
         }
     }
 
@@ -416,7 +456,7 @@ public abstract partial class ItemForm : AxKitForm
         }
         else
         {
-            NothingToSelect(null);
+            RefuseSelecting(null);
         }
     }
 
@@ -518,7 +558,7 @@ public abstract partial class ItemForm : AxKitForm
     }
 
     /// <summary>Ctrl+S: every change is written at once.</summary>
-    protected override void SaveCommand() => Announce("Nothing to save here: every change is written at once", true);
+    protected override void SaveCommand() => Refuse("Nothing to save here: every change is written at once");
 
     protected override void OnShown(EventArgs e)
     {
@@ -699,7 +739,7 @@ public abstract partial class ItemForm : AxKitForm
         if (HasSelection)
         {
             Shared(new Command("Select to here", SelectionKeys.SelectTo, SelectToHere) { When = InNavigator, Mark = CommandMark.Change });
-            foreach (var move in Selection.MoveCommands(RowNoun, InNavigator, () => NothingToSelect(null)))
+            foreach (var move in Selection.MoveCommands(RowNoun, InNavigator, () => RefuseSelecting(null), SelectedNothingOn))
             {
                 Shared(move);
             }
@@ -740,7 +780,7 @@ public abstract partial class ItemForm : AxKitForm
         Shared(new Command("The field's menu", ItemKeys.ItemMenuAlso, OpenPaneMenu) { When = InDetail, Mark = CommandMark.Open });
     }
 
-    /// <summary>A navigator command on the selected row; "Nothing selected" without one, or the one line of an empty level (<see cref="EmptyLine"/>).</summary>
+    /// <summary>A navigator command on the selected row; refused without one (<see cref="RefuseNoRow"/>: "Nothing selected", or the one line of an empty level, <see cref="EmptyLine"/>).</summary>
     protected void WithRow(Action<ItemRow> command)
     {
         if (SelectedRow() is { } row)
@@ -749,9 +789,16 @@ public abstract partial class ItemForm : AxKitForm
         }
         else
         {
-            Announce(NoRowSaid(), true);
+            RefuseNoRow();
         }
     }
+
+    /// <summary>
+    /// The one guard of a command that needs a row and has none, in every list window: <see cref="NoRowSaid"/> through
+    /// the window base's Refuse, the refused sound and then the words. An app's own command on a row says this, never
+    /// its own "Nothing selected".
+    /// </summary>
+    protected void RefuseNoRow() => Refuse(NoRowSaid());
 
     /// <summary>
     /// What a command that needs a row says without one: the line you are on when it is no row (the one line of an
@@ -761,8 +808,11 @@ public abstract partial class ItemForm : AxKitForm
     protected string NoRowSaid()
     {
         var index = Navigator.SelectedIndex;
-        return index >= _rows.Count && index < Navigator.Items.Count && Navigator.Items[index]?.ToString() is { Length: > 0 } line ? line : "Nothing selected";
+        return index >= _rows.Count && index < Navigator.Items.Count && Navigator.Items[index]?.ToString() is { Length: > 0 } line ? line : NothingSelected;
     }
+
+    /// <summary>What a command that needs a row or a line says on none, in every list window (through <see cref="RefuseNoRow"/>).</summary>
+    private const string NothingSelected = "Nothing selected";
 
     // ---- what a navigator may do without (framework FW-4.7) ----
 
@@ -895,7 +945,7 @@ public abstract partial class ItemForm : AxKitForm
     {
         if (RenameRefused(row) is { } why)
         {
-            Announce(why, true);
+            Refuse(why);
             return;
         }
 
@@ -910,7 +960,7 @@ public abstract partial class ItemForm : AxKitForm
 
             if (RefusedName(row, name) is { } refused)
             {
-                Announce(refused, true);
+                Refuse(refused);
                 return;
             }
 
@@ -1004,7 +1054,8 @@ public abstract partial class ItemForm : AxKitForm
         switch (SelectedRow())
         {
             case null:
-                Announce(_rows.Count == 0 ? EmptyLineNow ?? $"Nothing here: {BundleKeys.Text(ItemKeys.New)} adds an item" : "Nothing selected", true);
+                // Refused, as every command with no row is (RefuseNoRow), in the words of an empty level here.
+                Refuse(_rows.Count == 0 ? EmptyLineNow ?? $"Nothing here: {BundleKeys.Text(ItemKeys.New)} adds an item" : NoRowSaid());
                 return;
             case { IsSection: true }:
                 OnSectionHeader();
@@ -1035,12 +1086,8 @@ public abstract partial class ItemForm : AxKitForm
         }
     }
 
-    /// <summary>Right or Enter on a section's header (IA-2.3a): nothing to go into.</summary>
-    private void OnSectionHeader()
-    {
-        EventDoor.Raise(EventKind.Edge);
-        Announce("A section: Down goes into it", true);
-    }
+    /// <summary>Right or Enter on a section's header (IA-2.3a): nothing to go into, refused with its words.</summary>
+    private void OnSectionHeader() => Refuse("A section: Down goes into it");
 
     /// <summary>
     /// Ctrl+Shift+Up, Ctrl+Shift+Down (IA-2.3a, AX-8.19): the section header before or after the selection, as a screen reader's heading
@@ -1074,12 +1121,13 @@ public abstract partial class ItemForm : AxKitForm
 
         if (EntryRefused(row) is { } why)
         {
-            // A list that cannot be gone into (axMCP's remote server, MP-1.4): the reason said, the level as it was.
+            // A list that cannot be gone into (axMCP's remote server, MP-1.4; axPass's groups of one name, PW-6.9):
+            // refused, the refused sound and the reason, the level as it was; the app never raises the sound itself.
             // An empty reason: the app has said or asked something itself (axTask's question before a list of the
             // earlier format is converted).
             if (why.Length > 0)
             {
-                Announce(why, true);
+                Refuse(why);
             }
 
             return;

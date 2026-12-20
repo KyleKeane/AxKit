@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
 using AxKit.Core;
-using AxKit.Core.Events;
 using AxKit.Forms;
 using AxPass.Core;
 
@@ -109,20 +108,28 @@ public sealed partial class PassForm : ItemForm
     /// </summary>
     private bool RefusedAsTwins(PassNode node)
     {
-        if (_tree?.TwinGroupOf(node.Path, node.IsGroup) is { } twin)
-        {
-            Refuse(TwinGroupSaid(twin, PassTwins.GroupRefused));
-            return true;
-        }
-
-        var count = EntriesNamed(node);
-        if (!PassTwins.Are(count))
+        if (TwinsSaid(node) is not { } words)
         {
             return false;
         }
 
-        Refuse(PassTwins.Refused(node.Name, count, BundleKeys.Text(ItemKeys.Refresh)));
+        Refuse(words);
         return true;
+    }
+
+    /// <summary>
+    /// The words of <see cref="RefusedAsTwins"/> without the refusal, for the item window, which says them itself
+    /// (F2's <c>RenameRefused</c>, Space's <c>NothingToSelect</c>); null where the node is no such row.
+    /// </summary>
+    private string? TwinsSaid(PassNode node)
+    {
+        if (_tree?.TwinGroupOf(node.Path, node.IsGroup) is { } twin)
+        {
+            return TwinGroupSaid(twin, PassTwins.GroupRefused);
+        }
+
+        var count = EntriesNamed(node);
+        return PassTwins.Are(count) ? PassTwins.Refused(node.Name, count, BundleKeys.Text(ItemKeys.Refresh)) : null;
     }
 
     /// <summary>
@@ -424,13 +431,12 @@ public sealed partial class PassForm : ItemForm
 
     /// <summary>
     /// Enter and Right on a row of two or more groups of one name (PW-6.9): not opened, since KeePassXC's tool cannot
-    /// tell them apart; the refused sound here, the words said by the item window in place of the move.
+    /// tell them apart; the words refused by the item window in place of the move, its refused sound before them.
     /// </summary>
     protected override string? EntryRefused(ItemRow row)
     {
         if (row.Tag is PassNode { IsGroup: true } group && _tree?.TwinGroupOf(group.Path, isGroup: true) is { } twin)
         {
-            EventDoor.Raise(EventKind.Refused);
             return TwinGroupSaid(twin, PassTwins.NotOpened);
         }
 

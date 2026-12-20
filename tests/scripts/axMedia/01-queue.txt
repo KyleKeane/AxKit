@@ -15,15 +15,20 @@ check commands
 expect focus Queue is empty
 expect state "title":"axMedia"
 # Check: Every command on an empty queue says so
+# Each a refusal of the list window: the refused sound, then the empty line's words (bundle AX-7.3c).
 keys enter
+expect said ♪ Edge
 expect said ! Queue is empty
 keys delete
+expect said ♪ Edge
 expect said ! Queue is empty
 keys f8
+expect said ♪ Edge
 expect said ! Queue is empty
 keys f7
 expect said ! Nothing playing
 keys ctrl+enter
+expect said ♪ Edge
 expect said ! Queue is empty
 expect quiet 500
 close

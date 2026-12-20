@@ -315,9 +315,11 @@ selected ones (TK-4.4, TK-4.7).
     axFile) are unavailable. A selected
     item's line ends in ", selected", and the status bar's first part says how many are: "Home, 5 items, 2
     selected". A list, a project, a heading and a file that does not read as an item are not selected: Space
-    there plays the edge sound and says why ("Items are selected, not lists: Right goes into this one", "A
-    heading: nothing to select"), and Ctrl+A at a top level says "No items here to select: go into a list,
-    Right". The keys that select many pass over such rows.
+    there is refused, the refused sound and why ("Items are selected, not lists: Right goes into this one", "A
+    heading: nothing to select"), and Ctrl+A at a top level the same with "No items here to select: go into a
+    list, Right". The keys that select many pass over such rows; a Shift key that moves onto one and selects
+    nothing says its words after the move, once, without interrupting and with no sound of its own (bundle
+    AX-8.16).
   - **How long it lasts.** The selection is one level's: going into a list, back out, to a smart list or to a
     search starts with none. The same level filled again (a change written, F5, done tasks hidden) keeps the
     selected items that are still shown. Nothing of it is written anywhere, and it is not a step for Ctrl+Z.

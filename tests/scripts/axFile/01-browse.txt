@@ -474,6 +474,7 @@ expect said ! hid, 1 item, visible-file.txt
 keys end
 expect focus Not shown: 1 hidden, 1 starting with a period
 keys enter
+expect said ♪ Edge
 expect said ! Not shown: 1 hidden, 1 starting with a period
 keys up
 expect focus visible-file.txt
@@ -569,6 +570,7 @@ type zzz
 keys enter
 expect said ! 9 items, filter zzz, 0 shown, No names contain zzz
 keys enter
+expect said ♪ Edge
 expect said ! No names contain zzz
 keys ctrl+delete
 expect said ! Filter cleared
@@ -596,6 +598,7 @@ expect focus chapter-01-notes.txt
 # Check: Save has nothing to save, and the keyboard shortcuts open and close
 # 1.11 Ctrl+S: "Nothing to save here". F1: the Keyboard shortcuts notice; Escape closes it.
 keys ctrl+s
+expect said ♪ Edge
 expect said ! Nothing to save here
 do Keyboard shortcuts
 expect focus "name":"Keyboard shortcuts"

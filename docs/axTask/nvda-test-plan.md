@@ -294,8 +294,10 @@ The runner's script is `tests/scripts/axTask/18-item-form.txt`.
 
 The runner's script is `tests/scripts/axTask/20-selection.txt`.
 
-1. On the heading Your lists, Space: the edge sound, "A heading: nothing to select". On the list Home, Space: "Items
-   are selected, not lists: Right goes into this one".
+1. On the heading Your lists, Space: the refused sound, "A heading: nothing to select". On the list Home, Space: the
+   refused sound, "Items are selected, not lists: Right goes into this one". From the heading, Shift+Down onto a
+   list: NVDA reads the list's row first, then "Items are selected, not lists: Right goes into this one" once, with no
+   sound of its own and nothing cut off.
 2. In Home, Space on Buy paint: "Selected"; Up and Down again onto it: NVDA reads "Buy paint, selected". Down twice,
    Space: "Selected, 2 selected". Space again: "Deselected, 1 selected". Listen that NVDA does not read the line a
    second time after the word.

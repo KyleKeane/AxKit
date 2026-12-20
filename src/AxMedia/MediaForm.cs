@@ -170,8 +170,8 @@ public sealed partial class MediaForm : ItemForm
     /// <summary>One level for ever: the selection is kept while the queue is, and given up by a play that replaces it.</summary>
     protected override string LevelIdentity() => "queue";
 
-    /// <summary>The selection keys on the empty queue's line: that line.</summary>
-    protected override void NothingToSelect(ItemRow? row) => Announce(PlayQueue.EmptyText, true);
+    /// <summary>The selection keys on the empty queue's line: that line, which the item window says.</summary>
+    protected override string? NothingToSelect(ItemRow? row) => PlayQueue.EmptyText;
 
     /// <summary>
     /// The queue as the navigator's level (AM-2.1): a row for each file, by its name, the one playing marked; the
@@ -550,7 +550,7 @@ public sealed partial class MediaForm : ItemForm
         : _queue.IsFile(QueueIndex()) ? _queue.Paths[QueueIndex()]
         : null;
 
-    /// <summary>The file in hand for a command; null, and said, when the queue is empty.</summary>
+    /// <summary>The file in hand for a command; null, and refused with the line you are on (the item window's guard: "Queue is empty"), when there is none.</summary>
     private string? CurrentFile()
     {
         if (FileInHand is { } file)
@@ -558,7 +558,7 @@ public sealed partial class MediaForm : ItemForm
             return file;
         }
 
-        Announce(PlayQueue.EmptyText, true);
+        RefuseNoRow();
         return null;
     }
 
@@ -576,7 +576,7 @@ public sealed partial class MediaForm : ItemForm
     {
         if (!_queue.Select(QueueIndex()))
         {
-            Announce(PlayQueue.EmptyText, true);
+            RefuseNoRow();
             return;
         }
 
@@ -620,7 +620,7 @@ public sealed partial class MediaForm : ItemForm
         var wasPlaying = _queue.IsFile(index) && index == _queue.Playing && PlayerActive;
         if (_queue.Remove(index) is not { } removed)
         {
-            Announce(PlayQueue.EmptyText, true);
+            RefuseNoRow();
             return;
         }
 
@@ -655,7 +655,7 @@ public sealed partial class MediaForm : ItemForm
         var index = QueueIndex();
         if (!_queue.IsFile(index))
         {
-            Announce(PlayQueue.EmptyText, true);
+            RefuseNoRow();
             return;
         }
 

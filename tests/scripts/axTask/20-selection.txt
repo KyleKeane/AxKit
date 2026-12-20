@@ -14,12 +14,24 @@ start task {temp}\tasks
 expect focus Your lists, heading level 1
 
 # Check: A heading and a list are not selected, and Space says why
+# A refusal of the item window: the refused sound, then the words (bundle AX-7.3c, AX-8.16).
 keys space
+expect said ♪ Edge
 expect said ! A heading: nothing to select
 keys down
 expect focus Home, list, 5 items
 keys space
+expect said ♪ Edge
 expect said ! Items are selected, not lists: Right goes into this one
+
+# Check: Shift with an arrow onto a list says why it selected nothing, after the row
+# The row moves as always; the words follow it once, without interrupting the row and with no sound of their own.
+keys up
+expect focus Your lists, heading level 1
+keys shift+down
+expect focus Home, list, 5 items
+expect said Items are selected, not lists: Right goes into this one
+refuse said ♪ Edge
 keys right
 expect focus Buy paint
 

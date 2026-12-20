@@ -56,6 +56,7 @@ expect focus Smart lists, heading level 1
 do Previous heading level 1
 expect focus Your lists, heading level 1
 keys right
+expect said ♪ Edge
 expect said ! A section: Down goes into it
 keys down
 expect focus Course plan, list, 1 item

@@ -140,7 +140,10 @@ keys in place of its words on a line:
   order it is given; its order cannot be changed" (moving a step is a capability axAutomate may give later; Ctrl+Shift
   with the arrows goes by section in every navigator); Ctrl+J the file in axJSON. The rest are the item apps' (IA-3), F5 Refresh among them.
 - AU-4.4a **Running the selected workflows** (bundle AX-8.16). Space selects a workflow of a folder's
-  level, with the bundle's other selection keys; a folder and a step are not selected (the edge sound). With
+  level, with the bundle's other selection keys; a folder and a step are not selected: Space on a folder is
+  refused, the refused sound and "Workflows are selected, not folders: Right goes into this one", and a Shift key
+  that moves onto a folder and selects nothing says those words after the move (AX-8.16); on a step, the edge
+  sound alone. With
   workflows selected, Ctrl+R in that folder runs the selected ones and no other, in the list's order: "Running 2
   selected workflows; Escape stops the run". With none selected Ctrl+R runs every workflow of the folder.
   The selection stays after the run, so that Ctrl+R runs the same ones again; Escape gives it up once no run is going
@@ -313,8 +316,8 @@ keys in place of its words on a line:
   picker, and the folder used last, named at a start or chosen with Ctrl+O, is opened again at the next start
   without one (AU-4.1). The repository's `tests\scripts` is the folder of the
   existing checks: its scripts are read as workflows as they are (AU-5.2), with no second copy to drift from them.
-- AU-6a.2 Every change is refused with one sentence, "This version views and runs the workflows; changing them comes
-  later". Ctrl+J opens the file as text: a script in
+- AU-6a.2 Every change is refused with one sentence, the refused sound and "This version views and runs the
+  workflows; changing them comes later" (bundle AX-7.3c). Ctrl+J opens the file as text: a script in
   axDown, a workflow file in axJSON.
 - AU-6a.3 A file not understood still shows what was read, with "not all understood" in its row and what in the
   detail pane.

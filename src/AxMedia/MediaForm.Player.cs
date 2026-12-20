@@ -137,7 +137,8 @@ public sealed partial class MediaForm
                 // The file you are on; the first of the queue when you are on no file's row (a filter nothing passes).
                 if (!_queue.Select(QueueIndex() >= 0 ? QueueIndex() : 0))
                 {
-                    Announce(PlayQueue.EmptyText, true);
+                    // Refused, as every command with nothing to act on in the list windows (bundle AX-7.3c).
+                    Refuse(PlayQueue.EmptyText);
                     break;
                 }
 

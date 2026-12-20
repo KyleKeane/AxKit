@@ -269,7 +269,10 @@ off and on again there as Task Manager does it (PR-5.4). Nothing refreshes by it
   "Started", "Stopped", "Restarted <display name>", "<display name> is still starting" and the refusals of PR-4.3;
   the sentences of PR-5.7 for a startup program turned off, turned on or removed and of PR-5.5 for one of the whole
   computer; "Sorted by memory", "Sorted by processor", "Sorted by name"; "Copied"; "Nothing selected"; the three
-  refusals of PR-6.2; "Not found" (find); the bundle's text size and diagnostics announcements.
+  refusals of PR-6.2; "Not found" (find); the bundle's text size and diagnostics announcements. "Working…",
+  "Nothing selected" and Space's "Services are not selected: nothing here acts on several of them" on a service
+  are refusals of the item window: the refused sound, then the words (bundle AX-7.3c); a Shift key that moves onto
+  a service and selects nothing says those words after the move, without the sound (AX-8.16).
   Nothing is spoken on an arrow key.
 - PR-7.3 The log is `%LOCALAPPDATA%\AxKit\logs\axProcess.log`: the start, the exit, every process ended, every
   service started or stopped and every startup program turned off, turned on or removed, by its name with what it

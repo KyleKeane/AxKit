@@ -27,7 +27,7 @@ public abstract partial class ItemForm
     /// <summary>What the window is busy with, for the status bar: the work that runs, in the app's words, or <see cref="ReadingState"/> while a read does; null when nothing runs.</summary>
     protected string? Working => _working ?? (_reading ? ReadingState : null);
 
-    /// <summary>True, with "Working…" said, while a piece of work runs that nothing may run beside: the command that asked is refused.</summary>
+    /// <summary>True, with "Working…" said through the window base's Refuse, while a piece of work runs that nothing may run beside: the command that asked is refused.</summary>
     protected bool RefusedWhileWorking()
     {
         if (_working is null)
@@ -35,9 +35,12 @@ public abstract partial class ItemForm
             return false;
         }
 
-        Announce("Working…", true);
+        Refuse(WorkingSaid);
         return true;
     }
+
+    /// <summary>What a command refused while work runs says.</summary>
+    protected const string WorkingSaid = "Working…";
 
     /// <summary>
     /// A piece of work that nothing may run beside starts: false, with "Working…" said, while another runs.

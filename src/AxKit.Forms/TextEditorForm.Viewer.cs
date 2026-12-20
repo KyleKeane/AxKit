@@ -280,16 +280,32 @@ public sealed partial class TextEditorForm
         switch (_page?.WayOut ?? ViewerWayOut.Editor)
         {
             case ViewerWayOut.Editor:
-                WindowMenu.Start(Dispatch.EditorOf(_path), _path);
+                StartOrSay(Dispatch.EditorOf(_path), _path);
                 break;
             case ViewerWayOut.Player:
-                WindowMenu.Start(Dispatch.AxMedia, _path);
+                StartOrSay(Dispatch.AxMedia, _path);
                 break;
             default:
                 OpenInWindowsProgram(_path);
                 break;
         }
     }
+
+    /// <summary>
+    /// The app started on the file (<see cref="WindowMenu.StartKept"/>); when the start is refused or fails, one line
+    /// said (minimal messages, never silence), with the app's name and nothing of the path: the log has the verb alone.
+    /// </summary>
+    private void StartOrSay(string verb, string path)
+    {
+        using var started = WindowMenu.StartKept(verb, [path]);
+        if (started is null)
+        {
+            Announce(NotStarted(verb), true);
+        }
+    }
+
+    /// <summary>What Ctrl+E says when the app it starts did not start: "axDown did not start".</summary>
+    internal static string NotStarted(string verb) => $"{Dispatch.OfVerb(verb)?.Name ?? verb} did not start";
 
     /// <summary>The program Windows has for the file, as axFile's Enter (AF-3.2); Windows' Open with dialog when it has none.</summary>
     private void OpenInWindowsProgram(string path)

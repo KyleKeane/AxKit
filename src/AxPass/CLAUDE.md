@@ -37,9 +37,9 @@ guide `docs/axPass/user-guide.md` is embedded by `AxPass.csproj`; the manual tes
   listing's lines for its path, from the tree as last read) and `RefusedAsTwins` (the refused sound and
   `PassTwins.Refused`, true when refused), the one check every command that would read or change an entry asks before
   it reaches `Cli`: `SelectedEntry` (so the copies, Ctrl+Enter, Open URL and Move to a group), `RenameRefused` (F2:
-  the item window says the words, the sound is raised there), `RenameItem`, `SaveFields`, `ChangeSpecial`,
+  the words alone, from `TwinsSaid`; the item window refuses with them, sound and words), `RenameItem`, `SaveFields`, `ChangeSpecial`,
   `DeleteRow` (every row in hand) and `RemoveAsync` (against its own fresh listing), `CanSelectRow` with
-  `NothingToSelect` (Space), and `Undo` (`PassTwins.NotUndone`, the step passed over). A command that asks before it
+  `NothingToSelect` (Space, and the Shift keys onto the row: `TwinsSaid`'s words, said by the item window), and `Undo` (`PassTwins.NotUndone`, the step passed over). A command that asks before it
   runs asks again at the answer: `MoveTo` (the group chosen for Ctrl+M) and `SetPassword`. `DetailOf` shows the one line
   of `PassTwins.Detail` and starts no `ReadEntry`, even with fields of that path read before; the level's count is
   `CountIn`. `TakeTree` is the one way a listing is taken in (every `ls`, F5 and the unlock included; the tree is set
@@ -58,8 +58,8 @@ guide `docs/axPass/user-guide.md` is embedded by `AxPass.csproj`; the manual tes
   anything in one, so every command that asks it for an entry (above) refuses there too, and `DeleteRow`,
   `RemoveAsync` (its fresh listing), `SelectedEntry` (on the row itself), `NothingToSelect` and `RenameRefused` refuse
   on the row; `RefusedAsTwinPlace` is the same for a group as where something is made or moved (`NewItem` and
-  `NewList`, at the key and at the answer; `MoveTo`'s group). `EntryRefused` keeps Enter and Right out of the row (the
-  refused sound raised there, `PassTwins.NotOpened` said by the item window); `ReadLevel` leaves a level that is, or
+  `NewList`, at the key and at the answer; `MoveTo`'s group). `EntryRefused` keeps Enter and Right out of the row
+  (`PassTwins.NotOpened`, the words alone, refused by the item window with the refused sound before them); `ReadLevel` leaves a level that is, or
   lies in, such a group for the level its row is in; `DetailOf` shows `PassTwins.GroupDetail` alone; `MoveChoices`
   offers no such group nor one in it; `TakeTree` drops the kept fields of every path in such a group of the new
   listing or the one before, and `ReadEntry` keeps none; `Undo` passes over a step whose runs send a path at or into

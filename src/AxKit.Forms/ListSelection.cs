@@ -118,9 +118,12 @@ public sealed class ListSelection
     /// row past either end) and every row from where the range began to there is selected. The items first, the
     /// move after, so that the row reached is read once, with its mark; the move is the user's own
     /// (<see cref="AxKitList.SelectForCommand"/>). At an end, where the key cannot move, the edge sound. False,
-    /// and nothing done, when the list has no row.
+    /// and nothing done, when the list has no row. When the key moved onto a row that cannot be selected and selected
+    /// nothing (no mark flipped: the row and every row passed cannot be selected, or were selected already),
+    /// <paramref name="selectedNothing"/> is given that row's index after the move, so that the window's words for it
+    /// follow the screen reader's reading of the row and never cut it off (AX-8.16).
     /// </summary>
-    public bool Extend(int target)
+    public bool Extend(int target, Action<int>? selectedNothing = null)
     {
         var rows = _rows();
         var current = _list.SelectedIndex;
@@ -130,7 +133,8 @@ public sealed class ListSelection
         }
 
         target = Math.Clamp(target, 0, rows.Count - 1);
-        Apply(_marks.Extend(rows, current, target), rows);
+        var change = _marks.Extend(rows, current, target);
+        Apply(change, rows);
         if (target != current)
         {
             Moving = true;
@@ -141,6 +145,12 @@ public sealed class ListSelection
             finally
             {
                 Moving = false;
+            }
+
+            // After the move, never before it: the row is read first, then the window's words, said without interrupting.
+            if (change.Changed.Count == 0 && !rows[target].CanMark)
+            {
+                selectedNothing?.Invoke(target);
             }
         }
         else
@@ -161,14 +171,16 @@ public sealed class ListSelection
     /// <summary>
     /// The four keys that select as they move, as commands for the window's command list: "Select to the next
     /// entry" on Shift+Down and the like, with the window's word for a row and where the keys act.
-    /// <paramref name="otherwise"/> runs when the list has no row to move over (an empty folder's one line).
+    /// <paramref name="otherwise"/> runs when the list has no row to move over (an empty folder's one line);
+    /// <paramref name="selectedNothing"/> when a key moved onto a row that cannot be selected and selected nothing
+    /// (<see cref="Extend"/>), with that row's index, after the move.
     /// </summary>
-    public IReadOnlyList<Command> MoveCommands(string noun, Func<bool> when, Action? otherwise = null)
+    public IReadOnlyList<Command> MoveCommands(string noun, Func<bool> when, Action? otherwise = null, Action<int>? selectedNothing = null)
     {
         Command Move(string which, Keys key, Func<int> target) =>
             new($"Select to the {which} {noun}", key, () =>
             {
-                if (!Extend(target()))
+                if (!Extend(target(), selectedNothing))
                 {
                     otherwise?.Invoke();
                 }

@@ -705,7 +705,9 @@ public sealed class PassWindowTests
                 Assert.True((bool)type.GetMethod("CanSelectRow", Own)!.Invoke(window, [work])!);
 
                 Refused("Space", () => item.GetMethod("SelectRow", Any)!.Invoke(window, null));
-                Refused("F2", () => Assert.Equal(PassTwins.Refused("Gmail", 3, "F5"), (string?)type.GetMethod("RenameRefused", Own)!.Invoke(window, [gmail])));
+                // F2: the words are the app's, the refusal the item window's (its RenameSelected on the row you are on).
+                Assert.Equal(PassTwins.Refused("Gmail", 3, "F5"), (string?)type.GetMethod("RenameRefused", Own)!.Invoke(window, [gmail]));
+                Refused("F2", () => item.GetMethod("RenameSelected", Any)!.Invoke(window, null));
                 Refused("Copy password", () => Call("CopyPassword"));
                 Refused("Copy user name", () => Call("CopyUserName"));
                 Refused("Open URL", () => Call("OpenEntryUrl"));
@@ -947,8 +949,9 @@ public sealed class PassWindowTests
                 Assert.Null(type.GetMethod("EntryRefused", Own)!.Invoke(window, [Rows().Single(row => row.Key == "Other/")]));
 
                 Refused("Space", () => item.GetMethod("SelectRow", Any)!.Invoke(window, null));
-                Refused("F2", () => Assert.Equal(PassTwins.GroupRefused("Bank", 2, "F5"), (string?)type.GetMethod("RenameRefused", Own)!.Invoke(window, [bank])));
+                Assert.Equal(PassTwins.GroupRefused("Bank", 2, "F5"), (string?)type.GetMethod("RenameRefused", Own)!.Invoke(window, [bank]));
                 var notDone = PassTwins.GroupRefused("Bank", 2, "F5");
+                RefusedSaying("F2", notDone, () => item.GetMethod("RenameSelected", Any)!.Invoke(window, null));
                 RefusedSaying("Space", notDone, () => item.GetMethod("SelectRow", Any)!.Invoke(window, null));
                 RefusedSaying("Copy password", notDone, () => Call("CopyPassword"));
                 RefusedSaying("Copy user name", notDone, () => Call("CopyUserName"));

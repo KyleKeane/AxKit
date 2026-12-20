@@ -30,13 +30,23 @@ keys escape
 expect state "notice":null
 
 # Check: Delete, Show program and Space on a service say why they do not act
-# 3.3 A service is not ended, has no program to show here and is not selected; each key says so.
+# 3.3 A service is not ended, has no program to show here and is not selected; each key says so, a refusal of the
+# list window: the refused sound, then the words (bundle AX-7.3c).
 keys delete
+expect said ♪ Edge
 expect said ! A service is not ended: Enter shows it, with Stop where it can be stopped
 keys ctrl+e
+expect said ♪ Edge
 expect said ! Show program is for a process or a startup program
 keys space
+expect said ♪ Edge
 expect said ! Services are not selected: nothing here acts on several of them
+# Check: Shift with an arrow onto a service says why it selected nothing, after the row
+# Bundle AX-8.16: the row moves as always; the words follow it once, without interrupting and with no sound.
+keys shift+down
+expect said Services are not selected: nothing here acts on several of them
+refuse said ♪ Edge
+refuse list , selected
 
 # Goal: Go back from the services to the processes
 # 3.4 Alt+2 again names the view; Alt+1 back to the processes.

@@ -51,7 +51,7 @@ details it reads the line you are on.
 
 Ctrl+R inside a workflow runs it; Ctrl+R in a folder runs every workflow of that folder, one after another (not the folders
 inside it). To run only some of them, select them first: Space selects the workflow you are on, Shift+Down and
-Shift+Up select as you move, Ctrl+A selects all, and Ctrl+R then runs the selected ones, "Running 2 selected workflows".
+Shift+Up select as you move (a folder is not selected, and says so), Ctrl+A selects all, and Ctrl+R then runs the selected ones, "Running 2 selected workflows".
 The selection stays after the run; Escape gives it up. The axKit windows of a run open on a desktop of their own: they never come to the front, never take your
 keyboard and play no sound, so you can go on working, in axAutomate or anywhere else. Each workflow gets fresh
 windows with settings of their own, never yours, and its steps that make files and folders make them in a folder of

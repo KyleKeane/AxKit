@@ -33,7 +33,7 @@ Run with NVDA before a release, after `.\run.ps1 -App process`. Start Notepad fi
 
 1. Alt+2: "Services, N. <first service>" after a moment. Down: "<display name> (<name>), running, automatic" and the like.
 2. Enter on a running service: its details with Stop, Restart, Close. Stop: "Could not stop …: access is denied. Services need administrator rights to start and stop" (unless axProcess runs elevated).
-3. Delete on a service: "A service is not ended: Enter shows it, with Stop where it can be stopped". Ctrl+E: "Show program is for a process or a startup program". Space: "Services are not selected: nothing here acts on several of them".
+3. Delete on a service: "A service is not ended: Enter shows it, with Stop where it can be stopped". Ctrl+E: "Show program is for a process or a startup program". Space: the refused sound, "Services are not selected: nothing here acts on several of them". Shift+Down: the next service read first, then those words once, without the sound.
 4. Alt+2 again: "Services, N. <item>"; Alt+1: back on the process you had. No menu opens and Windows makes no sound for Alt and the number; the menu bar stays closed when Alt is let go.
 
 ## 4. Startup (PR-5)

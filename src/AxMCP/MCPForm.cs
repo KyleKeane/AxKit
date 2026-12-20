@@ -452,6 +452,12 @@ public sealed class MCPForm : ItemForm
     /// <summary>One of Your servers can be selected, since those are what Delete removes; a server of Claude Code's, a heading and what a server offers cannot.</summary>
     protected override bool CanSelectRow(ItemRow row) => row.Tag is McpServer { Own: true };
 
+    /// <summary>Why a server of Claude Code's is not selected, which the item window says (Space refused; a Shift key's move after the row); nothing on a heading or what a server offers (the edge sound).</summary>
+    protected override string? NothingToSelect(ItemRow? row) => row?.Tag is McpServer { Own: false } ? ClaudeCodeServerNotSelected : null;
+
+    /// <summary>The words of <see cref="NothingToSelect"/> on a server of Claude Code's (MP-1.5a).</summary>
+    internal const string ClaudeCodeServerNotSelected = "A server of Claude Code's is not selected: Delete removes your own servers alone";
+
     protected override string RowNoun => "server";
 
     /// <summary>The level by the server gone into and its section: the status bar's second part is the project's folder at every level.</summary>

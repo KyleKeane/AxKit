@@ -162,6 +162,7 @@ command's in this version of axKit.
     You hear: hid, 1 item, visible-file.txt.
 4. Press End.
 5. Press Enter.
+    You hear the sound Edge.
     You hear: Not shown: 1 hidden, 1 starting with a period.
 6. Press Up.
 7. Choose Show files and folders starting with a period in the Options menu, General.

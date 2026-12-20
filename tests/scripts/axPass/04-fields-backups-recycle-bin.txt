@@ -57,6 +57,7 @@ use 1
 # Check: A group is not renamed here
 # F2 on a group: a group is renamed in KeePassXC's own window, and that is said; no rename box opens.
 keys f2
+expect said ♪ Edge
 expect said ! A group is renamed in KeePassXC's own window
 expect focus Email, group, 2 items
 keys enter

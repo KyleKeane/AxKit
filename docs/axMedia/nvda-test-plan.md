@@ -6,7 +6,7 @@ Run with NVDA before a release, on a folder of MP3 chapters with an MP4 video an
 
 ## 1. Start and the queue (AM-1, AM-2, AM-3)
 
-1. Start axMedia without a path: NVDA reads "axMedia (axKit Tools: none) window", then "Queue list, Queue is empty, 1 of 1". Nothing else is spoken. Enter, Delete, F8 on that line: "Queue is empty". F7: "Nothing playing". Space: "Nothing playing".
+1. Start axMedia without a path: NVDA reads "axMedia (axKit Tools: none) window", then "Queue list, Queue is empty, 1 of 1". Nothing else is spoken. Enter, Delete, F8 and Ctrl+Enter on that line: the refused sound, then "Queue is empty". F7: "Nothing playing". Space: "Nothing playing".
 2. Ctrl+O: the Windows file picker titled "Choose sound or video files", on sound and video files; pick three chapters: "Added 3", the focus back in the list, which reads "Queue, 3 items list, <first>, 1 of 3". Nothing plays. Ctrl+Shift+O, pick the chapters folder: "Added 12" (its count), the list "Queue, 15 items". Ctrl+Shift+O on a folder without media: "No sound or video files in <name>".
 3. Alt+S, R: "Open recent submenu", "1. <folder> (<path>)", "2. <file> (<path>)"; Enter on the folder: "Added 12" again.
 4. Down Arrow: the next item, nothing else. Home, End. Type a letter: the next name starting with it. Tab, F6, Ctrl+Tab: nothing happens (one control). Ctrl+F, part of a name, Enter: that file is read; F3: the next match, or "Not found".
@@ -58,5 +58,5 @@ The runner's script is `tests/scripts/axMedia/07-selection.txt`.
 3. Delete: "Removed 2 files"; the queue reads "Queue, 2 items", and the file playing still plays.
 4. Select the file playing and one more, Delete: "Removed 2 files", then the next file left plays, or "End of
    queue" when none is left.
-5. Ctrl+A: "n selected". Escape: "None selected". On the empty queue, Space: "Queue is empty".
+5. Ctrl+A: "n selected". Escape: "None selected". On the empty queue, Space: the refused sound, then "Queue is empty".
 6. Ctrl+Enter: "Paused at …"; Ctrl+Enter: "Playing"; from the list and with the Go to time notice closed. With files queued and nothing playing (axFile's Ctrl+Shift+Q on a file while axMedia is closed, which opens axMedia and says "Added 1" as you arrive): Ctrl+Enter: "Playing <name>".

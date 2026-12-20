@@ -270,8 +270,8 @@ public sealed partial class FileForm : ItemForm
     protected override IReadOnlyCollection<Keys> KeysWithoutUse =>
         [ItemKeys.Undo, ItemKeys.ReadAll, ItemKeys.PreviousSection, ItemKeys.NextSection];
 
-    /// <summary>The selection keys on a line that is no entry say that line (AF-7).</summary>
-    protected override void NothingToSelect(ItemRow? row) => SayNoEntry();
+    /// <summary>The selection keys on a line that is no entry: that line (or "No folder"), which the item window says (AF-7).</summary>
+    protected override string? NothingToSelect(ItemRow? row) => NoEntrySaid();
 
     // What the item window asks every app for and axFile reaches through its own commands, which carry axFile's
     // marks (a rename or a delete of a file is an act, AK-2.5): F2 is Rename, whose box and steps are the item

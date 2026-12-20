@@ -25,6 +25,7 @@ expect focus Source: Claude Code, project scope
 keys escape
 expect focus zzproj, stdio, stopped
 keys f2
+expect said ♪ Edge
 expect said ! A server of Claude Code's is renamed with claude mcp remove and claude mcp add
 keys delete
 expect said Only Your servers are removed here; a server of Claude Code's goes with claude mcp remove
@@ -176,6 +177,22 @@ expect state "notice":null
 expect list probe, stdio, stopped
 do Deselect all
 expect said ! None selected
+
+# Check: A server of Claude Code's is not selected, and Space and Shift with an arrow say why
+# MP-1.5a, bundle AX-8.16: Space is refused, the refused sound and then the words; Shift+Down from zzproj onto
+# zzremote, the run's other server of Claude Code's, moves as always and says the same words after the row, once,
+# with no sound of their own.
+wait 1100
+type zzproj
+expect focus zzproj, stdio, stopped
+keys space
+expect said ♪ Edge
+expect said ! A server of Claude Code's is not selected: Delete removes your own servers alone
+keys shift+down
+expect focus zzremote
+expect said A server of Claude Code's is not selected: Delete removes your own servers alone
+refuse said ♪ Edge
+refuse list , selected
 
 # Goal: Start a server
 # The fake started (01-start, 2.2), with its four tools, the resource and its template, and the prompt.

@@ -179,6 +179,12 @@ public sealed partial class AutomateForm : ItemForm
     /// <summary>A workflow of a folder's level can be selected; a folder, a step and the lines that stand for nothing cannot.</summary>
     protected override bool CanSelectRow(ItemRow row) => _workflow is null && row.Tag is FolderEntry { IsFolder: false };
 
+    /// <summary>Why a folder is not selected, which the item window says (Space refused; a Shift key's move after the row); nothing on a step or a line that stands for nothing (the edge sound).</summary>
+    protected override string? NothingToSelect(ItemRow? row) => row?.Tag is FolderEntry { IsFolder: true } ? FolderNotSelected : null;
+
+    /// <summary>The words of <see cref="NothingToSelect"/> on a folder (AU-4.4a).</summary>
+    internal const string FolderNotSelected = "Workflows are selected, not folders: Right goes into this one";
+
     protected override string RowNoun => "workflow";
 
     /// <summary>The level by its folder and the workflow gone into, so that the selection of a folder is not carried among a workflow's steps, which show under the same folder in the status bar.</summary>
@@ -274,21 +280,21 @@ public sealed partial class AutomateForm : ItemForm
         }
     }
 
-    // ---- what this version refuses (AU-6) ----
+    // ---- what this version refuses (AU-6): every change through the window base's Refuse, the refused sound first ----
 
-    protected override void SaveFields(ItemDetail detail, ItemDocument changed, string said, int selectField) => Announce(ViewOnly, true);
+    protected override void SaveFields(ItemDetail detail, ItemDocument changed, string said, int selectField) => Refuse(ViewOnly);
 
-    protected override void RenameItem(ItemRow row, string title) => Announce(ViewOnly, true);
+    protected override void RenameItem(ItemRow row, string title) => Refuse(ViewOnly);
 
     protected override string? RenameRefused(ItemRow row) => ViewOnly;
 
     protected override string? RefusedName(ItemRow row, string name) => ViewOnly;
 
-    protected override void DeleteRow(ItemRow row) => Announce(ViewOnly, true);
+    protected override void DeleteRow(ItemRow row) => Refuse(ViewOnly);
 
-    protected override void NewItem() => Announce(ViewOnly, true);
+    protected override void NewItem() => Refuse(ViewOnly);
 
-    protected override void NewList() => Announce(ViewOnly, true);
+    protected override void NewList() => Refuse(ViewOnly);
 
     protected override void Undo() => Refuse("Nothing to undo: nothing changes here");
 

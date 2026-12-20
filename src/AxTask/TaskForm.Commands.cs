@@ -27,18 +27,14 @@ public sealed partial class TaskForm
     /// <summary>Items are selected, in a list, a smart list and the search alike; a list, a project and a file that does not read as an item are not.</summary>
     protected override bool CanSelectRow(ItemRow row) => ItemOf(row) is not null;
 
-    /// <summary>Space on what cannot be selected: why, in a few words.</summary>
-    protected override void NothingToSelect(ItemRow? row)
+    /// <summary>What cannot be selected: why, in a few words, which the item window says (Space refused; a Shift key's move after the row).</summary>
+    protected override string? NothingToSelect(ItemRow? row) => row switch
     {
-        EventDoor.Raise(EventKind.NoCommand, EventSound.Edge);
-        Announce(row switch
-        {
-            null => Rows.Count == 0 ? "Nothing here to select" : "No items here to select: go into a list, Right",
-            { IsSection: true } => "A heading: nothing to select",
-            { Tag: UnreadableTag } => NotAnItem,
-            _ => "Items are selected, not lists: Right goes into this one",
-        }, true);
-    }
+        null => Rows.Count == 0 ? "Nothing here to select" : "No items here to select: go into a list, Right",
+        { IsSection: true } => "A heading: nothing to select",
+        { Tag: UnreadableTag } => NotAnItem,
+        _ => "Items are selected, not lists: Right goes into this one",
+    };
 
     /// <summary>The item of a row: a list's, or the one the search found, which is changed where it lives (TK-7b.4); null on anything else.</summary>
     private static ItemFile? ItemOf(ItemRow? row) => row switch
@@ -859,7 +855,7 @@ public sealed partial class TaskForm
                 EditConfiguration(row.Key, row.Name);
                 return;
             default:
-                Refuse("Nothing selected");
+                RefuseNoRow();
                 return;
         }
     }

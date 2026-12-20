@@ -81,7 +81,9 @@ it, so that every file shows something and the details say what it is.
   anything else to axDown, a new editor window on the file with the caret put on the viewer's line through the
   editor's own Go to line argument, §9 until the editors take one), Show current file in ▸ File Explorer (no key),
   axFile (the file selected in its folder), axTerminal (its folder); "File
-  missing" when the file is gone (bundle AX-9.10). The axKit
+  missing" when the file is gone (bundle AX-9.10); "axDown did not start" (or axJSON's, axMedia's name) when Edit's
+  editor or Play's player could not be started, its line in the log naming the app and Windows' error number alone,
+  never the file. The axKit
   menu (AX-9).
 
 ### AP-2 The text
@@ -156,7 +158,8 @@ heading level 2" and the other elements, "No next <kind>" / "No previous <kind>"
 "No text found in the picture" / "Text not read: <why>" (a picture, when Windows' reader answers, AP-7.2 item 4), "No
 picture on the clipboard. Alt+PrintScreen copies the window in front; PrintScreen the whole screen" and "The clipboard
 is busy; try again" (Ctrl+Shift+V), "No file yet" (Ctrl+E,
-F5 and the ways out on Untitled, File Explorer among them), "Text size n", "Windows text size", "Copied diagnostics"; in the Details
+F5 and the ways out on Untitled, File Explorer among them), "axDown did not start" (Ctrl+E when the editor could not be
+started, AP-1.4), "Text size n", "Windows text size", "Copied diagnostics"; in the Details
 list (AP-6.3) "Copied: " and how the value begins (bundle AX-7.3d), "The clipboard is busy; try again" and "Enter opens the Folder line in axFile". The notices:
 "Too large" (AP-7.5), Keyboard shortcuts, User guide, About, the update notice,
 and an error naming a file that could not be opened.

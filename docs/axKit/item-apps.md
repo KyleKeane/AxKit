@@ -28,7 +28,14 @@ file that axJSON opens, so the app's editor is a convenience, never the only way
   tap" or "Details of Home".
 - **IA-2.3a Sections.** A level may be in sections, each under a header row ("User lists, section, 2"); Ctrl+Shift+Up
   and Ctrl+Shift+Down go from header to header (Ctrl+Shift with an arrow is the move by the parent in every window,
-  bundle AX-8.18, AX-8.19). A header is no list: Right and Enter on it play the edge sound.
+  bundle AX-8.18, AX-8.19). A header is no list: Right and Enter on it are refused, the refused sound and "A section: Down goes into it".
+- **IA-2.3b Refusals.** Every key or command of the item window that cannot act now is refused the one way of the
+  bundle (AX-7.3c): the refused sound and then why, through the window base's `Refuse`, which the item window calls
+  and an app never does: a list Right and Enter do not go into (the app's `EntryRefused` words), F2 on a row that is
+  not renamed and a refused name (`RenameRefused`, `RefusedName`), Space on a row that cannot be selected
+  (`NothingToSelect`), a command on no row ("Nothing selected", or the line the selection is on, `RefuseNoRow`), a
+  command while a piece of work runs ("Working…"). An end of a list or a level with nothing to say is the edge sound
+  alone.
 - **IA-2.4 One announcement per move between levels**, axFile's words: "Home, 4 items, Fix the tap".
 
 ## 3. Keys
@@ -46,8 +53,8 @@ Window-specific keys, in one table per app (AX-8); the ones here are the same in
 | Tab, Shift+Tab | to the detail pane | back to the navigator |
 | Ctrl+Tab, Ctrl+Shift+Tab, F6 | to the detail pane (the bundle's pane keys, AX-8.2, since 2026-11-09) | back to the navigator |
 | Escape | where the app has a selection: deselect all, while any is selected (bundle AX-8.16) | back to the navigator |
-| Space | the bundle's key that selects the row, where the app's navigator has a selection (AX-8.16, 2026-11-22: axTask, whose items it selects, docs/axTask/SPEC.md TK-4.7); the edge sound where it has none | on a check: checked or not (IA-5.2) |
-| Shift+Space, Shift+Down, Shift+Up, Shift+Home, Shift+End, Ctrl+A, Ctrl+Shift+A | the rest of the bundle's selection keys, where the app has a selection (`ItemForm.HasSelection`); the list's own keys elsewhere | — |
+| Space | the bundle's key that selects the row, where the app's navigator has a selection (AX-8.16, 2026-11-22: axTask, whose items it selects, docs/axTask/SPEC.md TK-4.7); on a row that cannot be selected, refused with the app's words for it (IA-2.3b), the edge sound alone where it has none | on a check: checked or not (IA-5.2) |
+| Shift+Space, Shift+Down, Shift+Up, Shift+Home, Shift+End, Ctrl+A, Ctrl+Shift+A | the rest of the bundle's selection keys, where the app has a selection (`ItemForm.HasSelection`); a Shift key that moves onto rows that cannot be selected and selects nothing says the app's words after the move, without interrupting (AX-8.16); the list's own keys elsewhere | — |
 | Ctrl+N | new item in this list | no command: the knock of a key without one (IA-5.3) |
 | Ctrl+Shift+N | new list here | — |
 | F2 | rename in place (the Title field; bundle AX-8.7) | no command: the knock (IA-5.3) |
@@ -215,7 +222,7 @@ A folder. Its configuration is `list.json` in it, never shown in the navigator:
 | Extra field types | none | `username`, `password` (read as "password, hidden"; F7 never reads it) |
 | Extra navigator entries | All tasks, the smart lists (saved filters) | none; search by title (Ctrl+F) |
 | Row summary | the Title, "done" and the Due date | the Title and the user name |
-| Space in the navigator | selects the item, the bundle's selection (AX-8.16; Ctrl+Enter marks a task done) | the edge sound: no selection yet |
+| Space in the navigator | selects the item, the bundle's selection (AX-8.16; Ctrl+Enter marks a task done) | selects an entry outside the Recycle Bin (PW-6.4a); on a row of two of one name refused with why (PW-6.8), elsewhere the edge sound |
 | Its own keys | (its spec) | copy user name, copy password with the clipboard cleared after 30 seconds, generate a password, lock |
 | Opens with | a folder | a `.kdbx` file and the master password, asked in a notice whose field hides what is typed |
 | Which fields an item has | the list's configuration, `list.json`'s `item fields`, edited in axJSON (IA-4.3) | KeePass's standard fields, custom attributes read only (PW-D3) |

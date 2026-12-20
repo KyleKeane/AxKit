@@ -59,8 +59,10 @@ expect focus 3. Choose the menu item Close all windows, goes on if it fails, rep
 
 # Check: A new item and a rename are refused in this version
 keys ctrl+n
+expect said ♪ Edge
 expect said ! This version views and runs the workflows; changing them comes later
 keys f2
+expect said ♪ Edge
 expect said ! This version views and runs the workflows; changing them comes later
 
 # Check: A workflow not run yet has no report

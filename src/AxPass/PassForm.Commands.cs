@@ -1,6 +1,5 @@
 using System.Text.Json.Nodes;
 using AxKit.Core;
-using AxKit.Core.Events;
 using AxKit.Forms;
 using AxPass.Core;
 
@@ -133,27 +132,14 @@ public sealed partial class PassForm
     /// <summary>F2 in the navigator (AX-8.7): an entry's title in place; a group is renamed in KeePassXC's own window.</summary>
     protected override string? RenameRefused(ItemRow row)
     {
-        if (row.Tag is PassNode node && _tree?.TwinGroupOf(node.Path, node.IsGroup) is { } twin)
+        if (row.Tag is not PassNode node)
         {
-            // PW-6.9: a row of two or more groups of one name, as every other command on it.
-            EventDoor.Raise(EventKind.Refused);
-            return TwinGroupSaid(twin, PassTwins.GroupRefused);
+            return null;
         }
 
-        if (row.Tag is PassNode { IsGroup: true })
-        {
-            return "A group is renamed in KeePassXC's own window: its tool has no command for it";
-        }
-
-        if (row.Tag is PassNode entry && EntriesNamed(entry) is var count && PassTwins.Are(count))
-        {
-            // PW-6.8: the item window says the words in place of the box; the refused sound is raised here, so that F2
-            // sounds as every other command refused on such a row.
-            EventDoor.Raise(EventKind.Refused);
-            return PassTwins.Refused(entry.Name, count, BundleKeys.Text(ItemKeys.Refresh));
-        }
-
-        return null;
+        // PW-6.8, PW-6.9: a row of two or more entries or groups of one name, in the words of every other command on it;
+        // the item window refuses with them in place of the box, its refused sound before them.
+        return TwinsSaid(node) ?? (node.IsGroup ? "A group is renamed in KeePassXC's own window: its tool has no command for it" : null);
     }
 
     /// <summary>
@@ -179,16 +165,8 @@ public sealed partial class PassForm
     /// </summary>
     protected override bool CanSelectRow(ItemRow row) => row.Tag is PassNode { IsGroup: false } node && !PassBin.Holds(Bin, node.Path) && !PassTwins.Are(EntriesNamed(node)) && _tree?.TwinGroupOf(node.Path, isGroup: false) is null;
 
-    /// <summary>Space on a row that stands for two entries of one name says why (PW-6.8); on any other row that cannot be selected, the edge sound.</summary>
-    protected override void NothingToSelect(ItemRow? row)
-    {
-        if (row?.Tag is PassNode node && RefusedAsTwins(node))
-        {
-            return;
-        }
-
-        base.NothingToSelect(row);
-    }
+    /// <summary>Space on a row that stands for two entries or groups of one name says why (PW-6.8, PW-6.9); on any other row that cannot be selected, nothing (the edge sound).</summary>
+    protected override string? NothingToSelect(ItemRow? row) => row?.Tag is PassNode node ? TwinsSaid(node) : null;
 
     protected override string RowNoun => "entry";
 

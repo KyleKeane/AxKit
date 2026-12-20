@@ -1425,8 +1425,11 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     one to the current one, "Selected, n selected"; with no other row selected it is Space. **Ctrl+A** selects
     every row the list shows, "n selected"; **Ctrl+Shift+A** deselects them all, "None selected", and so does
     **Escape** in the list while any row is selected, before Escape does anything else there. A row that cannot be
-    selected (a heading) is passed over by the keys that select many, and Space on it says why in the window's
-    words.
+    selected (a heading) is passed over by the keys that select many, and Space on it is refused with why in the
+    window's words: the refused sound and then the words (AX-7.3c), or the edge sound alone where the window has no
+    words for that row. A Shift key that moves onto or over such rows and selects nothing moves as always, and once
+    the move is made says the same words once, without interrupting and with no sound of its own (the maintainer's
+    item of 2026-12-19: Shift+Down on a row that cannot be selected said nothing).
   - **The sounds** (chosen by the maintainer's ear on 2026-12-19; the same in every list where rows are selected,
     each a kind of event with its one sound): **two small clicks going up** as rows are selected (`row-selected`) and
     **the same two going down** as rows are deselected (`row-deselected`), before the words, once for the whole act,
@@ -1470,8 +1473,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     command then passes by, and it says which rows: axPass selects entries
     outside the Recycle Bin, which Delete moves there with one undo (docs/axPass/SPEC.md PW-6.4a), axMCP selects
     Your servers, which Delete removes with one undo (docs/axMCP/SPEC.md MP-1.5a), and axAutomate selects the
-    workflows of a folder, which F5 runs (docs/axAutomate/SPEC.md AU-4.4a); on any other row Space is the edge
-    sound. The other navigators on the type select the same way: axMedia's files, axProcess's
+    workflows of a folder, which F5 runs (docs/axAutomate/SPEC.md AU-4.4a); on any other row Space is refused
+    with the window's words for it (a server of Claude Code's, a folder of workflows, a group of twins), or with the
+    edge sound alone where there are none. The other navigators on the type select the same way: axMedia's files, axProcess's
     processes and startup programs. Every
     other list with a use for a selection follows, one app at a time (the priorities list). axMedia's queue is
     on it (docs/axMedia/SPEC.md AM-3.5): Space selects files, Delete takes the selected ones
@@ -2631,7 +2635,12 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
   a command that cannot act now (nothing selected, nothing to undo, nothing to paste, not in this list) plays
   the refused sound and says why, interrupting, through the window base's `Refuse`, inside a notice too (a required
   field left empty, the consent box not checked, a text the notice's own check refuses; `EventDoorTests`
-  fails on words of a refusal without the sound); an error notice is of the failure
+  fails on words of a refusal without the sound). In the item window every refusal is the window's own call of
+  `Refuse` (the maintainer's items of 2026-12-19, a refusal said without its sound and "Nothing selected" said in
+  two ways): an app gives the words alone (`EntryRefused`, `RenameRefused`, `RefusedName`, `NothingToSelect`) and
+  the item window refuses with them; a command on no row is `RefuseNoRow`, one "Nothing selected" for every list
+  window; "Working…" while a piece of work runs is a refusal too; an end of a list or a level with nothing to say
+  stays the edge sound with no words (`ItemRefusalTests`). An error notice is of the failure
   kind in every window (`ShowError`, `Fail`); a switch toggled says its menu item's name with "checked" or "not
   checked" (`MenuText.CheckSaid`), Word wrap, Hide done tasks and the theme's switches included. An answer that is empty ("No variables", "No changes") is no refusal.
 - AX-7.3d **A copy or a cut of selected text says the word and how the text begins** (the maintainer's choice of

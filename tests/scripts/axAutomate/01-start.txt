@@ -16,6 +16,16 @@ expect state "title":"flows, axAutomate,
 keys down
 expect focus A workflow file, workflow, 1 step
 
+# Check: A folder is not selected, and Space says why
+# A refusal of the item window: the refused sound, then the words (SPEC.md AU-4.4a, bundle AX-8.16).
+keys up
+expect focus axDown, folder, 1 workflow
+keys space
+expect said ♪ Edge
+expect said ! Workflows are selected, not folders: Right goes into this one
+keys down
+expect focus A workflow file, workflow, 1 step
+
 # Goal: Open a workflow and read its steps
 # 2. Into the folder and a workflow: one row per step, the then block after its step.
 keys up right
@@ -40,6 +50,7 @@ expect focus Does: expect said
 keys escape
 # Check: Deleting a step is refused in this version
 keys delete
+expect said ♪ Edge
 expect said This version views and runs the workflows
 keys left left
 expect focus axDown, folder

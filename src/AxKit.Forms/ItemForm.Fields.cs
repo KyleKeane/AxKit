@@ -21,7 +21,7 @@ public abstract partial class ItemForm
         }
         else
         {
-            Announce("Not a check: Enter changes the field", true);
+            Refuse("Not a check: Enter changes the field");
         }
     }
 
@@ -36,7 +36,8 @@ public abstract partial class ItemForm
             }
             else
             {
-                Announce(SelectedLine()?.Label ?? "Nothing selected", true);
+                // A line with nothing to change: refused, with the line's own words (as NoRowSaid in the navigator).
+                Refuse(SelectedLine()?.Label ?? NothingSelected);
             }
 
             return;
@@ -72,7 +73,7 @@ public abstract partial class ItemForm
         if (!FieldTypes.Known(field.Type))
         {
             // No key is named: this window is every item app's, and Ctrl+J is another command in axMCP.
-            Announce($"A field of type {field.Type}: change it in axJSON", true);
+            Refuse($"A field of type {field.Type}: change it in axJSON");
             return;
         }
 
@@ -127,7 +128,7 @@ public abstract partial class ItemForm
     {
         if (field.Options.Count == 0)
         {
-            Announce("This choice has no options: add them in axJSON", true);
+            Refuse("This choice has no options: add them in axJSON");
             return;
         }
 
@@ -247,7 +248,7 @@ public abstract partial class ItemForm
                 Announce(other.Label, true);
                 return;
             default:
-                Announce("Nothing selected", true);
+                RefuseNoRow();
                 return;
         }
     }
@@ -257,7 +258,7 @@ public abstract partial class ItemForm
     {
         if (_shown.Document is not { } document)
         {
-            Announce("Nothing to change here", true);
+            Refuse("Nothing to change here");
             return;
         }
 

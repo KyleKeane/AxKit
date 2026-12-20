@@ -215,7 +215,9 @@ One UI Automation notification each, on the list, or on the notice while one sho
 play <name>: <reason>", "Removed <name>", "Queue cleared", "Added n", "No sound or video files in <folder>" (a folder
 opened or handed over; "… in <file>" for one file that is none, "… in n paths" for several), "No sound or video files
 to add" (a recent file that is gone), "<name>, n of m", "<name>, n of m, playing, m:ss of m:ss" and "…, paused, m:ss of
-m:ss" (F8), "Queue is empty" (a command on the empty line), "Not a time", "Not found" (find), "Nothing to save
+m:ss" (F8), "Queue is empty" (a command on the empty line, Space and Ctrl+Enter there among them: a refusal of the list
+window, the refused sound before the words, bundle AX-7.3c; with a filter nothing passes, the filter's line),
+"Not a time", "Not found" (find), "Nothing to save
 here", "Text size n", "Windows text size", "Copied diagnostics". In axFile: "Added n to axMedia's queue", "No sound or
 video files to add", "No sound or video files here"
 (`docs/axFile/SPEC.md`). A new selection is NVDA's own reading.

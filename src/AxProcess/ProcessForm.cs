@@ -166,17 +166,9 @@ public sealed class ProcessForm : ItemForm
     /// <summary>What Delete acts on can be selected: a process, a startup program. A list and a service cannot, since nothing here acts on several of them.</summary>
     protected override bool CanSelectRow(ItemRow row) => row.Tag is ProcessRow or StartupEntry;
 
-    protected override void NothingToSelect(ItemRow? row)
-    {
-        if (row?.Tag is ServiceRow)
-        {
-            Announce("Services are not selected: nothing here acts on several of them", true);
-        }
-        else
-        {
-            base.NothingToSelect(row);
-        }
-    }
+    /// <summary>Why a service cannot be selected, which the item window says; nothing on a list of the top (the edge sound).</summary>
+    protected override string? NothingToSelect(ItemRow? row) =>
+        row?.Tag is ServiceRow ? "Services are not selected: nothing here acts on several of them" : null;
 
     /// <summary>The level by its own name, not by the status bar's second part, which is the memory in use and changes.</summary>
     protected override string LevelIdentity() => _level?.ToString() ?? "This computer";
@@ -274,11 +266,12 @@ public sealed class ProcessForm : ItemForm
             case StartupEntry:
                 RemoveStartups([.. rows.Select(each => each.Tag).OfType<StartupEntry>()]);
                 return;
+            // Refusals of the list window: the refused sound, then the words (bundle AX-7.3c).
             case ServiceRow:
-                Announce("A service is not ended: Enter shows it, with Stop where it can be stopped", true);
+                Refuse("A service is not ended: Enter shows it, with Stop where it can be stopped");
                 return;
             default:
-                Announce("A list: Right goes into it", true);
+                Refuse("A list: Right goes into it");
                 return;
         }
     }
@@ -501,7 +494,7 @@ public sealed class ProcessForm : ItemForm
                 ShowStartupDetails(entry);
                 return;
             default:
-                Refuse("Nothing selected");
+                RefuseNoRow();
                 return;
         }
     }
@@ -527,7 +520,7 @@ public sealed class ProcessForm : ItemForm
     {
         if (CurrentProcess() is not { } row)
         {
-            Refuse("Nothing selected");
+            RefuseNoRow();
             return;
         }
 
@@ -659,10 +652,10 @@ public sealed class ProcessForm : ItemForm
                 name = entry.Name;
                 break;
             case ServiceRow:
-                Announce("Show program is for a process or a startup program", true);
+                Refuse("Show program is for a process or a startup program");
                 return;
             default:
-                Refuse("Nothing selected");
+                RefuseNoRow();
                 return;
         }
 
@@ -680,7 +673,7 @@ public sealed class ProcessForm : ItemForm
     {
         if (SelectedRow() is not { } row)
         {
-            Refuse("Nothing selected");
+            RefuseNoRow();
             return;
         }
 
@@ -719,7 +712,7 @@ public sealed class ProcessForm : ItemForm
     {
         if (CurrentService() is not { } row)
         {
-            Refuse("Nothing selected");
+            RefuseNoRow();
             return;
         }
 
@@ -765,7 +758,7 @@ public sealed class ProcessForm : ItemForm
     {
         if (CurrentStartup() is not { } entry)
         {
-            Refuse("Nothing selected");
+            RefuseNoRow();
             return;
         }
 
