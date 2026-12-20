@@ -102,7 +102,7 @@ public abstract partial class ItemForm
         }
 
         var own = options.DropDownItems.Count;
-        var filter = Add(options, new Command("&Filter...", Keys.None, ShowFilter) { Mark = CommandMark.Change });
+        var filter = Add(options, new Command("&Filter...", Keys.None, ShowFilter) { Mark = CommandMark.Change, Text = TextTaken.Free });
         options.DropDownItems.Remove(filter);
         options.DropDownItems.Insert(0, filter);
         var placed = 1;
@@ -128,8 +128,8 @@ public abstract partial class ItemForm
     /// Ctrl+Delete in the navigator with a filter on clears the filter (FW-4.10a, AX-8.18: Ctrl+Delete clears what you
     /// typed). Without a filter the key is no command here.
     /// </summary>
-    private void AddArrangeKeys(Action<Command> shared) =>
-        shared(new Command("Clear the filter", ItemKeys.ClearFilter, () => ApplyFilter(string.Empty)) { When = () => InNavigator() && _filter.Length > 0, Mark = CommandMark.Change });
+    private void AddArrangeKeys(Action<KeyKind, Command> shared) =>
+        shared(KeyKind.Acts, new Command("Clear the filter", ItemKeys.ClearFilter, () => ApplyFilter(string.Empty)) { When = () => InNavigator() && _filter.Length > 0, Mark = CommandMark.Change });
 
     /// <summary>Options → Filter…: the notice "Filter" with the field "Name contains"; an empty field clears the filter.</summary>
     private void ShowFilter() =>

@@ -53,7 +53,7 @@ public abstract partial class ConsoleForm
         Transcript.LineChosen += TakeLine;
         // Ctrl+Enter, the bundle's main action (AX-8.10 rule 3): in the field it sends, exactly as Enter does.
         // Both pass the field's hold where the Enter is taken (FieldTakesEnter; docs/axKit/SPEC.md AX-6.4).
-        AddKey(new Command(SendFieldName, BundleKeys.MainAction, SendFieldUnlessHeld) { When = () => Input.Focused, Mark = CommandMark.Act });
+        AddKey(KeyKind.Acts, new Command(SendFieldName, BundleKeys.MainAction, SendFieldUnlessHeld) { When = () => Input.Focused, Mark = CommandMark.Act });
     }
 
     /// <summary>

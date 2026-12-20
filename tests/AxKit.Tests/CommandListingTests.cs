@@ -297,6 +297,50 @@ public sealed class CommandListingTests
         Assert.Null(CommandListing.Read(answer));
     }
 
+    /// <summary>
+    /// The catalogue (docs/axKit/mcp.md MC-7.0): a menu row carries the text it takes and why axKit Tools may not run
+    /// it, none for an item they may; a key alone is withheld as a key alone and says what it does; a key folded into a
+    /// menu row leaves the row's own words. Written only where they say something, and read back.
+    /// </summary>
+    [Fact]
+    public void A_row_carries_its_text_its_reason_and_its_keys_kind()
+    {
+        var rows = CommandListing.Rows(
+            [
+                new MenuCommand("Find...", "Navigation", "ctrl+f", "Ctrl+F", "read", null, Ai: true, Text: "free"),
+                new MenuCommand("Paste", "Actions", "ctrl+v", "Ctrl+V", "act", null, Ai: false, Withheld: "clipboard"),
+                // A reason given to an item axKit Tools may run is no reason: the row's ai decides.
+                new MenuCommand("Undo", "Actions", "ctrl+z", "Ctrl+Z", "act", null, Ai: true, Withheld: "setting"),
+            ],
+            [
+                new KeyCommand("Paste", "shift+insert", "Shift+Insert", "act", Applies: true, KeyOnly: true, Kind: "acts"),
+                new KeyCommand("Go to folder", "alt+d", "Alt+D", "open", Applies: true, KeyOnly: true, Kind: "moves", Text: "path"),
+            ]);
+
+        Assert.Equal(("free", string.Empty, string.Empty), (Row(rows, "Find...").Text, Row(rows, "Find...").Withheld, Row(rows, "Find...").KeyKind));
+        Assert.Equal(("clipboard", string.Empty), (Row(rows, "Paste").Withheld, Row(rows, "Paste").KeyKind));
+        Assert.Equal(string.Empty, Row(rows, "Undo").Withheld);
+        var alone = Row(rows, "Go to folder");
+        Assert.Equal(("path", "keyAlone", "moves"), (alone.Text, alone.Withheld, alone.KeyKind));
+
+        var text = CommandListing.Write(new WindowCommands("axFile", null, rows));
+        Assert.Contains("\"now\":\"ctrl+f\",\"text\":\"free\"}", text);
+        Assert.Contains("\"now\":\"alt+d\",\"text\":\"path\",\"withheld\":\"keyAlone\",\"keyKind\":\"moves\"}", text);
+        Assert.Contains("\"now\":\"ctrl+z\"}", text);
+        var read = CommandListing.Read(text);
+        Assert.NotNull(read);
+        Assert.Equal(rows.Select(row => (row.Text, row.Withheld, row.KeyKind)), read.Commands.Select(row => (row.Text, row.Withheld, row.KeyKind)));
+    }
+
+    [Fact]
+    public void The_catalogues_words_are_the_members_names_with_a_small_first_letter()
+    {
+        Assert.Equal(["moves", "reads", "acts"], Enum.GetValues<KeyKind>().Select(CommandCatalogue.Id));
+        Assert.Equal([string.Empty, "path", "name", "free"], Enum.GetValues<TextTaken>().Select(CommandCatalogue.Id));
+        Assert.Equal("acrossWindows", CommandCatalogue.Id(WithheldReason.AcrossWindows));
+        Assert.Equal("keyAlone", CommandCatalogue.Id(WithheldReason.KeyAlone));
+    }
+
     [Fact]
     public void A_row_that_lacks_a_part_reads_with_that_part_empty()
     {

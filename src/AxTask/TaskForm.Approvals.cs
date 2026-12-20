@@ -17,12 +17,12 @@ public sealed partial class TaskForm
     /// <summary>The menu items: Approve and Decline for the Item menu, Set up for Options; each withheld from axKit Tools.</summary>
     private ToolStripMenuItem[] CreateApprovalItems() =>
     [
-        CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Approve this report...", null, (_, _) => DecideReport(approve: true)), CommandMark.Act)),
-        CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Dec&line this report...", null, (_, _) => DecideReport(approve: false)), CommandMark.Act)),
+        CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Approve this report...", null, (_, _) => DecideReport(approve: true)), CommandMark.Act), WithheldReason.Approval),
+        CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Dec&line this report...", null, (_, _) => DecideReport(approve: false)), CommandMark.Act), WithheldReason.Approval),
     ];
 
     private ToolStripMenuItem CreateApprovalKeyItem() =>
-        CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Approval &passphrase...", null, (_, _) => SetUpApprovalKey()), CommandMark.Act));
+        CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Approval &passphrase...", null, (_, _) => SetUpApprovalKey()), CommandMark.Act), WithheldReason.Approval);
 
     /// <summary>Approve or Decline on the entry selected in the outside reports list (OR-5.1).</summary>
     private void DecideReport(bool approve)

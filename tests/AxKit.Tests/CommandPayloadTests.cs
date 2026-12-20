@@ -972,7 +972,7 @@ public class CommandPayloadTests
     [Fact]
     public void Remove_a_shell_is_never_for_the_tools_and_a_refused_removal_keeps_the_shell()
     {
-        Assert.Contains("var removeShell = CommandPalette.NeverForAxKitTools(new ToolStripMenuItem(\"Remo&ve a shell\"));", Source("src/AxTerminal/TerminalForm.Ui.cs"), StringComparison.Ordinal);
+        Assert.Contains("var removeShell = CommandPalette.NeverForAxKitTools(new ToolStripMenuItem(\"Remo&ve a shell\"), WithheldReason.Setting);", Source("src/AxTerminal/TerminalForm.Ui.cs"), StringComparison.Ordinal);
         var remove = Between(Source("src/AxTerminal/TerminalForm.NewShell.cs"), "private void RemoveShellInUse(", "\n    }\n");
         var check = remove.IndexOf("if (!ForgetUserShell(shell))", StringComparison.Ordinal);
         Assert.True(check > 0 && check < remove.IndexOf("ForceSwitch(fallback, null);", StringComparison.Ordinal));
@@ -1001,7 +1001,7 @@ public class CommandPayloadTests
     public void AxMCPs_undo_is_never_for_the_tools_and_a_refused_undo_keeps_its_step()
     {
         var form = Source("src/AxMCP/MCPForm.cs");
-        Assert.Contains("CommandPalette.NeverForAxKitTools(Item(\"&Undo\", Undo, ItemKeys.Undo, CommandMark.Act))", form, StringComparison.Ordinal);
+        Assert.Contains("CommandPalette.NeverForAxKitTools(Item(\"&Undo\", Undo, ItemKeys.Undo, CommandMark.Act), WithheldReason.Setting)", form,StringComparison.Ordinal);
         var undo = Between(form, "protected override void Undo()", "\n    }\n");
         var check = undo.IndexOf("if (!step.Undo())", StringComparison.Ordinal);
         Assert.True(check > 0, "the refused undo is checked");

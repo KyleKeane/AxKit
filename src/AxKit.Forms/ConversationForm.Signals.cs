@@ -103,7 +103,7 @@ public abstract partial class ConversationForm
     /// <summary>Options → Sounds → Background music …, made with the window's words and key, the key a command that flips it from anywhere (<see cref="ToggleMusic"/>).</summary>
     protected ToolStripMenuItem CreateMusicItem(string text, Keys key)
     {
-        AddKey(new Command("Background music on or off", key, ToggleMusic) { Mark = CommandMark.Change });
+        AddKey(KeyKind.Acts, new Command("Background music on or off", key, ToggleMusic) { Mark = CommandMark.Change });
         _musicItem = Toggle(text, Signals.WorkingMusic, v =>
         {
             ChangeSettings<SignalSettings>(s => s.WorkingMusic = v);

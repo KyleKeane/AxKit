@@ -82,7 +82,7 @@ public sealed class MCPForm : ItemForm
         // ---- menus and keys: one command list (docs/axKit/app-kit.md AK-2), each key from the tables (MP-6) ----
         // The shared keys (ItemKeys) are ItemForm's commands, registered after these by PlaceControls; the items here
         // for them only show them. Enter on a resource reads it, before Enter opens (ItemForm's, later on the list).
-        AddKey(new Command("Read the resource", ItemKeys.Open, ReadSelectedResource) { When = () => InNavigator() && SelectedRow()?.Tag is ServerResource, Mark = CommandMark.Open });
+        AddKey(KeyKind.Acts, new Command("Read the resource", ItemKeys.Open, ReadSelectedResource) { When = () => InNavigator() && SelectedRow()?.Tag is ServerResource, Mark = CommandMark.Open, Text = TextTaken.Free });
         // Session, Actions and Context (AX-9.1, AX-9.11, B-19): the servers read again and Exit; what acts on Your
         // servers as a whole; what acts on the server, the item or the field the focus is on.
         var session = new ToolStripMenuItem("&Session");
@@ -96,7 +96,7 @@ public sealed class MCPForm : ItemForm
         actions.DropDownItems.Add(Item("&Add server...", NewItem, ItemKeys.New, CommandMark.Act));
         // Never for axKit Tools (mcp.md MC-7.0), as axTemplate's Undo: it changes Your servers, a kept setting, which the
         // settings door refuses in every run through axKit Tools. Act: the window has no redo.
-        actions.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("&Undo", Undo, ItemKeys.Undo, CommandMark.Act)));
+        actions.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("&Undo", Undo, ItemKeys.Undo, CommandMark.Act), WithheldReason.Setting));
         // The bundle's selection (AX-8.16, MP-1.5a): Space selects one of Your servers, and Delete then removes the selected.
         actions.DropDownItems.Add(new ToolStripSeparator());
         actions.DropDownItems.Add(Item("Select &all of your servers", SelectAllRows, SelectionKeys.SelectAll, CommandMark.Change));

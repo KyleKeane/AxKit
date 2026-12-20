@@ -447,10 +447,11 @@ public static class CommandInventory
 
     private static bool SameChord(string key, string wanted) => key.Length > 0 && string.Equals(key, wanted, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Whether two rows are equal in every stored field (WF-2.10): label, menus, key, also, key text, mark, keyOnly and ai.</summary>
+    /// <summary>Whether two rows are equal in every stored field (WF-2.10): label, menus, key, also, key text, mark, keyOnly, ai, text, withheld and keyKind.</summary>
     private static bool Equal(ListedCommand one, ListedCommand other) =>
         one.Label == other.Label && one.Menu == other.Menu && one.Key == other.Key && one.Also.SequenceEqual(other.Also)
-        && one.KeyText == other.KeyText && one.Mark == other.Mark && one.KeyOnly == other.KeyOnly && one.Ai == other.Ai;
+        && one.KeyText == other.KeyText && one.Mark == other.Mark && one.KeyOnly == other.KeyOnly && one.Ai == other.Ai
+        && one.Text == other.Text && one.Withheld == other.Withheld && one.KeyKind == other.KeyKind;
 
     /// <summary>The first stored field in which a live row differs from the inventory's row of its label and menus, named: "has key ctrl+shift+g; the inventory has ctrl+g".</summary>
     private static string Difference(ListedCommand live, ListedCommand held)
@@ -490,16 +491,39 @@ public static class CommandInventory
             return Has("mark", Quoted(live.Mark), Quoted(held.Mark));
         }
 
-        return live.KeyOnly != held.KeyOnly
-            ? Has("keyOnly", Flag(live.KeyOnly), Flag(held.KeyOnly))
-            : Has("ai", Flag(live.Ai), Flag(held.Ai));
+        if (live.KeyOnly != held.KeyOnly)
+        {
+            return Has("keyOnly", Flag(live.KeyOnly), Flag(held.KeyOnly));
+        }
+
+        if (live.Ai != held.Ai)
+        {
+            return Has("ai", Flag(live.Ai), Flag(held.Ai));
+        }
+
+        if (live.Text != held.Text)
+        {
+            return Has("text", Quoted(live.Text), Quoted(held.Text));
+        }
+
+        return live.Withheld != held.Withheld
+            ? Has("withheld", Quoted(live.Withheld), Quoted(held.Withheld))
+            : Has("keyKind", Quoted(live.KeyKind), Quoted(held.KeyKind));
     }
 
-    /// <summary>A row on its one line of 5.3, without <c>checked</c> and <c>now</c>: two rows of two apps are the same row when their lines are equal (<see cref="Coverage"/>).</summary>
+    /// <summary>
+    /// A row on its one line of 5.3, without <c>checked</c> and <c>now</c>: two rows of two apps are the same row when their
+    /// lines are equal (<see cref="Coverage"/>). The catalogue's fields, <c>text</c>, <c>withheld</c> and <c>keyKind</c>,
+    /// are written only when they hold a word, so that a row a tool runs and that takes no text reads as it always did.
+    /// </summary>
     internal static string Line(ListedCommand row) =>
         "{\"label\": " + Quoted(row.Label) + ", \"menu\": " + Quoted(row.Menu) + ", \"key\": " + Quoted(row.Key)
         + ", \"also\": [" + string.Join(", ", row.Also.Select(Quoted)) + "], \"keyText\": " + Quoted(row.KeyText)
-        + ", \"mark\": " + Quoted(row.Mark) + ", \"keyOnly\": " + (row.KeyOnly ? "true" : "false") + ", \"ai\": " + (row.Ai ? "true" : "false") + "}";
+        + ", \"mark\": " + Quoted(row.Mark) + ", \"keyOnly\": " + (row.KeyOnly ? "true" : "false") + ", \"ai\": " + (row.Ai ? "true" : "false")
+        + Field("text", row.Text) + Field("withheld", row.Withheld) + Field("keyKind", row.KeyKind) + "}";
+
+    /// <summary>One more field of a row's line, ", \"name\": \"value\"", or nothing for an empty value.</summary>
+    private static string Field(string name, string value) => value.Length == 0 ? string.Empty : ", \"" + name + "\": " + Quoted(value);
 
     private static string Quoted(string value) => JsonSerializer.Serialize(value, Text);
 }

@@ -90,7 +90,7 @@ public sealed class ProcessForm : ItemForm
         // Ctrl+Enter, the bundle's main action (AX-8.10), is a second key of End process, on a process in the list,
         // with the question Delete asks (the maintainer, 2026-11-26); on a service, a startup program or a list, the
         // edge sound.
-        AddKey(new Command("End process", BundleKeys.MainAction, () => WithRow(DeleteRow)) { When = () => InNavigator() && SelectedRow()?.Tag is ProcessRow, Mark = CommandMark.Act });
+        AddKey(KeyKind.Acts, new Command("End process", BundleKeys.MainAction, () => WithRow(DeleteRow)) { When = () => InNavigator() && SelectedRow()?.Tag is ProcessRow, Mark = CommandMark.Act });
         CommandPalette.ForOneRow(Add(_processMenu, new Command("End process &tree...", Keys.None, () => EndProcess(tree: true)) { Mark = CommandMark.Act }));
         CommandPalette.ForOneRow(Add(_processMenu, showProgram));
         CommandPalette.ForOneRow(Add(_processMenu, copyLine));

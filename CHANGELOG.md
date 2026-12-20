@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- axKit: every command that axKit Tools may not run now says why, from a closed list of reasons, and every key without a menu item says whether it moves, reads or acts, so that what you can do and what an AI assistant may do are listed side by side for your decision; `tools\withheld.ps1` prints the list by reason. Nothing more can be run by a tool than before.
+
 - axChatCloud, axTerminal, axChatLocal: in a long conversation, after the oldest lines were let go, the next Up or Down jumped to near the top of the conversation whatever line you were on. It now goes on from your line.
 - For developers: the automated window checks have a step `walk`, which presses keys in a text at a rhythm while the program writes and checks after each press that the caret moved as the key says; four checks of axChatCloud walk the conversation with it while output arrives (lines added, a tool's line replaced, rows put in above, the oldest lines let go).
 

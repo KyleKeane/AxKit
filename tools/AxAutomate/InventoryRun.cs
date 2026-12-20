@@ -309,7 +309,7 @@ internal static class InventoryRun
 
     /// <summary>A row's stored fields as one text, for telling an unchanged row from a changed one.</summary>
     private static string Fields(ListedCommand row) =>
-        string.Join("\n", row.Label, row.Menu, row.Key, string.Join(" ", row.Also), row.KeyText, row.Mark, row.KeyOnly, row.Ai);
+        string.Join("\n", row.Label, row.Menu, row.Key, string.Join(" ", row.Also), row.KeyText, row.Mark, row.KeyOnly, row.Ai, row.Text, row.Withheld, row.KeyKind);
 
     private static string Lf(string text) => text.Replace("\r\n", "\n", StringComparison.Ordinal);
 }

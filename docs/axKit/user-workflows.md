@@ -716,8 +716,14 @@ row = { "label":   <the plain label>,
         "checked": true | false | null,      null for an item that is no check item
         "keyOnly": true | false,             true for a key with no menu item
         "ai":      true | false,             false for a key alone and for every item withheld from axKit Tools (CommandPalette.NeverForAxKitTools, WF-2.3)
-        "now":     <the chord that would run it if pressed now; "" when none would> }
+        "now":     <the chord that would run it if pressed now; "" when none would>,
+        "text":    "path" | "name" | "free",  the text the command's field takes (AxKit.Core/TextTaken); left out for none
+        "withheld": <why axKit Tools may not run it, a member of AxKit.Core/WithheldReason with its first letter small,
+                     "setting", "keyAlone"; left out for a row they may run>,
+        "keyKind": "moves" | "reads" | "acts" what a key alone does (AxKit.Core/KeyKind); left out for a menu row }
 ```
+
+The last three are the catalogue of `mcp.md` MC-7.0, each written only where it holds a word.
 
 axDown's window with a file open and the focus in the text gives, among its rows:
 
@@ -752,7 +758,7 @@ announces it ("Word wrap, checked"), or `{"error":"no menu item <label> in <menu
 { "format": "axkit-window-commands 1",
   "apps": [ { "app": <name>, "commands": [ <row>, ... ] }, ... ] }
 
-row = the row of 5.2 without "checked" and "now"
+row = the row of 5.2 without "checked" and "now"; "text", "withheld" and "keyKind" after "ai", each only where it holds a word
 ```
 
 The apps are in the order of their names without regard to case. An app's rows: the menu rows first, by their menus
@@ -1045,7 +1051,8 @@ lines; `Rule` holds the sentences of WF-8.3. `AxKit.Core.csproj` embeds `docs/ax
   gives it and returns the item; `KeyOf(ToolStripItem item)` reads it (`Keys.None` when none was given, and the
   item's `ShortcutKeys` when that is set); `MenuEntry` has the member `KeyData => CommandPalette.KeyOf(Item)`.
 - `AxKitForm.Item(text, action, key, mark)` (WP-B2): calls `CommandPalette.Keyed(item, key)` where it sets the
-  display string. `AxKitForm.AddKey(command)`: also keeps the command in a second list, `_keyOnly`. The Help menu's
+  display string. `AxKitForm.AddKey(kind, command)`: also keeps the command in a second list, `_keyOnly`, with its
+  kind (`AxKit.Core/KeyKind`, `mcp.md` MC-7.0, *The catalogue*). The Help menu's
   "Send a report" item and the Window menu's "Say the status" item (`WindowMenu`), which set their display strings
   by hand from a bundle key, are given that key with `Keyed`, as is each app's item under Apps and Access layers
   (`WindowMenu.NewWindowItem`, its launch key). The editor shell's four clipboard items

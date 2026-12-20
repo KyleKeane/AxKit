@@ -198,7 +198,7 @@ public sealed class ToolsWithheldTests
     {
         var act = CommandPalette.Marked(new System.Windows.Forms.ToolStripMenuItem("&Delete"), AxKit.Core.CommandMark.Act);
         var read = CommandPalette.Marked(new System.Windows.Forms.ToolStripMenuItem("Say the &status"), AxKit.Core.CommandMark.Read);
-        var withheld = CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new System.Windows.Forms.ToolStripMenuItem("Command &palette..."), AxKit.Core.CommandMark.Read));
+        var withheld = CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new System.Windows.Forms.ToolStripMenuItem("Command &palette..."), AxKit.Core.CommandMark.Read), AxKit.Core.WithheldReason.Palette);
         var unmarked = new System.Windows.Forms.ToolStripMenuItem("&Run it");
         static string? Gate(string? runner, System.Windows.Forms.ToolStripMenuItem item) =>
             AxKit.Core.Mcp.McpRun.SecondCommandRefusal(runner, CommandPalette.MarkOf(item), CommandPalette.ForAxKitTools(item));
@@ -220,6 +220,6 @@ public sealed class ToolsWithheldTests
         // Options with them: settings are the user's. A program's menu stands before them (AX-9.1); the window withholds
         // its settings submenus where it makes them (axChatCloud's MainForm.CreateClaudeCodeMenu).
         Assert.Contains("bar.Items.AddRange([session, actions, navigation, context]);", form, StringComparison.Ordinal);
-        Assert.Contains("bar.Items.AddRange([CommandPalette.NeverForAxKitTools(options), CommandPalette.NeverForAxKitTools(windowMenu), CommandPalette.NeverForAxKitTools(CreateAxKitMenu()), help]);", form, StringComparison.Ordinal);
+        Assert.Contains("bar.Items.AddRange([CommandPalette.NeverForAxKitTools(options, WithheldReason.Setting), CommandPalette.NeverForAxKitTools(windowMenu, WithheldReason.AcrossWindows), CommandPalette.NeverForAxKitTools(CreateAxKitMenu(), WithheldReason.AcrossWindows), help]);", form,StringComparison.Ordinal);
     }
 }

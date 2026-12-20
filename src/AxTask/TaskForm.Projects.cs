@@ -72,7 +72,7 @@ public sealed partial class TaskForm
         CommandPalette.RefreshedOnOpening(remove, () => FillProjectFolderItems(remove));
         // Filled once now too, so that the palette, which reads a menu with items, finds it a menu (AX-10.2).
         FillProjectFolderItems(remove);
-        return [CommandPalette.Marked(new ToolStripMenuItem("&Add a project folder...", null, (_, _) => AddProjectFolder()), CommandMark.Change), remove];
+        return [CommandPalette.TakingText(CommandPalette.Marked(new ToolStripMenuItem("&Add a project folder...", null, (_, _) => AddProjectFolder()), CommandMark.Change), TextTaken.Path), remove];
     }
 
     /// <summary>"1. Projects (D:\Projects)" for each folder, or one item that says there are none (AX-9.5).</summary>

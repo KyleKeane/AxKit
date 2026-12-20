@@ -195,6 +195,11 @@ and the pages it wrote are committed.
   for all apps. A step's command is found as the workflow pages find it. `-App` prints one app (its name or verb),
   `-Unreached` lists the commands no step reaches under their first menu; `-Check` prints no page and fails on an app
   without scripts or a `do` step its window's app does not have. It writes nothing and holds no number.
+- `tools/withheld.ps1 [-Reason <id>] [-App <app>]` prints the catalogue of `mcp.md` MC-7.0 from `window-commands.json`
+  and `src/AxKit.Core/WithheldReason.cs`: the rows a tool may run and those withheld, every withheld command under its
+  reason (the reason's words, the menus, the key and the apps, "every app" for a row all of them have), and by app the
+  keys with no menu item that act. `-Reason` prints one reason (`setting`, `keyAlone`), `-App` one app. It writes
+  nothing; the inventory is as fresh as the last `-Inventory write`.
 - `tools/cases.ps1` writes `cases.md` from `cases.json`, the table of how each unexpected situation is handled (SPEC
   AX-5.10). A change to how a situation is handled changes its row, then the script is run; the fields are described
   at the top of the script.

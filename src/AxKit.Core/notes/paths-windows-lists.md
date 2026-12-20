@@ -101,7 +101,14 @@
   same for a sensitive app, whose window's door decides at run time (mcp.md MC-4.6). `Write` gives
   the one line the automation channel answers `commands data` with (`WindowCommands`, its rows `ListedCommand`) and
   `Read` reads it back, null for any answer that is no listing (the palette's lines, an error, a JSON string). The
-  window side is `AxKit.Forms/AxKitForm.Commands.cs`.
+  window side is `AxKit.Forms/AxKitForm.Commands.cs`. The catalogue (mcp.md MC-7.0): a row's `Text` (the text its
+  field takes, `TextTaken`: path, name, free), `Withheld` (why axKit Tools may not run it, `WithheldReason`, empty
+  where `Ai` is true; a key alone is `KeyAlone`) and `KeyKind` (what a key alone does, `KeyKind`: moves, reads,
+  acts), written as `CommandCatalogue.Id` gives them and only where they hold a word.
+- `KeyKind`, `TextTaken`, `WithheldReason` and `CommandCatalogue` (mcp.md MC-7.0, *The catalogue*): closed lists, data
+  alone, which nothing decides by. `WithheldReason` holds the reasons the code gave on 2026-12-20, each member's
+  summary its words (`tools/withheld.ps1` prints them); a new reason is a member with its summary.
+  `CommandMarkTests` holds every withholding to a member and every member to a use.
 - `TextMatch` (AX-10.3): whether a name holds every word of a typed text, case and accents folded away (`Fold`,
   `Words`), and its `Rank` by the first word (the name starts with it, a word does, anywhere), null when a word is
   missing.

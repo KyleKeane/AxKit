@@ -76,7 +76,7 @@ public abstract class HotkeyForm : AxKitForm
         if (Dispatch.ByName(AppName) is { StoreEntry: false })
         {
             return CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Start with Windows (not in the Store's copy)", null, (_, _) =>
-                Announce($"The Store's copy has no sign-in start for {AppName}: the Store allows eight apps with startup tasks, and they are taken. Start {AppName} from any axKit window, Window menu, New window; it then keeps running until Quit", true)), CommandMark.Read));
+                Announce($"The Store's copy has no sign-in start for {AppName}: the Store allows eight apps with startup tasks, and they are taken. Start {AppName} from any axKit window, Window menu, New window; it then keeps running until Quit", true)), CommandMark.Read), WithheldReason.Setting);
         }
 
         return CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Start with Windows (Windows Settings)...", null, (_, _) =>
@@ -84,11 +84,11 @@ public abstract class HotkeyForm : AxKitForm
             Announce(SignInStart.OpenWindowsStartupSettings()
                 ? $"Windows Settings, Startup apps, is open: turn axKit {AppName} on or off there"
                 : "Windows Settings could not be opened. Settings, Apps, Startup is where axKit " + AppName + " is turned on or off", true);
-        }), CommandMark.Act));
+        }), CommandMark.Act), WithheldReason.Setting);
     }
 
     /// <summary>Options, Hotkey... (AS-4.2): the notice that takes the next key.</summary>
-    protected ToolStripMenuItem HotkeyItem() => CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Hotkey...", null, (_, _) => ShowHotkeyNotice()), CommandMark.Open)); // A setting: never through axKit Tools (mcp.md MC-7).
+    protected ToolStripMenuItem HotkeyItem() => CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Hotkey...", null, (_, _) => ShowHotkeyNotice()), CommandMark.Open), WithheldReason.Setting); // A setting: never through axKit Tools (mcp.md MC-7).
 
     /// <summary>
     /// Options, Hotkeys, for an app with more than one system-wide key of the user's (axTemplate's four,
@@ -102,14 +102,14 @@ public abstract class HotkeyForm : AxKitForm
         _hotkeysMenu = true;
         var menu = new ToolStripMenuItem("&Hotkeys");
         // A setting each: never through axKit Tools (mcp.md MC-7).
-        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem(mainName + "...", null, (_, _) => ShowHotkeyNotice()), CommandMark.Open)));
+        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem(mainName + "...", null, (_, _) => ShowHotkeyNotice()), CommandMark.Open), WithheldReason.Setting));
         var extras = ExtraHotkeys;
         for (var i = 0; i < extras.Count; i++)
         {
             var which = i;
             if (extras[i].Name is { } name)
             {
-                menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem(name + "...", null, (_, _) => ShowHotkeyNotice(which)), CommandMark.Open)));
+                menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem(name + "...", null, (_, _) => ShowHotkeyNotice(which)), CommandMark.Open), WithheldReason.Setting));
             }
         }
 
@@ -242,12 +242,12 @@ public abstract class HotkeyForm : AxKitForm
         // In the field alone: a list shown over the window, the door's question or an AI's request, keeps its own
         // arrows; otherwise the matches would move under it and the question could not be answered but with its first
         // row.
-        AddKey(new Command("Next match", next, () => SelectMatch(Matches.SelectedIndex + 1)) { When = InField, Mark = CommandMark.Read });
-        AddKey(new Command("Previous match", previous, () => SelectMatch(Matches.SelectedIndex - 1)) { When = InField, Mark = CommandMark.Read });
-        AddKey(new Command("Page down", BundleKeys.PageDown, () => SelectMatch(Math.Min(Matches.SelectedIndex + Matches.PageRows, MatchCount - 1))) { When = InField, Mark = CommandMark.Read });
-        AddKey(new Command("Page up", BundleKeys.PageUp, () => SelectMatch(Math.Max(Matches.SelectedIndex - Matches.PageRows, 0))) { When = InField, Mark = CommandMark.Read });
-        AddKey(new Command("First match", first, () => SelectMatch(0)) { When = InField, Mark = CommandMark.Read });
-        AddKey(new Command("Last match", last, () => SelectMatch(MatchCount - 1)) { When = InField, Mark = CommandMark.Read });
+        AddKey(KeyKind.Moves, new Command("Next match", next, () => SelectMatch(Matches.SelectedIndex + 1)) { When = InField, Mark = CommandMark.Read });
+        AddKey(KeyKind.Moves, new Command("Previous match", previous, () => SelectMatch(Matches.SelectedIndex - 1)) { When = InField, Mark = CommandMark.Read });
+        AddKey(KeyKind.Moves, new Command("Page down", BundleKeys.PageDown, () => SelectMatch(Math.Min(Matches.SelectedIndex + Matches.PageRows, MatchCount - 1))) { When = InField, Mark = CommandMark.Read });
+        AddKey(KeyKind.Moves, new Command("Page up", BundleKeys.PageUp, () => SelectMatch(Math.Max(Matches.SelectedIndex - Matches.PageRows, 0))) { When = InField, Mark = CommandMark.Read });
+        AddKey(KeyKind.Moves, new Command("First match", first, () => SelectMatch(0)) { When = InField, Mark = CommandMark.Read });
+        AddKey(KeyKind.Moves, new Command("Last match", last, () => SelectMatch(MatchCount - 1)) { When = InField, Mark = CommandMark.Read });
     }
 
     /// <summary>Whether the search field has the focus: the match keys act there alone.</summary>

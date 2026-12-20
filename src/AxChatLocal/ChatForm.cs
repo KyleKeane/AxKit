@@ -137,12 +137,12 @@ public sealed partial class ChatForm : ConversationForm
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Open a con&versation...", null, (_, _) => OpenConversation()), CommandMark.Open));
         session.DropDownItems.Add(Item("&Save conversation as text...", SaveConversation, BundleKeys.Save, CommandMark.Act)); // Writes a file: asked first for axKit Tools (mcp.md MC-7).
         // Never for axKit Tools, whatever the door: no undo.
-        session.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Forget the kept key", null, (_, _) => ForgetKey()), CommandMark.Change)));
+        session.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Forget the kept key", null, (_, _) => ForgetKey()), CommandMark.Change), WithheldReason.GoneForGood));
         session.DropDownItems.Add(new ToolStripSeparator());
         // The llama.cpp server axChatLocal starts itself (CH-10): starting it runs a program of the user's, an act.
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("S&tart the server", null, (_, _) => StartTheServer()), CommandMark.Act));
         // Ends a program and every model process it started: act, and never for axKit Tools, whatever the door.
-        session.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Sto&p the server", null, (_, _) => StopServer()), CommandMark.Act)));
+        session.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Sto&p the server", null, (_, _) => StopServer()), CommandMark.Act), WithheldReason.EndsAProgram));
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Mo&dels...", null, (_, _) => ShowModels()), CommandMark.Open));
         // CH-10.6: where the server listens and whether a firewall rule holds it, on demand, on the bundle's read in full key.
         Add(session, new Command("S&afety", AxChatLocalKeys.Safety, SaySafety) { Mark = CommandMark.Read });
@@ -219,10 +219,10 @@ public sealed partial class ChatForm : ConversationForm
         // field sends too, a key of its own (CommandMeaningsTests: one name, one chord across the apps); Escape in the field is the guard,
         // which only speaks (CH-4.5); in the conversation Escape goes back to the field and Enter quotes the line, the
         // conversation window's own.
-        AddKey(new Command("Send: Enter in the message field", AxChatLocalKeys.Enter, SendMessage) { When = () => Input.Focused, Mark = CommandMark.Act });
-        AddKey(new Command("The guard: Escape sends nothing", AxChatLocalKeys.Escape, Guard) { When = () => Input.Focused, Mark = CommandMark.Read });
+        AddKey(KeyKind.Acts, new Command("Send: Enter in the message field", AxChatLocalKeys.Enter, SendMessage) { When = () => Input.Focused, Mark = CommandMark.Act });
+        AddKey(KeyKind.Reads, new Command("The guard: Escape sends nothing", AxChatLocalKeys.Escape, Guard) { When = () => Input.Focused, Mark = CommandMark.Read });
         // CH-5.3: Delete in Open a conversation's list removes the kept conversation selected, after a question.
-        AddKey(new Command("Remove the kept conversation: Delete in Open a conversation's list", AxChatLocalKeys.RemoveKept, RemoveKept) { When = InKeptList, Mark = CommandMark.Act });
+        AddKey(KeyKind.Acts, new Command("Remove the kept conversation: Delete in Open a conversation's list", AxChatLocalKeys.RemoveKept, RemoveKept) { When = InKeptList, Mark = CommandMark.Act });
         Transcript.LineChosen += QuoteLine;
 
         UpdateStatus();

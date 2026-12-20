@@ -160,7 +160,7 @@ public sealed partial class TextEditorForm : AxKitForm
             file.DropDownItems.Add(Item("&Save", () => Save(), BundleKeys.Save, CommandMark.Act));
             // Ctrl+Enter, the bundle's main action (AX-8.10), is a second key of Save in the editors, axDown and axJSON
             // (the maintainer, 2026-11-26); the viewer has none, so there it plays the edge sound.
-            AddKey(new Command("Save", BundleKeys.MainAction, () => Save()) { Mark = CommandMark.Act });
+            AddKey(KeyKind.Acts, new Command("Save", BundleKeys.MainAction, () => Save()) { Mark = CommandMark.Act });
             Add(file, new Command("Save &as...", EditorKeys.SaveAs, () => SaveAs()) { Mark = CommandMark.Act });
             file.DropDownItems.Add(new ToolStripSeparator());
         }
@@ -187,7 +187,7 @@ public sealed partial class TextEditorForm : AxKitForm
         {
             Add(edit, _undo);
             Add(edit, _redo);
-            AddKey(_redo with { Key = EditorKeys.RedoAlso });
+            AddKey(KeyKind.Acts, _redo with { Key = EditorKeys.RedoAlso });
             if (_app.Commands.Count > 0)
             {
                 // The app's own commands on the whole text (AJ-2.3), after the control's own.
@@ -252,11 +252,11 @@ public sealed partial class TextEditorForm : AxKitForm
         }
 
         var navigate = new ToolStripMenuItem();
-        Add(navigate, new Command("&Find...", BundleKeys.Find, ShowFindInEditor) { Mark = CommandMark.Read });
+        Add(navigate, new Command("&Find...", BundleKeys.Find, ShowFindInEditor) { Mark = CommandMark.Read, Text = TextTaken.Free });
         Add(navigate, new Command("Find &next", BundleKeys.FindNext, () => FindInEditor(1)) { Mark = CommandMark.Read });
         Add(navigate, new Command("Find pre&vious", BundleKeys.FindPrevious, () => FindInEditor(-1)) { Mark = CommandMark.Read });
-        Add(navigate, new Command("Find fi&rst...", Keys.None, ShowFindFirstInEditor) { Mark = CommandMark.Read });
-        Add(navigate, new Command("&Go to line...", EditorKeys.GoToLine, ShowGoToLine) { Mark = CommandMark.Read });
+        Add(navigate, new Command("Find fi&rst...", Keys.None, ShowFindFirstInEditor) { Mark = CommandMark.Read, Text = TextTaken.Free });
+        Add(navigate, new Command("&Go to line...", EditorKeys.GoToLine, ShowGoToLine) { Mark = CommandMark.Read, Text = TextTaken.Free });
         navigate.DropDownItems.Add(new ToolStripSeparator());
         // One item per kind under Next and under Previous, from the key pairs of the app's table (AD-D7, AX-7.2).
         var next = new ToolStripMenuItem("Ne&xt");
@@ -274,7 +274,7 @@ public sealed partial class TextEditorForm : AxKitForm
             {
                 if (also != Keys.None)
                 {
-                    AddKey(command with { Key = also, When = () => StructuredDocument });
+                    AddKey(KeyKind.Moves, command with { Key = also, When = () => StructuredDocument });
                     _structureTextKeys.Add(also);
                 }
             }
@@ -320,7 +320,7 @@ public sealed partial class TextEditorForm : AxKitForm
         var panes = _app.ReadOnly && _app.Details is not null ? "Between the text and the details" : "Between the text and the field under it";
         foreach (var key in new[] { BundleKeys.NextControl, BundleKeys.PreviousControl, BundleKeys.NextControlAlso })
         {
-            AddKey(new Command(panes, key, SwitchPane) { Mark = CommandMark.Open });
+            AddKey(KeyKind.Moves, new Command(panes, key, SwitchPane) { Mark = CommandMark.Open });
         }
 
         if (_app.ReadOnly)
@@ -438,7 +438,7 @@ public sealed partial class TextEditorForm : AxKitForm
 
                 _editor.Paste();
                 SayPasteAfter(_editor);
-            }) { ShortcutKeyDisplayString = "Ctrl+V" }, CommandMark.Act)));
+            }) { ShortcutKeyDisplayString = "Ctrl+V" }, CommandMark.Act), WithheldReason.Clipboard));
         }
 
         // Change, as every list's Select all (docs/axKit/command-exceptions.json: one name, one mark).

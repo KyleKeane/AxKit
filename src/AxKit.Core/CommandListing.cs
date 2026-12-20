@@ -7,25 +7,32 @@ namespace AxKit.Core;
 /// One item of a window's menu bar as the window gives it to <see cref="CommandListing.Rows"/>: its plain label, its
 /// menus from the bar down joined by ", ", its key as a chord of <see cref="KeyChord"/> (empty for none, or for a key
 /// the item only shows as text), the key as the menu shows it, its mark (read, open, change, act), whether it is
-/// checked (null for an item that is no check item) and whether axKit Tools may see and run it.
+/// checked (null for an item that is no check item) and whether axKit Tools may see and run it; then the text it takes
+/// (<see cref="CommandCatalogue.Id(TextTaken)"/>, empty for none) and why it is withheld from axKit Tools
+/// (<see cref="CommandCatalogue.Id(WithheldReason)"/>, empty for an item they may run).
 /// </summary>
-public sealed record MenuCommand(string Label, string Menu, string Key, string KeyText, string Mark, bool? Checked, bool Ai);
+public sealed record MenuCommand(string Label, string Menu, string Key, string KeyText, string Mark, bool? Checked, bool Ai,
+    string Text = "", string Withheld = "");
 
 /// <summary>
 /// One command of a window's list that has a key, in the order the window registered it: its plain label, its key as a
 /// chord (empty for a key <see cref="KeyChord"/> has no name for), the key as a menu would show it, its mark, whether
-/// its key acts at this moment, and whether it is a key with no menu item.
+/// its key acts at this moment, and whether it is a key with no menu item; for such a key, what it does
+/// (<see cref="CommandCatalogue.Id(KeyKind)"/>), and the text the command takes.
 /// </summary>
-public sealed record KeyCommand(string Label, string Key, string KeyText, string Mark, bool Applies, bool KeyOnly);
+public sealed record KeyCommand(string Label, string Key, string KeyText, string Mark, bool Applies, bool KeyOnly, string Kind = "", string Text = "");
 
 /// <summary>
 /// One row of a window's commands as data (docs/axKit/user-workflows.md WF-2.3, section 5.2): <paramref name="Key"/>
 /// the command's chord, <paramref name="Also"/> its further chords, <paramref name="KeyOnly"/> true for a key with no
 /// menu item (its <paramref name="Menu"/> is empty then), and <paramref name="Now"/> the chord that would run the
-/// command if pressed at this moment, empty when none would.
+/// command if pressed at this moment, empty when none would. The catalogue of what the user can do (mcp.md MC-7.0,
+/// *The catalogue*): <paramref name="Text"/> the text the command takes, empty for none; <paramref name="Withheld"/> why
+/// axKit Tools may not run it, empty when <paramref name="Ai"/> is true; <paramref name="KeyKind"/> what a key with no
+/// menu item does, empty for a menu row.
 /// </summary>
 public sealed record ListedCommand(string Label, string Menu, string Key, IReadOnlyList<string> Also, string KeyText,
-    string Mark, bool? Checked, bool KeyOnly, bool Ai, string Now);
+    string Mark, bool? Checked, bool KeyOnly, bool Ai, string Now, string Text = "", string Withheld = "", string KeyKind = "");
 
 /// <summary>A window's commands as data: the app's name as <see cref="Dispatch.Apps"/> has it, the title of the notice the window shows (null for none) and the rows.</summary>
 public sealed record WindowCommands(string App, string? Notice, IReadOnlyList<ListedCommand> Commands);
@@ -43,7 +50,8 @@ public static class CommandListing
     private static readonly JsonSerializerOptions Compact = new() { WriteIndented = false, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     /// <summary>A row while it is put together: a <see cref="ListedCommand"/> without its <c>now</c>, whose further chords are added to as the keys with no menu item are read.</summary>
-    private sealed record Row(string Label, string Menu, string Key, List<string> Also, string KeyText, string Mark, bool? Checked, bool KeyOnly, bool Ai);
+    private sealed record Row(string Label, string Menu, string Key, List<string> Also, string KeyText, string Mark, bool? Checked, bool KeyOnly, bool Ai,
+        string Text, string Withheld, string KeyKind);
 
     /// <summary>
     /// The rows of a window (WF-2.3): one per entry of <paramref name="menus"/>, in menu order, then one per label of
@@ -62,7 +70,8 @@ public static class CommandListing
     /// </summary>
     public static IReadOnlyList<ListedCommand> Rows(IReadOnlyList<MenuCommand> menus, IReadOnlyList<KeyCommand> keys)
     {
-        var rows = menus.Select(menu => new Row(menu.Label, menu.Menu, menu.Key, [], menu.KeyText, menu.Mark, menu.Checked, KeyOnly: false, menu.Ai)).ToList();
+        var rows = menus.Select(menu => new Row(menu.Label, menu.Menu, menu.Key, [], menu.KeyText, menu.Mark, menu.Checked, KeyOnly: false, menu.Ai,
+            menu.Text, menu.Ai ? string.Empty : menu.Withheld, KeyKind: string.Empty)).ToList();
         var menuRows = rows.Count;
         foreach (var key in keys.Where(key => key.KeyOnly))
         {
@@ -85,12 +94,13 @@ public static class CommandListing
             else
             {
                 // A key with no menu item is never for axKit Tools: they list and run menu items alone.
-                rows.Add(new Row(key.Label, string.Empty, key.Key, [], key.KeyText, key.Mark, Checked: null, KeyOnly: true, Ai: false));
+                rows.Add(new Row(key.Label, string.Empty, key.Key, [], key.KeyText, key.Mark, Checked: null, KeyOnly: true, Ai: false,
+                    key.Text, CommandCatalogue.Id(WithheldReason.KeyAlone), key.Kind));
             }
         }
 
         return rows.Select(row => new ListedCommand(row.Label, row.Menu, row.Key, row.Also, row.KeyText, row.Mark, row.Checked, row.KeyOnly, row.Ai,
-            Chords(row).FirstOrDefault(chord => Acts(row, chord, keys)) ?? string.Empty)).ToList();
+            Chords(row).FirstOrDefault(chord => Acts(row, chord, keys)) ?? string.Empty, row.Text, row.Withheld, row.KeyKind)).ToList();
     }
 
     /// <summary>
@@ -109,7 +119,7 @@ public static class CommandListing
                 also.Add(JsonValue.Create(chord));
             }
 
-            rows.Add(new JsonObject
+            var one = new JsonObject
             {
                 ["label"] = row.Label,
                 ["menu"] = row.Menu,
@@ -121,7 +131,17 @@ public static class CommandListing
                 ["keyOnly"] = row.KeyOnly,
                 ["ai"] = row.Ai,
                 ["now"] = row.Now,
-            });
+            };
+            // The catalogue's three, each only where it says something, as the inventory writes them.
+            foreach (var (name, value) in new[] { ("text", row.Text), ("withheld", row.Withheld), ("keyKind", row.KeyKind) })
+            {
+                if (value.Length > 0)
+                {
+                    one[name] = value;
+                }
+            }
+
+            rows.Add(one);
         }
 
         return new JsonObject { ["app"] = listing.App, ["notice"] = listing.Notice, ["commands"] = rows }.ToJsonString(Compact);
@@ -153,7 +173,8 @@ public static class CommandListing
                 }
 
                 rows.Add(new ListedCommand(label, Text(row, "menu"), Text(row, "key"), Texts(row, "also"), Text(row, "keyText"), Text(row, "mark"),
-                    Flag(row, "checked"), Flag(row, "keyOnly") == true, Flag(row, "ai") == true, Text(row, "now")));
+                    Flag(row, "checked"), Flag(row, "keyOnly") == true, Flag(row, "ai") == true, Text(row, "now"),
+                    Text(row, "text"), Text(row, "withheld"), Text(row, "keyKind")));
             }
 
             return new WindowCommands(app, JsonElements.GetString(root, "notice"), rows);

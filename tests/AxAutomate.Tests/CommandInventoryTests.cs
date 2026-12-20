@@ -472,6 +472,32 @@ public sealed class CommandInventoryTests
             Stale(KeyAlone("Between the text and the details", "ctrl+tab", "Ctrl+Tab", "ctrl+shift+tab")));
     }
 
+    /// <summary>
+    /// The catalogue's three fields (docs/axKit/mcp.md MC-7.0): the text a command takes, why it is withheld from axKit
+    /// Tools and what a key alone does, written on the row only where they hold a word, read back, and named when a live
+    /// window lists them differently.
+    /// </summary>
+    [Fact]
+    public void A_rows_text_reason_and_keys_kind_are_written_read_and_compared()
+    {
+        var find = Row("Find", "Navigation", "ctrl+f", "Ctrl+F", now: "ctrl+f") with { Text = "free" };
+        var paste = Row("Paste", "Actions", "ctrl+v", "Ctrl+V", "act", ai: false, now: "ctrl+v") with { Withheld = "clipboard" };
+        var between = KeyAlone("Between the text and the details", "ctrl+tab", "Ctrl+Tab", "ctrl+shift+tab", "f6") with { Withheld = "keyAlone", KeyKind = "moves" };
+        var apps = Inventory(new WindowCommands("axDown", null, [find, paste, between]));
+        var text = CommandInventory.Write(apps);
+        Assert.Contains("{\"label\": \"Find\", \"menu\": \"Navigation\", \"key\": \"ctrl+f\", \"also\": [], \"keyText\": \"Ctrl+F\", \"mark\": \"read\", \"keyOnly\": false, \"ai\": true, \"text\": \"free\"}", text, StringComparison.Ordinal);
+        Assert.Contains("\"ai\": false, \"withheld\": \"clipboard\"}", text, StringComparison.Ordinal);
+        Assert.Contains("\"keyOnly\": true, \"ai\": false, \"withheld\": \"keyAlone\", \"keyKind\": \"moves\"}", text, StringComparison.Ordinal);
+        Assert.Equal(text, CommandInventory.Write(CommandInventory.Read(text)));
+        var read = CommandInventory.Of(CommandInventory.Read(text), "axDown");
+        Assert.Equal(("free", "clipboard", "moves"), (read.Single(row => row.Label == "Find").Text, read.Single(row => row.Label == "Paste").Withheld, read.Single(row => row.KeyOnly).KeyKind));
+
+        string Stale(ListedCommand changed) => Assert.Single(CommandInventory.Stale(apps, new WindowCommands("axDown", null, [changed]), Temp, Profile));
+        Assert.Equal("axDown: Find, Navigation has text \"\"; the inventory has \"free\"", Stale(find with { Text = string.Empty }));
+        Assert.Equal("axDown: Paste, Actions has withheld \"setting\"; the inventory has \"clipboard\"", Stale(paste with { Withheld = "setting" }));
+        Assert.Equal("axDown: Between the text and the details has keyKind \"acts\"; the inventory has \"moves\"", Stale(between with { KeyKind = "acts" }));
+    }
+
     [Fact]
     public void A_name_resolves_among_an_apps_rows_and_in_some_app_for_an_unknown_app()
     {

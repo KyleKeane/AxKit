@@ -155,7 +155,7 @@ public sealed partial class PassForm : ItemForm
         // The shared keys (ItemKeys) are ItemForm's commands, registered after these by PlaceControls; the items here
         // for them only show them. A key in a second menu is an item showing it too: its command is the first menu's.
         // Enter on a locked window unlocks it, before Enter opens (ItemForm's, later on the list).
-        AddKey(new Command("Unlock", ItemKeys.Open, UnlockOrOpen) { When = () => _password is null && InNavigator(), Mark = CommandMark.Open });
+        AddKey(KeyKind.Acts, new Command("Unlock", ItemKeys.Open, UnlockOrOpen) { When = () => _password is null && InNavigator(), Mark = CommandMark.Open });
         var file = new ToolStripMenuItem("&Session");
         Add(file, new Command("&Open database...", AxPassKeys.OpenDatabase, ChooseDatabase) { When = NotRenaming, Mark = CommandMark.Open });
         file.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&New database...", null, (_, _) => NewDatabase()), CommandMark.Act));
@@ -173,8 +173,8 @@ public sealed partial class PassForm : ItemForm
         var actions = new ToolStripMenuItem("");
         // A change of the database asks first for axKit Tools, the entry named and never a secret shown: act, here
         // and for Rename and Change.
-        actions.DropDownItems.Add(Item("New &entry...", NewItem, ItemKeys.New, CommandMark.Act));
-        actions.DropDownItems.Add(Item("New &group...", NewList, ItemKeys.NewList, CommandMark.Act));
+        actions.DropDownItems.Add(CommandPalette.TakingText(Item("New &entry...", NewItem, ItemKeys.New, CommandMark.Act), TextTaken.Name));
+        actions.DropDownItems.Add(CommandPalette.TakingText(Item("New &group...", NewList, ItemKeys.NewList, CommandMark.Act), TextTaken.Name));
         actions.DropDownItems.Add(new ToolStripSeparator());
         // Undo starts the tool and changes the database (the undo of a new entry deletes it for good): act, so that a
         // run through axKit Tools asks first. It undoes the newest change, wherever it was: the question names no row, and
@@ -194,16 +194,16 @@ public sealed partial class PassForm : ItemForm
         _entryMenu.DropDownItems.Add(CommandPalette.ForOneRow(Item("&Open its fields", OpenSelected, ItemKeys.Open, CommandMark.Open)));
         // Never for axKit Tools, whatever the door (MC-4.1): a copy of a protected field puts it where any program
         // reads it.
-        CommandPalette.ForOneRow(CommandPalette.NeverForAxKitTools(Add(_entryMenu, new Command("Copy &user name", AxPassKeys.CopyUserName, CopyUserName) { When = NotRenaming, Mark = CommandMark.Act })));
-        CommandPalette.ForOneRow(CommandPalette.NeverForAxKitTools(Add(_entryMenu, new Command("Copy &password", AxPassKeys.CopyPassword, CopyPassword) { When = NotRenaming, Mark = CommandMark.Act })));
+        CommandPalette.ForOneRow(CommandPalette.NeverForAxKitTools(Add(_entryMenu, new Command("Copy &user name", AxPassKeys.CopyUserName, CopyUserName) { When = NotRenaming, Mark = CommandMark.Act }), WithheldReason.Secret));
+        CommandPalette.ForOneRow(CommandPalette.NeverForAxKitTools(Add(_entryMenu, new Command("Copy &password", AxPassKeys.CopyPassword, CopyPassword) { When = NotRenaming, Mark = CommandMark.Act }), WithheldReason.Secret));
         // Ctrl+Enter, the bundle's main action (AX-8.10), is a second key of Copy password, on an entry of an unlocked
         // database (the maintainer, 2026-11-26); anywhere else it plays the edge sound.
         // The condition only looks: it is asked whenever the keys are listed, for F1, the palette and the key test,
         // so it never asks SelectedEntry, which says "Select an entry first" aloud.
-        AddKey(new Command("Copy password", BundleKeys.MainAction, CopyPassword) { When = () => NotRenaming() && _password is not null && SelectedRow() is { Tag: PassNode { IsGroup: false } }, Mark = CommandMark.Act });
+        AddKey(KeyKind.Acts, new Command("Copy password", BundleKeys.MainAction, CopyPassword) { When = () => NotRenaming() && _password is not null && SelectedRow() is { Tag: PassNode { IsGroup: false } }, Mark = CommandMark.Act });
         // Never for axKit Tools: the entry's address goes to the browser, and the question names the entry, not the
         // address.
-        CommandPalette.ForOneRow(CommandPalette.NeverForAxKitTools(Add(_entryMenu, new Command("Open U&RL", AxPassKeys.OpenUrl, OpenEntryUrl) { When = NotRenaming, Mark = CommandMark.Act })));
+        CommandPalette.ForOneRow(CommandPalette.NeverForAxKitTools(Add(_entryMenu, new Command("Open U&RL", AxPassKeys.OpenUrl, OpenEntryUrl) { When = NotRenaming, Mark = CommandMark.Act }), WithheldReason.NotShownWhole));
         _entryMenu.DropDownItems.Add(CommandPalette.ForOneRow(Item("Read in &full", ReadAll, ItemKeys.ReadAll, CommandMark.Read)));
         _entryMenu.DropDownItems.Add(CommandPalette.ForOneRow(Item("Rena&me", RenameSelected, ItemKeys.Rename, CommandMark.Act)));
         // A move starts the tool and changes the database: act, as Undo.
@@ -215,8 +215,8 @@ public sealed partial class PassForm : ItemForm
 
         _fieldMenu.DropDownItems.Add(Item("&Change...", ChangeField, ItemKeys.Open, CommandMark.Act));
         _fieldMenu.DropDownItems.Add(Item("&Read in full", ReadAll, ItemKeys.ReadAll, CommandMark.Read));
-        _fieldMenu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("Copy &user name", CopyUserName, AxPassKeys.CopyUserName, CommandMark.Act)));
-        _fieldMenu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("Copy &password", CopyPassword, AxPassKeys.CopyPassword, CommandMark.Act)));
+        _fieldMenu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("Copy &user name", CopyUserName, AxPassKeys.CopyUserName, CommandMark.Act), WithheldReason.Secret));
+        _fieldMenu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("Copy &password", CopyPassword, AxPassKeys.CopyPassword, CommandMark.Act), WithheldReason.Secret));
 
         var lockAfter = new ToolStripMenuItem("&Lock after");
         ChoiceItems<int> lockChoices = null!;

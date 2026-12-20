@@ -79,25 +79,25 @@ public sealed partial class FileForm : ItemForm
         // (2026-12-20): the field is always there, and what is typed in it is the user's own. A tool's text is a path
         // (mcp.md MC-7.0), typed into the field and gone to as Enter goes (FillOwnFieldForRun).
         Add(navigation, new Command("&Go to folder", AxFileKeys.GoToFolder, GoToFolder) { Mark = CommandMark.Open, TakesPath = true });
-        AddKey(new Command("&Go to folder", AxFileKeys.GoToFolderAlso, GoToFolder) { Mark = CommandMark.Open });
+        AddKey(KeyKind.Moves, new Command("&Go to folder", AxFileKeys.GoToFolderAlso, GoToFolder) { Mark = CommandMark.Open });
         Add(navigation, new Command("&Up one level", AxFileKeys.Up, GoUp) { When = InNavigator, Mark = CommandMark.Open });
         // AF-3.9: the selected entries while any are selected in the folder list, else the entry in focus. Its item is
         // in Context, the entry's menu, which acts by the same rule. Its key is the bundle's mode key, which a list may
         // give a toggle of the row's own (AX-8.4a): it acts in the folder list alone, and elsewhere (the rename box,
         // the address field, a form) it stays the mode key; in Ctrl+B's list it takes the bookmark out.
-        AddKey(new Command("Add to or remove from Bookmarks", AxFileKeys.Bookmark, ToggleBookmark) { When = InNavigator, Mark = CommandMark.Change });
+        AddKey(KeyKind.Acts, new Command("Add to or remove from Bookmarks", AxFileKeys.Bookmark, ToggleBookmark) { When = InNavigator, Mark = CommandMark.Change });
 
         // The address field (AF-3.3): its keys, before the item window's, while it has the focus. Enter goes to the
         // folder typed and puts the focus in the list; Escape puts the folder's own path back and stays in the field;
         // the completion by level on Alt with the arrows (FileForm.Completion.cs); Ctrl+Space the bookmark of the place
         // the field names; Down and Up alone are the field's own.
-        AddKey(new Command("Go to the folder typed", AxFileKeys.Open, GoToAddress) { When = InAddress, Mark = CommandMark.Open });
-        AddKey(new Command("Put the folder's path back", AxFileKeys.Clear, PutPathBack) { When = InAddress, Mark = CommandMark.Read });
-        AddKey(new Command("Add to or remove from Bookmarks", AxFileKeys.Bookmark, ToggleAddressBookmark) { When = InAddress, Mark = CommandMark.Change });
-        AddKey(new Command("The next completion", AxFileKeys.PathNext, () => Do(() => CompleteAsync(1))) { When = InAddress, Mark = CommandMark.Read });
-        AddKey(new Command("The previous completion", AxFileKeys.PathPrevious, () => Do(() => CompleteAsync(-1))) { When = InAddress, Mark = CommandMark.Read });
-        AddKey(new Command("Into the completed folder", AxFileKeys.PathInto, IntoCompletedFolder) { When = InAddress, Mark = CommandMark.Read });
-        AddKey(new Command("Back a level", AxFileKeys.PathBack, BackALevel) { When = InAddress, Mark = CommandMark.Read });
+        AddKey(KeyKind.Acts, new Command("Go to the folder typed", AxFileKeys.Open, GoToAddress) { When = InAddress, Mark = CommandMark.Open });
+        AddKey(KeyKind.Moves, new Command("Put the folder's path back", AxFileKeys.Clear, PutPathBack) { When = InAddress, Mark = CommandMark.Read });
+        AddKey(KeyKind.Acts, new Command("Add to or remove from Bookmarks", AxFileKeys.Bookmark, ToggleAddressBookmark) { When = InAddress, Mark = CommandMark.Change });
+        AddKey(KeyKind.Moves, new Command("The next completion", AxFileKeys.PathNext, () => Do(() => CompleteAsync(1))) { When = InAddress, Mark = CommandMark.Read });
+        AddKey(KeyKind.Moves, new Command("The previous completion", AxFileKeys.PathPrevious, () => Do(() => CompleteAsync(-1))) { When = InAddress, Mark = CommandMark.Read });
+        AddKey(KeyKind.Moves, new Command("Into the completed folder", AxFileKeys.PathInto, IntoCompletedFolder) { When = InAddress, Mark = CommandMark.Read });
+        AddKey(KeyKind.Moves, new Command("Back a level", AxFileKeys.PathBack, BackALevel) { When = InAddress, Mark = CommandMark.Read });
         // What was typed and not gone to is dropped as the focus leaves the field, except for a notice over it (the
         // palette, F1): the text waits there until the focus comes back. The list taking the focus drops it in any case.
         AddressField.Enter += (_, _) => _addressUnderNotice = false;
@@ -131,7 +131,7 @@ public sealed partial class FileForm : ItemForm
         // Never for axKit Tools: what it pastes is the clipboard's list of files, cut or copied, which any program may
         // have set and which a question asked inside a tool's call cannot read (the clipboard's door), so no question
         // could show it.
-        CommandPalette.NeverForAxKitTools(Add(actions, new Command("&Paste", AxFileKeys.Paste, Paste) { When = InNavigator, Mark = CommandMark.Act }));
+        CommandPalette.NeverForAxKitTools(Add(actions, new Command("&Paste", AxFileKeys.Paste, Paste) { When = InNavigator, Mark = CommandMark.Act }), WithheldReason.Clipboard);
         actions.DropDownItems.Add(new ToolStripSeparator());
         // AF-1.3: the way to the other windows, on the folder shown. The base makes the submenu around its File
         // Explorer item, open as every window's File Explorer item (docs/axKit/command-exceptions.json); no key, as in
@@ -160,9 +160,9 @@ public sealed partial class FileForm : ItemForm
         // item window's pane keys; Right and Left (AF-D12) are its Into and Up a level (EntryRefused, UpLevel), and
         // Context from the keyboard (AF-4.6, AF-D13, AX-9.11) its Context keys, in the folder list. Find is the
         // list's, never the address field's, where the field's own keys are.
-        AddKey(new Command("Find", BundleKeys.Find, ShowFindNotice) { When = NotRenaming, Mark = CommandMark.Read });
-        AddKey(new Command("Find next", BundleKeys.FindNext, () => FindInList(1)) { When = NotRenaming, Mark = CommandMark.Read });
-        AddKey(new Command("Find previous", BundleKeys.FindPrevious, () => FindInList(-1)) { When = NotRenaming, Mark = CommandMark.Read });
+        AddKey(KeyKind.Moves, new Command("Find", BundleKeys.Find, ShowFindNotice) { When = NotRenaming, Mark = CommandMark.Read });
+        AddKey(KeyKind.Moves, new Command("Find next", BundleKeys.FindNext, () => FindInList(1)) { When = NotRenaming, Mark = CommandMark.Read });
+        AddKey(KeyKind.Moves, new Command("Find previous", BundleKeys.FindPrevious, () => FindInList(-1)) { When = NotRenaming, Mark = CommandMark.Read });
 
         // Options, as the other windows' (AX-6): the filter and the order (AF-3.8) first, which the item window puts
         // there as in every navigator, then every setting in the submenu for what it is about.
@@ -338,7 +338,7 @@ public sealed partial class FileForm : ItemForm
         CommandPalette.ForOneRow(Add(menu, new Command("Pr&eview", AxFileKeys.Preview, OpenInPreview) { When = InNavigator, Mark = CommandMark.Open }));
         // Ctrl+Enter, the bundle's main action (AX-8.10), is a second key of Preview in the folder list (the maintainer,
         // 2026-11-26); Play folder in axMedia keeps its item here without a key.
-        AddKey(new Command("Preview", BundleKeys.MainAction, OpenInPreview) { When = InNavigator, Mark = CommandMark.Open });
+        AddKey(KeyKind.Acts, new Command("Preview", BundleKeys.MainAction, OpenInPreview) { When = InNavigator, Mark = CommandMark.Open });
         CommandPalette.ForOneRow(Add(menu, new Command("Play folder in axMe&dia", Keys.None, PlayFolder) { When = InNavigator, Mark = CommandMark.Open }));
         // Act, the stricter of the two marks it had (open here, act in the Selection submenu it was in until
         // 2026-12-19): it starts axMedia on the targets, or hands them to the axMedia that runs.
@@ -357,7 +357,7 @@ public sealed partial class FileForm : ItemForm
         menu.DropDownItems.Add(new ToolStripSeparator());
         // AF-3.9: the targets made bookmarks, or taken out when all are (the bookmark key's own rule, ToggleBookmark). A
         // setting outside Options, withheld from axKit Tools as Options is.
-        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("Add to or remove from &Bookmarks", ToggleBookmark, AxFileKeys.Bookmark, CommandMark.Change)));
+        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("Add to or remove from &Bookmarks", ToggleBookmark, AxFileKeys.Bookmark, CommandMark.Change), WithheldReason.Setting));
         menu.DropDownItems.Add(new ToolStripSeparator());
         // "Copy paths" while entries are marked, as the Selection submenu named it (CopyPathName, as Context opens).
         // P is its letter, as "Copy paths" had it: H is Select to here's, in every item window.

@@ -86,10 +86,10 @@ public sealed partial class TextEditorForm
     private void AddViewerKeys()
     {
         // A plain letter: taken in the text only, so that the Go to line field still accepts it.
-        AddKey(new Command("Say the line", EditorKeys.LineNumber, SayLine) { When = () => _editor.Focused, Mark = CommandMark.Read });
+        AddKey(KeyKind.Reads, new Command("Say the line", EditorKeys.LineNumber, SayLine) { When = () => _editor.Focused, Mark = CommandMark.Read });
         // Act, as every copy to the clipboard is (docs/axKit/mcp.md MC-D7; CommandMarkTests), though a key alone is never offered to axKit Tools.
-        AddKey(new Command("Copy the detail's value", EditorKeys.CopyDetail, CopyDetail) { When = () => _details?.Focused == true, Mark = CommandMark.Act });
-        AddKey(new Command("Open the detail", EditorKeys.OpenDetail, OpenDetail) { When = () => _details?.Focused == true, Mark = CommandMark.Open });
+        AddKey(KeyKind.Acts, new Command("Copy the detail's value", EditorKeys.CopyDetail, CopyDetail) { When = () => _details?.Focused == true, Mark = CommandMark.Act });
+        AddKey(KeyKind.Acts, new Command("Open the detail", EditorKeys.OpenDetail, OpenDetail) { When = () => _details?.Focused == true, Mark = CommandMark.Open });
     }
 
     private void SayLine()

@@ -110,7 +110,7 @@ public sealed class CommandPaletteTests
     public void A_withheld_menu_withholds_everything_under_it_from_axKit_Tools_and_nothing_from_the_palette()
     {
         var (bar, session) = Bar();
-        var tools = CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("axKit &Tools"));
+        var tools = CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("axKit &Tools"), WithheldReason.ToolsDoor);
         var run = Item("axKit Tools can &control this app");
         tools.DropDownItems.Add(run);
         var save = Item("&Save");

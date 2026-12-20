@@ -693,11 +693,11 @@ public abstract partial class ItemForm : AxKitForm
         // A key the app has no use for (KeysWithoutUse) is no command of the window either. And a key the app gave
         // to a command of its own in the very place the shared command acts (the same condition: axFile's own
         // Enter, Delete and F2 with InNavigator) is the app's too (KeyTakenWhere).
-        void Shared(Command command)
+        void Shared(KeyKind kind, Command command)
         {
             if (!KeyTakenWhere(command.Key, command.When) && !KeysWithoutUse.Contains(command.Key))
             {
-                AddKey(command);
+                AddKey(kind, command);
             }
         }
 
@@ -705,24 +705,24 @@ public abstract partial class ItemForm : AxKitForm
         // navigator's rows otherwise. The text's three come first, so that they take the keys there.
         if (Pane == SecondPane.Text)
         {
-            Shared(new Command("Find in the text", BundleKeys.Find, () => ShowFind(TextPane)) { When = InText, Mark = CommandMark.Read });
-            Shared(new Command("Find next in the text", BundleKeys.FindNext, () => FindNext(TextPane, 1)) { When = InText, Mark = CommandMark.Read });
-            Shared(new Command("Find previous in the text", BundleKeys.FindPrevious, () => FindNext(TextPane, -1)) { When = InText, Mark = CommandMark.Read });
+            Shared(KeyKind.Moves, new Command("Find in the text", BundleKeys.Find, () => ShowFind(TextPane)) { When = InText, Mark = CommandMark.Read, Text = TextTaken.Free });
+            Shared(KeyKind.Moves, new Command("Find next in the text", BundleKeys.FindNext, () => FindNext(TextPane, 1)) { When = InText, Mark = CommandMark.Read });
+            Shared(KeyKind.Moves, new Command("Find previous in the text", BundleKeys.FindPrevious, () => FindNext(TextPane, -1)) { When = InText, Mark = CommandMark.Read });
         }
 
-        Shared(new Command("Find in the list", BundleKeys.Find, () => ShowFindInList(Navigator, NavigatorLabels)) { When = NotRenaming, Mark = CommandMark.Read });
-        Shared(new Command("Find next", BundleKeys.FindNext, () => FindInList(Navigator, NavigatorLabels, 1)) { When = NotRenaming, Mark = CommandMark.Read });
-        Shared(new Command("Find previous", BundleKeys.FindPrevious, () => FindInList(Navigator, NavigatorLabels, -1)) { When = NotRenaming, Mark = CommandMark.Read });
+        Shared(KeyKind.Moves, new Command("Find in the list", BundleKeys.Find, () => ShowFindInList(Navigator, NavigatorLabels)) { When = NotRenaming, Mark = CommandMark.Read, Text = TextTaken.Free });
+        Shared(KeyKind.Moves, new Command("Find next", BundleKeys.FindNext, () => FindInList(Navigator, NavigatorLabels, 1)) { When = NotRenaming, Mark = CommandMark.Read });
+        Shared(KeyKind.Moves, new Command("Find previous", BundleKeys.FindPrevious, () => FindInList(Navigator, NavigatorLabels, -1)) { When = NotRenaming, Mark = CommandMark.Read });
         // Act, as the item windows' Undo items are (mcp.md MC-7.0): an item window has no redo. A key alone, which no tool
         // reaches; a window's menu item for it states its own mark.
-        Shared(new Command("Undo", ItemKeys.Undo, Undo) { When = NotRenaming, Mark = CommandMark.Act });
+        Shared(KeyKind.Acts, new Command("Undo", ItemKeys.Undo, Undo) { When = NotRenaming, Mark = CommandMark.Act });
         // Not where the app gave F5 to a command of its own (axAutomate runs with it, AU-D8): its menu's Refresh is the command there.
         if (!KeyTaken(ItemKeys.Refresh))
         {
-            Shared(new Command("Refresh", ItemKeys.Refresh, () => Refresh(announce: true)) { When = NotRenaming, Mark = CommandMark.Read });
+            Shared(KeyKind.Reads, new Command("Refresh", ItemKeys.Refresh, () => Refresh(announce: true)) { When = NotRenaming, Mark = CommandMark.Read });
         }
-        Shared(new Command("New list", ItemKeys.NewList, NewList) { When = NotRenaming, Mark = CommandMark.Change });
-        Shared(new Command("Read in full", ItemKeys.ReadAll, ReadAll) { When = NotRenaming, Mark = CommandMark.Read });
+        Shared(KeyKind.Acts, new Command("New list", ItemKeys.NewList, NewList) { When = NotRenaming, Mark = CommandMark.Change });
+        Shared(KeyKind.Reads, new Command("Read in full", ItemKeys.ReadAll, ReadAll) { When = NotRenaming, Mark = CommandMark.Read });
 
         // The bundle's focus keys switch the panes from either one, as in every other window (AX-8.2); Tab and
         // Shift+Tab stay each pane's own below.
@@ -730,7 +730,7 @@ public abstract partial class ItemForm : AxKitForm
         // control, or go between the list and the field above it where the window has one (AddressName).
         foreach (var key in new[] { BundleKeys.NextControl, BundleKeys.PreviousControl, BundleKeys.NextControlAlso })
         {
-            Shared(Pane switch
+            Shared(KeyKind.Moves, Pane switch
             {
                 SecondPane.Fields => new Command("Switch between the navigator and the detail pane", key, () => (Navigator.Focused ? (Control)DetailPane : Navigator).Select()) { When = NotRenaming, Mark = CommandMark.Open },
                 SecondPane.Text => new Command("Switch between the list and the text", key, () => (Navigator.Focused ? (Control)TextPane : Navigator).Select()) { When = NotRenaming, Mark = CommandMark.Open },
@@ -740,84 +740,84 @@ public abstract partial class ItemForm : AxKitForm
         }
 
         // The navigator's keys.
-        Shared(new Command("Into the list", ItemKeys.Into, Into) { When = InNavigator, Mark = CommandMark.Open });
-        Shared(new Command("Up a level", ItemKeys.Up, UpLevel) { When = InNavigator, Mark = CommandMark.Open });
-        Shared(new Command("Up a level", ItemKeys.UpAlso, UpLevel) { When = InNavigator, Mark = CommandMark.Open });
-        Shared(new Command("Previous section", ItemKeys.PreviousSection, () => JumpSection(-1)) { When = InNavigator, Mark = CommandMark.Open });
-        Shared(new Command("Next section", ItemKeys.NextSection, () => JumpSection(1)) { When = InNavigator, Mark = CommandMark.Open });
+        Shared(KeyKind.Moves, new Command("Into the list", ItemKeys.Into, Into) { When = InNavigator, Mark = CommandMark.Open });
+        Shared(KeyKind.Moves, new Command("Up a level", ItemKeys.Up, UpLevel) { When = InNavigator, Mark = CommandMark.Open });
+        Shared(KeyKind.Moves, new Command("Up a level", ItemKeys.UpAlso, UpLevel) { When = InNavigator, Mark = CommandMark.Open });
+        Shared(KeyKind.Moves, new Command("Previous section", ItemKeys.PreviousSection, () => JumpSection(-1)) { When = InNavigator, Mark = CommandMark.Open });
+        Shared(KeyKind.Moves, new Command("Next section", ItemKeys.NextSection, () => JumpSection(1)) { When = InNavigator, Mark = CommandMark.Open });
         // The moves and the section's edges, in the navigator and in a second pane that is a list (ItemForm.Order.cs).
         AddMoveKeys(Shared);
         // Enter opens the row's form where the app gives one (ItemForm.Form.cs), and does Enter's own work elsewhere.
-        Shared(new Command("Open", ItemKeys.Open, OpenFormOfSelected) { When = InNavigator, Mark = CommandMark.Open });
+        Shared(KeyKind.Acts, new Command("Open", ItemKeys.Open, OpenFormOfSelected) { When = InNavigator, Mark = CommandMark.Open });
         if (HasDetailPane)
         {
-            Shared(new Command("To the detail pane", ItemKeys.OtherPane, () => DetailPane.Select()) { When = InNavigator, Mark = CommandMark.Open });
-            Shared(new Command("To the detail pane", ItemKeys.OtherPaneBack, () => DetailPane.Select()) { When = InNavigator, Mark = CommandMark.Open });
+            Shared(KeyKind.Moves, new Command("To the detail pane", ItemKeys.OtherPane, () => DetailPane.Select()) { When = InNavigator, Mark = CommandMark.Open });
+            Shared(KeyKind.Moves, new Command("To the detail pane", ItemKeys.OtherPaneBack, () => DetailPane.Select()) { When = InNavigator, Mark = CommandMark.Open });
         }
         else if (Pane == SecondPane.Text)
         {
             // The text pane's keys: Tab and Shift+Tab go to it and back, and Escape comes back from it.
-            Shared(new Command("To the text", ItemKeys.OtherPane, () => TextPane.Select()) { When = InNavigator, Mark = CommandMark.Open });
-            Shared(new Command("To the text", ItemKeys.OtherPaneBack, () => TextPane.Select()) { When = InNavigator, Mark = CommandMark.Open });
-            Shared(new Command("To the list", ItemKeys.OtherPane, () => Navigator.Select()) { When = InText, Mark = CommandMark.Open });
-            Shared(new Command("To the list", ItemKeys.OtherPaneBack, () => Navigator.Select()) { When = InText, Mark = CommandMark.Open });
-            Shared(new Command("To the list", ItemKeys.Back, () => Navigator.Select()) { When = InText, Mark = CommandMark.Open });
+            Shared(KeyKind.Moves, new Command("To the text", ItemKeys.OtherPane, () => TextPane.Select()) { When = InNavigator, Mark = CommandMark.Open });
+            Shared(KeyKind.Moves, new Command("To the text", ItemKeys.OtherPaneBack, () => TextPane.Select()) { When = InNavigator, Mark = CommandMark.Open });
+            Shared(KeyKind.Moves, new Command("To the list", ItemKeys.OtherPane, () => Navigator.Select()) { When = InText, Mark = CommandMark.Open });
+            Shared(KeyKind.Moves, new Command("To the list", ItemKeys.OtherPaneBack, () => Navigator.Select()) { When = InText, Mark = CommandMark.Open });
+            Shared(KeyKind.Moves, new Command("To the list", ItemKeys.Back, () => Navigator.Select()) { When = InText, Mark = CommandMark.Open });
         }
         else if (AddressName is not null)
         {
             // The field above the list: Tab and Shift+Tab go to it and back, the field taking the focus with its text
             // selected. What Enter, Escape and the field's other keys do is the app's, registered before these with
             // InAddress.
-            Shared(new Command("To the address field", ItemKeys.OtherPane, FocusAddress) { When = InNavigator, Mark = CommandMark.Open });
-            Shared(new Command("To the address field", ItemKeys.OtherPaneBack, FocusAddress) { When = InNavigator, Mark = CommandMark.Open });
-            Shared(new Command("To the list", ItemKeys.OtherPane, () => Navigator.Select()) { When = InAddress, Mark = CommandMark.Open });
-            Shared(new Command("To the list", ItemKeys.OtherPaneBack, () => Navigator.Select()) { When = InAddress, Mark = CommandMark.Open });
+            Shared(KeyKind.Moves, new Command("To the address field", ItemKeys.OtherPane, FocusAddress) { When = InNavigator, Mark = CommandMark.Open });
+            Shared(KeyKind.Moves, new Command("To the address field", ItemKeys.OtherPaneBack, FocusAddress) { When = InNavigator, Mark = CommandMark.Open });
+            Shared(KeyKind.Moves, new Command("To the list", ItemKeys.OtherPane, () => Navigator.Select()) { When = InAddress, Mark = CommandMark.Open });
+            Shared(KeyKind.Moves, new Command("To the list", ItemKeys.OtherPaneBack, () => Navigator.Select()) { When = InAddress, Mark = CommandMark.Open });
         }
 
         // AX-8.16: Space selects, in an app whose navigator has a selection; the edge sound in one that has none.
-        Shared(new Command("Select or deselect", SelectionKeys.Select, SelectRow) { When = InNavigator, Mark = CommandMark.Change });
+        Shared(KeyKind.Moves, new Command("Select or deselect", SelectionKeys.Select, SelectRow) { When = InNavigator, Mark = CommandMark.Change });
         if (HasSelection)
         {
-            Shared(new Command("Select to here", SelectionKeys.SelectTo, SelectToHere) { When = InNavigator, Mark = CommandMark.Change });
+            Shared(KeyKind.Moves, new Command("Select to here", SelectionKeys.SelectTo, SelectToHere) { When = InNavigator, Mark = CommandMark.Change });
             foreach (var move in Selection.MoveCommands(RowNoun, InNavigator, () => RefuseSelecting(null), SelectedNothingOn))
             {
-                Shared(move);
+                Shared(KeyKind.Moves, move);
             }
 
-            Shared(new Command("Select all", SelectionKeys.SelectAll, SelectAllRows) { When = InNavigator, Mark = CommandMark.Change });
-            Shared(new Command("Deselect all", SelectionKeys.SelectNone, SelectNoRows) { When = InNavigator, Mark = CommandMark.Change });
+            Shared(KeyKind.Moves, new Command("Select all", SelectionKeys.SelectAll, SelectAllRows) { When = InNavigator, Mark = CommandMark.Change });
+            Shared(KeyKind.Moves, new Command("Deselect all", SelectionKeys.SelectNone, SelectNoRows) { When = InNavigator, Mark = CommandMark.Change });
             // Escape gives up a selection before anything else in the navigator; with none, the key is left alone.
-            Shared(new Command("Deselect all", SelectionKeys.Clear, SelectNoRows) { When = () => InNavigator() && Selection.Count > 0, Mark = CommandMark.Change });
+            Shared(KeyKind.Moves, new Command("Deselect all", SelectionKeys.Clear, SelectNoRows) { When = () => InNavigator() && Selection.Count > 0, Mark = CommandMark.Change });
         }
 
         // Ctrl+Delete gives up a filter (ItemForm.Arrange.cs).
         AddArrangeKeys(Shared);
 
-        Shared(new Command("New item", ItemKeys.New, NewItem) { When = InNavigator, Mark = CommandMark.Change });
-        Shared(new Command("Rename", ItemKeys.Rename, RenameSelected) { When = InNavigator, Mark = CommandMark.Change });
-        Shared(new Command("Delete", ItemKeys.Delete, () => WithRow(DeleteRow)) { When = InNavigator, Mark = CommandMark.Act });
-        Shared(new Command("The Context menu", ItemKeys.ItemMenu, OpenPaneMenu) { When = InNavigator, Mark = CommandMark.Open });
-        Shared(new Command("The Context menu", ItemKeys.ItemMenuAlso, OpenPaneMenu) { When = InNavigator, Mark = CommandMark.Open });
+        Shared(KeyKind.Acts, new Command("New item", ItemKeys.New, NewItem) { When = InNavigator, Mark = CommandMark.Change });
+        Shared(KeyKind.Acts, new Command("Rename", ItemKeys.Rename, RenameSelected) { When = InNavigator, Mark = CommandMark.Change });
+        Shared(KeyKind.Acts, new Command("Delete", ItemKeys.Delete, () => WithRow(DeleteRow)) { When = InNavigator, Mark = CommandMark.Act });
+        Shared(KeyKind.Moves, new Command("The Context menu", ItemKeys.ItemMenu, OpenPaneMenu) { When = InNavigator, Mark = CommandMark.Open });
+        Shared(KeyKind.Moves, new Command("The Context menu", ItemKeys.ItemMenuAlso, OpenPaneMenu) { When = InNavigator, Mark = CommandMark.Open });
         if (!HasDetailPane)
         {
             return;
         }
 
         // The detail pane's keys.
-        Shared(new Command("Change the field", ItemKeys.Open, OpenFormAtField) { When = InDetail, Mark = CommandMark.Change });
-        Shared(new Command("To the navigator", ItemKeys.OtherPane, () => Navigator.Select()) { When = InDetail, Mark = CommandMark.Open });
-        Shared(new Command("To the navigator", ItemKeys.OtherPaneBack, () => Navigator.Select()) { When = InDetail, Mark = CommandMark.Open });
-        Shared(new Command("To the navigator", ItemKeys.Back, () => Navigator.Select()) { When = InDetail, Mark = CommandMark.Open });
-        Shared(new Command("Check the field", ItemKeys.Check, CheckField) { When = InDetail, Mark = CommandMark.Change });
+        Shared(KeyKind.Acts, new Command("Change the field", ItemKeys.Open, OpenFormAtField) { When = InDetail, Mark = CommandMark.Change });
+        Shared(KeyKind.Moves, new Command("To the navigator", ItemKeys.OtherPane, () => Navigator.Select()) { When = InDetail, Mark = CommandMark.Open });
+        Shared(KeyKind.Moves, new Command("To the navigator", ItemKeys.OtherPaneBack, () => Navigator.Select()) { When = InDetail, Mark = CommandMark.Open });
+        Shared(KeyKind.Moves, new Command("To the navigator", ItemKeys.Back, () => Navigator.Select()) { When = InDetail, Mark = CommandMark.Open });
+        Shared(KeyKind.Acts, new Command("Check the field", ItemKeys.Check, CheckField) { When = InDetail, Mark = CommandMark.Change });
         // Ctrl+N, F2 and Delete have no command in the detail pane (ProcessCmdKey): which fields an item has is not
         // changed there.
 
         // Right and Left change the field in focus (IA-5.6, AX-8.10 rule 4): a choice's next and previous value, a
         // check checked and unchecked; the edge sound on every other field, never the list box's own move.
-        Shared(new Command("The next value of the field", ItemKeys.Into, () => StepField(1)) { When = InDetail, Mark = CommandMark.Change });
-        Shared(new Command("The previous value of the field", ItemKeys.Up, () => StepField(-1)) { When = InDetail, Mark = CommandMark.Change });
-        Shared(new Command("The field's menu", ItemKeys.ItemMenu, OpenPaneMenu) { When = InDetail, Mark = CommandMark.Open });
-        Shared(new Command("The field's menu", ItemKeys.ItemMenuAlso, OpenPaneMenu) { When = InDetail, Mark = CommandMark.Open });
+        Shared(KeyKind.Acts, new Command("The next value of the field", ItemKeys.Into, () => StepField(1)) { When = InDetail, Mark = CommandMark.Change });
+        Shared(KeyKind.Acts, new Command("The previous value of the field", ItemKeys.Up, () => StepField(-1)) { When = InDetail, Mark = CommandMark.Change });
+        Shared(KeyKind.Moves, new Command("The field's menu", ItemKeys.ItemMenu, OpenPaneMenu) { When = InDetail, Mark = CommandMark.Open });
+        Shared(KeyKind.Moves, new Command("The field's menu", ItemKeys.ItemMenuAlso, OpenPaneMenu) { When = InDetail, Mark = CommandMark.Open });
     }
 
     /// <summary>A navigator command on the selected row; refused without one (<see cref="RefuseNoRow"/>: "Nothing selected", or the one line of an empty level, <see cref="EmptyLine"/>).</summary>

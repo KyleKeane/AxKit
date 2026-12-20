@@ -26,6 +26,17 @@ public sealed record Command(string Label, Keys Key, Action Run)
     public bool TakesPath { get; init; }
 
     /// <summary>
+    /// The text the command takes (<see cref="TextTaken"/>): what its click opens a field for, which a run through axKit Tools
+    /// may fill (docs/axKit/mcp.md MC-7.9). Data alone, for the command inventory (MC-7.0, *The catalogue*); a command that
+    /// <see cref="TakesPath"/> takes a path whatever this says. Written by hand where the command is made: no test holds
+    /// it to the commands whose run opens a field yet (the second reader's finding of 2026-12-20, on the catalogue's item).
+    /// </summary>
+    public TextTaken Text { get; init; }
+
+    /// <summary>The text the command takes as the inventory has it: a path for a command that <see cref="TakesPath"/>, else <see cref="Text"/>.</summary>
+    public TextTaken Takes => TakesPath ? TextTaken.Path : Text;
+
+    /// <summary>
     /// What the command carries when it runs, for the question a run through axKit Tools asks (docs/axKit/mcp.md MC-7.3a): the
     /// exact text a field sends ("an empty line" for none), the key sent, a tool with its arguments, in words and raw
     /// beside them (<see cref="AxKit.Core.Mcp.RunPayload"/>, made by <c>McpRun</c>'s payload words); read at the

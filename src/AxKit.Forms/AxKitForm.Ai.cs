@@ -30,16 +30,16 @@ public abstract partial class AxKitForm
     {
         var menu = new ToolStripMenuItem("&Claude");
         // The switch and the folders Claude reads are never offered to axKit Tools (docs/axKit/app-kit.md AK-2.6, exception 3).
-        var on = CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("&Use Claude in axKit", null, (_, _) => _ai.ToggleAiHelp()));
+        var on = CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("&Use Claude in axKit", null, (_, _) => _ai.ToggleAiHelp()), WithheldReason.AiHelp);
         menu.DropDownItems.Add(on);
         menu.DropDownItems.Add(new ToolStripSeparator());
         menu.DropDownItems.Add(Item(AskAboutThisWindowLabel, AskAboutThisWindow, BundleKeys.AskClaude, CommandMark.Act));
         menu.DropDownItems.Add(new ToolStripSeparator());
-        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("&Folders Claude may read...", null, (_, _) => ShowAiFolders())));
+        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("&Folders Claude may read...", null, (_, _) => ShowAiFolders()), WithheldReason.AiHelp));
         menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Claude's &working folder", null, (_, _) => OpenAiWorkingFolder()), CommandMark.Open));
         // AH-1.1b: the two run-deciding settings, chosen here; never offered to axKit Tools, as the folders are not.
-        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("&Choose Claude's working folder...", null, (_, _) => _ai.ChooseWorkingFolder())));
-        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("Choose Claude Code's &program...", null, (_, _) => _ai.ChooseClaudeProgram())));
+        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("&Choose Claude's working folder...", null, (_, _) => _ai.ChooseWorkingFolder()), WithheldReason.AiHelp));
+        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("Choose Claude Code's &program...", null, (_, _) => _ai.ChooseClaudeProgram()), WithheldReason.AiHelp));
         CommandPalette.RefreshedOnOpening(menu, () => on.Checked = AiSettings.Load(AiSettings.DefaultPath, out _).Enabled);
         return menu;
     }

@@ -56,13 +56,13 @@ public sealed class ClipForm : HotkeyForm
         var actions = new ToolStripMenuItem();
         // Never for axKit Tools, whatever the door: the clearing and a removal have no undo. The door's own question
         // offers the clearing to the user (HoldingAtDoor).
-        CommandPalette.NeverForAxKitTools(Add(actions, new Command("C&lear history...", AxClipKeys.ClearHistory, ClearHistory) { Mark = CommandMark.Act }));
+        CommandPalette.NeverForAxKitTools(Add(actions, new Command("C&lear history...", AxClipKeys.ClearHistory, ClearHistory) { Mark = CommandMark.Act }), WithheldReason.GoneForGood);
         var context = new ToolStripMenuItem();
         Add(context, new Command("&Paste", AxClipKeys.Paste, Paste) { Mark = CommandMark.Act, Payload = PastePayload });
         Add(context, new Command("&Copy without pasting", AxClipKeys.CopyOnly, CopyOnly) { Mark = CommandMark.Act });
         Add(context, new Command("&Read in full", AxClipKeys.ReadInFull, ReadInFull) { Mark = CommandMark.Read });
         // Act, as Remove is in every window (docs/axKit/command-language.md CL-7.3): the clip is gone for good, no Ctrl+Z.
-        CommandPalette.NeverForAxKitTools(Add(context, new Command("Re&move", AxClipKeys.Remove, RemoveSelected) { Mark = CommandMark.Act }));
+        CommandPalette.NeverForAxKitTools(Add(context, new Command("Re&move", AxClipKeys.Remove, RemoveSelected) { Mark = CommandMark.Act }), WithheldReason.GoneForGood);
 
         var options = new ToolStripMenuItem();
         options.DropDownItems.Add(HotkeyItem());

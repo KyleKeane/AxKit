@@ -81,9 +81,9 @@ public sealed partial class MediaForm : ItemForm
         Add(play, new Command($"&Back {_settings.SeekSeconds} seconds", AxMediaKeys.Back, () => Seek(-_settings.SeekSeconds)) { Mark = CommandMark.Open });
         play.DropDownItems.Add(new ToolStripSeparator());
         // The speed is a kept setting (_settings.Speed): never for axKit Tools, as every setting (mcp.md MC-7.0).
-        CommandPalette.NeverForAxKitTools(Add(play, new Command("Fa&ster", AxMediaKeys.Faster, () => ChangeSpeed(MediaFiles.Faster(_settings.Speed))) { Mark = CommandMark.Change }));
-        CommandPalette.NeverForAxKitTools(Add(play, new Command("S&lower", AxMediaKeys.Slower, () => ChangeSpeed(MediaFiles.Slower(_settings.Speed))) { Mark = CommandMark.Change }));
-        play.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("N&ormal speed", null, (_, _) => ChangeSpeed(1)), CommandMark.Change)));
+        CommandPalette.NeverForAxKitTools(Add(play, new Command("Fa&ster", AxMediaKeys.Faster, () => ChangeSpeed(MediaFiles.Faster(_settings.Speed))) { Mark = CommandMark.Change }), WithheldReason.Setting);
+        CommandPalette.NeverForAxKitTools(Add(play, new Command("S&lower", AxMediaKeys.Slower, () => ChangeSpeed(MediaFiles.Slower(_settings.Speed))) { Mark = CommandMark.Change }), WithheldReason.Setting);
+        play.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("N&ormal speed", null, (_, _) => ChangeSpeed(1)), CommandMark.Change), WithheldReason.Setting));
         play.DropDownItems.Add(new ToolStripSeparator());
         Add(play, new Command("&What is playing", AxMediaKeys.WhatIsPlaying, SayWhatIsPlaying) { Mark = CommandMark.Read });
         play.DropDownItems.Add(new ToolStripSeparator());
@@ -95,7 +95,7 @@ public sealed partial class MediaForm : ItemForm
         var navigation = new ToolStripMenuItem();
         Add(navigation, new Command("&Next file", AxMediaKeys.NextFile, () => MoveInQueue(1)) { Mark = CommandMark.Open });
         Add(navigation, new Command("Pre&vious file", AxMediaKeys.PreviousFile, () => MoveInQueue(-1)) { Mark = CommandMark.Open });
-        Add(navigation, new Command("&Go to time...", AxMediaKeys.GoToTime, GoToTime) { Mark = CommandMark.Open });
+        Add(navigation, new Command("&Go to time...", AxMediaKeys.GoToTime, GoToTime) { Mark = CommandMark.Open, Text = TextTaken.Free });
 
         // Context (AX-9.11): what acts on the file you are on in the queue. Enter, Delete and the selection keys are
         // the navigator's (the item window's commands, which act in the list only); Remove takes the selected files

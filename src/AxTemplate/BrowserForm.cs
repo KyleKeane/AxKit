@@ -94,8 +94,8 @@ public sealed class BrowserForm : ItemForm
         session.DropDownItems.Add(CreateExitItem());
 
         var actions = new ToolStripMenuItem("");
-        actions.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("&New template...", NewItem, ItemKeys.New, CommandMark.Change)));
-        actions.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("&Undo", Undo, ItemKeys.Undo, CommandMark.Change)));
+        actions.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("&New template...", NewItem, ItemKeys.New, CommandMark.Change), WithheldReason.Template));
+        actions.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("&Undo", Undo, ItemKeys.Undo, CommandMark.Change), WithheldReason.Template));
         actions.DropDownItems.Add(new ToolStripSeparator());
         actions.DropDownItems.Add(Item("Select &all", SelectAllRows, SelectionKeys.SelectAll, CommandMark.Change));
         actions.DropDownItems.Add(Item("&Deselect all", SelectNoRows, SelectionKeys.SelectNone, CommandMark.Change));
@@ -106,17 +106,17 @@ public sealed class BrowserForm : ItemForm
         _templateMenu.DropDownItems.Add(CommandPalette.ForOneRow(Item("&Open its form", OpenFormOfSelected, ItemKeys.Open, CommandMark.Open)));
         // Act, as every copy is: it writes the user's clipboard (docs/axKit/mcp.md MC-D7; CommandMarkTests). And never
         // for axKit Tools, as the other commands on a template (TP-D7): a tool has no use for the user's clipboard.
-        CommandPalette.ForOneRow(CommandPalette.NeverForAxKitTools(Add(_templateMenu, new Command("&Copy its text", BundleKeys.MainAction, CopySelected) { When = NotRenaming, Mark = CommandMark.Act })));
+        CommandPalette.ForOneRow(CommandPalette.NeverForAxKitTools(Add(_templateMenu, new Command("&Copy its text", BundleKeys.MainAction, CopySelected) { When = NotRenaming, Mark = CommandMark.Act }), WithheldReason.Template));
         CommandPalette.ForOneRow(Add(_templateMenu, new Command("Open its file in ax&JSON", AxTemplateKeys.OpenInJson, OpenInJson) { When = NotRenaming, Mark = CommandMark.Open }));
         _templateMenu.DropDownItems.Add(CommandPalette.ForOneRow(Item("Read in &full", ReadAll, ItemKeys.ReadAll, CommandMark.Read)));
         _templateMenu.DropDownItems.Add(new ToolStripSeparator());
-        _templateMenu.DropDownItems.Add(CommandPalette.ForOneRow(CommandPalette.NeverForAxKitTools(Item("&Rename", RenameSelected, ItemKeys.Rename, CommandMark.Change))));
-        _templateMenu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("Ar&chive", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Act)));
+        _templateMenu.DropDownItems.Add(CommandPalette.ForOneRow(CommandPalette.NeverForAxKitTools(Item("&Rename", RenameSelected, ItemKeys.Rename, CommandMark.Change), WithheldReason.Template)));
+        _templateMenu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("Ar&chive", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Act), WithheldReason.Template));
         _templateMenu.DropDownItems.Add(new ToolStripSeparator());
         _templateMenu.DropDownItems.Add(Item("Se&lect or deselect", SelectRow, SelectionKeys.Select, CommandMark.Change));
         _templateMenu.DropDownItems.Add(Item("Select to &here", SelectToHere, SelectionKeys.SelectTo, CommandMark.Change));
 
-        _fieldMenu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("&Change...", OpenFormAtField, ItemKeys.Open, CommandMark.Change)));
+        _fieldMenu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("&Change...", OpenFormAtField, ItemKeys.Open, CommandMark.Change), WithheldReason.Template));
         _fieldMenu.DropDownItems.Add(Item("&Read in full", ReadAll, ItemKeys.ReadAll, CommandMark.Read));
 
         var options = new ToolStripMenuItem("&Options");

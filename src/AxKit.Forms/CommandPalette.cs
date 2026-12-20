@@ -43,8 +43,11 @@ public static class CommandPalette
         /// <summary>What choosing it does beyond reading; null when nobody said, which axKit Tools take as act.</summary>
         public CommandMark? Mark { get; set; }
 
-        /// <summary>Never offered to axKit Tools, nor anything under it (AK-2.6, exception 3).</summary>
-        public bool Withheld { get; set; }
+        /// <summary>Why it is never offered to axKit Tools, nor anything under it (AK-2.6, exception 3); null for an item they may see.</summary>
+        public WithheldReason? Withheld { get; set; }
+
+        /// <summary>The text the item takes (<see cref="TakingText"/>).</summary>
+        public TextTaken Text { get; set; }
 
         /// <summary>No entry, nor anything under it: a list slow to fill, or the line that says a list is empty.</summary>
         public bool NoEntry { get; set; }
@@ -211,16 +214,54 @@ public static class CommandPalette
     /// <summary>Whether the item acts on the window's selection, which the question names (every item but those of <see cref="ActsOnNoSelection"/>).</summary>
     public static bool ActsOnSelection(ToolStripItem item) => InfoOf(item)?.NoTarget != true;
 
-    /// <summary>Withholds a menu or an item from axKit Tools, with everything under it (AK-2.6, exception 3: the switches of axKit Tools themselves). Returns the item.</summary>
-    public static ToolStripMenuItem NeverForAxKitTools(ToolStripMenuItem item)
+    /// <summary>
+    /// Withholds a menu or an item from axKit Tools, with everything under it (AK-2.6, exception 3: the switches of axKit
+    /// Tools themselves), for <paramref name="why"/>, one of the closed list of <see cref="WithheldReason"/>, which the
+    /// command inventory writes on the item's row and <c>tools\withheld.ps1</c> prints (mcp.md MC-7.0, *The catalogue*).
+    /// Returns the item.
+    /// </summary>
+    public static ToolStripMenuItem NeverForAxKitTools(ToolStripMenuItem item, WithheldReason why)
     {
-        Infos.GetOrCreateValue(item).Withheld = true;
+        Infos.GetOrCreateValue(item).Withheld = why;
         return item;
     }
 
     /// <summary>Whether a program may see and run the item through axKit Tools: neither it nor a menu over it is withheld.</summary>
-    public static bool ForAxKitTools(ToolStripMenuItem item) =>
-        InfoOf(item)?.Withheld != true && !Owners(item).Any(owner => InfoOf(owner)?.Withheld == true);
+    public static bool ForAxKitTools(ToolStripMenuItem item) => WithheldWhy(item) is null;
+
+    /// <summary>Why the item is withheld from axKit Tools: its own reason, else the nearest withheld menu's over it; null when neither it nor a menu over it is withheld.</summary>
+    public static WithheldReason? WithheldWhy(ToolStripMenuItem item)
+    {
+        if (InfoOf(item)?.Withheld is { } own)
+        {
+            return own;
+        }
+
+        var owners = Owners(item);
+        for (var i = owners.Count - 1; i >= 0; i--)
+        {
+            if (InfoOf(owners[i])?.Withheld is { } over)
+            {
+                return over;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Declares the text an item takes (<see cref="TextTaken"/>): what its click opens a field for, which a run through
+    /// axKit Tools may fill (mcp.md MC-7.9). Data alone, for the command inventory; a <see cref="Command"/> declares it with
+    /// its <c>Text</c>. Returns the item.
+    /// </summary>
+    public static ToolStripMenuItem TakingText(ToolStripMenuItem item, TextTaken text)
+    {
+        Infos.GetOrCreateValue(item).Text = text;
+        return item;
+    }
+
+    /// <summary>The text an item takes (<see cref="TakingText"/>); none for an item that declared nothing.</summary>
+    public static TextTaken TextOf(ToolStripItem item) => InfoOf(item)?.Text ?? TextTaken.None;
 
     /// <summary>
     /// Keeps an item, and everything under it, out of the entries (AX-10.2): a submenu whose items are made as it opens

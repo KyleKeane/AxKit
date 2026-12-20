@@ -599,6 +599,24 @@ when he works himself: every door below passes his own work unchanged, and the t
     apps) is not read there: it fails no check at the push, and `release.ps1` refuses while a window changed after its
     last recorded run (`tools/window-passes.ps1`), so the inventory is current, and the check has spoken, at the latest
     before a release.
+  - *The catalogue* (2026-12-20, the maintainer: what he can do and what axKit Tools can do kept in parity, catalogued
+    and held mechanically, and "very strategic and essential about any operation that is blocked" from the tools):
+    every command withheld from axKit Tools says why, from the closed list `AxKit.Core/WithheldReason` (the reasons the
+    code gave that day, each member's summary its words: a setting, a menu that reaches past the window, a switch of
+    axKit Tools, AI help, the palette, the reports, the agreements, a sensitive app, the clipboard, axTemplate's Put in
+    and templates, a secret, Claude Code's permissions, an approval, the user's decision, what a question cannot show
+    whole, what is gone for good, the end of a program, and a key with no menu item). `CommandPalette.NeverForAxKitTools`
+    takes the reason, and a withheld menu passes it to what is under it (`CommandPalette.WithheldWhy`). Every key with
+    no menu item states its kind, `AxKit.Core/KeyKind`: it moves (focus, selection, through a text, a list or a field),
+    reads (says something or the edge sound) or acts (changes or opens); `AxKitForm.AddKey` takes it first. A command
+    that opens a field for a text says of what kind, `AxKit.Core/TextTaken` (a path, a name, a free text; a command's
+    `Text`, or `CommandPalette.TakingText` for a menu item). All three are data alone: the gate, the doors and the
+    words said to a tool are as they were. Each row of the command inventory carries them (`text`, `withheld`,
+    `keyKind`, each only where it holds a word), and `tools/withheld.ps1` prints every withheld command by its reason
+    with its apps and menus, and by app the keys that act. `CommandMarkTests` holds it: a key with no menu item
+    without its kind fails, a key that acts with no menu command of its window that runs the same fails unless it
+    stands in `ActsWithoutCommand` with why, a withholding without a reason of the list fails, and so does a row of
+    the inventory a tool may not run without its reason or a key alone without its kind.
   - *The run*: `AxKit.Core/ToolScope`, three states, Outside, Unasked and Allowed, over the flow of the code
     (`AsyncLocal`): set in one place, `AxKitForm.InToolRun`, Unasked for every request of the pipe of axKit Tools
     (`McpChannel`, through `AsToolCall`, the reads included, so that a menu's opening handler that the

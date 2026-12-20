@@ -33,7 +33,7 @@ internal sealed partial class TerminalForm
         var userShellsAt = switchShell.DropDownItems.Count;
         // Never for axKit Tools, whatever the door (mcp.md MC-7.0, settings are the user's): each entry changes a kept
         // setting, the list of the user's shells, and removing the shell in use ends it.
-        var removeShell = CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("Remo&ve a shell"));
+        var removeShell = CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("Remo&ve a shell"), WithheldReason.Setting);
         // AT-1.2a: a shell Windows does not have is not offered; its installer is, from its maker, through winget.
         var installPwsh = CommandPalette.Marked(new ToolStripMenuItem("Install &PowerShell 7...", null, (_, _) => InstallShell(ProgramInstall.PowerShell7, ShellKind.PowerShell7)), CommandMark.Act);
         var installBash = CommandPalette.Marked(new ToolStripMenuItem("Install Git, for Git &Bash...", null, (_, _) => InstallShell(ProgramInstall.Git, ShellKind.GitBash)), CommandMark.Act);

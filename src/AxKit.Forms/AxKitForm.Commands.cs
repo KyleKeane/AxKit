@@ -41,7 +41,10 @@ public abstract partial class AxKitForm
                 entry.Item.CheckOnClick || entry.Checked ? entry.Checked : null,
                 // WF-2.3: the item's own answer, in every app alike; a sensitive app's door decides whether a tool
                 // reaches the window at all, never which of its items it may see.
-                CommandPalette.ForAxKitTools(entry.Item)));
+                CommandPalette.ForAxKitTools(entry.Item),
+                // The catalogue (mcp.md MC-7.0): the text it takes and why axKit Tools may not run it, as data.
+                CommandCatalogue.Id(CommandPalette.TextOf(entry.Item)),
+                CommandPalette.WithheldWhy(entry.Item) is { } why ? CommandCatalogue.Id(why) : string.Empty));
         }
 
         var keys = new List<KeyCommand>();
@@ -52,22 +55,27 @@ public abstract partial class AxKitForm
                 continue;
             }
 
+            var alone = _keyOnly.FirstOrDefault(known => ReferenceEquals(known.Command, command));
             keys.Add(new KeyCommand(
                 MenuText.Plain(command.Label),
                 BundleKeys.Chord(command.Key),
                 BundleKeys.Text(command.Key).TrimEnd('.'),
                 command.Mark.ToString().ToLowerInvariant(),
                 !NoticeOpen && (command.When?.Invoke() ?? true),
-                _keyOnly.Any(known => ReferenceEquals(known, command))));
+                alone.Command is not null,
+                alone.Command is not null ? CommandCatalogue.Id(alone.Kind) : string.Empty,
+                CommandCatalogue.Id(command.Takes)));
             if (command.Key == ContextMenuOfWindows)
             {
                 // AX-8.15: Ctrl+Period runs what Shift+F10 runs (ProcessCmdKey), so it is a further key of that command.
-                keys.Add(keys[^1] with { Key = BundleKeys.Chord(BundleKeys.ContextMenu), KeyText = BundleKeys.Text(BundleKeys.ContextMenu), KeyOnly = true });
+                // A key alone that opens a menu: it moves the focus, as its command's own key does.
+                keys.Add(keys[^1] with { Key = BundleKeys.Chord(BundleKeys.ContextMenu), KeyText = BundleKeys.Text(BundleKeys.ContextMenu), KeyOnly = true, Kind = keys[^1].Kind.Length > 0 ? keys[^1].Kind : CommandCatalogue.Id(KeyKind.Moves) });
             }
         }
 
         // AX-8.15: Ctrl+Slash, the base's further key of Ask about this window, which is no command of the list.
-        keys.Add(new KeyCommand(MenuText.Plain(AskAboutThisWindowLabel), BundleKeys.Chord(BundleKeys.AskClaudeAlso), BundleKeys.Text(BundleKeys.AskClaudeAlso), "act", !NoticeOpen, KeyOnly: true));
+        keys.Add(new KeyCommand(MenuText.Plain(AskAboutThisWindowLabel), BundleKeys.Chord(BundleKeys.AskClaudeAlso), BundleKeys.Text(BundleKeys.AskClaudeAlso), "act", !NoticeOpen, KeyOnly: true,
+            Kind: CommandCatalogue.Id(KeyKind.Acts)));
 
         var rows = CommandListing.Rows(menus, keys);
         if (KeyTestRunning)

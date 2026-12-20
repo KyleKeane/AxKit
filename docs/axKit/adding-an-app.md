@@ -97,7 +97,8 @@ the base's. The rest of this section is for a window of a new kind.
   `CreateShowInMenu` (AX-9.10), never one of its own.
 - `AxThingKeys`: the window's keys as constants with an `All` list; every key is a command of the window
   (docs/axKit/app-kit.md AK-2): `Add(menu, new Command(label, AxThingKeys.Key, run) { When, Mark })` makes the menu
-  item and handles the key, `AddKey` a key with no item; `ProcessWindowKey` only for what must come before them
+  item and handles the key, `AddKey(kind, ...)` a key with no item, with what the key does (`KeyKind`: it moves, reads
+  or acts; a key that acts has a menu command of the window that does the same, `CommandMarkTests`); `ProcessWindowKey` only for what must come before them
   (the base handles the text size keys, F1 and the notice's hold first). axCalc's `CalcForm` is the small example.
 - `HelpText`: the F1 text (bundle-wide keys first, then the app's) and the embedded guide.
 - The base sets `AccessibleRole = AccessibleRole.Window`: NVDA then speaks the window's title when it opens

@@ -103,7 +103,7 @@ public sealed class WindowMenu : ToolStripMenuItem
     {
         CommandPalette.Marked(item, OpenMark(verb));
         // Security rule SR-5: axkit_open never opens a sensitive app.
-        return Dispatch.Of(verb).Sensitive ? CommandPalette.NeverForAxKitTools(item) : item;
+        return Dispatch.Of(verb).Sensitive ? CommandPalette.NeverForAxKitTools(item, WithheldReason.SensitiveApp) : item;
     }
 
     private nint Current() => _owner.IsHandleCreated ? _owner.Handle : 0;

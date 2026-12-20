@@ -47,14 +47,14 @@ public abstract partial class ItemForm
     private bool InAList() => Navigator.Focused || (Pane == SecondPane.Fields && DetailPane.Focused);
 
     /// <summary>The keys of the moves and the section's edges on the window's command list, from <see cref="AddSharedKeys"/>.</summary>
-    private void AddMoveKeys(Action<Command> shared)
+    private void AddMoveKeys(Action<KeyKind, Command> shared)
     {
-        shared(new Command("First item of the section", ItemKeys.SectionFirstItem, () => GoToSectionEdge(end: false)) { When = InAList, Mark = CommandMark.Open });
-        shared(new Command("Last item of the section", ItemKeys.SectionLastItem, () => GoToSectionEdge(end: true)) { When = InAList, Mark = CommandMark.Open });
+        shared(KeyKind.Moves, new Command("First item of the section", ItemKeys.SectionFirstItem, () => GoToSectionEdge(end: false)) { When = InAList, Mark = CommandMark.Open });
+        shared(KeyKind.Moves, new Command("Last item of the section", ItemKeys.SectionLastItem, () => GoToSectionEdge(end: true)) { When = InAList, Mark = CommandMark.Open });
         foreach (var kind in Enum.GetValues<ListMoveKind>())
         {
             var key = ItemKeys.KeyOf(kind);
-            shared(new Command(ItemKeys.Moves.First(move => move.Key == key).Name, key, () => MoveRow(kind)) { When = InAList, Mark = CommandMark.Change });
+            shared(KeyKind.Acts, new Command(ItemKeys.Moves.First(move => move.Key == key).Name, key, () => MoveRow(kind)) { When = InAList, Mark = CommandMark.Change });
         }
     }
 

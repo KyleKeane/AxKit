@@ -93,7 +93,7 @@ public abstract partial class ConversationForm : AxKitForm
         // place): every focus key moves between them, so a hidden control never takes the focus (app-kit AK-2).
         foreach (var key in new[] { Keys.Tab, Keys.Shift | Keys.Tab, BundleKeys.NextControl, BundleKeys.PreviousControl, BundleKeys.NextControlAlso })
         {
-            AddKey(new Command("Switch between the view and the field", key, SwitchPlace) { Mark = CommandMark.Open });
+            AddKey(KeyKind.Moves, new Command("Switch between the view and the field", key, SwitchPlace) { Mark = CommandMark.Open });
         }
 
         // The overlay is hidden until a notice shows; it then fills the space of the hidden view and field. The
@@ -539,7 +539,7 @@ public abstract partial class ConversationForm : AxKitForm
     /// <summary>Find…, Find next and Find previous as commands of the Navigate menu (axChatCloud FR-3.7).</summary>
     protected void AddFindItems(ToolStripMenuItem menu)
     {
-        Add(menu, new Command("&Find...", BundleKeys.Find, FindDialog) { Mark = CommandMark.Read });
+        Add(menu, new Command("&Find...", BundleKeys.Find, FindDialog) { Mark = CommandMark.Read, Text = TextTaken.Free });
         Add(menu, new Command("Find &next", BundleKeys.FindNext, () => FindNext(backward: false)) { Mark = CommandMark.Read });
         Add(menu, new Command("Find &previous", BundleKeys.FindPrevious, () => FindNext(backward: true)) { Mark = CommandMark.Read });
     }

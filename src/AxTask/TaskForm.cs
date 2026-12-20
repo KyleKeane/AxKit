@@ -53,9 +53,9 @@ public sealed partial class TaskForm : ItemForm
         var file = new ToolStripMenuItem("&Session");
         // Withheld from axKit Tools, both: the top folder is a setting, which no run through axKit Tools changes, so
         // asking the user and then refusing helps nobody (docs/axKit/mcp.md MC-7.0).
-        file.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Top &folder...", null, (_, _) => ChooseTopFolder()), CommandMark.Act)));
+        file.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Top &folder...", null, (_, _) => ChooseTopFolder()), CommandMark.Act), WithheldReason.Setting));
         // TK-4.5a: act, as Top folder is, since either changes the folder axTask works in (MC-D12).
-        CommandPalette.NeverForAxKitTools(_recentFoldersItem);
+        CommandPalette.NeverForAxKitTools(_recentFoldersItem, WithheldReason.Setting);
         CommandPalette.RefreshedOnOpening(_recentFoldersItem, FillRecentFolders);
         FillRecentFolders();
         file.DropDownItems.Add(_recentFoldersItem);
@@ -67,21 +67,21 @@ public sealed partial class TaskForm : ItemForm
         var navigation = new ToolStripMenuItem();
         Add(navigation, new Command("&All tasks", AxTaskKeys.AllTasks, ShowAllTasks) { When = NotRenaming, Mark = CommandMark.Open });
         // TK-7b.4: the search across every list, the user's own and every project's.
-        Add(navigation, new Command("Find in &every list...", AxTaskKeys.FindEverywhere, FindEverywhere) { When = NotRenaming, Mark = CommandMark.Read });
+        Add(navigation, new Command("Find in &every list...", AxTaskKeys.FindEverywhere, FindEverywhere) { When = NotRenaming, Mark = CommandMark.Read, Text = TextTaken.Free });
         navigation.DropDownItems.Add(Item("Pre&vious section", () => JumpSection(-1), ItemKeys.PreviousSection, CommandMark.Open));
         navigation.DropDownItems.Add(Item("Ne&xt section", () => JumpSection(1), ItemKeys.NextSection, CommandMark.Open));
 
         // Actions: what acts on the lists as a whole, the same wherever the focus is (AX-9.1).
         var actions = new ToolStripMenuItem();
-        actions.DropDownItems.Add(Item("New &item...", NewItem, ItemKeys.New, CommandMark.Change));
-        actions.DropDownItems.Add(Item("New &list...", NewList, ItemKeys.NewList, CommandMark.Change));
+        actions.DropDownItems.Add(CommandPalette.TakingText(Item("New &item...", NewItem, ItemKeys.New, CommandMark.Change), TextTaken.Name));
+        actions.DropDownItems.Add(CommandPalette.TakingText(Item("New &list...", NewList, ItemKeys.NewList, CommandMark.Change), TextTaken.Name));
         // TK-4.1b: a list made in one form, its name and its template (AxTask.Core/ListTemplates).
         Add(actions, new Command("New list from a &template...", AxTaskKeys.NewListFromTemplate, NewListFromTemplate) { When = NotRenaming, Mark = CommandMark.Change });
-        actions.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("New &smart list...", null, (_, _) => NewSmartList()), CommandMark.Change));
+        actions.DropDownItems.Add(CommandPalette.TakingText(CommandPalette.Marked(new ToolStripMenuItem("New &smart list...", null, (_, _) => NewSmartList()), CommandMark.Change), TextTaken.Name));
         actions.DropDownItems.Add(new ToolStripSeparator());
         // TK-4.12: the list's items whose date has come, one question each (TaskForm.Due.cs). Withheld from axKit Tools:
         // each answer is the person's own decision about their priorities, and a run's default button would answer it.
-        CommandPalette.NeverForAxKitTools(Add(actions, new Command("Re&view due items...", AxTaskKeys.ReviewDue, ReviewDueItems) { When = NotRenaming, Mark = CommandMark.Change }));
+        CommandPalette.NeverForAxKitTools(Add(actions, new Command("Re&view due items...", AxTaskKeys.ReviewDue, ReviewDueItems) { When = NotRenaming, Mark = CommandMark.Change }), WithheldReason.UsersDecision);
         actions.DropDownItems.Add(new ToolStripSeparator());
         // Act, asked first for axKit Tools (mcp.md MC-7.3): the window has no redo, so a step taken back is gone (an item
         // added is deleted, a field typed goes back). It takes back the newest step wherever it was: the question names no
@@ -142,12 +142,12 @@ public sealed partial class TaskForm : ItemForm
         _itemMenu.DropDownItems.Add(new ToolStripSeparator());
         // TK-3a.2, TK-D14: Ctrl+1 and Ctrl+2 go by heading at a top level, where no list's action keys act; registered
         // before the action keys, so that the first command whose key and place match runs.
-        AddKey(new Command("Next heading level 1", AxTaskKeys.NextHeading1, () => JumpHeading(1, 1)) { When = AtHeadings, Mark = CommandMark.Read });
-        AddKey(new Command("Next heading level 2", AxTaskKeys.NextHeading2, () => JumpHeading(2, 1)) { When = AtHeadings, Mark = CommandMark.Read });
-        AddKey(new Command("Previous heading level 1", AxTaskKeys.PreviousHeading1, () => JumpHeading(1, -1)) { When = AtHeadings, Mark = CommandMark.Read });
-        AddKey(new Command("Previous heading level 2", AxTaskKeys.PreviousHeading2, () => JumpHeading(2, -1)) { When = AtHeadings, Mark = CommandMark.Read });
-        AddKey(new Command("Next heading level 3", AxTaskKeys.NextHeading3, () => JumpHeading(3, 1)) { When = AtHeadings, Mark = CommandMark.Read });
-        AddKey(new Command("Previous heading level 3", AxTaskKeys.PreviousHeading3, () => JumpHeading(3, -1)) { When = AtHeadings, Mark = CommandMark.Read });
+        AddKey(KeyKind.Moves, new Command("Next heading level 1", AxTaskKeys.NextHeading1, () => JumpHeading(1, 1)) { When = AtHeadings, Mark = CommandMark.Read });
+        AddKey(KeyKind.Moves, new Command("Next heading level 2", AxTaskKeys.NextHeading2, () => JumpHeading(2, 1)) { When = AtHeadings, Mark = CommandMark.Read });
+        AddKey(KeyKind.Moves, new Command("Previous heading level 1", AxTaskKeys.PreviousHeading1, () => JumpHeading(1, -1)) { When = AtHeadings, Mark = CommandMark.Read });
+        AddKey(KeyKind.Moves, new Command("Previous heading level 2", AxTaskKeys.PreviousHeading2, () => JumpHeading(2, -1)) { When = AtHeadings, Mark = CommandMark.Read });
+        AddKey(KeyKind.Moves, new Command("Next heading level 3", AxTaskKeys.NextHeading3, () => JumpHeading(3, 1)) { When = AtHeadings, Mark = CommandMark.Read });
+        AddKey(KeyKind.Moves, new Command("Previous heading level 3", AxTaskKeys.PreviousHeading3, () => JumpHeading(3, -1)) { When = AtHeadings, Mark = CommandMark.Read });
         // The list's own actions, on Ctrl+1 to Ctrl+9 and with Shift, and by name in this submenu (forms-framework.md
         // AF-6; TaskForm.Actions.cs).
         PlaceActionMenu();
@@ -196,12 +196,12 @@ public sealed partial class TaskForm : ItemForm
         PlaceMenuBar(_menu, file, actions, navigation, CreateContextMenu(_listMenu, _itemMenu, _fieldMenu), options, help);
         // TK-7b.4: in the search's level, Right and Enter open what was found where it lives, Escape goes back; before
         // the shared keys, which PlaceControls registers after these.
-        AddKey(new Command("Open it where it lives", ItemKeys.Into, OpenFound) { When = InSearch, Mark = CommandMark.Open });
-        AddKey(new Command("Open it where it lives", ItemKeys.Open, OpenFound) { When = InSearch, Mark = CommandMark.Open });
+        AddKey(KeyKind.Moves, new Command("Open it where it lives", ItemKeys.Into, OpenFound) { When = InSearch, Mark = CommandMark.Open });
+        AddKey(KeyKind.Moves, new Command("Open it where it lives", ItemKeys.Open, OpenFound) { When = InSearch, Mark = CommandMark.Open });
         // Escape gives up a selection first (AX-8.16), the item window's command; with none it leaves the search.
-        AddKey(new Command("Back from the search", ItemKeys.Back, UpLevel) { When = () => InSearch() && Selection.Count == 0, Mark = CommandMark.Open });
+        AddKey(KeyKind.Moves, new Command("Back from the search", ItemKeys.Back, UpLevel) { When = () => InSearch() && Selection.Count == 0, Mark = CommandMark.Open });
         // TK-4.6: Enter on a file that does not read as an item opens it in axJSON; on the gathering lists' row of them it reads the row.
-        AddKey(new Command("Open the file in axJSON", ItemKeys.Open, OpenUnreadable) { When = OnUnreadable, Mark = CommandMark.Open });
+        AddKey(KeyKind.Acts, new Command("Open the file in axJSON", ItemKeys.Open, OpenUnreadable) { When = OnUnreadable, Mark = CommandMark.Open });
         PlaceControls(_menu);
         Start(path);
     }

@@ -63,7 +63,7 @@ internal sealed partial class MainForm
         Add(navigate, new Command("Claude's &question again", AxChatCloudKeys.ReadQuestion, ReadQuestionAgain) { Mark = CommandMark.Read });
         // The same command on a second key, Q for question (D33; the maintainer's decision of 2026-12-19): in the
         // question's list and in the field for the user's own words, where typing cannot read the question.
-        AddKey(new Command("Claude's question again", AxChatCloudKeys.ReadQuestionHere, ReadQuestionAgain) { Mark = CommandMark.Read });
+        AddKey(KeyKind.Reads, new Command("Claude's question again", AxChatCloudKeys.ReadQuestionHere, ReadQuestionAgain) { Mark = CommandMark.Read });
         navigate.DropDownItems.Add(new ToolStripSeparator());
         AddFindItems(navigate);
         navigate.DropDownItems.Add(new ToolStripSeparator());
@@ -86,7 +86,7 @@ internal sealed partial class MainForm
             _arrivals.Skip(_model.Lines);
         }));
         // FR-7.4a: the user's words that keep a reply line silent, one field, semicolons between them.
-        speech.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Words that keep a reply line &silent...", null, (_, _) => EditSilentWords()), CommandMark.Change));
+        speech.DropDownItems.Add(CommandPalette.TakingText(CommandPalette.Marked(new ToolStripMenuItem("Words that keep a reply line &silent...", null, (_, _) => EditSilentWords()), CommandMark.Change), TextTaken.Free));
         options.DropDownItems.Add(speech);
 
         // FR-7.3a: each of the window's own status words on or off; those of what only Claude Code has are the Claude
@@ -154,19 +154,19 @@ internal sealed partial class MainForm
         // CC-D5: the stream's yes to a folder is remembered; this takes it back for the window's folder. Change: it only
         // makes the window ask again, it starts nothing. Never for axKit Tools: it writes the consent file, a kept
         // setting, which no tool's run writes (mcp.md MC-7.0).
-        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Forget this folder's tr&ust", null, (_, _) => ForgetFolderTrust()), CommandMark.Change)));
+        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Forget this folder's tr&ust", null, (_, _) => ForgetFolderTrust()), CommandMark.Change), WithheldReason.Setting));
         // Security rule SR-103: The window answers a permission question of Claude Code's yes by itself only for what the user said yes to.
         // FR-14.6, FR-14.7: what the window answers yes by itself. Never for axKit Tools: neither is ever set or answered
         // through them. Forgetting only makes the window ask again: change. Full permission takes away a check the user
         // relies on: act. Its check follows the window's knowledge (SetFullPermission), never a click alone.
-        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Forget this session's &remembered answers", null, (_, _) => ForgetSessionAnswers()), CommandMark.Change)));
-        _fullPermissionItem = CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Full permission in t&his folder", null, (_, _) => ToggleFullPermission()) { CheckOnClick = false, Checked = FullPermissionOn }, CommandMark.Act));
+        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Forget this session's &remembered answers", null, (_, _) => ForgetSessionAnswers()), CommandMark.Change), WithheldReason.Permission));
+        _fullPermissionItem = CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Full permission in t&his folder", null, (_, _) => ToggleFullPermission()) { CheckOnClick = false, Checked = FullPermissionOn }, CommandMark.Act), WithheldReason.Permission);
         menu.DropDownItems.Add(_fullPermissionItem);
         menu.DropDownItems.Add(new ToolStripSeparator());
         // The settings of what only Claude Code has, each submenu saved as it is toggled. Never for axKit Tools, as the
         // whole Options menu is not (docs/axKit/mcp.md MC-7): settings are changed by the user.
         // When Claude is done: the conversation window's menu under axChatCloud's words; the word's switch is axChatCloud's own setting.
-        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CreateDoneMenu("When Claude is &done", _settings.AnnounceBell, v => ChangeSettings<AppSettings>(s => s.AnnounceBell = v))));
+        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CreateDoneMenu("When Claude is &done", _settings.AnnounceBell, v => ChangeSettings<AppSettings>(s => s.AnnounceBell = v)), WithheldReason.Setting));
         // D33: every question of Claude's is answered from a list in the control area; this says whether the focus goes
         // to it at once.
         var questions = new ToolStripMenuItem("&Questions");
@@ -175,9 +175,9 @@ internal sealed partial class MainForm
         // behind it, and the Enter that shows it sends the message after the answer; on in a new install. A first
         // draft of its words for his ear. Never for axKit Tools, with the whole submenu.
         questions.DropDownItems.Add(Toggle("Questions &wait while I type", _settings.QuestionsWaitWhileTyping, v => ChangeSettings<AppSettings>(s => s.QuestionsWaitWhileTyping = v)));
-        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(questions));
+        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(questions, WithheldReason.Setting));
         // FR-7.10: the sounds and the words of work in the background, and the pause between the recurring chords.
-        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CreateBackgroundMenu()));
+        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CreateBackgroundMenu(), WithheldReason.Setting));
         // FR-7.3a, FR-7.3b: the words of what only Claude Code does, on or off: a turn it begins by itself when work in
         // the background ends, a question it closes, and its bracketed notices.
         var announcements = new ToolStripMenuItem("&Announcements");
@@ -186,7 +186,7 @@ internal sealed partial class MainForm
         announcements.DropDownItems.Add(Toggle("Claude's own &notices, such as \"accept edits on\"", _settings.AnnounceClaudeNotices, v => ChangeSettings<AppSettings>(s => s.AnnounceClaudeNotices = v)));
         // FR-14.6, FR-14.7: off, the line is still written into the conversation.
         announcements.DropDownItems.Add(Toggle("\"Allowed &without asking\" when the window answers a permission question yes by itself", _settings.AnnounceAllowedUnasked, v => ChangeSettings<AppSettings>(s => s.AnnounceAllowedUnasked = v)));
-        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(announcements));
+        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(announcements, WithheldReason.Setting));
         return menu;
     }
 

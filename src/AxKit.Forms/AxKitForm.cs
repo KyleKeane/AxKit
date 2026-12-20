@@ -498,7 +498,7 @@ public abstract partial class AxKitForm : Form
         }
 
         // Security rule SR-10: No program runs the command palette.
-        bar.Items.AddRange([CommandPalette.NeverForAxKitTools(options), CommandPalette.NeverForAxKitTools(windowMenu), CommandPalette.NeverForAxKitTools(CreateAxKitMenu()), help]);
+        bar.Items.AddRange([CommandPalette.NeverForAxKitTools(options, WithheldReason.Setting), CommandPalette.NeverForAxKitTools(windowMenu, WithheldReason.AcrossWindows), CommandPalette.NeverForAxKitTools(CreateAxKitMenu(), WithheldReason.AcrossWindows), help]);
         WrapMenuBar(bar);
         // AX-9.1: never deeper than the bar's menu, a submenu and an item; a deeper one is a defect, logged where it was made.
         foreach (var path in MenuShape.TooDeep(bar.Items))
@@ -608,7 +608,7 @@ public abstract partial class AxKitForm : Form
         CommandPalette.RefreshedOnOpening(options, () => eventLog.Checked = BundleSettings.Read().KeepEventLog);
         // The maintainer's wish of 2026-12-15: the user's own word said before "Question" or "Permission request" as a
         // question takes the focus. A change: it writes the bundle's file and reaches nothing outside.
-        options.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Word said before a &question...", null, (_, _) => AskQuestionWord()), CommandMark.Change));
+        options.DropDownItems.Add(CommandPalette.TakingText(CommandPalette.Marked(new ToolStripMenuItem("Word said before a &question...", null, (_, _) => AskQuestionWord()), CommandMark.Change), TextTaken.Free));
     }
 
     /// <summary>The title of the notice of Options, Word said before a question, and the words of its failure.</summary>
@@ -788,7 +788,7 @@ public abstract partial class AxKitForm : Form
         // Run key, a network contact, a file in the user's repository, a check the user relies on) says act.
         // A toggle is a setting, wherever its menu is: withheld from axKit Tools as Options is (settings are changed
         // by the user, never through axKit Tools).
-        var item = CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem(text) { CheckOnClick = true, Checked = initial }, mark));
+        var item = CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem(text) { CheckOnClick = true, Checked = initial }, mark), WithheldReason.Setting);
         item.CheckedChanged += (_, _) => apply(item.Checked);
         return item;
     }
@@ -867,7 +867,7 @@ public abstract partial class AxKitForm : Form
         // Never for axKit Tools: the palette runs whatever line its field finds, so a run of it with a text would choose
         // any command of the window, withheld or act, as the user's own. A tool's list of the window's commands is
         // axkit_window_commands; F1 and Ctrl+Comma are keys with no item of their own here.
-        help.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("Command &palette...", ShowCommandPalette, BundleKeys.CommandPalette, CommandMark.Read)));
+        help.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("Command &palette...", ShowCommandPalette, BundleKeys.CommandPalette, CommandMark.Read), WithheldReason.Palette));
         // The F1 text as a text of its own, with its heading keys and find (AX-7.2a): F1 is the palette, whose list
         // with nothing typed gives the same lines.
         help.DropDownItems.Add(Item("&Keyboard shortcuts", ShowShortcuts, Keys.None, CommandMark.Read));
@@ -889,7 +889,7 @@ public abstract partial class AxKitForm : Form
             ShortcutKeyDisplayString = BundleKeys.Text(BundleKeys.Report),
         }, CommandMark.Open), BundleKeys.Report));
         // Never for the tools: Your reports can send, to GitHub, reports the user chose to send (rule 8: only the user).
-        help.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Your reports", null, (_, _) => OpenReports()), CommandMark.Act)));
+        help.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Your reports", null, (_, _) => OpenReports()), CommandMark.Act), WithheldReason.SendsReports));
         help.DropDownItems.Add(CreateDiagnosticsMenu());
         help.DropDownItems.Add(new ToolStripSeparator());
         help.DropDownItems.Add(_checkItem);
@@ -898,7 +898,7 @@ public abstract partial class AxKitForm : Form
         about.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Version", null, (_, _) => ShowNotice(Notice.Plain(BundleAbout.VersionTitle, BundleAbout.Version(LatestReleaseState)).ByUser())), CommandMark.Read));
         // The list of agreements holds folder, repository and file paths: never for axKit Tools, neither the item nor
         // the notice's text.
-        about.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Licence", null, (_, _) => ShowNotice((Notice.Plain(BundleAbout.LicenceTitle, BundleAbout.LicenceWithAgreements(Consent.Read(AppPaths.ConsentFile))) with { NotForAxKitTools = true }).ByUser())), CommandMark.Read)));
+        about.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Licence", null, (_, _) => ShowNotice((Notice.Plain(BundleAbout.LicenceTitle, BundleAbout.LicenceWithAgreements(Consent.Read(AppPaths.ConsentFile))) with { NotForAxKitTools = true }).ByUser())), CommandMark.Read), WithheldReason.Agreements));
         about.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Attribution", null, (_, _) => ShowNotice(Notice.Plain(BundleAbout.AttributionTitle, BundleAbout.Attribution).ByUser())), CommandMark.Read));
         about.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Privacy", null, (_, _) => ShowNotice(Notice.Plain(BundleAbout.PrivacyTitle, BundleAbout.Privacy()).ByUser())), CommandMark.Read));
         about.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Third-party &notices", null, (_, _) => ShowNotice(Notice.Plain(BundleAbout.NoticesTitle, BundleAbout.Notices()).ByUser())), CommandMark.Read));
@@ -1742,6 +1742,11 @@ public abstract partial class AxKitForm : Form
             CommandPalette.Carrying(item, payload);
         }
 
+        if (command.Takes != TextTaken.None)
+        {
+            CommandPalette.TakingText(item, command.Takes);
+        }
+
         _commandItems.AddOrUpdate(item, command);
         return item;
     }
@@ -1827,13 +1832,18 @@ public abstract partial class AxKitForm : Form
     /// The commands added as keys alone (<see cref="AddKey"/>), which are in <see cref="_commands"/> too: what tells a
     /// key with no menu item from a command's key when the window lists its commands as data (<see cref="CommandRows"/>).
     /// </summary>
-    private readonly List<Command> _keyOnly = [];
+    private readonly List<(Command Command, KeyKind Kind)> _keyOnly = [];
 
-    /// <summary>A command that is a key and no menu item (Tab between a window's panes, a list's Enter).</summary>
-    protected void AddKey(Command command)
+    /// <summary>
+    /// A command that is a key and no menu item (Tab between a window's panes, a list's Enter), with what it does
+    /// (<paramref name="kind"/>: it moves, it reads, or it acts, docs/axKit/mcp.md MC-7.0, *The catalogue*). A key that
+    /// acts has a command of the window's menus that does the same, which the palette and axKit Tools have
+    /// (<c>CommandMarkTests</c>, read off the sources); the command inventory writes the kind on the key's row.
+    /// </summary>
+    protected void AddKey(KeyKind kind, Command command)
     {
         _commands.Add(command);
-        _keyOnly.Add(command);
+        _keyOnly.Add((command, kind));
     }
 
     /// <summary>

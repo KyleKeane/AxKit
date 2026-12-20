@@ -100,10 +100,10 @@ public sealed class CalcForm : ConversationForm
         // Ctrl+Delete in the field clears it (AC-6.3; AX-8.18: Escape only goes back or closes); in the history Escape
         // goes back to the field and Enter takes the line's expression there, both the conversation window's own
         // (AC-5.2).
-        AddKey(new Command("Clear the field", AxCalcKeys.ClearField, ClearField) { When = () => Input.Focused, Mark = CommandMark.Change });
+        AddKey(KeyKind.Acts, new Command("Clear the field", AxCalcKeys.ClearField, ClearField) { When = () => Input.Focused, Mark = CommandMark.Change });
         // Escape in the field: nothing to go back to, so the edge sound, never silence (AX-8.18: Escape goes back or
         // closes; the maintainer's "minimal messages, never silence").
-        AddKey(new Command("Back: in the field, nothing to go back to", AxCalcKeys.Back, () => EventDoor.Raise(EventKind.Edge)) { When = () => Input.Focused, Mark = CommandMark.Read });
+        AddKey(KeyKind.Reads, new Command("Back: in the field, nothing to go back to", AxCalcKeys.Back, () => EventDoor.Raise(EventKind.Edge)) { When = () => Input.Focused, Mark = CommandMark.Read });
         Transcript.LineChosen += (_, _, text) => Recall(text);
 
         // ---- the history (AC-2.1): the answers kept from the last run, as lines ----

@@ -48,7 +48,7 @@ public sealed partial class FileForm
         var remove = new ToolStripMenuItem("&Remove a program from Open with");
         CommandPalette.NoEntry(remove).DropDownOpening += (_, _) => FillRemovePrograms(remove);
         FillRemovePrograms(remove);
-        return [CommandPalette.Marked(new ToolStripMenuItem("&Add a program to Open with...", null, (_, _) => AddProgram()), CommandMark.Change), remove];
+        return [CommandPalette.TakingText(CommandPalette.Marked(new ToolStripMenuItem("&Add a program to Open with...", null, (_, _) => AddProgram()), CommandMark.Change), TextTaken.Name), remove];
     }
 
     /// <summary>One item per program of the user's, or one that says there are none (AX-9.5).</summary>

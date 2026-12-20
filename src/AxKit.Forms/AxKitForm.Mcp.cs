@@ -1442,7 +1442,7 @@ public abstract partial class AxKitForm
     {
         // Never offered to axKit Tools, nor anything in it (docs/axKit/app-kit.md AK-2.6, exception 3): a program never
         // widens its own access.
-        var menu = CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("axKit &Tools"));
+        var menu = CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("axKit &Tools"), WithheldReason.ToolsDoor);
         if (Sensitive)
         {
             // The maintainer's decision of 2026-12-03: what lasts for this window alone is in its Session menu, what is
@@ -1490,8 +1490,8 @@ public abstract partial class AxKitForm
     private void AddSessionDoor(ToolStripMenuItem session)
     {
         var letter = session.DropDownItems.OfType<ToolStripMenuItem>().Any(item => AccessLetter(item.Text) == 'T') ? "this &window to axKit Tools" : "this window to axKit &Tools";
-        var open = CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Open " + letter, null, (_, _) => _axKitTools.OpenThisWindow()), CommandMark.Act));
-        var close = CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Close " + letter, null, (_, _) => _axKitTools.CloseThisWindow()), CommandMark.Act));
+        var open = CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Open " + letter, null, (_, _) => _axKitTools.OpenThisWindow()), CommandMark.Act), WithheldReason.ToolsDoor);
+        var close = CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Close " + letter, null, (_, _) => _axKitTools.CloseThisWindow()), CommandMark.Act), WithheldReason.ToolsDoor);
         var last = session.DropDownItems.Cast<ToolStripItem>().ToList().FindLastIndex(item => item is ToolStripSeparator);
         if (last < 0)
         {

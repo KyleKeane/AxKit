@@ -64,7 +64,7 @@ public sealed partial class TaskForm
         {
             var k = key;
             var name = key <= 9 ? $"Action key {key}" : $"Action key Shift+{key - 9}";
-            AddKey(new Command(name, AxTaskKeys.ActionKey(key), () => RunActionKey(k)) { When = NotRenaming, Mark = CommandMark.Act });
+            AddKey(KeyKind.Acts, new Command(name, AxTaskKeys.ActionKey(key), () => RunActionKey(k)) { When = NotRenaming, Mark = CommandMark.Act });
         }
 
         CommandPalette.RefreshedOnOpening(_actionsMenu, RefreshActionItems);
@@ -90,7 +90,7 @@ public sealed partial class TaskForm
                 item.ShortcutKeyDisplayString = BundleKeys.Text(AxTaskKeys.ActionKey(key));
             }
 
-            _actionsMenu.DropDownItems.Add(action.HasHiddenField ? CommandPalette.NeverForAxKitTools(item) : item);
+            _actionsMenu.DropDownItems.Add(action.HasHiddenField ? CommandPalette.NeverForAxKitTools(item, WithheldReason.Secret) : item);
         }
 
         if (actions.Count == 0)
