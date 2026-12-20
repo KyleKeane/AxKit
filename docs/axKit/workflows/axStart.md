@@ -118,3 +118,22 @@ Starts with: Open axStart.
 ### Quit axStart
 
 1. Choose Quit axStart in the Session menu.
+
+## Bring up axStart after it started with Windows
+
+Starts with: Open axStart again, hidden.
+
+### Bring up axStart for the first time after it started with Windows
+
+1. Open axStart again.
+2. Go to the window that opened.
+    The focus moves to Search programs.
+
+### Hide axStart and bring it up again
+
+1. Press Escape.
+2. Open axStart again.
+
+### Quit axStart
+
+1. Choose the menu item Quit axStart.

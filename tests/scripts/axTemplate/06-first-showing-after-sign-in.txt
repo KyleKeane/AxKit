@@ -1,0 +1,33 @@
+# Workflow: Bring up axTemplate's launcher after it started with Windows
+# axTemplate's launcher started hidden, as the sign-in and the browser start it (TP-1.2), then brought up for the first
+# time: the window is activated with the focus in its field, as at every later showing (docs/axTemplate/nvda-test-plan.md
+# section 7). The maintainer's reports of 2026-12-15 and 2026-12-19 were of axStart; the showing is HotkeyForm's, the
+# same for every hotkey window (tests/scripts/axStart/06-first-showing-after-sign-in.txt says how it is checked). Here a
+# second start hands "show" over, which shows the window the way the hotkey does. The four hotkeys are ones nobody uses.
+file home\AxKit\axTemplate.json {"hotkey": "Ctrl+Alt+Shift+F6", "searchWithTextHotkey": "Ctrl+Alt+Shift+F2", "replaceAtOnceHotkey": "Ctrl+Alt+Shift+F3", "newTemplateHotkey": "Ctrl+Alt+Shift+F5", "sayFirstMatch": false}
+file home\Documents\axKit\Templates\Thanks.json {"schema": "list.json", "Title": "Thanks", "Text": "Thank you very much"}
+
+# A hidden start: no window and no pipe until its first showing; the wait lets it take its mutex and its hotkeys.
+launch template --hidden
+wait 3000
+
+# Goal: Bring up the launcher for the first time after it started with Windows
+launch template --launcher
+adopt
+expect focus "name":"Search templates","role":"Text","value":""
+expect said → Search templates
+# findstr finds a text with exit 0: the first line fails when the log has no showing at all, the second when it has
+# the line of a showing with no activation.
+run findstr /c:"Shown" home\AxKit\logs\axTemplate.log
+run findstr /c:"Shown without an activation" home\AxKit\logs\axTemplate.log >nul && exit 1 || exit 0
+
+# Goal: Hide the launcher and bring it up again
+keys escape
+expect state "visible":false
+launch template --launcher
+expect state "visible":true
+expect focus "name":"Search templates","role":"Text","value":""
+
+# Goal: Quit the launcher
+menu Quit axTemplate
+expect closed

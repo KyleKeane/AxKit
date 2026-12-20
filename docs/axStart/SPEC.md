@@ -131,9 +131,10 @@ taskbar. It works entirely offline (bundle G6).
   the window hidden, the window of another program that was in front when the launcher last showed (or, before any
   showing, when the process started) gets it back. The rule runs as the window hides (left to Windows, the focus goes
   to one of axStart's own hidden windows while NVDA still shows the program from before, and typing goes nowhere),
-  when Windows activates the hidden window (it does so when axStart starts hidden, from the installer, at sign-in,
-  from a console, and everything typed would go into a window nobody can see while NVDA still shows the program in
-  front), and three seconds after a start, which leaves the front
+  when Windows activates the hidden window (it did so as axStart started hidden, from the installer, at sign-in,
+  from a console, while the window was made top-most as its handle was made, which no longer happens (AS-4.1); the
+  rule stays for any other way: everything typed would go into a window nobody can see while NVDA still shows the
+  program in front), and three seconds after a start, which leaves the front
   to the program started, since a process no longer in front could not start it in front (a program without a
   window, or a declined administrator prompt, brings nothing up). When the focus went to another program (AS-3.5),
   the rule finds nothing to do and it stays there. A quarter second after the window shows, it looks at which
@@ -155,7 +156,13 @@ taskbar. It works entirely offline (bundle G6).
 
 - AS-4.1 One system-wide key, `RegisterHotKey` on the background process's own window, Ctrl+Shift+Space unless the
   user set another. Pressed while axStart is hidden, it shows the window in front with the focus in the field (the
-  process that receives a hotkey may take the foreground); pressed while the window shows, it hides it.
+  process that receives a hotkey may take the foreground); pressed while the window shows, it hides it. Every
+  showing, by the hotkey or by a second start, is the same, the first after a start with `--hidden` included: the
+  window is activated, the focus in the field, and NVDA says the field. The window is made top-most (AS-3.1) as it
+  shows, never as it is made: made top-most with its handle, the hidden window of a start with `--hidden` was the
+  active one before anything showed it, Windows sends no activation to a window that is active already, and the
+  first press after a sign-in was silent (the maintainer's reports of 2026-12-15 and 2026-12-19). The log says
+  "Shown without an activation" of a showing that came without one.
 - AS-4.2 **Options → Hotkey…**: a notice "Hotkey" with one field, "Press the new key", that takes the next key
   pressed with its modifiers and shows it as a menu would ("Ctrl+Alt+K"); a key without Ctrl, Alt or the
   Windows key, or Escape, Enter or Tab alone, is not taken ("Use Ctrl, Alt or the Windows key with it"). Enter

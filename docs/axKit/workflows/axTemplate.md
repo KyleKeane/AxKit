@@ -149,3 +149,22 @@ Starts with: Open axTemplate's launcher.
 3. Press Alt+S.
     You hear: Added Regards.
 4. Close the window.
+
+## Bring up axTemplate's launcher after it started with Windows
+
+Starts with: Open axTemplate again, hidden.
+
+### Bring up the launcher for the first time after it started with Windows
+
+1. Open axTemplate's launcher again.
+2. Go to the window that opened.
+    The focus moves to Search templates.
+
+### Hide the launcher and bring it up again
+
+1. Press Escape.
+2. Open axTemplate's launcher again.
+
+### Quit the launcher
+
+1. Choose the menu item Quit axTemplate.

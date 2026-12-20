@@ -94,3 +94,22 @@ Starts with: Open axClip.
 3. Type "red".
 4. Press Ctrl+Home (First match).
     You hear: axkitword red pear, 1 of 2.
+
+## Bring up axClip after it started with Windows
+
+Starts with: Open axClip again, hidden.
+
+### Bring up axClip for the first time after it started with Windows
+
+1. Open axClip again.
+2. Go to the window that opened.
+    The focus moves to Search the clipboard.
+
+### Hide axClip and bring it up again
+
+1. Press Escape.
+2. Open axClip again.
+
+### Quit axClip
+
+1. Choose the menu item Quit axClip.

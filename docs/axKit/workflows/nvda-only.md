@@ -276,6 +276,26 @@ Starts with: Open axFile with the folder p.
 3. Press Alt+Down (Move the item down).
     You hear: inner-folder, folder, 1 of 1.
 
+## Hear axStart come up after it started with Windows, with NVDA
+
+Starts with: Open axDown with the file notes.md. Open axStart again, hidden.
+
+### Hear axStart come up the first time after it started with Windows
+
+1. Press Ctrl+Alt+Shift+F6.
+    NVDA says: Search programs.
+2. Go to the window that opened.
+
+### Hide axStart and hear it come up again
+
+1. Press Escape.
+2. Press Ctrl+Alt+Shift+F6.
+    NVDA says: Search programs.
+
+### Quit axStart
+
+1. Choose the menu item Quit axStart.
+
 ## Hear what another program changed in a list as you come back to axTask
 
 Starts with: Open axTask with the folder tasks. Open axCalc.

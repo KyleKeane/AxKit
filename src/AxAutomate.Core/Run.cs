@@ -205,6 +205,14 @@ public sealed class Run(string exe, string temp, bool hosted = false)
                     return (false, refusedLaunch);
                 }
 
+                if (Window.LaunchesHidden(rest))
+                {
+                    // A background app started hidden, as the sign-in, the installer and the build start it: it runs on
+                    // with no window shown, and opens the run's pipe only when its hotkey or a second start first shows
+                    // it, when `adopt` makes it the run's. Nothing is waited for, on either tier.
+                    return (true, $"process {Create(rest)} runs on hidden");
+                }
+
                 var launched = Window.Launch(Create(rest));
                 if (Nvda)
                 {

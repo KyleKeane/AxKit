@@ -53,7 +53,7 @@ Before starting: install the build (`publish.ps1`), or quit any running axStart 
 
 ## 5. Sign-in and update
 
-1. Options, General, Start with Windows is checked; sign out and in: Ctrl+Shift+Space works without starting anything.
+1. Options, General, Start with Windows is checked; sign out and in: Ctrl+Shift+Space works without starting anything, and the very first press is heard: NVDA says "axStart (axKit Tools: none) window, Search programs, edit", as at every later press (AS-4.1; the first press after a hidden start was silent until 2026-12-19). Without signing out: Session, Quit axStart, then `axKit start --hidden` from a console, and the first Ctrl+Shift+Space is heard the same. `tests/nvda-scripts/axStart-first-showing.txt` is this step with the pass's own hotkey.
 2. Uncheck it, sign out and in: the hotkey does nothing until axStart is started from the Start menu. Check it again.
 3. Options, General, Say the first match while typing off: typing says nothing; F8 says the match. On again.
 4. An update in place from another axKit window: afterwards Ctrl+Shift+Space still works (axStart was stopped and started again hidden).

@@ -156,9 +156,8 @@ public abstract class HotkeyForm : AxKitForm
         // words taken off.
         Title = appName;
         ShowInTaskbar = false;
-        // On top of every program as the hotkey shows it; a door to axKit Tools, closed at every start, changes it
-        // (AxKitForm.PlaceForDoor, MC-4.6).
-        TopMost = HotkeyWindow.OnTop(doorOpen: false);
+        // On top of every program as the hotkey shows it: set as the window shows (ShowWindowInFront), never here, where
+        // WinForms would apply it as it makes the handle and so activate the hidden window.
         StartPosition = FormStartPosition.Manual;
 
         // AS-3.5: the focus gone to another program hides the window, as the Start menu does.
@@ -466,10 +465,15 @@ public abstract class HotkeyForm : AxKitForm
 
     protected override void WndProc(ref Message m)
     {
+        if (m.Msg == WM_ACTIVATE && (m.WParam & 0xFFFF) != 0 && IsWindowVisible(Handle))
+        {
+            _activations++;
+        }
+
         if (m.Msg == WM_ACTIVATE && (m.WParam & 0xFFFF) != 0 && !IsWindowVisible(Handle))
         {
-            // AS-3.4: the hidden window must never hold the keyboard. Windows activates it when the app starts hidden
-            // and when it hides, and the user's typing would go into a window nobody can see.
+            // AS-3.4: the hidden window must never hold the keyboard. Windows activates it when it hides, and the
+            // user's typing would go into a window nobody can see.
             Log.Info("Activated while hidden; the front given back");
             BeginInvoke(GiveForegroundBack);
         }
@@ -530,11 +534,33 @@ public abstract class HotkeyForm : AxKitForm
         var before = _front.Remember();
         PrepareShowing(Screen.FromHandle(before).WorkingArea, keepText);
         Log.Info("Shown");
+        var fromHidden = !Visible;
+        var activations = _activations;
         Show();
+        if (fromHidden)
+        {
+            // AS-3.1: on top of every program as the hotkey shows it. A showing from hidden always has the door to axKit
+            // Tools closed (closed at every start and every hide), whose own open and close change it after
+            // (AxKitForm.PlaceForDoor, MC-4.6). Set here, the window shown and activated, and never before: WinForms
+            // applies TopMost as it makes the handle, with a SetWindowPos that activated the hidden window of a start
+            // with --hidden, and a window that is active already gets no activation as it shows, so the first press of
+            // the hotkey after such a start was silent (the maintainer's reports of 2026-12-15 and 2026-12-19).
+            TopMost = HotkeyWindow.OnTop(doorOpen: false);
+        }
+
         WindowMenu.Activate(Handle);
+        if (_activations == activations)
+        {
+            // The case of those reports, should it come back by another way: no WM_ACTIVATE for this showing.
+            Log.Info("Shown without an activation");
+        }
+
         AfterShowing();
         After(FrontCheckMs, TakeTheFrontOnceMore);
     }
+
+    /// <summary>How many times Windows activated the window while it showed, for the log's line of a showing that was no activation (<see cref="ShowWindowInFront(bool)"/>).</summary>
+    private int _activations;
 
     /// <summary>
     /// The window in front with <paramref name="text"/> in its field and the matches made from it, as a key of the

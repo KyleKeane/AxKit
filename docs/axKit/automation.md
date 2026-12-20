@@ -232,6 +232,14 @@ including while the user works, because nothing takes the foreground.
     that order: an expectation may hold a menu's order so, and a refusal so joined would pass whenever the
     commands are not side by side, offered or not, so the reader refuses it before a run
     (`ScriptLines.JoinedRefusal`): one `refuse commands` line a command.
+  - `launch <verb> --hidden` (`Window.LaunchesHidden`): a background app started hidden, as the sign-in, the installer
+    and the build start it (axStart, axClip, axHelp, axTemplate's launcher). A plain `launch` waits for its process to
+    end, which a hidden start never does, and a `start` waits for a pipe that a hidden window opens only at its first
+    showing; this form waits for nothing, on either tier. A `wait` after it gives the app the time to take its mutex
+    and its hotkey; then a second start (`launch start`) or, with NVDA, the hotkey itself (`keys`) shows the window,
+    and `adopt` makes it the run's. `tests/scripts/axStart/06-first-showing-after-sign-in.txt` (and axClip's and
+    axTemplate's of the same name) check the first showing after such a start; `tests/nvda-scripts/axStart-first-showing.txt`
+    hears it after one press of the hotkey.
   - `burst <key> ...` and `expect last` (`SPEC.md` AX-7.14): `burst` posts all its presses at once
     through the channel's `press`, none handled before the next arrives, as a fast run of arrows; with NVDA too, the
     one input of that tier that is not `SendInput` (a key sent that way is handled, and its row said, before the next

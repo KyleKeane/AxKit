@@ -1,0 +1,42 @@
+# Workflow: Bring up axStart after it started with Windows
+# axStart started hidden, as the sign-in starts it (AS-1.1), then brought up for the first time: the window is activated
+# with the focus in its field, as at every later showing (AS-3.1, AS-3.4; docs/axStart/nvda-test-plan.md 5.1). The
+# maintainer's reports of 2026-12-15 and 2026-12-19: the first press of the hotkey after a hidden start was silent, the
+# window shown and never activated. Here a second start hands "show" over, which shows the window the way the hotkey
+# does (HotkeyForm.ShowWindowInFront); the hotkey itself, pressed once and heard, is
+# tests/nvda-scripts/axStart-first-showing.txt. The log says "Shown without an activation" of a showing that Windows
+# did not activate. The hotkey is one nobody uses, unlike the other scripts', so that none of them ever meet.
+file home\AxKit\axStart.json {"hotkey": "Ctrl+Alt+Shift+F6", "sayFirstMatch": false}
+
+# A hidden start, as at sign-in: no window and no pipe until its first showing. The wait gives it the time to take its
+# one-copy mutex and its hotkey, so that the start after it hands over and ends (a start that came first would stay,
+# and launch would fail on it).
+launch start --hidden
+wait 3000
+
+# Goal: Bring up axStart for the first time after it started with Windows
+# The window comes up active, with the focus in the search field: the first thing it says is the field's name.
+launch start
+adopt
+expect focus "name":"Search programs","role":"Text","value":""
+expect said → Search programs
+# findstr finds a text with exit 0: the first line fails when the log has no showing at all (a log not where it is
+# looked for), the second when it has the line of a showing with no activation.
+run findstr /c:"Shown" home\AxKit\logs\axStart.log
+run findstr /c:"Shown without an activation" home\AxKit\logs\axStart.log >nul && exit 1 || exit 0
+
+# Goal: Hide axStart and bring it up again
+# AS-3.4: Escape hides the window; the next showing is the same as the first, the field empty and focused.
+keys escape
+expect state "visible":false
+launch start
+expect state "visible":true
+expect focus "name":"Search programs","role":"Text","value":""
+# The log's line is not looked for here: a desktop of the run's own has no window in front to give back to as the
+# window hides, so Windows leaves it the active window and this showing logs "Shown without an activation" (measured
+# 2026-12-19). On the user's desktop the hide gives the front back, and the NVDA script hears the second showing.
+
+# Goal: Quit axStart
+# Quit axStart, so that its hotkey goes with it.
+menu Quit axStart
+expect closed

@@ -1,0 +1,46 @@
+# Workflow: Bring up axClip after it started with Windows
+# axClip started hidden, as the sign-in and the installer start it (CP-1.1), then brought up for the first time: the
+# window is activated with the focus in its field, as at every later showing (docs/axClip/nvda-test-plan.md). The
+# maintainer's reports of 2026-12-15 and 2026-12-19 were of axStart; the showing is HotkeyForm's, the same for every
+# hotkey window (tests/scripts/axStart/06-first-showing-after-sign-in.txt says how it is checked). Here a second start
+# hands "show" over, which shows the window the way the hotkey does. The hotkey is one nobody uses.
+file home\AxKit\axClip.json {"hotkey": "Ctrl+Alt+Shift+F6", "sayFirstMatch": false}
+
+# A hidden start: no window and no pipe until its first showing; the wait lets it take its mutex and its hotkey.
+launch clip --hidden
+wait 3000
+
+# Goal: Bring up axClip for the first time after it started with Windows
+launch clip
+adopt
+expect focus "name":"Search the clipboard","role":"Text","value":""
+expect said → Search the clipboard
+# findstr finds a text with exit 0: the first line fails when the log has no showing at all, the second when it has
+# the line of a showing with no activation.
+run findstr /c:"Shown" home\AxKit\logs\axClip.log
+run findstr /c:"Shown without an activation" home\AxKit\logs\axClip.log >nul && exit 1 || exit 0
+
+# Goal: Hide axClip and bring it up again
+keys escape
+expect state "visible":false
+launch clip
+expect state "visible":true
+expect focus "name":"Search the clipboard","role":"Text","value":""
+
+# Goal: Quit axClip
+menu Quit axClip
+expect closed
+
+# Check: A history kept by an earlier version is removed and said at the first showing after a hidden start
+# The real path of 03-kept-history-removed (docs/axClip/nvda-test-plan.md 4.2a; SPEC CP-3.4): the installer starts
+# axClip hidden after an update, and the sentence waits for the first showing. The file's protectedHistory is text no
+# account protected.
+file home\AxKit\axClip.json {"hotkey": "Ctrl+Alt+Shift+F6", "sayFirstMatch": false, "keepHistory": true, "protectedHistory": "bm90IHByb3RlY3RlZA=="}
+launch clip --hidden
+wait 3000
+launch clip
+adopt
+expect focus Search the clipboard
+expect said The kept clipboard history was removed: axClip now keeps its history only while it runs.
+menu Quit axClip
+expect closed

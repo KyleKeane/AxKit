@@ -24,7 +24,7 @@ refuse said The kept clipboard history
 menu Quit axClip
 expect closed
 
-# The real path, a start with --hidden as the installer's after an update and the sentence at the first showing, is not
-# played here: a hidden window opens the runner's pipe only when it first shows, so "start clip --hidden" times out
-# (tried 2026-12-03), and "launch" waits for a process that ends. It is owed by ear (docs/axKit/nvda-test-record.md,
-# "Owed: axClip's history in memory only", 3; plan step 4.2a).
+# The real path, a start with --hidden as the installer's after an update and the sentence at the first showing, is
+# 05-first-showing-after-sign-in's last check, through "launch clip --hidden" (a hidden window opens the runner's pipe
+# only when it first shows, so "start clip --hidden" times out, tried 2026-12-03). Its hearing is owed by ear
+# (docs/axKit/nvda-test-record.md, "Owed: axClip's history in memory only", 3; plan step 4.2a).

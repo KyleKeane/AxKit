@@ -194,6 +194,15 @@ public sealed class Window : IDisposable
         }
     }
 
+    /// <summary>
+    /// Whether a <c>launch</c> starts a background app hidden: its arguments hold <c>--hidden</c> as a word of their own
+    /// (<c>launch start --hidden</c>, as the sign-in, the installer and the build start axStart). Such a process runs on
+    /// with no window shown until its hotkey or a second start shows it, so the step waits for nothing
+    /// (docs/axKit/automation.md, "Scripts").
+    /// </summary>
+    public static bool LaunchesHidden(string arguments) =>
+        arguments.Split(' ', StringSplitOptions.RemoveEmptyEntries).Contains("--hidden", StringComparer.Ordinal);
+
     /// <summary>A start that hands over to an open window and ends (axMedia, axPreview), started with <see cref="Create"/>: waited for.</summary>
     public static (bool, string?) Launch(int id)
     {

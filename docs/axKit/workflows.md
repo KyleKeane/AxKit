@@ -319,6 +319,10 @@ Steps and keys: `docs/axKit/workflows/axClip.md` (in Claude's working folder: `w
     - Read a copy of several lines in full
 3. **Narrow the clipboard history with several words**
     - Type a second word to narrow the list
+4. **Bring up axClip after it started with Windows**
+    - Bring up axClip for the first time after it started with Windows
+    - Hide axClip and bring it up again
+    - Quit axClip
 
 ## axDown
 
@@ -833,6 +837,10 @@ Steps and keys: `docs/axKit/workflows/axStart.md` (in Claude's working folder: `
     - Find an app of axKit by its name
     - Hear that the match is an app of axKit
     - Quit axStart
+5. **Bring up axStart after it started with Windows**
+    - Bring up axStart for the first time after it started with Windows
+    - Hide axStart and bring it up again
+    - Quit axStart
 
 ## axTask
 
@@ -1007,6 +1015,10 @@ Steps and keys: `docs/axKit/workflows/axTemplate.md` (in Claude's working folder
 4. **Make a template from the selected text**
     - Make a template from the text and go back
     - Make a template from the text and stay in Templates
+5. **Bring up axTemplate's launcher after it started with Windows**
+    - Bring up the launcher for the first time after it started with Windows
+    - Hide the launcher and bring it up again
+    - Quit the launcher
 
 ## axTerminal
 
@@ -1165,15 +1177,19 @@ Steps and keys: `docs/axKit/workflows/nvda-only.md` (in Claude's working folder:
     - Go back to the name before with Shift and its letter
 17. **Move through a typed path by level with Alt and the arrows**
     - Complete a path with Alt and Down, Alt let go
-18. **Hear what another program changed in a list as you come back to axTask**
+18. **Hear axStart come up after it started with Windows, with NVDA**
+    - Hear axStart come up the first time after it started with Windows
+    - Hide axStart and hear it come up again
+    - Quit axStart
+19. **Hear what another program changed in a list as you come back to axTask**
     - Hear the items another program added
-19. **Put a template into a field of a form**
+20. **Put a template into a field of a form**
     - Choose a template from a form field's menu
-20. **Put a template into another window from axTemplate's launcher, with NVDA**
+21. **Put a template into another window from axTemplate's launcher, with NVDA**
     - Put a template in where the caret was
     - Put a template in around what is selected
     - Search with the word at the caret
     - Replace a word at once
     - Make a new template of the selected text
-21. **Hear the caution of a command another program put into the command field**
+22. **Hear the caution of a command another program put into the command field**
     - Hear that another program put the command there, before the command, and again on coming back to the field

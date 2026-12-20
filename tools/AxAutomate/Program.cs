@@ -79,7 +79,9 @@
 //   run <command line>        a command through cmd.exe in {temp}, waited for up to 60 s (git init, git commit ...)
 //   start <arguments>         AxKit.exe with these arguments, on the test desktop; the window becomes the current one
 //   launch <arguments>        AxKit.exe on the test desktop without waiting for a window: a start that hands over to an
-//                             open window (axMedia, axPreview) and ends; waits up to 30 s for the process to end
+//                             open window (axMedia, axPreview) and ends; waits up to 30 s for the process to end. With
+//                             --hidden among its arguments (launch start --hidden), a background app started hidden,
+//                             as at sign-in: waits for nothing; a second start or its hotkey shows it, then adopt
 //   adopt                     waits up to 15 s for an axKit window the app itself started (Ctrl+N, New window, Show
 //                             in) and makes it the current one; it is closed at the end like the others
 //   use <n>                   the n-th window started in the script (from 1) becomes the current one

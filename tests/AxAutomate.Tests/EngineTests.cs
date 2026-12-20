@@ -301,4 +301,20 @@ public sealed class EngineTests
         Assert.True(fitsAny(focus));
         Assert.False(fitsAny(sound));
     }
+
+    /// <summary>
+    /// A <c>launch</c> of a background app started hidden waits for nothing (docs/axKit/automation.md, "Scripts"):
+    /// <c>--hidden</c> as a word of its own; a hand-over that ends, and a word that only holds it, are waited for.
+    /// </summary>
+    [Theory]
+    [InlineData("start --hidden", true)]
+    [InlineData("template --hidden", true)]
+    [InlineData("claude \"{temp}\\home\" --hide-on-close --hidden", true)]
+    [InlineData("start", false)]
+    [InlineData("template --launcher --search sprint", false)]
+    [InlineData("down {temp}\\--hidden-notes.md", false)]
+    public void A_launch_with_hidden_waits_for_nothing(string arguments, bool hidden)
+    {
+        Assert.Equal(hidden, Window.LaunchesHidden(arguments));
+    }
 }
