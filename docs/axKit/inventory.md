@@ -135,6 +135,10 @@ lightly at the close of every release, for the apps whose windows changed since 
 
 47. What does an app write itself that its window type should give, and what is used a second time and not yet
     shared (root rule 4)? Read from: `tools\components.ps1 -Shape` and `-Overrides`.
+47a. For every control of the app's window: which component of the framework is it (`components.json`), what does
+    the app add to it that the component should give, and which way of working does the app need that no
+    component gives (a row moved, a Markdown view)? The answer is a table for the app, and together the tables
+    are the list of decisions for the component library of 6.5 (`plan.md`, "The component library").
 48. Which code has no caller: a type, a method, a setting, a menu item never shown?
 49. Where are there two ways of doing one thing (SPEC B-10)?
 50. Are the notes beside the code true to it? Read from: `NotesTests`, and by reading one folder of the app.

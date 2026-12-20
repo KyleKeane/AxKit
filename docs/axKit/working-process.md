@@ -40,8 +40,10 @@ date, and the road wins.
    coordination and the second looks of the full class (step 7). An agent takes the session's model unless it is
    named, so every start names it.
 3. **The tests**, as `docs/axKit/process.json` states them (its moment "work"; `tools\process.ps1` prints it): the
-   builder runs `.\test.ps1 <App>` for every app the batch touched, `.\test.ps1` after a change to shared code, and
-   the window scripts of the apps that use what changed; the assistant reruns nothing the builder reported passing
+   builder runs the test classes of what it changed (`.\test.ps1 <App> -Class <words>`; the maintainer's yes of
+   2026-12-19, after two builders had each run whole projects at the one lock) and the window scripts of the apps
+   that use what changed; the commit step is the one run of the whole projects the change touched
+   (`tools\commit.ps1 -Test <apps>`), and the assistant reruns nothing the builder reported passing
    (the maintainer, 2026-12-01: no excessive testing). No full run is owed before a commit or a push: GitHub's build
    runs every test at every push (the maintainer's decision, 2026-12-16), and the push check holds what cannot wait
    for it.
@@ -88,7 +90,15 @@ is its own:
 
 - A builder works in the worktree it was started in and writes nowhere else, but for its report and its scratch
   files under `%TEMP%\axkit-work`.
-- Tests only through `.\test.ps1`, never a bare `dotnet test`; a run that says it waits for another run is waiting
+- An agent is started with the prompt `tools\brief.ps1 <name>` prints, never one typed by hand: the brief's
+  path, the commit its worktree stands on, this section, the form of its commands and of its one report.
+- Nobody is there to answer a permission question: a command that asks for permission, or that the guard refuses,
+  is not tried again in any other form; the agent goes on without it and says so in its report. Each command in its
+  plain form, the script alone in the command from the worktree's root (`.\test.ps1 <App> -Class <words>`, with no
+  `Set-Location`, pipe, redirection or second statement), since a compound command can ask where the plain one
+  does not (a builder stood for an hour on such a question, 2026-12-19).
+- Tests only through `.\test.ps1`, never a bare `dotnet test`, and the classes of what changed, never whole
+  projects (section 2, step 3); a run that says it waits for another run is waiting
   its turn. A test compares a spoken sentence with its constant, never with the sentence typed again, and holds no
   e-mail address, not even an invented one.
 - Never edit a file the guard keeps, in a worktree or anywhere: anything under `.github`, `.claude` or

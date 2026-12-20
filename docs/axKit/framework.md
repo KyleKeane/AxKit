@@ -252,7 +252,9 @@ which app is on which type, and each component, is the data of `docs/axKit/compo
 
 - FW-7.1 `ComponentsTests`: every window class of an app derives from a type class (FW-6.1); no app has a window
   of its own on the bare window base, and a new app's window derives from a type.
-- FW-7.2 `ListTests` and its like: every list is the list, every text box the text box (held for lists).
+- FW-7.2 `ListTests`: every list is the list. `ComponentsTests`, since 2026-12-19: no app builds a control of
+  Windows Forms itself, derives a class from one or puts one into its window; the six places that stood that day are
+  named in the test, each to go with the component library (`plan.md`), and a seventh fails.
 - FW-7.3 A components file, `docs/axKit/components.json`, names each component with its class, its entry event and
   its keys by family, and each window type with its panes; a script prints a page from it
   (`tools/components.ps1`); a test holds the sources to it. The same script says which apps replace each member of a

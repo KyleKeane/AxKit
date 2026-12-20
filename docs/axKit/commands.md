@@ -355,6 +355,13 @@ made up for the occasion.
   item's words are asked first of all (`tools/item-of-commit.ps1 -Check`), so that words naming no item end the
   script before the pages and the tests, not at the commit after them. A step that fails commits and stages nothing, exits 1 and prints its failing lines with the
   file that holds all of it; after a commit of `-Paths`, one line names what the working tree still holds.
+- `tools/brief.ps1 <name> [-Reader <worktree>]`: the prompt an agent is started with from the brief
+  `..\axkit-management\.process\brief-<name>.md`, never typed by hand: for a builder, its brief, the pushed commit
+  its worktree stands on, the section of the rules (`working-process.md` section 3), the plain form of a command and
+  the form of its one report; with `-Reader`, the prompt of a second reader of the work in that worktree, read only,
+  ending in one plain line. The first line, starting with `#`, says how to start the agent (its model, a worktree or
+  none). It refuses a brief that is not there or names no model (exit 2) and a commit not pushed (exit 1).
+  `BriefScriptTests` holds it.
 - `tools/bring.ps1 <worktree> [-Item <words>] [-Look]`: a builder's work brought from its worktree
   (`.claude/worktrees/<name>`) to this checkout: what the worktree has not committed is committed there, then
   `git cherry-pick -n` stages every commit since the common base here, uncommitted. The files the guard's table

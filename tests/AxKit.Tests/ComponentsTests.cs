@@ -163,6 +163,95 @@ public sealed class ComponentsTests
         Assert.True(elsewhere.Count == 0, "An entry event is named outside the components: " + string.Join(", ", elsewhere));
     }
 
+    /// <summary>The controls of Windows Forms a window could be built of by hand; the components are made of them in <c>src/AxKit.Forms</c>, and there alone.</summary>
+    private const string BareControls =
+        "Control|UserControl|ContainerControl|ScrollableControl|TextBox|RichTextBox|MaskedTextBox|ListBox|CheckedListBox|ListView|TreeView|ComboBox|CheckBox|RadioButton|"
+        + "Button|Label|LinkLabel|Panel|GroupBox|TableLayoutPanel|FlowLayoutPanel|SplitContainer|TabControl|NumericUpDown|DateTimePicker|MonthCalendar|TrackBar|ProgressBar|"
+        + "PictureBox|DataGridView|PropertyGrid|WebBrowser";
+
+    /// <summary>
+    /// The places of a source text where a window is built by hand, each as its line: a control of Windows Forms
+    /// constructed, a class derived from one, and a control put into a window (<c>Controls.Add</c>). Comment lines
+    /// are passed over: the notes may name a control.
+    /// </summary>
+    internal static List<string> BuiltByHand(string text)
+    {
+        var found = new List<string>();
+        foreach (var line in text.ReplaceLineEndings("\n").Split('\n').Select(line => line.Trim()).Where(line => !line.StartsWith("//", StringComparison.Ordinal)))
+        {
+            if (Regex.IsMatch(line, $@"\bnew\s+(?:System\.Windows\.Forms\.)?(?:{BareControls})\s*[({{]")
+                || Regex.IsMatch(line, $@"\b(?:{BareControls})\??\s+\w+\s*=\s*new\s*[({{]")
+                || Regex.IsMatch(line, $@"\b(?:class|record)\s+\w+(?:\([^)]*\))?\s*:\s*(?:[\w.<>]+\s*,\s*)*(?:System\.Windows\.Forms\.)?(?:{BareControls})\b")
+                || Regex.IsMatch(line, @"\bControls\.(?:Add|AddRange|Insert)\("))
+            {
+                found.Add(line);
+            }
+        }
+
+        return found;
+    }
+
+    /// <summary>
+    /// FW-7.2, for every component and not for lists alone (the maintainer, 2026-12-19: a fixed set of components,
+    /// held by code): no app builds a control of Windows Forms itself, derives a class from one or puts one into its
+    /// window. An app's window is composed of the components of <c>src/AxKit.Forms</c>; what an app needs that no
+    /// component gives is built into a component. A line here is a decision to take with the maintainer, not a line
+    /// to add; the one that stands is to go with the component library (docs/axKit/plan.md).
+    /// </summary>
+    [Fact]
+    public void No_app_builds_a_control_itself()
+    {
+        // What stood on 2026-12-19, when the check was written; each goes with the component library. The terminal's
+        // screen is the shared console view, put into the window by the app until the console window gives it its
+        // place. The four hotkey windows put the hotkey window's own pieces into their window themselves, where the
+        // window type should. axMedia's bare panel is the surface the video is drawn on, which no component is yet.
+        (string File, string Line)[] allowed =
+        [
+            ("AxTerminal/TerminalForm.Screen.cs", "Controls.Add(_screen);"),
+            ("AxClip/ClipForm.cs", "Controls.AddRange([Overlay, Matches, SearchField, _status, _menu]);"),
+            ("AxStart/StartForm.cs", "Controls.AddRange([Overlay, Matches, SearchField, _status, _menu]);"),
+            ("AxTemplate/LauncherForm.cs", "Controls.AddRange([Overlay, Matches, SearchField, _status, _menu]);"),
+            ("AxHelp/HelpForm.cs", "Controls.AddRange([Overlay, _text, _status, _menu]);"),
+            ("AxMedia/MediaForm.cs", "private readonly Panel _video = new();"),
+        ];
+        var source = Path.Combine(SourceTexts.RepositoryRoot(), "src");
+        var seen = new List<(string File, string Line)>();
+        foreach (var project in Directory.GetDirectories(source).Select(Path.GetFileName).OfType<string>()
+            .Where(name => name != "AxKit" && !name.StartsWith("AxKit.", StringComparison.Ordinal) && !name.EndsWith(".Core", StringComparison.Ordinal)))
+        {
+            foreach (var file in Directory.GetFiles(Path.Combine(source, project), "*.cs", SearchOption.AllDirectories)
+                .Where(file => !file.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar, StringComparison.Ordinal)
+                    && !file.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar, StringComparison.Ordinal)))
+            {
+                var name = Path.GetRelativePath(source, file).Replace('\\', '/');
+                seen.AddRange(BuiltByHand(System.IO.File.ReadAllText(file)).Select(line => (name, line)));
+            }
+        }
+
+        var unheld = seen.Where(entry => !allowed.Contains(entry)).Select(entry => $"{entry.File}: {entry.Line}").ToList();
+        Assert.True(unheld.Count == 0, "An app builds a control itself; use a component of src/AxKit.Forms, or build what is missing into one (docs/axKit/framework.md FW-7.2):\n" + string.Join("\n", unheld));
+        Assert.Empty(allowed.Where(entry => !seen.Contains(entry)).Select(entry => $"{entry.File}: {entry.Line} (listed, and no longer there: take the line out)"));
+    }
+
+    /// <summary>The check above finds what it is for, and passes over what it is not: a fault planted in a text.</summary>
+    [Theory]
+    [InlineData("var box = new TextBox { Multiline = true };", true)]
+    [InlineData("private readonly ListView _rows = new();", true)]
+    [InlineData("ListView rows = new();", true)]
+    [InlineData("Panel side = new() { Dock = DockStyle.Left };", true)]
+    [InlineData("internal sealed class Meter : Control", true)]
+    [InlineData("internal sealed class Pane(string name) : Disposable, System.Windows.Forms.UserControl", true)]
+    [InlineData("Controls.Add(_mine);", true)]
+    [InlineData("_area.Controls.AddRange(rows);", true)]
+    [InlineData("// a TextBox would do: new TextBox()", false)]
+    [InlineData("var list = new AxKitList { AccessibleName = name };", false)]
+    [InlineData("var form = new FormControls(this);", false)]
+    [InlineData("if (keys.HasFlag(Keys.Control))", false)]
+    [InlineData("var label = entry.Label;", false)]
+    [InlineData("internal sealed class FileForm : ItemForm", false)]
+    public void A_control_built_by_hand_is_found_and_a_component_is_not(string line, bool found) =>
+        Assert.Equal(found, BuiltByHand(line).Count == 1);
+
     [Fact]
     public void What_the_file_names_exists()
     {

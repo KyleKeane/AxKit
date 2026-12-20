@@ -39,8 +39,9 @@ step is his to change when it is reached.
 3. **6.3 Kindling, questions and forms**: every question a list of answers, and every form and question behaving
    the same in every app.
 4. **6.4 Flame, axHelp local and self-contained** (`local-help.md`), on the inventory of 6.2.
-5. **6.5 Blaze, the framework finished**: every window on the shared types, the words into tables, the keys in
-   their tables, the tests pruned.
+5. **6.5 Blaze, the framework finished**: the component library (below): a closed list of components, each with
+   its contract and its own tests, every app a composition of them and every workflow checked against them; the
+   words into tables, the keys in their tables, the tests pruned.
 6. **6.6 Rise**, a quiet last release: the first starts of a fresh install (its consent forms), the Store's text,
    the documents read once, and the core axKit is said to stand.
 
@@ -54,6 +55,83 @@ maintainer in a few lines: what the release cost, what the procedure should chan
 item truly stands, and one question to him, whether anything important should be done before the next release
 begins. The next release is planned only after his answer. Each step done by hand is recorded when it is done with
 `tools\release-steps.ps1 -Done`, and `release.ps1` refuses while one owed before it is not recorded.
+
+**The component library, the heart of 6.5** (the maintainer, 2026-12-19: "lock things into a fixed set of
+components that can each be tested for stability and usability for modular workflow verification and testing";
+"keep our full workflow library, but that will be more for user assistance and automation of accomplishing goals so
+that testing can be faster and any workflow will be known to work since the modular components are all working"; "a
+strong foundation before adding new apps"). Nothing of it is built before its release; this is the plan to be
+thorough by. Its item is on the list under the same name.
+
+*Where it stands (measured 2026-12-19, `tools\components.ps1 -Shape`).* Six components and the furniture
+(`framework.md` section 3, `components.json`), four window types, every app on one (`ComponentsTests`). Of about
+132,000 lines of `src`, the two shared projects hold about 57,500 and the eighteen apps' windows about 31,500. Six
+places of the apps still build or lay out a control themselves (the four hotkey windows put their pieces into the
+window, axTerminal its screen, axMedia a bare panel for the video); `ComponentsTests` names them and fails on a
+seventh, and each goes with the library. A list whose
+rows can be moved and one view of Markdown are not components of their own yet.
+
+*What it is to be.*
+
+1. **A closed list of components**, in `components.json`, each decided with him. The candidates, from the
+   paradigms he names and from what the windows hold: the list (selecting many, moving a row, sorting and
+   filtering, marks seen on a row, levels: switches of one component, never kinds of list); the text to read; the
+   Markdown view (headings, lists, links and code read as what they are; one component, read-only in a help text
+   and a preview, editable in the editor); the field (one line, several, a path with its levels, a secret); the
+   choice in the field's place and the question (one after 6.3); the form (fixed steps, AX-7); the notice (with
+   progress); the furniture (the menu bar, the Context menu, the palette, the status bar, the details pane, F1).
+   What an app needs and no component gives is built into a component, never beside one.
+2. **A contract for each component, as data**: its states, the keys it takes in each (from the key tables), the
+   kinds of events it raises, the words it says and when (from the tables of words), and what it never does (move
+   the caret, take the focus, speak on an arrow). The contract is the one source of the component's page for
+   people, of its tests and of the check of workflows in point 5.
+3. **A bench**: one window of the runner's own that shows one component alone on stand-in data, played by window
+   scripts on the hidden desktop and heard with NVDA (`tests/scripts/components`, `tests/nvda-scripts`). There a
+   component's stability is proved once: every key of the contract in every state, both ends, the empty one, a
+   long one, a quick run of keys, a key held down. His ear walks each component once on the bench; what he
+   approves there is approved in every app.
+4. **Every app a composition**: `components.json` says which components stand where in each app's window, and
+   tests hold the code to it: no app builds, derives or lays out a control; an app replaces only the members of
+   its window type that its line names, so that a new difference between two apps of one type is a line someone
+   wrote; what differs between apps of one type is data, keys and what is sent, nothing else.
+5. **Workflows checked by composition.** Every step of a window script is typed by the component it acts on, and
+   a check without a window holds each step to that component's contract: the key is one the component takes in
+   that state, and what the step expects to hear is a sentence of the contract or of the app's table of words. A
+   change to a component then runs its bench and that check of every workflow through it, in minutes; the windows
+   themselves are played whole once, at a release (`process.json`), and for an app whose own code changed.
+6. **The workflow library stays whole** (`workflows.md`, the graph, 818 goals today) and gains its two other uses:
+   help (the local axHelp of 6.4 finds a goal and reads its steps) and automation (a goal played for the user at
+   his word through the closed tools, with the caution of rule 11 where an AI asks for it). It remains the proof
+   of a release.
+
+*The order, when the time comes.* Every step is counted before and after (`inventory.md`, rule 2).
+
+- In 6.2, the inventory counts every control of every window against the candidates: which component it is, what
+  the app adds to it, which paradigm is missing (question 47a). Its result is the list of decisions for him.
+- In 6.3, the question and the form are made one in every app; two components are then final.
+- In 6.5: (a) the closed list decided with him, one question per component; (b) the contracts written from the
+  specifications as they are, no behaviour changed, each difference between a specification and the code an item;
+  (c) the bench, each component's scripts, its pass with NVDA and his ear; (d) the apps moved one at a time, the
+  app's own window scripts unchanged as the proof that nothing changed for the user; (e) the steps of the scripts
+  typed and the check without a window, its time measured into `process.json`; (f) the tests pruned by
+  `tools\rules.ps1 -Holder`: an app's test that repeats what a component's bench proves goes; (g)
+  `adding-an-app.md` rewritten: a new app chooses a window type, declares its composition and writes its data, its
+  keys and its words.
+
+*What must not happen.* A second framework beside the window types (the components are the same classes, closed
+and proved); a behaviour changed inside a move; a component with so many switches that every app differs again (a
+switch is plain, named in the file, and there is no threshold); a bench that grows into a product.
+
+*His decisions it will need, kept here so that none is lost:* which lists let a row be moved, and by which keys;
+whether the Markdown view takes the editor's place in axDown or stands beside it; whether the details pane and
+progress are components or parts of others; the name of each component as he wants to hear it.
+
+**The procedure held by code** (the maintainer, 2026-12-19: "tightened the enforcement through actual code rather
+than just hoping that you continue to remember the practices"). `tools\rules.ps1` names each rule and what holds
+it, and `tools\process.ps1` each step still done by hand; a practice found resting on care gets its check or its
+tool in the release in hand, and the ones found so far are the item "the practices still held by care get their
+checks". At every release the reflection names what was done by hand more than once (`inventory.md`, questions 59
+and 62).
 
 ## Still to come
 
