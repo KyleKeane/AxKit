@@ -104,27 +104,33 @@ public static class EventLogger
     /// </summary>
     public static void Flush()
     {
-        string[] lines;
-        lock (Gate)
+        // One writer at a time in this process: a line noted while these are written starts the next writer. The
+        // whole of it is under the one lock, the taking of what waits included, so that a caller who finds nothing
+        // waiting returns only when the writer before it is through: when Flush returns, what waited when it was
+        // called is written or dropped and the switch is read. (Without that, a test's own Flush returned while the
+        // pool's writer, which had taken the lines, had not yet read the switch: GitHub's build of 2026-12-20.)
+        lock (WriteGate)
         {
-            lines = [.. Waiting];
-            Waiting.Clear();
-            _writing = false;
-        }
+            string[] lines;
+            lock (Gate)
+            {
+                lines = [.. Waiting];
+                Waiting.Clear();
+                _writing = false;
+            }
 
-        if (lines.Length > 0)
-        {
+            if (lines.Length == 0)
+            {
+                return;
+            }
+
             FollowSettings(SettingsPath);
             if (!_on)
             {
                 return;
             }
 
-            // One writer at a time in this process: a line noted while these are written starts the next writer.
-            lock (WriteGate)
-            {
-                Write(FilePath, lines);
-            }
+            Write(FilePath, lines);
         }
     }
 
