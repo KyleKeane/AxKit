@@ -41,6 +41,10 @@ expect focus "value":"favorite-me-too, bookmark, folder"
 keys ctrl+b
 expect state "notice":"Bookmarks"
 expect focus "name":"Type to filter the bookmarks"
+# Nothing is said as the notice opens: the opening's own filling is no typing.
+said
+wait 800
+refuse said favorite-me
 said
 keys down
 expect said ! favorite-me-too
@@ -65,6 +69,16 @@ keys enter
 expect said ! No bookmark matches
 expect state "notice":"Bookmarks"
 keys backspace backspace backspace
+expect said ! favorite-me-too
+# Check: Backspace to an empty field says the first bookmark, which is the row landed on
+# AX-10.4 as mended 2026-12-20: after the user's own typing the first match is said after the pause, whether the field
+# holds a text or not (it said nothing for an empty field before). The list is by name: favorite-me comes first.
+said
+keys backspace backspace backspace
+wait 700
+expect said ! favorite-me
+refuse said favorite-me-too
+type too
 expect said ! favorite-me-too
 # Goal: Go to a bookmark from the list
 # 6.2 Enter on a folder's bookmark: the notice closes, the folder list on it, the focus there, the folder said.
@@ -162,7 +176,7 @@ expect focus "name":"Address: type a folder and press Enter"
 keys ctrl+z
 refuse said Undone
 refuse said Nothing to undo
-keys escape
+keys tab
 expect focus "value":"temp, folder"
 # Check: Recent operations reads the operation as undone
 do Recent operations

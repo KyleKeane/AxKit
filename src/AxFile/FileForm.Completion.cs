@@ -7,8 +7,8 @@ namespace AxFile;
 
 /// <summary>
 /// axFile's window, the address field and the completion in a path field (AF-3.3, AF-4.13, AF-D12): the address field
-/// above the folder list goes to the folder typed on Enter and back to the list on Escape; in it and in Move to
-/// folder's field, Alt with Down and Up, and Down and Up alone, complete the folder through
+/// above the folder list goes to the folder typed on Enter and puts the path back on Escape; in it and in Move to
+/// folder's field, Alt with Down and Up complete the folder through
 /// AxFile.Core.PathCompletion; Alt with Right goes into a completed folder and Alt with Left back a level.
 /// </summary>
 public sealed partial class FileForm
@@ -93,14 +93,48 @@ public sealed partial class FileForm
     /// <summary>Whether Go to folder was clicked in the run through axKit Tools under way (<see cref="FillOwnFieldForRun"/>); false outside a run.</summary>
     private bool _addressForRun;
 
-    /// <summary>Escape in the address field: the folder's own path put back and the focus in the list, where NVDA reads the entry.</summary>
-    private void LeaveAddress()
+    /// <summary>
+    /// Escape in the address field (2026-12-20): the folder's own path put back, the completion in hand dropped, the whole
+    /// path selected and said, as F12 pressed in the field does; the focus stays, and it does the same every time, also
+    /// when nothing was typed. Tab and F6 go to the list (the field's <c>Leave</c> puts the path back there).
+    /// </summary>
+    private void PutPathBack()
     {
         _completed = null;
         _completions = [];
         _completionReads++;
         ShowAddress();
-        _list.Focus();
+        AddressField.SelectAll();
+        Announce(AddressField.Text.Length > 0 ? AddressField.Text : "Empty", true);
+    }
+
+    /// <summary>
+    /// Ctrl+Space in the address field (the window base leaves the mode key to a field's own command, AX-8.4a): the place its text names (resolved as Enter resolves it, the folder shown while
+    /// nothing was typed) added to the bookmarks or taken out, said as in the list; "Not found: ..." as Enter refuses;
+    /// at This PC, or with no folder, the line the list says there. The focus and the text stay.
+    /// </summary>
+    private void ToggleAddressBookmark()
+    {
+        var typed = AddressField.Text.Trim();
+        if (typed.Length == 0 || string.Equals(typed, FolderListing.ThisPC, StringComparison.OrdinalIgnoreCase))
+        {
+            if (typed.Length == 0 && RealFolder is { } shown)
+            {
+                ChangeBookmarks([shown]);
+                return;
+            }
+
+            Refuse(_folder is null ? "No folder" : "Choose a drive first");
+            return;
+        }
+
+        if (FolderListing.Resolve(typed, RealFolder) is not { } target)
+        {
+            Refuse("Not found: " + typed);
+            return;
+        }
+
+        ChangeBookmarks([target.File ?? target.Folder]);
     }
 
     // ---- completion in a path field (AF-3.3, AF-4.13, AF-D12) ----
@@ -117,15 +151,11 @@ public sealed partial class FileForm
     /// <summary>Counts the folder reads, so that a slow read that comes back after a newer one is dropped.</summary>
     private int _completionReads;
 
-    /// <summary>Whether Move to folder's field completes folders alone (AF-4.13); set by its notice. The address field completes every entry.</summary>
-    private bool _completeFoldersOnly;
-
     /// <summary>A notice's path field starts with no completion in hand.</summary>
-    private void ResetCompletion(bool foldersOnly)
+    private void ResetCompletion()
     {
         _completed = null;
         _completions = [];
-        _completeFoldersOnly = foldersOnly;
     }
 
     /// <summary>The text of the path field in use: Move to folder's while its notice shows, the address field's otherwise.</summary>
@@ -149,19 +179,17 @@ public sealed partial class FileForm
 
     /// <summary>
     /// Move to folder's field's keys (AF-4.13), taken in the field before the window's commands, which wait while a
-    /// notice shows: Alt+Down and Alt+Up, and Down and Up alone, the next and the previous completion; Alt+Right into a
-    /// completed folder; Alt+Left back a level. Left, Right, Home and End, with Ctrl or Shift or alone, are the field's
+    /// notice shows: Alt+Down and Alt+Up, the next and the previous completion; Alt+Right into a
+    /// completed folder; Alt+Left back a level. Down and Up alone, Left, Right, Home and End, with Ctrl or Shift or alone, are the field's
     /// own and never change the text. The address field has the same keys as the window's commands (FileForm.cs).
     /// </summary>
     private bool OnPathKey(Keys key)
     {
         switch (key)
         {
-            case AxFileKeys.CompleteNext:
             case AxFileKeys.PathNext:
                 Do(() => CompleteAsync(1));
                 return true;
-            case AxFileKeys.CompletePrevious:
             case AxFileKeys.PathPrevious:
                 Do(() => CompleteAsync(-1));
                 return true;
@@ -240,9 +268,9 @@ public sealed partial class FileForm
             var (folder, start) = PathCompletion.Split(typed, _folder);
             var read = ++_completionReads;
             var (hidden, dot) = (_settings.ShowHidden, _settings.ShowDotFiles);
-            var foldersOnly = inNotice && _completeFoldersOnly;
+            // Both path fields complete folders alone (2026-12-20).
             var found = await Task.Run(() => PathCompletion.Candidates(folder, start, hidden, dot)
-                .Where(candidate => !foldersOnly || candidate.Text.EndsWith('\\')).ToList());
+                .Where(candidate => candidate.Text.EndsWith('\\')).ToList());
             if (read != _completionReads || !PathFieldInUse(inNotice) || PathText != typed)
             {
                 return;

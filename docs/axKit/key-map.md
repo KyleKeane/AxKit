@@ -4,7 +4,7 @@ Written by `tools/key-map.ps1` from `docs/axKit/window-commands.json`, `src/AxKi
 `docs/axKit/key-families.json`; never edit it by hand. Every key of every window and what it does in each app.
 
 The inventory holds 1130 commands with a key in 18 apps, on 157 different keys, counting the
-second keys some commands answer. 69 keys have one meaning wherever they are; 88 have several.
+second keys some commands answer. 71 keys have one meaning wherever they are; 86 have several.
 27 of them are bundle keys, the ones of `BundleKeys`, which are the same in every window; the others
 are window keys, each in its window's own table.
 
@@ -16,8 +16,10 @@ commands of each app's window; the keys of a text box or a list itself (the arro
 In this order: plain keys, F-keys, Ctrl, Ctrl+Shift, Alt, others.
 
 - L. Window key, in axPreview alone: Say the line.
+- Down arrow. Window key, in axClip, axStart and axTemplate: Next match.
 - Page Down. Bundle key, in axClip, axStart and axTemplate: Page down.
 - Page Up. Bundle key, in axClip, axStart and axTemplate: Page up.
+- Up arrow. Window key, in axClip, axStart and axTemplate: Previous match.
 - F1. Bundle key, in every app: Command palette.
 - Ctrl+F1. Window key, in every app: axStart.
 - Ctrl+Shift+F1. Window key, in every app: axTerminal, access layer for your shell.
@@ -152,8 +154,8 @@ Window key, in axAutomate, axCalc, axChatLocal, axClip, axFile, axHelp, axMCP, a
 - axAutomate, axMCP, axPass, axTask and axTemplate: To the navigator.
 - axClip, axHelp, axStart and axTemplate: Hide.
 - axTask: Back from the search.
-- axFile: Back to the list, the folder's path put back.
 - axCalc: Back: in the field, nothing to go back to.
+- axFile: Put the folder's path back.
 - axChatLocal: The guard: Escape sends nothing.
 
 ### F7
@@ -709,20 +711,6 @@ Bundle key, in axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and
 
 - axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: The Context menu.
 - axAutomate, axMCP, axPass, axTask and axTemplate: The field's menu.
-
-### Down arrow
-
-Window key, in axClip, axFile, axStart and axTemplate. 2 meanings.
-
-- axClip, axStart and axTemplate: Next match.
-- axFile: The next completion.
-
-### Up arrow
-
-Window key, in axClip, axFile, axStart and axTemplate. 2 meanings.
-
-- axClip, axStart and axTemplate: Previous match.
-- axFile: The previous completion.
 
 ### Ctrl+4
 

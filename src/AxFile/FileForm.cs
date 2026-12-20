@@ -88,12 +88,12 @@ public sealed partial class FileForm : ItemForm
         AddKey(new Command("Add to or remove from Bookmarks", AxFileKeys.Bookmark, ToggleBookmark) { When = InNavigator, Mark = CommandMark.Change });
 
         // The address field (AF-3.3): its keys, before the item window's, while it has the focus. Enter goes to the
-        // folder typed and puts the focus in the list; Escape puts the folder's own path back and returns to the list;
-        // the completion by level on Alt with the arrows, and Down and Up alone (FileForm.Completion.cs).
+        // folder typed and puts the focus in the list; Escape puts the folder's own path back and stays in the field;
+        // the completion by level on Alt with the arrows (FileForm.Completion.cs); Ctrl+Space the bookmark of the place
+        // the field names; Down and Up alone are the field's own.
         AddKey(new Command("Go to the folder typed", AxFileKeys.Open, GoToAddress) { When = InAddress, Mark = CommandMark.Open });
-        AddKey(new Command("Back to the list, the folder's path put back", AxFileKeys.Clear, LeaveAddress) { When = InAddress, Mark = CommandMark.Open });
-        AddKey(new Command("The next completion", AxFileKeys.CompleteNext, () => Do(() => CompleteAsync(1))) { When = InAddress, Mark = CommandMark.Read });
-        AddKey(new Command("The previous completion", AxFileKeys.CompletePrevious, () => Do(() => CompleteAsync(-1))) { When = InAddress, Mark = CommandMark.Read });
+        AddKey(new Command("Put the folder's path back", AxFileKeys.Clear, PutPathBack) { When = InAddress, Mark = CommandMark.Read });
+        AddKey(new Command("Add to or remove from Bookmarks", AxFileKeys.Bookmark, ToggleAddressBookmark) { When = InAddress, Mark = CommandMark.Change });
         AddKey(new Command("The next completion", AxFileKeys.PathNext, () => Do(() => CompleteAsync(1))) { When = InAddress, Mark = CommandMark.Read });
         AddKey(new Command("The previous completion", AxFileKeys.PathPrevious, () => Do(() => CompleteAsync(-1))) { When = InAddress, Mark = CommandMark.Read });
         AddKey(new Command("Into the completed folder", AxFileKeys.PathInto, IntoCompletedFolder) { When = InAddress, Mark = CommandMark.Read });

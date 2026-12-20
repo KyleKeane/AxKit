@@ -468,6 +468,7 @@ Steps and keys: `docs/axKit/workflows/axFile.md` (in Claude's working folder: `w
     - Open a completed path
     - Add a folder to the bookmarks and remove it
     - Remove the folder from the bookmarks
+    - Keep a bookmark from the address field
     - Refresh the folder after a change from outside
     - Show hidden files and names that start with a period
     - Find a file by part of its name

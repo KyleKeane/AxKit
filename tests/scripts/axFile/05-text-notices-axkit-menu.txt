@@ -33,7 +33,7 @@ expect focus "value":"docs, folder"
 
 # Check: Escape from the palette returns to the address field with what was typed in it
 # From the address field, a path typed and not gone to, F1, Escape: back in the field, the typing kept (AF-3.3); Escape
-# there puts the folder's path back and returns to the list.
+# there puts the folder's path back and the focus stays in the field (2026-12-20); Tab goes to the list.
 keys tab
 expect focus "name":"Address: type a folder and press Enter"
 type C:\typed-before-the-palette
@@ -43,10 +43,14 @@ keys escape
 expect focus "name":"Address: type a folder and press Enter"
 expect focus typed-before-the-palette"
 keys escape
+expect focus "name":"Address: type a folder and press Enter"
+expect focus \\pal"
+refuse focus typed-before-the-palette
+keys tab
 expect focus "value":"docs, folder"
 keys tab
 expect focus \\pal"
-keys escape
+keys tab
 expect focus "value":"docs, folder"
 
 # Goal: Open axFile on the last folder

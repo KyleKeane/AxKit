@@ -150,13 +150,39 @@ expect said ♪ Edge
 expect said ! notes.txt
 keys escape
 
-# Goal: Hear the bell and the word bookmark on a match in the address field
-# 6.2e A match that is a bookmark plays the bell as the completion comes onto it, then is said with the word after its name; a match that is none plays none.
+# Check: Ctrl+Space in the address field adds the place its text names and, again, removes it
+# AF-3.9 (2026-12-20): the folder just completed; the sound and the words of the list; the focus and the text stay.
 do Go to folder
 expect focus "name":"Address: type a folder and press Enter"
+type {temp}\fav\em
+keys alt+down
+expect said ! empty, folder, 1 of 1
+refuse said ♪ Favorite
+keys ctrl+space
+expect said ♪ FavoriteAdded
+expect said ! Added to Bookmarks
+expect focus "name":"Address: type a folder and press Enter"
+expect focus \\fav\\empty\\"
+keys ctrl+space
+expect said ♪ FavoriteRemoved
+expect said ! Removed from Bookmarks
+expect focus \\fav\\empty\\"
+keys ctrl+space
+expect said ! Added to Bookmarks
+# Check: The address field completes folders alone
+# AF-3.3 (2026-12-20): notes.txt is a bookmark and is never offered.
+keys ctrl+a
 type {temp}\fav\n
 keys alt+down
+expect said ♪ Edge
+refuse said notes.txt
+
+# Goal: Hear the bell and the word bookmark on a match in the address field
+# 6.2e A match that is a bookmark plays the bell as the completion comes onto it, then is said with the word after its name; a match that is none plays none (the folder was made a bookmark from the field just above).
+keys ctrl+a
+type {temp}\fav\em
+keys alt+down
 expect said ♪ Favorite
-expect said ! notes.txt, bookmark, 1 of 1
-keys escape
-expect focus "value":"empty, folder, selected"
+expect said ! empty, bookmark, folder, 1 of 1
+keys tab
+expect focus "value":"empty, bookmark, folder, selected"

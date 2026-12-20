@@ -67,17 +67,15 @@ public abstract partial class AxKitForm
     {
         _matchesSpeak.Stop();
         FillMatches();
-        if (Overlay.InputText.Trim().Length > 0)
-        {
-            _matchesSpeak.Start();
-        }
+        // Said after the pause whether the field holds a text or not: Backspace to an empty field says the first match.
+        _matchesSpeak.Start();
     }
 
     /// <summary>The first match and the count after the typing paused, or that nothing matches (AX-10.4).</summary>
     private void SayFirstMatch()
     {
         _matchesSpeak.Stop();
-        if (!MatchesShow() || _matchList is not { } list || Overlay.InputText.Trim().Length == 0)
+        if (!MatchesShow() || _matchList is not { } list)
         {
             return;
         }

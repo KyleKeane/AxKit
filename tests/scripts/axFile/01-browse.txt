@@ -95,14 +95,49 @@ keys shift+tab
 expect focus "name":"Address: type a folder and press Enter"
 keys shift+tab
 expect focus coconut.txt
-# Check: F6 and Ctrl+Tab go between the list and the address field too, and Escape comes back
+# Check: F6 and Ctrl+Tab go between the list and the address field too, and Tab comes back
 keys f6
 expect focus "name":"Address: type a folder and press Enter"
 keys f6
 expect focus coconut.txt
 keys ctrl+tab
 expect focus "name":"Address: type a folder and press Enter"
-keys escape
+keys tab
+expect focus coconut.txt
+# Check: Tab, Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab and F6 from the field go to the list and put the folder's path back
+# AF-3.3 (2026-12-20): what was typed and not gone to is dropped as the focus leaves the field.
+keys tab
+type C:\typed-and-left-by-tab
+keys tab
+expect focus coconut.txt
+keys tab
+expect focus \\nav"
+refuse focus typed-and-left
+type C:\typed-and-left-by-shift-tab
+keys shift+tab
+expect focus coconut.txt
+keys tab
+expect focus \\nav"
+refuse focus typed-and-left
+type C:\typed-and-left-by-f6
+keys f6
+expect focus coconut.txt
+keys tab
+expect focus \\nav"
+refuse focus typed-and-left
+type C:\typed-and-left-by-ctrl-tab
+keys ctrl+tab
+expect focus coconut.txt
+keys tab
+expect focus \\nav"
+refuse focus typed-and-left
+type C:\typed-and-left-by-ctrl-shift-tab
+keys ctrl+shift+tab
+expect focus coconut.txt
+keys tab
+expect focus \\nav"
+refuse focus typed-and-left
+keys tab
 expect focus coconut.txt
 
 # Check: A prefix with a doubled letter is searched whole
@@ -204,23 +239,50 @@ keys f12
 expect state "notice":null
 expect focus "name":"Address: type a folder and press Enter"
 expect focus \\level-2-enter-me"
-keys escape
+keys tab
 expect focus level-3-enter-me, folder
 # Check: Alt+D goes to the address field from the list as well
 # Alt+D, a second key of the same command since 2026-12-19 (AF-3.3, bundle AX-8.18): the same field.
 keys alt+d
 expect focus "name":"Address: type a folder and press Enter"
 expect focus \\level-2-enter-me"
-# Check: Escape in the address field puts the folder's path back and returns to the list
-# AF-3.3: a path typed and never gone to is dropped; the field holds the folder shown again.
+# Check: Escape in the address field puts the folder's path back, selects it and says it, and the focus stays
+# AF-3.3 (2026-12-20, the maintainer's "stays in the field"): a path typed and never gone to is dropped; the field
+# holds the folder shown again, all of it selected and said. The same every time, also when nothing was typed.
 type C:\nope-typed-and-left
 expect focus nope-typed-and-left"
 keys escape
-expect focus level-3-enter-me, folder
+expect said ! \level-2-enter-me
+expect focus "name":"Address: type a folder and press Enter"
+expect focus \\level-2-enter-me"
+refuse focus nope-typed-and-left
 refuse said Not found
+said
+keys escape
+expect said ! \level-2-enter-me
+expect focus "name":"Address: type a folder and press Enter"
+# Typing replaces the selected path, as after Go to folder.
+type C:\replaced
+expect focus \\replaced"
+refuse focus level-2-enter-me
+keys escape
+expect focus \\level-2-enter-me"
+keys tab
+expect focus level-3-enter-me, folder
 keys tab
 expect focus \\level-2-enter-me"
-keys escape
+keys tab
+expect focus level-3-enter-me, folder
+# Check: Down and Up alone in the address field are the field's own and complete nothing
+# AF-3.3 (2026-12-20, "remove plain up and down in that field, but keep alt+up and down").
+keys alt+d
+type {temp}\nav\a
+keys down
+keys up
+refuse said aardvark
+refuse said 1 of
+expect focus \\nav\\a"
+keys tab
 expect focus level-3-enter-me, folder
 # Check: Keys in the address field never act on the entry selected in the list
 # The second reading of 2026-12-20: the list's commands belong to the list. With an entry selected and the focus in
@@ -360,8 +422,8 @@ keys enter
 expect said ! Not found: C:\nope-axkit-test
 keys escape
 # Goal: Complete a path from its first letters
-# Completion (AF-3.3, the maintainer's decision of 2026-12-18): Alt+Down and Alt+Up complete the name after the last
-# backslash, and Down and Up alone too; past either end the earcon.
+# Completion (AF-3.3, the maintainer's decision of 2026-12-18): Alt+Down and Alt+Up complete the folder after the last
+# backslash, folders alone, and Down and Up alone do not (2026-12-20); past either end the earcon.
 # The field's text is selected when Go to folder puts the focus in it, so typing replaces it.
 do Go to folder
 expect focus "name":"Address: type a folder and press Enter"
@@ -385,29 +447,29 @@ expect said ! level-2-enter-me, folder
 expect focus level-2-enter-me\\"
 expect focus "name":"Address: type a folder and press Enter"
 keys alt+down
-expect said ! level-1-file.txt, 2 of 2
-expect focus "name":"Address: type a folder and press Enter"
-keys alt+up
-expect said ! level-2-enter-me, folder, 1 of 2
+expect said ♪ Edge
+expect said ! level-2-enter-me, folder, 1 of 1
 expect focus "name":"Address: type a folder and press Enter"
 keys alt+up
 expect said ♪ Edge
-expect said ! level-2-enter-me, folder, 1 of 2
-# Down and Up alone complete as well (kept at the maintainer's word, to be asked again after a week).
+expect said ! level-2-enter-me, folder, 1 of 1
+# Check: Down and Up alone in the field are its own and complete nothing
+# AF-3.3 (2026-12-20, "remove plain up and down in that field, but keep alt+up and down"): they ended the week's trial.
+said
 keys down
-expect said ! level-1-file.txt, 2 of 2
-# Check: Alt+Right on a completed file plays the edge sound and changes nothing
-keys alt+right
-expect said ♪ Edge
-expect focus level-1-enter-me\\level-1-file.txt"
-expect focus "name":"Address: type a folder and press Enter"
 keys up
-expect said ! level-2-enter-me, folder, 1 of 2
-# Letters typed after a completion: Alt+Down completes from the new text.
-type level-2-f
+refuse said 1 of
+refuse said Edge
+expect focus level-2-enter-me\\"
+# Check: The address field completes folders alone, so Alt+Down never offers a file
+# AF-3.3 (2026-12-20): level-2-enter-me holds a folder and a file; only the folder is offered, and Alt+Right goes into it.
+keys alt+right
+expect said ! level-3-enter-me, folder
 keys alt+down
-expect said ! level-2-file.txt, 1 of 1
-expect focus level-2-enter-me\\level-2-file.txt"
+expect said ♪ Edge
+expect said ! level-3-enter-me, folder, 1 of 1
+refuse said level-2-file.txt
+expect focus level-2-enter-me\\level-3-enter-me\\"
 # Check: Alt+Left goes back a level in the text and says the folder it ends in
 # The name after the last backslash goes first, then the folder it was in; no folder is read for it.
 keys alt+left
@@ -420,7 +482,7 @@ expect focus nav\\level-1-enter-me\\"
 expect focus "name":"Address: type a folder and press Enter"
 # Check: After Alt+Left the next completion starts from the new text
 keys alt+down
-expect said ! level-2-enter-me, folder, 1 of 2
+expect said ! level-2-enter-me, folder, 1 of 1
 expect focus level-1-enter-me\\level-2-enter-me\\"
 # Check: Alt+Up and Alt+Down in the field move nothing in the lists
 # The moves of every list are Alt+Up and Alt+Down too (AX-8.18): the field takes them while it has the focus.
@@ -428,7 +490,7 @@ keys alt+up
 keys alt+down
 refuse said its order cannot be changed
 refuse said Moved
-keys escape
+keys tab
 expect focus "name":"2 items"
 expect list "level-2-enter-me, folder","level-1-file.txt"
 # Check: Alt+Right on a typed path takes the first completion and does not go into it
@@ -456,16 +518,16 @@ keys escape
 # Several matches in order, and a text nothing starts with: the earcon.
 do Go to folder
 expect focus "name":"Address: type a folder and press Enter"
-type {temp}\nav\a
-keys down
-expect said ! aardvark.txt, 1 of 4
-keys down
-expect said ! apple.txt, 2 of 4
+type {temp}\nav\
+keys alt+down
+expect said ! empty-folder-no-items, folder, 1 of 2
+keys alt+down
+expect said ! level-1-enter-me, folder, 2 of 2
 keys escape
 do Go to folder
 expect focus "name":"Address: type a folder and press Enter"
 type {temp}\nav\zzz
-keys down
+keys alt+down
 expect said ♪ Edge
 keys escape
 # Check: A drive letter completes to the drive
@@ -473,15 +535,16 @@ keys escape
 do Go to folder
 expect focus "name":"Address: type a folder and press Enter"
 type C:
-keys down
+keys alt+down
 expect said (C:), drive, 1 of 1
 keys escape
-# Goal: Open a completed path
-# Enter on a completed path: the list there.
+# Check: A path typed in the field is completed from its first letters
 do Go to folder
 expect focus "name":"Address: type a folder and press Enter"
 type {temp}\nav\level-1-enter-me\level-2
-keys down
+# Goal: Open a completed path
+# Enter on a completed path: the list there.
+keys alt+down
 expect said level-2-enter-me, folder, 1 of 1
 keys enter
 expect said ! level-2-enter-me, 2 items, level-3-enter-me, folder
@@ -517,6 +580,44 @@ keys ctrl+b
 expect said ! No bookmarks yet: Ctrl+Space on an entry makes it a bookmark
 expect state "notice":null
 expect focus "value":"level-1-enter-me, folder"
+
+# Goal: Keep a bookmark from the address field
+# AF-3.9, AF-9.1 (2026-12-20): Ctrl+Space in the field adds or removes the place its text names, the folder shown while
+# nothing was typed, with the list's sound and words; the focus and the text stay.
+keys alt+d
+expect focus "name":"Address: type a folder and press Enter"
+keys ctrl+space
+expect said ! Added to Bookmarks
+expect focus "name":"Address: type a folder and press Enter"
+expect focus \\nav"
+keys ctrl+space
+expect said ! Removed from Bookmarks
+expect focus \\nav"
+# Check: A path typed is the place, resolved as Enter resolves it
+type {temp}\nav\level-1-enter-me
+keys ctrl+space
+expect said ! Added to Bookmarks
+expect focus \\nav\\level-1-enter-me"
+# Check: Ctrl+B from the field opens the bookmarks, and Escape gives the focus back with what was typed
+keys ctrl+b
+expect state "notice":"Bookmarks"
+expect focus "name":"Type to filter the bookmarks"
+keys escape
+expect state "notice":null
+expect focus "name":"Address: type a folder and press Enter"
+expect focus \\nav\\level-1-enter-me"
+# Check: A place that is not there is refused as Enter refuses it, and nothing changes
+keys ctrl+a
+type C:\nope-axkit-test
+keys ctrl+space
+expect said ! Not found: C:\nope-axkit-test
+expect focus nope-axkit-test"
+keys ctrl+a
+type {temp}\nav\level-1-enter-me
+keys ctrl+space
+expect said ! Removed from Bookmarks
+keys tab
+expect focus level-1-enter-me, folder
 
 # Goal: Refresh the folder after a change from outside
 # 1.9 A file added from outside: F5 reads the folder again, "Refreshed", the entry kept. (Coming back to the window with Alt+Tab is manual: the test window is never activated.)

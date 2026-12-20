@@ -340,8 +340,8 @@ public sealed partial class FileForm
 
         var what = targets.Count == 1 ? targets[0].Name : $"{targets.Count} items";
         var sources = targets.Select(target => target.Path).ToList();
-        ResetCompletion(foldersOnly: true);
-        ShowNotice(new Notice("Move to folder", $"{what} will move into the folder typed: the field starts in the folder shown; a name typed is a folder here, made new when there is none. Alt with Down and Up completes the folder from what is typed, Alt with Right goes into a completed folder and Alt with Left goes back a level; Down and Up alone complete too.",
+        ResetCompletion();
+        ShowNotice(new Notice("Move to folder", $"{what} will move into the folder typed: the field starts in the folder shown; a name typed is a folder here, made new when there is none. Alt with Down and Up completes the folder from what is typed, Alt with Right goes into a completed folder and Alt with Left goes back a level.",
         [
             new OverlayChoice("&Move", () =>
             {

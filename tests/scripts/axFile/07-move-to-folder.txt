@@ -10,15 +10,17 @@ keys down down
 expect focus a.txt
 
 # Goal: Move a file into a folder by typing its name
-# Down completes among the folders alone (a.txt is left out); Up at the first: the low note, then the same.
+# Alt+Down completes among the folders alone (a.txt is left out); Alt+Up at the first: the low note, then the same.
+# Plain Down and Up are the field's own and complete nothing (2026-12-20).
 menu Move to folder, Context
 expect state "notice":"Move to folder"
 expect focus "name":"Folder"
 type do
 wait 300
-keys down
+# Check: Alt+Down and Alt+Up complete the folder, and the edge at the first
+keys alt+down
 expect said docs, folder, 1 of 1
-keys up
+keys alt+up
 expect said ♪ Edge
 expect said docs, folder, 1 of 1
 keys enter
@@ -29,6 +31,22 @@ expect list "count":2
 # Ctrl+Z moves it back, and docs stays: it was not made by the move.
 do Undo
 expect said ! Undone: moved back
+expect list "count":3
+
+# Check: Down and Up alone in Move to folder's field complete nothing
+# 2026-12-20, "remove plain up and down in that field, but keep alt+up and down": one meaning for a key, as in the address field.
+expect focus a.txt
+menu Move to folder, Context
+expect focus "name":"Folder"
+type do
+wait 300
+said
+keys down
+keys up
+refuse said docs, folder
+refuse said 1 of
+expect focus "name":"Folder","role":"Text","value":"do"
+keys escape
 expect list "count":3
 
 # Goal: Complete the folder with Alt and Down
@@ -87,7 +105,7 @@ expect list "count":3
 
 # Check: The field opens on the folder shown, and Down lists the folders here
 # AF-4.13 (the coordinator's opening of 2026-12-18): as Go to folder's notice did until 2026-12-20, the folder shown
-# with a backslash at its end, all of it selected, so that typing a name replaces it (the steps above type so) and Down needs nothing typed.
+# with a backslash at its end, all of it selected, so that typing a name replaces it (the steps above type so) and Alt+Down needs nothing typed.
 keys end
 expect focus a.txt
 menu Move to folder, Context
@@ -95,7 +113,7 @@ expect state "notice":"Move to folder"
 expect state the field starts in the folder shown
 expect focus "name":"Folder"
 expect focus \\ops\\"
-keys down
+keys alt+down
 expect said ! docs, folder, 1 of 2
 expect focus \\ops\\docs\\"
 keys escape

@@ -40,3 +40,15 @@ expect state \orchard","notice"
 expect focus inner, folder
 expect commands "1. orchard (
 expect commands "2. cellar (
+
+# Check: Backspace to an empty field in the palette says the first command
+# Mended 2026-12-20 in the shared list of matches (AX-10.4): after the user's own typing the first match is said after the pause, with a text or without; it said nothing for an empty field before.
+do Command palette
+expect state "notice":"Command palette"
+type abc
+said
+keys backspace backspace backspace
+wait 700
+expect said ! How the keys go, 1 of
+keys escape
+expect state "notice":null

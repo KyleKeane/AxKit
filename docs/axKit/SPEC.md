@@ -1039,12 +1039,16 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   favorite", and Ctrl+Space alone for it). Beside the exceptions of AX-8.4, which are one control each, one rule by
   the kind of place: the mode key (AX-8.13) toggles what the place can toggle. A text or a form toggles its mode; a
   list has no mode, so a window may give the key there a toggle of the row's own, beside Space's selection (AX-8.16):
-  axFile's Add to or remove from Favorites in its folder list and its Favorites list (AF-3.9). The keys a list may
-  take are `BundleKeys.OwnInLists`, the mode key alone; a window's table may hold one (`KeyTests`), its command
-  gives the place where it acts (its `When`, `KeyTests` reading the sources), and the window base gives the key to
-  that command only while an `AxKitList` has the focus and the command acts there (`AxKitForm.ListOwnsKey`); in every
-  other place, the window's own path field and forms included, the key is the mode key as before, and in a list of
-  a window that gave it no meaning, the edge sound as before. The key test (AX-8.12) names the command there.
+  axFile's Add to or remove from Bookmarks in its folder list and in the list of its bookmarks (AF-3.9). A field of
+  one line has no mode either, so a window may give the key a command for such a field of its own, outside a notice
+  (the maintainer's hearing of 2026-12-20: "i should be able to add and remove bookmarks from the address bar"):
+  axFile's address field, the bookmark of the place its text names. The keys a list or such a field may take are
+  `BundleKeys.OwnInLists`, the mode key alone; a window's table may hold one (`KeyTests`), its command gives the
+  place where it acts (its `When`, `KeyTests` reading the sources), and the window base gives the key to that
+  command only while an `AxKitList`, or a field of one line with no notice open, has the focus and the command acts
+  there (`AxKitForm.ListOwnsKey`); in every other place, a notice's path field and the forms included, the key is
+  the mode key as before, and in a list or a field of a window that gave it no meaning, the edge sound as before.
+  The key test (AX-8.12) names the command there.
 - AX-8.5 A key is never handled anywhere but through its table, and no key is intercepted that NVDA uses (AX-7.4).
   The text a menu item shows for its key comes from the tables too (`BundleKeys.Text`: "Ctrl+Shift+S", "Shift+Escape"),
   so that a key changed in its table changes in the menus by itself; only Windows' own keys (Alt+F4, the edit

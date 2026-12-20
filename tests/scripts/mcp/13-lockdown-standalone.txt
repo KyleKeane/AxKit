@@ -125,7 +125,8 @@ expect mcp The command asked for no text, so the text was not used.
 expect focus "name":"Address: type a folder and press Enter"
 expect focus \\lists"
 refuse focus today.txt
-keys escape
+# Tab leaves the field for the list (Escape stays in the field since 2026-12-20).
+keys tab
 expect focus Tasks
 
 # Check: Go to folder with a path asks about that path, and Yes shows the folder

@@ -32,7 +32,7 @@ public static class AxFileKeys
     /// Ctrl+B's list, the bookmark in hand taken out (AF-3.9). The bundle's mode key, which a list may give a toggle of
     /// the row's own (bundle AX-8.4a, <see cref="BundleKeys.OwnInLists"/>; the maintainer's decision of 2026-12-19:
     /// "since space selects and ctrl+space would favorite"); in the address field, the path fields and the forms it
-    /// stays the mode key.
+    /// stays the mode key, but for the address field, whose command takes it (the window base must let it through there).
     /// </summary>
     public const Keys Bookmark = BundleKeys.ToggleMode;
 
@@ -42,7 +42,7 @@ public static class AxFileKeys
     /// </summary>
     public const Keys Bookmarks = Keys.Control | Keys.B;
 
-    /// <summary>In the folder list: the selection cleared while entries are selected (the filter is Ctrl+Delete, <see cref="ItemKeys.ClearFilter"/>). In the address field: the folder's own path put back and the focus in the list.</summary>
+    /// <summary>In the folder list: the selection cleared while entries are selected (the filter is Ctrl+Delete, <see cref="ItemKeys.ClearFilter"/>). In the address field: the folder's own path put back, selected and said; the focus stays.</summary>
     public const Keys Clear = SelectionKeys.Clear;
     public const Keys OpenFolder = Keys.Control | Keys.O;
     /// <summary>Go to folder: F12, the function key that goes to the go-to field (AX-8.18 rule 5), the address field with its whole path selected.</summary>
@@ -98,19 +98,13 @@ public static class AxFileKeys
     /// <summary>The newest operation of this window taken back (AF-4.14), in the folder list; in the address field, the field's own undo of the typing.</summary>
     public const Keys Undo = Keys.Control | Keys.Z;
 
-    /// <summary>In the folder list, at the first entry: the edge earcon (AF-3.6; the bundle's `AxKitList`); the list's own key everywhere else. In the address field and a path field: the previous completion (AF-3.3).</summary>
+    /// <summary>In the folder list, at the first entry: the edge earcon (AF-3.6; the bundle's `AxKitList`); the list's own key everywhere else. In a path field it is the field's own (2026-12-20).</summary>
     public const Keys FirstItem = Keys.Up;
-
-    /// <summary>A path field's previous completion (AF-3.3): the same key as <see cref="FirstItem"/>, in the field.</summary>
-    public const Keys CompletePrevious = FirstItem;
 
     public const Keys FirstItemAlso = Keys.Home;
 
-    /// <summary>In the folder list, at the last entry: the edge earcon; the list's own key everywhere else. In the address field and a path field: the next completion (AF-3.3).</summary>
+    /// <summary>In the folder list, at the last entry: the edge earcon; the list's own key everywhere else. In a path field it is the field's own (2026-12-20).</summary>
     public const Keys LastItem = Keys.Down;
-
-    /// <summary>A path field's next completion (AF-3.3): the same key as <see cref="LastItem"/>, in the field.</summary>
-    public const Keys CompleteNext = LastItem;
 
     /// <summary>In the folder list: into the folder or drive, as Enter, the edge earcon on a file (AF-3.1, AF-D12). In a path field it is the field's own and never changes the text (<see cref="PathInto"/> goes into a completed folder there).</summary>
     public const Keys IntoFolder = ItemKeys.Into;
@@ -122,10 +116,10 @@ public static class AxFileKeys
     // while a notice shows. In the folder list Alt+Up and Alt+Down are the moves of every list, which say that the
     // list keeps the order it is sorted by: the bookmarks have no order of the user's to arrange any more (2026-12-20).
 
-    /// <summary>In a path field: the next completion, as <see cref="CompleteNext"/> (AF-3.3).</summary>
+    /// <summary>In a path field: the next completion, a folder alone (AF-3.3).</summary>
     public const Keys PathNext = Keys.Alt | Keys.Down;
 
-    /// <summary>In a path field: the previous completion, as <see cref="CompletePrevious"/> (AF-3.3).</summary>
+    /// <summary>In a path field: the previous completion, a folder alone (AF-3.3).</summary>
     public const Keys PathPrevious = Keys.Alt | Keys.Up;
 
     /// <summary>In a path field: into the completed folder, its first entry taken; the first completion when nothing is completed yet; the edge earcon on a completed file (AF-3.3).</summary>
@@ -153,9 +147,9 @@ public static class AxFileKeys
         ("Up one level (in the folder list)", Up),
         ("New window", NewWindow),
         ("Refresh", Refresh),
-        ("Add to or remove from Bookmarks (in the folder list); remove the bookmark (in the bookmarks)", Bookmark),
+        ("Add to or remove from Bookmarks (in the folder list, and the place the address field names); remove the bookmark (in the bookmarks)", Bookmark),
         ("Bookmarks", Bookmarks),
-        ("Clear the selection (in the folder list); back to the list, the path put back (in the address field)", Clear),
+        ("Clear the selection (in the folder list); put the folder's path back, selected (in the address field)", Clear),
         ("Clear the filter (in the folder list)", ItemKeys.ClearFilter),
         ("Open folder", OpenFolder),
         ("Go to folder: the address field", GoToFolder),
@@ -175,9 +169,9 @@ public static class AxFileKeys
         ("Context menu, from the Applications key", ContextMenuAlso),
         ("Properties", Properties),
         ("Undo the newest operation", Undo),
-        ("The edge earcon at the first entry (in the list); the previous completion (in the address field)", FirstItem),
+        ("The edge earcon at the first entry (in the list)", FirstItem),
         ("The edge earcon at the first entry (in the list)", FirstItemAlso),
-        ("The edge earcon at the last entry (in the list); the next completion (in the address field)", LastItem),
+        ("The edge earcon at the last entry (in the list)", LastItem),
         ("Into the folder (in the folder list)", IntoFolder),
         ("Up one level (in the folder list)", OutOfFolder),
         ("The edge earcon at the last entry (in the list)", LastItemAlso),

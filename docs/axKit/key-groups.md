@@ -215,8 +215,8 @@ The keys:
 - Escape, axAutomate, axMCP, axPass, axTask and axTemplate: To the navigator.
 - Escape, axClip, axHelp, axStart and axTemplate: Hide.
 - Escape, axTask: Back from the search.
-- Escape, axFile: Back to the list, the folder's path put back.
 - Escape, axCalc: Back: in the field, nothing to go back to.
+- Escape, axFile: Put the folder's path back.
 - Escape, axChatLocal: The guard: Escape sends nothing.
 - Shift+Escape, axTerminal: Send Escape.
 
@@ -265,7 +265,6 @@ Windows' own keys, as in every program:
 - Backspace, axAutomate, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Up a level.
 - Backspace, axFile: Up one level.
 - Down arrow, axClip, axStart and axTemplate: Next match.
-- Down arrow, axFile: The next completion.
 - Left arrow, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Up a level.
 - Left arrow, axAutomate, axMCP, axPass, axTask and axTemplate: The previous value of the field.
 - Left arrow, axProcess: Up to This computer.
@@ -280,7 +279,6 @@ Windows' own keys, as in every program:
 - Tab, axFile: To the address field.
 - Tab, axFile: To the list.
 - Up arrow, axClip, axStart and axTemplate: Previous match.
-- Up arrow, axFile: The previous completion.
 - Shift+Tab, axAutomate, axMCP, axPass, axTask and axTemplate: To the detail pane.
 - Shift+Tab, axAutomate, axMCP, axPass, axTask and axTemplate: To the navigator.
 - Shift+Tab, axCalc, axChatCloud, axChatLocal and axTerminal: Switch between the view and the field.

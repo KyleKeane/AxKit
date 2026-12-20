@@ -131,11 +131,9 @@ command's in this version of axKit.
 
 ### Open a completed path
 
-1. Press F12 (Go to folder; Navigation menu).
-2. Type "nav\level-1-enter-me\level-2".
-3. Press Down.
+1. Press Alt+Down.
     You hear: level-2-enter-me, folder, 1 of 1.
-4. Press Enter.
+2. Press Enter.
     You hear: level-2-enter-me, 2 items, level-3-enter-me, folder.
 
 ### Add a folder to the bookmarks and remove it
@@ -146,6 +144,14 @@ command's in this version of axKit.
 ### Remove the folder from the bookmarks
 
 1. Press Ctrl+Space (Add to or remove from Bookmarks; Context menu).
+    You hear: Removed from Bookmarks.
+
+### Keep a bookmark from the address field
+
+1. Press Alt+D (Go to folder; Navigation menu).
+2. Press Ctrl+Space (Add to or remove from Bookmarks; Context menu).
+    You hear: Added to Bookmarks.
+3. Press Ctrl+Space (Add to or remove from Bookmarks; Context menu).
     You hear: Removed from Bookmarks.
 
 ### Refresh the folder after a change from outside
@@ -566,13 +572,6 @@ Starts with: Open axFile with the folder ops.
 
 1. Choose Move to folder in the Context menu.
 2. Type "do".
-3. Press Down.
-    You hear: docs, folder, 1 of 1.
-4. Press Up.
-    You hear the sound Edge.
-    You hear: docs, folder, 1 of 1.
-5. Press Enter.
-    You hear: Moved a.txt into docs.
 
 ### Undo the move
 
@@ -722,12 +721,12 @@ Starts with: Open axFile with the folder fav.
 
 ### Hear the bell and the word bookmark on a match in the address field
 
-1. Press F12 (Go to folder; Navigation menu).
-2. Type "fav\n".
+1. Press Ctrl+A (Select all; Actions menu).
+2. Type "fav\em".
 3. Press Alt+Down.
     You hear the sound Favorite.
-    You hear: notes.txt, bookmark, 1 of 1.
-4. Press Escape.
+    You hear: empty, bookmark, folder, 1 of 1.
+4. Press Tab.
 
 ## Move on from your row after a folder changed around it
 

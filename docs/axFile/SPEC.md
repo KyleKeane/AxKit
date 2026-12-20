@@ -161,8 +161,11 @@ folder of the file or project in hand, and sends back. It works entirely offline
   (`notes.md`, `..\Music`) in the folder shown, never in the process's current folder, axKit's own (the text is
   resolved as axKit Tools judge it, `ToolPaths.Resolve`), and "This PC" for the drives: the folder is shown in the
   list, said as every change of folder is (AF-3.1), and the focus goes to the list; "Not found: <path>" when there is
-  no such place, the focus staying in the field with the text. **Escape** in the field puts the folder's path back
-  and returns to the list, where NVDA reads the entry. While the field has the focus the list's keys do not act there
+  no such place, the focus staying in the field with the text. **Escape** in the field puts the folder's path back,
+  drops the completion in hand, selects the whole path and says it, as Go to folder pressed in the field does, and the
+  focus stays in the field (the maintainer's decision of 2026-12-20, after his first hearing: Escape "stays in the
+  field"); it does the same every time, also when nothing was typed. **Tab, Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab and
+  F6** go to the list, and the field shows the folder shown again as the focus leaves it. While the field has the focus the list's keys do not act there
   (AF-6.2): Ctrl+Z, Ctrl+A, Delete, Home and End are the field's own. In a run through axKit Tools, a place no tool
   reaches (docs/axKit/mcp.md MC-7.0: a `.git` or `.claude` folder, axKit's own folders, a stream, a network path) is
   refused where it opens, with its words, whatever the text looked like; Go to folder and Move to folder are the
@@ -174,16 +177,22 @@ folder of the file or project in hand, and sends back. It works entirely offline
   maintainer's decision of 2026-12-18), so that plain Left and Right only read the text letter by letter.
   **Alt+Down** and **Alt+Up** complete the
   path: the text up to its last backslash is a folder (with environment variables; a
-  name without one is in the folder shown; an empty field is the drives), the rest the start of a name; the entries
-  of that folder whose names start with it, folders first in natural order and hidden or period-named ones as the
-  list shows them, replace the text one per press, a folder with a backslash at its end, each said as "Documents, folder, 2 of 5" or "notes.md, 3 of 5"; past either end the edge earcon and then the
+  name without one is in the folder shown; an empty field is the drives), the rest the start of a name; the folders of
+  that folder whose names start with it (files are never offered, the maintainer's word of 2026-12-20: "does this
+  also mean the alt up and down in the address bar will not list files... i guess this would make sense to me", told
+  back to him as what is built), in natural order and hidden or period-named ones as the
+  list shows them, replace the text one per press, with a backslash at its end, each said as "Documents, folder, 2 of 5"; past either end the edge earcon and then the
   completion again, as the command palette and axStart do at an end (AX-10.4); when no name starts with
-  the text, the edge earcon alone. **Down Arrow** and **Up Arrow** alone do the same (kept at the maintainer's word,
-  to be asked again after a week). **Alt+Right** goes into a completed folder: while the field holds the completion's
+  the text, the edge earcon alone. **Down Arrow** and **Up Arrow** alone are the field's own (one line: they move
+  the caret to its end and its start, as in every other field of one line of the bundle, and complete nothing). They
+  completed in the address field and in Move to folder's from 2026-12-18 as a week's trial, "to be asked again after a
+  week"; it ended on 2026-12-20 with his words "remove plain up and down in that field, but keep alt+up and down"
+  (one meaning for a key: both path fields alike). **Alt+Right** goes into a completed folder: while the field holds the completion's
   own text ending in a backslash, wherever the caret is, the folder's own entries are listed and the first one taken,
   as Right in the list goes into a folder, said by its name and kind alone, "level-2, folder", never a path and without
   its place among the matches (the maintainer's word of 2026-12-19; a kind of event for a jump of a level is his ear's to
-  choose, none is built); on a completed file the edge earcon and nothing changes; with nothing
+  choose, none is built); in a folder with no folder inside the edge earcon and nothing changes (the field offers
+  folders alone, so a completed entry is always a folder); with nothing
   completed yet (the text was typed) the first completion is taken as Alt+Down takes it, and a folder taken so is not
   gone into by the same press. **Alt+Left** goes back a level in the text alone, no folder read: the text is cut back
   to just after its last backslash before the end's name (`C:\Work\sam\Doc` becomes `C:\Work\sam\`); a text ending
@@ -196,7 +205,11 @@ folder of the file or project in hand, and sends back. It works entirely offline
   shown: until 2026-12-18 the code took it in the folder shown, against this section); the caret goes to the end, and the completion in hand is forgotten,
   so the next Alt+Down completes from the new text. Left, Right, Home and End, alone or with Ctrl or Shift, are the
   field's own and never change the text (Right at the end of a completed folder went into it until 2026-12-18).
-  What is typed in between is what the next completion starts from. The folder is
+  What is typed in between is what the next completion starts from. **The bookmark keys work from the field**
+  (2026-12-20): Ctrl+B opens the bookmarks, and Escape in that notice gives the focus back to the field with what was
+  typed; Ctrl+Space adds the place the text names to the bookmarks, or takes it out (AF-3.9). Open, not built: the
+  folder list following the address as it is typed (the maintainer is unsure); Ctrl+Shift+Left taking the backslash
+  with the word is the text field's own. The folder is
   read on a task (`PathCompletion` in the pure code, tested, the cut of Alt+Left with its words among it). **New window** (Ctrl+N, File Explorer's key; Session →
   New window): another axFile window on the folder shown, through the bundle's starter (AX-9.2), so that two folders
   can be worked between; Ctrl+N is the other windows' New session, New document and New branch, and a new window of
@@ -313,7 +326,13 @@ folder of the file or project in hand, and sends back. It works entirely offline
   the entry in focus in the folder list, a folder, a file or a drive at This PC (the maintainer's ask of 2026-12-18,
   AF-D15): it is added, "Added to Bookmarks", or, when it is one already, taken out, "Removed from Bookmarks". The
   folder shown is not what Ctrl+Space pins: to pin it, go up a level and press it on its entry. In the address field
-  and Move to folder's field Ctrl+Space stays the bundle's mode key (AX-8.4). **With entries marked** (AF-3.7; the
+  Ctrl+Space does the same to the place its text names (2026-12-20, his hearing of the address field): the text
+  resolved as Enter resolves it (`FolderListing.Resolve`: a file's path is that file, a name or a relative path is in
+  the folder shown), the folder shown while nothing was typed; the same sound and words as in the list; "Not found:
+  <text>" as Enter refuses it; at This PC and before a folder is shown the lines the list says there ("Choose a drive
+  first", "No folder"); the focus and the text stay. The window base leaves the key to the field's command
+  there (bundle AX-8.4a: a field of one line outside a notice, as a list). In Move to folder's field and the
+  forms Ctrl+Space stays the bundle's mode key (AX-8.4). **With entries marked** (AF-3.7; the
   maintainer's ask of 2026-12-19, AF-D16) Ctrl+Space acts on them, as Copy does, wherever the current entry is: those
   that are no bookmark yet are added after the bookmarks there are, in the order the list shows them, "Added 3 to
   Bookmarks" ("Added to Bookmarks" when one is); when every marked entry is a bookmark already, they are all taken
@@ -343,7 +362,7 @@ folder of the file or project in hand, and sends back. It works entirely offline
   name) and also when a folder is shown anew with a bookmark on the row the list lands on (going in, going up, the
   address field, a bookmark or a recent operation chosen, the window's start; the maintainer's word of 2026-12-19),
   before NVDA reads the row, the kind of event `landed-on-favorite` (the kinds keep their ids of the time, AF-D18); in
-  the address field and Move to folder the same bell plays as a completion (Alt+Down, Alt+Up, Down, Up, Alt+Right)
+  the address field and Move to folder the same bell plays as a completion (Alt+Down, Alt+Up, Alt+Right)
   comes onto a match that is a bookmark, and the match is said with "bookmark" after its name as a row is, "Music,
   bookmark, folder, 2 of 5"; never when the list is filled again around the row (F5, the watch, an operation's end),
   never when a key leaves the selection on the row it was on (Space marks a bookmark's row and takes the mark off
@@ -582,11 +601,11 @@ Every operation here is an entry of the window's history (AF-9.2) as well as its
 - AF-4.13 **Move to folder…** (Context; like zip but not compressed): the notice "Move to folder" with
   the field "Folder" and the buttons Move and Cancel, its text naming what moves ("a.txt will move into the folder
   typed …"). The field opens as Go to folder's notice did until 2026-12-20, holding the folder shown with a backslash
-  at its end, the whole text selected and the caret at its end: the first Down or Alt+Down
+  at its end, the whole text selected and the caret at its end: the first Alt+Down
   lists the folders here, Alt+Left is the parent at once, an empty field is the drives, a name typed in place of the
   selected text or after it is a folder here, and Enter on the text untouched is "Already in this folder" (the
   coordinator's opening of 2026-12-18, for the maintainer's ear; the field opened empty until then). Alt+Down and
-  Alt+Up, and Down and Up alone, complete the text as in the address field (AF-3.3), folders and drives alone, Alt+Right going into
+  Alt+Up complete the text as in the address field (AF-3.3; Down and Up alone complete nothing in either, 2026-12-20), folders and drives alone, Alt+Right going into
   a completed folder and Alt+Left back a level. A run through axKit Tools puts its text in place of the field's
   whole text, never after it. Move: a folder that exists (a name here, a relative or a full path, with environment variables;
   made full as axKit Tools judge it, `ToolPaths.Resolve`, and in a run through them refused where no tool reaches,
@@ -693,16 +712,17 @@ and the started process finds its open window and hands the paths over with the 
   F8, Ctrl+Shift+N, Ctrl+T, Ctrl+Shift+C, Escape, Ctrl+Delete (clear the filter), Shift+Up, Shift+Down, Shift+Home,
   Shift+End, Space, Shift+Space, Ctrl+A, Ctrl+Shift+A, Ctrl+Q (AF-5), Shift+F10, the Applications key,
   Alt+Enter, Ctrl+Z (AF-4.14), Ctrl+X, Ctrl+C, Ctrl+V; in the address field and Move to folder's field
-  (AF-3.3) Down and Up, Alt+Down and Alt+Up (the completions), Alt+Right (into a completed folder) and Alt+Left (back
+  (AF-3.3) Alt+Down and Alt+Up (the completions; Down and Up alone are the field's own), Alt+Right (into a completed folder) and Alt+Left (back
   a level), which the field takes before the window's commands, so that Alt+Up and Alt+Down there never move an item
   of a list (the moves of every list, AX-8.18; the window's commands wait while a notice shows); in the address field
-  Enter goes to the path typed and Escape puts the folder's path back and returns to the list. Enter, Shift+Enter,
+  Enter goes to the path typed and Escape puts the folder's path back, selected and said, the focus staying. Enter, Shift+Enter,
   Backspace, Left, Right, Space, Escape, F2, Delete, Ctrl+X, Ctrl+C, Ctrl+V, Ctrl+A, Ctrl+Shift+A, Shift+Space,
   Ctrl+Enter, Ctrl+Q, Ctrl+Space and the Shift arrows act on the entries only while the folder list has the focus
   (in the address field, a notice's field or the rename box they are the field's, Ctrl+Z its undo of the typing);
   Ctrl+Space in the folder list acts on the marked entries when there are any and on the entry in focus otherwise
   (AF-3.9); it is the bundle's mode key, which a list may take for its row's own switch (bundle AX-8.4a), and stays
-  the mode key in the address field, Move to folder's field and the forms; in Ctrl+B's list it takes the bookmark in
+  the mode key in Move to folder's field and the forms; in the address field it adds or removes the place the text
+  names (AF-3.9); in Ctrl+B's list it takes the bookmark in
   hand out, as Delete does there, the list's own key (AF-9.1). Ctrl+B opens the bookmarks from anywhere (AF-9.1);
   Alt+D and F12 put the focus in the address field from anywhere (AF-3.3); Shift+F10 and the Applications key open
   the bar's Context menu from the folder list, on the entry (AF-D13, AX-9.11). Tab and the keys between the field and
@@ -800,7 +820,11 @@ command (AF-D3).
   on the window's thread (`FileSettings.FavoritePlace` decides where it goes, tested), after a run through axKit
   Tools has judged the path (MC-7.0). The folder joins the recent list, as a bookmark chosen from the submenu does; a
   bookmark that is gone gives the "Folder not found" notice and its nearest parent (AF-3.5). **Escape** (Close)
-  closes the notice and the focus goes back where it was. **Delete**, and **Ctrl+Space**, take the bookmark in hand
+  closes the notice and the focus goes back where it was, from the address field to the field with what was typed
+  there. After the user's own typing in the field the first match is said after the pause whether the field holds a
+  text or not, so that Backspace to an empty field says the first bookmark (2026-12-20: it said nothing then, the
+  fault of the shared list of matches, which the command palette has too and which is mended there alike); nothing is
+  said as the notice opens. **Delete**, and **Ctrl+Space**, take the bookmark in hand
   out, "Removed from Bookmarks" with the bells going down, the list staying open on the line that took its place;
   the folder or file itself is not touched, its row in the folder list loses its word, and there is no undo (the
   bookmarks are a setting, AF-4.14). **F8** says the bookmark's full path. With no bookmark at all, Ctrl+B opens
@@ -945,8 +969,9 @@ and AxPreview.Core; `MediaFiles` and `NaturalOrder` are shared in `AxKit.Core`.
   by letter. Alt is AX-8.18 rule 4's modifier for what you are on and its choices, as axTerminal's recent commands
   are Alt+Down in its command field; Ctrl+Left and Ctrl+Right stay Windows' word keys. Alt+Down and Alt+Up complete,
   Alt+Right goes into a completed folder, Alt+Left goes back a level in the text; plain Right no longer goes into a
-  folder, and plain Down and Up still complete, to be asked again after a week ("leave them for now and we can check
-  back in a week"). In Move to folder's field the Alt chords are taken in the field's own key event, after the window
+  folder, and plain Down and Up still completed for a week ("leave them for now and we can check
+  back in a week"); the trial ended on 2026-12-20 with "remove plain up and down in that field, but keep alt+up and
+  down", in both path fields. In Move to folder's field the Alt chords are taken in the field's own key event, after the window
   has passed over them (its commands wait while a notice shows), and Alt's release opens no menu while a notice shows
   (the window base swallows the menu key's `SC_KEYMENU` then); in the address field they are the window's commands
   for the field (`InAddress`), registered before the item window's, so that the list's moves on Alt+Up and Alt+Down
