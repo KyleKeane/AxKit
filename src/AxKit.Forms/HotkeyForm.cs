@@ -536,19 +536,48 @@ public abstract class HotkeyForm : AxKitForm
         Log.Info("Shown");
         var fromHidden = !Visible;
         var activations = _activations;
+        var onTop = fromHidden && HotkeyWindow.OnTop(doorOpen: false);
+        if (onTop)
+        {
+            // AS-3.1, AS-4.1: on top of every program before it shows, and without activating it. NVDA takes the focus
+            // event of the field only while the field's window belongs to the window in front or its top window is
+            // always on top (NVDA's eventHandler.shouldAcceptEvent), so the window is on top by the time the focus
+            // comes, the second ground beside the order below. By itself this was not enough: with it alone the first
+            // showing after a start with --hidden was spoken one time in three (the passes with NVDA of 2026-12-19).
+            // Windows' own call with SWP_NOACTIVATE, never WinForms' TopMost here: its SetWindowPos activates the
+            // hidden window (below).
+            SetWindowPos(Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE);
+        }
+
+        // In this order, as a switch between two programs goes: the window shown and not yet active
+        // (ShowWithoutActivation), then made the one in front, which activates it and puts the focus in the field. The
+        // focus so comes into a window that is in front already. Show used to activate, and put the focus in the field
+        // while the program before still had the front; NVDA asks of a focus event whether the field belongs to the
+        // window in front and whether it has the focus there, drops the event when not, and nothing fires again. The
+        // first showing after a hidden start makes the controls and takes a tenth of a second, and that one showing
+        // was activated, focused and never spoken; in this order it was spoken eight times of eight (the passes with
+        // NVDA of 2026-12-19, tests/nvda-scripts/axStart-first-showing.txt).
         Show();
+        WindowMenu.Activate(Handle);
+        if (_activations == activations)
+        {
+            // The front was not given: active in its own thread at least, the focus in the field, as Show alone left
+            // it until now; TakeTheFrontOnceMore asks for the front again.
+            SetActiveWindow(Handle);
+        }
+
         if (fromHidden)
         {
-            // AS-3.1: on top of every program as the hotkey shows it. A showing from hidden always has the door to axKit
-            // Tools closed (closed at every start and every hide), whose own open and close change it after
-            // (AxKitForm.PlaceForDoor, MC-4.6). Set here, the window shown and activated, and never before: WinForms
-            // applies TopMost as it makes the handle, with a SetWindowPos that activated the hidden window of a start
-            // with --hidden, and a window that is active already gets no activation as it shows, so the first press of
-            // the hotkey after such a start was silent (the maintainer's reports of 2026-12-15 and 2026-12-19).
+            // AS-3.1: WinForms' own TopMost made to agree with the window, shown and activated by now. A showing from
+            // hidden always has the door to axKit Tools closed (closed at every start and every hide), whose own open
+            // and close change it after (AxKitForm.PlaceForDoor, MC-4.6). Never set before the window is active, nor
+            // in the constructor: WinForms applies TopMost with a SetWindowPos that activates, which made the hidden
+            // window of a start with --hidden its thread's active window, and a window that is active already gets no
+            // activation as it shows, so the first press of the hotkey after such a start was silent (the maintainer's
+            // reports of 2026-12-15 and 2026-12-19).
             TopMost = HotkeyWindow.OnTop(doorOpen: false);
         }
 
-        WindowMenu.Activate(Handle);
         if (_activations == activations)
         {
             // The case of those reports, should it come back by another way: no WM_ACTIVATE for this showing.
@@ -561,6 +590,13 @@ public abstract class HotkeyForm : AxKitForm
 
     /// <summary>How many times Windows activated the window while it showed, for the log's line of a showing that was no activation (<see cref="ShowWindowInFront(bool)"/>).</summary>
     private int _activations;
+
+    /// <summary>
+    /// The window shows without being activated (WinForms then shows it with SW_SHOWNOACTIVATE): what activates it is
+    /// <see cref="ShowWindowInFront(bool)"/>'s taking of the front right after, so that the focus enters the field of
+    /// a window that is in front already, which is when NVDA takes it.
+    /// </summary>
+    protected override bool ShowWithoutActivation => true;
 
     /// <summary>
     /// The window in front with <paramref name="text"/> in its field and the matches made from it, as a key of the
@@ -960,6 +996,17 @@ public abstract class HotkeyForm : AxKitForm
 
     [DllImport("user32.dll")]
     private static extern bool UnregisterHotKey(nint hWnd, int id);
+
+    private const nint HWND_TOPMOST = -1;
+    private const uint SWP_NOSIZE = 0x0001;
+    private const uint SWP_NOMOVE = 0x0002;
+    private const uint SWP_NOACTIVATE = 0x0010;
+
+    [DllImport("user32.dll")]
+    private static extern bool SetWindowPos(nint hWnd, nint after, int x, int y, int width, int height, uint flags);
+
+    [DllImport("user32.dll")]
+    private static extern nint SetActiveWindow(nint hWnd);
 
 
     [DllImport("user32.dll")]

@@ -162,7 +162,15 @@ taskbar. It works entirely offline (bundle G6).
   shows, never as it is made: made top-most with its handle, the hidden window of a start with `--hidden` was the
   active one before anything showed it, Windows sends no activation to a window that is active already, and the
   first press after a sign-in was silent (the maintainer's reports of 2026-12-15 and 2026-12-19). The log says
-  "Shown without an activation" of a showing that came without one.
+  "Shown without an activation" of a showing that came without one. And the window is shown before it is activated:
+  it shows without an activation, top-most already (put there without activating it), and only then takes the
+  front, which activates it and brings the focus into the field. NVDA takes the focus of the field only while the
+  field's window belongs to the window in front or is on top of every program, and when not, drops it for good.
+  While the showing itself activated the window, the focus came into the field before the window was the one in
+  front, and the first showing after a start with `--hidden`, which makes the controls and takes a tenth of a
+  second, was activated, focused and not spoken. Top-most before the showing alone made it spoken one time in
+  three; in this order it was spoken eight times of eight (the passes with NVDA of 2026-12-19,
+  `tests/nvda-scripts/axStart-first-showing.txt`, which hears it in every pass).
 - AS-4.2 **Options → Hotkey…**: a notice "Hotkey" with one field, "Press the new key", that takes the next key
   pressed with its modifiers and shows it as a menu would ("Ctrl+Alt+K"); a key without Ctrl, Alt or the
   Windows key, or Escape, Enter or Tab alone, is not taken ("Use Ctrl, Alt or the Windows key with it"). Enter

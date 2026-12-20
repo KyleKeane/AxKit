@@ -21,8 +21,16 @@ public sealed class HotkeyFirstShowingTests
     private const int WM_HOTKEY = 0x0312;
     private const int WM_ACTIVATE = 0x0006;
 
-    /// <summary>What one showing came to, a moment after the hotkey: whether Windows activated the window for it, whether WinForms raised Activated, and whether the window is active with the focus in its field.</summary>
-    private sealed record Showing(bool ActivatedByWindows, bool ActivatedEvent, bool ActiveWindow, bool FocusInField);
+    /// <summary>
+    /// What one showing came to, a moment after the hotkey: whether Windows activated the window for it, whether WinForms
+    /// raised Activated, whether the window is active with the focus in its field, and whether the window was always on
+    /// top at the moment the focus came into the field. The last is one of the two things NVDA asks: it takes a focus
+    /// event only while the control's window belongs to the window in front or its top window is always on top (NVDA's
+    /// <c>eventHandler.shouldAcceptEvent</c>). The other, the window in front as the focus came, is what the order of
+    /// <c>ShowWindowInFront</c> gives (shown without an activation, then the front taken); it cannot be asked here,
+    /// where no window is ever in front, and is heard by tests/nvda-scripts/axStart-first-showing.txt.
+    /// </summary>
+    private sealed record Showing(bool ActivatedByWindows, bool ActivatedEvent, bool ActiveWindow, bool FocusInField, bool OnTopAsTheFocusCame);
 
     [Fact]
     public void Every_showing_after_a_hidden_start_activates_the_window_with_the_focus_in_its_field()
@@ -99,7 +107,7 @@ public sealed class HotkeyFirstShowingTests
         var what = string.Join(" | ", showings) + " || " + string.Join(", ", trace);
         Assert.True(hiddenAndNotActiveAtStart, "after a start with --hidden the window is hidden and not its thread's active window: " + what);
         Assert.Equal(2, showings.Count);
-        var expected = new Showing(ActivatedByWindows: true, ActivatedEvent: true, ActiveWindow: true, FocusInField: true);
+        var expected = new Showing(ActivatedByWindows: true, ActivatedEvent: true, ActiveWindow: true, FocusInField: true, OnTopAsTheFocusCame: true);
         Assert.True(showings[0] == expected, "the first showing after the hidden start: " + what);
         Assert.True(showings[1] == expected, "the second showing: " + what);
     }
@@ -112,6 +120,7 @@ public sealed class HotkeyFirstShowingTests
         private int _activatedEvents;
         private int _activationsBefore;
         private int _eventsBefore;
+        private bool? _onTopAsTheFocusCame;
 
         public ProbeWindow(string settingsPath, List<string> trace)
             // An app of Dispatch.Apps by name, as the window base asks (axStart: not sensitive, no door to open). Its Start
@@ -120,6 +129,10 @@ public sealed class HotkeyFirstShowingTests
         {
             _trace = trace;
             SearchField.AccessibleName = "Search the probe";
+            // The first time the focus comes into the field in a showing: was the window always on top then?
+            // (Whether the window was the one in front then cannot be asked here: the tests' own desktop has no window
+            // in front at any moment. The script with NVDA hears that.)
+            SearchField.GotFocus += (_, _) => _onTopAsTheFocusCame ??= (GetWindowLongPtr(Handle, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
             Matches.AccessibleName = "Matches, 0";
             Controls.AddRange([Overlay, Matches, SearchField]);
         }
@@ -129,6 +142,7 @@ public sealed class HotkeyFirstShowingTests
         {
             _activationsBefore = _activations;
             _eventsBefore = _activatedEvents;
+            _onTopAsTheFocusCame = null;
             _trace.Add("the hotkey");
             PostMessage(Handle, WM_HOTKEY, 1, 0);
         }
@@ -144,7 +158,8 @@ public sealed class HotkeyFirstShowingTests
             ActivatedByWindows: _activations > _activationsBefore,
             ActivatedEvent: _activatedEvents > _eventsBefore,
             ActiveWindow: GetActiveWindow() == Handle,
-            FocusInField: SearchField.Focused && ContainsFocus);
+            FocusInField: SearchField.Focused && ContainsFocus,
+            OnTopAsTheFocusCame: _onTopAsTheFocusCame == true);
 
         protected override void WndProc(ref Message m)
         {
@@ -235,4 +250,10 @@ public sealed class HotkeyFirstShowingTests
 
     [DllImport("user32.dll")]
     private static extern nint GetActiveWindow();
+
+    private const int GWL_EXSTYLE = -20;
+    private const long WS_EX_TOPMOST = 0x8;
+
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+    private static extern nint GetWindowLongPtr(nint hWnd, int index);
 }
