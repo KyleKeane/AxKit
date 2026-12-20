@@ -275,10 +275,21 @@ foreach ($file in $files) {
     $sources[$file.FullName] = [IO.File]::ReadAllLines($file.FullName)
 }
 
+# Each file's text whole, so that a file in which a pattern matches nowhere is passed over at once instead of line by
+# line (measured 2026-12-20: the search of every line for every function was most of the script's time). A pattern that
+# matches a line matches the text too: the tables' patterns never reach across a line's end, and Find is searched with
+# ^ at each line's start.
+$wholeTexts = @{}
+foreach ($file in $files) {
+    $wholeTexts[$file.FullName] = [string]::Join("`n", $sources[$file.FullName])
+}
+
 # Where a function of this repository or of Windows is declared: the first line in src that matches Find.
 function Declaration([hashtable]$defined) {
     $find = [regex]$defined.Find
+    $inText = New-Object System.Text.RegularExpressions.Regex($defined.Find, [System.Text.RegularExpressions.RegexOptions]::Multiline)
     foreach ($file in $files) {
+        if (-not $inText.IsMatch($wholeTexts[$file.FullName])) { continue }
         $lines = $sources[$file.FullName]
         for ($i = 0; $i -lt $lines.Count; $i++) {
             if (-not $find.IsMatch($lines[$i])) { continue }
@@ -306,11 +317,15 @@ function Declaration([hashtable]$defined) {
 $targetKeys = @($targets | ForEach-Object { $_.Key })
 $hits = New-Object System.Collections.Generic.List[object]
 $errors = New-Object System.Collections.Generic.List[string]
+# Every function's pattern in one: a line or a file it does not match holds no call.
+$anyFunction = New-Object System.Text.RegularExpressions.Regex((@($functions | ForEach-Object { '(?:' + $_.Pattern + ')' }) -join '|'))
 foreach ($file in $files) {
+    if (-not $anyFunction.IsMatch($wholeTexts[$file.FullName])) { continue }
     $lines = $sources[$file.FullName]
     $relative = Relative $file.FullName
     for ($i = 0; $i -lt $lines.Count; $i++) {
         $line = $lines[$i]
+        if (-not $anyFunction.IsMatch($line)) { continue }
         if ($plainComment.IsMatch($line) -or $line -match '^\s*///' -or $line -match '\bextern\b') { continue }
         foreach ($function in $functions) {
             if (-not [regex]::IsMatch($line, $function.Pattern)) { continue }

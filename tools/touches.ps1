@@ -160,21 +160,93 @@ function Get-TextLines([string]$File) {
     return [IO.File]::ReadAllLines((Join-Path $root $File))
 }
 
-# The test files of a test project, read once: path to text.
+# The test files of a test project, read once: path to text. With them, found once as well, since -Check asks again
+# for every file of every project folder (measured 2026-12-20): the test classes each file declares, "class
+# <name>Tests", in its order ($testClasses, path to names), and, case aside, the names before "Tests" of the classes
+# the project's files declare ($testedTypes, project to names), which is what -match "class <type>Tests\b" asked of
+# each file in turn for a type of word characters alone.
 $testCache = @{}
+$testClasses = @{}
+$testedTypes = @{}
+# And the project's texts joined into one, a NUL between two files, with where each file starts and its path in the
+# same order ($testJoined, project to an object of Text, Starts and Paths): a type is searched for once in the whole and
+# then only in the files it occurs in, in place of a search of every file for every file of src.
+$testJoined = @{}
 function Get-TestTexts([string]$Project) {
     if (-not $testCache.ContainsKey($Project)) {
         $texts = @{}
+        $named = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
         $folder = Join-Path $root "tests\$Project"
         if (Test-Path -LiteralPath $folder) {
             foreach ($file in Get-ChildItem -LiteralPath $folder -Recurse -Filter *.cs -File) {
                 if ($file.FullName -match '\\(bin|obj)\\') { continue }
-                $texts[$file.FullName] = [IO.File]::ReadAllText($file.FullName)
+                $text = [IO.File]::ReadAllText($file.FullName)
+                $texts[$file.FullName] = $text
+                $testClasses[$file.FullName] = @(foreach ($class in [regex]::Matches($text, 'class (\w+Tests)\b')) { $class.Groups[1].Value })
+                foreach ($class in [regex]::Matches($text, 'class (\w+)Tests\b', 'IgnoreCase')) { [void]$named.Add($class.Groups[1].Value) }
             }
         }
+        $whole = New-Object System.Text.StringBuilder
+        $starts = New-Object System.Collections.Generic.List[int]
+        $paths = New-Object System.Collections.Generic.List[string]
+        foreach ($path in $texts.Keys) {
+            $starts.Add($whole.Length)
+            $paths.Add($path)
+            [void]$whole.Append($texts[$path]).Append([char]0)
+        }
         $testCache[$Project] = $texts
+        $testedTypes[$Project] = $named
+        $testJoined[$Project] = [pscustomobject]@{ Text = $whole.ToString(); Starts = $starts.ToArray(); Paths = $paths.ToArray() }
     }
     return $testCache[$Project]
+}
+
+# The paths of the project's test files that name the type as a word (\b<type>\b), each once: the files whose text
+# holds it, found in the joined text, then each searched by the pattern. Kept for the run by project and type, since
+# the files of one type (a partial class) ask the same; and whether each test project's folder is there.
+$namingFiles = @{}
+$testFolderThere = @{}
+function Get-FilesNaming([string]$Project, [string]$Type) {
+    $memo = $Project + '|' + $Type
+    if (-not $namingFiles.ContainsKey($memo)) {
+        $joined = $testJoined[$Project]
+        $naming = New-Object System.Collections.Generic.List[string]
+        $pattern = '\b' + [regex]::Escape($Type) + '\b'
+        $at = $joined.Text.IndexOf($Type, [StringComparison]::Ordinal)
+        while ($at -ge 0) {
+            $place = [Array]::BinarySearch($joined.Starts, $at)
+            if ($place -lt 0) { $place = (-bnot $place) - 1 }
+            $path = $joined.Paths[$place]
+            if ([regex]::IsMatch($testCache[$Project][$path], $pattern)) { $naming.Add($path) }
+            if ($place + 1 -ge $joined.Starts.Count) { break }
+            $at = $joined.Text.IndexOf($Type, $joined.Starts[$place + 1], [StringComparison]::Ordinal)
+        }
+        $namingFiles[$memo] = $naming.ToArray()
+    }
+    return $namingFiles[$memo]
+}
+
+# The open items of the priorities list, each with its title and where it is written: read once a run, since -Check
+# makes a page for every project folder and the list was read again for each (1.5 s a read, 38 folders: half of the
+# check's time, measured 2026-12-20). Null where the list is not beside the repository.
+$openItemsRead = $false
+$openItems = $null
+function Read-OpenItems {
+    if ($script:openItemsRead) { return }
+    $lists = $null
+    try {
+        . (Join-Path $PSScriptRoot 'siblings.ps1')
+        . (Join-Path $PSScriptRoot 'items.ps1')
+        $lists = Join-Path (Get-BesideFolder 'axkit-management') 'priorities'
+    } catch { $lists = $null }
+    $found = $null
+    if ($lists -and (Test-Path -LiteralPath $lists)) {
+        $found = @(Get-ListItems $lists | Where-Object { -not (Get-ItemValue $_.Document 'Done') } | ForEach-Object {
+            [pscustomobject]@{ Title = $_.Title; Where = [string](Get-ItemValue $_.Document 'Where it is written') }
+        })
+    }
+    $script:openItems = $found
+    $script:openItemsRead = $true
 }
 
 function Get-TestProjectOf([string]$Project) {
@@ -215,8 +287,15 @@ function Get-Page($Sources, [string[]]$Files) {
         }
 
         # 2 to 4: the comments of the files of src
+        # Only a file that holds one of the three markers is read line by line: each pattern below needs its words.
+        $markedLines = @()
         if ($file -like 'src\*.cs') {
-            foreach ($line in Get-TextLines $file) {
+            $fileLines = Get-TextLines $file
+            $whole = [string]::Join("`n", $fileLines)
+            if ($whole.Contains('Security rule ') -or $whole.Contains('Data written, ') -or $whole.Contains('Outside call, ')) { $markedLines = $fileLines }
+        }
+        if ($markedLines.Count -gt 0) {
+            foreach ($line in $markedLines) {
                 $found = [regex]::Match($line, '//\s*Security rule (SR-\d+):')
                 if ($found.Success) {
                     $rule = $Sources.Security.rules | Where-Object { $_.id -eq $found.Groups[1].Value } | Select-Object -First 1
@@ -240,6 +319,8 @@ function Get-Page($Sources, [string[]]$Files) {
         # committed with the tests this page named, axKit's and axFile's, and GitHub's build failed in AxPass.Tests.
         if ($project) {
             $type = Get-TypeOf $file
+            # A type of word characters alone is looked up among the names the project's tests declare ($testedTypes).
+            $wordType = [regex]::IsMatch($type, '^\w+\z')
             $candidates = @(Get-TestProjectOf $project)
             if ($sharedProjects -contains $project) {
                 foreach ($app in $reached) {
@@ -248,22 +329,23 @@ function Get-Page($Sources, [string[]]$Files) {
             }
             for ($index = 0; $index -lt $candidates.Count; $index++) {
                 $testProject = $candidates[$index]
-                if (-not (Test-Path -LiteralPath (Join-Path $root "tests\$testProject"))) { continue }
+                if (-not $testFolderThere.ContainsKey($testProject)) { $testFolderThere[$testProject] = Test-Path -LiteralPath (Join-Path $root "tests\$testProject") }
+                if (-not $testFolderThere[$testProject]) { continue }
                 # The project's own tests are owed whatever they name; an app's only when they name the type.
                 if ($index -eq 0) { $testProjects[$testProject] = $true }
                 $texts = Get-TestTexts $testProject
-                foreach ($path in $texts.Keys) {
-                    $text = $texts[$path]
-                    if ($text.IndexOf($type, [StringComparison]::Ordinal) -lt 0) { continue }
-                    if (-not [regex]::IsMatch($text, '\b' + [regex]::Escape($type) + '\b')) { continue }
+                foreach ($path in (Get-FilesNaming $testProject $type)) {
                     $testProjects[$testProject] = $true
-                    foreach ($class in [regex]::Matches($text, 'class (\w+Tests)\b')) {
-                        $key = $class.Groups[1].Value
+                    foreach ($key in $testClasses[$path]) {
                         $weight = if ($key.StartsWith($type, [StringComparison]::Ordinal)) { 100 } else { 1 }
                         $hits[$key] = $weight + [int]$hits[$key]
                     }
                 }
                 if ($index -gt 0) { continue }
+                if ($wordType) {
+                    if ($testedTypes[$testProject].Contains($type) -and $words -notcontains $type) { $words += $type }
+                    continue
+                }
                 foreach ($path in $texts.Keys) {
                     if ($texts[$path] -match "class $([regex]::Escape($type))Tests\b" -and $words -notcontains $type) { $words += $type }
                 }
@@ -324,21 +406,17 @@ function Get-Page($Sources, [string[]]$Files) {
     }
 
     # 8. Open items
-    $lists = $null
-    try {
-        . (Join-Path $PSScriptRoot 'siblings.ps1')
-        . (Join-Path $PSScriptRoot 'items.ps1')
-        $lists = Join-Path (Get-BesideFolder 'axkit-management') 'priorities'
-    } catch { $lists = $null }
-    if ($lists -and (Test-Path -LiteralPath $lists)) {
-        $open = @(Get-ListItems $lists | Where-Object { -not (Get-ItemValue $_.Document 'Done') })
-        foreach ($item in $open) {
+    Read-OpenItems
+    if ($null -ne $openItems) {
+        # Each file's name once, not once for every item (measured 2026-12-20: most of -Check's time once the list was
+        # read once).
+        $leaves = @(foreach ($file in $Files) { Split-Path -Leaf $file })
+        foreach ($item in $openItems) {
             if ($items.Count -ge 10) { break }
-            $where = [string](Get-ItemValue $item.Document 'Where it is written')
-            $haystack = ([string]$item.Title + "`n" + $where).Replace('/', '\')
-            foreach ($file in $Files) {
-                $leaf = Split-Path -Leaf $file
-                if ($haystack.IndexOf($leaf, [StringComparison]::OrdinalIgnoreCase) -ge 0 -or $haystack.IndexOf($file, [StringComparison]::OrdinalIgnoreCase) -ge 0) {
+            $haystack = ([string]$item.Title + "`n" + $item.Where).Replace('/', '\')
+            # A file's path ends with its name, so a text that holds the path holds the name: the name alone is searched.
+            foreach ($leaf in $leaves) {
+                if ($haystack.IndexOf($leaf, [StringComparison]::OrdinalIgnoreCase) -ge 0) {
                     Add-Line $items ([string]$item.Title)
                     break
                 }

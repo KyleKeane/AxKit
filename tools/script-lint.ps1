@@ -52,18 +52,20 @@ function Test-InFunction($ast) {
 }
 
 $faults = New-Object System.Collections.Generic.List[string]
+$latin1 = [Text.Encoding]::GetEncoding(28591)
+$notAscii = New-Object System.Text.RegularExpressions.Regex('[^\x00-\x7F]')
 foreach ($script in $scripts) {
     $name = $script.FullName.Substring($root.Length + 1)
 
-    # Rule 1: ASCII only.
+    # Rule 1: ASCII only. The bytes are read as Latin-1, one character for each byte of the same value, so that the
+    # first byte over 127 is found by one search and not by a loop over every byte (measured 2026-12-20: that loop was
+    # most of the script's time); its line is one more than the line feeds before it.
     $bytes = [IO.File]::ReadAllBytes($script.FullName)
-    $line = 1
-    foreach ($byte in $bytes) {
-        if ($byte -eq 10) { $line++ }
-        if ($byte -gt 127) {
-            $faults.Add("${name}:${line}: a character that is not ASCII (write it as [char]0x..., or in ASCII)")
-            break
-        }
+    $asRead = $latin1.GetString($bytes)
+    $beyond = $notAscii.Match($asRead)
+    if ($beyond.Success) {
+        $line = $asRead.Substring(0, $beyond.Index).Split([char]10).Count
+        $faults.Add("${name}:${line}: a character that is not ASCII (write it as [char]0x..., or in ASCII)")
     }
 
     # Rule 2: it parses.
@@ -74,12 +76,26 @@ foreach ($script in $scripts) {
         $faults.Add("${name}:$($problem.Extent.StartLineNumber): does not parse: $($problem.Message)")
     }
 
-    # Rule 5: the tests are started on a desktop of their own.
-    $bare = @($ast.FindAll({
+    # The nodes rules 5, 4 and 3 look at, found in one walk of the tree and kept in its order (measured 2026-12-20: a
+    # walk for each rule was most of the script's time once rule 1 was one search).
+    $bare = New-Object System.Collections.Generic.List[object]
+    $sorts = New-Object System.Collections.Generic.List[object]
+    $assigned = New-Object System.Collections.Generic.List[object]
+    foreach ($found in $ast.FindAll({
         param($node)
-        $node -is [System.Management.Automation.Language.CommandAst] -and $node.GetCommandName() -in @('dotnet', 'dotnet.exe') -and
-            $node.CommandElements.Count -gt 1 -and $node.CommandElements[1].Extent.Text -eq 'test'
-    }, $true))
+        $node -is [System.Management.Automation.Language.CommandAst] -or $node -is [System.Management.Automation.Language.AssignmentStatementAst] -or
+            $node -is [System.Management.Automation.Language.ForEachStatementAst]
+    }, $true)) {
+        if ($found -is [System.Management.Automation.Language.CommandAst]) {
+            $command = $found.GetCommandName()
+            if ($command -in @('dotnet', 'dotnet.exe') -and $found.CommandElements.Count -gt 1 -and $found.CommandElements[1].Extent.Text -eq 'test') { $bare.Add($found) }
+            if ($command -in @('Sort-Object', 'sort')) { $sorts.Add($found) }
+        } else {
+            $assigned.Add($found)
+        }
+    }
+
+    # Rule 5: the tests are started on a desktop of their own.
     foreach ($call in $bare) {
         $faults.Add("${name}:$($call.Extent.StartLineNumber): dotnet test started on the user's desktop, where a test's window can take the front: start it with Invoke-OnOwnDesktop (tools\own-desktop.ps1)")
     }
@@ -89,20 +105,12 @@ foreach ($script in $scripts) {
 
     # Rule 4: a script that takes -Check writes or checks a page, and sorts by the characters' own order.
     if ($parameters -contains 'Check') {
-        $sorts = @($ast.FindAll({
-            param($node)
-            $node -is [System.Management.Automation.Language.CommandAst] -and $node.GetCommandName() -in @('Sort-Object', 'sort')
-        }, $true))
         foreach ($sort in $sorts) {
             $faults.Add("${name}:$($sort.Extent.StartLineNumber): Sort-Object orders text by the culture's rules, which Windows PowerShell and PowerShell 7 do not share: use Sort-Ordinal (tools\ordinal.ps1)")
         }
     }
 
     # Rule 3: no local named like a parameter of the script.
-    $assigned = @($ast.FindAll({
-        param($node)
-        $node -is [System.Management.Automation.Language.AssignmentStatementAst] -or $node -is [System.Management.Automation.Language.ForEachStatementAst]
-    }, $true))
     foreach ($statement in $assigned) {
         if (Test-InFunction $statement) { continue }
         $target = if ($statement -is [System.Management.Automation.Language.ForEachStatementAst]) { $statement.Variable } else { $statement.Left }
