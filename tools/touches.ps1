@@ -14,7 +14,8 @@ test projects, tests\scripts, the apps' documents, and the priorities list besid
 
 A name is a path (a file or a folder, from the repository's top or from the current folder) or an app (axTask, task,
 AxTask). For a file of AxKit.Forms named after a window type (ItemForm.Mcp.cs is ItemForm) the apps reached are those
-on that type; for any other shared file (AxKit.Core, AxKit.Forms, AxKit) every app. The parts, in order, each only
+on that type; for any other shared file (AxKit.Core, AxKit.Forms, AxKit) every app. The tests to run are the file's
+own test project and, for a shared file, the test project of each app reached whose tests name the file's type. The parts, in order, each only
 when it has a line: Belongs to, Security rules here, Data written here, Outside calls here, Tests to run, Window
 scripts owed, Documents, Open items that name it. Where the priorities list is not beside the repository, the last
 part is left out.
@@ -234,22 +235,35 @@ function Get-Page($Sources, [string[]]$Files) {
         }
 
         # 5. Tests: the project, and the classes that name the file's type
+        # A shared file's type is named by the tests of the apps it reaches as well (axPass's guard of every field of
+        # the item window names ItemForm): such a project is owed too. Measured 2026-12-19: a change to ItemForm was
+        # committed with the tests this page named, axKit's and axFile's, and GitHub's build failed in AxPass.Tests.
         if ($project) {
-            $testProject = Get-TestProjectOf $project
-            if (Test-Path -LiteralPath (Join-Path $root "tests\$testProject")) {
-                $testProjects[$testProject] = $true
-                $type = Get-TypeOf $file
+            $type = Get-TypeOf $file
+            $candidates = @(Get-TestProjectOf $project)
+            if ($sharedProjects -contains $project) {
+                foreach ($app in $reached) {
+                    if ($candidates -notcontains "$($app.Project).Tests") { $candidates += "$($app.Project).Tests" }
+                }
+            }
+            for ($index = 0; $index -lt $candidates.Count; $index++) {
+                $testProject = $candidates[$index]
+                if (-not (Test-Path -LiteralPath (Join-Path $root "tests\$testProject"))) { continue }
+                # The project's own tests are owed whatever they name; an app's only when they name the type.
+                if ($index -eq 0) { $testProjects[$testProject] = $true }
                 $texts = Get-TestTexts $testProject
                 foreach ($path in $texts.Keys) {
                     $text = $texts[$path]
                     if ($text.IndexOf($type, [StringComparison]::Ordinal) -lt 0) { continue }
                     if (-not [regex]::IsMatch($text, '\b' + [regex]::Escape($type) + '\b')) { continue }
+                    $testProjects[$testProject] = $true
                     foreach ($class in [regex]::Matches($text, 'class (\w+Tests)\b')) {
                         $key = $class.Groups[1].Value
                         $weight = if ($key.StartsWith($type, [StringComparison]::Ordinal)) { 100 } else { 1 }
                         $hits[$key] = $weight + [int]$hits[$key]
                     }
                 }
+                if ($index -gt 0) { continue }
                 foreach ($path in $texts.Keys) {
                     if ($texts[$path] -match "class $([regex]::Escape($type))Tests\b" -and $words -notcontains $type) { $words += $type }
                 }
@@ -292,7 +306,10 @@ function Get-Page($Sources, [string[]]$Files) {
         $given = @($Sources.Apps | Where-Object { $_.Project -ieq $first } | ForEach-Object { $_.Name })
         $label = if ($given.Count -gt 0) { $given[0] } else { 'axKit' }
         $ready = ".\test.ps1 $label"
-        if ($testProjects.Count -gt 1) { $ready = ".\test.ps1  (several projects: one run for each of the above)" }
+        if ($testProjects.Count -gt 1) {
+            # Several projects: test.ps1 takes one a run, the commit step all of them.
+            $ready = '.\tools\commit.ps1 ... -Test ' + ((Sort-Ordinal @($testProjects.Keys) | ForEach-Object { $_ -replace '\.Tests$', '' }) -join ', ')
+        }
         elseif ($words.Count -gt 0) { $ready += ' -Class ' + ((@(Sort-Ordinal $words) | Select-Object -First 12) -join ', ') }
         Add-Line $tests $ready
     }

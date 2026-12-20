@@ -14,7 +14,13 @@ inventory: it reads every such place and prints what it holds. It changes nothin
 The places, in the order printed:
 
   The priorities list     ..\axkit-management\priorities: the open items by release; the items without a release
-                          or a priority, named; with -Release, the open items of that release, named.
+                          or a priority, named; with -Release, the open items of that release, named, and
+                          then "Open items a commit names": each open item of that release that a commit of main
+                          names on its item line (Item: or Item done:), with how many commits name it and the
+                          day and short id of the newest, the item named longest ago first. Such an item was
+                          worked and never closed: the release's sweep closes it or notes why it stays. The
+                          item lines are read, and the items found, by tools\items.ps1, as the commit-msg hook
+                          does; every such item is listed, no number is a limit.
   The asks                ..\axkit-management\asks: the maintainer's own steps still open, named.
   Outside reports         ..\axkit-management\outside-reports: how many entries in each state. Nothing of a report
                           is printed.
@@ -52,6 +58,7 @@ $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
 . (Join-Path $root 'tools\ordinal.ps1')
 . (Join-Path $root 'tools\siblings.ps1')
 . (Join-Path $root 'tools\work-folders.ps1')
+. (Join-Path $root 'tools\items.ps1')
 $management = Get-BesideFolder 'axkit-management'
 $lines = New-Object System.Collections.Generic.List[string]
 
@@ -96,6 +103,45 @@ if (-not (Test-Path -LiteralPath (Join-Path $management 'priorities'))) {
         $named = @($items | Where-Object { "$($_.Entry.Release)" -eq $Release })
         $lines.Add("- Open for ${Release}: $($named.Count).")
         foreach ($item in $named) { $lines.Add("  - $($item.Entry.Priority): $($item.Title)") }
+
+        # Open items of the release that a commit of main already names (a commit that named an item and never closed
+        # it): the item lines are read and the items found by tools\items.ps1, as the commit-msg hook does.
+        $lines.Add("- Open items a commit names, for ${Release}:")
+        $listItems = @(Get-ListItems (Join-Path $management 'priorities'))
+        $mentions = @{}
+        $unit = [string][char]0x1f
+        $record = [string][char]0x1e
+        $log = (& git -C $root log main "--format=%h$unit%cs$unit%B$record" 2>$null) -join "`n"
+        # git gives the newest first; the first commit seen for an item is its newest.
+        foreach ($entry in @($log -split $record)) {
+            $parts = $entry.Split($unit, 3)
+            if ($parts.Count -lt 3) { continue }
+            $short = $parts[0].Trim()
+            $day = $parts[1].Trim()
+            $ids = @{}
+            foreach ($one in @(Get-CommitItemLines ($parts[2] -split "`r?`n"))) {
+                if ($one.Words -match '^none\b') { continue }
+                $found = @(Find-ListItems $listItems $one.Words.TrimEnd('.'))
+                if ($found.Count -ne 1) { continue }
+                $ids[$found[0].File] = $true
+            }
+            foreach ($file in $ids.Keys) {
+                if (-not $mentions.ContainsKey($file)) { $mentions[$file] = [pscustomobject]@{ Count = 0; Day = $day; Short = $short } }
+                $mentions[$file].Count++
+            }
+        }
+        $sweep = @()
+        foreach ($item in $named) {
+            $file = @($listItems | Where-Object { $_.Title -ceq $item.Title } | Select-Object -First 1)
+            if ($file.Count -eq 0 -or -not $mentions.ContainsKey($file[0].File)) { continue }
+            $sweep += [pscustomobject]@{ Title = $item.Title; Mention = $mentions[$file[0].File] }
+        }
+        # The item named longest ago first: by the day and then the title of the newest commit, in the characters' own order.
+        foreach ($row in @(Sort-Ordinal $sweep { "$($_.Mention.Day) $($_.Title)" })) {
+            $lines.Add("  - $($row.Title): named by $($row.Mention.Count) commit(s), the newest $($row.Mention.Day) $($row.Mention.Short)")
+        }
+        if ($sweep.Count -eq 0) { $lines.Add('  - None.') }
+        else { $lines.Add("  - $($sweep.Count) in all: the sweep closes each or notes why it stays (docs/axKit/working-process.md 9.5).") }
     }
 
     # The asks.

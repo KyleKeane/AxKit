@@ -1,6 +1,6 @@
 {
   "format": "axkit-components 1",
-  "about": "The canonical pieces every axKit window is made of, the few types of window, and which app is which (docs/axKit/framework.md). Each component and each window type names its host, the one app whose window scripts check it for every app (checks; the maintainer's decision of 2026-12-04: a component is tested once, in one host app). tools/components.ps1 prints this file as a page; tests/AxKit.Tests/ComponentsTests.cs holds the sources to it.",
+  "about": "The canonical pieces every axKit window is made of, the few types of window, and which app is which (docs/axKit/framework.md). Each component and each window type names its host, the one app whose window scripts check it for every app (checks; the maintainer's decision of 2026-12-04: a component is tested once, in one host app). tools/components.ps1 prints this file as a page; tests/AxKit.Tests/ComponentsTests.cs holds the sources to it. 'built by hand' is the list of the places where an app still builds a control itself, derives a class from one or puts one into its window (FW-7.2): each its file under src, its line (as ComponentsTests.BuiltByHand finds it) and why it still stands. The test fails on a place the list does not name and on a name that is no longer there; the list is to fall to none (docs/axKit/plan.md), and tools/health.ps1 counts it at every push.",
   "components": [
     {
       "id": "list",
@@ -133,6 +133,14 @@
       "host": "axStart",
       "checks": ["tests/scripts/axStart/01-basics.txt", "tests/scripts/axStart/02-typing-and-the-hotkey.txt", "tests/scripts/axStart/03-no-match-and-options.txt"]
     }
+  ],
+  "built by hand": [
+    { "file": "AxTerminal/TerminalForm.Screen.cs", "line": "Controls.Add(_screen);", "why": "The terminal's screen is the shared console view, put into the window by the app until the console window gives it its place." },
+    { "file": "AxClip/ClipForm.cs", "line": "Controls.AddRange([Overlay, Matches, SearchField, _status, _menu]);", "why": "A hotkey window puts the hotkey window's own pieces into its window itself, where the window type should." },
+    { "file": "AxStart/StartForm.cs", "line": "Controls.AddRange([Overlay, Matches, SearchField, _status, _menu]);", "why": "A hotkey window puts the hotkey window's own pieces into its window itself, where the window type should." },
+    { "file": "AxTemplate/LauncherForm.cs", "line": "Controls.AddRange([Overlay, Matches, SearchField, _status, _menu]);", "why": "A hotkey window puts the hotkey window's own pieces into its window itself, where the window type should." },
+    { "file": "AxHelp/HelpForm.cs", "line": "Controls.AddRange([Overlay, _text, _status, _menu]);", "why": "A hotkey window puts the hotkey window's own pieces into its window itself, where the window type should." },
+    { "file": "AxMedia/MediaForm.cs", "line": "private readonly Panel _video = new();", "why": "The bare panel is the surface the video is drawn on, which no component is yet." }
   ],
   "apps": [
     { "app": "axFile", "window": "FileForm", "type": "navigator", "to be": "navigator", "note": "A folder is a level and its entries the rows, read off the UI thread, with the Favorites list, a list it fills itself, as second pane. The last to move; some of its commands are still its own." },

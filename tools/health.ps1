@@ -15,7 +15,14 @@
   itemsOpen, itemsHigh and asksOpen (the priorities and asks lists, through tools\items.ps1), rules, rulesHeldByOne and
   rulesHeldByNone (tools\rules.ps1 -Check: held by one check alone, held by care alone), securityRules and
   securityRulesNoTest (docs\axKit\security.json: all, and those whose heldBy is empty), sourceLines, largestFile and
-  largestFileLines (*.cs under src), toolLines (*.ps1 under tools) and apps (docs\axKit\components.json). A number
+  largestFileLines (*.cs under src), toolLines (*.ps1 under tools) and apps (docs\axKit\components.json). Five numbers
+  show drift away from the shared code, each read from what a tool already computes: appsReplaced (the members of
+  their window types that the apps replace, all apps together: the "replaces N members" of each app on the page of
+  tools\components.ps1 -Shape), appWindowLines and sharedLines (the lines of the apps' window projects together, and of
+  AxKit.Core and AxKit.Forms together: the page's "Projects" part), builtByHand (the entries of the member "built by
+  hand" of docs\axKit\components.json: the places where an app still builds a control itself, to fall to none) and
+  oneUseScripts (the .ps1 files directly in %TEMP%\axkit-work written since the newest tag v* was made: a script
+  written for one use is a missing tool; 0 where the folder is not there; -Outputs names another folder). A number
   whose source is missing or does not read is left out of the line, never 0 and never a guess, and one line on the
   error stream names it. The generated pages are not counted: asking tools\pages.ps1 builds a program.
 
@@ -31,9 +38,13 @@
   -Summary prints one line for tools\session-start.ps1: what rose or fell between the line of the last release (the
   newest line whose commit a version tag v* points at; the oldest line when none) and the newest line: owed,
   rulesHeldByNone and securityRulesNoTest first, then every number that changed by more than a tenth. It ends with
-  "ok", unless rulesHeldByNone or securityRulesNoTest rose: then it says so and the exit code is 1.
+  "ok", unless rulesHeldByNone or securityRulesNoTest rose: then it says so and the exit code is 1. Of the five
+  numbers of drift, appsReplaced, builtByHand and oneUseScripts are said when they rose, at any size ("rose": worth a
+  word, never a fault, the summary stays ok), and appWindowLines and sharedLines when they changed at all, either way,
+  and called nothing of. A line of the file without these numbers still reads (the number is not compared).
 
-  -Root and -Management name the repository and the management folder (tests plant both); by default the repository
+  -Root, -Management and -Outputs name the repository, the management folder and the outputs folder (tests plant all
+  three); by default the repository
   holding this script and the folder beside it. The script stays ASCII (Windows PowerShell 5.1 reads it as ANSI).
 
 .EXAMPLE
@@ -43,7 +54,7 @@
   .\tools\health.ps1 -Summary        the one line of the session start
 #>
 [CmdletBinding()]
-param([switch]$Write, [switch]$Summary, [int]$Last = 5, [string]$Root = '', [string]$Management = '')
+param([switch]$Write, [switch]$Summary, [int]$Last = 5, [string]$Root = '', [string]$Management = '', [string]$Outputs = '')
 
 $ErrorActionPreference = 'Stop'
 
@@ -52,7 +63,12 @@ function Write-ErrorLine([string]$Text) { [Console]::Error.WriteLine($Text) }
 # The numbers a line may hold, in the line's order after commit and date.
 $numberNames = @('tests', 'testClasses', 'windowScripts', 'nvdaScripts', 'goals', 'goalsOverFour', 'owed', 'itemsOpen',
     'itemsHigh', 'asksOpen', 'rules', 'rulesHeldByOne', 'rulesHeldByNone', 'securityRules', 'securityRulesNoTest',
-    'sourceLines', 'largestFileLines', 'toolLines', 'apps')
+    'sourceLines', 'largestFileLines', 'toolLines', 'apps', 'appsReplaced', 'appWindowLines', 'sharedLines', 'builtByHand',
+    'oneUseScripts')
+# What shows drift away from the shared code: a rise is worth a word (the summary says so), though no fault.
+$riseNames = @('appsReplaced', 'builtByHand', 'oneUseScripts')
+# The lines of the apps' window projects and of the shared projects: neither way is a fault; the summary prints them.
+$lineNames = @('appWindowLines', 'sharedLines')
 
 # The files of one kind under a folder, without bin and obj; absolute paths.
 function Get-SourceFiles([string]$Folder, [string]$Pattern) {
@@ -96,6 +112,12 @@ if (-not $Management) {
     $Management = Get-BesideFolder 'axkit-management'
 }
 $Management = [IO.Path]::GetFullPath($Management)
+if (-not $Outputs) {
+    . (Join-Path $PSScriptRoot 'siblings.ps1')
+    . (Join-Path $PSScriptRoot 'work-folders.ps1')
+    $Outputs = Get-OutputsFolder
+}
+$Outputs = [IO.Path]::GetFullPath($Outputs)
 $file = Join-Path $Management 'health\health.jsonl'
 
 if (-not (Test-Path -LiteralPath $Management)) {
@@ -186,7 +208,50 @@ if ($Write) {
             $values['largestFileLines'] = [long]$biggest.Lines
         }
         Add-Number 'toolLines' { [long](@(Get-SourceFiles (Join-Path $repository 'tools') '*.ps1' | ForEach-Object { [IO.File]::ReadAllLines($_).Length }) | Measure-Object -Sum).Sum }
-        Add-Number 'apps' { $count = @(([IO.File]::ReadAllText((Join-Path $repository 'docs\axKit\components.json')) | ConvertFrom-Json).apps).Count; if ($count -gt 0) { $count } }
+        $components = $null
+        try { $components = [IO.File]::ReadAllText((Join-Path $repository 'docs\axKit\components.json')) | ConvertFrom-Json } catch { }
+        Add-Number 'apps' { if ($null -eq $components) { throw 'components.json does not read' }; $count = @($components.apps).Count; if ($count -gt 0) { $count } }
+
+        # The shape of the code, as tools\components.ps1 -Shape prints it (the one place that computes it): the members
+        # the apps replace, and the lines of the projects. The page's lines are read back, never counted a second way.
+        $shape = @()
+        try {
+            $shapePath = Join-Path $repository 'tools\components.ps1'
+            if (-not (Test-Path -LiteralPath $shapePath)) { throw 'tools\components.ps1 is missing' }
+            $shape = @(& $shapePath -Shape | ForEach-Object { "$_" })
+        } catch { }
+        Add-Number 'appsReplaced' {
+            $found = @()
+            foreach ($row in $shape) { if ($row -match '^- \S+: .*; replaces (\d+) members\.$') { $found += [long]$Matches[1] } }
+            if ($found.Count -eq 0) { throw 'no apps in the page' }
+            [long](($found | Measure-Object -Sum).Sum)
+        }
+        $projectLines = @{}
+        foreach ($row in $shape) { if ($row -match '^- (Ax\w+(?:\.\w+)?): \d+ files, (\d+) lines$') { $projectLines[$Matches[1]] = [long]$Matches[2] } }
+        Add-Number 'appWindowLines' {
+            if ($null -eq $components -or $projectLines.Count -eq 0) { throw 'no projects in the page' }
+            $sum = [long]0
+            foreach ($app in @($components.apps)) {
+                $name = 'Ax' + "$($app.app)".Substring(2)
+                if ($projectLines.ContainsKey($name)) { $sum += $projectLines[$name] }
+            }
+            $sum
+        }
+        Add-Number 'sharedLines' {
+            if ($projectLines.Count -eq 0) { throw 'no projects in the page' }
+            [long]([long]$projectLines['AxKit.Core'] + [long]$projectLines['AxKit.Forms'])
+        }
+        # The places where an app still builds a control itself: the member "built by hand" of components.json.
+        Add-Number 'builtByHand' { if ($null -eq $components -or $null -eq $components.PSObject.Properties['built by hand']) { throw 'no list' }; @($components.'built by hand').Count }
+        # The scripts written for one occasion: the .ps1 files directly in the outputs folder written since the newest
+        # version tag was made. No folder is none.
+        Add-Number 'oneUseScripts' {
+            if (-not (Test-Path -LiteralPath $Outputs)) { return 0 }
+            $since = [datetime]::MinValue
+            $tagMade = "$(& git -C $repository for-each-ref --sort=-creatordate --count=1 '--format=%(creatordate:iso-strict)' 'refs/tags/v*' 2>$null)".Trim()
+            if ($tagMade) { $since = [datetimeoffset]::Parse($tagMade, [Globalization.CultureInfo]::InvariantCulture).LocalDateTime }
+            @(Get-ChildItem -LiteralPath $Outputs -Filter '*.ps1' -File | Where-Object { $_.LastWriteTime -ge $since }).Count
+        }
 
         if ($left.Count -gt 0) { Write-ErrorLine "Health: left out of the line, source missing or unreadable: $($left -join ', ')." }
 
@@ -234,8 +299,12 @@ if ($Summary) {
         if ($null -eq $before -or $null -eq $after) { continue }
         $change = $after - $before
         $big = ($change -ne 0) -and (($before -eq 0) -or ([Math]::Abs($change) * 10 -gt [Math]::Abs($before)))
+        # Drift away from the shared code: any rise is worth a word, a fall is not said; the lines of the two kinds of
+        # project are said when they changed at all, neither way a fault.
+        if ($riseNames -contains $name) { $big = $change -gt 0 }
+        if ($lineNames -contains $name) { $big = $change -ne 0 }
         if ($first -notcontains $name -and -not $big) { continue }
-        $said += if ($change -eq 0) { "$name $after, unchanged" } else { "$name $after ($("{0:+#;-#}" -f $change))" }
+        $said += if ($change -eq 0) { "$name $after, unchanged" } elseif ($riseNames -contains $name) { "$name $after ($("{0:+#;-#}" -f $change), rose)" } else { "$name $after ($("{0:+#;-#}" -f $change))" }
         if ($change -gt 0 -and ($name -eq 'rulesHeldByNone' -or $name -eq 'securityRulesNoTest')) { $risen += $name }
     }
     $body = "since ${named}: $($said -join '; ')"

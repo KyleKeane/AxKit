@@ -1,0 +1,51 @@
+using System.Diagnostics;
+using AxKit.Core;
+using AxKit.TestShared;
+
+namespace AxKit.Tests;
+
+/// <summary>
+/// <c>tools/touches.ps1</c>, the page of what a change touches and owes, run by Windows PowerShell on this repository
+/// (it reads and writes nothing else): for a shared file the tests to run are its own test project and the test
+/// project of each app reached whose tests name the file's type. The case is the one that cost a red build of
+/// <c>main</c> on 2026-12-19: the item window gained two fields, the page named the tests of axKit and axFile, and
+/// GitHub's build failed in axPass's guard that every field of the window is placed (<c>PassWindowTests</c>), which
+/// names <c>ItemForm</c> from another project.
+/// </summary>
+[Trait("Speed", "Slow")]
+[Trait("Holds", "shared-tool")]
+public sealed class TouchesScriptTests
+{
+    private static string[] Page(string target)
+    {
+        var start = new ProcessStartInfo(SystemPrograms.PowerShell) { WorkingDirectory = SourceTexts.RepositoryRoot() };
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(SourceTexts.RepositoryRoot(), "tools", "touches.ps1"), target })
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+        Assert.False(result.TimedOut, "touches.ps1 did not end");
+        Assert.True(result.ExitCode == 0, result.Printed + result.Error);
+        return [.. result.Printed.Split('\n').Select(line => line.Trim())];
+    }
+
+    [Fact]
+    public void A_change_to_the_item_window_owes_the_tests_of_an_app_whose_tests_name_it()
+    {
+        var page = Page(@"src\AxKit.Forms\ItemForm.cs");
+        Assert.Contains(@"tests\AxKit.Tests", page);
+        Assert.Contains(@"tests\AxPass.Tests", page);
+        Assert.Contains("class PassWindowTests", page);
+        // The line to run names them all: test.ps1 takes one project a run, the commit step several.
+        Assert.Contains(page, line => line.StartsWith(@".\tools\commit.ps1", StringComparison.Ordinal) && line.Contains("AxKit", StringComparison.Ordinal) && line.Contains("AxPass", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_change_to_an_apps_own_file_owes_that_apps_tests_alone()
+    {
+        var page = Page(@"src\AxPass\PassForm.cs");
+        Assert.Contains(@"tests\AxPass.Tests", page);
+        Assert.DoesNotContain(page, line => line.StartsWith(@"tests\", StringComparison.Ordinal) && line != @"tests\AxPass.Tests");
+    }
+}

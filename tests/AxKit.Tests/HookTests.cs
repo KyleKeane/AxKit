@@ -36,8 +36,10 @@ public sealed class HookTests
         Assert.EndsWith("</dev/null\n", hook, StringComparison.Ordinal);
 
         var script = File.ReadAllText(Path.Combine(root, "tools", "item-of-commit.ps1"));
-        // The three forms of the line, the two marks, and the pass for a clone without the lists.
-        Assert.Contains("Item( done)?:", script, StringComparison.Ordinal);
+        // The three forms of the line, the two marks, and the pass for a clone without the lists. The reading of the
+        // item lines is one function of tools/items.ps1, which tools/open-work.ps1 uses too.
+        Assert.Contains("Get-CommitItemLines $lines", script, StringComparison.Ordinal);
+        Assert.Contains("Item( done)?:", File.ReadAllText(Path.Combine(root, "tools", "items.ps1")), StringComparison.Ordinal);
         Assert.Contains("'Started'", script, StringComparison.Ordinal);
         Assert.Contains("Set-ItemValue $document 'Done' $true", script, StringComparison.Ordinal);
         Assert.Contains("needs its reason", script, StringComparison.Ordinal);

@@ -16,7 +16,8 @@
         the list's (High, Normal, Low).
 
     note -Name <words of the title> -Text <text>
-        puts the text, with today's date before it, in front of the item's Notes.
+        puts the text, with the day and the time from the clock before it ("2026-12-19 14:05: ..."), in front of the
+        item's Notes. No time is typed by hand.
 
     done -Name <words of the title>
         checks the item's Done. (A commit whose message says "Item done: <words>" does the same by itself.) Refused
@@ -808,7 +809,9 @@ if ($Form -eq 'note') {
     Assert-ItemField 'Notes'
     $sentence = $Text.Trim()
     if ($sentence -notmatch '[.?!)"]$') { $sentence += '.' }
-    $noted = ("${today}: $sentence " + "$(Get-ItemValue $item.Document 'Notes')").TrimEnd()
+    # The day and the time come from the clock, never typed (two notes of 2026-12-19 had a time typed by hand, both wrong).
+    $moment = (Get-Date).ToString('yyyy-MM-dd HH:mm', [Globalization.CultureInfo]::InvariantCulture)
+    $noted = ("${moment}: $sentence " + "$(Get-ItemValue $item.Document 'Notes')").TrimEnd()
     Save-ListItem $item.File (Set-ItemValue $item.Document 'Notes' $noted $listConfig)
     Write-Host "Priorities list, note of $today in front of the Notes: $($item.Title)"
     exit 0

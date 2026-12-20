@@ -77,12 +77,9 @@ if ($subject -match '^(Revert "|fixup! |squash! |amend! )' -or $subject -match '
     exit 0
 }
 
-$named = @()
-foreach ($line in $lines) {
-    if ($line -match '^\s*Item( done)?:\s*(.+?)\s*$') {
-        $named += [pscustomobject]@{ Done = [bool]$Matches[1]; Words = $Matches[2] }
-    }
-}
+# The reading of the item lines is tools\items.ps1's (open-work.ps1 reads them the same way).
+. (Join-Path $PSScriptRoot 'items.ps1')
+$named = @(Get-CommitItemLines $lines)
 
 function Refuse([string]$why) {
     Write-Host ''
@@ -99,8 +96,7 @@ if ($named.Count -eq 0) {
     Refuse 'the message names no item.'
 }
 
-# The items, and how words name one: tools\items.ps1, which tools\item.ps1 reads the same way.
-. (Join-Path $PSScriptRoot 'items.ps1')
+# The items, and how words name one: tools\items.ps1 (dot-sourced above), which tools\item.ps1 reads the same way.
 if (Test-EarlierList $Lists) {
     Refuse 'the priorities list is written in axTask''s earlier format, which the scripts no longer read. Open the list in axTask and convert it (Enter on the list), then commit again.'
 }

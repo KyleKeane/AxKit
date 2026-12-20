@@ -176,8 +176,13 @@ public sealed class ItemScriptTests
 
         var note = Script("item.ps1", temp.Path, "note", "-Name", "SAYS ITS LENGTH", "-Text", "The words are decided");
         Assert.Equal(0, note.ExitCode);
-        var today = DateTime.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
-        Assert.Equal($"{today}: The words are decided. Small.", Field(file, "Notes").GetString());
+        // The stamp is the clock's day and time, "yyyy-MM-dd HH:mm", read by the script; the test holds its form and that
+        // the moment is the clock's (between the minute before the run and the minute after it).
+        var written = Field(file, "Notes").GetString()!;
+        var match = System.Text.RegularExpressions.Regex.Match(written, @"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}): The words are decided\. Small\.$");
+        Assert.True(match.Success, written);
+        var stamped = DateTime.ParseExact(match.Groups[1].Value, "yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+        Assert.InRange(stamped, DateTime.Now.AddMinutes(-3), DateTime.Now.AddMinutes(1));
 
         Assert.False(Field(file, "Done").GetBoolean());
         var done = Script("item.ps1", temp.Path, "done", "-Name", "says its length");

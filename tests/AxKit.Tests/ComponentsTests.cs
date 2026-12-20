@@ -201,19 +201,15 @@ public sealed class ComponentsTests
     [Fact]
     public void No_app_builds_a_control_itself()
     {
-        // What stood on 2026-12-19, when the check was written; each goes with the component library. The terminal's
-        // screen is the shared console view, put into the window by the app until the console window gives it its
-        // place. The four hotkey windows put the hotkey window's own pieces into their window themselves, where the
-        // window type should. axMedia's bare panel is the surface the video is drawn on, which no component is yet.
+        // What stood on 2026-12-19, when the check was written, is the member "built by hand" of components.json (each
+        // entry with its reason; each goes with the component library), where tools/health.ps1 counts it.
+        using var document = File();
         (string File, string Line)[] allowed =
-        [
-            ("AxTerminal/TerminalForm.Screen.cs", "Controls.Add(_screen);"),
-            ("AxClip/ClipForm.cs", "Controls.AddRange([Overlay, Matches, SearchField, _status, _menu]);"),
-            ("AxStart/StartForm.cs", "Controls.AddRange([Overlay, Matches, SearchField, _status, _menu]);"),
-            ("AxTemplate/LauncherForm.cs", "Controls.AddRange([Overlay, Matches, SearchField, _status, _menu]);"),
-            ("AxHelp/HelpForm.cs", "Controls.AddRange([Overlay, _text, _status, _menu]);"),
-            ("AxMedia/MediaForm.cs", "private readonly Panel _video = new();"),
-        ];
+        [.. document.RootElement.GetProperty("built by hand").EnumerateArray()
+            .Select(entry => (entry.GetProperty("file").GetString()!, entry.GetProperty("line").GetString()!))];
+        Assert.Empty(document.RootElement.GetProperty("built by hand").EnumerateArray()
+            .Where(entry => string.IsNullOrWhiteSpace(entry.GetProperty("why").GetString()))
+            .Select(entry => entry.GetProperty("file").GetString() + ": no reason given"));
         var source = Path.Combine(SourceTexts.RepositoryRoot(), "src");
         var seen = new List<(string File, string Line)>();
         foreach (var project in Directory.GetDirectories(source).Select(Path.GetFileName).OfType<string>()

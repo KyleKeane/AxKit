@@ -224,7 +224,11 @@ and the pages it wrote are committed.
   documents that say something is not built, stashes, branches and worktrees, GitHub's open pull requests and issues,
   the assistant's memories that speak of open work). It changes nothing and takes no `-Check`. `-Chat` also writes the
   chat logs out as plain dialogue into a folder outside the repository, for the reading of asks and promises that
-  never became an item. It is the first step of a release's inventory (`working-process.md` section 9.5).
+  never became an item. It is the first step of a release's inventory (`working-process.md` section 9.5). With
+  `-Release`, under the priorities list, "Open items a commit names": every open item of that release that a commit of
+  `main` names on its item line (`Item:` or `Item done:`, read as `tools/items.ps1` reads them for the commit-msg
+  hook), with how many commits name it and the day and short id of the newest, the item named longest ago first; the
+  sweep closes each or notes why it stays.
 - Each of the page scripts above takes `-Check`, which writes nothing and fails when its page is stale, or for the three that
   print their page, when its source does not hold; the quick checks (`tools/pages.ps1 -Check`) run them all.
 
@@ -329,7 +333,9 @@ made up for the occasion.
 - `tools/touches.ps1 <path or app>... | -Changed | -Check`: the page of what a change to a file, a folder or an app
   touches and owes, joined from pages that exist: the apps reached (by window type for a shared file of
   `AxKit.Forms`), the `Security rule`, `Data written` and `Outside call` comments of the files with their records
-  (`security.json`, `data-map.json`), the tests to run with the ready `test.ps1` line, the window scripts owed, the
+  (`security.json`, `data-map.json`), the tests to run with the ready `test.ps1` line (for a shared file also the
+  test project of each app reached whose tests name the file's type, with the ready `-Test` list of the commit
+  step; `TouchesScriptTests`), the window scripts owed, the
   documents and the open items that name the file. Read before a change; `-Changed` takes the files changed against
   `origin/main`. `-Check`, among the quick checks: the page can be printed for every project folder under `src`.
 - `tools/replace.ps1 -File <path> -Old <text> -New <text> [-All]`, or `-Pairs <file.json>` (an array of `file`, `old`,
@@ -465,7 +471,7 @@ made up for the occasion.
   when run twice; without the network it says so and compares with what was fetched last; a folder that is not
   beside the repository is said and passed over; no path of the computer is printed. Exit code 0 when nothing is
   asked, 1 otherwise.
-- `tools/health.ps1`: one line of numbers for every commit pushed (tests, owed hearings, rules and security rules held by nothing, open items, the largest file, the lines of source), written by `-Write` into `..\axkit-management\health\health.jsonl` (never into this repository; the sync of every push runs it, and it never fails a push), and printed side by side: the last five lines, one row a number, with the change from the first to the last (`-Last <n>`). `-Summary` is the line of `tools/session-start.ps1`: what rose or fell since the last release, owed, rules held by none and security rules without a test first, ok unless one of those two rose. A number whose source does not read is left out of the line, never 0.
+- `tools/health.ps1`: one line of numbers for every commit pushed (tests, owed hearings, rules and security rules held by nothing, open items, the largest file, the lines of source), written by `-Write` into `..\axkit-management\health\health.jsonl` (never into this repository; the sync of every push runs it, and it never fails a push), and printed side by side: the last five lines, one row a number, with the change from the first to the last (`-Last <n>`). `-Summary` is the line of `tools/session-start.ps1`: what rose or fell since the last release, owed, rules held by none and security rules without a test first, ok unless one of those two rose. Five numbers show drift away from the shared code, each read from a tool that computes it: `appsReplaced` (the members of their window types the apps replace, all together, from `tools/components.ps1 -Shape`), `appWindowLines` and `sharedLines` (the lines of the apps' window projects, and of `AxKit.Core` and `AxKit.Forms`, from the same page), `builtByHand` (the member "built by hand" of `docs/axKit/components.json`, which `ComponentsTests` holds to the sources) and `oneUseScripts` (the `.ps1` files directly in `%TEMP%\axkit-work` written since the newest tag `v*`: a script made for one use is a missing tool); the summary says a rise of the first, fourth and fifth at any size and a change of the two lines, calling nothing of them a fault. A number whose source does not read is left out of the line, never 0.
 - `tools/sync-repos.ps1`: the two repositories beside this one on the maintainer's computer, `..\axkit-reports` (the
   clone of the reports repository) and `..\axkit-management` (the private axTask lists): fetched, the lists committed
   as one dated commit, pulled fast-forward, pushed, one line each, nothing forced. Before the lists are committed,
@@ -492,7 +498,7 @@ made up for the occasion.
   that a long note needs no script around it; every entry is read before the first is written, and the first
   refusal stops the run and names its entry. `new -Title -App -Priority -Where -Notes [-Release]` writes a new item with the list's own fields, its file named
   from the title as axTask names it, and refuses a name that exists and a priority the list does not have; `note
-  -Name <words of the title> -Text` puts the text, dated today, in front of the item's Notes; `done -Name <words>`
+  -Name <words of the title> -Text` puts the text, stamped with the day and the time from the clock (`2026-12-19 14:05:`, never typed by hand), in front of the item's Notes; `done -Name <words>`
   checks its Done; `set -Name <words> -Field <key> -Value <value>` sets one value by its field's name, with the
   checks and words of axTask's one way of changing an item (`docs/axTask/forms-framework.md` AF-15: a choice one of
   its options, a date 2027-01-31, a check true or false, a number a number; a level below a field after a full stop,

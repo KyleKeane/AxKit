@@ -56,6 +56,18 @@ function Find-ListItems($Items, [string]$Words) {
     return $found
 }
 
+# The item lines of a commit message ("Item: <words>" and "Item done: <words>"), each as Done and Words: the one
+# reading of them, for tools\item-of-commit.ps1 (the hook) and tools\open-work.ps1 (the items a commit already names).
+function Get-CommitItemLines([string[]]$MessageLines) {
+    $named = @()
+    foreach ($line in $MessageLines) {
+        if ($line -match '^\s*Item( done)?:\s*(.+?)\s*$') {
+            $named += [pscustomobject]@{ Done = [bool]$Matches[1]; Words = $Matches[2] }
+        }
+    }
+    return $named
+}
+
 # The titles nearest to words that found none (a refusal of words that name no item is otherwise followed by a search
 # by hand; measured 2026-11-25: eight of them): the few that share the most words with them, as one line.
 function Get-NearestTitles($Items, [string]$Words, [int]$Count = 3) {

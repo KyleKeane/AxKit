@@ -30,8 +30,12 @@ public sealed class HealthScriptTests
     private static ProcessResult Git(string repository, params string[] arguments) =>
         Run("git", new[] { "-C", repository, "-c", "user.name=tester", "-c", "user.email=tester", "-c", "commit.gpgsign=false" }.Concat(arguments));
 
+    /// <summary>The outputs folder a run is given when the test names none: one that is not there (a name inside the planted repository that is never made), so that the real one is never read.</summary>
+    private static string NoOutputs(string repository) => Path.Combine(repository, "no-outputs-folder");
+
     private static ProcessResult Health(string repository, string management, params string[] arguments) =>
-        Run(SystemPrograms.PowerShell, new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(SourceTexts.RepositoryRoot(), "tools", "health.ps1"), "-Root", repository, "-Management", management }.Concat(arguments));
+        Run(SystemPrograms.PowerShell, new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(SourceTexts.RepositoryRoot(), "tools", "health.ps1"), "-Root", repository, "-Management", management }
+            .Concat(arguments.Contains("-Outputs") ? [] : ["-Outputs", NoOutputs(repository)]).Concat(arguments));
 
     /// <summary>A repository with one commit: a test file of two facts and a theory, a source file of three lines, a script.</summary>
     private static void Plant(TempFolder repository)
@@ -75,7 +79,9 @@ public sealed class HealthScriptTests
         Assert.NotEqual(0xEF, bytes[0]);
         Assert.StartsWith($"{{\"commit\":\"{first}\",\"date\":\"", lines[0], StringComparison.Ordinal);
         Assert.Contains("\"tests\":3,\"testClasses\":1,\"windowScripts\":1,", lines[0], StringComparison.Ordinal);
-        Assert.True(lines[0].Contains("\"sourceLines\":3,\"largestFile\":\"src/Big.cs\",\"largestFileLines\":3,\"toolLines\":1}", StringComparison.Ordinal), lines[0]);
+        Assert.True(lines[0].Contains("\"sourceLines\":3,\"largestFile\":\"src/Big.cs\",\"largestFileLines\":3,\"toolLines\":1,\"oneUseScripts\":0}", StringComparison.Ordinal), lines[0]);
+        Assert.DoesNotContain("\"builtByHand\"", lines[0], StringComparison.Ordinal);
+        Assert.DoesNotContain("\"appsReplaced\"", lines[0], StringComparison.Ordinal);
         // The planted repository has no goal counts, no security record, no components, no owed.ps1: left out, never 0, and named.
         Assert.DoesNotContain("\"nvdaScripts\"", lines[0], StringComparison.Ordinal);
         Assert.DoesNotContain("\"goals\"", lines[0], StringComparison.Ordinal);
@@ -94,6 +100,84 @@ public sealed class HealthScriptTests
         Assert.Equal(lines[0], both[0]);
         Assert.StartsWith($"{{\"commit\":\"{second}\"", both[1], StringComparison.Ordinal);
         Assert.Contains("\"sourceLines\":4,", both[1], StringComparison.Ordinal);
+    }
+
+    /// <summary>The page of <c>components.ps1 -Shape</c> in the planted repository: two apps, their window projects and the two shared ones.</summary>
+    private const string ShapeStub = """
+        param([switch]$Shape)
+        Write-Output '## Projects'
+        Write-Output '- AxOne: 3 files, 120 lines'
+        Write-Output '- AxOne.Core: 2 files, 999 lines'
+        Write-Output '- AxTwo: 1 files, 80 lines'
+        Write-Output '- AxKit.Core: 4 files, 700 lines'
+        Write-Output '- AxKit.Forms: 5 files, 300 lines'
+        Write-Output '- AxKit: 1 files, 10 lines'
+        Write-Output '## The apps'
+        Write-Output '- axOne: navigator; OneForm > ItemForm > AxKitForm > Form; replaces 4 members.'
+        Write-Output '- axTwo: editor; no window class of its own; replaces 2 members.'
+        """;
+
+    [Fact]
+    public void The_numbers_of_drift_are_read_from_the_shape_page_the_components_file_and_the_outputs_folder()
+    {
+        using var repository = new TempFolder("health-repository");
+        using var management = new TempFolder("health-management");
+        using var outputs = new TempFolder("health-outputs");
+        Plant(repository);
+        repository.File("tools/components.ps1", ShapeStub);
+        repository.File("docs/axKit/components.json", """
+            { "apps": [ { "app": "axOne" }, { "app": "axTwo" } ],
+              "built by hand": [ { "file": "AxOne/A.cs", "line": "Controls.Add(x);", "why": "a" }, { "file": "AxTwo/B.cs", "line": "new Panel()", "why": "b" } ] }
+            """);
+        Assert.Equal(0, Git(repository.Path, "add", "-A").ExitCode);
+        Assert.Equal(0, Git(repository.Path, "commit", "-q", "-m", "Shape and components").ExitCode);
+        // The newest tag is made now: a script of the outputs folder older than it does not count, newer ones do, other files never.
+        Assert.Equal(0, Git(repository.Path, "tag", "v1.0.0").ExitCode);
+        var old = outputs.File("old.ps1", "# old\n");
+        File.SetLastWriteTime(old, new DateTime(2020, 1, 1));
+        outputs.File("fresh.ps1", "# fresh\n");
+        File.SetLastWriteTime(Path.Combine(outputs.Path, "fresh.ps1"), DateTime.Now.AddMinutes(5));
+        outputs.File("notes.txt", "x\n");
+        outputs.File("sub/inside.ps1", "# below the folder\n");
+
+        var written = Health(repository.Path, management.Path, "-Write", "-Outputs", outputs.Path);
+        Assert.Equal(0, written.ExitCode);
+        var line = LinesOf(management).Single();
+        Assert.Contains("\"apps\":2,\"appsReplaced\":6,\"appWindowLines\":200,\"sharedLines\":1000,\"builtByHand\":2,\"oneUseScripts\":1}", line, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_summary_says_a_rise_of_drift_and_the_lines_of_both_kinds_of_project_and_calls_nothing_of_them_a_fault()
+    {
+        using var repository = new TempFolder("health-repository");
+        using var management = new TempFolder("health-management");
+        Plant(repository);
+        var released = Git(repository.Path, "rev-parse", "--short=8", "HEAD").Printed.Trim();
+        Assert.Equal(0, Git(repository.Path, "tag", "v1.0.0").ExitCode);
+        Commit(repository.Path, "After the release");
+
+        string Line(string commit, int replaced, int windows, int shared, int byHand, int oneUse) =>
+            $"{{\"commit\":\"{commit}\",\"date\":\"2026-12-18T00:00:00+00:00\",\"owed\":1,\"appsReplaced\":{replaced},\"appWindowLines\":{windows},\"sharedLines\":{shared},\"builtByHand\":{byHand},\"oneUseScripts\":{oneUse}}}";
+        var file = Path.Combine(management.Path, "health", "health.jsonl");
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        // Replaced members rose by one of fifty (under a tenth: still said), by-hand places fell, lines of both kinds changed, one script.
+        File.WriteAllLines(file, [Line(released, 50, 1000, 100, 6, 0), Line("11111111", 51, 1020, 500, 5, 2)]);
+        var rose = Health(repository.Path, management.Path, "-Summary");
+        Assert.Equal(0, rose.ExitCode);
+        var said = rose.Output!.Trim();
+        Assert.Contains("appsReplaced 51 (+1, rose)", said, StringComparison.Ordinal);
+        Assert.Contains("oneUseScripts 2 (+2, rose)", said, StringComparison.Ordinal);
+        Assert.Contains("appWindowLines 1020 (+20)", said, StringComparison.Ordinal);
+        Assert.Contains("sharedLines 500 (+400)", said, StringComparison.Ordinal);
+        Assert.DoesNotContain("builtByHand", said, StringComparison.Ordinal);
+        Assert.EndsWith("ok", said, StringComparison.Ordinal);
+
+        // A line of an earlier time without the numbers still reads: nothing is compared, and nothing is said.
+        File.WriteAllLines(file, ["{\"commit\":\"" + released + "\",\"date\":\"2026-12-18T00:00:00+00:00\",\"owed\":1}", Line("11111111", 51, 1020, 500, 5, 2)]);
+        var earlier = Health(repository.Path, management.Path, "-Summary");
+        Assert.Equal(0, earlier.ExitCode);
+        Assert.DoesNotContain("appsReplaced", earlier.Output, StringComparison.Ordinal);
+        Assert.EndsWith("ok", earlier.Output!.Trim(), StringComparison.Ordinal);
     }
 
     [Fact]
