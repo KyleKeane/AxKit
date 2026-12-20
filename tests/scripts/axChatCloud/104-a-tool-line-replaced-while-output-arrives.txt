@@ -1,0 +1,39 @@
+# Workflow: Read the conversation line by line while a tool's line is replaced by its error, over Claude Code's stream
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# axChatCloud, SPEC.md FR-3.3, the second of four kinds of change under the reader (script 103 has the first and the
+# reason): every 600 ms for 72 s the stand-in writes a tool's call, 250 ms later its failed result, which turns the
+# call's line into "tool error:" and puts the error's row under it (StreamModel.TakeResult), and a reply line, while
+# walk presses the keys at paces that sweep across that rhythm and across the view's hold of 250 ms after a key.
+file home\AxKit\axChatCloud.json {}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file walk.jsonl {"k":"meta","claudeCode":"2.1.334"}\n{"t":0,"k":"in","what":"message","text":"Write while I read"}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"Write while I read"}}}\n{"k":"repeat","times":60,"every":0,"lines":[{"type":"assistant","message":{"content":[{"type":"text","text":"Part {n} written before the reading"}]}}]}\n{"k":"repeat","times":120,"every":600,"gap":250,"lines":[{"type":"assistant","message":{"content":[{"type":"tool_use","id":"call-{n}","name":"Bash","input":{"command":"echo beat {n}"}}]}},{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"call-{n}","is_error":true,"content":"Exit code 1 of beat {n}"}]}},{"type":"assistant","message":{"content":[{"type":"text","text":"Beat {n} after the tool"}]}}]}\n{"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1}}\n{"k":"in","what":"closed"}\n{"k":"exit","code":0}
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0walk.jsonl" %*
+start claude {temp}\st --claude {temp}\claude.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+# The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
+wait 1100
+type Write while I read
+keys enter
+expect said Sent
+wait 1500
+do Conversation
+keys ctrl+end
+
+# Check: Up and Down move one line at a time while a tool's line is replaced
+walk 250 40 up
+walk 270 60 down
+walk 330 60 down
+walk 120 30 down
+walk 410 30 up down down
+
+# Check: Page Down, Page Up and the quick keys land where they should while a tool's line is replaced
+walk 350 16 pagedown pageup
+walk 380 16 t shift+t | tool
+
+# Check: The reply ends and the window is ready again
+expect state Claude: ready

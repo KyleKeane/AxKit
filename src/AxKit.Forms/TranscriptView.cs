@@ -267,11 +267,12 @@ public sealed class TranscriptView : AxKitTextBox
             Invalidate();
         }
 
-        if (!focused)
-        {
-            // The caret now sits on the newest line; keep the window showing it, as a terminal would.
-            ScrollCaretIntoView();
-        }
+        // Without the focus the caret now sits on the newest line: keep the window showing it, as a terminal would.
+        // With it, an edit above the caret (the oldest lines let go at the cap) leaves the view at the edit, at the
+        // top, and the control's next Up or Down then went from the view and not from the caret, so the key landed
+        // near the top whatever line it left (window script 106 of axChatCloud, 2026-12-20). The caret is brought
+        // back into view, which moves nothing while it is in view.
+        ScrollCaretIntoView();
     }
 
     /// <summary>

@@ -64,6 +64,14 @@
 //   answer                what the recording's own answer was, for the log: the lines that follow in the recording are
 //                         what Claude Code wrote after that answer, whatever the window answered
 //   exit                  ends with the code
+//   repeat                a hand-written record (no recording has it): the lines of its "lines" (each a line of
+//                         Claude Code's, as an out record's "line") written "times" times, a round every "every" ms
+//                         from the first, which comes at once, and "gap" ms between two lines of a round (0 when
+//                         absent). In every string of a line {n} is the round's number from 1, and {n-K} that number
+//                         less K (call-{n-10}: the call of ten rounds before, none in the first ten). The output at a
+//                         fixed rhythm for the scripts that read the conversation while it arrives (tests/scripts/
+//                         axChatCloud, the scripts named "-while-output-arrives"); the window's lines meanwhile wait
+//                         for the next record that reads them
 // A request of the window's that the recording does not have where it comes (the first request of every start, which
 // only one recording holds) is answered by the stand-in itself as Claude Code answers it: the first request with the
 // permission mode "default" and the recording's version, any other with success. A message where the recording has
@@ -82,7 +90,7 @@ namespace AxAutomate;
 /// The stand-in of Claude Code's stream: a recording of the real stream played to a window as Claude Code would
 /// write it, moved on by what the window writes (the file's header has the usage and the records).
 /// </summary>
-internal static class StreamStandIn
+internal static partial class StreamStandIn
 {
     /// <summary>The runner's first argument for the stand-in (Program.Main).</summary>
     public const string Verb = "standin";
@@ -405,6 +413,10 @@ internal static class StreamStandIn
                     log.Line($"ended: the recording's end, code {exitCode}");
                     return exitCode;
 
+                case "repeat":
+                    Repeat(record, i + 1, output, log);
+                    break;
+
                 default:
                     throw new InvalidDataException($"record {i + 1} is of a kind the stand-in does not know: {kind}");
             }
@@ -650,6 +662,50 @@ internal static class StreamStandIn
         output.Write(Utf8.GetBytes(line + "\n"));
         output.Flush();
     }
+
+    /// <summary>
+    /// A hand-written <c>repeat</c> record (the header): its lines written <c>times</c> times, a round every
+    /// <c>every</c> ms from the first by one clock, so that the rhythm does not drift with the writing, and <c>gap</c> ms
+    /// between two lines of a round; <c>{n}</c> and <c>{n-K}</c> in the lines the round's number and that number less K.
+    /// </summary>
+    private static void Repeat(JsonElement record, int number, Stream output, Log log)
+    {
+        var times = Number(record, "times");
+        var every = Number(record, "every");
+        var gap = Number(record, "gap");
+        if (!record.TryGetProperty("lines", out var given) || given.ValueKind != JsonValueKind.Array || times < 1 || every < 0 || gap < 0)
+        {
+            throw new InvalidDataException($"record {number} is a repeat without its lines, or with a number below what it takes");
+        }
+
+        var lines = given.EnumerateArray().Select(line => line.GetRawText()).ToList();
+        log.Line($"record {number}: {lines.Count} lines {times} times, {every} ms apart");
+        var clock = Stopwatch.StartNew();
+        for (var round = 1; round <= times; round++)
+        {
+            var wait = (long)(round - 1) * every - clock.ElapsedMilliseconds;
+            if (wait > 0)
+            {
+                Thread.Sleep((int)wait);
+            }
+
+            for (var k = 0; k < lines.Count; k++)
+            {
+                if (k > 0 && gap > 0)
+                {
+                    Thread.Sleep(gap);
+                }
+
+                Write(output, RoundNumber().Replace(lines[k], match => (round - (match.Groups[1].Success ? int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) : 0)).ToString(CultureInfo.InvariantCulture)));
+            }
+        }
+
+        log.Line($"record {number}: the repeat ended after {clock.ElapsedMilliseconds} ms");
+    }
+
+    /// <summary>{n} or {n-K} in a line of a <c>repeat</c> record.</summary>
+    [System.Text.RegularExpressions.GeneratedRegex(@"\{n(?:-(\d+))?\}")]
+    private static partial System.Text.RegularExpressions.Regex RoundNumber();
 
     // --- Claude Code's questions ------------------------------------------------------------------------------------
 

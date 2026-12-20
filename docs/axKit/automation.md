@@ -263,6 +263,26 @@ including while the user works, because nothing takes the foreground.
     step's detail gives each press's milliseconds after the first, which say how well the pace was kept. A pace that
     is missing, not a whole number or 0, or no keys after it, refuses the script before it runs
     (`ScriptLines.BadNumber`).
+  - `walk <ms> <presses> <key> ... [| <text>]`: the keys pressed in turn, one press every `<ms>`, `<presses>` times,
+    in the focused text control, with a check of every press (the maintainer's report of 2026-12-20: in the
+    conversation, Down now and then read the same line again while output arrived). The control is read through the
+    channel's `text` (and its `focus` for the caret's line when that is not among the last 60 lines) right before each
+    press, right after it and every 20 ms between, until one pace after the last press. Up and Down must move the
+    caret by exactly one line onto the line that was next to it, known by its text (from the read before the press, or
+    from the neighbours the walk saw in its reads; a text seen with two neighbours is not trusted) or, where none is
+    known and the text did not change between the two reads, by its number; Page Up and Page Down by the lines of the
+    key's first press, to the very start or end at most; a letter (a quick key) onto the first line in its direction
+    that starts with `<text>`; and between two presses the caret must stay on its line, whatever the window puts in.
+    The keys it takes are those, Up, Down, Page Up, Page Down and a letter with or without Shift, and at most 1000
+    presses (`ScriptLines.BadNumber` refuses the rest before a run). The step fails on a press that did not move as it
+    should and on a move of the caret no key made; its detail is the numbers (presses, how each was judged, the
+    changes of the text seen and how near each press came to one, what the window said: its announcements, those that
+    held a line a press had landed on before them, the presses that landed on a line said before them, the lines said
+    twice, the records of the caret's line), then each failure by its press, its lines' numbers and how long before
+    the press the text last changed (`AxAutomate.Core/CaretWalk`). On the run's own desktop each press goes through the
+    channel's `keys`; with NVDA it is a real key, and the read after it waits until the caret or the text moved, 300 ms
+    at most. What the window said before the step is taken and dropped. `tests/scripts/axChatCloud` 103 to 106, the
+    scripts "-while-output-arrives", walk the conversation while the stand-in writes at a fixed rhythm.
   - `hold <after-ms> <for-ms>`: the window's own thread held still for a moment during the next step that presses
     keys (`keys`, `burst`, `quick`, and `do` by its key), as a busy window's thread is held up; section 3, "A window
     held still". No key, and no input step: a person does not do it.
@@ -439,7 +459,10 @@ Claude Code, no network and no model.
   id; an interrupt meanwhile takes the question back. The script answers it in the control area. The
   lines that follow in the recording are those of the recorded answer, so a script answers as the recording did
   (`tool` was allowed, `denied` refused). A recording that ends with a code that is not 0 ends the stand-in there,
-  as Claude Code ended. `stream-standin.log` in the working folder says what it did, kinds and numbers only, and
+  as Claude Code ended. A hand-written record `repeat` (never in a recording) writes its `lines` `times` times, a
+  round every `every` ms, `gap` ms between two lines of a round, with `{n}` in them the round's number and `{n-K}` that
+  number less K: output at a fixed rhythm, for the scripts that walk the conversation while it arrives (103 to 106).
+  `stream-standin.log` in the working folder says what it did, kinds and numbers only, and
   what the window answered (`run findstr /c:"the window's answer was allow" <folder>\stream-standin.log`). Every
   such script first answers the folder's question (`expect said Start Claude Code in this folder?`, `wait 1500`,
   `keys tab`, `keys enter`), and waits 1500 ms before it answers a question the user did not cause, as a notice's
@@ -743,6 +766,7 @@ desktop every key and character is posted through the window's channel and nothi
 | --- | --- | --- |
 | `keys` | a real key (SendInput); the next waits until NVDA starts to speak, 400 ms at most | nothing |
 | `quick` | real keys (SendInput) at the step's own pace, never waiting for NVDA | nothing |
+| `walk` | real keys (SendInput) at the step's own pace, never waiting for NVDA | the window's own record or answer |
 | `type` | real characters (SendInput) 20 ms apart, then a wait until NVDA starts to speak | nothing |
 | `template` | real characters and keys, as type and keys send them | nothing |
 | `do` | the command's real key, as keys sends it; a command with no key through the channel's choose | the window's own record or answer |

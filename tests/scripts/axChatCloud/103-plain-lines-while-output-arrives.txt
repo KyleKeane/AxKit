@@ -1,0 +1,46 @@
+# Workflow: Read the conversation line by line while reply lines arrive at its end, over Claude Code's stream
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# axChatCloud, SPEC.md FR-3.3 (the caret stays on the line it was on, wherever output puts lines). The maintainer's
+# report of 2026-12-20: in the conversation, Down now and then read the same line again, most likely while output
+# arrived. The stand-in writes a first reply of sixty lines, then two reply lines every 600 ms for 72 s (a hand-written
+# recording, its repeat records, docs/axKit/automation.md "The stand-in of the stream"), while walk presses the keys at
+# paces that sweep across that rhythm and across the view's hold of 250 ms after a key (TranscriptView.Sync): every
+# Up and Down must land on the line next to the one it left, every Page key on its page, every quick key on the next
+# line of its kind, and the caret must stay where it landed until the next key. The step's detail is the count, with
+# what the window said meanwhile (the reply lines it speaks as they arrive). Scripts 104 to 106 play the other kinds of
+# change: a tool's line replaced, rows put in above the caret, the oldest lines let go.
+file home\AxKit\axChatCloud.json {}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file walk.jsonl {"k":"meta","claudeCode":"2.1.334"}\n{"t":0,"k":"in","what":"message","text":"Write while I read"}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"Write while I read"}}}\n{"k":"repeat","times":60,"every":0,"lines":[{"type":"assistant","message":{"content":[{"type":"text","text":"Part {n} written before the reading"}]}}]}\n{"k":"repeat","times":120,"every":600,"lines":[{"type":"assistant","message":{"content":[{"type":"text","text":"Beat {n}, the first row"}]}},{"type":"assistant","message":{"content":[{"type":"text","text":"Beat {n}, the second row"}]}}]}\n{"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1}}\n{"k":"in","what":"closed"}\n{"k":"exit","code":0}
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0walk.jsonl" %*
+start claude {temp}\st --claude {temp}\claude.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+# The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
+wait 1100
+type Write while I read
+keys enter
+expect said Sent
+wait 1500
+do Conversation
+keys ctrl+end
+
+# Check: Up and Down move one line at a time while reply lines arrive
+# Up first, from the end, then Down at three paces: slower than the hold (each press then meets output put in 250 ms
+# after the key before it), and quick taps (the output waits until they stop).
+walk 250 40 up
+walk 270 60 down
+walk 330 60 down
+walk 120 30 down
+walk 410 30 up down down
+
+# Check: Page Down, Page Up and the quick keys land where they should while reply lines arrive
+walk 350 16 pagedown pageup
+walk 380 16 c shift+c | claude:
+
+# Check: The reply ends and the window is ready again
+expect state Claude: ready

@@ -27,6 +27,7 @@ public static class StepText
             "keys" => "Press " + Keys(step.Value("keys")),
             "burst" => "Press quickly, one after another, " + Keys(step.Value("keys")),
             "quick" => $"Press quickly, one every {step.Value("ms")} milliseconds, {Keys(step.Value("keys"))}",
+            "walk" => Walk(step),
             "type" => "Type " + text,
             "template" => "Put in the template " + TemplateStep.Parts(text).Name,
             "menu" => "Choose the menu item " + step.Value("name"),
@@ -154,6 +155,16 @@ public static class StepText
 
     private static string Where(WorkflowStep step, Workflow workflow) =>
         step.Line > 0 ? $"Line {step.Line} of {Path.GetFileName(workflow.Path)}" : "In " + Path.GetFileName(workflow.Path);
+
+    /// <summary>A walk's sentence: "Press Down 100 times in turn, one every 330 milliseconds, checking where each lands", and for letters the start of the line each lands on.</summary>
+    private static string Walk(WorkflowStep step)
+    {
+        var keys = step.Value("keys");
+        var bar = keys.IndexOf('|');
+        var pressed = Keys(bar < 0 ? keys : keys[..bar]);
+        var lands = bar < 0 ? string.Empty : $", each on a line that starts with {keys[(bar + 1)..].Trim()}";
+        return $"Press {pressed} {step.Value("presses")} times in turn, one every {step.Value("ms")} milliseconds, checking where each lands{lands}";
+    }
 
     /// <summary>Keys as they are named aloud: "ctrl+shift+p down" is "Ctrl+Shift+P, Down".</summary>
     public static string Keys(string keys) =>

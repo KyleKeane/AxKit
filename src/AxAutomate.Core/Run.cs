@@ -274,6 +274,8 @@ public sealed class Run(string exe, string temp, bool hosted = false)
                 return Arm(line, rest);
             case "keys" or "burst" or "quick":
                 return Held(() => Press(verb, rest));
+            case "walk":
+                return Held(() => Walk(rest));
             case "type" when Nvda:
                 Native.Type(rest, InFront);
                 return (true, null);
@@ -464,6 +466,115 @@ public sealed class Run(string exe, string temp, bool hosted = false)
         }
 
         return (true, "keys at " + string.Join(", ", _pressed.Select(key => "+" + (key.At - _pressed[0].At).ToString(System.Globalization.CultureInfo.InvariantCulture))) + " ms");
+    }
+
+    /// <summary>How often a walk reads the focused text between two presses.</summary>
+    private const int WalkReadMs = 20;
+
+    /// <summary>
+    /// The step <c>walk &lt;ms&gt; &lt;presses&gt; &lt;key&gt; ... [| &lt;start of a landing line&gt;]</c> (docs/axKit/automation.md
+    /// section 2): the keys pressed in turn, one press every <c>ms</c>, <c>presses</c> times, in the focused text control,
+    /// which is read (the channel's <c>text</c>) right before each press, right after it, and every
+    /// <see cref="WalkReadMs"/> between, until one pace after the last; <see cref="CaretWalk"/> judges each press and
+    /// holds the caret to its line between them, and counts what the window said meanwhile (its timeline, taken before
+    /// each press; what it said before the walk is dropped). The step fails when a press did not move as it should or
+    /// the caret moved with no key; its detail is the walk's numbers and each failure. On the run's own desktop each
+    /// press goes through the channel's <c>keys</c>, handled before the read after it; with NVDA it is a real key
+    /// (<see cref="Native.Tap"/>, only while a window of the run is in front), and the read after it waits until the
+    /// caret or the text moved, 300 ms at most, since a real key passes the system's input queue first.
+    /// </summary>
+    private (bool, string?) Walk(string rest)
+    {
+        if (ScriptLines.BadNumber("walk " + rest) is { } bad)
+        {
+            return (false, bad);
+        }
+
+        var plan = WalkPlan.Parse(rest)!;
+        var walk = new CaretWalk(plan.Lands);
+        var clock = Stopwatch.StartNew();
+        _pressed = [];
+        Current.TakeAll();
+        if (ReadCaret(clock) is not { } before)
+        {
+            return (false, "walk: the focus is not in a text control");
+        }
+
+        walk.Saw(before);
+        for (var i = 0; i <= plan.Presses; i++)
+        {
+            var due = (long)i * plan.Pace;
+            while (clock.ElapsedMilliseconds < due)
+            {
+                Thread.Sleep((int)Math.Clamp(due - clock.ElapsedMilliseconds, 1, WalkReadMs));
+                if (ReadCaret(clock) is not { } read)
+                {
+                    return (false, "walk: the focus left the text control; " + walk.Report(plan));
+                }
+
+                walk.Saw(read);
+                before = read;
+            }
+
+            walk.Said(Current.TakeAll(), clock.ElapsedMilliseconds);
+            if (i == plan.Presses)
+            {
+                // One pace after the last press, watched as the others were.
+                break;
+            }
+
+            var key = plan.Keys[i % plan.Keys.Count];
+            var at = clock.ElapsedMilliseconds;
+            _pressed.Add(new KeyPress(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), key));
+            WalkRead? after;
+            if (Nvda)
+            {
+                if (!InFront())
+                {
+                    return (false, $"no window of the run is in front; {i} of {plan.Presses} presses were made; " + walk.Report(plan));
+                }
+
+                Native.Tap(key);
+                do
+                {
+                    after = ReadCaret(clock);
+                }
+                while (after is not null && after.Caret == before.Caret && after.SameText(before) && clock.ElapsedMilliseconds - at < 300);
+            }
+            else
+            {
+                var answer = Current.Send("keys " + key);
+                if (answer.Contains("\"error\"", StringComparison.Ordinal))
+                {
+                    return (false, answer);
+                }
+
+                after = ReadCaret(clock);
+            }
+
+            if (after is null)
+            {
+                return (false, "walk: the focus left the text control; " + walk.Report(plan));
+            }
+
+            walk.Pressed(key, at, before, after);
+            walk.Saw(after);
+            before = after;
+        }
+
+        return (walk.Failed == 0, walk.Report(plan));
+    }
+
+    /// <summary>
+    /// The focused text control as the channel's <c>text</c> gives it, stamped with the walk's clock, and with the
+    /// caret's line from <c>focus</c> when it is not among the last lines <c>text</c> gives; null when the focus is in no
+    /// text control. Two requests then, each answered on the window's thread: a change of the text between them moves
+    /// the caret's number and not its line.
+    /// </summary>
+    private WalkRead? ReadCaret(Stopwatch clock)
+    {
+        var read = WalkRead.Of(Current.Send("text"), clock.ElapsedMilliseconds);
+        return read is { CaretText: null } ? read.WithFocus(Current.Send("focus")) : read;
     }
 
     /// <summary>Waits until the clock reads <paramref name="ms"/>: asleep while more than 20 ms are left, then yielding, since a sleep may last a tick of Windows' timer (about 15 ms) longer than asked.</summary>

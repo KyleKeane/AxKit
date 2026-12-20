@@ -92,6 +92,12 @@
 //   quick <ms> <key> ...      the keys one after another at a person's pace, <ms> from one press to the next, never
 //                             waiting for NVDA or the window (quick 120: taps; quick 30: a held arrow's repeat); with
 //                             --nvda each a real key (SendInput), otherwise posted through the channel one by one
+//   walk <ms> <presses> <key> ... [| <text>]   the keys in turn, one every <ms>, <presses> times, in the focused text
+//                             control, read before and after each press and every 20 ms between: Up and Down move by
+//                             one line onto the line next to it, Page Up and Page Down by their first press's lines, a
+//                             letter onto the first line that starts with <text>, and the caret stays put between
+//                             presses; fails on a press that did not, with the numbers and what the window said in the
+//                             detail (AxAutomate.Core CaretWalk; docs/axKit/automation.md section 2)
 //   hold <after-ms> <for-ms>  for the next step that presses keys: <after-ms> after its first key (0: before it) the
 //                             window's own thread is suspended, and resumed <for-ms> later (at most 2000); the key
 //                             step's detail gives the real times (docs/axKit/automation.md section 3)

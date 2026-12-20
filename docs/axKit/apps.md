@@ -200,7 +200,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxChatCloud` (the window), `src/AxChatCloud.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxChatCloud.Tests`.
 - Documents: `docs/axChatCloud/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `stream-mode.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axChatCloud/`, 47 scripts (their workflows are in `docs/axKit/workflows/axChatCloud.md`).
+- Automated checks: `tests/scripts/axChatCloud/`, 51 scripts (their workflows are in `docs/axKit/workflows/axChatCloud.md`).
 - Run from the sources: `run.ps1 -App chatcloud`.
 
 ### axChatLocal

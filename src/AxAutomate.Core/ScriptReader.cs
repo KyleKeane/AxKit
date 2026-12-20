@@ -257,7 +257,7 @@ public static class ScriptReader
         goals.FirstOrDefault(goal => goal.FirstLine <= line && line <= goal.LastLine);
 
     /// <summary>The step words of an input step (section 3 of docs/axKit/user-workflows.md): what the user would do at the keyboard, and the steps that open, choose and close windows.</summary>
-    private static readonly HashSet<string> InputWords = new(StringComparer.Ordinal) { "do", "keys", "burst", "quick", "type", "template", "menu", "start", "launch", "adopt", "use", "close" };
+    private static readonly HashSet<string> InputWords = new(StringComparer.Ordinal) { "do", "keys", "burst", "quick", "walk", "type", "template", "menu", "start", "launch", "adopt", "use", "close" };
 
     /// <summary>
     /// Whether a script's line is an input step: its step word, after any <c>iffound</c>, is one of
@@ -321,6 +321,11 @@ public static class ScriptReader
                 // The pace first, then the keys (docs/axKit/automation.md section 3, "quick").
                 var (pace, keys) = Split(rest);
                 return keys.Length == 0 ? [new("ms", pace)] : [new("ms", pace), new("keys", keys)];
+            case "walk":
+                // The pace, the presses, then the keys with what follows them (docs/axKit/automation.md section 2, "walk").
+                var (walkPace, afterPace) = Split(rest);
+                var (presses, walkKeys) = Split(afterPace);
+                return walkKeys.Length == 0 ? [new("ms", walkPace), new("presses", presses)] : [new("ms", walkPace), new("presses", presses), new("keys", walkKeys)];
             case "hold":
                 // The moment after the next key step's first key, then the length (docs/axKit/automation.md section 3,
                 // "A window held still").

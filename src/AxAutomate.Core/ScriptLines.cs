@@ -14,7 +14,7 @@ public static class ScriptLines
     /// <summary>The operations the engine knows (the header of <c>tools/AxAutomate/Program.cs</c>), as <see cref="ScriptReader"/> names them.</summary>
     public static readonly IReadOnlySet<string> Known = new HashSet<string>(StringComparer.Ordinal)
     {
-        "mkdir", "file", "silence", "run", "start", "launch", "adopt", "use", "keys", "burst", "quick", "type", "template", "menu", "do", "close", "wait",
+        "mkdir", "file", "silence", "run", "start", "launch", "adopt", "use", "keys", "burst", "quick", "walk", "type", "template", "menu", "do", "close", "wait",
         "hold", "said", "text", "list", "commands", "state", "focus", "check commands", "allow error", "mcp start", "mcp call",
         "expect said", "expect focus", "expect state", "expect list", "expect text", "expect commands", "expect closed", "expect last",
         "expect quiet", "expect mcp", "refuse said", "refuse focus", "refuse state", "refuse list", "refuse text",
@@ -40,6 +40,7 @@ public static class ScriptLines
         ["keys"] = new(NvdaPath.RealKey, NvdaPath.ReadsNothing),
         ["burst"] = new(NvdaPath.ChannelKeys, NvdaPath.ReadsNothing),
         ["quick"] = new(NvdaPath.RealKeyAtPace, NvdaPath.ReadsNothing),
+        ["walk"] = new(NvdaPath.RealKeyAtPace, NvdaPath.WindowRecord),
         ["type"] = new(NvdaPath.RealText, NvdaPath.ReadsNothing),
         ["template"] = new(NvdaPath.RealTextAndKeys, NvdaPath.ReadsNothing),
         ["menu"] = new(NvdaPath.ChannelCommand, NvdaPath.ReadsNothing),
@@ -175,7 +176,7 @@ public static class ScriptLines
     /// <summary>
     /// A line whose operation takes a number (<c>wait</c>, <c>expect quiet</c>, <c>use</c>, <c>silence</c>'s length,
     /// <c>quick</c>'s pace, which its keys must follow, <c>hold</c>'s moment and length, the length from 1 to
-    /// <see cref="MaxHoldMs"/>)
+    /// <see cref="MaxHoldMs"/>, <c>walk</c>'s pace and presses, which its keys must follow, <see cref="WalkPlan.Parse"/>)
     /// and does not hold one, said; null for every other line. The engine would otherwise fail on it mid-run.
     /// </summary>
     public static string? BadNumber(string line)
@@ -196,6 +197,8 @@ public static class ScriptLines
             "silence" when !(rest.Split(' ', 2) is [_, var ms] && Whole(ms)) => $"the step \"{line}\" needs a file name and a length in milliseconds",
             "quick" when !(rest.Split(' ', 2) is [var pace, var keys] && Whole(pace) && int.Parse(pace, System.Globalization.CultureInfo.InvariantCulture) > 0 && keys.Trim().Length > 0)
                 => $"the step \"{line}\" needs the milliseconds from one key to the next and then its keys, as in \"quick 120 down down down\"",
+            "walk" when WalkPlan.Parse(rest) is null
+                => $"the step \"{line}\" needs the milliseconds from one press to the next, how many presses ({WalkPlan.MaxPresses} at most), and its keys (Up, Down, Page Up, Page Down, a letter with or without Shift), then for the letters | and the start of the line each lands on, as in \"walk 330 100 down\" or \"walk 400 20 c shift+c | claude:\"",
             "hold" when !(rest.Split(' ', StringSplitOptions.RemoveEmptyEntries) is [var after, var length] && Whole(after) && Whole(length)
                     && int.Parse(after, System.Globalization.CultureInfo.InvariantCulture) <= MaxHoldMs
                     && int.Parse(length, System.Globalization.CultureInfo.InvariantCulture) is > 0 and <= MaxHoldMs)
