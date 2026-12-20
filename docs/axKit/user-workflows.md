@@ -1235,6 +1235,12 @@ it says, once, "Waiting for another window run to end: one plays at a time, sinc
 hotkeys are shared." A mutex abandoned by a run that was ended counts as taken. After the limit it gives null.
 `Main` takes the lock after the build and before the first script, on its own thread, and releases it in the
 `finally` that puts the clipboard back; null ends the run with "Another window run did not end within 60 minutes."
+The test runs (`test.ps1`) take none of it: they take one of `RunLock.TestRuns` slots, the named mutexes
+`AxKit.TestRun.<n>` (`RunLock.TestRunSlot`), so that a run on the hidden desktop goes on beside them (measured
+2026-12-20, the number's summary). Under `--nvda` `Main` also takes every slot, in order, after the lock
+(`RunLock.TakeTestRuns`, saying once "Waiting for the test runs on this computer to end: a pass with NVDA plays with
+none beside it."), and gives them back (`RunLock.Release`) before the lock in the same `finally`; null releases the
+lock and ends the run with "The test runs on this computer did not end within 60 minutes."
 and exit code 2. `--reference` takes no lock. The NVDA tier takes the same one, so no hidden run starts under a
 pass and no pass starts under a hidden run.
 

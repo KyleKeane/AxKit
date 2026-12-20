@@ -88,7 +88,9 @@ public sealed class FrontTests
     {
         var program = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "tools", "AxAutomate", "Program.cs"));
         var taken = program.IndexOf("RunLock.Take(", StringComparison.Ordinal);
-        var released = program.IndexOf("runLock.ReleaseMutex();", StringComparison.Ordinal);
+        // The release in the finally, the last of the runner's: the one before it gives the lock back when the test
+        // runs did not end, before any capture's file is touched.
+        var released = program.LastIndexOf("runLock.ReleaseMutex();", StringComparison.Ordinal);
         Assert.True(taken >= 0 && released > taken, "The run lock's taking and release were not found in the runner");
         var touched = 0;
         foreach (var file in new[] { "Speech.FlagPath", "Speech.LogPath" })
@@ -116,30 +118,61 @@ public sealed class FrontTests
     }
 
     /// <summary>
-    /// The tests run under the window runner's lock, by its name, so that a test run and a window run never go on
-    /// beside each other on the computer (a test run beside a window pass failed a timing check, 2026-12-16):
-    /// test.ps1 takes the mutex before it starts the tests and releases it after them.
+    /// The test runs take locks of their own (measured 2026-12-20, RunLock.TestRuns): one of the computer's test-run
+    /// slots, as many as RunLock.cs says and named as it names them, and the checkout's own lock, since two runs of one
+    /// checkout build into the same bin; not the window runs' lock, since a run on the hidden desktop goes on beside the
+    /// tests. test.ps1 takes them before it starts the tests and releases them after them, and an abandoned one (a run
+    /// that was ended) is the next run's.
     /// </summary>
     [Fact]
-    public void The_tests_run_under_the_window_runs_lock()
+    public void The_tests_take_a_slot_of_the_computer_and_their_checkouts_lock()
     {
         var root = SourceTexts.RepositoryRoot();
         var runLock = File.ReadAllText(Path.Combine(root, "tools", "AxAutomate", "RunLock.cs"));
-        var name = System.Text.RegularExpressions.Regex.Match(runLock, "private const string Name = \"([^\"]+)\";");
-        Assert.True(name.Success, "The run lock's name was not found in tools/AxAutomate/RunLock.cs");
+        var count = System.Text.RegularExpressions.Regex.Match(runLock, @"public const int TestRuns = (\d+);");
+        Assert.True(count.Success, "The number of test runs was not found in tools/AxAutomate/RunLock.cs");
+        var slot = System.Text.RegularExpressions.Regex.Match(runLock, "TestRunSlot\\(int number\\) => \"([^\"]+)\" \\+ number;");
+        Assert.True(slot.Success, "The name of a test run's slot was not found in tools/AxAutomate/RunLock.cs");
+        var windowLock = System.Text.RegularExpressions.Regex.Match(runLock, "private const string Name = \"([^\"]+)\";");
+        Assert.True(windowLock.Success, "The window runs' lock was not found in tools/AxAutomate/RunLock.cs");
 
         var script = File.ReadAllText(Path.Combine(root, "test.ps1"));
-        var taken = script.IndexOf($"System.Threading.Mutex($false, '{name.Groups[1].Value}')", StringComparison.Ordinal);
-        Assert.True(taken >= 0, $"test.ps1 does not take the run lock by its name, {name.Groups[1].Value}");
-        var released = script.IndexOf("$runLock.ReleaseMutex()", StringComparison.Ordinal);
-        Assert.True(released > taken, "test.ps1 does not release the run lock after taking it");
+        Assert.Contains($"$testRuns = {count.Groups[1].Value}\r\n", script.ReplaceLineEndings("\r\n"), StringComparison.Ordinal);
+        var slots = script.IndexOf($"System.Threading.Mutex($false, ('{slot.Groups[1].Value}' + $_))", StringComparison.Ordinal);
+        Assert.True(slots >= 0, $"test.ps1 does not name the slots as RunLock.cs does, {slot.Groups[1].Value}<n>");
+        var checkout = script.IndexOf($"System.Threading.Mutex($false, ('{slot.Groups[1].Value}Checkout.' + $checkoutMark))", StringComparison.Ordinal);
+        Assert.True(checkout >= 0, "test.ps1 does not take the checkout's own lock");
+        Assert.DoesNotContain(windowLock.Groups[1].Value, script, StringComparison.Ordinal);
+        Assert.Contains("AbandonedMutexException", script, StringComparison.Ordinal);
+
+        var taken = script.IndexOf("$slot = Wait-AnyLock $slots", StringComparison.Ordinal);
+        Assert.True(taken > checkout && taken > slots, "test.ps1 does not wait for a slot after making its locks");
+        var released = script.IndexOf("$slots[$slot].ReleaseMutex()", StringComparison.Ordinal);
+        Assert.True(released > taken, "test.ps1 does not release its slot after taking it");
+        Assert.True(script.IndexOf("$checkoutLock.ReleaseMutex()", released, StringComparison.Ordinal) > released, "test.ps1 does not release the checkout's lock after the slot");
         var started = 0;
         for (var at = script.IndexOf("Invoke-OnOwnDesktop dotnet test", StringComparison.Ordinal); at >= 0; at = script.IndexOf("Invoke-OnOwnDesktop dotnet test", at + 1, StringComparison.Ordinal))
         {
             started++;
-            Assert.True(at > taken && at < released, $"test.ps1 starts tests outside the run lock, at character {at}");
+            Assert.True(at > taken && at < released, $"test.ps1 starts tests outside its locks, at character {at}");
         }
 
         Assert.True(started >= 2, "test.ps1 no longer starts the tests where this test looks: it reads nothing");
+    }
+
+    /// <summary>
+    /// A pass with NVDA plays with no test run beside it: the runner takes every test run's slot after the window runs'
+    /// lock, only under --nvda, and gives them back before that lock in the same finally.
+    /// </summary>
+    [Fact]
+    public void A_pass_with_nvda_takes_every_test_runs_slot()
+    {
+        var program = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "tools", "AxAutomate", "Program.cs"));
+        var windowLock = program.IndexOf("RunLock.Take(", StringComparison.Ordinal);
+        var slots = program.IndexOf("Run.Nvda ? RunLock.TakeTestRuns(", StringComparison.Ordinal);
+        Assert.True(windowLock >= 0 && slots > windowLock, "The runner does not take the test runs' slots under --nvda after the window runs' lock");
+        var given = program.IndexOf("RunLock.Release(testRuns);", StringComparison.Ordinal);
+        var released = program.LastIndexOf("runLock.ReleaseMutex();", StringComparison.Ordinal);
+        Assert.True(given > slots && given < released, "The runner does not give the slots back before the window runs' lock");
     }
 }

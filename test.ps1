@@ -28,9 +28,12 @@
   Before anything is built, the script refuses a clone whose git hooks are not installed, on the computer that has
   the management lists beside the repository: see the comment at the check.
 
-  One run at a time on the computer: the tests run under the lock the window runner takes around its scripts
-  (tools\AxAutomate\RunLock.cs), so a test run waits while a window run or another test run goes on, in whichever
-  checkout or worktree that one was started, and says so in one line; a window run waits for the tests the same way.
+  Two test runs at once on the computer, one in a checkout: a run takes one of the computer's two test-run slots and
+  its checkout's own lock (two runs of one checkout build into the same bin and obj), and waits, saying so in one line,
+  while both slots are taken or another run of its checkout goes on. A window run on the hidden desktop goes on beside
+  the tests; a pass with NVDA takes both slots and plays alone. Measured on 2026-12-20 on 19.5 GB and 8 processors
+  (tools\AxAutomate\RunLock.cs, TestRuns): two runs at once and a window run beside them all passed, with 11 GB free;
+  a third run only slowed the others, the processors being full, and a window script of held keys failed beside three.
 
 .EXAMPLE
   .\test.ps1                 # every test project, without the slow set
@@ -117,25 +120,48 @@ function Get-TestFolderCount {
     }).Count
 }
 
-# One run at a time on the computer, tests and window runs alike: the window runner's own lock, a named system mutex
-# (tools\AxAutomate\RunLock.cs, whose name this is; FrontTests holds the two together), is taken here around the
-# tests. A test run beside a window pass failed a timing check (2026-12-16), and so did the test runs of two builders
-# beside each other on this computer's 7 GB: until now they took turns by care alone. A lock left by a run that was
-# ended (an abandoned mutex) is this run's.
-function Wait-RunLock([System.Threading.Mutex]$lock, [TimeSpan]$limit) {
-    try { return $lock.WaitOne($limit) }
-    catch {
-        if ($_.Exception -is [System.Threading.AbandonedMutexException] -or $_.Exception.InnerException -is [System.Threading.AbandonedMutexException]) { return $true }
+# The locks of a test run, each a named system mutex, so that a lock left by a run that was ended (an abandoned mutex)
+# is simply the next run's. tools\AxAutomate\RunLock.cs names the same locks and holds the number with its measured
+# reason; FrontTests holds the two files together.
+# - This checkout's own, named from its root: two test runs in one checkout or worktree build into the same bin and
+#   obj.
+# - One of the computer's $testRuns test-run slots, waited for together: a counted lock (a semaphore) would keep the
+#   count of a run that was ended, so the count is that many mutexes, each of which Windows gives back, abandoned, when
+#   its holder dies. The number is RunLock.TestRuns, with its measured reason there.
+# - Not the window runs' lock: a window run on the hidden desktop goes on beside the tests (measured 2026-12-20,
+#   RunLock.cs); a pass with NVDA takes every slot, so that no test run goes on beside it.
+# A run that waits says so in one line.
+$testRuns = 2
+function Wait-AnyLock([System.Threading.Mutex[]]$locks, [TimeSpan]$limit) {
+    # The index of the lock taken, or -1 when none was free within the limit.
+    try {
+        $at = [System.Threading.WaitHandle]::WaitAny($locks, $limit)
+        if ($at -eq [System.Threading.WaitHandle]::WaitTimeout) { return -1 }
+        return $at
+    } catch {
+        $abandoned = if ($_.Exception -is [System.Threading.AbandonedMutexException]) { $_.Exception } else { $_.Exception.InnerException }
+        if ($abandoned -is [System.Threading.AbandonedMutexException]) { return $abandoned.MutexIndex }
         throw
     }
 }
-$runLock = New-Object System.Threading.Mutex($false, 'AxKit.AxAutomate.WindowRun')
-$runLockHeld = Wait-RunLock $runLock ([TimeSpan]::Zero)
-if (-not $runLockHeld) {
-    Write-Host 'Waiting for a window run or another test run to end: one runs at a time on this computer.'
-    $runLockHeld = Wait-RunLock $runLock ([TimeSpan]::FromMinutes(180))
-    if (-not $runLockHeld) {
-        Write-Host 'Not run: a window run or another test run did not end within 180 minutes.'
+$checkoutMark = -join ([System.Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($root.ToUpperInvariant())) | Select-Object -First 6 | ForEach-Object { $_.ToString('x2') })
+$checkoutLock = New-Object System.Threading.Mutex($false, ('AxKit.TestRun.Checkout.' + $checkoutMark))
+$slots = @(1..$testRuns | ForEach-Object { New-Object System.Threading.Mutex($false, ('AxKit.TestRun.' + $_)) })
+$limit = [TimeSpan]::FromMinutes(180)
+if ((Wait-AnyLock @($checkoutLock) ([TimeSpan]::Zero)) -lt 0) {
+    Write-Host 'Waiting for another test run in this checkout to end: two would build into the same bin and obj.'
+    if ((Wait-AnyLock @($checkoutLock) $limit) -lt 0) {
+        Write-Host 'Not run: another test run in this checkout did not end within 180 minutes.'
+        exit 1
+    }
+}
+$slot = Wait-AnyLock $slots ([TimeSpan]::Zero)
+if ($slot -lt 0) {
+    Write-Host "Waiting for a test run on this computer to end, or a pass with NVDA: $testRuns test runs go on at once."
+    $slot = Wait-AnyLock $slots $limit
+    if ($slot -lt 0) {
+        $checkoutLock.ReleaseMutex()
+        Write-Host "Not run: none of the $testRuns test runs on this computer ended within 180 minutes."
         exit 1
     }
 }
@@ -180,8 +206,10 @@ try {
     # several hundred megabytes, whichever way the run ended (Directory.Build.rsp).
     dotnet build-server shutdown | Out-Null
     Remove-Item Env:AXKIT_TEST_RUN -ErrorAction SilentlyContinue
-    $runLock.ReleaseMutex()
-    $runLock.Dispose()
+    $slots[$slot].ReleaseMutex()
+    $checkoutLock.ReleaseMutex()
+    $slots | ForEach-Object { $_.Dispose() }
+    $checkoutLock.Dispose()
 }
 
 $foldersLeft = Get-TestFolderCount

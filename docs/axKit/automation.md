@@ -35,7 +35,8 @@ built. Exit code 0 when every script passed and nothing is stale, 1 when one fai
 of it, each named (below, "The command inventory"). One window run
 plays at a time on a computer: a second run waits for the first, for an hour at most, and says once that it waits,
 since the clipboard and the system hotkeys are shared (`tools/AxAutomate/RunLock.cs`, `user-workflows.md` WF-D-29);
-the builds before the scripts run side by side. A window that does
+the builds before the scripts run side by side, and so do the test runs of `test.ps1`, two at most, while a pass with
+NVDA (tier 3) waits for them and plays with none beside it. A window that does
 not answer a step within 30 seconds fails the step, and the run goes on to its end. The run's folder is deleted at
 the end unless `--keep` is given; the windows' logs of a script that failed are copied first to
 `%TEMP%\axkit-automate-failed\<run>\<script>`, and the summary's last lines say where, so that a failure seen once

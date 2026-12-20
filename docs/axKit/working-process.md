@@ -32,8 +32,10 @@ date, and the road wins.
    the rules of work (section 3). A finding from a second look goes in with its file and line and the reviewer's probe.
 2. **Two builders at most** (the maintainer's choice of 2026-12-03), each an agent started from the brief in a git
    worktree of its own, made from the pushed commit the brief names: push first. The checkout stays the
-   coordinator's; read-only looks may run beside the builders. Their tests and window runs take turns with every
-   other run on the computer by themselves: `test.ps1` and the window runner hold one lock.
+   coordinator's; read-only looks may run beside the builders. Their runs share the computer by locks of their own: two
+   test runs at once, one in a checkout, and one window run beside them (`test.ps1`, the window runner's `RunLock`; on
+   19.5 GB and 8 processors, measured 2026-12-20, a third test run only slowed the others and a window script of held
+   keys failed beside three).
    **Which model an agent runs on** (the maintainer's decision, 2026-12-02, for the cost, and his word of 2026-12-18,
    "smaller models for simpler tasks"): a hard build on Opus; a simple, fully specified build and mechanical work (a
    rename, an inventory, a search, the pages) on Sonnet; the session's own model for the scoping, the
@@ -359,7 +361,8 @@ Each stage's last line below, "Closed when", is its test of the fifth step.
 - The brief written, with the maintainer's decisions quoted: **by hand**.
 - Two builders at most, each in a worktree; agents never commit or touch the lists: **by hand** (the rules of
   section 3). A file the guard keeps never comes to `main` with a builder's work: **enforced** (`tools\bring.ps1`,
-  `BringScriptTests`). Tests and window runs one at a time on the computer: **enforced** (the run lock, `FrontTests`).
+  `BringScriptTests`). Two test runs at once on the computer, one in a checkout, and one window run beside them; a
+  pass with NVDA alone: **enforced** (the locks of `test.ps1` and `RunLock`, `FrontTests`).
 - The tests of what the batch changed (`docs/axKit/process.json`, the moment "work"): **by hand**; every test runs
   on GitHub at the push.
 - Window scripts of the apps that use what changed, on the hidden desktop: **by hand** at the batch; every app's

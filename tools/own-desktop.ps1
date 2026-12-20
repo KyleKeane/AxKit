@@ -18,7 +18,8 @@ that way from the start (tools\AxAutomate); this gives the test projects the sam
 
 The program's output comes back line by line as it is written, as the function's output, and its exit code is in
 $LASTEXITCODE afterwards, as after the program itself. When Windows gives no desktop (a session without one), the
-program runs where the script runs, and one line says so. The desktop is named axkit-tests and is closed when the
+program runs where the script runs, and one line says so. The desktop is named axkit-testrun-<the script's process id>,
+one for each run, since two test runs on one desktop take the front from each other's windows; it is closed when the
 program has ended; a run that is interrupted ends the program and what it started.
 
 The script stays ASCII.
@@ -89,7 +90,11 @@ namespace AxKitTools
         [DllImport("kernel32.dll")]
         private static extern bool CloseHandle(IntPtr handle);
 
-        private const string Name = "axkit-tests";
+        // A desktop for each script that starts tests, by its process id: two test runs on one desktop took the front
+        // from each other's windows, and a test of how a window is brought to the front failed (measured 2026-12-20,
+        // HotkeyFirstShowingTests, in one of two runs at once; it passed alone). The window runner's desktops are
+        // named axkit-tests-<id>, this one apart from them.
+        private static readonly string Name = "axkit-testrun-" + System.Diagnostics.Process.GetCurrentProcess().Id;
 
         // The program started on the desktop, its output and its errors written to the file; null when Windows gives
         // no desktop or does not start the program.

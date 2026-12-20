@@ -70,7 +70,8 @@
 //   when every script passed and the command inventory is stale, 4 when every script passed and a write or rewrite
 //   dropped rows of the command inventory, each named under one heading.
 //   One window run plays at a time on a computer (RunLock): the clipboard and the system hotkeys are shared, so a
-//   second run waits for the first, for an hour at most, and says once that it waits.
+//   second run waits for the first, for an hour at most, and says once that it waits. A run on the hidden desktop goes
+//   on beside the test runs (test.ps1); a pass with --nvda waits for them and keeps new ones waiting until it ends.
 //
 // Script steps, one per line, '#' starts a comment:
 //   mkdir <name>              a fresh folder {temp}\<name>
@@ -343,6 +344,17 @@ internal static class Program
             return CannotStart;
         }
 
+        // A pass with NVDA plays with no test run beside it: it takes every test run's slot (RunLock.TakeTestRuns), and a
+        // run on the hidden desktop takes none, since it goes on beside the tests (measured 2026-12-20, RunLock.TestRuns).
+        var testRuns = Run.Nvda ? RunLock.TakeTestRuns(TimeSpan.FromMinutes(60), Console.WriteLine) : new List<Mutex>();
+        if (testRuns is null)
+        {
+            runLock.ReleaseMutex();
+            runLock.Dispose();
+            Console.Error.WriteLine(RunLock.TestsGaveUp);
+            return CannotStart;
+        }
+
         // A run that ended without its end (the runner killed, its console closed) left NVDA's capture on, and the add-on
         // then wrote everything NVDA spoke into a file: an earlier run's flag goes first, in every run. Only once this
         // run holds the lock, so that the flag is no running pass's own: taken away before the lock, a run on the hidden
@@ -462,6 +474,7 @@ internal static class Program
                 HandsOff.KeepTimes(remembered, tookNow);
             }
 
+            RunLock.Release(testRuns);
             runLock.ReleaseMutex();
             runLock.Dispose();
         }
