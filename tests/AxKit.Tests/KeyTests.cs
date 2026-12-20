@@ -107,6 +107,12 @@ public sealed class KeyTests
         Assert.Equal(apps, F1Texts.Keys.OrderBy(name => name, StringComparer.Ordinal));
     }
 
+    /// <summary>
+    /// No window key is a bundle key, but for the exceptions above, each by its window and spec line, and for the rule
+    /// of AX-8.4a: a bundle key of <see cref="BundleKeys.OwnInLists"/> (the mode key) may be a window's toggle of a
+    /// row's own in its lists, where it has no mode to toggle (axFile's favorite). The rule is by the kind of place,
+    /// never by a window's name; what holds it to lists is the next two tests.
+    /// </summary>
     [Fact]
     public void No_window_key_equals_a_bundle_key()
     {
@@ -116,7 +122,7 @@ public sealed class KeyTests
         {
             foreach (var (name, key) in keys)
             {
-                if (bundle.TryGetValue(key, out var bundleName) && !Overrides.Contains((window, key)))
+                if (bundle.TryGetValue(key, out var bundleName) && !Overrides.Contains((window, key)) && !BundleKeys.OwnInLists.Contains(key))
                 {
                     collisions.Add($"{window}: {name} is {key}, the bundle's {bundleName}.");
                 }
@@ -124,6 +130,55 @@ public sealed class KeyTests
         }
 
         Assert.Empty(collisions);
+    }
+
+    /// <summary>
+    /// AX-8.4a: the bundle keys a window may give a meaning of its own in its lists are the mode key alone (the
+    /// maintainer's decision of 2026-12-19: Space selects, Ctrl+Space toggles the row's own switch). Another key joins
+    /// only by a decision written into AX-8.4a with its reason.
+    /// </summary>
+    [Fact]
+    public void The_one_bundle_key_a_list_may_take_is_the_mode_key()
+    {
+        Assert.Equal([BundleKeys.ToggleMode], BundleKeys.OwnInLists);
+    }
+
+    /// <summary>
+    /// AX-8.4a: a window's command on a key of <see cref="BundleKeys.OwnInLists"/> acts where it says, never
+    /// everywhere: its <c>new Command(</c> line gives a <c>When</c>, so that the window base gives the key to it only
+    /// while a list of the window has the focus (<c>AxKitForm.ListOwnsKey</c>) and every text and form keeps its mode.
+    /// The keys are found by the tables' own names for them (a constant of a key table whose value is such a key).
+    /// </summary>
+    [Fact]
+    public void A_command_on_a_key_a_list_may_take_acts_in_a_place()
+    {
+        _ = Windows.Count;
+        var names = AppDomain.CurrentDomain.GetAssemblies()
+            .Where(assembly => assembly.GetName().Name is { } name && name.StartsWith("Ax", StringComparison.OrdinalIgnoreCase) && !name.EndsWith(".Tests", StringComparison.Ordinal))
+            .SelectMany(assembly => assembly.GetTypes())
+            .Where(type => type.IsAbstract && type.IsSealed && type.Name.EndsWith("Keys", StringComparison.Ordinal) && type != typeof(BundleKeys))
+            .SelectMany(type => type.GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
+                .Where(field => field.IsLiteral && field.FieldType == typeof(Keys) && BundleKeys.OwnInLists.Contains((Keys)field.GetRawConstantValue()!))
+                .Select(field => $"{type.Name}.{field.Name}"))
+            .ToList();
+        Assert.Contains("AxFileKeys.Favorite", names);
+
+        var root = SourceTexts.RepositoryRoot();
+        var wrong = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories))
+        {
+            foreach (var line in File.ReadLines(file))
+            {
+                if (line.Contains("new Command(", StringComparison.Ordinal)
+                    && names.Any(name => line.Contains(name + ",", StringComparison.Ordinal) || line.Contains(name + ")", StringComparison.Ordinal))
+                    && !line.Contains("When =", StringComparison.Ordinal))
+                {
+                    wrong.Add($"{Path.GetRelativePath(root, file)}: {line.Trim()}");
+                }
+            }
+        }
+
+        Assert.True(wrong.Count == 0, "A command on a bundle key a list may take (AX-8.4a) that acts everywhere: give it the When of its lists.\n" + string.Join("\n", wrong));
     }
 
     /// <summary>

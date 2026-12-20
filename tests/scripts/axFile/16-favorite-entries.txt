@@ -1,5 +1,5 @@
 # Workflow: Make favorites of the entries in focus
-# axFile, test plan section 6: Ctrl+D on the entry in focus, a file among them, and the word favorite in its row; Ctrl+D on the selected entries (docs/axFile/nvda-test-plan.md 6.2 to 6.2c; AF-3.9, AF-9.1).
+# axFile, test plan section 6: Ctrl+Space on the entry in focus, a file among them, and the word favorite in its row; Ctrl+Space on the selected entries, and the selection's clicks (docs/axFile/nvda-test-plan.md 6.2 to 6.2c; AF-3.9, AF-9.1; bundle AX-8.4a, AX-8.16).
 # The files are made before the window starts, so that the folder's watch has nothing to say (AF-3.4).
 file fav\docs\readme.txt A folder to make a favorite.
 file fav\notes.txt A file to make a favorite.
@@ -10,8 +10,8 @@ expect focus "value":"docs, folder"
 wait 500
 
 # Goal: Add the folder in focus to the favorites
-# 6.2 Ctrl+D on a folder's entry: that folder is added, not the folder shown, and its row says favorite after its name.
-keys ctrl+d
+# 6.2 Ctrl+Space on a folder's entry: that folder is added, not the folder shown, and its row says favorite after its name.
+keys ctrl+space
 expect said ! Added to Favorites
 expect said ♪ FavoriteAdded
 expect focus "value":"docs, favorite, folder"
@@ -19,10 +19,10 @@ keys tab
 expect focus "name":"Favorites"
 expect focus "value":"docs"
 expect list "count":1
-# Check: Ctrl+D in the Favorites list takes its line out, as Delete does
+# Check: Ctrl+Space in the Favorites list takes its line out, as Delete does
 # 6.2b The row in the folder list loses its word at once.
 # Manual (6.2): what NVDA says as the row in focus is rewritten is the hearing of the test plan.
-keys ctrl+d
+keys ctrl+space
 expect said ! Removed from Favorites
 expect said ♪ FavoriteRemoved
 expect focus "value":"No favorites yet"
@@ -30,19 +30,21 @@ keys escape
 expect focus "value":"docs, folder"
 
 # Goal: Add a file to the favorites
-# 6.2a Ctrl+D on a file: the file is a favorite, "notes.txt, favorite"; the Favorites list names it by its name alone.
+# 6.2a Ctrl+Space on a file: the file is a favorite, "notes.txt, favorite"; the Favorites list names it by its name alone.
 keys end
 expect focus "value":"notes.txt"
-keys ctrl+d
+keys ctrl+space
 expect said ! Added to Favorites
 expect said ♪ FavoriteAdded
 expect focus "value":"notes.txt, favorite"
 # Check: A selected favorite reads favorite before selected
-# 6.2a Space on it: the mark's word comes last.
+# 6.2a Space on it: the mark's word comes last; the clicks up before the word, the clicks down before its taking back (bundle AX-8.16).
 keys space
+expect said ♪ Selected
 expect said ! Selected
 expect focus "value":"notes.txt, favorite, selected"
 keys space
+expect said ♪ Deselected
 expect said ! Deselected
 expect focus "value":"notes.txt, favorite"
 
@@ -69,13 +71,13 @@ keys down
 expect said ♪ Favorite
 expect focus "value":"notes.txt, favorite"
 
-# Check: On the empty folder's line Ctrl+D says the line and adds nothing
+# Check: On the empty folder's line Ctrl+Space says the line and adds nothing
 # 6.2a A line that is no entry: its words, as every command on an entry says them.
 keys up
 expect focus "value":"empty, folder"
 keys enter
 expect said ! empty, No items in this folder
-keys ctrl+d
+keys ctrl+space
 expect said ! No items in this folder
 # Check: The Favorites list still holds the file alone
 keys tab
@@ -94,10 +96,19 @@ keys down space
 expect said ! Selected, 2 selected
 expect focus "value":"empty, folder, selected"
 
+# Check: Arriving on a selected entry clicks once
+# 6.2c Up onto docs, selected: one click before NVDA reads the row; Down back onto empty, selected too, the same (bundle AX-8.16).
+keys up
+expect said ♪ OnSelected
+expect focus "value":"docs, folder, selected"
+keys down
+expect said ♪ OnSelected
+expect focus "value":"empty, folder, selected"
+
 # Goal: Add the selected entries to the favorites
-# 6.2c Ctrl+D with entries selected: those that are not favorites yet are added, in the order shown, in one change;
+# 6.2c Ctrl+Space with entries selected: those that are not favorites yet are added, in the order shown, in one change;
 # the selection stays.
-keys ctrl+d
+keys ctrl+space
 expect said ! Added 2 to Favorites
 expect said ♪ FavoriteAdded
 expect focus "value":"empty, favorite, folder, selected"
@@ -108,8 +119,8 @@ keys escape
 expect focus "value":"empty, favorite, folder, selected"
 
 # Goal: Remove the selected entries from the favorites
-# 6.2c Ctrl+D again, every selected entry a favorite already: all of them are taken out, and the selection stays.
-keys ctrl+d
+# 6.2c Ctrl+Space again, every selected entry a favorite already: all of them are taken out, and the selection stays.
+keys ctrl+space
 expect said ! Removed 2 from Favorites
 expect said ♪ FavoriteRemoved
 expect focus "value":"empty, folder, selected"

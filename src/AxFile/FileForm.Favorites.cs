@@ -7,7 +7,7 @@ namespace AxFile;
 
 /// <summary>
 /// The Favorites list (SPEC.md AF-9.1, AF-3.9): the window's second pane, on the left of the folder list, with the folders and
-/// files the user pinned (Ctrl+D on the entry in focus or the selected entries, the settings' <c>favorites</c>), one line each, its
+/// files the user pinned (Ctrl+Space on the entry in focus or the selected entries, the settings' <c>favorites</c>), one line each, its
 /// name alone, "Music", "notes.txt" (F8 says the full path), in the order added; "No favorites yet" until the first. Tab,
 /// Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab and F6 move between the folder list and it (the item window's pane keys),
 /// Escape in it goes back; Enter on a line shows that folder in the folder list, or a file in its folder, selected;
@@ -117,7 +117,7 @@ public sealed partial class FileForm
         Announce($"{folder}, {_pane.SelectedIndex + 1} of {_settings.Favorites.Count}", true);
     }
 
-    /// <summary>Delete in the Favorites list, and Ctrl+D there: the favorite taken out, "Removed from Favorites"; the folder or file itself is not touched, and its row in the folder list loses its word. On "No favorites yet", that line again.</summary>
+    /// <summary>Delete in the Favorites list, and Ctrl+Space there: the favorite taken out, "Removed from Favorites"; the folder or file itself is not touched, and its row in the folder list loses its word. On "No favorites yet", that line again.</summary>
     private void RemoveSelectedFavorite()
     {
         if (SelectedFavorite() is not { } folder)
@@ -173,7 +173,7 @@ public sealed partial class FileForm
         Announce(moved.Said, true);
     }
 
-    // ---- Navigation → Favorites ▸ and Ctrl+D (AF-3.9) ----
+    // ---- Navigation → Favorites ▸ and Ctrl+Space (AF-3.9) ----
 
     /// <summary>
     /// Navigation → Favorites ▸: the pinned folders and files that still exist as "1. name (path)", or "No favorites
@@ -185,7 +185,7 @@ public sealed partial class FileForm
         RecentMenu.Fill(_favoritesItem, _settings.Favorites, path => Directory.Exists(path) || File.Exists(path), PathName.Of, "&No favorites yet", CommandMark.Open, target => ShowFavorite(target, fromList: false));
 
     /// <summary>
-    /// Ctrl+D (AF-3.9, the maintainer's asks of 2026-12-18 and 2026-12-19): in the Favorites list, its line taken out as
+    /// Ctrl+Space (AF-3.9, the maintainer's asks of 2026-12-18 and 2026-12-19): in the Favorites list, its line taken out as
     /// Delete takes it; in the folder list, <see cref="ToggleFavoriteOfTargets"/>.
     /// </summary>
     private void ToggleFavorite()
@@ -201,7 +201,7 @@ public sealed partial class FileForm
     }
 
     /// <summary>
-    /// The entry's Context, Add to or remove from Favorites, and Ctrl+D in the folder list (AF-3.9; bundle AX-8.16, the
+    /// The entry's Context, Add to or remove from Favorites, and Ctrl+Space in the folder list (AF-3.9; bundle AX-8.16, the
     /// maintainer's word of 2026-12-19): the selected entries while any are selected
     /// (<see cref="ToggleSelectedFavorites"/>), else the entry in focus (<see cref="ToggleFavoriteOfEntry"/>).
     /// </summary>
@@ -218,7 +218,7 @@ public sealed partial class FileForm
     }
 
     /// <summary>
-    /// Ctrl+D and the entry's Context with nothing selected (AF-3.9, the maintainer's ask of
+    /// Ctrl+Space and the entry's Context with nothing selected (AF-3.9, the maintainer's ask of
     /// 2026-12-18): the entry the selection is on (a folder, a file, a drive at This PC) added, "Added to Favorites", and
     /// selected in the Favorites list, or taken out when it is one, "Removed from Favorites"; its row says the word, or
     /// loses it, at once. The marks play no part. On a line that is no entry that line is said, as every command on an
@@ -233,7 +233,7 @@ public sealed partial class FileForm
     }
 
     /// <summary>
-    /// Ctrl+D and the entry's Context with entries selected (AF-3.9, the maintainer's ask of
+    /// Ctrl+Space and the entry's Context with entries selected (AF-3.9, the maintainer's ask of
     /// 2026-12-19): the selected entries that are no favorite yet added, in the order shown, "Added 3 to Favorites"; when
     /// all are favorites already, all taken out, "Removed 3 from Favorites". The selection stays.
     /// </summary>
@@ -246,7 +246,7 @@ public sealed partial class FileForm
     }
 
     /// <summary>
-    /// The favorites changed by Ctrl+D on <paramref name="paths"/> (<see cref="FileSettings.ToggleMany"/>), one change of
+    /// The favorites changed by Ctrl+Space on <paramref name="paths"/> (<see cref="FileSettings.ToggleMany"/>), one change of
     /// the settings for them all: the rows' words rewritten at once, the first one added selected in the Favorites list,
     /// and what changed said. A change the settings door refused leaves everything as it was and says nothing of its own.
     /// </summary>

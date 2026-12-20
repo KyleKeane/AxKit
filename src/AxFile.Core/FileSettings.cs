@@ -27,7 +27,7 @@ public sealed class FileSettings : WindowSettings
     /// <summary>The list's order (AF-3.8), kept for the next folder and the next window.</summary>
     public SortBy SortBy { get; set; } = SortBy.Name;
 
-    /// <summary>The folders and files the user pinned with Ctrl+D (AF-3.9), in the order added, for the Favorites list and Navigation → Favorites; the entries of an older version are all folders, and stay as they are.</summary>
+    /// <summary>The folders and files the user pinned with Ctrl+Space (AF-3.9), in the order added, for the Favorites list and Navigation → Favorites; the entries of an older version are all folders, and stay as they are.</summary>
     public List<string> Favorites { get; set; } = [];
 
     /// <summary>The user's own programs and scripts of Open with a custom program ▸ (AF-4.11), in the order added.</summary>
@@ -98,7 +98,7 @@ public sealed class FileSettings : WindowSettings
     }
 
     /// <summary>
-    /// Ctrl+D on the selected entries (AF-3.9, the maintainer's ask of 2026-12-19): the favorites after it, from
+    /// Ctrl+Space on the selected entries (AF-3.9, the maintainer's ask of 2026-12-19): the favorites after it, from
     /// <paramref name="favorites"/> and the selected entries' <paramref name="paths"/> in the order shown. Those that are
     /// no favorite yet are added after the others, in that order; when every one is a favorite already, they are all
     /// taken out. Compared by <see cref="SamePath"/>; one entry is the one entry's toggle. Nothing is changed in the
@@ -124,7 +124,7 @@ public sealed class FileSettings : WindowSettings
         return new FavoritesChange([.. favorites.Where(favorite => !removed.Contains(favorite))], Added: false, removed.Count, null);
     }
 
-    /// <summary>What a change of the favorites by Ctrl+D says (AF-3.9): "Added to Favorites" and "Removed from Favorites" for one, "Added 3 to Favorites" and "Removed 3 from Favorites" for more.</summary>
+    /// <summary>What a change of the favorites by Ctrl+Space says (AF-3.9): "Added to Favorites" and "Removed from Favorites" for one, "Added 3 to Favorites" and "Removed 3 from Favorites" for more.</summary>
     public static string FavoritesSaid(bool added, int count) =>
         (added, count == 1) switch
         {
@@ -154,5 +154,5 @@ public sealed class FileSettings : WindowSettings
         isFile && Path.GetDirectoryName(favorite) is { Length: > 0 } folder ? (folder, Path.GetFileName(favorite)) : (favorite, null);
 }
 
-/// <summary>What Ctrl+D on the selected entries makes of the favorites (<see cref="FileSettings.ToggleMany"/>): the favorites after it, whether entries were added or taken out, how many, and the first added (to select in the Favorites list), null after a removal.</summary>
+/// <summary>What Ctrl+Space on the selected entries makes of the favorites (<see cref="FileSettings.ToggleMany"/>): the favorites after it, whether entries were added or taken out, how many, and the first added (to select in the Favorites list), null after a removal.</summary>
 public sealed record FavoritesChange(List<string> Favorites, bool Added, int Count, string? FirstAdded);

@@ -117,7 +117,16 @@
           "sounds": ["Favorite"],
           "words": "The row itself, read after the sound, with the word favorite after its name: 'Music, favorite, folder'.",
           "apps": "axFile's folder list.",
-          "note": "Only for a move by your own key in the folder list: an arrow, a page key, Home, End or a typed name. Not when a folder is shown anew, and not in the Favorites list, where every line is one. The maintainer's ask of 2026-12-18; the sound chosen by ear on 2026-12-19."
+          "note": "For a move by your own key in the folder list (an arrow, a page key, Home, End or a typed name), and for the row you land on when a folder is shown anew. Not for a read of the same folder, and not in the Favorites list, where every line is one. The maintainer's ask of 2026-12-18; the sound chosen by ear on 2026-12-19."
+        },
+        {
+          "id": "landed-on-selected",
+          "when": "The move landed on a row that is selected.",
+          "starts": ["key", "typing", "menu", "palette", "ai-tool", "script"],
+          "sounds": ["OnSelected"],
+          "words": "The row itself, read after the sound, with the word selected after its words: 'notes.txt, selected'.",
+          "apps": "Every list where rows are selected: the item windows (axFile, axTask, axPass, axMCP, axAutomate, axMedia, axProcess, axTemplate's browser).",
+          "note": "Only for a move onto another row: an arrow, a page key, Home, End, a typed name, a section jump; in axFile also a place chosen in the same folder that lands on a selected entry. Never for a list filled anew, never for Space on the row you are on, never for the move of a Shift key that selects as it moves, whose range has its one sound. On a favorite that is selected too, this click and then the favorite's bell. The sound chosen by the maintainer's ear on 2026-12-19; when it plays is a first draft for his ear."
         },
         {
           "id": "taken",
@@ -228,6 +237,24 @@
           "words": "'Removed from Favorites', 'Removed 3 from Favorites', after the sound.",
           "apps": "axFile.",
           "note": "The maintainer's ask of 2026-12-19: 'the inverse of adding'. Never started by axKit Tools: the favorites are a setting."
+        },
+        {
+          "id": "row-selected",
+          "when": "Your command selected a row of a list, or several.",
+          "starts": ["key", "menu", "palette", "ai-tool", "script"],
+          "sounds": ["Selected"],
+          "words": "'Selected', 'Selected, 3 selected', '5 selected', after the sound; none for a key that selects as it moves, where the row reached reads 'selected' by itself.",
+          "apps": "Every list where rows are selected: the item windows (axFile, axTask, axPass, axMCP, axAutomate, axMedia, axProcess, axTemplate's browser).",
+          "note": "Once for the whole act, never once a row: Space, Shift+Space, Ctrl+A and each Shift key that selects as it moves. A Shift key whose range crosses where it began, selecting and deselecting at once, is heard as selecting. None where no row's mark changed. The sound chosen by the maintainer's ear on 2026-12-19."
+        },
+        {
+          "id": "row-deselected",
+          "when": "Your command deselected a row of a list, or several, and selected none.",
+          "starts": ["key", "menu", "palette", "ai-tool", "script"],
+          "sounds": ["Deselected"],
+          "words": "'Deselected', 'Deselected, 2 selected', 'None selected', after the sound; none for a key that shrinks a range as it moves.",
+          "apps": "Every list where rows are selected: the item windows (axFile, axTask, axPass, axMCP, axAutomate, axMedia, axProcess, axTemplate's browser).",
+          "note": "Once for the whole act, never once a row: Space on a selected row, Ctrl+Shift+A, Escape while rows are selected, and a Shift key that shrinks a range. None where no row's mark changed. The mirror of row-selected, chosen by the maintainer's ear on 2026-12-19."
         },
         {
           "id": "done",
@@ -662,7 +689,7 @@
     {
       "id": "moves",
       "title": "Moves: where your own key took you",
-      "learn": "Very short, right after your key and over before NVDA speaks. Each says how the move ended, or what your key did to a favorite.",
+      "learn": "Very short, right after your key and over before NVDA speaks. Each says how the move ended, or what your key did to a favorite or to the selection.",
       "members": [
         { "id": "Edge", "heard": "A4 falling to A3, loud, about an eighth of a second.", "chosen": "Asked 2026-10-22; made louder and given its upper note on 2026-10-23 after it was lost under speech. Not chosen from candidates.", "switch": "None: it always plays.",
           "plain": "A short, loud note that drops an octave.",
@@ -680,6 +707,15 @@
           "switches": [] },
         { "id": "FavoriteRemoved", "heard": "The same two bells going down, C7 to G6, 180 ms.", "chosen": "By ear, 2026-12-19, with its pair: what leaves falls.", "switch": "None: it always plays.",
           "plain": "Two quick bright bells, the second lower.",
+          "switches": [] },
+        { "id": "Selected", "heard": "Two small struck clicks going up, 900 then 1500 Hz, 12 ms each, a little noise in each strike, as the line tick is made.", "chosen": "By ear, 2026-12-19; a pop going up, a knock and notes going up were heard and passed over.", "switch": "None: it always plays.",
+          "plain": "Two tiny clicks, the second higher.",
+          "switches": [] },
+        { "id": "Deselected", "heard": "The same two clicks going down, 1500 then 900 Hz.", "chosen": "By ear, 2026-12-19, the mirror of selecting; nothing else was asked for.", "switch": "None: it always plays.",
+          "plain": "Two tiny clicks, the second lower.",
+          "switches": [] },
+        { "id": "OnSelected", "heard": "One small struck click, 1200 Hz, 12 ms, a little softer than the two.", "chosen": "By ear, 2026-12-19; a small pop, a soft knock and one note were heard and passed over.", "switch": "None: it always plays.",
+          "plain": "One tiny click.",
           "switches": [] },
         { "id": "NavKey", "heard": "A high glassy tick: a pure 3800 Hz, 6 ms.", "chosen": "By ear, 2026-11-16, from five ticks; the first click was too like the line tick.", "switch": "None: it always plays.",
           "plain": "A very short, high, glassy tick.",
@@ -842,27 +878,27 @@
   "keys": [
     { "family": "system-wide", "events": ["window-opened", "brought-up"] },
     { "family": "ctrl-punct", "events": ["opened", "busy", "late-notice"], "note": "Ctrl+Period opens the Context menu. Ctrl+Slash asks Claude about the window: the answer is a late notice." },
-    { "family": "space", "events": ["changed", "no-command"], "note": "Ctrl+Space says the new mode. Space on a row that cannot be checked plays the edge." },
-    { "family": "ctrl-letter", "events": ["done", "changed", "favorite-added", "favorite-removed", "said", "opened", "asked", "busy", "failed", "refused"], "note": "Ctrl+D in axFile adds a favorite or takes one out, each with its own sound." },
+    { "family": "space", "events": ["changed", "row-selected", "row-deselected", "favorite-added", "favorite-removed", "no-command"], "note": "Ctrl+Space says the new mode; in axFile's two lists it adds a favorite or takes one out, each with its own sound. Space and Shift+Space select or deselect, each with its clicks. Space on a row that cannot be checked plays the edge." },
+    { "family": "ctrl-letter", "events": ["done", "changed", "row-selected", "said", "opened", "asked", "busy", "failed", "refused"], "note": "Ctrl+A in a list selects every row, with the clicks of selecting." },
     { "family": "ctrl-digit", "events": ["landed", "landed-on-heading", "nothing-found", "no-command", "refused"], "note": "In axTask, Ctrl with a digit is also an action key of a list, which is where no-command and refused come from." },
     { "family": "ctrl-shift-digit", "events": ["landed", "landed-on-heading", "nothing-found"] },
     { "family": "alt-digit", "events": ["landed"] },
-    { "family": "ctrl-shift-letter", "events": ["done", "changed", "opened", "asked", "busy", "failed"] },
+    { "family": "ctrl-shift-letter", "events": ["done", "changed", "row-deselected", "opened", "asked", "busy", "failed"], "note": "Ctrl+Shift+A in a list deselects every row, with the clicks of deselecting." },
     { "family": "f-keys", "events": ["said", "opened", "landed", "nothing-found", "done"], "note": "F1 and F4 open, F3 lands or says Not found, F5 refreshes, F6 lands in the other pane, F9 says the status." },
     { "family": "shift-f-keys", "events": ["opened", "landed", "nothing-found", "busy", "late-notice"] },
     { "family": "ctrl-f-keys", "events": ["opened"], "note": "The app's new window opens with its own sound; the window the key was pressed in says nothing." },
     { "family": "ctrl-shift-f-keys", "events": ["opened"], "note": "As Ctrl with a function key, for an access layer." },
     { "family": "enter", "events": ["opened", "landed", "sent", "asked", "edge", "refused"] },
     { "family": "enter-forms", "events": ["sent", "done", "opened", "no-command", "refused"], "note": "Ctrl+Enter where the window has no main action plays the edge." },
-    { "family": "escape", "events": ["cancelled", "landed", "said", "done"], "note": "Escape in axChatCloud's message field only speaks; Ctrl+I interrupts the program, and Shift+Escape sends Escape to axTerminal's program." },
+    { "family": "escape", "events": ["cancelled", "landed", "said", "done", "row-deselected"], "note": "Escape in axChatCloud's message field only speaks; Ctrl+I interrupts the program, and Shift+Escape sends Escape to axTerminal's program. In a list with rows selected, Escape deselects them all first." },
     { "family": "delete", "events": ["asked", "done", "favorite-removed", "refused"], "note": "Delete in axFile's Favorites list takes the line out of the favorites, with the sound of that." },
     { "family": "ctrl-tab", "events": ["landed"] },
-    { "family": "moves", "events": ["landed", "landed-on-heading", "landed-on-favorite", "edge"] },
-    { "family": "shift-select", "events": ["landed", "edge"] },
+    { "family": "moves", "events": ["landed", "landed-on-heading", "landed-on-favorite", "landed-on-selected", "edge"] },
+    { "family": "shift-select", "events": ["landed", "row-selected", "row-deselected", "edge"], "note": "One sound for the key's whole range, never one a row." },
     { "family": "ctrl-arrows", "events": ["landed", "landed-on-heading", "nothing-found", "edge", "recalled"], "note": "In axTerminal's command field Ctrl+Up and Ctrl+Down go through the history: recalled, or the edge at its end." },
     { "family": "alt-arrows", "events": ["done", "edge"] },
     { "family": "text-size", "events": ["changed"] },
-    { "family": "letter", "events": ["taken", "landed", "landed-on-heading", "landed-on-favorite", "nothing-found", "no-command", "refused"], "note": "The three sounds of navigation mode belong to this family: the tick, the buzz and the bonk." },
+    { "family": "letter", "events": ["taken", "landed", "landed-on-heading", "landed-on-favorite", "landed-on-selected", "nothing-found", "no-command", "refused"], "note": "The three sounds of navigation mode belong to this family: the tick, the buzz and the bonk." },
     { "family": "alt-letter", "events": ["opened"] }
   ]
 }

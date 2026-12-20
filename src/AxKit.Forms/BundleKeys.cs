@@ -65,9 +65,21 @@ public static class BundleKeys
     /// <summary>
     /// The mode key, "the magic key" (AX-8.13, the user's decision of 2026-11-15): in an editable text of several lines,
     /// edit mode or navigation mode, said each time; in a text that cannot be edited, one line that says so; elsewhere
-    /// the edge sound. The user may find it confusing in use: a change of key is this one line.
+    /// the edge sound. The user may find it confusing in use: a change of key is this one line. It toggles what the
+    /// place can toggle: in a list, which has no mode, a window may give it a toggle of the row's own
+    /// (<see cref="OwnInLists"/>; axFile's favorite).
     /// </summary>
     public const Keys ToggleMode = Keys.Control | Keys.Space;
+
+    /// <summary>
+    /// The bundle keys a window may give a meaning of its own in a list of its own (AX-8.4a; the maintainer's reading of
+    /// 2026-12-19, "ctrl+space should be the add and remove from favorites key since space selects and ctrl+space would
+    /// favorite"): the mode key alone. A list has no mode, so the key toggles what the place can toggle, the row's
+    /// own switch beside Space's selection; a text and a form keep their modes. A window's table may hold a key of this
+    /// list (<c>KeyTests</c>), its command acting only where a list of the window has the focus, and the window base
+    /// gives the key to that command there and nowhere else (<see cref="AxKitForm"/>'s mode key).
+    /// </summary>
+    public static readonly IReadOnlyList<Keys> OwnInLists = [ToggleMode];
 
     public const Keys NextControl = Keys.Control | Keys.Tab;
     public const Keys PreviousControl = Keys.Control | Keys.Shift | Keys.Tab;

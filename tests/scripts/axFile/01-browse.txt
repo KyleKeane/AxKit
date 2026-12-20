@@ -189,6 +189,13 @@ keys f12
 expect state "notice":"Go to folder"
 keys escape
 expect focus level-3-enter-me, folder
+# Check: Go to folder opens by Alt+D as well
+# Alt+D, a second key of the same command since 2026-12-19 (AF-3.3, bundle AX-8.18): the same notice, the same field.
+keys alt+d
+expect state "notice":"Go to folder"
+expect focus "name":"Path"
+keys escape
+expect focus level-3-enter-me, folder
 # Goal: Go to the drives of This PC
 # This PC (1.4): at a drive's root Backspace gives This PC with the drive selected; reading the list only.
 do Go to folder
@@ -425,8 +432,8 @@ keys backspace
 expect said ! nav, 13 items, level-1-enter-me, folder
 
 # Goal: Add a folder to the favorites and remove it
-# 1.8 Manual: Ctrl+O is the Windows folder picker, the Open recent folder submenu is filled as it opens (not in the palette), Ctrl+N starts a second window the runner cannot reach. Favorites: Ctrl+D adds and removes the entry in focus, not the folder shown, its row says favorite after its name, and the Favorites list follows (section 6 has the list's own steps).
-keys ctrl+d
+# 1.8 Manual: Ctrl+O is the Windows folder picker, the Open recent folder submenu is filled as it opens (not in the palette), Ctrl+N starts a second window the runner cannot reach. Favorites: Ctrl+Space adds and removes the entry in focus, not the folder shown, its row says favorite after its name, and the Favorites list follows (section 6 has the list's own steps).
+keys ctrl+space
 expect said ! Added to Favorites
 expect focus "value":"level-1-enter-me, favorite, folder"
 # Check: The added folder is in the Favorites list
@@ -435,7 +442,7 @@ expect focus "name":"Favorites"
 expect focus "value":"level-1-enter-me"
 keys shift+tab
 # Goal: Remove the folder from the favorites
-keys ctrl+d
+keys ctrl+space
 expect said ! Removed from Favorites
 expect focus "value":"level-1-enter-me, folder"
 # Check: The Favorites list is empty again

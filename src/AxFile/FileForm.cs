@@ -16,7 +16,7 @@ namespace AxFile;
 /// bar, the selection's marks, the notices, the fonts and the window's place are the item window's. The commands are
 /// axFile's own, each on the item window's condition for its place. The window is in several files: this one (the
 /// menus, the hooks, the keys), Browse (the folder, the list and the selection), Favorites (the Favorites list, the
-/// submenu and Ctrl+D), Operations (the operations and the ways out), History (the operations' history, Recent
+/// submenu and Ctrl+Space), Operations (the operations and the ways out), History (the operations' history, Recent
 /// operations and the hand-overs to axMedia), Completion, Programs and Watch (the watch of the folder shown, AF-3.4).
 /// </summary>
 public sealed partial class FileForm : ItemForm
@@ -33,12 +33,6 @@ public sealed partial class FileForm : ItemForm
 
     /// <summary>The menu of the Favorites list's line, which Context holds while that list was the last of the two to have the focus (AX-9.11).</summary>
     private readonly ToolStripMenuItem _lineMenu = new("&Favorite");
-
-    /// <summary>The path of the entry the folder list's selection is on (null on a line that is no entry), kept at every change of the selection, a fill's too, so that <see cref="_cameOntoRow"/> is true only for another row (AF-3.9).</summary>
-    private string? _selectedPath;
-
-    /// <summary>Whether the newest change of the folder list's selection came onto another row: false when a row written again in place was selected again (Space marks it), which is no move and plays no bell (AF-3.9).</summary>
-    private bool _cameOntoRow;
 
     /// <param name="settingsPath">Where the settings are saved; the app's own file unless a probe says otherwise, so that a probe never writes the user's.</param>
     public FileForm(string? path, FileSettings settings, string? settingsError, string? settingsPath = null)
@@ -75,12 +69,16 @@ public sealed partial class FileForm : ItemForm
         FillDrives();
         navigation.DropDownItems.Add(_drivesMenu);
         Add(navigation, new Command("&Go to folder...", AxFileKeys.GoToFolder, GoToFolder) { Mark = CommandMark.Open, TakesPath = true });
+        // AF-3.3: the same field on Alt+D, the address field's key of Windows (the maintainer, 2026-12-19); the menu shows F12.
+        AddKey(new Command("&Go to folder...", AxFileKeys.GoToFolderAlso, GoToFolder) { Mark = CommandMark.Open, TakesPath = true });
         Add(navigation, new Command("&Up one level", AxFileKeys.Up, GoUp) { When = InNavigator, Mark = CommandMark.Open });
         navigation.DropDownItems.Add(new ToolStripSeparator());
         Add(navigation, new Command("The Favorites &list", Keys.None, ShowFavorites) { Mark = CommandMark.Open });
         // AF-3.9: the selected entries while any are selected in the folder list, else the entry in focus; the line in the
-        // Favorites list. Its item is in Context, the entry's menu, which acts by the same rule.
-        AddKey(new Command("Add to or remove from Favorites", AxFileKeys.Favorite, ToggleFavorite) { Mark = CommandMark.Change });
+        // Favorites list. Its item is in Context, the entry's menu, which acts by the same rule. Its key is the bundle's
+        // mode key, which a list may give a toggle of the row's own (AX-8.4a): it acts in the two lists alone, and
+        // elsewhere (the rename box, the path field, a form) it stays the mode key.
+        AddKey(new Command("Add to or remove from Favorites", AxFileKeys.Favorite, ToggleFavorite) { When = () => InNavigator() || InDetail(), Mark = CommandMark.Change });
 
         // Actions (AX-9.1): what axFile does in the folder shown, the same wherever the focus is.
         var actions = new ToolStripMenuItem();
@@ -176,23 +174,11 @@ public sealed partial class FileForm : ItemForm
         _list.DoubleClick += (_, _) => OpenEntry();
         // AF-3.9: the user's key landed on a favorite's row: its sound, before NVDA reads the row. Never for a fill,
         // and never for a row written again in place: Space marks a row by writing it anew, and the list selects it
-        // again, which is a change of the selection and no move. The list raises SelectedIndexChanged before
-        // UserMovedSelection, so the first handler has judged the change the second asks about.
-        _list.SelectedIndexChanged += (_, _) =>
-        {
-            if (_list.SelectedIndex < 0)
-            {
-                _cameOntoRow = false;
-                return;
-            }
-
-            var path = CurrentEntry()?.Path;
-            _cameOntoRow = path is null || path != _selectedPath;
-            _selectedPath = path;
-        };
+        // again, which is a change of the selection and no move (the item window's CameOntoRow, which judges it). On
+        // a row that is selected too, the item window's click of the selection is raised first, then this bell.
         _list.UserMovedSelection += (_, _) =>
         {
-            if (_cameOntoRow && CurrentEntry() is { } entry && _settings.IsFavorite(entry.Path))
+            if (CameOntoRow && CurrentEntry() is { } entry && _settings.IsFavorite(entry.Path))
             {
                 EventDoor.Raise(EventKind.LandedOnFavorite);
             }
@@ -346,7 +332,7 @@ public sealed partial class FileForm : ItemForm
         Add(menu, new Command("Compress to &zip", Keys.None, Compress) { Mark = CommandMark.Act });
         CommandPalette.ForOneRow(Add(menu, new Command("E&xtract here", Keys.None, Extract) { Mark = CommandMark.Act }));
         menu.DropDownItems.Add(new ToolStripSeparator());
-        // AF-3.9: the targets made favorites, or taken out when all are (Ctrl+D's own rule, ToggleFavoriteOfTargets). A
+        // AF-3.9: the targets made favorites, or taken out when all are (the favorite key's own rule, ToggleFavoriteOfTargets). A
         // setting outside Options, withheld from axKit Tools as Options is.
         menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("Add to or remove from &Favorites", ToggleFavoriteOfTargets, AxFileKeys.Favorite, CommandMark.Change)));
         menu.DropDownItems.Add(new ToolStripSeparator());

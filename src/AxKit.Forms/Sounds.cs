@@ -263,6 +263,16 @@ internal static class Sounds
     private static readonly Sound FavoriteAddedBells = new(Own("favorite-added", WaveTone.Pings(0.33, 0.18, (0, 1568, 1, 0.08), (0.04, 2093, 0.9, 0.13))));
     private static readonly Sound FavoriteRemovedBells = new(Own("favorite-removed", WaveTone.Pings(0.33, 0.18, (0, 2093, 1, 0.08), (0.04, 1568, 0.9, 0.13))));
 
+    // The three sounds of the selection (AX-8.16), chosen by the maintainer by ear on 2026-12-19, struck clicks like the
+    // line tick's. Two small clicks going up, 900 to 1500 Hz: a row selected (heard and passed over: a pop up, a knock,
+    // notes up). The mirror, 1500 to 900 Hz: a row deselected (nothing else was asked for). One small click, 1200 Hz,
+    // a little softer: the selection came onto a row that is selected, before NVDA reads it, as the favorite's bell
+    // does on a favorite's row (heard and passed over: a small pop, a soft knock, one note). A change of any of the
+    // three is the maintainer's ear's.
+    private static readonly Sound SelectedClicks = new(Own("selected", WaveTone.Strikes(0.4, 12, 0.3, 900, 1500)));
+    private static readonly Sound DeselectedClicks = new(Own("deselected", WaveTone.Strikes(0.4, 12, 0.3, 1500, 900)));
+    private static readonly Sound OnSelectedClick = new(Own("on-selected", WaveTone.Strikes(0.35, 12, 0.3, 1200)));
+
     // The four sounds of a way of working starting (AX-7.11, chosen by ear 2026-11-22): bell pings, three beeps up and
     // then the kind going down. The samples are AxKit.Core's, Audio/OpeningSounds.
     private static readonly Sound FormOpenTone = new(Own("form-open", OpeningSounds.Form()));
@@ -293,7 +303,7 @@ internal static class Sounds
     private static readonly Sound?[,] BackgroundChords = new Sound?[AmbientSounds.ChordNames.Count, AmbientSounds.MostThings];
     private static readonly bool[,] BackgroundChordsBeingMade = new bool[AmbientSounds.ChordNames.Count, AmbientSounds.MostThings];
 
-    private static readonly Device Chimes = new("sounds", [LineTick, ToolPop, ReadyChime, SentChime, RespondingChime, DoneChime, QuestionChime, NoticeChime, OfferChime, EdgeTick, RecallTick, HeadingTick, FavoriteBell, FavoriteAddedBells, FavoriteRemovedBells, AlertChime, BackgroundStartTone, BackgroundFinishTone, NavKeyClick, NothingTone, UnassignedKnock, FormOpenTone, ListOpenTone, FieldOpenTone, TextOpenTone]);
+    private static readonly Device Chimes = new("sounds", [LineTick, ToolPop, ReadyChime, SentChime, RespondingChime, DoneChime, QuestionChime, NoticeChime, OfferChime, EdgeTick, RecallTick, HeadingTick, FavoriteBell, FavoriteAddedBells, FavoriteRemovedBells, SelectedClicks, DeselectedClicks, OnSelectedClick, AlertChime, BackgroundStartTone, BackgroundFinishTone, NavKeyClick, NothingTone, UnassignedKnock, FormOpenTone, ListOpenTone, FieldOpenTone, TextOpenTone]);
     private static readonly Device Music = new("working music", WorkingMusic);
 
     // The recurring chords of background work, 4.6 s each, on a third device of their own: on the chimes' device
@@ -415,8 +425,24 @@ internal static class Sounds
     /// <summary>A low note leaping an octave: the user's key moved onto a heading (AX-7.9), played before NVDA reads it.</summary>
     public static void Heading() => Play("Heading", () => Chimes.Play(HeadingTick, replace: true));
 
-    /// <summary>One bright bell: the user's key moved onto a row that is a favorite (axFile AF-3.9), played before NVDA reads it.</summary>
-    public static void Favorite() => Play("Favorite", () => Chimes.Play(FavoriteBell, replace: true));
+    /// <summary>
+    /// One bright bell: the user's key moved onto a row that is a favorite (axFile AF-3.9), played before NVDA reads it.
+    /// On a row that is a favorite and selected, the click of the selection is raised first in the same moment: the
+    /// bell then waits behind it instead of cutting it off, so that the click and then the bell are heard (AX-8.16).
+    /// </summary>
+    public static void Favorite() => Play("Favorite", () => Chimes.Play(FavoriteBell, replace: !SelectionSoundQueued));
+
+    /// <summary>Whether one of the selection's three sounds is still queued on the chimes' device: the favorite's bell follows it then.</summary>
+    private static bool SelectionSoundQueued => SelectedClicks.Queued || DeselectedClicks.Queued || OnSelectedClick.Queued;
+
+    /// <summary>Two small clicks going up: a row was selected, or several (AX-8.16), before the words.</summary>
+    public static void Selected() => Play("Selected", () => Chimes.Play(SelectedClicks, replace: true));
+
+    /// <summary>The same two clicks going down: a row was deselected, or several (AX-8.16), before the words.</summary>
+    public static void Deselected() => Play("Deselected", () => Chimes.Play(DeselectedClicks, replace: true));
+
+    /// <summary>One small click: the user's key moved onto a row that is selected (AX-8.16), played before NVDA reads it.</summary>
+    public static void OnSelected() => Play("OnSelected", () => Chimes.Play(OnSelectedClick, replace: true));
 
     /// <summary>Two bright bells going up: a favorite was added (axFile AF-3.9).</summary>
     public static void FavoriteAdded() => Play("FavoriteAdded", () => Chimes.Play(FavoriteAddedBells, replace: true));

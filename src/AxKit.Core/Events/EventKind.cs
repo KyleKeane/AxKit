@@ -24,6 +24,9 @@ public enum EventKind
     /// <summary>The move landed on a row that is one of your favorites (axFile's folder list).</summary>
     LandedOnFavorite,
 
+    /// <summary>The move landed on a row that is selected (the lists where rows are selected, AX-8.16).</summary>
+    LandedOnSelected,
+
     /// <summary>In a text's navigation mode, a letter was taken as a command that has somewhere to go.</summary>
     Taken,
 
@@ -56,6 +59,12 @@ public enum EventKind
 
     /// <summary>Your command took something out of the favorites.</summary>
     FavoriteRemoved,
+
+    /// <summary>Your command selected a row, or several (AX-8.16).</summary>
+    RowSelected,
+
+    /// <summary>Your command deselected a row, or several (AX-8.16).</summary>
+    RowDeselected,
 
     /// <summary>The command did its work at once.</summary>
     Done,
@@ -213,6 +222,11 @@ public enum EventSound
     Favorite,
     FavoriteAdded,
     FavoriteRemoved,
+
+    /// <summary>The three sounds of the selection, chosen by ear on 2026-12-19: two small clicks going up for a row selected, the same going down for one deselected, one small click on a selected row.</summary>
+    Selected,
+    Deselected,
+    OnSelected,
     NavKey,
     Nothing,
     Unassigned,

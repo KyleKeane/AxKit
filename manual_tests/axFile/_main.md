@@ -66,7 +66,7 @@ Section 3, step 14. Each file says by its name what to do before Ctrl+Z: `rename
 
 ## favorites-and-recent-operations
 
-Section 6. Start on this folder: Alt+A, O says "No operations yet". `favorite-me` and `favorite-me-too` are the folders to add with Ctrl+D (steps 2 and 3); `start-here.txt` sits beside where you make `temp` (step 5); `subfolder-for-inner` is where step 6 makes `inner`; the two `zip-two-files` files are for step 7. For the long copy of step 7, use `file-operations\big-folder-copy-twice-at-once`.
+Section 6. Start on this folder: Alt+A, O says "No operations yet". `favorite-me` and `favorite-me-too` are the folders to add with Ctrl+Space (steps 2 and 3); `start-here.txt` sits beside where you make `temp` (step 5); `subfolder-for-inner` is where step 6 makes `inner`; the two `zip-two-files` files are for step 7. For the long copy of step 7, use `file-operations\big-folder-copy-twice-at-once`.
 
 ## changes-from-file-explorer
 

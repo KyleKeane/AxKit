@@ -3,9 +3,9 @@
 Written by `tools/key-map.ps1` from `docs/axKit/window-commands.json`, `src/AxKit.Forms/BundleKeys.cs` and
 `docs/axKit/key-families.json`; never edit it by hand. Every key of every window and what it does in each app.
 
-The inventory holds 1127 commands with a key in 18 apps, on 155 different keys, counting the
-second keys some commands answer. 69 keys have one meaning wherever they are; 86 have several.
-26 of them are bundle keys, the ones of `BundleKeys`, which are the same in every window; the others
+The inventory holds 1127 commands with a key in 18 apps, on 157 different keys, counting the
+second keys some commands answer. 71 keys have one meaning wherever they are; 86 have several.
+27 of them are bundle keys, the ones of `BundleKeys`, which are the same in every window; the others
 are window keys, each in its window's own table.
 
 A key has one meaning when every command on it carries the same name in every app. The inventory lists the
@@ -61,6 +61,7 @@ In this order: plain keys, F-keys, Ctrl, Ctrl+Shift, Alt, others.
 - Ctrl+Plus. Bundle key, in every app: Larger text.
 - Ctrl+Right arrow. Window key, in axMedia alone: Forward 15 seconds.
 - Ctrl+Slash. Bundle key, in every app: Ask about this window.
+- Ctrl+Space. Bundle key, in axFile alone: Add to or remove from Favorites.
 - Ctrl+Up arrow. Bundle key, in axJSON alone: Previous sibling.
 - Ctrl+Shift+7. Window key, in axTask alone: Action key Shift+7.
 - Ctrl+Shift+8. Window key, in axTask alone: Action key Shift+8.
@@ -81,6 +82,7 @@ In this order: plain keys, F-keys, Ctrl, Ctrl+Shift, Alt, others.
 - Ctrl+Shift+Left arrow. Window key, in axMedia alone: Previous file.
 - Ctrl+Shift+Right arrow. Window key, in axMedia alone: Next file.
 - Alt+0. Window key, in axTask alone: All tasks.
+- Alt+D. Window key, in axFile alone: Go to folder.
 - Alt+Enter. Bundle key, in axFile alone: Properties.
 - Shift+Escape. Window key, in axTerminal alone: Send Escape.
 - Shift+Space. Window key, in axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Select to here.
@@ -386,15 +388,6 @@ Window key, in axFile, axPass, axPreview and axProcess. 4 meanings.
 - axPass: Copy password.
 - axPreview: Copy the detail's value.
 
-### Ctrl+D
-
-Window key, in axFile, axHelp, axJSON and axTask. 4 meanings.
-
-- axFile: Add to or remove from Favorites.
-- axJSON: Next value.
-- axHelp: Put a picture file into the conversation.
-- axTask: Review due items.
-
 ### Ctrl+E
 
 Window key, in axJSON, axPreview, axProcess and axTask. 4 meanings.
@@ -636,6 +629,14 @@ Window key, in axDown, axPass and axTemplate. 3 meanings.
 - axPass: Copy user name.
 - axTemplate: Open the browser.
 
+### Ctrl+D
+
+Window key, in axHelp, axJSON and axTask. 3 meanings.
+
+- axJSON: Next value.
+- axHelp: Put a picture file into the conversation.
+- axTask: Review due items.
+
 ### Ctrl+Shift+1
 
 Window key, in axDown, axPreview and axTask. 3 meanings.
@@ -849,7 +850,6 @@ Window key, in axDown and axJSON. 2 meanings.
 These are keys of `BundleKeys` that work inside a text or a control and are no command of a window's list.
 
 - Ctrl+Comma: `BundleKeys.CommandPaletteAlso`.
-- Ctrl+Space: `BundleKeys.ToggleMode`.
 - Shift+Alt+Enter: `BundleKeys.NewLineAtEnd`.
 
 ## Key families, settled
@@ -868,7 +868,7 @@ for the maintainer to settle: the first keys moved for them on 2026-11-16 (the p
 
 ### Space and Ctrl+Space: select, or toggle
 
-1 key of the inventory. No misfits.
+2 keys of the inventory. No misfits.
 
 ### Ctrl+letter: act on what is selected
 
@@ -996,4 +996,4 @@ Windows' own keys, not counted: Ctrl+Plus and Ctrl+Minus.
 
 ### Alt+letter: open a menu
 
-0 keys of the inventory. No misfits.
+1 key of the inventory. No misfits.

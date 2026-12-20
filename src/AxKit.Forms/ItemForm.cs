@@ -42,6 +42,12 @@ public abstract partial class ItemForm : AxKitForm
     /// <summary>The detail pane's content now; its document is what the field commands change.</summary>
     private ItemDetail _shown = new("Details", null, null, []);
 
+    /// <summary>The key of the row the navigator's selection was on at its last change (null on a line that is no row), for <see cref="CameOntoRow"/>.</summary>
+    private string? _rowKey;
+
+    /// <summary>Set while <see cref="NewItemInPlace"/> puts its line "New item" among the rows and selects it.</summary>
+    private bool _placingNewItem;
+
     /// <summary>A refill changed the selected row while the detail pane had the focus: the pane is made again when the focus reaches the navigator.</summary>
     private bool _detailStale;
 
@@ -52,12 +58,32 @@ public abstract partial class ItemForm : AxKitForm
         Navigator.TabIndex = 0;
         Navigator.Names = () => _rows.Select(row => row.Name).ToList();
         Navigator.SelectedIndexChanged += (_, _) => FillDetail();
+        // Whether the newest change of the selection came onto another row, judged at every change, a fill's too, so
+        // that a row written again in place and selected again (Space marks it) is no arrival. The list raises
+        // SelectedIndexChanged before UserMovedSelection, so this has judged the change the handlers below ask about.
+        Navigator.SelectedIndexChanged += (_, _) =>
+        {
+            var key = _placingNewItem ? null : SelectedRow()?.Key;
+            CameOntoRow = !_placingNewItem && Navigator.SelectedIndex >= 0 && (key is null || key != _rowKey);
+            _rowKey = key;
+        };
         // AX-7.9: the user's key landed on a heading row (a section): the heading sound before NVDA reads it.
         Navigator.UserMovedSelection += (_, _) =>
         {
             if (SelectedRow() is { IsSection: true })
             {
                 SoundOnHeading();
+            }
+        };
+        // AX-8.16: the user's key came onto a row that is selected: one small click before NVDA reads the row, as the
+        // favorite's bell plays on a favorite's row. Never for a fill, never for the row the key leaves the selection
+        // on (Space's own clicks are heard there), never for the move of a Shift key, whose range is heard once. Raised
+        // before any handler an app adds, so that on a row that is a favorite too the click comes before the bell.
+        Navigator.UserMovedSelection += (_, _) =>
+        {
+            if (CameOntoRow && !Selection.Moving && SelectedRow() is { } row && Selection.Contains(row.Key))
+            {
+                EventDoor.Raise(EventKind.LandedOnSelected);
             }
         };
         // AX-9.11: Context follows the pane that last had the focus.
@@ -91,6 +117,14 @@ public abstract partial class ItemForm : AxKitForm
 
     /// <summary>The navigator's rows as last filled.</summary>
     protected IReadOnlyList<ItemRow> Rows => _rows;
+
+    /// <summary>
+    /// Whether the newest change of the navigator's selection came onto another row: false when a row written again in
+    /// place was selected again (Space marks it, the list selecting it anew), which is no move. What a sound of arriving
+    /// asks from the navigator's <see cref="AxKitList.UserMovedSelection"/> (the click on a selected row, AX-8.16;
+    /// axFile's bell on a favorite's row, AF-3.9).
+    /// </summary>
+    protected bool CameOntoRow { get; private set; }
 
     /// <summary>The detail pane's content now.</summary>
     protected ItemDetail ShownDetail => _shown;
@@ -888,8 +922,18 @@ public abstract partial class ItemForm : AxKitForm
     {
         var before = Navigator.SelectedIndex;
         var index = atTop ? 0 : _rows.Count;
-        Navigator.Items.Insert(index, "New item");
-        Navigator.SelectedIndex = index;
+        // The line "New item" is no row of the level: while it is placed, the selection on it is no arrival on a row.
+        _placingNewItem = true;
+        try
+        {
+            Navigator.Items.Insert(index, "New item");
+            Navigator.SelectedIndex = index;
+        }
+        finally
+        {
+            _placingNewItem = false;
+        }
+
         var taken = false;
         Navigator.BeginRename(string.Empty, 0, title =>
         {

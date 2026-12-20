@@ -191,12 +191,13 @@ moment, with the same sounds.
 No place plays a sound; it names what happened, and each kind sounds as its place sounded before the door, at the
 same moment, by the same switch.
 
-- **The kinds in code** (EV-3.2): `AxKit.Core/Events/EventKind`, 55 values in the order and the six classes of
+- **The kinds in code** (EV-3.2): `AxKit.Core/Events/EventKind`, 61 values in the order and the six classes of
   `families.json`; a kind's id in the file is its name in small letters with hyphens (`EventPresenter.Id`). The sounds
-  by name are `EventSound`, the 24 of the file. `EventKindTests` holds both lists to the file, both ways.
-- **The presenter's table** (EV-5.2): `EventPresenter.SoundsOf(kind)`: none for 26 kinds, one sound for 29
+  by name are `EventSound`, the 30 of the file. `EventKindTests` holds both lists to the file, both ways.
+- **The presenter's table** (EV-5.2): `EventPresenter.SoundsOf(kind)`: none for 26 kinds, one sound for 32
   (question-read-again among them, the wooden bonk of a key with no command, the maintainer's choice by ear of
-  2026-12-19 beside the edge sound), and two for the three kinds that sound two ways
+  2026-12-19 beside the edge sound; and the selection's three of the same day, row-selected, row-deselected and
+  landed-on-selected, SPEC AX-8.16), and two for the three kinds that sound two ways
   (EV-3.3): nothing-found (the buzz, the edge), no-command
   (the bonk, the edge), program-asks (the trill, the two notes). The test holds the table to the file, and pins
   exactly those three, so that none joins them unnoticed.

@@ -404,7 +404,7 @@ every window" or under a heading that names the windows without it; under an app
 - Select all. Menu: Actions. Key: Ctrl+A. Mark: change.
 - Undo. Menu: Actions. Key: Ctrl+Z. Mark: act.
 - Add to axMedia's queue. Menu: Context. Key: Ctrl+Q. Mark: act.
-- Add to or remove from Favorites. Menu: Context. Key: Ctrl+D. Mark: change. Never run through axKit Tools.
+- Add to or remove from Favorites. Menu: Context. Key: Ctrl+Space. Mark: change. Never run through axKit Tools.
 - Compress to zip. Menu: Context. Key: none. Mark: act.
 - Copy. Menu: Context. Key: Ctrl+C. Mark: act.
 - Copy path. Menu: Context. Key: Ctrl+Shift+C. Mark: act.
@@ -435,7 +435,7 @@ every window" or under a heading that names the windows without it; under an app
 - axPreview. Menu: Context, Open with axKit apps. Key: none. Mark: open.
 - axTask. Menu: Context, Open with axKit apps. Key: none. Mark: open.
 - Keyboard shortcuts in Windows. Menu: Help, File resources. Key: none. Mark: act.
-- Go to folder. Menu: Navigation. Key: F12. Mark: open.
+- Go to folder. Menu: Navigation. Key: F12. Also: Alt+D. Mark: open.
 - The Favorites list. Menu: Navigation. Key: none. Mark: open.
 - Up one level. Menu: Navigation. Key: Backspace. Mark: open.
 - Add a program to Open with. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.

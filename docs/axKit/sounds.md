@@ -10,6 +10,7 @@ Most of these sounds can be replaced by a sound file of your own: Options, Open 
 
 - A short note that leaps up an octave. When: The move landed on a heading of a text or on a section row of a list. Switch: in every window, Options, Text, Sound on headings.
 - One small, bright, high bell. When: The move landed on a row that is one of your favorites. Switch: none, it always plays.
+- One tiny click. When: The move landed on a row that is selected. Switch: none, it always plays.
 - A very short, high, glassy tick. When: In a text's navigation mode, a letter was taken as a command that has somewhere to go. Switch: none, it always plays.
 - A short low buzz. When: The command ran and there is nothing of that kind to go to: no next heading, no match, nothing found. This sound follows a letter in a text's navigation mode. Switch: none, it always plays.
 - A short, loud note that drops an octave. When: The command ran and there is nothing of that kind to go to: no next heading, no match, nothing found. This sound follows a typed name that no entry starts with, a search of the command palette or a hotkey window with no match, a section or heading jump in an item window, and axTask's search of every list. Switch: none, it always plays.
@@ -20,6 +21,8 @@ Most of these sounds can be replaced by a sound file of your own: Options, Open 
 - A short wooden bonk, falling a little. When: The question the program asks was read again: you typed a character in its list of answers (any but Space on an answer, which ticks it), pressed Enter, Escape or Space on a row of the question above its answers, or pressed the key that reads it again. This sound plays when you type a character in the list of a question Claude asks, or press Enter, Escape or Space on a row of the question above its answers: nothing was answered, and the question is read again. Switch: none, it always plays.
 - Two quick bright bells, the second higher. When: Your command made a favorite of the entry you are on, or of the selected entries. Switch: none, it always plays.
 - Two quick bright bells, the second lower. When: Your command took the entry you are on, the selected entries or a line of the Favorites list out of the favorites. Switch: none, it always plays.
+- Two tiny clicks, the second higher. When: Your command selected a row of a list, or several. Switch: none, it always plays.
+- Two tiny clicks, the second lower. When: Your command deselected a row of a list, or several, and selected none. Switch: none, it always plays.
 - One low note. When: Your message, command or answer went out to the program underneath. Switch: in axChatCloud, Options, Sounds, Chimes: ready, sent, replying, done, question; in axTerminal, Options, Sounds, Chimes: ready, sent, done, question; in axChatLocal, Options, Sounds, Chimes: ready, sent, replying, done.
 - Two quick notes, the second a little higher. When: An earlier command came back into the field from the history. Switch: none, it always plays.
 - Three quick bell beeps running up, then two beeps and a held tone, and the same again lower. The longest of the four entry sounds. When: The focus entered a form from outside it: several things asked for one action, Tab between them. Once for the form; moving between its controls is silent. Switch: in every window, Options, Text, Entry sounds.

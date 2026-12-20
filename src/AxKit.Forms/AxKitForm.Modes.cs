@@ -10,7 +10,8 @@ public abstract partial class AxKitForm
     // The mode key (BundleKeys.ToggleMode, Ctrl+Space) means one thing in every window, so the window base handles it,
     // for the control the key message is addressed to: an editable text of several lines (AxKitTextBox.HasModes)
     // toggles between edit mode and navigation mode and says which; a text that cannot be edited says TextModes.ReadOnly;
-    // anything else plays the edge sound. In navigation mode the text hands its keys here before anything else sees
+    // a list whose window gave the key a toggle of the row's own there (BundleKeys.OwnInLists, AX-8.4a: axFile's
+    // favorite) leaves it to that command; anything else plays the edge sound. In navigation mode the text hands its keys here before anything else sees
     // them (TakeNavigationKey): the jump letters move, the paragraph keys move (ahead of axTerminal's history on the same
     // keys), and a key that would change the text is refused with the edge sound (TextModes.InNavigation).
 
@@ -33,6 +34,10 @@ public abstract partial class AxKitForm
                 case TextBoxBase { ReadOnly: true }:
                     Announce(TextModes.ReadOnly, true);
                     break;
+                case AxKitList when ListOwnsKey(keyData) is not null:
+                    // AX-8.4a: a list has no mode; the window gave the key a toggle of the row's own there (axFile's
+                    // favorite), which its command list runs after this.
+                    return false;
                 default:
                     EventDoor.Raise(EventKind.NoCommand, EventSound.Edge);
                     break;
@@ -43,6 +48,17 @@ public abstract partial class AxKitForm
 
         return false;
     }
+
+    /// <summary>
+    /// The window's command that takes a bundle key of <see cref="BundleKeys.OwnInLists"/> where the focus is now
+    /// (AX-8.4a): one on the key whose <see cref="Command.When"/> is given and holds. Asked only while a list has the
+    /// focus, so that the key gives way there alone; a command on the key that acts anywhere never takes it from a
+    /// text or a form. Null for none, and for every other key.
+    /// </summary>
+    private Command? ListOwnsKey(Keys keyData) =>
+        BundleKeys.OwnInLists.Contains(keyData)
+            ? _commands.FirstOrDefault(command => command.Key == keyData && command.When is not null && command.When())
+            : null;
 
     /// <summary>
     /// A key down in <paramref name="text"/> in navigation mode, from the text's own <c>ProcessCmdKey</c>, the first to
@@ -120,7 +136,7 @@ public abstract partial class AxKitForm
     }
 
     /// <summary>The key test's words for a key of the focused text in navigation mode (AX-8.12): a jump letter, a paragraph key, a refused key; null otherwise.</summary>
-    private static string? KeyTestInMode(Keys key)
+    private string? KeyTestInMode(Keys key)
     {
         var focus = Control.FromChildHandle(User32.GetFocus());
         if (key == BundleKeys.ToggleMode)
@@ -130,6 +146,8 @@ public abstract partial class AxKitForm
                 AxKitTextBox { HasModes: true, NavigationMode: true } => "Edit mode or navigation mode: to edit mode",
                 AxKitTextBox { HasModes: true } => "Edit mode or navigation mode: to navigation mode",
                 TextBoxBase { ReadOnly: true } => "Edit mode or navigation mode: says this text is read only",
+                // AX-8.4a: the list's own toggle, the window's command there (axFile's favorite).
+                AxKitList when ListOwnsKey(key) is { } own => MenuText.Plain(own.Label),
                 _ => "Edit mode or navigation mode: there is no text with modes where you are",
             };
         }

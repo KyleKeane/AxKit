@@ -189,7 +189,7 @@ expect focus "value":"a.txt"
 # 3.7 Manual: the entry's menu as a context menu (Shift+F10, the Applications key) and the menu bar (Alt+I, 3.7a, 3.7b's
 # Alt+S) cannot be opened from the channel; the items and their order are the menu's, checked through the palette's list.
 expect commands "Open, Context, Enter"
-expect commands "Preview, Context, Shift+Enter","Play folder in axMedia, Context","Add to axMedia's queue, Context, Ctrl+Q","Cut, Context, Ctrl+X","Copy, Context, Ctrl+C","Rename, Context, F2","Delete, Context, Delete","Move to folder, Context","Compress to zip, Context","Extract here, Context","Add to or remove from Favorites, Context, Ctrl+D","Copy path, Context, Ctrl+Shift+C","Show in File Explorer, Context","Information, Context, F8","Properties, Context, Alt+Enter","Windows menu, Context","Select or deselect this entry, Context, Space","Select to here, Context, Shift+Space"
+expect commands "Preview, Context, Shift+Enter","Play folder in axMedia, Context","Add to axMedia's queue, Context, Ctrl+Q","Cut, Context, Ctrl+X","Copy, Context, Ctrl+C","Rename, Context, F2","Delete, Context, Delete","Move to folder, Context","Compress to zip, Context","Extract here, Context","Add to or remove from Favorites, Context, Ctrl+Space","Copy path, Context, Ctrl+Shift+C","Show in File Explorer, Context","Information, Context, F8","Properties, Context, Alt+Enter","Windows menu, Context","Select or deselect this entry, Context, Space","Select to here, Context, Shift+Space"
 # Check: Context acts on the selected entries while any are selected
 # 3.7b Selection: Select all and Deselect all in Actions, the entry's mark and Select to here last in Context. While
 # entries are selected Context acts on them, as the keys do: its first line says how many, and a command for one entry
@@ -205,7 +205,7 @@ expect said ! None selected
 menu Select or deselect this entry, Context
 expect said ! Selected
 # The palette lists Context in its order, the unavailable items left out: the first line, then what acts on the marks.
-expect commands "1 selected entry, Context","Add to axMedia's queue, Context, Ctrl+Q","Cut, Context, Ctrl+X","Copy, Context, Ctrl+C","Delete, Context, Delete","Move to folder, Context","Compress to zip, Context","Add to or remove from Favorites, Context, Ctrl+D","Copy paths, Context, Ctrl+Shift+C","Information, Context, F8","Select or deselect this entry, Context, Space","Select to here, Context, Shift+Space"
+expect commands "1 selected entry, Context","Add to axMedia's queue, Context, Ctrl+Q","Cut, Context, Ctrl+X","Copy, Context, Ctrl+C","Delete, Context, Delete","Move to folder, Context","Compress to zip, Context","Add to or remove from Favorites, Context, Ctrl+Space","Copy paths, Context, Ctrl+Shift+C","Information, Context, F8","Select or deselect this entry, Context, Space","Select to here, Context, Shift+Space"
 refuse commands "Open, Context, Enter"
 refuse commands "Rename, Context, F2"
 refuse commands "Properties, Context, Alt+Enter"

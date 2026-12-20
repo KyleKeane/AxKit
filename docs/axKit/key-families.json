@@ -35,7 +35,7 @@
       "pattern": "Space and Ctrl+Space",
       "match": "^(ctrl\\+)?space$",
       "does": "select, or toggle",
-      "learn": "Space selects the thing you are on in a list of things you can act on several of at once, and deselects it again (the maintainer's rule of 2026-11-22, SPEC AX-8.16: axFile, axTask and axMedia so far). On a check box it checks and unchecks. Ctrl+Space switches between navigating and editing.",
+      "learn": "Space selects the thing you are on in a list of things you can act on several of at once, and deselects it again (the maintainer's rule of 2026-11-22, SPEC AX-8.16: axFile, axTask and axMedia so far). On a check box it checks and unchecks. Selecting plays two clicks rising, deselecting two falling, and arriving on a selected row one click, the same in every such list. Ctrl+Space switches between navigating and editing in a text or a form; a list has no mode, so a window may give Ctrl+Space a toggle of the row's own beside Space's selection (SPEC AX-8.4a, the maintainer's word of 2026-12-19): in axFile's two lists it adds or removes a favorite.",
       "windows": [],
       "misfits": []
     },

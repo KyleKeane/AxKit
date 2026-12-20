@@ -28,7 +28,7 @@ public sealed class FileSettingsTests
         Assert.Equal(["C:\\Docs"], settings.Favorites);
     }
 
-    /// <summary>Ctrl+D on the selected entries (AF-3.9, 2026-12-19): those no favorite yet added, in the order shown, after the favorites there were.</summary>
+    /// <summary>Ctrl+Space on the selected entries (AF-3.9, 2026-12-19): those no favorite yet added, in the order shown, after the favorites there were.</summary>
     [Fact]
     public void Ctrl_D_on_a_selection_adds_the_entries_that_are_no_favorite_yet_in_their_order()
     {

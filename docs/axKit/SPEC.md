@@ -1003,6 +1003,17 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   item apps' navigator and axMedia's queue, Ctrl+Shift+Up and Ctrl+Shift+Down by
   section (item-apps IA-2.3a), a list having no paragraphs;
   axFile's Alt+Enter, Properties, Windows' own key, in its lists.
+- AX-8.4a **A bundle key a list may take: Ctrl+Space, the row's own toggle** (the maintainer's decision of
+  2026-12-19: "ctrl+space should be the add and remove from favorites key since space selects and ctrl+space would
+  favorite", and Ctrl+Space alone for it). Beside the exceptions of AX-8.4, which are one control each, one rule by
+  the kind of place: the mode key (AX-8.13) toggles what the place can toggle. A text or a form toggles its mode; a
+  list has no mode, so a window may give the key there a toggle of the row's own, beside Space's selection (AX-8.16):
+  axFile's Add to or remove from Favorites in its folder list and its Favorites list (AF-3.9). The keys a list may
+  take are `BundleKeys.OwnInLists`, the mode key alone; a window's table may hold one (`KeyTests`), its command
+  gives the place where it acts (its `When`, `KeyTests` reading the sources), and the window base gives the key to
+  that command only while an `AxKitList` has the focus and the command acts there (`AxKitForm.ListOwnsKey`); in every
+  other place, the window's own path field and forms included, the key is the mode key as before, and in a list of
+  a window that gave it no meaning, the edge sound as before. The key test (AX-8.12) names the command there.
 - AX-8.5 A key is never handled anywhere but through its table, and no key is intercepted that NVDA uses (AX-7.4).
   The text a menu item shows for its key comes from the tables too (`BundleKeys.Text`: "Ctrl+Shift+S", "Shift+Escape"),
   so that a key changed in its table changes in the menus by itself; only Windows' own keys (Alt+F4, the edit
@@ -1314,7 +1325,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   - **In a text that cannot be edited at all** (axChatCloud's conversation, axTerminal's terminal, axPreview's text,
     axHelp's text, a notice's text), the key changes nothing and says "Read only: there is no edit mode here".
   - **Anywhere else** (a list, a button, a field of one line, a window whose focus is in no text) it plays the edge
-    sound and does nothing more. No window gives Ctrl+Space a meaning of its own: axChatCloud's and axTerminal's
+    sound and does nothing more, but in a list whose window gives the key a toggle of the row's own there (AX-8.4a:
+    axFile's favorite in its two lists, the maintainer's decision of 2026-12-19). No window gives Ctrl+Space a meaning
+    of its own anywhere else: axChatCloud's and axTerminal's
     background music is on Ctrl+M (`AxChatCloudKeys.ToggleMusic`,
     `AxTerminalKeys.ToggleMusic`); a command of the window, so it is taken before the field, where Ctrl+M would be a
     line break. In menu mode the key is the menu's.
@@ -1414,6 +1427,23 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     **Escape** in the list while any row is selected, before Escape does anything else there. A row that cannot be
     selected (a heading) is passed over by the keys that select many, and Space on it says why in the window's
     words.
+  - **The sounds** (chosen by the maintainer's ear on 2026-12-19; the same in every list where rows are selected,
+    each a kind of event with its one sound): **two small clicks going up** as rows are selected (`row-selected`) and
+    **the same two going down** as rows are deselected (`row-deselected`), before the words, once for the whole act,
+    never once a row: Space, Shift+Space, Ctrl+A, Ctrl+Shift+A and Escape, and each of the four Shift keys that
+    select as they move (a Shift key whose range crosses where it began, selecting and deselecting at once, is heard
+    as selecting); none where no row's mark changed (Ctrl+A with every row selected already, a Shift key at an end
+    of the list, which plays the edge sound). **One small click** as the user's own key (an arrow, a page key, Home,
+    End, a typed name, a section jump) comes onto a row that is selected (`landed-on-selected`), before NVDA reads
+    the row, its word ", selected" staying in the row; never for a fill, never for the row a key leaves the
+    selection on (Space's own clicks are heard there), never for the move of a Shift key, whose range has its one
+    sound. On a row that is selected and a favorite of axFile's, the click and then the favorite's bell (AF-3.9).
+    axFile's folder list plays the click too where a place chosen in the same folder (a favorite, a recent
+    operation) lands on a selected row, as its bell plays there. The judgement of a move is the item window's
+    (`ItemForm.CameOntoRow`), the act's sound `ListSelection`'s. No switch; a file `selected.wav`,
+    `deselected.wav` or `on-selected.wav` in the sounds folder replaces one (AX-7.12). These are first drafts of the
+    coordinator's for his ear: the word beside the sound, one sound for a range, the click before the bell, the
+    clicks up alone on Space, the click on a place chosen.
   - **What the commands act on.** A command that can act on several things acts on the selected rows when there
     are any, and on the current row alone otherwise; a command that is about one thing (Enter, F2, the ways to
     open) stays on the current row. Each window's specification names which of its commands are which. **Context**
@@ -1542,7 +1572,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   only goes back or closes; **Delete** removes what you are on; **Ctrl+Delete** clears what you typed, the same key
   everywhere (`ItemKeys.ClearFilter`: the navigator's filter, FW-4.10a, and axCalc's field; in those
   places Windows' Ctrl+Delete, the next word deleted, gives way); **Ctrl+Space** turns between the two modes
-  (AX-8.13), and **Ctrl+Enter** does the most frequent action where you are (AX-8.10 rule 3).
+  (AX-8.13), or in a list toggles the row's own switch where the window gives it one (AX-8.4a), and **Ctrl+Enter** does the most frequent action where you are (AX-8.10 rule 3).
 
   Every window's F1 text begins with these rules, one short line each, for the ear (`BundleHelp.RulesSection`, the
   maintainer's ask of 2026-11-26), so that people learn the principles and can guess the keys; the text is
@@ -1552,8 +1582,10 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   line Ctrl+K (axCalc, axChatCloud, axTerminal); Interrupt Ctrl+I (axChatCloud, axTerminal; axChatCloud's raw Ctrl+C
   is in the palette without a key); axChatCloud's Next permission mode
   Ctrl+P and Send queued messages now Ctrl+Shift+Enter; axTask's Hide done tasks Ctrl+H; axFile's Add to
-  axMedia's queue Ctrl+Q and New text file Ctrl+T, with no Alt+Up and no Alt+D
-  (Backspace goes up, F12 to a folder); axJSON's Format Ctrl+R; axAutomate's Run Ctrl+R (F5 is Refresh there, as
+  axMedia's queue Ctrl+Q and New text file Ctrl+T, with no Alt+Up (Backspace goes up), and Alt+D beside F12 for Go
+  to folder (the maintainer's decision of 2026-12-19: "the standard alt+d to jump into the address bar and speak the
+  full path", the key every file manager and browser of Windows has for its address field; no menu of axFile's bar
+  has D for its letter); axFile's Add to or remove from Favorites is Ctrl+Space in its two lists (AX-8.4a); axJSON's Format Ctrl+R; axAutomate's Run Ctrl+R (F5 is Refresh there, as
   in the other navigators); axTerminal's Recent commands Alt+Down; axMedia's
   Faster and Slower Ctrl+U and Ctrl+Shift+U (Ctrl+Up and Ctrl+Down go between sections there). What stays
   an exception, each with its reason, is `key-families.json`.
@@ -2733,7 +2765,7 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
     `20-selection.txt` the form's sound, its words and F7.
 - AX-7.12 **Your own sounds** (the user's ask, 2026-11-15):
   a WAV file in `%APPDATA%\AxKit\sounds` named as one of axKit's sounds (`edge.wav`, `notice.wav`, `working-music.wav`;
-  the 26 names are `AxKit.Core/Audio/CustomSounds.Names`) plays in place of the built-in one, from the next start of a
+  the 29 names are `AxKit.Core/Audio/CustomSounds.Names`) plays in place of the built-in one, from the next start of a
   window, since every sound is made once as the first one plays; taking the file away brings the built-in one back.
   Options, Open the sounds folder makes the folder when it is missing, writes `sound names.txt` there with every
   name and what it is, and shows the folder in axFile. A file of any common shape is taken (PCM of 8, 16, 24 or 32

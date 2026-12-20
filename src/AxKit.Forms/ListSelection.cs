@@ -7,7 +7,8 @@ namespace AxKit.Forms;
 /// The selection of one list of a window (docs/axKit/SPEC.md AX-8.16): the marks (<see cref="Marks"/>) on the rows the
 /// list shows, and the one way a change of them reaches the user: the items whose mark flipped are rewritten in
 /// place, so that the list is not made again under NVDA, a row that is selected reads ", selected" after its words
-/// (<see cref="Label"/>), and what the key says is said once. The list stays a single-selection list box, where the
+/// (<see cref="Label"/>), the change is heard by its kind of event (<see cref="EventKind.RowSelected"/>,
+/// <see cref="EventKind.RowDeselected"/>), and what the key says is said once. The list stays a single-selection list box, where the
 /// arrow keys choose the current row; the selection is text in the items (axFile's AF-D9). The window gives the rows
 /// as the marks see them, the text of a row's item and its way of speaking; it makes the commands on the keys of
 /// <see cref="SelectionKeys"/> (<see cref="MoveCommands"/> for the four that move), fills its items with
@@ -66,7 +67,7 @@ public sealed class ListSelection
             return false;
         }
 
-        Apply(_marks.Toggle(rows, current));
+        Apply(_marks.Toggle(rows, current), rows);
         return true;
     }
 
@@ -78,15 +79,30 @@ public sealed class ListSelection
             return false;
         }
 
-        Apply(_marks.ToHere(rows, current));
+        Apply(_marks.ToHere(rows, current), rows);
         return true;
     }
 
     /// <summary>Ctrl+A: every row shown that can be selected, "n selected".</summary>
-    public void All() => Apply(_marks.All(_rows()));
+    public void All()
+    {
+        var rows = _rows();
+        Apply(_marks.All(rows), rows);
+    }
 
     /// <summary>Ctrl+Shift+A, Escape: no row selected, "None selected".</summary>
-    public void None() => Apply(_marks.None(_rows()));
+    public void None()
+    {
+        var rows = _rows();
+        Apply(_marks.None(rows), rows);
+    }
+
+    /// <summary>
+    /// True while one of the four keys that select as they move moves the current row (<see cref="Extend"/>): the
+    /// move is the selection's own act, whose sound has played, so the window plays no sound of arriving on a selected
+    /// row for it (AX-8.16: a range is heard once, never once a row).
+    /// </summary>
+    public bool Moving { get; private set; }
 
     /// <summary>
     /// Shift with Up, Down, Home or End: the current row moves to <paramref name="target"/> (the first or the last
@@ -105,10 +121,18 @@ public sealed class ListSelection
         }
 
         target = Math.Clamp(target, 0, rows.Count - 1);
-        Apply(_marks.Extend(rows, current, target));
+        Apply(_marks.Extend(rows, current, target), rows);
         if (target != current)
         {
-            _list.SelectForCommand(target);
+            Moving = true;
+            try
+            {
+                _list.SelectForCommand(target);
+            }
+            finally
+            {
+                Moving = false;
+            }
         }
         else
         {
@@ -151,8 +175,14 @@ public sealed class ListSelection
         ];
     }
 
-    /// <summary>One change of the marks applied: the items whose mark flipped rewritten, the window told, and what the key says said.</summary>
-    private void Apply(MarkChange change)
+    /// <summary>
+    /// One change of the marks applied: the items whose mark flipped rewritten, the window told, the change's sound,
+    /// and what the key says said. The sound is one for the whole act, never one a row (AX-8.16; the maintainer's
+    /// sounds of 2026-12-19): two clicks going up when the act selected a row, the same going down when it only
+    /// deselected, none when no mark flipped (Ctrl+A with every row selected already, Shift+Down at the last row). A
+    /// Shift key whose range crosses where it began both selects and deselects: it is heard as selecting.
+    /// </summary>
+    private void Apply(MarkChange change, IReadOnlyList<MarkRow> rows)
     {
         if (change.Changed.Count > 1)
         {
@@ -170,6 +200,15 @@ public sealed class ListSelection
         }
 
         Changed?.Invoke();
+        if (change.Changed.Any(row => row < rows.Count && _marks.Contains(rows[row].Key)))
+        {
+            EventDoor.Raise(EventKind.RowSelected);
+        }
+        else if (change.Changed.Count > 0)
+        {
+            EventDoor.Raise(EventKind.RowDeselected);
+        }
+
         if (change.Said.Length > 0)
         {
             _say(change.Said);

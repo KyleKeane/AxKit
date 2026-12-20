@@ -140,12 +140,12 @@ command's in this version of axKit.
 
 ### Add a folder to the favorites and remove it
 
-1. Press Ctrl+D (Add to or remove from Favorites; Context menu).
+1. Press Ctrl+Space (Add to or remove from Favorites; Context menu).
     You hear: Added to Favorites.
 
 ### Remove the folder from the favorites
 
-1. Press Ctrl+D (Add to or remove from Favorites; Context menu).
+1. Press Ctrl+Space (Add to or remove from Favorites; Context menu).
     You hear: Removed from Favorites.
 
 ### Refresh the folder after a change from outside
@@ -458,7 +458,7 @@ Starts with: Open axFile with the folder act.
 
 ### Add a folder to the Favorites list
 
-1. Press Ctrl+D (Add to or remove from Favorites; Context menu).
+1. Press Ctrl+Space (Add to or remove from Favorites; Context menu).
     You hear: Added to Favorites.
 
 ### Open a favorite from the Favorites list
@@ -679,7 +679,7 @@ Starts with: Open axFile with the folder fav.
 
 ### Add the folder in focus to the favorites
 
-1. Press Ctrl+D (Add to or remove from Favorites; Context menu).
+1. Press Ctrl+Space (Add to or remove from Favorites; Context menu).
     You hear: Added to Favorites.
     You hear the sound FavoriteAdded.
 2. Press Tab.
@@ -687,7 +687,7 @@ Starts with: Open axFile with the folder fav.
 ### Add a file to the favorites
 
 1. Press End.
-2. Press Ctrl+D (Add to or remove from Favorites; Context menu).
+2. Press Ctrl+Space (Add to or remove from Favorites; Context menu).
     You hear: Added to Favorites.
     You hear the sound FavoriteAdded.
 
@@ -709,13 +709,13 @@ Starts with: Open axFile with the folder fav.
 
 ### Add the selected entries to the favorites
 
-1. Press Ctrl+D (Add to or remove from Favorites; Context menu).
+1. Press Ctrl+Space (Add to or remove from Favorites; Context menu).
     You hear: Added 2 to Favorites.
     You hear the sound FavoriteAdded.
 
 ### Remove the selected entries from the favorites
 
-1. Press Ctrl+D (Add to or remove from Favorites; Context menu).
+1. Press Ctrl+Space (Add to or remove from Favorites; Context menu).
     You hear: Removed 2 from Favorites.
     You hear the sound FavoriteRemoved.
 
@@ -754,7 +754,7 @@ Starts with: Open axFile with the folder beside.
 ### Make the entry right above yours a favorite
 
 1. Press Up.
-2. Press Ctrl+D (Add to or remove from Favorites; Context menu).
+2. Press Ctrl+Space (Add to or remove from Favorites; Context menu).
     You hear: Added to Favorites.
 3. Press Down.
 

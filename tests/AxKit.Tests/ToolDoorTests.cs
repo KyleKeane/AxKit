@@ -1010,6 +1010,7 @@ public sealed class ToolDoorTests
         Assert.Equal(
             [
                 "src/AxFile/FileForm.cs &Go to folder...",       // a folder typed, opened in the window
+                "src/AxFile/FileForm.cs &Go to folder...",       // the same command on its second key, Alt+D: a key alone (AddKey), which has no menu item and so is no entry of axKit Tools (ToolEntries reads the menus); it says what it takes all the same
                 "src/AxFile/FileForm.cs Mo&ve to folder...",     // the entry's Move to folder, on the marks or the entry: a folder typed, written into
             ],
             found);

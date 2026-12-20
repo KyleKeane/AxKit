@@ -42,7 +42,7 @@ expect focus "value":"c.txt"
 
 # Goal: Make the entry right above yours a favorite
 keys up
-keys ctrl+d
+keys ctrl+space
 expect said ! Added to Favorites
 expect focus "value":"a.txt, favorite"
 keys down

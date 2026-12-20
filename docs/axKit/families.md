@@ -2,7 +2,7 @@
 
 Written by `tools/families.ps1` from `docs/axKit/families.json`; never by hand. One data structure for the four families of axKit and the links between them, asked by the maintainer on 2026-11-16 so that he and the assistant name the same things by the same short names. It describes what the code does today, read from the code that day; it changes no behaviour. Since 2026-11-17 the kinds of event and the sounds are in code too (AxKit.Core/Events: EventKind, EventSound and the table EventPresenter), held to this file both ways by EventKindTests, and every sound is played by raising its kind at the door (AxKit.Forms/EventDoor; docs/axKit/events.md, section 10). Each of the four lists has the same shape, a family with its members. The keys stay in docs/axKit/key-families.json and the commands in docs/axKit/window-commands.json; this file names them and does not copy them. Where the same kind of event sounds one way in one place and another way elsewhere, the event's note says so: those are the open choices, and a sound is added or changed only when the maintainer has chosen it by ear.
 
-Status: proposed. In numbers: 58 kinds of event, 32 with a sound, 26 without; 27 sounds; 11 families of functions; 13 kinds of start.
+Status: proposed. In numbers: 61 kinds of event, 35 with a sound, 26 without; 30 sounds; 11 families of functions; 13 kinds of start.
 
 ## How to read it
 
@@ -121,7 +121,13 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Heard: sound `Favorite`.
   - Said: The row itself, read after the sound, with the word favorite after its name: 'Music, favorite, folder'.
   - In: axFile's folder list.
-  - Note: Only for a move by your own key in the folder list: an arrow, a page key, Home, End or a typed name. Not when a folder is shown anew, and not in the Favorites list, where every line is one. The maintainer's ask of 2026-12-18; the sound chosen by ear on 2026-12-19.
+  - Note: For a move by your own key in the folder list (an arrow, a page key, Home, End or a typed name), and for the row you land on when a folder is shown anew. Not for a read of the same folder, and not in the Favorites list, where every line is one. The maintainer's ask of 2026-12-18; the sound chosen by ear on 2026-12-19.
+- `landed-on-selected`: The move landed on a row that is selected.
+  - Started by: `key`, `typing`, `menu`, `palette`, `ai-tool`, `script`.
+  - Heard: sound `OnSelected`.
+  - Said: The row itself, read after the sound, with the word selected after its words: 'notes.txt, selected'.
+  - In: Every list where rows are selected: the item windows (axFile, axTask, axPass, axMCP, axAutomate, axMedia, axProcess, axTemplate's browser).
+  - Note: Only for a move onto another row: an arrow, a page key, Home, End, a typed name, a section jump; in axFile also a place chosen in the same folder that lands on a selected entry. Never for a list filled anew, never for Space on the row you are on, never for the move of a Shift key that selects as it moves, whose range has its one sound. On a favorite that is selected too, this click and then the favorite's bell. The sound chosen by the maintainer's ear on 2026-12-19; when it plays is a first draft for his ear.
 - `taken`: In a text's navigation mode, a letter was taken as a command that has somewhere to go.
   - Started by: `key`.
   - Heard: sound `NavKey`.
@@ -188,6 +194,18 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Said: 'Removed from Favorites', 'Removed 3 from Favorites', after the sound.
   - In: axFile.
   - Note: The maintainer's ask of 2026-12-19: 'the inverse of adding'. Never started by axKit Tools: the favorites are a setting.
+- `row-selected`: Your command selected a row of a list, or several.
+  - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
+  - Heard: sound `Selected`.
+  - Said: 'Selected', 'Selected, 3 selected', '5 selected', after the sound; none for a key that selects as it moves, where the row reached reads 'selected' by itself.
+  - In: Every list where rows are selected: the item windows (axFile, axTask, axPass, axMCP, axAutomate, axMedia, axProcess, axTemplate's browser).
+  - Note: Once for the whole act, never once a row: Space, Shift+Space, Ctrl+A and each Shift key that selects as it moves. A Shift key whose range crosses where it began, selecting and deselecting at once, is heard as selecting. None where no row's mark changed. The sound chosen by the maintainer's ear on 2026-12-19.
+- `row-deselected`: Your command deselected a row of a list, or several, and selected none.
+  - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
+  - Heard: sound `Deselected`.
+  - Said: 'Deselected', 'Deselected, 2 selected', 'None selected', after the sound; none for a key that shrinks a range as it moves.
+  - In: Every list where rows are selected: the item windows (axFile, axTask, axPass, axMCP, axAutomate, axMedia, axProcess, axTemplate's browser).
+  - Note: Once for the whole act, never once a row: Space on a selected row, Ctrl+Shift+A, Escape while rows are selected, and a Shift key that shrinks a range. None where no row's mark changed. The mirror of row-selected, chosen by the maintainer's ear on 2026-12-19.
 - `done`: The command did its work at once.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: no sound.
@@ -466,7 +484,7 @@ Tiny and struck, over within a few hundredths of a second, never a held note. Ti
 
 ### Moves: where your own key took you
 
-Very short, right after your key and over before NVDA speaks. Each says how the move ended, or what your key did to a favorite.
+Very short, right after your key and over before NVDA speaks. Each says how the move ended, or what your key did to a favorite or to the selection.
 
 - `Edge`: A4 falling to A3, loud, about an eighth of a second.
   - Chosen: Asked 2026-10-22; made louder and given its upper note on 2026-10-23 after it was lost under speech. Not chosen from candidates.
@@ -493,6 +511,21 @@ Very short, right after your key and over before NVDA speaks. Each says how the 
   - Switch: None: it always plays.
   - The sound of: `favorite-removed`.
   - Played from 1 file: AxFile/FileForm.Favorites.cs.
+- `Selected`: Two small struck clicks going up, 900 then 1500 Hz, 12 ms each, a little noise in each strike, as the line tick is made.
+  - Chosen: By ear, 2026-12-19; a pop going up, a knock and notes going up were heard and passed over.
+  - Switch: None: it always plays.
+  - The sound of: `row-selected`.
+  - Played from 1 file: AxKit.Forms/ListSelection.cs.
+- `Deselected`: The same two clicks going down, 1500 then 900 Hz.
+  - Chosen: By ear, 2026-12-19, the mirror of selecting; nothing else was asked for.
+  - Switch: None: it always plays.
+  - The sound of: `row-deselected`.
+  - Played from 1 file: AxKit.Forms/ListSelection.cs.
+- `OnSelected`: One small struck click, 1200 Hz, 12 ms, a little softer than the two.
+  - Chosen: By ear, 2026-12-19; a small pop, a soft knock and one note were heard and passed over.
+  - Switch: None: it always plays.
+  - The sound of: `landed-on-selected`.
+  - Played from 2 files: AxFile/FileForm.Browse.cs, AxKit.Forms/ItemForm.cs.
 - `NavKey`: A high glassy tick: a pure 3800 Hz, 6 ms.
   - Chosen: By ear, 2026-11-16, from five ticks; the first click was too like the line tick.
   - Switch: None: it always plays.
@@ -638,20 +671,23 @@ Each family of keys (`docs/axKit/key-groups.md`) with the kinds of event its key
   - Note: Ctrl+Period opens the Context menu. Ctrl+Slash asks Claude about the window: the answer is a late notice.
 - `space`, Space and Ctrl+Space: select, or toggle.
   - `changed`: no sound.
+  - `row-selected`: sound `Selected`.
+  - `row-deselected`: sound `Deselected`.
+  - `favorite-added`: sound `FavoriteAdded`.
+  - `favorite-removed`: sound `FavoriteRemoved`.
   - `no-command`: sound `Unassigned` or `Edge`.
-  - Note: Ctrl+Space says the new mode. Space on a row that cannot be checked plays the edge.
+  - Note: Ctrl+Space says the new mode; in axFile's two lists it adds a favorite or takes one out, each with its own sound. Space and Shift+Space select or deselect, each with its clicks. Space on a row that cannot be checked plays the edge.
 - `ctrl-letter`, Ctrl+letter: act on what is selected.
   - `done`: no sound.
   - `changed`: no sound.
-  - `favorite-added`: sound `FavoriteAdded`.
-  - `favorite-removed`: sound `FavoriteRemoved`.
+  - `row-selected`: sound `Selected`.
   - `said`: no sound.
   - `opened`: no sound.
   - `asked`: no sound.
   - `busy`: no sound.
   - `failed`: sound `Notice`.
   - `refused`: sound `Edge`.
-  - Note: Ctrl+D in axFile adds a favorite or takes one out, each with its own sound.
+  - Note: Ctrl+A in a list selects every row, with the clicks of selecting.
 - `ctrl-digit`, Ctrl+digit: the window's own numbered action.
   - `landed`: no sound.
   - `landed-on-heading`: sound `Heading`.
@@ -668,10 +704,12 @@ Each family of keys (`docs/axKit/key-groups.md`) with the kinds of event its key
 - `ctrl-shift-letter`, Ctrl+Shift+letter: the reverse or the wider form of the same letter with Ctrl.
   - `done`: no sound.
   - `changed`: no sound.
+  - `row-deselected`: sound `Deselected`.
   - `opened`: no sound.
   - `asked`: no sound.
   - `busy`: no sound.
   - `failed`: sound `Notice`.
+  - Note: Ctrl+Shift+A in a list deselects every row, with the clicks of deselecting.
 - `f-keys`, F-keys (F1 to F12 alone): say or show.
   - `said`: no sound.
   - `opened`: no sound.
@@ -710,7 +748,8 @@ Each family of keys (`docs/axKit/key-groups.md`) with the kinds of event its key
   - `landed`: no sound.
   - `said`: no sound.
   - `done`: no sound.
-  - Note: Escape in axChatCloud's message field only speaks; Ctrl+I interrupts the program, and Shift+Escape sends Escape to axTerminal's program.
+  - `row-deselected`: sound `Deselected`.
+  - Note: Escape in axChatCloud's message field only speaks; Ctrl+I interrupts the program, and Shift+Escape sends Escape to axTerminal's program. In a list with rows selected, Escape deselects them all first.
 - `delete`, Delete, Ctrl+Delete and Ctrl+Shift+Delete: remove.
   - `asked`: no sound.
   - `done`: no sound.
@@ -723,10 +762,14 @@ Each family of keys (`docs/axKit/key-groups.md`) with the kinds of event its key
   - `landed`: no sound.
   - `landed-on-heading`: sound `Heading`.
   - `landed-on-favorite`: sound `Favorite`.
+  - `landed-on-selected`: sound `OnSelected`.
   - `edge`: sound `Edge`.
 - `shift-select`, Shift with an arrow, Home, End or Space: select.
   - `landed`: no sound.
+  - `row-selected`: sound `Selected`.
+  - `row-deselected`: sound `Deselected`.
   - `edge`: sound `Edge`.
+  - Note: One sound for the key's whole range, never one a row.
 - `ctrl-arrows`, Ctrl or Ctrl+Shift with an arrow, Ctrl with Home, End, Page Up or Page Down: move by the unit, or with Shift by its parent; Page to the parent's edge.
   - `landed`: no sound.
   - `landed-on-heading`: sound `Heading`.
@@ -744,6 +787,7 @@ Each family of keys (`docs/axKit/key-groups.md`) with the kinds of event its key
   - `landed`: no sound.
   - `landed-on-heading`: sound `Heading`.
   - `landed-on-favorite`: sound `Favorite`.
+  - `landed-on-selected`: sound `OnSelected`.
   - `nothing-found`: sound `Nothing` or `Edge`.
   - `no-command`: sound `Unassigned` or `Edge`.
   - `refused`: sound `Edge`.

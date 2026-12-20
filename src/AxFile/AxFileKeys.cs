@@ -26,14 +26,26 @@ public static class AxFileKeys
 
     public const Keys Refresh = Keys.F5;
 
-    /// <summary>The entry in focus added to Favorites, or removed from them; in the Favorites list, its line taken out (AF-3.9); the browsers' bookmark key.</summary>
-    public const Keys Favorite = Keys.Control | Keys.D;
+    /// <summary>
+    /// In the folder list: the entry in focus, or the selected entries, added to Favorites or removed from them; in the
+    /// Favorites list, its line taken out (AF-3.9). The bundle's mode key, which a list may give a toggle of the row's
+    /// own (bundle AX-8.4a, <see cref="BundleKeys.OwnInLists"/>; the maintainer's decision of 2026-12-19: "since space
+    /// selects and ctrl+space would favorite"); in the path field and the forms it stays the mode key.
+    /// </summary>
+    public const Keys Favorite = BundleKeys.ToggleMode;
 
     /// <summary>In the folder list: the selection cleared while entries are selected (the filter is Ctrl+Delete, <see cref="ItemKeys.ClearFilter"/>). In the Favorites list: back to the folder list.</summary>
     public const Keys Clear = SelectionKeys.Clear;
     public const Keys OpenFolder = Keys.Control | Keys.O;
     /// <summary>Go to folder: F12, the function key that shows the go-to field (AX-8.18 rule 5).</summary>
     public const Keys GoToFolder = Keys.F12;
+
+    /// <summary>
+    /// Go to folder, as F12: Alt+D, the key every file manager and browser of Windows has for its address field (AF-3.3;
+    /// the maintainer's decision of 2026-12-19, "the standard alt+d to jump into the address bar and speak the full
+    /// path"). No menu of the bar has D for its letter.
+    /// </summary>
+    public const Keys GoToFolderAlso = Keys.Alt | Keys.D;
 
     // Ctrl+W and Ctrl+Shift+W are free: Show current folder in and the Context menu keep the folder and the entry in
     // File Explorer without a key.
@@ -131,11 +143,12 @@ public static class AxFileKeys
         ("Up one level (in the folder list)", Up),
         ("New window", NewWindow),
         ("Refresh", Refresh),
-        ("Add to or remove from Favorites", Favorite),
+        ("Add to or remove from Favorites (in either list)", Favorite),
         ("Clear the selection (in the folder list); back to the folder list (in the Favorites list)", Clear),
         ("Clear the filter (in the folder list)", ItemKeys.ClearFilter),
         ("Open folder", OpenFolder),
         ("Go to folder", GoToFolder),
+        ("Go to folder, as F12", GoToFolderAlso),
         ("Information about the entry, or the favorite's full path", Information),
         ("New folder", NewFolder),
         ("New text file", NewFile),

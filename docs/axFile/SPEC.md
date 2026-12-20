@@ -15,7 +15,7 @@ Windows (axDown, axJSON, axMedia, axPreview or any other, once chosen there); Sh
 Backspace goes up. The operations, each one notice or one announcement: new folder, new text file, rename in place,
 delete to the Recycle Bin, cut, copy and paste as files, move to a new folder, compress to zip and extract, copy the
 path; marks with Space for several at once; sort, filter, Favorites, This PC and the drives. Two panes: the folder
-list and, on its left, the **Favorites** list of the folders and files pinned with Ctrl+D on the entry in focus or the marked entries, where
+list and, on its left, the **Favorites** list of the folders and files pinned with Ctrl+Space on the entry in focus or the marked entries, where
 Enter shows one. Every operation is
 kept in the window's history: the status bar shows the newest, Ctrl+Z takes them back newest first, and Actions →
 **Recent operations** reads them again and goes to where one left things. Sound and video go to axMedia (Play folder, Add to queue), reading to axPreview, everything else in Windows
@@ -55,12 +55,12 @@ folder of the file or project in hand, and sends back. It works entirely offline
 4. Ctrl+Shift+C on `report.pdf`: "Copied path"; Enter on it: the PDF opens in the program Windows has for it.
 5. Ctrl+F, type `chap`, Enter: the first entry whose name holds it is selected; F3 the next.
 6. F12, type `%USERPROFILE%\Downloads`, Enter: the list is the Downloads folder.
-7. Space on `a.txt`: "Selected"; Down, Space: "Selected, 2 selected"; Up: "a.txt, selected"; Ctrl+X: "Cut 2 items";
+7. Space on `a.txt`: two clicks rising, "Selected"; Down, Space: "Selected, 2 selected"; Up: one click, "a.txt, selected"; Ctrl+X: "Cut 2 items";
    Enter on `docs`, Ctrl+V: "Pasted 2 items". Later, in another folder, Actions → Recent operations, Down to "Moved
    2 items, 21:05", Enter: the list is `docs` with `a.txt` selected.
 8. Space on two folders of chapters, Ctrl+Q: "Added 24 to axMedia's queue"; the focus stays here and the sound
    goes on in axMedia.
-9. In `D:\`, on `Downloads, folder`, Ctrl+D: "Added to Favorites", and the entry reads "Downloads, favorite,
+9. In `D:\`, on `Downloads, folder`, Ctrl+Space: "Added to Favorites", and the entry reads "Downloads, favorite,
    folder". Later, in another folder, Tab: "Favorites, list, Downloads (D:\Downloads), 1 of 1"; Enter: "Downloads, 12
    items, setup.exe", the focus in the folder list.
 
@@ -142,7 +142,8 @@ folder of the file or project in hand, and sends back. It works entirely offline
 - AF-3.3 **Open folder…** (Ctrl+O): the Windows folder picker. **Open recent folder ▸**: the last ten folders opened
   by command, "1. name (path)" (AX-9.5): the start, Open folder, Go to folder, a recent item, and the folder the
   window closed on; Enter and Backspace browse without joining the list, so that a walk through a tree does not fill
-  it. **Go to folder…** (F12): the notice "Go to folder" with the field "Path" holding the current folder with a backslash at its end (empty at This PC), the whole text selected and the caret at its end, as Move to folder's field opens too (AF-4.13), which
+  it. **Go to folder…** (F12, and Alt+D from either list, File Explorer's and the browsers' key for the address,
+  a second key of the same command since 2026-12-19, bundle AX-8.18, AF-D17): the notice "Go to folder" with the field "Path" holding the current folder with a backslash at its end (empty at This PC), the whole text selected and the caret at its end, as Move to folder's field opens too (AF-4.13), which
   takes a path with environment variables (`%USERPROFILE%\Downloads`) and a file's path (its folder, the file
   selected), and a name or a relative path (`notes.md`, `..\Music`) in the folder shown, never in the process's current
   folder, axKit's own (the text is resolved as axKit Tools judge it, `ToolPaths.Resolve`); "Not found: <path>" when there is no such place. In a run through axKit Tools, a place no tool
@@ -236,7 +237,12 @@ folder of the file or project in hand, and sends back. It works entirely offline
   current entry, or unmarks it again: its item reads "<name>, selected" while it is marked ("notes.md, selected";
   "docs, folder, selected"), so that an arrow key onto it says so and nothing is said on the others; the key answers
   "Selected" or "Deselected", with ", n selected" when more than that one is marked ("Selected, 3 selected";
-  "Deselected, 2 selected"). **Shift+Down**, **Shift+Up**, **Shift+Home** and **Shift+End** (the Shift multiselect
+  "Deselected, 2 selected"). **The sounds** are the bundle's, the same in every list where rows are selected (bundle
+  AX-8.16, a first draft of 2026-12-19 for the maintainer's ear): two clicks rising as rows are selected, two falling
+  as they are deselected, once for a key's whole act (a range, Select all, Deselect all, Escape), before the words; one
+  click as the selection comes by an arrow, a page key, Home, End or a typed name onto a row that is selected, before
+  NVDA reads it, and the same as a folder shown anew lands on a selected entry; a selected favorite plays the click and
+  then the bell (AF-3.9). The word ", selected" stays in the row. **Shift+Down**, **Shift+Up**, **Shift+Home** and **Shift+End** (the Shift multiselect
   File Explorer has) move the current entry and mark every entry from where the range began to
   there: the range begins where the first Shift key finds the current entry, moving back with Shift shrinks it, and
   the marks made before it stay; an arrow without Shift ends it, as does a change of the list's order or filter or
@@ -248,7 +254,7 @@ folder of the file or project in hand, and sends back. It works entirely offline
   **Ctrl+Shift+A** unmarks them all, "None selected", and so does **Escape** in the list while any are marked. F8 adds ", n selected" to the entry's information while
   any are marked (AF-2.4). Cut, Copy, Delete, Copy path, Move to folder, Compress to zip and Add to axMedia's queue
   act on the marked entries when there are any, and on the current entry alone otherwise (AF-4.3, AF-4.4, AF-4.8,
-  AF-5.2; rather than File Explorer's right-click rule, AF-D10); Ctrl+D too (AF-3.9). Enter, Rename, the ways to open
+  AF-5.2; rather than File Explorer's right-click rule, AF-D10); Ctrl+Space too (AF-3.9). Enter, Rename, the ways to open
   and the Windows items stay on the current entry. **Context acts on what the keys act on** (bundle AX-8.16, AX-9.11;
   the maintainer's word of 2026-12-19, AF-D16): while entries are marked its first line says how many, "3 selected
   entries" ("1 selected entry"), a line that runs nothing and says itself again when chosen; under it the entry's
@@ -283,23 +289,25 @@ folder of the file or project in hand, and sends back. It works entirely offline
   it says the same. The filter lives in the folder: another folder drops it, a refresh keeps it. What the list shows
   is what the commands see: Select all marks the shown entries, find moves among the shown entries, and a mark on an entry the filter hides is gone (AF-3.7). Find (AF-3.6)
   jumps, the filter narrows; both are kept. Play folder (AF-5.1) hands the folder itself to axMedia, filter or not.
-- AF-3.9 **Favorites**. **Ctrl+D** (the browsers' bookmark key; its menu item, **Add to or remove from Favorites**,
+- AF-3.9 **Favorites**. **Ctrl+Space** (the toggle beside Space that selects, bundle AX-8.4a, the maintainer's word of
+  2026-12-19, AF-D17; Ctrl+D, the browsers' bookmark key, until then; its menu item, **Add to or remove from Favorites**,
   is in the entry's Context, AF-D16, and acts by the same rule) acts on the entry in focus in the folder
   list, a folder, a file or a drive at This PC (the maintainer's ask of 2026-12-18, AF-D15): it is added, "Added to
-  Favorites", or, when it is one already, taken out, "Removed from Favorites". The folder shown is not what Ctrl+D
-  pins: to pin it, go up a level and press it on its entry. **With entries marked** (AF-3.7; the maintainer's ask
-  of 2026-12-19, AF-D16) Ctrl+D acts on them, as Copy does, wherever the current entry is: those that are no favorite
+  Favorites", or, when it is one already, taken out, "Removed from Favorites". The folder shown is not what Ctrl+Space
+  pins: to pin it, go up a level and press it on its entry. In Go to folder's and Move to folder's field Ctrl+Space
+  stays the bundle's mode key (AX-8.4). **With entries marked** (AF-3.7; the maintainer's ask
+  of 2026-12-19, AF-D16) Ctrl+Space acts on them, as Copy does, wherever the current entry is: those that are no favorite
   yet are added after the favorites there are, in the order the list shows them, "Added 3 to Favorites" ("Added to
   Favorites" when one is); when every marked entry is a favorite already, they are all taken out, "Removed 3 from
   Favorites" ("Removed from Favorites" for one). The marks stay as they were, and each row's word changes at once.
   The whole change is one change of the settings (`FileSettings.ToggleMany`, `FavoritesSaid`, tested), so that a
   change the settings door refuses leaves every favorite and every row as it was. On a line that is no entry (the empty
   folder's, the filter's, "Not shown: …") that line is said and nothing changes, as every command on an entry does
-  (AF-7); before a folder is shown, "No folder". In the Favorites list Ctrl+D takes the line out, as Delete does
+  (AF-7); before a folder is shown, "No folder". In the Favorites list Ctrl+Space takes the line out, as Delete does
   there (AF-9.1). **The word**: in the folder list a favorite's row says "favorite" right after its name, "Music,
   favorite, folder", "notes.txt, favorite", "Local Disk (C:), favorite, drive", ", selected" staying last ("notes.txt,
   favorite, selected"; AF-2.2), so that an arrow key onto it says so; type-to-find, Find, the filter, a rename, Copy
-  path and the marks go by the name and the path alone, never the word. After Ctrl+D (or Delete in the Favorites list)
+  path and the marks go by the name and the path alone, never the word. After Ctrl+Space (or Delete in the Favorites list)
   the row is rewritten at once, in place, as a mark's flip rewrites it, the selection staying where it is; another
   window's rows follow when its settings have the change (its next start, AF-9.1). The favorites are compared by
   their paths in any case, a separator at the end left out (`FileSettings.SamePath`, tested). **Navigation →
@@ -309,7 +317,7 @@ folder of the file or project in hand, and sends back. It works entirely offline
   AF-D16); choosing a folder shows it, choosing a file shows its
   folder with the file selected and the focus in the folder list (AF-9.1), and the folder joins the recent list. The
   favorites are a setting (`favorites`, AF-8.1), so every window and the next start have them. The same places are
-  the **Favorites list**, the window's second pane (AF-9.1), where a favorite Ctrl+D adds is selected, so that Tab
+  the **Favorites list**, the window's second pane (AF-9.1), where a favorite Ctrl+Space adds is selected, so that Tab
   lands on it (with several added, the first of them). Being a setting, Add to or remove from Favorites and the list's Remove from Favorites are never run
   for axKit Tools (docs/axKit/mcp.md MC-7.0); a change of them the settings door refused leaves the favorites and the
   rows as they were and says nothing of its own. **The sounds** (the maintainer's asks of 2026-12-18 and 2026-12-19,
@@ -321,9 +329,10 @@ folder of the file or project in hand, and sends back. It works entirely offline
   completion (Alt+Down, Alt+Up, Down, Up, Alt+Right) comes onto a match that is a favorite, and the match is said with
   "favorite" after its name as a row is, "Music, favorite, folder, 2 of 5"; never when the list is filled again around the
   row (F5, the watch, an operation's end), never when a key leaves the selection on the row it was on (Space marks a favorite's row
-  and takes the mark off without the bell), and never in the Favorites list, where every line is one. Two bright bells going up as a
+  and takes the mark off without the bell), and never in the Favorites list, where every line is one; on a favorite
+  that is also selected the bundle's click of a selected row plays first, then the bell (AF-3.7). Two bright bells going up as a
   favorite is added (`favorite-added`), before "Added to Favorites", and the same two going down as one is taken
-  out (`favorite-removed`), before "Removed from Favorites", by Ctrl+D, Context's item or Delete in the Favorites
+  out (`favorite-removed`), before "Removed from Favorites", by Ctrl+Space, Context's item or Delete in the Favorites
   list, once for a change of several. They have no switch; a file `favorite.wav`, `favorite-added.wav` or
   `favorite-removed.wav` in the sounds folder replaces one (AX-7.12). The word in the row stays beside the sound.
   Paste (Actions, Ctrl+V) is never run for axKit Tools either (mcp.md MC-7.3a):
@@ -336,7 +345,7 @@ folder of the file or project in hand, and sends back. It works entirely offline
   is not a folder: the last folder, the recent list and the Recently closed list keep the folder before it (and Ctrl+N and the restart after an
   update start the new window on the last folder, since This PC is no path), the sort
   order leaves the letter order alone, and the commands that need a folder say "Choose a drive first" (New folder,
-  Paste, Rename, Delete, Cut, Copy, Play folder, Add to queue, Show current folder in ▸ the other apps); Ctrl+D there
+  Paste, Rename, Delete, Cut, Copy, Play folder, Add to queue, Show current folder in ▸ the other apps); Ctrl+Space there
   makes the drive in focus a favorite (AF-3.9); Show
   current folder in ▸ File Explorer opens File Explorer's own This PC. The other items of the entry's menu work on a
   drive as on a folder (Open with axKit apps ▸, Open with axKit access layers ▸, Show in File Explorer, Properties, Windows menu…).
@@ -640,14 +649,14 @@ and the started process finds its open window and hands the paths over with the 
   axTerminal) | ─ | Exit Alt+F4. **Actions (A):** Undo Ctrl+Z (AF-4.14) | Recent operations… (AF-9.3) | ─ | New folder… Ctrl+Shift+N |
   New text file Ctrl+T | New Markdown file | New JSON file | Paste Ctrl+V | ─ | Select all Ctrl+A | Deselect all Ctrl+Shift+A. **Navigation (N):**
   Favorites ▸ (1. name (path) … or No favorites yet) | Drives ▸ (1. Local Disk
-  (C:) … | ─ | This PC | ─ | Eject this drive | Drive properties; AF-3.11) | Go to folder… F12 | Up one level
+  (C:) … | ─ | This PC | ─ | Eject this drive | Drive properties; AF-3.11) | Go to folder… F12, also Alt+D | Up one level
   Backspace | ─ | The Favorites list (AF-9.1). **Context (C)**, by the list that last had the focus (AX-9.11): in the
   folder list, the entry's menu (AF-4.6): Open Enter | Open with ▸ (Windows default | Choose a program… | ─ | 1. name
   (path) … or No programs of your own yet) | Open with axKit apps ▸ (the standalone apps that open a path, by group) |
   Open with axKit access layers ▸ (the access layers that open a path, by group) | Preview
   Shift+Enter | Play folder in axMedia | Add to axMedia's queue Ctrl+Q | ─ | Cut Ctrl+X | Copy Ctrl+C |
   ─ | Rename F2 | Delete Delete | ─ | Move to folder… | Compress to zip | Extract here | ─ | Add to or remove from
-  Favorites Ctrl+D (AF-3.9) | ─ | Copy path Ctrl+Shift+C | Show in File Explorer | Information F8 | Properties
+  Favorites Ctrl+Space (AF-3.9) | ─ | Copy path Ctrl+Shift+C | Show in File Explorer | Information F8 | Properties
   Alt+Enter | ─ | Windows menu… | ─ | Select or deselect this entry Space | Select to here Shift+Space; while entries
   are marked (AF-3.7) the line "n selected entries" first, then the same items acting on the marked entries, Copy
   path named Copy paths, and those for one entry alone unavailable; in the Favorites list, its line (AF-9.1): Open
@@ -660,7 +669,7 @@ and the started process finds its open window and hands the paths over with the 
 - AF-6.2 Keys (AX-8). Bundle-wide: F1 and Ctrl+Comma, the command palette with the keys, the control keys (Tab, Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab and F6, between
   the folder list and the Favorites list, AF-9.1), Ctrl+F, F3, Shift+F3, Ctrl+S ("Nothing to save here"), Ctrl+Plus,
   Ctrl+Minus, Page Up and Page Down (the list's own here), Alt+F4. Window-specific (`AxFileKeys`): Enter,
-  Shift+Enter, Backspace, Left, Right, F5, F2, Delete, Ctrl+N, Ctrl+O, F12, Ctrl+D,
+  Shift+Enter, Backspace, Left, Right, F5, F2, Delete, Ctrl+N, Ctrl+O, F12, Alt+D, Ctrl+Space,
   F8, Ctrl+Shift+N, Ctrl+T, Ctrl+Shift+C, Escape, Ctrl+Delete (clear the filter), Shift+Up, Shift+Down, Shift+Home,
   Shift+End, Space, Shift+Space, Ctrl+A, Ctrl+Shift+A, Ctrl+Q (AF-5), Shift+F10, the Applications key,
   Alt+Enter, Ctrl+Z (AF-4.14), Ctrl+X, Ctrl+C, Ctrl+V; in the path field of Go to folder and of Move to folder
@@ -670,8 +679,10 @@ and the started process finds its open window and hands the paths over with the 
   Ctrl+X, Ctrl+C, Ctrl+V, Ctrl+A, Ctrl+Shift+A, Shift+Space, Ctrl+Enter, Ctrl+Q and the Shift arrows
   act only while the folder list has the focus (in the Favorites list, Enter, Delete, F8 and Escape
   act on its line, AF-9.1; Ctrl+Z is Undo in either list; in a notice's field or the rename box they are the field's);
-  Ctrl+D acts in either list, in the folder list on the marked entries when there are any and on the entry in focus
-  otherwise, and on the line in the Favorites list, where it is Delete (AF-3.9);
+  Ctrl+Space acts in either list, in the folder list on the marked entries when there are any and on the entry in focus
+  otherwise, and on the line in the Favorites list, where it is Delete (AF-3.9); it is the bundle's mode key, which a
+  list may take for its row's own switch (bundle AX-8.4a), and stays the mode key in the path field and the forms;
+  Alt+D opens Go to folder from either list, as F12 does (AF-3.3);
   Shift+F10 and the Applications key open the bar's Context menu from either list, on the entry or on the Favorites
   list's line (AF-D13, AX-9.11). The keys between the two lists, Right and Left, the
   selection's keys, the two menu keys and Escape are the navigator's own commands (`ItemKeys`, `SelectionKeys`; AF-D14);
@@ -741,7 +752,7 @@ operations is behind a command (AF-D3).
 
 - AF-9.1 **The Favorites list.** A second list on the left of the folder list (the folder list on the right, as in other file
   browsers; the maintainer's decision of 2026-12-19), "Favorites", with the folders and files pinned
-  with Ctrl+D (AF-3.9), one line each in the order added: the name alone, "Music", "notes.txt" (F8 says the full
+  with Ctrl+Space (AF-3.9), one line each in the order added: the name alone, "Music", "notes.txt" (F8 says the full
   path); a drive's or a share's root by its path (`FileSettings.FavoriteLine`, tested); two favorites of one name
   give two lines alike, F8 tells them apart. The window still opens in the folder list. It is there from the first moment,
   with the one line "No favorites yet" until the first (AX-9.5; a pane that appears later leaves Tab and Shift+Tab
@@ -755,7 +766,7 @@ operations is behind a command (AF-D3).
   Whether a favorite is a file is asked on a task, never on the window's thread (`FileSettings.FavoritePlace`
   decides where it goes, tested), after a run through axKit Tools has judged the path (MC-7.0). The folder joins the
   recent list, as a favorite chosen from the submenu does; a favorite that is gone gives the "Folder not found"
-  notice and its nearest parent (AF-3.5). **Delete**, and **Ctrl+D** here, take the favorite out of the favorites,
+  notice and its nearest parent (AF-3.5). **Delete**, and **Ctrl+Space** here, take the favorite out of the favorites,
   "Removed from Favorites"; the folder or file itself is not touched, its row in the folder list loses its word, and
   there is no undo (the favorites are a setting, AF-4.14). **F8** says the
   favorite's full path and place, "C:\Music, 2 of 3". On "No favorites yet", Enter, Delete and F8 say that line.
@@ -765,7 +776,7 @@ operations is behind a command (AF-D3).
   favorites' other changes; on "No favorites yet" that line. In the folder list the same keys say "This list is
   sorted by name; its order cannot be changed" (or by date or size), and nothing moves.
   Shift+F10 and the Applications key open Context with the line's Open and Remove from Favorites (AX-9.11). Type-ahead
-  goes over the lines (AF-3.6). Ctrl+D in the folder list adds the entry in focus, or the marked entries, and
+  goes over the lines (AF-3.6). Ctrl+Space in the folder list adds the entry in focus, or the marked entries, and
   selects it here (the first of them), so that Tab lands on it, or takes them out again; nothing is spoken for the list filling again (the command's own words are what
   is heard). The list is filled from the settings without looking at the disk, so that a favorite on the network
   never holds the window; a second window sees a favorite added in the first at its next start (the settings are the
@@ -946,6 +957,15 @@ and AxPreview.Core; `MediaFiles` and `NaturalOrder` are shared in `AxKit.Core`.
   Favorites", the marks staying (AF-3.9). Its item, Add to or remove from Favorites, left Navigation, Favorites, which
   keeps the favorites to go to, for the entry's Context, by the same rule. Add to axMedia's queue is marked act, the
   stricter of the two marks it had (open in Context, act in the submenu). No key changed.
+
+- **AF-D17 Ctrl+Space for the favorites; Alt+D for Go to folder** (the maintainer's decisions of 2026-12-19:
+  "ctrl+space should be the add and remove from favorites key since space selects and ctrl+space would favorite",
+  and "the standard alt+d to jump into the address bar and speak the full path"). What changed for a user of the
+  version before: Add to or remove from Favorites is Ctrl+Space in the folder list and the Favorites list, where it
+  was Ctrl+D, which does nothing in axFile now (AF-3.9). Ctrl+Space is the bundle's mode key; a list has no mode, so
+  the bundle lets a list take it for a toggle of the row's own (bundle AX-8.4a), and in Go to folder's and Move to
+  folder's field it is the mode key still. Alt+D opens Go to folder from either list, a second key of the command
+  beside F12, its notice and its words unchanged (AF-3.3); no menu of the bar has D for its letter.
 
 AF-D4 (the volume) and AF-D6 (the queue fixed at Enter) went to axMedia with the player (AM-D6, AM-D2).
 

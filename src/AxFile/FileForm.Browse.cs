@@ -198,10 +198,20 @@ public sealed partial class FileForm
         Rearrange(select);
         UpdateStatusBar();
         // AF-3.9: a folder shown anew (or a place chosen, <paramref name="landed"/>) whose landing row is a favorite plays
-        // the bell, before the words; a read of the same folder (F5, the watch, an operation's end) never does.
-        if ((changed || landed) && CurrentEntry() is { } landedOn && _settings.IsFavorite(landedOn.Path))
+        // the bell, before the words; a read of the same folder (F5, the watch, an operation's end) never does. A row
+        // landed on that is selected plays the selection's click there first (AX-8.16), as an arrow onto it does; only
+        // a place chosen in the same folder can land so, since another folder starts with nothing selected.
+        if ((changed || landed) && CurrentEntry() is { } landedOn)
         {
-            EventDoor.Raise(EventKind.LandedOnFavorite);
+            if (Selection.Contains(landedOn.Path))
+            {
+                EventDoor.Raise(EventKind.LandedOnSelected);
+            }
+
+            if (_settings.IsFavorite(landedOn.Path))
+            {
+                EventDoor.Raise(EventKind.LandedOnFavorite);
+            }
         }
 
         if (announce && changed)

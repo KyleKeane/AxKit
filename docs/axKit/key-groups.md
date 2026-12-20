@@ -78,13 +78,14 @@ The keys:
 
 ### Space and Ctrl+Space: select, or toggle
 
-Space selects the thing you are on in a list of things you can act on several of at once, and deselects it again (the maintainer's rule of 2026-11-22, SPEC AX-8.16: axFile, axTask and axMedia so far). On a check box it checks and unchecks. Ctrl+Space switches between navigating and editing.
+Space selects the thing you are on in a list of things you can act on several of at once, and deselects it again (the maintainer's rule of 2026-11-22, SPEC AX-8.16: axFile, axTask and axMedia so far). On a check box it checks and unchecks. Selecting plays two clicks rising, deselecting two falling, and arriving on a selected row one click, the same in every such list. Ctrl+Space switches between navigating and editing in a text or a form; a list has no mode, so a window may give Ctrl+Space a toggle of the row's own beside Space's selection (SPEC AX-8.4a, the maintainer's word of 2026-12-19): in axFile's two lists it adds or removes a favorite.
 
 The keys:
 
 - Space, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Select or deselect.
 - Space, axAutomate, axMCP, axPass, axTask and axTemplate: Check the field.
 - Space, axFile: Select or deselect this entry.
+- Ctrl+Space, axFile: Add to or remove from Favorites.
 
 ### Ctrl+F-key: open a standalone app
 
@@ -337,7 +338,9 @@ Windows' own keys, as in every program:
 
 Alt and a letter opens the menu that starts with that letter, as in every Windows program. In a notice, Alt and a button's letter presses that button; a letter alone presses nothing.
 
-No key of this group is in use yet.
+The keys:
+
+- Alt+D, axFile: Go to folder.
 
 ## Inside one app's window
 
@@ -352,7 +355,6 @@ The keys:
 - Ctrl+B, axDown: Bold.
 - Ctrl+B, axPass: Copy user name.
 - Ctrl+B, axTemplate: Open the browser.
-- Ctrl+D, axFile: Add to or remove from Favorites.
 - Ctrl+D, axJSON: Next value.
 - Ctrl+D, axHelp: Put a picture file into the conversation.
 - Ctrl+D, axTask: Review due items.
