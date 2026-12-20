@@ -112,6 +112,66 @@ public abstract partial class AxKitForm
         Announce(MenuText.CheckSaid("Entry sounds", on), true);
     }
 
+    /// <summary>
+    /// Options, Text, Sound on opening a window (AX-7.11a, TH-6.8): the same kind of item as Entry sounds, beside it,
+    /// the theme file's <c>display.windowSound</c>.
+    /// </summary>
+    private ToolStripMenuItem CreateWindowSoundItem(ToolStripMenuItem textMenu)
+    {
+        var item = CommandPalette.Marked(new ToolStripMenuItem("Sound on &opening a window", null, (_, _) => ToggleWindowSound()) { Checked = _theme?.WindowSound ?? true }, CommandMark.Change);
+        CommandPalette.RefreshedOnOpening(textMenu, () => item.Checked = _theme?.WindowSound ?? true);
+        return item;
+    }
+
+    private void ToggleWindowSound()
+    {
+        var on = !(_theme?.WindowSound ?? true);
+        if (Theme.SetWindowSound(AppPaths.ThemeFile, on) is { } problem)
+        {
+            Failed("Theme file", "The theme file could not be changed: " + problem);
+            return;
+        }
+
+        LoadTheme();
+        Announce(MenuText.CheckSaid("Sound on opening a window", on), true);
+    }
+
+    /// <summary>
+    /// The type of this window, which the sound of its opening says (AX-7.11a; docs/axKit/components.json): the type
+    /// of the shared window it is made on, null for a window on none of them.
+    /// </summary>
+    private WindowType? OpeningType => this switch
+    {
+        HotkeyForm => WindowType.Hotkey,
+        ConversationForm => WindowType.Conversation,
+        TextEditorForm => WindowType.Editor,
+        ItemForm => WindowType.Navigator,
+        _ => null,
+    };
+
+    /// <summary>
+    /// The sound of this window opening (AX-7.11a), with its app's own figure (<see cref="AppName"/> and the window's
+    /// type choose it), when it comes up from out of sight after its start: a hotkey, a
+    /// second start's hand-over (<paramref name="throughMute"/>: a window put away is brought up by one). Not while
+    /// Sound on opening a window is off, as the theme file says now: a window kept out of sight may have read it long
+    /// ago, so a file changed since is asked again, and nothing else of it is taken here (the activation reads and
+    /// paints it, TH-3.2).
+    /// </summary>
+    internal void SoundOnOpening(bool throughMute = false)
+    {
+        if (EventDoor.Muted && !throughMute)
+        {
+            return;
+        }
+
+        var path = AppPaths.ThemeFile;
+        var on = ThemeStamp(path) == _themeStamp ? _theme?.WindowSound ?? true : Theme.WindowSoundOn(path);
+        if (on)
+        {
+            EventDoor.WindowOpened(AppName, OpeningType, throughMute);
+        }
+    }
+
     /// <summary>The entry a component asked for in this turn of the window's thread, played once the turn is over; the last asked wins.</summary>
     private EventKind? _entryPending;
 

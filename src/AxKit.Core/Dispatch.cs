@@ -1,4 +1,5 @@
 using System.Text.Json;
+using AxKit.Core.Events;
 
 namespace AxKit.Core;
 
@@ -37,6 +38,22 @@ public sealed record App(string Name, string Verb, string Project, AppGroup Grou
     public IReadOnlyList<string> OpenWith { get; init; } = [];
 
     public string TypeName { get; init; } = "";
+
+    /// <summary>
+    /// The type of the app's window (docs/axKit/framework.md; its <c>type</c> in docs/axKit/components.json, which
+    /// <c>ComponentsTests</c> holds this to), for the sound of a window opening (docs/axKit/SPEC.md AX-7.11a): a start
+    /// plays it before the window is made, and so takes the type from here. The navigator unless said, the type
+    /// tools/new-app.ps1 gives a new app; axTemplate's is its browser's (its launcher, a start of its own, is a hotkey
+    /// window, <see cref="WindowOpening"/>).
+    /// </summary>
+    public WindowType? Window { get; init; } = WindowType.Navigator;
+
+    /// <summary>
+    /// Whether the app keeps one window and a start with a path hands the path to it and ends (axMedia, axPreview;
+    /// docs/axKit/SPEC.md AX-7.2): such a start opens no window of its own, and the window that takes the path plays the
+    /// sound of a window opening as it comes to the front (<see cref="WindowOpening.AtStart"/>).
+    /// </summary>
+    public bool KeepsOneWindow { get; init; }
 
     /// <summary>
     /// Whether the app runs in the background from sign-in (axStart, axClip; docs/axStart/SPEC.md AS-1.3): the
@@ -304,91 +321,91 @@ public static class Dispatch
         new("axStart", AxStart, "AxStart", AppGroup.GettingAround, Opens.Nothing)
         {
             Data = new(DataClass.Personal, "the apps, the user's own app keys and the windows closed lately, with the paths they held"),
-            Description = "axStart, a program launcher behind a hotkey", Icon = new("As", 150, 90, 20), AtSignIn = true, StoreEntry = true,
+            Description = "axStart, a program launcher behind a hotkey", Icon = new("As", 150, 90, 20), AtSignIn = true, StoreEntry = true, Window = WindowType.Hotkey,
         },
         new("axFile", AxFile, "AxFile", AppGroup.GettingAround, Opens.FilesAndFolders, ShowIn: true)
         {
             Data = new(DataClass.Personal, "the names of files and folders, which axKit Tools are there to read"),
-            Description = "axFile, a file manager for one folder", Icon = new("Af", 90, 50, 130), StoreEntry = true,
+            Description = "axFile, a file manager for one folder", Icon = new("Af", 90, 50, 130), StoreEntry = true, Window = WindowType.Navigator,
         },
         new("axClip", AxClip, "AxClip", AppGroup.GettingAround, Opens.Nothing)
         {
             Data = new(DataClass.Secret, "the clipboard's history, which can hold a password, in memory alone"),
-            Description = "axClip, a clipboard history behind a hotkey", Icon = new("Ab", 160, 50, 50), AtSignIn = true, StoreEntry = true,
+            Description = "axClip, a clipboard history behind a hotkey", Icon = new("Ab", 160, 50, 50), AtSignIn = true, StoreEntry = true, Window = WindowType.Hotkey,
             Holds = "This window holds the clipboard's history.",
         },
         new("axTemplate", AxTemplate, "AxTemplate", AppGroup.GettingAround, Opens.Nothing)
         {
             Data = new(DataClass.UserContent, "the templates the user wrote to paste"),
-            Description = "axTemplate, your templates, put in anywhere", Icon = new("Ae", 80, 80, 120), InBackground = true,
+            Description = "axTemplate, your templates, put in anywhere", Icon = new("Ae", 80, 80, 120), InBackground = true, Window = WindowType.Navigator,
         },
         new("axDown", AxDown, "AxDown", AppGroup.Documents, Opens.Files)
         {
             Data = new(DataClass.Personal, "a document the user opened in it"),
-            Description = "axDown, a plain editor for Markdown and text files", Icon = new("Ad", 31, 110, 70), StoreEntry = true,
+            Description = "axDown, a plain editor for Markdown and text files", Icon = new("Ad", 31, 110, 70), StoreEntry = true, Window = WindowType.Editor,
             OpenWith = [.. MarkdownOutline.Extensions, ".txt"], TypeName = "Text document (axDown)",
         },
         new("axJSON", AxJSON, "AxJSON", AppGroup.Documents, Opens.Files)
         {
             Data = new(DataClass.Personal, "a document the user opened in it"),
-            Description = "axJSON, an editor for JSON files", Icon = new("Aj", 120, 70, 20),
+            Description = "axJSON, an editor for JSON files", Icon = new("Aj", 120, 70, 20), Window = WindowType.Editor,
             Types = [".json"], OpenWith = [".json"], TypeName = "JSON document (axJSON)",
         },
         new("axPreview", AxPreview, "AxPreview", AppGroup.Documents, Opens.Files)
         {
             Data = new(DataClass.Personal, "a document the user opened in it"),
-            Description = "axPreview, a read-only viewer for text files", Icon = new("Ap", 70, 70, 140),
+            Description = "axPreview, a read-only viewer for text files", Icon = new("Ap", 70, 70, 140), Window = WindowType.Editor, KeepsOneWindow = true,
             OpenWith = ["*"], TypeName = "File (axPreview)",
         },
         new("axMedia", AxMedia, "AxMedia", AppGroup.Documents, Opens.FilesAndFolders)
         {
             Data = new(DataClass.Personal, "the media files of a folder and the player"),
-            Description = "axMedia, a player for sound and video files", Icon = new("Am", 20, 100, 110), Explorer = Opens.Files,
+            Description = "axMedia, a player for sound and video files", Icon = new("Am", 20, 100, 110), Explorer = Opens.Files, Window = WindowType.Navigator, KeepsOneWindow = true,
             Types = [.. MediaFiles.SoundExtensions, .. MediaFiles.VideoExtensions], OpenWith = [.. MediaFiles.SoundExtensions, .. MediaFiles.VideoExtensions],
             TypeName = "Media file (axMedia)",
         },
         new("axTask", AxTask, "AxTask", AppGroup.Tools, Opens.Folders)
         {
             Data = new(DataClass.UserContent, "the user's task lists, which axKit Tools read and add to on purpose (MC-8); a passphrase field is secret by its control"),
-            Description = "axTask, tasks and lists", Icon = new("Ak", 30, 120, 80), StoreEntry = true,
+            Description = "axTask, tasks and lists", Icon = new("Ak", 30, 120, 80), StoreEntry = true, Window = WindowType.Navigator,
         },
         new("axCalc", AxCalc, "AxCalc", AppGroup.Tools, Opens.Nothing)
         {
             Data = new(DataClass.NothingPersonal, "sums"),
-            Description = "axCalc, a calculator with a history", Icon = new("Ac", 90, 100, 30),
+            Description = "axCalc, a calculator with a history", Icon = new("Ac", 90, 100, 30), Window = WindowType.Conversation,
         },
         new("axProcess", AxProcess, "AxProcess", AppGroup.Tools, Opens.Nothing)
         {
             Data = new(DataClass.NothingPersonal, "the running processes, the services and the startup programs, as Windows tells any program"),
-            Description = "axProcess, the processes, services and startup programs", Icon = new("Ar", 120, 40, 90),
+            Description = "axProcess, the processes, services and startup programs", Icon = new("Ar", 120, 40, 90), Window = WindowType.Navigator,
         },
         new("axAutomate", AxAutomate, "AxAutomate", AppGroup.Tools, Opens.Folders)
         {
             Data = new(DataClass.UserContent, "the workflows and their runs"),
-            Description = "axAutomate, workflows that drive the windows of axKit", Icon = new("Aa", 80, 80, 120),
+            Description = "axAutomate, workflows that drive the windows of axKit", Icon = new("Aa", 80, 80, 120), Window = WindowType.Navigator,
         },
         new("axTerminal", AxTerminal, "AxTerminal", AppGroup.Programs, Opens.Folders, ShowIn: true)
         {
             Data = new(DataClass.Personal, "a shell's commands and output, which hold whatever a command prints"),
-            AccessLayerFor = "your shell", Description = "axTerminal, access layer for your shell: PowerShell, Command Prompt or Git Bash as a transcript", Icon = new("At", 40, 40, 40), StoreEntry = true,
+            AccessLayerFor = "your shell", Description = "axTerminal, access layer for your shell: PowerShell, Command Prompt or Git Bash as a transcript", Icon = new("At", 40, 40, 40), StoreEntry = true, Window = WindowType.Conversation,
         },
         new("axPass", AxPass, "AxPass", AppGroup.Programs, Opens.Files)
         {
             Data = new(DataClass.Secret, "a KeePass database's entries, while the master password the user typed holds it open"),
-            AccessLayerFor = "KeePassXC", Description = "axPass, access layer for KeePassXC: a KeePass password database", Icon = new("Aw", 20, 40, 100),
+            AccessLayerFor = "KeePassXC", Description = "axPass, access layer for KeePassXC: a KeePass password database", Icon = new("Aw", 20, 40, 100), Window = WindowType.Navigator,
             Types = [".kdbx"], OpenWith = [".kdbx"], TypeName = "KeePass database (axPass)",
             Holds = "This window holds passwords.",
         },
         new("axChatCloud", AxChatCloud, "AxChatCloud", AppGroup.Ai, Opens.Folders, ShowIn: true)
         {
             Data = new(DataClass.Personal, "Claude Code's conversation, which Claude Code sends to Anthropic itself"),
-            AccessLayerFor = "Claude Code", Description = "axChatCloud, access layer for Claude Code: its conversation as plain text", Icon = new("Ax", 31, 78, 121), StoreEntry = true,
+            AccessLayerFor = "Claude Code", Description = "axChatCloud, access layer for Claude Code: its conversation as plain text", Icon = new("Ax", 31, 78, 121), StoreEntry = true, Window = WindowType.Conversation,
             ConsentName = Consent.ChatCloudApp,
         },
         new("axChatLocal", AxChatLocal, "AxChatLocal", AppGroup.Ai, Opens.Nothing)
         {
             Data = new(DataClass.Secret, "a private conversation with a language model on this computer or the local network, and a server's key"),
-            Description = "axChatLocal, access layer for language model servers: a conversation with a language model on this computer or your local network, heard as it is written", AccessLayerFor = "language model servers", Icon = new("Ai", 40, 100, 90),
+            Description = "axChatLocal, access layer for language model servers: a conversation with a language model on this computer or your local network, heard as it is written", AccessLayerFor = "language model servers", Icon = new("Ai", 40, 100, 90), Window = WindowType.Conversation,
             Holds = "This window holds a private conversation with a language model on this computer or your local network.",
             NoAiHelp = "AI help is not offered in axChatLocal: what this window holds stays on this computer",
             Report = "Nothing of the conversation is in this report: axChatLocal adds its commands and the titles of its notices alone.",
@@ -396,12 +413,12 @@ public static class Dispatch
         new("axHelp", AxHelp, "AxHelp", AppGroup.Utilities, Opens.Nothing)
         {
             Data = new(DataClass.Personal, "a conversation with Claude in axChatCloud's window, and a screenshot the user took into it"),
-            Description = "axHelp, access layer for Claude Code: your conversation with Claude and a screenshot into it, from anywhere, behind two hotkeys", AccessLayerFor = "Claude Code", Icon = new("Ah", 60, 90, 150), AtSignIn = true, StoreEntry = true,
+            Description = "axHelp, access layer for Claude Code: your conversation with Claude and a screenshot into it, from anywhere, behind two hotkeys", AccessLayerFor = "Claude Code", Icon = new("Ah", 60, 90, 150), AtSignIn = true, StoreEntry = true, Window = WindowType.Hotkey,
         },
         new("axMCP", AxMCP, "AxMCP", AppGroup.Utilities, Opens.Folders)
         {
             Data = new(DataClass.Personal, "the MCP servers the user added and what their tools answer"),
-            Description = "axMCP, access layer for MCP servers: the tools, resources and prompts of any MCP server on this computer, started and run by hand", AccessLayerFor = "MCP servers", Icon = new("Mc", 70, 60, 110),
+            Description = "axMCP, access layer for MCP servers: the tools, resources and prompts of any MCP server on this computer, started and run by hand", AccessLayerFor = "MCP servers", Icon = new("Mc", 70, 60, 110), Window = WindowType.Navigator,
         },
     ];
 

@@ -105,26 +105,9 @@ public static class Program
             throw new FormatException("A candidate needs a call.");
         }
 
-        if (parts.Length == 1)
-        {
-            return MakeOne(parts[0]);
-        }
-
-        // One wav of the makers' one format: the first part's header, every part's samples, the two lengths set anew.
-        var made = parts.Select(MakeOne).ToArray();
-        var samples = made.Sum(wav => wav.Length - WaveTone.HeaderLength);
-        var joined = new byte[WaveTone.HeaderLength + samples];
-        Array.Copy(made[0], joined, WaveTone.HeaderLength);
-        var at = WaveTone.HeaderLength;
-        foreach (var wav in made)
-        {
-            Array.Copy(wav, WaveTone.HeaderLength, joined, at, wav.Length - WaveTone.HeaderLength);
-            at += wav.Length - WaveTone.HeaderLength;
-        }
-
-        BitConverter.TryWriteBytes(joined.AsSpan(4, 4), joined.Length - 8);
-        BitConverter.TryWriteBytes(joined.AsSpan(WaveTone.HeaderLength - 4, 4), samples);
-        return joined;
+        // One wav of the makers' one format, joined as the bundle joins a composed sound (WaveTone.Joined), so that what
+        // is heard here and what is built from the picked line are the same samples.
+        return parts.Length == 1 ? MakeOne(parts[0]) : WaveTone.Joined([.. parts.Select(MakeOne)]);
     }
 
     /// <summary>One maker's sound: the maker's name, then its numbers in the maker's own order, the parts of a pair or a group joined by colons.</summary>

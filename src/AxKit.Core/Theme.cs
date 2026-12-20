@@ -37,7 +37,7 @@ public sealed class Theme
 
     private readonly Dictionary<string, ThemeColor> _colors;
 
-    private Theme(bool enabled, string name, bool wordWrap, bool sayNewLine, bool headingSound, bool openingSounds, Dictionary<string, ThemeColor> colors, IReadOnlyList<string> notUnderstood)
+    private Theme(bool enabled, string name, bool wordWrap, bool sayNewLine, bool headingSound, bool openingSounds, bool windowSound, Dictionary<string, ThemeColor> colors, IReadOnlyList<string> notUnderstood)
     {
         Enabled = enabled;
         Name = name;
@@ -45,6 +45,7 @@ public sealed class Theme
         SayNewLine = sayNewLine;
         HeadingSound = headingSound;
         OpeningSounds = openingSounds;
+        WindowSound = windowSound;
         _colors = colors;
         NotUnderstood = notUnderstood;
     }
@@ -63,6 +64,15 @@ public sealed class Theme
 
     /// <summary>TH-6.7: whether a form, a list to choose from, a field or a text that opens in the window plays the sound of its kind first (AX-7.11), <c>display.openingSounds</c>; on when the file or the key is missing.</summary>
     public bool OpeningSounds { get; }
+
+    /// <summary>TH-6.8: whether a window plays the sound of a window opening as it starts to open (AX-7.11a), <c>display.windowSound</c>; on when the file or the key is missing.</summary>
+    public bool WindowSound { get; }
+
+    /// <summary>
+    /// TH-6.8 read at a window's start, before any window exists: whether the theme file in <paramref name="path"/>
+    /// leaves the sound of a window opening on. On when there is no file, or it is not a theme.
+    /// </summary>
+    public static bool WindowSoundOn(string path) => Load(path, out _)?.WindowSound ?? true;
 
     public string Name { get; }
 
@@ -155,7 +165,8 @@ public sealed class Theme
         var sayNewLine = DisplayFlag(display, "sayNewLine", notUnderstood);
         var headingSound = DisplayFlag(display, "headingSound", notUnderstood);
         var openingSounds = DisplayFlag(display, "openingSounds", notUnderstood);
-        return new Theme(enabled, TextOf(root["name"]) ?? string.Empty, wordWrap, sayNewLine, headingSound, openingSounds, colors, notUnderstood);
+        var windowSound = DisplayFlag(display, "windowSound", notUnderstood);
+        return new Theme(enabled, TextOf(root["name"]) ?? string.Empty, wordWrap, sayNewLine, headingSound, openingSounds, windowSound, colors, notUnderstood);
     }
 
     /// <summary>One switch of the display settings: on when the object or the key is missing; on and counted when the value is not true or false.</summary>
@@ -190,7 +201,7 @@ public sealed class Theme
             ["enabled"] = true,
             ["name"] = "My theme",
             ["colors"] = colors,
-            ["display"] = new JsonObject { ["wordWrap"] = true, ["sayNewLine"] = true, ["headingSound"] = true, ["openingSounds"] = true },
+            ["display"] = new JsonObject { ["wordWrap"] = true, ["sayNewLine"] = true, ["headingSound"] = true, ["openingSounds"] = true, ["windowSound"] = true },
         };
         return ToText(root);
     }
@@ -212,6 +223,9 @@ public sealed class Theme
 
     /// <summary>Writes <c>display.openingSounds</c> (TH-6.7) the same way.</summary>
     public static string? SetOpeningSounds(string path, bool openingSounds) => SetDisplay(path, "openingSounds", openingSounds);
+
+    /// <summary>Writes <c>display.windowSound</c> (TH-6.8) the same way.</summary>
+    public static string? SetWindowSound(string path, bool windowSound) => SetDisplay(path, "windowSound", windowSound);
 
     private static string? SetDisplay(string path, string key, bool on) => Write(path, root =>
     {

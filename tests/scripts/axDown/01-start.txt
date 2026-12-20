@@ -9,6 +9,8 @@ file plain.txt Plain text file, line 1.\nLine 2 of the plain text file.\nLine 3:
 # Goal: Open axDown with an empty document
 # 1.1, the window part: no file gives an empty Untitled document, named so in the title and the editor.
 start down
+# Bundle AX-7.11a: the sound of the window opening, the mark and axDown's own figure, played before the window is made.
+expect said ♪ WindowOpened Editor axDown
 # The window's command list: every key of its own in the F1 text, none shadowed (docs/axKit/app-kit.md AK-2.4).
 check commands
 expect state "title":"Untitled, axDown"

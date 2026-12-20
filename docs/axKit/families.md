@@ -2,7 +2,7 @@
 
 Written by `tools/families.ps1` from `docs/axKit/families.json`; never by hand. One data structure for the four families of axKit and the links between them, asked by the maintainer on 2026-11-16 so that he and the assistant name the same things by the same short names. It describes what the code does today, read from the code that day; it changes no behaviour. Since 2026-11-17 the kinds of event and the sounds are in code too (AxKit.Core/Events: EventKind, EventSound and the table EventPresenter), held to this file both ways by EventKindTests, and every sound is played by raising its kind at the door (AxKit.Forms/EventDoor; docs/axKit/events.md, section 10). Each of the four lists has the same shape, a family with its members. The keys stay in docs/axKit/key-families.json and the commands in docs/axKit/window-commands.json; this file names them and does not copy them. Where the same kind of event sounds one way in one place and another way elsewhere, the event's note says so: those are the open choices, and a sound is added or changed only when the maintainer has chosen it by ear.
 
-Status: proposed. In numbers: 61 kinds of event, 35 with a sound, 26 without; 30 sounds; 11 families of functions; 13 kinds of start.
+Status: proposed. In numbers: 61 kinds of event, 36 with a sound, 25 without; 36 sounds; 11 families of functions; 13 kinds of start.
 
 ## How to read it
 
@@ -57,7 +57,7 @@ Only in a test run, on a desktop of its own, never in your windows.
 
 ## 2. The functions
 
-A function is a command of a window (`docs/axKit/command-language.md`): 2186 in the inventory, of which 345 are a key with no menu item. The menu a command is in is its family; its mark says how far it reaches.
+A function is a command of a window (`docs/axKit/command-language.md`): 2204 in the inventory, of which 345 are a key with no menu item. The menu a command is in is its family; its mark says how far it reaches.
 
 ### The marks, and the events a command of each mark ends in
 
@@ -83,7 +83,7 @@ A function is a command of a window (`docs/axKit/command-language.md`): 2186 in 
 - `program`, the Claude Code menu: In a window over an outside program, what it has only because of that program, under the program's name: in axChatCloud, Claude Code's restart, permission mode, effort and background work, the folder's trust, and their settings.
   - 23 commands in 1 app: read 1, change 18, act 4.
 - `options`, the Options menu: Settings, each said with its new state: text, speech, sounds, announcements, what happens when something is done.
-  - 403 commands in 18 apps: read 1, open 82, change 292, act 28.
+  - 421 commands in 18 apps: read 1, open 82, change 310, act 28.
 - `window`, the Window menu: The other windows of axKit: a new window of any app, close all windows, say the status.
   - 36 commands in 18 apps: read 18, act 18.
 - `axkit`, the axKit menu: The services of the whole bundle: axKit Tools and what they may do, Claude for AI help, the theme.
@@ -447,12 +447,12 @@ Work that runs while you do something else, and what is done on your behalf with
 
 A window opening, coming back, or changing how its keys work.
 
-- `window-opened`: A window opened or came to the front for the first time.
+- `window-opened`: A window opened, or a hotkey or a second start brought it up from out of sight. Heard as early as the opening is known: a start plays it before its window is made, a hotkey or a hand-over before anything else of the showing. A start that shows nothing (at sign-in, hidden, or handing its file to the window already open) plays nothing; a window that only gets the focus back plays nothing.
   - Started by: `key`, `menu`, `hotkey`, `ai-tool`, `other-window`.
-  - Heard: no sound.
+  - Heard: sound `WindowMark` or `EditorVoice` or `ConversationVoice` or `NavigatorVoice` or `HotkeyVoice` or `AppFigure`.
   - Said: NVDA reads the title and the focus; what the window had to say before it was in front follows as one sentence.
   - In: Every window.
-  - Note: No sound today.
+  - Note: One sound of parts, chosen by the window's app and type (EventDoor.WindowOpened with both; AX-7.11a): the mark, 40 ms of silence, then the app's own figure, which is the voice of its type with the app's own notes; the voice of the type alone for a window whose app has no figure; the mark alone for a window of none of the types. Every app's window has its figure today (AxKit.Core/Audio/WindowSounds.Figures). Off with Options, Text, Sound on opening a window.
 - `brought-up`: A hotkey brought axChatCloud's window back while the message field still held unsent text.
   - Started by: `hotkey`, `other-window`.
   - Heard: sound `Recall`.
@@ -490,7 +490,7 @@ Very short, right after your key and over before NVDA speaks. Each says how the 
   - Chosen: Asked 2026-10-22; made louder and given its upper note on 2026-10-23 after it was lost under speech. Not chosen from candidates.
   - Switch: None: it always plays.
   - The sound of: `nothing-found`, `edge`, `no-command`, `refused`.
-  - Played from 30 files: AxCalc/CalcForm.cs, AxChatLocal/ChatForm.Server.cs, AxFile/FileForm.Browse.cs, AxFile/FileForm.Completion.cs, AxKit.Forms/AnswerKeys.cs, AxKit.Forms/AxKitForm.cs, AxKit.Forms/AxKitForm.Modes.cs, AxKit.Forms/AxKitForm.Notices.cs, AxKit.Forms/AxKitList.cs, AxKit.Forms/AxKitTextBox.cs, AxKit.Forms/EditKeys.cs, AxKit.Forms/FormControls.cs, AxKit.Forms/HotkeyForm.cs, AxKit.Forms/ItemForm.cs, AxKit.Forms/ItemForm.Fields.cs, AxKit.Forms/ItemForm.Order.cs, AxKit.Forms/ListSelection.cs, AxKit.Forms/OverlayPanel.cs, AxKit.Forms/TextEditorForm.cs, AxKit.Forms/TextEditorForm.Viewer.cs, AxKit.Forms/TranscriptView.cs, AxPass/PassForm.Commands.cs, AxPass/PassForm.cs, AxTask/TaskForm.Actions.cs, AxTask/TaskForm.Commands.cs, AxTask/TaskForm.cs, AxTask/TaskForm.Due.cs, AxTask/TaskForm.Projects.cs, AxTemplate/LauncherForm.cs, AxTerminal/TerminalForm.Input.cs.
+  - Played from 29 files: AxCalc/CalcForm.cs, AxChatLocal/ChatForm.Server.cs, AxFile/FileForm.Browse.cs, AxFile/FileForm.Completion.cs, AxKit.Forms/AnswerKeys.cs, AxKit.Forms/AxKitForm.cs, AxKit.Forms/AxKitForm.Modes.cs, AxKit.Forms/AxKitForm.Notices.cs, AxKit.Forms/AxKitList.cs, AxKit.Forms/AxKitTextBox.cs, AxKit.Forms/EditKeys.cs, AxKit.Forms/FormControls.cs, AxKit.Forms/ItemForm.cs, AxKit.Forms/ItemForm.Fields.cs, AxKit.Forms/ItemForm.Order.cs, AxKit.Forms/ListSelection.cs, AxKit.Forms/OverlayPanel.cs, AxKit.Forms/TextEditorForm.cs, AxKit.Forms/TextEditorForm.Viewer.cs, AxKit.Forms/TranscriptView.cs, AxPass/PassForm.Commands.cs, AxPass/PassForm.cs, AxTask/TaskForm.Actions.cs, AxTask/TaskForm.Commands.cs, AxTask/TaskForm.cs, AxTask/TaskForm.Due.cs, AxTask/TaskForm.Projects.cs, AxTemplate/LauncherForm.cs, AxTerminal/TerminalForm.Input.cs.
 - `Heading`: G4 leaping an octave to G5, 85 ms.
   - Chosen: Asked 2026-11-11. Not chosen from candidates.
   - Switch: Options, Text, Sound on headings, in every window.
@@ -657,12 +657,42 @@ Not a signal of a moment: sound that tells you something is still going on, soft
   - The sound of: `background-running`.
   - Played from 1 file: AxChatCloud/MainForm.Background.cs.
 
+### Windows: a window opens
+
+The same quick rising mark for every window, then, after a breath, the app's own figure: the voice of its kind of window, sung with the app's own notes, so that the kind tells you what to expect and the notes whose window it is. It comes before the window, so you know to wait for it.
+
+- `WindowMark`: Five notes running up a chord, C5, E5, G5, C6, E6, 25 ms each, 125 ms; then 40 ms of silence before the voice.
+  - Chosen: By ear, 2026-12-20, from candidates played with their spoken names.
+  - Switch: Options, Text, Sound on opening a window, in every window.
+  - The sound of: `window-opened`.
+  - Played from 2 files: AxKit.Forms/AppHost.cs, AxKit.Forms/AxKitForm.Theme.cs.
+- `EditorVoice`: One held note, E5, 140 ms, after the mark.
+  - Chosen: By ear, 2026-12-20, from candidates played with their spoken names.
+  - Switch: Options, Text, Sound on opening a window, in every window.
+  - The sound of: `window-opened`.
+- `ConversationVoice`: Two tiny mouth pops, the first falling from 700 towards 300 Hz, the second from 520 towards 240 Hz, 30 ms each with 60 ms between, after the mark.
+  - Chosen: By ear, 2026-12-20, from candidates played with their spoken names.
+  - Switch: Options, Text, Sound on opening a window, in every window.
+  - The sound of: `window-opened`.
+- `NavigatorVoice`: Three struck notes going down, A5, F5, D5, 50 ms each, after the mark.
+  - Chosen: By ear, 2026-12-20, from candidates played with their spoken names.
+  - Switch: Options, Text, Sound on opening a window, in every window.
+  - The sound of: `window-opened`.
+- `HotkeyVoice`: Two wooden knocks, each 70 ms falling from 420 towards 260 Hz, nothing between, after the mark.
+  - Chosen: By ear, 2026-12-20, from candidates played with their spoken names.
+  - Switch: Options, Text, Sound on opening a window, in every window.
+  - The sound of: `window-opened`.
+- `AppFigure`: After the mark and 40 ms of silence, the voice of the window's kind with the app's own notes, in place of the voice. Item window, three strikes of 50 ms: axFile A5 F5 D5; axTask D5 F5 A5; axPass A5 D5 A5; axMCP D5 A5 D5; axAutomate A5 A5 D5; axMedia D5 D5 A5; axProcess F5 F5 F5; axTemplate's browser A5 F5 A5. Text editor: axDown E5 held 140 ms; axJSON E5 then G5, 70 ms each; axPreview E5 then C5, 70 ms each. Conversation window, two pops 60 ms apart, high falling from 700 Hz and low from 520 Hz: axChatCloud high, low; axChatLocal low, high; axTerminal high, high; axCalc low, low. Hotkey window, knocks with nothing between, middle from 420 Hz, high from 560 Hz, low from 320 Hz: axStart middle, middle; axClip high, low; axHelp low, high; axTemplate's launcher middle, middle, middle.
+  - Chosen: By ear, 2026-12-20, from candidates played with their spoken names.
+  - Switch: Options, Text, Sound on opening a window, in every window.
+  - The sound of: `window-opened`.
+
 ## 5. The keys, and what you can hear after one
 
 Each family of keys (`docs/axKit/key-groups.md`) with the kinds of event its keys end in, and so the sounds that can follow a key of that family.
 
 - `system-wide`, Ctrl+Shift+Space and Ctrl+Shift+punctuation: bring up axKit from anywhere in Windows.
-  - `window-opened`: no sound.
+  - `window-opened`: sound `WindowMark` or `EditorVoice` or `ConversationVoice` or `NavigatorVoice` or `HotkeyVoice` or `AppFigure`.
   - `brought-up`: sound `Recall`.
 - `ctrl-punct`, Ctrl+punctuation: the in-window partner of the same key with Ctrl+Shift.
   - `opened`: no sound.
@@ -834,5 +864,4 @@ Every kind of event that has words or a change on the screen and no sound of its
   - `upkeep`: axKit did something small for you without a word: a list refilled, the theme repainted, a copied password cleared from the clipboard after 30 seconds, an entry's details read.
 
 - The window itself:
-  - `window-opened`: A window opened or came to the front for the first time.
   - `start-note`: The window had something to tell at its start: a remembered folder on the network was not opened, no project folder is chosen.

@@ -122,6 +122,12 @@ public sealed partial class EventDoorTests
                     }
 
                     var sounds = EventPresenter.SoundsOf(kind);
+                    if (EventPresenter.IsComposed(kind))
+                    {
+                        offenders.Add($"{relative}:{i + 1}: {kind} is one sound of parts chosen by the window's type and has its own call, EventDoor.{kind}(type), never a raise: {code[i].Trim()}");
+                        continue;
+                    }
+
                     if (!arguments.Groups[2].Success)
                     {
                         if (sounds.Count != 1)
@@ -152,15 +158,37 @@ public sealed partial class EventDoorTests
         var cases = DoorCase().Matches(door).Select(match => (Sound: match.Groups[1].Value, Method: match.Groups[2].Value)).ToList();
         Assert.All(cases, pair => Assert.Equal(pair.Sound, pair.Method));
 
-        // Every sound but the two that last, each once.
+        // Every sound but the two that last and the parts of a window's opening, each once.
         var lasting = new[] { nameof(EventSound.Music), nameof(EventSound.BackgroundChord) };
+        var parts = EventPresenter.SoundsOf(EventKind.WindowOpened).Select(part => part.ToString());
         Assert.Equal(
-            Enum.GetNames<EventSound>().Except(lasting).Order(StringComparer.Ordinal),
+            Enum.GetNames<EventSound>().Except(lasting).Except(parts).Order(StringComparer.Ordinal),
             cases.Select(pair => pair.Sound).Order(StringComparer.Ordinal));
 
         // And Sounds has a method of that name for each, which takes nothing.
         var sounds = File.ReadAllText(Path.Combine(root, SoundsFile));
         Assert.All(cases, pair => Assert.Contains($"static void {pair.Method}() =>", sounds, StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// AX-7.11a: a window's opening is one sound of parts, played by the door's own call with the window's app and type,
+    /// and made from the table's parts for that type (<see cref="EventPresenter.PartsOf"/>), the app's own figure in
+    /// place of the type's voice where its app has one, and the samples of <see cref="AxKit.Core.Audio.WindowSounds"/>;
+    /// never raised by its name, which the test above holds.
+    /// </summary>
+    [Fact]
+    public void A_window_opening_is_played_by_its_own_call_from_the_parts_of_its_type()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var door = File.ReadAllText(Path.Combine(root, Door));
+        Assert.Contains("public static void WindowOpened(string? app, WindowType? type, bool throughMute = false)", door, StringComparison.Ordinal);
+        Assert.Contains("Note(EventKind.WindowOpened);", door, StringComparison.Ordinal);
+        var sounds = File.ReadAllText(Path.Combine(root, SoundsFile));
+        Assert.Contains("WindowSounds.FigureOf(app, type)", sounds, StringComparison.Ordinal);
+        Assert.Contains("EventPresenter.PartsOf(type, figure is not null)", sounds, StringComparison.Ordinal);
+        Assert.Contains("WindowSounds.Make(part)", sounds, StringComparison.Ordinal);
+        Assert.Contains("WindowSounds.FileName(part)", sounds, StringComparison.Ordinal);
+        Assert.Contains("Own(figure.FileName, joined)", sounds, StringComparison.Ordinal);
     }
 
     /// <summary>

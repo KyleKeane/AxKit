@@ -98,6 +98,37 @@ public sealed class ThemeTests
         Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
     }
 
+    /// <summary>
+    /// TH-6.8, AX-7.11a: Sound on opening a window, on without a file or a key, written beside the other display
+    /// settings, and read at a start before any window by <see cref="Theme.WindowSoundOn"/>: on without a file and for a
+    /// file that is not a theme.
+    /// </summary>
+    [Fact]
+    public void Sound_on_opening_a_window_is_on_by_default_and_written_beside_what_is_there()
+    {
+        Assert.True(Theme.Read("""{ "format": "axkit-theme 1" }""", out _)!.WindowSound);
+        Assert.Contains("\"windowSound\": true", Theme.Template());
+        var odd = Theme.Read("""{ "format": "axkit-theme 1", "display": { "windowSound": "no" } }""", out _);
+        Assert.True(odd!.WindowSound);
+        Assert.Equal(["display.windowSound"], odd.NotUnderstood);
+
+        var folder = Path.Combine(Path.GetTempPath(), "axkit-tests", Guid.NewGuid().ToString("N"));
+        var path = Path.Combine(folder, "theme.json");
+        Assert.True(Theme.WindowSoundOn(path));
+        Assert.Null(Theme.SetOpeningSounds(path, false));
+        Assert.Null(Theme.SetWindowSound(path, false));
+        var both = Theme.Load(path, out _)!;
+        Assert.False(both.WindowSound);
+        Assert.False(both.OpeningSounds);
+        Assert.False(Theme.WindowSoundOn(path));
+        Assert.Null(Theme.SetWindowSound(path, true));
+        Assert.True(Theme.WindowSoundOn(path));
+        Assert.False(Theme.Load(path, out _)!.OpeningSounds);
+        File.WriteAllText(path, "not a theme");
+        Assert.True(Theme.WindowSoundOn(path));
+        Directory.Delete(folder, recursive: true);
+    }
+
     /// <summary>TH-6.6, AX-7.9: Sound on headings, on without a file or a key, written beside the other display settings.</summary>
     [Fact]
     public void Sound_on_headings_is_on_by_default_and_written_beside_what_is_there()

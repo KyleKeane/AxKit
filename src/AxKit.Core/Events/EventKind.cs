@@ -196,7 +196,7 @@ public enum EventKind
 
     // ---- The window itself ----
 
-    /// <summary>A window opened or came to the front for the first time.</summary>
+    /// <summary>A window opened, or a hotkey or another start brought one up from out of sight; it carries the window's type (<see cref="WindowType"/>).</summary>
     WindowOpened,
 
     /// <summary>A hotkey brought the window back while its field still held unsent text.</summary>
@@ -253,4 +253,20 @@ public enum EventSound
 
     /// <summary>A chord of the recurring sound of background work, by chord and number of things.</summary>
     BackgroundChord,
+
+    /// <summary>
+    /// The parts of the one sound of a window opening (<see cref="EventKind.WindowOpened"/>), chosen by ear on
+    /// 2026-12-20: the mark, the same for every window, then the app's own figure, or the voice of the window's type
+    /// for a window whose app has none. Never played alone: the door plays them joined (<c>EventDoor.WindowOpened</c>),
+    /// as <see cref="EventPresenter.PartsOf"/> gives them for a type, and the samples are
+    /// <c>AxKit.Core/Audio/WindowSounds</c>'.
+    /// </summary>
+    WindowMark,
+    EditorVoice,
+    ConversationVoice,
+    NavigatorVoice,
+    HotkeyVoice,
+
+    /// <summary>The app's own figure in place of its type's voice: one per app, <c>AxKit.Core/Audio/WindowSounds.Figures</c>.</summary>
+    AppFigure,
 }

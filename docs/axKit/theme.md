@@ -85,7 +85,8 @@ contrast. The blind user keeps Windows' colours and loses nothing.
     "wordWrap": true,
     "sayNewLine": true,
     "headingSound": true,
-    "openingSounds": true
+    "openingSounds": true,
+    "windowSound": true
   }
 }
 ```
@@ -197,6 +198,12 @@ whatever `enabled` says and under high contrast too, since none of it is a colou
   (`Theme.SetOpeningSounds`), says "Entry sounds, checked" or "not checked", and every other window takes it when
   next activated (TH-3.2). The template carries it beside `headingSound`; a value that is not `true` or `false` is
   on and counted (TH-6.3).
+- TH-6.8 `display.windowSound` (true by default; bundle AX-7.11a): whether a window plays the sound of a window
+  opening, the mark and the voice of its type, as it starts to open. Read at a start before any window exists
+  (`Theme.WindowSoundOn`), and by a window kept out of sight as it comes up, fresh when the file changed since its
+  last activation. Options, Text, Sound on opening a window in any window writes it as TH-6.5 does
+  (`Theme.SetWindowSound`) and says "Sound on opening a window, checked" or "not checked". The template carries it
+  beside `openingSounds`; a value that is not `true` or `false` is on and counted (TH-6.3).
 
 ## 5. Architecture
 

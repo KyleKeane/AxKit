@@ -440,6 +440,40 @@ public static class WaveTone
         return Scaled(mix, peak / loudest);
     }
 
+    /// <summary>
+    /// Silence, <paramref name="milliseconds"/> long: the samples of a note of 0 Hz (<see cref="Notes"/>), as a pause
+    /// between the parts of a composed sound (<see cref="Joined"/>).
+    /// </summary>
+    public static byte[] Silence(int milliseconds) => Wav(new short[Samples(milliseconds)]);
+
+    /// <summary>
+    /// Several sounds as one: each part's samples after the part before, with nothing between (a pause is a part of its
+    /// own, <see cref="Silence"/>). Every maker gives the one format, so the joined sound is that format with the
+    /// lengths of the whole. A composed sound, a mark then a figure in its own voice, is made so: tools\SoundTry joins
+    /// the makers written with " + " here, so that what the maintainer heard there and what is built are the same
+    /// samples (the sound of a window opening, <see cref="WindowSounds"/>).
+    /// </summary>
+    public static byte[] Joined(params byte[][] parts)
+    {
+        var total = 0;
+        foreach (var part in parts)
+        {
+            total += (part.Length - HeaderLength) / 2;
+        }
+
+        var samples = new short[total];
+        var at = 0;
+        foreach (var part in parts)
+        {
+            for (var i = HeaderLength; i + 1 < part.Length; i += 2)
+            {
+                samples[at++] = BitConverter.ToInt16(part, i);
+            }
+        }
+
+        return Wav(samples);
+    }
+
     private static byte[] Scaled(double[] mix, double scale)
     {
         var samples = new short[mix.Length];

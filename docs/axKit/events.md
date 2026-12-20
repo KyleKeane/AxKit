@@ -176,7 +176,7 @@ moment, with the same sounds.
   `Speak`, for words raised already and said later, is called only by `AxKitForm.Notices.cs` and `OverlayPanel.cs`.
 - **The log of events** (`AxKit.Core/Events/EventLogger`): a switch of the bundle, Options, **Keep a log of
   events**, in `bundle.json` (`BundleSettings.KeepEventLog`), off by default. While it is on, every event at the door,
-  by its sound (`Raise`, `Working` on, `BackgroundRunning`, `TurnDoneThroughMute`) or its words, is one line of
+  by its sound (`Raise`, `Working` on, `BackgroundRunning`, `TurnDoneThroughMute`, `WindowOpened`) or its words, is one line of
   `%LOCALAPPDATA%\AxKit\logs\events.log`: the local time and the kind's id, never a word. One kind is noted once in
   one turn of the window's thread, so that a refusal's sound and its words are one line and a batch of arriving lines
   one. Nothing is noted or written while it is off. Past 1 MB the file becomes `events.old.log`, replacing the one
@@ -193,20 +193,27 @@ same moment, by the same switch.
 
 - **The kinds in code** (EV-3.2): `AxKit.Core/Events/EventKind`, 61 values in the order and the six classes of
   `families.json`; a kind's id in the file is its name in small letters with hyphens (`EventPresenter.Id`). The sounds
-  by name are `EventSound`, the 30 of the file. `EventKindTests` holds both lists to the file, both ways.
-- **The presenter's table** (EV-5.2): `EventPresenter.SoundsOf(kind)`: none for 26 kinds, one sound for 32
+  by name are `EventSound`, the 36 of the file. `EventKindTests` holds both lists to the file, both ways.
+- **The presenter's table** (EV-5.2): `EventPresenter.SoundsOf(kind)`: none for 25 kinds, one sound for 32
   (question-read-again among them, the wooden bonk of a key with no command, the maintainer's choice by ear of
   2026-12-19 beside the edge sound; and the selection's three of the same day, row-selected, row-deselected and
   landed-on-selected, SPEC AX-8.16), and two for the three kinds that sound two ways
   (EV-3.3): nothing-found (the buzz, the edge), no-command
   (the bonk, the edge), program-asks (the trill, the two notes). The test holds the table to the file, and pins
-  exactly those three, so that none joins them unnoticed.
+  exactly those three, so that none joins them unnoticed. And one kind, window-opened (SPEC AX-7.11a, chosen by ear on
+  2026-12-20), has six sounds that are the parts of one: the kind carries the window's app and type (`WindowType`),
+  and `EventPresenter.PartsOf(type, appFigure)` gives the mark and the app's own figure where its app has one
+  (`AxKit.Core/Audio/WindowSounds.Figures`, one line per app, every app's window today), else that type's voice, the
+  mark alone for a window of none (`EventPresenter.IsComposed`); it is never raised by its name.
 - **The door** (EV-5.1): `AxKit.Forms/EventDoor`. `Raise(EventKind)` for a kind with one sound.
   `Raise(EventKind, EventSound)` for the three kinds with two: the place names its sound, so that every undecided
   place reads `EventSound.` in the code and can be listed; when one is decided by ear, its
   second sound leaves the table and the name leaves the calls. `Working(on)` for the working music and
   `BackgroundRunning(chord, things)` for the chords of background work, the two sounds that last;
-  `TurnDoneThroughMute()` and `Muted` for a window that is put away.
+  `TurnDoneThroughMute()` and `Muted` for a window that is put away. `WindowOpened(app, type)` for a window opening, the
+  parts joined into one sound, played before anything else of the opening (at a start before the window is made,
+  `AppHost`; at a hotkey or a hand-over that brings a window up), never while the sounds are muted unless a hand-over
+  brings a window that was put away up again; a chime or an entry sound waits behind it instead of cutting it off.
 - **Every place raises its kind**: each place that plays a sound or mutes the sounds, in the shared window pieces,
   axChatCloud, axTerminal, axTask, axFile and axMedia, has its kind; the raises that name a sound are the places of
   the three kinds with two. A notice says its own kind (`Notice.Kind`: opened by itself, a failure), and the window
@@ -226,7 +233,7 @@ same moment, by the same switch.
 - **The switches** (EV-5.2). Whether an event is raised at all (the chimes' switch, the ticks' switch, the sound on
   headings, a window that is not in front) is still decided where it happens;
   the table has no switch column. Events whose raise a switch or a place skips (the chime of a notice with the chime
-  off, an entry sound with Entry sounds off, a notice opened at the user's command, which NVDA reads by the focus)
+  off, an entry sound with Entry sounds off, a window opening with Sound on opening a window off, a notice opened at the user's command, which NVDA reads by the focus)
   are not at the door; the switches are the presenter's later column.
 - **The record of kinds for the automated checks** (EV-5.5). The automation channel records `say` without the kind,
   and a script still expects a sound by its name.

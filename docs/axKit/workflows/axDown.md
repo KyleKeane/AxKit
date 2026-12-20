@@ -12,6 +12,7 @@ command's in this version of axKit.
 ### Open axDown with an empty document
 
 1. Open axDown.
+    You hear the sound WindowOpened Editor axDown.
 
 ### Open a file in axDown
 

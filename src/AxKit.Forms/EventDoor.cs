@@ -46,7 +46,7 @@ public static class EventDoor
     /// <summary>Raises one of the kinds that still have two sounds, with the sound this place plays.</summary>
     public static void Raise(EventKind kind, EventSound undecided)
     {
-        if (EventPresenter.SoundsOf(kind).Count < 2 || !EventPresenter.Allows(kind, undecided))
+        if (EventPresenter.SoundsOf(kind).Count < 2 || !EventPresenter.Allows(kind, undecided) || EventPresenter.IsComposed(kind))
         {
             Log.Error($"Events: {EventPresenter.Id(kind)} was raised with the sound {undecided}, which the table does not give it as one of two");
         }
@@ -158,6 +158,44 @@ public static class EventDoor
     {
         Note(EventKind.TurnDone);
         Sounds.DoneWhileMuted();
+    }
+
+    /// <summary>
+    /// A window of <paramref name="app"/> opened (<see cref="EventKind.WindowOpened"/>, docs/axKit/SPEC.md AX-7.11a):
+    /// the one sound of the parts <see cref="EventPresenter.PartsOf"/> gives for <paramref name="type"/>, the mark and
+    /// the app's own figure (<c>AxKit.Core/Audio/WindowSounds.FigureOf</c>), or the voice of the window's type for an
+    /// app without one, the mark alone for a window of none of the types. Raised as early as the opening is known (at
+    /// a start, before the window is made: <see cref="AppHost"/>; at a hotkey or a hand-over, before anything else of
+    /// the showing), and only where the switch is on, which the caller reads. Not a sound of a moment: an entry sound
+    /// of the same turn still plays, after it. Nothing while the sounds are muted (<see cref="Muted"/>), unless
+    /// <paramref name="throughMute"/>: a window put away that a second start's hand-over brings up again.
+    /// </summary>
+    public static void WindowOpened(string? app, WindowType? type, bool throughMute = false)
+    {
+        Note(EventKind.WindowOpened);
+        Sounds.WindowOpened(app, type, throughMute);
+    }
+
+    /// <summary>
+    /// Whether this process played the sound of its window opening at its start (<see cref="AppHost"/>), before its
+    /// window existed, and no showing has taken it since: the first showing of a hotkey window takes it
+    /// (<see cref="TakeOpeningAtStart"/>), so that the opening is heard once.
+    /// </summary>
+    private static bool _openingAtStart;
+
+    /// <summary>The sound of a window opening at a process's start: <see cref="WindowOpened"/>, kept for the first showing to take.</summary>
+    internal static void WindowOpenedAtStart(string app, WindowType? type)
+    {
+        _openingAtStart = true;
+        WindowOpened(app, type);
+    }
+
+    /// <summary>True once, at the first showing after the start played the window's opening: that showing plays nothing more.</summary>
+    internal static bool TakeOpeningAtStart()
+    {
+        var taken = _openingAtStart;
+        _openingAtStart = false;
+        return taken;
     }
 
     /// <summary>No sound at all while set: the process's one window is put away (<see cref="Sounds.Muted"/>).</summary>

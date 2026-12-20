@@ -5,6 +5,8 @@
 file home\AxKit\axCalc.json {"keepHistory": false}
 
 start calc
+# Bundle AX-7.11a: the sound of the window opening, the mark and axCalc's own figure, played before the window is made.
+expect said ♪ WindowOpened Conversation axCalc
 # Check: The window's command list holds every key of its own
 # The window's command list: every key of its own in the F1 text, none shadowed (docs/axKit/app-kit.md AK-2.4).
 check commands

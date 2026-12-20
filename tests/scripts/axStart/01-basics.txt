@@ -7,6 +7,8 @@
 file home\AxKit\axStart.json {"hotkey": "Ctrl+Alt+Shift+F11", "sayFirstMatch": false}
 
 start start
+# Bundle AX-7.11a: the sound of the window opening, the mark and axStart's own knocks, played once as it first shows.
+expect said ♪ WindowOpened Hotkey axStart
 # Check: The window's command list holds every key of its own
 # The window's command list: every key of its own in the F1 text, none shadowed (docs/axKit/app-kit.md AK-2.4).
 check commands

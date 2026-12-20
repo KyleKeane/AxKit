@@ -1,4 +1,5 @@
 using AxKit.Core;
+using AxKit.Core.Events;
 
 namespace AxKit.Forms;
 
@@ -41,6 +42,7 @@ public static class AppHost
             return;
         }
 
+        OpeningAtStart(name, args);
         if (window(args) is not { } form)
         {
             return;
@@ -48,6 +50,40 @@ public static class AppHost
 
         Application.Run(form);
         Log.Info($"{name} exiting");
+    }
+
+    /// <summary>
+    /// The sound of a window opening (docs/axKit/SPEC.md AX-7.11a), at a start that will show a window, before the
+    /// window is made: the first thing the user hears of the start, so that the wait for the window is known for what it
+    /// is. When is <see cref="WindowOpening.AtStart"/>'s; a hotkey window's start plays it in <see cref="OneCopy"/>.
+    /// Not while the theme file's switch is off (TH-6.8). The log says how long after the process started it was asked
+    /// for, the measure of how early it comes.
+    /// </summary>
+    private static void OpeningAtStart(string name, string[] args)
+    {
+        if (Dispatch.ByName(name) is not { } app)
+        {
+            return;
+        }
+
+        var handsOver = WindowOpening.MayHandOver(app, args) && AppMessage.NewestWindow(name, WindowMenu.OpenWindows) != 0;
+        if (WindowOpening.AtStart(app, args, handsOver))
+        {
+            PlayOpening(app.Name, app.Window);
+        }
+    }
+
+    /// <summary>The opening of a window of <paramref name="app"/> at a start, where the switch is on, and the log's line of how long after the process started it came.</summary>
+    private static void PlayOpening(string app, WindowType? type)
+    {
+        if (!Theme.WindowSoundOn(AppPaths.ThemeFile))
+        {
+            return;
+        }
+
+        EventDoor.WindowOpenedAtStart(app, type);
+        using var process = System.Diagnostics.Process.GetCurrentProcess();
+        Log.Info($"The sound of the window opening handed to the sound device {(DateTime.Now - process.StartTime).TotalMilliseconds:0} ms after the process started");
     }
 
     /// <summary>The mutex of a background app, held for the life of the process, so that a second start finds the first.</summary>
@@ -86,6 +122,8 @@ public static class AppHost
     {
         if (FirstInstance(app))
         {
+            // AX-7.11a: the one copy, and a window to show unless hidden: the hotkey window's opening, before it is made.
+            OpeningOfOneCopy(name, hidden);
             return true;
         }
 
@@ -119,6 +157,7 @@ public static class AppHost
         {
             if (FirstInstance(app))
             {
+                OpeningOfOneCopy(name, hidden);
                 return true;
             }
 
@@ -127,6 +166,20 @@ public static class AppHost
 
         MessageBox.Show(BackgroundStart.NotEnded(name), name, MessageBoxButtons.OK, MessageBoxIcon.Error);
         return false;
+    }
+
+    /// <summary>
+    /// The opening of a hotkey window at its start (AX-7.11a), once this process is the one copy: none for a start
+    /// with --hidden, which shows nothing; a second start that hands over plays none either, the running window
+    /// playing it as it shows (<see cref="HotkeyForm"/>). The window's first showing takes it, so that it is heard once.
+    /// The figure is the app's hotkey window's (axTemplate's launcher, not its browser).
+    /// </summary>
+    private static void OpeningOfOneCopy(string name, bool hidden)
+    {
+        if (!hidden)
+        {
+            PlayOpening(name, WindowType.Hotkey);
+        }
     }
 
     /// <summary>

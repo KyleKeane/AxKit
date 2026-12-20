@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using AxKit.Core;
 using AxKit.Core.Audio;
+using AxKit.Core.Events;
 
 namespace AxKit.Forms;
 
@@ -8,7 +9,8 @@ namespace AxKit.Forms;
 /// The app's sounds (axChatCloud FR-7.3, FR-7.8, FR-7.9), played through winmm wave-out devices that are opened at the
 /// first sound and stay open for the life of the process (D31). Every sound is generated once, pinned and prepared
 /// for its device; playing it is a single <c>waveOutWrite</c>, which queues the buffer behind whatever is playing. A
-/// chime clears the queue first, so it is never delayed and a tick never cuts it short. A tick is dropped while its
+/// chime clears the queue first, so it is never delayed and a tick never cuts it short; only the sound of a window
+/// opening is never cleared, and a chime waits behind it (AX-7.11a, <see cref="Opening"/>). A tick is dropped while its
 /// own buffer is still queued, so ticks never pile up, and a tick that arrives during a chime follows the chime.
 /// <c>PlaySound</c>, which opens and closes the device for every call, would make ticks in quick succession stutter
 /// and back up. The working music is the one sound that loops: one buffer written once with the loop flags, on a
@@ -27,13 +29,16 @@ internal static class Sounds
     private const int WHDR_BEGINLOOP = 0x0004;
     private const int WHDR_ENDLOOP = 0x0008;
     private const int WHDR_INQUEUE = 0x0010;
-    private static readonly int HeaderSize = Marshal.SizeOf<WAVEHDR>();
-    private static readonly int FlagsOffset = (int)Marshal.OffsetOf<WAVEHDR>(nameof(WAVEHDR.dwFlags));
-    private static readonly int LoopsOffset = (int)Marshal.OffsetOf<WAVEHDR>(nameof(WAVEHDR.dwLoops));
 
     /// <summary>A sound: its samples, pinned, and the wave header the device reads and writes, in unmanaged memory.</summary>
     private sealed class Sound
     {
+        // Here and not in Sounds itself: a field of Sounds read would make every sound of the bundle first, and the sound
+        // of a window opening is made and played before any of them (Opening).
+        public static readonly int HeaderSize = Marshal.SizeOf<WAVEHDR>();
+        private static readonly int FlagsOffset = (int)Marshal.OffsetOf<WAVEHDR>(nameof(WAVEHDR.dwFlags));
+        private static readonly int LoopsOffset = (int)Marshal.OffsetOf<WAVEHDR>(nameof(WAVEHDR.dwLoops));
+
         public Sound(byte[] wav, bool loops = false)
         {
             var data = GCHandle.Alloc(wav, GCHandleType.Pinned).AddrOfPinnedObject();
@@ -85,7 +90,7 @@ internal static class Sounds
                 return;
             }
 
-            var result = waveOutPrepareHeader(_handle, sound.Header, HeaderSize);
+            var result = waveOutPrepareHeader(_handle, sound.Header, Sound.HeaderSize);
             if (result != 0)
             {
                 // As after a failed write: closed, and the next sound opens the device and prepares every sound again.
@@ -94,7 +99,41 @@ internal static class Sounds
             }
         }
 
-        /// <summary>Queues the sound; with <paramref name="replace"/> it first stops and drops whatever is queued, otherwise it is skipped while it is queued itself.</summary>
+        /// <summary>
+        /// More sounds for this device, after the ones it was made with (<see cref="Add"/> for each): the chimes' device
+        /// is made with the sounds of a window opening, and every other sound joins it when the sounds are made.
+        /// </summary>
+        public Device Also(params Sound[] sounds)
+        {
+            foreach (var sound in sounds)
+            {
+                Add(sound);
+            }
+
+            return this;
+        }
+
+        /// <summary>
+        /// The sounds nothing cuts short (the sound of a window opening, AX-7.11a): while one of them is still queued, a
+        /// sound that would clear the queue waits behind it instead, so that what the window says as it comes up (its
+        /// entry sound, its first chime) follows the opening and never stops it.
+        /// </summary>
+        public IReadOnlyList<Sound> Unbroken { get; init; } = [];
+
+        private bool UnbrokenQueued()
+        {
+            foreach (var sound in Unbroken)
+            {
+                if (sound.Queued)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Queues the sound; with <paramref name="replace"/> it first stops and drops whatever is queued (unless an <see cref="Unbroken"/> sound is), otherwise it is skipped while it is queued itself.</summary>
         public void Play(Sound sound, bool replace)
         {
             if (_failed)
@@ -109,7 +148,7 @@ internal static class Sounds
                     return;
                 }
 
-                if (replace)
+                if (replace && !UnbrokenQueued())
                 {
                     waveOutReset(_handle);
                 }
@@ -123,7 +162,7 @@ internal static class Sounds
                     sound.MarkLoop();
                 }
 
-                var result = waveOutWrite(_handle, sound.Header, HeaderSize);
+                var result = waveOutWrite(_handle, sound.Header, Sound.HeaderSize);
                 if (result != 0)
                 {
                     // The device went away (unplugged, switched): the next sound opens the current one.
@@ -171,7 +210,7 @@ internal static class Sounds
 
             foreach (var sound in _sounds)
             {
-                result = waveOutPrepareHeader(_handle, sound.Header, HeaderSize);
+                result = waveOutPrepareHeader(_handle, sound.Header, Sound.HeaderSize);
                 if (result != 0)
                 {
                     Log.Error($"waveOutPrepareHeader failed with {result}; no {_name} this run");
@@ -189,7 +228,7 @@ internal static class Sounds
             waveOutReset(_handle);
             foreach (var sound in _sounds)
             {
-                waveOutUnprepareHeader(_handle, sound.Header, HeaderSize);
+                waveOutUnprepareHeader(_handle, sound.Header, Sound.HeaderSize);
             }
 
             waveOutClose(_handle);
@@ -305,7 +344,8 @@ internal static class Sounds
     private static readonly Sound?[,] BackgroundChords = new Sound?[AmbientSounds.ChordNames.Count, AmbientSounds.MostThings];
     private static readonly bool[,] BackgroundChordsBeingMade = new bool[AmbientSounds.ChordNames.Count, AmbientSounds.MostThings];
 
-    private static readonly Device Chimes = new("sounds", [LineTick, ToolPop, ReadyChime, SentChime, RespondingChime, DoneChime, QuestionChime, NoticeChime, OfferChime, EdgeTick, RecallTick, HeadingTick, FavoriteBell, FavoriteAddedBells, FavoriteRemovedBells, SelectedClicks, DeselectedClicks, OnSelectedClick, AlertChime, BackgroundStartTone, BackgroundFinishTone, NavKeyClick, NothingTone, UnassignedKnock, FormOpenTone, ListOpenTone, FieldOpenTone, TextOpenTone]);
+    // The chimes' device is made with the sound of a window opening (Opening), which a start plays before these exist.
+    private static readonly Device Chimes = Opening.Chimes.Also([LineTick, ToolPop, ReadyChime, SentChime, RespondingChime, DoneChime, QuestionChime, NoticeChime, OfferChime, EdgeTick, RecallTick, HeadingTick, FavoriteBell, FavoriteAddedBells, FavoriteRemovedBells, SelectedClicks, DeselectedClicks, OnSelectedClick, AlertChime, BackgroundStartTone, BackgroundFinishTone, NavKeyClick, NothingTone, UnassignedKnock, FormOpenTone, ListOpenTone, FieldOpenTone, TextOpenTone]);
     private static readonly Device Music = new("working music", WorkingMusic);
 
     // The recurring chords of background work, 4.6 s each, on a third device of their own: on the chimes' device
@@ -313,15 +353,106 @@ internal static class Sounds
     private static readonly Device ChordDevice = new("background work sound");
 
     /// <summary>
-    /// Every sound asked for, by its name ("Notice", "Edge", "Ready"): the automation channel's record
-    /// (docs/axKit/automation.md). In a test run the sounds are recorded and not played, so that a run on the test
-    /// desktop is silent on the user's speakers.
+    /// Every sound asked for, by its name ("Notice", "Edge", "Ready", "WindowOpened Navigator axFile"): the automation
+    /// channel's record (docs/axKit/automation.md). In a test run the sounds are recorded and not played, so that a run
+    /// on the test desktop is silent on the user's speakers. The sound of a window opening at a start comes before any
+    /// window, and so before the channel listens: the first listener is told it as it starts to listen.
     /// </summary>
-    public static event Action<string>? Played;
+    public static event Action<string>? Played
+    {
+        add => Opening.Listen(value);
+        remove => Opening.Played -= value;
+    }
 
     private static readonly bool Silent = AutomationEnvironment.Requested;
 
-    private static bool _muted;
+    /// <summary>
+    /// The sound of a window opening (docs/axKit/SPEC.md AX-7.11a) and the chimes' device it plays on, in a class of
+    /// their own: a start plays it before its window is made, and the fields of <see cref="Sounds"/> are every other
+    /// sound of the bundle, the working music's 14 seconds among them, made at the first read of any of them. Nothing
+    /// here reads one of them, so the opening is made and played alone; the other sounds join its device when they
+    /// are made. Each window's sound is made at its first opening and kept: the parts <see cref="EventPresenter.PartsOf"/>
+    /// gives, joined by <see cref="WindowSounds.Joined"/>, the app's own figure (<see cref="WindowSounds.FigureOf"/>) in
+    /// place of the type's voice; each part the user's own file of its name or the made one, and an app's whole sound
+    /// the user's own file of the app's name before both (AX-7.12). Nothing cuts it short (<see cref="Device.Unbroken"/>).
+    /// </summary>
+    private static class Opening
+    {
+        public static readonly bool Silent = AutomationEnvironment.Requested;
+
+        /// <summary>The listeners of <see cref="Sounds.Played"/>.</summary>
+        public static Action<string>? Played;
+
+        /// <summary>The name of an opening played while nobody listened yet, for the first listener.</summary>
+        private static string? _unheard;
+
+        /// <summary>The sounds made so far, by the name each is recorded with ("WindowOpened Navigator axFile").</summary>
+        private static readonly Dictionary<string, Sound> Made = [];
+
+        /// <summary>The same sounds, which nothing cuts short.</summary>
+        private static readonly List<Sound> Kept = [];
+
+        public static readonly Device Chimes = new("sounds") { Unbroken = Kept };
+
+        /// <summary>The sound of the opening of a window of <paramref name="figure"/>'s app, or of <paramref name="type"/> when its app has no figure of its own.</summary>
+        private static byte[] Make(WindowType? type, WindowSounds.AppFigure? figure)
+        {
+            var parts = EventPresenter.PartsOf(type, figure is not null)
+                .Select(part => part == EventSound.AppFigure ? figure!.Make() : Own(WindowSounds.FileName(part), WindowSounds.Make(part)))
+                .ToList();
+            var joined = WindowSounds.Joined(parts);
+            return figure is null ? joined : Own(figure.FileName, joined);
+        }
+
+        /// <summary>The mute (<see cref="Sounds.Muted"/>), kept here so that the opening asks it without making every other sound.</summary>
+        public static bool Muted;
+
+        // Internal, not public: tools\families.ps1 reads every public method of this file as a sound of the door's.
+        internal static void Play(string? app, WindowType? type, bool throughMute)
+        {
+            if (Muted && !throughMute)
+            {
+                return;
+            }
+
+            var figure = WindowSounds.FigureOf(app, type);
+            var name = type is not { } known ? "WindowOpened" : figure is null ? "WindowOpened " + known : $"WindowOpened {known} {figure.App}";
+            if (Played is { } listeners)
+            {
+                listeners(name);
+            }
+            else
+            {
+                _unheard = name;
+            }
+
+            if (Silent)
+            {
+                return;
+            }
+
+            if (!Made.TryGetValue(name, out var sound))
+            {
+                sound = new Sound(Make(type, figure));
+                Made[name] = sound;
+                Kept.Add(sound);
+                Chimes.Add(sound);
+            }
+
+            Chimes.Play(sound, replace: true);
+        }
+
+        internal static void Listen(Action<string>? listener)
+        {
+            Played += listener;
+            if (listener is not null && _unheard is { } name)
+            {
+                _unheard = null;
+                listener(name);
+            }
+        }
+    }
+
     private static bool _musicWanted;
 
     /// <summary>
@@ -332,15 +463,15 @@ internal static class Sounds
     /// </summary>
     public static bool Muted
     {
-        get => _muted;
+        get => Opening.Muted;
         set
         {
-            if (_muted == value)
+            if (Opening.Muted == value)
             {
                 return;
             }
 
-            _muted = value;
+            Opening.Muted = value;
             if (Silent)
             {
                 return;
@@ -360,17 +491,26 @@ internal static class Sounds
 
     private static void Play(string name, Action play)
     {
-        if (_muted)
+        if (Opening.Muted)
         {
             return;
         }
 
-        Played?.Invoke(name);
+        Opening.Played?.Invoke(name);
         if (!Silent)
         {
             play();
         }
     }
+
+    /// <summary>
+    /// A window of <paramref name="app"/> opened (AX-7.11a): the mark, a breath, and the app's own figure, or the voice of
+    /// <paramref name="type"/> for an app without one; the mark alone for a window of none of the types. Recorded as
+    /// "WindowOpened Navigator axFile", "WindowOpened Navigator" without a figure, "WindowOpened" for none. Before the
+    /// window exists, at a start, and so made and played apart from every other sound (<see cref="Opening"/>). Nothing
+    /// while muted, unless <paramref name="throughMute"/>: a window put away that a hand-over brings up again is coming up.
+    /// </summary>
+    public static void WindowOpened(string? app, WindowType? type, bool throughMute) => Opening.Play(app, type, throughMute);
 
     /// <summary>A tiny typewriter-like tick: a line from Claude arrived.</summary>
     public static void Click() => Play("Click", () => Chimes.Play(LineTick, replace: false));
@@ -393,7 +533,7 @@ internal static class Sounds
     /// <summary>The Done chime through the mute: for a window put away whose one switch says a turn's end is still heard (axChatCloud FR-9.6, <c>DoneChimeWhilePutAway</c>, off).</summary>
     public static void DoneWhileMuted()
     {
-        Played?.Invoke("Done");
+        Opening.Played?.Invoke("Done");
         if (!Silent)
         {
             Chimes.Play(DoneChime, replace: true);
@@ -534,7 +674,7 @@ internal static class Sounds
         var sound = new Sound(wav);
         BackgroundChords[chord, count - 1] = sound;
         ChordDevice.Add(sound);
-        if (!_muted)
+        if (!Muted)
         {
             ChordDevice.Play(sound, replace: false);
         }

@@ -2763,9 +2763,57 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
     (the kinds, the table and the door), `ComponentsTests` (only the components name the four kinds);
     `tests/scripts/axTask/21-what-opens.txt` hears each of the four and the switch, `18-item-form.txt` and
     `20-selection.txt` the form's sound, its words and F7.
+- AX-7.11a **A window says it is opening, and whose, before it is there** (the maintainer's sounds, chosen by
+  ear on 2026-12-20 from candidates played with their spoken names): the kind of event `WindowOpened`
+  (`docs/axKit/events.md`), which carries the window's app and type, has one sound of parts (`AxKit.Core/Events/EventPresenter.PartsOf`,
+  the samples `AxKit.Core/Audio/WindowSounds`): the **mark**, the same for every window, five notes running up a
+  chord, C5, E5, G5, C6, E6, 25 ms each; 40 ms of silence; then the **app's own figure**, which is the voice of the
+  window's type with the app's own pitches or order. The **voice** of each type: a text editor one held note, E5,
+  140 ms; a conversation window, and the console window over it, two tiny pops, the second lower, 60 ms apart; an
+  item window three struck notes going down, A5, F5, D5; a hotkey window a double wooden knock. The figures, one line
+  per app in `WindowSounds.Figures` (axTemplate's browser and launcher a line each): item window, three strikes,
+  axFile A5 F5 D5, axTask D5 F5 A5, axPass A5 D5 A5, axMCP D5 A5 D5, axAutomate A5 A5 D5, axMedia D5 D5 A5,
+  axProcess F5 F5 F5, axTemplate's browser A5 F5 A5; text editor, axDown E5 held, axJSON E5 G5, axPreview E5 C5,
+  70 ms each; conversation window, a high pop (from 700 Hz) and a low one (from 520 Hz), axChatCloud high low,
+  axChatLocal low high, axTerminal high high, axCalc low low; hotkey window, knocks from 420 Hz (middle), 560 Hz
+  (high) and 320 Hz (low), axStart middle middle, axClip high low, axHelp low high, axTemplate's launcher middle
+  middle middle. No two apps of one type share a figure. A window whose app has no line of its own, or whose app
+  cannot be told, plays its type's voice in place of a figure (none today); a window of none of the four types has
+  the mark alone. The type of each app is `Dispatch.Apps`' `Window`, held to `components.json` by `ComponentsTests`.
+  - **When**: as early as the opening is known, so that the wait for the window is heard for what it is. A start
+    that will show a window plays it before the window is made, the first thing the process does after its log's
+    first line and the answer to `--help` (`AppHost.Run`, by `AxKit.Core/WindowOpening.AtStart`); a hotkey window's
+    start once it is the one copy (`AppHost.OneCopy`). A hotkey window plays it at the hotkey, before anything else
+    of the showing, and a window that a second start brings to the front with its file, folder, picture or message
+    (axMedia, axPreview, axChatCloud put away, axHelp's conversation) as the hand-over arrives. Once per opening:
+    the first showing after a start that played it plays nothing more (`EventDoor.TakeOpeningAtStart`).
+  - **Never** for a start that shows nothing: `--hidden` (at sign-in, axHelp's conversation kept ready), a second
+    start that hands its paths or its "show" to the window already open and ends (there that window plays it, once,
+    as it comes up), a hand-over that leaves the window where it is (axMedia's Add, End). Never when a window only
+    gets the focus back: Alt+Tab, a notice closing, a hotkey window hidden again.
+  - **Nothing taken away**: whatever a window plays or says at its opening today still comes, after it. Nothing cuts
+    it short: while it is still playing, a chime or an entry sound waits behind it instead of clearing it
+    (`Sounds`' `Unbroken`). It is made and played apart from every other sound, so that a start does not first make
+    them all (the working music alone is 14 seconds). The log of the start says how many milliseconds after the
+    process started it was handed to the sound device.
+  - **The switch**: Options, Text, **Sound on opening a window**, beside Entry sounds, on at first, the same in every
+    window (`display.windowSound` of the theme file, `docs/axKit/theme.md` TH-6.8), read at a start before any window;
+    "Sound on opening a window, checked" or "not checked". Each part has its name in the user's sounds folder
+    (AX-7.12): `window-mark`, `editor-voice`, `conversation-voice`, `navigator-voice`, `hotkey-voice`; and each app's
+    window has one name for its whole opening, the mark and the figure together, which replaces both
+    (`axfile-opening`, `axtemplate-launcher-opening`; the figure has no file of its own, since it is heard only after
+    the mark).
+  - The automation channel records it as "WindowOpened", the type and the app whose figure it plays,
+    "WindowOpened Navigator axFile" ("WindowOpened Navigator" for a window that plays its type's voice); one played at
+    a start, before the channel listens, is given to the channel as it starts.
+  - Tested: `WindowSoundsTests` (each part and each app's figure number for number, every app's window with its
+    figure, no two of a type alike, the breath, the mark alone, the names in the sounds folder), `WaveToneTests`
+    (`Silence`, `Joined`, which tools\SoundTry shares), `EventKindTests` and `EventDoorTests` (the kind, its parts by
+    type, its own call), `WindowOpeningTests` (a start that shows nothing plays nothing), `ComponentsTests` (the
+    types), `ThemeTests` (the switch); one window script of each type expects it at its start.
 - AX-7.12 **Your own sounds** (the user's ask, 2026-11-15):
   a WAV file in `%APPDATA%\AxKit\sounds` named as one of axKit's sounds (`edge.wav`, `notice.wav`, `working-music.wav`;
-  the 29 names are `AxKit.Core/Audio/CustomSounds.Names`) plays in place of the built-in one, from the next start of a
+  the 53 names are `AxKit.Core/Audio/CustomSounds.Names`) plays in place of the built-in one, from the next start of a
   window, since every sound is made once as the first one plays; taking the file away brings the built-in one back.
   Options, Open the sounds folder makes the folder when it is missing, writes `sound names.txt` there with every
   name and what it is, and shows the folder in axFile. A file of any common shape is taken (PCM of 8, 16, 24 or 32

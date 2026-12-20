@@ -320,4 +320,37 @@ public class WaveToneTests
         Assert.True(rising[1] - rising[0] < rising[^1] - rising[^2]);
         Assert.InRange(rising[^1] - rising[^2], 80, 88);
     }
+
+    /// <summary>Silence is a whole wav of zeros, as long as asked, the same as a note of 0 Hz.</summary>
+    [Fact]
+    public void Silence_is_zeros_as_long_as_asked()
+    {
+        var wav = WaveTone.Silence(40);
+        Assert.Equal(WaveTone.HeaderLength + 882 * 2, wav.Length);
+        Assert.All(wav.Skip(WaveTone.HeaderLength), value => Assert.Equal(0, value));
+        Assert.Equal(WaveTone.Notes(0.5, (0, 40)), wav);
+    }
+
+    /// <summary>
+    /// A joined sound is each part's samples after the part before, nothing between and nothing lost, in one wav whose
+    /// header has the whole length: what tools\SoundTry plays for "a + b" and what the bundle builds are the same.
+    /// </summary>
+    [Fact]
+    public void Joined_is_each_parts_samples_in_order_in_one_wav()
+    {
+        var first = WaveTone.Notes(0.5, (440, 20));
+        var pause = WaveTone.Silence(10);
+        var last = WaveTone.Pop(0.45, 700, 300, 0.006, 0.030);
+        var joined = WaveTone.Joined(first, pause, last);
+
+        var body = first.Skip(WaveTone.HeaderLength).Concat(pause.Skip(WaveTone.HeaderLength)).Concat(last.Skip(WaveTone.HeaderLength)).ToArray();
+        Assert.Equal(WaveTone.HeaderLength + body.Length, joined.Length);
+        Assert.Equal(body, joined.Skip(WaveTone.HeaderLength).ToArray());
+        Assert.Equal(first.Skip(8).Take(28), joined.Skip(8).Take(28));
+        Assert.Equal(joined.Length - 8, BitConverter.ToInt32(joined, 4));
+        Assert.Equal(body.Length, BitConverter.ToInt32(joined, 40));
+
+        // One part alone is that part again.
+        Assert.Equal(first, WaveTone.Joined(first));
+    }
 }

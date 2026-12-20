@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
 using AxKit.Core;
-using AxKit.Core.Events;
 using static AxKit.Forms.User32;
 
 namespace AxKit.Forms;
@@ -529,6 +528,14 @@ public abstract class HotkeyForm : AxKitForm
             return;
         }
 
+        // AX-7.11a: the window comes up from out of sight (the hotkey, a second start's "show", a start shown at once):
+        // its opening before anything else of the showing. A start's first showing has played it before the window was
+        // made (AppHost.OneCopy) and takes that one, so that it is heard once.
+        if (!Visible && !EventDoor.TakeOpeningAtStart())
+        {
+            SoundOnOpening();
+        }
+
         // AS-3.4: the window the foreground goes back to when this one hides, when it is another program's (this
         // process's own windows, after a start that failed or a hide Windows answered with one of them, are not it).
         var before = _front.Remember();
@@ -602,9 +609,9 @@ public abstract class HotkeyForm : AxKitForm
     /// The window in front with <paramref name="text"/> in its field and the matches made from it, as a key of the
     /// app's brings it with a text it took (axTemplate's Search with the selected text or word, docs/axTemplate/SPEC.md
     /// TP-4.9). The first match is said as the setting says; <paramref name="said"/>, when given, is said in its place
-    /// after the same pause, the sound of nothing found first when <paramref name="nothingFound"/>.
+    /// after the same pause.
     /// </summary>
-    protected void ShowWindowInFront(string text, string? said, bool nothingFound = false)
+    protected void ShowWindowInFront(string text, string? said)
     {
         SearchField.Text = text;
         SearchField.SelectionStart = text.Length;
@@ -624,11 +631,6 @@ public abstract class HotkeyForm : AxKitForm
             if (!Visible || NoticeOpen)
             {
                 return;
-            }
-
-            if (nothingFound)
-            {
-                EventDoor.Raise(EventKind.NothingFound, EventSound.Edge);
             }
 
             Announce(said, true);

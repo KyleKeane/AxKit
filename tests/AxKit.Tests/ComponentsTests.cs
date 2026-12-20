@@ -70,6 +70,26 @@ public sealed class ComponentsTests
         Assert.Equal(Dispatch.Apps.Select(app => app.Name).Order(StringComparer.Ordinal), file.Order(StringComparer.Ordinal));
     }
 
+    /// <summary>
+    /// The sound of a window opening says the window's type (docs/axKit/SPEC.md AX-7.11a), and a start plays it before
+    /// the window is made, from <c>Dispatch.Apps</c>: each app's <see cref="App.Window"/> is the type the file gives it,
+    /// and the types of the file are the values of <see cref="WindowType"/>, by their names in small letters.
+    /// </summary>
+    [Fact]
+    public void An_apps_window_type_in_Dispatch_is_the_files()
+    {
+        using var document = File();
+        Assert.Equal(
+            TypeClasses(document).Keys.Order(StringComparer.Ordinal),
+            Enum.GetNames<WindowType>().Select(name => name.ToLowerInvariant()).Order(StringComparer.Ordinal));
+        foreach (var row in Apps(document))
+        {
+            var app = Dispatch.ByName(row.App)!;
+            Assert.True(app.Window?.ToString().ToLowerInvariant() == row.Type,
+                $"{row.App}: Dispatch.Apps gives its window the type {app.Window?.ToString() ?? "none"}, docs/axKit/components.json gives {row.Type}.");
+        }
+    }
+
     [Fact]
     public void An_apps_window_is_the_class_the_file_names_and_derives_from_its_types_class()
     {

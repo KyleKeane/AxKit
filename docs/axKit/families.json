@@ -640,12 +640,20 @@
       "members": [
         {
           "id": "window-opened",
-          "when": "A window opened or came to the front for the first time.",
+          "when": "A window opened, or a hotkey or a second start brought it up from out of sight. Heard as early as the opening is known: a start plays it before its window is made, a hotkey or a hand-over before anything else of the showing. A start that shows nothing (at sign-in, hidden, or handing its file to the window already open) plays nothing; a window that only gets the focus back plays nothing.",
           "starts": ["key", "menu", "hotkey", "ai-tool", "other-window"],
-          "sounds": [],
+          "sounds": ["WindowMark", "EditorVoice", "ConversationVoice", "NavigatorVoice", "HotkeyVoice", "AppFigure"],
           "words": "NVDA reads the title and the focus; what the window had to say before it was in front follows as one sentence.",
           "apps": "Every window.",
-          "note": "No sound today."
+          "note": "One sound of parts, chosen by the window's app and type (EventDoor.WindowOpened with both; AX-7.11a): the mark, 40 ms of silence, then the app's own figure, which is the voice of its type with the app's own notes; the voice of the type alone for a window whose app has no figure; the mark alone for a window of none of the types. Every app's window has its figure today (AxKit.Core/Audio/WindowSounds.Figures). Off with Options, Text, Sound on opening a window.",
+          "heardWhen": {
+            "WindowMark": "This part begins the sound of every window opening, whatever its type.",
+            "EditorVoice": "This part follows the mark when a text editor whose app has no figure of its own opens; none today.",
+            "ConversationVoice": "This part follows the mark when a conversation window whose app has no figure of its own opens; none today.",
+            "NavigatorVoice": "This part follows the mark when an item window whose app has no figure of its own opens; none today.",
+            "HotkeyVoice": "This part follows the mark when a hotkey window whose app has no figure of its own opens; none today.",
+            "AppFigure": "This part follows the mark when a window of an app with its own figure opens: every app's window today, axTemplate's browser and launcher each with their own."
+          }
         },
         {
           "id": "brought-up",
@@ -872,6 +880,43 @@
             { "apps": ["axChatCloud"], "menu": "Options, Sounds", "item": "Background music while Claude works" }
           ],
           "atFirst": "It is off at first, because background music is off until you turn it on." }
+      ]
+    },
+    {
+      "id": "windows",
+      "title": "Windows: a window opens",
+      "learn": "The same quick rising mark for every window, then, after a breath, the app's own figure: the voice of its kind of window, sung with the app's own notes, so that the kind tells you what to expect and the notes whose window it is. It comes before the window, so you know to wait for it.",
+      "members": [
+        { "id": "WindowMark", "methods": ["WindowOpened"], "heard": "Five notes running up a chord, C5, E5, G5, C6, E6, 25 ms each, 125 ms; then 40 ms of silence before the voice.", "chosen": "By ear, 2026-12-20, from candidates played with their spoken names.", "switch": "Options, Text, Sound on opening a window, in every window.",
+          "plain": "Five very quick notes running up, the same for every window.",
+          "switches": [
+            { "menu": "Options, Text", "item": "Sound on opening a window" }
+          ] },
+        { "id": "EditorVoice", "methods": [], "heard": "One held note, E5, 140 ms, after the mark.", "chosen": "By ear, 2026-12-20, from candidates played with their spoken names.", "switch": "Options, Text, Sound on opening a window, in every window.",
+          "plain": "After the mark, one held note: a text editor whose app has no notes of its own. axDown's own figure is this same note.",
+          "switches": [
+            { "menu": "Options, Text", "item": "Sound on opening a window" }
+          ] },
+        { "id": "ConversationVoice", "methods": [], "heard": "Two tiny mouth pops, the first falling from 700 towards 300 Hz, the second from 520 towards 240 Hz, 30 ms each with 60 ms between, after the mark.", "chosen": "By ear, 2026-12-20, from candidates played with their spoken names.", "switch": "Options, Text, Sound on opening a window, in every window.",
+          "plain": "After the mark, two tiny pops, the second lower, as two voices taking turns: a conversation window whose app has no notes of its own. axChatCloud's own figure is these same pops.",
+          "switches": [
+            { "menu": "Options, Text", "item": "Sound on opening a window" }
+          ] },
+        { "id": "NavigatorVoice", "methods": [], "heard": "Three struck notes going down, A5, F5, D5, 50 ms each, after the mark.", "chosen": "By ear, 2026-12-20, from candidates played with their spoken names.", "switch": "Options, Text, Sound on opening a window, in every window.",
+          "plain": "After the mark, three struck notes going down, as rows of a list: an item window whose app has no notes of its own. axFile's own figure is these same notes.",
+          "switches": [
+            { "menu": "Options, Text", "item": "Sound on opening a window" }
+          ] },
+        { "id": "HotkeyVoice", "methods": [], "heard": "Two wooden knocks, each 70 ms falling from 420 towards 260 Hz, nothing between, after the mark.", "chosen": "By ear, 2026-12-20, from candidates played with their spoken names.", "switch": "Options, Text, Sound on opening a window, in every window.",
+          "plain": "After the mark, a quick double knock: a hotkey window whose app has no notes of its own. axStart's own figure is this same knock.",
+          "switches": [
+            { "menu": "Options, Text", "item": "Sound on opening a window" }
+          ] },
+        { "id": "AppFigure", "methods": [], "heard": "After the mark and 40 ms of silence, the voice of the window's kind with the app's own notes, in place of the voice. Item window, three strikes of 50 ms: axFile A5 F5 D5; axTask D5 F5 A5; axPass A5 D5 A5; axMCP D5 A5 D5; axAutomate A5 A5 D5; axMedia D5 D5 A5; axProcess F5 F5 F5; axTemplate's browser A5 F5 A5. Text editor: axDown E5 held 140 ms; axJSON E5 then G5, 70 ms each; axPreview E5 then C5, 70 ms each. Conversation window, two pops 60 ms apart, high falling from 700 Hz and low from 520 Hz: axChatCloud high, low; axChatLocal low, high; axTerminal high, high; axCalc low, low. Hotkey window, knocks with nothing between, middle from 420 Hz, high from 560 Hz, low from 320 Hz: axStart middle, middle; axClip high, low; axHelp low, high; axTemplate's launcher middle, middle, middle.", "chosen": "By ear, 2026-12-20, from candidates played with their spoken names.", "switch": "Options, Text, Sound on opening a window, in every window.",
+          "plain": "After the mark, the voice of the kind of window with the app's own notes: the same kind of sound for every app of a kind, in a different order or pitch for each app, so that you hear whose window it is.",
+          "switches": [
+            { "menu": "Options, Text", "item": "Sound on opening a window" }
+          ] }
       ]
     }
   ],

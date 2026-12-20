@@ -63,6 +63,7 @@ every window" or under a heading that names the windows without it; under an app
 - Say new line. Menu: Options, Text. Key: none. Mark: change. Never run through axKit Tools.
 - Smaller text. Menu: Options, Text. Key: Ctrl+Minus. Mark: change. Never run through axKit Tools.
 - Sound on headings. Menu: Options, Text. Key: none. Mark: change. Never run through axKit Tools.
+- Sound on opening a window. Menu: Options, Text. Key: none. Mark: change. Never run through axKit Tools.
 - Windows text size. Menu: Options, Text. Key: none. Mark: change. Never run through axKit Tools.
 - Edit theme file. Menu: Options, Theme. Key: none. Mark: open. Never run through axKit Tools.
 - Reload theme. Menu: Options, Theme. Key: none. Mark: change. Never run through axKit Tools.

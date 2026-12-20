@@ -117,12 +117,14 @@ public sealed class EventKindTests
 
     /// <summary>
     /// EV-3.3: the kinds that still sound two ways, exactly these, each with its two sounds in the file's order. One
-    /// leaves this list when the maintainer has decided it by ear (one sound, or two kinds), and none joins it.
+    /// leaves this list when the maintainer has decided it by ear (one sound, or two kinds), and none joins it. A
+    /// window opening is not one of them: its sounds are the parts of its one sound, which the window's type chooses
+    /// (<see cref="EventPresenter.IsComposed"/>, held below).
     /// </summary>
     [Fact]
     public void Three_kinds_still_have_two_sounds_and_no_other_kind_has()
     {
-        var two = Enum.GetValues<EventKind>().Where(kind => EventPresenter.SoundsOf(kind).Count > 1)
+        var two = Enum.GetValues<EventKind>().Where(kind => EventPresenter.SoundsOf(kind).Count > 1 && !EventPresenter.IsComposed(kind))
             .Select(kind => $"{kind}: {string.Join(", ", EventPresenter.SoundsOf(kind))}").ToList();
         Assert.Equal(
             [
@@ -150,6 +152,37 @@ public sealed class EventKindTests
         Assert.Empty(EventPresenter.SoundsOf((EventKind)(-1)));
         Assert.Empty(EventPresenter.SoundsOf((EventKind)10_000));
         Assert.False(EventPresenter.Allows((EventKind)10_000, EventSound.Edge));
+    }
+
+    /// <summary>
+    /// AX-7.11a: a window opening is no longer silent. Its sounds are the mark, the four voices and the app's own
+    /// figure; for a window of a type its one sound is the mark then that type's voice, or the mark then the app's figure
+    /// when its app has one; for a window of none, the mark alone. It is the one kind so composed.
+    /// </summary>
+    [Fact]
+    public void A_window_opening_sounds_the_mark_and_the_voice_of_its_type()
+    {
+        Assert.Equal(
+            [EventSound.WindowMark, EventSound.EditorVoice, EventSound.ConversationVoice, EventSound.NavigatorVoice, EventSound.HotkeyVoice, EventSound.AppFigure],
+            EventPresenter.SoundsOf(EventKind.WindowOpened));
+        Assert.Equal([EventSound.WindowMark, EventSound.AppFigure], EventPresenter.PartsOf(WindowType.Editor, appFigure: true));
+        Assert.Equal([EventSound.WindowMark, EventSound.AppFigure], EventPresenter.PartsOf(WindowType.Hotkey, appFigure: true));
+        Assert.Equal([EventSound.WindowMark], EventPresenter.PartsOf(null, appFigure: true));
+        Assert.Equal([EventSound.WindowMark, EventSound.EditorVoice], EventPresenter.PartsOf(WindowType.Editor));
+        Assert.Equal([EventSound.WindowMark, EventSound.ConversationVoice], EventPresenter.PartsOf(WindowType.Conversation));
+        Assert.Equal([EventSound.WindowMark, EventSound.NavigatorVoice], EventPresenter.PartsOf(WindowType.Navigator));
+        Assert.Equal([EventSound.WindowMark, EventSound.HotkeyVoice], EventPresenter.PartsOf(WindowType.Hotkey));
+        Assert.Equal([EventSound.WindowMark], EventPresenter.PartsOf(null));
+        Assert.Equal([EventSound.WindowMark], EventPresenter.PartsOf((WindowType)99));
+
+        // Every part a type can have is one of the kind's sounds, and the kind is the only one composed.
+        foreach (var type in Enum.GetValues<WindowType>())
+        {
+            Assert.All(EventPresenter.PartsOf(type), part => Assert.True(EventPresenter.Allows(EventKind.WindowOpened, part)));
+            Assert.All(EventPresenter.PartsOf(type, appFigure: true), part => Assert.True(EventPresenter.Allows(EventKind.WindowOpened, part)));
+        }
+
+        Assert.Equal([EventKind.WindowOpened], Enum.GetValues<EventKind>().Where(EventPresenter.IsComposed));
     }
 
     /// <summary>The table is made once and asked by the kind's number: the same list every time, and the kinds numbered from 0 in the order they are written.</summary>

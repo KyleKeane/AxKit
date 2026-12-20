@@ -43,7 +43,24 @@ public static class CustomSounds
         ("background-start", "work started in the background"),
         ("background-finish", "work in the background ended"),
         ("working-music", "the music while Claude works, played as a loop"),
+        ("window-mark", "a window opens: the first part, the same for every window"),
+        ("editor-voice", "a window opens: the part after the mark that says a text editor (axDown, axJSON, axPreview)"),
+        ("conversation-voice", "a window opens: the part after the mark that says a conversation window (axCalc, axTerminal, axChatCloud, axChatLocal)"),
+        ("navigator-voice", "a window opens: the part after the mark that says an item window (axFile, axMedia, axTask and the others)"),
+        ("hotkey-voice", "a window opens: the part after the mark that says a hotkey window (axStart, axClip, axHelp, axTemplate's launcher)"),
+        // One name per app's window, for its whole opening: the mark and the app's own figure (WindowSounds.Figures).
+        .. WindowSounds.Figures.Select(figure => (figure.FileName,
+            $"{figure.App}'s {KindOfWindow(figure.Type)} opens: its whole sound, the mark and the app's own notes, in place of both")),
     ];
+
+    /// <summary>A window type in the words of the sound names file.</summary>
+    private static string KindOfWindow(Events.WindowType type) => type switch
+    {
+        Events.WindowType.Editor => "text editor",
+        Events.WindowType.Conversation => "conversation window",
+        Events.WindowType.Hotkey => "hotkey window",
+        _ => "item window",
+    };
 
     /// <summary>The longest file taken: a sound, not a recording; the working music loops a file this long at most.</summary>
     public const int MaxSeconds = 60;

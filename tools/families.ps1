@@ -109,6 +109,9 @@ $doorCalls = @{
     'Working'             = @('working', 'Music')
     'BackgroundRunning'   = @('background-running', 'BackgroundChord')
     'TurnDoneThroughMute' = @('turn-done', 'Done')
+    # A window opening (AX-7.11a): one sound of parts, the mark first, played with the window's type.
+    'WindowOpened'        = @('window-opened', 'WindowMark')
+    'WindowOpenedAtStart' = @('window-opened', 'WindowMark')
 }
 # Each raise found: the file, the kind's id, and the sound when the raise names one (a kind with two sounds), else ''.
 $raises = New-Object System.Collections.Generic.List[object]
@@ -122,7 +125,7 @@ foreach ($source in Get-ChildItem -Path $sourceRoot -Recurse -Filter *.cs) {
         $kindId = [regex]::Replace($match.Groups[1].Value, '(?<!^)([A-Z])', '-$1').ToLowerInvariant()
         $raises.Add([pscustomobject]@{ File = $relative; Kind = $kindId; Sound = $match.Groups[2].Value })
     }
-    foreach ($match in [regex]::Matches($code, '\bEventDoor\.(Working|BackgroundRunning|TurnDoneThroughMute)\(')) {
+    foreach ($match in [regex]::Matches($code, '\bEventDoor\.(Working|BackgroundRunning|TurnDoneThroughMute|WindowOpened|WindowOpenedAtStart)\(')) {
         $call = $doorCalls[$match.Groups[1].Value]
         $raises.Add([pscustomobject]@{ File = $relative; Kind = $call[0]; Sound = $call[1] })
     }

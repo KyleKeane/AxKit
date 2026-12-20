@@ -796,7 +796,7 @@ public abstract partial class AxKitForm : Form
     /// <summary>The last item of every first menu (AX-6): Exit, closing the window as Alt+F4 does, which is Windows' own key.</summary>
     protected ToolStripMenuItem CreateExitItem() => CommandPalette.Marked(new ToolStripMenuItem("E&xit", null, (_, _) => Close()) { ShortcutKeyDisplayString = "Alt+F4" }, CommandMark.Act); // Ends the window, and with it what the window runs (Claude Code, a shell, a player).
 
-    /// <summary>Options → Text (AX-6.5): the window's own items first, then what every window has: Say new line (AX-7.8), Sound on headings (AX-7.9), Font…, Larger text, Smaller text, Windows text size.</summary>
+    /// <summary>Options → Text (AX-6.5): the window's own items first, then what every window has: Say new line (AX-7.8), Sound on headings (AX-7.9), Entry sounds (AX-7.11), Sound on opening a window (AX-7.11a), Font…, Larger text, Smaller text, Windows text size.</summary>
     protected ToolStripMenuItem CreateTextMenu(params ToolStripItem[] own)
     {
         var menu = new ToolStripMenuItem("&Text");
@@ -809,6 +809,7 @@ public abstract partial class AxKitForm : Form
         menu.DropDownItems.Add(CreateSayNewLineItem(menu));
         menu.DropDownItems.Add(CreateHeadingSoundItem(menu));
         menu.DropDownItems.Add(CreateOpeningSoundsItem(menu));
+        menu.DropDownItems.Add(CreateWindowSoundItem(menu));
         menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Font...", null, (_, _) => ChooseFont()), CommandMark.Change));
         menu.DropDownItems.Add(Item("&Larger text", () => ChangeTextSize(1), BundleKeys.LargerText, CommandMark.Change));
         menu.DropDownItems.Add(Item("S&maller text", () => ChangeTextSize(-1), BundleKeys.SmallerText, CommandMark.Change));
@@ -1313,6 +1314,12 @@ public abstract partial class AxKitForm : Form
         {
             // Answered at once and applied after: the starting process waits on the answer, never on a read (AM-1.3).
             m.Result = 1;
+            if (HandOverOpens(handOver.Verb))
+            {
+                // AX-7.11a: a second start's window is this one, coming up from out of sight; its opening before anything else.
+                SoundOnOpening(throughMute: true);
+            }
+
             BeginInvoke(() =>
             {
                 if (!IsDisposed)
@@ -1325,6 +1332,17 @@ public abstract partial class AxKitForm : Form
 
         base.WndProc(ref m);
     }
+
+    /// <summary>
+    /// Whether a hand-over this window takes opens it for the user (AX-7.11a): a second start handed it a path or a
+    /// message and ended, and the window comes to the front for it while it is not in front, hidden or behind
+    /// another. Not for what leaves it where it is (Add, End, a door, a said line), and not in a hotkey window, whose
+    /// showing plays it itself (<see cref="HotkeyForm"/>).
+    /// </summary>
+    private bool HandOverOpens(string verb) =>
+        this is not HotkeyForm
+        && AppMessage.TakesFocus(verb) && !string.Equals(verb, AppMessage.End, StringComparison.Ordinal)
+        && (!Visible || User32.GetForegroundWindow() != Handle);
 
     /// <summary>
     /// A "said" hand-over (<see cref="AppMessage.Said"/>): its one line said in this window, without interrupting, after
