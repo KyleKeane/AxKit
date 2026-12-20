@@ -6,6 +6,73 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
+## 2026-12-19, evening to midnight: every app on the day's last build, by the assistant with NVDA listening (`main` f5710500)
+
+`.\nvda-pass.ps1` in two halves (a background command is stopped after two hours), each behind the spoken
+countdown, the maintainer away at his word ("i am away for the next ten hours"), NVDA as installed (its version was
+not read), Windows 11 Pro, the capture add-on of the repository. Nothing else ran beside a half. Five runs, since
+each fault a run found was mended and heard again before the next:
+
+| Run | Build | Result |
+| --- | --- | --- |
+| The hotkey's first press, alone, 18:15 to 18:43 | the mend that became 82f6a895 | silent in two runs of three before it; spoken eight runs of eight after |
+| First half (axAutomate to axJSON and axKit Tools, 173 scripts), 19:20 to 20:48 | de5ae775 | 170 passed; three failures, below |
+| axFile and axAutomate whole, and the fast arrows, 20:58 to 21:48 | f21cf79f, then f5710500 | 26 of 26 after the mend of Space; script 82 and axFile 14 five runs of five after the mend of the last word |
+| Second half (axMCP to axTerminal, 116 scripts), 22:05 to 22:47 | f5710500 | 115 passed, 778 goals and checks; one failure, below |
+| First half again, 22:49 to 00:14 | f5710500 | 173 passed, 1168 goals and checks, no failure |
+
+So every script of every app has run on f5710500: 288 of 289 passed.
+
+What the runs found, read from the reports:
+
+- **The first press of a hotkey after a hidden start** (the NVDA-only script `axStart-first-showing`): NVDA said
+  nothing at the first press, as the maintainer had reported. NVDA takes the focus of the search field only while
+  its window is in front or on top of every program, and drops it for good when not. The window is now put on top
+  and shown without an activation, then made the one in front (AS-4.1): "Search" and the field's words at the first
+  press, eight runs of eight.
+- **Space on a row played three sounds** (axFile 01 and 16, in the first half on de5ae775): the click of arriving on
+  a selected row before Space's own two clicks, and on a favorite's row the bell too. The list box takes a rewritten
+  item out and puts it back, which the item window took for an arrival. Mended in f21cf79f; the two scripts now
+  refuse the click and the bell right after Space, where the refusal can fail (it stood after the expected sound
+  before, and saw nothing).
+- **The last word after quick arrows in a busy window** (axChatCloud 82): failed twice, in two different checks,
+  with two causes in `RestingRow`, both mended in f5710500 (the words of a hold ended the run; a pause that ran out
+  while the window's thread stood still was taken for the keys having stopped). Five runs of five after, and in the
+  whole first half.
+- **The NVDA-only script `axFile-path-levels`** held Alt+Right's words of the day before; made true.
+- **Seen once and not again: Enter in a notice's field refused** (axFile 01, line 718, in the first half on
+  de5ae775): Filter opened by the script's menu step, text typed, Enter 815 ms after the notice opened: the edge
+  sound and no filter. It passed in every run after. An item of its own, Low.
+- **Not steady: Tab from the navigator to the detail pane did nothing** (axMCP 01, line 133, the check "What a
+  server wrote to its standard error is in its details"): after Ctrl+Shift+S had stopped the server and two Lefts
+  had brought the list back to the top level, Tab left the focus in "Servers, 2 servers"; the window raised no
+  event at all in the ten seconds after the key, and NVDA said nothing. Failed in the half, and alone once of two
+  runs, each time at this Tab and at none of the script's four Tabs before it. See the section after this one.
+
+## Owed: a Tab key that never reached axMCP's window (2026-12-20, after midnight)
+
+The one failure of the pass above, chased with a diagnostic build that was never committed (a log line for every
+key message the window's loop took, for the Tab command and for the list's window procedure, and the count
+`SendInput` gave back for every key the runner sent). Six more runs of axMCP's script 01: four passed, two failed
+at the same Tab. In the failing runs:
+
+- Windows took the Tab from the runner: key down and key up, one of one each.
+- The window's message loop took no message of that Tab, down or up, and the list's own window procedure got none
+  either. Every key before it reached the window within 2 ms of being sent.
+- The window stayed active, the focus in the list. The times of the runner's keys were the same as in the passing
+  runs (Ctrl+Shift+S to Tab about 680 ms).
+
+So the key was taken on its way to the window, by NVDA's keyboard hook or by Windows; the item window's handling of
+Tab is not at fault, and no change of 2026-12-19 is. A probe script with the same keys after a stop from the Tools
+level passed four runs of four, and 32 Tabs after one or two Lefts without a stop passed.
+
+Not known: which of the two took it; whether the server's process ending at that moment matters, the one thing this
+Tab has and the script's other Tabs lack; whether a person's own key can be lost so. The item "with NVDA, a Tab key
+sent after a server's stop never reached axMCP's window" holds the next steps: the runner's key step is to hold that
+a key it sent reached the window and say so when it did not; NVDA's own log at the level that writes input is the
+maintainer's setting, so at his word; and his own trial by ear, in axMCP: stop a server, Left to the top, Tab, a
+few times.
+
 ## 2026-12-19, morning: axFile and axChatCloud after the day's changes, by the assistant with NVDA listening (`main` 2ca05c9a)
 
 `.\nvda-pass.ps1 axFile`, then `.\nvda-pass.ps1 axChatCloud`, the maintainer away at his word ("i will be away for
