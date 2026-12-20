@@ -29,15 +29,93 @@ entry of owed.json as written, a section of the record named by its heading.
 An entry leaves the page when its source changes: the case gets its proof, the entry of owed.json is taken out once
 the thing was heard or tried, the record's section becomes a dated pass.
 
-Nothing is written to disk. -Check reads the sources, refuses an entry whose kind cannot be told, with a line for
+The entries of owed.json are written by this script, one call each, as text (every byte outside the entry stays as it
+was), refusing what the check above refuses:
+
+  add -Type <hearing|live|window> -Words <the sentence owed>
+  change -Find <words of the entry> -Words <the new sentence> [-Type <kind>]   (the kind stays when -Type is left out)
+  done -Find <words of the entry>                                              (the entry is taken out)
+
+-Find must hold in exactly one entry (without regard to case), or the several are listed and nothing is written. An
+entry that ends "(heard by tests/<app>/<name>.txt)" must name a script that is there. -Repository is the repository's
+folder, in place of this one (the tests, on copies). One line is printed for what was written.
+
+Printing and -Check write nothing to disk. -Check reads the sources, refuses an entry whose kind cannot be told, with a line for
 each, and says the count in one line; exit code 1 on a refusal, 0 otherwise. tools\pages.ps1 runs -Check, and so
 test.ps1 and build.yml. The script stays ASCII.
 #>
 [CmdletBinding()]
-param([switch]$Check)
+param(
+    [ValidateSet('', 'add', 'change', 'done')][string]$Command = '',
+    [string]$Type = '',
+    [string]$Words = '',
+    [string]$Find = '',
+    [switch]$Check,
+    [string]$Repository = ''
+)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
+if ($Repository) { $root = $Repository }
+
+if ($Command) {
+    . (Join-Path $PSScriptRoot 'tracking-lines.ps1')
+    $writeKinds = @('hearing', 'live', 'window')
+    $file = Read-TrackingFile (Join-Path $root 'docs\axKit\owed.json') '^\s*"owed":\s*\[\s*$'
+    if ($null -eq $file) { Write-Host 'owed: docs/axKit/owed.json has no "owed" list.'; exit 1 }
+    $lines = @(Get-TrackingEntries $file)
+    # Each line is one JSON string; the sentence of it as the page reads it.
+    $sentences = @()
+    foreach ($text in $lines) { $sentences += "$(@(ConvertFrom-Json ('[' + $text.Trim() + ']'))[0])" }
+    # The entry the words name: one, or a refusal that lists the several.
+    $at = -1
+    if ($Command -ne 'add') {
+        if (-not $Find) { Write-Host "owed: $Command needs -Find <words of the entry>."; exit 1 }
+        $hits = @()
+        for ($n = 0; $n -lt $sentences.Count; $n++) {
+            if ($sentences[$n].IndexOf($Find, [StringComparison]::OrdinalIgnoreCase) -ge 0) { $hits += $n }
+        }
+        if ($hits.Count -eq 0) { Write-Host "owed: no entry holds '$Find'."; exit 1 }
+        if ($hits.Count -gt 1) {
+            Write-Host "owed: $($hits.Count) entries hold '$Find', say more of its words:"
+            foreach ($hit in $hits) { Write-Host "  $($sentences[$hit].Substring(0, [Math]::Min(100, $sentences[$hit].Length)))" }
+            exit 1
+        }
+        $at = $hits[0]
+    }
+    $entryText = ''
+    if ($Command -ne 'done') {
+        $entryKind = $Type
+        if (-not $entryKind -and $at -ge 0) { $entryKind = ($sentences[$at] -split ':')[0] }
+        if ($writeKinds -cnotcontains $entryKind) { Write-Host "owed: -Type must be hearing, live or window, the kinds owed.json starts an entry with."; exit 1 }
+        if (-not $Words.Trim()) { Write-Host "owed: $Command needs -Words, the sentence owed."; exit 1 }
+        $entryText = "${entryKind}: $($Words.Trim())"
+        if ($entryText -notmatch '^(hearing|live|window): (\S.*)$') { Write-Host 'owed: the entry does not start with hearing: , live: or window: '; exit 1 }
+        if ($entryText -match '\(heard by (tests/[^)\s]+)\)$' -and -not (Test-Path (Join-Path $root $Matches[1]))) {
+            Write-Host "owed: the entry names the script $($Matches[1]), which is not there"
+            exit 1
+        }
+        try { $json = ConvertTo-JsonText $entryText } catch { Write-Host "owed: $($_.Exception.Message)."; exit 1 }
+        if ($sentences -ccontains $entryText -and ($at -lt 0 -or $sentences[$at] -cne $entryText)) { Write-Host 'owed: an entry of these words is already there.'; exit 1 }
+    }
+    $short = ''
+    if ($Command -eq 'add') {
+        $lines += ('    ' + $json)
+        $short = $entryText
+    } elseif ($Command -eq 'change') {
+        $lines[$at] = '    ' + $json
+        $short = $entryText
+    } else {
+        $short = $sentences[$at]
+        $rest = @()
+        for ($n = 0; $n -lt $lines.Count; $n++) { if ($n -ne $at) { $rest += $lines[$n] } }
+        $lines = $rest
+    }
+    Save-TrackingFile $file $lines
+    $verb = @{ add = 'added'; change = 'changed'; done = 'taken out, done' }[$Command]
+    Write-Host "owed: $verb $($short.Substring(0, [Math]::Min(90, $short.Length))) ($($lines.Count) entries)."
+    exit 0
+}
 $cases = [IO.File]::ReadAllText((Join-Path $root 'docs\axKit\cases.json')) | ConvertFrom-Json
 $owedFile = [IO.File]::ReadAllText((Join-Path $root 'docs\axKit\owed.json')) | ConvertFrom-Json
 $recordLines = [IO.File]::ReadAllLines((Join-Path $root 'docs\axKit\nvda-test-record.md'))

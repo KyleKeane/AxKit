@@ -332,6 +332,20 @@ made up for the occasion.
   SessionStart hook of `.claude/settings.json` (startup, resume and compact), before anything is written
   for the occasion (a fix was once proposed that `tools/item.ps1` had had for three weeks). `-Check`, among the
   quick checks: every script has its synopsis.
+- `tools/quiet-keys.ps1 add|remove|reconcile [-Node <node> -Action <key> -Why <reason> -Note <sentence>] [-LikeOthers]`:
+  `docs/axKit/quiet-keys.json` changed by one call, as text (every byte outside the entries stays), refusing what
+  `QuietKeysTests` refuses, in its words. `reconcile` reads `workflow-graph.json` as that test does, takes out the
+  entries that are no longer quiet edges, names every quiet edge the file lacks (exit 1) and, with `-LikeOthers`,
+  gives it the reason and note of the same key at another app's same place; it never invents a reason. Run it after
+  `--inventory write`, before the commit step. Its helper is `tools/tracking-lines.ps1`.
+- `tools/owed.ps1 add -Type <hearing|live|window> -Words <sentence> | change -Find <words> -Words <sentence> | done
+  -Find <words>`: the entries of `docs/axKit/owed.json` written one call each, as text, refusing what `owed.ps1 -Check`
+  refuses (a kind off the list, a `(heard by ...)` script that is not there); `-Find` must hold in exactly one
+  entry, or the several are listed and nothing is written. Without a command it prints the page, as before.
+- `tools/show.ps1 -Spec <id> | -Heading <file> <words> | -Lines <file> <n>[,<n>|a-b] | -Entry <json file> <words>`:
+  reading without whole files, every line with its file and line number and whole however long: the one decision of
+  whichever SPEC defines the id (`AX-7.2`, `FR-2.10`, `TK-5a.1`), one section of a document or a notes file, chosen
+  lines, or the entries of a tracking file that hold the words (the line, or the object spread over lines).
 - `tools/touches.ps1 <path or app>... | -Changed | -Check`: the page of what a change to a file, a folder or an app
   touches and owes, joined from pages that exist: the apps reached (by window type for a shared file of
   `AxKit.Forms`), the `Security rule`, `Data written` and `Outside call` comments of the files with their records
