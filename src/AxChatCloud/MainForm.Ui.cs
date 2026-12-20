@@ -61,6 +61,9 @@ internal sealed partial class MainForm
         // The places on Alt+1, 2 and 3 (bundle AX-8.14): the console window's, under axChatCloud's names for them.
         AddPlaceItems(navigate, "&Message field", "&Conversation", "&Latest response");
         Add(navigate, new Command("Claude's &question again", AxChatCloudKeys.ReadQuestion, ReadQuestionAgain) { Mark = CommandMark.Read });
+        // The same command on a second key, Q for question (D33; the maintainer's decision of 2026-12-19): in the
+        // question's list and in the field for the user's own words, where typing cannot read the question.
+        AddKey(new Command("Claude's question again", AxChatCloudKeys.ReadQuestionHere, ReadQuestionAgain) { Mark = CommandMark.Read });
         navigate.DropDownItems.Add(new ToolStripSeparator());
         AddFindItems(navigate);
         navigate.DropDownItems.Add(new ToolStripSeparator());
@@ -168,6 +171,10 @@ internal sealed partial class MainForm
         // to it at once.
         var questions = new ToolStripMenuItem("&Questions");
         questions.DropDownItems.Add(Toggle("&Go to them at once, interrupting speech", _settings.InterruptForQuestions, v => ChangeSettings<AppSettings>(s => s.InterruptForQuestions = v)));
+        // D33, Arrival (the maintainer's word of 2026-12-19): a question Claude asks while a message is typed waits
+        // behind it, and the Enter that shows it sends the message after the answer; on in a new install. A first
+        // draft of its words for his ear. Never for axKit Tools, with the whole submenu.
+        questions.DropDownItems.Add(Toggle("Questions &wait while I type", _settings.QuestionsWaitWhileTyping, v => ChangeSettings<AppSettings>(s => s.QuestionsWaitWhileTyping = v)));
         menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(questions));
         // FR-7.10: the sounds and the words of work in the background, and the pause between the recurring chords.
         menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CreateBackgroundMenu()));

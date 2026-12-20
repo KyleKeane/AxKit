@@ -172,7 +172,7 @@ You hear: Start Claude Code in this folder?
     NVDA says: No, and tell Claude why.
 9. Press Enter.
     You hear: Sent: 2, No, and tell Claude why. Your words next.
-    NVDA says: You chose No, and tell Claude why. Your answer.
+    NVDA says: No, and tell Claude why chosen. Type your answer.
 10. Type "Use notes.txt instead".
 11. Press Enter.
     You hear: Sent: Use notes.txt instead.

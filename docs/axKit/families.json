@@ -192,12 +192,15 @@
         },
         {
           "id": "question-read-again",
-          "when": "The question the program asks was read again: you typed a character in its list of answers (any but Space, which ticks an answer), or pressed the key that reads it again.",
+          "when": "The question the program asks was read again: you typed a character in its list of answers (any but Space on an answer, which ticks it), pressed Enter, Escape or Space on a row of the question above its answers, or pressed the key that reads it again.",
           "starts": ["typing", "key", "menu", "palette", "ai-tool", "script"],
-          "sounds": [],
-          "words": "The whole question and the answer you are on. Typing never jumps to an answer in that list, not even its number, y or n.",
+          "sounds": ["Unassigned"],
+          "words": "The whole question, the short instruction after a question Claude asks ('Arrows select, Enter submits'), and the answer you are on. Typing never jumps to an answer in that list, not even its number, y or n.",
           "apps": "axChatCloud.",
-          "note": "The maintainer's word, 2026-11-26: 'every key reads the question and it should also emit a distinct earcon'. The kind exists for that earcon; it has no sound until he has chosen one by ear."
+          "note": "The maintainer's word, 2026-11-26: 'every key reads the question and it should also emit a distinct earcon'. On 2026-12-19 he chose by ear the wooden bonk of a key with no command in navigation mode for it, heard beside the edge sound ('bonk noises to interrupt me from thinking i am typing'): it is heard where a key answered nothing, a character typed in the list of a question Claude asks and Enter, Escape or Space on a row of the question above its answers, never at the key that reads the question again on purpose, nor in the list of an AI assistant's request, where the words alone are said.",
+          "heardWhen": {
+            "Unassigned": "This sound plays when you type a character in the list of a question Claude asks, or press Enter, Escape or Space on a row of the question above its answers: nothing was answered, and the question is read again."
+          }
         },
         {
           "id": "changed",
@@ -480,11 +483,11 @@
           "when": "The program asks a question or a permission.",
           "starts": ["program"],
           "sounds": ["Notice", "Question"],
-          "words": "The question and the answer you are on, or 'Claude asks', or in axTerminal 'Asks: the row'; in axChatCloud, just before every question that takes the focus, your word alone, 'Action' (Options, Word said before a question), and then the question, whose name says its kind; your word and the kind, 'Action. Permission request', before an AI assistant's request to run a command, whose name does not; ending 'about background work' in a turn Claude Code began by itself. The words cut off what NVDA reads where the question does, and come after it otherwise. In axChatCloud, a question that arrives while you type a message waits behind it, and only its kind is said, 'Question waiting', 'Permission request waiting' or 'Approval waiting', never cutting anything off; its words above come when Enter or F7 opens it.",
+          "words": "The question and the answer you are on, or 'Claude asks', or in axTerminal 'Asks: the row'; in axChatCloud, just before every question that takes the focus, your word alone, 'Action' (Options, Word said before a question), and then the question, whose name says its kind; your word and the kind, 'Action. Permission request', before an AI assistant's request to run a command, whose name does not; ending 'about background work' in a turn Claude Code began by itself. The words cut off what NVDA reads where the question does, and come after it otherwise.",
           "apps": "axChatCloud and axTerminal.",
           "note": "Two sounds for one thing. Notice (the trill) when axChatCloud shows the question as a list in the window. Question (two notes) when it cannot be shown as a list, and for axTerminal's guess that a program asks.",
           "heardWhen": {
-            "Notice": "This sound plays when axChatCloud shows the question as a list of answers in the window, and when a question arrives while you type a message and waits behind it.",
+            "Notice": "This sound plays when axChatCloud shows the question as a list of answers in the window.",
             "Question": "This sound plays when the question cannot be shown as a list, and when axTerminal guesses that a program asks."
           }
         },

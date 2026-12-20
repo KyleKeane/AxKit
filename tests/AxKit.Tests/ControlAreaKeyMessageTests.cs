@@ -333,6 +333,8 @@ public sealed class ControlAreaKeyMessageTests
         Assert.Contains("if (Takes(list))\n                {\n                    escape();", source, StringComparison.Ordinal);
         Assert.Contains("&& (!Takes(list) || letter(", source, StringComparison.Ordinal);
         Assert.Contains("if (!repeat && Takes(list))\n            {\n                typed();", source, StringComparison.Ordinal);
+        // Space on a row of the question; its Enter and Escape reach typed through the choice and Escape above.
+        Assert.Contains("if (Takes(list))\n                {\n                    typed?.Invoke();", source, StringComparison.Ordinal);
         Assert.Contains("if (Takes(field))\n                {\n                    enter(field.Text);", source, StringComparison.Ordinal);
         Assert.Contains("if (Takes(field))\n                {\n                    escape();", source, StringComparison.Ordinal);
         // No other place calls a callback: one call each of the list's four, and for a field its two and Fill's.
@@ -406,5 +408,88 @@ public sealed class ControlAreaKeyMessageTests
         boxes.SetItemChecked(0, true);
         Assert.True(boxes.GetItemChecked(0));
         Assert.Equal(2, _heard);
+    }
+
+    /// <summary>
+    /// A list whose first rows are the lines of its question (axChatCloud's question, its SPEC.md D33, Rows): none of
+    /// them is ever ticked, after the hold too, and a tick there is set back and heard; the answers below them tick as
+    /// always.
+    /// </summary>
+    [Fact]
+    public void A_row_of_the_question_is_never_ticked()
+    {
+        using var area = Area();
+        area.ShowList("Which fruits?", ["Question: Which fruits?", "Asked by Claude", "1. Apple", "2. Cherry"], 0, [], focus: false, hold: true, (_, _) => { }, () => { }, questionRows: 2);
+        var boxes = (CheckedListBox)Shown(area);
+        _now += KeyHold.DefaultMs;
+        boxes.SetItemChecked(0, true);
+        boxes.SetItemChecked(1, true);
+        Assert.False(boxes.GetItemChecked(0));
+        Assert.False(boxes.GetItemChecked(1));
+        Assert.Equal(2, _heard);
+        boxes.SetItemChecked(2, true);
+        Assert.True(boxes.GetItemChecked(2));
+        Assert.Equal(2, _heard);
+    }
+
+    /// <summary>
+    /// On a row of the question nothing answers (axChatCloud's SPEC.md D33, Rows): Enter, Escape and Space there, pressed
+    /// as Windows sends them, choose nothing, escape nothing and tick nothing, and each does what a typed character does
+    /// (reads the question again); on an answer Enter chooses that answer's row and Escape escapes, as always. For a
+    /// plain list and a list with check boxes alike.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Enter_Escape_and_Space_on_a_row_of_the_question_answer_nothing(bool several)
+    {
+        using var area = Area();
+        var chosen = new List<int>();
+        var escaped = 0;
+        var typed = 0;
+        area.ShowList("Permission request: Claude asks to use Bash", ["Permission request: Claude asks to use Bash", "Asked by Claude", "1. No", "2. Yes, once"], 0, several ? [] : null,
+            focus: false, hold: true, (index, _) => chosen.Add(index), () => escaped++, typed: () => typed++, questionRows: 2);
+        var list = (ListBox)Shown(area);
+        _now += KeyHold.DefaultMs;
+        foreach (var row in new[] { 0, 1 })
+        {
+            list.SelectedIndex = row;
+            KeyMessages.Press(list, Keys.Enter);
+            KeyMessages.Press(list, Keys.Escape);
+            // Its character never comes: the key's event suppresses it, as for every key a list takes.
+            KeyMessages.Press(list, Keys.Space);
+        }
+
+        Assert.Empty(chosen);
+        Assert.Equal(0, escaped);
+        Assert.Equal(6, typed);
+        Assert.Equal(0, _heard);
+        if (list is CheckedListBox boxes)
+        {
+            Assert.Empty(boxes.CheckedIndices);
+        }
+
+        // On an answer they are as always.
+        list.SelectedIndex = 2;
+        KeyMessages.Press(list, Keys.Enter);
+        KeyMessages.Press(list, Keys.Escape);
+        Assert.Equal([2], chosen);
+        Assert.Equal(1, escaped);
+        Assert.Equal(6, typed);
+    }
+
+    /// <summary>Held, a row of the question takes Enter, Escape and Space as every held key is taken: heard, and nothing else.</summary>
+    [Fact]
+    public void Inside_the_hold_a_row_of_the_question_holds_its_keys_like_every_row()
+    {
+        using var area = Area();
+        var acted = 0;
+        area.ShowList("Question: Which colour?", ["Question: Which colour?", "1. Red", "2. Blue"], 0, null, focus: false, hold: true, (_, _) => acted++, () => acted++, typed: () => acted++, questionRows: 1);
+        var list = (ListBox)Shown(area);
+        KeyMessages.Press(list, Keys.Enter);
+        KeyMessages.Press(list, Keys.Escape);
+        KeyMessages.Press(list, Keys.Space);
+        Assert.Equal(0, acted);
+        Assert.Equal(3, _heard);
     }
 }

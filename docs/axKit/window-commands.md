@@ -187,6 +187,7 @@ every window" or under a heading that names the windows without it; under an app
 - Play a sound while background work runs. Menu: Claude Code, Background work. Key: none. Mark: change. Never run through axKit Tools.
 - Say background work as it starts and ends. Menu: Claude Code, Background work. Key: none. Mark: change. Never run through axKit Tools.
 - Go to them at once, interrupting speech. Menu: Claude Code, Questions. Key: none. Mark: change. Never run through axKit Tools.
+- Questions wait while I type. Menu: Claude Code, Questions. Key: none. Mark: change. Never run through axKit Tools.
 - Announce "Done". Menu: Claude Code, When Claude is done. Key: none. Mark: change. Never run through axKit Tools.
 - Flash the taskbar button. Menu: Claude Code, When Claude is done. Key: none. Mark: change. Never run through axKit Tools.
 - Louder alert when the window is in the background. Menu: Claude Code, When Claude is done. Key: none. Mark: change. Never run through axKit Tools.
@@ -198,7 +199,7 @@ every window" or under a heading that names the windows without it; under an app
 - Install or update Claude Code. Menu: Help, Claude Code resources. Key: none. Mark: act.
 - Keys. Menu: Help, Claude Code resources. Key: none. Mark: act.
 - Slash commands. Menu: Help, Claude Code resources. Key: none. Mark: act.
-- Claude's question again. Menu: Navigation. Key: F7. Mark: read.
+- Claude's question again. Menu: Navigation. Key: F7. Also: Ctrl+Q. Mark: read.
 - Conversation. Menu: Navigation. Key: Alt+2. Mark: open.
 - Find. Menu: Navigation. Key: Ctrl+F. Mark: read.
 - Find next. Menu: Navigation. Key: F3. Mark: read.

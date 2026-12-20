@@ -104,6 +104,14 @@ public sealed class AppSettings : ConsoleSettings
     public bool InterruptForQuestions { get; set; }
 
     /// <summary>
+    /// A question Claude asks by itself while a message is typed waits behind it, unseen, with its sound and one
+    /// sentence of its kind, until Enter or Claude's question again shows it; an Enter that shows it sends the message
+    /// after the answer (SPEC.md D33, Arrival; the maintainer's word of 2026-12-19, on by default). Off: the question
+    /// takes the field's place at once, its list starting on the question's first row.
+    /// </summary>
+    public bool QuestionsWaitWhileTyping { get; set; } = true;
+
+    /// <summary>
     /// axChatCloud's recordings and exported conversations (<c>axchatcloud-…</c>, <c>axclaude-…</c> before the rename) are listed in the project repository's local
     /// exclude file, so git never offers them for a commit (D34). Off removes the lines.
     /// </summary>

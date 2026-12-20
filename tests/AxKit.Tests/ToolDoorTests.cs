@@ -199,7 +199,7 @@ public sealed class ToolDoorTests
         // axChatCloud's stream: the answer and the one caller of the request's Answer for it ask the door first; the
         // interrupt's no on a waiting question too.
         var stream = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxChatCloud", "MainForm.Stream.cs")).ReplaceLineEndings("\n");
-        foreach (var declaration in new[] { "private void StreamAnswer(string given)\n    {\n", "private void StreamAnswered(StreamAsking asking, string? answer)\n    {\n" })
+        foreach (var declaration in new[] { "private void StreamAnswer(string given)\n    {\n", "private bool StreamAnswered(StreamAsking asking, string? answer)\n    {\n" })
         {
             var start = stream.IndexOf(declaration, StringComparison.Ordinal);
             Assert.True(start >= 0, declaration);

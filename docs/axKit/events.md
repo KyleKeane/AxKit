@@ -194,8 +194,9 @@ same moment, by the same switch.
 - **The kinds in code** (EV-3.2): `AxKit.Core/Events/EventKind`, 55 values in the order and the six classes of
   `families.json`; a kind's id in the file is its name in small letters with hyphens (`EventPresenter.Id`). The sounds
   by name are `EventSound`, the 24 of the file. `EventKindTests` holds both lists to the file, both ways.
-- **The presenter's table** (EV-5.2): `EventPresenter.SoundsOf(kind)`: none for 27 kinds (question-read-again among
-  them, waiting on the maintainer's ear), one sound for 25, and two for the three kinds that sound two ways
+- **The presenter's table** (EV-5.2): `EventPresenter.SoundsOf(kind)`: none for 26 kinds, one sound for 29
+  (question-read-again among them, the wooden bonk of a key with no command, the maintainer's choice by ear of
+  2026-12-19 beside the edge sound), and two for the three kinds that sound two ways
   (EV-3.3): nothing-found (the buzz, the edge), no-command
   (the bonk, the edge), program-asks (the trill, the two notes). The test holds the table to the file, and pins
   exactly those three, so that none joins them unnoticed.

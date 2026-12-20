@@ -41,6 +41,14 @@ public static class AxChatCloudKeys
     /// </summary>
     public const Keys ReadQuestion = BundleKeys.ReadInFull;
 
+    /// <summary>
+    /// The same, on Q for question (the maintainer's decision of 2026-12-19): in the question's list, where a typed
+    /// character reads the question with the wooden bonk, and in the field for the user's own words, where a typed
+    /// character is typed, Ctrl+Q reads the question on demand, moving nothing and sending nothing; anywhere else it
+    /// does what F7 does. A key of the window's command, taken before the list or the field sees it.
+    /// </summary>
+    public const Keys ReadQuestionHere = Keys.Control | Keys.Q;
+
     /// <summary>What runs in the background, said on demand: the number, each shell's description, each agent's type and description (FR-7.10); F8, read with details (AX-8.18 rule 5).</summary>
     public const Keys BackgroundWork = Keys.F8;
 
@@ -88,6 +96,7 @@ public static class AxChatCloudKeys
         ("Bookmark this line", BookmarkLine),
         ("New session", NewSession),
         ("Force Claude to restart", RestartClaude),
+        ("Claude's question again (Ctrl+Q)", ReadQuestionHere),
         ("Enter: send, or quote the line", Enter),
         ("Escape: the guard, clear the selection or go to the field", Escape),
         ("Copy the selection", CopySelection),

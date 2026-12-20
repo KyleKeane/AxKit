@@ -114,10 +114,14 @@ public sealed class ControlArea : Panel
     /// jumps to an item by typing then, not even an answer's own key (a number, <c>y</c>, <c>n</c>; the maintainer's
     /// word of 2026-11-26, "every key reads the question"), and the digits of <see cref="ListKeys"/> are off; Page Up,
     /// Page Down, Home, End and the arrows stay. Space stays the list's own: it ticks an answer of a list that takes
-    /// several (AX-8.16).
+    /// several (AX-8.16). The first <paramref name="questionRows"/> items are no answers but the lines of the question
+    /// (axChatCloud's question, its D33, Rows): Enter, Escape and Space on one of them call <paramref name="typed"/> as
+    /// a typed character does, never <paramref name="choose"/> or <paramref name="escape"/>, so that nothing is
+    /// answered there, and in a list with check boxes none of them is ever ticked, a tick there set back and heard as a
+    /// held key is. Every other caller leaves it 0, and its list is as it was.
     /// </summary>
     public void ShowList(string name, IReadOnlyList<string> items, int start, IReadOnlyList<int>? ticked, bool focus, bool hold,
-        Action<int, IReadOnlyList<int>> choose, Action escape, Func<char, bool>? letter = null, Action? typed = null)
+        Action<int, IReadOnlyList<int>> choose, Action escape, Func<char, bool>? letter = null, Action? typed = null, int questionRows = 0)
     {
         // What a program asks is shown with every character that is neither seen nor heard written out as its code
         // (DisplayText, the one table): the name and the answers are what the user decides on. Here, so that it
@@ -147,10 +151,11 @@ public sealed class ControlArea : Panel
 
             // A tick is an answer too: inside the hold a click or UI Automation's Toggle, which pass no key, change
             // nothing and are heard, as Space is. The boxes ticked above were set before the list was the control
-            // shown, and are the program's, not the user's.
+            // shown, and are the program's, not the user's. A row of the question (questionRows) is never ticked, held
+            // or not.
             boxes.ItemCheck += (_, e) =>
             {
-                if (ReferenceEquals(Current, boxes) && Holding)
+                if (ReferenceEquals(Current, boxes) && (Holding || e.Index < questionRows))
                 {
                     e.NewValue = e.CurrentValue;
                     _heldKeyHeard();
@@ -161,6 +166,35 @@ public sealed class ControlArea : Panel
         if (items.Count > 0)
         {
             list.SelectedIndex = Math.Clamp(start, 0, items.Count - 1);
+        }
+
+        // A row of the question answers nothing: Enter and Escape on it do what a typed character does, and neither the
+        // choice nor Escape is called; on an answer they are as always. Both still pass the gate below.
+        bool OnQuestion() => list.SelectedIndex >= 0 && list.SelectedIndex < questionRows;
+        if (questionRows > 0)
+        {
+            var answer = choose;
+            var back = escape;
+            choose = (index, ticks) =>
+            {
+                if (index < questionRows)
+                {
+                    typed?.Invoke();
+                    return;
+                }
+
+                answer(index, ticks);
+            };
+            escape = () =>
+            {
+                if (OnQuestion())
+                {
+                    typed?.Invoke();
+                    return;
+                }
+
+                back();
+            };
         }
 
         list.KeyDown += (_, e) =>
@@ -179,6 +213,16 @@ public sealed class ControlArea : Panel
                 if (Takes(list))
                 {
                     escape();
+                }
+            }
+            else if (!e.Handled && e.KeyData == Keys.Space && OnQuestion())
+            {
+                // Space on a row of the question ticks nothing (its character never comes) and does what a typed
+                // character does; held, Answering took it above.
+                e.Handled = e.SuppressKeyPress = true;
+                if (Takes(list))
+                {
+                    typed?.Invoke();
                 }
             }
             else if (!e.Handled && letter is not null && e.Modifiers == Keys.None && e.KeyCode is >= Keys.A and <= Keys.Z

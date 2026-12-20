@@ -122,10 +122,11 @@ internal sealed partial class MainForm
             return;
         }
 
-        // D33, Arrival (the maintainer's decision of 2026-12-19): a question of Claude's that came while this message was
-        // typed waits behind it, unseen, announced once. Enter shows it, whatever the field holds (a message, a slash
-        // command, a ! line, nothing): nothing is sent or run, and the text stays in the field, there again for after
-        // the answer. FR-2.10 stands whole: nothing is written to Claude Code while it waits on the user.
+        // D33, Arrival (the maintainer's decisions of 2026-12-19): a question of Claude's that came while this message
+        // was typed waits behind it, unseen, announced once. Enter shows it, whatever the field holds (a message, a slash
+        // command, a ! line, nothing): nothing is sent or run now, and the text stays in the field. A plain message is
+        // owed a send: it goes by this same way once the user has answered (SettleOwedSend). FR-2.10 stands whole:
+        // nothing is written to Claude Code while it waits on the user.
         if (ShowWaitingQuestion(QuestionShowing.AtEnter))
         {
             return;
@@ -172,6 +173,9 @@ internal sealed partial class MainForm
         var id = ClaudeCodeStream.NewMessageId();
         _model.Send(text, id: id);
         _messageSent = true;
+        // A message owed a send behind a question is owed no more, whichever way it went (D33, Arrival).
+        _questionWait.MessageSent();
+        Input.ReadOnly = false;
         // Over the stream a message is one line, written whole (stream-mode.md SM-5.1).
         StreamMessage(text, id);
         // FR-7.3a: "Sent" and "Queued" can be switched off.
@@ -205,6 +209,10 @@ internal sealed partial class MainForm
             EndWait(QuestionWaitEnd.Interrupted);
         }
 
+        // Every interrupt ends a message's owing, whether or not a question is still asked at this instant: the moment
+        // after the user's answer and before the settle included, so that his message never starts a turn right after
+        // he stopped Claude. It is kept in the field (D33, Arrival).
+        OwedKept();
         StreamInterrupt();
     }
 

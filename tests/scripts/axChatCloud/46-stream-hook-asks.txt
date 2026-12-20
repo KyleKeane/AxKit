@@ -41,9 +41,14 @@ expect list 5. Explain what Claude asks to do
 wait 1500
 
 # Goal: Find Explain as the last answer, and refuse the call
+# Home is the list's first row, the question's first line (SPEC.md D33, Rows): its four lines are rows above the
+# answers, and Down walks through them to No.
 keys end
 expect focus 5. Explain what Claude asks to do
 keys home
+expect focus "value":"Permission request: Extra sensitive: A hook asks before Claude uses Write: a.txt"
+keys down down down down
+expect focus "value":"1. No, Write a.txt"
 keys enter
 expect said Sent: 1, No
 expect said Done. claude: left as it was

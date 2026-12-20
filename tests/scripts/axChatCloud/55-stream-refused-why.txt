@@ -35,7 +35,7 @@ keys down
 expect focus 2. No, and tell Claude why
 keys enter
 expect said Sent: 2, No, and tell Claude why. Your words next
-expect focus You chose No, and tell Claude why. Your answer
+expect focus No, and tell Claude why chosen. Type your answer
 # Back to the question, asked anew, its list on No where a list starts. The field holds Enter and Escape for its
 # first second, as every control of the area does (docs/axKit/SPEC.md AX-6.4).
 wait 1100
@@ -50,11 +50,19 @@ wait 3000
 keys down
 expect focus 2. No, and tell Claude why
 keys enter
-expect focus You chose No, and tell Claude why. Your answer
+expect focus No, and tell Claude why chosen. Type your answer
 wait 1100
 keys enter
 expect said ♪ Edge
 expect said ! Type an answer
+
+# Check: Ctrl+Q reads the question again in the field of your own words, and types nothing
+# What is typed goes into the field, so the question is read on demand (the maintainer's decision of 2026-12-19): the
+# whole question, then the field's name; the field stays empty.
+keys ctrl+q
+expect said probe-denied.txt
+expect said No, and tell Claude why chosen. Type your answer. Enter submits, Escape goes back to the answers
+expect focus "value":""
 keys escape
 expect focus 1. No, Write probe-denied.txt
 
@@ -63,7 +71,7 @@ wait 3000
 keys down
 expect focus 2. No, and tell Claude why
 keys enter
-expect focus You chose No, and tell Claude why. Your answer
+expect focus No, and tell Claude why chosen. Type your answer
 type Use notes.txt instead
 wait 1100
 keys enter

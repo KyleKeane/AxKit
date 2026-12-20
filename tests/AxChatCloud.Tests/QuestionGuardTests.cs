@@ -73,7 +73,7 @@ public sealed class QuestionGuardTests
 
     /// <summary>
     /// A question that waits behind the message being typed (SPEC.md D33, Arrival; the maintainer's decision of
-    /// 2026-12-19) is shown by the field's Enter, and nothing is sent: no message, no command, no answer. The Enter's
+    /// 2026-12-19) is shown by the field's Enter, and nothing is sent then: no message, no command, no answer. The Enter's
     /// way for it stands before the field is read, its branch shows the question and returns, and nothing of the field
     /// reaches Claude Code on it, so FR-2.10 holds whole.
     /// </summary>
@@ -88,7 +88,7 @@ public sealed class QuestionGuardTests
         Assert.True(at < send.IndexOf("StreamHolds(", StringComparison.Ordinal) && at < send.IndexOf("StreamMessage(", StringComparison.Ordinal) && at < send.IndexOf("_model.Send(", StringComparison.Ordinal), "Nothing is held, run or written before the waiting question is shown.");
         // The showing itself writes nothing to Claude Code.
         var show = SourceTexts.Member("src/AxChatCloud/MainForm.Area.cs", "private bool ShowWaitingQuestion(QuestionShowing why)");
-        foreach (var writes in new[] { "StreamMessage(", "WriteAnswer(", "SendAnswer(", "StreamAnswered(", "RunScreenCommand(", "_model.Send(" })
+        foreach (var writes in new[] { "StreamMessage(", "WriteAnswer(", "SendAnswer(", "StreamAnswered(", "RunScreenCommand(", "_model.Send(", "SendInput(" })
         {
             Assert.DoesNotContain(writes, show, StringComparison.Ordinal);
         }
@@ -107,6 +107,92 @@ public sealed class QuestionGuardTests
         Assert.True(show.IndexOf("ToolDoor.QuestionCheck()", StringComparison.Ordinal) is var check && check >= 0 && check < show.IndexOf("ShowClaudeQuestion(", StringComparison.Ordinal), "The door's check comes before the question is shown.");
         Assert.Contains("UserActedNow();", show, StringComparison.Ordinal);
         Assert.DoesNotContain("SendAnswer(", show, StringComparison.Ordinal);
+        // Only the Enter owes a send; the key shows it and owes nothing (Core's ShowAtEnter and Show).
+        // The switch as it is at that Enter: turned off while the question waited, nothing is owed.
+        Assert.Contains("_questionWait.ShowAtEnter(_model.TypedTextOf(Input.Text), Input.Text, _settings.QuestionsWaitWhileTyping)", show, StringComparison.Ordinal);
+        Assert.Contains("Input.ReadOnly = _questionWait.Owes;", show, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// The message an Enter owes a send (SPEC.md D33, Arrival; the maintainer's word of 2026-12-19) goes after the
+    /// user's own answer is written, through the field's one way of sending (<c>SendInput</c>: its checks, words, sound
+    /// and line), at the settle where nothing waits any more; never in place of the answer. The rule is Core's
+    /// (<c>QuestionWaitTests</c>); held here is the wiring: the answer marked only where the user's answer is written,
+    /// the send only from the settle's branch of nothing waiting, and every other end keeping it.
+    /// </summary>
+    [Fact]
+    public void A_message_owed_a_send_goes_after_the_users_answer_by_the_fields_own_way_and_every_other_end_keeps_it()
+    {
+        // The answer is marked only when its line was written (StreamAnswered returns true after WriteAnswer alone).
+        var answer = SourceTexts.Member("src/AxChatCloud/MainForm.Stream.cs", "private void StreamAnswer(string given)");
+        var written = answer.IndexOf("_questionWait.AnswerWritten();", StringComparison.Ordinal);
+        Assert.True(written > answer.IndexOf("if (StreamAnswered(asking, answer))", StringComparison.Ordinal) && answer.Contains("if (StreamAnswered(asking, answer))", StringComparison.Ordinal), "The answer is marked only when StreamAnswered wrote it.");
+        var answered = SourceTexts.Member("src/AxChatCloud/MainForm.Stream.cs", "private bool StreamAnswered(StreamAsking asking, string? answer)");
+        Assert.Equal(2, answered.Split("return true;").Length);
+        Assert.True(answered.IndexOf("return true;", StringComparison.Ordinal) > answered.IndexOf("WriteAnswer(requestId, answer);", StringComparison.Ordinal), "True only after the answer's line is written.");
+        var settle = SourceTexts.Member("src/AxChatCloud/MainForm.Area.cs", "private string? SettleOwedSend(bool nothingOver)");
+        Assert.Contains("SendInput();", settle, StringComparison.Ordinal);
+        Assert.Contains("_questionWait.Settled(Input.Text, nothingOver)", settle, StringComparison.Ordinal);
+        Assert.DoesNotContain("StreamMessage(", settle, StringComparison.Ordinal);
+        var settled = SourceTexts.Member("src/AxChatCloud/MainForm.Model.cs", "private void OnFrameSettled()").ReplaceLineEndings("\n");
+        Assert.True(settled.IndexOf("SettleOwedSend(", StringComparison.Ordinal) > settled.IndexOf("CloseArea();", StringComparison.Ordinal), "The owed send is settled where nothing waits, after the area closes.");
+        // Never a send under an AI assistant's request, a list or a notice.
+        Assert.Contains("SettleOwedSend(_offerShown is null && Area.Current is null && !NoticeOpen)", settled, StringComparison.Ordinal);
+        Assert.Contains("_questionWait.Arrives(_model.PendingQuestion, TypingAMessage, _settings.QuestionsWaitWhileTyping)", settled, StringComparison.Ordinal);
+        // The interrupt's no is written by StreamAnswered and never marks the answer.
+        Assert.DoesNotContain("AnswerWritten", answered, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Every end of the user's drops what is owed whether or not a question is still asked at that instant (the second
+    /// reader's findings of 2026-12-19: the interrupt in the moment after the answer and before the settle sent the
+    /// message right after he stopped Claude): the drop stands at the top of the method, in no condition, before what
+    /// ends; a stop or a restart forgets it, so that no later run meets it. A take-back drops it only for the question
+    /// shown, the one it was owed behind.
+    /// </summary>
+    [Theory]
+    [InlineData("src/AxChatCloud/MainForm.Input.cs", "private void Interrupt()", "OwedKept();", "StreamInterrupt();")]
+    [InlineData("src/AxChatCloud/MainForm.Stream.cs", "private void StreamEscape()", "OwedKept();", "StreamChoiceOver();")]
+    [InlineData("src/AxChatCloud/MainForm.Stream.cs", "private void StreamChoose(ClaudeCodeSetting setting)", "OwedKept();", "model.Ask(choice.Question);")]
+    [InlineData("src/AxChatCloud/MainForm.Process.cs", "protected override void StopProcess(bool terminateAtOnce = false)", "OwedForgotten();", "base.StopProcess(terminateAtOnce);")]
+    [InlineData("src/AxChatCloud/MainForm.Process.cs", "private void ClaudeStarted()", "OwedForgotten();", "UpdateStatus();")]
+    public void Every_end_of_the_users_drops_what_is_owed_in_no_condition(string file, string member, string drop, string before)
+    {
+        var text = SourceTexts.Member(file, member);
+        // At the method's own indent (eight spaces): in no if, whatever is asked at that instant.
+        var at = text.IndexOf("\n        " + drop + "\n", StringComparison.Ordinal);
+        Assert.True(at >= 0, $"{member}: {drop} stands in no condition.");
+        Assert.True(at < text.IndexOf(before, StringComparison.Ordinal), $"{member}: {drop} comes before {before}");
+        Assert.Contains("OwedKept();", SourceTexts.Member("src/AxChatCloud/MainForm.Stream.cs", "private void StreamAskWithdrawn(string requestId)"), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// A question Claude asks has its own lines as rows above the answers, and its list starts on the first of them
+    /// when it arrives while a message is typed or takes the place of a list that started so (SPEC.md D33, Rows and
+    /// Arrival; the maintainer's decisions of 2026-12-19). The rule is Core's (<c>QuestionRows</c>,
+    /// <c>QuestionRowsTests</c>) and the keys on those rows the area's (<c>ControlAreaKeyMessageTests</c>); what is held
+    /// here is the window's wiring: the typing fact is read as the question is shown, the rows and the start come from
+    /// Core's one call with the fact of the list before and the place the user is on, the fact is kept from the rows,
+    /// the list is told how many rows are the question's, and a choice on such a row returns before anything is
+    /// chosen; no answer is taken from the row's index but through the rows.
+    /// </summary>
+    [Fact]
+    public void The_window_takes_the_rows_and_the_start_from_Core_and_chooses_nothing_on_a_row_of_the_question()
+    {
+        Assert.Contains("_questionWait.StartsOnQuestion(TypingAMessage, atKey)", SourceTexts.Member("src/AxChatCloud/MainForm.Area.cs", "private void ShowClaudeQuestion(Question question, bool atKey = false)"), StringComparison.Ordinal);
+        var list = SourceTexts.Member("src/AxChatCloud/MainForm.Area.cs", "private void ShowQuestionList(").ReplaceLineEndings("\n");
+        Assert.Contains("QuestionRows.Open(question, first, typing, _startedOnQuestion, startKey is null ? AnswerTheUserIsOn(question.Core) : null)", list, StringComparison.Ordinal);
+        Assert.Contains("_startedOnQuestion = rows.StartsOnQuestion;", list, StringComparison.Ordinal);
+        Assert.Contains("questionRows: rows.Count", list, StringComparison.Ordinal);
+        Assert.Contains("rows.RowsOf(", list, StringComparison.Ordinal);
+        Assert.Contains("rows.AnswersAt(ticks)", list, StringComparison.Ordinal);
+        var at = list.IndexOf("if (rows.AnswerAt(focused) is not { } answer)", StringComparison.Ordinal);
+        Assert.True(at >= 0, "A choice on a row of the question is found through the rows.");
+        Assert.True(list.IndexOf("return;", at, StringComparison.Ordinal) < list.IndexOf("choose(", at, StringComparison.Ordinal), "A row of the question returns before anything is chosen.");
+        Assert.DoesNotContain("options[focused]", list, StringComparison.Ordinal);
+        // The fact ends with every answer of the user's and with the area's close.
+        Assert.Contains("_startedOnQuestion = false;", SourceTexts.Member("src/AxChatCloud/MainForm.Area.cs", "private void UserActedNow()"), StringComparison.Ordinal);
+        Assert.Contains("_startedOnQuestion = false;", SourceTexts.Member("src/AxChatCloud/MainForm.Area.cs", "protected override void CloseArea()"), StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -130,6 +216,7 @@ public sealed class QuestionGuardTests
     [Theory]
     [InlineData("_wait = null;")]
     [InlineData("_questionWait.End();")]
+    [InlineData("OwedForgotten();")]
     [InlineData("_bellPending = false;")]
     [InlineData("_doneAwaitedSince = 0;")]
     [InlineData("_userActedAt = 0;")]

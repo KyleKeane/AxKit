@@ -21,13 +21,13 @@ public static class HelpText
             "Ctrl+Alt and a letter of the Conversation section below reads every line of that kind from the caret to the end of the conversation in one go, without moving; Ctrl+Alt+P reads the paragraphs whole. Control stops NVDA.",
             "Background music says whether it is on or off.",
             $"What runs in the background says how many things run and of which kinds, each shell command by Claude's description of it, and each agent's type and what it does. The status bar ({BundleKeys.Text(BundleKeys.SayStatus)}) says the number. Three quick notes going up say that background work started, the same three going down that it ended, and while it runs a slow soft chord with a long fading tail comes again and again with a short pause between, a different chord each time, fuller with each thing running (Claude Code, Background work).",
-            "Claude's question again reads the question at any time, all its lines and the answer you are on, without moving you, and opens a question that waits behind the message you are typing.",
+            "Claude's question again reads the question at any time, all its lines, the short instruction after it and the answer you are on, without moving you, and opens a question that waits behind the message you are typing, sending nothing.",
             $"The Claude Code menu, Alt+{char.ToUpperInvariant(MainForm.ClaudeCodeMenuName[MainForm.ClaudeCodeMenuName.IndexOf('&') + 1])}, holds what axChatCloud has only because the program behind it is Claude Code: its restart, its permission mode, its effort, its background work, the folder's trust, and their settings.",
         ],
         altF4: "close axChatCloud (asks first while Claude is working); in axHelp's conversation it hides the window and Claude runs on, and Session, End Claude and close this window ends it",
         heading: "Anywhere") + $"""
         ## Message field
-          Enter sends the message; in an empty field it sends nothing and says "Nothing to send". With a question waiting behind your message, Enter opens the question and sends nothing; your text stays for after the answer.
+          Enter sends the message; in an empty field it sends nothing and says "Nothing to send". With a question waiting behind your message, Enter opens the question and sends nothing yet; your message is sent by itself once you have answered, or, if the question ends another way, stays in the field: "Message not sent, still in the field".
           Shift+Enter makes a new line.
           Page Up and Page Down move one screen of the field, or to the first or the last line of the message.
           Escape does nothing; a reminder says that {BundleKeys.Text(AxChatCloudKeys.Interrupt)} interrupts Claude.
@@ -57,13 +57,17 @@ public static class HelpText
           A list of the answers takes the message field's place; the question is read each time you arrive there. Claude's own questions start with "Question:", or "Question 1 of 2:" when Claude asks several at once, its requests for permission with "Permission request:", and a plan to approve with "Approval:".
           Just before every question your word is said, "Action", and then the question, which starts with its kind. Before a request of an AI assistant to run a command, your word and the kind: "Action. Permission request". Options, Word said before a question changes the word, or leaves it empty for no word.
           Tab, Shift+Tab or F6 moves between the conversation and the answers.
-          Up and Down choose. In Claude's question every letter, digit or sign typed reads the whole question again, and none jumps to an answer.
+          Each of Claude's questions ends with "Arrows select, Enter submits", or "Arrows select, Space ticks, Enter submits" where several answers are allowed.
+          Up and Down choose. In Claude's question every letter, digit or sign typed makes a wooden bonk and reads the whole question again, and none jumps to an answer.
+          Above the answers of Claude's question are the question's own lines, one row each (for a plan, its title and caution alone): Up from the first answer reads them line by line, Down comes back. On those rows Enter, Escape and Space answer nothing and read the question again, with the bonk.
+          When Claude asks by itself while you type in the message field, the question waits: its sound and "Question waiting", "Permission request waiting" or "Approval waiting", and you go on typing. Enter opens it on the question's first row and sends your message by itself after your answer; Claude's question again opens it and keeps your text unsent. With Claude Code, Questions, Questions wait while I type off, the question opens at once, on its first row, and your message stays for after the answer.
           In the other lists, an answer's number chooses: the number again goes to the next answer starting with it, Shift and the number back, and 0 to answers 1 to 9.
           A permission question's answers each end with its tool and target.
-          Page Up and Page Down move ten answers, Home and End to the first or the last. Space ticks an answer when several are allowed.
+          Page Up and Page Down move ten rows, Home and End to the first row or the last answer. Space ticks an answer when several are allowed.
           Enter answers. Escape cancels the question, or goes back a step.
+          After Other, or another answer that asks for your own words, a field takes the list's place, named with the answer you chose: "Other chosen. Type your answer. Enter submits, Escape goes back to the answers". What you type goes into it; the question is not read again as it opens.
+          {BundleKeys.Text(AxChatCloudKeys.ReadQuestionHere)} reads the question again on demand, in the list and in that field alike, moving nothing and sending nothing; {BundleKeys.Text(AxChatCloudKeys.ReadQuestion)} does the same from anywhere.
           The message field comes back when Claude has your answer.
-          When Claude asks by itself while you type in the message field, the question waits: its sound and "Question waiting", "Permission request waiting" or "Approval waiting", and you go on typing. Enter or Claude's question again opens it, sends nothing, and keeps your text for after the answer.
 
         ## Claude Code itself
           Type /help in the message field and press Enter for these keyboard shortcuts.

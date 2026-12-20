@@ -1500,9 +1500,11 @@ internal sealed partial class MainForm
             _questionList = null;
             MarkWaitOver();
             // A question that waited behind the message unseen (D33, Arrival) ends with the words a question the area
-            // showed ends with when Claude closes it: "Question closed", by its switch, and the line below.
+            // showed ends with when Claude closes it: "Question closed", by its switch, and the line below. A message
+            // owed a send behind the question shown is kept in the field.
             var waited = _questionWait.Waiting;
             EndWait(QuestionWaitEnd.TakenBack);
+            OwedKept();
             _model.Answered();
             _model.AddSystemLine("Claude Code took its question back, so nothing was answered.");
             if (waited && _settings.AnnounceQuestionClosed)
@@ -1572,7 +1574,12 @@ internal sealed partial class MainForm
                 _sessionYes.Add(asking.Ask);
             }
 
-            StreamAnswered(asking, answer);
+            if (StreamAnswered(asking, answer))
+            {
+                // The user's own answer is written: a message owed a send follows once nothing waits (D33, Arrival).
+                _questionWait.AnswerWritten();
+            }
+
             // A yes that stops the asking, or a no with the user's words why (SM-7.4), stays on record.
             if ((standing ?? (answer is not null ? asking.ToldWhyLine : null)) is { } line)
             {
@@ -1600,9 +1607,22 @@ internal sealed partial class MainForm
     {
         if (_asking is { } asking)
         {
-            StreamAnswered(asking, asking.Escape());
+            var answer = asking.Escape();
+            if (answer is not null)
+            {
+                // A no to the whole question, "Cancelled": an end, not an answer, so a message owed a send is kept
+                // in the field, as at the interrupt's no (D33, Arrival).
+                OwedKept();
+            }
+
+            StreamAnswered(asking, answer);
+            return;
         }
-        else if (_choosing is not null)
+
+        // Escape with no question of Claude's asked (the moment after the user's answer and before the settle, the
+        // window's own list): an end of his, so a message owed a send is kept in the field (D33, Arrival).
+        OwedKept();
+        if (_choosing is not null)
         {
             StreamChoiceOver();
         }
@@ -1634,6 +1654,9 @@ internal sealed partial class MainForm
             return;
         }
 
+        // A list of the window's own opened by the user ends a message's owing (the moment after his answer and before
+        // the settle): whatever it ends in, nothing is sent after it; the text stays in the field (D33, Arrival).
+        OwedKept();
         _choosing = choice;
         UserActedNow();
         model.Ask(choice.Question);
@@ -1650,21 +1673,21 @@ internal sealed partial class MainForm
     /// <summary>
     /// After an answer or an Escape: with an answer, it goes back to Claude Code, nothing waits any more and the next
     /// question that came meanwhile is asked; without one, the model is told what is asked now, the next of Claude's
-    /// questions or the user's own words.
+    /// questions or the user's own words. True only when an answer's line was written.
     /// </summary>
-    private void StreamAnswered(StreamAsking asking, string? answer)
+    private bool StreamAnswered(StreamAsking asking, string? answer)
     {
         // The one caller of WriteAnswer for the user's answer: the question's door again, so that no way to it (an
         // Escape too) answers in a run through axKit Tools.
         if (ToolDoor.QuestionCheck() is not null)
         {
-            return;
+            return false;
         }
 
         var model = _model;
         if (_askedId is not { } requestId)
         {
-            return;
+            return false;
         }
 
         if (answer is null)
@@ -1682,7 +1705,7 @@ internal sealed partial class MainForm
                 model.Ask(asking.Current);
             }
 
-            return;
+            return false;
         }
 
         WriteAnswer(requestId, answer);
@@ -1695,6 +1718,7 @@ internal sealed partial class MainForm
         MarkWaitOver();
         model.Answered();
         AskNextWaiting();
+        return true;
     }
 
     /// <summary>

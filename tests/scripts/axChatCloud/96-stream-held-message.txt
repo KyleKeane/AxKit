@@ -45,17 +45,21 @@ expect said Sent
 expect said Done. claude: hello
 type Held words
 # At this request the stand-in begins a turn by itself and asks about a call, while the field holds the words: it
-# waits behind them until Claude's question again opens it (SPEC.md D33, Arrival; script 100 plays the wait itself).
+# waits behind them until Claude's question again opens it, its list on the question's first row (SPEC.md D33, Rows
+# and Arrival; script 100 plays the wait itself), and No is three rows down, past the caution's two rows (the stand-in offers no lasting yes of its own, so the
+# question is extra sensitive, SPEC.md D33, Answers).
 do Next permission mode
 expect said ♪ Notice
 expect said Permission request waiting
 do Claude's question again
-expect focus 1. No, Bash del notes.txt
+expect focus "value":"Permission request: Extra sensitive: Claude asks to use Bash: del notes.txt"
 # Actions, Send message reaches the hidden field: nothing of it goes while the question shows.
 menu Send message
 expect said ♪ Edge
 expect said ! Not sent: Answer Claude first
 wait 1500
+keys down down down
+expect focus "value":"1. No, Bash del notes.txt"
 keys enter
 expect said Sent: 1, No
 expect said Done with background work. claude: not deleted
@@ -79,12 +83,14 @@ do Next permission mode
 expect said ♪ Notice
 expect said Permission request waiting
 do Claude's question again
-expect focus 1. No, Bash del other.txt
+expect focus "value":"Permission request: Extra sensitive: Claude asks to use Bash: del other.txt"
 menu Send message
 expect said ♪ Edge
 expect said ! Not sent: Answer Claude first
-expect focus 1. No, Bash del other.txt
+expect focus "value":"Permission request: Extra sensitive: Claude asks to use Bash: del other.txt"
 wait 1500
+keys down down down
+expect focus "value":"1. No, Bash del other.txt"
 keys enter
 expect said Sent: 1, No
 expect said Done with background work. claude: left as it was
@@ -104,11 +110,13 @@ do Next permission mode
 expect said ♪ Notice
 expect said Permission request waiting
 do Claude's question again
-expect focus 1. No, Bash del third.txt
+expect focus "value":"Permission request: Extra sensitive: Claude asks to use Bash: del third.txt"
 menu Send message
 expect said ♪ Edge
 expect said ! Not sent: Answer Claude first
 wait 1500
+keys down down down
+expect focus "value":"1. No, Bash del third.txt"
 keys enter
 expect said Done with background work. claude: third kept
 expect focus "value":"Later words"
@@ -118,15 +126,17 @@ do Next permission mode
 expect said ♪ Notice
 expect said Permission request waiting
 do Claude's question again
-expect focus 1. No, Bash del fourth.txt
+expect focus "value":"Permission request: Extra sensitive: Claude asks to use Bash: del fourth.txt"
 menu Send message
 expect said ♪ Edge
 expect said ! Not sent: Answer Claude first
 wait 3000
+keys down down down
+expect focus "value":"1. No, Bash del fourth.txt"
 keys down
 expect focus 2. No, and tell Claude why
 keys enter
-expect focus You chose No, and tell Claude why. Your answer
+expect focus No, and tell Claude why chosen. Type your answer
 menu Send message
 expect said ♪ Edge
 expect said ! Not sent: Answer Claude first

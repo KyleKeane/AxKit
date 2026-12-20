@@ -34,23 +34,31 @@ wait 1500
 # Every key typed in the list reads the question again: a letter, a digit, an answer's own number, as F7 does, and
 # the focus stays; nothing jumps to an answer by typing (D33, the maintainer's word of 2026-11-26: "every key reads
 # the question").
+# Each with the wooden bonk of a key with no command first (the maintainer's choice by ear of 2026-12-19), and the
+# question's instruction last before the answer the focus is on.
 type x
-expect said ! Question 1 of 2: What is your favourite colour? 1. Red
+expect said ♪ Unassigned
+expect said ! Question 1 of 2: What is your favourite colour? Arrows select, Enter submits. 1. Red
 expect focus 1. Red
 type 3
-expect said ! Question 1 of 2: What is your favourite colour? 1. Red
+expect said ♪ Unassigned
+expect said ! Question 1 of 2: What is your favourite colour? Arrows select, Enter submits. 1. Red
 expect focus 1. Red
-# Check: F7 reads the question again
-# Navigation, Claude's question again, over the stream as with the screen.
+# Check: F7 and Ctrl+Q read the question again
+# Navigation, Claude's question again, over the stream as with the screen, on both its keys, without the sound.
 keys f7
-expect said ! Question 1 of 2: What is your favourite colour? 1. Red
+expect said ! Question 1 of 2: What is your favourite colour? Arrows select, Enter submits. 1. Red
+expect focus 1. Red
+keys ctrl+q
+expect said ! Question 1 of 2: What is your favourite colour? Arrows select, Enter submits. 1. Red
+refuse said ♪ Unassigned
 expect focus 1. Red
 # Goal: Choose Other and type your own answer
 keys end
 expect focus 4. Other
 keys enter
 expect said Sent: 4, Other. Your words next
-expect said You chose Other. Your answer
+expect said Other chosen. Type your answer
 # Escape goes back to the question's list, and nothing is refused. Every control of the area, a field or a list,
 # holds its answering keys for a second after it is shown, whatever came before (docs/axKit/SPEC.md AX-6.4).
 wait 1100
@@ -60,7 +68,7 @@ expect said → Question 1 of 2: What is your favourite colour?
 keys end
 wait 1100
 keys enter
-expect said You chose Other. Your answer
+expect said Other chosen. Type your answer. Enter submits, Escape goes back to the answers
 type teal
 wait 1100
 keys enter
@@ -76,12 +84,26 @@ expect said ! Tick one with Space
 # Check: A key typed in the list of several answers reads the question again
 # The check list of a question that takes several answers reads itself as the list of one answer does (D33): a
 # letter, an answer's own number; the focus stays and nothing is ticked.
+# Its instruction names Space, which ticks.
 type x
-expect said ! Question 2 of 2: Which fruits do you like? 1. Apple
+expect said ! Question 2 of 2: Which fruits do you like? Arrows select, Space ticks, Enter submits. 1. Apple
 expect focus 1. Apple
 type 3
-expect said ! Question 2 of 2: Which fruits do you like? 1. Apple
+expect said ! Question 2 of 2: Which fruits do you like? Arrows select, Space ticks, Enter submits. 1. Apple
 expect focus 1. Apple
+# Check: The row of the question above the answers ticks nothing and answers nothing
+# SPEC.md D33, Rows: Up from the first answer is the question's row; Space and Enter there make the bonk and read the
+# question again, nothing ticked or sent; Down comes back to the answers.
+keys up
+expect focus "value":"Question 2 of 2: Which fruits do you like?"
+keys space
+expect said ♪ Unassigned
+expect said ! Question 2 of 2: Which fruits do you like? Arrows select, Space ticks, Enter submits. Question 2 of 2: Which fruits do you like?
+keys enter
+expect said ♪ Unassigned
+refuse said Sent:
+keys down
+expect focus "value":"1. Apple"
 
 # Goal: Tick several answers of the second question
 expect list Apple

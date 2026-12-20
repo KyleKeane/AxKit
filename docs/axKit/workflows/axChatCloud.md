@@ -19,9 +19,11 @@ Starts with: Open axChatCloud with the folder st.
     You hear: Permission request waiting.
 3. Type ", and more".
 
-### Press Enter to open the permission request that waited, answer it, and find your words unsent
+### Press Enter to open the permission request that waited, and answer it
 
-1. Press Enter twice.
+1. Press Enter.
+2. Press Down three times.
+3. Press Enter.
     You hear: Sent: 1, No.
 
 ### Open a waiting question with Claude's question again, and find your words kept
@@ -30,9 +32,6 @@ Starts with: Open axChatCloud with the folder st.
 2. Press Ctrl+P (Next permission mode; Claude Code menu).
     You hear: Permission request waiting.
 3. Press F7 (Claude's question again; Navigation menu).
-4. Press Enter.
-    You hear: Sent: 1, No.
-5. Type "!".
 
 ### Empty the field, and press Enter to open the permission request that waited
 
@@ -61,16 +60,69 @@ Starts with: Open axChatCloud with the folder st.
 1. Press F7 (Claude's question again; Navigation menu).
 2. Press Enter.
     You hear the sound Edge.
-3. Press Enter.
-    You hear: Sent: 1, No.
 
 ### Press Enter on a slash command while a question waits, and run nothing
 
 1. Type "/compact".
 2. Press Ctrl+P (Next permission mode; Claude Code menu).
     You hear: Permission request waiting.
-3. Press Enter twice.
+3. Press Enter.
+
+### Cancel the question that Enter opened, and find your message kept
+
+1. Type "Fourth words".
+2. Press Ctrl+P (Next permission mode; Claude Code menu).
+    You hear: Permission request waiting.
+3. Press Enter.
+
+## Keep the question's own row when Claude Code takes a question back and asks another while you type, over Claude Code's stream
+
+Starts with: Open axChatCloud with the folder st.
+
+### The question asked in place of one taken back starts on its first row too, and Enter there answers nothing
+
+1. Press Enter.
+    You hear the sound Unassigned.
+    You hear: Arrows select, Enter submits. Permission request: Extra sensitive: Claude asks to use Bash: del b.txt.
+
+## With questions shown at once while you type, answer only by moving to an answer, over Claude Code's stream
+
+Starts with: Open axChatCloud with the folder st.
+
+### Keep typing while Claude asks for permission, and answer nothing by mistake
+
+1. Type "Typed words".
+2. Press Ctrl+P (Next permission mode; Claude Code menu).
+    You hear the sound Notice.
+3. Type "x".
+    You hear the sound Edge.
+4. Type "y".
+    You hear the sound Unassigned.
+    You hear: Arrows select, Enter submits. Permission request: Extra sensitive: Claude asks to use Bash: del a.txt.
+5. Press Enter.
+    You hear the sound Unassigned.
+    You hear: Arrows select, Enter submits. Permission request: Extra sensitive: Claude asks to use Bash: del a.txt.
+
+### Move to an answer, answer it, and find your words where you left them
+
+1. Press Down twice.
+2. Press Enter.
     You hear: Sent: 1, No.
+3. Type ", and more".
+
+### Hear the question again with Claude's question again, its instruction last
+
+1. Type "Kept words".
+2. Press Ctrl+P (Next permission mode; Claude Code menu).
+3. Press Ctrl+Q (Claude's question again; Navigation menu).
+    You hear: Arrows select, Enter submits. Permission request: Extra sensitive: Claude asks to use Bash: del b.txt.
+
+### Answer a question that arrives while the field is empty, starting on No
+
+1. Press Ctrl+P (Next permission mode; Claude Code menu).
+2. Press Enter.
+    You hear: Sent: 1, No.
+    You hear: c kept.
 
 ## Follow a turn of Claude Code's stream
 
@@ -219,12 +271,12 @@ Starts with: Open axChatCloud with the folder st.
 1. Press End.
 2. Press Enter.
     You hear: Sent: 4, Other. Your words next.
-    You hear: You chose Other. Your answer.
+    You hear: Other chosen. Type your answer.
 3. Press Escape.
     The focus moves to Question 1 of 2: What is your favourite colour?
 4. Press End.
 5. Press Enter.
-    You hear: You chose Other. Your answer.
+    You hear: Other chosen. Type your answer. Enter submits, Escape goes back to the answers.
 6. Type "teal".
 7. Press Enter.
     You hear: Sent: teal. Next question.
@@ -315,7 +367,8 @@ Starts with: Open axChatCloud with the folder st.
 
 1. Press End.
 2. Press Home.
-3. Press Enter.
+3. Press Down four times.
+4. Press Enter.
     You hear: Sent: 1, No.
     You hear: Done. claude: left as it was.
 

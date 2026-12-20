@@ -2,7 +2,7 @@
 
 Written by `tools/families.ps1` from `docs/axKit/families.json`; never by hand. One data structure for the four families of axKit and the links between them, asked by the maintainer on 2026-11-16 so that he and the assistant name the same things by the same short names. It describes what the code does today, read from the code that day; it changes no behaviour. Since 2026-11-17 the kinds of event and the sounds are in code too (AxKit.Core/Events: EventKind, EventSound and the table EventPresenter), held to this file both ways by EventKindTests, and every sound is played by raising its kind at the door (AxKit.Forms/EventDoor; docs/axKit/events.md, section 10). Each of the four lists has the same shape, a family with its members. The keys stay in docs/axKit/key-families.json and the commands in docs/axKit/window-commands.json; this file names them and does not copy them. Where the same kind of event sounds one way in one place and another way elsewhere, the event's note says so: those are the open choices, and a sound is added or changed only when the maintainer has chosen it by ear.
 
-Status: proposed. In numbers: 58 kinds of event, 31 with a sound, 27 without; 27 sounds; 11 families of functions; 13 kinds of start.
+Status: proposed. In numbers: 58 kinds of event, 32 with a sound, 26 without; 27 sounds; 11 families of functions; 13 kinds of start.
 
 ## How to read it
 
@@ -57,7 +57,7 @@ Only in a test run, on a desktop of its own, never in your windows.
 
 ## 2. The functions
 
-A function is a command of a window (`docs/axKit/command-language.md`): 2185 in the inventory, of which 345 are a key with no menu item. The menu a command is in is its family; its mark says how far it reaches.
+A function is a command of a window (`docs/axKit/command-language.md`): 2186 in the inventory, of which 345 are a key with no menu item. The menu a command is in is its family; its mark says how far it reaches.
 
 ### The marks, and the events a command of each mark ends in
 
@@ -81,7 +81,7 @@ A function is a command of a window (`docs/axKit/command-language.md`): 2185 in 
 - `context`, the Context menu: Do something with the one thing the focus is on: copy, cut, paste, rename, delete, open, information. Shift+F10 and Ctrl+Period open it.
   - 139 commands in 18 apps: read 19, open 23, change 37, act 60.
 - `program`, the Claude Code menu: In a window over an outside program, what it has only because of that program, under the program's name: in axChatCloud, Claude Code's restart, permission mode, effort and background work, the folder's trust, and their settings.
-  - 22 commands in 1 app: read 1, change 17, act 4.
+  - 23 commands in 1 app: read 1, change 18, act 4.
 - `options`, the Options menu: Settings, each said with its new state: text, speech, sounds, announcements, what happens when something is done.
   - 403 commands in 18 apps: read 1, open 82, change 292, act 28.
 - `window`, the Window menu: The other windows of axKit: a new window of any app, close all windows, say the status.
@@ -164,12 +164,12 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Said: The information itself.
   - In: Every window.
   - Note: Since 2026-11-25 every word a window says goes through the door with its kind. A place that does not name its kind yet is counted as this one, whatever it says, until it is given its own.
-- `question-read-again`: The question the program asks was read again: you typed a character in its list of answers (any but Space, which ticks an answer), or pressed the key that reads it again.
+- `question-read-again`: The question the program asks was read again: you typed a character in its list of answers (any but Space on an answer, which ticks it), pressed Enter, Escape or Space on a row of the question above its answers, or pressed the key that reads it again.
   - Started by: `typing`, `key`, `menu`, `palette`, `ai-tool`, `script`.
-  - Heard: no sound.
-  - Said: The whole question and the answer you are on. Typing never jumps to an answer in that list, not even its number, y or n.
+  - Heard: sound `Unassigned`.
+  - Said: The whole question, the short instruction after a question Claude asks ('Arrows select, Enter submits'), and the answer you are on. Typing never jumps to an answer in that list, not even its number, y or n.
   - In: axChatCloud.
-  - Note: The maintainer's word, 2026-11-26: 'every key reads the question and it should also emit a distinct earcon'. The kind exists for that earcon; it has no sound until he has chosen one by ear.
+  - Note: The maintainer's word, 2026-11-26: 'every key reads the question and it should also emit a distinct earcon'. On 2026-12-19 he chose by ear the wooden bonk of a key with no command in navigation mode for it, heard beside the edge sound ('bonk noises to interrupt me from thinking i am typing'): it is heard where a key answered nothing, a character typed in the list of a question Claude asks and Enter, Escape or Space on a row of the question above its answers, never at the key that reads the question again on purpose, nor in the list of an AI assistant's request, where the words alone are said.
 - `changed`: A setting or a state of the window changed.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: no sound.
@@ -350,7 +350,7 @@ Something wants an answer or your attention, and you did not start it at that mo
 - `program-asks`: The program asks a question or a permission.
   - Started by: `program`.
   - Heard: sound `Notice` or `Question`.
-  - Said: The question and the answer you are on, or 'Claude asks', or in axTerminal 'Asks: the row'; in axChatCloud, just before every question that takes the focus, your word alone, 'Action' (Options, Word said before a question), and then the question, whose name says its kind; your word and the kind, 'Action. Permission request', before an AI assistant's request to run a command, whose name does not; ending 'about background work' in a turn Claude Code began by itself. The words cut off what NVDA reads where the question does, and come after it otherwise. In axChatCloud, a question that arrives while you type a message waits behind it, and only its kind is said, 'Question waiting', 'Permission request waiting' or 'Approval waiting', never cutting anything off; its words above come when Enter or F7 opens it.
+  - Said: The question and the answer you are on, or 'Claude asks', or in axTerminal 'Asks: the row'; in axChatCloud, just before every question that takes the focus, your word alone, 'Action' (Options, Word said before a question), and then the question, whose name says its kind; your word and the kind, 'Action. Permission request', before an AI assistant's request to run a command, whose name does not; ending 'about background work' in a turn Claude Code began by itself. The words cut off what NVDA reads where the question does, and come after it otherwise.
   - In: axChatCloud and axTerminal.
   - Note: Two sounds for one thing. Notice (the trill) when axChatCloud shows the question as a list in the window. Question (two notes) when it cannot be shown as a list, and for axTerminal's guess that a program asks.
 - `question-closed`: The program took its question back by itself.
@@ -506,8 +506,8 @@ Very short, right after your key and over before NVDA speaks. Each says how the 
 - `Unassigned`: A wooden bonk, 70 ms, falling from 420 towards 260 Hz with a wood block's overtone.
   - Chosen: By ear, 2026-11-16, from four bonks, after four kinds of blip were turned down.
   - Switch: None: it always plays.
-  - The sound of: `no-command`.
-  - Played from 3 files: AxKit.Forms/AxKitForm.Modes.cs, AxKit.Forms/FormControls.cs, AxKit.Forms/ItemForm.cs.
+  - The sound of: `no-command`, `question-read-again`.
+  - Played from 4 files: AxChatCloud/MainForm.Area.cs, AxKit.Forms/AxKitForm.Modes.cs, AxKit.Forms/FormControls.cs, AxKit.Forms/ItemForm.cs.
 - `Recall`: E5 rising a fourth to A5, 85 ms.
   - Chosen: Asked 2026-10-23. Not chosen from candidates.
   - Switch: None: it always plays.
@@ -760,7 +760,6 @@ Every kind of event that has words or a change on the screen and no sound of its
   - `landed`: The key or command moved you, and there is something there.
   - `not-with-source`: The command needs a way of reaching the program underneath that this window is not on, and nothing was sent: in axChatCloud, a slash command Claude Code has only in its interactive mode, typed as a message over the stream.
   - `said`: A command that only tells you something said it: the status, the line number, the current folder.
-  - `question-read-again`: The question the program asks was read again: you typed a character in its list of answers (any but Space, which ticks an answer), or pressed the key that reads it again.
   - `changed`: A setting or a state of the window changed.
   - `done`: The command did its work at once.
   - `asked`: The command asks before it acts: 'Delete a.txt?', 'Save changes to notes.md?', a consent before the first connection.

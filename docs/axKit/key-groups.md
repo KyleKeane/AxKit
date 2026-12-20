@@ -376,6 +376,7 @@ The keys:
 - Ctrl+P, axJSON: Choose a value.
 - Ctrl+P, axChatCloud: Next permission mode.
 - Ctrl+Q, axFile: Add to axMedia's queue.
+- Ctrl+Q, axChatCloud: Claude's question again.
 - Ctrl+R, axJSON: Format.
 - Ctrl+R, axAutomate: Run.
 - Ctrl+T, axFile: New text file.

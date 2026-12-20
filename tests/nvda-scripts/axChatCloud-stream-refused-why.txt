@@ -46,8 +46,8 @@ spoken
 # Enter: the field for the words, named with the answer chosen.
 keys enter
 expect said Sent: 2, No, and tell Claude why. Your words next
-expect focus You chose No, and tell Claude why. Your answer
-expect spoken You chose No, and tell Claude why. Your answer
+expect focus No, and tell Claude why chosen. Type your answer
+expect spoken No, and tell Claude why chosen. Type your answer
 wait 2500
 spoken
 

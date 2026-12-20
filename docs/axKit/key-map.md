@@ -564,6 +564,14 @@ Window key, in axDown, axJSON, axPass and axPreview. 3 meanings.
 - axJSON: Array.
 - axPass: Lock.
 
+### Ctrl+Q
+
+Window key, in axChatCloud, axDown, axFile and axPreview. 3 meanings.
+
+- axDown and axPreview: Block quote.
+- axFile: Add to axMedia's queue.
+- axChatCloud: Claude's question again.
+
 ### Ctrl+S
 
 Bundle key, in axCalc, axChatLocal, axDown and axJSON. 3 meanings.
@@ -716,13 +724,6 @@ Window key, in axDown, axPreview and axTask. 2 meanings.
 
 - axDown and axPreview: Heading.
 - axTask: Hide done tasks.
-
-### Ctrl+Q
-
-Window key, in axDown, axFile and axPreview. 2 meanings.
-
-- axDown and axPreview: Block quote.
-- axFile: Add to axMedia's queue.
 
 ### Ctrl+T
 

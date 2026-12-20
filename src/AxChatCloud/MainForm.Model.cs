@@ -156,8 +156,9 @@ internal sealed partial class MainForm
             if (_wait is null || _wait.Stale || _wait.Signature != waiting)
             {
                 // D33, Arrival: what Claude asks by itself while a message is typed waits behind it, unseen, and is
-                // announced once (QuestionWait, read now from the field's focus and text alone, no time).
-                var arrival = _questionWait.Arrives(_model.PendingQuestion, TypingAMessage);
+                // announced once, while Questions wait while I type is on (QuestionWait, read now from the field and
+                // the switch alone, no time); with a message owed a send, the next question is shown at once.
+                var arrival = _questionWait.Arrives(_model.PendingQuestion, TypingAMessage, _settings.QuestionsWaitWhileTyping);
                 if (arrival == QuestionArrival.Show)
                 {
                     // An AI assistant's request (MainForm.Mcp.cs) waits again while Claude's own question is answered.
@@ -175,6 +176,7 @@ internal sealed partial class MainForm
             // A question that waited unseen and went by a way not recorded where it went (the take-back, the interrupt
             // and a stop record their own) ends here.
             EndWait(QuestionWaitEnd.NothingWaits);
+            string? closed = null;
             if (_wait is { Shown: true } && _offerShown is null)
             {
                 // Nothing waits any more: the message field comes back. Said only when Claude closed it by itself, not
@@ -183,8 +185,17 @@ internal sealed partial class MainForm
                 CloseArea();
                 if (!byUser && _settings.AnnounceQuestionClosed)
                 {
-                    Announce("Question closed", false);
+                    closed = "Question closed";
                 }
+            }
+
+            // A message the Enter that showed a waiting question owes a send goes now, after the user's answer, by the
+            // field's own way, only while nothing shows over the field (an AI assistant's request, a notice); or it is
+            // kept, said with "Question closed" in one notification (D33, Arrival).
+            var kept = SettleOwedSend(_offerShown is null && Area.Current is null && !NoticeOpen);
+            if ((closed, kept) is not (null, null))
+            {
+                Announce(closed is null ? kept! : kept is null ? closed : closed + ". " + kept, false);
             }
 
             // The question is over: the same one asked again later is new. An AI assistant's request is the window's own

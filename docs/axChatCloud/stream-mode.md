@@ -130,9 +130,10 @@ Each thing the window sends goes through one method, which writes a line of the 
   id of its own and the origin of a person (SM-5.10); a slash command goes through the same line. "Sent"
   is said when it is written; "Queued" while Claude works (an answer keeps its own words; no message goes while the
   control area shows a question, SPEC.md FR-2.10, nor while a question waits behind the message being typed, whose
-  Enter shows it and sends nothing, SPEC.md D33, Arrival). What Claude Code does with a user line written while one of
-  its `can_use_tool` requests is open has not been measured; the window never writes one, and whether it may is a
-  question for a later choice (`docs/axKit/owed.json`). A queued message is taken up when Claude Code tells it
+  Enter shows it and sends nothing then, SPEC.md D33, Arrival). The message that Enter owes a send goes by this same
+  line only at the settle where nothing waits on the user any more, after the user's answer is written; so the window
+  never writes a user line while one of Claude Code's `can_use_tool` requests is open, and what Claude Code would do
+  with one is not needed. A queued message is taken up when Claude Code tells it
   started (SM-5.10; without the states, when its line comes back), inside the running turn after a tool's result (the
   fixture `mid-turn`) or at the start of the next turn (the fixture `while-writing`): its block goes in, "Message
   taken" is said (`StreamModel.MessageTaken`, the switch of "Sent"), and

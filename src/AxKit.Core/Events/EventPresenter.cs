@@ -63,6 +63,9 @@ public static class EventPresenter
         EventKind.Edge => [EventSound.Edge],
         EventKind.NoCommand => [EventSound.Unassigned, EventSound.Edge],
         EventKind.Refused => [EventSound.Edge],
+        // The wooden bonk of a key with no command in navigation mode, the maintainer's choice of 2026-12-19, heard beside
+        // the edge sound ("bonk noises to interrupt me from thinking i am typing").
+        EventKind.QuestionReadAgain => [EventSound.Unassigned],
         EventKind.Sent => [EventSound.Sent],
         EventKind.Recalled => [EventSound.Recall],
         EventKind.FormEntered => [EventSound.FormOpen],
