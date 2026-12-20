@@ -362,7 +362,14 @@ made up for the occasion.
   change to the guard or to this script), and a word no test class has ends the script before any test runs. The
   item's words are asked first of all (`tools/item-of-commit.ps1 -Check`), so that words naming no item end the
   script before the pages and the tests, not at the commit after them. A step that fails commits and stages nothing, exits 1 and prints its failing lines with the
-  file that holds all of it; after a commit of `-Paths`, one line names what the working tree still holds.
+  file that holds all of it; after a commit of `-Paths`, one line names what the working tree still holds. What
+  the change owes is asked by the script, before anything runs: a commit of documents alone (every path a `.md`
+  file or under `docs`) with no `-Test` and no `-Class` runs the tests of axKit; whenever tests run, axKit's run
+  first; a test project that `tools/touches.ps1` names for the files of the commit and `-Test` does not is refused
+  by name, unless `-TestsLeftOut <why>` says why, which the message keeps as "Tests left out: <projects>: <why>";
+  and a change at a line that holds a security rule or an outside call (the comments "Security rule SR-n:" and
+  "Outside call, <kind>, <what>:", in the changed lines, the two lines around them, or a new file) is refused
+  unless `-SecondReader <who>` names its second reader, or `none, <why>`, kept as "Second reader: <words>".
 - `tools/brief.ps1 <name> [-Reader <worktree>]`: the prompt an agent is started with from the brief
   `..\axkit-management\.process\brief-<name>.md`, never typed by hand: for a builder, its brief, the pushed commit
   its worktree stands on, the section of the rules (`working-process.md` section 3), the plain form of a command and

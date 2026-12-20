@@ -8,7 +8,10 @@ namespace AxKit.Tests;
 /// The commit as one step (<c>tools/commit.ps1</c>, the root CLAUDE.md rule 7), run by Windows PowerShell in a
 /// repository of the test's own with stand-ins for <c>test.ps1</c> and <c>tools/pages.ps1</c>: a body read from a
 /// file reaches the message with every character it holds, the pages, the quick checks and the tests run in that
-/// order before anything is staged, and a step that fails commits nothing and says which lines failed.
+/// order before anything is staged, and a step that fails commits nothing and says which lines failed. What the
+/// change owes is asked by the script (a stand-in for <c>tools/touches.ps1</c>): documents alone run axKit's tests,
+/// a test project the files owe is named or left out with its reason, a change at a security rule or an outside
+/// call names its second reader.
 /// </summary>
 [Trait("Speed", "Slow")]
 [Trait("Holds", "git")]
@@ -42,6 +45,17 @@ public sealed class CommitScriptTests
         exit 0
         """;
 
+    /// <summary>touches.ps1's stand-in: asked with the commit's files, it prints the lines of owes.txt when that file is there, as the real page names a test project ("  tests\Two.Tests").</summary>
+    private const string TouchesStandIn = """
+        param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Target = @(), [switch]$Changed)
+        $root = Split-Path -Parent $PSScriptRoot
+        if ($Changed -or $Target.Count -eq 0) { 'asked without the files of the commit'; exit 1 }
+        $owes = Join-Path $root 'owes.txt'
+        'Tests to run:'
+        if (Test-Path -LiteralPath $owes) { Get-Content -LiteralPath $owes }
+        exit 0
+        """;
+
     private static ProcessResult Git(string repository, params string[] arguments)
     {
         var start = new ProcessStartInfo("git");
@@ -68,15 +82,19 @@ public sealed class CommitScriptTests
         repository.File("tools/commit.ps1", File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "tools", "commit.ps1")));
         repository.File("tools/pages.ps1", PagesStandIn);
         repository.File("tools/item-of-commit.ps1", ItemStandIn);
+        repository.File("tools/touches.ps1", TouchesStandIn);
         repository.File("test.ps1", TestStandIn);
         repository.File("a.txt", "plain, and more\n");
         return repository;
     }
 
-    private static ProcessResult Commit(TempFolder repository, params string[] arguments)
+    private static ProcessResult Commit(TempFolder repository, params string[] arguments) => CommitOf(repository, "a.txt", arguments);
+
+    /// <summary>The commit of one path of the repository, with the subject and the item line every test gives.</summary>
+    private static ProcessResult CommitOf(TempFolder repository, string path, params string[] arguments)
     {
         var start = new ProcessStartInfo(SystemPrograms.PowerShell);
-        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(repository.Path, "tools", "commit.ps1"), "-Subject", "Say more", "-ItemNone", "upkeep", "-Paths", "a.txt" }.Concat(arguments))
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(repository.Path, "tools", "commit.ps1"), "-Subject", "Say more", "-ItemNone", "upkeep", "-Paths", path }.Concat(arguments))
         {
             start.ArgumentList.Add(argument);
         }
@@ -117,7 +135,8 @@ public sealed class CommitScriptTests
         var result = Commit(repository, "-Body", "Two projects.", "-Pages", "-Test", "one,two", "-Slow");
 
         Assert.True(result.ExitCode == 0, result.Output + result.Error);
-        Assert.Equal(["pages False", "pages True", "test one True", "test two True"], Ran(repository));
+        // axKit's tests run first whenever tests run: they read the whole repository, and the long run waits for them.
+        Assert.Equal(["pages False", "pages True", "test axKit True", "test one True", "test two True"], Ran(repository));
         Assert.Contains("Tests of one: ok", result.Output);
         Assert.Contains("Quick checks: ok", result.Output);
         Assert.Equal("2", Commits(repository));
@@ -131,7 +150,104 @@ public sealed class CommitScriptTests
         var result = Commit(repository, "-Test", "all");
 
         Assert.True(result.ExitCode == 0, result.Output + result.Error);
-        Assert.Equal(["test  False"], Ran(repository));
+        Assert.Equal(["test axKit False", "test  False"], Ran(repository));
+    }
+
+    [Fact]
+    public void A_commit_of_documents_alone_runs_the_tests_of_axKit()
+    {
+        using var repository = Repository();
+        repository.File("docs/page.md", "A page.\n");
+        repository.File("notes.md", "Notes.\n");
+
+        // Under docs, or a .md file anywhere: with no -Test and no -Class, the tests of axKit run by themselves.
+        var page = CommitOf(repository, "docs/page.md");
+        var notes = CommitOf(repository, "notes.md");
+        // A path that is no document asks for nothing by itself.
+        var plain = Commit(repository);
+
+        Assert.True(page.ExitCode == 0, page.Output + page.Error);
+        Assert.Contains("Documents alone: the tests of axKit run", page.Output);
+        Assert.True(notes.ExitCode == 0, notes.Output + notes.Error);
+        Assert.True(plain.ExitCode == 0, plain.Output + plain.Error);
+        Assert.DoesNotContain("Documents alone", plain.Output);
+        Assert.Equal(["test axKit False", "test axKit False"], Ran(repository));
+        Assert.Equal("4", Commits(repository));
+    }
+
+    [Fact]
+    public void A_test_project_the_files_owe_is_named_in_Test_or_left_out_with_its_reason_in_the_message()
+    {
+        using var repository = Repository();
+        repository.File("owes.txt", "  tests\\One.Tests\n  tests\\Two.Tests\n  .\\test.ps1 one\n");
+
+        var refused = Commit(repository, "-Test", "one");
+
+        Assert.Equal(2, refused.ExitCode);
+        Assert.Contains("The change owes the tests of 1 project(s) that -Test does not name: Two", refused.Output);
+        Assert.Empty(Ran(repository));
+        Assert.Equal("1", Commits(repository));
+
+        var leftOut = Commit(repository, "-Test", "one", "-TestsLeftOut", "its window is not touched");
+
+        Assert.True(leftOut.ExitCode == 0, leftOut.Output + leftOut.Error);
+        Assert.Equal(["test axKit False", "test one False"], Ran(repository));
+        var message = Git(repository.Path, "log", "-1", "--format=%B").Printed.ReplaceLineEndings("\n");
+        Assert.Contains("\n\nItem: none, upkeep\nTests left out: Two: its window is not touched\n\nCo-Authored-By: ", message);
+    }
+
+    [Fact]
+    public void Every_project_named_or_the_name_all_owes_nothing_more()
+    {
+        using var repository = Repository();
+        repository.File("owes.txt", "  tests\\One.Tests\n  tests\\Two.Tests\n");
+
+        var named = Commit(repository, "-Test", "One,two");
+
+        Assert.True(named.ExitCode == 0, named.Output + named.Error);
+        Assert.DoesNotContain("Tests left out", Git(repository.Path, "log", "-1", "--format=%B").Printed);
+
+        repository.File("a.txt", "plain, and more, and more\n");
+        var all = Commit(repository, "-Test", "all");
+
+        Assert.True(all.ExitCode == 0, all.Output + all.Error);
+        Assert.Equal("3", Commits(repository));
+    }
+
+    [Fact]
+    public void A_change_at_a_security_rule_or_an_outside_call_names_its_second_reader()
+    {
+        using var repository = Repository();
+        // The marker stands two lines from the changed line: the lines around a change count, as its header says.
+        repository.File("a.txt", "plain, and more\nbetween\n// Outside call, network, a server:\ncall\n");
+        Assert.Equal(0, Git(repository.Path, "commit", "-q", "-m", "The call", "--", "a.txt").ExitCode);
+        repository.File("a.txt", "plain, changed\nbetween\n// Outside call, network, a server:\ncall\n");
+
+        var refused = Commit(repository);
+
+        Assert.Equal(2, refused.ExitCode);
+        Assert.Contains("that hold a security rule or an outside call", refused.Output);
+        Assert.Contains("Give -SecondReader", refused.Output);
+        Assert.Equal("2", Commits(repository));
+
+        var read = Commit(repository, "-SecondReader", "a read-only reader on the diff");
+
+        Assert.True(read.ExitCode == 0, read.Output + read.Error);
+        var message = Git(repository.Path, "log", "-1", "--format=%B").Printed.ReplaceLineEndings("\n");
+        Assert.Contains("\n\nItem: none, upkeep\nSecond reader: a read-only reader on the diff\n\nCo-Authored-By: ", message);
+
+        // A new file that holds a rule anywhere asks the same; a change far from the marker does not.
+        repository.File("rule.txt", "one\n// Security rule SR-7: nothing leaves.\n");
+        var fresh = CommitOf(repository, "rule.txt");
+        Assert.Equal(2, fresh.ExitCode);
+        Assert.Contains("new file rule.txt", fresh.Output);
+
+        repository.File("a.txt", "plain, changed\nbetween\n// Outside call, network, a server:\ncall\n1\n2\n3\n4\n5\nfar\n");
+        Assert.Equal(0, Git(repository.Path, "commit", "-q", "-m", "Longer", "--", "a.txt").ExitCode);
+        repository.File("a.txt", "plain, changed\nbetween\n// Outside call, network, a server:\ncall\n1\n2\n3\n4\n5\nfar, changed\n");
+        var far = Commit(repository);
+        Assert.True(far.ExitCode == 0, far.Output + far.Error);
+        Assert.DoesNotContain("Second reader", Git(repository.Path, "log", "-1", "--format=%B").Printed);
     }
 
     [Fact]
@@ -161,7 +277,7 @@ public sealed class CommitScriptTests
         var result = Commit(repository, "-Test", "one", "-Class", "SlowThing,OtherScript");
 
         Assert.True(result.ExitCode == 0, result.Output + result.Error);
-        Assert.Equal(["test one False", "test One False SlowThing", "test Two False OtherScript"], Ran(repository));
+        Assert.Equal(["test axKit False", "test one False", "test One False SlowThing", "test Two False OtherScript"], Ran(repository));
         Assert.Contains("Test classes of One: SlowThing: ok", result.Output);
         Assert.Equal("2", Commits(repository));
     }
@@ -190,7 +306,7 @@ public sealed class CommitScriptTests
         Assert.Equal(1, result.ExitCode);
         Assert.Contains("Tests of broken: failed with exit code 1. Nothing committed.", result.Output);
         Assert.Contains("Failed!  - Failed: 1, Passed: 2", result.Output);
-        Assert.Equal(["pages False", "pages True", "test one False", "test broken False"], Ran(repository));
+        Assert.Equal(["pages False", "pages True", "test axKit False", "test one False", "test broken False"], Ran(repository));
         Assert.Equal("1", Commits(repository));
         Assert.Equal(0, Git(repository.Path, "diff", "--cached", "--quiet").ExitCode);
     }

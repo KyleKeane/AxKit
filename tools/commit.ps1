@@ -27,6 +27,19 @@
   under %TEMP%\axkit-work, named in the line that says it failed. After a commit of -Paths, what the working tree
   still holds is named in one line, so that a page written again and left out of the commit is seen at once.
 
+  What the change owes is asked, not remembered (the maintainer's yes of 2026-12-19 and 2026-12-20; four misses of
+  the sessions before, each seen only on GitHub or after minutes of tests):
+  - A commit of documents alone (every path a .md file or under docs) with no -Test and no -Class runs the tests of
+    axKit, which hold the privacy check and every check of the documents.
+  - When tests run, axKit's run first, as a step of their own: they read the whole repository in about a minute,
+    and the long run starts only when they passed.
+  - A test project that tools\touches.ps1 names for the files of the commit and -Test does not is refused with its
+    name, unless -TestsLeftOut says why: the words become the message's line "Tests left out: <projects>: <why>".
+  - A change at a line that holds a security rule or an outside call (the comments "Security rule SR-n:" and
+    "Outside call, <kind>, <what>:", in the changed lines or two lines around them, or anywhere in a new file) is
+    refused unless -SecondReader names who read it a second time, or "none, <why>": the message's line
+    "Second reader: <words>".
+
 .EXAMPLE
   .\tools\commit.ps1 -Subject 'axTask: the history of a list' -Body $body -Item 'the day each item was made' -Paths src\AxTask, docs\axTask
   .\tools\commit.ps1 -Subject 'axTask: the history of a list' -BodyFile $env:TEMP\axkit-work\body-history.txt -Item 'the day each item was made' -All -Pages -Test axTask, axKit
@@ -49,6 +62,12 @@ param(
     [string]$ItemNone = '',
     [string[]]$Paths = @(),
     [switch]$All,
+    # Why a test project the change owes (tools\touches.ps1 names it for the commit's files) is not in -Test: the
+    # message's line "Tests left out: <projects>: <why>".
+    [string]$TestsLeftOut = '',
+    # Who read a second time a change at a line that holds a security rule or an outside call, or "none, <why>":
+    # the message's line "Second reader: <words>".
+    [string]$SecondReader = '',
     # The model named in the attribution line: the one the session runs on (it was written into the script as one
     # model's name until 2026-11-27, and a session on another model signed with it).
     [string]$By = 'Claude Fable 5.2',
@@ -63,6 +82,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $lines = @(@($Item, $ItemDone, $ItemNone) | Where-Object { $_ })
 if ($lines.Count -ne 1) { Write-Host 'Give exactly one of -Item, -ItemDone or -ItemNone (root CLAUDE.md rule 9).'; exit 2 }
 if ($Subject -match '[\r\n]') { Write-Host 'The subject is one line.'; exit 2 }
+if ($TestsLeftOut -match '[\r\n]' -or $SecondReader -match '[\r\n]') { Write-Host '-TestsLeftOut and -SecondReader are one line each.'; exit 2 }
 if (-not $All -and $Paths.Count -eq 0) { Write-Host 'Name the -Paths to commit, or give -All.'; exit 2 }
 if ($BodyFile) {
     if ($Body.Trim()) { Write-Host 'Give the body once: -Body or -BodyFile.'; exit 2 }
@@ -100,15 +120,72 @@ $askedLine = if ($Item) { "Item: $Item" } elseif ($ItemDone) { "Item done: $Item
 [IO.File]::WriteAllText($asked, ($Subject.Trim() + "`n`n" + $askedLine + "`n"), (New-Object Text.UTF8Encoding($false)))
 try { Invoke-Step "The item's line" (Join-Path $PSScriptRoot 'item-of-commit.ps1') @{ MessageFile = $asked; Check = $true } 'Commit refused|names \d+ items|^\s{4}\S' }
 finally { Remove-Item -LiteralPath $asked -ErrorAction SilentlyContinue }
+
+# The names one by one, also when they came as one text with commas (powershell.exe -File passes a list so).
+$Test = @($Test | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+$Class = @($Class | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+
+# What the change owes, asked before anything runs (the header says why). Git and the page of touches.ps1 are read
+# under Continue: under Stop a line either writes as an error would end this script here.
+$ErrorActionPreference = 'Continue'
+$spec = @(if ($All) { @() } else { @('--') + $Paths })
+$tracked = @(& git -C $root -c core.quotepath=false diff --name-only HEAD @spec 2>$null)
+if ($LASTEXITCODE -ne 0) {
+    # A repository without a commit yet has no HEAD to differ from: what is staged and what is changed.
+    $tracked = @(& git -C $root -c core.quotepath=false diff --name-only --cached @spec 2>$null) + @(& git -C $root -c core.quotepath=false diff --name-only @spec 2>$null)
+}
+$fresh = @(& git -C $root -c core.quotepath=false ls-files --others --exclude-standard @spec 2>$null)
+$changedPaths = @(@($tracked) + @($fresh) | ForEach-Object { "$_".Trim() } | Where-Object { $_ } | Select-Object -Unique)
+
+# 1. Documents alone: the tests of axKit, which hold the privacy check and every check of the documents.
+$notDocuments = @($changedPaths | Where-Object { $_ -notmatch '\.md$' -and $_ -notmatch '^docs/' })
+if ($changedPaths.Count -gt 0 -and $notDocuments.Count -eq 0 -and $Test.Count -eq 0 -and $Class.Count -eq 0) {
+    Write-Host 'Documents alone: the tests of axKit run, which hold the privacy check and the checks of the documents.'
+    $Test = @('axKit')
+}
+
+# 2. A test project the commit's files owe and -Test does not name: the page of touches.ps1 for exactly these files
+# (its -Changed would also name what earlier commits not yet pushed owed, which were asked at their own commits).
+$page = @()
+if ($changedPaths.Count -gt 0) {
+    $touches = Join-Path $PSScriptRoot 'touches.ps1'
+    $global:LASTEXITCODE = -1
+    $page = @(& $touches @changedPaths *>&1 | ForEach-Object { "$_" })
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "What the change owes could not be read: tools\touches.ps1 ended with exit code $LASTEXITCODE. Nothing committed."
+        foreach ($line in @($page | Select-Object -Last 4)) { Write-Host ('  ' + $line.Substring(0, [Math]::Min(220, $line.Length))) }
+        exit 1
+    }
+}
+$owed = @($page | ForEach-Object { if ($_ -match '^\s+tests\\([\w.]+)\.Tests\s*$') { $Matches[1] } } | Select-Object -Unique)
+$missing = @(if ($Test -contains 'all') { @() } else { $owed | Where-Object { $Test -notcontains $_ } })
+if ($missing.Count -gt 0 -and -not $TestsLeftOut.Trim()) {
+    Write-Host ("The change owes the tests of $($missing.Count) project(s) that -Test does not name: " + ($missing -join ', ') + ' (tools\touches.ps1 for the files of the commit).')
+    Write-Host "Name them, give -Test all, or say why not with -TestsLeftOut '<why>'. Nothing committed."
+    exit 2
+}
+
+# 3. A change at a line that holds a security rule or an outside call names its second reader.
+$marker = 'Security rule SR-\d+|Outside call, \w'
+$near = @(& git -C $root -c core.quotepath=false diff HEAD -U2 @spec 2>$null | Where-Object { $_ -match "^[ +-].*($marker)" })
+foreach ($one in $fresh) {
+    $whole = Join-Path $root $one
+    if ((Test-Path -LiteralPath $whole -PathType Leaf) -and (Select-String -LiteralPath $whole -Pattern $marker -Quiet)) { $near += "new file $one" }
+}
+if ($near.Count -gt 0 -and -not $SecondReader.Trim()) {
+    $shown = "$($near[0])".Trim()
+    Write-Host ("This change is at $($near.Count) line(s) that hold a security rule or an outside call; the first: " + $shown.Substring(0, [Math]::Min(160, $shown.Length)))
+    Write-Host "Give -SecondReader '<who read it a second time>', or -SecondReader 'none, <why>'. Nothing committed."
+    exit 2
+}
+$ErrorActionPreference = 'Stop'
+
 if ($Pages) { Invoke-Step 'Pages written again' (Join-Path $PSScriptRoot 'pages.ps1') @{} 'fail|error|not ' }
 # The quick checks before the tests: they take a minute and the tests many, so the cheaper failure is seen first.
 if ($Pages) { Invoke-Step 'Quick checks' (Join-Path $PSScriptRoot 'pages.ps1') @{ Check = $true } 'stale|FAIL|fail|fault|not current|Run tools|does not|:\d+: ' }
-# The names one by one, also when they came as one text with commas (powershell.exe -File passes a list so).
-$Test = @($Test | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 # -Class: each word's test project is found before any test runs, from the classes the test projects declare, so
 # that a word mistyped ends the script here and not after the tests (test.ps1 passes over a project in which its
 # filter matches nothing, and refuses a word its project does not have).
-$Class = @($Class | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $classesOf = [ordered]@{}
 foreach ($word in $Class) {
     if ($word -notmatch '^\w+$') { Write-Host "-Class takes words of a test class's name (letters and digits): '$word' is none. Nothing committed."; exit 2 }
@@ -125,6 +202,9 @@ foreach ($word in $Class) {
         $classesOf[$name] += $word
     }
 }
+# axKit's tests first, as a step of their own, whenever tests run: they read the whole repository in about a
+# minute, and the long run starts only when they passed.
+if ($Test.Count -gt 0) { $Test = @('axKit') + @($Test | Where-Object { $_ -ne 'axKit' }) }
 foreach ($project in $Test) {
     $with = @{}
     if ($project -ne 'all') { $with['Only'] = $project }
@@ -138,8 +218,11 @@ foreach ($project in $classesOf.Keys) {
 $itemLine = if ($Item) { "Item: $Item" } elseif ($ItemDone) { "Item done: $ItemDone" } else { "Item: none, $ItemNone" }
 $text = $Subject.Trim() + "`n"
 if ($Body.Trim()) { $text += "`n" + ($Body.Trim() -replace "`r`n", "`n") + "`n" }
+$text += "`n$itemLine`n"
+if ($missing.Count -gt 0) { $text += 'Tests left out: ' + ($missing -join ', ') + ': ' + $TestsLeftOut.Trim() + "`n" }
+if ($near.Count -gt 0) { $text += 'Second reader: ' + $SecondReader.Trim() + "`n" }
 # The attribution's address in two pieces, so that the privacy check (PrivacyTests) passes over a non-personal one.
-$text += "`n$itemLine`n`nCo-Authored-By: $By <noreply" + '@' + "anthropic.com>`n"
+$text += "`nCo-Authored-By: $By <noreply" + '@' + "anthropic.com>`n"
 if ($Session.Trim()) { $text += "Claude-Session: $($Session.Trim())`n" }
 
 $file = Join-Path ([IO.Path]::GetTempPath()) ("axkit-commit-" + [Guid]::NewGuid().ToString('N') + '.txt')
