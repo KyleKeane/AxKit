@@ -60,6 +60,11 @@ we get there"); nothing of it is built before:
   can on our own and then hook into other services only when absolutely useful and not worth building ourselves".
 - LH-1.19 Windows itself (settings, Wi-Fi, system information) is to be reached "in an app and through axhelp"
   (axSettings, `plan.md`), after release 6 and before any messaging app.
+- LH-1.20 Decided, 2026-12-20: one axHelp, opened by its one key from anywhere, with a separate conversation for each
+  app beside a general one ("i like the one axhelp with separate conversation threads"). It knows the window he came
+  from, acts in that window and opens on that app's conversation; nothing is built into the apps. It works in a
+  window only while that window's switch of axKit Tools is on, at the level the switch has (`mcp.md` section 11:
+  Alt+F1, the levels read, control and automate, for a limited time or for this session).
 
 What follows from the bundle's rules, for that scoping (the assistant's reading, not his words): each service is a
 new network contact and his decision, one service at a time, with its lines in `PRIVACY.md`, `SECURITY.md` and

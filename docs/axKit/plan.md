@@ -222,6 +222,21 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   for "done" per step. What it needs first: the foundations stable (axChatCloud and axHelp in the command inventory), the goal titles heard and settled by the user, and a specification
   of its own with its cautions. Its heuristics for learners are the bundle's rules already: a key has one meaning in
   every window (rule 5, AX-8), every action says a short message, nothing happens that the user did not ask for.
+- **The tasks a person does on a computer, each with every way to do it, as data** (the user's direction,
+  2026-12-20; to start once the foundations are stable, with the inventory of 6.2): disability is a limit on
+  performing an activity, and an accessibility conformance report (a VPAT) answers it by naming another way to
+  reach the same goal. So axKit holds the how of every goal in the open: a hierarchy of the tasks a person does on a
+  computer, each leaf a goal of `docs/axKit/workflows.md`, and for each goal the five ways to it written down and
+  checked: asking axHelp in plain words, the command palette, the menus, a keyboard shortcut, and keyboard
+  navigation alone; axKit Tools show any of them being done. The measure from outside is the maintainer's own list
+  of the tasks that take him time on a computer, a document of his that is not in this repository: it is gone
+  through with him, each task placed in the hierarchy as a goal axKit reaches, a goal it reaches in part, or one
+  it does not reach yet, and the last two become the plan's next work. What it rests on is built or planned: the
+  goals and their scripts (the workflow graph), the command catalogue held to parity with axKit Tools (6.2), the
+  key tiers (above), the local axHelp (6.4). What it adds: the hierarchy above the goals, the five ways as fields of
+  a goal with a check that says which way a goal lacks, and a page a person outside can read as the evidence. Item:
+  "axKit: the tasks a person does on a computer as a hierarchy of goals, each with every way to reach it, held as
+  data".
 - **What is left of things that are built.** axChatCloud's open items are in the priorities list and on the owed
   page, as every app's are. axJSON: structured mode, a form of real input fields from templates (AJ-3), and the caret's
   path in the status bar (AJ-2.4); by the user's direction (2026-10-24) structured mode follows the item apps'

@@ -1229,3 +1229,40 @@ Decisions:
   (MC-7.3). There is no other way for an AI assistant to make
   something happen: the tools that only read never ask, and the typed data tools (MC-8) change one list's item inside
   its window and say so. A new tool that acts states its reach here and uses the same interface.
+
+## 11. Decided, not built: one key for the switch, with its level and its duration (release 6.2)
+
+The maintainer's decisions of 2026-12-20. Nothing of this section is built; sections 1 to 10 say what is. It is
+built with the item "axKit Tools: one key switches them on and off for the window", after the catalogue of the
+commands (MC-11.6).
+
+- MC-11.1 **Everything the user can do in a window, a tool can do there while he allows it** ("axhelp become the main
+  operation hub that can in theory do absolutely everything i can do within the app, but only with my permission",
+  given for one window and for a controlled time during the session; to do things himself he switches the tools
+  off and runs the program by hand). What stays withheld is short and each has its reason (his word: to be "very
+  strategic and essential" about any operation the tools are refused, "since that will become a point of
+  friction").
+- MC-11.2 **One key, the same in every window: Alt+F1 opens the switch as a list.** F1 is the command palette (what
+  can be done here), Shift+F1 asks about the window, Alt+F1 lets the assistant act here. To check before it is
+  built: the key is free in every app, in Windows and in NVDA.
+- MC-11.3 **The list has seven rows, the level and the duration together** ("a list of tuples since these are coupled
+  in scope and impact"), in this order: Off; Read, for a limited time; Read, for this session; Control, for a limited
+  time; Control, for this session; Automate, for a limited time; Automate, for this session. Off is the first row.
+  The list is one the user opened: one Enter chooses, Escape leaves the switch as it was (AX-6.4).
+- MC-11.4 **The levels.** Read: the tools that read. Control: what a tool may run today (section 8). Automate:
+  everything the user can do himself in the window, less the commands that stay withheld always, each with its
+  reason in the catalogue (MC-11.6).
+- MC-11.5 **The durations.** A limited time: the minutes of one setting of the bundle, after which the switch goes off
+  by itself and says so. This session: until the window closes. There is no row for always: a new window starts Off.
+- MC-11.6 **The catalogue, built first.** Every command has a generated row that says its mark, whether it takes a
+  text and of which kind, and whether it is withheld from the tools and why, from a closed list of reasons; a key
+  bound without a command says in code whether it moves, reads or acts, and one that acts has its command. Tests
+  hold each of these for every app. The page of the withheld commands, by reason, is what the maintainer goes
+  through to decide what Automate opens.
+- MC-11.7 **The switch itself is never a tool's.** Alt+F1 and its menu command are the user's own and never run
+  through the tools; a sensitive app's rules (section 5) stand under every level.
+
+Open, for when it is built (the assistant's readings, to confirm): the row the list starts on (proposed: the state
+the switch is in); what "this session" ends with for a window that is hidden and not closed (the background apps);
+whether the seven rows replace the submenu of axKit Tools and the door's question (MC-D2, MC-D22) or stand beside
+them; the words said when a limited time ends.

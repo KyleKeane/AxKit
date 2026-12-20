@@ -115,7 +115,7 @@ wait 1500
 keys down
 expect focus 2. Yes, run it
 wait 1100
-keys enter
+keys ctrl+enter
 expect said ran Go to folder
 expect focus "name":"Address: type a folder and press Enter"
 expect focus \\lists"
@@ -139,7 +139,7 @@ wait 1500
 keys down
 expect focus 2. Yes, run it
 wait 1100
-keys enter
+keys ctrl+enter
 expect said ran Go to folder
 expect focus today.txt
 keys left
