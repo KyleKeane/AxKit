@@ -151,9 +151,8 @@ public sealed class TextInHandTests : IDisposable
     }
 
     [Fact]
-    public void The_words_of_no_match_and_of_nothing_taken()
+    public void The_words_of_nothing_taken()
     {
-        Assert.Equal("No matching template", TemplateMatch.NoBestMatch);
         Assert.Equal("No text taken: select it first", TextInHand.NothingTaken);
     }
 

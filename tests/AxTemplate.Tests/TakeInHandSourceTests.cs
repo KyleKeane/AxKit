@@ -57,4 +57,34 @@ public sealed class TakeInHandSourceTests
         Assert.True(replace.IndexOf("GetForegroundWindow() != taken.Target", StringComparison.Ordinal) is var front && front > 0 && front < paste);
         Assert.True(replace.IndexOf("PlaceHolds(taken)", StringComparison.Ordinal) is var place && place > 0 && place < paste);
     }
+
+    /// <summary>
+    /// TP-4.10 (the maintainer's word of 2026-12-20, "make [ just fail or replace text, no other outcome"): Replace at
+    /// once never shows the launcher and says no words, and every way out before the paste is the one failure, the
+    /// sound of nothing found raised at the door. The scripts' door does the same as the key.
+    /// </summary>
+    [Fact]
+    public void Replace_at_once_replaces_or_plays_the_sound_of_nothing_found_and_never_shows_the_launcher()
+    {
+        var source = Source("LauncherForm.cs");
+        var replace = Member(source, "private async Task ReplaceAsync(Taken taken)");
+        var key = Member(source, "private async Task ReplaceAtOnceAsync()");
+        foreach (var never in new[] { "ShowFor(", "ShowWindowInFront", "NotPutIn(", "Announce(", "ShowNotice(" })
+        {
+            Assert.DoesNotContain(never, replace, StringComparison.Ordinal);
+            Assert.DoesNotContain(never, key, StringComparison.Ordinal);
+        }
+
+        var lines = replace.Split('\n').Select(line => line.Trim()).ToList();
+        var returns = Enumerable.Range(0, lines.Count).Where(i => lines[i] == "return;").ToList();
+        Assert.Equal(6, returns.Count);
+        Assert.All(returns, i => Assert.StartsWith("NothingReplaced(\"", lines[i - 1], StringComparison.Ordinal));
+        Assert.Contains("EventDoor.Raise(EventKind.NothingFound, EventSound.Edge);", Member(source, "private static void NothingReplaced(string outcome)"), StringComparison.Ordinal);
+
+        var request = Member(source, "private async Task TakeRequestAsync(string kind, string words)");
+        var branch = request[request.IndexOf("if (kind == AxTemplateApp.ReplaceRequest)", StringComparison.Ordinal)..];
+        branch = branch[..branch.IndexOf("return;", StringComparison.Ordinal)];
+        Assert.Contains("await ReplaceAsync(taken);", branch, StringComparison.Ordinal);
+        Assert.DoesNotContain("ShowFor(", branch, StringComparison.Ordinal);
+    }
 }

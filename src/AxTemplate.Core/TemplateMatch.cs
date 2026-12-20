@@ -32,9 +32,6 @@ public static class TemplateMatch
         return [.. byName, .. byText];
     }
 
-    /// <summary>What Replace at once says when no template is the best match (TP-4.10; the maintainer's words of 2026-12-19, "speak no matching template").</summary>
-    public const string NoBestMatch = "No matching template";
-
     /// <summary>
     /// The templates Replace at once could mean by <paramref name="text"/> (TP-4.10, the assistant's rule for the
     /// maintainer's "best match", his ear owed): the one whose name is the text, case aside, alone; else every template whose name has, for each
@@ -62,7 +59,7 @@ public static class TemplateMatch
 
     /// <summary>
     /// The one template Replace at once puts in (TP-4.10): <see cref="Fitting"/>'s when it gives exactly one; null when
-    /// it gives none ("No matching template") or several, which the user chooses from in the launcher.
+    /// it gives none or several, where nothing is replaced and the sound of nothing found plays.
     /// </summary>
     public static Template? Best(IReadOnlyList<Template> templates, string text) =>
         Fitting(templates, text) is [var one] ? one : null;

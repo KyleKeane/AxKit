@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using AxKit.Core;
+using AxKit.Core.Events;
 using AxKit.Forms;
 using AxTemplate.Core;
 using static AxKit.Forms.User32;
@@ -48,8 +49,7 @@ public sealed class LauncherForm : HotkeyForm
     private int _reads;
 
     /// <summary>
-    /// What Search with the selected text or word took (TP-4.9), or Replace at once when it put nothing in, while the
-    /// launcher shows for it: Put in puts the template in in the text in hand's place, after the one check
+    /// What Search with the selected text or word took (TP-4.9), while the launcher shows for it: Put in puts the template in in the text in hand's place, after the one check
     /// (<see cref="PlaceHolds"/>), and that text is the template's <c>{selection}</c>; null when the launcher came up
     /// by its own hotkey.
     /// </summary>
@@ -537,10 +537,10 @@ public sealed class LauncherForm : HotkeyForm
         return holds;
     }
 
-    /// <summary>The words said when the one check fails (TP-4.10): nothing was pasted or sent.</summary>
+    /// <summary>The words said when the one check fails after Enter in the launcher (TP-4.10): nothing was pasted or sent.</summary>
     private const string PlaceChanged = "Not put in: the place of the text changed";
 
-    /// <summary>The check failed: nothing pasted, the launcher shown again with what its field held and <see cref="PlaceChanged"/>.</summary>
+    /// <summary>The check failed after Enter in the launcher: nothing pasted, the launcher shown again with what its field held and <see cref="PlaceChanged"/>. Replace at once's own failure shows nothing (<see cref="NothingReplaced"/>).</summary>
     private void NotPutIn(Taken taken, string field) => ShowFor(taken, field, PlaceChanged);
 
     /// <summary>The clipboard's text now and whether it was copied as private (TP-4.3): the marks first, then the text, and the sequence number around both, so that a copy that landed in between counts as private, the safe answer when the marks may be another copy's.</summary>
@@ -608,18 +608,19 @@ public sealed class LauncherForm : HotkeyForm
         WindowOwner.InPicture(window, allOnView: false).Front is { } front && SensitiveWindow.AppOf(front) is var (sensitive, told) && (sensitive is not null || !told);
 
     /// <summary>
-    /// The launcher brought up for a key beside its own (TP-4.9, TP-4.10): what was taken kept for Put in, the
-    /// clipboard as it was noted, and the field given <paramref name="field"/>, with <paramref name="said"/> said in
-    /// place of the first match when given, the sound of nothing found first when <paramref name="nothingFound"/>. The
-    /// note holds for this showing alone: when the launcher already had the focus, no showing reads it, and the next
-    /// showing by the launcher's own key starts afresh (the reader's finding F8 of 2026-12-19).
+    /// The launcher brought up with a text in hand: by Search with the selected text or word (TP-4.9), and again when
+    /// the one check fails after its Enter (TP-4.10); never by Replace at once, which shows nothing. What was taken is
+    /// kept for Put in, the clipboard as it was noted, and the field given <paramref name="field"/>, with
+    /// <paramref name="said"/> said in place of the first match when given. The note holds for this showing alone: when
+    /// the launcher already had the focus, no showing reads it, and the next showing by the launcher's own key starts
+    /// afresh (the reader's finding F8 of 2026-12-19).
     /// </summary>
-    private void ShowFor(Taken taken, string field, string? said, bool nothingFound = false)
+    private void ShowFor(Taken taken, string field, string? said)
     {
         _taken = taken;
         (_clipboard, _clipboardPrivate) = (taken.Before, taken.BeforePrivate);
         _clipboardNoted = true;
-        ShowWindowInFront(field, said, nothingFound);
+        ShowWindowInFront(field, said);
         _clipboardNoted = false;
     }
 
@@ -644,7 +645,7 @@ public sealed class LauncherForm : HotkeyForm
         ShowFor(taken, taken.InHand?.FieldText ?? string.Empty, SaidOfInHand(taken.InHand));
     }
 
-    /// <summary>Replace at once (TP-4.10), Ctrl+Shift+Left bracket: the text in hand read and replaced by the one template it names, the launcher never shown unless there is none or there are several.</summary>
+    /// <summary>Replace at once (TP-4.10), Ctrl+Shift+Left bracket: the text in hand read and replaced by the one template it names, or nothing changed and the sound of nothing found; the launcher is never shown.</summary>
     private async Task ReplaceAtOnceAsync()
     {
         if (await TakeInHandAsync() is { } taken)
@@ -654,55 +655,60 @@ public sealed class LauncherForm : HotkeyForm
     }
 
     /// <summary>
-    /// The text in hand replaced by the one template it names (TP-4.10, <see cref="TemplateMatch.Best"/>), in the program
-    /// it was read from, with nothing shown, once the one check holds: that window in front, the text's place selected
-    /// and read back as it was taken. Until then nothing in the program changes. With no text, a text of several lines,
-    /// or no template named by it, the launcher comes up with the text in its field, the sound of nothing found and "No
-    /// matching template" (or "No text taken"); with several, it comes up as Search with the text does, the matches
-    /// listed for the user to choose; when the check fails, with "Not put in: the place of the text changed".
+    /// The text in hand replaced by the one template it names (TP-4.10, <see cref="TemplateMatch.Fitting"/>), in the
+    /// program it was read from, once the one check holds: that window in front, the text's place selected and read back
+    /// as it was taken. Two outcomes alone, and the launcher is never shown: the text replaced, or nothing in the program
+    /// changed and <see cref="NothingReplaced"/>, the sound of nothing found with no words (with no text in hand, a text
+    /// of several lines, no template or several that fit, a template that makes no text, and the check failing). No
+    /// words, since a screen reader does not speak a program that is not in front; how they could reach the user is
+    /// still to be decided (the maintainer's answer of 2026-12-20, "Sound only for now"). A shown launcher, which only
+    /// a test run's door reaches this way, keeps its field and its list as they were.
     /// </summary>
     private async Task ReplaceAsync(Taken taken)
     {
         if (taken.InHand is not { } inHand)
         {
-            ShowFor(taken, string.Empty, TextInHand.NothingTaken, nothingFound: true);
+            NothingReplaced("no text in hand");
             return;
         }
 
-        if (!inHand.HasLines)
+        if (inHand.HasLines)
         {
-            try
-            {
-                var path = _folder;
-                _templates = (await Task.Run(() => TemplateStore.Read(path))).Templates;
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or InvalidDataException)
-            {
-                // TP-7.3: that it failed, never a name; the templates as they were last read.
-                Log.Error("The templates' folder could not be read: " + ex.GetType().Name);
-            }
+            NothingReplaced("a text of several lines");
+            return;
         }
 
-        IReadOnlyList<Template> fitting = inHand.HasLines ? [] : TemplateMatch.Fitting(_templates, inHand.Text);
+        // The folder read again (TP-2.5), or the templates as they were last read; the launcher's list is not made again.
+        var templates = _templates;
+        try
+        {
+            var path = _folder;
+            templates = (await Task.Run(() => TemplateStore.Read(path))).Templates;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or InvalidDataException)
+        {
+            // TP-7.3: that it failed, never a name.
+            Log.Error("The templates' folder could not be read: " + ex.GetType().Name);
+        }
+
+        IReadOnlyList<Template> fitting = TemplateMatch.Fitting(templates, inHand.Text);
         if (fitting.Count > 1)
         {
-            // TP-4.10: several names fit, so the user chooses; nothing is replaced unasked.
-            Log.Info("Replace at once: several templates fit");
-            ShowFor(taken, inHand.FieldText, null);
+            // TP-4.10: several names fit, so none is meant; nothing is replaced unasked. Search with the text lists them.
+            NothingReplaced("several templates fit");
             return;
         }
 
         if (fitting is not [var best])
         {
-            Log.Info("Replace at once: no matching template");
-            ShowFor(taken, inHand.FieldText, TemplateMatch.NoBestMatch, nothingFound: true);
+            NothingReplaced("no matching template");
             return;
         }
 
         var text = await FreshTextAsync(best);
         if (TextTemplate.Expand(text, inHand.Text, taken.Before).Text.Length == 0)
         {
-            ShowFor(taken, inHand.FieldText, text.Length == 0 ? TemplateStore.NoTextYet(best.Title) : MakesNothing, nothingFound: true);
+            NothingReplaced("the template makes no text");
             return;
         }
 
@@ -716,7 +722,7 @@ public sealed class LauncherForm : HotkeyForm
         // was taken; else nothing is pasted or sent.
         if (taken.Target == 0 || GetForegroundWindow() != taken.Target || !await PlaceHolds(taken))
         {
-            NotPutIn(taken, inHand.FieldText);
+            NothingReplaced("not put in, the place of the text changed");
             return;
         }
 
@@ -725,6 +731,18 @@ public sealed class LauncherForm : HotkeyForm
         // TP-7.3: that a template was put in, never its name or the text it replaced.
         Log.Info("Replace at once: a template put in");
         await PasteAsync(taken.Target, TextTemplate.Expand(inHand.Around(text), inHand.Text, taken.Before), null, WindowInFront.LineBreaksOf(taken.Target), taken.Before, taken.BeforePrivate);
+    }
+
+    /// <summary>
+    /// Replace at once's one outcome besides the replacement (TP-4.10): nothing in the program changed, nothing shown,
+    /// and the sound of nothing found, the same for every reason, raised at the door; it plays from the hidden window,
+    /// which is not put away. The log says which <paramref name="outcome"/>, one of the method's own fixed words, never
+    /// a name, a text or a word (TP-7.3).
+    /// </summary>
+    private static void NothingReplaced(string outcome)
+    {
+        Log.Info("Replace at once: " + outcome);
+        EventDoor.Raise(EventKind.NothingFound, EventSound.Edge);
     }
 
     /// <summary>A template's text with its file read again off the UI thread (TP-2.5), or its text as the folder's read gave it.</summary>
@@ -769,9 +787,10 @@ public sealed class LauncherForm : HotkeyForm
     /// <summary>
     /// A start's request in a test run alone (TP-1.2, <see cref="AxTemplateApp.Requests"/>): <c>--search</c> with words
     /// shows the launcher as Search with the text does, the words the text in hand; <c>--replace</c> with words does
-    /// what Replace at once does with them. Nothing is taken from a program: the words are the start's own (the door the
+    /// what Replace at once does with them: the sound of nothing found, nothing shown, and a launcher on view left with
+    /// its field and its list as they were. Nothing is taken from a program: the words are the start's own (the door the
     /// window scripts use, docs/axKit/automation.md), and with no place in any program they are never pasted over: a
-    /// template they name ends in "Not put in: the place of the text changed".
+    /// template they name ends in the failed check, the same sound.
     /// </summary>
     private async Task TakeRequestAsync(string kind, string words)
     {

@@ -114,11 +114,9 @@ Starts with: Open axTemplate's launcher.
 ### Hear that no template matches the word to replace
 
 1. Open axTemplate's launcher again with --replace zzz.
-    You hear: No matching template.
-2. Press Ctrl+A (Select all; Actions menu).
-3. Type "sprint".
-4. Press Down.
-    You hear: Greeting, 2 of 2.
+    You hear the sound Edge.
+2. Press Up.
+    You hear: Sprint notes, 1 of 2.
 
 ### Open the browser from the launcher
 

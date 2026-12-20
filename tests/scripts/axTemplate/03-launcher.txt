@@ -92,27 +92,45 @@ keys down
 expect said Greeting, 2 of 2
 
 # Goal: Hear that no template matches the word to replace
-# TP-4.10: Replace at once with a word no template is named by changes nothing in the program and brings the launcher
-# up with the word, the sound of nothing found and "No matching template"; a template that holds the word in its text
-# alone (Greeting holds sprint) is never taken.
+# TP-4.10: Replace at once replaces the text or fails, no other outcome. A word no template is named by changes nothing
+# and shows nothing: the sound of nothing found alone, no words. The launcher is on view here (the search above), and
+# keeps its field and its list as they were.
 launch template --launcher --replace zzz
-expect said No matching template
-expect focus "name":"Search templates","role":"Text","value":"zzz"
-# A corrected word finds its templates in the same field.
-keys ctrl+a
-type sprint
-keys down
-expect said Greeting, 2 of 2
+expect said ♪ Edge
+refuse said No matching template
+expect focus "name":"Search templates","role":"Text","value":"sprint"
+# The matches are still those of sprint.
+keys up
+expect said Sprint notes, 1 of 2
 # Check: A word that only a template's text holds is no match either
+# A template that holds the word in its text alone (Greeting holds starts) is never taken.
 launch template --launcher --replace starts
-expect said No matching template
-expect focus "name":"Search templates","role":"Text","value":"starts"
+expect said ♪ Edge
+refuse said No matching template
+expect focus "name":"Search templates","role":"Text","value":"sprint"
 # Check: A template the words name is never pasted where the words have no place
 # TP-4.10's one check: words a start hands over stand nowhere in a program, so Greeting, the one template whose
-# name greet starts, is not put in, and the launcher says so with the words in its field.
+# name greet starts, is not put in: the same sound, no words.
 launch template --launcher --replace greet
-expect said Not put in: the place of the text changed
-expect focus "name":"Search templates","role":"Text","value":"greet"
+expect said ♪ Edge
+refuse said Not put in
+expect focus "name":"Search templates","role":"Text","value":"sprint"
+# Check: Replace at once never shows the hidden launcher
+# Hidden, the launcher stays hidden and silent but for the sound, whether no template fits or the one that fits cannot
+# go in; then a second start shows it as before, its field empty.
+keys escape
+expect state "visible":false
+launch template --launcher --replace zzz
+expect said ♪ Edge
+refuse said No matching template
+expect state "visible":false
+launch template --launcher --replace greet
+expect said ♪ Edge
+refuse said Not put in
+expect state "visible":false
+launch template --launcher
+expect state "visible":true
+expect focus "name":"Search templates","role":"Text","value":""
 
 # Check: Options, Hotkeys holds the launcher's four keys, each its own
 # TP-1.3: the notice of one key names it and the key it has now; a key another of the four has is refused by name.
