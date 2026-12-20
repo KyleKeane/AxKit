@@ -411,6 +411,15 @@ made up for the occasion.
   A `do` step gives the inventory the one row it ran; only a `check commands` step gives the window's whole listing,
   so after a new menu item the script to run with `-Inventory write` is one that has `check commands` (every app's
   first script; in axChatCloud's stream window, script 57), or "nothing written" is the answer.
+- `tools/start-time.ps1 [<apps>] [-Times <n>] [-Exe <AxKit.exe>] [-Configuration Release|Debug] [-Fresh] [-Stages]
+  [-Hidden] [-Limit <s>]`: where the time of a start goes (bundle SPEC AX-1.7b). Starts each app (all of `Dispatch.Apps` by
+  default, or those named by verb or name) `-Times` times (5) on a desktop of its own, with a test run's scratch
+  settings and logs and no sound, from a build in `%TEMP%\axkit-work\start-time` (`-Fresh`: a new folder, so that
+  the first start reads new files) or `-Exe`; reads each start's line of times from its log, closes the window and
+  ends what it started by id, and prints per app the first start, the median of the others to the first idle and the
+  stage where the first lost most; `-Stages` adds each start's time per stage, the compiler's time and the assemblies
+  loaded; `-Hidden` starts the background apps as Windows does. It prints the processors' load before
+  and after: a build beside it spoils the numbers.
 - `tools/native.ps1 <program> <arguments>`: a program's error output as plain lines and its own exit code, last, as
   `exit <code>`; Windows PowerShell 5.1 turns a program's error output under `2>&1` into errors and reports exit 1
   although the program succeeded.

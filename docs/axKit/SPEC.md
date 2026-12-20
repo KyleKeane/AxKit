@@ -178,6 +178,12 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   in the window as a notice, or in a message box when no window exists yet), the start and exit lines in the log,
   `--help` and `--version`, and runs the window the app makes from the rest of its arguments (`AppHost.OnePath`
   for an app that takes one file or folder, `AppHost.BadCommandLine` for the rest).
+- AX-1.7b Every start that runs a window, hidden ones included, writes one line in its log once its message loop is
+  idle for the first time: the milliseconds after the process started at each stage of a closed list
+  (`AxKit.Core/StartTimes`, `StartStage`: main, prepared, host, logged, opening, made, loaded, shown, idle; a stage
+  the start did not pass as a dash), then the just-in-time compiler's time and methods until then and the assemblies
+  loaded, numbers alone. Each mark is one read of the stopwatch kept in memory; nothing is
+  written before the idle. `tools/start-time.ps1` starts apps on a desktop of its own and reads the lines.
 - AX-1.8 In the Store's copy (AX-13), a process started from one of the package's entries takes the entry's verb when
   the command line carries none (`Dispatch.WithApplicationVerb` with `PackageIdentity.ApplicationId`, before `Decide`).
 - AX-1.9 **A background app that does not answer** (`AxKit.Core/BackgroundStart`,

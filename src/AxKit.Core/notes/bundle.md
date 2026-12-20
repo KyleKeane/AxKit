@@ -197,6 +197,10 @@
   `RetiredDefaults` with `TakenOver` (AX-8.11): a file's retired default becomes the new one on loading.
   `AxKit.Forms/HotkeyForm` reads it without knowing the app.
 - `Log`: one file per app (`Log.UseApp` first); `LogRoll` rolls it and two more logs.
+- `StartTimes` with `StartStage` (AX-1.7b): a stopwatch mark per stage of a start, kept in memory (`Mark`, the first
+  time only), and the log's one line of them written at the first idle (`Line`, `Since`; `AxKit.Forms/AppHost`):
+  the milliseconds after the process started at each stage, then the compiler's time and methods and the assemblies
+  loaded, numbers alone. `tools/start-time.ps1` reads it.
 - `Updates/UpdateCheck` (the latest GitHub release: JSON parsing, version comparison, `FetchWithRetryAsync` asking once more after a passing failure, a name not found or no connection, AX-3.1; the repository name lives here)
   and `Updates/Updater` (the download and the hand-over to `install.ps1`, AX-3); `Updates/ReleaseSigning`, the release
   key's public half and the check of a zip's signature before anything is installed (AX-3.4, SR-49).

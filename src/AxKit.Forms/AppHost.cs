@@ -15,6 +15,7 @@ public static class AppHost
     /// <param name="window">Makes the window from the arguments once <c>--help</c> and <c>--version</c> are answered; null when the app reported a bad command line itself (<see cref="BadCommandLine"/>).</param>
     public static void Run(string name, string logName, string usage, string[] args, Func<string[], Form?> window)
     {
+        StartTimes.Mark(StartStage.Host);
         Log.UseApp(logName);
 
         // An exception in a UI handler is logged and reported instead of silently ending the process.
@@ -29,6 +30,7 @@ public static class AppHost
         // Security rule SR-96: A sensitive app's start line in the log counts its arguments and writes none of them.
         // A sensitive app's arguments by their count alone (MC-4.6): they can name the database it opens.
         Log.Info($"{name} {BundleInfo.Version} starting on .NET {Environment.Version} from {Environment.ProcessPath ?? "(unknown)"} as process {Environment.ProcessId}, arguments: {CommandLineText.ForStartLine(Dispatch.ByName(name)?.Sensitive == true, args)}");
+        StartTimes.Mark(StartStage.Logged);
 
         if (args.Length == 1 && Dispatch.IsHelpFlag(args[0]))
         {
@@ -43,13 +45,40 @@ public static class AppHost
         }
 
         OpeningAtStart(name, args);
+        StartTimes.Mark(StartStage.Opening);
         if (window(args) is not { } form)
         {
             return;
         }
 
+        StartTimes.Mark(StartStage.Made);
+        MarkStart(form);
         Application.Run(form);
         Log.Info($"{name} exiting");
+    }
+
+    /// <summary>
+    /// The rest of the start's marks (AX-1.7b): the window's Load and Shown, then the first idle of the message loop,
+    /// which writes the log's one line of the start's times. A hidden window passes neither Load nor Shown; its line
+    /// has a dash there.
+    /// </summary>
+    private static void MarkStart(Form form)
+    {
+        form.Load += (_, _) => StartTimes.Mark(StartStage.Loaded);
+        form.Shown += (_, _) => StartTimes.Mark(StartStage.Shown);
+        EventHandler? idle = null;
+        idle = (_, _) =>
+        {
+            Application.Idle -= idle;
+            StartTimes.Mark(StartStage.Idle);
+            using var process = System.Diagnostics.Process.GetCurrentProcess();
+            Log.Info(StartTimes.Line(
+                StartTimes.Since(process.StartTime.ToUniversalTime()),
+                System.Runtime.JitInfo.GetCompilationTime().TotalMilliseconds,
+                System.Runtime.JitInfo.GetCompiledMethodCount(),
+                AppDomain.CurrentDomain.GetAssemblies().Length));
+        };
+        Application.Idle += idle;
     }
 
     /// <summary>

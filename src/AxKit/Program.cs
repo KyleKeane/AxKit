@@ -31,6 +31,8 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        // AX-1.7b: the first mark of the start's times; what came before it is Windows and the runtime.
+        StartTimes.Mark(StartStage.Main);
         // The former verb `ask`, the permission relay retired on 2026-12-16 (docs/axChatCloud/stream-mode.md SM-7.3):
         // a window of 6.0.0 that outlived an update in place can still name this program file as Claude Code's
         // permission tool. It ends at once and without a word, since a message box here would be a window nobody
@@ -74,6 +76,7 @@ internal static class Program
         // AX-7.7: the windows are light or dark as Windows is; a high contrast theme takes over as it always has.
         Application.SetColorMode(SystemColorMode.System);
         DeleteOldProgramFiles();
+        StartTimes.Mark(StartStage.Prepared);
 
         // The Store's copy (AX-13.2): started through one of the package's console commands (axDown.exe, whose path
         // is the command line's first word) or from one of its entries, that app is the verb when the command line
