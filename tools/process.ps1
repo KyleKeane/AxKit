@@ -15,6 +15,10 @@ The script also holds the file to the repository, in both ways it runs:
   - every moment has an id, a title, a rule and steps; every step an id of its own, what it does, where it runs,
     what it holds and what enforces it;
   - every script a step names is a file of the repository;
+  - every step of the moment "release" has the field "record": "before" (recorded by hand with
+    tools\release-steps.ps1 before release.ps1 goes on), "after" (recorded after the tag) or empty (its script holds
+    it), and one whose "enforced" says "by hand" is never empty, so that a new step done by hand joins the checklist
+    of a release (the maintainer, 2026-12-19); no step of another moment has the field. The page says it in words;
   - every script the pre-push hook starts, and every script the push check starts, is a step of the moment "push":
     a check added to a push is added to the procedure, with its time, or this check fails.
 
@@ -61,6 +65,21 @@ foreach ($entry in @($data.moments)) {
         }
         if ("$($step.script)".Trim() -and -not (Test-Path -LiteralPath (Join-Path $root ("$($step.script)" -replace '/', '\')))) {
             $problems.Add("The step $name names the script $($step.script), which is not in the repository.")
+        }
+        # The checklist of a release (tools\release-steps.ps1): every step of the moment "release" says whether it is
+        # recorded, and one done by hand is, so that a new step done by hand cannot be added without joining it.
+        $hasRecord = $null -ne $step.PSObject.Properties['record']
+        if ($hasRecord -and @('', 'before', 'after') -notcontains "$($step.record)") {
+            $problems.Add("The step $name has the record '$($step.record)': it is ""before"" (recorded before release.ps1 goes on), ""after"" (recorded after the tag) or empty.")
+        }
+        if ($hasRecord -and $entry.id -ne 'release') {
+            $problems.Add("The step $name has a record, which only a step of the moment 'release' has (tools\release-steps.ps1).")
+        }
+        if ($entry.id -eq 'release' -and -not $hasRecord) {
+            $problems.Add("The step $name has no field ""record"": every step of the moment 'release' says whether it is recorded with tools\release-steps.ps1 (""before"", ""after"" or empty).")
+        }
+        if ($entry.id -eq 'release' -and "$($step.enforced)" -match '\bby hand\b' -and -not "$($step.record)".Trim()) {
+            $problems.Add("The step $name is done by hand and has no record: give it ""record"": ""before"" or ""after"", so that tools\release-steps.ps1 records it and release.ps1 or session-start holds it.")
         }
     }
 }
@@ -114,7 +133,15 @@ foreach ($entry in @($data.moments)) {
         if ("$($step.where)" -eq 'this computer') { $here += $seconds } else { $elsewhere += $seconds }
         $by = if ("$($step.script)".Trim()) { " Script: $($step.script)." } else { '' }
         $dated = if ("$($step.measured)".Trim()) { ", measured $($step.measured)" } else { '' }
-        "$number. $($step.what).$by Where: $($step.where). Time: $(Format-Time $seconds)$dated. Holds: $($step.holds). Enforced by: $($step.enforced)."
+        $recorded = ''
+        if ($null -ne $step.PSObject.Properties['record']) {
+            $recorded = switch ("$($step.record)") {
+                'before' { ' Recorded: before release.ps1 goes on (tools\release-steps.ps1 -Done).' }
+                'after' { ' Recorded: after the tag (tools\release-steps.ps1 -Done).' }
+                default { ' Recorded: no, its script holds it.' }
+            }
+        }
+        "$number. $($step.what).$by Where: $($step.where). Time: $(Format-Time $seconds)$dated. Holds: $($step.holds). Enforced by: $($step.enforced).$recorded"
     }
     ''
     "Time on this computer alone: $(Format-Time $here). Elsewhere (GitHub, the hidden desktop, the user's desktop): $(Format-Time $elsewhere)."

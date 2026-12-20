@@ -5,7 +5,7 @@
   starting with what was checked and ending with "ok" or with what to do.
 
 .DESCRIPTION
-  Six lines, in this order, each by the script that owns it; none of them is changed or copied here:
+  Seven lines, in this order, each by the script that owns it; none of them is changed or copied here:
 
     1. git fetch origin, then how many commits main lacks of origin/main (and the branch in hand, when it is another);
        and how GitHub's build of origin/main's newest commit ended (gh), since a push that git took can still fail there;
@@ -17,6 +17,8 @@
     5. tools\upstream.ps1: the outside programs' versions against the ones the checks last passed with (rule 12).
     6. tools\health.ps1 -Summary: what rose or fell in the pushes' health numbers since the last release; not ok when
        a rule or a security rule lost its test.
+    7. tools\release-steps.ps1 -Summary: for the newest release of the record, once its tag is made, the steps of
+       its checklist done after the tag (the Store) and not recorded; ok when none is owed.
   The first check gives five lines: the code, the worktrees, GitHub's build, main's protection on GitHub (no force
   push, no deletion, admins included; asked with gh api, read only) and whether Claude Code's settings run the guard
   tools\hooks\claude-guard.ps1 (the hard blocks, docs/axKit/working-process.md section 3). Then the computer's
@@ -392,6 +394,21 @@ if ($health.Code -eq 0 -and $healthLine.Count -eq 1) {
     Write-Asked (Format-Line $healthLine[0]) @()
 } else {
     Write-Asked 'health: tools\health.ps1 -Summary did not run to its end: run it by itself' $health.Lines
+}
+
+# ---- 6. the steps of the newest release done after its tag ----
+# tools\release-steps.ps1 -Summary: for the newest release of docs/axKit/release-record.json, once its tag is made, the
+# steps of its checklist done by hand after the tag (the Store) and not recorded; not ok while one is owed (the
+# maintainer, 2026-12-19: release work documented and enforced with a checklist). The line is its own, as it is.
+
+$releaseSteps = Invoke-Check 'release-steps.ps1' @('-Summary')
+$releaseLine = @($releaseSteps.Lines | Where-Object { $_ -match '^release steps: ' } | Select-Object -First 1)
+if ($releaseSteps.Code -eq 0 -and $releaseLine.Count -eq 1) {
+    Write-Host (Format-Line $releaseLine[0])
+} elseif ($releaseLine.Count -eq 1) {
+    Write-Asked (Format-Line $releaseLine[0]) @()
+} else {
+    Write-Asked 'release steps: tools\release-steps.ps1 -Summary did not run to its end: run it by itself' $releaseSteps.Lines
 }
 
 if ($script:asked) { exit 1 }

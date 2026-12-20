@@ -52,7 +52,8 @@ one reading for security and privacy of everything changed since the last releas
 app and the pass with NVDA; every place open work can stand swept into the list; and a reflection told to the
 maintainer in a few lines: what the release cost, what the procedure should change, the list sorted by where each
 item truly stands, and one question to him, whether anything important should be done before the next release
-begins. The next release is planned only after his answer.
+begins. The next release is planned only after his answer. Each step done by hand is recorded when it is done with
+`tools\release-steps.ps1 -Done`, and `release.ps1` refuses while one owed before it is not recorded.
 
 ## Still to come
 
@@ -217,8 +218,8 @@ Features of the apps that exist:
 
 New apps: **axList** (lists to remember as Markdown files; a draft is on the tag `archive/axlist-draft`), **axSQL**
 (a SQLite browser), **axHTTP** (a REST client), **axMail** (mail over IMAP and SMTP, the largest build), **AxVault**
-(Cryptomator vaults; AxCryptomator below), and, on record only, **AxWeb** and **AxCalendar** (axSettings is planned
-for 6.1, under "Still to come"). Each is
+(Cryptomator vaults; AxCryptomator below), and, on record only, **AxWeb** and **AxCalendar** (axSettings is under
+"Still to come"). Each is
 described under "Later apps". Of axTemplate, the placeholders and a form behind a template are left, paused at his
 word (below, under "Far future, not to build yet").
 

@@ -253,7 +253,8 @@ and the pages it wrote are committed.
   put the project file back), and a second run of the same version says them again.
 - `release.ps1 -Rehearse [<version>] [-WithTests]`, before a release: the rehearsal. It makes the real run's checks
   (the branch, behind origin, the hooks setting, the release key's file, uncommitted files, the changelog section,
-  the windows' recorded passes, the version and the newest build of `origin/main`; of the given version, or of the newest released section) and asks
+  the windows' recorded passes, the version and the newest build of `origin/main`; of the given version, or of the newest released section;
+  with a version also the steps of its checklist, `tools/release-steps.ps1 -Check`) and asks
   GitHub every question the real run and
   `tools/sign-release.ps1` ask, through the same functions and so with the same command lines, about what is already
   there: the build of main's newest commit and the newest published release. It commits, tags, pushes, signs and
@@ -261,6 +262,17 @@ and the pages it wrote are committed.
   code 0 when every check passed and every question was answered sensibly; uncommitted files are named as what the
   real run would refuse and do not change the exit code; a failing question is shown with its command and output.
   The parts of the script that talk to git and GitHub otherwise run only in a real release; `ReleaseScriptTests` reads both scripts for the shape that keeps the rehearsal harmless.
+- `tools/release-steps.ps1 [-Version <version>]`: the checklist of a release, the steps of `process.json`'s moment
+  "release" in their order, each with its state: done (the day and what was seen), owed, owed again (a file under
+  `src` changed in a commit after its record; notes files and documents do not count), or held by `release.ps1` or
+  its script. Without `-Version`, the newest section of `CHANGELOG.md` not yet tagged. `-Version <version> [-Name
+  <word>] -Done <step> -How <words>` records a step done by hand (a step whose `record` in `process.json` is `before`
+  or `after`) into `docs/axKit/release-record.json`, with the day and the commit of HEAD, in place of an older line of
+  the same step; it refuses an unknown step, a step a script holds, an empty `-How` and a change not committed under
+  `src`. `-Version <version> -Check` fails, naming each step and the line to run, while a step owed before the release
+  is not recorded or is owed again: `release.ps1` and its rehearsal (given a version) run it and refuse.
+  `-Summary` is the line of `tools/session-start.ps1`: the steps after the tag (the Store) of the newest release not
+  yet recorded. `ReleaseStepsScriptTests` holds it.
 - `tools/sign-release.ps1 <version>`: signs a release's draft with the release key and publishes it; `release.ps1`
   calls it last, and it is run alone when a release stopped there (`-Rehearse` asks its questions only). Before
   anything else it refuses a key that is not the apps': the public half of this computer's key must equal the

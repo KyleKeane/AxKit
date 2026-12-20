@@ -13,7 +13,8 @@
     2. checks the "## <version>" section: it is not empty, and every bullet starts with its app or apps ("- axFile: ",
        "- axDown, axJSON: ") or with "- For developers: "; and checks that no app's window code changed after its last
        recorded pass of the automated window checks (tools/window-passes.ps1 -Check, which names the apps), nor after
-       its last pass with NVDA listening (the same with -Nvda; the pass is made by nvda-pass.ps1),
+       its last pass with NVDA listening (the same with -Nvda; the pass is made by nvda-pass.ps1), and that every step
+       of the release's checklist done by hand before it is recorded and current (tools/release-steps.ps1 -Check),
     3. writes docs/axKit/outside-calls.md from the sources (tools/outside-calls.ps1; a call without its explanation
        stops here, docs/axKit/SPEC.md B-17); the tests are not run here: GitHub's build ran them on the commit
        step 1 asked about, and runs them again on the release's own commit before the tag goes up (step 6;
@@ -132,6 +133,16 @@ function Get-NvdaPassProblem {
     & (Join-Path $root 'tools\window-passes.ps1') -Check -Nvda | Out-Host
     if ($LASTEXITCODE -ne 0) {
         return "The windows named above have no pass with NVDA listening since their last change. Run .\nvda-pass.ps1 with nobody at the keyboard (in two halves when it is long: -Skip, then -NoBuild), commit the record, then run this again."
+    }
+}
+
+# A release is made by its checklist (the maintainer's decision of 2026-12-19): every step of docs/axKit/process.json's
+# moment "release" done by hand before the release is recorded in docs/axKit/release-record.json, and no file under src
+# changed in a commit after its record. The decision is tools/release-steps.ps1's; its lines name the steps.
+function Get-ReleaseStepProblem([string]$ofVersion) {
+    & (Join-Path $root 'tools\release-steps.ps1') -Version $ofVersion -Check | Out-Host
+    if ($LASTEXITCODE -ne 0) {
+        return "The steps of the release named above are owed. Do each, record it with the line named beside it (tools\release-steps.ps1 -Version $ofVersion -Done <step> -How <words>), commit the record, then run this again."
     }
 }
 
@@ -300,6 +311,11 @@ if ($Rehearse) {
         Write-Check "the changelog section of $rehearsed" (Get-ChangelogProblem $rehearsed)
         Write-Check 'no window changed after its last recorded pass (tools\window-passes.ps1)' (Get-WindowPassProblem)
         Write-Check 'no window changed after its last pass with NVDA (tools\window-passes.ps1 -Nvda)' (Get-NvdaPassProblem)
+        if ($Version) {
+            Write-Check 'every step of the checklist done by hand is recorded (tools\release-steps.ps1 -Check)' (Get-ReleaseStepProblem $rehearsed)
+        } else {
+            Write-Host "Not checked: the steps of the release's checklist ($rehearsed is released; give the next version to check its steps)."
+        }
         $withVersion = Get-ProjectWithVersion $rehearsed
         Write-Check 'the project file has its <Version> element' $(if (-not $withVersion) { "No <Version> element was found in $project." })
 
@@ -407,6 +423,7 @@ if ($tagProblem) {
 Stop-OnProblem (Get-ChangelogProblem $Version)
 Stop-OnProblem (Get-WindowPassProblem)
 Stop-OnProblem (Get-NvdaPassProblem)
+Stop-OnProblem (Get-ReleaseStepProblem $Version)
 
 # The page of everything axKit reaches outside its process, written from the sources and committed with the release
 # (docs/axKit/SPEC.md B-17): a call without its explanation stops the release here.

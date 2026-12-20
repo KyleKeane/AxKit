@@ -1,0 +1,4 @@
+{
+  "about": "The record of each release's checklist (docs/axKit/process.json, the moment \"release\"): for every step done by hand, the day it was done, the commit it was done at and what was seen or decided. Written by tools/release-steps.ps1 -Done, never by hand; release.ps1 refuses while a step owed before it is not recorded, or a file under src changed after its record. Kept for good. A public file: no personal data, no report text, no secret.",
+  "releases": []
+}

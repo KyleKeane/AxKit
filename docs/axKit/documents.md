@@ -234,7 +234,13 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   the moments of a change (session, work, push, release), the steps of each with its script, where it runs, its
   measured time, what it holds and what enforces it, and what was removed from the procedure with its cost and its
   reason. `tools\process.ps1` prints it as a page and its `-Check`, in the quick checks, holds it to the scripts and
-  the hooks. A change to the procedure is made there first.
+  the hooks. A change to the procedure is made there first. Its moment "release" is the checklist of a release: each
+  step says in `record` whether it is recorded by hand before the release, after the tag, or held by a script.
+- `release-record.json` (written by `tools\release-steps.ps1 -Done`, never by hand; kept for good): for each release,
+  its version and name, and one line per step of the checklist done by hand, with the day, the commit it was done at
+  and what was seen or decided. `release.ps1` refuses while a step owed before the release is not recorded or a file
+  under `src` changed after its record; `tools\session-start.ps1` names a step owed after the tag. A public file: no
+  personal data, no report text, no secret.
 - `rules.json`: the closed list of axKit's rules (the bundle's rules of the root `CLAUDE.md`, the stack, the
   security and privacy rules, the procedure's), each with its kind, where it is stated, and everything other than a
   test class that holds it; a test class says what it holds on itself, `[Trait("Holds", "<id>")]`. `tools\rules.ps1`

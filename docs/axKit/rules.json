@@ -199,6 +199,14 @@
       ]
     },
     {
+      "id": "release-checklist", "kind": "procedure", "stated": "the maintainer, 2026-12-19; docs/axKit/process.json, the moment release; docs/axKit/working-process.md section 9.5",
+      "rule": "A release is made by its checklist, every by-hand step recorded: each step of the moment release done by hand is recorded with its day, its commit and what was seen, and release.ps1 refuses while a step owed before it is not recorded or src changed after its record.",
+      "others": [
+        { "kind": "script", "name": "tools/release-steps.ps1", "when": "release", "what": "release.ps1 and its rehearsal run it with -Check and refuse while a step owed before the release is not recorded or src changed after its record; -Summary names at a session's start a step owed after the tag" },
+        { "kind": "script", "name": "tools/process.ps1", "when": "push", "what": "every step of the moment release says whether it is recorded, and one done by hand is" }
+      ]
+    },
+    {
       "id": "assistant", "kind": "procedure", "stated": "docs/axKit/working-process.md section 3; tools/hooks/claude-guard.json",
       "rule": "The assistant and its agents never take the user's keyboard or the front of his screen, end his programs, change their own guard or settings unasked, or let an agent commit, push, run live or run with NVDA.",
       "others": [

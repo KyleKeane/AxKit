@@ -368,21 +368,19 @@ Each stage's last line below, "Closed when", is its test of the fifth step.
 
 ### 9.5 Every release (a patch or a minor version)
 
+The steps of a release, in their order, are `docs/axKit/process.json`, the moment "release" (`tools\process.ps1
+-Moment release`), and each step done by hand is recorded with `tools\release-steps.ps1 -Done` when it is done:
+**enforced** (`release.ps1` refuses while a step owed before it is not recorded or a file under `src` changed after
+its record; `tools\session-start.ps1` names a step owed after the tag). `tools\release-steps.ps1 -Version <version>`
+prints the checklist with the state of each step. The lines below are what the moment does not state.
+
 - `main` not behind `origin/main`, the tree clean, the tag new, outside calls commented, GitHub's build green (it
-  ran every test; the release script runs none), no window changed after its last recorded pass: **enforced**
-  (`release.ps1` refuses).
-- The one reading for security and privacy of everything changed since the last release, its repairs one chain
-  tested at its end; the window checks of all apps (`tools/window-passes.ps1 -Run`), recorded and committed:
-  **by hand**, once, on the commit to be released (section 11).
+  ran every test; the release script runs none): **enforced** (`release.ps1` refuses).
 - `.\release.ps1 -Rehearse <version>` first (`-WithTests` only on a day GitHub cannot be asked): **by hand**.
-- The full NVDA pass (`nvda-pass.ps1`), the capture add-on the repository's: **enforced** (the add-on check by
-  `nvda-pass.ps1`; that a pass ran by `release.ps1`, which refuses while an app's window code has a commit after the
-  app's last pass with NVDA or a goal of its scripts has no current one: `tools/window-passes.ps1 -Check -Nvda`).
-  Running it stays **by hand**: it takes the keyboard.
+- The capture add-on of the pass with NVDA the repository's: **enforced** (`nvda-pass.ps1` checks it).
 - Every owed hearing settled or knowingly carried (`tools/owed.ps1`): **by hand**.
 - The live checks with Claude Code (Haiku, a temp folder) for what changed in axChatCloud: **by hand**.
 - The return page's "What to try first" and "Owed your ear": **by hand**.
-- The inventory of open work, below, before the rehearsal: **by hand**; its page by `tools/open-work.ps1`.
 - The maintainer's word: **by hand**, always (section 4).
 - Closed when: the inventory's page shows no open item for the release but those that wait on the maintainer's own
   step, no open entry in a list beside the priorities, no stash and no unmerged branch; the rehearsal has passed;
@@ -391,7 +389,8 @@ Each stage's last line below, "Closed when", is its test of the fifth step.
 **The inventory of a release** (the maintainer's ask of 2026-12-14, after the first one was done by hand: "go
 through the chat log and any item tracking to ensure that we do not have any other pending items"). Open work has
 one place, the priorities list, and in practice also comes to rest in a reply, another list, a document, a memory, a
-stash. Before a release each such place is read once, in the five steps:
+stash. Before a release each such place is read once, in the five steps (the step `open-work` of the moment
+"release", recorded with `tools\release-steps.ps1` when they are done):
 
 1. **Inventory.** `.\tools\open-work.ps1 -Release <version>` prints every place with what it holds.
    `-Chat <folder> -Since <the day of the last release>` writes the chat out as plain dialogue; it is read in parts
@@ -477,20 +476,19 @@ pass with NVDA run once, on the commit to be released, and no longer at the end 
 about six hours each time, four of them with him away. Between releases a change is held by the window scripts of
 the apps that use what changed (`docs/axKit/components.json`), on the hidden desktop, and a change to focus, keys,
 announcements or an edit control is heard through `.\nvda-pass.ps1 <app>` for its app alone, at a time he is away.
-The steps and their times are `docs/axKit/process.json`, the moment "release". The checkpoint, in order; steps 3 and
-4 before a release only, the others at the end of every stage:
+The steps and their times are `docs/axKit/process.json`, the moment "release", and `tools\release-steps.ps1` records
+and checks those done by hand. The checkpoint, in order; step 3 before a release only, the others at the end of every
+stage:
 
 1. Every change of the stage to settings, secrets, trust, the network or a program start has had its second reader
    (section 2, step 7), and the chains that must close are closed.
 2. A changed outside program is verified (`tools/upstream.ps1 -Verify`).
-3. Before a release: the window passes of every app are run and recorded after the last commit
-   (`tools/window-passes.ps1 -Run`, on the hidden desktop, while the maintainer works); what fails is fixed first;
-   the record is committed.
-4. Before a release: the full NVDA pass (`nvda-pass.ps1`, with the capture add-on current; it takes the keyboard, so
-   the maintainer is away): what fails is fixed, and each owed hearing it settles leaves what `tools/owed.ps1` prints.
-5. What only the maintainer's ear can judge is given to him as one short list (ten entries at most, the ones he will
+3. Before a release: the steps of the moment "release", in its order; what fails in a pass of the windows is fixed
+   first and the record of the passes is committed, and each owed hearing the pass with NVDA settles leaves what
+   `tools/owed.ps1` prints.
+4. What only the maintainer's ear can judge is given to him as one short list (ten entries at most, the ones he will
    meet in daily use first), not as the owed page.
-6. The return page is folded: the stage's entries become one paragraph, and only decisions that change what he hears or
+5. The return page is folded: the stage's entries become one paragraph, and only decisions that change what he hears or
    presses, his privacy or his security stay as entries of their own.
 
 ## 12. The coordinator's loop, and where it stops
