@@ -40,6 +40,32 @@ His second message, which weighs LH-1.2 again:
 - LH-1.13 The aim above all: "the axkit suite works in a simple and reliable way without internet and avoiding
   external dependencies if we can".
 
+His word of 2026-12-20, directions to scope with him when this release is reached ("i would like to scope that when
+we get there"); nothing of it is built before:
+
+- LH-1.14 What it is: "a local first answer engine with an escalation protocol to request user permission to reach
+  out to various services to get additional info when needed", with "a very specific decision tree about what
+  questions and commands axhelp can handle and when and how it will reach out to the network".
+- LH-1.15 The wrapper: axHelp is "the wrapper around all axkit apps so that it can perform and accomplish goals on my
+  behalf using the known workflows and building the mcp calls or axautomate flows"; he wants it "at any given moment
+  when i get stuck to request info or to tell it to do something for me within axkit". The list of goals of release
+  6.2 (`inventory.md`) is then the list of what axHelp can be told to do.
+- LH-1.16 How a request is read: "simple nlp handlers". He is content to be explicit: the name of a service as the one
+  first word of the message when he wants it over the network (his example: wolframalpha), then all the information
+  the task needs. So the network side is a closed table of services, and nothing is guessed.
+- LH-1.17 Later: "known templates for requests" that axHelp fills with him in a discussion until it has what it needs,
+  and then carries out (his models: Wolfram's factual question answering; Siri asking for the missing details of a
+  calendar event). The forms of release 6.3 are what such a template is filled with.
+- LH-1.18 The principle: "our own version of these tools with zero trust and zero dependency"; "handle as much as we
+  can on our own and then hook into other services only when absolutely useful and not worth building ourselves".
+- LH-1.19 Windows itself (settings, Wi-Fi, system information) is to be reached "in an app and through axhelp"
+  (axSettings, `plan.md`), after release 6 and before any messaging app.
+
+What follows from the bundle's rules, for that scoping (the assistant's reading, not his words): each service is a
+new network contact and his decision, one service at a time, with its lines in `PRIVACY.md`, `SECURITY.md` and
+`outside-calls.md` (rule 8); a service's key is kept as a secret is kept; the question before a request shows exactly
+what would be sent; what comes back is data, shown with who wrote it and never followed (rule 11).
+
 ## 2. The recommendation: axHelp self-contained, no neural network in it
 
 The plan below takes LH-1.12 as its direction, which he decided the same day (decision D2). The reasons, weighed:

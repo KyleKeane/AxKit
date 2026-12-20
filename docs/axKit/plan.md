@@ -148,8 +148,9 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   and the key rules are families (`key-families.json`); a goal that needs a higher tier than it should is then a
   finding. With it: guided learning and the how-to pages read aloud (below). Item: "A key curriculum".
 
-- **axSettings, the settings of Windows** (asked 2026-12-02, high priority; for 6.1, before the localization, by his
-  answer of 2026-12-08; it takes in the Wi-Fi and
+- **axSettings, the settings of Windows** (asked 2026-12-02, high priority; in release 7.0, after release 6 and before
+  any messaging app, and reachable through axHelp as well as in its own window, by his word of 2026-12-20, where his
+  answer of 2026-12-08 had said 6.1; it takes in system information, the Wi-Fi and
   Bluetooth app asked the same day, "doing that on windows is difficult with a screenreader"; the name axNet is kept
   free for something else): the categories as a nested list in one pane and the chosen category's settings in the
   other, on the shared item window as axTask is. It grows one category at a time: a category is built only where
@@ -160,7 +161,7 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   through Windows' own interfaces by P/Invoke (the WLAN API of wlanapi.dll; the Bluetooth API of bthprops.cpl, or the
   WinRT device classes), no outside program. To settle in its specification: a Wi-Fi password field that is never
   logged, kept or shown to axKit Tools (a never-read app like axPass); pairing with a PIN to compare or type; what
-  Windows allows without an administrator. Item: "A Wi-Fi and Bluetooth app".
+  Windows allows without an administrator. Item: "axSettings, the Windows settings app".
 - **axKit, the bundle's main app** (the maintainer's decisions of 2026-12-02: axKit's own settings get an app apart
   from axSettings, and then: "a main app called axKit that has all the options for axKit and its apps, then that app
   could also be used to launch any other app"): on the two panes of the shared item window, the sections in one (the
@@ -389,6 +390,14 @@ Each would be one more app of the bundle, a window per thing worked on, added th
 no library dependency (B-10), local first (B-15), on plain files in clear formats that an AI system or a script can
 read and change as easily as the app does. The order the user set for any of them: the specification, then the
 infrastructure, then the build.
+
+- **axMessage, one window for messaging services** (asked 2026-12-20, far future, after axSettings): "i am being
+  locked out of my phone through complex interfaces and i would love a unified messaging app interface here"; he
+  asked whether WhatsApp can run from a client of axKit's own. To verify when it is scoped: WhatsApp gives a personal
+  account no interface of its own (the unofficial clients pose as a linked device, against its terms, and are a large
+  cryptographic build), while mail (axMail, below), Signal through its command-line program, Telegram and Matrix
+  allow a client of one's own. Each service is a network contact of his decision (rule 8), behind its one place (rule
+  12). Item: "axMessage: one window for messaging services".
 
 - **AxCryptomator** (asked 2026-10-18; no spec yet; Cryptomator is a product name too, AxVault the alternative): a
   window to unlock and lock Cryptomator vaults, since the desktop app's JavaFX window reads poorly with NVDA: a list
