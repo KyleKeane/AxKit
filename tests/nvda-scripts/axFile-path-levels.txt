@@ -23,8 +23,9 @@ expect focus inner-folder\\"
 refuse spoken Session
 
 # Check: Alt and Right goes into the folder, Alt let go
+# The folder's first entry by its name and kind alone, without its place among the matches (AF-3.3, 2026-12-19).
 keys alt+right
-expect said ! deep-file.txt, 1 of 1
+expect said ! deep-file.txt
 wait 500
 expect focus "name":"Path"
 refuse spoken Session

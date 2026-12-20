@@ -39,11 +39,17 @@ expect said ♪ FavoriteAdded
 expect focus "value":"notes.txt, favorite"
 # Check: A selected favorite reads favorite before selected
 # 6.2a Space on it: the mark's word comes last; the clicks up before the word, the clicks down before its taking back (bundle AX-8.16).
+# Space is no arrival: neither the click of coming onto a selected row nor the favorite's bell, the two clicks alone.
+# The refusals stand before the sound that is expected, since they look only at the sounds not yet expected; Space
+# played all three until 2026-12-19, with nothing here to see it.
 keys space
+refuse said ♪ OnSelected
+refuse said ♪ Favorite
 expect said ♪ Selected
 expect said ! Selected
 expect focus "value":"notes.txt, favorite, selected"
 keys space
+refuse said ♪ Favorite
 expect said ♪ Deselected
 expect said ! Deselected
 expect focus "value":"notes.txt, favorite"

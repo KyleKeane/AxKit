@@ -105,6 +105,15 @@ public sealed class ListSelection
     public bool Moving { get; private set; }
 
     /// <summary>
+    /// True while a change of the marks writes its rows' items again. The list box takes an item that is written again
+    /// out and puts it back, and for the row the selection is on that arrives as two changes of the selection: nothing
+    /// selected, then the same row. Neither is a move, and a window that plays a sound of arriving must take neither
+    /// for one (the item window's <c>CameOntoRow</c>): until 2026-12-19 Space on a row played the click of arriving
+    /// on a selected row before its own two, and on a favorite's row axFile's bell as well.
+    /// </summary>
+    public bool Writing { get; private set; }
+
+    /// <summary>
     /// Shift with Up, Down, Home or End: the current row moves to <paramref name="target"/> (the first or the last
     /// row past either end) and every row from where the range began to there is selected. The items first, the
     /// move after, so that the row reached is read once, with its mark; the move is the user's own
@@ -189,9 +198,17 @@ public sealed class ListSelection
             _list.BeginUpdate();
         }
 
-        foreach (var row in change.Changed)
+        Writing = true;
+        try
         {
-            _list.Items[row] = _text(row);
+            foreach (var row in change.Changed)
+            {
+                _list.Items[row] = _text(row);
+            }
+        }
+        finally
+        {
+            Writing = false;
         }
 
         if (change.Changed.Count > 1)

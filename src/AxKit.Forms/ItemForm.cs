@@ -58,11 +58,19 @@ public abstract partial class ItemForm : AxKitForm
         Navigator.TabIndex = 0;
         Navigator.Names = () => _rows.Select(row => row.Name).ToList();
         Navigator.SelectedIndexChanged += (_, _) => FillDetail();
-        // Whether the newest change of the selection came onto another row, judged at every change, a fill's too, so
-        // that a row written again in place and selected again (Space marks it) is no arrival. The list raises
-        // SelectedIndexChanged before UserMovedSelection, so this has judged the change the handlers below ask about.
+        // Whether the newest change of the selection came onto another row, judged at every change, a fill's too. The
+        // list raises SelectedIndexChanged before UserMovedSelection, so this has judged the change the handlers below
+        // ask about. A row whose mark is written again in place (Space) is no arrival: the list box takes the item out
+        // and puts it back, which comes here as nothing selected and then the same row, so while the selection writes
+        // its items (ListSelection.Writing) nothing is judged and the row's key is kept.
         Navigator.SelectedIndexChanged += (_, _) =>
         {
+            if (_selectionMade?.Writing == true)
+            {
+                CameOntoRow = false;
+                return;
+            }
+
             var key = _placingNewItem ? null : SelectedRow()?.Key;
             CameOntoRow = !_placingNewItem && Navigator.SelectedIndex >= 0 && (key is null || key != _rowKey);
             _rowKey = key;

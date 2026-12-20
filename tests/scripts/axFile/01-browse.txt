@@ -649,8 +649,12 @@ expect focus select-01.txt
 said
 # Space: "Selected" and nothing else. (Whether NVDA reads the rewritten item a second time is tier 3, NVDA's own.)
 # The two arrows above are a quick run at the runner's pace, and Space comes inside it: the row is not said after
-# Space's own word (AX-7.14, the run whose last key moved no row).
+# Space's own word (AX-7.14, the run whose last key moved no row). Its sound is the two clicks alone, never the click
+# of arriving on a selected row before them (refused before the sound expected: a refusal looks at what is not yet
+# expected).
 keys space
+refuse said ♪ OnSelected
+expect said ♪ Selected
 expect said ! Selected
 refuse said ! select-01
 keys down

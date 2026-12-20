@@ -217,7 +217,7 @@ command's in this version of axKit.
     You hear: sel, 14 items, select-folder-a, folder.
 4. Press Down twice.
 5. Press Space.
-    You hear: Selected.
+    You hear the Selected sound and Selected.
 6. Press Down.
 7. Press Up.
 8. Press Down, Space.
