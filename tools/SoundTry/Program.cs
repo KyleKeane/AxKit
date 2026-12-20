@@ -92,8 +92,43 @@ public static class Program
 
     private static int Milliseconds(byte[] wav) => (wav.Length - WaveTone.HeaderLength) * 1000 / (WaveTone.SampleRate * 2);
 
-    /// <summary>The call's sound: the maker's name, then its numbers in the maker's own order, the parts of a pair or a group joined by colons.</summary>
+    /// <summary>
+    /// The call's sound. Several makers joined by " + " are one sound, each part's samples after the part before with
+    /// nothing between ("Notes 0.5 523:25 659:25 + Notes 0.5 0:50 + Strikes 0.6 60 0.1 880 698": a mark, a breath, a
+    /// struck figure; a note of 0 Hz is a pause), so that a composed sound is heard with each part in its own voice.
+    /// </summary>
     private static byte[] Make(string call)
+    {
+        var parts = call.Split(" + ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (parts.Length == 0)
+        {
+            throw new FormatException("A candidate needs a call.");
+        }
+
+        if (parts.Length == 1)
+        {
+            return MakeOne(parts[0]);
+        }
+
+        // One wav of the makers' one format: the first part's header, every part's samples, the two lengths set anew.
+        var made = parts.Select(MakeOne).ToArray();
+        var samples = made.Sum(wav => wav.Length - WaveTone.HeaderLength);
+        var joined = new byte[WaveTone.HeaderLength + samples];
+        Array.Copy(made[0], joined, WaveTone.HeaderLength);
+        var at = WaveTone.HeaderLength;
+        foreach (var wav in made)
+        {
+            Array.Copy(wav, WaveTone.HeaderLength, joined, at, wav.Length - WaveTone.HeaderLength);
+            at += wav.Length - WaveTone.HeaderLength;
+        }
+
+        BitConverter.TryWriteBytes(joined.AsSpan(4, 4), joined.Length - 8);
+        BitConverter.TryWriteBytes(joined.AsSpan(WaveTone.HeaderLength - 4, 4), samples);
+        return joined;
+    }
+
+    /// <summary>One maker's sound: the maker's name, then its numbers in the maker's own order, the parts of a pair or a group joined by colons.</summary>
+    private static byte[] MakeOne(string call)
     {
         var words = call.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var a = words.Skip(1).ToArray();
