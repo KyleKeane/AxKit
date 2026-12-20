@@ -266,6 +266,24 @@ which is required (a step no longer needed: `-How 'not needed: <why>'`). An item
 open: `tools/item.ps1 done` and the commit hook's `Item done:` refuse it with the same words, naming the open asks;
 `Item:` is not refused.
 
+The priorities list is a list for a project's work (`docs/axTask/SPEC.md` section 5a; the maintainer's decision of
+2026-12-20): besides Release and Priority, an item has **Order** (a number, its place inside its release, the lower
+first), **Next step** (Build, Measure, Design together, Your decision, Your hearing, Your step, Waits), **Waits on** (a
+link to the item that comes first) and **Outcome** (Built, Dropped, Not a fault, Merged, set at closing); Due is out of
+view (forms-framework.md AF-11.3), and the target dates line then says none is set. A decision of the maintainer's on an
+item is a field value first (Release, Order, Next step, Outcome) and a sentence in the notes second. Which form sets
+each: `new -Order -Next -WaitsOn` and `set -Field <field>` any of them (`set -Field 'Waits on' -Value <words of the
+other item's title>` writes the link as axTask does, and refuses words that name no item or several, the item itself
+and a circle); `ask` sets the item's Next step from the ask's kind (Decision: Your decision; Hearing: Your hearing;
+Command, Other: Your step), so that his steps are never kept by hand; `answered` carries it on (the oldest ask still
+open, or `-Next <step>` with the answer of the last, or empty, said in one line); `done -Outcome <outcome>` closes an
+item, and names in one line each the open items that waited on it. `plan -Release <release>` prints the release in
+work order (Order, Priority, title), with "Next for the assistant" (the first Build or Measure that waits on nothing
+open) and "Next for the maintainer" (every step of his). Before a release, `tools/open-work.ps1 -Release <release>`
+names, under "The plan's fields", every open item without a Next step or an Order, a step of his without an open ask
+and an open ask whose item says another step, an item waiting on an open item of a later release, and a done item
+without an Outcome (the commit hook's `Item done:` writes none); each is mended with these forms.
+
 ## 7. Probes and the user's desktop
 
 The first of the root `CLAUDE.md`'s Environment gotchas is the short form of this section.

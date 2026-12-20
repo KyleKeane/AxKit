@@ -222,7 +222,9 @@ and the pages it wrote are committed.
   work: every place where something unfinished can stand, with what it holds now (the priorities list by release, the
   asks, the outside reports by state, the other lists beside the priorities, what is owed, the plan's entries, the
   documents that say something is not built, stashes, branches and worktrees, GitHub's open pull requests and issues,
-  the assistant's memories that speak of open work). It changes nothing and takes no `-Check`. `-Chat` also writes the
+  the assistant's memories that speak of open work); with `-Release`, also the open items of that release a commit
+  names, and "The plan's fields" of that release: what is missing or disagrees among Next step, Order, Waits on, the
+  asks and Outcome (`working-process.md` section 6). It changes nothing and takes no `-Check`. `-Chat` also writes the
   chat logs out as plain dialogue into a folder outside the repository, for the reading of asks and promises that
   never became an item. It is the first step of a release's inventory (`working-process.md` section 9.5). With
   `-Release`, under the priorities list, "Open items a commit names": every open item of that release that a commit of
@@ -499,14 +501,19 @@ made up for the occasion.
   refusal stops the run and names its entry. `find -Words <words> [-App] [-Tag] [-Only open|closed] [-Commits]` reads
   the open items and the closed ones of the Archive beside the list, finds those that hold every word in their title,
   notes, place, app or tags, and prints two lines each (the second the stretch of the notes around the word), the
-  commits that name the item on an Item line with `-Commits`; it changes nothing. `new -Title -App -Priority -Where -Notes [-Release]` writes a new item with the list's own fields, its file named
+  commits that name the item on an Item line with `-Commits`; it changes nothing. `new -Title -App -Priority -Where -Notes [-Release] [-Order] [-Next] [-WaitsOn]` writes a new item with the list's own fields, its file named
   from the title as axTask names it, and refuses a name that exists and a priority the list does not have; `note
-  -Name <words of the title> -Text` puts the text, stamped with the day and the time from the clock (`2026-12-19 14:05:`, never typed by hand), in front of the item's Notes; `done -Name <words>`
-  checks its Done; `set -Name <words> -Field <key> -Value <value>` sets one value by its field's name, with the
+  -Name <words of the title> -Text` puts the text, stamped with the day and the time from the clock (`2026-12-19 14:05:`, never typed by hand), in front of the item's Notes; `done -Name <words> [-Outcome <outcome>]`
+  checks its Done, with the Outcome where the list has that field (required there, refused elsewhere), and names in
+  one line each the open items whose Waits on pointed at it; `set -Name <words> -Field <key> -Value <value>` sets one value by its field's name, with the
   checks and words of axTask's one way of changing an item (`docs/axTask/forms-framework.md` AF-15: a choice one of
-  its options, a date 2027-01-31, a check true or false, a number a number; a level below a field after a full stop,
+  its options, a date 2027-01-31, a check true or false, a number a number; a link the words of another item's title,
+  written as the path to it, and for Waits on neither the item itself nor a circle; a level below a field after a full stop,
   `Details.Link`) and prints "Priorities list, Priority High: <title>"; `release -Name <words> -Release <release>`
-  is its short way for Release; `list -Field <field> -Value <text>` prints the open items whose field holds the text,
+  is its short way for Release; `plan -Release <release>` prints the release's open items in work order (Order,
+  Priority, title), each with its Next step and the item it waits on, then "Next for the assistant" and "Next for the
+  maintainer" (the fields of a list for a project's work, `docs/axTask/SPEC.md` section 5a, and `working-process.md`
+  section 6: which form sets each); `list -Field <field> -Value <text>` prints the open items whose field holds the text,
   and `list -Field Due`, without a value, on a date field, the open items that have a date, the earliest first, each
   with its date, the days left or past, its Release and its Priority ("2027-01-31 (59 days), Release 6.0.0, Priority
   High: <title>"), and where the list's timeline has its hours a day, the day each is expected ("expected 2027-01-14,
@@ -522,9 +529,11 @@ made up for the occasion.
   The asks of the maintainer, the list `asks` beside the priorities (`working-process.md` sections 4 and 6): `ask
   -Text <the sentence> [-Name <words of an open item's title>] [-Kind Command|Decision|Hearing|Other] [-Command
   <line>]` writes a step only he takes, dated today, with the item's full title ("Asks list, new: <sentence> (for:
-  <item>)"); `asks` lists the open ones, the oldest first, and `asks -Summary` prints `session-start.ps1`'s line
-  (exit code 1 while one is open); `answered -Ask <words of the sentence> -How <how it is known to be done>` checks its
-  Done and writes Confirmed, the date and the -How, which is required. `done` refuses an item while an ask of it is
+  <item>)", and where the list has Next step, the item's step from the kind: Your decision, Your hearing or Your step);
+  `asks` lists the open ones, the oldest first, and `asks -Summary` prints `session-start.ps1`'s line
+  (exit code 1 while one is open); `answered -Ask <words of the sentence> -How <how it is known to be done> [-Next
+  <step>]` checks its Done and writes Confirmed, the date and the -How, which is required, and carries the item's Next
+  step on (the oldest ask still open; with the last, `-Next` or empty, said in one line). `done` refuses an item while an ask of it is
   open, naming the asks, with the same words as the commit hook's `Item done:`.
 - `tools/reports-check.ps1`: the reports on GitHub (the issues of `KyleKeane/AxKit-reports`) against the items of the
   priorities list (the root `CLAUDE.md`, rule 9). An item points at its reports in Where it is written with

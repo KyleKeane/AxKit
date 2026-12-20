@@ -199,6 +199,12 @@ foreach ($one in $named) {
     $hasDone = (Test-ItemValue $document 'Done') -or (@(Get-ItemFieldTitles $listConfig) -contains 'Done')
     if ($one.Done -and $hasDone -and -not (Get-ItemValue $document 'Done')) {
         $document = Set-ItemValue $document 'Done' $true $listConfig
+        # A list for a project's work (docs/axTask/SPEC.md section 5a) closes an item with how it ended: an item a
+        # commit finishes was built, so the hook writes that where the list has the field and the item has none.
+        $outcomeField = @($listConfig.'item fields') | Where-Object { $null -ne $_ -and "$($_.title)" -ieq 'Outcome' } | Select-Object -First 1
+        if ($null -ne $outcomeField -and @($outcomeField.options) -contains 'Built' -and -not "$(Get-ItemValue $document 'Outcome')".Trim()) {
+            $document = Set-ItemValue $document 'Outcome' 'Built' $listConfig
+        }
         $changed = $true
     }
 

@@ -20,7 +20,14 @@ The places, in the order printed:
                           day and short id of the newest, the item named longest ago first. Such an item was
                           worked and never closed: the release's sweep closes it or notes why it stays. The
                           item lines are read, and the items found, by tools\items.ps1, as the commit-msg hook
-                          does; every such item is listed, no number is a limit.
+                          does; every such item is listed, no number is a limit. Then "The plan's fields" of
+                          that release (docs/axTask/SPEC.md section 5a), each where the list has the field: an
+                          open item without a Next step or without an Order; a Next step of the maintainer's
+                          (Your decision, Your hearing, Your step) with no open ask of the item, and an open ask
+                          whose item's Next step is none of those; an item waiting on an open item of a later
+                          release (by the order of the Release field's options); a done item of the release, in
+                          the list or its Archive, without an Outcome (the commit hook's Item done: writes Built).
+                          These are lines of the page: the exit code stays 0, as the script has no check.
   The asks                ..\axkit-management\asks: the maintainer's own steps still open, named.
   Outside reports         ..\axkit-management\outside-reports: how many entries in each state. Nothing of a report
                           is printed.
@@ -142,6 +149,63 @@ if (-not (Test-Path -LiteralPath (Join-Path $management 'priorities'))) {
         }
         if ($sweep.Count -eq 0) { $lines.Add('  - None.') }
         else { $lines.Add("  - $($sweep.Count) in all: the sweep closes each or notes why it stays (docs/axKit/working-process.md 9.5).") }
+
+        # The plan's fields (docs/axTask/SPEC.md section 5a), each where the list has it: an open item of the release
+        # without a Next step or an Order; a step of the maintainer's with no open ask behind it, and an open ask whose
+        # item says another step; an item waiting on an open item of a later release; a done item without an Outcome.
+        $config = Get-ListConfig (Join-Path $management 'priorities')
+        $fieldOf = @{}
+        foreach ($wanted in 'Order', 'Next step', 'Waits on', 'Outcome', 'Release') {
+            $fieldOf[$wanted] = @(@($config.'item fields') | Where-Object { $null -ne $_ -and "$($_.title)" -ieq $wanted }) | Select-Object -First 1
+        }
+        $openOfRelease = @(Sort-Ordinal @($listItems | Where-Object { -not [bool](Get-ItemValue $_.Document 'Done') -and "$(Get-ItemValue $_.Document 'Release')" -eq $Release }) { $_.Title })
+        $openAsks = @(Get-OpenAsks (Join-Path $management 'priorities'))
+        $releases = @(if ($null -ne $fieldOf['Release']) { @($fieldOf['Release'].options) | ForEach-Object { "$_" } })
+        $unset = New-Object System.Collections.Generic.List[string]
+        function Get-Held($one, [string]$wanted) { return "$(Get-ItemValue $one.Document "$($fieldOf[$wanted].title)")".Trim() }
+        if ($null -ne $fieldOf['Next step']) {
+            foreach ($one in $openOfRelease) { if (-not (Get-Held $one 'Next step')) { $unset.Add("  - No Next step: $($one.Title)") } }
+        }
+        if ($null -ne $fieldOf['Order']) {
+            foreach ($one in $openOfRelease) { if (-not (Get-Held $one 'Order')) { $unset.Add("  - No Order: $($one.Title)") } }
+        }
+        if ($null -ne $fieldOf['Next step']) {
+            foreach ($one in $openOfRelease) {
+                $step = Get-Held $one 'Next step'
+                $asked = @($openAsks | Where-Object { "$(Get-ItemValue $_.Document 'Item')".Trim() -ieq $one.Title.Trim() }).Count
+                if ((Test-MaintainerStep $step) -and $asked -eq 0) { $unset.Add("  - Next step $step, and no ask of it is open: $($one.Title)") }
+                if ($asked -gt 0 -and -not (Test-MaintainerStep $step)) {
+                    $said = if ($step) { $step } else { 'empty' }
+                    $unset.Add("  - $asked ask(s) of it open, and its Next step is ${said}: $($one.Title)")
+                }
+            }
+        }
+        if ($null -ne $fieldOf['Waits on'] -and $releases.Count -gt 0) {
+            foreach ($one in $openOfRelease) {
+                $target = Resolve-ItemLink $one.File (Get-ItemValue $one.Document "$($fieldOf['Waits on'].title)")
+                if (-not $target) { continue }
+                $awaited = @($listItems | Where-Object { $_.File -ieq $target }) | Select-Object -First 1
+                if ($null -eq $awaited -or [bool](Get-ItemValue $awaited.Document 'Done')) { continue }
+                $awaitedRelease = "$(Get-ItemValue $awaited.Document 'Release')".Trim()
+                $ownAt = [array]::IndexOf([string[]]$releases, "$(Get-ItemValue $one.Document 'Release')".Trim())
+                $awaitedAt = [array]::IndexOf([string[]]$releases, $awaitedRelease)
+                if ($ownAt -ge 0 -and $awaitedAt -gt $ownAt) {
+                    $unset.Add("  - Waits on an item of the later release ${awaitedRelease}: $($one.Title)")
+                }
+            }
+        }
+        if ($null -ne $fieldOf['Outcome']) {
+            # The done items of the release, in the list and in its Archive, where the next push moves them.
+            $closed = @($listItems)
+            $archiveOfList = Join-Path (Join-Path $management 'Archive') 'priorities'
+            if (Test-Path -LiteralPath $archiveOfList) { $closed += @(Get-ListItems $archiveOfList) }
+            $closed = @($closed | Where-Object { [bool](Get-ItemValue $_.Document 'Done') -and "$(Get-ItemValue $_.Document 'Release')" -eq $Release -and -not (Get-Held $_ 'Outcome') })
+            foreach ($one in @(Sort-Ordinal $closed { $_.Title })) { $unset.Add("  - Done without an Outcome: $($one.Title)") }
+        }
+        $lines.Add("- The plan's fields, for ${Release} (docs/axTask/SPEC.md section 5a):")
+        foreach ($line in $unset) { $lines.Add($line) }
+        if ($unset.Count -eq 0) { $lines.Add('  - None missing.') }
+        else { $lines.Add("  - $($unset.Count) in all: each is set with tools\item.ps1 (set, ask, answered, done -Outcome) before the release (docs/axKit/working-process.md section 6).") }
     }
 
     # The asks.

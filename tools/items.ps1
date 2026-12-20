@@ -30,6 +30,14 @@
   first (by Asked, then by the sentence); Get-AskDays <ask> how many days ago it was asked (-1 without a date it
   reads); Get-OpenStepsRefusal <priorities folder> <item title> the one refusal of an item's Done while an ask names
   it, or an empty text. tools\item.ps1 done and tools\item-of-commit.ps1's "Item done:" both refuse with it.
+
+  A list for a project's work (docs/axTask/SPEC.md section 5a) has the fields Order, Next step, Waits on and Outcome,
+  read by tools\item.ps1 and tools\open-work.ps1 alike: Get-AskStep <kind> is the Next step an ask of that kind puts on
+  its item (Decision: Your decision; Hearing: Your hearing; Command and Other: Your step), Test-MaintainerStep <step>
+  whether a Next step is one of those three, the maintainer's. A link between items is a path from the folder of the
+  item that holds it (docs/axKit/item-apps.md IA-D3; AxTask.Core ItemFolder.LinkTo and Resolve, in these words):
+  Get-LinkPath <from item> <to item> writes one, Resolve-ItemLink <from item> <link> gives the full path it names, or
+  $null for a link that is empty, not a text, or not relative (security rule SR-65).
 #>
 
 function Get-ListItems([string]$Lists) {
@@ -263,4 +271,41 @@ function Get-OpenStepsRefusal([string]$Lists, [string]$ItemTitle) {
     if ($steps.Count -eq 0) { return '' }
     $sentences = ($steps | ForEach-Object { $_.Title.Trim().TrimEnd('.') }) -join '; '
     return "Not marked done: $($steps.Count) step(s) of the maintainer's are open for it: $sentences. When a step is done, write it with tools\item.ps1 answered -Ask ... -How ...; a step that is no longer needed is answered with -How 'not needed: <why>'."
+}
+
+# ---- A list for a project's work: Order, Next step, Waits on, Outcome (docs/axTask/SPEC.md section 5a) ----
+
+# The Next step an open ask of the maintainer's puts on its item, by the ask's Kind.
+function Get-AskStep([string]$Kind) {
+    switch ($Kind.Trim()) {
+        'Decision' { return 'Your decision' }
+        'Hearing' { return 'Your hearing' }
+        default { return 'Your step' }
+    }
+}
+
+# Whether a Next step is one of the maintainer's three, which an open ask of his stands behind.
+function Test-MaintainerStep([string]$Step) {
+    return @('Your decision', 'Your hearing', 'Your step') -contains "$Step".Trim()
+}
+
+# A link's path: from the folder of the item that holds it to the other item's file, with forward slashes.
+function Get-LinkPath([string]$FromItem, [string]$ToItem) {
+    $fromParts = @([IO.Path]::GetFullPath((Split-Path $FromItem -Parent)).TrimEnd('\').Split('\'))
+    $toParts = @([IO.Path]::GetFullPath($ToItem).Split('\'))
+    $same = 0
+    while ($same -lt $fromParts.Count -and $same -lt ($toParts.Count - 1) -and $fromParts[$same] -ieq $toParts[$same]) { $same++ }
+    $parts = @()
+    for ($i = $same; $i -lt $fromParts.Count; $i++) { $parts += '..' }
+    $parts += @($toParts[$same..($toParts.Count - 1)])
+    return $parts -join '/'
+}
+
+# The full path a link names from the item that holds it; $null for an empty link, one that is no text, and one that
+# is not relative (a whole path, a drive, a server), which is never followed (security rule SR-65).
+function Resolve-ItemLink([string]$FromItem, $Link) {
+    if ($Link -isnot [string]) { return $null }
+    $text = $Link.Trim()
+    if (-not $text -or $text.Contains(':') -or $text.StartsWith('/') -or $text.StartsWith('\')) { return $null }
+    return [IO.Path]::GetFullPath((Join-Path (Split-Path $FromItem -Parent) $text.Replace('/', '\')))
 }

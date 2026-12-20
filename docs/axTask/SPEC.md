@@ -574,6 +574,32 @@ selected ones (TK-4.4, TK-4.7).
   the window changes itself is read again at once, so that a task marked done leaves Overdue as the key is pressed.
   In a project shown as the top, they gather that project alone (TK-D15).
 
+## 5a. A list for a project's work
+
+The maintainer, 2026-12-20, of the priorities list: "make these decisions into simple field assignments that will help
+enforce simple and clear next steps". A list that holds a large project's work in a sequenced plan is an ordinary list
+whose `list.json` names these fields; they are plain fields of its configuration (forms-framework.md AF-11.2,
+AF-13.3), and nothing of the window knows them: it shows and changes each by its type, as any field.
+
+- **TK-5a.1 The fields**, each a decision written as a value first and a sentence in the notes second:
+  - **Release**, a choice: the release the item belongs to, its options in the order of the releases.
+  - **Priority**, a choice (High, Normal, Low): its weight among the items of one place.
+  - **Order**, a number: its place inside its release, the lower first; an item without one comes after those with one.
+  - **Next step**, a choice, in this order: Build, Measure, Design together, Your decision, Your hearing, Your step,
+    Waits. The three that start with Your are the maintainer's steps, each behind an open ask of his.
+  - **Waits on**, a link (IA-D3): the item that comes first. Set in the item's form by that item's title, as any link.
+  - **Outcome**, a choice set at closing: Built, Dropped, Not a fault, Merged.
+- **TK-5a.2 The release in work order** is a smart list (TK-5.2) of the release's open items sorted by those fields:
+  `{ "list": "priorities" }`, `{ "field": "Done", "is": false }`, `{ "field": "Release", "has": "6.3" }`, with
+  `"order": [ "Order", "Priority", "Title" ]`; an item without an Order comes after the rest, as TK-5.2 sorts an empty
+  field.
+- **TK-5a.3 Who keeps them.** The tools of the maintainer's own list set them where a step happens (`tools\item.ps1`:
+  an ask sets the item's Next step and its answer carries it on, done asks the Outcome, set writes a link from the
+  words of a title and refuses a circle) and say what is missing before a release (`tools\open-work.ps1`); they are
+  `docs/axKit/working-process.md`'s, section 6. A list without these fields is not touched by any of it.
+- **Planned, not built:** a key that goes from a link to the item it names; a list shown under headings by the
+  options of one of its choice fields (Release, Next step).
+
 ## 6. Later: rules (automation)
 
 Recorded so the format has room; not built. A rule is a file `<name>.rule.json` in the top
@@ -950,4 +976,5 @@ The process is `docs/axKit/outside-reports.md` (OR-n.m); axTask's part of it:
 - Reminders (TK-6) need a process that runs when the window is closed. axStart's is the candidate, which would make
   axTask's rules a second use of the background process.
 - How a link is set (IA-4.2's search over the titles) across lists, and whether All tasks shows the items that wait
-  on others.
+  on others. A list for a project's work names what it waits on in its field Waits on (TK-5a.1), and its release in
+  work order is a smart list (TK-5a.2).

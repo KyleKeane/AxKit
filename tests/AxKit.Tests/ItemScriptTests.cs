@@ -826,4 +826,209 @@ public sealed class ItemScriptTests
         Assert.Contains("Stopped at entry 2 of 3", stopped.Output, StringComparison.Ordinal);
         Assert.Single(Items(lists));
     }
+
+    // ---- A list for a project's work: Order, Next step, Waits on, Outcome (docs/axTask/SPEC.md section 5a; the maintainer's decision of 2026-12-20) ----
+
+    private const string OutcomeOptions = "Built, Dropped, Not a fault, Merged";
+
+    /// <summary>The priorities list's configuration with the four fields of a project's work, and without Due.</summary>
+    private static void WorkList(string lists)
+    {
+        Directory.CreateDirectory(lists);
+        static System.Text.Json.Nodes.JsonNode Text(string text) => System.Text.Json.Nodes.JsonValue.Create(text);
+        File.WriteAllText(Path.Combine(lists, ListConfig.FileName), ListConfig.New(
+        [
+            new("Done", FieldTypes.Check, System.Text.Json.Nodes.JsonValue.Create(false), []),
+            new("Priority", FieldTypes.Choice, Text(string.Empty), ["High", "Normal", "Low"]),
+            new("Release", FieldTypes.Choice, Text(string.Empty), ["6.1", "6.2", "Later"]),
+            new("Order", FieldTypes.Number, Text(string.Empty), []),
+            new("Next step", FieldTypes.Choice, Text(string.Empty), ["Build", "Measure", "Design together", "Your decision", "Your hearing", "Your step", "Waits"]),
+            new("Waits on", FieldTypes.Link, Text(string.Empty), []),
+            new("Outcome", FieldTypes.Choice, Text(string.Empty), ["Built", "Dropped", "Not a fault", "Merged"]),
+            new("App", FieldTypes.Text, Text(string.Empty), []),
+            new("Where it is written", FieldTypes.Text, Text(string.Empty), []),
+            new("Notes", FieldTypes.LongText, Text(string.Empty), []),
+        ]).ToText());
+    }
+
+    private static ProcessResult NewWork(string lists, string title, string priority, params string[] more) =>
+        Script("item.ps1", lists, ["new", "-Title", title, "-App", "axCalc", "-Priority", priority, "-Where", "x", "-Notes", "y", "-Release", "6.1", .. more]);
+
+    private static string WorkFile(string lists, string title) => Path.Combine(lists, ItemFiles.FileStem(title) + ".json");
+
+    [Fact]
+    public void Waits_on_takes_the_words_of_one_title_as_axTasks_link_and_refuses_the_item_itself_a_circle_and_unclear_words()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        WorkList(lists);
+        foreach (var title in new[] { "Alpha work", "Beta work", "Gamma work" })
+        {
+            Assert.Equal(0, NewWork(lists, title, "Normal").ExitCode);
+        }
+
+        var alpha = WorkFile(lists, "Alpha work");
+        var beta = WorkFile(lists, "Beta work");
+        var gamma = WorkFile(lists, "Gamma work");
+
+        // Written as axTask writes a link: the path from the item's own folder to the other item's file (IA-D3).
+        Assert.Equal(["Priorities list, Waits on Beta work: Alpha work"], Lines(Script("item.ps1", lists, "set", "-Name", "Alpha", "-Field", "waits on", "-Value", "beta")));
+        Assert.Equal(AxTask.Core.ItemFolder.LinkTo(alpha, beta), FlatItem.Parse(File.ReadAllText(alpha)).Text("Waits on"));
+        Assert.Equal(0, Script("item.ps1", lists, "set", "-Name", "Beta", "-Field", "Waits on", "-Value", "Gamma work").ExitCode);
+
+        // The item itself, a circle, words that name several items or none: refused, nothing written.
+        var before = File.ReadAllBytes(gamma);
+        Assert.Equal(["Not written: Waits on: a circle: Gamma work would wait on Alpha work, which waits on Beta work, which waits on Gamma work."], Lines(Script("item.ps1", lists, "set", "-Name", "Gamma", "-Field", "Waits on", "-Value", "Alpha")));
+        Assert.Equal(["Not written: Waits on: an item does not wait on itself."], Lines(Script("item.ps1", lists, "set", "-Name", "Gamma", "-Field", "Waits on", "-Value", "Gamma")));
+        Assert.StartsWith("Not written: Waits on: 'work' names 3 items; use more of the title:", Lines(Script("item.ps1", lists, "set", "-Name", "Gamma", "-Field", "Waits on", "-Value", "work"))[0], StringComparison.Ordinal);
+        Assert.Equal(["Not written: Waits on: no item's title holds 'nothing such'."], Lines(Script("item.ps1", lists, "set", "-Name", "Gamma", "-Field", "Waits on", "-Value", "nothing such")));
+        Assert.Equal(before, File.ReadAllBytes(gamma));
+
+        // Empty takes the link away.
+        Assert.Equal(["Priorities list, Waits on empty: Beta work"], Lines(Script("item.ps1", lists, "set", "-Name", "Beta", "-Field", "Waits on", "-Value", string.Empty)));
+        Assert.Equal(string.Empty, FlatItem.Parse(File.ReadAllText(beta)).Text("Waits on"));
+        Assert.Equal(0, Script("item.ps1", lists, "set", "-Name", "Beta", "-Field", "Waits on", "-Value", "Gamma").ExitCode);
+
+        // Done names the open items that waited on it; the archive keeps every link pointing where it did, both the
+        // links to the moved item and the links it holds, as axTask's archive does.
+        Assert.Equal(["Priorities list, marked done, Outcome Built: Beta work", "Waited on it, now free: Alpha work"], Lines(Script("item.ps1", lists, "done", "-Name", "Beta", "-Outcome", "built")));
+        Assert.Equal(0, Script("item.ps1", lists, "archive").ExitCode);
+        var archived = Path.Combine(temp.Path, "Archive", "priorities", "Beta work.json");
+        Assert.True(File.Exists(archived));
+        Assert.Equal(archived, AxTask.Core.ItemFolder.Resolve(alpha, FlatItem.Parse(File.ReadAllText(alpha)).Text("Waits on")));
+        Assert.Equal(gamma, AxTask.Core.ItemFolder.Resolve(archived, FlatItem.Parse(File.ReadAllText(archived)).Text("Waits on")));
+        Assert.Equal(string.Empty, FlatItem.Parse(File.ReadAllText(gamma)).Text("Waits on"));
+    }
+
+    [Fact]
+    public void Done_on_a_work_list_needs_its_outcome_and_a_list_without_the_field_refuses_one()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        WorkList(lists);
+        Assert.Equal(0, NewWork(lists, "Alpha work", "Normal").ExitCode);
+        var alpha = WorkFile(lists, "Alpha work");
+        var before = File.ReadAllBytes(alpha);
+
+        Assert.Equal([$"Not written: say how the item ended with -Outcome <one of {OutcomeOptions}>."], Lines(Script("item.ps1", lists, "done", "-Name", "Alpha")));
+        Assert.Equal([$"Not written: Outcome: Finished is not one of its options: {OutcomeOptions}."], Lines(Script("item.ps1", lists, "done", "-Name", "Alpha", "-Outcome", "Finished")));
+        Assert.Equal([$"Not written: an item of this list is closed with done -Outcome <one of {OutcomeOptions}>, which says how it ended."], Lines(Script("item.ps1", lists, "set", "-Name", "Alpha", "-Field", "Done", "-Value", "true")));
+        Assert.Equal(before, File.ReadAllBytes(alpha));
+
+        var done = Script("item.ps1", lists, "from", "-EntriesFile", Entries(temp, new { form = "done", name = "Alpha", outcome = "not a fault" }));
+        Assert.Equal(0, done.ExitCode);
+        Assert.Equal(["Priorities list, marked done, Outcome Not a fault: Alpha work"], Lines(done));
+        var item = FlatItem.Parse(File.ReadAllText(alpha));
+        Assert.True(FieldTypes.IsTrue(item.Value("Done")));
+        Assert.Equal("Not a fault", item.Text("Outcome"));
+
+        // A commit that finishes an item built it: the hook's "Item done:" writes Outcome Built with Done.
+        Assert.Equal(0, NewWork(lists, "Beta work", "Normal").ExitCode);
+        Assert.Equal(0, Script("item-of-commit.ps1", lists, temp.File("finish.txt", "Finish it\n\nItem done: Beta work\n")).ExitCode);
+        var finished = FlatItem.Parse(File.ReadAllText(WorkFile(lists, "Beta work")));
+        Assert.True(FieldTypes.IsTrue(finished.Value("Done")));
+        Assert.Equal("Built", finished.Text("Outcome"));
+
+        // A list without the field: done as before, and -Outcome refused.
+        var plain = Path.Combine(temp.Path, "plain", "priorities");
+        Assert.Equal(0, NewItem(plain, Title).ExitCode);
+        Assert.Equal(["Not written: the list's items have no field 'Outcome' (list.json, \"item fields\"), so -Outcome is not taken here."], Lines(Script("item.ps1", plain, "done", "-Name", "says its length", "-Outcome", "Built")));
+        Assert.Equal(["Priorities list, marked done: " + Title], Lines(Script("item.ps1", plain, "done", "-Name", "says its length")));
+    }
+
+    [Fact]
+    public void An_ask_sets_its_items_next_step_by_its_kind_and_the_answers_carry_it_on()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        WorkList(lists);
+        AsksList(lists);
+        Assert.Equal(0, NewWork(lists, "Alpha work", "Normal", "-Next", "build").ExitCode);
+        Assert.Equal(0, NewWork(lists, "Beta work", "Normal").ExitCode);
+        string Step(string title) => FlatItem.Parse(File.ReadAllText(WorkFile(lists, title))).Text("Next step");
+        Assert.Equal("Build", Step("Alpha work"));
+
+        Assert.Equal(["Asks list, new: Decide the edge. (for: Alpha work; its Next step: Your decision)"], Lines(Script("item.ps1", lists, "ask", "-Text", "Decide the edge.", "-Name", "Alpha", "-Kind", "Decision")));
+        Assert.Equal("Your decision", Step("Alpha work"));
+        Assert.Equal(0, Script("item.ps1", lists, "ask", "-Text", "Hear the edge.", "-Name", "Alpha", "-Kind", "Hearing").ExitCode);
+        Assert.Equal("Your hearing", Step("Alpha work"));
+
+        // While another ask of the item stays open, its step follows that one, and -Next is refused.
+        Assert.Equal(["Not written: 1 other ask(s) of the item stay open, and its Next step follows them: -Next goes with the answer of the last."], Lines(Script("item.ps1", lists, "answered", "-Ask", "Hear the edge", "-How", "x", "-Next", "Build")));
+        Assert.Equal(["Asks list, answered: Hear the edge.", "Priorities list, Next step Your decision: Alpha work"], Lines(Script("item.ps1", lists, "answered", "-Ask", "Hear the edge", "-How", "his word")));
+        Assert.Equal("Your decision", Step("Alpha work"));
+
+        // The last one answered without -Next: the maintainer's step is emptied, said in one line.
+        Assert.Equal(["Asks list, answered: Decide the edge.", "Priorities list, no next step now: Alpha work. Give it one with tools\\item.ps1 set -Field 'Next step'."], Lines(Script("item.ps1", lists, "answered", "-Ask", "Decide the edge", "-How", "his word")));
+        Assert.Equal(string.Empty, Step("Alpha work"));
+
+        // A command is the maintainer's step; answered with -Next, the new step is set, checked against the options.
+        Assert.Equal(["Asks list, new: Run the check. (for: Beta work; its Next step: Your step)"], Lines(Script("item.ps1", lists, "ask", "-Text", "Run the check.", "-Name", "Beta", "-Command", @".\check.ps1")));
+        Assert.Equal(["Not written: Next step: Fly is not one of its options: Build, Measure, Design together, Your decision, Your hearing, Your step, Waits."], Lines(Script("item.ps1", lists, "answered", "-Ask", "Run the check", "-How", "x", "-Next", "Fly")));
+        Assert.Equal("Your step", Step("Beta work"));
+        Assert.Equal(["Asks list, answered: Run the check.", "Priorities list, Next step Measure: Beta work"], Lines(Script("item.ps1", lists, "answered", "-Ask", "Run the check", "-How", "seen", "-Next", "measure")));
+        Assert.Equal("Measure", Step("Beta work"));
+
+        // A list without Next step: the ask is written as before, and -Next is refused.
+        var plain = Path.Combine(temp.Path, "plain", "priorities");
+        Assert.Equal(0, NewItem(plain, Title).ExitCode);
+        AsksList(plain);
+        Assert.Equal(["Asks list, new: " + EdgeAsk + " (for: " + Title + ")"], Lines(Script("item.ps1", plain, "ask", "-Text", EdgeAsk, "-Name", "says its length", "-Kind", "Decision")));
+        Assert.Equal(["Not written: the list's items have no field 'Next step' (list.json, \"item fields\"), so -Next is not taken here."], Lines(Script("item.ps1", plain, "answered", "-Ask", "edge", "-How", "x", "-Next", "Build")));
+    }
+
+    [Fact]
+    public void Plan_prints_a_release_in_the_order_of_work_with_what_is_next_for_the_assistant_and_for_the_maintainer()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        WorkList(lists);
+        Assert.Equal(0, NewWork(lists, "Gamma build", "Normal", "-Order", "2", "-Next", "Build").ExitCode);
+        Assert.Equal(0, NewWork(lists, "Alpha decide", "High", "-Order", "1", "-Next", "Your decision").ExitCode);
+        Assert.Equal(0, NewWork(lists, "Beta measure, waiting", "Low", "-Order", "1", "-Next", "Measure", "-WaitsOn", "Gamma build").ExitCode);
+        Assert.Equal(0, NewWork(lists, "Epsilon without order", "High", "-Next", "Build").ExitCode);
+        Assert.Equal(0, NewWork(lists, "Zeta without either", "Normal").ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "new", "-Title", "Other release", "-App", "axCalc", "-Priority", "High", "-Where", "x", "-Notes", "y", "-Release", "6.2", "-Order", "1", "-Next", "Build").ExitCode);
+        Assert.Equal(0, NewWork(lists, "Finished one", "High", "-Order", "1", "-Next", "Build").ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "done", "-Name", "Finished", "-Outcome", "Built").ExitCode);
+        Assert.Equal(AxTask.Core.ItemFolder.LinkTo(WorkFile(lists, "Beta measure, waiting"), WorkFile(lists, "Gamma build")), FlatItem.Parse(File.ReadAllText(WorkFile(lists, "Beta measure, waiting"))).Text("Waits on"));
+
+        // new checks its three options as set does, and refuses them where the list has no such field.
+        Assert.Equal(["Not written: Order: Not a number: three."], Lines(NewWork(lists, "Refused", "Low", "-Order", "three")));
+        Assert.Equal(["Not written: Next step: Soon is not one of its options: Build, Measure, Design together, Your decision, Your hearing, Your step, Waits."], Lines(NewWork(lists, "Refused", "Low", "-Next", "Soon")));
+        Assert.False(File.Exists(WorkFile(lists, "Refused")));
+
+        var plan = Script("item.ps1", lists, "plan", "-Release", "6.1");
+        Assert.Equal(0, plan.ExitCode);
+        Assert.Equal(
+        [
+            "1. Order 1, Your decision, High: Alpha decide",
+            "2. Order 1, Measure, Low, waits on Gamma build: Beta measure, waiting",
+            "3. Order 2, Build, Normal: Gamma build",
+            "4. no order, Build, High: Epsilon without order",
+            "5. no order, no next step, Normal: Zeta without either",
+            "Next for the assistant: Build: Gamma build",
+            "Next for the maintainer: Your decision: Alpha decide",
+            "Priorities list, release 6.1: 5 open item(s) in the order of work, 2 without an Order, 1 without a Next step",
+        ], Lines(plan));
+
+        // The item it waits on done: it waits on nothing open, and it is next for the assistant.
+        Assert.Equal(["Priorities list, marked done, Outcome Built: Gamma build", "Waited on it, now free (Next step Measure): Beta measure, waiting"], Lines(Script("item.ps1", lists, "done", "-Name", "Gamma", "-Outcome", "Built")));
+        var after = Lines(Script("item.ps1", lists, "plan", "-Release", "6.1"));
+        Assert.Equal("2. Order 1, Measure, Low: Beta measure, waiting", after[1]);
+        Assert.Contains("Next for the assistant: Measure: Beta measure, waiting", after);
+
+        // The list has no Due in view: the session's line of target dates is calm.
+        var dates = Script("item.ps1", lists, "list", "-Field", "Due", "-Summary");
+        Assert.Equal(0, dates.ExitCode);
+        Assert.Equal(["target dates: the list's items show no field Due (list.json, \"item fields\"): none set: ok"], Lines(dates));
+
+        // A list without the fields: new refuses them, and plan lists by Priority and title alone.
+        var plain = Path.Combine(temp.Path, "plain", "priorities");
+        TypedList(plain);
+        Assert.Equal(["Not written: the list's items have no field 'Order' (list.json, \"item fields\"), so -Order is not taken here."], Lines(NewWork(plain, "Alpha", "Low", "-Order", "1")));
+        Assert.Equal(0, NewWork(plain, "Beta", "Low").ExitCode);
+        Assert.Equal(0, NewWork(plain, "Gamma", "High").ExitCode);
+        Assert.Equal(["1. High: Gamma", "2. Low: Beta", "Priorities list, release 6.1: 2 open item(s) in the order of work"], Lines(Script("item.ps1", plain, "plan", "-Release", "6.1")));
+    }
 }

@@ -108,6 +108,61 @@ public sealed class OpenWorkScriptTests
             Assert.DoesNotContain("Gamma untouched", part, StringComparison.Ordinal);
             Assert.DoesNotContain("Delta later", part, StringComparison.Ordinal);
             Assert.DoesNotContain("Epsilon closed", part, StringComparison.Ordinal);
+
+            // A list without the fields of a project's work has nothing of them missing.
+            Assert.Contains("- The plan's fields, for 6.1.0 (docs/axTask/SPEC.md section 5a):\n  - None missing.\n", text, StringComparison.Ordinal);
+        }
+    }
+
+    /// <summary>An item of the planted list with the fields of a project's work, written over the planted one of that title.</summary>
+    private static void WorkItem(TempFolder parent, string folder, string title, string release, bool done = false, string order = "\"\"", string next = "", string waitsOn = "", string outcome = "") =>
+        parent.File(Path.Combine(folder, title + ".json"),
+            $$"""{ "schema": "list.json", "Title": "{{title}}", "Done": {{(done ? "true" : "false")}}, "Priority": "Normal", "Release": "{{release}}", "Order": {{order}}, "Next step": "{{next}}", "Waits on": "{{waitsOn}}", "Outcome": "{{outcome}}" }""" + "\n");
+
+    [Fact]
+    public void With_a_release_the_plans_fields_that_are_missing_or_disagree_are_named()
+    {
+        var (parent, repository) = Plant();
+        using (parent)
+        {
+            var priorities = Path.Combine("axkit-management", "priorities");
+            parent.File(Path.Combine(priorities, "list.json"), """
+                { "format": "axkit-list 2", "item fields": [
+                  { "title": "Done", "type": "check", "value": false },
+                  { "title": "Priority", "type": "choice", "value": "", "options": [ "High", "Normal", "Low" ] },
+                  { "title": "Release", "type": "choice", "value": "", "options": [ "6.1.0", "6.2.0" ] },
+                  { "title": "Order", "type": "number", "value": "" },
+                  { "title": "Next step", "type": "choice", "value": "", "options": [ "Build", "Measure", "Design together", "Your decision", "Your hearing", "Your step", "Waits" ] },
+                  { "title": "Waits on", "type": "link", "value": "" },
+                  { "title": "Outcome", "type": "choice", "value": "", "options": [ "Built", "Dropped", "Not a fault", "Merged" ] }
+                ] }
+                """);
+            WorkItem(parent, priorities, "Alpha work", "6.1.0", order: "1", next: "Your decision");
+            WorkItem(parent, priorities, "Beta thing", "6.1.0", order: "2", next: "Build");
+            WorkItem(parent, priorities, "Kappa waits", "6.1.0", order: "3", next: "Waits", waitsOn: "Delta later.json");
+            WorkItem(parent, priorities, "Lambda waits well", "6.2.0", order: "1", next: "Waits", waitsOn: "Alpha work.json");
+            WorkItem(parent, priorities, "Eta closed well", "6.1.0", done: true, order: "4", next: "Build", outcome: "Built");
+            WorkItem(parent, Path.Combine("axkit-management", "Archive", "priorities"), "Theta archived", "6.1.0", done: true);
+            parent.File(Path.Combine("axkit-management", "asks", "Decide the beta.json"),
+                """{ "schema": "list.json", "Title": "Decide the beta.", "Item": "Beta thing", "Kind": "Decision", "Asked": "2026-01-01", "Done": false }""" + "\n");
+
+            var result = OpenWork(repository, "-Release", "6.1.0");
+            Assert.True(result.ExitCode == 0, result.Printed + result.Error);
+            var text = result.Output!.ReplaceLineEndings("\n");
+            var part = text[text.IndexOf("- The plan's fields, for 6.1.0", StringComparison.Ordinal)..];
+            part = part[..part.IndexOf("\n## ", StringComparison.Ordinal)].TrimEnd();
+            Assert.Equal(
+                """
+                - The plan's fields, for 6.1.0 (docs/axTask/SPEC.md section 5a):
+                  - No Next step: Gamma untouched
+                  - No Order: Gamma untouched
+                  - Next step Your decision, and no ask of it is open: Alpha work
+                  - 1 ask(s) of it open, and its Next step is Build: Beta thing
+                  - Waits on an item of the later release 6.2.0: Kappa waits
+                  - Done without an Outcome: Epsilon closed
+                  - Done without an Outcome: Theta archived
+                  - 7 in all: each is set with tools\item.ps1 (set, ask, answered, done -Outcome) before the release (docs/axKit/working-process.md section 6).
+                """.ReplaceLineEndings("\n"), part);
         }
     }
 
