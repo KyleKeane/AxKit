@@ -100,6 +100,21 @@ public sealed class RestingRow
         }
 
         _pause.Stop();
+        _countedAgain = false;
+    }
+
+    /// <summary>The clock as the pause was last started (<see cref="StartPause"/>), for <see cref="RunOver"/>'s question whether the window was free to count it.</summary>
+    private int _pauseFrom;
+
+    /// <summary>The pause of this run was counted a second time, because the first count was held up (<see cref="RunOver"/>); once a run, so that a window that is always slow still says its row.</summary>
+    private bool _countedAgain;
+
+    /// <summary>The pause after a key of a quick run starts, or starts again.</summary>
+    private void StartPause()
+    {
+        _pause.Stop();
+        _pauseFrom = Environment.TickCount;
+        _pause.Start();
     }
 
     /// <summary>WM_CHAR, the character a key press brought.</summary>
@@ -110,7 +125,11 @@ public sealed class RestingRow
     /// says the row it rests on in axKit's own words, one notification, interrupting, once for the whole run and
     /// never between two of its keys. NVDA may have said that row already, and then it is heard twice, begun by NVDA
     /// and said again; it may also have said the row before it last, or nothing, and then these are the words that
-    /// are right. A single key is no run and is left to the screen reader alone.
+    /// are right. A single key is no run and is left to the screen reader alone. A pause that was held up
+    /// (<see cref="KeyRun.PauseHeld"/>) is counted once more before anything is said: its timer came late, so the
+    /// window's thread was not free while it ran, and a key of the run can still be on its way. Heard with NVDA on
+    /// 2026-12-19 (the step <c>hold</c> between two arrows and a third): the list said the row of the second arrow as
+    /// its thread came back, 7 ms before the third arrow reached it, and those words were NVDA's last.
     /// </summary>
     private void RunOver()
     {
@@ -120,6 +139,14 @@ public sealed class RestingRow
             return;
         }
 
+        if (!_countedAgain && KeyRun.PauseHeld(_pauseFrom, Environment.TickCount))
+        {
+            _countedAgain = true;
+            StartPause();
+            return;
+        }
+
+        _countedAgain = false;
         _run.Over();
         var index = _list.SelectedIndex;
         if (_list.IsDisposed || !_list.Focused || index < 0 || index >= _list.Items.Count)
@@ -237,13 +264,15 @@ public sealed class RestingRow
             }
 
             // The row is at rest after a key of a quick run: said when the run is over, not now (RunOver).
-            _pause.Stop();
-            _pause.Start();
+            StartPause();
             return;
         }
 
-        // Said now, for the hold or the edge: the run needs no second saying.
-        _run.Over();
+        // Said now, for the hold or the edge, and the pause stopped: a run that ends here needs no second saying. The
+        // run itself is not ended: a key that follows within the run's gap goes on with it, and its row is said when
+        // the keys have stopped. Ended here, such a key was a single one, left to the screen reader, and the words
+        // said here for the row before it were the last ones heard (the pass with NVDA of 2026-12-19: three arrows
+        // held up and a fourth 120 ms after the third).
         _pause.Stop();
         if (heldUp)
         {

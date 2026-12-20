@@ -45,6 +45,16 @@ public sealed class KeyRun
     /// </summary>
     public static bool IsModifier(int key) => key is 0x10 or 0x11 or 0x12 or 0x5B or 0x5C or (>= 0xA0 and <= 0xA5);
 
+    /// <summary>
+    /// Whether the pause that ends a run was held up: counted from <paramref name="started"/> and found over at
+    /// <paramref name="now"/> (milliseconds since Windows started; the difference is taken unchecked), it took longer
+    /// than the gap and <see cref="KeyWait.FreeMs"/>, the longest wait that is no hold. The window's thread was then
+    /// not free to count it, and a key pressed meanwhile can still be on its way: a screen reader that waits for a
+    /// window holds the next key back until the window answers. Such a pause says nothing of whether the keys have
+    /// stopped, and is counted once more (<c>AxKit.Forms/RestingRow</c>).
+    /// </summary>
+    public static bool PauseHeld(int started, int now) => unchecked(now - started) > GapMs + KeyWait.FreeMs;
+
     /// <summary>The run was answered (its resting row said) or given up: the next key starts afresh, and is no run with the last one.</summary>
     public void Over()
     {

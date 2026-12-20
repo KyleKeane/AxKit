@@ -2800,7 +2800,16 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
   one before by their own message times (`AxKit.Core/KeyRun.GapMs`; quick taps are about 120 ms apart, a held
   arrow's repeats 30 ms, and a person who listens to each row takes 300 ms and more), and it is over when the same
   200 ms have passed without a key, so that nothing is said between two keys of one run. The words are the row's
-  text, one notification on the list, interrupting, the event Landed, with no line in the log. The cost is known:
+  text, one notification on the list, interrupting, the event Landed, with no line in the log. Two things keep
+  those words the last ones (both found by the pass with NVDA of 2026-12-19, in a question's list with the window
+  held still around the arrows, where NVDA's last word was a row before the one landed on). The words said for a
+  hold or for an end of the list do not end the run: a key that follows them within the 200 ms goes on with the
+  run, and its row is said when the keys have stopped; ended there, that key was a single one left to the screen
+  reader, and the list's own words for the row before it were what was heard last. And the pause must be counted
+  by a window free to count it: when it is found over more than 50 ms late (`KeyRun.PauseHeld`, the gap and
+  `KeyWait.FreeMs`), the window's thread stood still while it ran, and a key of the run can still be on its way,
+  since NVDA holds a key back while it waits for a window; the pause is then counted once more before the row is
+  said, once a run, so that a window that is always slow still says its row. The cost is known:
   where NVDA said the resting row itself, the row is heard twice, begun by NVDA and said again. A single key, and
   keys a person listened between, are left to the screen reader alone; a letter typed to find a row is one key,
   though Windows sends its press and its character as two messages, and Shift, Ctrl, Alt or the Windows key held

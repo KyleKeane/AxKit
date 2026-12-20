@@ -90,6 +90,26 @@ public sealed class KeyRunTests
         Assert.Equal(modifier, KeyRun.IsModifier(key));
     }
 
+    /// <summary>
+    /// The pause that ends a run, counted by the window: on time it is the gap and a tick or two of Windows' clock;
+    /// later than the gap and the longest wait that is no hold, the window was held up while it ran, as in the pass
+    /// with NVDA of 2026-12-19 (a pause started 30 ms into a run and found over 309 ms later, the window's thread
+    /// having stood still for 300 ms, with the run's third key 7 ms behind it).
+    /// </summary>
+    [Theory]
+    [InlineData(1000, 1200, false)]
+    [InlineData(1000, 1216, false)]
+    [InlineData(1000, 1250, false)]
+    [InlineData(1000, 1251, true)]
+    [InlineData(1030, 1339, true)]
+    [InlineData(int.MaxValue - 100, int.MinValue + 99, false)]
+    [InlineData(int.MaxValue - 100, int.MinValue + 400, true)]
+    public void A_pause_found_over_late_was_held_up(int started, int now, bool held)
+    {
+        Assert.Equal(held, KeyRun.PauseHeld(started, now));
+        Assert.Equal(250, KeyRun.GapMs + KeyWait.FreeMs);
+    }
+
     [Fact]
     public void The_clock_wrapping_between_two_keys_is_still_a_run_and_a_key_out_of_order_is_none()
     {

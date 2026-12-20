@@ -71,7 +71,9 @@
   arrives, and it is asked where an answer is taken, not only where a key is read.
 - `KeyRun` (AX-7.14): whether keys came as a quick run, two or more no more than `GapMs` (200 ms) apart by their
   message times, read across the clock's wrap; `Ran` until `Over`, after which the next key starts afresh. One
-  number is the gap and the pause that ends the run. `AxKit.Forms/RestingRow` says the resting row after one.
+  number is the gap and the pause that ends the run; `PauseHeld` says whether a pause was found over later than
+  the gap and `KeyWait.FreeMs`, so that the window was not free to count it and counts it once more.
+  `AxKit.Forms/RestingRow` says the resting row after one.
   `KeyRunTests`.
 - `EnterRun` (AX-6.4, "A repeat never answers"): whether an Enter key-down follows the Enter before it within
   `KeyHold.DefaultMs` (`Follows`, the message times read across their wrap), with the run kept (`Enter`, `OtherKey`

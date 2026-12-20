@@ -156,8 +156,15 @@ public sealed class ListTests
         Assert.Matches(@"public void KeyTaken\(int message, nint key\)\s*\{\s*if \(message != CharMessage && KeyRun\.IsModifier\(\(int\)key\)\)\s*\{\s*return;\s*\}\s*_rowAtKey = _list\.SelectedIndex;", resting);
         var area = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "ControlArea.cs"));
         Assert.Equal(2, Regex.Matches(area, @"Resting\.KeyBegins\(m\.Msg, m\.WParam\);").Count);
-        Assert.Matches(@"if \(!\(heldUp \|\| atEdge\)\)\s*\{\s*if \(!_run\.Ran\)\s*\{\s*return;\s*\}\s*if \(index == _rowAtKey\)\s*\{[^}]*_run\.Over\(\);\s*_pause\.Stop\(\);\s*return;\s*\}[^}]*_pause\.Stop\(\);\s*_pause\.Start\(\);\s*return;\s*\}", resting);
-        Assert.Matches(@"_run\.Over\(\);\s*_pause\.Stop\(\);\s*if \(heldUp\)", resting);
-        Assert.Matches(@"private void RunOver\(\)\s*\{\s*_pause\.Stop\(\);\s*if \(!_run\.Ran\)\s*\{\s*return;\s*\}\s*_run\.Over\(\);", resting);
+        Assert.Matches(@"if \(!\(heldUp \|\| atEdge\)\)\s*\{\s*if \(!_run\.Ran\)\s*\{\s*return;\s*\}\s*if \(index == _rowAtKey\)\s*\{[^}]*_run\.Over\(\);\s*_pause\.Stop\(\);\s*return;\s*\}[^}]*StartPause\(\);\s*return;\s*\}", resting);
+        Assert.Matches(@"private void StartPause\(\)\s*\{\s*_pause\.Stop\(\);\s*_pauseFrom = Environment\.TickCount;\s*_pause\.Start\(\);\s*\}", resting);
+        // The words of a hold or an edge stop the pause and do not end the run: a key that follows within the gap
+        // goes on with it, and its row is said when the keys have stopped (the pass with NVDA of 2026-12-19).
+        Assert.Matches(@"return;\s*\}\s*(//[^\n]*\s*)+_pause\.Stop\(\);\s*if \(heldUp\)", resting);
+        Assert.DoesNotMatch(@"_run\.Over\(\);\s*_pause\.Stop\(\);\s*if \(heldUp\)", resting);
+        // A pause the window was not free to count is counted once more, and a key starts the count afresh; then the
+        // run is ended before the row is said.
+        Assert.Matches(@"private void RunOver\(\)\s*\{\s*_pause\.Stop\(\);\s*if \(!_run\.Ran\)\s*\{\s*return;\s*\}\s*if \(!_countedAgain && KeyRun\.PauseHeld\(_pauseFrom, Environment\.TickCount\)\)\s*\{\s*_countedAgain = true;\s*StartPause\(\);\s*return;\s*\}\s*_countedAgain = false;\s*_run\.Over\(\);", resting);
+        Assert.Matches(@"_pause\.Stop\(\);\s*_countedAgain = false;\s*\}", resting);
     }
 }
