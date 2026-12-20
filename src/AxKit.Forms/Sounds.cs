@@ -308,9 +308,11 @@ internal static class Sounds
     // reads it. Two bright bells going up, G6 to C7, ending on the row's bell: a favorite was added. The same two
     // going down: one was taken out ("the inverse of adding"; what arrives rises, what leaves falls). A change of any
     // of the three is the maintainer's ear's.
-    private static readonly Sound FavoriteBell = new(Own("favorite", WaveTone.Pings(0.33, 0.16, (0, 2093, 1, 0.13))));
-    private static readonly Sound FavoriteAddedBells = new(Own("favorite-added", WaveTone.Pings(0.33, 0.18, (0, 1568, 1, 0.08), (0.04, 2093, 0.9, 0.13))));
-    private static readonly Sound FavoriteRemovedBells = new(Own("favorite-removed", WaveTone.Pings(0.33, 0.18, (0, 2093, 1, 0.08), (0.04, 1568, 0.9, 0.13))));
+    // The favorites are axFile's bookmarks since 2026-12-20; a user's file of the former name is still taken
+    // (CustomSounds.FormerNames).
+    private static readonly Sound FavoriteBell = new(Own("bookmark", WaveTone.Pings(0.33, 0.16, (0, 2093, 1, 0.13))));
+    private static readonly Sound FavoriteAddedBells = new(Own("bookmark-added", WaveTone.Pings(0.33, 0.18, (0, 1568, 1, 0.08), (0.04, 2093, 0.9, 0.13))));
+    private static readonly Sound FavoriteRemovedBells = new(Own("bookmark-removed", WaveTone.Pings(0.33, 0.18, (0, 2093, 1, 0.08), (0.04, 1568, 0.9, 0.13))));
 
     // The three sounds of the selection (AX-8.16), chosen by the maintainer by ear on 2026-12-19, struck clicks like the
     // line tick's. Two small clicks going up, 900 to 1500 Hz: a row selected (heard and passed over: a pop up, a knock,

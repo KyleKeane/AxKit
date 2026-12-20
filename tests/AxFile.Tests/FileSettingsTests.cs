@@ -18,7 +18,7 @@ public sealed class FileSettingsTests
     }
 
     [Fact]
-    public void A_favorite_is_added_once_and_removed_by_the_same_toggle()
+    public void A_bookmark_is_added_once_and_removed_by_the_same_toggle()
     {
         var settings = new FileSettings();
         Assert.True(settings.ToggleFavorite("C:\\Music"));
@@ -28,50 +28,50 @@ public sealed class FileSettingsTests
         Assert.Equal(["C:\\Docs"], settings.Favorites);
     }
 
-    /// <summary>Ctrl+Space on the selected entries (AF-3.9, 2026-12-19): those no favorite yet added, in the order shown, after the favorites there were.</summary>
+    /// <summary>Ctrl+Space on the selected entries (AF-3.9, 2026-12-19): those no bookmark yet added, in the order shown, after the bookmarks there were.</summary>
     [Fact]
-    public void Ctrl_D_on_a_selection_adds_the_entries_that_are_no_favorite_yet_in_their_order()
+    public void Ctrl_Space_on_a_selection_adds_the_entries_that_are_no_bookmark_yet_in_their_order()
     {
         var change = FileSettings.ToggleMany(["C:\\Music"], ["C:\\b", "c:\\music\\", "C:\\a"]);
         Assert.Equal(["C:\\Music", "C:\\b", "C:\\a"], change.Favorites);
         Assert.True(change.Added);
         Assert.Equal(2, change.Count);
         Assert.Equal("C:\\b", change.FirstAdded);
-        Assert.Equal("Added 2 to Favorites", FileSettings.FavoritesSaid(change.Added, change.Count));
+        Assert.Equal("Added 2 to Bookmarks", FileSettings.BookmarksSaid(change.Added, change.Count));
     }
 
-    /// <summary>When every selected entry is a favorite already, they are all taken out; the others stay in their order.</summary>
+    /// <summary>When every selected entry is a bookmark already, they are all taken out; the others stay in their order.</summary>
     [Fact]
-    public void Ctrl_D_on_a_selection_of_favorites_takes_them_all_out()
+    public void Ctrl_Space_on_a_selection_of_bookmarks_takes_them_all_out()
     {
         var change = FileSettings.ToggleMany(["C:\\a", "C:\\Music", "C:\\b"], ["c:\\B", "C:\\a\\"]);
         Assert.Equal(["C:\\Music"], change.Favorites);
         Assert.False(change.Added);
         Assert.Equal(2, change.Count);
         Assert.Null(change.FirstAdded);
-        Assert.Equal("Removed 2 from Favorites", FileSettings.FavoritesSaid(change.Added, change.Count));
+        Assert.Equal("Removed 2 from Bookmarks", FileSettings.BookmarksSaid(change.Added, change.Count));
     }
 
-    /// <summary>One entry is the one entry's toggle, and its words are those of one: "Added to Favorites", "Removed from Favorites".</summary>
+    /// <summary>One entry is the one entry's toggle, and its words are those of one: "Added to Bookmarks", "Removed from Bookmarks".</summary>
     [Fact]
-    public void Ctrl_D_on_one_entry_adds_or_removes_it_and_says_so_for_one()
+    public void Ctrl_Space_on_one_entry_adds_or_removes_it_and_says_so_for_one()
     {
         var added = FileSettings.ToggleMany([], ["C:\\notes.txt"]);
         Assert.Equal(["C:\\notes.txt"], added.Favorites);
-        Assert.Equal("Added to Favorites", FileSettings.FavoritesSaid(added.Added, added.Count));
+        Assert.Equal("Added to Bookmarks", FileSettings.BookmarksSaid(added.Added, added.Count));
         var removed = FileSettings.ToggleMany(added.Favorites, ["c:\\NOTES.txt"]);
         Assert.Empty(removed.Favorites);
-        Assert.Equal("Removed from Favorites", FileSettings.FavoritesSaid(removed.Added, removed.Count));
+        Assert.Equal("Removed from Bookmarks", FileSettings.BookmarksSaid(removed.Added, removed.Count));
         // A selection of three of which one is new adds that one, said as one.
         var one = FileSettings.ToggleMany(["C:\\a", "C:\\b"], ["C:\\a", "C:\\c", "C:\\b"]);
         Assert.Equal(["C:\\a", "C:\\b", "C:\\c"], one.Favorites);
-        Assert.Equal("Added to Favorites", FileSettings.FavoritesSaid(one.Added, one.Count));
+        Assert.Equal("Added to Bookmarks", FileSettings.BookmarksSaid(one.Added, one.Count));
     }
 
     [Fact]
-    public void A_favorite_is_removed_from_the_list_whatever_its_case_and_once()
+    public void A_bookmark_is_removed_from_the_list_whatever_its_case_and_once()
     {
-        // Delete in the Favorites list (AF-9.1).
+        // Delete in Ctrl+B's list (AF-9.1).
         var settings = new FileSettings();
         settings.ToggleFavorite("C:\\Music");
         settings.ToggleFavorite("C:\\Docs");
@@ -83,29 +83,54 @@ public sealed class FileSettingsTests
     }
 
     [Fact]
-    public void A_favorite_reads_as_its_name_alone()
+    public void A_bookmark_reads_as_its_name_alone()
     {
-        // The Favorites list's lines (AF-9.1, 2026-12-19): the name alone; F8 says the path.
-        Assert.Equal("Music", FileSettings.FavoriteLine("C:\\Media\\Music"));
-        Assert.Equal("Music", FileSettings.FavoriteLine("D:\\Music\\"));
-        Assert.Equal("D:\\", FileSettings.FavoriteLine("D:\\"));
+        // The lines of Ctrl+B's list (AF-9.1): the name alone; F8 says the path.
+        Assert.Equal("Music", FileSettings.BookmarkLine("C:\\Media\\Music"));
+        Assert.Equal("Music", FileSettings.BookmarkLine("D:\\Music\\"));
+        Assert.Equal("D:\\", FileSettings.BookmarkLine("D:\\"));
         // A share's root is a root, as a drive's is: its path.
-        Assert.Equal("\\\\server\\share", FileSettings.FavoriteLine("\\\\server\\share"));
-        Assert.Equal("docs", FileSettings.FavoriteLine("\\\\server\\share\\docs"));
+        Assert.Equal("\\\\server\\share", FileSettings.BookmarkLine("\\\\server\\share"));
+        Assert.Equal("docs", FileSettings.BookmarkLine("\\\\server\\share\\docs"));
     }
 
     [Fact]
-    public void A_favorite_file_reads_as_its_name_alone()
+    public void A_bookmarked_file_reads_as_its_name_alone()
     {
-        // AF-3.9, AF-9.1: a file is a favorite too, its line the same shape, made from the path alone.
-        Assert.Equal("notes.txt", FileSettings.FavoriteLine(@"C:\Docs\notes.txt"));
-        Assert.Equal("report.final.pdf", FileSettings.FavoriteLine(@"C:\Work\sam\report.final.pdf"));
+        // AF-3.9, AF-9.1: a file is a bookmark too, its line the same shape, made from the path alone.
+        Assert.Equal("notes.txt", FileSettings.BookmarkLine(@"C:\Docs\notes.txt"));
+        Assert.Equal("report.final.pdf", FileSettings.BookmarkLine(@"C:\Work\sam\report.final.pdf"));
+    }
+
+    /// <summary>Ctrl+B's list (AF-9.1, the maintainer's answer of 2026-12-20, "By name"): every bookmark by name in natural order, whatever the order added.</summary>
+    [Fact]
+    public void The_bookmarks_list_is_by_name_in_natural_order()
+    {
+        string[] added = [@"C:\Work\Track 10", @"D:\", @"C:\Media\music", @"C:\Work\Track 9", @"C:\Docs\Notes.txt", @"E:\Music"];
+        Assert.Equal(
+            [@"D:\", @"C:\Media\music", @"E:\Music", @"C:\Docs\Notes.txt", @"C:\Work\Track 9", @"C:\Work\Track 10"],
+            FileSettings.BookmarksByName(added, ""));
+        // The list given is not changed: the order added stays in the file as it is.
+        Assert.Equal(@"C:\Work\Track 10", added[0]);
+    }
+
+    /// <summary>Typing filters as the command palette's field does: every word in the name, case and accents ignored, the names starting with it first.</summary>
+    [Fact]
+    public void Typing_filters_the_bookmarks_by_the_words_of_their_names()
+    {
+        string[] added = [@"C:\Old Music", @"C:\Music", @"C:\Docs", @"C:\Café notes", @"C:\Work\music video"];
+        Assert.Equal([@"C:\Music", @"C:\Work\music video", @"C:\Old Music"], FileSettings.BookmarksByName(added, "MUS"));
+        Assert.Equal([@"C:\Work\music video"], FileSettings.BookmarksByName(added, "vid mus"));
+        Assert.Equal([@"C:\Café notes"], FileSettings.BookmarksByName(added, "cafe"));
+        Assert.Empty(FileSettings.BookmarksByName(added, "nothing like it"));
+        // The path is not searched: only the name heard in the list.
+        Assert.Empty(FileSettings.BookmarksByName(added, "work"));
     }
 
     [Fact]
-    public void A_favorite_is_the_same_path_in_any_case_with_or_without_a_separator_at_its_end()
+    public void A_bookmark_is_the_same_path_in_any_case_with_or_without_a_separator_at_its_end()
     {
-        // The word in the row (AF-3.9): a favorite an older version kept from the folder shown, "D:\Music\", is the entry "D:\Music".
+        // The word in the row (AF-3.9): a bookmark an older version kept from the folder shown, "D:\Music\", is the entry "D:\Music".
         var settings = new FileSettings { Favorites = [@"D:\Music\", @"C:\Docs\notes.txt", @"E:\"] };
         Assert.True(settings.IsFavorite(@"d:\music"));
         Assert.True(settings.IsFavorite(@"C:\DOCS\NOTES.TXT"));
@@ -121,32 +146,37 @@ public sealed class FileSettingsTests
         Assert.Equal([@"C:\Docs\notes.txt", @"E:\"], settings.Favorites);
     }
 
+    /// <summary>
+    /// The stored name of the time they were favorites (AF-8.1; renamed bookmarks on 2026-12-20): a file's "favorites"
+    /// member is read as the bookmarks, folders of an older version and files alike, nothing converted.
+    /// </summary>
     [Fact]
-    public void An_older_file_of_folder_favorites_is_read_as_it_is()
+    public void An_older_file_of_favorites_is_read_as_the_bookmarks()
     {
-        // AF-8.1: the favorites of an older version are all folders; nothing is converted, and a file may stand beside them.
         using var temp = new TempFolder("axfile-settings");
         var path = temp.File("axFile.json", """{"favorites": ["C:\\Music", "D:\\", "C:\\Work\\sam\\notes.txt"]}""");
         var settings = FileSettings.Load(path, out var error);
         Assert.Null(error);
         Assert.Equal([@"C:\Music", @"D:\", @"C:\Work\sam\notes.txt"], settings.Favorites);
-        Assert.Equal(["Music", "D:\\", "notes.txt"], settings.Favorites.Select(FileSettings.FavoriteLine));
+        Assert.Equal(["Music", "D:\\", "notes.txt"], settings.Favorites.Select(FileSettings.BookmarkLine));
+        Assert.Equal([@"D:\", @"C:\Music", @"C:\Work\sam\notes.txt"], FileSettings.BookmarksByName(settings.Favorites, ""));
     }
 
     [Fact]
-    public void Enter_on_a_favorite_shows_a_file_in_its_folder_and_a_folder_itself()
+    public void Enter_on_a_bookmark_shows_a_file_in_its_folder_and_a_folder_itself()
     {
-        // AF-9.1: a favorite is a place; whether it is a file the window asks on a task, this decides where it goes.
+        // AF-9.1: a bookmark is a place; whether it is a file the window asks on a task, this decides where it goes.
         Assert.Equal((@"C:\Docs", "notes.txt"), FileSettings.FavoritePlace(@"C:\Docs\notes.txt", isFile: true));
         Assert.Equal((@"C:\Docs\notes", (string?)null), FileSettings.FavoritePlace(@"C:\Docs\notes", isFile: false));
-        // A favorite that is gone is shown as a folder: the "Folder not found" notice and its nearest parent (AF-3.5).
+        // A bookmark that is gone is shown as a folder: the "Folder not found" notice and its nearest parent (AF-3.5).
         Assert.Equal((@"C:\Gone\notes.txt", (string?)null), FileSettings.FavoritePlace(@"C:\Gone\notes.txt", isFile: false));
         // A drive's root is a folder.
         Assert.Equal((@"D:\", (string?)null), FileSettings.FavoritePlace(@"D:\", isFile: false));
     }
 
+    /// <summary>The bookmarks are written under the member's former name, "favorites", in the order added, which nothing shows.</summary>
     [Fact]
-    public void The_favorites_are_kept_in_their_order_through_a_change()
+    public void The_bookmarks_are_kept_under_their_former_name_in_their_order_through_a_change()
     {
         using var temp = new TempFolder("axfile-settings");
         var path = Path.Combine(temp.Path, "axFile.json");
@@ -156,7 +186,9 @@ public sealed class FileSettingsTests
         settings.ToggleFavorite("C:\\c");
         settings.RemoveFavorite("C:\\a");
         Assert.True(settings.Change(path, changed => ((FileSettings)changed).Favorites = [.. settings.Favorites]));
-        Assert.Contains("\"favorites\"", File.ReadAllText(path));
+        var text = File.ReadAllText(path);
+        Assert.Contains("\"favorites\"", text);
+        Assert.DoesNotContain("bookmark", text, StringComparison.OrdinalIgnoreCase);
         var loaded = FileSettings.Load(path, out var error);
         Assert.Null(error);
         Assert.Equal(["C:\\b", "C:\\c"], loaded.Favorites);

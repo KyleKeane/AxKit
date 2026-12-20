@@ -126,13 +126,13 @@ public sealed partial class FileForm
     /// list stays. With <paramref name="remember"/> the folder joins the recent list (AF-3.3). Another folder than the
     /// one shown is announced with its count and the entry landed on, "docs, 5 items, plan.md" (AF-3.1), unless
     /// <paramref name="announce"/> is off: the start, which NVDA reads itself, an undo, which says what it undid, and
-    /// Recent operations and the Favorites list's Enter, which move the focus first. A change the folder's watch holds
+    /// Recent operations, the address field's Enter and a bookmark's, which move the focus first. A change the folder's watch holds
     /// back meanwhile (AF-3.4) is read once this read has ended (<see cref="PostWatchFreed"/>, posted, so that it comes
     /// after the list is filled).
     /// </summary>
     private async Task<bool> ShowFolderAsync(string folder, string? select, bool remember, bool announce = true, bool landed = false)
     {
-        // Every folder shown, however it was reached (Enter, Right, Go to folder, Open recent folder, the Favorites, Up),
+        // Every folder shown, however it was reached (Enter, Right, the address field, Open recent folder, the bookmarks, Up),
         // is judged first in a run through axKit Tools: a place no tool reaches is refused, the door says why, and the
         // folder shown stays (docs/axKit/mcp.md MC-7.0).
         if (!FolderListing.IsThisPC(folder) && ToolDoor.PathCheck(folder) is not null)
@@ -195,7 +195,7 @@ public sealed partial class FileForm
         WatchFolder(folder);
         Rearrange(select);
         UpdateStatusBar();
-        // AF-3.9: a folder shown anew (or a place chosen, <paramref name="landed"/>) whose landing row is a favorite plays
+        // AF-3.9: a folder shown anew (or a place chosen, <paramref name="landed"/>) whose landing row is a bookmark plays
         // the bell, before the words; a read of the same folder (F5, the watch, an operation's end) never does. A row
         // landed on that is selected plays the selection's click there first (AX-8.16), as an arrow onto it does; only
         // a place chosen in the same folder can land so, since another folder starts with nothing selected.
@@ -442,7 +442,7 @@ public sealed partial class FileForm
         }
     }
 
-    // The favorites (AF-3.9) and their list (AF-9.1) are FileForm.Favorites.cs.
+    // The bookmarks (AF-3.9) and their list (AF-9.1) are FileForm.Bookmarks.cs.
 
     /// <summary>The folder above a folder that is gone, the first one that exists; null when none is.</summary>
     private static string? NearestExisting(string folder)

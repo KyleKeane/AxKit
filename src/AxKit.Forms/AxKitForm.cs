@@ -80,7 +80,7 @@ public abstract partial class AxKitForm : Form
         // defaults (docs/axKit/theme.md TH-3).
         LoadTheme();
         SystemColorsChanged += (_, _) => PaintTheme(this);
-        _paletteSpeak.Tick += (_, _) => SayFirstPaletteMatch();
+        _matchesSpeak.Tick += (_, _) => SayFirstMatch();
         // Both reach GitHub: act for axKit Tools (docs/axKit/app-kit.md AK-2.5).
         CommandPalette.Marked(_checkItem, CommandMark.Act).Click += (_, _) => CheckForUpdates(manual: true);
         CommandPalette.Marked(_updateItem, CommandMark.Act).Click += (_, _) => OfferKnownUpdate();

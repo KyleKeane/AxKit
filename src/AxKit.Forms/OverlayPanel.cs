@@ -590,8 +590,8 @@ public sealed class OverlayPanel : Panel
         _input.Select(text.Length, 0);
     }
 
-    /// <summary>The list under the field (OverlayInput.ListName) filled anew, named "Commands, 3", the first line selected.</summary>
-    public void SetMatches(IReadOnlyList<string> lines, string name) => _matches.Fill(lines, name, 0);
+    /// <summary>The list under the field (OverlayInput.ListName) filled anew, named "Commands, 3", the line at <paramref name="select"/> selected (the first by default; the last when it is past the end).</summary>
+    public void SetMatches(IReadOnlyList<string> lines, string name, int select = 0) => _matches.Fill(lines, name, select);
 
     /// <summary>The selected line of the list under the field.</summary>
     public int MatchIndex => _matches.SelectedIndex;
@@ -1241,6 +1241,15 @@ public sealed class OverlayPanel : Panel
             }
         }
     }
+
+    /// <summary>
+    /// Whether <paramref name="field"/> is the notice's field and its <see cref="OverlayInput.KeyHook"/> took
+    /// <paramref name="key"/>: for the one bundle key a list may take (<see cref="BundleKeys.OwnInLists"/>, the mode key),
+    /// which the window base handles before the field's own key event, so that a field with a list of matches under it
+    /// gives the key to the list's row as the list itself would (axFile's bookmarks: Ctrl+Space removes the one in hand).
+    /// </summary>
+    internal bool FieldTakes(Control? field, Keys key) =>
+        field == _input && BundleKeys.OwnInLists.Contains(key) && _inputSpec?.KeyHook is { } hook && hook(key);
 
     /// <summary>A key in the field that the window asked for (<see cref="OverlayInput.KeyHook"/>), such as axFile's path completion.</summary>
     private void OnInputKeyDown(object? sender, KeyEventArgs e)

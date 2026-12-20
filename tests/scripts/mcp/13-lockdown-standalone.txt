@@ -6,6 +6,7 @@
 file data.json {"name": "axKit", "items": [1, 2]}
 file page.txt A page to view.
 mkdir lists\Tasks
+file lists\Tasks\today.txt Today's tasks.
 start json {temp}\data.json
 expect focus data.json
 
@@ -100,6 +101,48 @@ wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Go to folder","text":"\\\\192.0.2.1\\share"}
 expect mcp error: Not done: axKit Tools never reach \\192.0.2.1\share: it is a network path, which axKit Tools never open; open it yourself
 refuse state "notice":"Go to folder
+expect focus Tasks
+
+# Check: Go to folder with no text puts the focus in the address field, and a later command's text never reaches it
+# The second reading of 2026-12-20 (MC-7.0, MC-7.9): only a command that takes a path has its text typed into the
+# address field, and Go to folder's mark of its own click lasts that one run. Asked first and answered Yes, Go to folder
+# with no text leaves the focus in the field; Refresh, which runs unasked, then given a path as its text, uses none of
+# it: the folder shown stays, and the reply says the text was not asked for.
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Go to folder"}
+expect mcp The window asks the user whether to run Go to folder
+wait 1500
+keys down
+expect focus 2. Yes, run it
+wait 1100
+keys enter
+expect said ran Go to folder
+expect focus "name":"Address: type a folder and press Enter"
+expect focus \\lists"
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Refresh","text":"Tasks"}
+expect mcp The command asked for no text, so the text was not used.
+expect focus "name":"Address: type a folder and press Enter"
+expect focus \\lists"
+refuse focus today.txt
+keys escape
+expect focus Tasks
+
+# Check: Go to folder with a path asks about that path, and Yes shows the folder
+# The path that works: a name is made the full path in the folder shown (MC-7.0), named in the question, and Yes types
+# it into the address field and goes there as Enter does, the focus in the folder list.
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Go to folder","text":"Tasks"}
+expect mcp The window asks the user whether to run Go to folder
+expect focus \\lists\\Tasks
+wait 1500
+keys down
+expect focus 2. Yes, run it
+wait 1100
+keys enter
+expect said ran Go to folder
+expect focus today.txt
+keys left
 expect focus Tasks
 
 # Check: axTask is opened on a folder only after the user's yes

@@ -32,9 +32,9 @@ public static class CustomSounds
         ("unassigned", "the key has no command here"),
         ("recall", "a command recalled into a field"),
         ("heading", "the caret reached a heading"),
-        ("favorite", "the selection came onto a favorite in axFile"),
-        ("favorite-added", "a favorite was added in axFile"),
-        ("favorite-removed", "a favorite was taken out in axFile"),
+        ("bookmark", "the selection came onto a bookmark in axFile"),
+        ("bookmark-added", "a bookmark was added in axFile"),
+        ("bookmark-removed", "a bookmark was taken out in axFile"),
         ("selected", "a row of a list was selected"),
         ("deselected", "a row of a list was deselected"),
         ("on-selected", "the selection came onto a row that is selected"),
@@ -65,6 +65,18 @@ public static class CustomSounds
         _ => "item window",
     };
 
+    /// <summary>
+    /// A sound's name before it was renamed, still taken where no file has the new name, so that a file the user put
+    /// there keeps playing: axFile's favorites became its bookmarks on 2026-12-20 (the maintainer: "you can rename
+    /// favorites to bookmarks"), and favorite.wav, favorite-added.wav and favorite-removed.wav are read for the three.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, string> FormerNames = new Dictionary<string, string>
+    {
+        ["bookmark"] = "favorite",
+        ["bookmark-added"] = "favorite-added",
+        ["bookmark-removed"] = "favorite-removed",
+    };
+
     /// <summary>The longest file taken: a sound, not a recording; the working music loops a file this long at most.</summary>
     public const int MaxSeconds = 60;
 
@@ -86,13 +98,20 @@ public static class CustomSounds
     /// <summary>
     /// The sound <paramref name="name"/> as the user's file in <paramref name="folder"/> gives it, made into the bundle's
     /// shape, or <paramref name="made"/> when there is no such file or it is not taken (said through
-    /// <paramref name="problem"/>, for the log).
+    /// <paramref name="problem"/>, for the log). Where no file has the name, a file with its former name
+    /// (<see cref="FormerNames"/>) is taken in its place.
     /// </summary>
     public static byte[] Or(string folder, string name, byte[] made, Action<string> problem)
     {
         var path = Path.Combine(folder, name + ".wav");
         try
         {
+            if (!File.Exists(path) && FormerNames.TryGetValue(name, out var former))
+            {
+                name = former;
+                path = Path.Combine(folder, former + ".wav");
+            }
+
             if (!File.Exists(path))
             {
                 return made;

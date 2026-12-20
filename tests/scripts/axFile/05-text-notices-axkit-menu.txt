@@ -31,15 +31,21 @@ expect focus "value":"docs, folder"
 # Manual (5.3): Recently closed, Open windows and Open windows by type are filled as the menu opens (not in the palette).
 # Manual (5.4): Copy diagnostics writes the clipboard.
 
-# Check: Escape from the palette returns to the Favorites list
-# From the Favorites list, F1, Escape: back on the same line of the Favorites list.
+# Check: Escape from the palette returns to the address field with what was typed in it
+# From the address field, a path typed and not gone to, F1, Escape: back in the field, the typing kept (AF-3.3); Escape
+# there puts the folder's path back and returns to the list.
 keys tab
-expect focus "name":"Favorites"
+expect focus "name":"Address: type a folder and press Enter"
+type C:\typed-before-the-palette
 do Command palette
 expect focus "role":"Text"
 keys escape
-expect focus "name":"Favorites"
-expect focus "value":"No favorites yet"
+expect focus "name":"Address: type a folder and press Enter"
+expect focus typed-before-the-palette"
+keys escape
+expect focus "value":"docs, folder"
+keys tab
+expect focus \\pal"
 keys escape
 expect focus "value":"docs, folder"
 
@@ -47,7 +53,7 @@ expect focus "value":"docs, folder"
 # 5.5 Close the window and start axFile without a folder: it opens on the same folder, the last one.
 close
 start file
-expect state , axFile, 
+expect state , axFile,
 expect state \pal","notice"
 # A modifier key sent while the window still settles can lose its modifier (the channel); let it settle.
 wait 500

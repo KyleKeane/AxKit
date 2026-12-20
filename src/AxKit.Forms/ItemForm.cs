@@ -84,9 +84,9 @@ public abstract partial class ItemForm : AxKitForm
             }
         };
         // AX-8.16: the user's key came onto a row that is selected: one small click before NVDA reads the row, as the
-        // favorite's bell plays on a favorite's row. Never for a fill, never for the row the key leaves the selection
+        // bookmark's bell plays on a bookmark's row. Never for a fill, never for the row the key leaves the selection
         // on (Space's own clicks are heard there), never for the move of a Shift key, whose range is heard once. Raised
-        // before any handler an app adds, so that on a row that is a favorite too the click comes before the bell.
+        // before any handler an app adds, so that on a row that is a bookmark too the click comes before the bell.
         Navigator.UserMovedSelection += (_, _) =>
         {
             if (CameOntoRow && !Selection.Moving && SelectedRow() is { } row && Selection.Contains(row.Key))
@@ -130,7 +130,7 @@ public abstract partial class ItemForm : AxKitForm
     /// Whether the newest change of the navigator's selection came onto another row: false when a row written again in
     /// place was selected again (Space marks it, the list selecting it anew), which is no move. What a sound of arriving
     /// asks from the navigator's <see cref="AxKitList.UserMovedSelection"/> (the click on a selected row, AX-8.16;
-    /// axFile's bell on a favorite's row, AF-3.9).
+    /// axFile's bell on a bookmark's row, AF-3.9).
     /// </summary>
     protected bool CameOntoRow { get; private set; }
 
@@ -254,12 +254,6 @@ public abstract partial class ItemForm : AxKitForm
             return null;
         }
 
-        if (_detailLast && Pane == SecondPane.Log)
-        {
-            // The log pane was the last of the two to have the focus: the menu of its line, which the app gives.
-            return LogLineMenu;
-        }
-
         if (_detailLast && _shown.Document is not null)
         {
             return _fieldMenu;
@@ -287,7 +281,7 @@ public abstract partial class ItemForm : AxKitForm
     /// Context's first line while rows are selected (AX-8.16, AX-9.11; the maintainer's word of 2026-12-19), "3
     /// selected entries": Context then acts on the selected rows, as the keys do, and a command for one row alone is
     /// unavailable (<see cref="CommandPalette.ForOneRow"/>). Null with nothing selected, and where Context holds no
-    /// row's menu (a field, a log line).
+    /// row's menu (a field).
     /// </summary>
     private string? SelectedRowsLine()
     {
@@ -297,7 +291,7 @@ public abstract partial class ItemForm : AxKitForm
         }
 
         var menu = ContextNow();
-        var rowsMenu = menu is not null && menu != _fieldMenu && menu != LogLineMenu;
+        var rowsMenu = menu is not null && menu != _fieldMenu;
         return rowsMenu ? MenuText.Selected(Selection.Count, RowNoun) : null;
     }
 
@@ -514,11 +508,19 @@ public abstract partial class ItemForm : AxKitForm
 
     // ---- what the window base asks for ----
 
-    protected override void HideForNotice() => _split.Visible = false;
+    protected override void HideForNotice()
+    {
+        _split.Visible = false;
+        AddressField.Visible = false;
+    }
 
-    protected override void ShowAfterNotice() => _split.Visible = true;
+    protected override void ShowAfterNotice()
+    {
+        _split.Visible = true;
+        AddressField.Visible = true;
+    }
 
-    protected override Control FocusTarget => DetailPane.Focused ? DetailPane : TextPane.Focused ? TextPane : Navigator;
+    protected override Control FocusTarget => DetailPane.Focused ? DetailPane : TextPane.Focused ? TextPane : AddressField.Focused ? AddressField : Navigator;
 
     /// <summary>
     /// What an act command run through axKit Tools would act on (docs/axKit/mcp.md MC-7.3): the navigator's selected row by its name,
@@ -555,6 +557,7 @@ public abstract partial class ItemForm : AxKitForm
         Navigator.Font = font;
         DetailPane.Font = font;
         TextPane.Font = font;
+        AddressField.Font = font;
     }
 
     /// <summary>Ctrl+S: every change is written at once.</summary>
@@ -570,10 +573,6 @@ public abstract partial class ItemForm : AxKitForm
             case SecondPane.Text:
                 // The text under the navigator, which has two fifths of the height.
                 _split.SplitterDistance = Math.Max(_split.Panel1MinSize, _split.Height * 2 / 5);
-                break;
-            case SecondPane.Log:
-                // The app's list on the left of the navigator, with three tenths of the width (axFile's Favorites list, AF-9.1).
-                _split.SplitterDistance = Math.Max(_split.Panel1MinSize, _split.Width * 3 / 10);
                 break;
             default:
                 // The navigator alone (framework FW-4.7): the second panel is not there to see or to tab to.
@@ -613,32 +612,75 @@ public abstract partial class ItemForm : AxKitForm
             _split.Panel2.Controls.Add(TextPane);
             _split.Orientation = Orientation.Horizontal;
         }
-        else if (Pane == SecondPane.Log)
+        // The field above the list (AddressName), docked under the menu bar: it comes after the split among the
+        // controls, which dock from the last to the first.
+        Control[] address = [];
+        if (AddressName is { } name)
         {
-            // The second pane as a log, the detail pane's list filled by the app, on the left of the navigator
-            // (the upright split's first panel). Its type-ahead goes over its own lines, there being no fields.
-            _split.Panel1.Controls.Clear();
-            _split.Panel2.Controls.Clear();
-            _split.Panel1.Controls.Add(DetailPane);
-            _split.Panel2.Controls.Add(Navigator);
-            DetailPane.Names = null;
+            if (Pane != SecondPane.None)
+            {
+                throw new InvalidOperationException("A navigator with a field above its list has no second pane: Tab goes between the two.");
+            }
+
+            AddressField.AccessibleName = name;
+            address = [AddressField];
         }
 
-        PlaceControls(menu, [_split, .. between, _status]);
+        PlaceControls(menu, [_split, .. address, .. between, _status]);
         AddSharedKeys();
     }
 
     // ---- keys (IA-3): one command list (docs/axKit/app-kit.md AK-2), the app's own first, then ItemKeys here ----
 
     /// <summary>
-    /// The rename box has its own keys (AX-8.7): Enter, Escape, Ctrl+Z on the typing. While it is open no command
-    /// runs: a command that acts anywhere in the window has this as its <see cref="Command.When"/>, and one of a
-    /// pane needs the pane focused, which it is not while the box has the focus.
+    /// The rename box has its own keys (AX-8.7): Enter, Escape, Ctrl+Z on the typing; and so has the field above the
+    /// list (<see cref="AddressName"/>), whose text is typed and undone there. While either has the focus no command
+    /// runs that acts anywhere in the window and has this as its <see cref="Command.When"/>, and one of a pane needs
+    /// the pane focused, which it is not then.
     /// </summary>
-    protected bool NotRenaming() => !Navigator.Renaming && !DetailPane.Renaming;
+    protected bool NotRenaming() => !Navigator.Renaming && !DetailPane.Renaming && !AddressField.Focused;
 
     /// <summary>Where a navigator command's key acts.</summary>
     protected bool InNavigator() => Navigator.Focused;
+
+    // ---- a field above the list (framework FW-4.7; axFile's address, docs/axFile/SPEC.md AF-9.1) ----
+
+    /// <summary>
+    /// The name of a field above the list, which is then the window's other stop for Tab beside the list (axFile's
+    /// address): its instruction, as NVDA reads it when the focus lands in it. Null, the default, for none. A window
+    /// with the field has no second pane (<see cref="SecondPane.None"/>): Tab, Shift+Tab and the bundle's focus keys go
+    /// between the list and the field, the field taking the focus with its whole text selected. What Enter, Escape and
+    /// the field's other keys do is the app's, its commands registered with <see cref="InAddress"/> before the shared
+    /// keys; while the field has the focus no command of the list runs (<see cref="InNavigator"/> is false, and so is
+    /// <see cref="NotRenaming"/>).
+    /// </summary>
+    protected virtual string? AddressName => null;
+
+    /// <summary>The field above the list (<see cref="AddressName"/>): the bundle's field of one line, whose entry sound is the field's own, placed by <see cref="PlaceWith"/> in such a window alone.</summary>
+    protected AxKitTextBox AddressField { get; } = new() { Dock = DockStyle.Top, TabIndex = 0, HideSelection = false };
+
+    /// <summary>Where the address field's keys act.</summary>
+    protected bool InAddress() => AddressField.Focused;
+
+    /// <summary>The focus in the address field with its whole text selected (Tab from the list, and an app's own key for it: axFile's Alt+D and F12).</summary>
+    protected void FocusAddress()
+    {
+        AddressField.SelectAll();
+        AddressField.Focus();
+    }
+
+    /// <summary>The bundle's focus keys in a window with the address field: from the list to the field, from the field to the list.</summary>
+    private void SwitchAddress()
+    {
+        if (Navigator.Focused)
+        {
+            FocusAddress();
+        }
+        else
+        {
+            Navigator.Select();
+        }
+    }
 
     /// <summary>Where a field command's key acts.</summary>
     protected bool InDetail() => DetailPane.Focused;
@@ -685,14 +727,14 @@ public abstract partial class ItemForm : AxKitForm
         // The bundle's focus keys switch the panes from either one, as in every other window (AX-8.2); Tab and
         // Shift+Tab stay each pane's own below.
         // In a navigator without a second pane (HasDetailPane, framework FW-4.7) they come back to the list, the one
-        // control.
+        // control, or go between the list and the field above it where the window has one (AddressName).
         foreach (var key in new[] { BundleKeys.NextControl, BundleKeys.PreviousControl, BundleKeys.NextControlAlso })
         {
             Shared(Pane switch
             {
                 SecondPane.Fields => new Command("Switch between the navigator and the detail pane", key, () => (Navigator.Focused ? (Control)DetailPane : Navigator).Select()) { When = NotRenaming, Mark = CommandMark.Open },
                 SecondPane.Text => new Command("Switch between the list and the text", key, () => (Navigator.Focused ? (Control)TextPane : Navigator).Select()) { When = NotRenaming, Mark = CommandMark.Open },
-                SecondPane.Log => new Command($"Switch between the list and the {LogName}", key, () => (Navigator.Focused ? (Control)DetailPane : Navigator).Select()) { When = NotRenaming, Mark = CommandMark.Open },
+                _ when AddressName is not null => new Command("Switch between the list and the address field", key, SwitchAddress) { When = () => InNavigator() || InAddress(), Mark = CommandMark.Open },
                 _ => new Command("Back to the list", key, () => Navigator.Select()) { When = NotRenaming, Mark = CommandMark.Open },
             });
         }
@@ -721,17 +763,15 @@ public abstract partial class ItemForm : AxKitForm
             Shared(new Command("To the list", ItemKeys.OtherPaneBack, () => Navigator.Select()) { When = InText, Mark = CommandMark.Open });
             Shared(new Command("To the list", ItemKeys.Back, () => Navigator.Select()) { When = InText, Mark = CommandMark.Open });
         }
-        else if (Pane == SecondPane.Log)
+        else if (AddressName is not null)
         {
-            // The log pane's keys: Tab and Shift+Tab go to it and back, and Escape comes back from it. What Enter and
-            // the other keys do on a line of the log is the app's, registered before these with InDetail.
-            Shared(new Command("To the " + LogName, ItemKeys.OtherPane, () => DetailPane.Select()) { When = InNavigator, Mark = CommandMark.Open });
-            Shared(new Command("To the " + LogName, ItemKeys.OtherPaneBack, () => DetailPane.Select()) { When = InNavigator, Mark = CommandMark.Open });
-            Shared(new Command("To the list", ItemKeys.OtherPane, () => Navigator.Select()) { When = InDetail, Mark = CommandMark.Open });
-            Shared(new Command("To the list", ItemKeys.OtherPaneBack, () => Navigator.Select()) { When = InDetail, Mark = CommandMark.Open });
-            Shared(new Command("To the list", ItemKeys.Back, () => Navigator.Select()) { When = InDetail, Mark = CommandMark.Open });
-            Shared(new Command("The line's menu", ItemKeys.ItemMenu, OpenPaneMenu) { When = InDetail, Mark = CommandMark.Open });
-            Shared(new Command("The line's menu", ItemKeys.ItemMenuAlso, OpenPaneMenu) { When = InDetail, Mark = CommandMark.Open });
+            // The field above the list: Tab and Shift+Tab go to it and back, the field taking the focus with its text
+            // selected. What Enter, Escape and the field's other keys do is the app's, registered before these with
+            // InAddress.
+            Shared(new Command("To the address field", ItemKeys.OtherPane, FocusAddress) { When = InNavigator, Mark = CommandMark.Open });
+            Shared(new Command("To the address field", ItemKeys.OtherPaneBack, FocusAddress) { When = InNavigator, Mark = CommandMark.Open });
+            Shared(new Command("To the list", ItemKeys.OtherPane, () => Navigator.Select()) { When = InAddress, Mark = CommandMark.Open });
+            Shared(new Command("To the list", ItemKeys.OtherPaneBack, () => Navigator.Select()) { When = InAddress, Mark = CommandMark.Open });
         }
 
         // AX-8.16: Space selects, in an app whose navigator has a selection; the edge sound in one that has none.
@@ -825,16 +865,7 @@ public abstract partial class ItemForm : AxKitForm
         /// <summary>A text to read, shown on the app's word (<see cref="TextPane"/>, <see cref="ShowText"/>): a diff, a commit. No app of the bundle uses it now.</summary>
         Text,
 
-        /// <summary>
-        /// A list of lines the app keeps, under the navigator (axFile's Favorites list): the pane is
-        /// <see cref="DetailPane"/>, a list the app fills itself and names; the pane keys go to it and back and
-        /// Escape comes back; what a key does on a line is the app's command, registered with
-        /// <see cref="InDetail"/> before the shared keys; Context holds <see cref="LogLineMenu"/> while the log was
-        /// the last of the two to have the focus. No command of the fields is made.
-        /// </summary>
-        Log,
-
-        /// <summary>None: the navigator fills the window (axMedia's queue, axProcess).</summary>
+        /// <summary>None: the navigator fills the window (axMedia's queue, axProcess), with a field above it where the app names one (<see cref="AddressName"/>, axFile).</summary>
         None,
     }
 
@@ -848,13 +879,13 @@ public abstract partial class ItemForm : AxKitForm
 
     /// <summary>
     /// The type's places (<see cref="ItemPlaces"/>, docs/axKit/workflow-graph.md WG-1.1): the list, and the second pane
-    /// as the place of its kind; a window of no second pane has the list alone.
+    /// as the place of its kind; a window of no second pane has the list alone, or the list and the field above it.
     /// </summary>
     protected internal override IReadOnlyList<(Place Place, Control Control)> Places => Pane switch
     {
         SecondPane.Fields => [(ItemPlaces.List, Navigator), (ItemPlaces.Fields, DetailPane)],
         SecondPane.Text => [(ItemPlaces.List, Navigator), (ItemPlaces.Details, TextPane)],
-        SecondPane.Log => [(ItemPlaces.List, Navigator), (ItemPlaces.Log, DetailPane)],
+        _ when AddressName is not null => [(ItemPlaces.List, Navigator), (ItemPlaces.Address, AddressField)],
         _ => [(ItemPlaces.List, Navigator)],
     };
 
@@ -919,12 +950,6 @@ public abstract partial class ItemForm : AxKitForm
     /// none. It comes after the <see cref="EmptyLine"/> too.
     /// </summary>
     protected virtual string? AfterRowsLine => null;
-
-    /// <summary>The menu of the log pane's line (<see cref="SecondPane.Log"/>), which Context holds while the log was the last of the two panes to have the focus; null for none.</summary>
-    protected virtual ToolStripMenuItem? LogLineMenu => null;
-
-    /// <summary>The app's words for its log pane (<see cref="SecondPane.Log"/>), in the names of the commands that go to it ("To the Favorites list"): "log" by default.</summary>
-    protected virtual string LogName => "log";
 
     /// <summary>
     /// What the status bar's first part says in place of the level's name, when there is something of the moment

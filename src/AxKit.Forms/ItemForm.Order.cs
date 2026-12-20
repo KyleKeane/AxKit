@@ -9,7 +9,7 @@ namespace AxKit.Forms;
 /// the top or the bottom of its section, Alt+Shift with them its section; Ctrl+Page Up and Ctrl+Page Down go to the
 /// first and the last item of the section. The keys are the window's in its navigator and its second pane, and one
 /// capability says where they move anything: an app whose order is the user's own says so (<see cref="OrderRefused"/>
-/// gives null) and writes the new order (<see cref="WriteOrder"/>: axTask's items, axFile's Favorites); everywhere else
+/// gives null) and writes the new order (<see cref="WriteOrder"/>: axTask's items, axMedia's queue); everywhere else
 /// the key says why, "This list is sorted by name; its order cannot be changed", and nothing moves. The rules are
 /// <see cref="ListMove"/>; the app gets the shown rows' new order and selects the moved row, says the words once, and
 /// keeps the step for Ctrl+Z where it has an undo.
@@ -41,10 +41,10 @@ public abstract partial class ItemForm
         SortChoice > 0 || OrdersRowsItself ? $"This list is sorted by {SortNames[SortChoice]}; its order cannot be changed" : null;
 
     /// <summary>The list the keys act in: the second pane while it has the focus, the navigator otherwise.</summary>
-    private AxKitList ListInHand => Pane is SecondPane.Fields or SecondPane.Log && DetailPane.Focused ? DetailPane : Navigator;
+    private AxKitList ListInHand => Pane == SecondPane.Fields && DetailPane.Focused ? DetailPane : Navigator;
 
     /// <summary>Where the moves' keys act: in the navigator, or in a second pane that is a list.</summary>
-    private bool InAList() => Navigator.Focused || (Pane is SecondPane.Fields or SecondPane.Log && DetailPane.Focused);
+    private bool InAList() => Navigator.Focused || (Pane == SecondPane.Fields && DetailPane.Focused);
 
     /// <summary>The keys of the moves and the section's edges on the window's command list, from <see cref="AddSharedKeys"/>.</summary>
     private void AddMoveKeys(Action<Command> shared)

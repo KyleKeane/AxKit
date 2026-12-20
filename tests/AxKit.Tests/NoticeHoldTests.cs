@@ -555,7 +555,7 @@ public sealed partial class NoticeHoldTests : IDisposable
         [Path.Combine("src", "AxChatLocal", "ChatForm.Server.cs")] = (1, "Session, Block the server's traffic: the firewall rule's text, Add the rule now first (held: it starts Windows PowerShell with administrator rights), Copy the command"),
         [Path.Combine("src", "AxCalc", "CalcForm.cs")] = (3, "Variables as text; Clear the history? and Clear the variables? (held)"),
         [Path.Combine("src", "AxClip", "ClipForm.cs")] = (2, "Read in full; Clear the clipboard history? (held)"),
-        [Path.Combine("src", "AxFile", "FileForm.Completion.cs")] = (1, "Go to folder: its field"),
+        [Path.Combine("src", "AxFile", "FileForm.Bookmarks.cs")] = (1, "Ctrl+B, the bookmarks: its field, typed into at once, as the command palette's"),
         [Path.Combine("src", "AxFile", "FileForm.Operations.cs")] = (3, "New folder's field, Move to folder's field; Undo's question before what the operation made is deleted (Cancel the default where it goes to the Recycle Bin, held where Delete is)"),
         [Path.Combine("src", "AxMCP", "MCPForm.cs")] = (4, "Add server's form, a resource template's address; Remove one server? and Remove several servers? (held)"),
         [Path.Combine("src", "AxPass", "PassForm.Commands.cs")] = (6, "Delete's four questions (Cancel the default), New entry's and New group's fields"),

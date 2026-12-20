@@ -35,7 +35,7 @@
       "pattern": "Space and Ctrl+Space",
       "match": "^(ctrl\\+)?space$",
       "does": "select, or toggle",
-      "learn": "Space selects the thing you are on in a list of things you can act on several of at once, and deselects it again (the maintainer's rule of 2026-11-22, SPEC AX-8.16: axFile, axTask and axMedia so far). On a check box it checks and unchecks. Selecting plays two clicks rising, deselecting two falling, and arriving on a selected row one click, the same in every such list. Ctrl+Space switches between navigating and editing in a text or a form; a list has no mode, so a window may give Ctrl+Space a toggle of the row's own beside Space's selection (SPEC AX-8.4a, the maintainer's word of 2026-12-19): in axFile's two lists it adds or removes a favorite.",
+      "learn": "Space selects the thing you are on in a list of things you can act on several of at once, and deselects it again (the maintainer's rule of 2026-11-22, SPEC AX-8.16: axFile, axTask and axMedia so far). On a check box it checks and unchecks. Selecting plays two clicks rising, deselecting two falling, and arriving on a selected row one click, the same in every such list. Ctrl+Space switches between navigating and editing in a text or a form; a list has no mode, so a window may give Ctrl+Space a toggle of the row's own beside Space's selection (SPEC AX-8.4a, the maintainer's word of 2026-12-19): in axFile's folder list it adds or removes a bookmark, and in its list of bookmarks it removes one.",
       "windows": [],
       "misfits": []
     },
@@ -148,7 +148,7 @@
         { "chord": "f6", "apps": ["axDown", "axJSON"], "does": "Between the text and the field under it", "kind": "move between panes; Windows' own key for the next pane" },
         { "chord": "f6", "apps": ["axCalc", "axChatCloud", "axTerminal"], "does": "Switch between the view and the field", "kind": "move between panes; Windows' own key for the next pane" },
         { "chord": "f6", "apps": ["axMedia", "axProcess"], "does": "Back to the list", "kind": "move between panes; Windows' own key for the next pane" },
-        { "chord": "f6", "apps": ["axFile"], "does": "Switch between the list and the Favorites list", "kind": "move between panes; Windows' own key for the next pane" }
+        { "chord": "f6", "apps": ["axFile"], "does": "Switch between the list and the address field", "kind": "move between panes; Windows' own key for the next pane" }
       ]
     },
     {

@@ -273,7 +273,7 @@ Starts with: Open axFile with the folder p.
 
 1. Press F12 (Go to folder; Navigation menu).
 2. Type "p\in".
-3. Press Alt+Down (Move the item down).
+3. Press Alt+Down.
     You hear: inner-folder, folder, 1 of 1.
 
 ## Hear axStart come up after it started with Windows, with NVDA

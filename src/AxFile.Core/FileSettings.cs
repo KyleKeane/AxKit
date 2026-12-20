@@ -5,7 +5,7 @@ namespace AxFile.Core;
 /// <summary>
 /// Everything axFile remembers between runs (SPEC.md AF-8.1), in <c>%APPDATA%\AxKit\axFile.json</c> through the bundle's
 /// <see cref="SettingsFile"/>: the font, the update check and the window's place from <see cref="WindowSettings"/>,
-/// plus the last folder, the recent folders, the favorites, whether hidden entries show, the sort order and the user's
+/// plus the last folder, the recent folders, the bookmarks, whether hidden entries show, the sort order and the user's
 /// own programs. A missing or unreadable file falls back to the defaults; the player's keys of an older file (speed,
 /// seekSeconds, sayEachFile) are axMedia's now and are ignored here.
 /// </summary>
@@ -15,7 +15,7 @@ public sealed class FileSettings : WindowSettings
     /// <summary>The folder the window showed last, for the start without a path.</summary>
     public string? LastFolder { get; set; }
 
-    /// <summary>The folders opened by command (the start, Open folder, Go to folder, a recent item, the close), newest first, for Folder → Open recent folder.</summary>
+    /// <summary>The folders opened by command (the start, Open folder, the address field, a bookmark, a recent item, the close), newest first, for Folder → Open recent folder.</summary>
     public List<string> RecentFolders { get; set; } = [];
 
     /// <summary>Hidden and system entries in the list (AF-2.2); off, as in File Explorer.</summary>
@@ -27,7 +27,13 @@ public sealed class FileSettings : WindowSettings
     /// <summary>The list's order (AF-3.8), kept for the next folder and the next window.</summary>
     public SortBy SortBy { get; set; } = SortBy.Name;
 
-    /// <summary>The folders and files the user pinned with Ctrl+Space (AF-3.9), in the order added, for the Favorites list and Navigation → Favorites; the entries of an older version are all folders, and stay as they are.</summary>
+    /// <summary>
+    /// The bookmarks: the folders and files the user pinned with Ctrl+Space (AF-3.9), in the order added, for Ctrl+B's
+    /// list and Navigation → Bookmarks, both by name (AF-9.1); the entries of an older version are all folders, and
+    /// stay as they are. The member keeps its name of the time they were favorites (renamed bookmarks on 2026-12-20,
+    /// the maintainer's word), "favorites" in the file, so that every file written before reads as it is and nothing
+    /// new is written for the rename; the order added is kept in the file and shown nowhere.
+    /// </summary>
     public List<string> Favorites { get; set; } = [];
 
     /// <summary>The user's own programs and scripts of Open with a custom program ▸ (AF-4.11), in the order added.</summary>
@@ -124,35 +130,55 @@ public sealed class FileSettings : WindowSettings
         return new FavoritesChange([.. favorites.Where(favorite => !removed.Contains(favorite))], Added: false, removed.Count, null);
     }
 
-    /// <summary>What a change of the favorites by Ctrl+Space says (AF-3.9): "Added to Favorites" and "Removed from Favorites" for one, "Added 3 to Favorites" and "Removed 3 from Favorites" for more.</summary>
-    public static string FavoritesSaid(bool added, int count) =>
+    /// <summary>What a change of the bookmarks says (AF-3.9): "Added to Bookmarks" and "Removed from Bookmarks" for one, "Added 3 to Bookmarks" and "Removed 3 from Bookmarks" for more.</summary>
+    public static string BookmarksSaid(bool added, int count) =>
         (added, count == 1) switch
         {
-            (true, true) => "Added to Favorites",
-            (true, false) => $"Added {count} to Favorites",
-            (false, true) => "Removed from Favorites",
-            (false, false) => $"Removed {count} from Favorites",
+            (true, true) => "Added to Bookmarks",
+            (true, false) => $"Added {count} to Bookmarks",
+            (false, true) => "Removed from Bookmarks",
+            (false, false) => $"Removed {count} from Bookmarks",
         };
 
-    /// <summary>Removes the folder or file from the favorites (Delete in the Favorites list, AF-9.1); false when it was not one.</summary>
+    /// <summary>Removes the folder or file from the bookmarks; false when it was not one.</summary>
     public bool RemoveFavorite(string path) =>
         Favorites.RemoveAll(f => SamePath(f, path)) > 0;
 
-    /// <summary>A favorite's line in the Favorites list (AF-9.1): its name alone, "Music", "notes.txt" (F8 says the full path); a drive's or a share's root by its path. Made from the path alone, never the disk.</summary>
-    public static string FavoriteLine(string path)
+    /// <summary>A bookmark's line in Ctrl+B's list and its name there (AF-9.1): its name alone, "Music", "notes.txt" (F8 says the full path); a drive's or a share's root by its path. Made from the path alone, never the disk.</summary>
+    public static string BookmarkLine(string path)
     {
         var name = PathName.Of(path);
         return name.Length == 0 ? path : name;
     }
 
     /// <summary>
-    /// Where Enter on a favorite goes (AF-9.1), once the window has asked on a task whether it is a file: a file is
-    /// shown in its folder, selected (a favorite is a place: nothing is opened); a folder, or a favorite that is
+    /// The bookmarks Ctrl+B lists (AF-9.1; the maintainer's answer of 2026-12-20: "By name"): those whose name
+    /// (<see cref="BookmarkLine"/>) holds every word of <paramref name="typed"/>, as the command palette's field filters
+    /// (<see cref="TextMatch"/>: case and accents ignored, the names starting with the first word first, then those
+    /// with a word starting with it, then the rest), and within each by name in the folder list's natural order
+    /// (<see cref="NaturalOrder"/>), two of one name by their paths. With nothing typed, every bookmark by name. The
+    /// paths, in the list's order; the list given is not changed.
+    /// </summary>
+    public static IReadOnlyList<string> BookmarksByName(IReadOnlyList<string> bookmarks, string typed)
+    {
+        var words = TextMatch.Words(typed);
+        return [.. bookmarks
+            .Select(path => (Path: path, Name: BookmarkLine(path), Rank: TextMatch.Rank(TextMatch.Fold(BookmarkLine(path)), words)))
+            .Where(bookmark => bookmark.Rank is not null)
+            .OrderBy(bookmark => bookmark.Rank)
+            .ThenBy(bookmark => bookmark.Name, NaturalOrder.Instance)
+            .ThenBy(bookmark => bookmark.Path, StringComparer.OrdinalIgnoreCase)
+            .Select(bookmark => bookmark.Path)];
+    }
+
+    /// <summary>
+    /// Where Enter on a bookmark goes (AF-9.1), once the window has asked on a task whether it is a file: a file is
+    /// shown in its folder, selected (a bookmark is a place: nothing is opened); a folder, or a bookmark that is
     /// neither any more, is shown itself (a gone one gives the "Folder not found" notice and its nearest parent).
     /// </summary>
     public static (string Folder, string? Select) FavoritePlace(string favorite, bool isFile) =>
         isFile && Path.GetDirectoryName(favorite) is { Length: > 0 } folder ? (folder, Path.GetFileName(favorite)) : (favorite, null);
 }
 
-/// <summary>What Ctrl+Space on the selected entries makes of the favorites (<see cref="FileSettings.ToggleMany"/>): the favorites after it, whether entries were added or taken out, how many, and the first added (to select in the Favorites list), null after a removal.</summary>
+/// <summary>What Ctrl+Space on the selected entries makes of the bookmarks (<see cref="FileSettings.ToggleMany"/>): the bookmarks after it, whether entries were added or taken out, how many, and the first added, null after a removal.</summary>
 public sealed record FavoritesChange(List<string> Favorites, bool Added, int Count, string? FirstAdded);

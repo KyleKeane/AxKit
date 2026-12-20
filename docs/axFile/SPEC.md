@@ -14,9 +14,10 @@ does what File Explorer does: a folder opens in the list, a file opens in the pr
 Windows (axDown, axJSON, axMedia, axPreview or any other, once chosen there); Shift+Enter reads a file in axPreview;
 Backspace goes up. The operations, each one notice or one announcement: new folder, new text file, rename in place,
 delete to the Recycle Bin, cut, copy and paste as files, move to a new folder, compress to zip and extract, copy the
-path; marks with Space for several at once; sort, filter, Favorites, This PC and the drives. Two panes: the folder
-list and, on its left, the **Favorites** list of the folders and files pinned with Ctrl+Space on the entry in focus or the marked entries, where
-Enter shows one. Every operation is
+path; marks with Space for several at once; sort, filter, bookmarks, This PC and the drives. Two stops for Tab, always:
+the **address field** above, holding the folder's full path, where a path is typed and Enter goes there, and the folder
+list. The **bookmarks**, the folders and files pinned with Ctrl+Space on the entry in focus or the marked entries, open
+on demand with Ctrl+B: a list by name that typing filters, where Enter shows one. Every operation is
 kept in the window's history: the status bar shows the newest, Ctrl+Z takes them back newest first, and Actions →
 **Recent operations** reads them again and goes to where one left things. Sound and video go to axMedia (Play folder, Add to queue), reading to axPreview, everything else in Windows
 is one item away (Open with, Properties, the Windows menu). The window is reached from the other windows on the
@@ -35,7 +36,7 @@ folder of the file or project in hand, and sends back. It works entirely offline
 - **G5 Nothing spoken unprompted** (AX-7.3), and nothing answered with silence: a command's result is one short
   announcement, a change of folder names the folder, a key that moves nothing says so (AF-3.1, AF-3.6); Recent
   operations is where the operations can be read again when wanted (AF-9.3).
-- **Non-goals.** A tree or a second folder pane (the second pane is the Favorites list, AF-9.1, not a folder view); drag and drop; a properties dialog of our own; search across folders;
+- **Non-goals.** A tree or a second pane of any kind (the address field and the folder list are the window, AF-2.1; the bookmarks are a notice on demand, AF-9.1); drag and drop; a properties dialog of our own; search across folders;
   file type associations of our own (Windows' own, AF-D2); a player, a viewer or an editor inside the window (the
   other apps'); a permanent delete (§7).
 
@@ -54,15 +55,17 @@ folder of the file or project in hand, and sends back. It works entirely offline
    "Deleted Notes, undone, 21:04".
 4. Ctrl+Shift+C on `report.pdf`: "Copied path"; Enter on it: the PDF opens in the program Windows has for it.
 5. Ctrl+F, type `chap`, Enter: the first entry whose name holds it is selected; F3 the next.
-6. F12, type `%USERPROFILE%\Downloads`, Enter: the list is the Downloads folder.
+6. Alt+D (or F12, or Tab): the address field, "Address: type a folder and press Enter, C:\work\music", the path
+   selected; type `%USERPROFILE%\Downloads`, Enter: the list is the Downloads folder, the focus in it, and the field
+   holds the new path.
 7. Space on `a.txt`: two clicks rising, "Selected"; Down, Space: "Selected, 2 selected"; Up: one click, "a.txt, selected"; Ctrl+X: "Cut 2 items";
    Enter on `docs`, Ctrl+V: "Pasted 2 items". Later, in another folder, Actions → Recent operations, Down to "Moved
    2 items, 21:05", Enter: the list is `docs` with `a.txt` selected.
 8. Space on two folders of chapters, Ctrl+Q: "Added 24 to axMedia's queue"; the focus stays here and the sound
    goes on in axMedia.
-9. In `D:\`, on `Downloads, folder`, Ctrl+Space: "Added to Favorites", and the entry reads "Downloads, favorite,
-   folder". Later, in another folder, Tab: "Favorites, list, Downloads (D:\Downloads), 1 of 1"; Enter: "Downloads, 12
-   items, setup.exe", the focus in the folder list.
+9. In `D:\`, on `Downloads, folder`, Ctrl+Space: "Added to Bookmarks", and the entry reads "Downloads, bookmark,
+   folder". Later, in another folder, Ctrl+B: "Bookmarks, Type to filter the bookmarks"; type `down`, and after a
+   pause "Downloads"; Enter: "Downloads, 12 items, setup.exe", the focus in the folder list.
 
 ## 4. Functional requirements
 
@@ -91,14 +94,18 @@ folder of the file or project in hand, and sends back. It works entirely offline
 
 ### AF-2 The window
 
-- AF-2.1 From the top: the menu bar; the Favorites list on the left, always (AF-9.1), and the folder list on the
-  right, named with its count alone, "N items" ("24 items"; "1 item"; "Empty" for none; "24 items, filter chap,
-  3 shown" under a filter, AF-3.8), where the window opens; the status bar. A notice takes the place of both lists while it shows (AX-6.4). Tab, Shift+Tab, Ctrl+Tab,
-  Ctrl+Shift+Tab and F6 move between the two lists (AX-8.2), the window's two controls. The window is the
-  bundle's navigator (AF-D14): a folder is a level, its entries the rows, and the Favorites list the second pane.
+- AF-2.1 From the top: the menu bar; the **address field**, "Address: type a folder and press Enter" (its name is its
+  instruction), holding the full path of the folder shown ("This PC" at This PC, empty before the first folder), which
+  follows every move of the list (AF-3.3); the folder list, named with its count alone, "N items" ("24 items"; "1
+  item"; "Empty" for none; "24 items, filter chap, 3 shown" under a filter, AF-3.8), where the window opens; the
+  status bar. These two are the window's stops, always, and no pane comes or goes (the maintainer's word of
+  2026-12-20, AF-D1): Tab, Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab and F6 go between them (AX-8.2), the field taking the
+  focus with its whole path selected. A notice takes the place of both while it shows (AX-6.4). The window is the
+  bundle's navigator (AF-D14): a folder is a level, its entries the rows; the address field is the navigator's field
+  above its list (framework FW-4.7), and there is no second pane.
 - AF-2.2 Items: a file by its name as it is; a folder as "<name>, folder"; a drive of This PC as "<label> (C:), drive"
-  (AF-3.10); a favorite (AF-3.9) with "favorite" right after its name, "Music, favorite, folder", "notes.txt,
-  favorite", "Local Disk (C:), favorite, drive" (`Entry.RowLabel`, tested). Folders first, then files, each group in
+  (AF-3.10); a bookmark (AF-3.9) with "bookmark" right after its name, "Music, bookmark, folder", "notes.txt,
+  bookmark", "Local Disk (C:), bookmark, drive" (`Entry.RowLabel`, tested). Folders first, then files, each group in
   Windows' natural order (`StrCmpLogicalW`, so that `2` comes before `10`). Hidden and system entries are left out,
   and so are entries whose name starts with a period (`.git`, `.env`), each behind a switch in Options → General,
   **Show hidden files and folders** (`showHidden`) and **Show files and folders starting with a period**
@@ -124,8 +131,8 @@ folder of the file or project in hand, and sends back. It works entirely offline
   parent with the folder just left selected; at a drive's root, to This PC with that drive selected (AF-3.10), and at
   This PC, "Top". **Right Arrow** on a folder or a drive opens it, as Enter; **Left Arrow** goes up, as Backspace
   (the keys of a tree on the flat list, AF-D12). Right never opens a file: on a file, or on a line
-  that is not an entry, it sounds the edge earcon (AF-3.6), as Left does at This PC. Every change of folder (Enter, Backspace, Go to folder, Open folder, a recent folder or a favorite,
-  a drive, This PC, Enter in the Favorites list, an operation chosen in Recent operations) is announced as the folder's name, the list's count and the
+  that is not an entry, it sounds the edge earcon (AF-3.6), as Left does at This PC. Every change of folder (Enter, Backspace, Enter in the address field, Open folder, a recent folder or a bookmark,
+  a drive, This PC, an operation chosen in Recent operations) is announced as the folder's name, the list's count and the
   entry landed on, "docs, 5 items, plan.md" ("This PC, 3 items, Local Disk (C:), drive"; "temp, No items in this
   folder"), through one notification that cuts short NVDA's own reading of the new entry (the entry alone would not
   tell the folder landed in from the folder under the focus). The
@@ -140,19 +147,30 @@ folder of the file or project in hand, and sends back. It works entirely offline
   **Shift+Enter** on a file opens it in axPreview to read (Context → Preview; AF-5.3); on a folder it is File
   Explorer's Shift+Enter, the folder in a new axFile window. There is no Editor item (the maintainer's word of 2026-11-23): Open with axKit apps, axDown or axJSON, opens a file in an editor.
 - AF-3.3 **Open folder…** (Ctrl+O): the Windows folder picker. **Open recent folder ▸**: the last ten folders opened
-  by command, "1. name (path)" (AX-9.5): the start, Open folder, Go to folder, a recent item, and the folder the
-  window closed on; Enter and Backspace browse without joining the list, so that a walk through a tree does not fill
-  it. **Go to folder…** (F12, and Alt+D from either list, File Explorer's and the browsers' key for the address,
-  a second key of the same command since 2026-12-19, bundle AX-8.18, AF-D17): the notice "Go to folder" with the field "Path" holding the current folder with a backslash at its end (empty at This PC), the whole text selected and the caret at its end, as Move to folder's field opens too (AF-4.13), which
-  takes a path with environment variables (`%USERPROFILE%\Downloads`) and a file's path (its folder, the file
-  selected), and a name or a relative path (`notes.md`, `..\Music`) in the folder shown, never in the process's current
-  folder, axKit's own (the text is resolved as axKit Tools judge it, `ToolPaths.Resolve`); "Not found: <path>" when there is no such place. In a run through axKit Tools, a place no tool
+  by command, "1. name (path)" (AX-9.5): the start, Open folder, Enter in the address field, a bookmark, a recent
+  item, and the folder the window closed on; Enter and Backspace in the list browse without joining it, so that a walk
+  through a tree does not fill it. **The address field** (AF-2.1; the maintainer's word of 2026-12-20: "keep the
+  address bar as a permanent fixture in axfile", AF-D1) holds the full path of the folder shown and follows every
+  move while the focus is not in it; what is typed there and not gone to is put back to the folder's path as the focus
+  leaves it for the list, and kept while a notice (the command palette, F1) stands over it. **Go to folder…** (F12,
+  and Alt+D, File Explorer's and the browsers' key for the address, a second key of the same command since
+  2026-12-19, bundle AX-8.18, AF-D17; Navigation → Go to folder) puts the focus in it from anywhere, the whole path
+  selected so that typing replaces it; pressed in the field, it selects the path again and says it. It opened a
+  notice "Go to folder" with a field "Path" until 2026-12-20. **Enter** in the field takes a path with environment
+  variables (`%USERPROFILE%\Downloads`) and a file's path (its folder, the file selected), a name or a relative path
+  (`notes.md`, `..\Music`) in the folder shown, never in the process's current folder, axKit's own (the text is
+  resolved as axKit Tools judge it, `ToolPaths.Resolve`), and "This PC" for the drives: the folder is shown in the
+  list, said as every change of folder is (AF-3.1), and the focus goes to the list; "Not found: <path>" when there is
+  no such place, the focus staying in the field with the text. **Escape** in the field puts the folder's path back
+  and returns to the list, where NVDA reads the entry. While the field has the focus the list's keys do not act there
+  (AF-6.2): Ctrl+Z, Ctrl+A, Delete, Home and End are the field's own. In a run through axKit Tools, a place no tool
   reaches (docs/axKit/mcp.md MC-7.0: a `.git` or `.claude` folder, axKit's own folders, a stream, a network path) is
   refused where it opens, with its words, whatever the text looked like; Go to folder and Move to folder are the
-  commands that take a path (`Command.TakesPath`), whose text a tool's question names as the full path it opens. So
-  is every other open of a run through the tools: Enter, Right, Open recent folder and the Favorites (the folder
-  shown), Enter on a file, Open with, Properties, the Windows menu, Drive properties, Preview, Open with axKit apps
-  and Play folder. In the field the moves by level are on Alt with the four arrows (AF-D12; AX-8.18 rule 4, the
+  commands that take a path (`Command.TakesPath`), whose text a tool's question names as the full path it opens; Go
+  to folder's is typed into the address field and gone to as Enter goes (`FillOwnFieldForRun`, docs/axKit/mcp.md
+  MC-7.9). So is every other open of a run through the tools: Enter, Right, Open recent folder and the bookmarks (the
+  folder shown), Enter on a file, Open with, Properties, the Windows menu, Drive properties, Preview, Open with axKit
+  apps and Play folder. In the field the moves by level are on Alt with the four arrows (AF-D12; AX-8.18 rule 4, the
   maintainer's decision of 2026-12-18), so that plain Left and Right only read the text letter by letter.
   **Alt+Down** and **Alt+Up** complete the
   path: the text up to its last backslash is a folder (with environment variables; a
@@ -221,14 +239,13 @@ folder of the file or project in hand, and sends back. It works entirely offline
   "aa") cycles through the names starting with it, from the next entry on, as File Explorer does, while any other
   prefix is searched whole, so that a name with a doubled letter inside it ("aab") is found (`AxKit.Core/TypeAhead`,
   tested, the bundle's, AX-8.6); Shift
-  with a letter searches the same way backwards; the edge earcon when no name starts with it (both lists are
-  the bundle's `AxKitList`, which has the type-ahead and the edge earcon built in). The Favorites
-  list takes typed letters the same way, over its lines. The list box's own
+  with a letter searches the same way backwards; the edge earcon when no name starts with it (the list is
+  the bundle's `AxKitList`, which has the type-ahead and the edge earcon built in). The list box's own
   one-letter jump gives way to this (`AxKit.Forms/AxKitList`, AX-8.6); Space is the selection's key (AF-3.7), so a name is typed up
   to its first space. At the ends, where a key moves nothing, the window sounds the **edge earcon** rather than
   nothing: one
   short low note (`Sounds.Edge`, A3 for 60 ms) on Up or Home at the first entry and Down or End at the last, in the
-  folder list and the Favorites list alike (`AxFileKeys.FirstItem`, `LastItem` and their seconds; the keys are the
+  folder list (`AxFileKeys.FirstItem`, `LastItem` and their seconds; the keys are the
   list's own everywhere else, `AxKitList`), and after it the entry the list stays on is said again, as in every
   list of the bundle (bundle AX-8.6; until 2026-12-16 the earcon alone). **Find** (Ctrl+F, the bundle's Find notice with the field "Name contains") selects the first entry
   whose name holds the text, F3 and Shift+F3 the next and the previous. NVDA reads the selected entry; the app adds nothing.
@@ -241,7 +258,7 @@ folder of the file or project in hand, and sends back. It works entirely offline
   AX-8.16, a first draft of 2026-12-19 for the maintainer's ear): two clicks rising as rows are selected, two falling
   as they are deselected, once for a key's whole act (a range, Select all, Deselect all, Escape), before the words; one
   click as the selection comes by an arrow, a page key, Home, End or a typed name onto a row that is selected, before
-  NVDA reads it, and the same as a folder shown anew lands on a selected entry; a selected favorite plays the click and
+  NVDA reads it, and the same as a folder shown anew lands on a selected entry; a selected bookmark plays the click and
   then the bell (AF-3.9). The word ", selected" stays in the row. **Shift+Down**, **Shift+Up**, **Shift+Home** and **Shift+End** (the Shift multiselect
   File Explorer has) move the current entry and mark every entry from where the range began to
   there: the range begins where the first Shift key finds the current entry, moving back with Shift shrinks it, and
@@ -289,52 +306,55 @@ folder of the file or project in hand, and sends back. It works entirely offline
   it says the same. The filter lives in the folder: another folder drops it, a refresh keeps it. What the list shows
   is what the commands see: Select all marks the shown entries, find moves among the shown entries, and a mark on an entry the filter hides is gone (AF-3.7). Find (AF-3.6)
   jumps, the filter narrows; both are kept. Play folder (AF-5.1) hands the folder itself to axMedia, filter or not.
-- AF-3.9 **Favorites**. **Ctrl+Space** (the toggle beside Space that selects, bundle AX-8.4a, the maintainer's word of
-  2026-12-19, AF-D17; Ctrl+D, the browsers' bookmark key, until then; its menu item, **Add to or remove from Favorites**,
-  is in the entry's Context, AF-D16, and acts by the same rule) acts on the entry in focus in the folder
-  list, a folder, a file or a drive at This PC (the maintainer's ask of 2026-12-18, AF-D15): it is added, "Added to
-  Favorites", or, when it is one already, taken out, "Removed from Favorites". The folder shown is not what Ctrl+Space
-  pins: to pin it, go up a level and press it on its entry. In Go to folder's and Move to folder's field Ctrl+Space
-  stays the bundle's mode key (AX-8.4). **With entries marked** (AF-3.7; the maintainer's ask
-  of 2026-12-19, AF-D16) Ctrl+Space acts on them, as Copy does, wherever the current entry is: those that are no favorite
-  yet are added after the favorites there are, in the order the list shows them, "Added 3 to Favorites" ("Added to
-  Favorites" when one is); when every marked entry is a favorite already, they are all taken out, "Removed 3 from
-  Favorites" ("Removed from Favorites" for one). The marks stay as they were, and each row's word changes at once.
-  The whole change is one change of the settings (`FileSettings.ToggleMany`, `FavoritesSaid`, tested), so that a
-  change the settings door refuses leaves every favorite and every row as it was. On a line that is no entry (the empty
-  folder's, the filter's, "Not shown: …") that line is said and nothing changes, as every command on an entry does
-  (AF-7); before a folder is shown, "No folder". In the Favorites list Ctrl+Space takes the line out, as Delete does
-  there (AF-9.1). **The word**: in the folder list a favorite's row says "favorite" right after its name, "Music,
-  favorite, folder", "notes.txt, favorite", "Local Disk (C:), favorite, drive", ", selected" staying last ("notes.txt,
-  favorite, selected"; AF-2.2), so that an arrow key onto it says so; type-to-find, Find, the filter, a rename, Copy
-  path and the marks go by the name and the path alone, never the word. After Ctrl+Space (or Delete in the Favorites list)
-  the row is rewritten at once, in place, as a mark's flip rewrites it, the selection staying where it is; another
-  window's rows follow when its settings have the change (its next start, AF-9.1). The favorites are compared by
-  their paths in any case, a separator at the end left out (`FileSettings.SamePath`, tested). **Navigation →
-  Favorites ▸** lists them as "1. name (path)" (AX-9.5) in the order they were added, those that still exist (on a
-  drive of this computer, a folder or a file there; one on a share is listed without a look, as every recent list),
-  or "No favorites yet" (the key's item, under a separator there until 2026-12-19, is in the entry's Context now,
-  AF-D16); choosing a folder shows it, choosing a file shows its
-  folder with the file selected and the focus in the folder list (AF-9.1), and the folder joins the recent list. The
-  favorites are a setting (`favorites`, AF-8.1), so every window and the next start have them. The same places are
-  the **Favorites list**, the window's second pane (AF-9.1), where a favorite Ctrl+Space adds is selected, so that Tab
-  lands on it (with several added, the first of them). Being a setting, Add to or remove from Favorites and the list's Remove from Favorites are never run
-  for axKit Tools (docs/axKit/mcp.md MC-7.0); a change of them the settings door refused leaves the favorites and the
-  rows as they were and says nothing of its own. **The sounds** (the maintainer's asks of 2026-12-18 and 2026-12-19,
+- AF-3.9 **Bookmarks** (favorites until 2026-12-20, the maintainer's word: "you can rename favorites to bookmarks";
+  the word is "bookmark" wherever it is heard or read, AF-D18). **Ctrl+Space** (the toggle beside Space that selects,
+  bundle AX-8.4a, the maintainer's word of 2026-12-19, AF-D17; Ctrl+D, the browsers' bookmark key, until then; its
+  menu item, **Add to or remove from Bookmarks**, is in the entry's Context, AF-D16, and acts by the same rule) acts on
+  the entry in focus in the folder list, a folder, a file or a drive at This PC (the maintainer's ask of 2026-12-18,
+  AF-D15): it is added, "Added to Bookmarks", or, when it is one already, taken out, "Removed from Bookmarks". The
+  folder shown is not what Ctrl+Space pins: to pin it, go up a level and press it on its entry. In the address field
+  and Move to folder's field Ctrl+Space stays the bundle's mode key (AX-8.4). **With entries marked** (AF-3.7; the
+  maintainer's ask of 2026-12-19, AF-D16) Ctrl+Space acts on them, as Copy does, wherever the current entry is: those
+  that are no bookmark yet are added after the bookmarks there are, in the order the list shows them, "Added 3 to
+  Bookmarks" ("Added to Bookmarks" when one is); when every marked entry is a bookmark already, they are all taken
+  out, "Removed 3 from Bookmarks" ("Removed from Bookmarks" for one). The marks stay as they were, and each row's word
+  changes at once. The whole change is one change of the settings (`FileSettings.ToggleMany`, `BookmarksSaid`,
+  tested), so that a change the settings door refuses leaves every bookmark and every row as it was. On a line that
+  is no entry (the empty folder's, the filter's, "Not shown: …") that line is said and nothing changes, as every
+  command on an entry does (AF-7); before a folder is shown, "No folder". In Ctrl+B's list Ctrl+Space takes the
+  bookmark in hand out, as Delete does there (AF-9.1). **The word**: in the folder list a bookmark's row says
+  "bookmark" right after its name, "Music, bookmark, folder", "notes.txt, bookmark", "Local Disk (C:), bookmark,
+  drive", ", selected" staying last ("notes.txt, bookmark, selected"; AF-2.2), so that an arrow key onto it says so;
+  type-to-find, Find, the filter, a rename, Copy path and the marks go by the name and the path alone, never the
+  word. After Ctrl+Space (or Delete in Ctrl+B's list) the row is rewritten at once, in place, as a mark's flip
+  rewrites it, the selection staying where it is; another window's rows follow when its settings have the change
+  (its next start). The bookmarks are compared by their paths in any case, a separator at the end left out
+  (`FileSettings.SamePath`, tested). **Navigation → Bookmarks ▸** has **Bookmarks…** (Ctrl+B, AF-9.1) first, then a
+  separator, then the bookmarks as "1. name (path)" (AX-9.5) in order by name as Ctrl+B lists them (the order added
+  until 2026-12-20), those that still exist (on a drive of this computer, a folder or a file there; one on a share is
+  listed without a look, as every recent list), or "No bookmarks yet"; choosing a folder shows it, choosing a file
+  shows its folder with the file selected and the focus in the folder list (AF-9.1), and the folder joins the recent
+  list. The bookmarks are a setting, kept under the name of the time they were favorites (`favorites`, AF-8.1), so
+  every window and the next start have them. Being a setting, Add to or remove from Bookmarks and Ctrl+B's removal
+  are never run for axKit Tools (docs/axKit/mcp.md MC-7.0); a change of them the settings door refused leaves the
+  bookmarks and the rows as they were and says nothing of its own. **The sounds** (the maintainer's asks of 2026-12-18 and 2026-12-19,
   each chosen by his ear on 2026-12-19 from candidates played between spoken rows): one bright bell as the selection
-  comes onto a favorite's row in the folder list by the user's own key (an arrow, a page key, Home, End, a typed
-  name) and also when a folder is shown anew with a favorite on the row the list lands on (going in, going up, Go to
-  folder, a favorite or a recent operation chosen, the window's start; the maintainer's word of 2026-12-19), before NVDA
-  reads the row, the kind of event `landed-on-favorite`; in Go to folder and Move to folder the same bell plays as a
-  completion (Alt+Down, Alt+Up, Down, Up, Alt+Right) comes onto a match that is a favorite, and the match is said with
-  "favorite" after its name as a row is, "Music, favorite, folder, 2 of 5"; never when the list is filled again around the
-  row (F5, the watch, an operation's end), never when a key leaves the selection on the row it was on (Space marks a favorite's row
-  and takes the mark off without the bell), and never in the Favorites list, where every line is one; on a favorite
-  that is also selected the bundle's click of a selected row plays first, then the bell (AF-3.7). Two bright bells going up as a
-  favorite is added (`favorite-added`), before "Added to Favorites", and the same two going down as one is taken
-  out (`favorite-removed`), before "Removed from Favorites", by Ctrl+Space, Context's item or Delete in the Favorites
-  list, once for a change of several. They have no switch; a file `favorite.wav`, `favorite-added.wav` or
-  `favorite-removed.wav` in the sounds folder replaces one (AX-7.12). The word in the row stays beside the sound.
+  comes onto a bookmark's row in the folder list by the user's own key (an arrow, a page key, Home, End, a typed
+  name) and also when a folder is shown anew with a bookmark on the row the list lands on (going in, going up, the
+  address field, a bookmark or a recent operation chosen, the window's start; the maintainer's word of 2026-12-19),
+  before NVDA reads the row, the kind of event `landed-on-favorite` (the kinds keep their ids of the time, AF-D18); in
+  the address field and Move to folder the same bell plays as a completion (Alt+Down, Alt+Up, Down, Up, Alt+Right)
+  comes onto a match that is a bookmark, and the match is said with "bookmark" after its name as a row is, "Music,
+  bookmark, folder, 2 of 5"; never when the list is filled again around the row (F5, the watch, an operation's end),
+  never when a key leaves the selection on the row it was on (Space marks a bookmark's row and takes the mark off
+  without the bell), and never in Ctrl+B's list, where every line is one; on a bookmark that is also selected the
+  bundle's click of a selected row plays first, then the bell (AF-3.7). Two bright bells going up as a bookmark is
+  added (`favorite-added`), before "Added to Bookmarks", and the same two going down as one is taken out
+  (`favorite-removed`), before "Removed from Bookmarks", by Ctrl+Space, Context's item, or Delete or Ctrl+Space in
+  Ctrl+B's list, once for a change of several. They have no switch; a file `bookmark.wav`, `bookmark-added.wav` or
+  `bookmark-removed.wav` in the sounds folder replaces one (AX-7.12), and a file of the former name, `favorite.wav`,
+  `favorite-added.wav` or `favorite-removed.wav`, is still read where the new name has none
+  (`CustomSounds.FormerNames`, tested). The word in the row stays beside the sound.
   Paste (Actions, Ctrl+V) is never run for axKit Tools either (mcp.md MC-7.3a):
   what it copies or moves is the clipboard's list of files, which a question asked for a tool could not show.
 - AF-3.10 **This PC**: the level above the drives. Backspace or Left at a drive's root shows it,
@@ -346,14 +366,14 @@ folder of the file or project in hand, and sends back. It works entirely offline
   update start the new window on the last folder, since This PC is no path), the sort
   order leaves the letter order alone, and the commands that need a folder say "Choose a drive first" (New folder,
   Paste, Rename, Delete, Cut, Copy, Play folder, Add to queue, Show current folder in ▸ the other apps); Ctrl+Space there
-  makes the drive in focus a favorite (AF-3.9); Show
+  makes the drive in focus a bookmark (AF-3.9); Show
   current folder in ▸ File Explorer opens File Explorer's own This PC. The other items of the entry's menu work on a
   drive as on a folder (Open with axKit apps ▸, Open with axKit access layers ▸, Show in File Explorer, Properties, Windows menu…).
 - AF-3.11 **The Drives menu** (for moving things to a stick and taking it out): **Navigation → Drives ▸**
   lists the ready drives as "1. Local Disk (C:)" (AX-9.5; a mapped network drive by its letter
   alone, "Network Drive (Z:)", and whether it is ready or not: the menu is filled on the window's own thread as it
   opens, and asking a network drive for its label can take the network's time limit when the server is away, which
-  would freeze the window as it starts and whenever Drives opens; This PC's list and Go to folder's
+  would freeze the window as it starts and whenever Drives opens; This PC's list and the address field's
   completion are read on a task and still ask, `FolderListing.Drives(askNetworkDrives)`), each opening the drive's root and joining the
   recent list, then **This PC** (the drives list, AF-3.10, the folder's drive selected), then **Eject this drive**
   and **Drive properties**, both for the drive in hand: the entry at This PC, or the folder's own drive. Eject is
@@ -365,7 +385,8 @@ folder of the file or project in hand, and sends back. It works entirely offline
   may have come or gone. Without a folder, "No folder".
 - AF-3.12 **The command palette** (bundle AX-10) holds the window's commands and nothing else, as in every app. It
   lists no entry of the folder (the maintainer's decision of 2026-11-23): an entry is found
-  with Options, Filter (AX-8.17) or by typing its first letters in the list (AX-8.6).
+  with Options, Filter (AX-8.17) or by typing its first letters in the list (AX-8.6); nor a bookmark: the bookmarks
+  are Ctrl+B's own list (AF-9.1), which shares the palette's field and list of matches and keeps its own lines.
 
 ### AF-4 Operations
 
@@ -491,7 +512,7 @@ Every operation here is an entry of the window's history (AF-9.2) as well as its
   File Explorer does). It is the window's own menu, fixed, with mnemonics and listed in F1, not the shell's (AF-D8).
   Its shape (AF-6.1; File Explorer's plain words and one flat list): Open,
   Open with ▸, Open with axKit apps ▸, Open with axKit access layers ▸, Preview, Play folder in axMedia, Add to axMedia's queue | Cut, Copy | Rename,
-  Delete | Move to folder…, Compress to zip, Extract here | Add to or remove from Favorites | Copy path, Show in File
+  Delete | Move to folder…, Compress to zip, Extract here | Add to or remove from Bookmarks | Copy path, Show in File
   Explorer, Information, Properties | Windows menu… | Select or deselect this entry, Select to here; while entries are
   marked, the line "n selected entries" first and the commands for one entry unavailable (AF-3.7); Paste, New folder and New text file act on the folder and are in Actions. There is one menu, the bar's Context menu, the standard drop-down
   (AX-6.6); the list has no context menu of its own (AF-D13). On a line that is no entry (an empty folder's, the
@@ -560,12 +581,12 @@ Every operation here is an entry of the window's history (AF-9.2) as well as its
   kinds are the shell's (Windows menu…) or an installed program's (AF-4.11).
 - AF-4.13 **Move to folder…** (Context; like zip but not compressed): the notice "Move to folder" with
   the field "Folder" and the buttons Move and Cancel, its text naming what moves ("a.txt will move into the folder
-  typed …"). The field opens as Go to folder's does (AF-3.3), holding the folder shown with a backslash at its end,
-  the whole text selected and the caret at its end, so that the two fields are one thing: the first Down or Alt+Down
+  typed …"). The field opens as Go to folder's notice did until 2026-12-20, holding the folder shown with a backslash
+  at its end, the whole text selected and the caret at its end: the first Down or Alt+Down
   lists the folders here, Alt+Left is the parent at once, an empty field is the drives, a name typed in place of the
   selected text or after it is a folder here, and Enter on the text untouched is "Already in this folder" (the
   coordinator's opening of 2026-12-18, for the maintainer's ear; the field opened empty until then). Alt+Down and
-  Alt+Up, and Down and Up alone, complete the text as in Go to folder, folders and drives alone, Alt+Right going into
+  Alt+Up, and Down and Up alone, complete the text as in the address field (AF-3.3), folders and drives alone, Alt+Right going into
   a completed folder and Alt+Left back a level. A run through axKit Tools puts its text in place of the field's
   whole text, never after it. Move: a folder that exists (a name here, a relative or a full path, with environment variables;
   made full as axKit Tools judge it, `ToolPaths.Resolve`, and in a run through them refused where no tool reaches,
@@ -580,7 +601,8 @@ Every operation here is an entry of the window's history (AF-9.2) as well as its
   2026-11-25: one Undo that says what it undid, so that one name means one thing across apps,
   docs/axKit/command-language.md section 8 (c)) takes back the newest file operation of the window's history that can be taken back (AF-9.2; never a
   change of the marks, so that Ctrl+Z after a paste does not unmark an entry instead), one per
-  press, from either list (AF-D3), and selects the entry it touched: Rename, renamed back; New folder and New text file, deleted while still empty ("Not undone:
+  press, from the folder list (in the address field and the rename box Ctrl+Z is the field's own undo of the
+  typing), and selects the entry it touched: Rename, renamed back; New folder and New text file, deleted while still empty ("Not undone:
   notes has files now" otherwise); a paste that moved and Move to folder, moved back where they were, the new
   folder removed when it is empty; a paste that copied, Compress to zip and Extract here, the copies, the zip or the
   extracted folder deleted as a delete is, to the Recycle Bin where it takes them; Delete, brought back from the Recycle Bin, the shell's own undelete on the
@@ -611,7 +633,7 @@ Every operation here is an entry of the window's history (AF-9.2) as well as its
   (`Operation.RemovedText`): "Undone: <what> sent to the Recycle Bin", "Undone: <what> deleted for good", "Undone: n
   items removed, m of them for good", or "Undone: <what> removed, perhaps for good: the Recycle Bin could not be
   read". A delete keeps a step only for what the bin holds, so after a delete for good Ctrl+Z takes the operation
-  before it. Eject, Open, the hand-overs, Favorites and the settings are not operations and have no undo;
+  before it. Eject, Open, the hand-overs, the bookmarks and the settings are not operations and have no undo;
   there is no redo. The last twenty operations of this window can be undone, gone with the window. An AI
   assistant's run of Actions, Undo through axKit Tools asks the user first (it is act): the question names no
   selected entry, since Undo takes the newest operation wherever the selection is, and says the operation by its
@@ -648,43 +670,43 @@ and the started process finds its open window and hands the paths over with the 
   Ctrl+O | Open recent folder ▸ | ─ | Refresh F5 | ─ | Show current folder in ▸ (File Explorer | axChatCloud |
   axTerminal) | ─ | Exit Alt+F4. **Actions (A):** Undo Ctrl+Z (AF-4.14) | Recent operations… (AF-9.3) | ─ | New folder… Ctrl+Shift+N |
   New text file Ctrl+T | New Markdown file | New JSON file | Paste Ctrl+V | ─ | Select all Ctrl+A | Deselect all Ctrl+Shift+A. **Navigation (N):**
-  Favorites ▸ (1. name (path) … or No favorites yet) | Drives ▸ (1. Local Disk
-  (C:) … | ─ | This PC | ─ | Eject this drive | Drive properties; AF-3.11) | Go to folder… F12, also Alt+D | Up one level
-  Backspace | ─ | The Favorites list (AF-9.1). **Context (C)**, by the list that last had the focus (AX-9.11): in the
-  folder list, the entry's menu (AF-4.6): Open Enter | Open with ▸ (Windows default | Choose a program… | ─ | 1. name
+  Bookmarks ▸ (Bookmarks… Ctrl+B | ─ | 1. name (path) … or No bookmarks yet; AF-3.9, AF-9.1) | Drives ▸ (1. Local Disk
+  (C:) … | ─ | This PC | ─ | Eject this drive | Drive properties; AF-3.11) | Go to folder F12, also Alt+D (the address
+  field, AF-3.3) | Up one level Backspace. **Context (C)** (AX-9.11): the entry's menu (AF-4.6): Open Enter | Open with ▸ (Windows default | Choose a program… | ─ | 1. name
   (path) … or No programs of your own yet) | Open with axKit apps ▸ (the standalone apps that open a path, by group) |
   Open with axKit access layers ▸ (the access layers that open a path, by group) | Preview
   Shift+Enter | Play folder in axMedia | Add to axMedia's queue Ctrl+Q | ─ | Cut Ctrl+X | Copy Ctrl+C |
   ─ | Rename F2 | Delete Delete | ─ | Move to folder… | Compress to zip | Extract here | ─ | Add to or remove from
-  Favorites Ctrl+Space (AF-3.9) | ─ | Copy path Ctrl+Shift+C | Show in File Explorer | Information F8 | Properties
+  Bookmarks Ctrl+Space (AF-3.9) | ─ | Copy path Ctrl+Shift+C | Show in File Explorer | Information F8 | Properties
   Alt+Enter | ─ | Windows menu… | ─ | Select or deselect this entry Space | Select to here Shift+Space; while entries
   are marked (AF-3.7) the line "n selected entries" first, then the same items acting on the marked entries, Copy
-  path named Copy paths, and those for one entry alone unavailable; in the Favorites list, its line (AF-9.1): Open
-  Enter | Remove from Favorites Delete. **Options (O):** Filter… | Sort by ▸ (Name ✓ | Date | Size) | ─ | Add a program to Open with… | Remove a program from Open with ▸ | ─
+  path named Copy paths, and those for one entry alone unavailable. **Options (O):** Filter… | Sort by ▸ (Name ✓ | Date | Size) | ─ | Add a program to Open with… | Remove a program from Open with ▸ | ─
   | Text ▸ (Font… | Larger text Ctrl+Plus | Smaller text Ctrl+Minus | Windows text size) | General ▸ (Show hidden files and folders | Show files and folders starting with a period) | Developer ▸ (Open
   settings file) | ─ | the settings of all of axKit (AX-9.1: Theme ▸ | Open the sounds folder | Edit app
   keys file… | Check for updates at start ✓ | Keep a log of events). **Window (W)**, **axKit (K)** (AX-9.1). **Help
   (H):** Command palette… F1 | Keyboard shortcuts | User guide | ─ | File resources ▸ (Keyboard shortcuts in Windows, the Microsoft page, in the browser). Every item has a
   mnemonic (AX-7.4).
 - AF-6.2 Keys (AX-8). Bundle-wide: F1 and Ctrl+Comma, the command palette with the keys, the control keys (Tab, Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab and F6, between
-  the folder list and the Favorites list, AF-9.1), Ctrl+F, F3, Shift+F3, Ctrl+S ("Nothing to save here"), Ctrl+Plus,
+  the address field and the folder list, AF-2.1), Ctrl+F, F3, Shift+F3, Ctrl+S ("Nothing to save here"), Ctrl+Plus,
   Ctrl+Minus, Page Up and Page Down (the list's own here), Alt+F4. Window-specific (`AxFileKeys`): Enter,
-  Shift+Enter, Backspace, Left, Right, F5, F2, Delete, Ctrl+N, Ctrl+O, F12, Alt+D, Ctrl+Space,
+  Shift+Enter, Backspace, Left, Right, F5, F2, Delete, Ctrl+N, Ctrl+O, F12, Alt+D, Ctrl+Space, Ctrl+B,
   F8, Ctrl+Shift+N, Ctrl+T, Ctrl+Shift+C, Escape, Ctrl+Delete (clear the filter), Shift+Up, Shift+Down, Shift+Home,
   Shift+End, Space, Shift+Space, Ctrl+A, Ctrl+Shift+A, Ctrl+Q (AF-5), Shift+F10, the Applications key,
-  Alt+Enter, Ctrl+Z (AF-4.14), Ctrl+X, Ctrl+C, Ctrl+V; in the path field of Go to folder and of Move to folder
+  Alt+Enter, Ctrl+Z (AF-4.14), Ctrl+X, Ctrl+C, Ctrl+V; in the address field and Move to folder's field
   (AF-3.3) Down and Up, Alt+Down and Alt+Up (the completions), Alt+Right (into a completed folder) and Alt+Left (back
   a level), which the field takes before the window's commands, so that Alt+Up and Alt+Down there never move an item
-  of a list (the moves of every list, AX-8.18; the window's commands wait while a notice shows). Enter, Shift+Enter, Backspace, Left, Right, Space, Escape, F2, Delete,
-  Ctrl+X, Ctrl+C, Ctrl+V, Ctrl+A, Ctrl+Shift+A, Shift+Space, Ctrl+Enter, Ctrl+Q and the Shift arrows
-  act only while the folder list has the focus (in the Favorites list, Enter, Delete, F8 and Escape
-  act on its line, AF-9.1; Ctrl+Z is Undo in either list; in a notice's field or the rename box they are the field's);
-  Ctrl+Space acts in either list, in the folder list on the marked entries when there are any and on the entry in focus
-  otherwise, and on the line in the Favorites list, where it is Delete (AF-3.9); it is the bundle's mode key, which a
-  list may take for its row's own switch (bundle AX-8.4a), and stays the mode key in the path field and the forms;
-  Alt+D opens Go to folder from either list, as F12 does (AF-3.3);
-  Shift+F10 and the Applications key open the bar's Context menu from either list, on the entry or on the Favorites
-  list's line (AF-D13, AX-9.11). The keys between the two lists, Right and Left, the
+  of a list (the moves of every list, AX-8.18; the window's commands wait while a notice shows); in the address field
+  Enter goes to the path typed and Escape puts the folder's path back and returns to the list. Enter, Shift+Enter,
+  Backspace, Left, Right, Space, Escape, F2, Delete, Ctrl+X, Ctrl+C, Ctrl+V, Ctrl+A, Ctrl+Shift+A, Shift+Space,
+  Ctrl+Enter, Ctrl+Q, Ctrl+Space and the Shift arrows act on the entries only while the folder list has the focus
+  (in the address field, a notice's field or the rename box they are the field's, Ctrl+Z its undo of the typing);
+  Ctrl+Space in the folder list acts on the marked entries when there are any and on the entry in focus otherwise
+  (AF-3.9); it is the bundle's mode key, which a list may take for its row's own switch (bundle AX-8.4a), and stays
+  the mode key in the address field, Move to folder's field and the forms; in Ctrl+B's list it takes the bookmark in
+  hand out, as Delete does there, the list's own key (AF-9.1). Ctrl+B opens the bookmarks from anywhere (AF-9.1);
+  Alt+D and F12 put the focus in the address field from anywhere (AF-3.3); Shift+F10 and the Applications key open
+  the bar's Context menu from the folder list, on the entry (AF-D13, AX-9.11). Tab and the keys between the field and
+  the list, Right and Left, the
   selection's keys, the two menu keys and Escape are the navigator's own commands (`ItemKeys`, `SelectionKeys`; AF-D14);
   `AxFileKeys` names them for this window. The collision test covers the table and lists the keys other windows use
   otherwise (Ctrl+N, F12, Ctrl+C, Ctrl+Shift+C). Ctrl+Enter is the bundle's main action
@@ -705,13 +727,15 @@ cancelled" (AF-4.3), "Already in this folder" (AF-4.13),
 good: the Recycle Bin could not be read" (AF-4.14),
 "Copied path", "Copied n paths", "Cut <name>", "Copied <name>", "Cut n items", "Copied n items", "Selected",
 "Deselected", "Selected, n selected", "Deselected, n selected", "n selected", "None selected" (AF-3.7), "Sorted by
-<order>", "Filter cleared" (AF-3.8), "Added to Favorites", "Removed from Favorites" (AF-3.9), "Top" (This PC,
+<order>", "Filter cleared" (AF-3.8), "Added to Bookmarks", "Removed from Bookmarks" (AF-3.9), "Top" (This PC,
 AF-3.10), "Ejecting <name>" (AF-3.11), "Added <name>", "Removed <name>", "Started <name>" (AF-4.11), "Compressed to
 <name>", "Extracted to <name>", "Compressing, please wait", "Extracting, please wait" (AF-4.12), "Pasted <name>",
 "Pasted n items", "Pasted n items, m already pasting" (AF-4.5), "Pasting, please wait" (a paste longer than a second), the notice "Checking the size of <what>" (a delete's weighing longer than a second, AF-4.3), "Deleting, please wait", "Moving, please wait" (the same, AF-4.5), "Added n to axMedia's queue", "No sound or
 video files here", "No sound or video files to add" (AF-5), "Undone: …", "Not undone: …", "Nothing to undo", "Undo is
 still running" (AF-4.14), "No operations yet", "Still running", "Folder not found" (Recent operations, AF-9.3),
-"No favorites yet", "<path>, n of m" (F8 in the Favorites list, AF-9.1), "<name>, folder, n of m" and "<name>, n of
+"No bookmarks yet: Ctrl+Space on an entry makes it a bookmark" (Ctrl+B with none), "<name>" (a bookmark in Ctrl+B's
+list, by an arrow or after typing paused), "No bookmark matches", "<path>" (F8 there, AF-9.1), "<path>" or "Empty"
+(Go to folder pressed in the address field, AF-3.3), "<name>, folder, n of m" and "<name>, n of
 m" (a completion in a path field), "<folder>", "C:" and "Drives" (Alt+Left back a level there, the folder the text
 now ends in, AF-3.3), "Refreshed", "Folder changed, n new", "Folder changed, n removed", "Folder changed, n new, m
 removed" (the watch, AF-3.4, said without interrupting), "Not found: <path>", "Failed: <message>", "<name>, <size>,
@@ -727,14 +751,16 @@ a zip file" (Extract here, AF-4.12), "Name unchanged" (a rename to the same name
 clipboard), "Already in this folder" (a cut entry pasted where it is), "Already pasting" (a cut still on its way,
 AF-4.5), "Reads the same as <name>, which is already here" (AF-4.2), "Type a name" and the other reasons of `FileOperations.CheckName`. A new selection is NVDA's own
 reading. The earcons: the edge (one short low note falling): a key that moves nothing at either end of a list,
-and a typed name no entry starts with (AF-3.6); and the three of the favorites, a bell on a favorite's row and two
+and a typed name no entry starts with (AF-3.6); and the three of the bookmarks, a bell on a bookmark's row and two
 bells up or down for one added or taken out (AF-3.9).
 
 ### AF-8 Settings, log, status
 
 - AF-8.1 `%APPDATA%\AxKit\axFile.json` (AX-5.3; `FileSettings` on `WindowSettings`): `lastFolder`, `recentFolders`
-  (ten), `favorites` (the pinned folders and files, each by its full path, in the order added, AF-3.9; blanks and
-  repeats dropped; the folders an older version kept stay as they are, nothing converted), `showHidden` off,
+  (ten), `favorites` (the bookmarks, AF-3.9, under the name of the time they were favorites, so that every file
+  written before reads as it is and the rename of 2026-12-20 writes nothing new, `FileSettingsTests`; each by its
+  full path, in the order added, which is kept and shown nowhere since the lists are by name; blanks and repeats
+  dropped; the folders an older version kept stay as they are, nothing converted), `showHidden` off,
   `showDotFiles` off (AF-2.2), `sortBy` name (`name`, `date` or `size`, AF-3.8), `programs` (the user's own, each a
   `name` and a `path`, AF-4.11; an entry without either is dropped), and the window base's font, update check and
   window fields. The player's keys an older file may hold (`speed`, `seekSeconds`, `sayEachFile`) are axMedia's
@@ -746,42 +772,45 @@ bells up or down for one added or taken out (AF-3.9).
 - AF-8.2 The log is `%LOCALAPPDATA%\AxKit\logs\axFile.log`: the start, the exit, the errors of the operations with
   Windows' message; no names of files or folders.
 
-### AF-9 The Favorites list and the history of operations
+### AF-9 The bookmarks and the history of operations
 
-Two panes, the folder list and the Favorites list (the maintainer's decision of 2026-11-23); the history of the
-operations is behind a command (AF-D3).
+The window is the address field and the folder list, two stops for Tab and no pane beside them (the maintainer's
+word of 2026-12-20, AF-D1); the bookmarks open on demand (AF-9.1), and the history of the operations is behind a
+command (AF-D3).
 
-- AF-9.1 **The Favorites list.** A second list on the left of the folder list (the folder list on the right, as in other file
-  browsers; the maintainer's decision of 2026-12-19), "Favorites", with the folders and files pinned
-  with Ctrl+Space (AF-3.9), one line each in the order added: the name alone, "Music", "notes.txt" (F8 says the full
-  path); a drive's or a share's root by its path (`FileSettings.FavoriteLine`, tested); two favorites of one name
-  give two lines alike, F8 tells them apart. The window still opens in the folder list. It is there from the first moment,
-  with the one line "No favorites yet" until the first (AX-9.5; a pane that appears later leaves Tab and Shift+Tab
-  with nowhere to go), hidden only while a notice shows; three tenths of the window's width. **Tab**, **Shift+Tab**, **Ctrl+Tab**,
-  **Ctrl+Shift+Tab** and **F6** move between the folder list and it (AX-8.2), **Escape** in it goes back to the
-  folder list, Navigation → **The Favorites list** puts the focus in it. **Enter** (or a double click) shows a
-  folder in the folder list with its first entry selected, and a file in its folder with the file selected
-  ("Downloads, 12 items, setup.exe, favorite"), and moves the focus there before the folder is said
-  (AF-3.1), so that NVDA's reading of the list does not cut the announcement short; nothing is opened or started
-  from here: a favorite is a place (a first draft, owed his ear: whether Enter on a file should open it at once).
-  Whether a favorite is a file is asked on a task, never on the window's thread (`FileSettings.FavoritePlace`
-  decides where it goes, tested), after a run through axKit Tools has judged the path (MC-7.0). The folder joins the
-  recent list, as a favorite chosen from the submenu does; a favorite that is gone gives the "Folder not found"
-  notice and its nearest parent (AF-3.5). **Delete**, and **Ctrl+Space** here, take the favorite out of the favorites,
-  "Removed from Favorites"; the folder or file itself is not touched, its row in the folder list loses its word, and
-  there is no undo (the favorites are a setting, AF-4.14). **F8** says the
-  favorite's full path and place, "C:\Music, 2 of 3". On "No favorites yet", Enter, Delete and F8 say that line.
-  **Alt+Up** and **Alt+Down** move the favorite one place, **Alt+Page Up** and **Alt+Page Down** to the top or the
-  bottom (the moves of every list, bundle AX-8.18): "Moved down: Music, 2 of 3", the
-  favorite still selected, the order saved at once and kept in Navigation → Favorites; no undo, as for the
-  favorites' other changes; on "No favorites yet" that line. In the folder list the same keys say "This list is
-  sorted by name; its order cannot be changed" (or by date or size), and nothing moves.
-  Shift+F10 and the Applications key open Context with the line's Open and Remove from Favorites (AX-9.11). Type-ahead
-  goes over the lines (AF-3.6). Ctrl+Space in the folder list adds the entry in focus, or the marked entries, and
-  selects it here (the first of them), so that Tab lands on it, or takes them out again; nothing is spoken for the list filling again (the command's own words are what
-  is heard). The list is filled from the settings without looking at the disk, so that a favorite on the network
-  never holds the window; a second window sees a favorite added in the first at its next start (the settings are the
-  window's, AF-8.1). Navigation → Favorites ▸ lists the same places with numbers (AF-3.9).
+- AF-9.1 **The bookmarks** (the maintainer's words of 2026-12-20: "make favorites into the on demand popup that
+  behaves like axstart and axtemplate in that it opens a list that can be traversed with arrows and typing filters
+  that list and enter opens it", "yes ctrl+b is good", and for the order, "By name"; AF-D18). **Ctrl+B** (Navigation
+  → Bookmarks ▸ → **Bookmarks…**), from anywhere in the window, opens the notice "Bookmarks", the user's own (its
+  keys are not held, bundle AX-6.4): a field, "Bookmarks:", named "Type to filter the bookmarks", and under it every
+  bookmark, one line each by its name alone, "Music", "notes.txt" (F8 says the full path); a drive's or a share's
+  root by its path (`FileSettings.BookmarkLine`, tested); two bookmarks of one name give two lines alike, F8 tells
+  them apart. The lines are in order by name, the folder list's natural order (`FileSettings.BookmarksByName`,
+  tested; two of one name by their paths). **Typing** keeps the bookmarks whose names hold every word typed, as the
+  command palette's field does (bundle AX-10.4, `TextMatch`: case and accents ignored; the names starting with the
+  first word first, then those with a word starting with it, then the rest, each group by name), and after a pause
+  says the first match, or "No bookmark matches", which is then the list's one line. **Down** and **Up** (and Page
+  Down, Page Up, Ctrl+Home, Ctrl+End) move in the list from the field, which keeps the focus, and say the line the
+  list rests on, its name and nothing else; past either end the edge earcon and the line again (AX-8.6). The field
+  and its list of matches are the palette's own pieces (`AxKitForm.Matches.cs`), the palette's lines kept apart
+  (AF-3.12). **Enter** (the notice's Go) closes the notice and shows a folder in the folder list with its first entry
+  selected, and a file in its folder with the file selected ("Downloads, 12 items, setup.exe, bookmark"), the focus
+  in the folder list before the folder is said (AF-3.1); with nothing matching, "No bookmark matches" and the notice
+  stays. Nothing is opened or started: a bookmark is a place. Whether a bookmark is a file is asked on a task, never
+  on the window's thread (`FileSettings.FavoritePlace` decides where it goes, tested), after a run through axKit
+  Tools has judged the path (MC-7.0). The folder joins the recent list, as a bookmark chosen from the submenu does; a
+  bookmark that is gone gives the "Folder not found" notice and its nearest parent (AF-3.5). **Escape** (Close)
+  closes the notice and the focus goes back where it was. **Delete**, and **Ctrl+Space**, take the bookmark in hand
+  out, "Removed from Bookmarks" with the bells going down, the list staying open on the line that took its place;
+  the folder or file itself is not touched, its row in the folder list loses its word, and there is no undo (the
+  bookmarks are a setting, AF-4.14). **F8** says the bookmark's full path. With no bookmark at all, Ctrl+B opens
+  nothing and says, as a key that cannot act is refused (bundle AX-7.3c), "No bookmarks yet: Ctrl+Space on an entry
+  makes it a bookmark". The list is filled from the settings without looking at the disk, so that a bookmark on the
+  network never holds the window; a second window sees a bookmark added in the first at its next start (the
+  settings are the window's, AF-8.1). Navigation → Bookmarks ▸ lists the same places with numbers, by name
+  (AF-3.9). Until 2026-12-20 the favorites were a second list on the left of the folder list, always there, with
+  Tab between the two, Alt+Up and Alt+Down to arrange them and their own Context line; the order the user arranged is
+  still in the settings file and is shown nowhere.
 - AF-9.2 **The history of operations.** Every file operation of this window is an entry of its history
   (`ActionLog`, tested), in time order, the last fifty kept and the last twenty undoable, gone with the window: "Renamed
   notes.md to todo.md", "Created temp", "Created New file.txt", "Moved 3 items into bundle", "Copied 3 items", "Moved
@@ -792,8 +821,8 @@ operations is behind a command (AF-D3).
   undone when asked, "…, not undone: notes.md has changed". The status bar's left label is the newest entry's line
   (AF-2.3), so that a running zip's count is there with NVDA+End. Nothing is spoken for an entry (the operation's own
   announcement, AF-7, is what is heard). A change of the selection has no entry (AF-3.7); Cut, Copy, Copy path, Open,
-  the hand-overs and Favorites change nothing on disk and have none. Ctrl+Z takes back the newest entry that can be,
-  one per press, in either list (AF-4.14).
+  the hand-overs and the bookmarks change nothing on disk and have none. Ctrl+Z takes back the newest entry that can
+  be, one per press, from the folder list (AF-4.14).
 - AF-9.3 **Recent operations.** Actions → **Recent operations…** shows the history in a notice "Recent operations"
   with the bundle's list, newest first, each line with its time, "Copied 3 items, 21:04" (a running one "Copying 3
   items, running"); "No operations yet" is said instead before the first. **Enter** (the notice's Choose) goes to where
@@ -816,11 +845,12 @@ src/AxFile.Core/    class library (net10.0): FolderListing (a folder's entries a
                     ActionEntry (the history of operations, its states, the limits), RecycleBin (the $I records; the
                     marks on the shown entries are AxKit.Core's Marks, AX-8.16),
                     UserPrograms and UserProgram (the user's own programs; AF-4.11), Archives (a zip from entries, a
-                    zip into a new folder, free names; AF-4.12), FileSettings (with the favorites), FolderChanges and
+                    zip into a new folder, free names; AF-4.12), FileSettings (with the bookmarks), FolderChanges and
                     ChangeBatch (the watch's line, its batching and waiting; AF-3.4); references AxKit.Core
                     (NaturalOrder; the window uses MediaFiles for the hand-over counts)
 src/AxFile/         class library (net10.0-windows): AxFileApp (Run, Usage), FileForm (the window, on ItemForm, AF-D14,
-                    in eight partial files: the controls, menus, hooks and keys; Browse; Completion; Favorites;
+                    in eight partial files: the controls, menus, hooks and keys; Browse; Completion (the address
+                    field); Bookmarks;
                     Operations; Programs; History; Watch), AxFileKeys,
                     HelpText (F1 text, the embedded guide), Shell (Windows' own ways with an entry: the
                     Open with dialog, the Properties sheet, the shell's context menu through IShellFolder and
@@ -839,10 +869,18 @@ and AxPreview.Core; `MediaFiles` and `NaturalOrder` are shared in `AxKit.Core`.
 
 ## 6. Design decisions
 
-- **AF-D1 One list, no tree; two lists, no tabs.** A tree view asks a screen reader user to track depth and expansion;
-  a list of one folder with Backspace for up is what File Explorer's main pane is, and NVDA reads a list box best. The
-  path in the status bar is the depth. The Favorites list is a second list beside it rather than a tab control: the
-  bundle's control keys already move between a window's controls, and a tab control would be a third thing to learn.
+- **AF-D1 One list, no tree; the address field and the list, two stops always.** A tree view asks a screen reader
+  user to track depth and expansion; a list of one folder with Backspace for up is what File Explorer's main pane is,
+  and NVDA reads a list box best. The path is the depth, in the address field and the status bar. The maintainer's
+  word of 2026-12-20: "keep the address bar as a permanent fixture in axfile and make favorites into the on demand
+  popup ... the address bar and the item list is the main stable parts of axfile so there are only two tabs always".
+  What changed for a user of the version before: Tab goes between the address field above and the folder list (it
+  went to the Favorites list on the left, which is gone); Go to folder (F12, Alt+D) puts the focus in the field, the
+  path selected, instead of opening a notice; Enter there goes to the path typed and the focus goes to the list;
+  Escape puts the path back and returns to the list. The field is the item window's field above its list (framework
+  FW-4.7), so that a second navigator with an address gets the same field, keys and Tab order. A pane that comes and
+  goes was refused: two stops, always, are learnt once. Until 2026-12-20 the second control was the Favorites list,
+  a list beside the folder list rather than a tab control.
 - **AF-D2 Enter is Windows'; playing and reading are other apps'.** The user's direction of 2026-10-22: axFile is
   file operations and management only; playing is axMedia's and viewing axPreview's, each an
   app with a tight hand-over; and Enter on a file opens it in the program the user has made its default in Windows,
@@ -852,15 +890,15 @@ and AxPreview.Core; `MediaFiles` and `NaturalOrder` are shared in `AxKit.Core`.
   one player for the whole bundle, a viewer with the whole window and the editors' keys, a file manager with one job,
   and a list that mirrors what Explorer does. Shift+Enter is the viewer's own key, since it has no other meaning on a
   file in a list; the hand-overs are one window message (`AppMessage`, AM-D4), nothing on the network.
-- **AF-D3 The favorites in the pane, the history behind a command.** The maintainer's decision of 2026-11-23: two
-  panes, the favorites and the current file tree, and no pane of operations. The second pane is the Favorites list
-  (AF-9.1): the places one goes back to, which are a submenu too (AF-3.9). The history has no pane (AF-9.2, AF-9.3):
-  Ctrl+Z takes back the newest operation from either list; the status bar shows the newest line, a
-  running count included; Actions → Recent operations lists the operations newest first in the bundle's notice with a
-  list, where Enter goes to the chosen one's place. A notice was chosen over a submenu because a submenu filled as it
-  opens cannot be reached by the automated checks nor read by axKit Tools as a list, and over a third pane because
-  the maintainer asked for two. Of what a pane would give, nothing is missed: undo is in order, newest first, never
-  on one line whatever its place; the time is in the line; a running operation's count is in the status bar.
+- **AF-D3 The bookmarks and the history on demand, no pane.** The maintainer's decision of 2026-11-23 was two
+  panes, the favorites and the current file tree, and no pane of operations; his word of 2026-12-20 (AF-D1, AF-D18)
+  made the favorites the bookmarks, a notice on demand (Ctrl+B, AF-9.1), and left the address field and the list as
+  the window. The history has no pane (AF-9.2, AF-9.3): Ctrl+Z takes back the newest operation from the folder list;
+  the status bar shows the newest line, a running count included; Actions → Recent operations lists the operations
+  newest first in the bundle's notice with a list, where Enter goes to the chosen one's place. A notice was chosen
+  over a submenu because a submenu filled as it opens cannot be reached by the automated checks nor read by axKit
+  Tools as a list. Of what a pane would give, nothing is missed: undo is in order, newest first, never on one line
+  whatever its place; the time is in the line; a running operation's count is in the status bar.
 - **AF-D5 Streamlined operations.** New folder, rename, delete and copy the path; cut, copy and paste as files on
   the clipboard in File Explorer's own formats (`CF_HDROP` and the preferred drop effect) so that the two exchange
   them, with the shell doing the copy or the move (a dash and a number on a name already there rather than a
@@ -896,11 +934,11 @@ and AxPreview.Core; `MediaFiles` and `NaturalOrder` are shared in `AxKit.Core`.
   the changes of the marks are not in it (docs/axKit/framework.md section 9: the selection is the navigator's, the
   same in every app).
 
-- **AF-D12 No tree; the tree's keys on the list, and completion in Go to folder.** The question: a tree to drive
+- **AF-D12 No tree; the tree's keys on the list, and completion in the address field.** The question: a tree to drive
   through folders and drives, or an AxOpen app with a tree and typing. A tree (always, or as a pane beside the list as
   File Explorer has it) adds a control to lose one's place in, and its one gain of its own, selecting across folders,
   is rare. The flat list takes the tree's Left and Right instead, and typing a path gets completion where a path is
-  typed, the Go to folder field. No separate app: the other windows reach axFile through Show current folder in; if
+  typed, the address field (Go to folder's notice until 2026-12-20). No separate app: the other windows reach axFile through Show current folder in; if
   an editor wants a quick-open, the completion moves to the shared pieces on its second use. The field's moves by
   level are on Alt with the four arrows (the maintainer's decision of 2026-12-18): "modified arrows, the same
   modifier for all four", "better than ever having plain arrows edit text", since Left and Right read a field letter
@@ -908,23 +946,25 @@ and AxPreview.Core; `MediaFiles` and `NaturalOrder` are shared in `AxKit.Core`.
   are Alt+Down in its command field; Ctrl+Left and Ctrl+Right stay Windows' word keys. Alt+Down and Alt+Up complete,
   Alt+Right goes into a completed folder, Alt+Left goes back a level in the text; plain Right no longer goes into a
   folder, and plain Down and Up still complete, to be asked again after a week ("leave them for now and we can check
-  back in a week"). The field takes the Alt chords in its own key event, after the window has passed over them (its
-  commands wait while a notice shows, so the lists' moves on Alt+Up and Alt+Down never run from it), and Alt's
-  release opens no menu while a notice shows (the window base swallows the menu key's `SC_KEYMENU` then). Move to
-  folder's field opens holding the folder shown, as Go to folder's does, so that an empty field is the drives in both
-  and the first Down still lists the folders here: the coordinator's decision of 2026-12-18, for the maintainer's ear.
+  back in a week"). In Move to folder's field the Alt chords are taken in the field's own key event, after the window
+  has passed over them (its commands wait while a notice shows), and Alt's release opens no menu while a notice shows
+  (the window base swallows the menu key's `SC_KEYMENU` then); in the address field they are the window's commands
+  for the field (`InAddress`), registered before the item window's, so that the list's moves on Alt+Up and Alt+Down
+  never run from it. Move to folder's field opens holding the folder shown with a backslash at its end, so that an
+  empty field is the drives and the first Down still lists the folders here: the coordinator's decision of
+  2026-12-18, for the maintainer's ear.
 
 - **AF-D13 One Item menu, opened by every way.** A list's own context menu (Shift+F10, the Applications key, a right click) never reads its first item the first time it opens (observed 2026-10-23), whether shown from code, with its first item selected, with a Down posted into it, or through the list's own WM_CONTEXTMENU (which leaves nothing selected), while Alt and the menu's letter read the bar's menu every time. At the user's word the three ways open the bar's Context menu (AX-9.11, Alt+C): the window posts SC_KEYMENU and then the letter C, as Alt and C typed, once Shift, F10 and the Applications key are up (with them down F10 closes the menu and the letter is Shift with the letter, a beep).
 
 - **AF-D14 The window is the bundle's navigator** (the maintainer's decision of 2026-11-22, docs/axKit/framework.md
   FW-4.8: every app on one of a few window types, axFile on the item navigator). `FileForm` derives from `ItemForm`:
   a folder is a level and each
-  shown entry a row (a folder a list, a file an item, the row's key its path); the folder list is the navigator,
-  the Favorites list its second pane (AF-D3); the two lists, the split between them, the status bar, the marks of
-  the selection (AX-8.16), the pane keys, Right and Left, the Context keys and Escape are the navigator's. What the
-  navigator brings is named where it applies: the status bar ends with how many entries are selected
-  (AF-2.3), Context on a line that is no entry holds that line's words (AF-4.6), and Shift+F10 and the Applications
-  key open the line's menu in the second pane (AF-6.2). Enter, Backspace, F2, Delete, find,
+  shown entry a row (a folder a list, a file an item, the row's key its path); the folder list is the navigator and
+  the address field its field above the list (`AddressName`, framework FW-4.7; the Favorites list was its second
+  pane until 2026-12-20); the list, the field, the status bar, the marks of the selection (AX-8.16), Tab and the
+  focus keys between the field and the list, Right and Left, the Context keys and Escape are the navigator's. What
+  the navigator brings is named where it applies: the status bar ends with how many entries are selected (AF-2.3),
+  and Context on a line that is no entry holds that line's words (AF-4.6). Enter, Backspace, F2, Delete, find,
   refresh and undo are axFile's own commands, each on the navigator's condition for its place, with their own
   words, order and marks (opening a file, a rename and a delete are acts a run through axKit Tools asks about first,
   where the navigator's own Open and Rename are not); the rename box and its steps are the navigator's, axFile
@@ -968,6 +1008,26 @@ and AxPreview.Core; `MediaFiles` and `NaturalOrder` are shared in `AxKit.Core`.
   folder's field it is the mode key still. Alt+D opens Go to folder from either list, a second key of the command
   beside F12, its notice and its words unchanged (AF-3.3); no menu of the bar has D for its letter.
 
+- **AF-D18 The favorites are the bookmarks, on demand, by name** (the maintainer's words of 2026-12-20: "make
+  favorites into the on demand popup that behaves like axstart and axtemplate in that it opens a list that can be
+  traversed with arrows and typing filters that list and enter opens it"; "yes ctrl+b is good and you can rename
+  favorites to bookmarks"; the order, "By name"). What changed for a user of the version before: the word is
+  "bookmark" wherever it is heard or read ("Music, bookmark, folder", "Added to Bookmarks", Navigation → Bookmarks ▸);
+  Ctrl+B opens the bookmarks as a field with the list under it, typing filtering it as the command palette does,
+  Enter going to one and Escape closing it (AF-9.1); the list and the submenu are by name, and Alt+Up and Alt+Down
+  no longer arrange them (the order arranged stays in the settings file and nothing new is written for it). Ctrl+Space
+  in the folder list is unchanged. **The names kept**, so that nothing stored changes: the settings member
+  `favorites` (AF-8.1, `FileSettingsTests`: a file of favorites reads as the bookmarks, and a change writes the same
+  member); the user's sound files of the former names, `favorite.wav`, `favorite-added.wav` and
+  `favorite-removed.wav`, read where `bookmark.wav`, `bookmark-added.wav` or `bookmark-removed.wav` is not there
+  (`CustomSounds.FormerNames`, `CustomSoundsTests`); and the kinds of event, `landed-on-favorite`, `favorite-added`
+  and `favorite-removed`, whose ids are named in the families file, the sounds page and the tests, and which no user
+  hears or reads by their ids (docs/axKit/events.md gives no rule that makes a rename cheap): their words for people
+  say bookmark. **Navigation → Bookmarks ▸** keeps the places by number, with Bookmarks… (Ctrl+B) first, so that the
+  menu shows the key where bookmarks are looked for and the places stay one arrow away in the menu as before.
+  **Ctrl+B's field and its list** are the command palette's own pieces, moved into one (`AxKitForm.Matches.cs`,
+  bundle M3), the palette's behaviour unchanged; the bookmarks never join the palette's entries (AF-3.12).
+
 AF-D4 (the volume) and AF-D6 (the queue fixed at Enter) went to axMedia with the player (AM-D6, AM-D2).
 
 ## 7. Open questions
@@ -977,11 +1037,13 @@ AF-D4 (the volume) and AF-D6 (the queue fixed at Enter) went to axMedia with the
 - Shift+Delete, a permanent delete, after its own question.
 - A "media only" filter of the list (the name filter and the sort orders are AF-3.8).
 - Keeping the history of operations for the next start of the window on the same folder.
-- A key for Recent operations (it has none); the Favorites list of one window following a favorite added in another
+- A key for Recent operations (it has none); the bookmarks of one window following a bookmark added in another
   without a restart.
+- A kind of event, and its sound, for a jump of a level in the address field (Alt+Right, Alt+Left): his ear's to
+  choose; none is built (AF-3.3).
 
 ## 8. Status
 
 Built: everything sections 4 to 6 describe. What every NVDA pass found is `docs/axKit/nvda-test-record.md`; what is
-owed a hearing is what `tools\owed.ps1` prints. Owed: the Favorites list and Recent operations (AF-9, the test
-plan's section 6), not yet checked with NVDA.
+owed a hearing is what `tools\owed.ps1` prints. Owed: the address field and the bookmarks of 2026-12-20 (AF-2.1,
+AF-3.3, AF-9.1) and Recent operations (AF-9, the test plan's section 6), not yet checked with NVDA.

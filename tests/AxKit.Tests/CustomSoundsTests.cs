@@ -111,6 +111,33 @@ public sealed class CustomSoundsTests
         Assert.Contains("MB", Assert.Single(problems), StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// axFile's favorites became its bookmarks on 2026-12-20: favorite.wav, favorite-added.wav and favorite-removed.wav,
+    /// a user's files of before, are still played for the three where no file has the new name, which wins when both are there.
+    /// </summary>
+    [Fact]
+    public void A_sound_file_of_a_former_name_plays_where_the_new_name_has_none()
+    {
+        Assert.Equal("favorite", CustomSounds.FormerNames["bookmark"]);
+        Assert.Equal("favorite-added", CustomSounds.FormerNames["bookmark-added"]);
+        Assert.Equal("favorite-removed", CustomSounds.FormerNames["bookmark-removed"]);
+        Assert.All(CustomSounds.FormerNames.Keys, name => Assert.Contains(CustomSounds.Names, sound => sound.Name == name));
+
+        using var temp = new TempFolder("custom-sounds-former");
+        byte[] made = [1, 2, 3];
+        var problems = new List<string>();
+        var former = Wav(1, 1, WaveTone.SampleRate, 16, 0.25);
+        File.WriteAllBytes(Path.Combine(temp.Path, "favorite-added.wav"), former);
+        var played = CustomSounds.Or(temp.Path, "bookmark-added", made, problems.Add);
+        Assert.Equal(CustomSounds.Convert(former, out _), played);
+        Assert.Same(made, CustomSounds.Or(temp.Path, "bookmark", made, problems.Add));
+
+        var renamed = Wav(1, 1, WaveTone.SampleRate, 16, -0.5);
+        File.WriteAllBytes(Path.Combine(temp.Path, "bookmark-added.wav"), renamed);
+        Assert.Equal(CustomSounds.Convert(renamed, out _), CustomSounds.Or(temp.Path, "bookmark-added", made, problems.Add));
+        Assert.Empty(problems);
+    }
+
     [Fact]
     public void The_names_file_lists_every_name()
     {

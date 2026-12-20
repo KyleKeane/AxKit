@@ -116,9 +116,9 @@
       "title": "The navigator",
       "class": "ItemForm",
       "file": "src/AxKit.Forms/ItemForm.cs",
-      "what": "For things in levels: a list of rows you go into and out of, and beside it more of the row you are on.",
-      "panes": ["list", "list"],
-      "moving": "Right goes into a row that holds a level; Left and Backspace go up. Enter opens the row. Tab and the other pane keys switch to the second pane; Escape comes back.",
+      "what": "For things in levels: a list of rows you go into and out of, and beside it more of the row you are on; or, in place of that second pane, a field above the list whose name the app gives (axFile's address).",
+      "panes": ["list", "list", "field"],
+      "moving": "Right goes into a row that holds a level; Left and Backspace go up. Enter opens the row. Tab and the other pane keys switch to the second pane, or to the field above the list; Escape comes back.",
       "host": "axTask",
       "checks": ["tests/scripts/axTask/01-navigate-and-fields.txt", "tests/scripts/axTask/20-selection.txt", "tests/scripts/axTask/22-filter-and-sort.txt", "tests/scripts/axTask/23-edge-in-small-lists.txt"]
     },
@@ -143,7 +143,7 @@
     { "file": "AxMedia/MediaForm.cs", "line": "private readonly Panel _video = new();", "why": "The bare panel is the surface the video is drawn on, which no component is yet." }
   ],
   "apps": [
-    { "app": "axFile", "window": "FileForm", "type": "navigator", "to be": "navigator", "note": "A folder is a level and its entries the rows, read off the UI thread, with the Favorites list, a list it fills itself, as second pane. The last to move; some of its commands are still its own." },
+    { "app": "axFile", "window": "FileForm", "type": "navigator", "to be": "navigator", "note": "A folder is a level and its entries the rows, read off the UI thread, with the address field above the list (the item window's field, AddressName) and no second pane: two stops for Tab. The last to move; some of its commands are still its own." },
     { "app": "axDown", "window": "", "type": "editor", "to be": "editor", "note": "" },
     { "app": "axJSON", "window": "", "type": "editor", "to be": "editor", "note": "" },
     { "app": "axPreview", "window": "", "type": "editor", "to be": "editor", "note": "Read-only, with the list of details." },

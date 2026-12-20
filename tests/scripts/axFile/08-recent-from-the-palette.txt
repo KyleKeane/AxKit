@@ -9,14 +9,13 @@ file cellar\barrel.txt The barrel file.
 
 # The run's own settings: no update check at the start, which is a network call (bundle G6).
 
-# The start and Go to folder each make a recent entry, the newest first.
+# The start and the address field each make a recent entry, the newest first.
 start file {temp}\orchard
 expect focus "name":"2 items"
 # A modifier key sent while the window still settles can lose its modifier (the channel); let it settle.
 wait 500
 do Go to folder
-expect state "notice":"Go to folder"
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 type {temp}\cellar
 keys enter
 expect said ! cellar, 1 item, barrel.txt

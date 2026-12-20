@@ -329,7 +329,7 @@ public abstract partial class AxKitForm
     /// opened it, whose own second half its button runs (Find's search, a new folder's name, a filter); the field of
     /// the one notice whose answer chose another command, the command palette, is never the tool's.
     /// </summary>
-    private void FillForMcp(string client, ToolRunState state, string text, IReadOnlyList<(ControlArea Area, Control? Shown)> before, Action<string?> noted, bool again = true)
+    private void FillForMcp(string client, ToolRunState state, string text, IReadOnlyList<(ControlArea Area, Control? Shown)> before, Action<string?> noted, bool takesPath, bool again = true)
     {
         if (IsDisposed)
         {
@@ -351,6 +351,16 @@ public abstract partial class AxKitForm
             return;
         }
 
+        // A field of the window's own the click put the focus in (axFile's address field, for Go to folder): the app
+        // types the text there and runs what Enter in it runs. Only for a command that takes a path (MC-7.0), whose
+        // text was judged and asked about as the path it is; another command's text is never typed there.
+        if (takesPath && FillOwnFieldForRun(text) is { } fill)
+        {
+            noted(null);
+            InToolRun(client, state, fill);
+            return;
+        }
+
         // A field in a window's control area (Go to line), only one that came with this click: a field already there
         // asks the user something (axChatCloud's question), which axKit Tools never answer.
         foreach (var area in ControlAreas())
@@ -366,13 +376,29 @@ public abstract partial class AxKitForm
 
         if (again && !NoticeOpen)
         {
-            BeginInvoke(() => FillForMcp(client, state, text, before, noted, again: false));
+            BeginInvoke(() => FillForMcp(client, state, text, before, noted, takesPath, again: false));
         }
         else
         {
             noted(McpRun.TextNotAsked);
         }
     }
+
+    /// <summary>
+    /// MC-7.9: what types a run's text into a field of the window's own that the run's click put the focus in, and runs
+    /// what Enter there runs, as the user would (axFile's Go to folder, which takes a path, puts the focus in the address
+    /// field above its list rather than opening a notice); null, the default, where the window has no such field or the
+    /// focus is not in it. Asked only in the run of a command that takes a path (<see cref="Command.TakesPath"/>,
+    /// MC-7.0), on the run's first pass, while the run's click and fill last.
+    /// </summary>
+    protected virtual Action? FillOwnFieldForRun(string text) => null;
+
+    /// <summary>
+    /// Called as every run through axKit Tools starts and again as its click and fill end, however they end: a window
+    /// forgets here the mark it set in its own click for the run (axFile's Go to folder), so that the mark lasts that
+    /// one run and no later run's text reaches its field.
+    /// </summary>
+    protected virtual void ClearRunField() { }
 
     /// <summary>MC-7.9: every control area of the window with what it shows now, taken before a run's click so that only a field the click opened is filled.</summary>
     private List<(ControlArea Area, Control? Shown)> ShownInAreas() => [.. ControlAreas().Select(area => (area, area.Current))];
@@ -657,24 +683,37 @@ public abstract partial class AxKitForm
         IReadOnlyList<(ControlArea Area, Control? Shown)> before = ShownInAreas();
         // The notice the click shows is recorded as it is shown (ShowNotice); none before the click.
         _runNotice = null;
-        // A notice the click opens holds though the command's code says ByUser for the user's key (ShowNotice asks
-        // ClickedForToolCaller), and when the window is behind it waits there held, again from when the focus comes.
-        InToolRun(client, state, () => ClickFor(CommandOrigin.ToolCaller, item, label, client, text));
-        // A list or a field the click put into a control area was opened for axKit Tools, not by a key of the user's:
-        // it holds its answering keys as everything does that arrives by itself (KeyHold, the one rule), from now and
-        // again from when the focus comes to it, though the command's own code says hold: false, as it may for the
-        // user's key (Go to line, the recent commands).
-        foreach (var (area, shown) in before)
+        // MC-7.0: only a command that takes a path has its text typed into a field of the window's own
+        // (FillOwnFieldForRun): that text was judged and asked about as a path before the run; any other command's was not.
+        var takesPath = _commandItems.TryGetValue(item, out var command) && command.TakesPath;
+        // A window's mark of its own click for a run lasts that run alone: forgotten as every run starts and again as
+        // its click and fill end, however they end.
+        ClearRunField();
+        try
         {
-            if (area.Current is not null && area.Current != shown)
+            // A notice the click opens holds though the command's code says ByUser for the user's key (ShowNotice asks
+            // ClickedForToolCaller), and when the window is behind it waits there held, again from when the focus comes.
+            InToolRun(client, state, () => ClickFor(CommandOrigin.ToolCaller, item, label, client, text));
+            // A list or a field the click put into a control area was opened for axKit Tools, not by a key of the user's:
+            // it holds its answering keys as everything does that arrives by itself (KeyHold, the one rule), from now and
+            // again from when the focus comes to it, though the command's own code says hold: false, as it may for the
+            // user's key (Go to line, the recent commands).
+            foreach (var (area, shown) in before)
             {
-                area.HoldAsArrived();
+                if (area.Current is not null && area.Current != shown)
+                {
+                    area.HoldAsArrived();
+                }
+            }
+
+            if (text is not null)
+            {
+                FillForMcp(client, state, text, before, noted ?? (_ => { }), takesPath);
             }
         }
-
-        if (text is not null)
+        finally
         {
-            FillForMcp(client, state, text, before, noted ?? (_ => { }));
+            ClearRunField();
         }
     }
 

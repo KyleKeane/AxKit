@@ -1,6 +1,7 @@
 # Workflow: Keep favorite folders and go back to recent operations
-# axFile, test plan section 6: the Favorites list and Recent operations (docs/axFile/nvda-test-plan.md 6.1 to 6.11; AF-9).
-# The files are those of manual_tests/prepare.ps1 axfile (favorites-and-recent-operations, selection), made in {temp}.
+# axFile, test plan section 6: the bookmarks (Ctrl+B) and Recent operations (docs/axFile/nvda-test-plan.md 6.1 to 6.11; AF-9).
+# The files are those of manual_tests/prepare.ps1 axfile (favorites-and-recent-operations, selection), made in {temp};
+# their names are of the time bookmarks were favorites (until 2026-12-20).
 file act\favorite-me\readme.txt Enter here, Ctrl+Space.
 file act\favorite-me-too\readme.txt Enter here, Ctrl+Space: a second favorite.
 file act\start-here.txt Make temp here.
@@ -14,102 +15,99 @@ expect focus "value":"favorite-me, folder"
 # A modifier key sent while the window still settles can lose its modifier (the channel); let it settle.
 wait 500
 
-# Check: An empty Favorites list says so on every key
-# 6.1 Tab: "Favorites, No favorites yet"; Enter, Delete, F8 there say the line; Up or Down: the earcon; Escape back.
-keys tab
-expect focus "name":"Favorites"
-expect focus "value":"No favorites yet"
-keys enter
-expect said ! No favorites yet
-keys delete
-expect said ! No favorites yet
-keys f8
-expect said ! No favorites yet
+# Check: With no bookmark Ctrl+B says so in one line and opens nothing
+# 6.1 Ctrl+B with no bookmark: "No bookmarks yet", and how to make one; the focus stays where it was (AF-9.1).
+keys ctrl+b
+expect said ! No bookmarks yet: Ctrl+Space on an entry makes it a bookmark
+expect state "notice":null
+expect focus "value":"favorite-me, folder"
+
+# Goal: Add a folder to the bookmarks
+# 6.2 Ctrl+Space on a folder's entry: that folder is added, not the folder shown, "Added to Bookmarks", the focus stays
+# in the folder list and the row says bookmark after its name.
+keys ctrl+space
+expect said ! Added to Bookmarks
+expect focus "value":"favorite-me, bookmark, folder"
+# Check: A second folder is added the same way
+keys down
+expect focus "value":"favorite-me-too, folder"
+keys ctrl+space
+expect said ! Added to Bookmarks
+expect focus "value":"favorite-me-too, bookmark, folder"
+
+# Goal: Open the bookmarks and move through them
+# 6.2 Ctrl+B: the notice Bookmarks, its field, every bookmark under it by name; Down and Up from the field say each
+# bookmark by its name alone, nothing else; past the end the earcon and the name again.
+keys ctrl+b
+expect state "notice":"Bookmarks"
+expect focus "name":"Type to filter the bookmarks"
+said
+keys down
+expect said ! favorite-me-too
+refuse said of 2
+keys up
+expect said ! favorite-me
 keys up
 expect said ♪ Edge
-keys down
-expect said ♪ Edge
-keys escape
-expect focus "name":"8 items"
-# Goal: Move to the Favorites list from the menu
-# Navigation, The Favorites list: the focus in it; Shift+Tab: the folder list (F6 and Ctrl+Tab: 01-browse).
-menu The Favorites list, Navigation
-expect focus "name":"Favorites"
-keys shift+tab
-expect focus "name":"8 items"
-
-# Goal: Add a folder to the Favorites list
-# 6.2 Ctrl+Space on a folder's entry: that folder is added, not the folder shown, "Added to Favorites", the focus stays in
-# the folder list and the row says favorite after its name; Tab lands on the favorite just added.
-keys ctrl+space
-expect said ! Added to Favorites
-expect focus "value":"favorite-me, favorite, folder"
-# Check: A second folder is added, and Tab lands on it in the Favorites list
-keys down
-expect focus "value":"favorite-me-too, folder"
-keys ctrl+space
-expect said ! Added to Favorites
-expect focus "value":"favorite-me-too, favorite, folder"
-keys tab
-expect focus "name":"Favorites"
-expect focus "value":"favorite-me-too"
-expect list "count":2
-keys escape
-expect focus "value":"favorite-me-too, favorite, folder"
-
-# Goal: Open a favorite from the Favorites list
-# 6.2 Enter on a favorite: the folder list on it, the focus there, the folder said; F8: its path and place.
-keys tab
-keys home
-expect focus "value":"favorite-me"
+expect said ! favorite-me
+# Check: Information in the bookmarks says the bookmark's full path
+keys f8
+expect said ! \act\favorite-me
+# Goal: Filter the bookmarks by typing
+# 6.2 Typing keeps the bookmarks whose names hold every word typed, as the command palette's field does; after a pause
+# the first match is said.
+type too
+expect said ! favorite-me-too
+# Check: A word no bookmark's name holds is said as no match, and Enter says it too
+type zzz
+expect said ! No bookmark matches
 keys enter
-expect said ! favorite-me, 1 item, readme.txt
+expect said ! No bookmark matches
+expect state "notice":"Bookmarks"
+keys backspace backspace backspace
+expect said ! favorite-me-too
+# Goal: Go to a bookmark from the list
+# 6.2 Enter on a folder's bookmark: the notice closes, the folder list on it, the focus there, the folder said.
+keys enter
+expect state "notice":null
+expect said ! favorite-me-too, 1 item, readme.txt
 expect focus "value":"readme.txt"
-# Check: Information in the Favorites list says the favorite's place
-keys tab
-expect focus "value":"favorite-me"
-keys f8
-expect said favorite-me, 1 of 2
-
-# Goal: Move a favorite in the Favorites list
-# Bundle AX-8.18 (K3, AF-9.1): Alt+Down and Alt+Up move the favorite you are on one place, as in every list; the
-# order is kept, and Navigation, Favorites follows it.
-keys alt+down
-expect said ! Moved down: favorite-me, 2 of 2
-expect focus "value":"favorite-me"
-keys f8
-expect said favorite-me, 2 of 2
-# Check: Alt+Up moves it back
-keys alt+up
-expect said ! Moved up: favorite-me, 1 of 2
-keys f8
-expect said favorite-me, 1 of 2
+keys backspace
+expect said ! act, 8 items, favorite-me-too, bookmark, folder
 # Check: The folder list keeps the order it is sorted by
-keys escape
+# Alt+Up and Alt+Down arranged the favorites until 2026-12-20; the bookmarks are by name, and the folder list refuses
+# them as every sorted list does.
 keys alt+down
 expect said ! This list is sorted by name; its order cannot be changed
-keys tab
-expect focus "value":"favorite-me"
 
-# Goal: Remove a favorite from the Favorites list
-# 6.3 Delete: "Removed from Favorites", the other favorite selected; the folder itself stays.
+# Goal: Remove a bookmark from the list
+# 6.3 Delete on a bookmark: "Removed from Bookmarks", the list staying open on the other; the folder itself stays.
+keys ctrl+b
+expect state "notice":"Bookmarks"
 keys delete
-expect said ! Removed from Favorites
-expect list "count":1
-expect focus "value":"favorite-me-too"
-keys escape
-keys backspace
-expect said ! act, 8 items, favorite-me, folder
-# Check: Ctrl+Space on a favorite folder's entry takes it out of the Favorites list
+expect said ! Removed from Bookmarks
+expect state "notice":"Bookmarks"
 keys down
-expect focus "value":"favorite-me-too, favorite, folder"
-keys ctrl+space
-expect said ! Removed from Favorites
-expect focus "value":"favorite-me-too, folder"
-keys tab
-expect focus "value":"No favorites yet"
+expect said ♪ Edge
+expect said ! favorite-me-too
+# Check: Escape closes the bookmarks and the row has lost its word
 keys escape
+expect state "notice":null
+expect focus "value":"favorite-me-too, bookmark, folder"
+keys up
+expect focus "value":"favorite-me, folder"
+# Check: Ctrl+Space in the bookmarks takes one out as Delete does
+keys ctrl+b
+expect state "notice":"Bookmarks"
+keys ctrl+space
+expect said ! Removed from Bookmarks
+keys escape
+expect focus "value":"favorite-me, folder"
+keys down
 expect focus "value":"favorite-me-too, folder"
+keys ctrl+b
+expect said ! No bookmarks yet: Ctrl+Space on an entry makes it a bookmark
+expect state "notice":null
 
 # Check: Recent operations says so before the first operation
 # 6.5 Actions, Recent operations in a window that has done nothing: "No operations yet", and no notice.
@@ -152,13 +150,18 @@ keys enter
 expect focus "value":"notes, folder"
 refuse said ! act,
 
-# Goal: Undo the newest operation from either list
-# Ctrl+Z in the Favorites list: the rename taken back, the focus staying there; Recent operations reads ", undone".
-keys tab
-expect focus "name":"Favorites"
+# Goal: Undo the newest operation by its key
+# Ctrl+Z in the folder list: the rename taken back, the focus staying there; Recent operations reads ", undone".
 keys ctrl+z
 expect said ! Undone: renamed back to temp
-expect focus "name":"Favorites"
+expect focus "value":"temp, folder"
+# Check: Ctrl+Z in the address field is the field's own undo and takes back no operation
+# AF-6.2: the address field's Ctrl+Z undoes its typing; the window's Undo is not run from it.
+keys tab
+expect focus "name":"Address: type a folder and press Enter"
+keys ctrl+z
+refuse said Undone
+refuse said Nothing to undo
 keys escape
 expect focus "value":"temp, folder"
 # Check: Recent operations reads the operation as undone
@@ -329,9 +332,9 @@ expect said ! Selected
 keys shift+space
 expect said ! Deselected
 
-# Check: Recent operations keeps fifty, and a new window starts with none and the same favorites
-# 6.9 Fifty-one operations: the first is gone, fifty stay; a new window: "No operations yet", the favorite still there
-# (the file q0.txt, made a favorite by Ctrl+Space on it, kept by its path after the renames).
+# Check: Recent operations keeps fifty, and a new window starts with none and the same bookmarks
+# 6.9 Fifty-one operations: the first is gone, fifty stay; a new window: "No operations yet", the bookmark still there
+# (the file q0.txt, made a bookmark by Ctrl+Space on it, kept by its path after the renames).
 close
 file fifty\q0.txt Renamed fifty-one times.
 start file {temp}\fifty
@@ -339,8 +342,8 @@ expect focus "value":"q0.txt"
 # A modifier key sent while the window still settles can lose its modifier (the channel); let it settle.
 wait 500
 keys ctrl+space
-expect said ! Added to Favorites
-expect focus "value":"q0.txt, favorite"
+expect said ! Added to Bookmarks
+expect focus "value":"q0.txt, bookmark"
 do Rename
 expect focus "name":"New name"
 type q1
@@ -609,6 +612,10 @@ expect focus "value":"q51.txt"
 wait 500
 do Recent operations
 expect said ! No operations yet
-keys tab
-expect focus "name":"Favorites"
-expect focus "value":"q0.txt"
+keys ctrl+b
+expect state "notice":"Bookmarks"
+keys down
+expect said ♪ Edge
+expect said ! q0.txt
+keys escape
+expect state "notice":null

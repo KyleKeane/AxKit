@@ -109,7 +109,7 @@ public sealed partial class FileForm
 
     /// <summary>
     /// The folder list on <paramref name="folder"/> with <paramref name="select"/> selected, for Recent operations and
-    /// for Enter in the Favorites list: the list takes the focus, which moves before the folder is said, so that NVDA's
+    /// for Enter in the address field and on a bookmark: the list takes the focus, which moves before the folder is said, so that NVDA's
     /// reading of the list does not cut the announcement off (AF-3.1), and the folder is said when it is another than
     /// the one shown. A folder that is gone is ShowFolderAsync's "Folder not found" notice and the nearest parent (AF-3.5).
     /// </summary>

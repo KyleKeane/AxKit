@@ -57,7 +57,7 @@ Only in a test run, on a desktop of its own, never in your windows.
 
 ## 2. The functions
 
-A function is a command of a window (`docs/axKit/command-language.md`): 2204 in the inventory, of which 345 are a key with no menu item. The menu a command is in is its family; its mark says how far it reaches.
+A function is a command of a window (`docs/axKit/command-language.md`): 2206 in the inventory, of which 347 are a key with no menu item. The menu a command is in is its family; its mark says how far it reaches.
 
 ### The marks, and the events a command of each mark ends in
 
@@ -91,7 +91,7 @@ A function is a command of a window (`docs/axKit/command-language.md`): 2204 in 
 - `help`, the Help menu: The command palette with the keys (F1), the keyboard shortcuts as a text, the user guide, sending a report (F4), about, diagnostics and the key test.
   - 301 commands in 18 apps: read 180, open 18, act 103.
 - `keys-alone`: Commands that are a key with no menu item, because their meaning depends on where the focus is: Tab between panes, Enter on a row, Right into a list, F3 for find next. axKit Tools never run these.
-  - 345 rows of the inventory.
+  - 347 rows of the inventory.
 - `control-keys`: Not commands at all: the keys a control handles itself, the arrows in a list or a text and typing in a field. The inventory does not hold them; the families of keys do.
 
 ## 3. The events
@@ -116,18 +116,18 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Said: The heading itself, read after the sound.
   - In: Texts with Markdown headings (axDown, axPreview), the text of every notice, and the section rows of the item windows (axTask, axPass, axMCP, axAutomate).
   - Note: Not in the conversations of axChatCloud and axTerminal, and not in axJSON.
-- `landed-on-favorite`: The move landed on a row that is one of your favorites.
+- `landed-on-favorite`: The move landed on a row that is one of your bookmarks.
   - Started by: `key`, `typing`.
   - Heard: sound `Favorite`.
-  - Said: The row itself, read after the sound, with the word favorite after its name: 'Music, favorite, folder'.
-  - In: axFile's folder list.
-  - Note: For a move by your own key in the folder list (an arrow, a page key, Home, End or a typed name), and for the row you land on when a folder is shown anew. Not for a read of the same folder, and not in the Favorites list, where every line is one. The maintainer's ask of 2026-12-18; the sound chosen by ear on 2026-12-19.
+  - Said: The row itself, read after the sound, with the word bookmark after its name: 'Music, bookmark, folder'.
+  - In: axFile's folder list, and its address field's completion.
+  - Note: For a move by your own key in the folder list (an arrow, a page key, Home, End or a typed name), for the row you land on when a folder is shown anew, and for a completion of the address field that is a bookmark. Not for a read of the same folder, and not in the list of Ctrl+B, where every line is one. The maintainer's ask of 2026-12-18; the sound chosen by ear on 2026-12-19. Favorites were renamed bookmarks on 2026-12-20; the kind's id and the sound's name stay.
 - `landed-on-selected`: The move landed on a row that is selected.
   - Started by: `key`, `typing`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: sound `OnSelected`.
   - Said: The row itself, read after the sound, with the word selected after its words: 'notes.txt, selected'.
   - In: Every list where rows are selected: the item windows (axFile, axTask, axPass, axMCP, axAutomate, axMedia, axProcess, axTemplate's browser).
-  - Note: Only for a move onto another row: an arrow, a page key, Home, End, a typed name, a section jump; in axFile also a place chosen in the same folder that lands on a selected entry. Never for a list filled anew, never for Space on the row you are on, never for the move of a Shift key that selects as it moves, whose range has its one sound. On a favorite that is selected too, this click and then the favorite's bell. The sound chosen by the maintainer's ear on 2026-12-19; when it plays is a first draft for his ear.
+  - Note: Only for a move onto another row: an arrow, a page key, Home, End, a typed name, a section jump; in axFile also a place chosen in the same folder that lands on a selected entry. Never for a list filled anew, never for Space on the row you are on, never for the move of a Shift key that selects as it moves, whose range has its one sound. On a bookmark that is selected too, this click and then the bookmark's bell. The sound chosen by the maintainer's ear on 2026-12-19; when it plays is a first draft for his ear.
 - `taken`: In a text's navigation mode, a letter was taken as a command that has somewhere to go.
   - Started by: `key`.
   - Heard: sound `NavKey`.
@@ -182,18 +182,18 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Said: The new state: 'Word wrap off', 'Text size 14', 'Navigation mode', 'checked'. From the palette, 'Word wrap, checked'.
   - In: Every window.
   - Note: A plain menu toggle says nothing by itself where its own code does not; run through axKit Tools, only 'Claude ran Word wrap' is sure to be said.
-- `favorite-added`: Your command made a favorite of the entry you are on, or of the selected entries.
+- `favorite-added`: Your command made a bookmark of the entry you are on, or of the selected entries.
   - Started by: `key`, `menu`, `palette`.
   - Heard: sound `FavoriteAdded`.
-  - Said: 'Added to Favorites', 'Added 3 to Favorites', after the sound.
+  - Said: 'Added to Bookmarks', 'Added 3 to Bookmarks', after the sound.
   - In: axFile.
-  - Note: The maintainer's ask of 2026-12-19, chosen by ear the same day. Never started by axKit Tools: the favorites are a setting.
-- `favorite-removed`: Your command took the entry you are on, the selected entries or a line of the Favorites list out of the favorites.
+  - Note: The maintainer's ask of 2026-12-19, chosen by ear the same day. Never started by axKit Tools: the bookmarks are a setting. Favorites were renamed bookmarks on 2026-12-20; the kind's id and the sound's name stay.
+- `favorite-removed`: Your command took the entry you are on, the selected entries or a line of the bookmarks of Ctrl+B out of the bookmarks.
   - Started by: `key`, `menu`, `palette`.
   - Heard: sound `FavoriteRemoved`.
-  - Said: 'Removed from Favorites', 'Removed 3 from Favorites', after the sound.
+  - Said: 'Removed from Bookmarks', 'Removed 3 from Bookmarks', after the sound.
   - In: axFile.
-  - Note: The maintainer's ask of 2026-12-19: 'the inverse of adding'. Never started by axKit Tools: the favorites are a setting.
+  - Note: The maintainer's ask of 2026-12-19: 'the inverse of adding'. Never started by axKit Tools: the bookmarks are a setting. Favorites were renamed bookmarks on 2026-12-20; the kind's id and the sound's name stay.
 - `row-selected`: Your command selected a row of a list, or several.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: sound `Selected`.
@@ -502,7 +502,7 @@ Tiny and struck, over within a few hundredths of a second, never a held note. Ti
 
 ### Moves: where your own key took you
 
-Very short, right after your key and over before NVDA speaks. Each says how the move ended, or what your key did to a favorite or to the selection.
+Very short, right after your key and over before NVDA speaks. Each says how the move ended, or what your key did to a bookmark or to the selection.
 
 - `Edge`: A4 falling to A3, loud, about an eighth of a second.
   - Chosen: Asked 2026-10-22; made louder and given its upper note on 2026-10-23 after it was lost under speech. Not chosen from candidates.
@@ -519,16 +519,16 @@ Very short, right after your key and over before NVDA speaks. Each says how the 
   - Switch: None: it always plays.
   - The sound of: `landed-on-favorite`.
   - Played from 3 files: AxFile/FileForm.Browse.cs, AxFile/FileForm.Completion.cs, AxFile/FileForm.cs.
-- `FavoriteAdded`: Two bright bells going up, G6 to C7, ending on the bell of a favorite's row, 180 ms.
+- `FavoriteAdded`: Two bright bells going up, G6 to C7, ending on the bell of a bookmark's row, 180 ms.
   - Chosen: By ear, 2026-12-19, from four pairs: what arrives rises.
   - Switch: None: it always plays.
   - The sound of: `favorite-added`.
-  - Played from 1 file: AxFile/FileForm.Favorites.cs.
+  - Played from 1 file: AxFile/FileForm.Bookmarks.cs.
 - `FavoriteRemoved`: The same two bells going down, C7 to G6, 180 ms.
   - Chosen: By ear, 2026-12-19, with its pair: what leaves falls.
   - Switch: None: it always plays.
   - The sound of: `favorite-removed`.
-  - Played from 1 file: AxFile/FileForm.Favorites.cs.
+  - Played from 1 file: AxFile/FileForm.Bookmarks.cs.
 - `Selected`: Two struck clicks going up, 900 then 1500 Hz, 22 ms each, loud, a little noise in each strike, as the line tick is made.
   - Chosen: By ear, 2026-12-19; a pop going up, a knock and notes going up were heard and passed over. Made twice as loud and each click longer by ear on 2026-12-20, since the voice swallowed the first ones.
   - Switch: None: it always plays.
@@ -739,7 +739,7 @@ Each family of keys (`docs/axKit/key-groups.md`) with the kinds of event its key
   - `favorite-added`: sound `FavoriteAdded`.
   - `favorite-removed`: sound `FavoriteRemoved`.
   - `no-command`: sound `Unassigned` or `Edge`.
-  - Note: Ctrl+Space says the new mode; in axFile's two lists it adds a favorite or takes one out, each with its own sound. Space and Shift+Space select or deselect, each with its clicks. Space on a row that cannot be checked plays the edge.
+  - Note: Ctrl+Space says the new mode; in axFile's folder list it adds a bookmark or takes one out, and in its list of bookmarks it takes one out, each with its own sound. Space and Shift+Space select or deselect, each with its clicks. Space on a row that cannot be checked plays the edge.
 - `ctrl-letter`, Ctrl+letter: act on what is selected.
   - `done`: no sound.
   - `changed`: no sound.
@@ -822,7 +822,7 @@ Each family of keys (`docs/axKit/key-groups.md`) with the kinds of event its key
   - `done`: no sound.
   - `favorite-removed`: sound `FavoriteRemoved`.
   - `refused`: sound `Edge`.
-  - Note: Delete in axFile's Favorites list takes the line out of the favorites, with the sound of that.
+  - Note: Delete in axFile's list of bookmarks takes the line out of the bookmarks, with the sound of that.
 - `ctrl-tab`, Ctrl+Tab and Ctrl+Shift+Tab: move between panes.
   - `landed`: no sound.
 - `moves`, The arrows, Page Up, Page Down, Tab, Shift+Tab and Backspace: move through what you are on.

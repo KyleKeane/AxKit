@@ -82,20 +82,26 @@ type zzz
 expect said ♪ Edge
 expect focus coconut.txt
 wait 1200
-# Goal: Move between the list and the Favorites list
-# Tab to the Favorites list and back; F6 and Ctrl+Tab the same, Escape back.
+# Goal: Move between the list and the address field
+# The window's two stops (AF-2.1, the maintainer's word of 2026-12-20, "there are only two tabs always"): Tab from the
+# list to the address field, the folder's full path in it, and Tab again back to the list, on the entry it was on;
+# Shift+Tab the same way round.
 keys tab
-expect focus "name":"Favorites"
-expect focus No favorites yet
+expect focus "name":"Address: type a folder and press Enter"
+expect focus \\nav"
+keys tab
+expect focus coconut.txt
+keys shift+tab
+expect focus "name":"Address: type a folder and press Enter"
 keys shift+tab
 expect focus coconut.txt
-# Check: F6 and Ctrl+Tab go to the Favorites list too, and Escape comes back
+# Check: F6 and Ctrl+Tab go between the list and the address field too, and Escape comes back
 keys f6
-expect focus "name":"Favorites"
-keys escape
+expect focus "name":"Address: type a folder and press Enter"
+keys f6
 expect focus coconut.txt
 keys ctrl+tab
-expect focus "name":"Favorites"
+expect focus "name":"Address: type a folder and press Enter"
 keys escape
 expect focus coconut.txt
 
@@ -131,6 +137,12 @@ expect said ! level-1-enter-me, 2 items, level-2-enter-me, folder
 expect state , axFile, 
 expect state \level-1-enter-me","notice"
 refuse said ! level-2-enter-me, folder
+# Check: The address field follows the folder shown
+# AF-2.1: the field holds the full path of the folder in the list, and follows every move.
+keys tab
+expect focus \\nav\\level-1-enter-me"
+keys tab
+expect focus level-2-enter-me, folder
 # Goal: Go back to the folder above
 # Backspace: the folder above, on the folder left (Alt+Up did the same until 2026-11-26).
 keys backspace
@@ -155,7 +167,7 @@ expect said ! No items in this folder
 # Bundle AX-8.6, the list host's check for every list: Up and Home at the first row, Down and End at the last, play
 # the edge earcon, nothing moves, and the list says the row it stays on. An empty folder's list holds one line, the
 # one that says so (AF-3.7, "an empty folder's" line), which is the first row and the last: each of the four keys is
-# the sound and that line. (06-favorites-and-recent-operations hears Up and Down in the empty Favorites list.)
+# the sound and that line.
 said
 keys up
 expect said ♪ Edge
@@ -173,34 +185,82 @@ expect focus "name":"Empty","role":"List","value":"No items in this folder"
 keys backspace
 expect said nav, 13 items, empty-folder-no-items, folder
 # Goal: Go to a folder by its path
-# F12 to another folder says the folder, its count and the entry the same way.
+# Go to folder (AF-3.3): the address field, its whole path selected, so that typing replaces it; Enter goes there,
+# says the folder, its count and the entry the same way, and the focus is in the list. No notice opens (a notice
+# until 2026-12-20).
 do Go to folder
-expect state "notice":"Go to folder"
-expect focus "name":"Path"
+expect state "notice":null
+expect focus "name":"Address: type a folder and press Enter"
 type {temp}\nav\level-1-enter-me\level-2-enter-me
 keys enter
 expect said ! level-2-enter-me, 2 items, level-3-enter-me, folder
 expect focus level-3-enter-me, folder
+expect state "notice":null
 # Manual (1.12a): the Drives submenu (Alt+F, E) is filled as it opens (not in the palette), and Eject and Drive
 # properties are the shell's; Manual (1.12b): Ctrl+N at This PC starts a second window the runner cannot reach.
-# Check: Go to folder opens by its key
-# F12: the Go to folder notice (1.12a; Ctrl+G and Alt+D until 2026-11-26).
+# Check: Go to folder goes to the address field by its key
+# F12 from the list: the address field, the folder's path in it (1.12a; Ctrl+G until 2026-11-26).
 keys f12
-expect state "notice":"Go to folder"
+expect state "notice":null
+expect focus "name":"Address: type a folder and press Enter"
+expect focus \\level-2-enter-me"
 keys escape
 expect focus level-3-enter-me, folder
-# Check: Go to folder opens by Alt+D as well
-# Alt+D, a second key of the same command since 2026-12-19 (AF-3.3, bundle AX-8.18): the same notice, the same field.
+# Check: Alt+D goes to the address field from the list as well
+# Alt+D, a second key of the same command since 2026-12-19 (AF-3.3, bundle AX-8.18): the same field.
 keys alt+d
-expect state "notice":"Go to folder"
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
+expect focus \\level-2-enter-me"
+# Check: Escape in the address field puts the folder's path back and returns to the list
+# AF-3.3: a path typed and never gone to is dropped; the field holds the folder shown again.
+type C:\nope-typed-and-left
+expect focus nope-typed-and-left"
 keys escape
 expect focus level-3-enter-me, folder
+refuse said Not found
+keys tab
+expect focus \\level-2-enter-me"
+keys escape
+expect focus level-3-enter-me, folder
+# Check: Keys in the address field never act on the entry selected in the list
+# The second reading of 2026-12-20: the list's commands belong to the list. With an entry selected and the focus in
+# the field, Delete, F2, Space and a letter are the field's own typing: the entry and its mark stay as they were, no
+# rename box opens and nothing is deleted; Copy path, Information and Refresh wait there; Enter goes to the folder
+# typed and opens nothing else.
+keys down
+expect focus level-2-file.txt
+keys space
+expect list level-2-file.txt, selected"
+expect list "selected":1
+keys tab
+expect focus "name":"Address: type a folder and press Enter"
+said
+keys delete
+keys f2
+keys space
+type q
+keys ctrl+shift+c
+keys f8
+keys f5
+expect state "notice":null
+expect list ["level-3-enter-me, folder","level-2-file.txt, selected"]
+expect list "selected":1
+refuse said Copied
+refuse said level-2-file.txt
+refuse said Refreshed
+keys ctrl+a
+type {temp}\nav\level-1-enter-me
+keys enter
+expect said ! level-1-enter-me, 2 items, level-2-enter-me, folder
+expect focus level-2-enter-me, folder
+expect state "notice":null
+keys enter
+expect focus level-3-enter-me, folder
+expect list ["level-3-enter-me, folder","level-2-file.txt"]
 # Goal: Go to the drives of This PC
 # This PC (1.4): at a drive's root Backspace gives This PC with the drive selected; reading the list only.
 do Go to folder
-expect state "notice":"Go to folder"
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 type C:\
 keys enter
 expect said ! C:\,
@@ -230,12 +290,12 @@ keys right
 expect said ! C:\,
 keys backspace
 expect said ! This PC,
-# Manual (1.4): Alt+N, E with a drive's number and Alt+N, V with a favorite: the Drives and Favorites submenus are filled as they open and cannot be reached by the channel (no menu mode on the test desktop, not in the command palette).
+# Manual (1.4): Alt+N, E with a drive's number and Alt+N, B with a bookmark: the Drives and Bookmarks submenus are filled as they open and cannot be reached by the channel (no menu mode on the test desktop, not in the command palette).
 
 # Goal: Move down and up the folder tree
 # 1.4b Left and Right.
 do Go to folder
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 type {temp}\nav
 keys enter
 expect said ! nav, 13 items
@@ -268,16 +328,16 @@ expect said ! fig.txt, 13 bytes, modified
 
 # 1.6 Manual: Enter on a file starts the user's default program for it, a window outside this one.
 
-# Check: The path field starts with the current folder
-# 1.7 Go to folder: the field "Path" holds the current folder with a backslash at its end.
+# Check: The address field holds the current folder
+# 1.7 Go to folder: the address field holds the folder shown, its full path.
 do Go to folder
-expect state "notice":"Go to folder"
-expect focus "name":"Path"
-expect focus \\nav\\"
+expect state "notice":null
+expect focus "name":"Address: type a folder and press Enter"
+expect focus \\nav"
 # Goal: Go to a folder named by an environment variable
 # An environment variable is expanded (SystemRoot, which every Windows has; the run's own AXKIT_HOME is taken out of
 # the window's environment as it starts, security audit S-11).
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 type %SystemRoot%
 keys enter
 expect said ! Windows,
@@ -286,7 +346,7 @@ expect state \Windows","notice"
 # Goal: Go to a file by its path
 # A file's path: its folder with the file selected.
 do Go to folder
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 type {temp}\nav\level-1-enter-me\level-1-file.txt
 keys enter
 expect said ! level-1-enter-me, 2 items, level-1-file.txt
@@ -294,7 +354,7 @@ expect focus level-1-file.txt
 # Check: A path that does not exist is said as not found
 # A place that does not exist: "Not found: <path>".
 do Go to folder
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 type C:\nope-axkit-test
 keys enter
 expect said ! Not found: C:\nope-axkit-test
@@ -302,14 +362,14 @@ keys escape
 # Goal: Complete a path from its first letters
 # Completion (AF-3.3, the maintainer's decision of 2026-12-18): Alt+Down and Alt+Up complete the name after the last
 # backslash, and Down and Up alone too; past either end the earcon.
-# The field's text is selected when the notice opens, so typing replaces it.
+# The field's text is selected when Go to folder puts the focus in it, so typing replaces it.
 do Go to folder
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 type {temp}\nav\lev
 keys alt+down
 expect said ! level-1-enter-me, folder, 1 of 1
 expect focus level-1-enter-me\\"
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 # Check: Right alone at the end of a completed folder changes nothing
 # Left and Right only read the text: plain Right went into a completed folder until 2026-12-18, Alt+Right does now.
 keys right
@@ -323,13 +383,13 @@ expect focus level-1-enter-me\\"
 keys alt+right
 expect said ! level-2-enter-me, folder
 expect focus level-2-enter-me\\"
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 keys alt+down
 expect said ! level-1-file.txt, 2 of 2
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 keys alt+up
 expect said ! level-2-enter-me, folder, 1 of 2
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 keys alt+up
 expect said ♪ Edge
 expect said ! level-2-enter-me, folder, 1 of 2
@@ -340,7 +400,7 @@ expect said ! level-1-file.txt, 2 of 2
 keys alt+right
 expect said ♪ Edge
 expect focus level-1-enter-me\\level-1-file.txt"
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 keys up
 expect said ! level-2-enter-me, folder, 1 of 2
 # Letters typed after a completion: Alt+Down completes from the new text.
@@ -353,17 +413,17 @@ expect focus level-2-enter-me\\level-2-file.txt"
 keys alt+left
 expect said ! level-2-enter-me
 expect focus level-1-enter-me\\level-2-enter-me\\"
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 keys alt+left
 expect said ! level-1-enter-me
 expect focus nav\\level-1-enter-me\\"
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 # Check: After Alt+Left the next completion starts from the new text
 keys alt+down
 expect said ! level-2-enter-me, folder, 1 of 2
 expect focus level-1-enter-me\\level-2-enter-me\\"
 # Check: Alt+Up and Alt+Down in the field move nothing in the lists
-# The moves of every list are Alt+Up and Alt+Down too (AX-8.18): the field takes them while the notice shows.
+# The moves of every list are Alt+Up and Alt+Down too (AX-8.18): the field takes them while it has the focus.
 keys alt+up
 keys alt+down
 refuse said its order cannot be changed
@@ -373,7 +433,7 @@ expect focus "name":"2 items"
 expect list "level-2-enter-me, folder","level-1-file.txt"
 # Check: Alt+Right on a typed path takes the first completion and does not go into it
 do Go to folder
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 type {temp}\nav\level-1
 keys alt+right
 expect said ! level-1-enter-me, folder, 1 of 1
@@ -381,21 +441,21 @@ expect focus nav\\level-1-enter-me\\"
 keys escape
 # Check: Alt+Left at a drive's root empties the field, the drives, and an empty field plays the edge sound
 do Go to folder
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 type C:\
 keys alt+left
 expect said ! Drives
-expect focus "name":"Path","role":"Text","value":""
+expect focus "name":"Address: type a folder and press Enter","role":"Text","value":""
 keys alt+left
 expect said ♪ Edge
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 keys alt+down
 expect said (C:), drive, 1 of
 keys escape
 # Check: Several matches come in order, and no match plays the edge sound
 # Several matches in order, and a text nothing starts with: the earcon.
 do Go to folder
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 type {temp}\nav\a
 keys down
 expect said ! aardvark.txt, 1 of 4
@@ -403,7 +463,7 @@ keys down
 expect said ! apple.txt, 2 of 4
 keys escape
 do Go to folder
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 type {temp}\nav\zzz
 keys down
 expect said ♪ Edge
@@ -411,7 +471,7 @@ keys escape
 # Check: A drive letter completes to the drive
 # The drives from "C:".
 do Go to folder
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 type C:
 keys down
 expect said (C:), drive, 1 of 1
@@ -419,7 +479,7 @@ keys escape
 # Goal: Open a completed path
 # Enter on a completed path: the list there.
 do Go to folder
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 type {temp}\nav\level-1-enter-me\level-2
 keys down
 expect said level-2-enter-me, folder, 1 of 1
@@ -431,24 +491,32 @@ expect said ! level-1-enter-me, 2 items, level-2-enter-me, folder
 keys backspace
 expect said ! nav, 13 items, level-1-enter-me, folder
 
-# Goal: Add a folder to the favorites and remove it
-# 1.8 Manual: Ctrl+O is the Windows folder picker, the Open recent folder submenu is filled as it opens (not in the palette), Ctrl+N starts a second window the runner cannot reach. Favorites: Ctrl+Space adds and removes the entry in focus, not the folder shown, its row says favorite after its name, and the Favorites list follows (section 6 has the list's own steps).
+# Goal: Add a folder to the bookmarks and remove it
+# 1.8 Manual: Ctrl+O is the Windows folder picker, the Open recent folder submenu is filled as it opens (not in the palette), Ctrl+N starts a second window the runner cannot reach. Bookmarks: Ctrl+Space adds and removes the entry in focus, not the folder shown, its row says bookmark after its name, and Ctrl+B's list follows (section 6 has the list's own steps).
 keys ctrl+space
-expect said ! Added to Favorites
-expect focus "value":"level-1-enter-me, favorite, folder"
-# Check: The added folder is in the Favorites list
-keys tab
-expect focus "name":"Favorites"
-expect focus "value":"level-1-enter-me"
-keys shift+tab
-# Goal: Remove the folder from the favorites
+expect said ! Added to Bookmarks
+expect focus "value":"level-1-enter-me, bookmark, folder"
+# Check: The added folder is in the bookmarks
+# Ctrl+B: the notice Bookmarks, its field; Down says the one bookmark by its name alone; Escape back on the entry.
+keys ctrl+b
+expect state "notice":"Bookmarks"
+expect focus "name":"Type to filter the bookmarks"
+keys down
+expect said ♪ Edge
+expect said ! level-1-enter-me
+keys escape
+expect state "notice":null
+expect focus "value":"level-1-enter-me, bookmark, folder"
+# Goal: Remove the folder from the bookmarks
 keys ctrl+space
-expect said ! Removed from Favorites
+expect said ! Removed from Bookmarks
 expect focus "value":"level-1-enter-me, folder"
-# Check: The Favorites list is empty again
-keys tab
-expect focus No favorites yet
-keys shift+tab
+# Check: With no bookmark Ctrl+B says so and how to make one
+# AF-9.1: one line, and nothing opens.
+keys ctrl+b
+expect said ! No bookmarks yet: Ctrl+Space on an entry makes it a bookmark
+expect state "notice":null
+expect focus "value":"level-1-enter-me, folder"
 
 # Goal: Refresh the folder after a change from outside
 # 1.9 A file added from outside: F5 reads the folder again, "Refreshed", the entry kept. (Coming back to the window with Alt+Tab is manual: the test window is never activated.)
@@ -467,7 +535,7 @@ file hid\hidden-file.txt Shown only with Show hidden files and folders.
 file hid\.period-file Shown only with Show files and folders starting with a period.
 run attrib +h hid\hidden-file.txt
 do Go to folder
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 type {temp}\hid
 keys enter
 expect said ! hid, 1 item, visible-file.txt
@@ -510,7 +578,7 @@ file fs\sort-middle-age-and-size.bin 0123456789012345678901234567890123456789012
 wait 1100
 file fs\sort-newest-and-largest.bin 0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789
 do Go to folder
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 type {temp}\fs
 keys enter
 expect said ! fs, 9 items, chapter-01-notes.txt
@@ -611,7 +679,7 @@ expect state "notice":null
 # (Coming back with Alt+Tab is manual: the test window is never activated.)
 file gone\stand-here.txt Stand in this folder.
 do Go to folder
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 type {temp}\gone
 keys enter
 expect said ! gone, 1 item, stand-here.txt
@@ -643,7 +711,7 @@ file sel\select-12.txt Entry 12.
 mkdir sel\select-folder-a
 mkdir sel\select-folder-b
 do Go to folder
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 type {temp}\sel
 keys enter
 expect said ! sel, 14 items, select-folder-a, folder
@@ -804,7 +872,7 @@ file "words\two wings.txt" Wings.
 file "words\two words.txt" Words.
 file words\zebra.txt Zebra.
 do Go to folder
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 type {temp}\words
 keys enter
 expect said ! words, 3 items, two wings.txt

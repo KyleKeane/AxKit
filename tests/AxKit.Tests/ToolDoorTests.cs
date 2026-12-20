@@ -958,7 +958,7 @@ public sealed class ToolDoorTests
 
         // The shared places every other open goes through ask it before anything opens: an app started on a path (the
         // Window menu's starts, axFile's Open in preview, Open with axKit apps, Play folder, a new window), a folder
-        // shown in axFile (Enter, Right, Go to folder, Open recent folder, the Favorites, Up) and read there, a
+        // shown in axFile (Enter, Right, the address field, Open recent folder, the bookmarks, Up) and read there, a
         // navigator entering a list on the disk, an editor's or the viewer's file read.
         var root = SourceTexts.RepositoryRoot();
         string Member(string file, string declaration)
@@ -1009,11 +1009,38 @@ public sealed class ToolDoorTests
             .ToList();
         Assert.Equal(
             [
-                "src/AxFile/FileForm.cs &Go to folder...",       // a folder typed, opened in the window
-                "src/AxFile/FileForm.cs &Go to folder...",       // the same command on its second key, Alt+D: a key alone (AddKey), which has no menu item and so is no entry of axKit Tools (ToolEntries reads the menus); it says what it takes all the same
+                "src/AxFile/FileForm.cs &Go to folder",          // a folder or a file typed into the address field, shown (FillOwnFieldForRun since 2026-12-20, a notice's field before)
                 "src/AxFile/FileForm.cs Mo&ve to folder...",     // the entry's Move to folder, on the marks or the entry: a folder typed, written into
             ],
             found);
+    }
+
+    [Fact]
+    public void A_field_of_the_window_s_own_is_filled_only_in_the_run_of_a_command_that_takes_a_path()
+    {
+        // MC-7.0, the second reading of 2026-12-20: a tool's text typed into a window's own field (axFile's address
+        // field, which goes to what is typed) was judged and asked about as a path only when the command run takes a
+        // path. So the base asks the app's hook only on that run's word, read off the command of the item clicked, and
+        // the app's mark of its own click is forgotten as every run starts and again as it ends, however it ends.
+        var text = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitForm.Mcp.cs")).ReplaceLineEndings("\n");
+        var fill = CodeOfMember(text, "private void FillForMcp(");
+        Assert.Single(Regex.Matches(fill, @"FillOwnFieldForRun\("));
+        Assert.Contains("if (takesPath && FillOwnFieldForRun(text) is { } fill)", fill, StringComparison.Ordinal);
+
+        var run = CodeOfMember(text, "private void RunForMcp(");
+        Assert.Contains("var takesPath = _commandItems.TryGetValue(item, out var command) && command.TakesPath;", run, StringComparison.Ordinal);
+        Assert.Contains("FillForMcp(client, state, text, before, noted ?? (_ => { }), takesPath);", run, StringComparison.Ordinal);
+        var click = run.IndexOf("ClickFor(CommandOrigin.ToolCaller", StringComparison.Ordinal);
+        Assert.InRange(run.IndexOf("ClearRunField();", StringComparison.Ordinal), 0, click - 1);
+        Assert.InRange(run.LastIndexOf("ClearRunField();", StringComparison.Ordinal), run.IndexOf("finally", click, StringComparison.Ordinal), run.Length);
+
+        // Nowhere else in the window base is the hook asked.
+        Assert.Equal(2, Regex.Matches(text, @"FillOwnFieldForRun\(").Count);
+
+        // axFile's hook answers only after Go to folder's own click in the run, and forgets that click with the run.
+        var axFile = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxFile", "FileForm.Completion.cs")).ReplaceLineEndings("\n");
+        Assert.Contains("protected override void ClearRunField() => _addressForRun = false;", axFile, StringComparison.Ordinal);
+        Assert.Contains("_addressForRun = ClickedForToolCaller;", CodeOfMember(axFile, "private void GoToFolder("), StringComparison.Ordinal);
     }
 
     [Fact]

@@ -654,7 +654,7 @@ when he works himself: every door below passes his own work unchanged, and the t
     every settings submenu of a program's menu (axChatCloud's Claude Code, AX-9.1: When Claude is done, Questions,
     Background work, Announcements),
     the hotkey's item and Start with Windows, and the commands outside Options that only change a kept setting
-    (axFile's Add to or remove from Favorites, in Context, and Remove from Favorites, axTerminal's Remove a shell, whose removal of the
+    (axFile's Add to or remove from Bookmarks, in Context, axTerminal's Remove a shell, whose removal of the
     shell in use, when the settings refuse it, ends nothing; axMCP's Undo, which changes Your servers, and keeps its
     step when the settings refuse it; axMedia's Faster, Slower and Normal speed, which change the kept speed;
     axChatCloud's Forget this folder's trust, which writes the consent file); axChatLocal's connection pages save through the
@@ -700,7 +700,7 @@ when he works himself: every door below passes his own work unchanged, and the t
     destination, before anything is written. It is asked by every open of a run through the tools, allowed or not (`ToolDoor.PathCheck`,
     at the shared places: an app started on a path, `WindowMenu.StartKept` through `ToolDoor.AppStart`, which covers
     axFile's Preview, Open with axKit apps, Play folder and a new window; a folder shown or read in axFile, which
-    covers Enter, Right, Go to folder, Open recent folder, the Favorites and Up; axTerminal's and axChatCloud's Open
+    covers Enter, Right, Go to folder, Open recent folder, the Bookmarks and Up; axTerminal's and axChatCloud's Open
     recent folder, as its "in new window" route; Enter on a file and Open with,
     Properties and the Windows menu; a navigator entering a list on the disk; an editor's or the viewer's file read;
     a folder shown in File Explorer; an address that is not a web page), by every write (above), and by the gate,
@@ -871,8 +871,7 @@ when he works himself: every door below passes his own work unchanged, and the t
   its own under "The 3 selected, one a line:", `RunTarget.Names`, then axFile's folder by its full path, "In the folder
   C:\work\files", `RunTarget.Folder`; the notice, whose first sentence cuts a long target, gives the same under "What it
   would act on, whole:"): axFile's selected
-  entries, or the current one, in the folder shown ("a.txt and b.txt in files"; the Favorites list's line when it has
-  the focus), axStart's selected program, axProcess's selected process with its ID, service or startup program,
+  entries, or the current one, in the folder shown ("a.txt and b.txt in files"), axStart's selected program, axProcess's selected process with its ID, service or startup program,
   the item apps' row you are on and, while rows are selected, their count
   ("Fix the tap, and 3 selected"); any other window gives the focused control's
   name and, for a list, its selected item; nothing selected leaves the words out. A command that acts on no selection
@@ -1009,7 +1008,8 @@ when he works himself: every door below passes his own work unchanged, and the t
   chooses is asked at the gate as the tool's (MC-7.1); the notices a fill answers are each a field of the command the
   tool named, whose answer completes that command and chooses no other (each checked in the code: Find and Find first, axTask's Find in every list, a filter, the editors' Go to line in their
   control area, Go to time, an item's title or field, a new folder, list, smart list, item, entry, group or branch, a
-  commit's message; those that take a path: axFile's Go to folder and Move to folder, axTask's Add a project folder,
+  commit's message; those that take a path: axFile's Go to folder (since 2026-12-20 the window's address field, no
+  notice: the text is typed there after Go to folder's own click, `FillOwnFieldForRun`) and Move to folder, axTask's Add a project folder,
   each judged as MC-7.0 says, the text made the path the command opens (a
   name in Go to folder is the folder shown's) and refused where it opens, and the path, not the text, filled after the
   user's yes;

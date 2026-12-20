@@ -11,7 +11,8 @@ public abstract partial class AxKitForm
     // for the control the key message is addressed to: an editable text of several lines (AxKitTextBox.HasModes)
     // toggles between edit mode and navigation mode and says which; a text that cannot be edited says TextModes.ReadOnly;
     // a list whose window gave the key a toggle of the row's own there (BundleKeys.OwnInLists, AX-8.4a: axFile's
-    // favorite) leaves it to that command; anything else plays the edge sound. In navigation mode the text hands its keys here before anything else sees
+    // bookmark), and a notice's field whose list of matches takes it for its row (OverlayPanel.FieldTakes: axFile's
+    // bookmarks), leave it to that command; anything else plays the edge sound. In navigation mode the text hands its keys here before anything else sees
     // them (TakeNavigationKey): the jump letters move, the paragraph keys move (ahead of axTerminal's history on the same
     // keys), and a key that would change the text is refused with the edge sound (TextModes.InNavigation).
 
@@ -28,6 +29,10 @@ public abstract partial class AxKitForm
         {
             switch (target)
             {
+                case AxKitTextBox field when NoticeOpen && Overlay.FieldTakes(field, keyData):
+                    // AX-8.4a: a notice's field with a list of matches under it took the key for that list's row
+                    // (axFile's bookmarks), as the list itself would.
+                    break;
                 case AxKitTextBox { HasModes: true } box:
                     Announce(box.ToggleMode(), true);
                     break;
@@ -36,7 +41,7 @@ public abstract partial class AxKitForm
                     break;
                 case AxKitList when ListOwnsKey(keyData) is not null:
                     // AX-8.4a: a list has no mode; the window gave the key a toggle of the row's own there (axFile's
-                    // favorite), which its command list runs after this.
+                    // bookmark), which its command list runs after this.
                     return false;
                 default:
                     EventDoor.Raise(EventKind.NoCommand, EventSound.Edge);
@@ -146,7 +151,7 @@ public abstract partial class AxKitForm
                 AxKitTextBox { HasModes: true, NavigationMode: true } => "Edit mode or navigation mode: to edit mode",
                 AxKitTextBox { HasModes: true } => "Edit mode or navigation mode: to navigation mode",
                 TextBoxBase { ReadOnly: true } => "Edit mode or navigation mode: says this text is read only",
-                // AX-8.4a: the list's own toggle, the window's command there (axFile's favorite).
+                // AX-8.4a: the list's own toggle, the window's command there (axFile's bookmark).
                 AxKitList when ListOwnsKey(key) is { } own => MenuText.Plain(own.Label),
                 _ => "Edit mode or navigation mode: there is no text with modes where you are",
             };

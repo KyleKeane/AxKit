@@ -9,11 +9,11 @@ public sealed record Entry(string Name, string Path, bool IsFolder, long Size, D
     public string Label => Name + Kind;
 
     /// <summary>
-    /// The row's words in the folder list (AF-2.2, AF-3.9): the label, with "favorite" right after the name when the
-    /// entry is one, "Music, favorite, folder", "notes.txt, favorite", "Local Disk (C:), favorite, drive". The name
+    /// The row's words in the folder list (AF-2.2, AF-3.9): the label, with "bookmark" right after the name when the
+    /// entry is one, "Music, bookmark, folder", "notes.txt, bookmark", "Local Disk (C:), bookmark, drive". The name
     /// itself never changes, so that type-to-find, find, a rename and the paths go by the name alone.
     /// </summary>
-    public string RowLabel(bool favorite) => favorite ? Name + ", favorite" + Kind : Label;
+    public string RowLabel(bool bookmark) => bookmark ? Name + ", bookmark" + Kind : Label;
 
     /// <summary>What follows the name in the item: ", drive", ", folder", or nothing for a file.</summary>
     private string Kind => IsDrive ? ", drive" : IsFolder ? ", folder" : string.Empty;

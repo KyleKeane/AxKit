@@ -26,10 +26,10 @@ command's in this version of axKit.
 2. Type "c".
 3. Type "c".
 
-### Move between the list and the Favorites list
+### Move between the list and the address field
 
-1. Press Tab.
-2. Press Shift+Tab.
+1. Press Tab twice.
+2. Press Shift+Tab twice.
 
 ### Hear the status bar
 
@@ -126,7 +126,7 @@ command's in this version of axKit.
 
 1. Press F12 (Go to folder; Navigation menu).
 2. Type "nav\lev".
-3. Press Alt+Down (Move the item down).
+3. Press Alt+Down.
     You hear: level-1-enter-me, folder, 1 of 1.
 
 ### Open a completed path
@@ -138,15 +138,15 @@ command's in this version of axKit.
 4. Press Enter.
     You hear: level-2-enter-me, 2 items, level-3-enter-me, folder.
 
-### Add a folder to the favorites and remove it
+### Add a folder to the bookmarks and remove it
 
-1. Press Ctrl+Space (Add to or remove from Favorites; Context menu).
-    You hear: Added to Favorites.
+1. Press Ctrl+Space (Add to or remove from Bookmarks; Context menu).
+    You hear: Added to Bookmarks.
 
-### Remove the folder from the favorites
+### Remove the folder from the bookmarks
 
-1. Press Ctrl+Space (Add to or remove from Favorites; Context menu).
-    You hear: Removed from Favorites.
+1. Press Ctrl+Space (Add to or remove from Bookmarks; Context menu).
+    You hear: Removed from Bookmarks.
 
 ### Refresh the folder after a change from outside
 
@@ -452,37 +452,42 @@ Starts with: Open axFile with the folder pal.
 
 Starts with: Open axFile with the folder act.
 
-### Move to the Favorites list from the menu
+### Add a folder to the bookmarks
 
-1. Choose The Favorites list in the Navigation menu.
-2. Press Shift+Tab.
+1. Press Ctrl+Space (Add to or remove from Bookmarks; Context menu).
+    You hear: Added to Bookmarks.
 
-### Add a folder to the Favorites list
+### Open the bookmarks and move through them
 
-1. Press Ctrl+Space (Add to or remove from Favorites; Context menu).
-    You hear: Added to Favorites.
+1. Press Ctrl+B (Bookmarks; Navigation menu, Bookmarks).
+2. Press Down.
+    You hear: favorite-me-too.
+3. Press Up.
+    You hear: favorite-me.
+4. Press Up.
+    You hear the sound Edge.
+    You hear: favorite-me.
 
-### Open a favorite from the Favorites list
+### Filter the bookmarks by typing
 
-1. Press Tab.
-2. Press Home.
-3. Press Enter.
-    You hear: favorite-me, 1 item, readme.txt.
+1. Type "too".
+    You hear: favorite-me-too.
 
-### Move a favorite in the Favorites list
+### Go to a bookmark from the list
 
-1. Press Alt+Down (Move the item down).
-    You hear: Moved down: favorite-me, 2 of 2.
-2. Press F8.
-    You hear: favorite-me, 2 of 2.
+1. Press Enter.
+    You hear: favorite-me-too, 1 item, readme.txt.
+2. Press Backspace.
+    You hear: act, 8 items, favorite-me-too, bookmark, folder.
 
-### Remove a favorite from the Favorites list
+### Remove a bookmark from the list
 
-1. Press Delete.
-    You hear: Removed from Favorites.
-2. Press Escape.
-3. Press Backspace.
-    You hear: act, 8 items, favorite-me, folder.
+1. Press Ctrl+B (Bookmarks; Navigation menu, Bookmarks).
+2. Press Delete.
+    You hear: Removed from Bookmarks.
+3. Press Down.
+    You hear the sound Edge.
+    You hear: favorite-me-too.
 
 ### See the last operation in the status bar
 
@@ -507,12 +512,10 @@ Starts with: Open axFile with the folder act.
 2. Press Down.
 3. Press Enter.
 
-### Undo the newest operation from either list
+### Undo the newest operation by its key
 
-1. Press Tab.
-2. Press Ctrl+Z (Undo; Actions menu).
+1. Press Ctrl+Z (Undo; Actions menu).
     You hear: Undone: renamed back to temp.
-3. Press Escape.
 
 ### Go to an operation done in another folder
 
@@ -580,7 +583,7 @@ Starts with: Open axFile with the folder ops.
 
 1. Choose Move to folder in the Context menu.
 2. Type "n".
-3. Press Alt+Down (Move the item down).
+3. Press Alt+Down.
     You hear: notes, folder, 1 of 1.
 
 ## Open a recent folder in axFile from the command palette
@@ -674,59 +677,56 @@ Starts with: Open axFile with the folder watch.
 3. Press Enter.
     You hear: Created made-here.
 
-## Make favorites of the entries in focus
+## Make bookmarks of the entries in focus
 
 Starts with: Open axFile with the folder fav.
 
-### Add the folder in focus to the favorites
+### Add the folder in focus to the bookmarks
 
-1. Press Ctrl+Space (Add to or remove from Favorites; Context menu).
-    You hear: Added to Favorites.
+1. Press Ctrl+Space (Add to or remove from Bookmarks; Context menu).
+    You hear: Added to Bookmarks.
     You hear the sound FavoriteAdded.
-2. Press Tab.
+2. Press Ctrl+B (Bookmarks; Navigation menu, Bookmarks).
 
-### Add a file to the favorites
+### Add a file to the bookmarks
 
 1. Press End.
-2. Press Ctrl+Space (Add to or remove from Favorites; Context menu).
-    You hear: Added to Favorites.
+2. Press Ctrl+Space (Add to or remove from Bookmarks; Context menu).
+    You hear: Added to Bookmarks.
     You hear the sound FavoriteAdded.
 
-### Show a favorite file from the Favorites list
+### Show a bookmarked file from the bookmarks
 
 1. Press Home.
 2. Press Enter.
     You hear: docs, 1 item, readme.txt.
-3. Press Tab.
-4. Press Enter.
-    You hear the sound Favorite.
-    You hear: fav, 3 items, notes.txt, favorite.
+3. Press Ctrl+B (Bookmarks; Navigation menu, Bookmarks).
 
-### Hear the bell when the selection comes onto a favorite
+### Hear the bell when the selection comes onto a bookmark
 
 1. Press Up.
 2. Press Down.
     You hear the sound Favorite.
 
-### Add the selected entries to the favorites
+### Add the selected entries to the bookmarks
 
-1. Press Ctrl+Space (Add to or remove from Favorites; Context menu).
-    You hear: Added 2 to Favorites.
+1. Press Ctrl+Space (Add to or remove from Bookmarks; Context menu).
+    You hear: Added 2 to Bookmarks.
     You hear the sound FavoriteAdded.
 
-### Remove the selected entries from the favorites
+### Remove the selected entries from the bookmarks
 
-1. Press Ctrl+Space (Add to or remove from Favorites; Context menu).
-    You hear: Removed 2 from Favorites.
+1. Press Ctrl+Space (Add to or remove from Bookmarks; Context menu).
+    You hear: Removed 2 from Bookmarks.
     You hear the sound FavoriteRemoved.
 
-### Hear the bell and the word favorite on a match in Go to folder
+### Hear the bell and the word bookmark on a match in the address field
 
 1. Press F12 (Go to folder; Navigation menu).
 2. Type "fav\n".
-3. Press Alt+Down (Move the item down).
+3. Press Alt+Down.
     You hear the sound Favorite.
-    You hear: notes.txt, favorite, 1 of 1.
+    You hear: notes.txt, bookmark, 1 of 1.
 4. Press Escape.
 
 ## Move on from your row after a folder changed around it
@@ -752,17 +752,17 @@ Starts with: Open axFile with the folder beside.
 2. Press Up.
 3. Press Down.
 
-### Make the entry right above yours a favorite
+### Make the entry right above yours a bookmark
 
 1. Press Up.
-2. Press Ctrl+Space (Add to or remove from Favorites; Context menu).
-    You hear: Added to Favorites.
+2. Press Ctrl+Space (Add to or remove from Bookmarks; Context menu).
+    You hear: Added to Bookmarks.
 3. Press Down.
 
 ### Go up to the entry right above yours after its words changed
 
-1. Press Tab.
+1. Press Ctrl+B (Bookmarks; Navigation menu, Bookmarks).
 2. Press Delete.
-    You hear: Removed from Favorites.
+    You hear: Removed from Bookmarks.
 3. Press Escape.
 4. Press Up.

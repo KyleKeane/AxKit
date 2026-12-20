@@ -40,21 +40,21 @@ expect focus "value":"a.txt"
 keys down
 expect focus "value":"c.txt"
 
-# Goal: Make the entry right above yours a favorite
+# Goal: Make the entry right above yours a bookmark
 keys up
 keys ctrl+space
-expect said ! Added to Favorites
-expect focus "value":"a.txt, favorite"
+expect said ! Added to Bookmarks
+expect focus "value":"a.txt, bookmark"
 keys down
 expect focus "value":"c.txt"
 
 # Goal: Go up to the entry right above yours after its words changed
-# The entry above loses its word from the Favorites list, while the folder list rests on c.txt: its row is rewritten
-# in place right above the selected one, and Up still reaches it.
-keys tab
-expect focus "name":"Favorites"
+# The entry above loses its word in Ctrl+B's list of bookmarks, while the folder list rests on c.txt: its row is
+# rewritten in place right above the selected one, and Up still reaches it.
+keys ctrl+b
+expect state "notice":"Bookmarks"
 keys delete
-expect said ! Removed from Favorites
+expect said ! Removed from Bookmarks
 keys escape
 expect focus "value":"c.txt"
 keys up

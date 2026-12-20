@@ -453,7 +453,7 @@ Steps and keys: `docs/axKit/workflows/axFile.md` (in Claude's working folder: `w
     - Open a folder in axFile
     - Move through the list of files
     - Find a file by typing its name
-    - Move between the list and the Favorites list
+    - Move between the list and the address field
     - Hear the status bar
     - Open a folder in the list
     - Go back to the folder above
@@ -466,8 +466,8 @@ Steps and keys: `docs/axKit/workflows/axFile.md` (in Claude's working folder: `w
     - Go to a file by its path
     - Complete a path from its first letters
     - Open a completed path
-    - Add a folder to the favorites and remove it
-    - Remove the folder from the favorites
+    - Add a folder to the bookmarks and remove it
+    - Remove the folder from the bookmarks
     - Refresh the folder after a change from outside
     - Show hidden files and names that start with a period
     - Find a file by part of its name
@@ -507,15 +507,15 @@ Steps and keys: `docs/axKit/workflows/axFile.md` (in Claude's working folder: `w
     - Read what each sound means
     - Open axFile on the last folder
 6. **Keep favorite folders and go back to recent operations**
-    - Move to the Favorites list from the menu
-    - Add a folder to the Favorites list
-    - Open a favorite from the Favorites list
-    - Move a favorite in the Favorites list
-    - Remove a favorite from the Favorites list
+    - Add a folder to the bookmarks
+    - Open the bookmarks and move through them
+    - Filter the bookmarks by typing
+    - Go to a bookmark from the list
+    - Remove a bookmark from the list
     - See the last operation in the status bar
     - Read the recent operations again
     - Go to the folder of an operation from Recent operations
-    - Undo the newest operation from either list
+    - Undo the newest operation by its key
     - Go to an operation done in another folder
     - Undo the newest operation from the folder list
     - Select entries without an operation
@@ -541,19 +541,19 @@ Steps and keys: `docs/axKit/workflows/axFile.md` (in Claude's working folder: `w
 14. **Hear a folder change while you are in it**
     - See a file another program writes into the folder shown
     - Make a folder and hear only your own words
-15. **Make favorites of the entries in focus**
-    - Add the folder in focus to the favorites
-    - Add a file to the favorites
-    - Show a favorite file from the Favorites list
-    - Hear the bell when the selection comes onto a favorite
-    - Add the selected entries to the favorites
-    - Remove the selected entries from the favorites
-    - Hear the bell and the word favorite on a match in Go to folder
+15. **Make bookmarks of the entries in focus**
+    - Add the folder in focus to the bookmarks
+    - Add a file to the bookmarks
+    - Show a bookmarked file from the bookmarks
+    - Hear the bell when the selection comes onto a bookmark
+    - Add the selected entries to the bookmarks
+    - Remove the selected entries from the bookmarks
+    - Hear the bell and the word bookmark on a match in the address field
 16. **Move on from your row after a folder changed around it**
     - Go up to the file another program wrote right above yours
     - Go down to the file another program wrote right below yours
     - Go up past the place of a file another program removed
-    - Make the entry right above yours a favorite
+    - Make the entry right above yours a bookmark
     - Go up to the entry right above yours after its words changed
 
 ## axHelp

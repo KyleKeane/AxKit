@@ -25,9 +25,14 @@ keys f12
 expect said ! F12: Go to folder
 keys alt+d
 expect said ! Alt+D: Go to folder
-# Ctrl+Space in the folder list is the favorite's key, not the mode key (bundle AX-8.4a).
+# Ctrl+Space in the folder list is the bookmark's key, not the mode key (bundle AX-8.4a).
 keys ctrl+space
-expect said ! Ctrl+Space: Add to or remove from Favorites
+expect said ! Ctrl+Space: Add to or remove from Bookmarks
+# Ctrl+B opens the bookmarks; Tab goes to the address field, the window's other stop (AF-2.1, AF-9.1).
+keys ctrl+b
+expect said ! Ctrl+B: Bookmarks
+keys tab
+expect said ! Tab: To the address field
 keys delete
 expect said ! Delete: Delete
 keys enter

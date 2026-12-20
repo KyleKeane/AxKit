@@ -73,19 +73,18 @@ The keys:
 
 - Ctrl+Period, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: The Context menu.
 - Ctrl+Period, axAutomate, axMCP, axPass, axTask and axTemplate: The field's menu.
-- Ctrl+Period, axFile: The line's menu.
 - Ctrl+Slash, every app: Ask about this window.
 
 ### Space and Ctrl+Space: select, or toggle
 
-Space selects the thing you are on in a list of things you can act on several of at once, and deselects it again (the maintainer's rule of 2026-11-22, SPEC AX-8.16: axFile, axTask and axMedia so far). On a check box it checks and unchecks. Selecting plays two clicks rising, deselecting two falling, and arriving on a selected row one click, the same in every such list. Ctrl+Space switches between navigating and editing in a text or a form; a list has no mode, so a window may give Ctrl+Space a toggle of the row's own beside Space's selection (SPEC AX-8.4a, the maintainer's word of 2026-12-19): in axFile's two lists it adds or removes a favorite.
+Space selects the thing you are on in a list of things you can act on several of at once, and deselects it again (the maintainer's rule of 2026-11-22, SPEC AX-8.16: axFile, axTask and axMedia so far). On a check box it checks and unchecks. Selecting plays two clicks rising, deselecting two falling, and arriving on a selected row one click, the same in every such list. Ctrl+Space switches between navigating and editing in a text or a form; a list has no mode, so a window may give Ctrl+Space a toggle of the row's own beside Space's selection (SPEC AX-8.4a, the maintainer's word of 2026-12-19): in axFile's folder list it adds or removes a bookmark, and in its list of bookmarks it removes one.
 
 The keys:
 
 - Space, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Select or deselect.
 - Space, axAutomate, axMCP, axPass, axTask and axTemplate: Check the field.
 - Space, axFile: Select or deselect this entry.
-- Ctrl+Space, axFile: Add to or remove from Favorites.
+- Ctrl+Space, axFile: Add to or remove from Bookmarks.
 
 ### Ctrl+F-key: open a standalone app
 
@@ -140,7 +139,6 @@ The keys:
 - F8, axTask: Read with details.
 - F8, axTerminal: Say current folder.
 - F8, axChatLocal: Say the details.
-- F8, axFile: The favorite's folder.
 - F8, axAutomate: The last run's report.
 - F8, axChatCloud: What runs in the background.
 - F9, every app: Say the status.
@@ -162,7 +160,7 @@ Exceptions today, which do another kind of thing:
 - F6, axMedia and axProcess: Back to the list.
 - F6, axDown and axJSON: Between the text and the field under it.
 - F6, axPreview: Between the text and the details.
-- F6, axFile: Switch between the list and the Favorites list.
+- F6, axFile: Switch between the list and the address field.
 
 ### Shift+F-key, and the Applications key: the reverse or the other form of the same F-key
 
@@ -177,10 +175,8 @@ Windows' own keys, as in every program:
 
 - Applications key, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: The Context menu.
 - Applications key, axAutomate, axMCP, axPass, axTask and axTemplate: The field's menu.
-- Applications key, axFile: The line's menu.
 - Shift+F10, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: The Context menu.
 - Shift+F10, axAutomate, axMCP, axPass, axTask and axTemplate: The field's menu.
-- Shift+F10, axFile: The line's menu.
 
 ### Enter: open or confirm
 
@@ -194,11 +190,11 @@ The keys:
 - Enter, axCalc: Answer.
 - Enter, axTask: Change.
 - Enter, axProcess: Details.
+- Enter, axFile: Go to the folder typed.
 - Enter, axTask: Open it where it lives.
 - Enter, axPass: Open its fields.
 - Enter, axHelp: Open the conversation.
 - Enter, axPreview: Open the detail.
-- Enter, axFile: Open the favorite.
 - Enter, axTask: Open the file in axJSON.
 - Enter, axClip: Paste.
 - Enter, axMedia: Play.
@@ -219,9 +215,9 @@ The keys:
 - Escape, axAutomate, axMCP, axPass, axTask and axTemplate: To the navigator.
 - Escape, axClip, axHelp, axStart and axTemplate: Hide.
 - Escape, axTask: Back from the search.
+- Escape, axFile: Back to the list, the folder's path put back.
 - Escape, axCalc: Back: in the field, nothing to go back to.
 - Escape, axChatLocal: The guard: Escape sends nothing.
-- Escape, axFile: To the list.
 - Shift+Escape, axTerminal: Send Escape.
 
 ### Delete, Ctrl+Delete and Ctrl+Shift+Delete: remove
@@ -234,7 +230,6 @@ The keys:
 - Delete, axClip, axMCP and axMedia: Remove.
 - Delete, axTask and axTemplate: Archive.
 - Delete, axProcess: End process.
-- Delete, axFile: Remove from Favorites.
 - Delete, axChatLocal: Remove the kept conversation: Delete in Open a conversation's list.
 - Delete, axPass: To the Recycle Bin.
 - Ctrl+Delete, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Clear the filter.
@@ -253,13 +248,13 @@ The keys:
 - Ctrl+Tab, axMedia and axProcess: Back to the list.
 - Ctrl+Tab, axDown and axJSON: Between the text and the field under it.
 - Ctrl+Tab, axPreview: Between the text and the details.
-- Ctrl+Tab, axFile: Switch between the list and the Favorites list.
+- Ctrl+Tab, axFile: Switch between the list and the address field.
 - Ctrl+Shift+Tab, axAutomate, axMCP, axPass, axTask and axTemplate: Switch between the navigator and the detail pane.
 - Ctrl+Shift+Tab, axCalc, axChatCloud, axChatLocal and axTerminal: Switch between the view and the field.
 - Ctrl+Shift+Tab, axMedia and axProcess: Back to the list.
 - Ctrl+Shift+Tab, axDown and axJSON: Between the text and the field under it.
 - Ctrl+Shift+Tab, axPreview: Between the text and the details.
-- Ctrl+Shift+Tab, axFile: Switch between the list and the Favorites list.
+- Ctrl+Shift+Tab, axFile: Switch between the list and the address field.
 
 ### The arrows, Page Up, Page Down, Tab, Shift+Tab and Backspace: move through what you are on
 
@@ -270,6 +265,7 @@ Windows' own keys, as in every program:
 - Backspace, axAutomate, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Up a level.
 - Backspace, axFile: Up one level.
 - Down arrow, axClip, axStart and axTemplate: Next match.
+- Down arrow, axFile: The next completion.
 - Left arrow, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Up a level.
 - Left arrow, axAutomate, axMCP, axPass, axTask and axTemplate: The previous value of the field.
 - Left arrow, axProcess: Up to This computer.
@@ -281,13 +277,14 @@ Windows' own keys, as in every program:
 - Tab, axAutomate, axMCP, axPass, axTask and axTemplate: To the detail pane.
 - Tab, axAutomate, axMCP, axPass, axTask and axTemplate: To the navigator.
 - Tab, axCalc, axChatCloud, axChatLocal and axTerminal: Switch between the view and the field.
-- Tab, axFile: To the Favorites list.
+- Tab, axFile: To the address field.
 - Tab, axFile: To the list.
 - Up arrow, axClip, axStart and axTemplate: Previous match.
+- Up arrow, axFile: The previous completion.
 - Shift+Tab, axAutomate, axMCP, axPass, axTask and axTemplate: To the detail pane.
 - Shift+Tab, axAutomate, axMCP, axPass, axTask and axTemplate: To the navigator.
 - Shift+Tab, axCalc, axChatCloud, axChatLocal and axTerminal: Switch between the view and the field.
-- Shift+Tab, axFile: To the Favorites list.
+- Shift+Tab, axFile: To the address field.
 - Shift+Tab, axFile: To the list.
 
 ### Shift with an arrow, Home, End or Space: select
@@ -353,6 +350,7 @@ Ctrl and a letter does something to what you are on, and the letter is the first
 The keys:
 
 - Ctrl+B, axDown: Bold.
+- Ctrl+B, axFile: Bookmarks.
 - Ctrl+B, axPass: Copy user name.
 - Ctrl+B, axTemplate: Open the browser.
 - Ctrl+D, axJSON: Next value.
@@ -607,10 +605,12 @@ The keys:
 - Alt+Down arrow, axDown: Line down.
 - Alt+Down arrow, axTask: Move down in the list.
 - Alt+Down arrow, axTerminal: Recent commands.
+- Alt+Down arrow, axFile: The next completion.
 - Alt+Down arrow, axJSON: Value down.
 - Shift+Alt+Down arrow, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the section down.
 - Shift+Alt+Down arrow, axJSON: Parent down.
 - Shift+Alt+Down arrow, axDown: Section down.
+- Alt+Left arrow, axFile: Back a level.
 - Alt+Left arrow, axDown: List item shallower.
 - Alt+Left arrow, axJSON: Value out of its parent.
 - Shift+Alt+Left arrow, axDown: Heading shallower.
@@ -629,6 +629,7 @@ The keys:
 - Shift+Alt+Page Up, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the section first.
 - Shift+Alt+Page Up, axJSON: Parent first.
 - Shift+Alt+Page Up, axDown: Section first among its level.
+- Alt+Right arrow, axFile: Into the completed folder.
 - Alt+Right arrow, axDown: List item deeper.
 - Alt+Right arrow, axJSON: Value into the one before.
 - Shift+Alt+Right arrow, axDown: Heading deeper.
@@ -636,6 +637,7 @@ The keys:
 - Alt+Up arrow, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the item up.
 - Alt+Up arrow, axDown: Line up.
 - Alt+Up arrow, axTask: Move up in the list.
+- Alt+Up arrow, axFile: The previous completion.
 - Alt+Up arrow, axJSON: Value up.
 - Shift+Alt+Up arrow, axAutomate, axFile, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Move the section up.
 - Shift+Alt+Up arrow, axJSON: Parent up.

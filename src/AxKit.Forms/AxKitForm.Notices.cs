@@ -82,7 +82,7 @@ public abstract partial class AxKitForm
         // by itself, KeyHold rule 1); inside a command clicked through axKit Tools (MC-7.9), whose own code says ByUser
         // for the user's key; or after a Windows dialog the command ran (_userKey's LoopEnded).
         notice = Notice.AsShown(notice, followsAnswer: _answeringNotice || _chaining, forToolCaller: ClickedForToolCaller, afterModalLoop: _userKey.LoopEnded, userMoment: UserMoment);
-        _paletteSpeak.Stop();
+        _matchesSpeak.Stop();
         // AX-8.12: a notice that arrives while a key is tested ends the test, so that its keys answer the notice.
         EndKeyTest();
         if (PutAway)
@@ -181,7 +181,7 @@ public abstract partial class AxKitForm
             return;
         }
 
-        _paletteSpeak.Stop();
+        _matchesSpeak.Stop();
         NoticeOpen = false;
         ShowAfterNotice();
         if (RequestOverWindow)

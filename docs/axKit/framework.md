@@ -126,20 +126,29 @@ which app is on which type, and each component, is the data of `docs/axKit/compo
   programs, and Delete acts on all the selected after one question.
 - FW-4.7 **What the type needed to take them**, each from the app that had it:
   1. Reading a level off the UI thread, a late answer dropped, "reading" as a state (axFile, axProcess).
-  2. The second pane as one of three kinds, or none: the fields of the row (the detail pane), a text to read
-     (no app uses it since 6.1), a log of lines (axFile's Actions).
+  2. The second pane as one of two kinds, or none: the fields of the row (the detail pane), a text to read
+     (no app uses it since 6.1). A third kind, a log of lines, held axFile's Favorites list on the left of its
+     folder list until 2026-12-20, and went with it (point 8).
   3. Filter and sort (axFile, axProcess).
   4. The selection always available, rows saying whether they can be selected (built for axTask and axFile).
   5. The line of an empty level and the line that says what is not shown (axFile).
   6. The rows offered in the command palette (axFile).
   7. An area of the app's own beside the panes (axMedia's video), and the status bar's first part free for what
      the app has to say of the moment (what plays).
+  8. A field above the list, the window's other stop for Tab beside the list, in a navigator with no second pane
+     (axFile's address field; the maintainer's word of 2026-12-20: "the address bar and the item list is the main
+     stable parts of axfile so there are only two tabs always").
   In `ItemForm`, with nothing changed for the four item apps (`Pane`, `PlaceWith`, `StatusState`, `EmptyLine`):
   point 1, the busy state and the read ticket the three apps each kept (`ItemForm.Work.cs`; `EntryRefused` starts
-  the read, and `UpLevel` is the app's where the level above is read too); point 2, the pane as none, as a text
-  (`SecondPane`, `TextPane`, `ShowText`) and as a log (`SecondPane.Log`: the pane's list is the app's to fill, on the left of the navigator with three tenths of the
-  width, the window opening in the navigator, the maintainer's decision of 2026-12-19;
-  `LogLineMenu` is what Context holds on its line, `LogName` names it in the pane keys' commands); point 3, filter
+  the read, and `UpLevel` is the app's where the level above is read too); point 2, the pane as none or as a text
+  (`SecondPane`, `TextPane`, `ShowText`); point 8, the field above the list (`AddressName`, its instruction as its
+  name, null for none; `AddressField`, the bundle's field of one line, docked under the menu bar, its entry sound the
+  field's own; `InAddress`, where its keys act; `FocusAddress`, the focus there with the whole text selected): Tab,
+  Shift+Tab and the bundle's focus keys go between the list and it, the window opens in the list, the place is
+  `address` (`ItemPlaces.Address`), and while it has the focus `InNavigator` and `NotRenaming` are false, so that no
+  command of the list or of the window acts from it; what Enter, Escape and its other keys do is the app's, its
+  commands registered with `InAddress` before the shared keys, as the rename box's keys are its own (a window with
+  the field and a second pane is refused as it is placed); point 3, filter
   and sort, for every navigator (FW-4.10a); point 5, the line of an empty level and the line of what is not shown
   (`AfterRowsLine`; a command on a line that is no row says that line, `NoRowSaid`); and point 7. A shared key the
   app gave to a command of its own that acts anywhere, or in the very place the shared one acts, is left to the app
@@ -147,8 +156,11 @@ which app is on which type, and each component, is the data of `docs/axKit/compo
   one by one. Not to be built: point 6, the rows in the command palette, in any navigator (the maintainer,
   asked on 2026-11-23 whether every navigator should offer them: "Remove it from axFile too"). The palette holds commands only (bundle AX-10.5).
 - FW-4.8 axTask and axFile are the same window: one shows folders of items with a pane of fields, the
-  other folders of files with the Favorites list as second pane (a list of the log kind, docs/axFile/SPEC.md
-  AF-9.1; the history of operations has no pane, AF-9.2, AF-9.3). Their difference is their data and their commands.
+  other folders of files with the address field above the list and no second pane (FW-4.7 point 8;
+  docs/axFile/SPEC.md AF-2.1, AF-D1; until 2026-12-20 the Favorites list was its second pane, of the log kind). Its
+  bookmarks are a notice on demand, Ctrl+B, whose field and list of matches are the command palette's own
+  (`AxKitForm.Matches.cs`, AF-9.1), and the history of operations has no pane (AF-9.2, AF-9.3). Their difference is
+  their data and their commands.
 - FW-4.9 **axMedia is a queue and its controls**, a navigator of one level whose rows are what will play (the
   maintainer: "maybe it just uses axfile as the content chooser and axmedia is just a queue and control area").
   Files are chosen in axFile and handed over (Ctrl+Enter plays a folder, Ctrl+Q adds); axMedia keeps no file
@@ -189,8 +201,8 @@ which app is on which type, and each component, is the data of `docs/axKit/compo
   navigator and in a second pane that is a list (`ItemForm.Order.cs`, the rules in `AxKit.Core/ListMove`). What it
   asks of an app is one capability: `OrderRefused`, null where the order is the user's own, and `WriteOrder`, which
   writes the shown rows' new order into the app's data, selects the moved row and says the type's sentence; by
-  default nothing moves and the key says the order the list is in. axTask's items, axFile's Favorites and axMedia's
-  queue are its instances; no app may leave the keys out (`ListMoveKeysTests`).
+  default nothing moves and the key says the order the list is in. axTask's items and axMedia's queue are its
+  instances (axFile's Favorites were one until 2026-12-20; its bookmarks are by name); no app may leave the keys out (`ListMoveKeysTests`).
 
 ### 4.4 The hotkey window (`HotkeyForm`)
 
@@ -225,7 +237,7 @@ which app is on which type, and each component, is the data of `docs/axKit/compo
 | axPass | navigator | navigator | KeePassXC's tool, the lock, the clipboard's clearing |
 | axMCP | navigator | navigator | the servers, calling a tool |
 | axAutomate | navigator | navigator | the workflows, running them |
-| axFile | navigator | navigator, the Favorites list as second pane (the log kind) | file operations and their undo, the shell, the clipboard, zip, favourites, drives |
+| axFile | navigator | navigator, the address field above the list, no second pane | file operations and their undo, the shell, the clipboard, zip, bookmarks, drives |
 | axProcess | navigator | navigator, three levels, no second pane | reading processes, services and startup; ending and changing them |
 | axMedia | navigator | navigator, one level, no second pane: a queue and its controls | the player, the hand-over of files, the video |
 | axCalc | conversation | conversation | the evaluator, variables, bases |

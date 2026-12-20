@@ -113,25 +113,25 @@ public sealed class FolderListingTests : IDisposable
     }
 
     [Fact]
-    public void A_favorites_row_says_favorite_right_after_its_name()
+    public void A_bookmarks_row_says_bookmark_right_after_its_name()
     {
-        // AF-3.9 (the maintainer's ask of 2026-12-18): the word after the name, every other part in its place.
+        // AF-3.9 (the maintainer's ask of 2026-12-18, the word bookmark his of 2026-12-20): the word after the name, every other part in its place.
         var when = new DateTime(2026, 12, 18, 9, 0, 0);
         var folder = new Entry("Music", @"C:\Music", true, 0, when);
         var file = new Entry("notes.txt", @"C:\Docs\notes.txt", false, 12, when);
         var drive = new Entry("Local Disk (C:)", @"C:\", true, 0, when, IsDrive: true);
-        Assert.Equal("Music, favorite, folder", folder.RowLabel(favorite: true));
-        Assert.Equal("notes.txt, favorite", file.RowLabel(favorite: true));
-        Assert.Equal("Local Disk (C:), favorite, drive", drive.RowLabel(favorite: true));
+        Assert.Equal("Music, bookmark, folder", folder.RowLabel(bookmark: true));
+        Assert.Equal("notes.txt, bookmark", file.RowLabel(bookmark: true));
+        Assert.Equal("Local Disk (C:), bookmark, drive", drive.RowLabel(bookmark: true));
 
         // Without the word the row is the label of before.
-        Assert.Equal("Music, folder", folder.RowLabel(favorite: false));
-        Assert.Equal("notes.txt", file.RowLabel(favorite: false));
-        Assert.Equal("Local Disk (C:), drive", drive.RowLabel(favorite: false));
-        Assert.Equal(folder.Label, folder.RowLabel(favorite: false));
+        Assert.Equal("Music, folder", folder.RowLabel(bookmark: false));
+        Assert.Equal("notes.txt", file.RowLabel(bookmark: false));
+        Assert.Equal("Local Disk (C:), drive", drive.RowLabel(bookmark: false));
+        Assert.Equal(folder.Label, folder.RowLabel(bookmark: false));
 
         // A mark is the shared list's ", selected" after the whole row (AxKit.Forms/ListSelection.Suffix): it stays last.
-        Assert.Equal("Music, favorite, folder, selected", folder.RowLabel(favorite: true) + ", selected");
+        Assert.Equal("Music, bookmark, folder, selected", folder.RowLabel(bookmark: true) + ", selected");
 
         // The name, which type-to-find, find, a rename and the paths use, never holds the word.
         Assert.Equal("Music", folder.Name);

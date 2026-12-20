@@ -405,7 +405,7 @@ every window" or under a heading that names the windows without it; under an app
 - Select all. Menu: Actions. Key: Ctrl+A. Mark: change.
 - Undo. Menu: Actions. Key: Ctrl+Z. Mark: act.
 - Add to axMedia's queue. Menu: Context. Key: Ctrl+Q. Mark: act.
-- Add to or remove from Favorites. Menu: Context. Key: Ctrl+Space. Mark: change. Never run through axKit Tools.
+- Add to or remove from Bookmarks. Menu: Context. Key: Ctrl+Space. Mark: change. Never run through axKit Tools.
 - Compress to zip. Menu: Context. Key: none. Mark: act.
 - Copy. Menu: Context. Key: Ctrl+C. Mark: act.
 - Copy path. Menu: Context. Key: Ctrl+Shift+C. Mark: act.
@@ -437,8 +437,8 @@ every window" or under a heading that names the windows without it; under an app
 - axTask. Menu: Context, Open with axKit apps. Key: none. Mark: open.
 - Keyboard shortcuts in Windows. Menu: Help, File resources. Key: none. Mark: act.
 - Go to folder. Menu: Navigation. Key: F12. Also: Alt+D. Mark: open.
-- The Favorites list. Menu: Navigation. Key: none. Mark: open.
 - Up one level. Menu: Navigation. Key: Backspace. Mark: open.
+- Bookmarks. Menu: Navigation, Bookmarks. Key: Ctrl+B. Mark: open.
 - Add a program to Open with. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Filter. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Show files and folders starting with a period. Menu: Options, General. Key: none. Mark: change. Never run through axKit Tools.
@@ -452,11 +452,15 @@ every window" or under a heading that names the windows without it; under an app
 - axChatCloud, access layer for Claude Code. Menu: Session, Show current folder in. Key: none. Mark: act.
 - axTerminal, access layer for your shell. Menu: Session, Show current folder in. Key: none. Mark: act.
 - File Explorer. Menu: Session, Show current folder in. Key: none. Mark: open.
+- Back a level. Menu: none, a key alone. Key: Alt+Left. Mark: read. Never run through axKit Tools.
+- Back to the list, the folder's path put back. Menu: none, a key alone. Key: Escape. Mark: open. Never run through axKit Tools.
 - Clear the filter. Menu: none, a key alone. Key: Ctrl+Delete. Mark: change. Never run through axKit Tools.
 - Find. Menu: none, a key alone. Key: Ctrl+F. Mark: read. Never run through axKit Tools.
 - Find next. Menu: none, a key alone. Key: F3. Mark: read. Never run through axKit Tools.
 - Find previous. Menu: none, a key alone. Key: Shift+F3. Mark: read. Never run through axKit Tools.
 - First item of the section. Menu: none, a key alone. Key: Ctrl+Page Up. Mark: open. Never run through axKit Tools.
+- Go to the folder typed. Menu: none, a key alone. Key: Enter. Mark: open. Never run through axKit Tools.
+- Into the completed folder. Menu: none, a key alone. Key: Alt+Right. Mark: read. Never run through axKit Tools.
 - Into the list. Menu: none, a key alone. Key: Right. Mark: open. Never run through axKit Tools.
 - Last item of the section. Menu: none, a key alone. Key: Ctrl+Page Down. Mark: open. Never run through axKit Tools.
 - Move the item down. Menu: none, a key alone. Key: Alt+Down. Mark: change. Never run through axKit Tools.
@@ -467,20 +471,18 @@ every window" or under a heading that names the windows without it; under an app
 - Move the section first. Menu: none, a key alone. Key: Shift+Alt+Page Up. Mark: change. Never run through axKit Tools.
 - Move the section last. Menu: none, a key alone. Key: Shift+Alt+Page Down. Mark: change. Never run through axKit Tools.
 - Move the section up. Menu: none, a key alone. Key: Shift+Alt+Up. Mark: change. Never run through axKit Tools.
-- Open the favorite. Menu: none, a key alone. Key: Enter. Mark: open. Never run through axKit Tools.
 - Preview. Menu: none, a key alone. Key: Ctrl+Enter. Mark: open. Never run through axKit Tools.
-- Remove from Favorites. Menu: none, a key alone. Key: Delete. Mark: change. Never run through axKit Tools.
 - Select or deselect. Menu: none, a key alone. Key: Space. Mark: change. Never run through axKit Tools.
 - Select to the first entry. Menu: none, a key alone. Key: Shift+Home. Mark: change. Never run through axKit Tools.
 - Select to the last entry. Menu: none, a key alone. Key: Shift+End. Mark: change. Never run through axKit Tools.
 - Select to the next entry. Menu: none, a key alone. Key: Shift+Down. Mark: change. Never run through axKit Tools.
 - Select to the previous entry. Menu: none, a key alone. Key: Shift+Up. Mark: change. Never run through axKit Tools.
-- Switch between the list and the Favorites list. Menu: none, a key alone. Key: Ctrl+Tab. Also: Ctrl+Shift+Tab, F6. Mark: open. Never run through axKit Tools.
+- Switch between the list and the address field. Menu: none, a key alone. Key: Ctrl+Tab. Also: Ctrl+Shift+Tab, F6. Mark: open. Never run through axKit Tools.
 - The Context menu. Menu: none, a key alone. Key: Shift+F10. Also: Ctrl+Period, Apps. Mark: open. Never run through axKit Tools.
-- The favorite's folder. Menu: none, a key alone. Key: F8. Mark: read. Never run through axKit Tools.
-- The line's menu. Menu: none, a key alone. Key: Shift+F10. Also: Ctrl+Period, Apps. Mark: open. Never run through axKit Tools.
-- To the Favorites list. Menu: none, a key alone. Key: Tab. Also: Shift+Tab. Mark: open. Never run through axKit Tools.
-- To the list. Menu: none, a key alone. Key: Tab. Also: Shift+Tab, Escape. Mark: open. Never run through axKit Tools.
+- The next completion. Menu: none, a key alone. Key: Down. Also: Alt+Down. Mark: read. Never run through axKit Tools.
+- The previous completion. Menu: none, a key alone. Key: Up. Also: Alt+Up. Mark: read. Never run through axKit Tools.
+- To the address field. Menu: none, a key alone. Key: Tab. Also: Shift+Tab. Mark: open. Never run through axKit Tools.
+- To the list. Menu: none, a key alone. Key: Tab. Also: Shift+Tab. Mark: open. Never run through axKit Tools.
 - Up a level. Menu: none, a key alone. Key: Left. Mark: open. Never run through axKit Tools.
 
 ## axHelp

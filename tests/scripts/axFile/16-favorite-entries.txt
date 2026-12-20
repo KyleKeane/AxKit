@@ -1,45 +1,46 @@
-# Workflow: Make favorites of the entries in focus
-# axFile, test plan section 6: Ctrl+Space on the entry in focus, a file among them, and the word favorite in its row; Ctrl+Space on the selected entries, and the selection's clicks (docs/axFile/nvda-test-plan.md 6.2 to 6.2c; AF-3.9, AF-9.1; bundle AX-8.4a, AX-8.16).
+# Workflow: Make bookmarks of the entries in focus
+# axFile, test plan section 6: Ctrl+Space on the entry in focus, a file among them, and the word bookmark in its row; Ctrl+Space on the selected entries, and the selection's clicks; a file's bookmark shown from Ctrl+B's list (docs/axFile/nvda-test-plan.md 6.2 to 6.2e; AF-3.9, AF-9.1; bundle AX-8.4a, AX-8.16).
+# Bookmarks were favorites until 2026-12-20; the sounds and the script's name keep the former word.
 # The files are made before the window starts, so that the folder's watch has nothing to say (AF-3.4).
-file fav\docs\readme.txt A folder to make a favorite.
-file fav\notes.txt A file to make a favorite.
+file fav\docs\readme.txt A folder to make a bookmark.
+file fav\notes.txt A file to make a bookmark.
 mkdir fav\empty
 start file {temp}\fav
 expect focus "value":"docs, folder"
 # A modifier key sent while the window still settles can lose its modifier (the channel); let it settle.
 wait 500
 
-# Goal: Add the folder in focus to the favorites
-# 6.2 Ctrl+Space on a folder's entry: that folder is added, not the folder shown, and its row says favorite after its name.
+# Goal: Add the folder in focus to the bookmarks
+# 6.2 Ctrl+Space on a folder's entry: that folder is added, not the folder shown, and its row says bookmark after its name.
 keys ctrl+space
-expect said ! Added to Favorites
+expect said ! Added to Bookmarks
 expect said ♪ FavoriteAdded
-expect focus "value":"docs, favorite, folder"
-keys tab
-expect focus "name":"Favorites"
-expect focus "value":"docs"
-expect list "count":1
-# Check: Ctrl+Space in the Favorites list takes its line out, as Delete does
-# 6.2b The row in the folder list loses its word at once.
+expect focus "value":"docs, bookmark, folder"
+keys ctrl+b
+expect state "notice":"Bookmarks"
+expect focus "name":"Type to filter the bookmarks"
+# Check: Ctrl+Space in the bookmarks takes the one in hand out, as Delete does
+# 6.2b The list stays open; the row in the folder list loses its word at once.
 # Manual (6.2): what NVDA says as the row in focus is rewritten is the hearing of the test plan.
 keys ctrl+space
-expect said ! Removed from Favorites
 expect said ♪ FavoriteRemoved
-expect focus "value":"No favorites yet"
+expect said ! Removed from Bookmarks
+expect state "notice":"Bookmarks"
 keys escape
+expect state "notice":null
 expect focus "value":"docs, folder"
 
-# Goal: Add a file to the favorites
-# 6.2a Ctrl+Space on a file: the file is a favorite, "notes.txt, favorite"; the Favorites list names it by its name alone.
+# Goal: Add a file to the bookmarks
+# 6.2a Ctrl+Space on a file: the file is a bookmark, "notes.txt, bookmark"; Ctrl+B's list names it by its name alone.
 keys end
 expect focus "value":"notes.txt"
 keys ctrl+space
-expect said ! Added to Favorites
+expect said ! Added to Bookmarks
 expect said ♪ FavoriteAdded
-expect focus "value":"notes.txt, favorite"
-# Check: A selected favorite reads favorite before selected
+expect focus "value":"notes.txt, bookmark"
+# Check: A selected bookmark reads bookmark before selected
 # 6.2a Space on it: the mark's word comes last; the clicks up before the word, the clicks down before its taking back (bundle AX-8.16).
-# Space is no arrival: neither the click of coming onto a selected row nor the favorite's bell, the two clicks alone.
+# Space is no arrival: neither the click of coming onto a selected row nor the bookmark's bell, the two clicks alone.
 # The refusals stand before the sound that is expected, since they look only at the sounds not yet expected; Space
 # played all three until 2026-12-19, with nothing here to see it.
 keys space
@@ -47,35 +48,40 @@ refuse said ♪ OnSelected
 refuse said ♪ Favorite
 expect said ♪ Selected
 expect said ! Selected
-expect focus "value":"notes.txt, favorite, selected"
+expect focus "value":"notes.txt, bookmark, selected"
 keys space
 refuse said ♪ Favorite
 expect said ♪ Deselected
 expect said ! Deselected
-expect focus "value":"notes.txt, favorite"
+expect focus "value":"notes.txt, bookmark"
 
-# Goal: Show a favorite file from the Favorites list
-# 6.2b Enter on a file's line: its folder in the folder list, the file selected, the focus there and the folder said; nothing is opened.
+# Goal: Show a bookmarked file from the bookmarks
+# 6.2b Enter on a file's bookmark in Ctrl+B's list: its folder in the folder list, the file selected, the focus there
+# and the folder said; nothing is opened.
 keys home
 keys enter
 expect said ! docs, 1 item, readme.txt
-keys tab
-expect focus "value":"notes.txt"
+keys ctrl+b
+expect state "notice":"Bookmarks"
+# Check: Information says the bookmark's full path
+keys f8
+expect said ! \fav\notes.txt
 keys enter
+expect state "notice":null
 expect said ♪ Favorite
-expect said ! fav, 3 items, notes.txt, favorite
-expect focus "value":"notes.txt, favorite"
+expect said ! fav, 3 items, notes.txt, bookmark
+expect focus "value":"notes.txt, bookmark"
 expect focus "name":"3 items"
 
-# Goal: Hear the bell when the selection comes onto a favorite
-# 6.2d No bell so far: Space on the favorite's row marked it without a move, and the bell of the folder shown anew was expected above (a refused sound is looked for in everything not yet expected). Up onto a folder that is no favorite plays none; Down onto the favorite plays it.
+# Goal: Hear the bell when the selection comes onto a bookmark
+# 6.2d No bell so far: Space on the bookmark's row marked it without a move, and the bell of the folder shown anew was expected above (a refused sound is looked for in everything not yet expected). Up onto a folder that is no bookmark plays none; Down onto the bookmark plays it.
 refuse said ♪ Favorite
 keys up
 expect focus "value":"empty, folder"
 refuse said ♪ Favorite
 keys down
 expect said ♪ Favorite
-expect focus "value":"notes.txt, favorite"
+expect focus "value":"notes.txt, bookmark"
 
 # Check: On the empty folder's line Ctrl+Space says the line and adds nothing
 # 6.2a A line that is no entry: its words, as every command on an entry says them.
@@ -85,16 +91,17 @@ keys enter
 expect said ! empty, No items in this folder
 keys ctrl+space
 expect said ! No items in this folder
-# Check: The Favorites list still holds the file alone
-keys tab
-expect focus "value":"notes.txt"
-expect list "count":1
+# Check: The bookmarks still hold the file alone
+keys ctrl+b
+keys down
+expect said ♪ Edge
+expect said ! notes.txt
 keys escape
 keys backspace
 expect said ! fav, 3 items, empty, folder
 
-# Check: Two entries are selected, neither of them a favorite yet
-# 6.2c The two folders, docs and empty; notes.txt stays a favorite and is not selected.
+# Check: Two entries are selected, neither of them a bookmark yet
+# 6.2c The two folders, docs and empty; notes.txt stays a bookmark and is not selected.
 keys home
 expect focus "value":"docs, folder"
 keys space
@@ -111,37 +118,45 @@ keys down
 expect said ♪ OnSelected
 expect focus "value":"empty, folder, selected"
 
-# Goal: Add the selected entries to the favorites
-# 6.2c Ctrl+Space with entries selected: those that are not favorites yet are added, in the order shown, in one change;
+# Goal: Add the selected entries to the bookmarks
+# 6.2c Ctrl+Space with entries selected: those that are not bookmarks yet are added, in the order shown, in one change;
 # the selection stays.
 keys ctrl+space
-expect said ! Added 2 to Favorites
+expect said ! Added 2 to Bookmarks
 expect said ♪ FavoriteAdded
-expect focus "value":"empty, favorite, folder, selected"
-# Check: The Favorites list holds the file and the two folders
-keys tab
-expect list "count":3
+expect focus "value":"empty, bookmark, folder, selected"
+# Check: The bookmarks hold the two folders and the file, by name
+# AF-9.1, the maintainer's answer of 2026-12-20, "By name": docs, empty, notes.txt, whatever the order they were added in.
+keys ctrl+b
+keys down
+expect said ! empty
+keys down
+expect said ! notes.txt
+keys down
+expect said ♪ Edge
 keys escape
-expect focus "value":"empty, favorite, folder, selected"
+expect focus "value":"empty, bookmark, folder, selected"
 
-# Goal: Remove the selected entries from the favorites
-# 6.2c Ctrl+Space again, every selected entry a favorite already: all of them are taken out, and the selection stays.
+# Goal: Remove the selected entries from the bookmarks
+# 6.2c Ctrl+Space again, every selected entry a bookmark already: all of them are taken out, and the selection stays.
 keys ctrl+space
-expect said ! Removed 2 from Favorites
+expect said ! Removed 2 from Bookmarks
 expect said ♪ FavoriteRemoved
 expect focus "value":"empty, folder, selected"
-# Check: The Favorites list holds the file alone again
-keys tab
-expect focus "value":"notes.txt"
-expect list "count":1
+# Check: The bookmarks hold the file alone again
+keys ctrl+b
+keys down
+expect said ♪ Edge
+expect said ! notes.txt
 keys escape
 
-# Goal: Hear the bell and the word favorite on a match in Go to folder
-# 6.2e A match that is a favorite plays the bell as the completion comes onto it, then is said with the word after its name; a match that is none plays none.
+# Goal: Hear the bell and the word bookmark on a match in the address field
+# 6.2e A match that is a bookmark plays the bell as the completion comes onto it, then is said with the word after its name; a match that is none plays none.
 do Go to folder
-expect focus "name":"Path"
+expect focus "name":"Address: type a folder and press Enter"
 type {temp}\fav\n
 keys alt+down
 expect said ♪ Favorite
-expect said ! notes.txt, favorite, 1 of 1
+expect said ! notes.txt, bookmark, 1 of 1
 keys escape
+expect focus "value":"empty, folder, selected"

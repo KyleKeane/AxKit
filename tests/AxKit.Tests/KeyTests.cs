@@ -161,7 +161,7 @@ public sealed class KeyTests
                 .Where(field => field.IsLiteral && field.FieldType == typeof(Keys) && BundleKeys.OwnInLists.Contains((Keys)field.GetRawConstantValue()!))
                 .Select(field => $"{type.Name}.{field.Name}"))
             .ToList();
-        Assert.Contains("AxFileKeys.Favorite", names);
+        Assert.Contains("AxFileKeys.Bookmark", names);
 
         var root = SourceTexts.RepositoryRoot();
         var wrong = new List<string>();
