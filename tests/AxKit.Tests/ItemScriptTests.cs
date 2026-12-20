@@ -220,6 +220,72 @@ public sealed class ItemScriptTests
         Assert.Contains(ItemFiles.FileStem(Title) + " - 2.json", Items(archive).Select(Path.GetFileName));
     }
 
+    /// <summary>The record of open and closed items, found by words of the title, notes or place; it changes nothing.</summary>
+    [Fact]
+    public void Find_reads_the_open_and_the_closed_items_by_every_word_as_plain_text_and_changes_nothing()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        const string openTitle = "axCalc: the open one";
+        const string closedTitle = "axFile: the closed one";
+        Assert.Equal(0, NewItem(lists, openTitle, "High", "The cache [old] holds 3.5 files, a*b.").ExitCode);
+        Assert.Equal(0, NewItem(lists, closedTitle, "Low", "A cache fault, seen with the screen reader.").ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "note", "-Name", "the closed one", "-Text", "Nothing else").ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "set", "-Name", "the closed one", "-Field", "App", "-Value", "axFile").ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "set", "-Name", "the closed one", "-Field", "Tags", "-Value", "speech").ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "done", "-Name", "the closed one").ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "archive").ExitCode);
+        var archive = Path.Combine(temp.Path, "Archive", "priorities");
+        var before = Directory.GetFiles(lists).Concat(Directory.GetFiles(archive)).OrderBy(path => path, StringComparer.Ordinal)
+            .ToDictionary(path => path, File.ReadAllBytes);
+
+        // A word of the notes finds both halves: the open first, each with its two lines and the counts.
+        var both = Script("item.ps1", lists, "find", "-Words", "CACHE");
+        Assert.Equal(0, both.ExitCode);
+        var lines = Lines(both);
+        Assert.StartsWith("open, axCalc, Priority High: " + openTitle, lines[0], StringComparison.Ordinal);
+        Assert.Contains("The cache [old] holds 3.5 files", lines[1], StringComparison.Ordinal);
+        Assert.StartsWith("closed, axFile, Priority Low, Tags speech: " + closedTitle, lines[2], StringComparison.Ordinal);
+        Assert.Equal("1 open and 1 closed items hold these words.", lines[^1]);
+
+        // Every word must be there, taken together over the title, notes and place.
+        Assert.Equal(0, Script("item.ps1", lists, "find", "-Words", "cache closed screen").ExitCode);
+        Assert.Equal(1, Script("item.ps1", lists, "find", "-Words", "cache closed 3.5").ExitCode);
+
+        // A character a pattern would read is matched as written.
+        Assert.Equal(0, Script("item.ps1", lists, "find", "-Words", "[old] 3.5 a*b").ExitCode);
+        Assert.Equal(1, Script("item.ps1", lists, "find", "-Words", "3x5").ExitCode);
+        Assert.Equal(1, Script("item.ps1", lists, "find", "-Words", "[a-z]").ExitCode);
+        Assert.Equal(1, Script("item.ps1", lists, "find", "-Words", ".*").ExitCode);
+
+        Assert.Equal("1 open and 0 closed items hold these words.", Lines(Script("item.ps1", lists, "find", "-Words", "cache", "-Only", "open"))[^1]);
+        Assert.Equal("0 open and 1 closed items hold these words.", Lines(Script("item.ps1", lists, "find", "-Words", "cache", "-Only", "closed"))[^1]);
+        Assert.Equal("0 open and 1 closed items hold these words.", Lines(Script("item.ps1", lists, "find", "-Words", "cache", "-App", "axFile"))[^1]);
+        Assert.Equal("0 open and 1 closed items hold these words.", Lines(Script("item.ps1", lists, "find", "-Words", "cache", "-Tag", "speech"))[^1]);
+
+        // Words only in the title: no second line.
+        var titled = Lines(Script("item.ps1", lists, "find", "-Words", "open one"));
+        Assert.Equal(2, titled.Length);
+
+        // -Commits reads this repository's log; no commit names these items, so the lines are the same.
+        Assert.Equal(lines, Lines(Script("item.ps1", lists, "find", "-Words", "CACHE", "-Commits")));
+
+        // Nothing found: the sentence and exit code 1; lists not beside the repository: 2.
+        var none = Script("item.ps1", lists, "find", "-Words", "nothing like this");
+        Assert.Equal(1, none.ExitCode);
+        Assert.Equal("No item holds these words.", Lines(none)[^1]);
+        Assert.Equal(2, Script("item.ps1", Path.Combine(temp.Path, "not-there"), "find", "-Words", "cache").ExitCode);
+
+        // Nothing was written: every file as it was, and no file more.
+        var after = Directory.GetFiles(lists).Concat(Directory.GetFiles(archive)).OrderBy(path => path, StringComparer.Ordinal)
+            .ToDictionary(path => path, File.ReadAllBytes);
+        Assert.Equal(before.Keys, after.Keys);
+        foreach (var path in before.Keys)
+        {
+            Assert.Equal(before[path], after[path]);
+        }
+    }
+
     [Fact]
     public void Without_the_list_the_item_script_says_so_and_ends_with_1()
     {

@@ -91,6 +91,20 @@
         copy of list.json), where axTask shows it among the archived and no list or smart list shows it; the sync of
         every push (tools\sync-repos.ps1) runs it before the lists are committed (the maintainer's ask of 2026-11-23).
 
+    find -Words <words> [-App <app>] [-Tag <tag>] [-Only open|closed] [-Commits]
+        finds the items, open and closed, that hold every word: in the Title, the Notes, the "Where it is written", the
+        App or the Tags, taken together, without regard to case (a word is a run of characters without a blank,
+        matched as plain text, never as a pattern). It reads the list and the list's own folder under Archive beside
+        it (where "archive" moves the done items; an item of the list with its Done checked counts as closed), and
+        changes nothing. -App and -Tag keep the items whose field holds the text; -Only keeps one of the two halves.
+        Two lines for each item: "open" or "closed", then its App, Release, Priority and Tags where it has them, and
+        its title; then the stretch of its Notes around the first word found there (200 characters, one line), or
+        nothing when the words are only in the title. The open items first, then the closed, each half by title. The
+        last line is the count ("3 open and 12 closed items hold these words." or "No item holds these words.").
+        -Commits adds under each item the commits whose Item line names it (the short hash, the day, the subject,
+        the newest first, ten at most): one read of git's log of this repository. Exit code 0 when an item was
+        found, 1 when none was, 2 when the lists are not beside the repository.
+
     from -EntriesFile <file.json>
         several of the forms above in one call, from a file written with the Write tool: an array of entries, each
         with "form" (new, note, done, set, release, ask or answered) and that form's options by their names
@@ -103,7 +117,7 @@
 
   The words name an item as a commit message's do (tools\items.ps1, which tools\item-of-commit.ps1 reads too): the
   items whose title holds them, without regard to case; they must name exactly one. Each form prints one line with
-  the item's title and prints nothing else of the item. Where the lists are not beside the repository the script
+  the item's title and prints nothing else of the item (find and list print more: they are the forms that read). Where the lists are not beside the repository the script
   says so and ends with 1. Exit code 0 when the item was written, 1 when it was refused.
 
 .EXAMPLE
@@ -113,12 +127,13 @@
   .\tools\item.ps1 set -Name 'history says its length' -Field Due -Value 2027-01-31
   .\tools\item.ps1 list -Field Due
   .\tools\item.ps1 timeline
+  .\tools\item.ps1 find -Words 'history length' -App axCalc -Only closed -Commits
   .\tools\item.ps1 ask -Text 'Copy the proposed settings file over .claude\settings.json.' -Name 'history says its length' -Kind Other
   .\tools\item.ps1 answered -Ask 'proposed settings file' -How 'session-start says guard: installed: ok'
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true, Position = 0)][ValidateSet('new', 'note', 'done', 'set', 'release', 'list', 'timeline', 'archive', 'ask', 'asks', 'answered', 'from')][string]$Form,
+    [Parameter(Mandatory = $true, Position = 0)][ValidateSet('new', 'note', 'done', 'set', 'release', 'list', 'timeline', 'archive', 'find', 'ask', 'asks', 'answered', 'from')][string]$Form,
     # The entries of the form "from".
     [string]$EntriesFile,
     [string]$Title,
@@ -137,6 +152,11 @@ param(
     [string]$Ask,
     [string]$How,
     [switch]$Summary,
+    # The form "find": the words, the narrowing by Tag (App is the option above), one half of the record, the commits.
+    [string]$Words,
+    [string]$Tag,
+    [ValidateSet('open', 'closed')][string]$Only,
+    [switch]$Commits,
     # Another list than the one beside the repository (the tests').
     [string]$Lists,
     # The code repository whose docs\axKit\approval-key.pub verifies an approval; this script's own by default (the tests' own).
@@ -154,6 +174,11 @@ function Refuse([string]$why) {
 if (-not $Lists) {
     . (Join-Path $PSScriptRoot 'siblings.ps1')
     $Lists = Join-Path (Get-BesideFolder 'axkit-management') 'priorities'
+}
+
+if ($Form -eq 'find' -and -not (Test-Path -LiteralPath $Lists)) {
+    Write-Host 'Not found: the priorities list is not beside this repository (..\axkit-management\priorities). The lists are on the maintainer''s computer alone.'
+    exit 2
 }
 
 if (-not (Test-Path -LiteralPath $Lists)) {
@@ -652,6 +677,112 @@ if ($Form -eq 'list') {
         Where-Object { "$(Get-ItemValue $_.Document $Field)".IndexOf($wanted, [StringComparison]::OrdinalIgnoreCase) -ge 0 })
     foreach ($one in $found) { Write-Host "$(Get-ItemValue $one.Document 'Priority'): $($one.Title)" }
     Write-Host "Priorities list, $($found.Count) open item(s) with $Field holding '$wanted'"
+    exit 0
+}
+
+# ---- find: the record of open and closed items, by words (the maintainer, 2026-12-20: the closed items are kept to
+# be read when a bug report comes in). It changes nothing. A word is plain text, never a pattern: IndexOf, no -match. ----
+if ($Form -eq 'find') {
+    . (Join-Path $PSScriptRoot 'ordinal.ps1')
+    $wanted = @("$Words" -split '\s+' | Where-Object { $_ })
+    if ($wanted.Count -eq 0) {
+        Write-Host 'Not found: say the words with -Words <words>.'
+        exit 1
+    }
+
+    $archiveOfList = Join-Path (Join-Path (Split-Path $Lists -Parent) 'Archive') (Split-Path $Lists -Leaf)
+    $everyItem = @(Get-ListItems $Lists)
+    if (Test-Path -LiteralPath $archiveOfList) { $everyItem += @(Get-ListItems $archiveOfList) }
+
+    $holdsText = {
+        param([string]$haystack, [string]$needle)
+        return $haystack.IndexOf($needle, [StringComparison]::OrdinalIgnoreCase) -ge 0
+    }
+
+    $matching = New-Object System.Collections.Generic.List[object]
+    foreach ($one in $everyItem) {
+        $closed = [bool](Get-ItemValue $one.Document 'Done')
+        if ($Only -eq 'open' -and $closed) { continue }
+        if ($Only -eq 'closed' -and -not $closed) { continue }
+        $itemApp = "$(Get-ItemValue $one.Document 'App')"
+        $itemTags = "$(Get-ItemValue $one.Document 'Tags')"
+        $itemNotes = "$(Get-ItemValue $one.Document 'Notes')"
+        $itemWhere = "$(Get-ItemValue $one.Document 'Where it is written')"
+        if ("$App".Trim() -and -not (& $holdsText $itemApp "$App".Trim())) { continue }
+        if ("$Tag".Trim() -and -not (& $holdsText $itemTags "$Tag".Trim())) { continue }
+        $together = (@($one.Title, $itemNotes, $itemWhere, $itemApp, $itemTags)) -join "`n"
+        $everyWord = $true
+        foreach ($word in $wanted) { if (-not (& $holdsText $together $word)) { $everyWord = $false; break } }
+        if (-not $everyWord) { continue }
+        $matching.Add([pscustomobject]@{ Item = $one; Closed = $closed; Notes = $itemNotes })
+    }
+
+    $ofHalf = @{}
+    foreach ($half in @($true, $false)) {
+        $ofHalf[$half] = @(Sort-Ordinal @($matching.ToArray() | Where-Object { $_.Closed -eq $half }) { $_.Item.Title })
+    }
+    $openFound = @($ofHalf[$false])
+    $closedFound = @($ofHalf[$true])
+
+    # The commits that name an item on an Item line, as the commit hook reads it: one read of the log, each Item line's
+    # words resolved against every item as the hook resolves them.
+    $commitsOf = @{}
+    if ($Commits -and ($openFound.Count + $closedFound.Count) -gt 0) {
+        $repositoryOfScript = Split-Path $PSScriptRoot -Parent
+        $before = [Console]::OutputEncoding
+        try {
+            [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
+            $log = @(& git -C $repositoryOfScript log --format='%x1e%h%x1f%ad%x1f%s%x1f%b' --date=short 2>$null)
+        } finally {
+            [Console]::OutputEncoding = $before
+        }
+        foreach ($record in (($log -join "`n") -split [string][char]0x1e)) {
+            $fields = $record -split [string][char]0x1f, 4
+            if ($fields.Count -lt 4) { continue }
+            $named = @(Get-CommitItemLines ($fields[3] -split "\r?\n"))
+            $reached = @{}
+            foreach ($line in $named) {
+                if ($line.Words -match '^none\b') { continue }
+                foreach ($hit in @(Find-ListItems $everyItem $line.Words)) { $reached[$hit.File] = $true }
+            }
+            foreach ($file in $reached.Keys) {
+                if (-not $commitsOf.ContainsKey($file)) { $commitsOf[$file] = New-Object System.Collections.Generic.List[string] }
+                $commitsOf[$file].Add("$($fields[0].Trim()) $($fields[1]) $($fields[2])")
+            }
+        }
+    }
+
+    foreach ($found in @($openFound) + @($closedFound)) {
+        $document = $found.Item.Document
+        $head = @($(if ($found.Closed) { 'closed' } else { 'open' }))
+        foreach ($shown in @(@('App', ''), @('Release', 'Release '), @('Priority', 'Priority '), @('Tags', 'Tags '))) {
+            $held = "$(Get-ItemValue $document $shown[0])".Trim()
+            if ($held) { $head += $(if ($shown[0] -eq 'App') { $held } else { "$($shown[1])$held" }) }
+        }
+        Write-Host "$($head -join ', '): $($found.Item.Title)"
+
+        # The stretch of the Notes around the first word found there, on one line, 200 characters at most.
+        $flat = ($found.Notes -replace '\s+', ' ').Trim()
+        $at = -1
+        foreach ($word in $wanted) {
+            $at = $flat.IndexOf($word, [StringComparison]::OrdinalIgnoreCase)
+            if ($at -ge 0) { break }
+        }
+        if ($at -ge 0) {
+            $from = [Math]::Max(0, [Math]::Min($at - 80, $flat.Length - 200))
+            Write-Host "    $($flat.Substring($from, [Math]::Min(200, $flat.Length - $from)))"
+        }
+
+        if ($commitsOf.ContainsKey($found.Item.File)) {
+            foreach ($commitLine in @($commitsOf[$found.Item.File] | Select-Object -First 10)) { Write-Host "    commit $commitLine" }
+        }
+    }
+
+    if ($openFound.Count + $closedFound.Count -eq 0) {
+        Write-Host 'No item holds these words.'
+        exit 1
+    }
+    Write-Host "$($openFound.Count) open and $($closedFound.Count) closed items hold these words."
     exit 0
 }
 

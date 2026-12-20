@@ -496,7 +496,10 @@ made up for the occasion.
   occasion. `from -EntriesFile <file.json>` runs several of its forms in one call, from an array of entries written with
   the Write tool (`{"form": "note", "name": "<words>", "text": "..."}`: the form and its options by their names), so
   that a long note needs no script around it; every entry is read before the first is written, and the first
-  refusal stops the run and names its entry. `new -Title -App -Priority -Where -Notes [-Release]` writes a new item with the list's own fields, its file named
+  refusal stops the run and names its entry. `find -Words <words> [-App] [-Tag] [-Only open|closed] [-Commits]` reads
+  the open items and the closed ones of the Archive beside the list, finds those that hold every word in their title,
+  notes, place, app or tags, and prints two lines each (the second the stretch of the notes around the word), the
+  commits that name the item on an Item line with `-Commits`; it changes nothing. `new -Title -App -Priority -Where -Notes [-Release]` writes a new item with the list's own fields, its file named
   from the title as axTask names it, and refuses a name that exists and a priority the list does not have; `note
   -Name <words of the title> -Text` puts the text, stamped with the day and the time from the clock (`2026-12-19 14:05:`, never typed by hand), in front of the item's Notes; `done -Name <words>`
   checks its Done; `set -Name <words> -Field <key> -Value <value>` sets one value by its field's name, with the
