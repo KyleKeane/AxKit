@@ -36,7 +36,9 @@ was), refusing what the check above refuses:
   change -Find <words of the entry> -Words <the new sentence> [-Type <kind>]   (the kind stays when -Type is left out)
   done -Find <words of the entry>                                              (the entry is taken out)
 
--Find must hold in exactly one entry (without regard to case), or the several are listed and nothing is written. An
+-Find must hold in exactly one entry (without regard to case), or the several are listed, each with its line number and
+its first 100 characters, and nothing is written. -Line <n> names an entry by its line in owed.json, alone or with
+-Find (change and done), for an entry too long to name by words. An
 entry that ends "(heard by tests/<app>/<name>.txt)" must name a script that is there. -Repository is the repository's
 folder, in place of this one (the tests, on copies). One line is printed for what was written.
 
@@ -50,6 +52,7 @@ param(
     [string]$Type = '',
     [string]$Words = '',
     [string]$Find = '',
+    [int]$Line = 0,
     [switch]$Check,
     [string]$Repository = ''
 )
@@ -70,15 +73,20 @@ if ($Command) {
     # The entry the words name: one, or a refusal that lists the several.
     $at = -1
     if ($Command -ne 'add') {
-        if (-not $Find) { Write-Host "owed: $Command needs -Find <words of the entry>."; exit 1 }
+        if (-not $Find -and $Line -lt 1) { Write-Host "owed: $Command needs -Find <words of the entry> or -Line <its line in owed.json>."; exit 1 }
+        $first = $file.Open + 2
         $hits = @()
         for ($n = 0; $n -lt $sentences.Count; $n++) {
-            if ($sentences[$n].IndexOf($Find, [StringComparison]::OrdinalIgnoreCase) -ge 0) { $hits += $n }
+            if ($Find -and $sentences[$n].IndexOf($Find, [StringComparison]::OrdinalIgnoreCase) -lt 0) { continue }
+            if ($Line -ge 1 -and $first + $n -ne $Line) { continue }
+            $hits += $n
         }
-        if ($hits.Count -eq 0) { Write-Host "owed: no entry holds '$Find'."; exit 1 }
+        $named = "'$Find'"
+        if ($Line -ge 1 -and $Find) { $named = "$named at line $Line" } elseif ($Line -ge 1) { $named = "line $Line" }
+        if ($hits.Count -eq 0) { Write-Host "owed: no entry holds $named."; exit 1 }
         if ($hits.Count -gt 1) {
-            Write-Host "owed: $($hits.Count) entries hold '$Find', say more of its words:"
-            foreach ($hit in $hits) { Write-Host "  $($sentences[$hit].Substring(0, [Math]::Min(100, $sentences[$hit].Length)))" }
+            Write-Host "owed: $($hits.Count) entries hold $named, say more of its words or give -Line:"
+            foreach ($hit in $hits) { Write-Host "  line $($first + $hit): $($sentences[$hit].Substring(0, [Math]::Min(100, $sentences[$hit].Length)))" }
             exit 1
         }
         $at = $hits[0]
@@ -148,8 +156,8 @@ $heard = New-Object System.Collections.Generic.List[string]
 $record = [IO.File]::ReadAllText((Join-Path $root 'docs\axKit\workflow-record.json')) | ConvertFrom-Json
 
 # The NVDA test record's own Owed sections: named, with the place, never copied.
-foreach ($line in $recordLines) {
-    if ($line -match '^##+ Owed: (.+?)\s*$') {
+foreach ($recordLine in $recordLines) {
+    if ($recordLine -match '^##+ Owed: (.+?)\s*$') {
         $entries['hearing'].Add("- The NVDA test record: $(Sentence $Matches[1]) The steps are in ``docs/axKit/nvda-test-record.md``, under the heading ""Owed:"" with these words.")
     }
 }

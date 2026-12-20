@@ -80,11 +80,21 @@ public sealed class OwedScriptTests
 
         var several = TrackingScriptRun.Run(repository, "owed.ps1", "done", "-Find", "sentence");
         Assert.Equal(1, several.ExitCode);
-        Assert.Contains("owed: 2 entries hold 'sentence', say more of its words:", several.Printed, StringComparison.Ordinal);
+        Assert.Contains("owed: 2 entries hold 'sentence', say more of its words or give -Line:", several.Printed, StringComparison.Ordinal);
+        Assert.Contains("  line 4: hearing: the first sentence", several.Printed, StringComparison.Ordinal);
+        Assert.Contains("  line 5: live: the second sentence", several.Printed, StringComparison.Ordinal);
+
+        var wrongLine = TrackingScriptRun.Run(repository, "owed.ps1", "done", "-Find", "first", "-Line", "5");
+        Assert.Equal(1, wrongLine.ExitCode);
+        Assert.Contains("owed: no entry holds 'first' at line 5.", wrongLine.Printed, StringComparison.Ordinal);
+
+        var byLine = TrackingScriptRun.Run(repository, "owed.ps1", "change", "-Line", "5", "-Words", "the second, by its line");
+        Assert.Equal(0, byLine.ExitCode);
+        Assert.Contains("owed: changed live: the second, by its line (2 entries).", byLine.Printed, StringComparison.Ordinal);
 
         var result = TrackingScriptRun.Run(repository, "owed.ps1", "done", "-Find", "first");
         Assert.Equal(0, result.ExitCode);
         Assert.Contains("owed: taken out, done hearing: the first sentence, said \"so\" (1 entries).", result.Printed, StringComparison.Ordinal);
-        Assert.Equal(Head + Two + "\r\n" + Tail, TrackingScriptRun.Text(repository, "docs/axKit/owed.json"));
+        Assert.Equal(Head + "    \"live: the second, by its line\"\r\n" + Tail, TrackingScriptRun.Text(repository, "docs/axKit/owed.json"));
     }
 }

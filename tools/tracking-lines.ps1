@@ -66,6 +66,15 @@ function Save-TrackingFile($File, [string[]]$Entries) {
     [IO.File]::WriteAllBytes($File.Path, $all)
 }
 
+# The file written again from all its lines (a change in the middle of a file, tools\families-write.ps1), with its own
+# byte order mark and line ends.
+function Save-TrackingLines($File, [string[]]$AllLines) {
+    $body = (New-Object System.Text.UTF8Encoding($false)).GetBytes(($AllLines -join $File.Newline))
+    $all = $body
+    if ($File.Bom) { $all = [byte[]]@(0xEF, 0xBB, 0xBF) + $body }
+    [IO.File]::WriteAllBytes($File.Path, $all)
+}
+
 function ConvertTo-JsonText([string]$Text) {
     if ($Text -match '[\x00-\x1F]') { throw 'a tracking entry is one line: no line end or control character in its words' }
     return '"' + ($Text.Replace('\', '\\').Replace('"', '\"')) + '"'

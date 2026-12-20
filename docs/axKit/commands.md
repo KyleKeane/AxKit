@@ -346,6 +346,18 @@ made up for the occasion.
   -Find <words>`: the entries of `docs/axKit/owed.json` written one call each, as text, refusing what `owed.ps1 -Check`
   refuses (a kind off the list, a `(heard by ...)` script that is not there); `-Find` must hold in exactly one
   entry, or the several are listed and nothing is written. Without a command it prints the page, as before.
+  `-Line <n>` names an entry by its line in `owed.json` (alone or with `-Find`, for `change` and `done`); when several
+  entries hold the words, each is listed with its line number and its first 100 characters.
+- `tools/scripts-with.ps1 <words> [-Key <key>] [-App <app>]`: the window scripts (`tests/scripts`) that hold a
+  sentence, a goal or a key press, each line as `<app>/<script>:<line>: <text>  [in Goal: <title>]`; `-Key` finds the
+  `keys` lines that press that key whole, without regard to case; given both, a line must satisfy both. In place of a
+  helper written for the occasion.
+- `tools/families.ps1 add|set -Kind <id> ...`: one kind of event's entry of `docs/axKit/families.json` written from
+  its fields (`add -Kind -Family|-After -When -Starts a,b -Words -Apps [-Sounds] [-Note] [-HeardWhen "Sound=when;;..."]`;
+  `set -Kind` and the fields to change), as text, refused with the file's own reasons (an action or sound the file
+  lacks, two sounds without their `heardWhen`). It names, and never edits, the lines of the code the change needs:
+  the value of `EventKind.cs` and its place, the row of `EventPresenter.Given()`, and the pages to write again.
+  Without `add` or `set` it writes the page or checks it, as before. Its own options are in `tools/families-write.ps1`.
 - `tools/show.ps1 -Spec <id> | -Heading <file> <words> | -Lines <file> <n>[,<n>|a-b] | -Entry <json file> <words>`:
   reading without whole files, every line with its file and line number and whole however long: the one decision of
   whichever SPEC defines the id (`AX-7.2`, `FR-2.10`, `TK-5a.1`), one section of a document or a notes file, chosen

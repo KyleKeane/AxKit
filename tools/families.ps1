@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
 Writes docs\axKit\families.md, the four families of axKit side by side (what starts something, the functions, the
-events, the sounds) and the links between them; or checks that the page is current (-Check).
+events, the sounds) and the links between them; or checks that the page is current (-Check); or, with add or set, writes one kind of event's entry of the file from its
+fields (tools\families-write.ps1).
 
 .DESCRIPTION
 The page is written from docs\axKit\families.json and never by hand. The file is one data structure with four lists
@@ -30,14 +31,22 @@ from, a new menu or a new family of keys shows as a line to correct and not as a
 
 test.ps1 and build.yml run -Check.
 
+add and set write one kind of event's entry of the file from its fields and name the lines of the code the same change
+needs (tools\families-write.ps1 says the options: add -Kind <id> -Family <family> -When .. -Starts a,b -Words .. -Apps ..;
+set -Kind <id> and the fields to change).
+
 .EXAMPLE
   .\tools\families.ps1          # writes the page
   .\tools\families.ps1 -Check   # exit code 1 when the file does not hold or the page is not what the file gives
 #>
-[CmdletBinding()]
+# No CmdletBinding: the words after add or set are the options of tools\families-write.ps1, passed on as they stand.
 param([switch]$Check)
 
 $ErrorActionPreference = 'Stop'
+if ($args.Count -gt 0 -and ($args[0] -ceq 'add' -or $args[0] -ceq 'set')) {
+    & (Join-Path $PSScriptRoot 'families-write.ps1') @args
+    exit $LASTEXITCODE
+}
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
 . (Join-Path $root 'tools\ordinal.ps1')
 $filePath = Join-Path $root 'docs\axKit\families.json'
