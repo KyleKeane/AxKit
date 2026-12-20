@@ -128,28 +128,30 @@ internal static class Program
 
     /// <summary>
     /// Every app's entry point by its verb (AX-1.7), one line per app of <see cref="Dispatch.Apps"/>; a new app adds
-    /// its line here (tools/new-app.ps1 does), and <c>InventoryTests</c> fails on an app without one.
+    /// its line here (tools/new-app.ps1 does), and <c>InventoryTests</c> fails on an app without one. Each line is a
+    /// lambda and not the method itself: a delegate to <c>Run</c> would load every app's file at every start, a lambda
+    /// loads the file of the app started and no other (AX-1.7b; measured 2026-12-20 with tools\start-time.ps1).
     /// </summary>
     private static readonly Dictionary<string, Action<string[]>> Runs = new()
     {
-        [Dispatch.AxChatCloud] = AxChatCloudApp.Run,
-        [Dispatch.AxDown] = AxDownApp.Run,
-        [Dispatch.AxJSON] = AxJSONApp.Run,
-        [Dispatch.AxTerminal] = AxTerminalApp.Run,
-        [Dispatch.AxFile] = AxFileApp.Run,
-        [Dispatch.AxMedia] = AxMediaApp.Run,
-        [Dispatch.AxPreview] = AxPreviewApp.Run,
-        [Dispatch.AxStart] = AxStartApp.Run,
-        [Dispatch.AxProcess] = AxProcessApp.Run,
-        [Dispatch.AxTask] = AxTaskApp.Run,
-        [Dispatch.AxPass] = AxPassApp.Run,
-        [Dispatch.AxCalc] = AxCalcApp.Run,
-        [Dispatch.AxClip] = AxClipApp.Run,
-        [Dispatch.AxMCP] = AxMCPApp.Run,
-        [Dispatch.AxHelp] = AxHelpApp.Run,
-        [Dispatch.AxAutomate] = AxAutomateApp.Run,
-        [Dispatch.AxTemplate] = AxTemplateApp.Run,
-        [Dispatch.AxChatLocal] = AxChatLocalApp.Run,
+        [Dispatch.AxChatCloud] = arguments => AxChatCloudApp.Run(arguments),
+        [Dispatch.AxDown] = arguments => AxDownApp.Run(arguments),
+        [Dispatch.AxJSON] = arguments => AxJSONApp.Run(arguments),
+        [Dispatch.AxTerminal] = arguments => AxTerminalApp.Run(arguments),
+        [Dispatch.AxFile] = arguments => AxFileApp.Run(arguments),
+        [Dispatch.AxMedia] = arguments => AxMediaApp.Run(arguments),
+        [Dispatch.AxPreview] = arguments => AxPreviewApp.Run(arguments),
+        [Dispatch.AxStart] = arguments => AxStartApp.Run(arguments),
+        [Dispatch.AxProcess] = arguments => AxProcessApp.Run(arguments),
+        [Dispatch.AxTask] = arguments => AxTaskApp.Run(arguments),
+        [Dispatch.AxPass] = arguments => AxPassApp.Run(arguments),
+        [Dispatch.AxCalc] = arguments => AxCalcApp.Run(arguments),
+        [Dispatch.AxClip] = arguments => AxClipApp.Run(arguments),
+        [Dispatch.AxMCP] = arguments => AxMCPApp.Run(arguments),
+        [Dispatch.AxHelp] = arguments => AxHelpApp.Run(arguments),
+        [Dispatch.AxAutomate] = arguments => AxAutomateApp.Run(arguments),
+        [Dispatch.AxTemplate] = arguments => AxTemplateApp.Run(arguments),
+        [Dispatch.AxChatLocal] = arguments => AxChatLocalApp.Run(arguments),
     };
 
     /// <summary>

@@ -683,7 +683,7 @@ Edit-TextFile 'src\AxKit.Core\Dispatch.cs' {
 Edit-TextFile 'src\AxKit\Program.cs' {
     param($text, $nl)
     $text = Add-AfterLast $text $nl '^using Ax\w+;' "using $Project;"
-    return Add-AfterLast $text $nl '^        \[Dispatch\.\w+\] = \w+App\.Run,' "        [Dispatch.$constant] = ${Project}App.Run,"
+    return Add-AfterLast $text $nl '^        \[Dispatch\.\w+\] = arguments => \w+App\.Run\(arguments\),' "        [Dispatch.$constant] = arguments => ${Project}App.Run(arguments),"
 }
 
 # The app's guide once more in AxKit.Core, for the documentation folder of Claude's working folder (ai-help.md AH-7.2).
