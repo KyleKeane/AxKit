@@ -139,7 +139,7 @@ folder's path and an account's name is personal data; checked by eye against tha
 first run had the maintainer's folder in axFile's status bar and was retaken). The captions, in the files' order:
 
 1. axDown with the axKit guide: "axDown: a Markdown file, moved through by heading, link and list."
-2. axFile with a folder and its Favorites list: "axFile: one folder, your favourite folders, and every operation to undo."
+2. axFile with a folder and its bookmarks open (Ctrl+B): "axFile: one folder, your bookmarks, and every operation to undo."
 3. axTask with a list: "axTask: tasks and lists as small files, with typed fields."
 4. axJSON with a JSON file: "axJSON: a JSON file, moved through by key, with a Format command."
 5. axCalc with its history: "axCalc: one expression field and a history list."
