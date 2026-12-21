@@ -820,12 +820,15 @@ internal sealed partial class MainForm
         // What Claude Code asks is answered by the user alone (ToolDoor.QuestionCheck).
         if (_model.PromptPending && ToolDoor.QuestionCheck() is not null)
         {
+            Area.NothingSent();
             return;
         }
 
         // The window's own list of conversations is answered before Claude Code runs (stream-mode.md SM-8.5).
         if (!ProcessRunning && !StreamChoosesConversation)
         {
+            // Nothing was sent: no charged answer's sound for it either.
+            Area.NothingSent();
             return;
         }
 

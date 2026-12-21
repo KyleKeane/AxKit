@@ -506,6 +506,13 @@ public sealed class ControlArea : Panel
     public bool ChargedSending { get; private set; }
 
     /// <summary>
+    /// The caller of a choice taken by the second Enter says that nothing was sent and no refusal was raised (an answer
+    /// while the program is not running): the charged answer's sound is left out, and the choice is as silent as one
+    /// given at once by Ctrl+Enter. A call outside such a choice does nothing.
+    /// </summary>
+    public void NothingSent() => ChargedSending = false;
+
+    /// <summary>
     /// An Enter that passed the hold and the repeat rule in <paramref name="list"/>, the list shown: whether it answers
     /// now. In a list the user opened, and for Shift+Enter and Ctrl+Enter (not <paramref name="plain"/>), at once, a
     /// charge spent in silence. Otherwise the charge decides (<see cref="AxKit.Core.AnswerCharge.Enter"/>): the first
