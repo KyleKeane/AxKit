@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axTask: Add a task (Ctrl+Shift+Period) now starts with the text you had selected in the program you were in as its title, already selected, so typing replaces it and Enter adds it. With nothing selected the title is empty as before. Only the selection is taken, never the clipboard, and nothing from password fields or axKit's private apps.
 - axKit: when one axKit window starts another app, you hear the short opening mark the moment you press the key, not after the new app has loaded; the app adds its own sound when its window is there.
 - axChatCloud: a new switch, Options, Speech, "Speak reply lines while I read the conversation". It is on at first, so replies are spoken as before. Turned off, the reply's lines that arrive while you read the conversation are not spoken over you; they stay in the conversation, the tick still sounds and "Done" is still said.
 - axKit: the page of sounds (`docs/axKit/sounds.md`) gives each kind of moment its sound design, which way the pitch goes, the voices and how long at most, every sound's shape, the attention requests as one system, and the sounds that do not follow their design yet.

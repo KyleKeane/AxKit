@@ -1,4 +1,4 @@
-namespace AxTemplate.Core;
+namespace AxKit.Core;
 
 /// <summary>What the place a template goes into does with its line breaks (SPEC.md TP-4.8).</summary>
 public enum LineBreaks

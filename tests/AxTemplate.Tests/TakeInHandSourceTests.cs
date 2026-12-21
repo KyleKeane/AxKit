@@ -12,6 +12,10 @@ public sealed class TakeInHandSourceTests
     private static string Source(string file) =>
         File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxTemplate", file)).ReplaceLineEndings("\n");
 
+    /// <summary>A source of the shared window project, where the launcher's take moved on its second use (axTask's Add a task, 2026-12-21).</summary>
+    private static string FormsSource(string file) =>
+        File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", file)).ReplaceLineEndings("\n");
+
     /// <summary>The body of the member that starts with <paramref name="start"/>, to its closing brace at four spaces.</summary>
     private static string Member(string source, string start)
     {
@@ -40,10 +44,39 @@ public sealed class TakeInHandSourceTests
         Assert.Contains("SensitiveWindow.AppOf(front)", Member(Source("LauncherForm.cs"), "private static bool SensitiveOrUntold("), StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// SR-104 for axTask's Add a task (docs/axTask/SPEC.md TK-10.2): the shared selection take refuses a console and a
+    /// sensitive or untold window of axKit's before it reads anything, sends no key, writes no clipboard, and takes
+    /// every failure of its read for no selection.
+    /// </summary>
+    [Fact]
+    public void The_selection_of_the_program_in_front_is_refused_before_it_is_read_and_a_failure_is_no_selection()
+    {
+        var source = FormsSource("SelectionInFront.cs");
+        var take = Member(source, "public static string? Of(nint window)");
+        var consoleRefused = take.IndexOf("WindowInFront.LineBreaksOf(window) == LineBreaks.EachLineRuns", StringComparison.Ordinal);
+        var sensitiveRefused = take.IndexOf("SensitiveOrUntold(window)", StringComparison.Ordinal);
+        var read = take.IndexOf("FocusedText.InHand", StringComparison.Ordinal);
+        Assert.True(consoleRefused > 0 && sensitiveRefused > 0 && read > 0);
+        Assert.True(consoleRefused < read && sensitiveRefused < read);
+        Assert.Contains("SensitiveWindow.AppOf(front)", source[source.IndexOf("private static bool SensitiveOrUntold(", StringComparison.Ordinal)..], StringComparison.Ordinal);
+        Assert.Contains("TextInHand.Taking.SelectionAlone", take, StringComparison.Ordinal);
+        Assert.DoesNotContain("SelectionOrWord", take, StringComparison.Ordinal);
+        foreach (var never in NeverWhileTaking)
+        {
+            Assert.DoesNotContain(never, take, StringComparison.Ordinal);
+        }
+
+        // Any failure of the read, an AggregateException from the wait included, is caught: the form opens empty.
+        Assert.Contains("catch (Exception ex)", take, StringComparison.Ordinal);
+        var tried = System.Text.RegularExpressions.Regex.Match(take, @"^\s*try\s*$", System.Text.RegularExpressions.RegexOptions.Multiline);
+        Assert.True(tried.Success && tried.Index < read && read < take.IndexOf("catch (Exception ex)", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void A_password_field_is_told_before_any_text_is_read_and_nothing_is_selected_while_taking()
     {
-        var inHand = Member(Source("FocusedText.cs"), "public static (string Text, Place Where)? InHand(TextInHand.Taking taking)");
+        var inHand = Member(FormsSource("FocusedText.cs"), "public static (string Text, Place Where)? InHand(TextInHand.Taking taking)");
         var password = inHand.IndexOf("GetCurrentPropertyValue(IsPasswordPropertyId) is not false", StringComparison.Ordinal);
         Assert.True(password > 0);
         Assert.True(password < inHand.IndexOf("GetText(", StringComparison.Ordinal));
@@ -79,7 +112,7 @@ public sealed class TakeInHandSourceTests
         Assert.Contains("_taken = null;", hidden, StringComparison.Ordinal);
         Assert.Contains("SearchField.Clear();", hidden, StringComparison.Ordinal);
 
-        var inHand = Member(Source("FocusedText.cs"), "public static (string Text, Place Where)? InHand(TextInHand.Taking taking)");
+        var inHand = Member(FormsSource("FocusedText.cs"), "public static (string Text, Place Where)? InHand(TextInHand.Taking taking)");
         var decided = inHand.IndexOf("TextInHand.LooksForWord(taking, selected)", StringComparison.Ordinal);
         Assert.True(decided > 0);
         Assert.True(decided < inHand.IndexOf("TextInHand.WordAt(", StringComparison.Ordinal));

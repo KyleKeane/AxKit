@@ -46,13 +46,39 @@ public static class QuickTask
     /// the one <see cref="StartList"/> gives, then each of <see cref="DateFields"/> empty. The same whatever list is chosen
     /// (TK-10.5).
     /// </summary>
-    public static ItemDocument Document(IReadOnlyList<string> lists, string? last) =>
+    public static ItemDocument Document(IReadOnlyList<string> lists, string? last, string title = "") =>
         ItemDocument.Of(
         [
-            new ItemField(ItemDocument.TitleField, FieldTypes.Text, JsonValue.Create(string.Empty), []),
+            new ItemField(ItemDocument.TitleField, FieldTypes.Text, JsonValue.Create(title), []),
             new ItemField(ListField, FieldTypes.Choice, JsonValue.Create(lists[StartList(lists, last)]), [.. lists]),
             .. DateFields.Select(title => new ItemField(title, FieldTypes.Date, JsonValue.Create(string.Empty), [])),
         ]);
+
+    /// <summary>
+    /// The Title the form starts with from the text selected in the program in front (TK-10.1, the maintainer,
+    /// 2026-12-21): a title is one line, so the first line that holds anything, trimmed, and cut at
+    /// <see cref="ItemFiles.MaxStem"/> characters (the longest a Title gives a file name), never inside a surrogate pair.
+    /// Empty for no selection or one of blanks.
+    /// </summary>
+    public static string TitleFrom(string? selection)
+    {
+        var line = (selection ?? string.Empty).ReplaceLineEndings("\n").Split('\n').Select(Clean).FirstOrDefault(part => part.Length > 0) ?? string.Empty;
+        if (line.Length <= ItemFiles.MaxStem)
+        {
+            return line;
+        }
+
+        var cut = char.IsHighSurrogate(line[ItemFiles.MaxStem - 1]) ? ItemFiles.MaxStem - 1 : ItemFiles.MaxStem;
+        return line[..cut].TrimEnd();
+    }
+
+    /// <summary>
+    /// A line of a selection as a Title: a tab or any other white space one space, every other control and format
+    /// character (a bidirectional override among them) taken out, trimmed. The two joiners (U+200C, U+200D) stay: they
+    /// spell words in Persian and Indian scripts and hold a joined emoji together.
+    /// </summary>
+    private static string Clean(string part) =>
+        new string([.. part.Select(c => char.IsWhiteSpace(c) ? ' ' : c).Where(c => !char.IsControl(c) && (c is '‌' or '‍' || char.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.Format))]).Trim();
 
     /// <summary>The list chosen in the form, by name.</summary>
     public static string ListOf(ItemDocument form) =>

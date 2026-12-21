@@ -34,7 +34,9 @@ public static class AxTaskApp
                 // in a test run, whose hidden desktop has nothing of the user's to give it to.
                 var back = AutomationEnvironment.Requested ? 0 : User32.GetForegroundWindow();
                 var quickSettings = TaskSettings.Load(TaskSettings.DefaultPath, out var quickError);
-                return new TaskForm(null, quickSettings, quickError, TaskForm.ReadForQuickAdd(quickSettings.TopFolder, back));
+                // TK-10.1: the selection of that program, taken before this window is made, by the one take of axTemplate's launcher.
+                var selection = back == 0 ? null : SelectionInFront.Of(back);
+                return new TaskForm(null, quickSettings, quickError, TaskForm.ReadForQuickAdd(quickSettings.TopFolder, back, selection));
             }
 
             if (!AppHost.OnePath(Name, "folder or item", Usage, arguments, out var path))

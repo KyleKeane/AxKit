@@ -1,8 +1,7 @@
 using System.Runtime.InteropServices;
 using AxKit.Core;
-using AxTemplate.Core;
 
-namespace AxTemplate;
+namespace AxKit.Forms;
 
 /// <summary>
 /// The text of the field that has the focus in another program, through UI Automation, the channel a screen reader

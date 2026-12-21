@@ -215,8 +215,8 @@ answer to a key.
 - TP-4.7 A command with no template says "No templates yet: Ctrl+B opens the browser, where one is made" or the
   no-match line.
 - TP-4.8 **Line breaks where the place cannot take them** (the maintainer's question of 2026-11-24). What the place
-  does with a line break is read from Windows before anything is sent, never guessed (`AxTemplate.Core/PasteTarget`,
-  `WindowInFront`): the class of the window it came from, and the class and style of the control with the focus in
+  does with a line break is read from Windows before anything is sent, never guessed (`AxKit.Core/PasteTarget`,
+  `AxKit.Forms/WindowInFront`): the class of the window it came from, and the class and style of the control with the focus in
   its thread.
   - A field of one line (an edit control without `ES_MULTILINE`, Windows' own or a WinForms one) keeps only the
     first line of a paste, so a template of several lines goes in on one line: each break, with the blanks around
@@ -527,7 +527,7 @@ answer to a key.
   makes every Left a Ctrl+Left, a word, and a program that pastes slowly takes the Left keys before the paste. A
   program's own Find cannot be driven
   reliably, each has its own; UI Automation's text of the focused field can be searched in every program that
-  gives it, which is the one NVDA reads, so the mark is found there (`AxTemplate/FocusedText`, the client's
+  gives it, which is the one NVDA reads, so the mark is found there (`AxKit.Forms/FocusedText`, shared with axTask since 2026-12-21, the client's
   interfaces declared in code, no package). The mark's arrival also tells that the paste is in, so the clipboard
   goes back then. `{clipboard}` and `{selection}` are filled before the paste; a mark in the text
   after the caret (from the clipboard) sends the Left keys instead, and a mark not found within three seconds stays

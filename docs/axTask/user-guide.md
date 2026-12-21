@@ -70,7 +70,10 @@ Two panes side by side, and a status bar.
 From any program, **Ctrl+Shift+Period** opens a small form, Add a task, without opening your lists. axStart holds the
 key, so it works while axStart runs; Options, Hotkeys in axStart changes it.
 
-- **Title**: type the task. Nothing is taken from the program you were in.
+- **Title**: type the task. If text is selected in the program you were in, it is the Title already, selected whole:
+  typing replaces it, and Enter adds it. Only the selection is taken, never the word at the caret nor the clipboard,
+  and nothing from a password field, a console or a window of axKit's sensitive apps. A selection of several lines
+  gives its first line; a very long one is cut at 120 characters. With nothing selected the Title is empty.
 - **List**: Up and Down choose the list it goes to, among the lists of your top folder. It starts on the list your last
   task from this key went to.
 - **Start** and **Due**, the two dates: typed as in the item's form ("today", "tomorrow", "+3", "friday", 2026-12-24), or

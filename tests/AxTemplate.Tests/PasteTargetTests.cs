@@ -1,5 +1,4 @@
 using AxKit.Core;
-using AxTemplate.Core;
 
 namespace AxTemplate.Tests;
 

@@ -10,6 +10,7 @@ namespace AxTask.Tests;
 /// axTask from the same title and date; a title left empty, a date for a field the list lacks and a list remembered by
 /// a name that is no folder's are refused.
 /// </summary>
+[Trait("Holds", "accessibility")]
 public sealed class QuickTaskTests
 {
     private static readonly DateTime Now = new(2026, 12, 20, 9, 30, 0);
@@ -32,6 +33,45 @@ public sealed class QuickTaskTests
         Assert.Equal([FieldTypes.Text, FieldTypes.Choice, FieldTypes.Date, FieldTypes.Date], form.Fields.Select(field => field.Type));
         Assert.Equal(string.Empty, form.Title);
         Assert.Equal(Lists, form.Fields[1].Options);
+    }
+
+    /// <summary>TK-10.1: a selection is the form's Title, one line, trimmed and cut at the longest a Title gives a file name; none gives an empty one.</summary>
+    [Theory]
+    [InlineData(null, "")]
+    [InlineData("", "")]
+    [InlineData("  \r\n  ", "")]
+    [InlineData("  Buy milk  ", "Buy milk")]
+    [InlineData("Buy milk\r\nand eggs\r\n", "Buy milk")]
+    [InlineData("\n\n  Call Ann\nlater", "Call Ann")]
+    [InlineData("Call\tAnn", "Call Ann")]
+    [InlineData("Call‮Ann\u0007 now​", "CallAnn now")]
+    [InlineData("‮\t\nReal title", "Real title")]
+    [InlineData("a\vb c", "a b c")]
+    [InlineData("نمی‌خواهم", "نمی‌خواهم")]
+    public void A_selection_gives_its_first_line_as_the_title(string? selection, string expected)
+    {
+        Assert.Equal(expected, QuickTask.TitleFrom(selection));
+        Assert.Equal(expected, QuickTask.Document(Lists, null, QuickTask.TitleFrom(selection)).Title);
+    }
+
+    /// <summary>
+    /// TK-10.2: a taken Title is selected whole, so that typing replaces it. A window script cannot hold a selection
+    /// (nothing is taken in a test run), so the call that does it is held here: the form starts in the Title with its
+    /// contents selected exactly when a title was taken (FormControls.FocusFirst selects only after StartIn with it).
+    /// </summary>
+    [Fact]
+    public void A_title_taken_from_the_selection_starts_the_form_selected_in_the_title()
+    {
+        var source = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxTask", "TaskForm.QuickAdd.cs"));
+        Assert.Contains("ItemDocument.TitleField, selectContents: quick.Title.Length > 0);", source, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_long_selection_is_cut_at_the_length_a_title_gives_a_file_name_and_never_inside_a_pair()
+    {
+        Assert.Equal(ItemFiles.MaxStem, QuickTask.TitleFrom(new string('a', 500)).Length);
+        var paired = new string('a', ItemFiles.MaxStem - 1) + "\U0001F600" + "tail";
+        Assert.Equal(new string('a', ItemFiles.MaxStem - 1), QuickTask.TitleFrom(paired));
     }
 
     /// <summary>TK-10.5: what differs by list is the second form alone; the first has the same controls for any lists.</summary>

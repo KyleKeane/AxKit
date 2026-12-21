@@ -438,3 +438,9 @@ The runner's script is `tests/scripts/axTask/33-add-a-task-from-anywhere.txt`; t
 8. Tab in the first form to Due: "Type Due: a date such as ..."; type `friday`, Enter: the task's Due is
    that Friday. With a list that has no Due, the refusal "... has no Due field: empty Due, or choose another list",
    the focus in the Due box.
+9. The selection (TK-10.1), heard by the maintainer's own hand only: no script can take a selection, since a test run takes none from a program (the hidden desktop would read the user's own window) and the rule is not weakened for scripts. In
+   Notepad select the words `Buy stamps today`, Ctrl+Shift+Period: the form opens and NVDA reads the Title with those
+   words in it; type `Pay rent` (it replaces them), Enter: "Added to ..." and the task is `Pay rent`. Again with the words
+   selected, Enter at once adds `Buy stamps today`. Select two lines: the Title is the first line. With nothing selected
+   the Title is empty. In a password field of a browser, or in axPass, with text selected: the Title is empty. The
+   clipboard is as it was (paste somewhere to hear).

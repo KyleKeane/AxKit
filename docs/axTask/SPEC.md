@@ -887,9 +887,15 @@ now: "Build it now". Code: `src/AxTask/TaskForm.QuickAdd.cs`, the pure half `AxT
   of a list is shown or read. The window is the one of its own start and ends with it; an axTask window already open
   is not touched and never gets a second window (bundle AX-7.2). The program in front as the key was pressed is
   noted as the process starts, and gets the front back at the end (axStart allows the start to take the front).
-- **TK-10.2 The first form.** In this order, Tab between them as in every item form (AF-14.1): Title, empty (nothing
-  is taken from the program the key was pressed in: no selection, no word, no clipboard; the coordinator's decision of
-  2026-12-20, since his design names a title he types); List, one answer among the lists of the top folder (not the
+- **TK-10.2 The first form.** In this order, Tab between them as in every item form (AF-14.1): Title, the text selected
+  in the program the key was pressed in when there is one (the maintainer, 2026-12-21, in a question form: "Yes, the
+  selection (Recommended)"), selected whole in the box so that typing replaces it and Enter adds it, else empty. Only
+  the selection: never the word at the caret, never the clipboard. It is taken as axTemplate's launcher takes its text
+  in hand (`AxKit.Forms/SelectionInFront` over `FocusedText.InHand`: UI Automation alone, no key sent, the clipboard
+  untouched), and nothing is taken from a password field, a console, a field that gives no text or a window of a
+  sensitive app of axKit's (SR-104). axTask reads it itself as its process starts, before its window is made, so no
+  text travels between processes. A title is one line: a selection of several lines gives its first line that holds
+  anything, trimmed, and one over `ItemFiles.MaxStem` (120) characters is cut there (`QuickTask.TitleFrom`; a tab becomes a space and every other control and format character, a bidirectional override among them, is taken out); the Title is selected whole when one was taken. The window judged is the one in front when axTask's process starts, some hundreds of milliseconds after the key, the same gap the launcher has; List, one answer among the lists of the top folder (not the
   projects' nor the Archive), starting on the list the last task added by this key went to (kept by its folder's name
   in axTask's settings, `quickAddList`; a name that is no plain folder name is dropped as the file is read), and on the
   first list at the first use or when that list is gone; Start and Due, the two dates every task has

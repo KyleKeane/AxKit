@@ -1,16 +1,16 @@
 using System.Runtime.InteropServices;
 using System.Text;
-using AxTemplate.Core;
+using AxKit.Core;
 using static AxKit.Forms.User32;
 
-namespace AxTemplate;
+namespace AxKit.Forms;
 
 /// <summary>
 /// What the window the launcher came from does with a template's line breaks (SPEC.md TP-4.8): its own class and the
 /// class and style of the control that has the focus in its thread, as Windows gives them for any program, read with
 /// no key sent; <see cref="PasteTarget.Of"/> decides. A window that cannot be read keeps the template as it is.
 /// </summary>
-internal static class WindowInFront
+public static class WindowInFront
 {
     private const int GWL_STYLE = -16;
 

@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace AxTemplate.Core;
+namespace AxKit.Core;
 
 /// <summary>
 /// The text in hand (SPEC.md TP-4.9): what the launcher's three keys take from the program in front, the selection

@@ -644,7 +644,7 @@ public sealed class LauncherForm : HotkeyForm
         return nothing;
     }
 
-    // Security rule SR-104: axTemplate's keys that take the text in hand send no key and take nothing from a password field or a sensitive app's window.
+    // Security rule SR-104: The keys that take the text in hand, axTemplate's three and axTask's Add a task, send no key and take nothing from a password field or a sensitive app's window.
     /// <summary>
     /// Whether <paramref name="window"/> is a window of axKit's whose app is sensitive or cannot be told (bundle
     /// AX-11.13), judged as axHelp's screenshot judges the window in front (HE-3.1a: <c>WindowOwner.InPicture</c> reads it,

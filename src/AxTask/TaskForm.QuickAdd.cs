@@ -15,6 +15,9 @@ public sealed record QuickTaskRead(nint Back)
     /// <summary>The top folder's lists, by their full paths, in the order of the top level; empty when the read failed or there are none.</summary>
     public IReadOnlyList<string> Lists { get; init; } = [];
 
+    /// <summary>The Title the form starts with: the selection of the program in front, made one line by <see cref="QuickTask.TitleFrom"/>; empty for none.</summary>
+    public string Title { get; init; } = string.Empty;
+
     /// <summary>What the read of the top folder threw; null when it was read.</summary>
     public Exception? ReadFailure { get; init; }
 }
@@ -52,13 +55,13 @@ public sealed partial class TaskForm
     /// TK-10.1: the top folder's lists read before the window is made, so that it comes up in the form and nothing of
     /// a level is shown or read first; what the read throws is kept, and the window shows it in the form's place.
     /// </summary>
-    public static QuickTaskRead ReadForQuickAdd(string top, nint back)
+    public static QuickTaskRead ReadForQuickAdd(string top, nint back, string? selection = null)
     {
         try
         {
             var lists = ItemFolder.ReadTop(top).Lists;
             Log.Info($"Add a task: {lists.Count} lists read");
-            return new QuickTaskRead(back) { Lists = lists };
+            return new QuickTaskRead(back) { Lists = lists, Title = QuickTask.TitleFrom(selection) };
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
@@ -95,7 +98,7 @@ public sealed partial class TaskForm
         }
 
         var names = quick.Lists.Select(list => Path.GetFileName(list)).ToList();
-        var document = QuickTask.Document(names, _settings.QuickAddList);
+        var document = QuickTask.Document(names, _settings.QuickAddList, quick.Title);
         var details = Keys.Alt | Keys.D;
         OpenItemForm(new ItemFormSource("the new task", document, (form, _) => SaveQuickTask(quick, form, details: false))
         {
@@ -104,7 +107,7 @@ public sealed partial class TaskForm
             Also = ("Save and fill &details", (form, _) => SaveQuickTask(quick, form, details: true)),
             Refuse = form => QuickTaskRefused(quick, form),
             Text = $"Type the task's title, then Tab to its list and its dates. Enter or {BundleKeys.Text(BundleKeys.MainAction)} saves it in the list and goes back to where you were; Save and fill details, {BundleKeys.Text(details)}, saves it and opens its form with every field of its list. Escape goes back and adds nothing.",
-        }, null);
+        }, ItemDocument.TitleField, selectContents: quick.Title.Length > 0);
         Log.Info("Add a task: the form opened");
     }
 
