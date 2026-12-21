@@ -152,6 +152,14 @@ if ($entries.Count -eq 0) { Stop-Bring "Nothing brought: the guard's table tools
 if (-not $Look) {
     $own = @(& git -C $root status --porcelain)
     if ($own.Count -gt 0) { Stop-Bring "Nothing brought: this checkout holds $($own.Count) change(s) of its own. Commit them first." 2 }
+    # A bring that ended in conflicts, settled by hand and committed with commit.ps1, leaves git's note of a
+    # cherry-pick in progress behind, and the next cherry-pick refuses (2026-12-20). The checkout is clean here, so
+    # the note holds nothing: it is let go, which changes no file.
+    $gitFolder = [string](@(& git -C $root rev-parse --absolute-git-dir))[0]
+    if ($gitFolder -and ((Test-Path -LiteralPath (Join-Path $gitFolder 'CHERRY_PICK_HEAD')) -or (Test-Path -LiteralPath (Join-Path $gitFolder 'sequencer')))) {
+        & git -C $root cherry-pick --quit
+        Write-Host 'A cherry-pick settled earlier had left its note in git; let go (the checkout is clean).'
+    }
 }
 
 # --- 2. The base.
@@ -246,7 +254,7 @@ if ($count -gt 0) {
     $code = $LASTEXITCODE
     if ($code -ne 0) {
         foreach ($said_line in ($said | Select-Object -Last 8)) { Write-Host $said_line }
-        Write-Host 'The checkout is left as git left it: settle the conflicts, or `git cherry-pick --abort`.'
+        Write-Host 'The checkout is left as git left it: settle the conflicts and commit with commit.ps1, or `git cherry-pick --abort`.'
         exit 1
     }
     $brought = @(& git -C $root diff --cached --name-only).Count
