@@ -1160,12 +1160,32 @@ public abstract partial class AxKitForm
         // does: a typed digit never jumps to "2. Yes, run it" (MC-7.3), whatever the user was typing when it arrived.
         // Said on the list, never through the window's Announce: the name carries what the run would send, and the
         // window's announcements go into the recent actions, which never hold it (Recorded above).
+        // The list arrives by itself (byItself below): the user's word, "Attention", is said just before the focus moves
+        // to it, and the focus then says its name, which starts with its kind, "Automation request: " (QuestionOpening;
+        // the maintainer, 2026-12-20, "Every arriving list"); after what NVDA is reading, as nothing here cut it off
+        // before. The word alone, never the name: it carries nothing of the request.
+        SayRequestOpening(AskType.Automation);
         // Security rule SR-39: The question that lets a program's command run is answered only by choosing an answer with Enter or Space.
         area.ShowList(request.Name, request.Answers, request.Explain, null, focus: true, hold: true, byItself: true, (chosen, _) => Answer(chosen), () => Answer(request.No),
             typed: () => EventDoor.SayOn(EventKind.QuestionReadAgain, area, request.Name, true));
         OfferedRequestShownIn(area, request);
         shown();
         return true;
+    }
+
+    /// <summary>
+    /// The opening words before a list of <paramref name="kind"/> that arrived by itself and whose name starts with that
+    /// kind (<see cref="QuestionOpening.Words"/>, named): the user's word alone, "Attention", read from the bundle's
+    /// file at each list (<see cref="BundleSettings.ReadQuestionWord()"/>), never interrupting; nothing for an empty word,
+    /// since the name says the kind (<see cref="QuestionOpening.Said"/>).
+    /// </summary>
+    private void SayRequestOpening(AskType kind)
+    {
+        var word = BundleSettings.ReadQuestionWord();
+        if (QuestionOpening.Said(word, named: true, cuts: false, arrived: true))
+        {
+            Announce(QuestionOpening.Words(kind, background: false, word, named: true, arrived: true), false);
+        }
     }
 
     /// <summary>The window flashed on the taskbar until it comes to the front, when it is not in front: a notice an AI assistant caused waits for the user there.</summary>

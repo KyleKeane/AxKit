@@ -54,8 +54,8 @@ public static class HelpText
           Escape clears the selection, or goes to the message field.
 
         ## When Claude asks something
-          A list of the answers takes the message field's place; the question is read each time you arrive there. Claude's own questions start with "Question:", or "Question 1 of 2:" when Claude asks several at once, its requests for permission with "Permission request:", and a plan to approve with "Approval:".
-          Just before every question your word is said, "Action", and then the question, which starts with its kind. Before a request of an AI assistant to run a command, your word and the kind: "Action. Permission request". Options, Word said before a question changes the word, or leaves it empty for no word.
+          A list of the answers takes the message field's place; the question is read each time you arrive there. Claude's own questions start with "Question:", or "Question 1 of 2:" when Claude asks several at once, its requests for permission with "Permission request:", and a plan to approve with "Approval:". A request of an AI assistant to run a command for you starts with "Automation request:".
+          Just before every question that arrives by itself your word is said, "Attention", and then the question, which starts with its kind. Not before a list you open yourself, or a question you bring up with your own key. Options, Word said before a question changes the word, or leaves it empty for no word.
           Tab, Shift+Tab or F6 moves between the conversation and the answers.
           Each of Claude's questions ends with "Arrows select, Enter twice submits", or "Arrows select, Space ticks, Enter twice submits" where several answers are allowed.
           Up and Down choose. In Claude's question every letter, digit or sign typed makes a wooden bonk and reads the whole question again, and none jumps to an answer.

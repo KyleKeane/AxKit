@@ -29,8 +29,8 @@ keys enter
 expect said Sent
 expect said ♪ Notice
 # The user's word before it, alone, since the name says the kind, "Approval" (the maintainer, 2026-12-15).
-expect said Action
-refuse said Action. Approval
+expect said Attention
+refuse said Attention. Approval
 expect said → Approval: Claude has a plan and asks to carry it out. Written by Claude, an AI: read the whole plan before you approve it. Approving lets Claude carry it out
 expect focus 1. No, keep planning, and tell Claude what to change
 expect list 2. Yes, and manually approve edits

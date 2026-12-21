@@ -137,6 +137,7 @@ Starts with: Open axChatCloud with the folder st.
 4. Ask Claude to run the command Clear the conversation.
     The tool answers: The window asks the user whether to run Clear the conversation.
     You hear the sound Offer.
+    You hear: Attention.
 5. Press Down.
 6. Press Ctrl+Enter (Send the message).
     You hear: axAutomate ran Clear the conversation. The conversation is cleared when Claude is done.
@@ -247,7 +248,7 @@ You hear: Start Claude Code in this folder?
     You hear: Sent.
     You hear the sound Tool.
     You hear the sound Notice.
-    You hear: Action.
+    You hear: Attention.
     The focus moves to Permission request: Extra sensitive: Claude asks to use Bash: ping -n 2 127.0.0.1. Asked by Claude, an AI: read the explanation before you allow it. This is an extra sensitive operation: take extra care before you allow it.
 
 ### Read everything Claude asks to do before answering
@@ -362,7 +363,7 @@ Starts with: Open axChatCloud with the folder st.
 1. Type "Change the notes".
 2. Press Enter.
     You hear: Sent.
-    You hear: Action.
+    You hear: Attention.
     The focus moves to Permission request: Extra sensitive: Claude asks to use Edit: notes.txt. Asked by Claude, an AI: read the explanation before you allow it. This is an extra sensitive operation: take extra care before you allow it.
 3. Press Down twice.
 4. Press Ctrl+Enter (Send the message).
@@ -370,7 +371,7 @@ Starts with: Open axChatCloud with the folder st.
 
 ### Hear the second call asked anew, with no first
 
-You hear: Action.
+You hear: Attention.
 The focus moves to Permission request: Extra sensitive: Claude asks to use Edit: notes.txt. Asked by Claude, an AI: read the explanation before you allow it. This is an extra sensitive operation: take extra care before you allow it.
 1. Press Ctrl+Enter (Send the message).
     You hear: Sent: 1, No.
@@ -696,7 +697,7 @@ Starts with: Open axChatCloud with the folder st.
 2. Press Enter.
     You hear: Sent.
     You hear the sound Notice.
-    You hear: Action.
+    You hear: Attention.
     The focus moves to Approval: Claude has a plan and asks to carry it out. Written by Claude, an AI: read the whole plan before you approve it. Approving lets Claude carry it out.
 
 ### Read the whole plan before answering

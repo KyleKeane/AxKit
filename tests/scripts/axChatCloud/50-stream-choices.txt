@@ -24,6 +24,8 @@ menu Choose the model
 # Said by the focus on the list, named with the question (SPEC.md FR-7.4b, 2026-11-26).
 expect said → Choose the model
 expect focus 1. Default (recommended)
+# A list he opened himself: the word of a list that arrives by itself is not said (bundle AX-6.4, 2026-12-20).
+refuse said Attention
 expect list 5. Haiku 5.5 — Fastest for quick answers
 keys down
 keys down

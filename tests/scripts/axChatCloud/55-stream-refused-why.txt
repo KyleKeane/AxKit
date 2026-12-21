@@ -36,6 +36,8 @@ expect focus 2. No, and tell Claude why
 keys ctrl+enter
 expect said Sent: 2, No, and tell Claude why. Your words next
 expect focus No, and tell Claude why chosen. Type your answer
+# The field for his own words came at his own answer: no word of an arrival before it (bundle AX-6.4, 2026-12-20).
+refuse said Attention
 # Back to the question, asked anew, its list on No where a list starts. The field holds Enter and Escape for its
 # first second, as every control of the area does (docs/axKit/SPEC.md AX-6.4).
 wait 1100

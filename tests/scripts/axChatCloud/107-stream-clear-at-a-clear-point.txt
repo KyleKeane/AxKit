@@ -49,7 +49,11 @@ wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Clear the conversation"}
 expect mcp The window asks the user whether to run Clear the conversation
 expect said ♪ Offer
-expect focus Command offer: it acts outside this window. axAutomate asks to run this window's command Clear the conversation
+# The user's word before the list that arrived by itself, alone, since its name starts with its kind, "Automation
+# request", never "Permission request" (the maintainer, 2026-12-20).
+expect said Attention
+refuse said Attention. Permission request
+expect focus Automation request: it acts outside this window. axAutomate asks to run this window's command Clear the conversation
 expect focus 1. Explain this command
 wait 1500
 keys down

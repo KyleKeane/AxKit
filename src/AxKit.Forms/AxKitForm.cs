@@ -606,8 +606,9 @@ public abstract partial class AxKitForm : Form
         var eventLog = CommandPalette.Marked(new ToolStripMenuItem("Keep a log of &events", null, (_, _) => ToggleEventLog()), CommandMark.Change);
         options.DropDownItems.Add(eventLog);
         CommandPalette.RefreshedOnOpening(options, () => eventLog.Checked = BundleSettings.Read().KeepEventLog);
-        // The maintainer's wish of 2026-12-15: the user's own word said before "Question" or "Permission request" as a
-        // question takes the focus. A change: it writes the bundle's file and reaches nothing outside.
+        // The maintainer's wishes of 2026-12-15 and 2026-12-20: the user's own word, "Attention" by default, said before
+        // the kind as a list that arrived by itself takes the focus. A change: it writes the bundle's file and reaches
+        // nothing outside.
         options.DropDownItems.Add(CommandPalette.TakingText(CommandPalette.Marked(new ToolStripMenuItem("Word said before a &question...", null, (_, _) => AskQuestionWord()), CommandMark.Change), TextTaken.Free));
     }
 
@@ -622,8 +623,9 @@ public abstract partial class AxKitForm : Form
     /// </summary>
     private void AskQuestionWord() =>
         AskText(QuestionWordTitle,
-            $"Said first at every question that takes the focus, then the question, whose name starts with its kind, \"{QuestionOpening.QuestionKind}\", \"{QuestionOpening.PermissionKind}\" or \"{QuestionOpening.ApprovalKind}\". "
-            + $"Where the name does not say the kind, the kind follows the word: \"{QuestionOpening.Words(AskType.Permission, background: false, QuestionOpening.DefaultWord, named: false)}\" with the word \"{QuestionOpening.DefaultWord}\". "
+            $"Said first when a question arrives by itself, then the question, whose name starts with its kind, \"{QuestionOpening.QuestionKind}\", \"{QuestionOpening.PermissionKind}\", \"{QuestionOpening.ApprovalKind}\" or \"{QuestionOpening.AutomationKind}\". "
+            + $"The word is \"{QuestionOpening.DefaultWord}\" until you save another. "
+            + "Not said before a list you open yourself, or a question you bring up with your own key. "
             + $"Empty says no word: the kind alone where the name does not say it or something is cut off. At most {QuestionOpening.MaxWordLength} characters: more is cut. Every window says it from its next question.",
             "Word:", "Type the word said before a question, or leave it empty", BundleSettings.ReadQuestionWord(), "&Save", SaveQuestionWord,
             required: false, emptyMessage: string.Empty, byUser: true, withheld: true);

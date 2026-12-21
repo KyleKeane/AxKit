@@ -143,7 +143,7 @@ You hear: Start Claude Code in this folder?
 3. Type "Run the ping".
 4. Press Enter.
     You hear: Sent.
-    NVDA says: Action.
+    NVDA says: Attention.
     NVDA says: Claude asks to use Bash: ping -n 2 127.0.0.1. Asked by Claude, an AI: read the explanation before you allow it.
     NVDA says: No.
 5. Press Down twice.

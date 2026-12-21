@@ -25,7 +25,7 @@ expect mcp "app": "axFile"
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Open"}
 expect mcp The window asks the user whether to run Open
-expect focus Command offer: it acts outside this window. axAutomate asks to run this window's command Open
+expect focus Automation request: it acts outside this window. axAutomate asks to run this window's command Open
 wait 1500
 keys down
 expect focus 2. Yes, run it

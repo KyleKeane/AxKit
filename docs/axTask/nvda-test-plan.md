@@ -204,7 +204,7 @@ checks the same steps with the runner as the client.
    item is there.
 6. Close axTask and ask Claude to list the lists: Claude says no axTask window is open and offers to open one.
 7. A command that acts, asked of you (docs/axKit/mcp.md MC-7.3). With control on, Home shown and an item selected, ask
-   Claude to run axTask's Archive on it: the chime and the list "Command offer. Claude asks to run this window's
+   Claude to run axTask's Archive on it: the chime and the list "Automation request. Claude asks to run this window's
    command Archive ...", on "Explain this command". After a second, type 2, then y, then n: each time NVDA reads the
    list's name again (the question, never what it would send), and the focus stays on "Explain this command"; nothing
    is archived. Down twice, Enter on "No, do not run it": nothing ran.

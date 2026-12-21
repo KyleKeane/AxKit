@@ -556,7 +556,7 @@ window says so where the user would look for it.
   Claude Code's interactive mode records it: "User answered Claude's questions:" and a row for each question with
   its answer, `LineKind.AnswerRecord`, the words `ClaudeCodeTexts`'s (`StreamAsking.AnswerRecord`).
 - SM-7.6 **What an AI asks for says so** (bundle rule 11): a permission question is Claude's request to run
-  something; its name in the control area starts with its kind, "Permission request: " (SPEC.md D33; "Question: " for Claude's own questions, "Approval: " for a plan), as every question Claude asks starts with its kind, and the word said just before it takes the focus is the user's own alone, "Action", since the name says the kind right after it (SPEC.md D33, Arrival; bundle AX-9.1; the maintainer by ear, 2026-12-15: "it is very weird to hear action question question"); its first words after the kind say who asks, and running is never where the list starts. The window's own lists (Choose the model, Choose the effort, a conversation to resume) do not start so.
+  something; its name in the control area starts with its kind, "Permission request: " (SPEC.md D33; "Question: " for Claude's own questions, "Approval: " for a plan), as every question Claude asks starts with its kind, and the word said just before it takes the focus is the user's own alone, "Attention", since the name says the kind right after it (SPEC.md D33, Arrival; bundle AX-9.1; the maintainer by ear, 2026-12-15: "it is very weird to hear action question question"); its first words after the kind say who asks, and running is never where the list starts. The window's own lists (Choose the model, Choose the effort, a conversation to resume) do not start so.
   **A hook's question says that a hook asks** (the maintainer's decision, 2026-12-16): a question a hook of the user's
   or the project's settings forces (`StreamAsk.HookAsks`: Claude Code names its reason's kind `hook`, or the hook's
   event) is titled "A hook asks before Claude uses <tool>: <what>", its text the caution and then the hook's reason
@@ -576,7 +576,7 @@ window says so where the user would look for it.
   the plan in the call's input (measured, section 13; on the stream itself 2026-12-16, the probe's case `control-plan`:
   the answer with the mode `default` was taken, the mode moved from plan to default and the work was done). Claude Code's own screen asks "Ready to code?". The window asks it as a
   question of its own kind, an approval (`StreamAsking.IsPlan`, `AskType.Approval`: its name starts "Approval: " and the
-  word before it is the user's own alone, "Action", SPEC.md D33): its title "Claude has a plan and asks to carry it out", its text the
+  word before it is the user's own alone, "Attention", SPEC.md D33): its title "Claude has a plan and asks to carry it out", its text the
   caution, heard every time (`AiCaution.PlanAsked`), and then the plan, its Markdown made plain (SM-4.5); four answers,
   Claude Code's three with running never where the list starts: "1. No, keep planning, and tell Claude what to change",
   which asks for the user's words in the control area's field as "No, and tell Claude why" does and sends the plan back

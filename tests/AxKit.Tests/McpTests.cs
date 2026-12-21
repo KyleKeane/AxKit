@@ -880,7 +880,7 @@ public sealed class McpTests
         Assert.Equal(McpRun.AskName(McpRun.SensitiveSpeaker, "&Find...", "Search", string.Empty), recorded);
         Assert.Null(McpRun.AskRecorded(sensitive: false, "Claude Code", "&Find...", "Search"));
 
-        Assert.Equal("Command offer: an AI assistant asks to run Find", McpRun.AskTitleIn(sensitive: true, "Claude Code", "&Find...", "Search", Text));
+        Assert.Equal("Automation request: an AI assistant asks to run Find", McpRun.AskTitleIn(sensitive: true, "Claude Code", "&Find...", "Search", Text));
         Assert.Equal(McpRun.AskTitle("Claude Code", "&Find...", Text), McpRun.AskTitleIn(sensitive: false, "Claude Code", "&Find...", "Search", Text));
         Assert.Contains("surprise", McpRun.AskTitleIn(sensitive: false, "Claude Code", "&Find...", "Search", Text), StringComparison.Ordinal);
     }
@@ -897,8 +897,8 @@ public sealed class McpTests
         Assert.NotNull(recorded);
         Assert.DoesNotContain("1234", recorded, StringComparison.Ordinal);
         Assert.Contains("An AI assistant asks to run this window's command Hide (Session).", recorded, StringComparison.Ordinal);
-        Assert.Equal("Command offer: an AI assistant asks to run Hide", McpRun.AskTitleIn(sensitive: true, Client, "&Hide", "Session", null));
-        Assert.Equal("Command offer: an AI assistant asks to run Hide", McpRun.AskTitleIn(sensitive: true, "Claude Code", "&Hide", "Session", "a text"));
+        Assert.Equal("Automation request: an AI assistant asks to run Hide", McpRun.AskTitleIn(sensitive: true, Client, "&Hide", "Session", null));
+        Assert.Equal("Automation request: an AI assistant asks to run Hide", McpRun.AskTitleIn(sensitive: true, "Claude Code", "&Hide", "Session", "a text"));
         // A standard window keeps the name as shown.
         Assert.Contains("1234", McpRun.AskTitleIn(sensitive: false, Client, "&Hide", "Session", null), StringComparison.Ordinal);
         Assert.Contains("1234", McpRun.AskText(Client, "&Hide", "Session", string.Empty), StringComparison.Ordinal);
@@ -916,8 +916,8 @@ public sealed class McpTests
         Assert.NotNull(recorded);
         Assert.DoesNotContain("Work server", recorded, StringComparison.Ordinal);
         Assert.Contains("entry 1", recorded, StringComparison.Ordinal);
-        Assert.Equal("Command offer: an AI assistant asks to run Session, Saved connections, entry 1", McpRun.AskTitleIn(sensitive: true, "Claude Code", Entry, Menus, null));
-        Assert.Equal("Command offer: an AI assistant asks to run entry 1", McpRun.AskTitleIn(sensitive: true, "Claude Code", Entry, string.Empty, null));
+        Assert.Equal("Automation request: an AI assistant asks to run Session, Saved connections, entry 1", McpRun.AskTitleIn(sensitive: true, "Claude Code", Entry, Menus, null));
+        Assert.Equal("Automation request: an AI assistant asks to run entry 1", McpRun.AskTitleIn(sensitive: true, "Claude Code", Entry, string.Empty, null));
         Assert.Contains("Work server", McpRun.AskTitleIn(sensitive: false, "Claude Code", Entry, Menus, null), StringComparison.Ordinal);
 
         // The speaker in a sensitive window is the fixed one, never the client's name (MC-4.6).
@@ -1323,11 +1323,11 @@ public sealed class McpTests
         Assert.Equal("An AI assistant that gave no name moved to Due", McpRun.MovedTo(None, "Due"));
 
         // The question's title, its list's name, its text and its explanation.
-        Assert.Equal("Command offer: Claude asks to run New folder", McpRun.AskTitle(Named, "&New folder..."));
-        Assert.Equal("Command offer: an AI assistant that gave no name asks to run New folder", McpRun.AskTitle(None, "&New folder..."));
-        Assert.Equal("Command offer: it acts outside this window. Claude asks to run this window's command Open (File) on report.pdf. Asked by Claude, an AI: read the explanation before you allow it",
+        Assert.Equal("Automation request: Claude asks to run New folder", McpRun.AskTitle(Named, "&New folder..."));
+        Assert.Equal("Automation request: an AI assistant that gave no name asks to run New folder", McpRun.AskTitle(None, "&New folder..."));
+        Assert.Equal("Automation request: it acts outside this window. Claude asks to run this window's command Open (File) on report.pdf. Asked by Claude, an AI: read the explanation before you allow it",
             McpRun.AskName(Named, "&Open", "File", "report.pdf"));
-        Assert.Equal("Command offer: it acts outside this window. An AI assistant that gave no name asks to run this window's command Open (File) on report.pdf. Asked by an AI assistant: read the explanation before you allow it",
+        Assert.Equal("Automation request: it acts outside this window. An AI assistant that gave no name asks to run this window's command Open (File) on report.pdf. Asked by an AI assistant: read the explanation before you allow it",
             McpRun.AskName(None, "&Open", "File", "report.pdf"));
         const string Acts = ": it may delete, move, send, open or start a program, or end something, as when you run it yourself. ";
         const string Answers = "\n\nYes, run it runs it once, now, and not at all if what is selected has changed meanwhile. No, do not run it, does not.";
@@ -1371,7 +1371,7 @@ public sealed class McpTests
         Assert.Contains("  An AI assistant that gave no name (C:\\x\\a.exe)  ", McpAudit.Line(new DateTime(2026, 12, 8), client, "C:\\x\\a.exe", "axkit_window_text", "{}", "done"), StringComparison.Ordinal);
 
         // A sensitive window's fixed speaker is said once with the caution as well, whatever the tool called itself.
-        Assert.Equal("Command offer: it acts outside this window. An AI assistant asks to run this window's command Hide (Session). Asked by an AI assistant: read the explanation before you allow it",
+        Assert.Equal("Automation request: it acts outside this window. An AI assistant asks to run this window's command Hide (Session). Asked by an AI assistant: read the explanation before you allow it",
             McpRun.AskRecorded(sensitive: true, "my bank 1234", "&Hide", "Session"));
 
         // Nowhere does the caution follow the words that say an AI with a second "an AI".
@@ -1393,7 +1393,7 @@ public sealed class McpTests
     public void What_the_window_says_and_asks_names_the_client_and_the_command()
     {
         Assert.Equal("Claude ran Word wrap", McpRun.Said("claude-code", "&Word wrap"));
-        Assert.Equal("Command offer: Claude asks to run New folder", McpRun.AskTitle("Claude Code", "&New folder..."));
+        Assert.Equal("Automation request: Claude asks to run New folder", McpRun.AskTitle("Claude Code", "&New folder..."));
         Assert.Equal(40, McpRun.Speaker(new string('x', 80)).Length);
         Assert.Contains("U+202E", McpRun.Speaker("a‮b"), StringComparison.Ordinal);
     }
@@ -1430,7 +1430,7 @@ public sealed class McpTests
     {
         // MC-7.9: the text joins what the user hears, its & kept, its hidden characters shown.
         Assert.Equal("Claude ran Find with the text budget & plan", McpRun.Said("claude-code", "&Find...", "budget & plan"));
-        Assert.Equal("Command offer: Claude asks to run Commit with the text fix", McpRun.AskTitle("Claude Code", "&Commit...", "fix"));
+        Assert.Equal("Automation request: Claude asks to run Commit with the text fix", McpRun.AskTitle("Claude Code", "&Commit...", "fix"));
         Assert.Contains("with the text fix", McpRun.AskName("Claude Code", "&Commit...", string.Empty, string.Empty, "fix"), StringComparison.Ordinal);
         Assert.Contains("# The text it is run with\n\nfix", McpRun.ExplainText("Claude Code", "&Commit...", string.Empty, string.Empty, "fix"), StringComparison.Ordinal);
         Assert.DoesNotContain("The text it is run with", McpRun.ExplainText("Claude Code", "&Commit...", string.Empty, string.Empty), StringComparison.Ordinal);
@@ -1445,9 +1445,9 @@ public sealed class McpTests
     public void The_question_as_a_list_is_an_offer_that_starts_on_the_explanation()
     {
         // The label every offer starts with, who asks, the command with its menus and target, and that an AI asks.
-        Assert.Equal("Command offer: it acts outside this window. Claude asks to run this window's command Open (File) on report.pdf. Asked by Claude, an AI: read the explanation before you allow it",
+        Assert.Equal("Automation request: it acts outside this window. Claude asks to run this window's command Open (File) on report.pdf. Asked by Claude, an AI: read the explanation before you allow it",
             McpRun.AskName("claude-code", "&Open", "File", "report.pdf"));
-        Assert.Equal("Command offer: it acts outside this window. Claude asks to run this window's command Open. Asked by Claude, an AI: read the explanation before you allow it",
+        Assert.Equal("Automation request: it acts outside this window. Claude asks to run this window's command Open. Asked by Claude, an AI: read the explanation before you allow it",
             McpRun.AskName("claude-code", "Open", string.Empty, " "));
 
         // Running is never where the list starts (bundle AX-11.12).
@@ -1457,7 +1457,7 @@ public sealed class McpTests
         Assert.Equal(0, McpRun.Explain);
         Assert.Equal(3, McpRun.Answers.Count);
         Assert.Equal(3, McpRun.MaxWaiting);
-        Assert.Equal("Command offer: it acts outside this window", McpRun.Start(McpRun.ReachWindow));
+        Assert.Equal("Automation request: it acts outside this window", McpRun.Start(McpRun.ReachWindow));
         Assert.StartsWith(McpRun.Label, McpRun.ExplainTitle, StringComparison.Ordinal);
 
         // The explanation: the caution first, then the command, the target, what an act may do and the answers.
@@ -1491,7 +1491,7 @@ public sealed class McpTests
     {
         // mcp.md MC-7: an open asks first, and its question names the command, the text it is run with (a path a tool
         // gave), and the app it opens in; the act's words stay as they were.
-        Assert.Equal("Command offer: it acts outside this window. Claude asks to open with this window's command Go to folder with the text C:\\work (Navigation), in axFile. Asked by Claude, an AI: read the explanation before you allow it",
+        Assert.Equal("Automation request: it acts outside this window. Claude asks to open with this window's command Go to folder with the text C:\\work (Navigation), in axFile. Asked by Claude, an AI: read the explanation before you allow it",
             McpRun.AskName("claude-code", "&Go to folder...", "Navigation", string.Empty, "C:\\work", opens: true, app: "axFile"));
         var text = McpRun.AskText("claude-code", "&Go to folder...", "Navigation", string.Empty, "C:\\work", opens: true, app: "axFile");
         Assert.StartsWith("Claude asks to open with Go to folder with the text C:\\work (Navigation), in this axFile window. " + McpRun.OpensReach + " " + AiCaution.Request, text, StringComparison.Ordinal);

@@ -541,8 +541,13 @@ public static class McpRun
     /// <summary>How many offers one window holds for the user at a time; more are refused, so that no client buries the user in questions.</summary>
     public const int MaxWaiting = 3;
 
-    /// <summary>What every offer's name starts with, and no question of Claude's: with the chime of its own, what tells the two apart though they are answered alike.</summary>
-    public const string Label = "Command offer";
+    /// <summary>
+    /// What every offer's name starts with, and no question of Claude's: with the chime of its own, what tells the two
+    /// apart though they are answered alike. The kind's word of a list that offers to run something for the user,
+    /// "Automation request", from the one table of the kinds' words (<see cref="QuestionOpening.AutomationKind"/>; the
+    /// maintainer, 2026-12-20).
+    /// </summary>
+    public const string Label = QuestionOpening.AutomationKind;
 
     /// <summary>
     /// How far a request reaches, said right after the label in every question's name and under "How far it reaches"
@@ -552,10 +557,10 @@ public static class McpRun
     /// </summary>
     public const string ReachWindow = "it acts outside this window";
 
-    /// <summary>What every question's name starts with: the label and the reach, "Command offer: it acts outside this window".</summary>
+    /// <summary>What every question's name starts with: the label and the reach, "Automation request: it acts outside this window".</summary>
     public static string Start(string reach) => $"{Label}: {reach}";
 
-    /// <summary>The title of the question an act command asks first (MC-7.3): "Command offer: Claude asks to run Delete", who asks with a small letter after the colon where it is words and not a name ("Command offer: an AI assistant that gave no name asks to run Delete").</summary>
+    /// <summary>The title of the question an act command asks first (MC-7.3): "Automation request: Claude asks to run Delete", who asks with a small letter after the colon where it is words and not a name ("Automation request: an AI assistant that gave no name asks to run Delete").</summary>
     public static string AskTitle(string client, string label, string? text = null) => $"{Label}: {AiCaution.InLine(Speaker(client))} asks to run {Named(label, text)}";
 
     /// <summary>
@@ -636,7 +641,7 @@ public static class McpRun
     /// <summary>Who asks, in what a sensitive window's recent actions keep of a tool's question: fixed words, <see cref="AiCaution.Assistant"/>, "An AI assistant", never the name a tool gave itself.</summary>
     public const string SensitiveSpeaker = AiCaution.Assistant;
 
-    public const string ExplainTitle = "Command offer: about this window command";
+    public const string ExplainTitle = Label + ": about this window command";
 
     /// <summary>
     /// The explanation the list's first answer opens, a text to read by line and by heading: the caution first (bundle

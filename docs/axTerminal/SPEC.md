@@ -605,7 +605,7 @@ colours of 24 bits; it takes no keys until its colour questions are answered or 
   MC-7.3) is a list in the command field's place, which is hidden behind the screen. A request that comes while the
   view shows is held, neither refused nor shown under the view, and said once in that view, without interrupting, with
   no sound and nothing sent to the program: the question's name as axKit Tools may read it (without what the command
-  would send), then when it is asked, "Command offer: it acts outside this window. Claude asks to run this window's
+  would send), then when it is asked, "Automation request: it acts outside this window. Claude asks to run this window's
   command Clear transcript (Session) on Command. Asked by Claude, an AI: read the explanation before you allow it. The
   question shows when edit leaves the whole screen" (`ScreenView.RequestWaitsWords`; the words of who asks are
   `AiCaution.Asked`'s, through `McpRun.AskName`). The program is named as the view names it (AT-9.2: the command line's

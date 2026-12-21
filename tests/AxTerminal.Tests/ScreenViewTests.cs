@@ -369,7 +369,7 @@ public sealed class ScreenViewTests
         var hidden = "ed‮it";
         Assert.Equal($"Asked while {DisplayText.Visible(hidden)} held the screen", ScreenView.AskedWhileWords(hidden));
         Assert.DoesNotContain("‮", ScreenView.AskedWhileWords(hidden), StringComparison.Ordinal);
-        Assert.DoesNotContain("‮", ScreenView.RequestWaitsWords("Command offer", hidden), StringComparison.Ordinal);
+        Assert.DoesNotContain("‮", ScreenView.RequestWaitsWords("Automation request", hidden), StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -401,7 +401,7 @@ public sealed class ScreenViewTests
 
         Assert.EndsWith(McpRun.MoreFollows, cut, StringComparison.Ordinal);
         Assert.Equal($"Asked while {cut} held the screen", ScreenView.AskedWhileWords(program));
-        Assert.Equal($"Command offer. The question shows when {cut} leaves the whole screen", ScreenView.RequestWaitsWords("Command offer", program));
+        Assert.Equal($"Automation request. The question shows when {cut} leaves the whole screen", ScreenView.RequestWaitsWords("Automation request", program));
     }
 
     private static ScreenPage Page(params MarkedRun[] runs) => new([string.Empty], 0, 0, runs);

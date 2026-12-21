@@ -100,9 +100,10 @@ internal sealed partial class MainForm
         // nothing: a typed digit never jumps to "2. Yes, run it", and what it would send is not read out at each key (the
         // read again key reads the whole request). Said on the area, never through the window's Announce, so that the
         // name never reaches the recent actions (AxKitForm.ShowOfferedRequestIn says the same).
-        // An AI assistant asks leave to run a command: its opening words say "Permission request" (QuestionOpening), in
-        // full, since the request's own name does not start with that kind.
-        ShowInArea(RequestSignature, request.Text, unprompted, AskType.Permission, named: false, focus =>
+        // An AI assistant offers to run a command for the user: an automation request (QuestionOpening), whose own name
+        // starts with that kind ("Automation request: ...", McpRun.Label), so that the opening words are the user's word
+        // alone, "Attention"; it arrived by itself.
+        ShowInArea(RequestSignature, request.Text, unprompted, AskType.Automation, named: true, arrived: true, focus =>
             AreaList(request.Name, request.Answers, start, null, focus, () => OfferStillShown(request), (chosen, _) => AnswerOffer(request, chosen),
                 () => AnswerOffer(request, request.No), typed: () => EventDoor.SayOn(EventKind.QuestionReadAgain, Area, request.Name, true)), chime);
         // The gate takes the list for a notice, as it takes every window's list of an AI's request (docs/axKit/mcp.md

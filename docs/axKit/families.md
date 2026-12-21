@@ -398,7 +398,7 @@ Something wants an answer or your attention, and you did not start it at that mo
 - `program-asks`: The program asks a question or a permission.
   - Started by: `program`.
   - Heard: sound `Notice` or `Question`.
-  - Said: The question and the answer you are on, or 'Claude asks', or in axTerminal 'Asks: the row'; in axChatCloud, just before every question that takes the focus, your word alone, 'Action' (Options, Word said before a question), and then the question, whose name says its kind; your word and the kind, 'Action. Permission request', before an AI assistant's request to run a command, whose name does not; ending 'about background work' in a turn Claude Code began by itself. The words cut off what NVDA reads where the question does, and come after it otherwise.
+  - Said: The question and the answer you are on, or 'Claude asks', or in axTerminal 'Asks: the row'; in axChatCloud, just before every question that arrives by itself and takes the focus, your word alone, 'Attention' (Options, Word said before a question), and then the question, whose name says its kind, never before one you bring up with your own key; ending 'about background work' in a turn Claude Code began by itself. The words cut off what NVDA reads where the question does, and come after it otherwise.
   - In: axChatCloud and axTerminal.
   - Note: Two sounds for one thing. Notice (the trill) when axChatCloud shows the question as a list in the window. Question (two notes) when it cannot be shown as a list, and for axTerminal's guess that a program asks.
 - `question-closed`: The program took its question back by itself.
@@ -409,7 +409,7 @@ Something wants an answer or your attention, and you did not start it at that mo
 - `ai-asks-to-run`: An AI assistant asks to run a command of this window that acts outside the window.
   - Started by: `ai-tool`.
   - Heard: sound `Offer`.
-  - Said: 'Command offer. Claude asks to run this window's command Delete on a.txt', with the caution; No is the default.
+  - Said: Your word, 'Attention', then the list 'Automation request: it acts outside this window. Claude asks to run this window's command Delete on a.txt', with the caution; it starts on Explain, and in a notice No is the default.
   - In: Every window but axPass, axClip and axChatLocal.
   - Note: Five falling swoops, the one class that glides.
 - `notice-by-itself`: A notice opened that no command of yours asked for: an update was found at start, the settings could not be read or saved, a hotkey is taken, a program is missing, the folder is gone, a repository wants to be trusted, the window met an unexpected error.

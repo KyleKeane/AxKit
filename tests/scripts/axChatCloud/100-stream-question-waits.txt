@@ -51,6 +51,8 @@ expect focus "value":"Typed words, and more"
 # a second from then (bundle AX-6.4). Ctrl+Enter answers at once.
 keys enter
 expect focus "value":"1. No, Bash del a.txt"
+# Brought up by his own key: the word of a list that arrives by itself is not said (bundle AX-6.4, 2026-12-20).
+refuse said Attention
 wait 1500
 keys ctrl+enter
 expect said Sent: 1, No
@@ -71,6 +73,7 @@ do Next permission mode
 expect said Permission request waiting
 do Claude's question again
 expect focus "value":"1. No, Bash del b.txt"
+refuse said Attention
 
 # Check: The question opened by the key is answered, and the words come back unsent
 wait 1500

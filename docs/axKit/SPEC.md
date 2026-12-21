@@ -712,6 +712,14 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   window asks the same way: a notice has a title, a text, named buttons that Enter and Escape reach, the key line and
   the chime; a question in the message field's place is a list or a field named with the question, Enter answers
   (in a list that arrived by itself the second Enter, below), Escape cancels. An app that needs to ask uses these and does not draw its own dialog.
+  - **A list that arrives by itself is named by its kind, after the user's word** (the maintainer's words of
+    2026-12-20; AX-9.1, Word said before a question): its name starts with its kind, "Question: ", "Permission
+    request: " (a program's leave to use a tool), "Approval: " (a plan) or "Automation request: " (what offers to run
+    something for the user: an AI assistant's request to run a window command, MC-7.3), from one table
+    (`AxKit.Core/QuestionOpening`), and just before the focus reaches it the user's word is said, "Attention" by
+    default, so that it is heard "Attention. Automation request: ...". Never before a list the user opened with a
+    command of his own, nor before a question he brings up with his own key. The word comes before the AI caution
+    of AX-11.12 and replaces none of it.
   - **A letter presses a notice's button only with Alt** (the maintainer's decision of 2026-12-08), in every notice
     and form: Alt with a button's underlined letter presses it from wherever the focus is in the notice. A plain
     letter presses nothing, also with the focus on a button, a check box or a radio button, where Windows would press
@@ -1754,29 +1762,38 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     kind once in one turn of the window's thread. Nothing is written while it is off; past 1 MB the file becomes
     `events.old.log`, replacing the one before; it stays on the computer (`AxKit.Core/Events/EventLogger`). Turned
     in one window, it holds in the others from their next activation; the item says "Keep a log of events,
-    checked" or "not checked". Last, **Word said before a question…** (Q; the maintainer's wish of 2026-12-15,
-    `AxKitForm.AskQuestionWord`), the third setting of `bundle.json` (`questionWord`, `BundleSettings.QuestionWord`):
-    the user's own word, said first, just before the focus moves, at every question that takes the focus (axChatCloud
-    D33, FR-7.4b, and AI help on its window), and the question's kind, one of the closed list `AskType`: "Question",
-    "Permission request" for leave to act (a tool call Claude asks leave for, an AI assistant's request to run a
-    command), "Approval" for a plan to approve (a kind of its own, his word of the same day: "make it an approval").
-    Where the question's own name starts with its kind, as that of every question Claude asks does ("Permission
-    request: Claude asks to use ..."), the word is said alone, "Action", and the name says the kind, once (the
+    checked" or "not checked". Last, **Word said before a question…** (Q; the maintainer's wishes of 2026-12-15 and
+    2026-12-20, `AxKitForm.AskQuestionWord`), the third setting of `bundle.json` (`wordBeforeQuestion`,
+    `BundleSettings.QuestionWord`): the user's own word, said first, just before the focus moves, at every list that
+    arrives by itself and takes the focus (a question Claude asks, axChatCloud D33, FR-7.4b, and AI help on its window;
+    an AI assistant's request to run a command, in every window, MC-7.3), and the question's kind, one of the closed
+    list `AskType`, the one table of the kinds' words: "Question"; "Permission request" for a program's leave to use a
+    tool (a tool call Claude asks leave for); "Approval" for a plan to approve (a kind of its own, his word of
+    2026-12-15: "make it an approval"); "Automation request" for a list that offers to run something for the user (an
+    AI assistant's request to run a window command; his word of 2026-12-20: "things that you will run should be called
+    automation requests"). Where the question's own name starts with its kind, as that of every question Claude asks
+    and of every AI assistant's request does ("Permission request: Claude asks to use ...", "Automation request: it
+    acts outside this window. ..."), the word is said alone, "Attention", and the name says the kind, once (the
     maintainer by ear, 2026-12-15: "it is very weird to hear action question question"); where the name does not,
-    the word and the kind are one announcement, "Action. Permission request" before an AI assistant's request;
-    in a turn Claude Code began by itself, "Action about background work". The words are said at every question that
-    takes the focus (the maintainer by ear, the same day: "it did not say my word", of a question that opened while
-    nothing was being read): they interrupt where what NVDA is reading is to be cut off (axChatCloud D33, Arrival),
-    and are said after it otherwise, and the focus then says the question, once. The kind is always said, once; the
-    word is "Action" by default, any text, and empty says the kind alone, or nothing before a name that says its kind
-    when nothing is to be cut off, the one case where no words are said (`QuestionOpening.Said`). One function builds
-    the words for every window (`AxKit.Core/QuestionOpening.Words`, root rule 12, so that a second agent gets the
-    same; whether they interrupt is each window's to say), from the word read from
-    the file at each question (`BundleSettings.ReadQuestionWord`): a change in one window is heard in every other at its
-    next question. The item opens the one-field notice (`AskText`) with the word as it is: Enter saves, Escape leaves
-    it. Leading and trailing spaces are trimmed, line breaks and other control characters become spaces, and more than
-    100 characters is cut, which the notice says; a missing file, one that does not read, a value that is no text and
-    null are "Action" (AX-5.3). The word is the user's text: the setting is never logged nor sent, the notice and its field are
+    the word and the kind are one announcement, "Attention. Question"; in a turn Claude Code began by itself,
+    "Attention about background work". The word is said before every list that arrives by itself (his answer of
+    2026-12-20, "Every arriving list"; the maintainer by ear, 2026-12-15: "it did not say my word", of a question that
+    opened while nothing was being read), never before one the user opens with a command of his own, nor a question
+    that waited and is brought up by his own key (axChatCloud D33, Arrival): those get the words of an empty word.
+    They interrupt where what NVDA is reading is to be cut off (axChatCloud D33, Arrival), and are said after it
+    otherwise, and the focus then says the question, once. The kind is always said, once; the word is "Attention" by
+    default ("Action" from 2026-12-15 to 2026-12-20), any text, and empty says the kind alone, or nothing before a
+    name that says its kind when nothing is to be cut off, the one case where no words are said
+    (`QuestionOpening.Said`). One function builds the words for every window (`AxKit.Core/QuestionOpening.Words`,
+    root rule 12, so that a second agent gets the same; whether they interrupt is each window's to say), from the word
+    read from the file at each question (`BundleSettings.ReadQuestionWord`): a change in one window is heard in every
+    other at its next question. The item opens the one-field notice (`AskText`) with the word as it is: Enter saves,
+    Escape leaves it. Leading and trailing spaces are trimmed, line breaks and other control characters become spaces,
+    and more than 100 characters is cut, which the notice says; a missing file, one that does not read, a value that is
+    no text and null are "Attention" (AX-5.3). A file of before 2026-12-20 holds the word under `questionWord`, which
+    every change of the file wrote with its default: there "Action" is read as that default and gives "Attention",
+    and any other text is the user's own and stays, until a word is saved, which `wordBeforeQuestion` holds from then
+    on (`questionWord` kept in the file as it is, AX-5.8, and no longer read). The word is the user's text: the setting is never logged nor sent, the notice and its field are
     withheld from axKit Tools (`Notice.NotForAxKitTools`; Options is never theirs, MC-7.1), what is said after the save
     names no word ("Saved"; "Saved, cut to 100 characters"; "Saved: no word, a question says its kind alone"), and
     `bundle.json` is in axKit's own folder, which axKit Tools never reach (MC-7.0a). Once said before a question, the
@@ -2337,7 +2354,7 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   (`DisplayText.VisibleCommand`, AX-6.4, "No hidden character in a command, ever": an emoji's joiner between two
   "&gt;" would hide that an append is a truncation), and every combining mark on anything but
   a letter written out too (a mark on "&gt;" would do the same). Where it stands:
-  an AI assistant's run of a window's command through axKit Tools (MC-7.3: asked through a list that starts on Explain, named "Asked by
+  an AI assistant's run of a window's command through axKit Tools (MC-7.3: an automation request, the kind of every list that offers to run something for the user, the maintainer's word of 2026-12-20; asked through a list that starts on Explain, its name starting "Automation request: " after the user's word, "Attention" (AX-9.1), never "Permission request", and holding "Asked by
   Claude, an AI: read the explanation before you allow it", its explanation starting with "Read this first", which says that axKit has checked none of the request and that an AI can ask axKit to run a command because its own permission or safety checks refused it, and showing the text the command is run with whole, MC-7.9; while axTerminal's screen view hides the question's place, the request is held and said once with that same name, and its question, shown later, says after the caution when it was asked, `docs/axTerminal/SPEC.md` AT-9.11); AI help's answers ("Claude says" ends with who wrote it and that it can be wrong; `docs/axKit/ai-help.md`
   AH-3.1); the question that turns on an app's read for axKit Tools ("Let axKit Tools read axCalc?"), which says that any program of this Windows account can then read that app's windows, an AI assistant among them, that the switch is the permission, and that what an AI assistant does with what it reads is under its maker's terms (MC-6.1, MC-6.4); a tool call Claude asks leave for in an
   axChatCloud window fed by Claude Code's stream (`docs/axChatCloud/stream-mode.md` SM-7.4, SM-7.6: the question

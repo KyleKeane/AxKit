@@ -125,7 +125,7 @@ public sealed class BundleSettingsTests
         Assert.Equal(QuestionOpening.DefaultWord, BundleSettings.ReadQuestionWord(path));
     }
 
-    /// <summary>The word said before a question (<see cref="BundleSettings.QuestionWord"/>): "Action" until the user changes it, whatever is wrong with the file.</summary>
+    /// <summary>The word said before a question (<see cref="BundleSettings.QuestionWord"/>): "Attention" until the user changes it, whatever is wrong with the file.</summary>
     [Fact]
     public void The_word_before_a_question_is_the_default_without_a_file_or_with_one_that_does_not_read()
     {
@@ -133,9 +133,10 @@ public sealed class BundleSettingsTests
         Assert.Equal(QuestionOpening.DefaultWord, BundleSettings.ReadQuestionWord(Path.Combine(temp.Path, "missing", "bundle.json")));
         Assert.Equal(QuestionOpening.DefaultWord, BundleSettings.ReadQuestionWord(temp.File(Path.Combine("other", "bundle.json"), "{ \"keepEventLog\": true }")));
         Assert.Equal(QuestionOpening.DefaultWord, BundleSettings.ReadQuestionWord(temp.File(Path.Combine("damaged", "bundle.json"), "{ not json")));
-        Assert.Equal(QuestionOpening.DefaultWord, BundleSettings.ReadQuestionWord(temp.File(Path.Combine("number", "bundle.json"), "{ \"questionWord\": 12 }")));
-        Assert.Equal(QuestionOpening.DefaultWord, BundleSettings.ReadQuestionWord(temp.File(Path.Combine("null", "bundle.json"), "{ \"questionWord\": null }")));
-        var held = temp.File(Path.Combine("held", "bundle.json"), "{ \"questionWord\": \"Look\" }");
+        Assert.Equal(QuestionOpening.DefaultWord, BundleSettings.ReadQuestionWord(temp.File(Path.Combine("number", "bundle.json"), $"{{ \"{BundleSettings.QuestionWordMember}\": 12 }}")));
+        Assert.Equal(QuestionOpening.DefaultWord, BundleSettings.ReadQuestionWord(temp.File(Path.Combine("null", "bundle.json"), $"{{ \"{BundleSettings.QuestionWordMember}\": null }}")));
+        Assert.Equal(QuestionOpening.DefaultWord, BundleSettings.ReadQuestionWord(temp.File(Path.Combine("former-number", "bundle.json"), $"{{ \"{BundleSettings.FormerQuestionWordMember}\": 12 }}")));
+        var held = temp.File(Path.Combine("held", "bundle.json"), $"{{ \"{BundleSettings.QuestionWordMember}\": \"Look\" }}");
         using (new FileStream(held, FileMode.Open, FileAccess.Read, FileShare.None))
         {
             Assert.Equal(QuestionOpening.DefaultWord, BundleSettings.ReadQuestionWord(held));
@@ -158,14 +159,47 @@ public sealed class BundleSettingsTests
         Assert.Equal(string.Empty, BundleSettings.ReadQuestionWord(path));
 
         // What a hand in the file wrote is read as the window would save it.
-        var written = temp.File(Path.Combine("written", "bundle.json"), "{ \"questionWord\": \"  Look\\nhere  \" }");
+        var written = temp.File(Path.Combine("written", "bundle.json"), $"{{ \"{BundleSettings.QuestionWordMember}\": \"  Look\\nhere  \" }}");
         Assert.Equal("Look here", BundleSettings.ReadQuestionWord(written));
-        var longer = temp.File(Path.Combine("long", "bundle.json"), "{ \"questionWord\": \"" + new string('a', QuestionOpening.MaxWordLength + 20) + "\" }");
+        var longer = temp.File(Path.Combine("long", "bundle.json"), $"{{ \"{BundleSettings.QuestionWordMember}\": \"" + new string('a', QuestionOpening.MaxWordLength + 20) + "\" }");
         Assert.Equal(QuestionOpening.MaxWordLength, BundleSettings.ReadQuestionWord(longer).Length);
 
         // A word that did not read stays in the file through a change of another switch (AX-5.3).
-        var number = temp.File(Path.Combine("number", "bundle.json"), "{ \"questionWord\": 12 }");
+        var number = temp.File(Path.Combine("number", "bundle.json"), $"{{ \"{BundleSettings.QuestionWordMember}\": 12 }}");
         Assert.True(BundleSettings.Change(number, () => [], settings => settings.KeepEventLog = true));
-        Assert.Equal("12", System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(number))!["questionWord"]!.ToJsonString());
+        Assert.Equal("12", System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(number))![BundleSettings.QuestionWordMember]!.ToJsonString());
+    }
+
+    /// <summary>
+    /// A file of before the default became "Attention" (the maintainer, 2026-12-20: "change the default pre-string for
+    /// these dialogs to be attention"): its word stood under the former member, and every change of the file wrote the
+    /// default "Action" there whether or not the user typed it. That default gives the new one; any other text there
+    /// is the user's own and stays, until the user saves a word, which the new member holds from then on.
+    /// </summary>
+    [Fact]
+    public void A_file_of_before_says_attention_for_the_former_default_and_keeps_a_word_of_the_users()
+    {
+        using var temp = new TempFolder("bundle-settings-tests");
+        var former = BundleSettings.FormerQuestionWordMember;
+        var old = temp.File(Path.Combine("old", "bundle.json"), $"{{ \"checkForUpdates\": true, \"keepEventLog\": false, \"{former}\": \"{QuestionOpening.FormerDefaultWord}\" }}");
+        Assert.Equal(QuestionOpening.DefaultWord, BundleSettings.ReadQuestionWord(old));
+        // Another switch changed writes the new member empty of a word (null), and the default still stands.
+        Assert.True(BundleSettings.Change(old, () => [], settings => settings.KeepEventLog = true));
+        Assert.Equal(QuestionOpening.DefaultWord, BundleSettings.ReadQuestionWord(old));
+
+        var own = temp.File(Path.Combine("own", "bundle.json"), $"{{ \"{former}\": \"Look\" }}");
+        Assert.Equal("Look", BundleSettings.ReadQuestionWord(own));
+        Assert.True(BundleSettings.Change(own, () => [], settings => settings.KeepEventLog = true));
+        Assert.Equal("Look", BundleSettings.ReadQuestionWord(own));
+        // The user's empty word of before stays empty: the kind alone.
+        Assert.Equal(string.Empty, BundleSettings.ReadQuestionWord(temp.File(Path.Combine("empty", "bundle.json"), $"{{ \"{former}\": \"\" }}")));
+
+        // A word saved now is the new member's, the former one left as it was and no longer read: the former
+        // default typed by the user is his own from then on.
+        Assert.True(BundleSettings.Change(old, () => [], settings => settings.QuestionWord = QuestionOpening.FormerDefaultWord));
+        Assert.Equal(QuestionOpening.FormerDefaultWord, BundleSettings.ReadQuestionWord(old));
+        Assert.True(BundleSettings.Change(own, () => [], settings => settings.QuestionWord = string.Empty));
+        Assert.Equal(string.Empty, BundleSettings.ReadQuestionWord(own));
+        Assert.Equal("\"Look\"", System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(own))![former]!.ToJsonString());
     }
 }

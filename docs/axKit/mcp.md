@@ -155,7 +155,7 @@ left out).
   gave itself (`McpRun.SensitiveSpeaker`, `AiCaution.Assistant`: forty characters of the tool's choosing would otherwise ride into a report;
   the notice's text, which is not kept, names the tool), said once with the caution as the words of a tool without a
   name are (MC-6.6): "... An AI assistant asks to run this window's command Hide (Session). Asked by an AI
-  assistant: read the explanation before you allow it", and in the title "Command offer: an AI assistant asks to run Hide". `PrivateWindowsTests` holds every app of `Dispatch.Apps` on one
+  assistant: read the explanation before you allow it", and in the title "Automation request: an AI assistant asks to run Hide". `PrivateWindowsTests` holds every app of `Dispatch.Apps` on one
   side of the field, by the table of each app's kind of data (`Dispatch.App.Data`, shown in `apps.md`: an app is
   sensitive exactly when its class is secret), and fails on an app whose own code keeps a secret
   (`UserSecret`), talks to a model server (`AxKitHttp.ForChat`) or shows a model's replies (`AiCaution.Replies`) and
@@ -832,11 +832,16 @@ when he works himself: every door below passes his own work unchanged, and the t
   something outside the window, or inside it takes away what no Ctrl+Z brings back or fills what the user sends
   next, MC-7.0) is asked of the user first, in the window (the user's decision of 2026-11-13). It is a
   list answered with the arrows, so that Tab keeps its one meaning,
-  the move between a window's sections: the chime of the kind `ai-asks-to-run` (`Sounds.Offer`), a name that starts with "Command offer"
-  and names who asks, the command with its menus, what it would act on and that an AI asks ("Command offer. Claude
-  asks to run this window's command Open (Operations) on report.pdf in files. Asked by Claude, an AI: read the
-  explanation before you allow it"), and three answers: **Explain this command**, where the list starts, which opens
-  a text with one button ("Command offer: about this window command": the caution first, the command, what it would
+  the move between a window's sections: the chime of the kind `ai-asks-to-run` (`Sounds.Offer`), then the user's word,
+  "Attention" by default, said just before the focus reaches the list (docs/axKit/SPEC.md AX-6.4 and AX-9.1, the
+  maintainer's answer of 2026-12-20: "Every arriving list"), a name that starts with "Automation request", the kind's
+  word of every list that offers to run something for the user (`McpRun.Label`, `QuestionOpening.AutomationKind`;
+  the maintainer, 2026-12-20: "things that you will run should be called automation requests"), never "Permission
+  request", which is a program's request to use a tool,
+  and names who asks, the command with its menus, what it would act on and that an AI asks ("Automation request: it
+  acts outside this window. Claude asks to run this window's command Open (Operations) on report.pdf in files. Asked
+  by Claude, an AI: read the explanation before you allow it"), and three answers: **Explain this command**, where the list starts, which opens
+  a text with one button ("Automation request: about this window command": the caution first, the command, what it would
   act on, what an act may do, what the answers do) and comes back to the list; **Yes, run it**; **No, do not run
   it**, which is Escape too. As every list that arrived by itself, it answers at the second Enter: the first charges
   the answer the focus is on and says "Enter again answers:" with it, and Shift+Enter or Ctrl+Enter answers at once
@@ -862,7 +867,7 @@ when he works himself: every door below passes his own work unchanged, and the t
   that would run, ask or move anything, `axkit_window_field` included (MC-7.10), is refused with
   `McpRun.RequestWaits`, while the reads are answered; and the tool's answer is the same "The window asks the user
   whether to run ...". Only when that place is
-  taken (a Go to line field, a list of the window's own, three offers waiting) is it a notice, "Command offer: Claude
+  taken (a Go to line field, a list of the window's own, three offers waiting) is it a notice, "Automation request: Claude
   asks to run Open", with the same chime and the buttons **Yes, run it** and **No, do not run it**, the default. In
   that notice form the two buttons carry no letter (`McpRun.YesButton`, `McpRun.NoButton`; the question that names what
   a run would send is the same notice): after the notice's hold it is answered by Enter or Space on a button, Enter on
@@ -1210,7 +1215,7 @@ No AI assistant offers the user a command to run on the computer outside axKit t
 `axkit_offer_command`, is in no tools list and no instructions of the server, and a call of it is answered as a call
 of any tool that does not exist (the broker's "No tool ...", `McpTests`). MC-9.1 to MC-9.10 are retired; git keeps
 them. An AI assistant's request to run a command of a window is MC-7.3: the list in the control area that starts on
-Explain, the chime, the "Command offer" label (`McpRun.Label`), the caution and the gate.
+Explain, the chime, the "Automation request" label (`McpRun.Label`), the caution and the gate.
 
 - MC-9.11 **A report drafted by an AI assistant** (`axkit_draft_report`; the maintainer's request through axHelp, 2026-11-24:
   an AI tool may draft a Send a report submission and show it for review before anything is sent, the review every
@@ -1241,7 +1246,7 @@ Decisions:
   `axkit_window_run`): it runs without a question and the window says it, "Claude ran Word wrap"; a command marked
   open asks first, naming the command, its text and the app (MC-7.0, the gate). **Outside the window**, or what no
   Ctrl+Z brings back inside it, or what fills what the user sends next (a command marked act, `axkit_window_run`): asked first (MC-7.3), its name starting
-  with the label and the reach from one place in the code (`McpRun.Start`, `ReachWindow`): "Command offer: it acts
+  with the label and the reach from one place in the code (`McpRun.Start`, `ReachWindow`): "Automation request: it acts
   outside this window". The explanation has a section "How far it reaches" right after "Read this first", whose
   words, and the notice's, add "or inside it takes away what no undo brings back or fills what you send next"
   (`McpRun.ActsInside`). No tool of axKit Tools gives the user a shell

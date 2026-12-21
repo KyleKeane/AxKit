@@ -170,25 +170,31 @@
   message typed and not sent (axChatCloud FR-1.7, axChatLocal CH-4.9).
 - `ConversationWords`: the words of a message sent while a reply runs that both chat apps say: `Queued`,
   `MessageTaken`, and `Taken(count)` ("2 messages taken").
-- `QuestionOpening` (the maintainer's wish of 2026-12-15; bundle AX-9.1, axChatCloud D33): the words said as a
-  question takes the focus, the one function for every window and every program behind it (root rule 12): `Words`
-  is the user's word, then the kind, "Action. Question", "Action. Permission request" or "Action. Approval" (the
-  closed list `AskType`: a question, leave to act, a plan to approve), the kind with
-  `AboutBackground` in a turn the program began by itself, the kind alone for an empty word; given `named`, a
-  question whose own name starts with its kind (every question Claude asks), it is the word alone, "Action", or
-  "Action about background work", so that the kind is heard once, from the name (the maintainer by ear, 2026-12-15:
-  "it is very weird to hear action question question"), and still the kind alone for an empty word. `Said(word,
-  named, cuts)` says whether the words are said at all: at every question that takes the focus (the maintainer by
-  ear, the same day: "it did not say my word", of a question that opened while nothing was being read), but for an
-  empty word before such a name with nothing to cut off, where the focus alone says the kind; whether they interrupt
-  is the window's to say (`cuts`). `QuestionKind`,
-  `PermissionKind` and `ApprovalKind` also start a question's name in the control area (axChatCloud's `Question.Heading`). `Cleaned`
-  makes every control character a space, trims the ends and cuts at `MaxWordLength` (never half a surrogate pair);
-  `Cut` says whether it cut. The word is `BundleSettings.QuestionWord` (`bundle.json`, default `DefaultWord`,
-  "Action"), read at every question by `BundleSettings.ReadQuestionWord` (a missing or unreadable file, a value that
-  is no text and null are the default), so that a change in another window holds at the next question; Options,
-  Word said before a question, changes it (`AxKit.Forms/AxKitForm.AskQuestionWord`). The word is the user's text:
-  never logged. Tested in `QuestionOpeningTests` and `BundleSettingsTests`.
+- `QuestionOpening` (the maintainer's wishes of 2026-12-15 and 2026-12-20; bundle AX-9.1, axChatCloud D33): the
+  words said as a question takes the focus, the one function for every window and every program behind it (root
+  rule 12), and the one table of the kinds' words: `Words` is the user's word, then the kind, "Attention.
+  Question", "Attention. Permission request", "Attention. Approval" or "Attention. Automation request" (the closed
+  list `AskType`: a question, a program's leave to use a tool, a plan to approve, a list that offers to run
+  something for the user), the kind with `AboutBackground` in a turn the program began by itself, the kind alone
+  for an empty word; given `named`, a question whose own name starts with its kind (every question Claude asks, an
+  AI assistant's request), it is the word alone, "Attention", or "Attention about background work", so that the
+  kind is heard once, from the name (the maintainer by ear, 2026-12-15: "it is very weird to hear action question
+  question"), and still the kind alone for an empty word. `arrived`: the word is said only before a list that
+  arrived by itself (the maintainer, 2026-12-20, "Every arriving list"); before one the user opened or brought up
+  with his own key the words are those of an empty word. `Said(word, named, cuts, arrived)` says whether the words
+  are said at all: at every list that arrived by itself and takes the focus (the maintainer by ear, 2026-12-15: "it
+  did not say my word"), but where they would be the kind alone before a name that says it with nothing to cut
+  off; whether they interrupt is the window's to say (`cuts`). `QuestionKind`, `PermissionKind`, `ApprovalKind`
+  and `AutomationKind` also start a question's name (axChatCloud's `Question.Heading`, `Mcp/McpRun.Label`) and the
+  sentence of a question that waits (axChatCloud's `QuestionWait`). `Cleaned` makes every control character a
+  space, trims the ends and cuts at `MaxWordLength` (never half a surrogate pair); `Cut` says whether it cut. The
+  word is `BundleSettings.QuestionWord` (`bundle.json`, member `wordBeforeQuestion`, null until the user saves one,
+  default `DefaultWord`, "Attention"), read at every question by `BundleSettings.ReadQuestionWord` (a missing or
+  unreadable file, a value that is no text and null give the former member `questionWord` of 2026-12-15 when it
+  holds a text other than its default `FormerDefaultWord`, "Action", which every change of the file wrote, else
+  the default), so that a change in another window holds at the next question; Options, Word said before a
+  question, changes it (`AxKit.Forms/AxKitForm.AskQuestionWord`). The word is the user's text: never logged.
+  Tested in `QuestionOpeningTests` and `BundleSettingsTests`.
 - `Transcript/ReplySpeechMode`: none, first lines, all, the Speak replies choices of axChatCloud and
   axChatLocal.
 - `HotkeySettings`: on `WindowSettings`, the base of the classes of axStart, axClip, axHelp and axTemplate: the hotkey as text

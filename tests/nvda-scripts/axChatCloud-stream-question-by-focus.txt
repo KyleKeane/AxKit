@@ -2,7 +2,7 @@
 # Needs: tools/AxAutomate's stand-in of Claude Code's stream (AXKIT_STANDIN); no Claude Code, no network and no model. Run only with --nvda, the user away.
 # NVDA tier (docs/axKit/automation.md, tier 3): a tool call's question with the user's own settings (the file is
 # empty: Go to them at once off, docs/axChatCloud/SPEC.md D33 and FR-7.4b). The question comes with its chime and the
-# user's word, "Action", said without interrupting (the maintainer by ear, 2026-12-15: "it did not say my word"): then
+# user's word, "Attention", said without interrupting (the maintainer by ear, 2026-12-15: "it did not say my word"): then
 # the focus moves to the list, and NVDA reads the question, named with the call and the caution, the role and the
 # first answer, once. Yes, once is answered, and the turn ends with Done. The stand-in plays the
 # recording of a Bash call that was allowed (tests/fixtures/streams/tool.jsonl). The window's own script checks the
@@ -20,16 +20,16 @@ expect said Ready
 wait 2000
 spoken
 
-# The question: the word "Action" alone, then read by the focus, its name starting "Permission request: ", with no
-# "Action. Permission request" spoken before it.
+# The question: the word "Attention" alone, then read by the focus, its name starting "Permission request: ", with no
+# "Attention. Permission request" spoken before it.
 type Run the ping
 keys enter
 expect said Sent
 expect focus "role":"List"
-expect spoken Action
+expect spoken Attention
 expect spoken Claude asks to use Bash: ping -n 2 127.0.0.1. Asked by Claude, an AI: read the explanation before you allow it
 expect spoken No
-refuse spoken Action. Permission request
+refuse spoken Attention. Permission request
 wait 3000
 spoken
 

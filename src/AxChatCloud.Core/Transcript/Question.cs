@@ -47,7 +47,8 @@ public sealed record Question(string Title, IReadOnlyList<string> Text, IReadOnl
     /// What Claude asks for (SPEC.md D33; the maintainer's wishes of 2026-12-15): leave to use a tool, a tool call's
     /// question, whose name starts with "Permission request: "; a plan to approve, "Approval: "; anything else, a
     /// question of Claude's own, "Question: ". The words before it say the same kind
-    /// (<see cref="AxKit.Core.QuestionOpening"/>).
+    /// (<see cref="AxKit.Core.QuestionOpening"/>). Never an automation request: that is an AI assistant's request
+    /// through axKit Tools, shown by the window's own code and named by <c>McpRun.Label</c>.
     /// </summary>
     public AxKit.Core.AskType Kind { get; init; }
 

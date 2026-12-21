@@ -142,6 +142,8 @@
   that closed gives nothing it said; `WindowClosed`), `ControlTurnedOff` (a run asked
   of the user whose app's control went off before the yes), `Find` (a call of `CommandNames.Resolve` and a switch over
   its match, in the tool's own four refusals word for word; the whole line too, MC-7.1), `Plain` (`CommandNames.Plain`),
+  `Label` (what every request's name, title and explanation starts with: "Automation request", the kind's word of
+  the one table, `QuestionOpening.AutomationKind`; "Command offer" before 2026-12-20),
   `Speaker` (Claude Code's own names matched whole, `ClaudeCodeNames`), `Said` ("Claude ran Word wrap"), `AskTitle`, `AskText` with `Names`, `ShownTarget`, `TargetWhole` and `TargetRefusal` (MC-7.3: the question names what the command would act on, cut at 200 characters in the list's name and the notice with how many more there are for a target of several things, `RunTarget.Names`, and whole in the explanation, one name a line; a Run after the selection changed is refused, by `RunTarget`'s identity, never its shown words), `Chimes` (MC-7.5: one chime for a burst),
   and `IsUserBusy` with `UserBusy` (MC-7.8: no run in a window in front within 3 s of the user's last input) and
   `UserWasBusy` (the reason in `notRun` when the second check, as the run is taken up, stops it); the
