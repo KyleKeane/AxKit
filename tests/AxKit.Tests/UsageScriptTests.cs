@@ -85,6 +85,19 @@ public sealed class UsageScriptTests
     }
 
     [Fact]
+    public void The_page_ends_with_the_conversations_size_and_the_agents_it_can_read_and_says_what_it_cannot()
+    {
+        using var folder = new TempFolder("usage-script-clear");
+
+        var result = Run("-Transcript", Transcript(folder));
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Contains("read 14 tokens in", result.Printed, StringComparison.Ordinal);
+        Assert.Contains("the newest agent transcript was written", result.Printed, StringComparison.Ordinal);
+        Assert.Contains("Not readable here:", result.Printed, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_folder_is_read_as_its_newest_transcript_and_a_file_that_is_no_transcript_is_refused()
     {
         using var folder = new TempFolder("usage-script-refuse");

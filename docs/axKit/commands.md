@@ -349,7 +349,9 @@ made up for the occasion.
   model and by agent (the main conversation and each subagent): calls, fresh input, output, cache written and cache
   read, a line for each, by model, and the sum. With no `-Transcript`, the newest session of this project's
   transcript folder; `-Since` counts from a time on. Numbers and model names only, never a line of a transcript's
-  text, and every line goes through `tools/redact.ps1`; a file with no usage line is refused. It prices nothing.
+  text, and every line goes through `tools/redact.ps1`; a file with no usage line is refused. It prices nothing. The
+  page ends with what it can read of the clear point's conditions (the conversation's size, in tokens the newest
+  answer read in, and how long ago the newest agent transcript was written) and says which it cannot read.
 - `tools/quiet-keys.ps1 add|remove|reconcile [-Node <node> -Action <key> -Why <reason> -Note <sentence>] [-LikeOthers]`:
   `docs/axKit/quiet-keys.json` changed by one call, as text (every byte outside the entries stays), refusing what
   `QuietKeysTests` refuses, in its words. `reconcile` reads `workflow-graph.json` as that test does, takes out the

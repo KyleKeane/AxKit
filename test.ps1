@@ -150,8 +150,15 @@ $slots = @(1..$testRuns | ForEach-Object { New-Object System.Threading.Mutex($fa
 $limit = [TimeSpan]::FromMinutes(180)
 # The time of the run, for the log of times (tools\time-log.ps1, printed by tools\times.ps1): the wait at the locks is
 # counted apart from the run itself.
-. (Join-Path $root 'tools\work-folders.ps1')
-. (Join-Path $root 'tools\time-log.ps1')
+# Loaded only where the helper is beside the script, inside a try: a missing helper or any error never changes the run.
+$timeLogged = $false
+try {
+    if (Test-Path -LiteralPath (Join-Path $root 'tools\time-log.ps1')) {
+        . (Join-Path $root 'tools\work-folders.ps1')
+        . (Join-Path $root 'tools\time-log.ps1')
+        $timeLogged = $true
+    }
+} catch { $timeLogged = $false }
 $waitStarted = Get-Date
 if ((Wait-AnyLock @($checkoutLock) ([TimeSpan]::Zero)) -lt 0) {
     Write-Host 'Waiting for another test run in this checkout to end: two would build into the same bin and obj.'
@@ -215,7 +222,7 @@ try {
     $timeWhat = if ($Only -eq '') { 'all projects' } else { $Only }
     if ($Class.Count -gt 0) { $timeWhat += "; class $($Class -join ', ')" }
     if ($All) { $timeWhat += '; with the slow set' }
-    Write-TimeLine 'test' $timeWhat $runStarted $runPassed $waitedSeconds
+    if ($timeLogged) { try { Write-TimeLine 'test' $timeWhat $runStarted $runPassed $waitedSeconds } catch { } }
     # The build servers (the compiler server, any MSBuild node) end with the run instead of idling for minutes on
     # several hundred megabytes, whichever way the run ended (Directory.Build.rsp).
     dotnet build-server shutdown | Out-Null

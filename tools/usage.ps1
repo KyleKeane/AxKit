@@ -102,6 +102,7 @@ foreach ($f in $fields) { $fieldPatterns[$f] = [regex]('"' + $f + '":(\d+)') }
 
 $rows = New-Object System.Collections.Generic.List[object]
 $seen = 0
+$conversationSize = [long]-1
 foreach ($file in $files) {
     $messages = @{}
     foreach ($line in [IO.File]::ReadLines($file.Path)) {
@@ -111,6 +112,16 @@ foreach ($file in $files) {
         $id = $idPattern.Match($line)
         if (-not $id.Success) { continue }
         $seen++
+        if ($file.Agent -eq 'main') {
+            # The size of the conversation: what the newest answer of the main conversation read in (fresh input, cache written, cache read).
+            $lastTail = $line.Substring($usages[$usages.Count - 1].Index)
+            $size = [long]0
+            foreach ($f in 'input_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens') {
+                $found = $fieldPatterns[$f].Match($lastTail)
+                if ($found.Success) { $size += [long]$found.Groups[1].Value }
+            }
+            $conversationSize = $size
+        }
         if ($cut) {
             $stamp = $stampPattern.Match($line)
             if ($stamp.Success -and [string]::CompareOrdinal($stamp.Groups[1].Value, $cut) -lt 0) { continue }
@@ -166,4 +177,16 @@ foreach ($group in @(Sort-Ordinal @($rows | Group-Object Model) { $_.Name })) {
 $out.Add('')
 $all = Add-Sum $rows
 $out.Add((Format-Row 'sum' 'all-models' $all.Calls $all.Input $all.Output $all.Written $all.Read))
+$out.Add('')
+$out.Add('The clear point (docs/axKit/process.json, "clear-point"): what this page can read of its conditions, and no verdict.')
+if ($conversationSize -ge 0) { $out.Add("  The conversation's size: the newest answer of the main conversation read $conversationSize tokens in.") }
+else { $out.Add("  The conversation's size: not read (no answer of the main conversation in the transcript).") }
+$newest = $null
+foreach ($one in @($files | Where-Object { $_.Agent -ne 'main' })) {
+    $written = (Get-Item -LiteralPath $one.Path).LastWriteTime
+    if ($null -eq $newest -or $written -gt $newest) { $newest = $written }
+}
+if ($null -eq $newest) { $out.Add('  Builders and other agents: the session has no agent transcript.') }
+else { $out.Add("  Builders and other agents: the newest agent transcript was written $([long][Math]::Round(((Get-Date) - $newest).TotalMinutes)) minute(s) ago; a recent write may mean one still runs.") }
+$out.Add('  Not readable here: that everything is on main and pushed and the build read, that what he heard is on its items, that the working notes say what comes next, and that no question to him is open.')
 Stop-Usage 0

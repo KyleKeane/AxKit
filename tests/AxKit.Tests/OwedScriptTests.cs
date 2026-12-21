@@ -70,6 +70,22 @@ public sealed class OwedScriptTests
     }
 
     [Fact]
+    public void Change_and_add_do_not_write_the_kind_a_second_time_when_the_words_start_with_it()
+    {
+        using var repository = Repository();
+
+        var changed = TrackingScriptRun.Run(repository, "owed.ps1", "change", "-Find", "second", "-Words", "live: the second, once");
+        Assert.Equal(0, changed.ExitCode);
+        Assert.Contains("owed: changed live: the second, once (2 entries).", changed.Printed, StringComparison.Ordinal);
+
+        var added = TrackingScriptRun.Run(repository, "owed.ps1", "add", "-Type", "window", "-Words", "window: a third, once");
+        Assert.Equal(0, added.ExitCode);
+        Assert.Contains("owed: added window: a third, once (3 entries).", added.Printed, StringComparison.Ordinal);
+        Assert.DoesNotContain("live: live:", TrackingScriptRun.Text(repository, "docs/axKit/owed.json"), StringComparison.Ordinal);
+        Assert.DoesNotContain("window: window:", TrackingScriptRun.Text(repository, "docs/axKit/owed.json"), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Done_takes_out_the_one_entry_and_refuses_words_that_hold_in_none_or_in_several()
     {
         using var repository = Repository();

@@ -258,10 +258,16 @@ if ($Run) {
         $passEnded = $true
     } finally {
         # One line of times for the log (tools\time-log.ps1): the apps' names and the seconds, nothing else.
-        . (Join-Path $root 'tools\siblings.ps1')
-        . (Join-Path $root 'tools\work-folders.ps1')
-        . (Join-Path $root 'tools\time-log.ps1')
-        Write-TimeLine 'window' ($names -join ', ') $passStarted ($passEnded -and $failures -eq 0)
+        # Loaded only where the helper is beside the script, inside a try: nothing here changes the run's answer.
+        # The pass takes no lock of its own, so its wait is 0.
+        try {
+            if (Test-Path -LiteralPath (Join-Path $root 'tools\time-log.ps1')) {
+                . (Join-Path $root 'tools\siblings.ps1')
+                . (Join-Path $root 'tools\work-folders.ps1')
+                . (Join-Path $root 'tools\time-log.ps1')
+                Write-TimeLine 'window' ($names -join ', ') $passStarted ($passEnded -and $failures -eq 0)
+            }
+        } catch { }
         Remove-Item -LiteralPath $scratch -Recurse -Force -ErrorAction SilentlyContinue
     }
 

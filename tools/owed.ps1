@@ -97,7 +97,11 @@ if ($Command) {
         if (-not $entryKind -and $at -ge 0) { $entryKind = ($sentences[$at] -split ':')[0] }
         if ($writeKinds -cnotcontains $entryKind) { Write-Host "owed: -Type must be hearing, live or window, the kinds owed.json starts an entry with."; exit 1 }
         if (-not $Words.Trim()) { Write-Host "owed: $Command needs -Words, the sentence owed."; exit 1 }
-        $entryText = "${entryKind}: $($Words.Trim())"
+        # Words that already start with the entry's kind are not given it a second time.
+        $sentenceWords = $Words.Trim()
+        if ($sentenceWords.StartsWith("${entryKind}: ", [StringComparison]::Ordinal)) { $sentenceWords = $sentenceWords.Substring($entryKind.Length + 2).Trim() }
+        if (-not $sentenceWords) { Write-Host "owed: $Command needs -Words, the sentence owed."; exit 1 }
+        $entryText = "${entryKind}: $sentenceWords"
         if ($entryText -notmatch '^(hearing|live|window): (\S.*)$') { Write-Host 'owed: the entry does not start with hearing: , live: or window: '; exit 1 }
         if ($entryText -match '\(heard by (tests/[^)\s]+)\)$' -and -not (Test-Path (Join-Path $root $Matches[1]))) {
             Write-Host "owed: the entry names the script $($Matches[1]), which is not there"
