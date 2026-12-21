@@ -141,6 +141,15 @@ release shows them; `tools\item.ps1 list -Field Release -Value 6.1` prints one. 
 only when without it something the maintainer uses daily is broken or unsafe, or it deletes code or infrastructure
 (deletions go first), or he named it for that release; everything else moves to the next one.
 
+- **A sound design release** (the maintainer's word of 2026-12-21, a minor release of 7): the sounds developed as
+  one design, and a second sound pack to choose in place of the first. Until then the rules already decided are kept
+  where they are written, in `docs/axKit/families.json` and its page `docs/axKit/sounds.md` (what comes to the user
+  rises and what goes away falls; a refusal is its sound and then words; the same kind sounds the same everywhere; an
+  opening is a sound, not words; each class of events with its design), and the sounds of today stay as his ear chose
+  them: no sound is changed before that release but by his own ask. A rule of his for that release: where it fits,
+  a sound is shaped like a short syllable of the word spoken after it, so that it primes the ear for the word, and
+  still says its meaning when no word follows. The items "axKit: a sound design release in 7" and
+  "axKit: a grammar of sound" hold it.
 - **An access layer over a workflow discovery program** (asked 2026-12-20, aiming at 7.0): a program in which an
   agent finds out how a task is done on the computer and writes it down as a workflow; the first such program is
   being built by the maintainer's student. axKit runs it as it runs every outside program (root rule 12: its launcher,

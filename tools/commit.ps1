@@ -79,6 +79,23 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 
+# The time of the step, for the log of times (tools\time-log.ps1, printed by tools\times.ps1; the maintainer's yes
+# of 2026-12-21). The step leaves by exit at several places, so the script runs itself once more as a script called
+# from here, with the same parameters, where an exit ends that call alone, and writes its one line afterwards,
+# whatever the answer was. The second run sees the variable of the first and goes straight on. Write-TimeLine never
+# fails and never prints.
+if (-not $commitStepTimed) {
+    $commitStepTimed = $true
+    $commitStarted = Get-Date
+    & $PSCommandPath @PSBoundParameters
+    $commitCode = $LASTEXITCODE
+    . (Join-Path $root 'tools\siblings.ps1')
+    . (Join-Path $root 'tools\work-folders.ps1')
+    . (Join-Path $root 'tools\time-log.ps1')
+    Write-TimeLine 'commit' 'commit step' $commitStarted ($commitCode -eq 0)
+    exit $commitCode
+}
+
 $lines = @(@($Item, $ItemDone, $ItemNone) | Where-Object { $_ })
 if ($lines.Count -ne 1) { Write-Host 'Give exactly one of -Item, -ItemDone or -ItemNone (root CLAUDE.md rule 9).'; exit 2 }
 if ($Subject -match '[\r\n]') { Write-Host 'The subject is one line.'; exit 2 }

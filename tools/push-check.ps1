@@ -38,6 +38,22 @@ param()
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 
+# The time of the check, for the log of times (tools\time-log.ps1, printed by tools\times.ps1; the maintainer's yes
+# of 2026-12-21). The checks below leave by exit at four places, so the script runs itself once more as a script
+# called from here, where an exit ends that call alone, and writes its one line afterwards, whatever the answer was.
+# The second run sees the variable of the first and goes straight on. Write-TimeLine never fails and never prints.
+if (-not $pushCheckTimed) {
+    $pushCheckTimed = $true
+    $pushStarted = Get-Date
+    & $MyInvocation.MyCommand.Path
+    $pushCode = $LASTEXITCODE
+    . (Join-Path $root 'tools\siblings.ps1')
+    . (Join-Path $root 'tools\work-folders.ps1')
+    . (Join-Path $root 'tools\time-log.ps1')
+    Write-TimeLine 'push' 'push check' $pushStarted ($pushCode -eq 0)
+    exit $pushCode
+}
+
 # Outside call, program, git: whether the remote's main is known here.
 & git -C $root rev-parse --verify -q origin/main 2>&1 | Out-Null
 $remoteMain = $LASTEXITCODE -eq 0
