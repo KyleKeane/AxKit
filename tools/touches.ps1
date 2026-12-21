@@ -21,7 +21,7 @@ scripts owed, Documents, Open items that name it. Where the priorities list is n
 part is left out.
 
 -Changed takes the files changed against origin/main, committed or not, and the untracked ones (bin, obj and the
-generated pages left out), and prints one page for all of them.
+generated pages left out, those that tools\pages.ps1 -Written names), and prints one page for all of them.
 
 -Check prints no page: for each project folder under src it makes the page in memory and fails, with the folder and
 the error, when one cannot be made, and when components.json, security.json or data-map.json cannot be read. Exit
@@ -43,9 +43,25 @@ $root = Split-Path -Parent $PSScriptRoot
 
 $sharedProjects = 'AxKit.Core', 'AxKit.Forms', 'AxKit'
 $windowTypes = 'AxKitForm', 'ConversationForm', 'ConsoleForm', 'ItemForm', 'TextEditorForm', 'HotkeyForm'
-$generated = 'docs\axKit\outside-calls.md', 'docs\axKit\workflows.md', 'docs\axKit\window-commands.md', 'docs\axKit\apps.md',
-    'docs\axKit\cases.md', 'docs\axKit\key-map.md', 'docs\axKit\key-groups.md', 'docs\axKit\families.md', 'docs\axKit\sounds.md',
-    'docs\axKit\security.md', 'docs\axKit\data-map.md'
+
+# The generated pages, from the one list of them, tools\pages.ps1 -Written (a list kept here drifted from it), each as
+# a pattern of a path with backslashes: "*" is any name within one folder.
+function Get-GeneratedPatterns {
+    $patterns = @()
+    foreach ($line in @(& (Join-Path $PSScriptRoot 'pages.ps1') -Written)) {
+        $path = ([string]$line).Trim().Replace('/', '\')
+        if (-not $path) { continue }
+        $patterns += '^' + ([regex]::Escape($path) -replace '\\\*', '[^\\]*') + '$'
+    }
+    return $patterns
+}
+
+function Test-Generated([string]$Path, [string[]]$Patterns) {
+    foreach ($pattern in $Patterns) {
+        if ([regex]::IsMatch($Path, $pattern, [Text.RegularExpressions.RegexOptions]::IgnoreCase)) { return $true }
+    }
+    return $false
+}
 
 function Read-Json([string]$Relative) {
     return (Get-Content -LiteralPath (Join-Path $root $Relative) -Raw -Encoding UTF8 | ConvertFrom-Json)
@@ -101,13 +117,13 @@ function Get-ChangedFiles {
     $names += @(& git -C $root diff --name-only origin/main)
     $names += @(& git -C $root ls-files --others --exclude-standard)
     $ErrorActionPreference = 'Stop'
+    $generated = @(Get-GeneratedPatterns)
     $list = @()
     foreach ($one in $names) {
         $part = ([string]$one).Trim().Replace('/', '\')
         if (-not $part) { continue }
         if ($part -match '(^|\\)(bin|obj)\\') { continue }
-        if ($generated -contains $part) { continue }
-        if ($part -like 'docs\*\workflows\*' -or $part -like 'docs\*\data-flow.md') { continue }
+        if (Test-Generated $part $generated) { continue }
         if (-not (Test-Path -LiteralPath (Join-Path $root $part) -PathType Leaf)) { continue }
         $list += $part
     }

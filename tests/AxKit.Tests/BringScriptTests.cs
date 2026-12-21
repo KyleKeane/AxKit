@@ -69,24 +69,31 @@ public sealed class BringScriptTests
     private static TempFolder Repository(params (string Name, string Text)[] files)
     {
         var repository = new TempFolder("bring-script");
-        Assert.Equal(0, Git(repository.Path, "init", "-q").ExitCode);
-        Git(repository.Path, "config", "user.name", "test");
-        Git(repository.Path, "config", "user.email", "test");
-        Git(repository.Path, "config", "core.autocrlf", "false");
+        Make(repository.Path, files);
+        return repository;
+    }
+
+    /// <summary>The repository of <see cref="Repository"/> made in the folder given.</summary>
+    private static void Make(string path, params (string Name, string Text)[] files)
+    {
+        Directory.CreateDirectory(path);
+        Assert.Equal(0, Git(path, "init", "-q").ExitCode);
+        Git(path, "config", "user.name", "test");
+        Git(path, "config", "user.email", "test");
+        Git(path, "config", "core.autocrlf", "false");
         var tools = Path.Combine(SourceTexts.RepositoryRoot(), "tools");
-        repository.File("a.txt", "plain\n");
-        repository.File("d.txt", "to be deleted\n");
-        repository.File("tools/bring.ps1", File.ReadAllText(Path.Combine(tools, "bring.ps1")));
-        repository.File("tools/ordinal.ps1", File.ReadAllText(Path.Combine(tools, "ordinal.ps1")));
-        repository.File("tools/hooks/claude-guard.json", GuardStandIn);
+        Write(path, "a.txt", "plain\n");
+        Write(path, "d.txt", "to be deleted\n");
+        Write(path, "tools/bring.ps1", File.ReadAllText(Path.Combine(tools, "bring.ps1")));
+        Write(path, "tools/ordinal.ps1", File.ReadAllText(Path.Combine(tools, "ordinal.ps1")));
+        Write(path, "tools/hooks/claude-guard.json", GuardStandIn);
         foreach (var (name, text) in files)
         {
-            repository.File(name, text);
+            Write(path, name, text);
         }
 
-        Assert.Equal(0, Git(repository.Path, "add", "-A").ExitCode);
-        Assert.Equal(0, Git(repository.Path, "commit", "-q", "-m", "The first commit").ExitCode);
-        return repository;
+        Assert.Equal(0, Git(path, "add", "-A").ExitCode);
+        Assert.Equal(0, Git(path, "commit", "-q", "-m", "The first commit").ExitCode);
     }
 
     /// <summary>The files written in a folder and committed there.</summary>
@@ -110,18 +117,22 @@ public sealed class BringScriptTests
         File.ReadAllText(Path.Combine(folder, name.Replace('/', Path.DirectorySeparatorChar))).ReplaceLineEndings("\n");
 
     /// <summary>A worktree of the repository on a branch of its own, in a folder made for it; the folder is the first part.</summary>
-    private static (TempFolder Folder, string Path) Worktree(TempFolder repository, string branch = "builder")
+    private static (TempFolder Folder, string Path) Worktree(TempFolder repository, string branch = "builder") => Worktree(repository.Path, branch);
+
+    private static (TempFolder Folder, string Path) Worktree(string repository, string branch = "builder")
     {
         var folder = new TempFolder("bring-worktree");
         var path = System.IO.Path.Combine(folder.Path, branch);
-        Assert.Equal(0, Git(repository.Path, "worktree", "add", "-q", "-b", branch, path).ExitCode);
+        Assert.Equal(0, Git(repository, "worktree", "add", "-q", "-b", branch, path).ExitCode);
         return (folder, path);
     }
 
-    private static ProcessResult Bring(TempFolder repository, params string[] arguments)
+    private static ProcessResult Bring(TempFolder repository, params string[] arguments) => Bring(repository.Path, arguments);
+
+    private static ProcessResult Bring(string repository, params string[] arguments)
     {
         var start = new ProcessStartInfo(SystemPrograms.PowerShell);
-        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(repository.Path, "tools", "bring.ps1") }.Concat(arguments))
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(repository, "tools", "bring.ps1") }.Concat(arguments))
         {
             start.ArgumentList.Add(argument);
         }
@@ -424,5 +435,60 @@ public sealed class BringScriptTests
         Assert.Equal("UU gen.md\nUU src.txt\n", Status(repository.Path));
         Assert.Equal("Lines: 5\n", Text(repository.Path, "count.md"));
         Assert.Contains("<<<<<<< ", Text(repository.Path, "gen.md"));
+    }
+
+    /// <summary>The command inventory as the repository's is shaped, one app a line, with the two apps' rows given.</summary>
+    private static string Inventory(string first, string second) =>
+        "{\n  \"format\": \"axkit-window-commands 1\",\n  \"apps\": [\n"
+        + "    {\"app\": \"axA\", \"commands\": [" + first + "]},\n"
+        + "    {\"app\": \"axB\", \"commands\": [" + second + "]}\n  ]\n}\n";
+
+    [Fact]
+    public void A_conflict_in_the_command_inventory_keeps_this_checkouts_version_and_names_the_window_runs_owed()
+    {
+        // The inventory is written by a run of the windows, never joined as text: this checkout's stays, and the apps
+        // whose rows the work changed (axA, axB) or whose scripts it changed (axC) are owed a run that writes them.
+        var here = Inventory("{\"label\": \"One here\", \"key\": \"f1\"}", "{\"label\": \"Two\", \"key\": \"f2\"}");
+        using var repository = Repository(
+            ("docs/axKit/window-commands.json", Inventory("{\"label\": \"One\", \"key\": \"f1\"}", "{\"label\": \"Two\", \"key\": \"f2\"}")),
+            ("tests/scripts/axA/1-a.txt", "a\n"), ("tests/scripts/axB/1-b.txt", "b\n"), ("tests/scripts/axC/1-c.txt", "c\n"));
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Commit(repository.Path, "Here", ("docs/axKit/window-commands.json", here));
+        Write(worktree, "docs/axKit/window-commands.json", Inventory("{\"label\": \"One there\", \"key\": \"f1\"}", "{\"label\": \"Two\", \"key\": \"f3\"}"));
+        Write(worktree, "tests/scripts/axC/2-c.txt", "c, more\n");
+
+        var result = Bring(repository, worktree);
+
+        Assert.True(result.ExitCode == 0, result.Output + result.Error);
+        Assert.Contains("Settled: docs/axKit/window-commands.json, this checkout's taken whole: a run of the windows writes it, never a join of its text.", result.Output);
+        Assert.Contains(@"Owed: the window runs of axA, axB, axC, since this checkout's docs/axKit/window-commands.json was kept: .\tools\run-scripts.ps1 tests\scripts\axA tests\scripts\axB tests\scripts\axC -Inventory write, then .\tools\workflows.ps1, and commit what they write.", result.Output);
+        Assert.Equal(here, Text(repository.Path, "docs/axKit/window-commands.json"));
+        Assert.Equal("A  tests/scripts/axC/2-c.txt\n", Status(repository.Path));
+        Assert.False(PickNoted(repository), "a note of a pick is left behind");
+    }
+
+    [Fact]
+    public void A_bring_keeps_a_builders_time_in_the_log_of_times_beside_the_checkout()
+    {
+        // The checkout in a folder of its own, with the management repository's notes folder beside it, as on the
+        // development computer: the helpers of the log are beside the script there, and so the line is written.
+        using var outer = new TempFolder("bring-times");
+        var checkout = Path.Combine(outer.Path, "checkout");
+        var tools = Path.Combine(SourceTexts.RepositoryRoot(), "tools");
+        Make(checkout, [.. new[] { "time-log.ps1", "siblings.ps1", "work-folders.ps1" }.Select(name => ("tools/" + name, File.ReadAllText(Path.Combine(tools, name))))]);
+        Directory.CreateDirectory(Path.Combine(outer.Path, "axkit-management"));
+        var (folder, worktree) = Worktree(checkout);
+        using var _ = folder;
+        Write(worktree, "n.txt", "new\n");
+
+        var result = Bring(checkout, worktree, "-Item", "the page of what a change touches");
+
+        Assert.True(result.ExitCode == 0, result.Output + result.Error);
+        var log = Path.Combine(outer.Path, "axkit-management", ".process", "times.jsonl");
+        Assert.True(File.Exists(log), "no line of times was written: " + result.Output);
+        var lines = File.ReadAllLines(log);
+        Assert.Single(lines);
+        Assert.Matches("^\\{\"kind\":\"builder\",\"what\":\"the page of what a change touches\",\"started\":\"[^\"]+\",\"seconds\":\\d+,\"waited\":0,\"passed\":true\\}$", lines[0]);
     }
 }

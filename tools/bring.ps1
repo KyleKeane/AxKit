@@ -29,7 +29,7 @@
   with its row. -Look prints the same page as it would be and changes nothing, in the checkout or in the worktree.
 
   Several builders work at once, so every bring after the first met conflicts in the same files, each settled by hand
-  (2026-12-20). A conflict of two kinds is settled here, each file named in one line with how:
+  (2026-12-20). A conflict of three kinds is settled here, each file named in one line with how:
   - A list every builder adds an entry to (docs\axKit\owed.json, docs\axKit\quiet-keys.json, the Unreleased section
     of CHANGELOG.md): the three versions are compared entry by entry (an entry is a line; a JSON entry without its
     comma). What either side put in is kept, both where both put one in at one place, in the list's own order (at
@@ -43,12 +43,25 @@
     is then true, and the commit step's -Pages finds nothing to write). A file it did not write is kept by hand: then
     nothing of the run stays, since a page written from a file still in conflict is not true (each conflicted file
     gets its marks back, every other file the run changed is put back as staged). The run takes some minutes and is
-    made only when such a conflict comes. Files written by a run of the windows (workflow-graph.json,
-    window-commands.json) are not written by pages.ps1 and so are not settled here.
+    made only when such a conflict comes.
+  - A file a run of the windows writes (docs\axKit\window-commands.json, the command inventory, and
+    docs\axKit\workflow-graph.json, the graph written with it; tools\run-scripts.ps1 -Inventory write, never by hand
+    and never by pages.ps1): this checkout's version is taken whole, before any page is written from it. Joining the
+    text of two runs could give a file that reads and still holds rows no run of any code gave; this checkout's is
+    what a run gave for the code here, and the rows of the work brought are given again by a run of its windows over
+    the code as it now stands. That run is owed, and said at the end with its command: the apps whose part of the
+    file the work changed (each element of a list of the file that has an "app", compared as JSON between the
+    commit's version and the one before it) and the apps whose window scripts (tests\scripts\<app>) it changed.
   When every conflict of a commit is settled, git's note of the pick is let go (git cherry-pick --quit) and the next
   commit follows; the bring ends with no note of a pick left. A conflict not settled stops the bring as before: the
   files are named, each with why, the checkout is left as git left it (git cherry-pick --abort takes back all that
   was brought), and the later commits not yet brought are named with the command that brings them.
+
+  When commits were brought, a builder's time is kept: one line of kind "builder" in the log of times
+  (tools\time-log.ps1, printed by tools\times.ps1), from the making of the worktree (when git made its folder of
+  .git\worktrees, the moment the agent was started in it) to the end of the bring, its "what" the -Item words or the
+  worktree's name, "passed" when every conflict was settled here. It is written only where tools\time-log.ps1 and its
+  two helpers are beside this script, inside a try: nothing of it changes the bring's answer.
 
   Exit 0 when the work is brought (or nothing was to be), 1 when a commit holds a kept file, a conflict is not
   settled or git refused, 2 on a usage error.
@@ -403,6 +416,86 @@ function Merge-EntryFile($file, $list) {
     return [pscustomobject]@{ Reason = ''; Counts = $joined.Counts }
 }
 
+# The files a run of the windows writes, settled by taking this checkout's version (the header says why), and the apps
+# whose window runs are owed for them, gathered over every commit brought ('?' when the apps of a file could not be
+# told).
+$runWritten = @('docs/axKit/window-commands.json', 'docs/axKit/workflow-graph.json')
+$owedApps = New-Object 'System.Collections.Generic.SortedSet[string]' ([StringComparer]::Ordinal)
+$owedFiles = New-Object System.Collections.Generic.List[string]
+
+# Each app's part of one version of such a file, as text: every element with an "app" of every list at the file's
+# top (the inventory's apps; the graph's apps and nodes), as JSON. An empty table for no version; an error when it
+# does not read.
+function Get-AppParts([string]$object) {
+    $parts = @{}
+    if (-not $object) { return $parts }
+    $text = (Split-TextLines (Get-GitBytes $root $object)).Lines -join "`n"
+    $document = $text | ConvertFrom-Json -ErrorAction Stop
+    foreach ($property in $document.PSObject.Properties) {
+        foreach ($element in @($property.Value)) {
+            if ($null -eq $element -or $element -is [string] -or $element -is [ValueType]) { continue }
+            if (-not $element.PSObject.Properties['app']) { continue }
+            $app = [string]$element.app
+            if (-not $app) { continue }
+            $part = $property.Name + ': ' + ($element | ConvertTo-Json -Depth 40 -Compress)
+            if ($parts.ContainsKey($app)) { $parts[$app] += "`n" + $part } else { $parts[$app] = $part }
+        }
+    }
+    return $parts
+}
+
+# One file a run of the windows writes, left unmerged: this checkout's version taken and staged, and the apps whose
+# runs are owed added to the list. Reason is set, and nothing changed, when this checkout has no version of it.
+function Use-OwnVersion($file, [string]$commit) {
+    if (-not $file.Ours) { return (New-Refusal 'this checkout has no version of it, and a run of the windows writes it.') }
+    try {
+        $before = Get-AppParts $file.Base
+        $after = Get-AppParts $file.Theirs
+        foreach ($app in @(@($before.Keys) + @($after.Keys) | Select-Object -Unique)) {
+            if ([string]$before[$app] -cne [string]$after[$app]) { [void]$owedApps.Add($app) }
+        }
+    } catch { [void]$owedApps.Add('?') }
+    foreach ($path in @(& git -C $root -c core.quotepath=false diff-tree --no-commit-id --name-only -r $commit -- tests/scripts)) {
+        $parts = ([string]$path).Trim() -split '/'
+        if ($parts.Count -ge 4) { [void]$owedApps.Add($parts[2]) }
+    }
+    & git -C $root checkout --ours -- $file.Path
+    if ($LASTEXITCODE -ne 0) { return (New-Refusal "git could not take this checkout's version (exit code $LASTEXITCODE).") }
+    & git -C $root add -- $file.Path
+    if (-not $owedFiles.Contains($file.Path)) { $owedFiles.Add($file.Path) }
+    return [pscustomobject]@{ Reason = ''; Counts = '' }
+}
+
+# The window runs owed for the files settled so, in one line with the command that gives their rows again.
+function Write-OwedRuns {
+    if ($owedFiles.Count -eq 0) { return }
+    $apps = @($owedApps | Where-Object { $_ -ne '?' })
+    $folders = @($apps | Where-Object { Test-Path -LiteralPath (Join-Path $root "tests\scripts\$_") -PathType Container } | ForEach-Object { "tests\scripts\$_" })
+    $which = if ($apps.Count -gt 0) { 'of ' + ($apps -join ', ') } else { 'of the work brought' }
+    if ($owedApps.Contains('?')) { $which += ' (and of apps that could not be told: a version of the file does not read)' }
+    $command = '.\tools\run-scripts.ps1 <the scripts of the work brought> -Inventory write'
+    if ($folders.Count -gt 0 -and -not $owedApps.Contains('?')) { $command = '.\tools\run-scripts.ps1 ' + ($folders -join ' ') + ' -Inventory write' }
+    Write-Host ("Owed: the window runs $which, since this checkout's " + ($owedFiles -join ' and ') + " was kept: $command, then .\tools\workflows.ps1, and commit what they write.")
+}
+
+# A builder's time, from the making of its worktree to the end of this bring, as one line of the log of times (the
+# header says why). Only where the helpers are beside this script, and nothing here may change the bring's answer.
+function Write-BuilderTime([bool]$passed) {
+    try {
+        $helpers = @('siblings.ps1', 'work-folders.ps1', 'time-log.ps1')
+        foreach ($helper in $helpers) { if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot $helper))) { return } }
+        $gitFolder = [string](@(& git -C $wt rev-parse --absolute-git-dir 2>$null))[0]
+        $started = $null
+        if ($gitFolder -and (Test-Path -LiteralPath $gitFolder -PathType Container)) { $started = [IO.Directory]::GetCreationTime($gitFolder) }
+        elseif (Test-Path -LiteralPath $wt -PathType Container) { $started = [IO.Directory]::GetCreationTime($wt) }
+        if ($null -eq $started) { return }
+        foreach ($helper in $helpers) { . (Join-Path $PSScriptRoot $helper) }
+        $what = $name
+        if ($Item.Trim()) { $what = $Item.Trim() }
+        Write-TimeLine 'builder' $what $started $passed
+    } catch { }
+}
+
 # The paths of this checkout that differ from what is staged, and those git does not track.
 function Get-WorkingChanges {
     $changed = @(& git -C $root -c core.quotepath=false diff --name-only | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ })
@@ -622,6 +715,12 @@ for ($at = 0; $at -lt $commits.Count; $at++) {
     $notSettled = @()
     $pending = @()
     foreach ($file in $unmerged) {
+        if ($runWritten -icontains $file.Path) {
+            $own = Use-OwnVersion $file $commit
+            if ($own.Reason) { $notSettled += "Not settled: $($file.Path): $($own.Reason)"; continue }
+            Write-Host "Settled: $($file.Path), this checkout's taken whole: a run of the windows writes it, never a join of its text."
+            continue
+        }
         $list = @($entryLists | Where-Object { $_.Path -ieq $file.Path })
         if ($list.Count -eq 0) { $pending += $file; continue }
         $merged = Merge-EntryFile $file $list[0]
@@ -643,6 +742,8 @@ for ($at = 0; $at -lt $commits.Count; $at++) {
             Write-Host "Not brought yet: the $later later commit(s) of $name. Once these are settled: git cherry-pick --quit, then git cherry-pick -n $commit..$wtHead."
         }
         Write-Host 'The rest is left as git left it: settle the files named and commit with commit.ps1, or `git cherry-pick --abort`, which takes back all that was brought.'
+        Write-OwedRuns
+        Write-BuilderTime $false
         exit 1
     }
     # Every conflict of this commit is settled: git's note of the pick goes, and the next commit follows.
@@ -666,5 +767,7 @@ if ($gitFolder -and ((Test-Path -LiteralPath (Join-Path $gitFolder 'CHERRY_PICK_
 # --- 9. The page.
 if ($brought -gt 0) { Write-Host "Brought from ${name}: $brought path(s), staged and not committed here." }
 else { Write-Host "Nothing to bring from $name." }
+Write-OwedRuns
 Write-LeftOut $wt
+if ($commits.Count -gt 0) { Write-BuilderTime $true }
 exit 0

@@ -16,6 +16,10 @@ AU-5.2a): the generator refuses a script without one and names it.
 -Check writes nothing and exits with 1 when a page on disk is not what the inputs give (line ends aside), or is
 missing, or is left over; then run the script without -Check and commit the pages with the change that made them
 differ (WF-11.4). test.ps1 and build.yml run the check.
+
+Without -Check it also brings docs\axKit\quiet-keys.json to the workflow graph (tools\quiet-keys.ps1 reconcile): an
+entry that is no longer a quiet edge is taken out and named, a quiet edge the list lacks is named for a person to give
+its reason. Its answer is not this script's exit code (QuietKeysTests holds the list).
 #>
 [CmdletBinding()]
 param([switch]$Check, [string]$BuiltRunnerFolder)
@@ -72,6 +76,21 @@ if (-not $Check -and $exitCode -eq 0) {
     # The families page counts the inventory's commands by menu, so it follows too.
     & (Join-Path $root 'tools\families.ps1')
     if ($LASTEXITCODE -ne 0) { $exitCode = $LASTEXITCODE }
+}
+
+# The list of quiet keys follows the workflow graph: this script is run after every write of the inventory, which
+# writes the graph with it (the runner's own message says to run it then), and by tools\pages.ps1. An entry that is no
+# longer a quiet edge of the graph is taken out by tools\quiet-keys.ps1 and named, and a quiet edge the list lacks is
+# named with the command that gives its reason, which only a person gives (2026-12-21: three entries taken out by hand
+# after QuietKeysTests failed, and earlier commit steps failed after minutes of tests). Its answer is not this
+# script's: an edge still to be given a reason is QuietKeysTests' to hold, and the pages are written all the same.
+if (-not $Check) {
+    $quietKeys = Join-Path $root 'tools\quiet-keys.ps1'
+    $graphFile = Join-Path $root 'docs\axKit\workflow-graph.json'
+    if ((Test-Path -LiteralPath $quietKeys) -and (Test-Path -LiteralPath $graphFile)) {
+        try { & $quietKeys reconcile }
+        catch { Write-Host "quiet-keys: the list was not reconciled with the graph: $($_.Exception.Message)" }
+    }
 }
 
 exit $exitCode

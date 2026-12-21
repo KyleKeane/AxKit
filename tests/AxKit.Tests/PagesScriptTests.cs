@@ -177,4 +177,43 @@ public sealed class PagesScriptTests
         Assert.DoesNotContain(lines, line => line.StartsWith("Every quick check passed", StringComparison.Ordinal));
         Assert.Contains("apps-page stopped", result.Printed + result.Error);
     }
+
+    [Fact]
+    public void The_list_of_the_files_written_names_only_files_there_and_every_page_that_says_a_page_script_writes_it()
+    {
+        // touches.ps1 and doc-menus.ps1 read the generated pages from this one list (-Written); their own lists had
+        // drifted (2026-12-21). The list is held to the pages on disk, in this repository, both ways.
+        var root = SourceTexts.RepositoryRoot();
+        var start = new ProcessStartInfo(SystemPrograms.PowerShell) { WorkingDirectory = root };
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(root, "tools", "pages.ps1"), "-Written" })
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+        Assert.False(result.TimedOut, "pages.ps1 -Written did not end");
+        Assert.True(result.ExitCode == 0, result.Printed + result.Error);
+        var patterns = Lines(result);
+        Assert.NotEmpty(patterns);
+        var files = Directory.GetFiles(Path.Combine(root, "docs"), "*", SearchOption.AllDirectories)
+            .Select(file => Path.GetRelativePath(root, file).Replace('\\', '/'))
+            .ToArray();
+        var asRegex = patterns.Select(pattern => new System.Text.RegularExpressions.Regex(
+            "^" + System.Text.RegularExpressions.Regex.Escape(pattern).Replace(@"\*", "[^/]*", StringComparison.Ordinal) + "$",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase)).ToArray();
+        for (var index = 0; index < patterns.Length; index++)
+        {
+            Assert.True(files.Any(asRegex[index].IsMatch), $"pages.ps1 -Written names {patterns[index]}, and no file under docs is so named.");
+        }
+
+        var page = new System.Text.RegularExpressions.Regex("Written by `tools/[a-z-]+\\.ps1`|`tools/[a-z-]+\\.ps1` writes this page");
+        foreach (var file in files.Where(file => file.EndsWith(".md", StringComparison.Ordinal)))
+        {
+            var head = string.Join("\n", File.ReadLines(Path.Combine(root, file)).Take(6));
+            if (page.IsMatch(head))
+            {
+                Assert.True(asRegex.Any(pattern => pattern.IsMatch(file)), $"{file} says a page script writes it, and pages.ps1 -Written does not name it.");
+            }
+        }
+    }
 }

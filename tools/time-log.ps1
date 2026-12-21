@@ -10,7 +10,8 @@
   times.jsonl in the notes folder of the management repository beside this one (<parent>\axkit-management\.process,
   Get-NotesFolder; never this repository). The line, keys in a fixed order:
     {"kind":"test","what":"axKit; class GuardTests","started":"2026-12-21T10:00:00+01:00","seconds":123,"waited":4,"passed":true}
-  kind is one of: test (test.ps1), window (window-passes.ps1 -Run), commit (the commit step), push (the push check).
+  kind is one of: test (test.ps1), window (window-passes.ps1 -Run), commit (the commit step), push (the push check),
+  builder (bring.ps1: a builder's worktree from its making to its bring).
   what holds names of projects, classes and apps and nothing else: any other character is dropped, so that no path and
   no output can get into a line. seconds and waited are whole seconds; waited is the time spent at the locks before the
   run began (0 when none).

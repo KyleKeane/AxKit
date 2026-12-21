@@ -34,14 +34,24 @@
   before the scripts, as it always did, since some of them read the folders it writes. The eight runners used last are
   kept. When the sources cannot be read so, the runner is built for this run alone and removed at its end, as before.
 
+  -Written runs nothing and builds nothing: it prints the files the page scripts write whole, one a line, from the
+  repository's top with forward slashes, "*" standing for any name within one folder. It is the one list of the
+  generated pages: tools\touches.ps1 (-Changed passes them over) and tools\doc-menus.ps1 (reads no generated page)
+  ask it, in place of lists of their own that drifted (2026-12-21: one lacked the workflow pages, data-flows.md and
+  goal-counts.json, the other named three pages that are no longer written). guide-menus writes a section of each
+  user guide, a file kept by hand, and the files a run of the windows writes (window-commands.json,
+  workflow-graph.json) are no page of these scripts, so neither is on the list. PagesScriptTests holds the list to the
+  pages on disk: every pattern names a file, and every page that says it is written by one of these scripts is named.
+
   The script stays ASCII (Windows PowerShell 5.1 reads it as ANSI).
 
 .EXAMPLE
   .\tools\pages.ps1          write every page
   .\tools\pages.ps1 -Check   every quick check, every failure named
+  .\tools\pages.ps1 -Written the files the page scripts write
 #>
 [CmdletBinding()]
-param([switch]$Check)
+param([switch]$Check, [switch]$Written)
 
 $ErrorActionPreference = 'Continue'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -59,6 +69,27 @@ $writtenByWorkflows = 'key-map', 'families'
 # sources (the owed entries, components.json, the workflow graph, the development procedure process.json, the rules
 # and what holds them, rules.json, the scripts' own headers for the page of the standing tools).
 $printed = 'owed', 'components', 'map', 'process', 'rules', 'toolbox', 'touches'
+
+# The files each page script writes whole (the header says what -Written does with them): by the script's name, each
+# path from the repository's top, "*" any name within one folder.
+$writtenFiles = [ordered]@{
+    'outside-calls' = @('docs/axKit/outside-calls.md')
+    'data-flows' = @('docs/axKit/data-flows.md', 'docs/*/data-flow.md')
+    'workflows' = @('docs/axKit/workflows.md', 'docs/axKit/workflows/*.md', 'docs/axKit/window-commands.md')
+    'apps-page' = @('docs/axKit/apps.md')
+    'cases' = @('docs/axKit/cases.md')
+    'key-map' = @('docs/axKit/key-map.md', 'docs/axKit/key-groups.md')
+    'families' = @('docs/axKit/families.md')
+    'sounds-page' = @('docs/axKit/sounds.md')
+    'graph-check' = @('docs/axKit/goal-counts.json')
+    'data-flow' = @('docs/axChatLocal/data-flow.md')
+    'data-map' = @('docs/axKit/data-map.md')
+    'security' = @('docs/axKit/security.md')
+}
+if ($Written) {
+    foreach ($path in @(Sort-Ordinal @($writtenFiles.Values | ForEach-Object { $_ } | Select-Object -Unique))) { Write-Output $path }
+    exit 0
+}
 
 # The two page scripts that start the runner of the automated checks are handed one runner, built here once for the
 # whole run (-BuiltRunnerFolder); each builds its own when run alone, and does so here too when this build fails.

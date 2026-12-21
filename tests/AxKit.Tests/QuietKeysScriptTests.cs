@@ -82,6 +82,44 @@ public sealed class QuietKeysScriptTests
     }
 
     [Fact]
+    public void Writing_the_workflow_pages_reconciles_the_list_with_the_graph_and_a_check_writes_nothing()
+    {
+        // tools/workflows.ps1 is run after every write of the inventory, which writes the graph: the entry that is no
+        // longer a quiet edge leaves by itself (2026-12-21: three taken out by hand after QuietKeysTests failed). The
+        // runner is not built here (a dotnet that fails at once), and the reconciling does not wait on it.
+        using var repository = Repository(Tab + ",\r\n" + Gone + "\r\n");
+        var tools = Path.Combine(SourceTexts.RepositoryRoot(), "tools");
+        foreach (var name in new[] { "workflows.ps1", "run-folder.ps1" })
+        {
+            repository.File("tools/" + name, File.ReadAllText(Path.Combine(tools, name)));
+        }
+
+        repository.File("bin-stand-in/dotnet.cmd", "@exit /b 1\r\n");
+        ProcessResult Workflows(bool check)
+        {
+            var start = new ProcessStartInfo(SystemPrograms.PowerShell) { WorkingDirectory = repository.Path };
+            start.Environment["PATH"] = Path.Combine(repository.Path, "bin-stand-in") + ";" + Environment.GetEnvironmentVariable("PATH");
+            foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(repository.Path, "tools", "workflows.ps1") }.Concat(check ? new[] { "-Check" } : Array.Empty<string>()))
+            {
+                start.ArgumentList.Add(argument);
+            }
+
+            var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+            Assert.False(result.TimedOut, "workflows.ps1 did not end");
+            return result;
+        }
+
+        var checkRun = Workflows(check: true);
+        Assert.DoesNotContain("quiet-keys:", checkRun.Printed, StringComparison.Ordinal);
+        Assert.Equal(Head + Tab + ",\r\n" + Gone + "\r\n" + Tail, TrackingScriptRun.Text(repository, "docs/axKit/quiet-keys.json"));
+
+        var writeRun = Workflows(check: false);
+        Assert.Contains("quiet-keys: removed axX.list|none, escape: no longer a quiet edge of the map.", writeRun.Printed, StringComparison.Ordinal);
+        Assert.Contains("quiet-keys: MISSING axY.list|none, tab : give its reason", writeRun.Printed, StringComparison.Ordinal);
+        Assert.Equal(Head + Tab + "\r\n" + Tail, TrackingScriptRun.Text(repository, "docs/axKit/quiet-keys.json"));
+    }
+
+    [Fact]
     public void Reconcile_with_like_others_gives_the_reason_and_note_of_the_same_key_at_the_same_place_of_another_app()
     {
         using var repository = Repository(Tab + "\r\n");

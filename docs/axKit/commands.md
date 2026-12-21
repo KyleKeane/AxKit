@@ -153,7 +153,8 @@ and the pages it wrote are committed.
   workflow's label and under it its goals; `workflows/<app>.md`, each goal's steps with their keys and what is heard;
   `window-commands.md`, every window's commands. The generator is C#, run as `tools/AxAutomate --reference`; it
   builds the runner and plays nothing. A new script gets its label (axAutomate SPEC AU-5.2a). After a run with
-  `--inventory write`, or a change to a script, run it and commit the pages with that change (WF-11.4).
+  `--inventory write`, or a change to a script, run it and commit the pages with that change (WF-11.4). Without
+  `-Check` it also reconciles `quiet-keys.json` with the workflow graph (`tools/quiet-keys.ps1 reconcile`).
   `-BuiltRunnerFolder <folder>` hands it a runner already built there (`tools/pages.ps1` builds one for its whole run);
   without it, or when the folder holds no `AxAutomate.exe`, it builds its own.
 - `tools/apps-page.ps1` writes `apps.md`: the apps from `Dispatch.Apps`, each with its command and its folders.
@@ -356,8 +357,10 @@ made up for the occasion.
   `docs/axKit/quiet-keys.json` changed by one call, as text (every byte outside the entries stays), refusing what
   `QuietKeysTests` refuses, in its words. `reconcile` reads `workflow-graph.json` as that test does, takes out the
   entries that are no longer quiet edges, names every quiet edge the file lacks (exit 1) and, with `-LikeOthers`,
-  gives it the reason and note of the same key at another app's same place; it never invents a reason. Run it after
-  `--inventory write`, before the commit step. Its helper is `tools/tracking-lines.ps1`.
+  gives it the reason and note of the same key at another app's same place; it never invents a reason.
+  `tools/workflows.ps1` runs `reconcile` at every write (after `--inventory write`, and in `tools/pages.ps1`), so an
+  entry that is no longer a quiet edge leaves by itself and is named; a missing edge still waits for its reason. Its
+  helper is `tools/tracking-lines.ps1`.
 - `tools/owed.ps1 add -Type <hearing|live|window> -Words <sentence> | change -Find <words> -Words <sentence> | done
   -Find <words>`: the entries of `docs/axKit/owed.json` written one call each, as text, refusing what `owed.ps1 -Check`
   refuses (a kind off the list, a `(heard by ...)` script that is not there); `-Find` must hold in exactly one
@@ -435,10 +438,14 @@ made up for the occasion.
   changelog's Unreleased section the entries both sides put in are kept, in the list's own order, an entry already
   there once (one side's change to an entry the other side left alone is taken too); a page a script writes is
   written again by `tools/pages.ps1`, run once then (some minutes), which alone knows which files are pages, and
-  every page that run changed is staged with it. Any other conflict stops the bring (exit 1) with the files named
+  every page that run changed is staged with it; in `window-commands.json` and `workflow-graph.json`, which a run of
+  the windows writes, this checkout's version is taken whole, never a join of their text, and the window runs of the
+  apps the work changed there or in `tests/scripts` are said as owed, with the `run-scripts.ps1 ... -Inventory write`
+  line that gives their rows again. Any other conflict stops the bring (exit 1) with the files named
   and left as git left it. It ends with no note of a pick left in git. The checkout must be clean (exit 2
   otherwise); `-Look` prints what would be brought and left out and changes nothing. Next: `tools/touches.ps1
-  -Changed`, then `tools/commit.ps1`.
+  -Changed`, then `tools/commit.ps1`. When commits were brought, one line of kind `builder` goes into the log of
+  times (`tools/time-log.ps1`): from the making of the worktree to the bring, named by `-Item` or the worktree.
   `BringScriptTests` holds it on a repository of its own. A worktree is read with `git -C <worktree> ...` and the
   file tools, never after a `cd` into it: the shell's folder stays there for the calls that follow, and the next
   script then runs against the worktree.
@@ -520,7 +527,9 @@ made up for the occasion.
   one rule.
 - `tools/pages.ps1`: every generated page written again in one run, the same scripts the checks run; run it before a
   commit that changed a script, a command, a key or a document. With `-Check` it is the one list of the quick checks,
-  for the push check and `build.yml`.
+  for the push check and `build.yml`. With `-Written` it runs nothing and prints the files the page scripts write,
+  the one list of the generated pages, which `touches.ps1` and `doc-menus.ps1` read (`PagesScriptTests` holds it to
+  the pages on disk).
 - `tools/run-folder.ps1` (dot-sourced): a run's own folder under the temporary folder, named by the checkout and the
   process, for the scripts that build or copy into one (`workflows.ps1`, `graph-check.ps1`, `push-check.ps1`,
   `check-new-app.ps1`, `upstream.ps1`), so that two sessions in one checkout never meet in it; each removes its

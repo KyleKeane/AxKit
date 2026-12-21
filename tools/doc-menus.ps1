@@ -10,8 +10,8 @@ a menu item that moves would leave every document that names its old place behin
 a command is, in words; this script holds those words to the windows' real menus, so that a move of a menu item fails
 the check until every document follows.
 
-What it reads, in every Markdown file under docs and README.md (the generated pages left out, they are written from
-the same data):
+What it reads, in every Markdown file under docs and README.md (the generated pages left out, those that
+tools\pages.ps1 -Written names: they are written from the same data):
   - "Alt+<letter>, <name>": the letter must be one of the menu bar's (AxKitForm.BarMenus in
     src\AxKit.Forms\AxKitForm.cs), and <name> a submenu or an item that some window has under that menu in the command
     inventory (docs\axKit\window-commands.json). A single letter after the comma ("Alt+W, O, 1") is a key, not a name,
@@ -120,8 +120,19 @@ function Test-AnyMenuName([string]$words) {
     return $false
 }
 
-$generated = '\\docs\\axKit\\(key-map|key-groups|window-commands|workflows|outside-calls|families|apps|owed|cases|components|repairs)\.md$|\\docs\\axKit\\workflows\\'
-$files = @(Get-ChildItem (Join-Path $root 'docs') -Recurse -Filter *.md | Where-Object { $_.FullName -notmatch $generated } | ForEach-Object { $_.FullName }) + @(Join-Path $root 'README.md')
+# The generated pages, from the one list of them, tools\pages.ps1 -Written (a list kept here drifted from it: it named
+# pages no script writes and lacked others), each as a pattern of a full path: "*" is any name within one folder.
+$generated = @(foreach ($line in @(& (Join-Path $root 'tools\pages.ps1') -Written)) {
+    $path = ([string]$line).Trim().Replace('/', '\')
+    if ($path) { '^' + ([regex]::Escape((Join-Path $root $path)) -replace '\\\*', '[^\\]*') + '$' }
+})
+function Test-Generated([string]$Path) {
+    foreach ($pattern in $generated) {
+        if ([regex]::IsMatch($Path, $pattern, [Text.RegularExpressions.RegexOptions]::IgnoreCase)) { return $true }
+    }
+    return $false
+}
+$files = @(Get-ChildItem (Join-Path $root 'docs') -Recurse -Filter *.md | Where-Object { -not (Test-Generated $_.FullName) } | ForEach-Object { $_.FullName }) + @(Join-Path $root 'README.md')
 $problems = New-Object System.Collections.Generic.List[string]
 foreach ($file in $files) {
     $relative = $file.Substring($root.Length + 1).Replace('\', '/')
