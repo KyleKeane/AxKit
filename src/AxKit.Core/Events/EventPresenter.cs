@@ -71,6 +71,9 @@ public static class EventPresenter
         // The wooden bonk of a key with no command in navigation mode, the maintainer's choice of 2026-12-19, heard beside
         // the edge sound ("bonk noises to interrupt me from thinking i am typing").
         EventKind.QuestionReadAgain => [EventSound.Unassigned],
+        // The work of the user's own command succeeded where no window shows it (Replace at once): the maintainer's pick
+        // by ear of 2026-12-21 from five candidates played with their names, "swoop and bell".
+        EventKind.Succeeded => [EventSound.Success],
         EventKind.Sent => [EventSound.Sent],
         // The charged answer of a question that arrived by itself (AX-6.4), each sound the maintainer's pick by ear of
         // 2026-12-20.

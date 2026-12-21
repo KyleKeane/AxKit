@@ -485,8 +485,10 @@ public sealed class LauncherForm : HotkeyForm
     /// user's hand is down: the filled text <paramref name="made"/> made one line where the place keeps one line
     /// (TP-4.8), put on the clipboard as a private copy, the paste key, the caret placed at its mark or by the Left keys,
     /// and the clipboard's text of before given back (TP-4.3). Put in and Replace at once both end here.
+    /// <paramref name="sent"/> runs right after the paste key went out, and never when nothing was pasted (a template
+    /// that made no text, a clipboard that could not be written): Replace at once's sound of success.
     /// </summary>
-    private async Task PasteAsync(nint target, TemplateText made, LineBreaks? breaks, LineBreaks lineBreaks, string before, bool beforeWasPrivate)
+    private async Task PasteAsync(nint target, TemplateText made, LineBreaks? breaks, LineBreaks lineBreaks, string before, bool beforeWasPrivate, Action? sent = null)
     {
         if (PasteTarget.MadeOneLine(breaks, lineBreaks, TextTemplate.HasLines(made)))
         {
@@ -521,6 +523,7 @@ public sealed class LauncherForm : HotkeyForm
 
         KeySender.SendCtrlV();
         Log.Info("Pasted");
+        sent?.Invoke();
         if (findMark)
         {
             // The mark's coming tells that the paste is in, however slow the program: then it is selected and
@@ -800,7 +803,9 @@ public sealed class LauncherForm : HotkeyForm
         KeepRecent<TemplateSettings>(settings => settings.RecentTemplates = [.. recent]);
         // TP-7.3: that a template was put in, never its name or the text it replaced.
         Log.Info("Replace at once: a template put in");
-        await PasteAsync(taken.Target, TextTemplate.Expand(inHand.Around(text), inHand.Text, taken.Before), null, WindowInFront.LineBreaksOf(taken.Target), taken.Before, taken.BeforePrivate);
+        // TP-4.10: the sound of success the moment the paste key went out, never when nothing was pasted, and nothing
+        // in words (the program in front shows the text).
+        await PasteAsync(taken.Target, TextTemplate.Expand(inHand.Around(text), inHand.Text, taken.Before), null, WindowInFront.LineBreaksOf(taken.Target), taken.Before, taken.BeforePrivate, () => EventDoor.Raise(EventKind.Succeeded));
     }
 
     /// <summary>

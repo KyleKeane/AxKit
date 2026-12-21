@@ -2,7 +2,7 @@
 
 Written by `tools/families.ps1` from `docs/axKit/families.json`; never by hand. One data structure for the four families of axKit and the links between them, asked by the maintainer on 2026-11-16 so that he and the assistant name the same things by the same short names. It describes what the code does today, read from the code that day; it changes no behaviour. Since 2026-11-17 the kinds of event and the sounds are in code too (AxKit.Core/Events: EventKind, EventSound and the table EventPresenter), held to this file both ways by EventKindTests, and every sound is played by raising its kind at the door (AxKit.Forms/EventDoor; docs/axKit/events.md, section 10). Each of the four lists has the same shape, a family with its members. The keys stay in docs/axKit/key-families.json and the commands in docs/axKit/window-commands.json; this file names them and does not copy them. Where the same kind of event sounds one way in one place and another way elsewhere, the event's note says so: those are the open choices, and a sound is added or changed only when the maintainer has chosen it by ear.
 
-Status: proposed. In numbers: 66 kinds of event, 41 with a sound, 25 without; 41 sounds; 11 families of functions; 13 kinds of start.
+Status: proposed. In numbers: 67 kinds of event, 42 with a sound, 25 without; 42 sounds; 11 families of functions; 13 kinds of start.
 
 ## How to read it
 
@@ -211,6 +211,12 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Heard: no sound.
   - Said: A few words: 'Saved', 'Copied', 'Undone: rename', 'Refreshed: Processes', 'Pasted, 3 lines'.
   - In: Every window.
+- `succeeded`: The work of your own command succeeded where no window of axKit shows it: the program you are in shows the result and axKit says nothing in words.
+  - Started by: `hotkey`, `script`.
+  - Heard: sound `Success`.
+  - Said: None: the program you are in shows the text.
+  - In: axTemplate (Replace at once, once the template was put in).
+  - Note: The maintainer's decision of 2026-12-21: 'when a template is successfully replaced there should be a sound of success'. The sound, swoop and bell, chosen by his ear the same day from five candidates. Enter in the launcher (Put in) plays nothing: he did not ask for it. The sound of success for later uses.
 - `sent`: Your message, command or answer went out to the program underneath.
   - Started by: `key`, `menu`.
   - Heard: sound `Sent`.
@@ -646,6 +652,11 @@ One to three smooth notes at an even pace. Rising opens, falling closes. Beside 
   - Switch: Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in axMedia.
   - The sound of: `turn-done`.
   - Played from 4 files: AxChatCloud/MainForm.PutAway.cs, AxKit.Forms/ConversationForm.Signals.cs, AxMedia/MediaForm.Player.cs, AxTask/TaskForm.Actions.cs.
+- `Success`: A short swoop down from 1200 to 600 Hz in 80 ms, then a small high bell, G6, ringing out for 150 ms.
+  - Chosen: By ear, 2026-12-21, from five candidates played with their names: 'swoop and bell'.
+  - Switch: None: it always plays.
+  - The sound of: `succeeded`.
+  - Played from 1 file: AxTemplate/LauncherForm.cs.
 
 ### Asks: something wants an answer
 

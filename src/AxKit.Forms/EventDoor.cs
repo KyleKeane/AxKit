@@ -359,6 +359,7 @@ public static class EventDoor
             case EventSound.Responding: Sounds.Responding(); break;
             case EventSound.ReplyBells: Sounds.ReplyBells(); break;
             case EventSound.Done: Sounds.Done(); break;
+            case EventSound.Success: Sounds.Success(); break;
             case EventSound.Question: Sounds.Question(); break;
             case EventSound.Notice: Sounds.Notice(); break;
             case EventSound.Offer: Sounds.Offer(); break;

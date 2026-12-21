@@ -69,6 +69,9 @@ public enum EventKind
     /// <summary>The command did its work at once.</summary>
     Done,
 
+    /// <summary>The work of your own command succeeded where no window of axKit shows it (Replace at once in axTemplate: the text is in the program you are in); its sound, a swoop and a small bell, chosen by ear on 2026-12-21.</summary>
+    Succeeded,
+
     /// <summary>Your message, command or answer went out to the program underneath.</summary>
     Sent,
 
@@ -264,6 +267,9 @@ public enum EventSound
     /// <summary>Two small bells rising, chosen by ear on 2026-12-21: a piece of Claude's reply arrived while a message is being typed (axChatCloud FR-7.3c).</summary>
     ReplyBells,
     Done,
+
+    /// <summary>A short swoop down and a small bell, chosen by ear on 2026-12-21 from five candidates: "swoop and bell" (EventKind.Succeeded).</summary>
+    Success,
     Question,
     Notice,
     Offer,

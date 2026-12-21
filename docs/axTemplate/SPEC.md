@@ -286,6 +286,7 @@ answer to a key.
   letter"; a name's words are its runs of letters and digits), that one. A word found inside a word of a name ("in"
   in "Link", "a" in "Thanks") fits nothing, and a template's text is never looked at: the wrong text over the user's
   word is the one thing this key must not do.
+  - **Replaced**: once the paste has been sent, the kind `Succeeded` is raised at the door, its sound a short swoop down and a small bell (the maintainer's pick by ear, 2026-12-21: "when a template is successfully replaced there should be a sound of success"), and nothing is said in words, since the program in front shows the text. Enter in the launcher (Put in) plays nothing.
   - **Nothing replaced**: one outcome for every reason, with nothing in the program changed, nothing selected and
     no window shown: the kind `NothingFound` raised at the door from the hidden launcher, its sound (the edge sound, as
     the launcher's own no match), then why in words. Its reasons, each with its sentence: no text in hand, "No text

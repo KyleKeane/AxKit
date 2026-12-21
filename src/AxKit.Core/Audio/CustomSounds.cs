@@ -23,6 +23,7 @@ public static class CustomSounds
         ("charged-sent", "the second Enter sent the charged answer"),
         ("responding", "a reply starts"),
         ("done", "a turn is done"),
+        ("success", "your own command succeeded where no window shows it (axTemplate's Replace at once)"),
         ("reply-bells", "a piece of Claude's reply arrived while you were typing a message in axChatCloud"),
         ("question", "a question waits for you"),
         ("notice", "a notice opened by itself"),

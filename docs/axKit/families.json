@@ -92,7 +92,7 @@
           { "is": ["level", "rises"], "says": "Where you now are is level, a mark on the place you landed; a heading, which begins a part, leaps up.", "from": ["as-built"],
             "kinds": ["landed-on-heading", "landed-on-favorite", "landed-on-selected", "taken"] },
           { "is": ["rises"], "says": "What you gained, or what comes back to you, rises: a bookmark added, rows selected, an answer charged, a command recalled.", "from": ["direction", "as-built"],
-            "kinds": ["favorite-added", "row-selected", "answer-charged", "recalled"] },
+            "kinds": ["favorite-added", "row-selected", "answer-charged", "recalled", "succeeded"] },
           { "is": ["falls"], "says": "What goes away from you falls: a message or an answer sent, a bookmark taken out, rows deselected, a charge lost.", "from": ["direction"],
             "kinds": ["sent", "charged-answer-sent", "favorite-removed", "row-deselected", "charge-lost"] },
           { "is": ["falls"], "says": "When nothing came of the key, it falls: nothing there, no command, a refusal, a failure. A refusal is its sound and then the words that say why.", "from": ["refusal", "as-built"],
@@ -283,6 +283,15 @@
           "sounds": [],
           "words": "A few words: 'Saved', 'Copied', 'Undone: rename', 'Refreshed: Processes', 'Pasted, 3 lines'.",
           "apps": "Every window."
+        },
+        {
+          "id": "succeeded",
+          "when": "The work of your own command succeeded where no window of axKit shows it: the program you are in shows the result and axKit says nothing in words.",
+          "starts": ["hotkey", "script"],
+          "sounds": ["Success"],
+          "words": "None: the program you are in shows the text.",
+          "apps": "axTemplate (Replace at once, once the template was put in).",
+          "note": "The maintainer's decision of 2026-12-21: 'when a template is successfully replaced there should be a sound of success'. The sound, swoop and bell, chosen by his ear the same day from five candidates. Enter in the launcher (Put in) plays nothing: he did not ask for it. The sound of success for later uses."
         },
         {
           "id": "sent",
@@ -1043,7 +1052,11 @@
             { "apps": ["axTerminal"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, done, question" },
             { "apps": ["axChatLocal"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, replying, done" }
           ],
-          "elsewhere": "In axMedia and axTask it has no switch." }
+          "elsewhere": "In axMedia and axTask it has no switch." },
+        { "id": "Success", "heard": "A short swoop down from 1200 to 600 Hz in 80 ms, then a small high bell, G6, ringing out for 150 ms.", "chosen": "By ear, 2026-12-21, from five candidates played with their names: 'swoop and bell'.", "switch": "None: it always plays.",
+          "plain": "A quick swoop down, then a small bell.",
+          "shape": { "voice": "swoop and bell", "direction": "rises", "ms": 230, "register": "high" },
+          "switches": [] }
       ]
     },
     {
