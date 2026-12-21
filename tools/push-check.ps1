@@ -47,10 +47,15 @@ if (-not $pushCheckTimed) {
     $pushStarted = Get-Date
     & $MyInvocation.MyCommand.Path
     $pushCode = $LASTEXITCODE
-    . (Join-Path $root 'tools\siblings.ps1')
-    . (Join-Path $root 'tools\work-folders.ps1')
-    . (Join-Path $root 'tools\time-log.ps1')
-    Write-TimeLine 'push' 'push check' $pushStarted ($pushCode -eq 0)
+    # Only where the helpers are, and nothing here may change the check's answer: any error is passed over.
+    try {
+        if (Test-Path -LiteralPath (Join-Path $root 'tools\time-log.ps1')) {
+            . (Join-Path $root 'tools\siblings.ps1')
+            . (Join-Path $root 'tools\work-folders.ps1')
+            . (Join-Path $root 'tools\time-log.ps1')
+            Write-TimeLine 'push' 'push check' $pushStarted ($pushCode -eq 0)
+        }
+    } catch { }
     exit $pushCode
 }
 

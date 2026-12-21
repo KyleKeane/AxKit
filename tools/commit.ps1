@@ -89,10 +89,16 @@ if (-not $commitStepTimed) {
     $commitStarted = Get-Date
     & $PSCommandPath @PSBoundParameters
     $commitCode = $LASTEXITCODE
-    . (Join-Path $root 'tools\siblings.ps1')
-    . (Join-Path $root 'tools\work-folders.ps1')
-    . (Join-Path $root 'tools\time-log.ps1')
-    Write-TimeLine 'commit' 'commit step' $commitStarted ($commitCode -eq 0)
+    # Only where the helpers are (a copy of this script alone, as its tests make one, has none), and nothing here
+    # may change the step's answer: any error is passed over.
+    try {
+        if (Test-Path -LiteralPath (Join-Path $root 'tools\time-log.ps1')) {
+            . (Join-Path $root 'tools\siblings.ps1')
+            . (Join-Path $root 'tools\work-folders.ps1')
+            . (Join-Path $root 'tools\time-log.ps1')
+            Write-TimeLine 'commit' 'commit step' $commitStarted ($commitCode -eq 0)
+        }
+    } catch { }
     exit $commitCode
 }
 
