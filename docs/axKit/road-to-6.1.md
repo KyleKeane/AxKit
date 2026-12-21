@@ -6,6 +6,10 @@ the day 6.0.0 is released. Each piece of work has its item on the priorities lis
 holds the order, the scope of each piece in a few lines, and what is the maintainer's to decide. A figure marked
 "read" was read from the code and not yet measured.
 
+Since 2026-12-21 this page is phase 1 of the five phases of `plan.md` ("The phases of 6, the Phoenix"), which is
+where the order of all the work of 6 is stated. No release 6.1 is made at this page's end: a release is made at
+the maintainer's word alone.
+
 ## 1. The frame (the maintainer, 2026-12-15)
 
 - **Development speed is absolutely the first priority.** His words: "even tiny edits take hours". Nothing else of 6.1
@@ -191,10 +195,12 @@ No window changes in this stage, so no window checks are owed for it.
     row says "favorite" after its name, with an earcon. The earcon is a new kind of event, its sound chosen by his
     ear (root rule 13). One round, a pass with NVDA, his ear on the word and the sound.
 
-### Stage 4: every question a list of answers (moved to the stability release, his word of 2026-12-16)
+### Stage 4: every question a list of answers (dropped, his word of 2026-12-21)
 
-Not part of 6.1 any more: "you can move the question work to a later release". What follows is its scope, kept for
-the release it moves to.
+Dropped. On 2026-12-16 it moved to a later release ("you can move the question work to a later release"); on
+2026-12-21 he ended it: many notices hold text he reads with the arrows, and they stay standard forms ("please just
+leave them as standard forms"). What follows is the scope it had, kept so that nobody plans it again unknowing; the
+work on notices and forms that remains is layer b of phase 3 in `plan.md`.
 
 His decision of 2026-11-27, kept in 6.1 on 2026-12-15. About a hundred notices with choices become one list each:
 Enter goes forward, Escape goes back, any letter reads the question again. Four steps: the list in the notice; the
@@ -212,9 +218,9 @@ Each is asked once, through the question form, when its stage begins. The assist
    runs none; it keeps the item lines, a privacy scan of every pushed commit, the quick checks and the packages.
 2. Answered, 2026-12-16: yes. A change owes the window scripts of the apps that use what changed; all nineteen apps
    and the pass with NVDA run once, before a release.
-3. Moved with stage 4 to the stability release, and asked when that work begins. For what an AI asks to run (a
-   permission request, a plan, an AI assistant's request), No stays where the list starts, as root rule 11 says, while every other question starts on its confirming answer. Recommended: yes. His
-   answer of 2026-11-27 said "no exception"; the threat model of 2026-12-03 came after it.
+3. Answered, 2026-12-21: yes. For what an AI asks to run (a permission request, a plan, an AI assistant's
+   request), No stays where the answers start, as root rule 11 says. The rest of the question fell away with stage
+   4, which he dropped the same day: no notice is made a list of answers.
 4. Answered, 2026-12-16: no cap within a session. axTask kept twenty steps of undo, so twenty-one changes by a tool
    pushed out his older steps.
 5. Answered, 2026-12-16: yes. axClip's history stays in memory only, and a vault opened by a typed secret is a line
@@ -231,8 +237,8 @@ Each is asked once, through the question form, when its stage begins. The assist
   offered to the user; the stream's missing operations; the second interrupt with the list of messages; AI help
   offline; axSettings; Agreements; background apps on demand; permissions given ahead; the summary line of a turn;
   a vault for axClip's history, opened by a secret he types (his answer of 2026-12-16).
-- **For the stability release**: every question a list of answers (stage 4, his word of 2026-12-16); axFile's rare
-  roads of Delete; a question that Claude Code ended; the release
+- **Dropped**: every question a list of answers (stage 4, his word of 2026-12-21).
+- **For the stability release**: axFile's rare roads of Delete; a question that Claude Code ended; the release
   review's low findings; the workflow graph's old places; a real held key in the runner; the automation channel's
   key up; the rest of Stage E; the security record's second part. The window checks of several apps at once, which
   he kept in 6.1, are judged when step 5 of stage 1 is in: with fewer apps owed, running them side by side may gain
@@ -380,3 +386,17 @@ Each is asked once, through the question form, when its stage begins. The assist
   Help in every app and the list windows' small differences; trust without a window (the closed list of what a
   tool runs unasked, a sensitive app started through a file, the rules as data); axPass's doubles; and what he
   heard that is not yet explained. The menus and the closed list come before 6.3, which is built on both.
+- 2026-12-21: his words of the day. No release 6.1 is needed now, and work planned for the later releases may be
+  taken up at once where it needs no decision of his. "Every question a list of answers" is dropped: notices stay
+  standard forms whose text he reads with the arrows. The six releases of 2026-12-19 become five phases with no
+  release between them, the framework sooner, written in `plan.md` at his yes, with the taking of the selection
+  and the forms of a first start pulled into phase 2, and, by the assistant's judgement, the planted fault for
+  every check pulled there too. His hearings of the day closed two items (the word Attention gone before a form a
+  global key opened; a charged question cancelled by Enter on a menu item) and approved the sound of success for a
+  template put in. On GitHub: the settings Lows and axHelp's screenshot said by a notification. In hand: axStart
+  taking the selection, axFile's round, axProcess's Store entries, axTask's query, four failures said by a
+  notification, the name of Record raw stream and the settings' copy kept for mending. Asked what fits in sixty
+  hours, the assistant's estimate: phase 1 apart from what waits on him; the locks of phase 2 apart from the
+  inventory, which waits for his IT report; the launch sequence in every app and the count and proposal of the
+  first start's forms, ready for his sitting; and of phase 3 the audit of layer a with a first proposal for
+  axFile's menus, read-only.

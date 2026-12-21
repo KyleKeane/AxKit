@@ -20,48 +20,260 @@ and nowhere else; `tools/open-work.ps1` prints every place where open work or an
 
 ## The order of the work in hand
 
-The order of the work is `road-to-6.1.md`; `road-to-6.md` keeps the decisions of 6.0.0 that are still cited.
+The order of the work is the five phases below (the maintainer's yes of 2026-12-21: "i really like the updated
+plan"). `road-to-6.1.md` keeps the scope of each piece of phase 1 and the dated record of where the work stands;
+`road-to-6.md` keeps the decisions of 6.0.0 that are still cited.
 
-**The releases of 6, the Phoenix** (the maintainer, 2026-12-19: each major release is a mythical creature and its
-minor releases are names within that theme; "we should arise as the core axkit at the end of this"; new apps and
-localization wait for 7; and, the same day, that the releases may be more and smaller, so that nothing is crammed
-into one, the split left to the assistant). Each release has one theme, and small faults found on the way ride with
-the release in hand. The names after Ember are the assistant's proposals, each his to choose at its release; every
-step is his to change when it is reached.
+### The phases of 6, the Phoenix
 
-1. **6.1 Ember, the burn-down**: the faults of daily use and the development process, the items of the list one
-   after another. It ends when its High and Normal items are closed or moved at his word; the Low ones are worked
-   last.
-2. **6.2 Spark, the inventory and the menus**: every app's workflows and goals read and counted, the one list of
-   goals and commands built out as data, and the menus of every window gone through with him, app by app, axFile
-   first. Nothing new is built in it; what it finds wrong becomes items of the releases after. Its rules and its
-   questions are `inventory.md`.
-3. **6.3 Kindling, questions and forms**: every question a list of answers, and every form and question behaving
-   the same in every app.
-4. **6.4 Flame, axHelp local and self-contained** (`local-help.md`), on the inventory of 6.2.
-5. **6.5 Blaze, the framework finished**: the component library (below): a closed list of components, each with
-   its contract and its own tests, every app a composition of them and every workflow checked against them; the
-   words into tables, the keys in their tables, the tests pruned.
-6. **6.6 Rise**, a quiet last release: the first starts of a fresh install (its consent forms), the Store's text,
-   the documents read once, and the core axKit is said to stand.
+On 2026-12-19 the work of 6 was split into six releases. On 2026-12-21 the maintainer made them phases, with no
+release between them ("we can just call them phases"), said that the framework is "foundational work we should do
+sooner", and that the split is for priority and no fence: an item of a later phase that needs no decision of his may
+be taken up at once. The Phoenix stays the creature of 6 ("we should arise as the core axkit at the end of this",
+2026-12-19); the names of the releases within it are dropped. A release is made at his word alone, and the next
+one is expected where phase 5 ends. Every step is his to change when it is reached.
+
+**The reasoning, in four rules.** Each phase below says which of them puts it where it is.
+
+1. **Each thing is touched once.** A window, a flow or a layer that is put in order for him becomes a component
+   of the framework in the same pass: decided with him, written as a contract, proved on the bench, and the apps
+   moved onto it. Nothing is polished in one phase and rebuilt in the next. So the menus are not gone through
+   before the framework and again inside it, and the forms are no release of their own.
+2. **Locked before it is changed.** Before the code under a behaviour is moved, a window script or a test holds
+   that behaviour as he approved it, and that check has been seen to fail on a planted fault. The proof of a move
+   is then the app's own scripts, unchanged and passing. So phase 2 comes before phase 3.
+3. **What every workflow begins with is settled first.** Starting an app, taking the selection, the forms of a
+   first start: every goal of every app passes through them. They are settled and locked before the larger work,
+   so that it never has to move the first step of every script (his word of 2026-12-21: pull the taking of the
+   selection and the consent forms earlier where that helps to "get those foundational workflows and tests
+   stable").
+4. **His ear once for each thing.** A component is heard once, on the bench, and what he approves there is
+   approved in every app. A decision is asked once, in the sitting of its layer, the recommendation first. What a
+   script can hear, a script hears (the pass with NVDA); his ear is asked only for what no script can judge: how a
+   thing feels, and sound.
+
+**An item's Release field says its phase**: 6.1 is phase 1, 6.2 phase 2, 6.3 phase 3, 6.4 phase 4 and 6.5 phase
+5, so that `tools\item.ps1 plan -Release 6.3` prints phase 3 in the order of work and axTask shows one list for
+each phase. The numbers name no release. Where another page still names a release of the split of 2026-12-19: the
+inventory of 6.2 is phase 2 and its menus are layer a of phase 3; the forms of 6.3 are layer b of phase 3; 6.4 is
+phase 4; 6.5 is phase 3; 6.6 is phase 5, its consent forms in phase 2.
+
+#### Phase 1, the burn-down (in hand since 6.0.0)
+
+*What it is.* The faults of daily use and his decisions of each day, one item after another, with `road-to-6.1.md`
+as the scope of each piece.
+
+*Why first.* Phase 2 locks what exists, and a fault that is locked is a fault that is kept. So the faults he meets
+go first, and the phases after start from a build that is green.
+
+*In it, as it stood on 2026-12-21.*
+
+- axChatCloud: a permission asked again after "Yes, and do not ask again" (it waits for a recording of the
+  moment); Down in the conversation reading the same line again while output arrives; Clear the conversation as a
+  command of the window (built; it waits for one run at a clear point).
+- axFile: his round of testing of 2026-12-21 (the start in the list, the address field's keys, the bookmark's
+  words and sound); Alt+D and the address field; the key that now and then does nothing in a path field or a
+  notice, measured at the next pass with NVDA.
+- The hotkey windows: four failures behind his own program said by a Windows notification, and the sound of
+  success when a template picked in the launcher was put in.
+- axProcess: the Startup list shows the startup entries of Store apps, axKit's own among them.
+- axTask: a query over a list's items by a field's value, the command and its pure code. The tool of axKit Tools
+  for it follows the command; the question axHelp can parse is phase 4's.
+- The small ones: the name of Record raw stream, the settings' copy kept for mending, the settings Lows left, what
+  the question's two Enters left, NVDA+End saying blank, the sound design written down as a system in the sounds
+  page.
+- The development procedure, each only where the lack of it has cost twice (his word of 2026-12-20, pace over
+  machinery): a builder's work brought with its generated files settled, the log of every batch with its times, a
+  line of health for every push, the repeated mistakes each given a check, the checklist of a release enforced, the
+  practices still held by care.
+
+*From him.* The recording when a permission is asked again, the one run of Clear the conversation, and the
+hearings on the list of what is owed his ear (`tools\owed.ps1`).
+
+*It ends* when its High and Normal items are closed or wait on him alone. The Low ones are worked last and may
+ride into phase 2.
+
+#### Phase 2, lock what exists and settle what every workflow begins with
+
+*What it is.* Two halves. The first changes nothing he hears: it turns what exists into checks and data. The
+second he does hear: the start of an app and the forms of a first start are settled once, and then locked like the
+rest.
+
+*Why here.* Rules 2 and 3. Phase 3 moves code under every window, and its only honest proof is that the scripts
+written before the move still pass after it. A script that says half a sentence, a check that cannot fail, or a
+first step that is still changing would each make that proof worth less.
+
+*The locks.*
+
+1. **Every command is in the catalogue and can be run by its name**, held by tests for every app: the four findings
+   of the catalogue's reading are mended (the item "everything the user can do in a window is a command").
+2. **The scripts say whole sentences.** An expectation that holds only the start of an announcement is written
+   whole, unless what follows changes with the computer, the day or the run (a path, a date, a count). The reading
+   of 2026-12-21: in ten folders every cut one ends before such a part and is no fault; three whole texts the page
+   writer read as cut now read whole; about thirty in the other folders are read next.
+3. **Every check has been seen to fail**: a planted fault for every check, and no refusal in a window script that
+   can pass by never matching. This was last in the split of 2026-12-19 and is pulled here by rule 2: a lock nobody
+   has seen fail is no lock, and phase 3 leans on every one of them.
+4. **The checks heard with NVDA in two named classes**, workflows and refinements of the keys and the speech, each
+   script saying its class, `nvda-pass.ps1` running one class when asked, and nothing a script can hear left on
+   the list for his ear.
+5. **The host checks and the window script repairs** left after the prune of the window scripts.
+6. **The measurements phase 3 is planned from**: the shape of the code as a page (which window replaces which
+   member of its type), what a new app of each window type must write itself, and where the time of a start goes
+   for every app, cold and warm. Each is measured again after the layer that changes it.
+7. **Every item names its component**, the closed ones too, so that the work of phase 3 can be listed by component
+   and the past shows what each component has cost. The query of phase 1 comes first, since it is how the list is
+   then read.
+8. **The inventory**: every app's workflows and goals read and counted, and the tasks a person does on a computer
+   as a hierarchy of goals, each with every way to reach it, held as data. Its rules and its questions are
+   `inventory.md`. It counts every control of every window against the candidates for components (question 47a),
+   and its result is the list of decisions for phase 3. It is the last of the locks and the one that waits for
+   him: he brings the IT report before it starts, and nothing else of the phase waits on it.
+
+*The beginnings.*
+
+9. **One launch sequence for every app**: start it by name, take the selection of the program in front, put it in
+   the app's field, selected, so that typing replaces it, then the opening sound. axStart is the first (built
+   2026-12-21: what is taken is announced exactly as typed text is, and nothing found says "No matching programs"
+   for both). The sequence becomes one piece of shared code, and each app whose first field can take a selection
+   joins it, the list of those apps one question to him. Each such app gets two window scripts, started with a
+   selection and started with none, and one script with NVDA.
+10. **The global hotkey that was gone after an update from the Microsoft Store**: the cause found and the
+    registration mended here, since it is a fault of the same beginning. Its lasting answer is the one background
+    process of phase 3, layer c.
+11. **The forms of a first start.** A fresh install asks many consent forms on its first starts. In order: a
+    script on a fresh profile starts every app and writes down each form it meets, with its words and what a yes
+    allows (a count, nothing changed); a proposal to him of which forms may be asked once for the bundle, which
+    stay with their app and which with their folder; his sitting, one question for each form that would merge; the
+    build, read a second time in full, since it is trust; then a window script on a fresh profile for every app,
+    and the pass with NVDA. The assistant's limits for the proposal: no two forms merge where a yes allows
+    different things, no form starts on yes, and no agreement already given is asked again or taken as given for
+    more. It was the polish of the last release in the split of 2026-12-19 and is pulled here by rule 3: on a
+    fresh profile these forms come before everything else, and the form component of phase 3 is then written from
+    the flow as settled, its first proved use.
+
+*From him.* The IT report; the apps that take a selection; the sitting on the consent forms; one hearing of the
+launch sequence and one of a first start.
+
+*It ends* with the window scripts of every app recorded once on the code as locked, which is the baseline phase 3
+is measured against, the pass with NVDA of every app once, and the counts written down: goals, commands, scripts,
+and checks with a planted fault.
+
+#### Phase 3, the framework, one layer at a time
+
+*What it is.* The component library (below), built as five layers in turn, and with each layer the part of the
+apps he uses put in order: rule 1.
+
+*Every layer takes the same six steps.*
+
+1. **The audit**, read-only: the code of the layer and the inventory's counts, each difference between two apps of
+   one window type listed, each place where code is stacked on code that is not right and then turned back.
+2. **His sitting**: the decisions of the layer, one question each, the recommendation first.
+3. **The contract, as data**: the states, the keys in each, the kinds of events, the words, and what the component
+   never does. Written from the specifications as they are; a difference between a specification and the code is
+   an item, never a silent choice.
+4. **The bench**: the component alone on stand-in data, its window scripts, its pass with NVDA, then his ear on
+   it, once.
+5. **The apps moved**, one at a time, each app's own window scripts unchanged as the proof that nothing changed
+   for him.
+6. **The prune**: a test that repeats what the bench proves goes (`tools\rules.ps1 -Holder` says what else holds
+   the same rule).
+
+A layer is closed in the code before the next is opened; the audit of the next may run beside it, since it only
+reads.
+
+*The layers, and why in this order.*
+
+- **a. Commands, menus and keys.** First, because it is what he touches most and because its data, the catalogue,
+  is locked in phase 2. The sitting on the menus and the framework's work on menus are one job: every window's
+  menus gone through with him, axFile first as the model, and axTask's long context menu gathered into submenus
+  one level deep. With it: the one key that switches axKit Tools on and off for the window, with a level (read,
+  control, automate) and a duration he chooses, and its five confirmations, read a second time in full since it is
+  trust; the source files that still type key names by hand, until the list of `HandKeyTests` is empty; the keys
+  of the conversation window in one shared table. The component is the furniture: the menu bar, the Context menu,
+  the palette, the status bar, F1.
+- **b. Notices and forms.** Second, because every later layer asks him through them. Notices stay standard forms
+  whose text he arrows through (his decision of 2026-12-21; "every question a list of answers", planned on
+  2026-11-27, is dropped), and for what an AI asks, No stays where the answers start (root rule 11). With it: the
+  notice shown while something long runs as one component (Escape cancels, Tab reads on, any other key says so,
+  Enter never closes it); the choice list in a field's place, which is to play the edge sound and say its ends;
+  what the question's two Enters left. The components are the notice with its progress, the form of fixed steps
+  (AX-7), the field (one line, several, a path with its levels, a secret) and the choice in the field's place.
+- **c. Starting and global keys.** One small background process holds every key that works in any program and is
+  the one Startup entry; axStart, axClip, axHelp and axTemplate's launcher come up from it. The launch sequence of
+  phase 2 is its contract and that sequence's scripts, unchanged, its proof. The time of every start is measured
+  before and after. It is read a second time in full, since it runs at sign-in.
+- **d. Settings as one store.** A small API by which any setting is changed by its name, a sound among them, so
+  that axHelp and axKit Tools can do it. It begins with a design sitting with him. It comes before phase 4, whose
+  axHelp changes a setting through it, and it is read a second time in full. What must hold: every file stays
+  where it is, an older file is still read, and no setting of his is lost or changed by the move.
+- **e. The windows themselves.** The code consolidation and audit first, then the rest of the component library:
+  the list, the text to read, the Markdown view, the details pane; every app a composition; the steps of the
+  scripts typed and the workflows checked by composition; the words into tables; the tests pruned; a new
+  `adding-an-app.md`. It is the largest layer and it is last, because layers a to d first take out of the windows
+  what would otherwise be moved with them and then moved again.
+
+*From him.* One sitting for each layer, the menus first, and his ear once for each component on the bench. The
+decisions already known are kept under the component library below.
+
+*What bounds it.* This is the largest phase and the least bounded. Measured in December 2026, the lines that reuse
+saves are few: the gain is that a change is checked in minutes and that two apps of one type no longer differ, and
+each layer is judged by those two numbers, written into `process.json` and `components.json`. A layer gets one
+audit, one sitting, one build and one pass; what it finds beyond itself becomes an item of a later layer, never a
+longer layer.
+
+#### Phase 4, local AI
+
+*What it is.* axChatLocal's one page to set it up (llama.cpp installed from it, the models of one folder listed,
+Download a model and Import a model, then one button to start), and then axHelp local and self-contained
+(`local-help.md`; nothing of it is built before his word on its decisions D1 and D3 to D7).
+
+*Why here.* Everything the local axHelp stands on is finished first: the list of goals (phase 2), commands run by
+name (layer a), the form its page is made of (layer b), a setting changed by its name (layer d), and the query of
+phase 1 for the question it parses. Built earlier, it would be built on each of them as it was and then again.
+
+*What may run beside phase 3.* The two design sittings, since they only decide: axChatLocal's page, and axHelp's
+engine, which is pure code without a window.
+
+*From him.* The decisions of `local-help.md`, the sitting on the page, and his ear on both.
+
+#### Phase 5, proofs and the release
+
+*What it is.* The security record finished: every rule of axKit Tools and the flows of the data as data, tied to
+the code and the tests both ways, a violation flagged; the decisions the code holds that are not yet rules. The
+rules that layers a, c and d touch are written into the record in their own layer; this is the rest. Then the
+Store's text and every document read once.
+
+*Why last.* A proof of the whole is worth making once the whole has stopped moving.
+
+*It ends* with the close of a release as `process.json` has it, below, and, at his word, the release in which the
+core axKit is said to stand.
 
 **7** gets a creature of its own, named when it is planned; it starts with new apps, the app for axKit's own
 settings among them, and localization follows when a language is asked for.
 
-**How every release of these closes**, the same each time (`docs/axKit/process.json`, the moment of a release):
-one reading for security and privacy of everything changed since the last release; the window scripts of every
-app and the pass with NVDA; every place open work can stand swept into the list; and a reflection told to the
-maintainer in a few lines: what the release cost, what the procedure should change, the list sorted by where each
-item truly stands, and one question to him, whether anything important should be done before the next release
-begins. The next release is planned only after his answer. Each step done by hand is recorded when it is done with
-`tools\release-steps.ps1 -Done`, and `release.ps1` refuses while one owed before it is not recorded.
+**How a phase closes.** No release is made. The tests of what the phase changed have passed on GitHub; the window
+scripts of every app it changed are recorded and those apps have had their pass with NVDA; every place open work
+can stand is swept into the list (`tools\open-work.ps1`); a phase that changed settings, secrets, trust or the
+network has had one reading for security and privacy of all it changed; and the maintainer is told in a few lines
+what the phase cost, what the procedure should change and where each item truly stands, with one question: whether
+anything important should be done before the next phase. Work of the next phase that needs no decision of his does
+not wait for the answer.
 
-**The component library, the heart of 6.5** (the maintainer, 2026-12-19: "lock things into a fixed set of
-components that can each be tested for stability and usability for modular workflow verification and testing";
-"keep our full workflow library, but that will be more for user assistance and automation of accomplishing goals so
-that testing can be faster and any workflow will be known to work since the modular components are all working"; "a
-strong foundation before adding new apps"). Nothing of it is built before its release; this is the plan to be
-thorough by. Its item is on the list under the same name.
+**How a release closes**, whenever he asks for one (`docs/axKit/process.json`, the moment of a release): one
+reading for security and privacy of everything changed since the last release; the window scripts of every app and
+the pass with NVDA; every place open work can stand swept into the list; and the same reflection with its one
+question. Each step done by hand is recorded when it is done with `tools\release-steps.ps1 -Done`, and
+`release.ps1` refuses while one owed before it is not recorded.
+
+### The component library, the heart of phase 3
+
+*What he asked for* (the maintainer, 2026-12-19): "lock things into a fixed set of components that can each be
+tested for stability and usability for modular workflow verification and testing"; "keep our full workflow library,
+but that will be more for user assistance and automation of accomplishing goals so that testing can be faster and
+any workflow will be known to work since the modular components are all working"; "a strong foundation before
+adding new apps". Nothing of it is built before its layer of phase 3; this is the plan to be thorough by. Its item
+is on the list under the same name.
 
 *Where it stands (measured 2026-12-19, `tools\components.ps1 -Shape`).* Six components and the furniture
 (`framework.md` section 3, `components.json`), four window types, every app on one (`ComponentsTests`). Of about
@@ -78,8 +290,8 @@ rows can be moved and one view of Markdown are not components of their own yet.
    filtering, marks seen on a row, levels: switches of one component, never kinds of list); the text to read; the
    Markdown view (headings, lists, links and code read as what they are; one component, read-only in a help text
    and a preview, editable in the editor); the field (one line, several, a path with its levels, a secret); the
-   choice in the field's place and the question (one after 6.3); the form (fixed steps, AX-7); the notice (with
-   progress); the furniture (the menu bar, the Context menu, the palette, the status bar, the details pane, F1).
+   choice in the field's place; the form (fixed steps, AX-7); the notice (with progress; a standard form whose
+   text is read with the arrows, his decision of 2026-12-21); the furniture (the menu bar, the Context menu, the palette, the status bar, the details pane, F1).
    What an app needs and no component gives is built into a component, never beside one.
 2. **A contract for each component, as data**: its states, the keys it takes in each (from the key tables), the
    kinds of events it raises, the words it says and when (from the tables of words), and what it never does (move
@@ -98,25 +310,25 @@ rows can be moved and one view of Markdown are not components of their own yet.
    a check without a window holds each step to that component's contract: the key is one the component takes in
    that state, and what the step expects to hear is a sentence of the contract or of the app's table of words. A
    change to a component then runs its bench and that check of every workflow through it, in minutes; the windows
-   themselves are played whole once, at a release (`process.json`), and for an app whose own code changed.
+   themselves are played whole once, at the close of a phase and at a release (`process.json`), and for an app
+   whose own code changed.
 6. **The workflow library stays whole** (`workflows.md`, the graph, 818 goals today) and gains its two other uses:
-   help (the local axHelp of 6.4 finds a goal and reads its steps) and automation (a goal played for the user at
+   help (the local axHelp of phase 4 finds a goal and reads its steps) and automation (a goal played for the user at
    his word through the closed tools, with the caution of rule 11 where an AI asks for it). It remains the proof
    of a release.
 
-*The order, when the time comes.* Every step is counted before and after (`inventory.md`, rule 2).
+*The order.* Every step is counted before and after (`inventory.md`, rule 2).
 
-- In 6.2, the inventory counts every control of every window against the candidates: which component it is, what
-  the app adds to it, which paradigm is missing (question 47a). Its result is the list of decisions for him.
-- In 6.3, the question and the form are made one in every app; two components are then final.
-- In 6.5: (a) the closed list decided with him, one question per component; (b) the contracts written from the
-  specifications as they are, no behaviour changed, each difference between a specification and the code an item;
-  (c) the bench, each component's scripts, its pass with NVDA and his ear; (d) the apps moved one at a time, the
-  app's own window scripts unchanged as the proof that nothing changed for the user; (e) the steps of the scripts
-  typed and the check without a window, its time measured into `process.json`; (f) the tests pruned by
-  `tools\rules.ps1 -Holder`: an app's test that repeats what a component's bench proves goes; (g)
-  `adding-an-app.md` rewritten: a new app chooses a window type, declares its composition and writes its data, its
-  keys and its words.
+- In phase 2, the inventory counts every control of every window against the candidates: which component it is,
+  what the app adds to it, which paradigm is missing (question 47a). Its result is the list of decisions for him.
+- In phase 3, each layer takes the six steps written there, and the components become final layer by layer: the
+  furniture in layer a; the notice, the form, the field and the choice in the field's place in layer b; the
+  hotkey window's start in layer c; the list, the text to read and the Markdown view in layer e.
+- The bench is built with layer a, for its first component, and every later layer adds its own to it.
+- Layer e closes the library: the steps of the scripts typed and the check without a window, its time measured
+  into `process.json`; the last tests pruned by `tools\rules.ps1 -Holder`, an app's test that repeats what a
+  component's bench proves; and `adding-an-app.md` rewritten: a new app chooses a window type, declares its
+  composition and writes its data, its keys and its words.
 
 *What must not happen.* A second framework beside the window types (the components are the same classes, closed
 and proved); a behaviour changed inside a move; a component with so many switches that every app differs again (a
@@ -126,11 +338,13 @@ switch is plain, named in the file, and there is no threshold); a bench that gro
 whether the Markdown view takes the editor's place in axDown or stands beside it; whether the details pane and
 progress are components or parts of others; the name of each component as he wants to hear it.
 
-**The procedure held by code** (the maintainer, 2026-12-19: "tightened the enforcement through actual code rather
-than just hoping that you continue to remember the practices"). `tools\rules.ps1` names each rule and what holds
-it, and `tools\process.ps1` each step still done by hand; a practice found resting on care gets its check or its
-tool in the release in hand, and the ones found so far are the item "the practices still held by care get their
-checks". At every release the reflection names what was done by hand more than once (`inventory.md`, questions 59
+### The procedure held by code
+
+The maintainer, 2026-12-19: "tightened the enforcement through actual code rather than just hoping that you
+continue to remember the practices". `tools\rules.ps1` names each rule and what holds it, and `tools\process.ps1`
+each step still done by hand; a practice found resting on care gets its check or its tool in the phase in hand,
+and the ones found so far are the item "the practices still held by care get their checks". At the close of every
+phase the reflection names what was done by hand more than once (`inventory.md`, questions 59
 and 62).
 
 ## Still to come
