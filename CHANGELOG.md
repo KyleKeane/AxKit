@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axKit: the page of sounds (`docs/axKit/sounds.md`) gives each kind of moment its sound design, which way the pitch goes, the voices and how long at most, every sound's shape, the attention requests as one system, and the sounds that do not follow their design yet.
 - axKit: for developers, a window check can hold a key down (the step `held`), and with NVDA a failure says when a key that was sent never reached the window. A notice you open while a key is still down writes into the log how many keys it waits for, never which.
 - axKit: an answer you send at once with Shift+Enter or Ctrl+Enter, in a question that arrived by itself, now plays the same sound as the second Enter.
 - axKit: a message you send, in axChatCloud, axChatLocal and axTerminal, now plays a quick swoop downward, where it was a low note.

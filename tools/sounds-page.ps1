@@ -23,10 +23,28 @@ What it reads from the file, beside what families.ps1 reads:
                         "switches": for a kind whose sound has other switches than the sound has elsewhere, the
                         kind's own (an empty list: no switch).
 
+The sound design, read from the same file (docs\axKit\events.md EV-5.7):
+
+  soundDesign           the maintainer's rules of sound, and the closed lists of words a shape is said in: the
+                        voices, the directions and the registers.
+  sounds, each member   "shape": { "voice", "direction", "ms", "register" }, in those words; a voice of two parts is
+                        written "swoop and note". SoundShapeTests holds each shape to the samples.
+  events, each class    "design": "ear", what the class is to the ear; "voices"; "longestMs"; "directions", each
+                        { "is": [...], "says", "from": [rule ids or "as-built"], "kinds": [...], "sounds": [...]
+                        when it holds only some of the kinds' sounds, "longestMs" when longer than the class's }.
+                        Every sound of every kind of the class is under exactly one direction. One class may hold a
+                        "system" of requests (the attention requests): its rule, and each request with its kind,
+                        whether it is built, whether its sound is made of parts, and whether the word comes before it.
+
+The page gives each class its design first, then its sounds with their shapes; and at its end the sounds whose
+direction, voice or length goes against the direction they are under, and the requests that do not follow their
+system yet: the list for the maintainer's ear. Nothing on it is decided by the page.
+
 Every run, with or without -Check, holds the file to the windows: every switch is an item with those words under that
 menu in each window it names, or in every window, in the command inventory docs\axKit\window-commands.json; a key the
-inventory shows for the item is written after it. A sound without its words or its switches, a kind with two sounds
-without "heardWhen" for each, or a switch no window has, is a line to correct and no page is written.
+inventory shows for the item is written after it. A sound without its words, its switches or its shape, a kind with two
+sounds without "heardWhen" for each, a class with a sound and no design, a sound under no direction or under two, or a
+switch no window has, is a line to correct and no page is written.
 
 tools\pages.ps1 runs it, and its -Check runs -Check; EventKindTests holds the file's words complete as well.
 
@@ -113,6 +131,88 @@ foreach ($family in $file.events) {
     }
 }
 
+# --- The design: the file's words for a shape, each sound's shape, each class's design, the attention requests.
+$voiceIds = @()
+$directionIds = @()
+$registerIds = @()
+$ruleById = @{}
+if (Test-Has $file 'soundDesign') {
+    $voiceIds = @($file.soundDesign.voices | ForEach-Object { [string]$_.id })
+    $directionIds = @($file.soundDesign.directions | ForEach-Object { [string]$_.id })
+    $registerIds = @($file.soundDesign.registers | ForEach-Object { [string]$_.id })
+    foreach ($rule in @($file.soundDesign.rules)) { $ruleById[[string]$rule.id] = $rule }
+} else {
+    $problems.Add("soundDesign: the file has none: the maintainer's rules and the words of a sound's shape.")
+}
+
+foreach ($family in $file.sounds) {
+    foreach ($member in $family.members) {
+        if (-not (Test-Has $member 'shape')) { $problems.Add("sounds: '$($member.id)' has no 'shape': its voice, direction, length in ms and register."); continue }
+        $shape = $member.shape
+        foreach ($voice in @(([string]$shape.voice) -split ' and ')) {
+            if ($voice -cne 'varies' -and $voiceIds -cnotcontains $voice) { $problems.Add("sounds: '$($member.id)' has the voice '$voice', which is none of soundDesign's voices.") }
+        }
+        if ($directionIds -cnotcontains [string]$shape.direction) { $problems.Add("sounds: '$($member.id)' has no direction of soundDesign's directions.") }
+        if ($registerIds -cnotcontains [string]$shape.register) { $problems.Add("sounds: '$($member.id)' has no register of soundDesign's registers.") }
+        if (-not (Test-Has $shape 'ms') -or [int]$shape.ms -le 0) { $problems.Add("sounds: '$($member.id)' has no length in ms.") }
+    }
+}
+
+# Each kind's class, by the kind's id.
+$classOfKind = @{}
+foreach ($family in $file.events) { foreach ($member in $family.members) { $classOfKind[[string]$member.id] = $family } }
+
+# The direction of the design each sound of each kind is under, by "class|kind|sound".
+$wayOf = @{}
+foreach ($family in $file.events) {
+    $kindIds = @($family.members | ForEach-Object { [string]$_.id })
+    $withSound = @($family.members | Where-Object { @($_.sounds | Where-Object { $_ }).Count -gt 0 })
+    if ($withSound.Count -eq 0) { continue }
+    if (-not (Test-Has $family 'design')) { $problems.Add("events: the class '$($family.id)' has kinds with a sound and no 'design'."); continue }
+    $design = $family.design
+    if (-not ([string]$design.ear).Trim()) { $problems.Add("events: the design of '$($family.id)' has no 'ear', what the class is to the ear.") }
+    if ([int]$design.longestMs -le 0) { $problems.Add("events: the design of '$($family.id)' has no 'longestMs'.") }
+    foreach ($voice in @($design.voices)) {
+        if ($voiceIds -cnotcontains [string]$voice) { $problems.Add("events: the design of '$($family.id)' has the voice '$voice', which is none of soundDesign's voices.") }
+    }
+    $ways = @($design.directions | Where-Object { $_ })
+    foreach ($way in $ways) {
+        $named = @($way.kinds | Where-Object { $_ })
+        if ($named.Count -eq 0) { $problems.Add("events: a direction of the design of '$($family.id)' names no kind.") }
+        foreach ($kind in $named) {
+            if ($kindIds -cnotcontains [string]$kind) { $problems.Add("events: a direction of the design of '$($family.id)' names '$kind', which is no kind of the class.") }
+        }
+        foreach ($is in @($way.is)) {
+            if ([string]$is -cne 'any' -and $directionIds -cnotcontains [string]$is) { $problems.Add("events: a direction of the design of '$($family.id)' is '$is', which is no direction of soundDesign.") }
+        }
+        foreach ($from in @($way.from)) {
+            if ([string]$from -cne 'as-built' -and -not $ruleById.ContainsKey([string]$from)) { $problems.Add("events: a direction of the design of '$($family.id)' comes from '$from', which is no rule of soundDesign.") }
+        }
+        if (-not ([string]$way.says).Trim()) { $problems.Add("events: a direction of the design of '$($family.id)' says nothing.") }
+    }
+    foreach ($member in $withSound) {
+        foreach ($sound in @($member.sounds | Where-Object { $_ })) {
+            $under = @($ways | Where-Object { (@($_.kinds) -ccontains [string]$member.id) -and (-not (Test-Has $_ 'sounds') -or (@($_.sounds) -ccontains [string]$sound)) })
+            if ($under.Count -ne 1) { $problems.Add("events: the sound $sound of '$($member.id)' is under $($under.Count) directions of the design of '$($family.id)', where it must be under one."); continue }
+            $wayOf["$($family.id)|$($member.id)|$sound"] = $under[0]
+        }
+    }
+    if (Test-Has $design 'system') {
+        $requested = @{}
+        foreach ($request in @($design.system.requests)) {
+            if ($request.built -and -not [string]$request.kind) { $problems.Add("events: the request '$($request.name)' is built and names no kind.") }
+            if ([string]$request.kind) {
+                $requested[[string]$request.kind] = $true
+                if (-not $classOfKind.ContainsKey([string]$request.kind)) { $problems.Add("events: the request '$($request.name)' names the kind '$($request.kind)', which is no kind of the file.") }
+            }
+            if (@('always', 'some windows', 'never', 'decided') -cnotcontains [string]$request.attention) { $problems.Add("events: the request '$($request.name)' has no 'attention' of always, some windows, never or decided.") }
+        }
+        foreach ($member in $withSound) {
+            if (-not $requested.ContainsKey([string]$member.id)) { $problems.Add("events: the class '$($family.id)' is a system of requests, and its kind '$($member.id)' has a sound and is none of its requests.") }
+        }
+    }
+}
+
 if ($problems.Count -gt 0) {
     foreach ($problem in $problems) { Write-Host $problem }
     Write-Host "docs/axKit/families.json does not hold for the sounds page: $($problems.Count) line(s) above to correct."
@@ -167,27 +267,110 @@ function Get-When([string]$when) {
     return ([regex]::Replace($when, '\s*\(SPEC [^)]*\)', '')).Trim()
 }
 
+# The first sentence of a kind's "when", up to its first colon: the short form of the list at the end.
+function Get-ShortWhen([string]$when) {
+    $text = Get-When $when
+    $cut = $text.Length
+    foreach ($mark in @(': ', '. ')) {
+        $at = $text.IndexOf($mark)
+        if ($at -gt 0 -and $at -lt $cut) { $cut = $at }
+    }
+    return $text.Substring(0, $cut).TrimEnd('.')
+}
+
+# A direction as the page says it.
+function Get-DirectionWord([string]$direction) {
+    switch -CaseSensitive ($direction) {
+        'rises' { return 'rising' }
+        'falls' { return 'falling' }
+        'none' { return 'no one pitch' }
+        'any' { return 'any way' }
+        default { return $direction }
+    }
+}
+
+# A sound's shape in words: voice, direction, length, register.
+function Get-ShapeText([object]$shape) {
+    if ([string]$shape.voice -ceq 'varies') { return "Shape: its voice, its direction and its register vary by app; at most $($shape.ms) milliseconds." }
+    $register = ''
+    if (@('none', 'varies') -cnotcontains [string]$shape.register) { $register = ", $($shape.register)" }
+    return "Shape: $($shape.voice), $(Get-DirectionWord $shape.direction), $($shape.ms) milliseconds$register."
+}
+
+# Where a direction of a design comes from, in words.
+function Get-FromText([object]$from) {
+    $words = @($from | ForEach-Object { if ([string]$_ -ceq 'as-built') { 'as built' } else { $ruleById[[string]$_].short } })
+    return Join-Words $words
+}
+
 $lineCount = 0
 $kindCount = 0
 $p = New-Object System.Collections.Generic.List[string]
 $p.Add('# The sounds of axKit')
 $p.Add('')
-$p.Add('A sound of axKit tells you that a moment of one kind has come. This page names every sound in words, grouped by the kind of moment. Each line says what you hear, when you hear it, and the switch that turns it off, with its place in the menus.')
+$p.Add('A sound of axKit tells you that a moment of one kind has come. This page names every sound in words, grouped by the kind of moment. Each line says what you hear, its shape, when you hear it, and the switch that turns it off, with its place in the menus.')
 $p.Add('')
 $p.Add('A moment that has no sound is not on this page. Some sounds are heard in one or two apps only, and their switch names those apps.')
 $p.Add('')
 $p.Add('Most of these sounds can be replaced by a sound file of your own: Options, Open the sounds folder, in any window. The folder holds a list of the names a file can have.')
+$p.Add('')
+$p.Add('## How the sounds are designed')
+$p.Add('')
+$p.Add($file.soundDesign.learn)
+$p.Add('')
+$p.Add('The rules the maintainer gave:')
+$p.Add('')
+foreach ($rule in @($file.soundDesign.rules)) { $p.Add("- $($rule.rule) $($rule.given)") }
+$p.Add('')
+$p.Add('A shape is said in these words. The voices:')
+$p.Add('')
+foreach ($entry in @($file.soundDesign.voices)) { $p.Add("- $($entry.id): $($entry.what).") }
+$p.Add('')
+$p.Add('The direction, from the first pitch to the last:')
+$p.Add('')
+foreach ($entry in @($file.soundDesign.directions)) { $p.Add("- $(Get-DirectionWord $entry.id): $($entry.what).") }
+$p.Add('')
+$p.Add('The register, by the main pitch, each pitch counted for as long as it sounds:')
+$p.Add('')
+foreach ($entry in @($file.soundDesign.registers)) { $p.Add("- $($entry.id): $($entry.what).") }
 foreach ($family in $file.events) {
     $members = @($family.members | Where-Object { @($_.sounds | Where-Object { $_ }).Count -gt 0 })
     if ($members.Count -eq 0) { continue }
+    $design = $family.design
     $p.Add('')
     $p.Add("## $($family.title)")
+    $p.Add('')
+    $p.Add($design.ear)
+    $p.Add('')
+    $p.Add('Its design:')
+    $p.Add('')
+    foreach ($way in @($design.directions)) {
+        $line = "- $($way.says) Direction: $((@($way.is) | ForEach-Object { Get-DirectionWord $_ }) -join ' or ')."
+        if (Test-Has $way 'longestMs') { $line += " Up to $($way.longestMs) milliseconds." }
+        $line += " From: $(Get-FromText $way.from)."
+        $p.Add($line)
+    }
+    $p.Add("- Voices: $(Join-Words @($design.voices)).")
+    $p.Add("- At most $($design.longestMs) milliseconds, unless a line above says more.")
+    if (Test-Has $design 'system') {
+        $system = $design.system
+        $p.Add('')
+        $p.Add("### $($system.name)")
+        $p.Add('')
+        $p.Add($system.rule)
+        $p.Add('')
+        $p.Add("$($system.classPart) $($system.door)")
+        $p.Add('')
+        foreach ($request in @($system.requests)) { $p.Add("- $($request.name): $($request.what) Today: $($request.today)") }
+    }
+    $p.Add('')
+    $p.Add('### Its sounds')
     $p.Add('')
     foreach ($member in $members) {
         $kindCount++
         foreach ($name in @($member.sounds | Where-Object { $_ })) {
             $sound = $soundById[$name]
-            $line = "- $($sound.plain) When: $(Get-When $member.when)"
+            $line = "- $($sound.plain) $(Get-ShapeText $sound.shape) When: $(Get-When $member.when)"
             if ((Test-Has $member 'heardWhen') -and (Test-Has $member.heardWhen $name)) { $line += ' ' + $member.heardWhen.$name }
             $line += ' ' + (Get-SwitchText $sound $member)
             $p.Add($line)
@@ -195,8 +378,68 @@ foreach ($family in $file.events) {
         }
     }
 }
+
+# --- The sounds that do not follow their class: direction, voice or length against the direction they are under.
+$offCount = 0
+$p.Add('')
+$p.Add('## Sounds that do not follow their class')
+$p.Add('')
+$p.Add('Each of these goes against the design of its class, in its direction, its voice or its length. Each stays as it was chosen until the maintainer has heard it again: this list is for that hearing.')
+$p.Add('')
+$systemOf = $null
+foreach ($family in $file.events) {
+    if (-not (Test-Has $family 'design')) { continue }
+    $design = $family.design
+    if (Test-Has $design 'system') { $systemOf = $family }
+    foreach ($member in $family.members) {
+        foreach ($name in @($member.sounds | Where-Object { $_ })) {
+            $way = $wayOf["$($family.id)|$($member.id)|$name"]
+            $sound = $soundById[$name]
+            $shape = $sound.shape
+            $reasons = New-Object System.Collections.Generic.List[string]
+            if ((@($way.is) -cnotcontains 'any') -and (@($way.is) -cnotcontains [string]$shape.direction)) {
+                $reasons.Add("It is $(Get-DirectionWord $shape.direction), where its class says: $($way.says)")
+            }
+            $strange = @(([string]$shape.voice) -split ' and ' | Where-Object { $_ -cne 'varies' -and @($design.voices) -cnotcontains $_ })
+            if ($strange.Count -gt 0) { $reasons.Add("Its voice is $($shape.voice), and the voices of its class are $(Join-Words @($design.voices)).") }
+            $limit = [int]$design.longestMs
+            if (Test-Has $way 'longestMs') { $limit = [int]$way.longestMs }
+            if ([int]$shape.ms -gt $limit) { $reasons.Add("It lasts $($shape.ms) milliseconds, longer than the $limit of its class.") }
+            if ($reasons.Count -eq 0) { continue }
+            $offCount++
+            $p.Add("- $(Get-ShortWhen $member.when), in $($family.title): $($sound.plain) $($reasons -join ' ')")
+        }
+    }
+}
+if ($offCount -eq 0) { $p.Add('None today.') }
+
+# --- The attention requests that do not follow their system yet.
+if ($systemOf) {
+    $system = $systemOf.design.system
+    $p.Add('')
+    $p.Add("### $($system.name) that do not follow the system yet")
+    $p.Add('')
+    $p.Add("Each request below is not yet what the rule of $($system.name.ToLowerInvariant()) says: one composed sound, the word before its name, and its own kind at the door.")
+    $p.Add('')
+    foreach ($request in @($system.requests)) {
+        $reasons = New-Object System.Collections.Generic.List[string]
+        if (-not $request.built) {
+            $reasons.Add('Not built yet.')
+        } else {
+            $kindClass = $classOfKind[[string]$request.kind]
+            if ([string]$kindClass.id -cne [string]$systemOf.id) { $reasons.Add("Its kind is in another class, $($kindClass.title).") }
+            $kindSounds = @(@($kindClass.members | Where-Object { [string]$_.id -ceq [string]$request.kind })[0].sounds | Where-Object { $_ })
+            if ($kindSounds.Count -eq 0) { $reasons.Add('It has no sound.') }
+            elseif (-not $request.composed) { $reasons.Add('Its sound is one of its own, not the part of the requests and then its own part.') }
+            if ([string]$request.attention -ceq 'some windows') { $reasons.Add('The word Attention comes before it in some windows only.') }
+            if ([string]$request.attention -ceq 'never') { $reasons.Add('The word Attention does not come before it.') }
+        }
+        if ($reasons.Count -eq 0) { continue }
+        $p.Add("- $($request.name): $($reasons -join ' ')")
+    }
+}
 $text = ($p -join "`r`n") + "`r`n"
-$summary = "$lineCount lines for $kindCount kinds of event with a sound."
+$summary = "$lineCount lines for $kindCount kinds of event with a sound; $offCount do not follow their class."
 
 if ($Check) {
     $current = if (Test-Path $documentPath) { [IO.File]::ReadAllText($documentPath) } else { '' }

@@ -116,6 +116,150 @@ public sealed class EventKindTests
     }
 
     /// <summary>
+    /// The sound design (docs/axKit/sounds.md, EV-5.7): every class of events with a sound has its design, and each
+    /// sound of each of its kinds is under exactly one of the design's directions; a direction names kinds of its class,
+    /// words of the file's lists and where it comes from; every sound has its shape in the words of the file's lists.
+    /// The attention requests (the class that holds a "system") name every kind of their class that has a sound, and
+    /// each request says whether its sound is made of parts as the table makes it. A kind added with a sound and no
+    /// place in its class's design fails here.
+    /// </summary>
+    [Fact]
+    public void Every_kind_with_a_sound_has_its_place_in_its_class_design_and_every_sound_its_shape()
+    {
+        using var document = Families();
+        var root = document.RootElement;
+        var design = root.GetProperty("soundDesign");
+        HashSet<string> Ids(string list) => design.GetProperty(list).EnumerateArray().Select(entry => entry.GetProperty("id").GetString()!).ToHashSet(StringComparer.Ordinal);
+        var voices = Ids("voices");
+        var directions = Ids("directions");
+        var registers = Ids("registers");
+        var rules = Ids("rules");
+        var wrong = new List<string>();
+
+        foreach (var member in root.GetProperty("sounds").EnumerateArray().SelectMany(family => family.GetProperty("members").EnumerateArray()))
+        {
+            var id = member.GetProperty("id").GetString();
+            if (!member.TryGetProperty("shape", out var shape))
+            {
+                wrong.Add($"The sound '{id}' has no \"shape\": its voice, direction, length in ms and register.");
+                continue;
+            }
+
+            var voice = shape.TryGetProperty("voice", out var v) ? v.GetString() ?? string.Empty : string.Empty;
+            if (voice != "varies" && !voice.Split(" and ").All(voices.Contains))
+            {
+                wrong.Add($"The sound '{id}' has the voice '{voice}', which is not of soundDesign's voices.");
+            }
+
+            if (!shape.TryGetProperty("direction", out var d) || !directions.Contains(d.GetString() ?? string.Empty))
+            {
+                wrong.Add($"The sound '{id}' has no direction of soundDesign's directions.");
+            }
+
+            if (!shape.TryGetProperty("register", out var r) || !registers.Contains(r.GetString() ?? string.Empty))
+            {
+                wrong.Add($"The sound '{id}' has no register of soundDesign's registers.");
+            }
+
+            if (!shape.TryGetProperty("ms", out var ms) || ms.ValueKind != JsonValueKind.Number || ms.GetInt32() <= 0)
+            {
+                wrong.Add($"The sound '{id}' has no length in ms.");
+            }
+        }
+
+        foreach (var family in root.GetProperty("events").EnumerateArray())
+        {
+            var classId = family.GetProperty("id").GetString();
+            var kinds = family.GetProperty("members").EnumerateArray()
+                .ToDictionary(member => member.GetProperty("id").GetString()!, member => member.GetProperty("sounds").EnumerateArray().Select(sound => sound.GetString()!).ToList(), StringComparer.Ordinal);
+            if (kinds.Values.All(sounds => sounds.Count == 0))
+            {
+                continue;
+            }
+
+            if (!family.TryGetProperty("design", out var classDesign))
+            {
+                wrong.Add($"The class '{classId}' has kinds with a sound and no \"design\".");
+                continue;
+            }
+
+            if (string.IsNullOrWhiteSpace(classDesign.GetProperty("ear").GetString()) || classDesign.GetProperty("longestMs").GetInt32() <= 0
+                || !classDesign.GetProperty("voices").EnumerateArray().All(entry => voices.Contains(entry.GetString()!)))
+            {
+                wrong.Add($"The class '{classId}': its design needs its words for the ear, its longest length and voices of soundDesign's list.");
+            }
+
+            var ways = classDesign.GetProperty("directions").EnumerateArray().ToList();
+            foreach (var way in ways)
+            {
+                var named = way.GetProperty("kinds").EnumerateArray().Select(kind => kind.GetString()!).ToList();
+                if (named.Count == 0 || !named.All(kinds.ContainsKey)
+                    || !way.GetProperty("is").EnumerateArray().All(entry => entry.GetString() == "any" || directions.Contains(entry.GetString()!))
+                    || !way.GetProperty("from").EnumerateArray().All(entry => entry.GetString() == "as-built" || rules.Contains(entry.GetString()!))
+                    || string.IsNullOrWhiteSpace(way.GetProperty("says").GetString()))
+                {
+                    wrong.Add($"The class '{classId}': a direction of its design names a kind of another class or none, or words that are not soundDesign's, or says nothing.");
+                }
+            }
+
+            foreach (var (kind, sounds) in kinds)
+            {
+                foreach (var sound in sounds)
+                {
+                    var under = ways.Count(way => way.GetProperty("kinds").EnumerateArray().Any(entry => entry.GetString() == kind)
+                        && (!way.TryGetProperty("sounds", out var only) || only.EnumerateArray().Any(entry => entry.GetString() == sound)));
+                    if (under != 1)
+                    {
+                        wrong.Add($"The class '{classId}': the sound {sound} of '{kind}' is under {under} directions of the class's design, where it must be under one.");
+                    }
+                }
+            }
+
+            if (classDesign.TryGetProperty("system", out var system))
+            {
+                var requested = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var request in system.GetProperty("requests").EnumerateArray())
+                {
+                    var name = request.GetProperty("name").GetString();
+                    var kind = request.GetProperty("kind").GetString()!;
+                    var built = request.GetProperty("built").GetBoolean();
+                    if (built != (kind.Length > 0))
+                    {
+                        wrong.Add($"The request '{name}': a request that is built names its kind, and one that is not names none.");
+                        continue;
+                    }
+
+                    if (kind.Length == 0)
+                    {
+                        continue;
+                    }
+
+                    requested.Add(kind);
+                    var value = EventPresenter.Of(kind);
+                    if (value is null)
+                    {
+                        wrong.Add($"The request '{name}' names the kind '{kind}', which is no kind of the file.");
+                    }
+                    else if (request.GetProperty("composed").GetBoolean() != EventPresenter.IsComposed(value.Value))
+                    {
+                        wrong.Add($"The request '{name}': its \"composed\" is not what EventPresenter.IsComposed says of '{kind}'.");
+                    }
+                }
+
+                foreach (var (kind, sounds) in kinds)
+                {
+                    if (sounds.Count > 0 && !requested.Contains(kind))
+                    {
+                        wrong.Add($"The class '{classId}' is a system of requests, and its kind '{kind}' has a sound and is none of the system's requests.");
+                    }
+                }
+            }
+        }
+
+        Assert.True(wrong.Count == 0, "docs/axKit/families.json, the sound design:\n" + string.Join("\n", wrong));
+    }
+
+    /// <summary>
     /// EV-3.3: the kinds that still sound two ways, exactly these, each with its two sounds in the file's order. One
     /// leaves this list when the maintainer has decided it by ear (one sound, or two kinds), and none joins it. A
     /// window opening is not one of them: its sounds are the parts of its one sound, which the window's type chooses

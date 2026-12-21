@@ -78,7 +78,8 @@ It is not a framework. An event is a record, the door is a method call on the UI
   the compiler and a test fail on a call anywhere else (section 10).
 - EV-5.2 **The door gives the kind its sound and its words by one table**, the presenter: the sound or none; whether
   the words interrupt; the switch that turns the sound off (chimes, ticks, the sound on headings, background work).
-  A sound is added or changed in that table alone, and only when the maintainer has chosen it by ear.
+  A sound is added or changed in that table alone, and only when the maintainer has chosen it by ear, from candidates
+  that follow its class's design (EV-5.7).
 - EV-5.3 **The words stay what they are.** The door does not rewrite a sentence: each event carries its words, and
   every announcement is said as its place writes it. The door decides the sound.
 - EV-5.4 **The rules that hold for every announcement hold at the door**: one notification on the main control,
@@ -90,6 +91,19 @@ It is not a framework. An event is a record, the door is a method call on the UI
   no kind yet (section 10).
 - EV-5.6 **What is not an event stays out**: a redraw, a list refilled with the place kept, a theme repainted. The
   kind `upkeep` names them so that their silence is a decision, and they are never raised.
+- EV-5.7 **Each class of events has its sound design, as data.** In `families.json`: `soundDesign` holds the
+  maintainer's rules of sound (what goes away falls and what comes rises; a refusal is its sound and then its
+  words; the same kind sounds the same everywhere; an opening is a sound, not words) and the closed lists of words
+  a sound's shape is said in; each class of events has its `design` (what it is to the ear, its voices, how long at
+  most, and its directions, each naming its kinds); each sound has its `shape` (voice, direction, length, register),
+  which `SoundShapeTests` works out from the samples where they are made of WaveTone's makers. The class "Something
+  asks you" holds the attention requests as one system: every request that asks by itself, one composed sound (the
+  requests' part, then the request's own), the user's word before its name, and its kind at the door.
+  `tools/sounds-page.ps1` writes `sounds.md` from it, each class's design before its sounds, and at its end the
+  sounds and the requests that do not follow their design: the list for the maintainer's ear, changed by nobody
+  else. A new kind gets its sound so: its place in its class's design first (`EventKindTests` fails on a sound under
+  no direction), then candidates that follow the design, played with their names through `tools\sound-try.ps1`, then
+  the one his ear picks, built number for number with its shape.
 
 ## 6. Holding the boundary
 

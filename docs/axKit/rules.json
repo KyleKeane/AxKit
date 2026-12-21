@@ -46,7 +46,7 @@
       "rule": "Everything that reaches the user is a kind of event of one closed list, raised at one door; a kind sounds the same everywhere.",
       "others": [
         { "kind": "script", "name": "tools/families.ps1", "when": "push", "what": "the page of the kinds is current" },
-        { "kind": "script", "name": "tools/sounds-page.ps1", "when": "push", "what": "the page of the sounds is current" }
+        { "kind": "script", "name": "tools/sounds-page.ps1", "when": "push", "what": "the page of the sounds is current, every class with a sound has its design and every sound its shape" }
       ]
     },
     {
