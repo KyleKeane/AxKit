@@ -8,7 +8,9 @@ namespace AxKit.Tests;
 /// A builder's work brought to the checkout (<c>tools/bring.ps1</c>), run by Windows PowerShell in a repository of
 /// the test's own with a stand-in for the guard's table and a worktree made by <c>git worktree add</c>: what the
 /// worktree changed arrives staged and not committed, a file the table keeps stays out and is named with its row,
-/// a commit that holds one is brought not at all, and <c>-Look</c> changes nothing.
+/// a commit that holds one is brought not at all, and <c>-Look</c> changes nothing. A conflict in a page is settled by
+/// a stand-in for <c>tools/pages.ps1</c> writing it again, a conflict in a list both sides added to is settled with the
+/// entries of both, and any other conflict stops the bring with the file named and left as git left it.
 /// </summary>
 [Trait("Speed", "Slow")]
 [Trait("Holds", "git")]
@@ -38,8 +40,33 @@ public sealed class BringScriptTests
         return result;
     }
 
-    /// <summary>A repository whose first commit holds a.txt, d.txt, the script, its helper and the table; clean.</summary>
-    private static TempFolder Repository()
+    /// <summary>
+    /// A stand-in for <c>tools/pages.ps1</c>: it writes two pages from src.txt, gen.md (its words on one line) and
+    /// count.md (its number of lines), and nothing else.
+    /// </summary>
+    private const string PagesStandIn = """
+        $root = Split-Path -Parent $PSScriptRoot
+        $lines = @(Get-Content -LiteralPath (Join-Path $root 'src.txt'))
+        [IO.File]::WriteAllText((Join-Path $root 'gen.md'), 'Words: ' + ($lines -join ' ') + "`n")
+        [IO.File]::WriteAllText((Join-Path $root 'count.md'), 'Lines: ' + $lines.Count + "`n")
+        exit 0
+        """;
+
+    private const string Source = "one\ntwo\nthree\nfour\nfive\n";
+
+    /// <summary>The list of what is owed, as the repository's is shaped, with the entries given.</summary>
+    private static string Owed(params string[] entries) =>
+        "{\n  \"about\": \"What is owed.\",\n  \"owed\": [\n" + string.Join(",\n", entries.Select(entry => "    \"" + entry + "\"")) + "\n  ]\n}\n";
+
+    /// <summary>The changelog, as the repository's is shaped, with the lines of its Unreleased section given.</summary>
+    private static string Changelog(params string[] lines) =>
+        "# Changelog\n\n## Unreleased\n\n" + string.Join("", lines.Select(line => line + "\n")) + "\n## 1.0.0\n\n- axKit: the first.\n";
+
+    /// <summary>
+    /// A repository whose first commit holds a.txt, d.txt, the script, its helpers, the table and the files given;
+    /// clean.
+    /// </summary>
+    private static TempFolder Repository(params (string Name, string Text)[] files)
     {
         var repository = new TempFolder("bring-script");
         Assert.Equal(0, Git(repository.Path, "init", "-q").ExitCode);
@@ -52,10 +79,35 @@ public sealed class BringScriptTests
         repository.File("tools/bring.ps1", File.ReadAllText(Path.Combine(tools, "bring.ps1")));
         repository.File("tools/ordinal.ps1", File.ReadAllText(Path.Combine(tools, "ordinal.ps1")));
         repository.File("tools/hooks/claude-guard.json", GuardStandIn);
+        foreach (var (name, text) in files)
+        {
+            repository.File(name, text);
+        }
+
         Assert.Equal(0, Git(repository.Path, "add", "-A").ExitCode);
         Assert.Equal(0, Git(repository.Path, "commit", "-q", "-m", "The first commit").ExitCode);
         return repository;
     }
+
+    /// <summary>The files written in a folder and committed there.</summary>
+    private static void Commit(string folder, string message, params (string Name, string Text)[] files)
+    {
+        foreach (var (name, text) in files)
+        {
+            Write(folder, name, text);
+        }
+
+        Assert.Equal(0, Git(folder, "add", "-A").ExitCode);
+        Assert.Equal(0, Git(folder, "commit", "-q", "-m", message).ExitCode);
+    }
+
+    /// <summary>Whether git holds a note of a pick in progress in the repository: CHERRY_PICK_HEAD or its sequencer.</summary>
+    private static bool PickNoted(TempFolder repository) =>
+        Git(repository.Path, "rev-parse", "-q", "--verify", "CHERRY_PICK_HEAD").ExitCode == 0
+        || Directory.Exists(Path.Combine(repository.Path, ".git", "sequencer"));
+
+    private static string Text(string folder, string name) =>
+        File.ReadAllText(Path.Combine(folder, name.Replace('/', Path.DirectorySeparatorChar))).ReplaceLineEndings("\n");
 
     /// <summary>A worktree of the repository on a branch of its own, in a folder made for it; the folder is the first part.</summary>
     private static (TempFolder Folder, string Path) Worktree(TempFolder repository, string branch = "builder")
@@ -270,5 +322,107 @@ public sealed class BringScriptTests
         Assert.True(result.ExitCode == 0, result.Output + result.Error);
         Assert.Contains("Nothing would be brought from builder.", result.Output);
         Assert.Contains("Left out, the maintainer's (T1): .GITHUB/only/q.yml", result.Output);
+    }
+
+    [Fact]
+    public void A_conflict_in_a_page_is_written_again_by_the_pages_script_the_later_commits_follow_and_no_note_of_a_pick_is_left()
+    {
+        using var repository = Repository(("src.txt", Source), ("gen.md", "Words: one two three four five\n"), ("count.md", "Lines: 5\n"), ("tools/pages.ps1", PagesStandIn));
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Commit(repository.Path, "Here", ("src.txt", Source.Replace("one", "ONE", StringComparison.Ordinal)), ("gen.md", "Words: ONE two three four five\n"));
+        // The builder's first commit changes the page too, and leaves the second page as it was: written by hand, stale.
+        Commit(worktree, "There", ("src.txt", Source + "six\n"), ("gen.md", "Words: one two three four five six\n"));
+        Write(worktree, "n.txt", "new\n");
+
+        var result = Bring(repository, worktree);
+
+        Assert.True(result.ExitCode == 0, result.Output + result.Error);
+        Assert.Contains("Settled: gen.md, written again by tools\\pages.ps1 from what both sides give.", result.Output);
+        Assert.Contains("Written again by tools\\pages.ps1 as well: count.md.", result.Output);
+        Assert.Contains("Brought from builder: 4 path(s), staged and not committed here.", result.Output);
+        Assert.Equal("M  count.md\nM  gen.md\nA  n.txt\nM  src.txt\n", Status(repository.Path));
+        Assert.Equal("Words: ONE two three four five six\n", Text(repository.Path, "gen.md"));
+        Assert.Equal("Lines: 6\n", Text(repository.Path, "count.md"));
+        Assert.False(PickNoted(repository), "a note of a pick is left behind");
+    }
+
+    [Fact]
+    public void Entries_both_sides_added_are_kept_in_the_lists_own_order_and_an_entry_both_added_stays_once()
+    {
+        using var repository = Repository(("docs/axKit/owed.json", Owed("hearing: one", "hearing: two")), ("CHANGELOG.md", Changelog("- axKit: earlier.")));
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Commit(repository.Path, "Here",
+            ("docs/axKit/owed.json", Owed("hearing: one", "hearing: two", "hearing: three", "live: both")),
+            ("CHANGELOG.md", Changelog("- axKit: from here.", "- axKit: earlier.")));
+        Write(worktree, "docs/axKit/owed.json", Owed("hearing: one", "hearing: two", "live: both", "window: four"));
+        Write(worktree, "CHANGELOG.md", Changelog("- axKit: from the builder.", "- axKit: earlier."));
+
+        var result = Bring(repository, worktree);
+
+        Assert.True(result.ExitCode == 0, result.Output + result.Error);
+        Assert.Contains("Settled: docs/axKit/owed.json, the entries of both sides kept (2 new here, 1 new from the work brought).", result.Output);
+        Assert.Contains("Settled: CHANGELOG.md, the entries of both sides kept (1 new here, 1 new from the work brought).", result.Output);
+        Assert.Equal("M  CHANGELOG.md\nM  docs/axKit/owed.json\n", Status(repository.Path));
+        Assert.Equal(Owed("hearing: one", "hearing: two", "hearing: three", "live: both", "window: four"), Text(repository.Path, "docs/axKit/owed.json"));
+        Assert.Equal(Changelog("- axKit: from the builder.", "- axKit: from here.", "- axKit: earlier."), Text(repository.Path, "CHANGELOG.md"));
+        Assert.DoesNotContain("pages.ps1", result.Output);
+        Assert.False(PickNoted(repository), "a note of a pick is left behind");
+    }
+
+    [Fact]
+    public void An_entry_taken_out_here_that_the_work_brought_left_alone_stays_out_beside_the_entry_it_added()
+    {
+        using var repository = Repository(("docs/axKit/owed.json", Owed("hearing: one", "hearing: two")));
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Commit(repository.Path, "Here", ("docs/axKit/owed.json", Owed("hearing: one")));
+        Write(worktree, "docs/axKit/owed.json", Owed("hearing: one", "hearing: two", "window: four"));
+
+        var result = Bring(repository, worktree);
+
+        Assert.True(result.ExitCode == 0, result.Output + result.Error);
+        Assert.Contains("Settled: docs/axKit/owed.json, the entries of both sides kept (0 new here, 1 new from the work brought, 1 taken out).", result.Output);
+        Assert.Equal(Owed("hearing: one", "window: four"), Text(repository.Path, "docs/axKit/owed.json"));
+    }
+
+    [Fact]
+    public void An_entry_both_sides_changed_stops_the_bring_and_names_the_file()
+    {
+        using var repository = Repository(("docs/axKit/owed.json", Owed("hearing: one", "hearing: two")));
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Commit(repository.Path, "Here", ("docs/axKit/owed.json", Owed("hearing: one", "hearing: two, changed here")));
+        Write(worktree, "docs/axKit/owed.json", Owed("hearing: one", "hearing: two, changed there", "window: four"));
+
+        var result = Bring(repository, worktree);
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("Not settled: docs/axKit/owed.json: both sides changed or took out the same entry, differently.", result.Output);
+        Assert.Contains("git cherry-pick --abort", result.Output);
+        Assert.Equal("UU docs/axKit/owed.json\n", Status(repository.Path));
+        Assert.Contains("<<<<<<< ", Text(repository.Path, "docs/axKit/owed.json"));
+    }
+
+    [Fact]
+    public void A_conflict_in_a_file_the_pages_script_does_not_write_stops_and_leaves_every_file_as_git_left_it()
+    {
+        using var repository = Repository(("src.txt", Source), ("gen.md", "Words: one two three four five\n"), ("count.md", "Lines: 5\n"), ("tools/pages.ps1", PagesStandIn));
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Commit(repository.Path, "Here", ("src.txt", Source.Replace("one", "ONE", StringComparison.Ordinal)), ("gen.md", "Words: ONE two three four five\n"));
+        Write(worktree, "src.txt", Source.Replace("one", "Uno", StringComparison.Ordinal));
+        Write(worktree, "gen.md", "Words: Uno two three four five\n");
+
+        var result = Bring(repository, worktree);
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("Not settled: src.txt: tools\\pages.ps1 does not write it.", result.Output);
+        Assert.Contains("Not settled: gen.md: a page, but written from a file not settled;", result.Output);
+        // The page the run wrote from the file in conflict is put back: nothing of the run stays.
+        Assert.Equal("UU gen.md\nUU src.txt\n", Status(repository.Path));
+        Assert.Equal("Lines: 5\n", Text(repository.Path, "count.md"));
+        Assert.Contains("<<<<<<< ", Text(repository.Path, "gen.md"));
     }
 }

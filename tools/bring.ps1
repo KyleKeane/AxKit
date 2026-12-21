@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
   A builder's work brought from its worktree to this checkout, staged and not committed, with every file the guard
-  keeps for the maintainer or refuses to a subagent left out and named.
+  keeps for the maintainer or refuses to a subagent left out and named, and a conflict in a page or in a list both
+  sides added to settled by itself.
 
 .DESCRIPTION
   The coordinator gives work to builders, each in a worktree under .claude\worktrees\<name>. When a builder is done,
@@ -24,11 +25,33 @@
   A commit of the worktree that holds a kept file is not brought at all (exit 1, each file named with its row): the
   coordinator settles that by hand. What the worktree has not committed is committed there, without the kept files
   (the item line is -Item, or none), and then git cherry-pick -n stages every commit since the common base here,
-  uncommitted. The kept files the worktree changed stay as they are there and are named, each with its row.
-  -Look prints the same page as it would be and changes nothing, in the checkout or in the worktree.
+  uncommitted, one after the other. The kept files the worktree changed stay as they are there and are named, each
+  with its row. -Look prints the same page as it would be and changes nothing, in the checkout or in the worktree.
 
-  Exit 0 when the work is brought (or nothing was to be), 1 when a commit holds a kept file or git refused, 2 on a
-  usage error.
+  Several builders work at once, so every bring after the first met conflicts in the same files, each settled by hand
+  (2026-12-20). A conflict of two kinds is settled here, each file named in one line with how:
+  - A list every builder adds an entry to (docs\axKit\owed.json, docs\axKit\quiet-keys.json, the Unreleased section
+    of CHANGELOG.md): the three versions are compared entry by entry (an entry is a line; a JSON entry without its
+    comma). What either side put in is kept, both where both put one in at one place, in the list's own order (at
+    the end of a JSON list, the commit's after this checkout's; at the top of the changelog, the commit's first); an
+    entry one side took out or changed goes when the other side left it alone; an entry already there is not put in
+    twice; a JSON file must still read. When both sides changed or took out one entry differently, or one put an
+    entry in among entries the other changed, or both changed the lines around the list, the file is not settled.
+  - A page a script writes: which files those are is known by tools\pages.ps1 alone, so it is asked by running it.
+    It writes every page again from the sources as they now stand, the conflicts' marks left in place; a file it wrote
+    over, without a mark, is a page, staged as written, with every other page the run changed (the staged result
+    is then true, and the commit step's -Pages finds nothing to write). A file it did not write is kept by hand: then
+    nothing of the run stays, since a page written from a file still in conflict is not true (each conflicted file
+    gets its marks back, every other file the run changed is put back as staged). The run takes some minutes and is
+    made only when such a conflict comes. Files written by a run of the windows (workflow-graph.json,
+    window-commands.json) are not written by pages.ps1 and so are not settled here.
+  When every conflict of a commit is settled, git's note of the pick is let go (git cherry-pick --quit) and the next
+  commit follows; the bring ends with no note of a pick left. A conflict not settled stops the bring as before: the
+  files are named, each with why, the checkout is left as git left it (git cherry-pick --abort takes back all that
+  was brought), and the later commits not yet brought are named with the command that brings them.
+
+  Exit 0 when the work is brought (or nothing was to be), 1 when a commit holds a kept file, a conflict is not
+  settled or git refused, 2 on a usage error.
 
 .EXAMPLE
   .\tools\bring.ps1 agent-a4fdc329e77dc7c4f -Look
@@ -123,6 +146,340 @@ function Get-UncommittedPaths([string]$folder) {
 function Stop-Bring([string]$sentence, [int]$code) {
     Write-Host $sentence
     exit $code
+}
+
+# The lists every builder adds an entry to, settled entry by entry when both sides changed them (the header says how):
+# the path, the line that opens the list (a JSON list ends at the first line after it that is only a closing bracket,
+# as tools\tracking-lines.ps1 reads it; the changelog's section at the next heading), and where a new entry goes
+# (owed.ps1 and quiet-keys.ps1 add at the end, the changelog's newest line is its first).
+$entryLists = @(
+    [pscustomobject]@{ Path = 'docs/axKit/owed.json'; Open = '^\s*"owed":\s*\[\s*$'; Json = $true; NewestFirst = $false },
+    [pscustomobject]@{ Path = 'docs/axKit/quiet-keys.json'; Open = '^\s*"keys":\s*\[\s*$'; Json = $true; NewestFirst = $false },
+    [pscustomobject]@{ Path = 'CHANGELOG.md'; Open = '^## Unreleased\s*$'; Json = $false; NewestFirst = $true }
+)
+
+# The paths git left unmerged in a folder, each with the object of its stages: 1 the common base, 2 this checkout's,
+# 3 the commit being brought ('' for a stage that is not there).
+function Get-UnmergedStages([string]$folder) {
+    $byPath = [ordered]@{}
+    foreach ($line in @(& git -C $folder -c core.quotepath=false ls-files -u)) {
+        $text = [string]$line
+        $tab = $text.IndexOf("`t")
+        if ($tab -lt 0) { continue }
+        $fields = $text.Substring(0, $tab) -split ' '
+        $path = $text.Substring($tab + 1)
+        if (-not $byPath.Contains($path)) { $byPath[$path] = [pscustomobject]@{ Path = $path; Base = ''; Ours = ''; Theirs = '' } }
+        if ($fields[2] -eq '1') { $byPath[$path].Base = $fields[1] }
+        elseif ($fields[2] -eq '2') { $byPath[$path].Ours = $fields[1] }
+        elseif ($fields[2] -eq '3') { $byPath[$path].Theirs = $fields[1] }
+    }
+    return @($byPath.Values)
+}
+
+# The bytes of one object of git, as stored: read from git's output stream as bytes, never as text.
+function Get-GitBytes([string]$folder, [string]$object) {
+    $start = New-Object Diagnostics.ProcessStartInfo 'git'
+    $start.Arguments = '-C "' + $folder + '" cat-file blob ' + $object
+    $start.UseShellExecute = $false
+    $start.RedirectStandardOutput = $true
+    $start.CreateNoWindow = $true
+    $process = [Diagnostics.Process]::Start($start)
+    $memory = New-Object IO.MemoryStream
+    $process.StandardOutput.BaseStream.CopyTo($memory)
+    $process.WaitForExit()
+    if ($process.ExitCode -ne 0) { throw "git cat-file blob $object ended with exit code $($process.ExitCode)" }
+    return , $memory.ToArray()
+}
+
+# A text's lines (without their ends) and whether it starts with a byte order mark.
+function Split-TextLines([byte[]]$bytes) {
+    $bom = $bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF
+    $skip = 0
+    if ($bom) { $skip = 3 }
+    $text = (New-Object Text.UTF8Encoding($false)).GetString($bytes, $skip, $bytes.Length - $skip)
+    return [pscustomobject]@{ Bom = $bom; Lines = [string[]]($text -split '\r?\n') }
+}
+
+# The lines from one place to the one before another, as an array (never PowerShell's range, which counts down).
+function Get-LineSlice([string[]]$lines, [int]$from, [int]$to) {
+    $slice = New-Object System.Collections.Generic.List[string]
+    for ($n = $from; $n -lt $to; $n++) { $slice.Add($lines[$n]) }
+    return , $slice.ToArray()
+}
+
+# A version of a list file in three parts: the lines up to the list's opening line, the entries (a JSON entry without
+# its comma), the lines from the list's end on; $null when the list is not found.
+function Get-ListParts([string[]]$lines, $list) {
+    $open = -1
+    for ($n = 0; $n -lt $lines.Length; $n++) { if ($lines[$n] -match $list.Open) { $open = $n; break } }
+    if ($open -lt 0) { return $null }
+    $close = -1
+    for ($n = $open + 1; $n -lt $lines.Length; $n++) {
+        if ($list.Json -and $lines[$n] -match '^\s*\]\s*,?\s*$') { $close = $n; break }
+        if (-not $list.Json -and $lines[$n].StartsWith('## ')) { $close = $n; break }
+    }
+    if ($close -lt 0) {
+        if ($list.Json) { return $null }
+        $close = $lines.Length
+    }
+    $entries = Get-LineSlice $lines ($open + 1) $close
+    if ($list.Json) { $entries = [string[]]@($entries | ForEach-Object { $_ -replace ',\s*$', '' }) }
+    return [pscustomobject]@{ Head = (Get-LineSlice $lines 0 ($open + 1)); Entries = $entries; Tail = (Get-LineSlice $lines $close $lines.Length) }
+}
+
+# Of three versions of the lines outside a list: the one side's that changed them, either when both are alike; $null
+# when both changed them, differently.
+function Select-OneSide([string[]]$baseLines, [string[]]$ourLines, [string[]]$theirLines) {
+    $baseText = $baseLines -join "`n"
+    $ourText = $ourLines -join "`n"
+    $theirText = $theirLines -join "`n"
+    if ($ourText -ceq $theirText -or $theirText -ceq $baseText) { return , $ourLines }
+    if ($ourText -ceq $baseText) { return , $theirLines }
+    return $null
+}
+
+# One side's entries against the base's, by their longest common run (the lines alike at both ends set aside first):
+# for each base entry whether the side kept it, and the side's own entries in each gap (gap n is before base entry n,
+# the last gap after the last).
+function Get-Alignment([string[]]$baseEntries, [string[]]$sideEntries) {
+    $count = $baseEntries.Length
+    $sideCount = $sideEntries.Length
+    $kept = New-Object 'bool[]' $count
+    $gaps = New-Object 'System.Collections.Generic.List[string][]' ($count + 1)
+    for ($g = 0; $g -le $count; $g++) { $gaps[$g] = New-Object System.Collections.Generic.List[string] }
+    $front = 0
+    while ($front -lt $count -and $front -lt $sideCount -and $baseEntries[$front] -ceq $sideEntries[$front]) { $kept[$front] = $true; $front++ }
+    $back = 0
+    while ($back -lt ($count - $front) -and $back -lt ($sideCount - $front) -and $baseEntries[$count - 1 - $back] -ceq $sideEntries[$sideCount - 1 - $back]) {
+        $kept[$count - 1 - $back] = $true
+        $back++
+    }
+    $rows = $count - $front - $back
+    $columns = $sideCount - $front - $back
+    $longest = New-Object 'int[,]' ($rows + 1), ($columns + 1)
+    for ($i = $rows - 1; $i -ge 0; $i--) {
+        for ($j = $columns - 1; $j -ge 0; $j--) {
+            if ($baseEntries[$front + $i] -ceq $sideEntries[$front + $j]) { $longest[$i, $j] = $longest[($i + 1), ($j + 1)] + 1 }
+            else {
+                $down = $longest[($i + 1), $j]
+                $across = $longest[$i, ($j + 1)]
+                $longest[$i, $j] = [Math]::Max($down, $across)
+            }
+        }
+    }
+    $i = 0
+    $j = 0
+    while ($i -lt $rows -and $j -lt $columns) {
+        if ($baseEntries[$front + $i] -ceq $sideEntries[$front + $j]) { $kept[$front + $i] = $true; $i++; $j++ }
+        elseif ($longest[($i + 1), $j] -ge $longest[$i, ($j + 1)]) { $i++ }
+        else { $gaps[$front + $i].Add($sideEntries[$front + $j]); $j++ }
+    }
+    while ($j -lt $columns) { $gaps[$front + $rows].Add($sideEntries[$front + $j]); $j++ }
+    return [pscustomobject]@{ Kept = $kept; Gaps = $gaps }
+}
+
+# The changes of one side, in order: each the base entries From up to To it took out (none when From equals To) and
+# the gaps From to To its own entries are in.
+function Get-Changes($alignment, [int]$count) {
+    $changes = New-Object System.Collections.ArrayList
+    $g = 0
+    while ($g -le $count) {
+        if ($g -lt $count -and -not $alignment.Kept[$g]) {
+            $from = $g
+            while ($g -lt $count -and -not $alignment.Kept[$g]) { $g++ }
+            $to = $g
+        } elseif ($alignment.Gaps[$g].Count -gt 0) {
+            $from = $g
+            $to = $g
+        } else {
+            $g++
+            continue
+        }
+        $own = New-Object System.Collections.Generic.List[string]
+        for ($n = $from; $n -le $to; $n++) { $own.AddRange($alignment.Gaps[$n]) }
+        [void]$changes.Add([pscustomobject]@{ From = $from; To = $to; Text = ($own -join "`n") })
+        $g = $to + 1
+    }
+    return , $changes.ToArray()
+}
+
+# The entries of both sides joined: an entry either side put in is kept, in the list's own order where both put one
+# in at one place; an entry one side took out or changed goes, when the other left it alone; the same change on both
+# sides is made once. Reason is set, and nothing joined, when both sides changed or took out one entry differently,
+# or one side put an entry in among entries the other changed. An entry put in by the commit brought that is already
+# there is not put in twice.
+function Join-Entries([string[]]$baseEntries, [string[]]$ourEntries, [string[]]$theirEntries, [bool]$newestFirst) {
+    $count = $baseEntries.Length
+    $ours = Get-Alignment $baseEntries $ourEntries
+    $theirs = Get-Alignment $baseEntries $theirEntries
+    $ourChanges = Get-Changes $ours $count
+    $theirChanges = Get-Changes $theirs $count
+    $skipTheirs = New-Object 'bool[]' ($count + 1)
+    foreach ($mine in $ourChanges) {
+        foreach ($other in $theirChanges) {
+            $inside = ($other.From -eq $other.To -and $mine.From -lt $other.From -and $other.From -lt $mine.To) -or
+                ($mine.From -eq $mine.To -and $other.From -lt $mine.From -and $mine.From -lt $other.To)
+            if ($inside) { return [pscustomobject]@{ Reason = 'one side put an entry in among entries the other side changed or took out.'; Entries = $null; Counts = '' } }
+            $overlap = $mine.From -lt $other.To -and $other.From -lt $mine.To
+            if (-not $overlap) { continue }
+            if ($mine.From -eq $other.From -and $mine.To -eq $other.To -and $mine.Text -ceq $other.Text) {
+                for ($n = $other.From; $n -le $other.To; $n++) { $skipTheirs[$n] = $true }
+                continue
+            }
+            return [pscustomobject]@{ Reason = 'both sides changed or took out the same entry, differently.'; Entries = $null; Counts = '' }
+        }
+    }
+    $joined = New-Object System.Collections.Generic.List[string]
+    $fromTheirs = New-Object System.Collections.Generic.List[bool]
+    for ($g = 0; $g -le $count; $g++) {
+        $ourGap = @($ours.Gaps[$g] | ForEach-Object { [pscustomobject]@{ Text = $_; Theirs = $false } })
+        $theirGap = @()
+        if (-not $skipTheirs[$g]) { $theirGap = @($theirs.Gaps[$g] | ForEach-Object { [pscustomobject]@{ Text = $_; Theirs = $true } }) }
+        $inOrder = $ourGap + $theirGap
+        if ($newestFirst) { $inOrder = $theirGap + $ourGap }
+        foreach ($one in $inOrder) { $joined.Add($one.Text); $fromTheirs.Add($one.Theirs) }
+        if ($g -lt $count -and $ours.Kept[$g] -and $theirs.Kept[$g]) { $joined.Add($baseEntries[$g]); $fromTheirs.Add($false) }
+    }
+    # An entry the commit brought that this side holds already stays once.
+    $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
+    for ($n = 0; $n -lt $joined.Count; $n++) { if (-not $fromTheirs[$n] -and $joined[$n].Trim()) { [void]$seen.Add($joined[$n]) } }
+    $result = New-Object System.Collections.Generic.List[string]
+    $newHere = @($ourEntries | Where-Object { $_.Trim() -and $baseEntries -cnotcontains $_ }).Count
+    $newThere = 0
+    for ($n = 0; $n -lt $joined.Count; $n++) {
+        if ($fromTheirs[$n] -and $joined[$n].Trim()) {
+            if (-not $seen.Add($joined[$n])) { continue }
+            $newThere++
+        }
+        $result.Add($joined[$n])
+    }
+    $gone = @($baseEntries | Where-Object { $_.Trim() -and $result -cnotcontains $_ }).Count
+    $counts = "$newHere new here, $newThere new from the work brought"
+    if ($gone -gt 0) { $counts += ", $gone taken out" }
+    return [pscustomobject]@{ Reason = ''; Entries = $result.ToArray(); Counts = $counts }
+}
+
+# One list file left unmerged, settled: the three versions read from git, joined (Join-Entries), the result written
+# with this checkout's line ends and checked (a JSON file must read). Reason is set, and nothing written, when it
+# cannot be settled so.
+function New-Refusal([string]$why) {
+    return [pscustomobject]@{ Reason = $why; Counts = '' }
+}
+
+function Merge-EntryFile($file, $list) {
+    if (-not $file.Base -or -not $file.Ours -or -not $file.Theirs) { return (New-Refusal 'one side took the file out, or both made it.') }
+    try {
+        $baseText = Split-TextLines (Get-GitBytes $root $file.Base)
+        $ourText = Split-TextLines (Get-GitBytes $root $file.Ours)
+        $theirText = Split-TextLines (Get-GitBytes $root $file.Theirs)
+    } catch { return (New-Refusal "its versions could not be read ($($_.Exception.Message)).") }
+    $baseParts = Get-ListParts $baseText.Lines $list
+    $ourParts = Get-ListParts $ourText.Lines $list
+    $theirParts = Get-ListParts $theirText.Lines $list
+    if ($null -eq $baseParts -or $null -eq $ourParts -or $null -eq $theirParts) { return (New-Refusal 'its list is not where it was in every version.') }
+    $head = Select-OneSide $baseParts.Head $ourParts.Head $theirParts.Head
+    $tail = Select-OneSide $baseParts.Tail $ourParts.Tail $theirParts.Tail
+    if ($null -eq $head -or $null -eq $tail) { return (New-Refusal 'both sides changed the lines around the list, differently.') }
+    $joined = Join-Entries $baseParts.Entries $ourParts.Entries $theirParts.Entries $list.NewestFirst
+    if ($joined.Reason) { return (New-Refusal $joined.Reason) }
+    $entries = @($joined.Entries)
+    if ($list.Json) {
+        $withCommas = New-Object System.Collections.Generic.List[string]
+        for ($n = 0; $n -lt $entries.Count; $n++) {
+            if ($n -lt $entries.Count - 1) { $withCommas.Add($entries[$n] + ',') } else { $withCommas.Add($entries[$n]) }
+        }
+        $entries = $withCommas.ToArray()
+    }
+    $full = Join-Path $root ($file.Path -replace '/', '\')
+    $newline = "`n"
+    if ((Test-Path -LiteralPath $full) -and [IO.File]::ReadAllText($full).Contains("`r`n")) { $newline = "`r`n" }
+    $text = (@($head) + @($entries) + @($tail)) -join $newline
+    if ($list.Json) {
+        try { $null = $text | ConvertFrom-Json -ErrorAction Stop } catch { return (New-Refusal 'the joined list does not read as JSON.') }
+    }
+    $body = (New-Object Text.UTF8Encoding($false)).GetBytes($text)
+    if ($ourText.Bom) { $body = [byte[]]@(0xEF, 0xBB, 0xBF) + $body }
+    [IO.File]::WriteAllBytes($full, $body)
+    return [pscustomobject]@{ Reason = ''; Counts = $joined.Counts }
+}
+
+# The paths of this checkout that differ from what is staged, and those git does not track.
+function Get-WorkingChanges {
+    $changed = @(& git -C $root -c core.quotepath=false diff --name-only | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ })
+    $new = @(& git -C $root -c core.quotepath=false ls-files --others --exclude-standard | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ })
+    return [pscustomobject]@{ Changed = $changed; New = $new }
+}
+
+# The files left unmerged that are not lists, judged and settled by the one script that knows which files are
+# written by a script, tools\pages.ps1: it writes every page again from the sources as they now stand, the
+# conflicts' marks left in place. A file it wrote over, without a mark left, is a page, and is staged as written;
+# a file it did not write is a file kept by hand, and then nothing it wrote stays: each conflicted file gets its
+# marks back and every other file it changed is put back as staged. Ran says whether the script ran; NotSettled the
+# lines that name what is not settled.
+function Write-PagesOver($pendingFiles) {
+    $pendingFiles = @($pendingFiles)
+    $lines = @()
+    $pagesScript = Join-Path $root 'tools\pages.ps1'
+    if (-not (Test-Path -LiteralPath $pagesScript)) {
+        foreach ($file in $pendingFiles) { $lines += "Not settled: $($file.Path): there is no tools\pages.ps1 to say whether a script writes it." }
+        return [pscustomobject]@{ Ran = $false; NotSettled = $lines }
+    }
+    $markedBytes = @{}
+    foreach ($file in $pendingFiles) {
+        $full = Join-Path $root ($file.Path -replace '/', '\')
+        if (-not $file.Base -or -not $file.Ours -or -not $file.Theirs) { $lines += "Not settled: $($file.Path): one side took the file out, or both made it." }
+        elseif (Test-Path -LiteralPath $full -PathType Leaf) { $markedBytes[$file.Path] = [IO.File]::ReadAllBytes($full) }
+        else { $lines += "Not settled: $($file.Path): left as git left it." }
+    }
+    if ($lines.Count -gt 0) {
+        foreach ($file in $pendingFiles) { if (-not (@($lines) -match [regex]::Escape(": $($file.Path):"))) { $lines += "Not settled: $($file.Path): left as git left it." } }
+        return [pscustomobject]@{ Ran = $false; NotSettled = $lines }
+    }
+    $pendingPaths = @($pendingFiles | ForEach-Object { $_.Path })
+    $before = Get-WorkingChanges
+    if ($pendingFiles.Count -gt 0) { Write-Host "Conflicts in $($pendingFiles.Count) file(s) that are no list: tools\pages.ps1 writes every page again now, which takes some minutes." }
+    $shell = [Diagnostics.Process]::GetCurrentProcess().MainModule.FileName
+    $said = @(& $shell -NoProfile -ExecutionPolicy Bypass -File $pagesScript 2>&1 | ForEach-Object { "$_" })
+    $pagesCode = $LASTEXITCODE
+    $after = Get-WorkingChanges
+    $changedNow = @($after.Changed | Where-Object { $before.Changed -notcontains $_ -and $pendingPaths -notcontains $_ })
+    $newNow = @($after.New | Where-Object { $before.New -notcontains $_ })
+    foreach ($file in $pendingFiles) {
+        $full = Join-Path $root ($file.Path -replace '/', '\')
+        $written = $false
+        if ($pagesCode -eq 0 -and (Test-Path -LiteralPath $full -PathType Leaf)) {
+            $bytes = [IO.File]::ReadAllBytes($full)
+            $text = (New-Object Text.UTF8Encoding($false)).GetString($bytes)
+            $same = [Convert]::ToBase64String($bytes) -ceq [Convert]::ToBase64String($markedBytes[$file.Path])
+            $written = (-not $same) -and ($text -notmatch '(?m)^(<<<<<<<|>>>>>>>) ')
+        }
+        if (-not $written) {
+            if ($pagesCode -ne 0) { $lines += "Not settled: $($file.Path): tools\pages.ps1 failed, so it cannot say whether a script writes it." }
+            else { $lines += "Not settled: $($file.Path): tools\pages.ps1 does not write it." }
+        }
+    }
+    if ($pagesCode -ne 0 -and $pendingFiles.Count -eq 0) { $lines += 'The pages were not written again: tools\pages.ps1 failed.' }
+    if ($lines.Count -gt 0) {
+        # A page written from a file still in conflict is not true: every conflicted file gets its marks back, and
+        # what else the script changed is put back as staged.
+        foreach ($file in $pendingFiles) {
+            $full = Join-Path $root ($file.Path -replace '/', '\')
+            if (-not (@($lines) -match [regex]::Escape(": $($file.Path):"))) { $lines += "Not settled: $($file.Path): a page, but written from a file not settled; take either side, and the commit step's -Pages writes it again." }
+            [IO.File]::WriteAllBytes($full, $markedBytes[$file.Path])
+        }
+        if ($changedNow.Count -gt 0) { & git -C $root checkout-index -f -q -- @changedNow }
+        foreach ($path in $newNow) { Remove-Item -LiteralPath (Join-Path $root ($path -replace '/', '\')) -Force -ErrorAction SilentlyContinue }
+        if ($pagesCode -ne 0) {
+            Write-Host 'tools\pages.ps1 failed; its last lines:'
+            foreach ($said_line in ($said | Select-Object -Last 6)) { Write-Host "  $said_line" }
+        }
+        return [pscustomobject]@{ Ran = $true; NotSettled = $lines }
+    }
+    $toStage = @($pendingPaths) + @($changedNow) + @($newNow)
+    if ($toStage.Count -gt 0) { & git -C $root add -A -- @toStage }
+    foreach ($path in $pendingPaths) { Write-Host "Settled: $path, written again by tools\pages.ps1 from what both sides give." }
+    foreach ($path in @(Sort-Ordinal (@($changedNow) + @($newNow)))) { Write-Host "Written again by tools\pages.ps1 as well: $path." }
+    return [pscustomobject]@{ Ran = $true; NotSettled = @() }
 }
 
 # --- The worktree named must be one of git's, and not this checkout.
@@ -244,20 +601,66 @@ if ($others.Count -gt 0) {
     $wtHead = [string](@(& git -C $wt rev-parse HEAD))[0]
 }
 
-# --- 8. The commits since the base, staged here and not committed.
-$count = 0
+# --- 8. The commits since the base, one after the other, staged here and not committed; a conflict settled where
+# the header says it may be.
 $brought = 0
-$range = @(& git -C $wt rev-list --count "$base..$wtHead")
-if ($range.Count -gt 0) { $count = [int]$range[0] }
-if ($count -gt 0) {
-    $said = @(& git -C $root cherry-pick -n "$base..$wtHead" 2>&1 | ForEach-Object { "$_" })
+$commits = @(@(& git -C $wt rev-list --reverse "$base..$wtHead") | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ })
+$pagesRunAt = -1
+for ($at = 0; $at -lt $commits.Count; $at++) {
+    $commit = $commits[$at]
+    # A range of one commit, not the commit alone: git keeps its note of the pick only for a range, and that note is
+    # what git cherry-pick --abort takes back when the bring stops.
+    $said = @(& git -C $root cherry-pick -n "$commit~1..$commit" 2>&1 | ForEach-Object { "$_" })
     $code = $LASTEXITCODE
-    if ($code -ne 0) {
+    if ($code -eq 0) { continue }
+    $unmerged = @(Get-UnmergedStages $root)
+    if ($unmerged.Count -eq 0) {
         foreach ($said_line in ($said | Select-Object -Last 8)) { Write-Host $said_line }
         Write-Host 'The checkout is left as git left it: settle the conflicts and commit with commit.ps1, or `git cherry-pick --abort`.'
         exit 1
     }
-    $brought = @(& git -C $root diff --cached --name-only).Count
+    $notSettled = @()
+    $pending = @()
+    foreach ($file in $unmerged) {
+        $list = @($entryLists | Where-Object { $_.Path -ieq $file.Path })
+        if ($list.Count -eq 0) { $pending += $file; continue }
+        $merged = Merge-EntryFile $file $list[0]
+        if ($merged.Reason) { $notSettled += "Not settled: $($file.Path): $($merged.Reason)"; continue }
+        & git -C $root add -- $file.Path
+        Write-Host "Settled: $($file.Path), the entries of both sides kept ($($merged.Counts))."
+    }
+    if ($notSettled.Count -eq 0 -and $pending.Count -gt 0) {
+        $written = Write-PagesOver $pending
+        $notSettled += @($written.NotSettled)
+        if ($written.Ran) { $pagesRunAt = $at }
+    } else {
+        foreach ($file in $pending) { $notSettled += "Not settled: $($file.Path): left as git left it." }
+    }
+    if ($notSettled.Count -gt 0) {
+        foreach ($text in $notSettled) { Write-Host $text }
+        $later = $commits.Count - $at - 1
+        if ($later -gt 0) {
+            Write-Host "Not brought yet: the $later later commit(s) of $name. Once these are settled: git cherry-pick --quit, then git cherry-pick -n $commit..$wtHead."
+        }
+        Write-Host 'The rest is left as git left it: settle the files named and commit with commit.ps1, or `git cherry-pick --abort`, which takes back all that was brought.'
+        exit 1
+    }
+    # Every conflict of this commit is settled: git's note of the pick goes, and the next commit follows.
+    & git -C $root cherry-pick --quit
+}
+
+# The pages were written while a commit came after: they are written again from what all of them give.
+if ($pagesRunAt -ge 0 -and $pagesRunAt -lt $commits.Count - 1) {
+    $again = Write-PagesOver @()
+    foreach ($text in @($again.NotSettled)) { Write-Host $text }
+    if (@($again.NotSettled).Count -gt 0) { Write-Host 'The commit step''s -Pages writes the pages again and names what fails.' }
+}
+if ($commits.Count -gt 0) { $brought = @(& git -C $root diff --cached --name-only).Count }
+
+# No note of a pick is left behind.
+$gitFolder = [string](@(& git -C $root rev-parse --absolute-git-dir))[0]
+if ($gitFolder -and ((Test-Path -LiteralPath (Join-Path $gitFolder 'CHERRY_PICK_HEAD')) -or (Test-Path -LiteralPath (Join-Path $gitFolder 'sequencer')))) {
+    & git -C $root cherry-pick --quit
 }
 
 # --- 9. The page.

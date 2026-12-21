@@ -418,13 +418,19 @@ made up for the occasion.
   `BriefScriptTests` holds it.
 - `tools/bring.ps1 <worktree> [-Item <words>] [-Look]`: a builder's work brought from its worktree
   (`.claude/worktrees/<name>`) to this checkout: what the worktree has not committed is committed there, then
-  `git cherry-pick -n` stages every commit since the common base here, uncommitted. The files the guard's table
-  (`tools/hooks/claude-guard.json`, read at each run) keeps for the maintainer (ask rows) or for the coordinator
-  (deny rows for a subagent) are left out and named with their row, since the guard sees paths of the main checkout
-  only; a commit of the worktree that holds one is not brought (exit 1). The checkout must be clean (exit 2
+  `git cherry-pick -n` stages every commit since the common base here, one after the other, uncommitted. The files
+  the guard's table (`tools/hooks/claude-guard.json`, read at each run) keeps for the maintainer (ask rows) or for
+  the coordinator (deny rows for a subagent) are left out and named with their row, since the guard sees paths of
+  the main checkout only; a commit of the worktree that holds one is not brought (exit 1). Two kinds of conflict
+  are settled by the script, each file named in one line with how: in `owed.json`, `quiet-keys.json` and the
+  changelog's Unreleased section the entries both sides put in are kept, in the list's own order, an entry already
+  there once (one side's change to an entry the other side left alone is taken too); a page a script writes is
+  written again by `tools/pages.ps1`, run once then (some minutes), which alone knows which files are pages, and
+  every page that run changed is staged with it. Any other conflict stops the bring (exit 1) with the files named
+  and left as git left it. It ends with no note of a pick left in git. The checkout must be clean (exit 2
   otherwise); `-Look` prints what would be brought and left out and changes nothing. Next: `tools/touches.ps1
   -Changed`, then `tools/commit.ps1`.
-  `CommitScriptTests` holds it on a repository of its own. A worktree is read with `git -C <worktree> ...` and the
+  `BringScriptTests` holds it on a repository of its own. A worktree is read with `git -C <worktree> ...` and the
   file tools, never after a `cd` into it: the shell's folder stays there for the calls that follow, and the next
   script then runs against the worktree.
 - `tools/run-scripts.ps1 <scripts or folders>... [-Exe <AxKit.exe>] [-Live] [-Record] [-Inventory <mode>] [-Full]`:
