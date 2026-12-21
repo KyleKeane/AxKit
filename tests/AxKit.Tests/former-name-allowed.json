@@ -11,7 +11,7 @@
     { "path": "docs/axKit/nvda-test-record.md", "reason": "A record: the passes as they were heard." },
     { "path": "docs/axKit/workflow-record.json", "reason": "A record: each goal's last recorded pass." },
     { "path": "docs/axKit/workflow-graph.md", "reason": "The coordinator's, to follow: written by the inventory run." },
-    { "path": "docs/axKit/store-listing.md", "reason": "The Store's listing as submitted; it changes at the next submission.", "lines": 9 },
+    { "path": "docs/axKit/store-listing.md", "reason": "One line of its head says which name the first submission carried; the texts say the present name since 2026-12-20.", "lines": 1 },
     { "path": "docs/axKit/road-to-6.md", "reason": "The plan's finished stages and dated decisions, the rename's own among them.", "lines": 4 },
     { "path": "docs/axKit/SPEC.md", "reason": "AX-1.1a and AX-5.2a (the former names, the settings taken over), the consent key, the 1.x installer and bridge, dated history and a quotation.", "lines": 25 },
     { "path": "docs/axKit/ai-help.md", "reason": "The merge of 5.7.0 (section 7's heading, and the merge with the user's words).", "lines": 3 },
