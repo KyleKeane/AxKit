@@ -268,6 +268,41 @@ public sealed class ComponentsTests
     public void A_control_built_by_hand_is_found_and_a_component_is_not(string line, bool found) =>
         Assert.Equal(found, BuiltByHand(line).Count == 1);
 
+    /// <summary>
+    /// Every component and every window type has a host: the app whose window scripts check the shared piece itself
+    /// (<c>tools/components.ps1</c> prints it). The host is an app of <c>Dispatch.Apps</c> with window scripts under
+    /// <c>tests/scripts</c>.
+    /// </summary>
+    [Fact]
+    public void Every_component_and_window_type_names_a_host_that_has_window_scripts()
+    {
+        using var document = File();
+        var scripts = Path.Combine(SourceTexts.RepositoryRoot(), "tests", "scripts");
+        var problems = new List<string>();
+        foreach (var kind in new[] { "components", "window types" })
+        {
+            foreach (var entry in document.RootElement.GetProperty(kind).EnumerateArray())
+            {
+                var id = entry.GetProperty("id").GetString();
+                var host = entry.TryGetProperty("host", out var named) ? named.GetString() ?? string.Empty : string.Empty;
+                if (host.Length == 0)
+                {
+                    problems.Add($"{kind} '{id}' names no host.");
+                }
+                else if (!Dispatch.Apps.Any(app => app.Name == host))
+                {
+                    problems.Add($"{kind} '{id}': the host '{host}' is no app of Dispatch.Apps.");
+                }
+                else if (!Directory.Exists(Path.Combine(scripts, host)) || Directory.GetFiles(Path.Combine(scripts, host)).Length == 0)
+                {
+                    problems.Add($"{kind} '{id}': the host '{host}' has no window scripts under tests/scripts/{host}.");
+                }
+            }
+        }
+
+        Assert.True(problems.Count == 0, "docs/axKit/components.json: " + string.Join(" ", problems));
+    }
+
     [Fact]
     public void What_the_file_names_exists()
     {

@@ -518,6 +518,7 @@ foreach ($component in $data.components) {
     $lines.Add("- Its sound: $($soundOf[$component.'entry event']) (the kind of event ``$($component.'entry event')``, SPEC AX-7.11). It plays whenever the focus enters it from outside; moving inside it is silent. Then: $($component.says)")
     $lines.Add("- Its keys, by family (``docs/axKit/key-groups.md``): $($component.keys -join ', ').")
     $lines.Add("- The code: ``$($component.class)``, ``$($component.file)``.")
+    $lines.Add("- Its host: $(if ($component.host) { $component.host } else { 'none named' }), the app whose window scripts check the piece itself.")
 }
 
 $lines.Add('')
@@ -541,6 +542,7 @@ foreach ($type in $data.'window types') {
     $lines.Add('- Apps on it: ' + $(if ($here.Count -gt 0) { ($here -join ', ') + '.' } else { 'none yet.' }))
     if ($coming.Count -gt 0) { $lines.Add("- To move onto it: $($coming -join ', ').") }
     $lines.Add("- The code: ``$($type.class)``, ``$($type.file)``.")
+    $lines.Add("- Its host: $(if ($type.host) { $type.host } else { 'none named' }), the app whose window scripts check the type itself.")
     # A type whose window stands over a program has a second class, which adds the program to the first.
     $programClass = $type.'with a program'
     if ($programClass) { $lines.Add("- Over a program in a console: ``$programClass``, which derives from it.") }

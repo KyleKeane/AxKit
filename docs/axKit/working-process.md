@@ -359,6 +359,9 @@ Each stage's last line below, "Closed when", is its test of the fifth step.
 - Closed when: every ask of the maintainer's and every promise the assistant made in a reply of the session is done
   or on an item (a promise made in passing is written as its item in the same turn), nothing runs in the background
   unsaid, and the handoff's newest line says where things stand: **by hand**.
+- What the session used, by model and by agent, is `tools/usage.ps1` (tokens only; `-Since <time>` counts from a
+  clear point): said at the session's close and at a clear point of a body of work, so that the cost is known
+  where it is spent: **by hand**.
 
 ### 9.2 Every batch, before its commit
 

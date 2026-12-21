@@ -345,6 +345,11 @@ made up for the occasion.
   SessionStart hook of `.claude/settings.json` (startup, resume and compact), before anything is written
   for the occasion (a fix was once proposed that `tools/item.ps1` had had for three weeks). `-Check`, among the
   quick checks: every script has its synopsis.
+- `tools/usage.ps1 [-Since <time>] [-Transcript <file or folder>]`: what a session of Claude Code used, in tokens, by
+  model and by agent (the main conversation and each subagent): calls, fresh input, output, cache written and cache
+  read, a line for each, by model, and the sum. With no `-Transcript`, the newest session of this project's
+  transcript folder; `-Since` counts from a time on. Numbers and model names only, never a line of a transcript's
+  text, and every line goes through `tools/redact.ps1`; a file with no usage line is refused. It prices nothing.
 - `tools/quiet-keys.ps1 add|remove|reconcile [-Node <node> -Action <key> -Why <reason> -Note <sentence>] [-LikeOthers]`:
   `docs/axKit/quiet-keys.json` changed by one call, as text (every byte outside the entries stays), refusing what
   `QuietKeysTests` refuses, in its words. `reconcile` reads `workflow-graph.json` as that test does, takes out the
