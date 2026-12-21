@@ -115,8 +115,8 @@ public static class EventDoor
     /// <see cref="Announcer.NotifiedMark"/>. The kind's sound is raised by its own call before this one, as for every
     /// word path. For a failure in words alone, the decision's second form: a success is its sound alone. Only a fixed
     /// sentence of the window's, never a text the user had in hand or anything of a sensitive window: the notification
-    /// stays in Windows' notification centre. Used by axTemplate's Replace at once for now; the other keys of the hotkey
-    /// windows wait for the maintainer's ear on it.
+    /// stays in Windows' notification centre. Used by axTemplate's Replace at once and axHelp's screenshot that could not
+    /// be taken; the other words of the hotkey windows from behind wait for the maintainer's decision.
     /// </summary>
     public static void SayOrNotify(EventKind kind, HotkeyForm window, string words)
     {

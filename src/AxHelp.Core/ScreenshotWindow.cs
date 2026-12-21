@@ -84,4 +84,11 @@ public static class ScreenshotWindow
 
     /// <summary>The refusal for a window of axKit's whose app neither its titles nor its command line tell.</summary>
     public const string Untold = "No screenshot: axHelp cannot tell which app of axKit this window belongs to";
+
+    /// <summary>
+    /// The words of a picture that could not be copied or written (HE-3.1b): one fixed sentence, since the key is pressed
+    /// in another program and its words go out as a Windows notification that stays in the notification centre; the
+    /// reason, whose text can name the working folder's path, goes to the log alone.
+    /// </summary>
+    public const string NotTaken = "The screenshot could not be taken";
 }

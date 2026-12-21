@@ -67,6 +67,12 @@ need a real reply and a real screen and are the user's by ear.
    this window belongs to"). No way by the keyboard brings either about with axKit started as the Start menu's
    entries and the typed commands start it (axPass has no always on top, and the window in front is the top one);
    the tests alone hold them (`ScreenshotWindowTests`).
+8. A picture that could not be taken (HE-3.1b), heard from another program: `tests/nvda-scripts/axHelp-screenshot-not-taken.txt`,
+   run by `.\nvda-pass.ps1 axHelp`. In axDown with axHelp hidden and a file named `screenshots` in place of the
+   working folder's folder of that name (the script's own home, never your own), Ctrl+Shift+Apostrophe: the sound of
+   a failure, then a Windows notification NVDA reads, "The screenshot could not be taken"; no window of axKit's comes
+   up, the conversation neither, and the focus stays in axDown. Owed his ear: whether the failure's sound and the
+   notification sound right after Replace at once's.
 
 ## 4. Quit
 

@@ -1172,6 +1172,14 @@ internal sealed partial class MainForm
             return (Trusted: trusted, Forgotten: forgotten, Full: full, FullKept: fullKept);
         }, (Trusted: true, Forgotten: false, Full: hadFull, FullKept: hadFull), done =>
         {
+            // A full permission whose write was asked before this forget came back on just before it (the chain answers
+            // in order): the forget is the later word, so it is off in this window now too, not only at the next
+            // question's read of the file.
+            if (FullPermissionOn && string.Equals(_folder, folder, StringComparison.Ordinal))
+            {
+                SetFullPermission(null);
+            }
+
             var (trusted, forgotten, full, fullKept) = done;
             var fullWords = !full ? string.Empty
                 : fullKept ? ". Full permission there could not be taken back: the consent file could not be written"

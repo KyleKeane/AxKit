@@ -276,6 +276,17 @@ Starts with: Open axFile with the folder p.
 3. Press Alt+Down.
     You hear: inner-folder, folder, 1 of 1.
 
+## Hear why axHelp took no screenshot, from another program, with NVDA
+
+Starts with: Open axDown with the file notes.md. Open axHelp again, hidden. Go back to the first window.
+
+### Hear that the screenshot could not be taken
+
+1. Press Ctrl+Alt+Shift+F9.
+    NVDA says: The screenshot could not be taken.
+2. Press End.
+3. Type "here".
+
 ## Hear axStart come up after it started with Windows, with NVDA
 
 Starts with: Open axDown with the file notes.md. Open axStart again, hidden.

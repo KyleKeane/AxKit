@@ -1,6 +1,7 @@
 using AxHelp.Core;
 using AxKit.Core;
 using AxKit.Core.Ai;
+using AxKit.Core.Events;
 using AxKit.Forms;
 using static AxKit.Forms.User32;
 
@@ -78,7 +79,10 @@ public sealed class HelpForm : HotkeyForm
     /// The conversation's window started on Claude's working folder (HE-2.1), its process kept in place of the one
     /// before. The folder is trusted for Claude Code first (axChatCloud's stream asks before it works in a folder not
     /// trusted, docs/axChatCloud/stream-mode.md SM-7.1, which a hidden window would wait on unseen): it is axHelp's own,
-    /// and its files that Claude Code would obey were checked just before (HE-2.9).
+    /// and its files that Claude Code would obey were checked just before (HE-2.9). The trust is the one write of the
+    /// consent file left on a window's thread (root rule 3), named with why in <c>ConsentOffThreadTests</c>: it is made
+    /// once for the folder, the conversation's window reads it as it starts, and the start follows the hotkey in the
+    /// same breath, which keeps this process's right to bring that window to the front.
     /// </summary>
     private void StartConversation(string folder, string? message, bool hidden = false)
     {
@@ -491,8 +495,12 @@ public sealed class HelpForm : HotkeyForm
         var path = Path.Combine(screenshots, $"{DateTime.Now:yyyy-MM-dd HH.mm.ss}.png");
         if (ScreenPicture.Capture(bounds, path) is { } problem)
         {
+            // HE-3.1b (bundle AX-7.3e): the key is pressed in another program, where NVDA would not hear this window: the
+            // sound of a failure, then one fixed sentence through the door, a Windows notification from the hidden
+            // window or said by the window when it is in front. The reason goes to the log alone.
             Log.Info("The screenshot could not be taken: " + problem);
-            Announce("The screenshot could not be taken: " + problem, true);
+            EventDoor.Raise(EventKind.Failed);
+            EventDoor.SayOrNotify(EventKind.Failed, this, ScreenshotWindow.NotTaken);
             return;
         }
 

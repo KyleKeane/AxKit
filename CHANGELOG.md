@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- axHelp: when a screenshot cannot be taken, you hear the failure sound and a Windows notification, The screenshot could not be taken, in the program you pressed the key in.
+- axTask: a list action that could not go on because the list or your item changed while it was being saved now says so instead of staying silent, and says whether it is accepted. An action key pressed while an acceptance is being saved hears Working and counts for nothing, for an action that runs a program or fills axTerminal too.
+- axChatCloud: forgetting a folder's trust right after giving full permission now turns full permission off in the window at once.
 - axKit: before it asks to close or clear a conversation, an AI assistant can now tell whether a message of yours is still waiting (typed, queued, or owed a send after a question), without ever reading what you wrote.
 - axKit: a question whose answer you charged with Enter no longer answers at the one Enter after you used the menu. Picking a menu command, or opening the menu bar with Alt, drops the charge with its falling sound, and the next Enter charges again.
 - axTemplate: when Replace at once puts in a template, you now hear a short swoop down and a small bell, the sound of success, and nothing is said.

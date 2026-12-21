@@ -162,7 +162,10 @@ Each menu with its commands and their keys, as the window lists them:
 
 ## If something goes wrong
 
-"The screenshot could not be taken": the window in front gave no picture; try again with it restored. "No
+"The screenshot could not be taken", after the sound of a failure: the picture could not be copied or saved (the
+working folder's screenshots folder cannot be made, or the disk refused the file); axHelp's log says why. Pressed in
+another program, it comes as a Windows notification, which NVDA reads where you are; the notification stays in
+Windows' notification centre until you clear it. "No
 screenshot: axHelp cannot tell which app of axKit this window belongs to": the window in front, or one of axKit's over
 it in the picture, is axKit's, but neither its title, nor the title of the window it belongs to, nor its process says
 which app it is, so it is kept from Claude as a sensitive app's would be. "x is not a

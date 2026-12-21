@@ -357,6 +357,10 @@ public sealed partial class ConsentOffThreadTests
         Assert.Contains("var carried = _unsavedYes || _unsavedYesWhileReading || _resuming is { UnsavedYes: true } || _yesWaiting is not null;", forget, StringComparison.Ordinal);
         Assert.True(forget.IndexOf("_yesWaiting = null;", StringComparison.Ordinal) > forget.IndexOf("var carried = ", StringComparison.Ordinal), "Forget takes the waiting yes back after it counted it");
         Assert.Matches(@"_yesWaiting = null;\n(        //[^\n]*\n)*        if \(!ProcessRunning\)\n        \{\n            _streamStarts\+\+;\n        \}", forget);
+        // FR-14.7: a full permission whose write, or a start's reading, was asked before the forget comes back on just
+        // before the forget's own answer; the forget, the later word, switches the window's copy off first thing as it
+        // comes back, so that the menu's check and the status bar never say full permission on after a forget.
+        Assert.Matches(@"\}, \(Trusted: true, Forgotten: false, Full: hadFull, FullKept: hadFull\), done =>\n        \{\n(            //[^\n]*\n)*            if \(FullPermissionOn && string\.Equals\(_folder, folder, StringComparison\.Ordinal\)\)\n            \{\n                SetFullPermission\(null\);\n            \}\n", forget);
         // Every step of a start that waits checks the ticket, a running Claude Code and the close when it comes back,
         // so the ticket moved by a stop, the interrupt or Forget ends it at whichever step it is.
         Assert.Contains("if (reading != _streamStarts || ProcessRunning || _windowCloses)", stream, StringComparison.Ordinal);
@@ -383,11 +387,26 @@ public sealed partial class ConsentOffThreadTests
         // axTask: the acceptance written for good compares the list and the items shown again when the write comes
         // back, as WhenAccepted does after its read; both buttons and the second press go through it.
         var actions = File.ReadAllText(Path.Combine(root, "src", "AxTask", "TaskForm.Actions.cs")).ReplaceLineEndings("\n");
-        var accept = Declared(actions, "private void AcceptAction(string mark, Action then) => Do(async () =>");
+        var accept = Declared(actions, "private void AcceptAction(string mark, string name, Action then) => Do(async () =>");
         Assert.Contains("var list = _folder;\n        var shown = McpTarget().Identity;\n        var (ran, kept) = await RunWork(", accept, StringComparison.Ordinal);
-        Assert.Contains("if (!ran || IsDisposed || _folder != list || McpTarget().Identity != shown)\n        {\n            return;\n        }\n\n        if (!kept)", accept, StringComparison.Ordinal);
-        Assert.Equal(3, Regex.Matches(actions, @"\bAcceptAction\(mark, ").Count);
+        // Shown no longer (an add through axKit Tools that selected its new item, a key of the user's): nothing is done,
+        // and it is said, with whether the acceptance was kept, never in silence.
+        Assert.Contains("if (!ran || IsDisposed)\n        {\n            return;\n        }\n\n        if (_folder != list || McpTarget().Identity != shown)\n        {\n            Announce(ActionNotDone(name, kept), false);\n            return;\n        }\n\n        if (!kept)", accept, StringComparison.Ordinal);
+        Assert.Equal(3, Regex.Matches(actions, @"\bAcceptAction\(mark, action\.Name, ").Count);
+        // The user's press whose read came back to a window that no longer shows what it was asked on says so too.
+        var when = SourceTexts.MemberOfText(actions, "private void WhenAccepted(ConfiguredAction action, string folder, string how, bool pressed, bool forToolCaller, Action act)");
+        Assert.Matches(@"if \(!read\.Same \|\| _folder != list \|\| McpTarget\(\)\.Identity != shown\)\n            \{\n(                //[^\n]*\n)*                Announce\(ActionNotDone\(action\.Name, accepted: false\), false\);\n                return;\n            \}", when);
         Assert.Single(Regex.Matches(actions, @"\bListActions\.Accept\("));
+        // A run or a terminal action reads the file on the window's thread and never asks RunWork, so each refuses
+        // first thing while an acceptance is read or written (TK-7a.3: "Working…", and the press counts for nothing):
+        // else a second key during the write would ask again, or hand the command to axTerminal twice.
+        foreach (var starter in new[] { "StartRun", "StartTerminal" })
+        {
+            var member = SourceTexts.MemberOfText(actions, $"private void {starter}(ConfiguredAction action, ItemFile item, string folder, ActionContext context, bool forToolCaller)");
+            var refuses = member.IndexOf("if (RefusedWhileWorking())\n        {\n            return;\n        }", StringComparison.Ordinal);
+            var fills = member.IndexOf("ActionValues.", StringComparison.Ordinal);
+            Assert.True(refuses >= 0 && fills > refuses, $"{starter} refuses while work runs before it fills or reads anything");
+        }
     }
 
     [Fact]

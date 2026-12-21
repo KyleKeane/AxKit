@@ -627,7 +627,7 @@ public abstract partial class AxKitForm
     /// <summary>
     /// The window is put away: hidden by its own close and running on, to be shown again as it was (axChatCloud's window
     /// that hides on closing, docs/axChatCloud/SPEC.md FR-9.6; false for every other window, a hotkey window
-    /// included, which speaks while hidden: axHelp's "The screenshot could not be taken"). While it is, the window
+    /// included, which is hidden without being put away). While it is, the window
     /// announces nothing (<see cref="Announce"/>, <see cref="AnnounceBefore"/>: dropped, not kept for later) and the
     /// axKit Tools do not see it (<see cref="McpChannel"/> answers that it is hidden, so <c>axkit_windows</c> leaves it out).
     /// </summary>

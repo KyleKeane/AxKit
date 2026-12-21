@@ -2806,9 +2806,12 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
   a text the user had in hand, a template's contents or anything of a sensitive window. Nothing is shown from a desktop
   that is not the one in front: a window script on its own desktop shows none on the user's. The record of what the
   window said (the automation channel's, axKit Tools' `axkit_window_said`) holds the words after "Notified: ". Moved
-  to it first: axTemplate's Replace at once (TP-4.10); the other keys of the hotkey windows that fail from the background
-  (axHelp's screenshot) follow once the maintainer has heard this one. Tested in `BackgroundWordsTests`; heard in
-  `tests/nvda-scripts/axTemplate-background-words.txt`.
+  to it first: axTemplate's Replace at once (TP-4.10); then, after the maintainer heard that one ("Right as it is",
+  2026-12-21), axHelp's screenshot that could not be taken (docs/axHelp/SPEC.md HE-3.1b). The other words of the hotkey
+  windows that speak from the background wait for his decision: axHelp's refusal of a sensitive window (HE-3.1a), a
+  working folder of AI help that cannot be made (said by the window base's `Failed`). Tested in
+  `BackgroundWordsTests`; heard in `tests/nvda-scripts/axTemplate-background-words.txt` and
+  `tests/nvda-scripts/axHelp-screenshot-not-taken.txt`.
 - AX-7.4 Enter and Escape reach a notice's buttons from every control (`AcceptButton`, `CancelButton`); handled keys
   set `SuppressKeyPress`; NVDA's own key combinations are never intercepted and no global keyboard hook is installed.
 - AX-7.5 The UI thread never blocks on I/O; background work is marshalled to the UI thread and batched.

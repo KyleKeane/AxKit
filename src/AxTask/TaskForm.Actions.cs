@@ -330,7 +330,7 @@ public sealed partial class TaskForm
             _askedAction = null;
             if (!forToolCaller && !_askedActionForToolCaller)
             {
-                AcceptAction(mark, act);
+                AcceptAction(mark, action.Name, act);
                 return;
             }
 
@@ -349,7 +349,9 @@ public sealed partial class TaskForm
     /// user's press reads the file off the window's thread (root rule 3), through <see cref="ItemForm.RunWork{T}"/>, with
     /// the list's configuration beside it; when the answer comes back, the configuration must still hold the very
     /// action (its mark), and the window must still show the same list and the same items (<see cref="McpTarget"/>, what
-    /// a run's Yes compares), or nothing is said and nothing is done. A run through axKit Tools reads the file here, in
+    /// a run's Yes compares), or nothing is done and <see cref="ActionNotDone"/> says so. A press while the read runs
+    /// hears "Working…" and counts for nothing: it never becomes the second press that accepts, since it came before the
+    /// first press was even answered. A run through axKit Tools reads the file here, in
     /// the run's click: what such a run does belongs to that click, whose doors judge it and say their refusal at once,
     /// and after an await it would act once the run was over.
     /// </summary>
@@ -375,8 +377,16 @@ public sealed partial class TaskForm
             var (ran, read) = await RunWork(ReadingState, () => (
                 Accepted: ListActions.Accepted(AppPaths.ConsentFile, mark),
                 Same: ListActions.Read(ItemFolder.ReadList(list)).Any(known => ListActions.MarkText(folder, known) == mark)));
-            if (!ran || IsDisposed || !read.Same || _folder != list || McpTarget().Identity != shown)
+            if (!ran || IsDisposed)
             {
+                return;
+            }
+
+            if (!read.Same || _folder != list || McpTarget().Identity != shown)
+            {
+                // The action or what the window shows changed while the file was read (a key of the user's, an add
+                // through axKit Tools, the list rewritten): nothing is done, and that is said, without interrupting.
+                Announce(ActionNotDone(action.Name, accepted: false), false);
                 return;
             }
 
@@ -390,15 +400,23 @@ public sealed partial class TaskForm
     /// <paramref name="then"/>, the action itself, once the file took it or refused it. One the file did not take is
     /// said (<see cref="Consent.NotKept"/>) before it, counts for this run, and asks again next time. The list and the
     /// items shown as it is asked (<see cref="McpTarget"/>, the same comparison as <see cref="WhenAccepted"/>'s) are
-    /// compared again when the write comes back: shown no longer, nothing is said and nothing is done.
+    /// compared again when the write comes back: shown no longer (an add through axKit Tools that selected its new item,
+    /// a key of the user's), nothing is done, and <see cref="ActionNotDone"/> says so, with whether the acceptance is
+    /// kept, since the file may hold it now. <paramref name="name"/> is the action's name, for those words.
     /// </summary>
-    private void AcceptAction(string mark, Action then) => Do(async () =>
+    private void AcceptAction(string mark, string name, Action then) => Do(async () =>
     {
         var list = _folder;
         var shown = McpTarget().Identity;
         var (ran, kept) = await RunWork(ReadingState, () => ListActions.Accept(AppPaths.ConsentFile, mark, BundleInfo.Version, DateTime.Now));
-        if (!ran || IsDisposed || _folder != list || McpTarget().Identity != shown)
+        if (!ran || IsDisposed)
         {
+            return;
+        }
+
+        if (_folder != list || McpTarget().Identity != shown)
+        {
+            Announce(ActionNotDone(name, kept), false);
             return;
         }
 
@@ -409,6 +427,15 @@ public sealed partial class TaskForm
 
         then();
     });
+
+    /// <summary>
+    /// What is said when an action asked for was dropped as the consent file came back (SPEC.md TK-7a.3): the window no
+    /// longer showed the list and the item it was asked on, or the action changed in the file. Said without
+    /// interrupting, since the user may be hearing the item they moved to. <paramref name="accepted"/>: the acceptance
+    /// was written for good meanwhile, so the next run does it at once.
+    /// </summary>
+    private static string ActionNotDone(string name, bool accepted) =>
+        $"{name} not done: the list or the item you are on changed meanwhile" + (accepted ? ". It is accepted: run it again to do it" : string.Empty);
 
     /// <summary>A set action (RP-8.1): the fields written as one step, of one item ("Priority high: Priority: High") or of every selected one ("Priority high: 3 items", TK-4.7).</summary>
     private void SetFields(IReadOnlyList<(ItemFile Item, IReadOnlyDictionary<string, JsonNode?> Set)> sets, string name)
@@ -531,6 +558,13 @@ public sealed partial class TaskForm
     /// </summary>
     private void StartTerminal(ConfiguredAction action, ItemFile item, string folder, ActionContext context, bool forToolCaller)
     {
+        // TK-7a.3: an action key while an acceptance is read or written hears "Working…" and counts for nothing, so
+        // that the command is never handed over twice, once here and once when the write comes back.
+        if (RefusedWhileWorking())
+        {
+            return;
+        }
+
         var (terminal, refused) = ActionValues.Terminal(action, context);
         if (terminal is null)
         {
@@ -584,7 +618,7 @@ public sealed partial class TaskForm
         [
             new OverlayChoice("&Cancel", IsDefault: true, IsCancel: true),
             new OverlayChoice("Put it there &once", HandOver),
-            new OverlayChoice("Put it there, and do not &ask again for this action", () => AcceptAction(mark, HandOver)),
+            new OverlayChoice("Put it there, and do not &ask again for this action", () => AcceptAction(mark, action.Name, HandOver)),
         ]).ByUser());
     }
 
@@ -599,6 +633,13 @@ public sealed partial class TaskForm
     /// </summary>
     private void StartRun(ConfiguredAction action, ItemFile item, string folder, ActionContext context, bool forToolCaller)
     {
+        // TK-7a.3: an action key while an acceptance is read or written hears "Working…" and counts for nothing, so
+        // that the question is never asked again over a yes that is being written.
+        if (RefusedWhileWorking())
+        {
+            return;
+        }
+
         var (run, refused) = ActionValues.Run(action, context);
         if (run is null)
         {
@@ -684,7 +725,7 @@ public sealed partial class TaskForm
         [
             new OverlayChoice("&Cancel", IsDefault: true, IsCancel: true),
             new OverlayChoice("Run it &once", () => RunNow(action, item, program, line, run)),
-            new OverlayChoice("Run it, and do not &ask again for this action", () => AcceptAction(mark, () => RunNow(action, item, program, line, run))),
+            new OverlayChoice("Run it, and do not &ask again for this action", () => AcceptAction(mark, action.Name, () => RunNow(action, item, program, line, run))),
         ]).ByUser());
     }
 

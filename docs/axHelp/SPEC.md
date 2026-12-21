@@ -250,7 +250,16 @@ agreement (AX-11.4) asked the first time.
   sensitive app of axKit's the way axKit's titles do (axPass, axClip, axChatLocal) is named there by that app's name
   alone, "axPass", never as it is; the title of any other window, another program's or a standard app's, is named as
   it is (`WindowOwner.DescribeForAi`, `AxKitWindows.KeptTitle`; the bundle's mcp.md MC-4.6); the picture itself shows what the window shows. A picture that could not be
-  taken is said, and nothing else happens.
+  taken is said (HE-3.1b), and nothing else happens.
+- HE-3.1b **A picture that could not be taken** (copied from the screen or written into the folder: the screenshots
+  folder cannot be made, the disk refuses the file) is heard where the key was pressed (bundle AX-7.3e; his ear on
+  axTemplate's Replace at once, 2026-12-21, "Right as it is"): the sound of a failure, then "The screenshot could not
+  be taken" (`ScreenshotWindow.NotTaken`, one fixed sentence) through the door's `EventDoor.SayOrNotify`, a Windows
+  notification from the hidden window, which NVDA reads while the user stays in the program, or said by axHelp's
+  window when it is in front with the focus. The reason is written to the log alone: Windows' text of it can name the
+  working folder's path, and the notification stays in Windows' notification centre. The refusal of HE-3.1a, and a
+  working folder that cannot be made (the bundle's AI help, "Failed: Claude's working folder could not be made"),
+  still speak in axHelp's window, unheard while it is hidden: they wait for the maintainer's decision.
 - HE-3.1a **No picture of a sensitive app's window**: what is judged before the picture is taken is the window in
   front and the windows of axKit's that lie over it inside the picture. A window of axKit's is one whose process is
   named as this one (`BundleWindows.InPicture`: the name of the running program, AxKit unless the file was renamed;

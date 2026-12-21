@@ -722,7 +722,10 @@ The design is `docs/axKit/reports.md` section 8 (RP-8); the rules axTask keeps:
   the consent file could not be written. It counts this once, and you are asked again next time.", a Settings
   notice): the action runs that once and is asked about again. The press's read of the file and an acceptance's
   write are done off the window's thread; when the window no longer shows the same list, items or action as the read
-  or the write comes back, nothing is said or done. A settings file's `acceptedActionKeys` (written from
+  or the write comes back (a key of the user's, an add through axKit Tools that selected its new item), nothing is
+  done, and that is said without interrupting: "Later not done: the list or the item you are on changed meanwhile",
+  after a write the file took ". It is accepted: run it again to do it". A second press while the read or the write
+  runs hears "Working…" and counts for nothing: it never becomes the press that accepts. A settings file's `acceptedActionKeys` (written from
   5.9.0 until 2026-12-02, when acceptances became agreements of the consent file) accepts nothing and is never written again: each action accepted then asks once more, a Ctrl+digit
   key accepted before 2026-11-21 among them. The item of Context, Actions of
   this list, does the same as the key. Tested in `ActionKeysTests`; the window in `tests/scripts/axTask/04-action-keys`.

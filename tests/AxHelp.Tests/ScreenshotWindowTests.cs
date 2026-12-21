@@ -166,6 +166,29 @@ public sealed class ScreenshotWindowTests
         Assert.Equal(1, callers);
     }
 
+    /// <summary>
+    /// HE-3.1b (bundle AX-7.3e): a picture that could not be copied or written is heard where the key was pressed: the
+    /// sound of a failure, then one fixed sentence through the door, a Windows notification from the hidden window. The
+    /// reason, whose text can name the working folder's path, is logged and never said or shown.
+    /// </summary>
+    [Fact]
+    public void A_picture_that_could_not_be_taken_is_a_failure_heard_from_behind_in_fixed_words()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var source = File.ReadAllText(Path.Combine(root, "src", "AxHelp", "HelpForm.cs")).ReplaceLineEndings("\n");
+        var take = source[source.IndexOf("private void TakeScreenshot(nint window)", StringComparison.Ordinal)..];
+        take = take[..take.IndexOf("\n    }\n", StringComparison.Ordinal)];
+        var failed = take[take.IndexOf("if (ScreenPicture.Capture(bounds, path) is { } problem)", StringComparison.Ordinal)..];
+        failed = failed[..failed.IndexOf("return;", StringComparison.Ordinal)];
+        var sound = failed.IndexOf("EventDoor.Raise(EventKind.Failed);", StringComparison.Ordinal);
+        var words = failed.IndexOf($"EventDoor.SayOrNotify(EventKind.Failed, this, {nameof(ScreenshotWindow)}.{nameof(ScreenshotWindow.NotTaken)});", StringComparison.Ordinal);
+        Assert.True(sound > 0 && words > sound, "the failure's sound, then the fixed sentence through the door");
+        Assert.DoesNotContain("Announce(", failed, StringComparison.Ordinal);
+        // The reason is named twice, where it is caught and in the log, and nowhere else.
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(failed, @"\bproblem\b").Count);
+        Assert.Contains("Log.Info(\"The screenshot could not be taken: \" + problem);", failed, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void The_picture_is_the_window_in_fronts_own_rectangle_or_a_whole_screen_said_as_such()
     {
