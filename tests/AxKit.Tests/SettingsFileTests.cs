@@ -235,12 +235,27 @@ public sealed class SettingsFileTests
         Assert.DoesNotContain(".bad", error, StringComparison.Ordinal);
         Assert.Equal(mine, File.ReadAllText(path + ".bad"));
 
-        // A file nothing could be taken from is still copied over an older copy, and the copy named.
+        // A file nothing could be taken from is copied too, under a second name: the older copy stays byte for byte.
         File.WriteAllText(path, "{ not json");
         File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(3));
         SettingsFile.Load<SampleSettings>(path, out error);
-        Assert.Contains(path + ".bad", error, StringComparison.Ordinal);
-        Assert.Equal("{ not json", File.ReadAllText(path + ".bad"));
+        Assert.Contains(path + ".bad-", error, StringComparison.Ordinal);
+        Assert.Equal(mine, File.ReadAllText(path + ".bad"));
+        var second = Directory.GetFiles(temp.Path, "sample.json.bad-*");
+        Assert.Single(second);
+        Assert.Contains(second[0], error, StringComparison.Ordinal);
+        Assert.Equal("{ not json", File.ReadAllText(second[0]));
+
+        // A third bad read, the file newer again: both copies stay and a third is made; a read of the same file makes none.
+        File.WriteAllText(path, "{ still not json");
+        File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(4));
+        SettingsFile.Load<SampleSettings>(path, out error);
+        Assert.Equal(mine, File.ReadAllText(path + ".bad"));
+        Assert.Equal("{ not json", File.ReadAllText(second[0]));
+        Assert.Equal(2, Directory.GetFiles(temp.Path, "sample.json.bad-*").Length);
+        SettingsFile.Load<SampleSettings>(path, out error);
+        Assert.DoesNotContain(".bad", error, StringComparison.Ordinal);
+        Assert.Equal(2, Directory.GetFiles(temp.Path, "sample.json.bad-*").Length);
     }
 
     /// <summary>

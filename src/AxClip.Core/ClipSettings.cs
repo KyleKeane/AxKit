@@ -71,11 +71,14 @@ public sealed class ClipSettings : HotkeySettings
         }
 
         var copy = RemoveCopyBeside(path);
-        if (copy.Deleted && error is not null)
+        if (error is not null)
         {
             // The load's copy of a file read in part (AX-5.3), which held the history: SettingsFile.ReadObject's sentence
             // about it, written there in these words, would name a copy that is gone.
-            error = error.Replace($" A copy is kept as {path}.bad.", string.Empty, StringComparison.Ordinal);
+            foreach (var gone in copy.Deleted)
+            {
+                error = error.Replace($" A copy is kept as {gone}.", string.Empty, StringComparison.Ordinal);
+            }
         }
 
         settings.KeptHistoryRemoved = (held || copy.NamedHistory) && !copy.HistoryLeft;
@@ -108,52 +111,67 @@ public sealed class ClipSettings : HotkeySettings
     }
 
     /// <summary>
-    /// What became of the copy beside the file: whether it named the kept history (<c>protectedHistory</c>), whether
-    /// it was deleted, and whether one that may hold a kept history is still there (not deleted, or not read).
+    /// What became of the copies beside the file: whether one named the kept history (<c>protectedHistory</c>),
+    /// whether one that may hold a kept history is still there (not deleted, or not read), and the copies deleted.
     /// </summary>
-    private readonly record struct CopyBeside(bool NamedHistory, bool Deleted, bool HistoryLeft);
+    private readonly record struct CopyBeside(bool NamedHistory, bool HistoryLeft, IReadOnlyList<string> Deleted);
 
     /// <summary>
-    /// The copy of the file beside it (<c>axClip.json.bad</c>), judged by what it holds whatever the file held (CP-3.4):
-    /// deleted when its text names a retired member in quotes, a plain search, since the copy of a file that did not
-    /// read may be no JSON; left otherwise. A copy that cannot be read or deleted is logged and found again at the next
-    /// start.
+    /// Every copy of the file beside it (<c>axClip.json.bad</c> and each second name <c>axClip.json.bad-…</c>,
+    /// <see cref="SettingsFile.BadCopies"/>), each judged by what it holds whatever the file held (CP-3.4): deleted
+    /// when its text names a retired member in quotes, a plain search, since the copy of a file that did not read may
+    /// be no JSON; left otherwise. A copy that cannot be read or deleted is logged and found again at the next start.
     /// </summary>
     private static CopyBeside RemoveCopyBeside(string path)
     {
-        var bad = path + ".bad";
-        string text;
+        IReadOnlyList<string> copies;
         try
         {
-            if (!File.Exists(bad))
+            copies = SettingsFile.BadCopies(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Error("The copies beside axClip's settings file could not be listed; the next start looks again", ex);
+            return new CopyBeside(false, true, []);
+        }
+
+        var namedHistory = false;
+        var historyLeft = false;
+        var deleted = new List<string>();
+        foreach (var bad in copies)
+        {
+            string text;
+            try
             {
-                return new CopyBeside(false, false, false);
+                text = File.ReadAllText(bad);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Log.Error("The copy beside axClip's settings file could not be read; the next start looks at it again", ex);
+                historyLeft = true;
+                continue;
             }
 
-            text = File.ReadAllText(bad);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Log.Error("The copy beside axClip's settings file could not be read; the next start looks at it again", ex);
-            return new CopyBeside(false, false, true);
+            if (!RetiredMembers.Any(name => text.Contains($"\"{name}\"", StringComparison.OrdinalIgnoreCase)))
+            {
+                continue;
+            }
+
+            var named = text.Contains($"\"{HistoryMember}\"", StringComparison.OrdinalIgnoreCase);
+            namedHistory |= named;
+            try
+            {
+                File.Delete(bad); // Data written, unreadable-settings-copy: the copy of an unreadable file removed.
+                Log.Info("The copy beside axClip's settings file was deleted, since it held the kept clipboard history or its setting");
+                deleted.Add(bad);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Log.Error("The copy beside axClip's settings file, which holds the kept clipboard history or its setting, could not be deleted; the next start tries again", ex);
+                historyLeft |= named;
+            }
         }
 
-        if (!RetiredMembers.Any(name => text.Contains($"\"{name}\"", StringComparison.OrdinalIgnoreCase)))
-        {
-            return new CopyBeside(false, false, false);
-        }
-
-        var namedHistory = text.Contains($"\"{HistoryMember}\"", StringComparison.OrdinalIgnoreCase);
-        try
-        {
-            File.Delete(bad); // Data written, unreadable-settings-copy: the copy of an unreadable file removed.
-            Log.Info("The copy beside axClip's settings file was deleted, since it held the kept clipboard history or its setting");
-            return new CopyBeside(namedHistory, true, false);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Log.Error("The copy beside axClip's settings file, which holds the kept clipboard history or its setting, could not be deleted; the next start tries again", ex);
-            return new CopyBeside(namedHistory, false, namedHistory);
-        }
+        return new CopyBeside(namedHistory, historyLeft, deleted);
     }
 }

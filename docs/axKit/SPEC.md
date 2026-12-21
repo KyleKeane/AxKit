@@ -506,7 +506,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 - AX-5.3 The reading and writing of a settings file (JSON, a missing or unreadable file falls back to the defaults
   and the error is reported once) is one piece of shared code, `AxKit.Core/SettingsFile`; each app's settings class is
   its own plain record of properties. A file that is not valid JSON (a typo after Options → Developer → Open settings file) is
-  copied to `<app>.json.bad` before the defaults are used, and the error names the copy; no change writes over such
+  copied to `<app>.json.bad` before the defaults are used, and the error names the copy (an older copy is never
+  replaced: a new one is named `<app>.json.bad-<UTC date and time>`); no change writes over such
   a file (AX-5.7). Two cases lose
   less than that. A file one or more of whose values
   do not read (a word where a number belongs, a kind that does not exist) loses those values alone: each is left at

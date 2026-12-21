@@ -110,29 +110,27 @@
   none, `Changes` the keys a table moved, for `BundleHelp.AppKeysLine`. Tested in `AppLaunchKeysTests`; `KeyTests`
   holds every window's table off the Ctrl and Ctrl+Shift function keys, so a user's key never ends a window's command.
 - `SettingsFile` (AX-5.3): how every app's settings file is read and written, and an unreadable one copied to
-  `.bad` once. A value that does not read costs that value alone
-  (`WithoutWhatDoesNotRead`), and stays in the file: `Change` writes it back as the file holds it (`WithNotRead`,
+  `.bad`. A value that does not read costs that value alone (`WithoutWhatDoesNotRead`), and stays in the file: `Change` writes it back as the file holds it (`WithNotRead`,
   on the JSON text, so it holds for every settings class, with or without `OtherMembers`) unless the change set that
-  member, told by its serialized value before and after the change (`Change` takes that "before" after the
-  sanitizing, so whatever a class puts in order there is no setting the change made; `BundleSettings.Change` gives
-  its update check as the sanitizing for this reason). Not kept so: a value a converter reads without an error
-  (axChatLocal's retention, `KeepForReader`, put in order to until removed), an entry the class reads one by one and
-  leaves out (an unread door of `mcp.json`), and a list the app itself sets whole (the recently closed list, the
-  agreements), whose next change writes its own. Since such a file reads in part again after every write, a file read
-  in part is copied to `.bad` only while no `.bad` is there, and its log line says "Settings read in part"; a file
-  not read at all is copied as before. A file that is there and cannot be opened is tried again three times (`ReadText`).
+  member, told by its serialized value before and after the change (the "before" is taken after the sanitizing, so
+  what a class puts in order there is no setting the change made; `BundleSettings.Change` gives its update check as
+  the sanitizing). Not kept so: a value a converter reads without an error (axChatLocal's retention, `KeepForReader`),
+  an entry the class reads one by one and leaves out (`mcp.json`'s doors), and a list the app itself sets
+  whole (the recent list). Since such a file reads in part again after every write, a file
+  read in part is copied to `.bad` only while none is there (log line "Settings read in part"); a
+  file not read at all is copied too, never over an older copy: with `.bad` there, the name is
+  `.bad-yyyyMMddTHHmmssZ` (UTC, then `-2`, `-3`). A file that is there and cannot be opened is tried again three times (`ReadText`).
   `Load` reads and writes nothing, so a window reads as often as it needs (a read that decides trust or a start is a
-  fresh `Load`). `Parse` is the same reading of a text a caller read itself, once and without the retries (the switch Say why a command is refused, read on a window's thread at each activation, `Events/RefusalWords`). `Change` is the one write (AX-5.7): under the file's mutex (`MutexName`, waited for
+  fresh `Load`). `Parse` is the same reading of a text a caller read itself, once and without the retries (`Events/RefusalWords`' switch, read at each activation). `Change` is the one write (AX-5.7): under the file's mutex (`MutexName`, waited for
   `MutexWaitMilliseconds`) the file read fresh, the change made on it and the file written whole (`SafeFile`); false,
   with the reason logged, when the mutex was not had, when the file could not be opened or read as an object (so it
   is never replaced), or when the write failed. `TakeOver` (AX-5.2a) copies a file of an app's name before
   to its present name once, under the new file's mutex and through `SafeFile`, only when the new file is absent and
-  the old one there, the old file never changed; it answers the error of a copy that failed, so the window starts as
-  one that could not read its file. No other member writes a settings file (`SettingsFileTests`,
+  the old one there, the old file never changed; it answers the error of a failed copy (the window then starts as if
+  it could not read the file). No other member writes a settings file (`SettingsFileTests`,
   `Change_is_the_one_member_that_writes_a_settings_file`, which names the write calls the file may hold and where:
   Change's `SafeFile` write, `KeepBadCopy`'s copy to `.bad`, `ReadObject`'s `FileCase.Match`). `HoldsNoObject`
-  (internal) only answers whether a file is there, was opened and holds no object, read under the mutex, writing
-  nothing; the one exception of AX-5.7 uses it, in the snapshot's own words: AI help's snapshot decides nothing, so
+  (internal) only answers, under the mutex, whether a file is there, opened and holds no object; the one exception of AX-5.7 uses it, in the snapshot's own words: AI help's snapshot decides nothing, so
   `AiFolderCheck.Remember` moves a damaged one aside whole to `ai-folder-files.json.bad` and changes it once more on
   the file now missing; one that could not be opened or moved is left, and the log says so. Each settings class overrides `WindowSettings.Change` with its own
   type and its `Sanitize`, given as `Change`'s `sanitize`, so that a migration runs on every fresh read before the

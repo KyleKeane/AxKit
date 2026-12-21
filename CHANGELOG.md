@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axKit: when a settings file cannot be read, the copy kept for mending no longer replaces an older copy. A new copy gets a second name with the date and time, and both stay. axClip still deletes every such copy that holds clipboard history from an old version.
 - axHelp: when a screenshot cannot be taken, you hear the failure sound and a Windows notification, The screenshot could not be taken, in the program you pressed the key in.
 - axTask: a list action that could not go on because the list or your item changed while it was being saved now says so instead of staying silent, and says whether it is accepted. An action key pressed while an acceptance is being saved hears Working and counts for nothing, for an action that runs a program or fills axTerminal too.
 - axChatCloud: forgetting a folder's trust right after giving full permission now turns full permission off in the window at once.

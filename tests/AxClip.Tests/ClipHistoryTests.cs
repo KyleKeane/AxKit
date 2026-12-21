@@ -420,6 +420,38 @@ public sealed class ClipHistoryTests
     }
 
     /// <summary>
+    /// CP-3.4, bundle AX-5.3: since an unreadable file's copy never replaces an older one, a second copy has a second
+    /// name (<c>.bad-…</c>). A file that held the kept history and did not read leaves such a copy beside a harmless
+    /// older one; the next load that reads the file deletes the copy with the history, whatever its name, leaves the
+    /// harmless one, and says that the kept history is gone.
+    /// </summary>
+    [Fact]
+    public void A_copy_under_a_second_name_that_holds_the_history_is_deleted_too()
+    {
+        using var temp = new TempFolder("axclip-tests");
+        var path = Path.Combine(temp.Path, "axClip.json");
+        const string Other = """{ "hotkey": "Ctrl+Alt+Shift+V", "fontSize": "big" }""";
+        File.WriteAllText(path + ".bad", Other);
+        File.SetLastWriteTimeUtc(path + ".bad", DateTime.UtcNow.AddDays(-2));
+
+        // The file does not read at all (no closing brace) and holds the history: the load copies it under a second
+        // name and, having read nothing, deletes nothing.
+        File.WriteAllText(path, """{ "keepHistory": true, "protectedHistory": "bm90IHByb3RlY3RlZA==" """);
+        ClipSettings.Load(path, out var error);
+        Assert.True(AxKit.Core.SettingsFile.NotRead(error));
+        var second = Assert.Single(AxKit.Core.SettingsFile.BadCopies(path), copy => copy != path + ".bad");
+        Assert.StartsWith(path + ".bad-", second, StringComparison.Ordinal);
+        Assert.Contains("protectedHistory", File.ReadAllText(second), StringComparison.Ordinal);
+
+        // The file put right by hand: the load reads it, and the copy that holds the history goes.
+        File.WriteAllText(path, """{ "hotkey": "Ctrl+Alt+Shift+V" }""");
+        Assert.True(ClipSettings.Load(path, out _).KeptHistoryRemoved);
+        Assert.False(File.Exists(second));
+        Assert.Equal(Other, File.ReadAllText(path + ".bad"));
+        Assert.Equal([path + ".bad"], AxKit.Core.SettingsFile.BadCopies(path));
+    }
+
+    /// <summary>
     /// CP-3.4: a copy that cannot be deleted (another program holds it) keeps the sentence back, since a kept history
     /// is still on the disk; the next start deletes it and says it then.
     /// </summary>

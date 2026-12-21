@@ -104,7 +104,7 @@
       "apps": ["every app"],
       "personal": "possible: whatever the settings file held; an earlier axClip's copy held clipboard text, which axClip deletes (ClipSettings.RemoveCopyBeside)",
       "protection": "none of the doors: it is made by a read of the settings, which changes nothing of them (judged in ToolDoorTests); axKit Tools never reach the settings folder (ToolPaths)",
-      "kept": "until the user deletes it; a newer bad copy writes over it"
+      "kept": "until the user deletes it; a newer bad copy never writes over an older one: when .bad is there, the new copy is named .bad-yyyyMMddTHHmmssZ (UTC), with -2, -3 after it if that name is taken too"
     },
     {
       "id": "consent", "kind": "consent",

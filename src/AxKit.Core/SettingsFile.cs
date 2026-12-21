@@ -197,21 +197,64 @@ public static class SettingsFile
     private static JsonNode? MemberOf(JsonObject json, string key) => json.TryGetPropertyValue(key, out var value) ? value : null;
 
     /// <summary>
+    /// Every copy of an unreadable file kept beside it (<see cref="KeepBadCopy"/>): <c>.bad</c> and each second name
+    /// <c>.bad-…</c>, each written as <paramref name="path"/> with its ending, in the order of their names. What makes
+    /// or removes such copies asks here, so that a second name is never overlooked (axClip deletes a copy that holds
+    /// what an earlier version kept). It throws what listing the folder throws.
+    /// </summary>
+    public static IReadOnlyList<string> BadCopies(string path)
+    {
+        var folder = Path.GetDirectoryName(Path.GetFullPath(path))!;
+        var name = Path.GetFileName(path);
+        var copies = new List<string>();
+        foreach (var copy in Directory.GetFiles(folder, name + ".bad*"))
+        {
+            var ending = Path.GetFileName(copy).Substring(name.Length);
+            if (ending == ".bad" || ending.StartsWith(".bad-", StringComparison.Ordinal))
+            {
+                copies.Add(path + ending);
+            }
+        }
+
+        copies.Sort(StringComparer.Ordinal);
+        return copies;
+    }
+
+    /// <summary>
     /// The unreadable file copied next to itself as .bad for mending. Once: not again while the copy is as new as the
     /// file (the Window menu reads the recently closed list at every opening, and would otherwise copy and log each
-    /// time). False when the copy is there already or cannot be made.
+    /// time). A copy never replaces an older one: when <c>.bad</c> is there, the new copy is named
+    /// <c>.bad-yyyyMMddTHHmmssZ</c> (UTC, sortable), and <c>-2</c>, <c>-3</c> and so on after it while that name is taken.
+    /// False when a copy as new as the file is there already or none can be made; <paramref name="kept"/> is then null.
     /// </summary>
-    private static bool KeepBadCopy(string path)
+    private static bool KeepBadCopy(string path, out string? kept)
     {
-        var bad = path + ".bad";
+        // BadCopies throws what the listing throws, into the catch below: with the folder unreadable no copy is made.
+        kept = null;
         try
         {
-            if (File.Exists(bad) && File.GetLastWriteTimeUtc(bad) >= File.GetLastWriteTimeUtc(path))
+            var fileTime = File.GetLastWriteTimeUtc(path);
+            foreach (var copy in BadCopies(path))
             {
-                return false;
+                if (File.GetLastWriteTimeUtc(copy) >= fileTime)
+                {
+                    return false;
+                }
             }
 
-            File.Copy(path, bad, overwrite: true); // Data written, unreadable-settings-copy: a copy of the file that did not read.
+            var bad = path + ".bad";
+            if (File.Exists(bad))
+            {
+                var stem = bad + "-" + DateTime.UtcNow.ToString("yyyyMMdd'T'HHmmss'Z'", System.Globalization.CultureInfo.InvariantCulture);
+                bad = stem;
+                for (var n = 2; File.Exists(bad); n++)
+                {
+                    bad = stem + "-" + n.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                }
+            }
+
+            File.Copy(path, bad, overwrite: false); // Data written, unreadable-settings-copy: a copy of the file that did not read.
+            kept = bad;
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -489,9 +532,9 @@ public static class SettingsFile
             // A file read in part keeps its values that did not read (WithNotRead), so it reads in part again after
             // every write: the first copy is the one of the file as the user left it, and is never copied over.
             var partly = notRead is not null;
-            if (!(partly && File.Exists(path + ".bad")) && KeepBadCopy(path))
+            if (!(partly && File.Exists(path + ".bad")) && KeepBadCopy(path, out var kept))
             {
-                error += $" A copy is kept as {path}.bad.";
+                error += $" A copy is kept as {kept}.";
                 // Logged here once per file, for every app, when the copy is made; the window says it too, as a notice.
                 Log.Error((partly ? "Settings read in part: " : "Settings not readable, using defaults: ") + error);
             }
