@@ -147,6 +147,12 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   its parser and its protocol in one place, a second program of the kind filling the same places), started with a key
   that works in any program, beside the keys that record a workflow and stop the recording. Nothing is designed yet:
   the item "axKit: an access layer over a program that discovers workflows" holds his words.
+- **An app for timed interval practice** (asked 2026-12-20, for 7.0, when new apps come; no name yet): practice of
+  any content the user adds, each item asked again after an interval that grows when it was answered right and
+  shrinks when it was not. On the item window, as axTask: collections of items with their details, each collection a
+  practice category with settings of its own in its detail pane (on or off, how often); each item keeps the record of
+  its answers, which sets its next time. Local only, the content and the record in the user's own files. Nothing is
+  designed yet: the item "an app for timed interval practice" holds his words.
 - **An app for the rules by which axHelp reads a request** (pondered 2026-12-20, for the scoping of 6.4; working
   names axParse or axDispatch): the decision tree as data the user can change, shown as a nested list with details per
   item on the item window, as axTask shows lists; the user's own entries, each a phrase and what it runs: a window
