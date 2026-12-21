@@ -59,6 +59,8 @@ public class SettingsTests
         Assert.True(missing.BackgroundAlert);
         Assert.Equal(ReplySpeechMode.All, missing.ReplySpeech);
         Assert.False(missing.InterruptForQuestions);
+        // FR-7.4d: replies are spoken wherever the focus is, until the user turns it off.
+        Assert.True(missing.SpeakRepliesWhileReading);
         // A question Claude asks while a message is typed waits behind it (SPEC.md D33, Arrival; his word of 2026-12-19).
         Assert.True(missing.QuestionsWaitWhileTyping);
 

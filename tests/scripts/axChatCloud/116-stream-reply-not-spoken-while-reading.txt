@@ -1,0 +1,28 @@
+# Workflow: Hear the reply's lines only when the cursor is not in the conversation
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code; no Claude Code, no network and no model.
+# axChatCloud, SPEC.md FR-7.4d: Options, Speech, Speak reply lines while I read the conversation. On at first (every line
+# is spoken wherever the focus is, script 97). Off, the lines that arrive while the conversation has the focus are not
+# spoken and stay in the conversation; Done is still said.
+file home\AxKit\axChatCloud.json {}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream headings %*
+start claude {temp}\st --claude {temp}\claude.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 1100
+
+# Goal: Keep the reply's lines silent while reading the conversation
+menu Speak reply lines while I read the conversation
+expect said Speak reply lines while I read the conversation
+type Write about blue
+keys enter
+expect said Sent
+do Conversation
+expect said Done
+refuse said claude: About the colour blue
+expect state Claude: ready
+expect text claude: About the colour blue

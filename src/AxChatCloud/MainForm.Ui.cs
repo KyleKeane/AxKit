@@ -91,6 +91,8 @@ internal sealed partial class MainForm
             ChangeSettings<AppSettings>(s => s.SpeakToolCalls = v);
             _arrivals.Skip(_model.Lines);
         }));
+        // FR-7.4d: off, reply lines are not spoken while the conversation has the focus; a plain switch.
+        speech.DropDownItems.Add(Toggle("Speak reply lines while I &read the conversation", _settings.SpeakRepliesWhileReading, v => ChangeSettings<AppSettings>(s => s.SpeakRepliesWhileReading = v)));
         // FR-7.4a: the user's words that keep a reply line silent, one field, semicolons between them.
         speech.DropDownItems.Add(CommandPalette.TakingText(CommandPalette.Marked(new ToolStripMenuItem("Words that keep a reply line &silent...", null, (_, _) => EditSilentWords()), CommandMark.Change), TextTaken.Free));
         options.DropDownItems.Add(speech);

@@ -217,6 +217,20 @@ Starts with: Open axChatCloud with the folder st.
     You hear the sound ReplyBells.
     You hear the sound ReplyBells.
 
+## Hear the reply's lines only when the cursor is not in the conversation
+
+Starts with: Open axChatCloud with the folder st.
+
+### Keep the reply's lines silent while reading the conversation
+
+1. Choose the menu item Speak reply lines while I read the conversation.
+    You hear: Speak reply lines while I read the conversation.
+2. Type "Write about blue".
+3. Press Enter.
+    You hear: Sent.
+4. Press Alt+2 (Conversation; Navigation menu).
+    You hear: Done.
+
 ## Follow a turn of Claude Code's stream
 
 Starts with: Open axChatCloud with the folder st.

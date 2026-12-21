@@ -113,6 +113,12 @@ internal sealed partial class MainForm
     {
         _speechHold.Stop();
         var text = new StringBuilder();
+        if (_heldLines.Count > 0 && !_settings.SpeakRepliesWhileReading && Transcript.Focused)
+        {
+            // FR-7.4d: the user reads the conversation himself; the lines stay in it, unspoken, and the tick has sounded.
+            _heldLines.Clear();
+        }
+
         if (_heldLines.Count > 0)
         {
             // FR-7.4a: a line holding one of the user's silent words stays in the conversation, unspoken, whole: its

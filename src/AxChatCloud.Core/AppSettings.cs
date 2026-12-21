@@ -49,6 +49,13 @@ public sealed class AppSettings : ConsoleSettings
     /// <summary>Speak the <c>tool:</c> row of each tool call as it arrives, whatever <see cref="ReplySpeech"/> says (FR-7.4).</summary>
     public bool SpeakToolCalls { get; set; }
 
+    /// <summary>
+    /// Speak the reply's lines as they arrive also while the caret is in the conversation (FR-7.4d); on, as before. Off, a line
+    /// that arrives while the conversation has the focus is not spoken (its sound still plays), so that it does not talk over
+    /// the line being read.
+    /// </summary>
+    public bool SpeakRepliesWhileReading { get; set; } = true;
+
     /// <summary>The words that keep a reply line silent (FR-7.4a): a line holding one is shown and not spoken.</summary>
     public List<string> SilentWords { get; set; } = [];
 
