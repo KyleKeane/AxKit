@@ -114,9 +114,10 @@ is its own:
 - Confirm each finding from the code first; a unit test per fix, seen failing on the old code where possible; a check
   that closes the class where a finding is one of a class.
 - Window checks only on the hidden desktop: `tools\run-scripts.ps1` (without `-Record`: a pass recorded over work not
-  yet committed does not count; the coordinator records every app's pass once, before a release, section 11) after a scratch build into
-  `$env:TEMP\axkit-scratch\program` (never into the running app's bin; `--no-incremental` when the runner calls it
-  stale), then `dotnet build-server shutdown`. Never a live script, `--live`, `-Live`, `--nvda` or `nvda-pass.ps1`.
+  yet committed does not count; the coordinator records every app's pass once, before a release, section 11). The script makes the scratch build
+  itself when it is missing or older than the code, a worktree's in a folder of its own
+  (`$env:TEMP\axkit-scratch\program-<the worktree's name>`, never the running app's bin and never another checkout's
+  build): no build by hand comes before a run, and no `-Exe`. Never a live script, `--live`, `-Live`, `--nvda` or `nvda-pass.ps1`.
 - A probe that shows a window runs it on a desktop of its own (CreateDesktop and SetThreadDesktop on a worker thread),
   never on the user's desktop; never Show, Activate, SetForegroundWindow or SetActiveWindow there.
 - Never edit CHANGELOG.md, the return page or the root CLAUDE.md; never touch `..\axkit-management` or run

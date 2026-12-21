@@ -13,7 +13,8 @@
     (PowerShell refuses *> after a statement): here any number of scripts and folders are given at once;
   - the output carries the account path, to be replaced by hand: here it goes through tools\redact.ps1.
   The runner's own lock (RunLock) still keeps two runs of the hidden desktop apart; a run waits for the one before.
-  -Exe names the AxKit.exe to run (by default the scratch build, %TEMP%\axkit-scratch\program\AxKit.exe); -Live adds
+  -Exe names the AxKit.exe to run (by default the scratch build, %TEMP%\axkit-scratch\program\AxKit.exe, and in a
+  worktree a folder of its own beside it, program-<the worktree's name>); -Live adds
   the live scripts; -Record writes the passes into docs\axKit\workflow-record.json; -Inventory passes check, write,
   rewrite or off (check by default: with off, a run after a menu change would leave the command inventory
   unchecked; a check only reads it, names each row that changed, and says the command that writes them). -Full prints every line of the runs, not only the failures and the totals. The
@@ -39,7 +40,13 @@ param(
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
 $named = [bool]$Exe
-if (-not $Exe) { $Exe = Join-Path $env:TEMP 'axkit-scratch\program\AxKit.exe' }
+if (-not $Exe) {
+    # A worktree has a scratch build of its own, named after it: with one folder for all (until 2026-12-20) a builder's
+    # run played whatever another checkout had built there last, and the older-than-the-code test below could not tell.
+    $gitFolder = "$(git -C $root rev-parse --git-dir)".Trim()
+    $scratchName = if ($gitFolder -match '[\\/]worktrees[\\/]([^\\/]+)$') { 'program-' + ($Matches[1] -replace '[^A-Za-z0-9-]', '-') } else { 'program' }
+    $Exe = Join-Path $env:TEMP "axkit-scratch\$scratchName\AxKit.exe"
+}
 if ($named -and -not (Test-Path -LiteralPath $Exe)) { Write-Host "No AxKit.exe at $Exe."; exit 2 }
 # A build older than the code it would check (otherwise a live run with -Record would play an older scratch build,
 # and the record would name a commit it had not tested). The scratch build is then built again here, below, once the
