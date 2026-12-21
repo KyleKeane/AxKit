@@ -276,6 +276,22 @@ public sealed class TemplateTests : IDisposable
     }
 
     [Fact]
+    public void Names_starting_with_the_first_word_come_before_names_with_it_elsewhere()
+    {
+        var templates = new[]
+        {
+            T("Weekly report"),
+            T("Reply to a report"),
+            T("Report template"),
+            T("Reporting guide"),
+            T("Sprint", "a report of the sprint"),
+        };
+
+        Assert.Equal(["Report template", "Reporting guide", "Weekly report", "Reply to a report", "Sprint"], TemplateMatch.Find(templates, "report", []).Select(t => t.Title));
+        Assert.Equal(["Café menu", "Le Café", "Decafe"], TemplateMatch.Find([T("Decafe"), T("Le Café"), T("Café menu")], "CAFE", []).Select(t => t.Title));
+    }
+
+    [Fact]
     public void An_empty_field_lists_all_with_the_ones_used_last_first()
     {
         var templates = new[] { T("Alpha"), T("Beta"), T("Gamma") };

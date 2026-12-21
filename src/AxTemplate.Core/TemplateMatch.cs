@@ -5,7 +5,8 @@ namespace AxTemplate.Core;
 /// <summary>
 /// Finding a template by what was typed (SPEC.md TP-3.2): every word must be found, in any order and without regard
 /// to case, in the template's name or in its text. Templates whose name holds all the words come first, in the
-/// order of their names; then those that need their text for a word. An empty field lists every template, the ones
+/// order of their names inside TextMatch's rank (the name starting with the first word, then one with a word
+/// starting with it, then the rest); then those that need their text for a word. Case and accents are ignored. An empty field lists every template, the ones
 /// used last first, then the others by name.
 /// </summary>
 public static class TemplateMatch
@@ -25,9 +26,17 @@ public static class TemplateMatch
             return [.. used, .. templates.Where(template => !used.Contains(template))];
         }
 
-        var byName = templates.Where(template => words.All(word => Holds(template.Title, word))).ToList();
+        // The names by TextMatch's rank (AX-10.3): the name starting with the first word, then one with a word
+        // starting with it, then the rest; within a rank the order of the names. Then the ones that need their text.
+        var folded = TextMatch.Words(typed);
+        var byName = templates
+            .Select(template => (Template: template, Rank: TextMatch.Rank(TextMatch.Fold(template.Title), folded)))
+            .Where(found => found.Rank is not null)
+            .OrderBy(found => found.Rank)
+            .Select(found => found.Template)
+            .ToList();
         var byText = templates
-            .Where(template => !byName.Contains(template) && words.All(word => Holds(template.Title, word) || Holds(template.Text, word)))
+            .Where(template => !byName.Contains(template) && folded.All(word => Holds(template.Title, word) || Holds(template.Text, word)))
             .ToList();
         return [.. byName, .. byText];
     }
@@ -102,5 +111,6 @@ public static class TemplateMatch
     public static List<string> Used(IEnumerable<string> recent, string name, int keep = 20) =>
         [name, .. recent.Where(other => !string.Equals(other, name, StringComparison.OrdinalIgnoreCase)).Take(keep - 1)];
 
-    private static bool Holds(string text, string word) => text.Contains(word, StringComparison.OrdinalIgnoreCase);
+    /// <summary>Whether the text holds the already folded word, case and accents ignored.</summary>
+    private static bool Holds(string text, string word) => TextMatch.Fold(text).Contains(word, StringComparison.Ordinal);
 }

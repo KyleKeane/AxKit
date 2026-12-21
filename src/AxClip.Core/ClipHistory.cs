@@ -81,11 +81,15 @@ public sealed class ClipHistory
         Changes++;
     }
 
-    /// <summary>The items whose text holds every word typed, case and accents ignored, newest first; all of them for an empty text.</summary>
+    /// <summary>The items whose text holds every word typed, case and accents ignored: the items starting with the first word first, then those with a word starting with it, then the rest (TextMatch's rank, AX-10.3), newest first within each; all of them, newest first, for an empty text.</summary>
     public IReadOnlyList<ClipEntry> Find(string typed)
     {
         var words = TextMatch.Words(typed);
-        return words.Count == 0 ? _items : _items.Where(item => TextMatch.Rank(TextMatch.Fold(item.Text), words) is not null).ToList();
+        return words.Count == 0 ? _items : [.. _items
+            .Select(item => (Item: item, Rank: TextMatch.Rank(TextMatch.Fold(item.Text), words)))
+            .Where(found => found.Rank is not null)
+            .OrderBy(found => found.Rank)
+            .Select(found => found.Item)];
     }
 
     /// <summary>"git status, 2 of 12" (CP-2.4).</summary>

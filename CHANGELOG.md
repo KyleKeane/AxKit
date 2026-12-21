@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axTemplate, axClip: when you type in the search field, the entries that start with your first word now come first, then those with a word that starts with it, then those that have it further in, as in axStart, the command palette and axFile's bookmarks; in axClip the newest comes first among entries that match alike. axTemplate now finds a name whatever its accents ("cafe" finds "Café"). The Filter of a list window (Options, Filter) keeps the list's own order.
 - axKit: every command that axKit Tools may not run now says why, from a closed list of reasons, and every key without a menu item says whether it moves, reads or acts, so that what you can do and what an AI assistant may do are listed side by side for your decision; `tools\withheld.ps1` prints the list by reason. Nothing more can be run by a tool than before.
 
 - axChatCloud, axTerminal, axChatLocal: in a long conversation, after the oldest lines were let go, the next Up or Down jumped to near the top of the conversation whatever line you were on. It now goes on from your line.

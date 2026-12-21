@@ -73,6 +73,17 @@ public sealed class ClipHistoryTests
     }
 
     [Fact]
+    public void Items_starting_with_the_first_word_come_first_then_newest_first()
+    {
+        var history = new ClipHistory();
+        history.Add("token first", Now);
+        history.Add("my token", Now.AddMinutes(1));
+        history.Add("mytoken", Now.AddMinutes(2));
+        history.Add("token second", Now.AddMinutes(3));
+        Assert.Equal(["token second", "token first", "my token", "mytoken"], history.Find("token").Select(item => item.Text));
+    }
+
+    [Fact]
     public void Typing_narrows_to_the_items_with_every_word_newest_first()
     {
         var history = new ClipHistory();

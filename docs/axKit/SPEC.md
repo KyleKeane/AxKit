@@ -2061,7 +2061,12 @@ keys' help as well, palette and help in one (the maintainer, 2026-11-26).
   and accents ignored, against the entry's whole line; an entry matches when its line holds every typed word (`text
   larger` finds "Larger text, Options, Text"). The order: a line that starts with the first word, then a line with a
   word that starts with it, then any other match; within each, menu order; only the entries are matched, never the
-  lines of the text. An empty field lists the text and every entry (AX-10.2).
+  lines of the text. An empty field lists the text and every entry (AX-10.2). Every list that filters as the user
+  types (axStart, the palette, axClip, axTemplate, axFile's bookmarks) orders by this rank alone, and
+  `FilteredListsTests` holds it; the item window's Filter (Options, Filter...) is the one other filter: it shows what
+  passes in the list's own sort order, and an item list never filters by typing (the maintainer, 2026-12-20: "we do
+  not want a filter in an item list since someone might type and then forget they have something that is
+  filtering"), it keeps type-to-find.
 - AX-10.4 **The keys in the field** are axStart's (AS-3.2, AS-3.3): typing refills the list and selects the first
   match, and 300 ms after the last change one notification says it and the count, "Save as, File, Ctrl+Shift+S, 1 of
   3", or "No commands match xyz"; Down and Up, Page Down and Page Up, Ctrl+Home and Ctrl+End move the selection and

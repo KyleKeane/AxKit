@@ -152,8 +152,9 @@ answer to a key.
 - TP-3.1 The bundle's hotkey window: the field "Search templates" with the caret always in it, and under it the
   list "Templates, N", never focused (`AxKitList` in its mode under a field, framework FW-4.12).
 - TP-3.2 **Finding.** Every word typed must be found, in any order and without regard to case, in the template's
-  name or in its text. Templates whose name holds all the words come first, in the order of their names; then
-  those that hold a word only in their text. An empty field lists every template, the ones used last first.
+  name or in its text, accents ignored too. Templates whose name holds all the words come first, ordered as the
+  command palette orders (AX-10.3): the names that start with the first word, then those with a word that starts
+  with it, then the rest, each in the order of the names; then those that hold a word only in their text. An empty field lists every template, the ones used last first.
 - TP-3.3 A line of the list is the template's name. What is said when the selection reaches it is the name and its
   place, "Introduction, 1 of 12". After a pause in the typing the first match is said, as in axStart and axClip
   (the setting Say the first match while typing).

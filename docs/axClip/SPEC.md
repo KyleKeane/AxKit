@@ -62,7 +62,8 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   number of items kept on the left and "Recording" or "Paused" on the right.
 - CP-2.2 The window shows centred on the screen of the program in front, the field empty and the newest item selected.
 - CP-2.3 Typing narrows the list to the items that hold every word typed, case and accents ignored
-  (`AxKit.Core/TextMatch`), newest first; after a pause of 300 ms the first match is said with the count, "<label>, 1
+  (`AxKit.Core/TextMatch`), the items that start with the first word first, then those with a word that starts with
+  it, then the rest, newest first within each; after a pause of 300 ms the first match is said with the count, "<label>, 1
   of 2", or "Nothing in the clipboard history matches <text>" (a setting, Say the first match while typing, on).
 - CP-2.4 Down and Up move through the matches, Ctrl+Home and Ctrl+End to the first and the last, Page Down and Page Up
   by a screen; each says "<label>, <n> of <count>"; at an end the edge sound plays and the item is said again (AS-3.3).
