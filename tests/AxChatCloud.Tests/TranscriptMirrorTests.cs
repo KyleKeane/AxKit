@@ -56,6 +56,63 @@ public class TranscriptMirrorTests
         Assert.Equal(TranscriptMirror.Render(model.Lines), text.ToString());
     }
 
+    /// <summary>
+    /// The maintainer's hearing of 2026-12-21, "when i heard done i was moved up one row": a caret on a line in the middle
+    /// of the conversation, as while a reply that arrives is read with the arrows, stays on that line and its column
+    /// through every later change of each recording, the turn's end included, whether the view applies each change at
+    /// once or several together after a hold (every third). The test above puts its caret on the last line each time.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(StreamCases))]
+    public void Over_the_stream_a_caret_in_the_middle_stays_on_its_line_through_the_turns_end(string name)
+    {
+        foreach (var every in new[] { 1, 3 })
+        {
+            var mirror = new TranscriptMirror();
+            var text = new StringBuilder();
+            var caret = 0;
+            Line? held = null;
+            var column = 0;
+            var changes = 0;
+            var kept = 0;
+            StreamReplay.Run(name, out _, watched => watched.Changed += () =>
+            {
+                if (++changes % every != 0)
+                {
+                    return;
+                }
+
+                var update = mirror.Update(watched.Lines);
+                Apply(text, update);
+                if (mirror.LineCount == 0)
+                {
+                    held = null;
+                    return;
+                }
+
+                if (held is not null && watched.Lines.Contains(held))
+                {
+                    caret = update.MapPosition(caret);
+                    var index = mirror.LineIndexAt(caret);
+                    Assert.True(ReferenceEquals(held, mirror.LineAt(index)), $"Every {every} changes, at change {changes}: the caret left its line");
+                    Assert.Equal(Math.Min(column, held.Text.Length), caret - mirror.StartAt(index));
+                    kept++;
+                    return;
+                }
+
+                var middle = mirror.LineCount / 2;
+                held = mirror.LineAt(middle);
+                column = Math.Min(5, mirror.TextAt(middle).Length);
+                caret = mirror.StartAt(middle) + column;
+            });
+
+            if (every == 1)
+            {
+                Assert.True(kept > 0, "The caret was never carried across a change");
+            }
+        }
+    }
+
     [Theory]
     [MemberData(nameof(StreamCases))]
     public void Over_the_stream_a_view_that_held_its_output_back_still_gets_the_visible_text(string name)
