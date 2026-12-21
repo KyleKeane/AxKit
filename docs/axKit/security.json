@@ -1004,12 +1004,12 @@
     {
       "id": "SR-104",
       "under": "secrets",
-      "rule": "The keys that take the text in hand, axTemplate's three and axTask's Add a task, send no key and take nothing from a password field or a sensitive app's window; a text in hand is pasted over only after its window is in front again and its place, selected, reads back as it was taken.",
-      "why": "The maintainer's decision of 2026-12-19 (docs/axTemplate/SPEC.md TP-4.9, TP-4.10, TP-D11), on a reader's findings: a copy key sent to take a selection is Copy password on a row of axPass, copies files in axFile, ends the running command in a terminal that is not on the console list, and costs the user's clipboard; a password field's text or a sensitive window's would reach the launcher's field, which NVDA reads, or a template file; and a paste into a place that moved would put the wrong text over the user's. His yes of 2026-12-21 to the selection as the title of axTask's Add a task (docs/axTask/SPEC.md TK-10.1) brought that key under the same rule, through the same take.",
-      "cost": "Where a program gives no text to UI Automation, the three keys take nothing and say so: the user selects nothing there and uses the launcher's own search; Add a task opens with an empty title. A sensitive app's window (axClip, axPass, axChatLocal) never gives its text to them.",
+      "rule": "The keys that take the text in hand, axTemplate's three and axTask's Add a task, send no key and take nothing from a password field or a sensitive app's window; a text in hand is pasted over only after its window is in front again and its place, selected, reads back as it was taken. axStart's search key takes the selection for its search field under the same rule, through the same take.",
+      "why": "The maintainer's decision of 2026-12-19 (docs/axTemplate/SPEC.md TP-4.9, TP-4.10, TP-D11), on a reader's findings: a copy key sent to take a selection is Copy password on a row of axPass, copies files in axFile, ends the running command in a terminal that is not on the console list, and costs the user's clipboard; a password field's text or a sensitive window's would reach the launcher's field, which NVDA reads, or a template file; and a paste into a place that moved would put the wrong text over the user's. His yes of 2026-12-21 to the selection as the title of axTask's Add a task (docs/axTask/SPEC.md TK-10.1) brought that key under the same rule, through the same take; his decision of the same day that axStart's key opens its search with the selection (docs/axStart/SPEC.md AS-4.5) brought that key under it as well.",
+      "cost": "Where a program gives no text to UI Automation, the three keys take nothing and say so: the user selects nothing there and uses the launcher's own search; Add a task opens with an empty title, and axStart with an empty search field. A sensitive app's window (axClip, axPass, axChatLocal) never gives its text to them.",
       "turnBack": "The maintainer's to decide. A password could become a template or be read aloud, and a lookup could run a command in another window.",
-      "heldBy": [ "TakeInHandSourceTests", "SensitiveWindowTests" ],
-      "places": [ "src/AxKit.Forms/SelectionInFront.cs", "src/AxTemplate/LauncherForm.cs" ]
+      "heldBy": [ "TakeInHandSourceTests", "SensitiveWindowTests", "StartSelectionSourceTests" ],
+      "places": [ "src/AxKit.Forms/SelectionInFront.cs", "src/AxStart/StartForm.cs", "src/AxTemplate/LauncherForm.cs" ]
     }
   ]
 }

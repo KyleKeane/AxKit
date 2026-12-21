@@ -50,6 +50,24 @@ public static class ProgramMatch
     /// <summary>What one match says (AS-3.2, AS-3.3): "Calculator, 1 of 2".</summary>
     public static string Spoken(ProgramEntry entry, int index, int count) => $"{entry.Name}, {index + 1} of {count}";
 
-    /// <summary>What a text no program matches says: "No programs match xyz".</summary>
-    public static string NoMatch(string text) => $"No programs match {text.Trim()}";
+    /// <summary>
+    /// What a text no program matches says, typed or taken from a selection alike, and the list's one line then
+    /// (AS-3.2, AS-4.5; the maintainer's decision of 2026-12-21): the sentence alone, never the words searched after it,
+    /// which are the field's, for the screen reader to read.
+    /// </summary>
+    public const string NoMatch = "No matching programs";
+
+    /// <summary>
+    /// The words searched from the text selected in the program in front, as the search field's key brings the window up
+    /// with it (SPEC.md AS-4.5, the maintainer's decision of 2026-12-21): the field has one line, so, as axTask's Add a
+    /// task makes its title, the first line that holds anything, each white space in it one space, every other control
+    /// and format character taken out (the two joiners, U+200C and U+200D, stay), trimmed. Whole however long: no length
+    /// changes what is taken. Empty for no selection or one of blanks, and the field then opens empty, as without one.
+    /// </summary>
+    public static string SearchFrom(string? selection) =>
+        (selection ?? string.Empty).ReplaceLineEndings("\n").Split('\n').Select(CleanLine).FirstOrDefault(line => line.Length > 0) ?? string.Empty;
+
+    /// <summary>One line of a selection as words to search: white space one space, the other control and format characters out, trimmed.</summary>
+    private static string CleanLine(string line) =>
+        new string([.. line.Select(c => char.IsWhiteSpace(c) ? ' ' : c).Where(c => !char.IsControl(c) && (c is '‌' or '‍' || char.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.Format))]).Trim();
 }

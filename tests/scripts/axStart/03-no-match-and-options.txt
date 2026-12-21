@@ -14,12 +14,14 @@ expect focus Search programs
 wait 5000
 
 # Check: A text nothing matches is said while typing and after a deleted letter
-# 2.5 A text nothing matches is said after the pause, with the text; Backspace: the new text, said again.
+# 2.5 A text nothing matches is said after the pause, the sentence alone, never the text (the maintainer's decision of
+# 2026-12-21); Backspace: said again.
 type zzqqxx
-expect said ! No programs match zzqqxx
+expect said ! No matching programs
+refuse said zzqqxx
 keys backspace
 expect focus "value":"zzqqx"
-expect said ! No programs match zzqqx
+expect said ! No matching programs
 
 # Check: A Store app's information names its kind
 # 3.6 F8 on a Store app: its name and its kind.

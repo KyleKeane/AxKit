@@ -34,9 +34,18 @@ public static class AxStartApp
     public const string AutomationRequest = "--automation-key";
 
     /// <summary>
-    /// Whether <see cref="AddTaskRequest"/> and <see cref="AutomationRequest"/> are taken, as an argument and as a second
-    /// start's hand-over: in a test run alone (<see cref="AutomationEnvironment.Requested"/>, the condition under which
-    /// the hotkey window registers no default key), as axTemplate's doors are.
+    /// The window scripts' door to the search field's key with a selection taken (AS-4.5): followed by words, what the
+    /// key does with them as the text selected in the program in front, the window shown with them in its field,
+    /// selected whole. Nothing is read from any program: in a test run the key takes nothing, since UI Automation from
+    /// the hidden desktop would read the user's own window. Taken only in a test run (<see cref="Requests"/>).
+    /// </summary>
+    public const string SearchKeyRequest = "--search-key";
+
+    /// <summary>
+    /// Whether <see cref="AddTaskRequest"/>, <see cref="AutomationRequest"/> and <see cref="SearchKeyRequest"/> are
+    /// taken, as an argument and as a second start's hand-over: in a test run alone
+    /// (<see cref="AutomationEnvironment.Requested"/>, the condition under which the hotkey window registers no default
+    /// key), as axTemplate's doors are.
     /// </summary>
     public static bool Requests => AutomationEnvironment.Requested;
 
@@ -45,8 +54,10 @@ public static class AxStartApp
         {
             var hidden = false;
             string? request = null;
-            foreach (var argument in arguments)
+            string? words = null;
+            for (var i = 0; i < arguments.Length; i++)
             {
+                var argument = arguments[i];
                 if (argument == "--hidden")
                 {
                     hidden = true;
@@ -55,6 +66,12 @@ public static class AxStartApp
                 {
                     // AS-4.4 in a test run: the key's own work, with no window of axStart's shown by it.
                     request = argument;
+                }
+                else if (Requests && argument == SearchKeyRequest && request is null && i + 1 < arguments.Length)
+                {
+                    // AS-4.5 in a test run: the search field's key with these words as the selection taken.
+                    request = argument;
+                    words = arguments[++i];
                 }
                 else
                 {
@@ -67,9 +84,10 @@ public static class AxStartApp
             // running one that does not answer is asked about (bundle AX-1.9).
             // A request goes with the "show" to a running axStart, which does what the key does and shows nothing; a
             // first start with one runs hidden, and its key is pressed before the window is made.
+            // A first start with the search key's words runs hidden too, and its window comes up with them once made.
             hidden = hidden || request is not null;
             if (!AppHost.OneCopy(Name, "AxStart", Dispatch.AxStart, Name, hidden,
-                running => request is { } asked ? AppMessage.SendTo(running, Name, AppMessage.Show, [asked])
+                running => request is { } asked ? AppMessage.SendTo(running, Name, AppMessage.Show, words is null ? [asked] : [asked, words])
                     : hidden ? AppMessage.Answers(running)
                     : AppMessage.SendTo(running, Name, AppMessage.Show, [])))
             {
@@ -80,12 +98,12 @@ public static class AxStartApp
             // AS-1.1: the keys registered before the window is made, the two of AS-4.4 in the order of
             // StartForm.ExtraHotkeys, so that a press while the window is made waits for it.
             HotkeyForm.RegisterAtStart(settings, [settings.AddTaskKey, settings.AutomationKey]);
-            if (request is not null)
+            if (request is AddTaskRequest or AutomationRequest)
             {
                 // AS-4.4 in a test run: the key pressed before the window was ready, answered as a real press is.
                 HotkeyForm.PressAtStart(request == AddTaskRequest ? 0 : 1);
             }
 
-            return new StartForm(hidden, settings, settingsError);
+            return new StartForm(hidden, settings, settingsError, words);
         });
 }

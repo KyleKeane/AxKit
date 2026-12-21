@@ -23,7 +23,7 @@ Before starting: install the build (`publish.ps1`), or quit any running axStart 
 2. Type `note`: "Notepad, 1 of n" (or the most started one). Down: the next match with its place. Up: back. Up at the first: the low note, then "Notepad, 1 of n" again.
 3. Ctrl+End: the last match; Down there: the low note, then the last match again. Ctrl+Home: the first. Page Down and Page Up: a page of matches.
 4. While on the second match, Backspace: the field loses a letter, NVDA reads it, and after the pause the first match of the new text is said. Left and Right move in the text; the caret was never in the list.
-5. Type `xyz`: "No programs match xyz". Down: the low note, then "No programs match xyz" again.
+5. Type `xyz`: "No matching programs", without the text. Down: the low note, then "No matching programs" again.
 6. Type `win power`: "Windows PowerShell" among the matches; `cafe` finds a name with "Café" if one is installed.
 7. Escape with text in the field: hidden at once. Bring it up again: the field is empty.
 8. Tab: the focus stays in the field. A click on the list: the focus comes back to the field.
@@ -65,6 +65,20 @@ Before starting: install the build (`publish.ps1`), or quit any running axStart 
 2. The voice is clear at the usual volume, and neither key brings axHelp up any more (axHelp's keys are Ctrl+Shift+Semicolon and Ctrl+Shift+Apostrophe).
 3. With axStart shown: Ctrl+Shift+Slash plays its voice and the window stays as it was; Ctrl+Shift+Period brings up the form over it.
 4. Options, Hotkeys, Add a task: the notice says "Ctrl+Shift+Period"; press Ctrl+Alt+K, Enter; Ctrl+Alt+K now brings up the form and Ctrl+Shift+Period does nothing. Options, Hotkeys, Add a task, Turn it off: no key brings it up. Set it back to Ctrl+Shift+Period. The same for Run an automation, with its voice.
+
+## 7. The selection as the words searched (AS-4.5, 2026-12-21)
+
+Say the first match while typing on, as at first. Have Notepad open with a line "calculator and notepad".
+
+1. In Notepad, select the word "calculator" (Ctrl+Shift+Right), Ctrl+Shift+Space: axStart comes up; NVDA says the window and "Search programs, edit" with "calculator" selected, and after the pause "Calculator, 1 of n", as for typed text; nothing else. Enter: Calculator starts.
+2. Again with "calculator" selected, Ctrl+Shift+Space, then type `note`: the selected word is replaced, "Notepad, 1 of n" after the pause. Escape: Notepad has the front again with its selection unchanged, and the clipboard holds what it held before.
+2a. Select "zzqqxx" in Notepad, Ctrl+Shift+Space: NVDA reads the field, then after the pause "No matching programs", without the text, as for typed text.
+3. Select the whole line and the empty line after it (Shift+Down twice), Ctrl+Shift+Space: the field holds the first line, selected.
+4. Nothing selected in Notepad, the caret in a word, Ctrl+Shift+Space: the field is empty, as always.
+5. With axStart shown and the focus in its field, Ctrl+Shift+Space hides it and takes nothing. Bring it up empty, then NVDA+N and Ctrl+Shift+Space: nothing of NVDA's menu is taken.
+6. In axPass, a row selected, and in a password field of a web page with its text selected: Ctrl+Shift+Space brings axStart up with the field empty. In a console (axTerminal or Windows Terminal) with text selected: empty too.
+7. Options, General, Say the first match while typing off; select "calculator" in Notepad, Ctrl+Shift+Space: NVDA reads the field with its text and nothing after it, as for typed text; F8 says "Calculator, Store app". Turn the setting on again.
+8. The log (`%LOCALAPPDATA%\AxKit\logs\axStart.log`) says "A text in hand taken through UI Automation in n ms" or "No text taken in n ms", and never the word.
 
 ## The menu bar and Context (bundle AX-9.1, AX-9.11, 2026-11-11)
 

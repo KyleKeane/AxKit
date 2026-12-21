@@ -79,9 +79,9 @@ expect said Windows
 type zzqqxx
 keys down
 expect said ♪ Edge
-expect said ! No programs match
+expect said ! No matching programs
 do Last match
-expect said ! No programs match
+expect said ! No matching programs
 
 # Enter (Start), Ctrl+Shift+Enter (Start as administrator) and Ctrl+O (Open file location in axFile) start programs
 # outside the window: not run here, they stay for the NVDA plan.

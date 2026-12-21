@@ -71,7 +71,26 @@ public sealed class ProgramMatchTests
     public void A_text_nothing_matches_says_so()
     {
         Assert.Empty(Names("xyz"));
-        Assert.Equal("No programs match xyz", ProgramMatch.NoMatch(" xyz "));
+        // The sentence alone, a constant with no place for the words searched (the maintainer's decision of 2026-12-21);
+        // that the window's list says it, StartSelectionSourceTests.
+        Assert.DoesNotContain("{", ProgramMatch.NoMatch, StringComparison.Ordinal);
+    }
+
+    /// <summary>AS-4.5: the selection taken becomes the words searched, one line of it, whole; nothing taken leaves the field empty.</summary>
+    [Fact]
+    public void A_selection_is_searched_by_its_first_line_that_holds_anything()
+    {
+        Assert.Equal("notepad", ProgramMatch.SearchFrom("  notepad \r\n"));
+        Assert.Equal("win power", ProgramMatch.SearchFrom("\n \t \r\nwin\tpower\r\nsecond line"));
+        Assert.Equal(string.Empty, ProgramMatch.SearchFrom(null));
+        Assert.Equal(string.Empty, ProgramMatch.SearchFrom(" \r\n\t "));
+        // A bidirectional override and the other format characters go; the joiners stay.
+        Assert.Equal("calc", ProgramMatch.SearchFrom("‮calc​"));
+        Assert.Equal("a‍b", ProgramMatch.SearchFrom("a‍b"));
+        // No length cuts it: the line is the words searched, whole.
+        var line = new string('x', 5000);
+        Assert.Equal(line, ProgramMatch.SearchFrom(line + "\nmore"));
+        Assert.Equal(["Notepad", "Notepad++", "Sticky Notes", "OneNote"], Names(ProgramMatch.SearchFrom("note\nanything")));
     }
 
     [Fact]

@@ -181,3 +181,19 @@ Starts with: Open axStart.
 
 1. Go back to the first window.
 2. Choose Quit axStart in the Session menu.
+
+## Search programs for the text selected in another program
+
+### Bring up axStart for the first time with the selected text
+
+1. Open axStart with --search-key calculator.
+2. Press Escape.
+
+### Search programs for the selected text
+
+1. Open axStart again with --search-key calculator.
+    You hear something with "Calculator, 1" in it.
+
+### Quit axStart
+
+1. Choose Quit axStart in the Session menu.

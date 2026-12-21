@@ -8,7 +8,8 @@ namespace AxStart;
 /// <summary>
 /// axStart's window (SPEC.md AS-3): a menu bar, one search field with the caret always in it, the list of matches
 /// under it that never takes the focus (AS-D2), and a status bar. The process runs from sign-in with the window
-/// hidden (AS-D3); the hotkey, registered on this window (AS-4), shows it in front with the field empty, and Enter,
+/// hidden (AS-D3); the hotkey, registered on this window (AS-4), shows it in front with the field empty, or holding the
+/// text selected in the program in front (AS-4.5), and Enter,
 /// Escape, Alt+F4 and the focus going to another program hide it again. Only Quit axStart ends
 /// the process. The hidden window with its hotkey, its showing and hiding and the rule of the foreground are the
 /// bundle's background window (<see cref="HotkeyForm"/>); the notices, the fonts, the update flow and the
@@ -24,10 +25,21 @@ public sealed class StartForm : HotkeyForm
     private IReadOnlyList<ProgramEntry> _matches = [];
     private bool _reading;
 
-    public StartForm(bool hidden, StartSettings settings, string? settingsError)
+    /// <summary>Whether the search field's key is reading the selection of the program in front now (AS-4.5): a press of the key meanwhile is passed over.</summary>
+    private bool _taking;
+
+    /// <summary>Whether the showing under way brings a selection taken, which <see cref="PrepareShowing"/> selects whole in the field (AS-4.5).</summary>
+    private bool _selectTaken;
+
+    /// <summary>The words of a first start's <see cref="AxStartApp.SearchKeyRequest"/>, a test run's door alone, shown once the window is made; null otherwise.</summary>
+    private string? _wordsAtStart;
+
+    /// <param name="wordsAtStart">A test run's door alone (<see cref="AxStartApp.SearchKeyRequest"/>): the words the window comes up with as a selection taken, once it is made.</param>
+    public StartForm(bool hidden, StartSettings settings, string? settingsError, string? wordsAtStart = null)
         : base(AxStartApp.Name, settings, StartSettings.DefaultPath, settingsError, hidden)
     {
         _settings = settings;
+        _wordsAtStart = wordsAtStart;
 
         // ---- menus and keys (AS-3.3, AS-5.2, AS-5.3): one command list (docs/axKit/app-kit.md AK-2), each key from the
         // table; the match keys first, as the switch had them ----
@@ -153,12 +165,124 @@ public sealed class StartForm : HotkeyForm
     /// <summary>
     /// A second start's "show" (AS-1.2): in a test run alone, with <see cref="AxStartApp.AddTaskRequest"/> or
     /// <see cref="AxStartApp.AutomationRequest"/>, what that key does, the window scripts' door to the two keys
-    /// (Windows' hotkeys cannot be pressed on the hidden desktop); otherwise the window's own showing.
+    /// (Windows' hotkeys cannot be pressed on the hidden desktop), and with <see cref="AxStartApp.SearchKeyRequest"/> and
+    /// its words, the search field's key with them as the selection taken (AS-4.5); otherwise the window's own showing.
     /// </summary>
     protected override Action? TakeHandOver(HandOver message) =>
-        AxStartApp.Requests && message.Verb == AppMessage.Show && message.Paths.Count == 1 && message.Paths[0] is AxStartApp.AddTaskRequest or AxStartApp.AutomationRequest
-            ? () => PressedByRequest(message.Paths[0])
-            : base.TakeHandOver(message);
+        !AxStartApp.Requests || message.Verb != AppMessage.Show ? base.TakeHandOver(message)
+        : message.Paths is [AxStartApp.AddTaskRequest or AxStartApp.AutomationRequest] ? () => PressedByRequest(message.Paths[0])
+        : message.Paths is [AxStartApp.SearchKeyRequest, var words] ? () => ShowTaken(words)
+        : base.TakeHandOver(message);
+
+    /// <summary>
+    /// The search field's key (AS-4.5, the maintainer's decision of 2026-12-21), pressed while the window is not in
+    /// front: the text selected in the program in front is read first, before this window takes the front, and the
+    /// window comes up with it in its field, selected whole, the matches made from it (<see cref="ShowWithSelectionAsync"/>).
+    /// With nothing to take from (<see cref="WindowToTakeFrom"/>), the base's own showing, as before. The base hides the
+    /// window itself when the key is pressed in it.
+    /// </summary>
+    protected override bool OnHotkey()
+    {
+        if (_taking)
+        {
+            // A second press while the first one's read has not ended: one read, one showing (as axTemplate's search).
+            Log.Info("The hotkey pressed while its read ran: passed over");
+            return true;
+        }
+
+        var front = WindowToTakeFrom();
+        if (front == 0)
+        {
+            return false;
+        }
+
+        Do(() => ShowWithSelectionAsync(front));
+        return true;
+    }
+
+    /// <summary>
+    /// The program in front whose selection the key takes (AS-4.5): the window in front as the key was pressed; none
+    /// while this window shows, so that a press then takes nothing of axStart's own, none when a window of this process
+    /// is in front, and none in a test run, whose hidden desktop has nothing of the user's to give and whose UI
+    /// Automation would read the user's own window (as axTask's Add a task, TK-10.1).
+    /// </summary>
+    private nint WindowToTakeFrom()
+    {
+        if (Visible || AutomationEnvironment.Requested)
+        {
+            return 0;
+        }
+
+        var front = User32.GetForegroundWindow();
+        User32.GetWindowThreadProcessId(front, out var owner);
+        return owner == (uint)Environment.ProcessId ? 0 : front;
+    }
+
+    /// <summary>
+    /// The selection of <paramref name="front"/> read off the UI thread through the one take of the selection
+    /// (<see cref="SelectionInFront.Of"/>: UI Automation alone, no key sent, the clipboard never touched, nothing from a
+    /// console, a sensitive or untold window of axKit's or a password field, the read given up after
+    /// <see cref="SelectionInFront.ReadMs"/>, the time axTask's Add a task waits too), then the window shown with it. Any
+    /// failure is no selection: the window comes up as without one. The text is never logged.
+    /// </summary>
+    private async Task ShowWithSelectionAsync(nint front)
+    {
+        _taking = true;
+        string? selection;
+        try
+        {
+            // Security rule SR-104: The keys that take the text in hand.
+            selection = await Task.Run(() => SelectionInFront.Of(front));
+        }
+        catch (Exception ex)
+        {
+            // Every failure of the read is no selection, and the key still brings the window up. The kind alone is logged.
+            Log.Info("The selection could not be read: " + ex.GetType().Name);
+            selection = null;
+        }
+        finally
+        {
+            _taking = false;
+        }
+
+        // A quit or an update's close during the read shows nothing; a showing that came meanwhile (a second start's)
+        // keeps what it holds, what the user typed there included: the selection is for a window that comes up from hidden.
+        if (IsDisposed || Visible)
+        {
+            return;
+        }
+
+        ShowTaken(selection);
+    }
+
+    /// <summary>
+    /// The window shown with <paramref name="selection"/> as the words searched (AS-4.5, <see cref="ProgramMatch.SearchFrom"/>):
+    /// in the field, selected whole, so that typing replaces it, and the matches made from it at once; said as typed text
+    /// is, by the same path (the maintainer's decision of 2026-12-21): after the pause the first match, or "No matching
+    /// programs", as Say the first match while typing says. With no words, the window's own showing, the field empty.
+    /// Nothing of it is handed to a program started.
+    /// </summary>
+    private void ShowTaken(string? selection)
+    {
+        var words = ProgramMatch.SearchFrom(selection);
+        if (words.Length == 0)
+        {
+            ShowWindowInFront();
+            return;
+        }
+
+        _selectTaken = true;
+        // Emptied first: the field keeps its text while hidden, and the same words put in again would be no change of
+        // the text, so the first match, said as the text changes, would not be.
+        SearchField.Clear();
+        ShowWindowInFront(words, said: null);
+        if (_selectTaken)
+        {
+            // The window had the focus already, so no showing came through PrepareShowing: the text selected here.
+            _selectTaken = false;
+            SearchField.SelectAll();
+        }
+    }
 
     /// <summary>A start's request of a test run (<see cref="AxStartApp.Requests"/>): the key it names, as if pressed.</summary>
     private static void PressedByRequest(string request)
@@ -173,12 +297,19 @@ public sealed class StartForm : HotkeyForm
         }
     }
 
-    /// <summary>The field emptied (unless a start failed) and the window centred on the screen of the program that had the focus (AS-3.4).</summary>
+    /// <summary>The field emptied (unless a start failed, or a selection was taken, which is selected whole) and the window centred on the screen of the program that had the focus (AS-3.4, AS-4.5).</summary>
     protected override void PrepareShowing(Rectangle area, bool keepText)
     {
         if (!NoticeOpen && !keepText)
         {
             SearchField.Clear();
+        }
+
+        // AS-4.5: a selection taken is in the field, selected whole before the window shows, so that the focus arrives on it so.
+        if (_selectTaken)
+        {
+            _selectTaken = false;
+            SearchField.SelectAll();
         }
 
         var width = Math.Max(MinimumSize.Width, area.Width / 4);
@@ -203,6 +334,12 @@ public sealed class StartForm : HotkeyForm
     {
         base.OnHandleCreated(e);
         Do(() => RefreshAsync(announce: false));
+        if (_wordsAtStart is { } words)
+        {
+            // A test run's first start with the search key's words (AS-4.5): posted, as the base's own showing is; once.
+            _wordsAtStart = null;
+            BeginInvoke(() => ShowTaken(words));
+        }
     }
 
     // ---- the matches (AS-2.2, AS-3.2, AS-3.3) ----
@@ -223,7 +360,7 @@ public sealed class StartForm : HotkeyForm
     {
         _matches = ProgramMatch.Find(_programs, SearchField.Text, _settings.Starts);
         var index = keep is null ? 0 : Math.Max(0, _matches.ToList().FindIndex(entry => entry.Name == keep));
-        ShowMatches(_matches.Select(entry => entry.Name).ToList(), _programs.Count == 0 ? "Reading the programs" : ProgramMatch.NoMatch(SearchField.Text), $"Programs, {_matches.Count}", index);
+        ShowMatches(_matches.Select(entry => entry.Name).ToList(), _programs.Count == 0 ? "Reading the programs" : ProgramMatch.NoMatch, $"Programs, {_matches.Count}", index);
         _countLabel.Text = $"{_programs.Count} programs";
     }
 
@@ -330,6 +467,6 @@ public sealed class StartForm : HotkeyForm
         Announce(entry.Information, true);
     }
 
-    /// <summary>What a command on a match says with none: the list's one line, "No programs match xyz".</summary>
+    /// <summary>What a command on a match says with none: the list's one line, "No matching programs".</summary>
     private void SayFirstOrNothing() => Announce(NothingSaid, true);
 }

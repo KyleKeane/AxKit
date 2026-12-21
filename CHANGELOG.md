@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axStart: select a program's name anywhere and press Ctrl+Shift+Space. axStart opens with it already searched and selected, so typing replaces it. When nothing matches, typed or selected, it says "No matching programs".
 - axChatCloud, axTerminal: the menu item under Options, Developer is now called Record raw stream. It no longer says for a bug report, because no report carries a recording.
 - axKit: when a settings file cannot be read, the copy kept for mending no longer replaces an older copy. A new copy gets a second name with the date and time, and both stay. axClip still deletes every such copy that holds clipboard history from an old version.
 - axHelp: when a screenshot cannot be taken, you hear the failure sound and a Windows notification, The screenshot could not be taken, in the program you pressed the key in.

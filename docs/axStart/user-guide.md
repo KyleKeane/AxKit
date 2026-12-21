@@ -11,11 +11,21 @@ You can also start it from the Start menu, `axKit axStart`, or the console, `axS
 ## Finding and starting a program
 
 1. Press **Ctrl+Shift+Space** from any program. NVDA says "axStart (axKit Tools: none) window, Search programs, edit". The end of the title in parentheses, as in every axKit window, says what axKit Tools may do there: none, read, or read and control once you turn them on with axKit, axKit Tools.
-2. Type part of the name, for example `calc`. After a short pause axStart says the first match and how many there are: "Calculator, 1 of 2". "No programs match xyz" when nothing does.
+2. Type part of the name, for example `calc`. After a short pause axStart says the first match and how many there are: "Calculator, 1 of 2". "No matching programs" when nothing does.
 3. **Down** and **Up** move to the next and the previous match, each said with its place: "Notepad++, 2 of 3". **Page Down** and **Page Up** move a page of matches, **Ctrl+Home** and **Ctrl+End** to the first and the last. At either end a low note sounds and nothing moves.
 4. **Enter** starts the match you are on. axStart goes away and the program comes up in front.
 
 The caret never leaves the field: you can type more, Backspace, Delete, Left and Right at any moment, and the matches follow what is typed, the first one selected again.
+
+## Searching for the text you selected
+
+Select a program's name in any program, an e-mail or a page, and press **Ctrl+Shift+Space**: axStart comes up with that text in its field, all of it selected, and the matches made from it at once. NVDA reads the field with its text, and after the pause axStart says the first match, or "No matching programs", as when you type (unless Say the first match while typing is off; F8 says it then). Enter starts the first match; typing replaces the text, since it is selected.
+
+- Only what is selected is taken, never the word at the caret, and only the first line of it that holds anything.
+- axStart reads the selection the way a screen reader does: it presses no key in the program, selects nothing there and never touches your clipboard.
+- Nothing is taken from a console, from a password field, or from an axKit window that keeps its text private (axClip, axPass, axChatLocal). With nothing taken, or nothing selected, axStart comes up with the field empty, as always.
+- A program that does not answer holds axStart back for a second and a half at most; it then comes up with the field empty.
+- The text is never written to the log, and nothing of it is handed to the program you start.
 
 How matching works: every word you type must be in the name, in any order, with case and accents ignored; `win power` finds "Windows PowerShell". Names that start with what you typed come first, then names with a word that starts with it, then the rest. Among those, the programs you start most often from axStart come first.
 
@@ -26,7 +36,7 @@ How matching works: every word you type must be in the name, in any order, with 
 - **Ctrl+O** opens the program file's folder in axFile, with the file selected.
 - **F5** reads the list of programs again. axStart also reads it each time it comes up, so a program installed a moment ago is there.
 - **Escape** hides axStart at once and puts you back where you were, whatever you had typed; the field is empty the next time. **Alt+F4** hides it too, and so does switching to another program.
-- Pressing the hotkey while axStart shows hides it again.
+- Pressing the hotkey while axStart shows hides it again; it takes no text then.
 
 ## Add a task, and a key of a thing to come
 

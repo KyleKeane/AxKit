@@ -307,6 +307,22 @@ Starts with: Open axDown with the file notes.md. Open axStart again, hidden.
 
 1. Choose the menu item Quit axStart.
 
+## Hear axStart come up with the selected text as its words searched, with NVDA
+
+Starts with: Open axDown with the file notes.md. Open axStart again, hidden.
+
+### Hear axStart come up with the selected text in its field
+
+1. Open axStart again with --search-key calculator.
+2. Go to the window that opened.
+    NVDA says: Search programs.
+    NVDA says: calculator.
+    NVDA says something with "Calculator, 1" in it.
+
+### Quit axStart
+
+1. Choose the menu item Quit axStart.
+
 ## Add a task from another program with axStart's key, with NVDA
 
 Starts with: Open axDown with the file notes.md. Open axStart again, hidden.

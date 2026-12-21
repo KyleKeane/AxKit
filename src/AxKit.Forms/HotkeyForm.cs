@@ -661,7 +661,8 @@ public abstract class HotkeyForm : AxKitForm
 
     /// <summary>
     /// The hotkey pressed while the window is not in front: true when the app did the hotkey's work itself and the
-    /// window stays as it is (axHelp brings its conversation up instead, HE-2.1); false, the default, shows the window.
+    /// window stays as it is (axHelp brings its conversation up instead, HE-2.1; axTemplate's launcher and axStart read
+    /// the selection of the program in front first, TP-4.9, AS-4.5); false, the default, shows the window.
     /// </summary>
     protected virtual bool OnHotkey() => false;
 

@@ -18,9 +18,10 @@ taskbar. It works entirely offline (bundle G6).
 
 ## 2. Goals and non-goals
 
-- **G1 One key, one field.** From any program, the hotkey puts the focus in the search field with nothing typed;
-  NVDA says "axStart (axKit Tools: none) window, Search programs, edit", the title ending in the state of its door
-  of axKit Tools (bundle AX-9.6). Nothing else is in the way.
+- **G1 One key, one field.** From any program, the hotkey puts the focus in the search field with nothing typed, or
+  with the text selected in that program as the words searched (AS-4.5); NVDA says "axStart (axKit Tools: none)
+  window, Search programs, edit", the title ending in the state of its door of axKit Tools (bundle AX-9.6). Nothing
+  else is in the way.
 - **G2 The caret stays in the field.** Up, Down, Page Up, Page Down, Home and End with Ctrl move through the matches;
   the field keeps every editing key (AS-D2).
 - **G3 Fast.** The list is in memory when the key is pressed; a match is said before the next key is typed.
@@ -35,7 +36,7 @@ taskbar. It works entirely offline (bundle G6).
    after the typing pauses, "Calculator, 1 of 2". Enter: Calculator starts and is in front; axStart is gone.
 2. Ctrl+Shift+Space, `note`: "Notepad, 1 of 3". Down: "Notepad++, 2 of 3". Down: "OneNote, 3 of 3". Down: the edge
    earcon (AX-7, `Sounds.Edge`), then "OneNote, 3 of 3" again. Backspace twice: "Notepad, 1 of 9" after the pause, the selection back on the first.
-3. Ctrl+Shift+Space, `xyz`: "No programs match xyz". Escape: axStart is gone and the program from before has the focus
+3. Ctrl+Shift+Space, `xyz`: "No matching programs". Escape: axStart is gone and the program from before has the focus
    again, its own place kept.
 4. Ctrl+Shift+Space, `power`, Down to "Windows PowerShell", Ctrl+Shift+Enter: Windows asks for administrator rights
    (its own prompt) and PowerShell starts elevated.
@@ -46,6 +47,9 @@ taskbar. It works entirely offline (bundle G6).
 7. In Word, Ctrl+Shift+Period: axTask's form Add a task comes up alone; a title, Enter: "Added to Home", and Word
    has the front again (AS-4.4; axTask's TK-10). Ctrl+Shift+Slash: a voice says "This will soon run an automation",
    and Word keeps the focus; nothing shows.
+8. In an e-mail, the word "calculator" selected, Ctrl+Shift+Space: axStart comes up with "calculator" in its field,
+   selected, NVDA reads the field, and after the pause "Calculator, 1 of 2"; Enter starts it. Typing instead
+   replaces the word (AS-4.5).
 
 ## 4. Functional requirements
 
@@ -126,7 +130,8 @@ taskbar. It works entirely offline (bundle G6).
   it, "axStart (axKit Tools: none)" (bundle AX-9.6). Before the first read of the programs
   has come back the list's one line is "Reading the programs".
 - AS-3.2 **Typing** refills the list with the matches of the new text and selects the first; 300 ms after the last
-  change, one notification says the first match and the count, "Calculator, 1 of 2", or "No programs match xyz",
+  change, one notification says the first match and the count, "Calculator, 1 of 2", or "No matching programs"
+  (the sentence alone, never the text after it, which is the field's: the maintainer's decision of 2026-12-21),
   or "Reading the programs" before the first read has come back (the list's one line, as Down says it);
   with an empty field nothing is said. Options → General → Say the first match while typing (on) turns this off, and
   then F8 says it on demand.
@@ -134,7 +139,7 @@ taskbar. It works entirely offline (bundle G6).
   Page Down and Page Up a page of matches; Ctrl+Home and Ctrl+End the first and the last; at an end, where nothing
   moves, the edge earcon and then the match again, "OneNote, 3 of 3" (the user's ask of 2026-10-23: with the earcon
   alone, the last thing heard would be NVDA's reading of the field), and with no match the earcon and the list's one line, "No
-  programs match xyz". The match is said once the keys of a burst are handled, the one the list rests on, once per
+  matching programs". The match is said once the keys of a burst are handled, the one the list rests on, once per
   burst and not for every match passed (bundle AX-7.14; the earcon at an end comes at once). Left, Right, Home, End, Backspace, Delete, Ctrl+Backspace, Shift with the arrows, Ctrl+A, the
   clipboard keys and the field's own undo stay the field's. Enter starts (AS-2.3); F8 says the selected match and
   its kind and place, "Notepad++, desktop program, C:\Program Files\Notepad++\notepad++.exe" or "Calculator, Store
@@ -156,7 +161,7 @@ taskbar. It works entirely offline (bundle G6).
   there, the log names that program, the window asks for the front once more, and the log says whether it came
   (`TakeTheFrontOnceMore`; the maintainer's report of 2026-12-15, once, with the processor held by other work).
   The text is empty each time the
-  window shows; the selection starts on the first match.
+  window shows, unless the hotkey took a selection (AS-4.5); the selection of the list starts on the first match.
 - AS-3.5 The window hides by itself when it loses the focus to another program (Alt+Tab, a click elsewhere), as the
   Start menu does; a notice of its own (Hotkey…, Keyboard shortcuts, About) keeps it, and so do NVDA's own windows
   (its menu on NVDA+N, its settings), since NVDA is how the launcher is seen, not another program: a process named
@@ -225,6 +230,39 @@ taskbar. It works entirely offline (bundle G6).
   right after its keys are registered and before its window is made (`HotkeyForm.PressAtStart`), the press that waits
   for the window (AS-1.1; `tests/scripts/axStart/08-a-key-pressed-before-the-window.txt`); any other start
   refuses them as unknown arguments.
+- AS-4.5 **The selection as the words searched** (the maintainer's answers of 2026-12-21: "The text selected in the
+  program in front", then "Put it in the search field"; the taking of the selection matching the other apps, axTask's
+  Add a task and axTemplate's search). The search field's key, pressed while axStart is hidden, first reads the text
+  selected in the program in front, before axStart's window takes the front, and the window comes up with it in the
+  field as the words searched, selected whole, so that the matches are made from it at once and typing replaces it.
+  - The read is the bundle's one take of the selection (`AxKit.Forms/SelectionInFront`, security record SR-104), the
+    same as Add a task's: UI Automation alone, no key sent, nothing in the program selected or changed, the clipboard
+    never touched; nothing from a console, from a window of axKit's whose app is sensitive or cannot be told, from a
+    field that says it is a password, or from one that gives no text; the selection alone, never the word at the
+    caret. It runs off the window's thread and is given up after `SelectionInFront.ReadMs` (1.5 seconds), the time
+    Add a task waits too: a program that does not answer holds the window no longer than that, and the window then
+    comes up as without a selection. Any failure of the read is no selection.
+  - The field has one line, so, as Add a task makes its title, the words are the first line of the selection that
+    holds anything, each white space in it one space, the other control and format characters taken out, trimmed
+    (`ProgramMatch.SearchFrom`). The line is taken whole, however long: no length changes what is taken; a long one
+    simply matches nothing. With nothing selected, or nothing that may be taken, the field opens empty, as before.
+  - The words put in are said as typed words are, by the same path and with no case of their own (the maintainer's
+    decision of 2026-12-21: "both my typed searches and the inserted selection should both say no matching programs.
+    since the text is selected on insertion it can just do whatever the screenreader does at that point"): NVDA reads
+    the field as it takes the focus, with its text, and after the pause the first match, or "No matching programs",
+    as Say the first match while typing says (AS-3.2); nothing else. The opening's sound is the window's own, after
+    the read.
+  - Nothing of the text is handed to the program started; the log says whether a selection was taken and how long
+    the read took, never the text (AS-5.5).
+  - Only the key from hidden takes: pressed while the window shows, it takes nothing (with the focus in the window it
+    hides it, AS-4.1); a press while the read runs is passed over; a read that ends after the window was shown
+    meanwhile, or closed by Quit or an update, shows nothing, and a window shown keeps what was typed in it; nothing
+    is taken when a window of axStart's own process is in front, nor by a second start's showing, nor in a test run,
+    whose hidden desktop has nothing of the user's (as Add a task's). In a test run `--search-key <words>`
+    (`AxStartApp.Requests`), as a second start's hand-over or as a first start, which runs hidden and comes up with
+    them once its window is made, brings the window up with those words as if the key had taken them, the window
+    scripts' door
+    (`tests/scripts/axStart/10-the-selection-searched.txt`); the taking itself is the NVDA plan's, by ear.
 
 ### AS-5 Settings, menus, keys, texts
 
@@ -250,7 +288,7 @@ taskbar. It works entirely offline (bundle G6).
   Ctrl+Shift+Enter, Ctrl+O, F8, F5, Escape. The hotkey is a setting, not in a table; the collision test covers
   the table, and a Hotkey notice refuses a key of the table only when it has no Ctrl, Alt or Windows key (AS-4.2).
 - AS-5.4 Announcements, one UI Automation notification each on the field, or on the notice while one shows (AX-7.3):
-  "<name>, n of m", "No programs match <text>", the edge earcon, "<name>, desktop program, <path>" / "<name>, Store
+  "<name>, n of m", "No matching programs", the edge earcon, "<name>, desktop program, <path>" / "<name>, Store
   app", "Programs refreshed, n programs" (F5), "Could not start <name>: …", "Cannot start as administrator", "No file
   location for <name>", "Hotkey <key>", "<key> is taken by another program", "Text size n", "Nothing to save here"
   (Ctrl+S); a key of AS-4.4 has its recorded voice and no words. The notices: each key's Hotkey notice, the
@@ -258,7 +296,8 @@ taskbar. It works entirely offline (bundle G6).
 - AS-5.5 The log is `%LOCALAPPDATA%\AxKit\logs\axStart.log`: the start, the hotkey registered or refused, the count of
   programs read, a start that failed with Windows' message, each showing and each hiding with its reason (Escape, the
   hotkey, a program started, or the process that came to the front, by its program file's name: the one name logged,
-  for a hide nobody asked for); never the names of the programs started.
+  for a hide nobody asked for), whether the hotkey took a selection and in how many milliseconds (AS-4.5); never the
+  names of the programs started, nor the text taken.
 
 ## 5. User interface
 
@@ -271,7 +310,8 @@ bar's eight menus has the bar in two rows or more, all eight menus on it (bundle
 
 ```
 src/AxStart.Core/    class library (net10.0): ProgramEntry (display name, parsing name, kind, target, from what the
-                     shell gives), ProgramMatch (the matching and the order of AS-2.2), StartSettings; references
+                     shell gives), ProgramMatch (the matching and the order of AS-2.2, the words searched from a
+                     selection of AS-4.5), StartSettings; references
                      AxKit.Core (whose Hotkey is a key as text and back with the rule of AS-4.2, and whose SignInStart
                      is the Run key's value)
 src/AxStart/         class library (net10.0-windows): AxStartApp (Run, Usage, the one-instance hand-over), StartForm
@@ -279,8 +319,9 @@ src/AxStart/         class library (net10.0-windows): AxStartApp (Run, Usage, th
                      the field with its KeyDown hook, the list, the menus, the keys), AppsFolder (the shell's
                      Applications folder read through IShellItem and IEnumShellItems, and the start through the
                      shell), AxStartKeys, HelpText; references AxStart.Core, AxKit.Core, AxKit.Forms
-tests/AxStart.Tests/ ProgramMatchTests (the order, the words, accents, the kinds), StartSettingsTests (the settings,
-                     the two keys of AS-4.4);
+tests/AxStart.Tests/ ProgramMatchTests (the order, the words, accents, the kinds, the words from a selection),
+                     StartSettingsTests (the settings, the two keys of AS-4.4), StartSelectionSourceTests (AS-4.5's
+                     take read from the window's source);
                      the hotkey's text both ways and its refusals are tests/AxKit.Tests' HotkeyTests
 docs/axStart/        this spec, user-guide.md (embedded), nvda-test-plan.md
 ```
@@ -329,6 +370,12 @@ axStart before it changes anything, starts it hidden afterwards, and its removal
   runs; Start with Windows across a sign-out; the update in place; the two voices of AS-4.4 by ear.
 - `tests/scripts/axStart/07-keys-that-come-soon.txt`: each key of AS-4.4 raises its kind, the field kept, a hidden
   axStart left hidden, and Options → Hotkeys holds them.
+- `tests/scripts/axStart/10-the-selection-searched.txt`: AS-4.5 through the scripts' door, a first start's and a
+  second start's, the words in the field, selected whole, the first match or "No matching programs" said, typing
+  replacing them, and the next showing empty again.
+- `tests/AxStart.Tests/StartSelectionSourceTests`: the key takes through `SelectionInFront.Of` alone (in every source
+  of the window), never in a test run, while the window shows or from axStart's own process; a read that ends after
+  a showing or a close shows nothing; no match is the sentence alone; and no log call names the text.
 
 ## 9. Open questions
 

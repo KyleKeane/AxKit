@@ -870,6 +870,10 @@ Steps and keys: `docs/axKit/workflows/axStart.md` (in Claude's working folder: `
 8. **The window that starts an app plays the mark at once**
     - Start an app from axStart and hear the mark here and the figure in the app
     - Quit axStart
+9. **Search programs for the text selected in another program**
+    - Bring up axStart for the first time with the selected text
+    - Search programs for the selected text
+    - Quit axStart
 
 ## axTask
 
@@ -1220,21 +1224,24 @@ Steps and keys: `docs/axKit/workflows/nvda-only.md` (in Claude's working folder:
     - Hear axStart come up the first time after it started with Windows
     - Hide axStart and hear it come up again
     - Quit axStart
-20. **Add a task from another program with axStart's key, with NVDA**
+20. **Hear axStart come up with the selected text as its words searched, with NVDA**
+    - Hear axStart come up with the selected text in its field
+    - Quit axStart
+21. **Add a task from another program with axStart's key, with NVDA**
     - Add a task from another program and go back to it
     - Add a task, fill in its details, and leave them with Escape
-21. **Hear what another program changed in a list as you come back to axTask**
+22. **Hear what another program changed in a list as you come back to axTask**
     - Hear the items another program added
-22. **Put a template into a field of a form**
+23. **Put a template into a field of a form**
     - Choose a template from a form field's menu
-23. **Hear why Replace at once put nothing in, from another program, with NVDA**
+24. **Hear why Replace at once put nothing in, from another program, with NVDA**
     - Hear that no text was taken
     - Hear that no template matches the word
-24. **Put a template into another window from axTemplate's launcher, with NVDA**
+25. **Put a template into another window from axTemplate's launcher, with NVDA**
     - Put a template in where the caret was
     - Put a template in around what is selected
     - Search for templates with the selected text
     - Replace a word at once
     - Make a new template of the selected text
-25. **Hear the caution of a command another program put into the command field**
+26. **Hear the caution of a command another program put into the command field**
     - Hear that another program put the command there, before the command, and again on coming back to the field
