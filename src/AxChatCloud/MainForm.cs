@@ -218,7 +218,16 @@ internal sealed partial class MainForm : ConsoleForm
             Input.SelectionStart = Input.Text.Length;
         }
 
-        if (_folder is null && PickFolder(null) is { } chosen)
+        var chosen = _folder is null ? PickFolder(null) : null;
+        if (IsDisposed || Disposing)
+        {
+            // Closed while Windows' folder picker was open (found 2026-12-20: the showing went on with a window
+            // already disposed, and the first line added to the conversation threw): nothing more of the showing.
+            Log.Info("Closed while the folder picker was open; the showing ended there");
+            return;
+        }
+
+        if (chosen is not null)
         {
             SetFolder(chosen);
         }

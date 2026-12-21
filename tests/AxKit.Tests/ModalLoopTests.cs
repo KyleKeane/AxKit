@@ -308,6 +308,23 @@ public sealed class ModalLoopTests
         Assert.Contains("InModalLoop(() => Shell.Eject(Handle, drive.Path))", browse, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// A window closed while the Windows dialog its showing opened is still up does nothing more once the dialog
+    /// returns: axChatCloud's first showing, with no folder, opens the folder picker, and went on with a window
+    /// already disposed, an unhandled error in the log (found 2026-12-20).
+    /// </summary>
+    [Fact]
+    public void AxChatClouds_showing_ends_when_the_window_closed_under_its_folder_picker()
+    {
+        var shown = SourceTexts.Member("src/AxChatCloud/MainForm.cs", "protected override void OnShown(EventArgs e)");
+        var picker = shown.IndexOf("PickFolder(null)", StringComparison.Ordinal);
+        var gone = shown.IndexOf("if (IsDisposed || Disposing)", StringComparison.Ordinal);
+        Assert.True(picker >= 0 && gone > picker, "The window is asked whether it is gone right after the picker.");
+        Assert.True(gone < shown.IndexOf("SetFolder(chosen);", StringComparison.Ordinal), "Nothing is set on a window that is gone.");
+        Assert.True(gone < shown.IndexOf("_model.AddSystemLine(", StringComparison.Ordinal), "No line is added on a window that is gone.");
+        Assert.True(gone < shown.IndexOf("StartClaude();", StringComparison.Ordinal), "Nothing is started from a window that is gone.");
+    }
+
     /// <summary>A source file of the repository, its line ends as LF.</summary>
     private static string Read(params string[] parts) => File.ReadAllText(Path.Combine([SourceTexts.RepositoryRoot(), .. parts])).ReplaceLineEndings("\n");
 
