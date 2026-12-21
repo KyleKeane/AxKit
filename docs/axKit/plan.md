@@ -478,5 +478,14 @@ infrastructure, then the build.
   a setting the user states and every answer repeats, never a hidden number. Open: where the busy times come from
   (typed in axCalendar, a calendar file kept on the computer, or a calendar fetched from a service, which would be
   a new network contact and his decision, rule 8).
+- **A plan of the day that keeps itself true, asked on 2026-12-20**: from axTask's work, the practice app's items
+  and whatever else has a time, a schedule and an agenda he is led through with estimated times; when something
+  slips, grows or is put off, the plan is worked out again and he is asked how to order what no longer fits. All of
+  it plain, deterministic code: the long-term goals he set, the time there is (axCalendar's free blocks), the
+  estimates, and a flag whenever the work does not fit the time, with the goals that are squeezed named, down to the
+  question of which goal to drop so that the others succeed. It is what the development plan of this project does by
+  hand (Order, Next step, Waits on, the releases), made a tool for any part of a life. An outside AI may be asked to
+  weigh what an ordering or a removal would cost, as an option and by his own choice each time (rule 8, rule 11):
+  nothing of the planning depends on it. Nothing is designed yet: the axCalendar item holds his words.
 - **Not planned**: a full browser (a web view, B-10; AxWeb is a reader) and a PDF reader (Windows has no built-in
   way to pull text from a PDF; axPreview's picture renderer reads scanned pages through Windows' own OCR).
