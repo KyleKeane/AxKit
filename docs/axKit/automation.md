@@ -192,6 +192,22 @@ including while the user works, because nothing takes the foreground.
     place by its id; the ids of the kinds of event (`EventKind`) raised since the last ask; keys posted as `keys`
     posts them, the answer not waiting for what they open (a Windows dialog holds the thread in a loop of its own,
     which still answers the channel); a Windows dialog closed as its Cancel closes it. No script uses them.
+  - `down <key>` and `up <key>` (a script's `held`, below): one key-down of a key with no modifier posted to the
+    focused control, the first as a press and every later one, until its `up`, with the repeat's mark (bit 30 of the
+    message's second parameter, what `AnswerKeys.IsRepeat` reads), and the key-up. From its first key-down to its
+    key-up the key is down in the window's thread's own reading of the keyboard, as a real key is, so that a notice
+    the user opens while it is down waits for it to be let go (`OverlayPanel`); a plain `keys` press never is. At
+    every key the channel posts (a message it noted as it posted it, by its window, key and parameter, never a key
+    known by its scan code alone, which a real key with NVDA could share), that reading is written anew with the run's keys alone down (the press's modifiers
+    and the keys held), every other key up: the thread's state can hold keys the run never pressed, and a notice
+    opened by a held Enter once waited for three keys and took an Escape pressed after Enter's release as held
+    (axTask's script 35 on 2026-12-21). Windows keeps only some keys so set (`SetKeyboardState`): Enter and Escape
+    stayed down, F1, Space, a letter and the arrows read up again at once (measured on the run's desktop on
+    2026-12-21), so a script that needs the key down there holds Enter or Escape. A client that leaves the channel,
+    at the end of its requests or killed in the middle of one, lets every key it held go. Not handled before the answer, as `press`: the runner paces them.
+  - `keydowns`: how many key-downs the window's own message loop has taken (`MessageCount.KeyDowns`, counted by the
+    thread's first message filter; a modifier's and a typed character's left out), `{"taken": 17}`, never which keys,
+    in the answer or in a log. The NVDA tier asks it around a key step (section 3, "A key that did not arrive").
   - `menu <name>`: runs a menu command by the name the command palette knows it by.
   - `commands`: the menus' commands as the command palette lists them, each a line with its menus, its key and
     "checked" (what `expect commands` reads).
@@ -283,8 +299,32 @@ including while the user works, because nothing takes the foreground.
     channel's `keys`; with NVDA it is a real key, and the read after it waits until the caret or the text moved, 300 ms
     at most. What the window said before the step is taken and dropped. `tests/scripts/axChatCloud` 103 to 106, the
     scripts "-while-output-arrives", walk the conversation while the stand-in writes at a fixed rhythm.
+  - `held <ms> <repeats> <key> [<press> ...]`: one key held down, as a person holds it: its key-downs `<ms>` apart
+    with no key-up between, the first the press and `<repeats>` more its repeats, then each press written after the
+    key, a tap while it is still down, and one pace later the key let go. `held 50 4 down` is Down held for five
+    key-downs; `held 100 2 enter escape` is Enter held, Escape pressed while it is down, then Enter let go. The word and the
+    order follow `quick` and `walk`: the pace first, then the count, then the keys. The key is one key with no
+    modifier (a held key repeats alone; a press while it is down may have its own, each a key the scripts know); a
+    pace of 1 to 1000 ms, 0 to 100 repeats, and the key down 5000 ms at most from its first key-down to its key-up (the
+    pace times the key-downs and presses), or the script is refused before it runs (`ScriptLines.BadNumber`,
+    `AxAutomate.Core/HeldPlan`). On the
+    run's own desktop the channel posts each key-down (`down`, the repeat's mark from the second on) and the key-up
+    (`up`), and a press while it is down through `press`; with NVDA the key-downs are real (`SendInput`, Windows marks
+    a key-down of a key already down as a repeat itself), each only while a window of the run is in front, which is
+    looked at and never taken while the key is down (taking it is an Alt key press, which would join the held key);
+    another program in front stops the step there. Every path out of the step lets the key go: the step's `finally`,
+    and again the run's end (`Run.Finish`), as `hold` resumes its thread, since a key left down on the keyboard is the
+    worst this step could do; a runner stopped by Ctrl+C during the step, or ending normally, lets a real key go from
+    its handlers of those (`Run.LetGoHeldKey`, after which no real key goes down), and on the run's own desktop the
+    window lets go every key of a runner that left its channel. Any other end of the runner's process (its console
+    closed, Task Manager, `Stop-Process`) is not promised a handler: a real key it held may stay down until that key
+    is pressed and let go. An input step; `hold` before it holds the window's thread during it. The detail gives
+    the moments after the first key-down: `5 key-downs, the last at +200 ms, let go at +250 ms`. The scripts
+    `tests/scripts/axTask/34-held-down-at-the-last-row.txt` (a list's edge), `35-held-enter-opens-a-form.txt` (a
+    notice the user opens waits for the key), `tests/scripts/axCalc/08-held-keys-on-a-notice.txt` (a notice's answers)
+    and `tests/scripts/axChatCloud/115-held-keys-on-a-question.txt` (a question's answers) use it.
   - `hold <after-ms> <for-ms>`: the window's own thread held still for a moment during the next step that presses
-    keys (`keys`, `burst`, `quick`, and `do` by its key), as a busy window's thread is held up; section 3, "A window
+    keys (`keys`, `burst`, `quick`, `held`, and `do` by its key), as a busy window's thread is held up; section 3, "A window
     held still". No key, and no input step: a person does not do it.
   - `do <name>` (`user-workflows.md` WF-4): runs a command of the current window by its name, the way a
     user runs it. The runner asks the window for its commands (`commands data`), finds the one command the name gives
@@ -739,8 +779,8 @@ The maintainer's report that the list "is not keeping pace with my arrow keys" c
 often busy for a moment (a very long conversation, builds beside it). On a quiet window the keys are handled as they
 come; `hold` makes the busy moment on purpose, so that its effect on NVDA's last word can be measured.
 
-- `hold <after-ms> <for-ms>` arms a hold for the next step that presses keys (`keys`, `burst`, `quick`, and so `do` by
-  its key). When that step presses its first key a clock starts; `<after-ms>` later the current window's own thread
+- `hold <after-ms> <for-ms>` arms a hold for the next step that presses keys (`keys`, `burst`, `quick`, `held`, and so
+  `do` by its key). When that step presses its first key a clock starts; `<after-ms>` later the current window's own thread
   (the thread of its shown window, `GetWindowThreadProcessId`) is suspended, and `<for-ms>` after that it is resumed.
   With `<after-ms>` 0 it is suspended before the first key, so every key of the step waits, as real keys wait in a busy
   window's queue. Only that thread is held: never the whole process, never another process. A number missing or not
@@ -758,6 +798,28 @@ come; `hold` makes the busy moment on purpose, so that its effect on NVDA's last
   channel's answer), and the keys after it go one by one as soon as each is answered, at no pace: the window's
   resend is checked, NVDA's hearing is not.
 
+### A key that did not arrive
+
+With NVDA, a Tab key the runner sent after a server's stop never reached axMCP's window: Windows took it and the
+window's message loop never saw it, and the script failed ten seconds later in an expectation, with nothing that said
+the key had not arrived (`nvda-test-record.md`, "Owed: a Tab key that never reached axMCP's window"). So, with NVDA:
+
+- Before the first press of a step that presses real keys (`keys`, `quick`, `do` by its key, `held`) the runner asks
+  the window's channel for `keydowns`, the count of key-downs its own message loop has taken (the thread's first
+  message filter, `MessageCount`; a modifier's and a typed character's left out), and keeps it with how many keys the
+  step sent and the step's line. A `burst` or a `walk` clears what was kept.
+- When a later step fails, and when the script fails after its steps, the runner asks again, and the failure's detail
+  gains one sentence when the window took fewer: "The window took none of the 1 key sent by line 132.", "The window
+  took 2 of the 3 keys sent by line 40." (`AxAutomate.Core/KeysTaken`). When every key arrived nothing is added. It
+  is a fact added to a failure, never a failure of its own and never a second press: a key may rightly pass the
+  window's loop by (a Windows dialog, the shell's menu, a key NVDA keeps for itself), and a key sent again would hide
+  the fault a user can meet.
+- Windows' own answer is held too: when `SendInput` takes fewer inputs than it was given, the key step fails there,
+  "Windows did not take the key ctrl+f", with every key that went down let go first (`Native.NotTaken`; a `type` step
+  likewise, "Windows did not take the character").
+- On the run's own desktop the keys are posted through the channel, which answers for each: nothing of this runs
+  there, and no step asks `keydowns`.
+
 **How each step travels with NVDA.** What each step sends to the window and what it reads, with NVDA listening
 (`ScriptLines.WithNvda`; `NvdaPathTests` holds this table to it, so a new step comes with its row). On the run's own
 desktop every key and character is posted through the window's channel and nothing reads NVDA.
@@ -767,6 +829,7 @@ desktop every key and character is posted through the window's channel and nothi
 | `keys` | a real key (SendInput); the next waits until NVDA starts to speak, 400 ms at most | nothing |
 | `quick` | real keys (SendInput) at the step's own pace, never waiting for NVDA | nothing |
 | `walk` | real keys (SendInput) at the step's own pace, never waiting for NVDA | the window's own record or answer |
+| `held` | a real key (SendInput) held down: its key-downs at the step's own pace with no key-up between, its presses while it is down, then one key-up | nothing |
 | `type` | real characters (SendInput) 20 ms apart, then a wait until NVDA starts to speak | nothing |
 | `template` | real characters and keys, as type and keys send them | nothing |
 | `do` | the command's real key, as keys sends it; a command with no key through the channel's choose | the window's own record or answer |
@@ -820,6 +883,9 @@ on":
 - `keys`, `do` by its key, `template`'s keys: a real key, but the next waits for NVDA to start speaking. Matters:
   no key ever arrives while NVDA is still on the one before, so the race of the report cannot happen there; `quick`
   is the check for it.
+- `held`: a real key held, its repeats at the step's pace where a keyboard's come at its own rate (about 30 ms
+  apart after a first wait of about half a second). Matters little: what is checked is what the window does with a
+  repeat and with the release, not the keyboard's rate.
 - `burst`: no real key; the window's queue gets every press at once and NVDA hears no key, so NVDA's own handling of
   a key (its cut of speech at each press) never runs. Matters: it checks the window's resend, not a person's run of
   arrows; `quick 30` is the held arrow.

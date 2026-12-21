@@ -109,8 +109,9 @@ public static class Coverage
                 var item = step.Value("name");
                 commands.Add(new StepCommand("menu " + item, app, CommandInventory.MenuTextRows(inventory, app, item)));
                 break;
-            case "keys" or "burst" or "quick":
-                foreach (var press in step.Value("keys").Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(KeyChord.IsCommandChord))
+            case "keys" or "burst" or "quick" or "held":
+                // A held key's own key with the keys pressed while it is down.
+                foreach (var press in (step.Value("key") + " " + step.Value("keys")).Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(KeyChord.IsCommandChord))
                 {
                     // A chord no row holds is a control's own key (Ctrl+A in a field) or a notice's: no command.
                     var holding = CommandInventory.ChordRows(inventory, app, press);

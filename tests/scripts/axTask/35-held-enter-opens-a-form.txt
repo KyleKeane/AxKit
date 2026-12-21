@@ -1,0 +1,42 @@
+# Workflow: Hold Enter on an item and have its form wait for the key
+# axTask, and every notice of the bundle the user opens (docs/axKit/SPEC.md AX-6.4; src/AxKit.Forms OverlayPanel, the
+# hold until the keys are let go): Enter on an item opens its form at the press. While Enter is still down its repeats
+# reach the form and answer nothing, and a key pressed then is heard as held and does nothing, so that a key held a
+# moment too long never answers a form it opened; once Enter is up the form takes its keys at once. The step held
+# holds the key down (docs/axKit/automation.md section 2): on the run's own desktop the key-downs after the first
+# carry the repeat's mark and the key is down in the window's own reading of the keyboard; with NVDA they are real
+# key-downs.
+file tasks\Pantry\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false}],"actions":[]}
+file tasks\Pantry\Apples.json {"schema":"list.json","Title":"Apples","Done":false}
+file tasks\Pantry\Bread.json {"schema":"list.json","Title":"Bread","Done":false}
+
+start task {temp}\tasks
+expect focus Your lists, heading level 1, 1 list
+keys down
+expect focus Pantry, list
+keys right
+expect focus Apples
+# What came before the held key is taken first, so that the expectations below meet only what it raised.
+wait 1500
+said
+
+# Check: Enter held on an item opens its form once and its repeats answer nothing
+# The press opens Fields of Apples; the four repeats after it neither save nor close the form.
+held 100 4 enter
+expect state "notice":"Fields of Apples"
+refuse said ♪ Edge
+
+# Check: Escape pressed while Enter is still down closes nothing
+# Enter held again on the form: Escape pressed while it is down is heard as held, and the form stays.
+keys escape
+expect state "notice":null
+wait 1100
+said
+held 100 2 enter escape
+expect state "notice":"Fields of Apples"
+expect said ♪ Edge
+
+# Check: Once Enter is up, Escape closes the form at once
+keys escape
+expect state "notice":null
+expect focus Apples

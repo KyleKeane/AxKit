@@ -28,6 +28,7 @@ public static class StepText
             "burst" => "Press quickly, one after another, " + Keys(step.Value("keys")),
             "quick" => $"Press quickly, one every {step.Value("ms")} milliseconds, {Keys(step.Value("keys"))}",
             "walk" => Walk(step),
+            "held" => Held(step),
             "type" => "Type " + text,
             "template" => "Put in the template " + TemplateStep.Parts(text).Name,
             "menu" => "Choose the menu item " + step.Value("name"),
@@ -164,6 +165,25 @@ public static class StepText
         var pressed = Keys(bar < 0 ? keys : keys[..bar]);
         var lands = bar < 0 ? string.Empty : $", each on a line that starts with {keys[(bar + 1)..].Trim()}";
         return $"Press {pressed} {step.Value("presses")} times in turn, one every {step.Value("ms")} milliseconds, checking where each lands{lands}";
+    }
+
+    /// <summary>
+    /// A held key's sentence: "Hold down Down while it repeats 4 times, one every 50 milliseconds, then let it go"; with
+    /// keys pressed while it is down, "Hold down F1 while it repeats 2 times, one every 100 milliseconds, press Escape
+    /// while it is down, then let it go"; with no repeat, "Hold down F1, press Escape while it is down, then let it go".
+    /// </summary>
+    private static string Held(WorkflowStep step)
+    {
+        var key = Keys(step.Value("key"));
+        var repeats = step.Value("repeats");
+        var repeating = repeats switch
+        {
+            "0" => string.Empty,
+            "1" => $" while it repeats once, {step.Value("ms")} milliseconds after the press",
+            _ => $" while it repeats {repeats} times, one every {step.Value("ms")} milliseconds",
+        };
+        var pressed = step.Value("keys") is { Length: > 0 } keys ? $", press {Keys(keys)} while it is down" : string.Empty;
+        return $"Hold down {key}{repeating}{pressed}, then let it go";
     }
 
     /// <summary>Keys as they are named aloud: "ctrl+shift+p down" is "Ctrl+Shift+P, Down".</summary>

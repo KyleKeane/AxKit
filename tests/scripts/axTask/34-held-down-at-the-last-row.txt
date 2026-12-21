@@ -1,0 +1,39 @@
+# Workflow: Hold Down at the end of a list
+# axTask, and every list of the bundle (bundle SPEC AX-8.6; src/AxKit.Forms AxKitList.MeetEdge): Down held at the last
+# row plays the edge sound at the press and at each of its repeats, and the row is said at the press and once more when
+# the key is let go, never at a repeat, since each would cut off the one before. The step held holds the key down
+# (docs/axKit/automation.md section 2): on the run's own desktop the key-downs after the first carry the repeat's mark;
+# with NVDA they are real key-downs.
+file tasks\Pantry\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[],"actions":[]}
+file tasks\Pantry\Apples.json {"schema":"list.json","Title":"Apples"}
+file tasks\Pantry\Bread.json {"schema":"list.json","Title":"Bread"}
+file tasks\Pantry\Cheese.json {"schema":"list.json","Title":"Cheese"}
+
+start task {temp}\tasks
+expect focus Your lists, heading level 1, 1 list
+keys down
+expect focus Pantry, list
+keys right
+keys end
+expect focus Cheese
+expect said · Cheese
+# Whatever the list said of its arrival and of End, its words may come late, so the expectations below take only what
+# the held key raised: said takes everything said before it.
+wait 1500
+said
+
+# Check: Down held at the last row sounds the edge at every key-down
+# The press and its four repeats: five edge sounds, and no more once the key is up.
+held 50 4 down
+expect said ♪ Edge
+expect said ♪ Edge
+expect said ♪ Edge
+expect said ♪ Edge
+expect said ♪ Edge
+refuse said ♪ Edge
+
+# Check: The row is said at the press and once when Down is let go, never at a repeat
+expect said ! Cheese
+expect said ! Cheese
+refuse said ! Cheese
+expect focus Cheese

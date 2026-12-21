@@ -98,6 +98,11 @@
 //                             letter onto the first line that starts with <text>, and the caret stays put between
 //                             presses; fails on a press that did not, with the numbers and what the window said in the
 //                             detail (AxAutomate.Core CaretWalk; docs/axKit/automation.md section 2)
+//   held <ms> <repeats> <key> [<press> ...]   one key with no modifier held down: its key-downs <ms> apart with no
+//                             key-up between (the press, then <repeats> repeats), each <press> a tap while it is down,
+//                             then one pace later the key let go, on every path out of the step and again at the run's
+//                             end; with --nvda real key-downs (SendInput), otherwise the channel's down and up
+//                             (docs/axKit/automation.md section 2)
 //   hold <after-ms> <for-ms>  for the next step that presses keys: <after-ms> after its first key (0: before it) the
 //                             window's own thread is suspended, and resumed <for-ms> later (at most 2000); the key
 //                             step's detail gives the real times (docs/axKit/automation.md section 3)
@@ -188,6 +193,11 @@ internal static class Program
         {
             return StreamStandIn.Start(args[1..]);
         }
+
+        // A real key a held step holds down on the user's desktop (the NVDA tier) is let go when the run is stopped by
+        // Ctrl+C during the step, or ends normally; any other end of the process is not promised a handler (automation.md, "held").
+        Console.CancelKeyPress += (_, _) => Run.LetGoHeldKey();
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => Run.LetGoHeldKey();
 
         Environment.SetEnvironmentVariable(StreamStandIn.Variable, Environment.ProcessPath);
         // The stand-in of llama-server (tools/LlamaStandIn, built beside this program): a script with "# Llama stand-in"

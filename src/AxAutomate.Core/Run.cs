@@ -276,6 +276,8 @@ public sealed class Run(string exe, string temp, bool hosted = false)
                 return Held(() => Press(verb, rest));
             case "walk":
                 return Held(() => Walk(rest));
+            case "held":
+                return Held(() => KeyHeld(rest));
             case "type" when Nvda:
                 Native.Type(rest, InFront);
                 return (true, null);
@@ -299,7 +301,23 @@ public sealed class Run(string exe, string temp, bool hosted = false)
                     Current.Closing();
                 }
 
-                _pressed = Native.Keys(rest, InFront);
+                var window = Current;
+                var before = KeyDownsOf(window);
+                _pressed = [];
+                try
+                {
+                    Native.Keys(rest, InFront, _pressed);
+                }
+                catch (InvalidOperationException error)
+                {
+                    // A key Windows did not take (Native.NotTaken), or no window of the run in front: nothing more is sent.
+                    return (false, error.Message);
+                }
+                finally
+                {
+                    RememberSent(window, before, _pressed.Count);
+                }
+
                 return (true, null);
             case "burst":
                 // All the presses posted at once and none handled before the answer (the channel's press): the
@@ -309,6 +327,8 @@ public sealed class Run(string exe, string temp, bool hosted = false)
                 // reaches the window, which is no burst (axStart 01 and axTask 22 failed so in every pass with NVDA
                 // until 2026-12-13). NVDA hears what the window says after the burst and no key of it; the window
                 // must be in front for that, as for every key of the tier.
+                // Posted through the channel, which answers for each: no count of real keys to hold a later failure to.
+                _sent = null;
                 if (Nvda && !InFront())
                 {
                     return (false, "no window of the run is in front; the burst was not sent");
@@ -440,33 +460,293 @@ public sealed class Run(string exe, string temp, bool hosted = false)
         var parts = rest.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var pace = int.Parse(parts[0], System.Globalization.CultureInfo.InvariantCulture);
         _pressed = [];
+        var window = Current;
+        var before = Nvda ? KeyDownsOf(window) : null;
         var clock = Stopwatch.StartNew();
-        foreach (var press in parts[1..])
+        try
         {
-            WaitUntil(clock, (long)_pressed.Count * pace);
-            if (Nvda)
+            foreach (var press in parts[1..])
             {
-                if (!InFront())
+                WaitUntil(clock, (long)_pressed.Count * pace);
+                if (Nvda)
                 {
-                    return (false, $"no window of the run is in front; {_pressed.Count} of {parts.Length - 1} keys were sent");
+                    if (!InFront())
+                    {
+                        return (false, $"no window of the run is in front; {_pressed.Count} of {parts.Length - 1} keys were sent");
+                    }
+
+                    try
+                    {
+                        _pressed.Add(new KeyPress(Native.Tap(press), press));
+                    }
+                    catch (InvalidOperationException error)
+                    {
+                        return (false, $"{error.Message}; {_pressed.Count} of {parts.Length - 1} keys were sent");
+                    }
+
+                    continue;
                 }
 
-                _pressed.Add(new KeyPress(Native.Tap(press), press));
-                continue;
-            }
+                var at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                var answer = window.Send("press " + press);
+                if (answer.Contains("\"error\""))
+                {
+                    return (false, answer);
+                }
 
-            var at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            var answer = Current.Send("press " + press);
-            if (answer.Contains("\"error\""))
-            {
-                return (false, answer);
+                _pressed.Add(new KeyPress(at, press));
             }
-
-            _pressed.Add(new KeyPress(at, press));
+        }
+        finally
+        {
+            RememberSent(window, before, _pressed.Count);
         }
 
         return (true, "keys at " + string.Join(", ", _pressed.Select(key => "+" + (key.At - _pressed[0].At).ToString(System.Globalization.CultureInfo.InvariantCulture))) + " ms");
     }
+
+    /// <summary>The key a step <c>held</c> holds down now, with the window it went to; null while none is (<see cref="LetGo"/>).</summary>
+    private (Window Window, string Key)? _down;
+
+    /// <summary>
+    /// The step <c>held &lt;ms&gt; &lt;repeats&gt; &lt;key&gt; [&lt;press&gt; ...]</c> (docs/axKit/automation.md section 2,
+    /// "held"; <see cref="HeldPlan"/>): one key held down, its key-downs <c>ms</c> apart with no key-up between (the
+    /// press, then its repeats), then each press written after the key, a tap while the key is still down, and one pace
+    /// later the key let go. With NVDA the key-downs are real (<see cref="Native.KeyDown"/>), and Windows marks every one
+    /// after the first as a repeat itself; each goes only while a window of the run is in front, which is looked at and
+    /// never taken while the key is down (taking it is an Alt key press, which would join the held key). On the run's own
+    /// desktop the channel posts each key-down (<c>down</c>), the repeat's mark on every one after the first, and the
+    /// key-up (<c>up</c>); a press while it is down is the channel's <c>press</c>. Every path out of the step lets the key
+    /// go (<see cref="LetGo"/> in its <c>finally</c>, and again in <see cref="Finish"/>). The detail gives the moments
+    /// after the first key-down: the last key-down, each press while down and the key-up.
+    /// </summary>
+    private (bool, string?) KeyHeld(string rest)
+    {
+        if (ScriptLines.BadNumber("held " + rest) is { } bad)
+        {
+            return (false, bad);
+        }
+
+        var plan = HeldPlan.Parse(rest)!;
+        var window = Current;
+        if (Nvda && !InFront())
+        {
+            return (false, "no window of the run is in front; the key was not pressed");
+        }
+
+        var before = KeyDownsOf(window);
+        _pressed = [];
+        var sent = 0;
+        var clock = Stopwatch.StartNew();
+        _down = (window, plan.Key);
+        try
+        {
+            for (var i = 0; i < plan.Downs; i++)
+            {
+                WaitUntil(clock, plan.DownAt(i));
+                var at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                if (Nvda)
+                {
+                    if (!RunInFront())
+                    {
+                        return (false, $"another program came to the front; {sent} of {plan.Downs} key-downs were sent, and the key was let go");
+                    }
+
+                    if (PressRealKeyDown(plan.Key) is { } refused)
+                    {
+                        return (false, $"{refused}; {sent} of {plan.Downs} key-downs were sent");
+                    }
+                }
+                else if (window.Send("down " + plan.Key) is var answer && answer.Contains("\"error\"", StringComparison.Ordinal))
+                {
+                    return (false, answer);
+                }
+
+                _pressed.Add(new KeyPress(at, plan.Key));
+                sent++;
+            }
+
+            for (var i = 0; i < plan.While.Count; i++)
+            {
+                var press = plan.While[i];
+                WaitUntil(clock, plan.PressAt(i));
+                if (Nvda)
+                {
+                    if (!RunInFront())
+                    {
+                        return (false, $"another program came to the front; {press} was not sent, and the key was let go");
+                    }
+
+                    try
+                    {
+                        _pressed.Add(new KeyPress(Native.Tap(press), press));
+                    }
+                    catch (InvalidOperationException error)
+                    {
+                        return (false, error.Message);
+                    }
+                }
+                else
+                {
+                    var at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                    var answer = window.Send("press " + press);
+                    if (answer.Contains("\"error\"", StringComparison.Ordinal))
+                    {
+                        return (false, answer);
+                    }
+
+                    _pressed.Add(new KeyPress(at, press));
+                }
+
+                sent++;
+            }
+
+            WaitUntil(clock, plan.UpAt);
+            var first = _pressed[0].At;
+            var whileDown = _pressed.Skip(plan.Downs).Select(key => $", {key.Key} at {After(key.At, first)} ms");
+            return (true, $"{plan.Downs} key-downs, the last at {After(_pressed[plan.Downs - 1].At, first)} ms{string.Concat(whileDown)}, let go at +{clock.ElapsedMilliseconds} ms");
+        }
+        finally
+        {
+            LetGo();
+            RememberSent(window, before, sent);
+        }
+
+        static string After(long at, long from) => "+" + (at - from).ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>The real key a step <c>held</c> holds down now on the user's desktop (the NVDA tier), for <see cref="LetGoHeldKey"/>; null while none is. Read and written under <see cref="s_realKeyGate"/> alone.</summary>
+    private static string? s_realKeyDown;
+
+    /// <summary>Whether the runner is stopping (<see cref="LetGoHeldKey"/> ran): no real key goes down after it. Under <see cref="s_realKeyGate"/>.</summary>
+    private static bool s_stopping;
+
+    /// <summary>
+    /// The one lock of a real held key: the note and its key-down (<see cref="PressRealKeyDown"/>) and the clearing and
+    /// its key-up (<see cref="LetGoHeldKey"/>, <see cref="LetGo"/>) each happen whole, so that a stop on another thread
+    /// can never fall between a note and its key-down and leave a key down after its key-up.
+    /// </summary>
+    private static readonly object s_realKeyGate = new();
+
+    /// <summary>
+    /// One real key-down of a held key, noted first, under the lock; none once the runner is stopping. Null when the key
+    /// went down, else why it did not.
+    /// </summary>
+    private static string? PressRealKeyDown(string key)
+    {
+        lock (s_realKeyGate)
+        {
+            if (s_stopping)
+            {
+                return "the run is stopping; the key was not pressed";
+            }
+
+            s_realKeyDown = key;
+            return Native.KeyDown(key) ? null : $"{Native.NotTaken} {key}";
+        }
+    }
+
+    /// <summary>
+    /// The runner is stopping: no real key goes down after this, and the real key a step <c>held</c> holds down is let
+    /// go, if one is, under the lock: for the command line's handlers of Ctrl+C and of a normal end of the process, which
+    /// run on another thread while the step may still be in its wait (any other end of the process is not promised a
+    /// handler; automation.md section 2, "held"). A second key-up after the step's own does nothing.
+    /// </summary>
+    public static void LetGoHeldKey()
+    {
+        lock (s_realKeyGate)
+        {
+            s_stopping = true;
+            if (s_realKeyDown is { } key)
+            {
+                s_realKeyDown = null;
+                Native.KeyUp(key);
+            }
+        }
+    }
+
+    /// <summary>The NVDA tier: whether a window of the run is in front now, looked at alone (no window is asked, no foreground taken).</summary>
+    private bool RunInFront()
+    {
+        var front = Native.ForegroundProcess();
+        return _windows.Any(window => window.ProcessId == front);
+    }
+
+    /// <summary>
+    /// The key a step <c>held</c> holds down let go, if one is: with NVDA a real key-up, whichever window is in front; on
+    /// the run's own desktop the channel's <c>up</c>, to the window it went to, passed over when that window is gone.
+    /// Called in the step's <c>finally</c> and again by <see cref="Finish"/>; a second call does nothing.
+    /// </summary>
+    private void LetGo()
+    {
+        if (_down is not { } down)
+        {
+            return;
+        }
+
+        _down = null;
+        if (Nvda)
+        {
+            lock (s_realKeyGate)
+            {
+                s_realKeyDown = null;
+                Native.KeyUp(down.Key);
+            }
+
+            return;
+        }
+
+        try
+        {
+            down.Window.Send("up " + down.Key);
+        }
+        catch (Exception error) when (error is IOException or InvalidOperationException or ObjectDisposedException)
+        {
+            // The window is gone: nothing of it holds the key.
+        }
+    }
+
+    /// <summary>
+    /// The last step that pressed real keys with NVDA (<c>keys</c>, <c>quick</c>, <c>do</c> by its key, <c>held</c>):
+    /// the window it pressed them in, that window's count of key-downs taken before the first (<see cref="KeysTaken"/>),
+    /// how many keys it sent, and its line; null on the run's own desktop, after a step whose keys the channel posted,
+    /// and when the window gave no count.
+    /// </summary>
+    private (Window Window, int Before, int Sent, int Line)? _sent;
+
+    /// <summary>The number of the script's line being played, set by <see cref="ScriptRunner.Play"/> before each step: the line a sentence of <see cref="KeysTaken"/> names.</summary>
+    public int LineNumber { get; set; }
+
+    /// <summary>The NVDA tier: the count of key-downs the window's own loop has taken (the channel's <c>keydowns</c>); null on the run's own desktop, and when the window gives none.</summary>
+    private static int? KeyDownsOf(Window window)
+    {
+        if (!Nvda || window.EndedByItself)
+        {
+            return null;
+        }
+
+        try
+        {
+            return KeysTaken.Count(window.Send(KeysTaken.Request));
+        }
+        catch (Exception error) when (error is IOException or InvalidOperationException or ObjectDisposedException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>A key step's keys kept for a later failure (<see cref="KeysNotTaken"/>): <paramref name="sent"/> keys after a count of <paramref name="before"/>.</summary>
+    private void RememberSent(Window window, int? before, int sent) =>
+        _sent = before is { } count ? (window, count, sent, LineNumber) : null;
+
+    /// <summary>
+    /// The NVDA tier, when a step fails or the script fails after its steps: the sentence that says the window took
+    /// fewer of the last key step's keys than it sent ("The window took none of the 1 key sent by line 132."), from its
+    /// count now; null on the run's own desktop, when every key arrived, and when the window gives no count. A fact added
+    /// to the failure, never a failure itself: a key may rightly pass the window's loop by.
+    /// </summary>
+    public string? KeysNotTaken() =>
+        _sent is { } sent && KeyDownsOf(sent.Window) is { } now ? KeysTaken.Sentence(sent.Sent, now - sent.Before, sent.Line) : null;
 
     /// <summary>How often a walk reads the focused text between two presses.</summary>
     private const int WalkReadMs = 20;
@@ -491,6 +771,8 @@ public sealed class Run(string exe, string temp, bool hosted = false)
         }
 
         var plan = WalkPlan.Parse(rest)!;
+        // A walk judges every press itself: the count of an earlier key step is no longer the last keys' fact.
+        _sent = null;
         var walk = new CaretWalk(plan.Lands);
         var clock = Stopwatch.StartNew();
         _pressed = [];
@@ -1488,13 +1770,16 @@ public sealed class Run(string exe, string temp, bool hosted = false)
     /// <summary>What the end of the run ended besides its own windows (<see cref="Sweep"/>), one line each for the report; no failure.</summary>
     public List<string> Swept { get; } = [];
 
-    /// <summary>Closes every window and says what went wrong outside the steps: a process that ended by itself, an ERROR in a log.</summary>
+    /// <summary>Closes every window and says what went wrong outside the steps: a process that ended by itself, an ERROR in a log. A thread still held and a key still down are let go first.</summary>
     public List<string> Finish()
     {
         // A window's thread still held by the step hold is resumed before anything is asked of the windows: the key
         // step resumes it in its finally, and this is the second guard, so that no path leaves a window frozen.
         _holding?.End();
         _holding = null;
+        // A key still held down by the step held is let go before anything else: the step lets it go in its finally,
+        // and this is the second guard, so that no path leaves a key down on the keyboard.
+        LetGo();
         var problems = new List<string>();
         var known = _windows.Select(window => window.ProcessId).ToHashSet();
         // The runner's descendants are read before its windows close: a window started by a window of the run is found

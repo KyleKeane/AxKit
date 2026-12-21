@@ -1,0 +1,56 @@
+# Workflow: Hold a key down on a notice and have it answer nothing
+# axCalc and the window base, docs/axKit/SPEC.md AX-6.4. A key held down sends one press and then its repeats: the
+# press meets the notice's hold as any press does, and the repeats answer nothing, held or not, so that a key held a
+# moment too long never answers a question by itself (AnswerKeys.IsRepeat); a notice the user's key opens and its
+# wait for that key are axTask's script 35. The step held holds the key down (docs/axKit/automation.md section 2): on the run's own desktop the key-downs after the first carry the
+# repeat's mark, with NVDA they are real key-downs.
+file home\AxKit\axCalc.json {"keepHistory": false}
+
+start calc
+expect focus Expression
+type 6*7
+keys enter
+expect said ! 42
+wait 1100
+
+# Check: Enter held on Clear the history? clears nothing
+# The question loses the history, so it holds its keys for a moment: the press is heard as held, and its repeats,
+# which go on after that moment is over, answer nothing and make no sound.
+do Clear history
+expect state "notice":"Clear the history?"
+# What came before the held key is taken first, so that the expectations below meet only what it raised.
+said
+held 100 14 enter
+expect said ♪ Edge
+refuse said ♪ Edge
+refuse said History cleared
+expect state "notice":"Clear the history?"
+keys escape
+expect state "notice":null
+
+# Check: Escape held on Clear the history? answers only by its press
+# Escape held at once: the press inside the moment is heard as held, and the repeats after it cancel nothing.
+do Clear history
+expect state "notice":"Clear the history?"
+said
+held 100 14 escape
+expect said ♪ Edge
+refuse said ♪ Edge
+expect state "notice":"Clear the history?"
+keys escape
+expect state "notice":null
+
+# Check: Space held on a notice's button presses nothing by its repeats
+# Tab to a button of the question, Space held: the press inside the moment is heard as held, the repeats press nothing.
+do Clear history
+expect state "notice":"Clear the history?"
+keys tab
+said
+held 100 14 space
+expect said ♪ Edge
+refuse said ♪ Edge
+refuse said History cleared
+expect state "notice":"Clear the history?"
+keys escape
+expect state "notice":null
+expect focus Expression

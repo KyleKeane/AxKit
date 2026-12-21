@@ -1125,6 +1125,8 @@ public sealed class ToolDoorTests
         ("src/AxAutomate.Core/Native.cs", "Tap", "the NVDA tier of a workflow run, keys into the run's own windows; only the command line asks for it (axAutomate's window prepares every run with nvda: false)"),
         ("src/AxAutomate.Core/Native.cs", "Send", "the NVDA tier of a workflow run, as Tap"),
         ("src/AxAutomate.Core/Native.cs", "Type", "the NVDA tier of a workflow run, as Tap"),
+        ("src/AxAutomate.Core/Native.cs", "KeyDown", "the NVDA tier of a workflow run, as Tap: the real key-down of the step held, sent only while a window of the run is in front"),
+        ("src/AxAutomate.Core/Native.cs", "KeyUp", "the NVDA tier of a workflow run, as Tap: the release of the key the step held pressed, on every path out of the step and of the runner"),
         ("src/AxChatCloud.Core/Streaming/StreamHost.cs", "WriteInput", "writes what the queue holds, which StreamHost.Write fills after the send door and CloseInput ends with nothing to send"),
         ("src/AxKit.Core/ProcessRun.cs", "RunAsync", "the input a caller gives the program this starts: ToolDoor.StartProgram at the member's top refuses the start, and so the input, in a run the user was not asked about"),
         ("src/AxMCP.Core/StdioServer.cs", "Start", "the server's input handed to McpClient, whose RequestAsync asks the send door before every request"),

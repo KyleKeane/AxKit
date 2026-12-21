@@ -121,6 +121,15 @@ public static class GoalCounts
                 }
 
                 break;
+            case "held":
+                // A key held down is one press however long it repeats, and so is each key pressed while it is down;
+                // the pace and the repeats are no press.
+                foreach (var press in rest.Split(' ', StringSplitOptions.RemoveEmptyEntries).Skip(2))
+                {
+                    yield return Press(press, app, inventory);
+                }
+
+                break;
             case "type":
                 yield return new Act(ActKind.Type, 1, $"Type \"{Cut(rest)}\"");
                 break;

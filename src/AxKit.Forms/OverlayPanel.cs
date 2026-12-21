@@ -331,14 +331,28 @@ public sealed class OverlayPanel : Panel
         }
     }
 
-    /// <summary>Starts the hold until the keys are let go for the keys down now, when any is (<see cref="_untilLetGo"/>).</summary>
+    /// <summary>
+    /// Starts the hold until the keys are let go for the keys down now, when any is (<see cref="_untilLetGo"/>), with one
+    /// line in the log that says how many keys it waits for (<see cref="LetGoLine"/>), never which.
+    /// </summary>
     private void WaitForLetGo()
     {
         _waitingFor.Clear();
         _waitingFor.UnionWith(_keysDown());
         _untilLetGo = _waitingFor.Count > 0;
         _letGoBy = _clock() + KeyHold.DefaultMs;
+        if (_untilLetGo)
+        {
+            Log.Info(LetGoLine(_waitingFor.Count));
+        }
     }
+
+    /// <summary>
+    /// The log's line when a notice the user opened waits for keys still down to be let go: how many, never which (the
+    /// item "Enter in a notice's field was refused once" asked for it, so that a user's log says when the hold ran).
+    /// </summary>
+    public static string LetGoLine(int keys) =>
+        $"A notice the user opened waits for {MenuText.Count(keys, "key")} down as it was shown to be let go";
 
     /// <summary>
     /// The keys waited for that are up now are let go, and so is <paramref name="pressed"/>, pressed afresh (it was up

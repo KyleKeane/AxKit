@@ -163,6 +163,27 @@ public static class MessageCount
     /// <summary>The number of messages this thread's loop has taken.</summary>
     public static long Taken => (t_counter ??= NewCounter()).Taken;
 
+    /// <summary>
+    /// The number of key-downs this thread's loop has taken (<see cref="CountsAsKeyDown"/>), which the automation
+    /// channel gives a window script with NVDA, so that a key that never reached the window says so
+    /// (docs/axKit/automation.md section 3, "A key that did not arrive"). A number alone: nothing keeps which keys.
+    /// </summary>
+    public static long KeyDowns => (t_counter ??= NewCounter()).KeyDowns;
+
+    /// <summary>
+    /// Whether a message is a key-down the count of <see cref="KeyDowns"/> takes: a key's or a system key's, its
+    /// repeats too, never a modifier's (Shift, Ctrl, Alt, either Windows key: a key step counts its presses, not the
+    /// modifiers it holds with them) nor a typed character's (VK_PACKET, what a script's text is sent as).
+    /// </summary>
+    public static bool CountsAsKeyDown(int message, nint key) =>
+        message is User32.WM_KEYDOWN or WM_SYSKEYDOWN
+        && (int)(key.ToInt64() & 0xFFFF) is not (0x10 or 0x11 or 0x12 or >= 0xA0 and <= 0xA5 or 0x5B or 0x5C or VkPacket);
+
+    private const int WM_SYSKEYDOWN = 0x0104;
+
+    /// <summary>The key a character sent as a key press comes as (KEYEVENTF_UNICODE).</summary>
+    private const int VkPacket = 0xE7;
+
     /// <summary>Whether the code running now handles a message another thread or another program sent (Windows' InSendMessage).</summary>
     public static bool SentByAnotherThread => User32.InSendMessage();
 
@@ -181,16 +202,24 @@ public static class MessageCount
     }
 
     /// <summary>
-    /// Counts each message and lets it through; a key message is handed to <see cref="AnswerKeys.Take"/> as well, so
-    /// that every Enter the thread takes is the Enter before for the next, whichever filter, menu or control takes it.
+    /// Counts each message, and each key-down apart (<see cref="CountsAsKeyDown"/>), and lets it through; a key message
+    /// is handed to <see cref="AnswerKeys.Take"/> as well, so that every Enter the thread takes is the Enter before for
+    /// the next, whichever filter, menu or control takes it.
     /// </summary>
     private sealed class Counter : IMessageFilter
     {
         public long Taken { get; private set; }
 
+        public long KeyDowns { get; private set; }
+
         public bool PreFilterMessage(ref Message m)
         {
             Taken++;
+            if (CountsAsKeyDown(m.Msg, m.WParam))
+            {
+                KeyDowns++;
+            }
+
             AnswerKeys.Take(m);
             return false;
         }

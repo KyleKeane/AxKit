@@ -14,7 +14,7 @@ public static class ScriptLines
     /// <summary>The operations the engine knows (the header of <c>tools/AxAutomate/Program.cs</c>), as <see cref="ScriptReader"/> names them.</summary>
     public static readonly IReadOnlySet<string> Known = new HashSet<string>(StringComparer.Ordinal)
     {
-        "mkdir", "file", "silence", "run", "start", "launch", "adopt", "use", "keys", "burst", "quick", "walk", "type", "template", "menu", "do", "close", "wait",
+        "mkdir", "file", "silence", "run", "start", "launch", "adopt", "use", "keys", "burst", "quick", "walk", "held", "type", "template", "menu", "do", "close", "wait",
         "hold", "said", "text", "list", "commands", "state", "focus", "check commands", "allow error", "mcp start", "mcp call",
         "expect said", "expect focus", "expect state", "expect list", "expect text", "expect commands", "expect closed", "expect last",
         "expect quiet", "expect mcp", "refuse said", "refuse focus", "refuse state", "refuse list", "refuse text",
@@ -41,6 +41,7 @@ public static class ScriptLines
         ["burst"] = new(NvdaPath.ChannelKeys, NvdaPath.ReadsNothing),
         ["quick"] = new(NvdaPath.RealKeyAtPace, NvdaPath.ReadsNothing),
         ["walk"] = new(NvdaPath.RealKeyAtPace, NvdaPath.WindowRecord),
+        ["held"] = new(NvdaPath.RealKeyHeld, NvdaPath.ReadsNothing),
         ["type"] = new(NvdaPath.RealText, NvdaPath.ReadsNothing),
         ["template"] = new(NvdaPath.RealTextAndKeys, NvdaPath.ReadsNothing),
         ["menu"] = new(NvdaPath.ChannelCommand, NvdaPath.ReadsNothing),
@@ -175,7 +176,8 @@ public static class ScriptLines
 
     /// <summary>
     /// A line whose operation takes a number (<c>wait</c>, <c>expect quiet</c>, <c>use</c>, <c>silence</c>'s length,
-    /// <c>quick</c>'s pace, which its keys must follow, <c>hold</c>'s moment and length, the length from 1 to
+    /// <c>quick</c>'s pace, which its keys must follow, <c>held</c>'s pace and repeats with its one key
+    /// (<see cref="HeldPlan.Parse"/>), <c>hold</c>'s moment and length, the length from 1 to
     /// <see cref="MaxHoldMs"/>, <c>walk</c>'s pace and presses, which its keys must follow, <see cref="WalkPlan.Parse"/>)
     /// and does not hold one, said; null for every other line. The engine would otherwise fail on it mid-run.
     /// </summary>
@@ -199,6 +201,8 @@ public static class ScriptLines
                 => $"the step \"{line}\" needs the milliseconds from one key to the next and then its keys, as in \"quick 120 down down down\"",
             "walk" when WalkPlan.Parse(rest) is null
                 => $"the step \"{line}\" needs the milliseconds from one press to the next, how many presses ({WalkPlan.MaxPresses} at most), and its keys (Up, Down, Page Up, Page Down, a letter with or without Shift), then for the letters | and the start of the line each lands on, as in \"walk 330 100 down\" or \"walk 400 20 c shift+c | claude:\"",
+            "held" when HeldPlan.Parse(rest) is null
+                => $"the step \"{line}\" needs the milliseconds from one key-down to the next, 1 to {HeldPlan.MaxPace}, how many times the key repeats, 0 to {HeldPlan.MaxRepeats}, and the one key held, with no modifier; then any keys pressed while it is down, each a key the scripts know; the key held {HeldPlan.MaxLengthMs} milliseconds at most from its first key-down to its key-up (the pace times the key-downs and presses), as in \"held 50 4 down\" or \"held 100 2 enter escape\"",
             "hold" when !(rest.Split(' ', StringSplitOptions.RemoveEmptyEntries) is [var after, var length] && Whole(after) && Whole(length)
                     && int.Parse(after, System.Globalization.CultureInfo.InvariantCulture) <= MaxHoldMs
                     && int.Parse(length, System.Globalization.CultureInfo.InvariantCulture) is > 0 and <= MaxHoldMs)

@@ -257,7 +257,7 @@ public static class ScriptReader
         goals.FirstOrDefault(goal => goal.FirstLine <= line && line <= goal.LastLine);
 
     /// <summary>The step words of an input step (section 3 of docs/axKit/user-workflows.md): what the user would do at the keyboard, and the steps that open, choose and close windows.</summary>
-    private static readonly HashSet<string> InputWords = new(StringComparer.Ordinal) { "do", "keys", "burst", "quick", "walk", "type", "template", "menu", "start", "launch", "adopt", "use", "close" };
+    private static readonly HashSet<string> InputWords = new(StringComparer.Ordinal) { "do", "keys", "burst", "quick", "walk", "held", "type", "template", "menu", "start", "launch", "adopt", "use", "close" };
 
     /// <summary>
     /// Whether a script's line is an input step: its step word, after any <c>iffound</c>, is one of
@@ -326,6 +326,24 @@ public static class ScriptReader
                 var (walkPace, afterPace) = Split(rest);
                 var (presses, walkKeys) = Split(afterPace);
                 return walkKeys.Length == 0 ? [new("ms", walkPace), new("presses", presses)] : [new("ms", walkPace), new("presses", presses), new("keys", walkKeys)];
+            case "held":
+                // The pace, the repeats, the key held, then the keys pressed while it is down (docs/axKit/automation.md
+                // section 2, "held").
+                var (heldPace, afterHeldPace) = Split(rest);
+                var (repeats, heldKeys) = Split(afterHeldPace);
+                var (heldKey, whileDown) = Split(heldKeys);
+                List<StepValue> held = [new("ms", heldPace), new("repeats", repeats)];
+                if (heldKey.Length > 0)
+                {
+                    held.Add(new("key", heldKey));
+                }
+
+                if (whileDown.Length > 0)
+                {
+                    held.Add(new("keys", whileDown));
+                }
+
+                return held;
             case "hold":
                 // The moment after the next key step's first key, then the length (docs/axKit/automation.md section 3,
                 // "A window held still").

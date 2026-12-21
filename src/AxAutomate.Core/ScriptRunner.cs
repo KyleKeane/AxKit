@@ -114,6 +114,7 @@ public static class ScriptRunner
                 // {temp}, and \uXXXX escapes, which a script may use for a character it cannot type (· + > ").
                 var line = ScriptLines.Filled(script.Text, temp);
                 (bool Ok, string? Detail) result;
+                run.LineNumber = script.Number;
                 try
                 {
                     result = run.Step(line);
@@ -123,6 +124,13 @@ public static class ScriptRunner
                     // Any exception fails the step and never the process: in axAutomate's window an escaped one would
                     // end the user's app (a malformed number, a window gone mid-step).
                     result = (false, $"{ex.GetType().Name}: {ex.Message}");
+                }
+
+                // With NVDA, a failure says when the window took fewer of the last key step's keys than were sent
+                // (docs/axKit/automation.md section 3, "A key that did not arrive"): a fact added, never a failure.
+                if (!result.Ok && run.KeysNotTaken() is { } untaken)
+                {
+                    result = (false, result.Detail is null ? untaken : result.Detail + " " + untaken);
                 }
 
                 var shown = $"{(result.Ok ? "ok  " : "FAIL")} {script.Number}: {script.Text}{(result.Detail is null ? string.Empty : "  -> " + result.Detail)}";
@@ -149,9 +157,13 @@ public static class ScriptRunner
             // Read before the end: Finish closes the windows and forgets them, and a passing script's report would
             // otherwise end in an empty timeline.
             timeline = run.Timeline();
-            foreach (var problem in run.Finish())
+            // Asked while the windows are still open, for a failure after steps that all passed; said only if one comes.
+            var untakenAfter = ok && !stopped ? run.KeysNotTaken() : null;
+            foreach (var found in run.Finish())
             {
                 ok = false;
+                var problem = untakenAfter is null ? found : found + " " + untakenAfter;
+                untakenAfter = null;
                 problems.Add(problem);
                 var text = "FAIL after the steps: " + problem;
                 output(text);

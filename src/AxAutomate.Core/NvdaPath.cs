@@ -11,6 +11,7 @@ public sealed record NvdaPath(string Send, string Read)
 {
     public const string RealKey = "a real key (SendInput); the next waits until NVDA starts to speak, 400 ms at most";
     public const string RealKeyAtPace = "real keys (SendInput) at the step's own pace, never waiting for NVDA";
+    public const string RealKeyHeld = "a real key (SendInput) held down: its key-downs at the step's own pace with no key-up between, its presses while it is down, then one key-up";
     public const string RealText = "real characters (SendInput) 20 ms apart, then a wait until NVDA starts to speak";
     public const string RealTextAndKeys = "real characters and keys, as type and keys send them";
     public const string KeyOrChoose = "the command's real key, as keys sends it; a command with no key through the channel's choose";
@@ -30,7 +31,7 @@ public sealed record NvdaPath(string Send, string Read)
     public const string ReadsNothing = "nothing";
 
     /// <summary>Every way a step may send, in the order of the table.</summary>
-    public static readonly IReadOnlyList<string> Sends = [RealKey, RealKeyAtPace, RealText, RealTextAndKeys, KeyOrChoose, ChannelKeys, ChannelCommand, WindowMade, Mcp, ThreadHeld, Nothing];
+    public static readonly IReadOnlyList<string> Sends = [RealKey, RealKeyAtPace, RealKeyHeld, RealText, RealTextAndKeys, KeyOrChoose, ChannelKeys, ChannelCommand, WindowMade, Mcp, ThreadHeld, Nothing];
 
     /// <summary>Every way a step may read.</summary>
     public static readonly IReadOnlyList<string> Reads = [WindowRecord, WindowThenNvda, CaptureLog, McpAnswers, ProcessEnd, CommandOutput, ReadsNothing];

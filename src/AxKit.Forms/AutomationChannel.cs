@@ -21,7 +21,9 @@ namespace AxKit.Forms;
 /// the workflow graph's crawl (docs/axKit/workflow-graph.md) <c>places</c> (the window's places and the focusable
 /// controls of no place), <c>goto</c> (the focus put on a place by its id), <c>events</c> (the kinds of event raised
 /// since the last ask), <c>press</c> (keys as <c>keys</c> posts them, the answer not waiting for what they open) and
-/// <c>dismiss</c> (a Windows dialog closed as its Cancel closes it). <c>state</c> and every focus move of the timeline carry the place and what is over it.
+/// <c>dismiss</c> (a Windows dialog closed as its Cancel closes it); for a key held down <c>down</c> and <c>up</c>
+/// (its key-downs, every one after the first marked as a repeat, and its key-up), and <c>keydowns</c> (how many
+/// key-downs the window's own loop has taken, never which). <c>state</c> and every focus move of the timeline carry the place and what is over it.
 /// Keys are posted to the focused control through the window's own message queue with the modifiers set in the
 /// thread's keyboard state, so that <c>ProcessCmdKey</c> and the controls see them as typed; nothing reaches another
 /// program. A key's name is one of <see cref="KeyChord"/>'s, the vocabulary the listing writes its chords in.
@@ -269,21 +271,37 @@ internal sealed class AutomationChannel : IMessageFilter
 
         // With the window's app, which a run in axAutomate's window holds to its rule of the sensitive apps
         // before any step reaches the window (docs/axAutomate/SPEC.md AU-6b.10).
-        writer.WriteLine(JsonSerializer.Serialize(new { ok = true, app = _form.AppName }, Plain));
-        while (UserPipe.ReadLine(reader) is { } line)
+        try
         {
-            string answer;
+            writer.WriteLine(JsonSerializer.Serialize(new { ok = true, app = _form.AppName }, Plain));
+            while (UserPipe.ReadLine(reader) is { } line)
+            {
+                string answer;
+                try
+                {
+                    answer = (string)_form.Invoke(() => Execute(line));
+                }
+                catch (Exception ex)
+                {
+                    // Whatever went wrong is the script's answer, never the end of the window.
+                    answer = JsonSerializer.Serialize(new { error = ex.GetType().Name + ": " + ex.Message });
+                }
+
+                writer.WriteLine(answer);
+            }
+        }
+        finally
+        {
+            // The client has gone, at the loop's end or by a write that met a closed pipe (a runner stopped, or killed,
+            // during a held key): no key it held stays down in the window.
             try
             {
-                answer = (string)_form.Invoke(() => Execute(line));
+                _form.Invoke(new Action(LetGoHeld));
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is InvalidOperationException or ObjectDisposedException)
             {
-                // Whatever went wrong is the script's answer, never the end of the window.
-                answer = JsonSerializer.Serialize(new { error = ex.GetType().Name + ": " + ex.Message });
+                // The window is closing: nothing of it holds a key any more.
             }
-
-            writer.WriteLine(answer);
         }
     }
 
@@ -363,6 +381,13 @@ internal sealed class AutomationChannel : IMessageFilter
             "press" => Keys(argument, pump: false),
             "dismiss" => Dismiss(),
             "last" => Last(),
+            // A key held down (a script's held step, docs/axKit/automation.md section 2): its key-down, the repeat's mark
+            // on every one after the first, and its key-up.
+            "down" => Down(argument.Trim()),
+            "up" => Up(argument.Trim()),
+            // With NVDA, the count of key-downs the window's own loop has taken, never which keys: a key step's lost
+            // key names itself (section 3, "A key that did not arrive").
+            "keydowns" => new { taken = MessageCount.KeyDowns },
             _ => new { error = $"unknown command {verb}" },
         };
         return JsonSerializer.Serialize(result, Plain);
@@ -388,8 +413,8 @@ internal sealed class AutomationChannel : IMessageFilter
                 _lastKeyAt = _clock.ElapsedMilliseconds;
             }
 
-            PostMessage(target, alt ? WM_SYSKEYDOWN : WM_KEYDOWN, (nint)key, marked);
-            PostMessage(target, alt ? WM_SYSKEYUP : WM_KEYUP, (nint)key, marked | unchecked((nint)0xC0000000));
+            PostKey(target, alt ? WM_SYSKEYDOWN : WM_KEYDOWN, (nint)key, marked);
+            PostKey(target, alt ? WM_SYSKEYUP : WM_KEYUP, (nint)key, marked | unchecked((nint)0xC0000000));
             if (pump)
             {
                 Application.DoEvents();
@@ -398,6 +423,112 @@ internal sealed class AutomationChannel : IMessageFilter
 
         return new { ok = true };
     }
+
+    /// <summary>The scan code of a held key's messages (<see cref="Down"/>): the message filter sets the key down in the thread's keyboard state as its key-down is handled, and up as its key-up is.</summary>
+    private const int HeldMarker = 0x7E;
+
+    /// <summary>The keys held down through <see cref="Down"/> and not yet let go (<see cref="Up"/>).</summary>
+    private readonly HashSet<Keys> _held = [];
+
+    /// <summary>
+    /// The second parameter of a held key's message: a repeat count of 1, <see cref="HeldMarker"/> as its scan code, and
+    /// bit 30 (the key was down before, what <see cref="AnswerKeys.IsRepeat"/> reads) on a <paramref name="repeat"/> and
+    /// on the key-up, which also carries bit 31 (the key goes up), as a keyboard's messages do.
+    /// </summary>
+    internal static nint HeldKeyParameter(bool repeat, bool up) =>
+        (nint)(1L | ((long)HeldMarker << 16) | (repeat || up ? WasDown : 0) | (up ? GoesUp : 0));
+
+    /// <summary>Bit 30 of a key message's second parameter, written here and read only by <see cref="AnswerKeys.IsRepeat"/> (<c>HeldEnterTests</c>).</summary>
+    private const long WasDown = 0x4000_0000;
+
+    /// <summary>Bit 31 of a key message's second parameter: the key goes up.</summary>
+    private const long GoesUp = 0x8000_0000;
+
+    /// <summary>
+    /// <c>down &lt;key&gt;</c>: one key-down of a key with no modifier posted to the focused control, as a keyboard sends a
+    /// held key's press and then each of its repeats: the first while the key is up, every later one, until
+    /// <see cref="Up"/>, with the repeat's mark. Not handled before the answer, as <c>press</c>: the runner paces them.
+    /// </summary>
+    private object Down(string name)
+    {
+        var (key, modifiers) = ParseKey(name);
+        if (modifiers != System.Windows.Forms.Keys.None)
+        {
+            return new { error = "a key held down takes no modifier" };
+        }
+
+        var repeat = !_held.Add(key);
+        lock (_gate)
+        {
+            _lastKeyAt = _clock.ElapsedMilliseconds;
+        }
+
+        PostKey(Focused(), WM_KEYDOWN, (nint)key, HeldKeyParameter(repeat, up: false));
+        return new { ok = true, repeat };
+    }
+
+    /// <summary><c>up &lt;key&gt;</c>: the key-up of a key <see cref="Down"/> holds, posted to the focused control; nothing for a key not held.</summary>
+    private object Up(string name)
+    {
+        var (key, _) = ParseKey(name);
+        if (_held.Remove(key))
+        {
+            PostKey(Focused(), WM_KEYUP, (nint)key, HeldKeyParameter(repeat: true, up: true));
+        }
+
+        return new { ok = true };
+    }
+
+    /// <summary>Every key <see cref="Down"/> holds let go, its key-up posted as <see cref="Up"/> posts it: when the client leaves the channel.</summary>
+    private void LetGoHeld()
+    {
+        foreach (var key in _held.ToList())
+        {
+            _held.Remove(key);
+            PostKey(Focused(), WM_KEYUP, (nint)key, HeldKeyParameter(repeat: true, up: true));
+        }
+    }
+
+    /// <summary>
+    /// The key messages this channel posted and the window's loop has not yet taken (<see cref="PostKey"/>): the message
+    /// filter rewrites the thread's keyboard state only for one of these (<see cref="TakePosted"/>), never for a key of
+    /// the keyboard whose scan code happens to be a marker's. At most <see cref="MaxPosted"/>: one a loop of Windows'
+    /// own took without the filter is dropped in time.
+    /// </summary>
+    private readonly List<(nint Window, int Message, nint Key, nint Parameter)> _posted = [];
+
+    private const int MaxPosted = 256;
+
+    /// <summary>A key message posted to the window's own thread, noted so that the filter knows it as the channel's.</summary>
+    private void PostKey(nint window, int message, nint key, nint parameter)
+    {
+        if (_posted.Count >= MaxPosted)
+        {
+            _posted.RemoveAt(0);
+        }
+
+        _posted.Add((window, message, key, parameter));
+        if (!PostMessage(window, message, key, parameter))
+        {
+            _posted.RemoveAt(_posted.Count - 1);
+        }
+    }
+
+    /// <summary>Whether the message the filter sees is one the channel posted (<see cref="PostKey"/>), taken off the list if so.</summary>
+    private bool TakePosted(Message m)
+    {
+        var index = _posted.IndexOf((m.HWnd, m.Msg, m.WParam, m.LParam));
+        if (index < 0)
+        {
+            return false;
+        }
+
+        _posted.RemoveAt(index);
+        return true;
+    }
+
+    /// <summary>The control with the thread's focus, or the window itself when none has it: where a key goes.</summary>
+    private nint Focused() => GetFocus() is var focus and not 0 ? focus : _form.Handle;
 
     /// <summary>
     /// The Windows dialog the window shows closed, as its Cancel closes it (the crawl's <c>dismiss</c>, after a key
@@ -433,9 +564,24 @@ internal sealed class AutomationChannel : IMessageFilter
     /// </summary>
     public bool PreFilterMessage(ref Message m)
     {
-        if (m.Msg is WM_KEYDOWN or WM_SYSKEYDOWN or WM_KEYUP or WM_SYSKEYUP && ((m.LParam.ToInt64() >> 16) & 0xFF) == Marker)
+        // Only a key message this channel posted itself (TakePosted): with NVDA a real key whose scan code is a marker's
+        // can reach the window, and must never have the thread's keyboard state written over.
+        if (m.Msg is not (WM_KEYDOWN or WM_SYSKEYDOWN or WM_KEYUP or WM_SYSKEYUP) || !TakePosted(m))
         {
-            SetModifiers(m.Msg is WM_KEYDOWN or WM_SYSKEYDOWN && _modifiers.TryDequeue(out var modifiers) ? modifiers : System.Windows.Forms.Keys.None);
+            return false;
+        }
+
+        if (((m.LParam.ToInt64() >> 16) & 0xFF) == Marker)
+        {
+            SetModifiers(m.Msg is WM_KEYDOWN or WM_SYSKEYDOWN && _modifiers.TryDequeue(out var modifiers) ? modifiers : System.Windows.Forms.Keys.None, _held);
+        }
+        else if (((m.LParam.ToInt64() >> 16) & 0xFF) == HeldMarker)
+        {
+            // A held key is down in the thread's own reading of the keyboard from its first key-down to its key-up, as
+            // a real key is: a notice the user opens while it is down waits for it to be let go (OverlayPanel). Its
+            // key-down was added to the held keys before it was posted, and its key-up taken away. Windows keeps Enter
+            // and Escape so set, and reads F1, Space, letters and arrows up again at once (2026-12-21).
+            SetModifiers(System.Windows.Forms.Keys.None, _held);
         }
 
         return false;
@@ -639,16 +785,30 @@ internal sealed class AutomationChannel : IMessageFilter
     }
 
     /// <summary>
-    /// The thread's keyboard state with exactly these modifiers down, which is what WinForms reads as ModifierKeys, and
-    /// with Caps Lock off: a letter a script presses is the letter it names whatever the computer's Caps Lock is (with
-    /// it on, <c>keys n</c> arrived as a capital, which the edit program's dialog does not take: axTerminal's script
-    /// 14 failed so on 2026-12-16). Only this thread's own copy of the state is written, in a test run's window; the
-    /// keyboard itself is not touched.
+    /// The thread's keyboard state with the run's keys alone down: exactly these modifiers, which is what WinForms reads
+    /// as ModifierKeys, and the keys <paramref name="held"/> holds (<see cref="Down"/>), every other key up with its
+    /// toggle kept, and Caps Lock off: a letter a script presses is the letter it names whatever the computer's Caps Lock
+    /// is (with it on, <c>keys n</c> arrived as a capital, which the edit program's dialog does not take: axTerminal's
+    /// script 14 failed so on 2026-12-16). Every other key up, since the thread's state can hold keys the run never
+    /// pressed (axTask's script 35 on 2026-12-21: a notice opened by a held Enter waited for three keys, and an Escape
+    /// after Enter's release was taken as held). Only this thread's own copy of the state is written, in a test run's
+    /// window; the keyboard itself is not touched.
     /// </summary>
-    private static void SetModifiers(Keys modifiers)
+    private static void SetModifiers(Keys modifiers, IReadOnlyCollection<Keys> held)
     {
         var state = new byte[256];
         GetKeyboardState(state);
+        // From Backspace on, as OverlayPanel reads the keys down: the mouse buttons are left as they are.
+        for (var key = (int)System.Windows.Forms.Keys.Back; key < state.Length; key++)
+        {
+            state[key] &= 0x7F;
+        }
+
+        foreach (var key in held)
+        {
+            state[(int)key & 0xFF] |= 0x80;
+        }
+
         Set(state, 0x11, modifiers.HasFlag(System.Windows.Forms.Keys.Control));
         Set(state, 0x10, modifiers.HasFlag(System.Windows.Forms.Keys.Shift));
         Set(state, 0x12, modifiers.HasFlag(System.Windows.Forms.Keys.Alt));

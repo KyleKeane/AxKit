@@ -339,13 +339,23 @@ internal static class Native
     }
 
     /// <summary>
+    /// The start of a key step's failure when Windows took fewer inputs than <c>SendInput</c> was given (another
+    /// desktop's input, a program that blocks input, UIPI): nothing was pressed, so the step fails there and then
+    /// (docs/axKit/automation.md section 3, "A key that did not arrive"). The key's name follows it.
+    /// </summary>
+    public const string NotTaken = "Windows did not take the key";
+
+    /// <summary>
     /// Key presses as the channel's keys step spells them, "ctrl+shift+p escape down", each one pressed and released with
     /// its modifiers. <paramref name="inFront"/> is asked before each press: a key goes only to a window of the run, never
-    /// to the user's own (keys would otherwise reach the user's axChatCloud window between scripts).
+    /// to the user's own (keys would otherwise reach the user's axChatCloud window between scripts). Each press whose key
+    /// went down is added to <paramref name="pressed"/> (a new list when none is given), so that a step that fails
+    /// midway still knows what it sent; a key Windows did not take throws <see cref="NotTaken"/> with the key's name,
+    /// after its key-up and its modifiers' have been sent all the same.
     /// </summary>
-    public static List<KeyPress> Keys(string presses, Func<bool> inFront)
+    public static List<KeyPress> Keys(string presses, Func<bool> inFront, List<KeyPress>? pressed = null)
     {
-        var pressed = new List<KeyPress>();
+        pressed ??= [];
         foreach (var press in presses.Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
             if (!inFront())
@@ -358,11 +368,31 @@ internal static class Native
             // As fingers do it: the modifiers held a moment before the key, the key held a moment, the modifiers let go
             // after; NVDA takes the keys it has scripts for (Ctrl with an arrow moves by word or paragraph) off the
             // hook and sends them on itself, and one of two in the same instant would otherwise be lost now and then.
-            Send(modifiers.Select(vk => Key(vk, up: false)));
-            pressed.Add(new KeyPress(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), press));
-            Send([Key(key, up: false)]);
-            Send([Key(key, up: true)]);
-            Send(Enumerable.Reverse(modifiers).Select(vk => Key(vk, up: true)));
+            var taken = Send(modifiers.Select(vk => Key(vk, up: false)));
+            try
+            {
+                var at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                if (taken && Send([Key(key, up: false)]))
+                {
+                    pressed.Add(new KeyPress(at, press));
+                }
+                else
+                {
+                    taken = false;
+                }
+            }
+            finally
+            {
+                // Every key that went down goes up, whatever Windows took.
+                Send([Key(key, up: true)]);
+                Send(Enumerable.Reverse(modifiers).Select(vk => Key(vk, up: true)));
+            }
+
+            if (!taken)
+            {
+                throw new InvalidOperationException($"{NotTaken} {press}");
+            }
+
             Speech.SettleAfterKey(before, 400);
         }
 
@@ -373,28 +403,46 @@ internal static class Native
     /// The step <c>quick</c> with NVDA: one press of a run at a person's pace, a real key as <see cref="Keys"/> sends
     /// it (the modifiers down before the key and up after it, the key down and up), held only
     /// <see cref="QuickHoldMs"/>, and never waiting for NVDA: the caller paces the presses. The moment the key went
-    /// down, in Unix milliseconds.
+    /// down, in Unix milliseconds. A key Windows did not take throws <see cref="NotTaken"/> with the key's name, after
+    /// its key-up and its modifiers' have been sent all the same.
     /// </summary>
     public static long Tap(string press)
     {
         var (modifiers, key) = Chord(press);
+        var taken = true;
         if (modifiers.Count > 0)
         {
-            SendInput((uint)modifiers.Count, [.. modifiers.Select(vk => Key(vk, up: false))], Marshal.SizeOf<INPUT>());
+            taken = SendInput((uint)modifiers.Count, [.. modifiers.Select(vk => Key(vk, up: false))], Marshal.SizeOf<INPUT>()) == modifiers.Count;
             Thread.Sleep(QuickHoldMs);
         }
 
         var at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        SendInput(1, [Key(key, up: false)], Marshal.SizeOf<INPUT>());
-        Thread.Sleep(QuickHoldMs);
-        SendInput(1, [Key(key, up: true)], Marshal.SizeOf<INPUT>());
-        if (modifiers.Count > 0)
+        try
         {
-            SendInput((uint)modifiers.Count, [.. Enumerable.Reverse(modifiers).Select(vk => Key(vk, up: true))], Marshal.SizeOf<INPUT>());
+            taken = taken && SendInput(1, [Key(key, up: false)], Marshal.SizeOf<INPUT>()) == 1;
+            Thread.Sleep(QuickHoldMs);
+        }
+        finally
+        {
+            SendInput(1, [Key(key, up: true)], Marshal.SizeOf<INPUT>());
+            if (modifiers.Count > 0)
+            {
+                SendInput((uint)modifiers.Count, [.. Enumerable.Reverse(modifiers).Select(vk => Key(vk, up: true))], Marshal.SizeOf<INPUT>());
+            }
         }
 
-        return at;
+        return taken ? at : throw new InvalidOperationException($"{NotTaken} {press}");
     }
+
+    /// <summary>
+    /// The step <c>held</c> with NVDA: one key-down of a key with no modifier, as a keyboard sends a held key's press and
+    /// each of its repeats (Windows marks a key-down of a key already down as a repeat itself); false when Windows did
+    /// not take it. The caller lets the key go with <see cref="KeyUp"/> on every path out of the step.
+    /// </summary>
+    public static bool KeyDown(string key) => SendInput(1, [Key(VirtualKey(key), up: false)], Marshal.SizeOf<INPUT>()) == 1;
+
+    /// <summary>The key a <see cref="KeyDown"/> held let go, whichever window is in front: a key left down is the worst the step could do.</summary>
+    public static void KeyUp(string key) => SendInput(1, [Key(VirtualKey(key), up: true)], Marshal.SizeOf<INPUT>());
 
     /// <summary>How long a key of <see cref="Tap"/> is held, and its modifiers before it: short enough for a held arrow's repeat, 30 ms apart.</summary>
     private const int QuickHoldMs = 8;
@@ -416,17 +464,24 @@ internal static class Native
         return (modifiers, VirtualKey(parts[^1]));
     }
 
-    private static void Send(IEnumerable<INPUT> inputs)
+    /// <summary>The inputs sent, then a moment's pause; whether Windows took every one (<c>SendInput</c>'s answer). None to send is taken.</summary>
+    private static bool Send(IEnumerable<INPUT> inputs)
     {
         var batch = inputs.ToArray();
-        if (batch.Length > 0)
+        if (batch.Length == 0)
         {
-            SendInput((uint)batch.Length, batch, Marshal.SizeOf<INPUT>());
-            Thread.Sleep(30);
+            return true;
         }
+
+        var taken = SendInput((uint)batch.Length, batch, Marshal.SizeOf<INPUT>());
+        Thread.Sleep(30);
+        return taken == batch.Length;
     }
 
-    /// <summary>Characters as typed, each a Unicode key press, each only while a window of the run is in front.</summary>
+    /// <summary>
+    /// Characters as typed, each a Unicode key press, each only while a window of the run is in front. A character
+    /// Windows did not take throws, "Windows did not take the character" (<see cref="NotTaken"/>'s fault for a text).
+    /// </summary>
     public static void Type(string text, Func<bool> inFront)
     {
         var before = Speech.LogLength();
@@ -442,7 +497,11 @@ internal static class Native
                 new INPUT { type = INPUT_KEYBOARD, ki = new KEYBDINPUT { wScan = c, dwFlags = KEYEVENTF_UNICODE } },
                 new INPUT { type = INPUT_KEYBOARD, ki = new KEYBDINPUT { wScan = c, dwFlags = KEYEVENTF_UNICODE | KEYEVENTF_KEYUP } },
             ];
-            SendInput(2, inputs, Marshal.SizeOf<INPUT>());
+            if (SendInput(2, inputs, Marshal.SizeOf<INPUT>()) != 2)
+            {
+                throw new InvalidOperationException("Windows did not take the character");
+            }
+
             Thread.Sleep(20);
         }
 
