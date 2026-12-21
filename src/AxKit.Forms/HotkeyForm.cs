@@ -6,10 +6,12 @@ namespace AxKit.Forms;
 
 /// <summary>
 /// The window of a background app that a global hotkey brings up (docs/axStart/SPEC.md AS-1, AS-3.4, AS-4): the
-/// process runs with the window hidden, the hotkey registered on the window's handle shows it in front, and the
-/// window hides again on Escape, Alt+F4 and the focus going to another program. Only Quit ends the process. What is
-/// here: the first showing that only makes the handle, the hotkey and its notice, the showing and hiding with the one
-/// rule of the foreground, the hide when another program comes to the front, and the search for the running window.
+/// process runs with the window hidden, the hotkey, registered by the start before the window is made
+/// (<see cref="RegisterAtStart"/>), shows it in front, and the window hides again on Escape, Alt+F4 and the focus going
+/// to another program. Only Quit ends the process. What is here: the keys registered at the start and the presses that
+/// waited for the window, the first showing that only makes the handle, the hotkey and its notice, the showing and
+/// hiding with the one rule of the foreground, the hide when another program comes to the front, and the search for the
+/// running window.
 /// The hotkey, Start with Windows and Say the first match are the app's <see cref="HotkeySettings"/>, read here; the
 /// app fills in the window's size and its controls on showing (<see cref="PrepareShowing"/>, <see cref="AfterShowing"/>).
 /// </summary>
@@ -308,7 +310,7 @@ public abstract class HotkeyForm : AxKitForm
 
     /// <summary>
     /// The first showing, which Application.Run asks for before the handle exists (AS-1.1): the handle is made, so that
-    /// the hotkey and the hand-over reach the window, and nothing shows; <see cref="OnHandleCreated"/> then shows the
+    /// the hotkey's presses and the hand-over reach the window, and nothing shows; <see cref="OnHandleCreated"/> then shows the
     /// window itself unless it started with --hidden. Every later showing (<see cref="ShowWindowInFront"/>) finds the handle made and goes through.
     /// </summary>
     protected override void SetVisibleCore(bool value)
@@ -329,33 +331,51 @@ public abstract class HotkeyForm : AxKitForm
         // and never from a Start with Windows the load did not read (AX-5.3).
         SignInStart.ApplyAtStart(AppName, AppVerb, _settings.StartWithWindows, SettingsLoadError);
         RestartAfterUpdate();
-        var taken = new List<string>();
-        if (!Register(CurrentHotkey))
+        if (_keys is not null)
         {
-            taken.Add($"The hotkey {CurrentHotkey} is taken by another program.");
+            // The handle made again: the keys stay registered where they are, on the start's window of keys.
+            _keys.Target = Handle;
+            return;
         }
 
-        // The app's other keys (axHelp's screenshot, docs/axHelp/SPEC.md HE-4; axTemplate's two, TP-1.3; axStart's two, AS-4.4): taken or
-        // not, logged; a named one that is taken is said with the app's own, by its name, and one without a name the app
-        // says itself.
+        // AS-1.1: the keys the start registered before the window was made (RegisterAtStart), taken over; none is
+        // registered here. A window made without them (a test's) has none.
+        _keys = _startKeys ?? new KeyWindow();
+        _startKeys = null;
+        var taken = new List<string>();
+        if (_keys.Tried.Remove(HotkeyId, out var own))
+        {
+            _registered = own.Registered ? own.Key : null;
+            if (!own.Registered)
+            {
+                taken.Add($"The hotkey {own.Key} is taken by another program.");
+            }
+        }
+
+        // The app's other keys (axHelp's screenshot, docs/axHelp/SPEC.md HE-4; axTemplate's two, TP-1.3; axStart's two,
+        // AS-4.4), each the start's under its place in ExtraHotkeys: a named one that is taken is said with the app's own,
+        // by its name, and one without a name the app says itself.
         _extras = ExtraHotkeys;
-        _extraKeys = [.. _extras.Select(extra => extra.Key)];
+        _extraKeys = new Hotkey?[_extras.Count];
         _extraRegistered = new bool[_extras.Count];
         for (var i = 0; i < _extras.Count; i++)
         {
-            if (_extraKeys[i] is not { } key)
+            if (!_keys.Tried.Remove(ExtraHotkeyId(i), out var tried))
             {
                 continue;
             }
 
-            _extraRegistered[i] = RegisterKey(ExtraHotkeyId(i), key);
-            Log.Info(_extraRegistered[i] ? $"Hotkey {key} registered beside the app's own" : $"The hotkey {key} beside the app's own could not be registered");
-            if (!_extraRegistered[i] && _extras[i].Name is { } name)
+            _extraKeys[i] = tried.Key;
+            _extraRegistered[i] = tried.Registered;
+            if (!tried.Registered && _extras[i].Name is { } name)
             {
-                taken.Add($"The hotkey {key} of {MenuText.Plain(name)} is taken by another program.");
+                taken.Add($"The hotkey {tried.Key} of {MenuText.Plain(name)} is taken by another program.");
             }
         }
 
+        // A key the start registered that the window has no place for (the start's list longer than ExtraHotkeys): let go.
+        _keys.LetGoOfTried();
+        var startShows = taken.Count > 0 || !_hidden;
         if (taken.Count > 0)
         {
             // AS-4.3: never a window that cannot be reached. Posted: not inside the handle's creation, where Show would
@@ -370,6 +390,20 @@ public abstract class HotkeyForm : AxKitForm
         {
             // Posted for the same reason: Show inside the handle's creation would re-enter SetVisibleCore.
             BeginInvoke(() => ShowWindowInFront());
+        }
+
+        // AS-1.1: from now on a press comes to this window as it is made; one that came before waited, and is answered
+        // now as any press is (WM_HOTKEY, below), each key once, posted after the start's own showing.
+        _keys.Target = Handle;
+        var waited = _keys.TakeWaiting();
+        if (waited.Count > 0)
+        {
+            var answered = HotkeyWindow.WaitedPresses(waited, HotkeyId, startShows);
+            Log.Info($"Hotkeys pressed before the window was ready: {waited.Count}; answered now: {answered.Count}");
+            foreach (var id in answered)
+            {
+                PostMessage(Handle, WM_HOTKEY, id, 0);
+            }
         }
     }
 
@@ -399,36 +433,212 @@ public abstract class HotkeyForm : AxKitForm
 
     protected override void OnHandleDestroyed(EventArgs e)
     {
-        if (_registered is not null)
+        // The window's end, not a handle made again: every key let go, and the window of keys with them.
+        if (!RecreatingHandle && _keys is not null)
         {
-            UnregisterHotKey(Handle, HotkeyId);
-            _registered = null;
-        }
-
-        for (var i = 0; i < _extraRegistered.Length; i++)
-        {
-            if (_extraRegistered[i])
+            if (_registered is not null)
             {
-                UnregisterHotKey(Handle, ExtraHotkeyId(i));
-                _extraRegistered[i] = false;
+                _keys.Unregister(HotkeyId);
+                _registered = null;
             }
+
+            for (var i = 0; i < _extraRegistered.Length; i++)
+            {
+                if (_extraRegistered[i])
+                {
+                    _keys.Unregister(ExtraHotkeyId(i));
+                    _extraRegistered[i] = false;
+                }
+            }
+
+            _keys.DestroyHandle();
+            _keys = null;
         }
 
         base.OnHandleDestroyed(e);
     }
+
+    // ---- the keys registered at the start, before the window (AS-1.1) ----
+
+    /// <summary>The keys the start registered (<see cref="RegisterAtStart"/>), until the window takes them over as its handle is made; null before and after.</summary>
+    private static KeyWindow? _startKeys;
+
+    /// <summary>The window's keys, from the start's (<see cref="RegisterAtStart"/>) or none; null until the handle is made and after the window's end.</summary>
+    private KeyWindow? _keys;
+
+    /// <summary>
+    /// The keys of a hotkey window registered as early as the process can (docs/axStart/SPEC.md AS-1.1): called by the
+    /// app's start right after it has read the settings that name them, before it makes its window, so that a key pressed
+    /// while the window is still being made waits for it and is not lost (registered only once the window had its handle,
+    /// a key came about two seconds after a hidden start: the maintainer's report of 2026-12-20). The app's own key is
+    /// <paramref name="settings"/>'s; <paramref name="beside"/> are the keys of <see cref="ExtraHotkeys"/>, in its
+    /// order, null for one turned off. Each is registered, or found taken, and logged here; the window takes the results
+    /// over as its handle is made, the notice of a taken key included. The log's line of start times marks the moment
+    /// the app's own key was registered ("key"). One call a process.
+    /// </summary>
+    public static void RegisterAtStart(HotkeySettings settings, IReadOnlyList<Hotkey?> beside)
+    {
+        var keys = new KeyWindow();
+        keys.Try(HotkeyId, settings.Key);
+        StartTimes.Mark(StartStage.Key);
+        for (var i = 0; i < beside.Count; i++)
+        {
+            if (beside[i] is { } key)
+            {
+                keys.Try(ExtraHotkeyId(i), key);
+            }
+        }
+
+        _startKeys = keys;
+    }
+
+    /// <summary>
+    /// The window scripts' door to a key pressed before the window was ready (AS-1.1, AS-4.4): in a test run alone
+    /// (<see cref="AutomationEnvironment.Requested"/>, where the bundle's own keys are not registered and a system-wide key
+    /// cannot be pressed on the hidden desktop), the press of the key <paramref name="which"/> (-1 the app's own, else its
+    /// place in <see cref="ExtraHotkeys"/>) put in the start's queue as Windows puts it, after <see cref="RegisterAtStart"/>
+    /// and before the window is made. Anywhere else it does nothing.
+    /// </summary>
+    public static void PressAtStart(int which)
+    {
+        if (AutomationEnvironment.Requested && _startKeys is not null)
+        {
+            PostMessage(_startKeys.Handle, WM_HOTKEY, which < 0 ? HotkeyId : ExtraHotkeyId(which), 0);
+        }
+    }
+
+    /// <summary>
+    /// The keys of a start whose window was never made, or whose making threw, let go (AS-1.1): no key stays registered
+    /// by a process without its window. <see cref="AppHost.Run"/> calls it as the window's run ends, however it ends;
+    /// once the window took the keys over there is nothing left here.
+    /// </summary>
+    internal static void LetGoOfStartKeys()
+    {
+        if (_startKeys is null)
+        {
+            return;
+        }
+
+        _startKeys.LetGoOfTried();
+        _startKeys.DestroyHandle();
+        _startKeys = null;
+    }
+
+    /// <summary>
+    /// The window the hotkeys are registered on (AS-4.1): a message-only window (no list of windows, no search by title
+    /// and no switch finds it), made by the start before the hotkey window so that Windows delivers a key from the moment
+    /// it is registered, and kept until the hotkey window's end. A press that comes before the hotkey window is ready
+    /// waits here; once it is ready, every press is handed to it as the <c>WM_HOTKEY</c> it is, at once, in any message
+    /// loop, a Windows dialog's too, as a window's own hotkey is.
+    /// </summary>
+    private sealed class KeyWindow : NativeWindow
+    {
+        private const nint HWND_MESSAGE = -3;
+        private const uint PM_REMOVE = 1;
+
+        private readonly List<int> _waiting = [];
+
+        public KeyWindow() => CreateHandle(new CreateParams { Parent = HWND_MESSAGE });
+
+        /// <summary>The keys the start tried, by id: the key and whether Windows gave it; the hotkey window takes each over once.</summary>
+        public Dictionary<int, (Hotkey Key, bool Registered)> Tried { get; } = [];
+
+        /// <summary>The hotkey window the presses go to; 0 until it is ready.</summary>
+        public nint Target { get; set; }
+
+        /// <summary>One key of the start registered, or found taken, and logged.</summary>
+        public void Try(int id, Hotkey key)
+        {
+            var registered = RegisterKey(this, id, key);
+            Tried[id] = (key, registered);
+            LogKey(id, key, registered);
+        }
+
+        /// <summary>The key under <paramref name="id"/> let go.</summary>
+        public void Unregister(int id) => UnregisterHotKey(Handle, id);
+
+        /// <summary>Every key the start registered and nobody took over let go.</summary>
+        public void LetGoOfTried()
+        {
+            foreach (var (id, tried) in Tried)
+            {
+                if (tried.Registered)
+                {
+                    Unregister(id);
+                    Log.Info($"The hotkey {tried.Key} let go: no window took it over");
+                }
+            }
+
+            Tried.Clear();
+        }
+
+        /// <summary>
+        /// The presses that came before the hotkey window was ready, by the ids of their keys in the order they came: those
+        /// a message loop already handed here, then those still in the thread's queue, taken out of it.
+        /// </summary>
+        public List<int> TakeWaiting()
+        {
+            while (PeekMessage(out var message, Handle, WM_HOTKEY, WM_HOTKEY, PM_REMOVE))
+            {
+                _waiting.Add((int)message.WParam);
+            }
+
+            List<int> waited = [.. _waiting];
+            _waiting.Clear();
+            return waited;
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == WM_HOTKEY)
+            {
+                if (Target != 0)
+                {
+                    SendMessage(Target, WM_HOTKEY, m.WParam, m.LParam);
+                }
+                else
+                {
+                    _waiting.Add((int)m.WParam);
+                }
+
+                return;
+            }
+
+            base.WndProc(ref m);
+        }
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativeMessage
+    {
+        public nint Window;
+        public uint Msg;
+        public nint WParam;
+        public nint LParam;
+        public uint Time;
+        public int X;
+        public int Y;
+    }
+
+    [DllImport("user32.dll", EntryPoint = "PeekMessageW")]
+    private static extern bool PeekMessage(out NativeMessage message, nint hWnd, uint first, uint last, uint remove);
 
     // ---- what an app may do with its hotkeys (axHelp, axTemplate) ----
 
     /// <summary>
     /// A system-wide key of the app beside its own (axHelp's screenshot, docs/axHelp/SPEC.md HE-4.1; axTemplate's
     /// two, docs/axTemplate/SPEC.md TP-1.3; axStart's two, docs/axStart/SPEC.md AS-4.4): its name with its mnemonic, which Options, Hotkeys and the notice of a
-    /// key that is taken use (null for one the app says itself and keeps out of Options, axHelp's screenshot); the
-    /// key, null while the user gave it to nothing; what a press does, from any program; and how a new key is kept in
-    /// the app's settings, as its text, the empty text for no key.
+    /// key that is taken use (null for one the app says itself and keeps out of Options, axHelp's screenshot); what a
+    /// press does, from any program; and how a new key is kept in the app's settings, as its text, the empty text for no
+    /// key. The key itself is the start's (<see cref="RegisterAtStart"/>, at the same place in its list).
     /// </summary>
-    protected sealed record ExtraHotkey(string? Name, Hotkey? Key, Action Pressed, Action<string>? Keep = null);
+    protected sealed record ExtraHotkey(string? Name, Action Pressed, Action<string>? Keep = null);
 
-    /// <summary>The app's system-wide keys beside its own, none by default; read once, when the window's handle is made, and kept here as the user changes them.</summary>
+    /// <summary>
+    /// The app's system-wide keys beside its own, none by default, in the order of the keys the start registered
+    /// (<see cref="RegisterAtStart"/>); read once, when the window's handle is made, and their keys kept here as the user
+    /// changes them.
+    /// </summary>
     protected virtual IReadOnlyList<ExtraHotkey> ExtraHotkeys => [];
 
     private IReadOnlyList<ExtraHotkey> _extras = [];
@@ -789,28 +999,33 @@ public abstract class HotkeyForm : AxKitForm
     {
         if (_registered is not null)
         {
-            UnregisterHotKey(Handle, HotkeyId);
+            _keys!.Unregister(HotkeyId);
             _registered = null;
         }
 
-        if (!RegisterKey(HotkeyId, key))
+        if (!RegisterKey(_keys!, HotkeyId, key))
         {
-            Log.Info($"The hotkey {key} could not be registered");
+            LogKey(HotkeyId, key, registered: false);
             return false;
         }
 
         _registered = key;
-        Log.Info($"Hotkey {key} registered");
+        LogKey(HotkeyId, key, registered: true);
         return true;
     }
 
+    /// <summary>The log's line of a key tried at the start, or of the app's own key changed: registered or not, the app's own or one beside it.</summary>
+    private static void LogKey(int id, Hotkey key, bool registered) => Log.Info(id == HotkeyId
+        ? registered ? $"Hotkey {key} registered" : $"The hotkey {key} could not be registered"
+        : registered ? $"Hotkey {key} registered beside the app's own" : $"The hotkey {key} beside the app's own could not be registered");
+
     /// <summary>
-    /// One key registered on the window under <paramref name="id"/>; false when another program holds it. In a test run
-    /// a key of the bundle's own system-wide keys (<see cref="BundleKeys.SystemWide"/>, the defaults) is not registered
-    /// at all and counts as taken by nobody: a hotkey is shared with the user's own session on the same computer, and a
-    /// run's window that took one would take it from the user's own axKit (docs/axKit/automation.md).
+    /// One key registered on the window of keys under <paramref name="id"/>; false when another program holds it. In a
+    /// test run a key of the bundle's own system-wide keys (<see cref="BundleKeys.SystemWide"/>, the defaults) is not
+    /// registered at all and counts as taken by nobody: a hotkey is shared with the user's own session on the same
+    /// computer, and a run's window that took one would take it from the user's own axKit (docs/axKit/automation.md).
     /// </summary>
-    private bool RegisterKey(int id, Hotkey key)
+    private static bool RegisterKey(KeyWindow keys, int id, Hotkey key)
     {
         if (AutomationEnvironment.Requested && IsSystemWideDefault(key))
         {
@@ -818,7 +1033,7 @@ public abstract class HotkeyForm : AxKitForm
             return true;
         }
 
-        return RegisterHotKey(Handle, id, (uint)(key.Modifiers | MOD_NOREPEAT), (uint)key.Key);
+        return RegisterHotKey(keys.Handle, id, (uint)(key.Modifiers | MOD_NOREPEAT), (uint)key.Key);
     }
 
     /// <summary>Whether <paramref name="key"/> is one of <see cref="BundleKeys.SystemWide"/>; none of those has the Windows key.</summary>
@@ -896,7 +1111,7 @@ public abstract class HotkeyForm : AxKitForm
         _capturing = false;
         if (_extraRegistered[which])
         {
-            UnregisterHotKey(Handle, ExtraHotkeyId(which));
+            _keys!.Unregister(ExtraHotkeyId(which));
             _extraRegistered[which] = false;
         }
 
@@ -972,15 +1187,16 @@ public abstract class HotkeyForm : AxKitForm
         }
 
         var id = ExtraHotkeyId(which);
+        var keys = _keys!;
         if (_extraRegistered[which])
         {
-            UnregisterHotKey(Handle, id);
+            keys.Unregister(id);
             _extraRegistered[which] = false;
         }
 
-        if (!RegisterKey(id, key))
+        if (!RegisterKey(keys, id, key))
         {
-            _extraRegistered[which] = old is not null && RegisterKey(id, old);
+            _extraRegistered[which] = old is not null && RegisterKey(keys, id, old);
             Announce($"{key} is taken by another program", true);
             return;
         }

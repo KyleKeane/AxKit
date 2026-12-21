@@ -66,7 +66,7 @@ public static class AxStartApp
             // AS-1.2: one axStart; the running one shows its field, unless this start only wanted it running. A
             // running one that does not answer is asked about (bundle AX-1.9).
             // A request goes with the "show" to a running axStart, which does what the key does and shows nothing; a
-            // first start with one runs hidden and does it once its window is made.
+            // first start with one runs hidden, and its key is pressed before the window is made.
             hidden = hidden || request is not null;
             if (!AppHost.OneCopy(Name, "AxStart", Dispatch.AxStart, Name, hidden,
                 running => request is { } asked ? AppMessage.SendTo(running, Name, AppMessage.Show, [asked])
@@ -77,6 +77,15 @@ public static class AxStartApp
             }
 
             var settings = StartSettings.Load(StartSettings.DefaultPath, out var settingsError);
-            return new StartForm(hidden, settings, settingsError, request);
+            // AS-1.1: the keys registered before the window is made, the two of AS-4.4 in the order of
+            // StartForm.ExtraHotkeys, so that a press while the window is made waits for it.
+            HotkeyForm.RegisterAtStart(settings, [settings.AddTaskKey, settings.AutomationKey]);
+            if (request is not null)
+            {
+                // AS-4.4 in a test run: the key pressed before the window was ready, answered as a real press is.
+                HotkeyForm.PressAtStart(request == AddTaskRequest ? 0 : 1);
+            }
+
+            return new StartForm(hidden, settings, settingsError);
         });
 }

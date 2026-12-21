@@ -302,7 +302,7 @@ public sealed class HelpForm : HotkeyForm
     }
 
     /// <summary>The screenshot's hotkey (HE-3.1, HE-4.1): the window in front, at this moment, into the conversation; said by this window's text, never in Options.</summary>
-    protected override IReadOnlyList<ExtraHotkey> ExtraHotkeys => [new(null, _settings.ScreenshotKey, () => TakeScreenshot(GetForegroundWindow()))];
+    protected override IReadOnlyList<ExtraHotkey> ExtraHotkeys => [new(null, () => TakeScreenshot(GetForegroundWindow()))];
 
     /// <summary>A second start (HE-1.2): "show" shows this window; "open" with a picture puts it into the conversation.</summary>
     protected override Action? TakeHandOver(HandOver message) =>

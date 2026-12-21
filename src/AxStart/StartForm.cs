@@ -24,11 +24,10 @@ public sealed class StartForm : HotkeyForm
     private IReadOnlyList<ProgramEntry> _matches = [];
     private bool _reading;
 
-    public StartForm(bool hidden, StartSettings settings, string? settingsError, string? request = null)
+    public StartForm(bool hidden, StartSettings settings, string? settingsError)
         : base(AxStartApp.Name, settings, StartSettings.DefaultPath, settingsError, hidden)
     {
         _settings = settings;
-        _firstRequest = request;
 
         // ---- menus and keys (AS-3.3, AS-5.2, AS-5.3): one command list (docs/axKit/app-kit.md AK-2), each key from the
         // table; the match keys first, as the switch had them ----
@@ -111,7 +110,8 @@ public sealed class StartForm : HotkeyForm
     ];
 
     /// <summary>
-    /// AS-4.4: the two keys beside the search field's, in this order (the diagnostics read them by it), each from any
+    /// AS-4.4: the two keys beside the search field's, in this order (the start registers their keys in it,
+    /// AxStartApp.Run, and the diagnostics read them by it), each from any
     /// program: Add a task, Ctrl+Shift+Period, which starts axTask's form Add a task, and Run an automation,
     /// Ctrl+Shift+Slash, whose work is not built yet: it raises its kind, whose sound is a recorded voice that says what
     /// the key will soon do, and does nothing else. Neither shows axStart's window, and a shown axStart keeps its field
@@ -119,9 +119,9 @@ public sealed class StartForm : HotkeyForm
     /// </summary>
     protected override IReadOnlyList<ExtraHotkey> ExtraHotkeys =>
     [
-        new("&Add a task", _settings.AddTaskKey, StartAddTask,
+        new("&Add a task", StartAddTask,
             text => ChangeSettings<StartSettings>(settings => settings.AddTaskHotkeyText = text)),
-        new("Run an a&utomation", _settings.AutomationKey, SayAutomationSoon,
+        new("Run an a&utomation", SayAutomationSoon,
             text => ChangeSettings<StartSettings>(settings => settings.AutomationHotkeyText = text)),
     ];
 
@@ -173,9 +173,6 @@ public sealed class StartForm : HotkeyForm
         }
     }
 
-    /// <summary>A request of the start that made this window, carried out once the window is made; null for none.</summary>
-    private readonly string? _firstRequest;
-
     /// <summary>The field emptied (unless a start failed) and the window centred on the screen of the program that had the focus (AS-3.4).</summary>
     protected override void PrepareShowing(Rectangle area, bool keepText)
     {
@@ -206,10 +203,6 @@ public sealed class StartForm : HotkeyForm
     {
         base.OnHandleCreated(e);
         Do(() => RefreshAsync(announce: false));
-        if (_firstRequest is { } request)
-        {
-            BeginInvoke(() => PressedByRequest(request));
-        }
     }
 
     // ---- the matches (AS-2.2, AS-3.2, AS-3.3) ----

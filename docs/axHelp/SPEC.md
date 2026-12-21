@@ -294,9 +294,11 @@ agreement (AX-11.4) asked the first time.
   kept in the settings (HE-D5; the bundle's system-wide keys, AX-8.11; the maintainer's keys of 2026-12-20, Slash and
   Period before). The conversation's hotkey
   while axHelp's own window is in front hides it. A taken conversation hotkey shows the window with the notice (AS-4.3);
-  a taken screenshot hotkey is said in the window's text.
+  a taken screenshot hotkey is said in the window's text. Both are registered before the window is made, and a press
+  while the window is made waits for it and is answered once, as axStart's (AS-1.1); the screenshot's then pictures the
+  window in front at that moment.
 - HE-4.2 A settings file that holds one of the former keys is taken over to the new key as it is read, each of the
-  two on its own (`HelpSettings.Load` through `HotkeySettings.TakenOver`), before the window registers anything, and
+  two on its own (`HelpSettings.Load` through `HotkeySettings.TakenOver`), before the start registers anything, and
   written with the next save; a key the user chose is kept. The conversation's former keys: Windows+Alt+H (HE-D5) and
   Ctrl+Shift+Slash (until 2026-12-20, axStart's run an automation since, docs/axStart/SPEC.md AS-4.4); the
   screenshot's: Windows+Alt+S, Ctrl+Shift+Comma and Ctrl+Shift+Period (until 2026-12-20, axStart's add a task since).

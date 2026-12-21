@@ -76,6 +76,9 @@ public static class AxHelpApp
             }
 
             var settings = HelpSettings.Load(HelpSettings.DefaultPath, out var settingsError);
+            // As axStart's (docs/axStart/SPEC.md AS-1.1): both keys registered before the window is made, the
+            // screenshot's as HelpForm.ExtraHotkeys has it, so that a press waits for the window.
+            HotkeyForm.RegisterAtStart(settings, [settings.ScreenshotKey]);
             return new HelpForm(hidden, settings, settingsError, picture);
         });
 }

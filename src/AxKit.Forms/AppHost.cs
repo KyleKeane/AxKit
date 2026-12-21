@@ -46,14 +46,25 @@ public static class AppHost
 
         OpeningAtStart(name, args);
         StartTimes.Mark(StartStage.Opening);
-        if (window(args) is not { } form)
+        try
         {
-            return;
+            // A background app registers its keys in here, before it makes its window (HotkeyForm.RegisterAtStart,
+            // marked "key"; docs/axStart/SPEC.md AS-1.1).
+            if (window(args) is not { } form)
+            {
+                return;
+            }
+
+            StartTimes.Mark(StartStage.Made);
+            MarkStart(form);
+            Application.Run(form);
+        }
+        finally
+        {
+            // AS-1.1: no key stays registered by a start whose window was never made or whose making threw.
+            HotkeyForm.LetGoOfStartKeys();
         }
 
-        StartTimes.Mark(StartStage.Made);
-        MarkStart(form);
-        Application.Run(form);
         Log.Info($"{name} exiting");
     }
 

@@ -53,7 +53,18 @@ taskbar. It works entirely offline (bundle G6).
 
 - AS-1.1 `AxKit.exe start [--hidden]`: the background process, the window shown at once unless `--hidden` (the
   sign-in start). Start menu entry `axKit axStart`, console command `axStart`, the axKit menu's Apps ▸ axStart
-  (AX-9). No path is taken; axStart is not in File Explorer's Open with axKit submenu.
+  (AX-9). No path is taken; axStart is not in File Explorer's Open with axKit submenu. The keys are alive before the
+  window is made (the maintainer's report of 2026-12-20, after a restart of the computer: "can you please ensure it is
+  added as a high priority startup item that launch and get that shortcut registered for immediate action"): the start
+  registers them right after it has read the settings that name them, the search field's key and the two of AS-4.4
+  (`HotkeyForm.RegisterAtStart`, on a message-only window of the process's own), where they were registered on the
+  window as it was made, about two seconds after a start with `--hidden`, and a press in those seconds was lost. A
+  press that comes before the window is ready waits for it and is answered once it is, as any press is: the same
+  first showing, with its activation and its sound, each key once (two presses of the search field's key are one
+  showing, not a showing and a hide), and the search field's key not at all when the start shows the window itself
+  (`HotkeyWindow.WaitedPresses`); the log says how many presses waited. The log's line of start times (bundle
+  AX-1.7b) has the moment the key was registered, `key`, between `opening` and `made`. A start whose window is never
+  made, or whose making fails, lets every key go.
 - AS-1.2 **One axStart.** A start while axStart runs hands over to the running one, which shows its window, and ends
   (the bundle's `AppMessage`, `docs/axMedia/SPEC.md` AM-1.3, with a new verb `show`); with `--hidden` it ends without
   showing anything. A running axStart that does not answer is asked about: "axStart is running but does not answer.
@@ -157,7 +168,8 @@ taskbar. It works entirely offline (bundle G6).
 
 ### AS-4 The hotkey
 
-- AS-4.1 One system-wide key, `RegisterHotKey` on the background process's own window, Ctrl+Shift+Space unless the
+- AS-4.1 One system-wide key, `RegisterHotKey` on the background process's own window, registered before the window
+  is made (AS-1.1), Ctrl+Shift+Space unless the
   user set another. Pressed while axStart is hidden, it shows the window in front with the focus in the field (the
   process that receives a hotkey may take the foreground); pressed while the window shows, it hides it. Every
   showing, by the hotkey or by a second start, is the same, the first after a start with `--hidden` included: the
@@ -209,7 +221,9 @@ taskbar. It works entirely offline (bundle G6).
   for one key. In a test run neither default is registered (`HotkeyForm.RegisterKey`, `BundleKeys.SystemWide`), and
   a second start's `--task-key` or `--automation-key`, taken only in a test run (`AxStartApp.Requests`), does
   what the key does, the window scripts' door (`tests/scripts/axStart/07-keys-that-come-soon.txt`, and for Add a task
-  `tests/scripts/axTask/33-add-a-task-from-anywhere.txt`); any other start
+  `tests/scripts/axTask/33-add-a-task-from-anywhere.txt`); a first start with one runs hidden and has the key pressed
+  right after its keys are registered and before its window is made (`HotkeyForm.PressAtStart`), the press that waits
+  for the window (AS-1.1; `tests/scripts/axStart/08-a-key-pressed-before-the-window.txt`); any other start
   refuses them as unknown arguments.
 
 ### AS-5 Settings, menus, keys, texts
@@ -289,7 +303,8 @@ axStart before it changes anything, starts it hidden afterwards, and its removal
   NVDA does not follow a selection in a control without the focus. The field has one line, so Up and Down have no
   meaning of their own there.
 - **AS-D3 A background process with a hidden window.** A global hotkey needs a process that runs: `RegisterHotKey`
-  on the window of a process started at sign-in, the window hidden until the key. No tray icon and no taskbar button:
+  on a window of a process started at sign-in (a message-only window, made before the window the user sees, so that
+  the key answers before that window is ready, AS-1.1), the window hidden until the key. No tray icon and no taskbar button:
   the hotkey and the Start menu entry are the ways in, Quit axStart the way out.
 - **AS-D4 The hotkey is the user's.** The user's ask of 2026-10-22: a setting chosen in the app, Ctrl+Shift+Space at
   first, with no Alt and no Windows key. Not Ctrl+Alt+Space: Windows Magnifier holds it (a preview of the whole

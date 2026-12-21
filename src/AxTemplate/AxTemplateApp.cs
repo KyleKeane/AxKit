@@ -115,6 +115,9 @@ public static class AxTemplateApp
                 }
 
                 var launcherSettings = TemplateSettings.Load(TemplateSettings.DefaultPath, out var launcherError);
+                // As axStart's (docs/axStart/SPEC.md AS-1.1): the three keys registered before the window is made, the
+                // two beside the search in the order of LauncherForm.ExtraHotkeys, so that a press waits for the window.
+                HotkeyForm.RegisterAtStart(launcherSettings, [launcherSettings.ReplaceKey, launcherSettings.NewTemplateKey]);
                 return new LauncherForm(hidden, launcherSettings, launcherError, request);
             }
 

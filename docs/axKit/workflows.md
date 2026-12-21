@@ -862,6 +862,9 @@ Steps and keys: `docs/axKit/workflows/axStart.md` (in Claude's working folder: `
 6. **Hear what axStart's key of running an automation will soon do**
     - Hear that the key of running an automation will soon run one
     - Quit axStart
+7. **Press a key of axStart while it is still starting**
+    - Add a task with its key pressed before axStart's window was made
+    - Quit axStart
 
 ## axTask
 

@@ -182,8 +182,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   for an app that takes one file or folder, `AppHost.BadCommandLine` for the rest).
 - AX-1.7b Every start that runs a window, hidden ones included, writes one line in its log once its message loop is
   idle for the first time: the milliseconds after the process started at each stage of a closed list
-  (`AxKit.Core/StartTimes`, `StartStage`: main, prepared, host, logged, opening, made, loaded, shown, idle; a stage
-  the start did not pass as a dash), then the just-in-time compiler's time and methods until then and the assemblies
+  (`AxKit.Core/StartTimes`, `StartStage`: main, prepared, host, logged, opening, key, made, loaded, shown, idle; a stage
+  the start did not pass as a dash; key is a background app's own system-wide key registered, before its window is
+  made, docs/axStart/SPEC.md AS-1.1), then the just-in-time compiler's time and methods until then and the assemblies
   loaded, numbers alone. Each mark is one read of the stopwatch kept in memory; nothing is
   written before the idle. `tools/start-time.ps1` starts apps on a desktop of its own and reads the lines.
 - AX-1.8 In the Store's copy (AX-13), a process started from one of the package's entries takes the entry's verb when
@@ -3074,10 +3075,10 @@ dialogs) is .NET's, shipped inside the executable, and every project is marked a
 - **`WM_COPYDATA`**, `user32` (`SendMessageTimeoutW`, `AllowSetForegroundWindow` in `src/AxKit.Forms/AppMessage.cs`;
   `GetWindowThreadProcessId` from `User32.cs`): the hand-over from a second start to the open window of axMedia or
   axPreview (AX-7.2). Stable.
-- **`RegisterHotKey`**, `user32` (with `UnregisterHotKey`, `IsWindow`, `GetKeyState` in
+- **`RegisterHotKey`**, `user32` (with `UnregisterHotKey`, `IsWindow`, `GetKeyState`, `PeekMessageW` in
   `src/AxKit.Forms/HotkeyForm.cs`; `GetForegroundWindow`, `SetForegroundWindow`, `IsWindowVisible`,
-  `GetWindowThreadProcessId` from `User32.cs`): axStart's and axClip's system-wide key and the foreground given back
-  (AS-4.1). Stable.
+  `GetWindowThreadProcessId`, `SendMessage`, `PostMessage` from `User32.cs`): axStart's and axClip's system-wide key,
+  registered on a message-only window before the window is made, and the foreground given back (AS-1.1, AS-4.1). Stable.
 - **`waveOut`**, `winmm` (`waveOutOpen`, `waveOutPrepareHeader`, `waveOutWrite`, `waveOutReset`,
   `waveOutUnprepareHeader`, `waveOutClose` in `src/AxKit.Forms/Sounds.cs`): the earcons, each a buffer queued behind
   the one playing. Legacy, kept by Windows for compatibility (`PlaySound` and .NET's `SoundPlayer` rest on it); the

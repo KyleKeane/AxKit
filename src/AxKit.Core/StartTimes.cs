@@ -20,6 +20,12 @@ public enum StartStage
     /// <summary>The sound of the window opening handed over (or not due), just before the app makes its window.</summary>
     Opening,
 
+    /// <summary>
+    /// A background app's own system-wide key registered (docs/axStart/SPEC.md AS-1.1): right after its settings are
+    /// read, before its window is made, the moment from which a press of the key is answered; a dash for every other app.
+    /// </summary>
+    Key,
+
     /// <summary>The app's window made: its settings read and its form constructed.</summary>
     Made,
 
@@ -80,7 +86,7 @@ public static class StartTimes
         stamps.Select(stamp => stamp == 0 ? (double?)null : mainMs + (stamp - mainStamp) * 1000.0 / frequency).ToArray();
 
     /// <summary>
-    /// The log's line: "Start times in ms after the process started: main 812, prepared 845, ..., idle 1340", every
+    /// The log's line: "Start times in ms after the process started: main 812, prepared 845, ..., key 1010, ..., idle 1340", every
     /// stage of the list in order, a stage not reached as a dash, each number whole; then, when given, what the
     /// just-in-time compiler took until the idle ("; jit 410 ms, 5230 methods") and how many assemblies were loaded
     /// ("; assemblies 61"), the measure of what compiling ahead of time and loading fewer files would save.

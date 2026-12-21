@@ -49,6 +49,8 @@ public static class AxClipApp
             }
 
             var settings = ClipSettings.Load(ClipSettings.DefaultPath, out var settingsError);
+            // As axStart's (AS-1.1): the hotkey registered before the window is made, so that a press waits for it.
+            HotkeyForm.RegisterAtStart(settings, []);
             return new ClipForm(hidden, settings, settingsError);
         });
 }

@@ -83,14 +83,16 @@ answer to a key.
     keyboard (TP-4.11): the key Windows calls VK_OEM_5 (0xDC, `Keys.OemPipe`), never the 102-key keyboard's extra key
     beside the left Shift (VK_OEM_102, 0xE2, `Keys.OemBackslash`), which has no name in `AxKit.Core/Hotkey`.
   Right bracket opens the search; Left bracket works without it and never shows it; Backslash opens the browser's
-  form of a new template. Each is registered with `RegisterHotKey`, as the first one is: no keyboard hook. A key
+  form of a new template. Each is registered with `RegisterHotKey`, as the first one is: no keyboard hook; all three
+  before the window is made, and a press while the window is made waits for it and is answered once, as axStart's
+  (docs/axStart/SPEC.md AS-1.1). A key
   Windows refuses (another program holds it) is said as the first one's is, by its own name: "The hotkey
   Ctrl+Shift+Left bracket of Replace at once is taken by another program. Options, Hotkeys, to choose another." In a
   test run a key of the bundle's own system-wide keys (`BundleKeys.SystemWide`) is not registered at all
   (`HotkeyForm.RegisterKey`), and the window scripts give all three keys chords nobody uses, so that a run never
   takes the user's.
   - **A settings file of before 2026-12-20** is read as the keys of now at the first start of the new version, by the
-    launcher's own load, before it registers anything (`TemplateSettings.Sanitize`): a `hotkey` that still holds a
+    launcher's own load, before the start registers anything (`TemplateSettings.Sanitize`): a `hotkey` that still holds a
     former default, Ctrl+Shift+Semicolon or Ctrl+Shift+Apostrophe (axHelp's two keys since that day), becomes Right
     bracket (`RetiredDefaults`); a `newTemplateHotkey` that still holds Right bracket becomes Backslash
     (`RetiredNewTemplateHotkey`); `searchWithTextHotkey`, the key of the search with the text until that day, is

@@ -150,3 +150,15 @@ Starts with: Open axStart.
 ### Quit axStart
 
 1. Choose Quit axStart in the Session menu.
+
+## Press a key of axStart while it is still starting
+
+### Add a task with its key pressed before axStart's window was made
+
+1. Open axStart again with --task-key, hidden.
+2. Go to the window that opened.
+3. Press Escape.
+
+### Quit axStart
+
+1. Choose the menu item Quit axStart.

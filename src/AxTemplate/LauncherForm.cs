@@ -149,16 +149,17 @@ public sealed class LauncherForm : HotkeyForm
     protected override IReadOnlyList<string> RestartArguments() => [Dispatch.AxTemplate, AxTemplateApp.LauncherArgument];
 
     /// <summary>
-    /// TP-1.3: the launcher's two keys beside its own, in this order (the diagnostics read them by it): Replace at once,
+    /// TP-1.3: the launcher's two keys beside its own, in this order (the start registers their keys in it,
+    /// AxTemplateApp.Run, and the diagnostics read them by it): Replace at once,
     /// New template from the selected text or word. Neither is a menu item a tool could run (TP-D7): what they take and
     /// type is read from another program after the key. The launcher's own key, the search, takes the selection
     /// (<see cref="OnHotkey"/>).
     /// </summary>
     protected override IReadOnlyList<ExtraHotkey> ExtraHotkeys =>
     [
-        new("&Replace at once", _settings.ReplaceKey, () => Do(ReplaceAtOnceAsync),
+        new("&Replace at once", () => Do(ReplaceAtOnceAsync),
             text => ChangeSettings<TemplateSettings>(settings => settings.ReplaceHotkeyText = text)),
-        new("&New template from the selected text or word", _settings.NewTemplateKey, () => Do(NewTemplateAsync),
+        new("&New template from the selected text or word", () => Do(NewTemplateAsync),
             text => ChangeSettings<TemplateSettings>(settings => settings.NewTemplateHotkeyText = text)),
     ];
 

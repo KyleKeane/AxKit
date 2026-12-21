@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axKit: the keys of axStart, axClip, axHelp and axTemplate's launcher work from the moment the app starts, before its window is ready. A key pressed in those first seconds is no longer lost: it is answered once, as soon as the window can come up. The log's line of start times shows when the key began to work.
 - axChatCloud: while you type a message, each piece of Claude's reply that arrives plays two small soft bells, so that you know there is something to listen to when you have finished typing. Each ring is one stop of the C key. They are heard only while the message field has the focus and holds text, and they follow Options, Sounds, Chimes.
 - axChatCloud: a question answered with the second Enter while Claude Code is not running no longer plays the sound of an answer sent; nothing was sent.
 - axKit: an AI assistant's request to run a command no longer takes the place of the message or command you are typing, in axTerminal, axChatLocal and axChatCloud. While the field has the focus and holds text, the request waits: you hear its sound and "Automation request waiting", and your text, the caret and the focus stay as they are. Enter in the field shows the request and sends nothing (in axChatCloud F7 or Ctrl+Q show it too); it is answered in its own list as before, with the caution first and Enter twice. After your answer the text is still in the field, and nothing is sent or run until you press Enter yourself. With an empty field, or the focus elsewhere, a request is shown at once as before.
