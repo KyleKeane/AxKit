@@ -6,6 +6,20 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
+## 2026-12-20, afternoon: axFile after the address field's round and the walk of the conversation, by the assistant with NVDA listening (`main` 90a58ac5)
+
+`.\nvda-pass.ps1 -Only 'axFile\*', 'zz-nvda\axFile-*', 'axChatCloud\10*-while-output-arrives.txt'` behind the spoken
+countdown, the maintainer away at his word (eight hours, with his yes to passes in a form), NVDA as installed (its
+version was not read), Windows 11 Pro, the capture add-on of the repository. Nothing else ran beside it.
+
+| What | Result |
+|---|---|
+| axFile, its 17 window scripts with real keys | Passed, 224 goals. |
+| `axFile-letter-backwards.txt` | Passed. |
+| `axFile-path-levels.txt` (Alt and the arrows in the address field, Alt let go) | Failed once in the run: Alt+Down right after the path was typed said nothing for 60 s, no completion and no edge. Played again alone five minutes later: passed, 6 goals. On the item "axFile: now and then a key in a path field or a notice does nothing", with the two like it seen on the other desktop the same day. |
+| axChatCloud, scripts 103 to 106 (Up, Down, the page keys and the quick keys while reply lines arrive, a tool's line replaced, rows put in above, the oldest lines let go) | Passed with real keys: every press moved the caret as it should, and the window said no line twice. |
+| `axChatCloud-walk-while-output-arrives.txt`, new: NVDA's own words after each of 60 presses of Down and Up while two reply lines arrive every 600 ms | NVDA read the line the caret landed on once at every press. What is heard twice is two sources of one line: the window says each reply line as it arrives, also while the conversation is being read with the arrows, so at the end of the conversation the line under the caret is said by NVDA for the caret and by the window for its arrival. Whether arriving lines are spoken while he reads there is the maintainer's decision, on the item "axChatCloud: Down in the conversation reads the same line again". The script's last check failed in this run (it looked for the reply's end 14 s early); a wait was added, not heard again. |
+
 ## 2026-12-19, evening to midnight: every app on the day's last build, by the assistant with NVDA listening (`main` f5710500)
 
 `.\nvda-pass.ps1` in two halves (a background command is stopped after two hours), each behind the spoken

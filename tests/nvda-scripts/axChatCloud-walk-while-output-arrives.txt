@@ -1,0 +1,220 @@
+# Workflow: Hear the conversation line by line with NVDA while reply lines arrive at its end
+# Needs: tools/AxAutomate's stand-in of Claude Code's stream (AXKIT_STANDIN); no Claude Code, no network and no model. Run only with --nvda, the user away.
+# NVDA tier (docs/axKit/automation.md, tier 3). The maintainer's report of 2026-12-20: in the conversation, Down now and
+# then read the same line again, most likely while output arrived. The window scripts 103 to 106 hold that the caret
+# moves one line a press and that the window says no line twice; this script records what NVDA itself says after each
+# Down and Up while two reply lines arrive every 600 ms (the same recording as script 103): each spoken step prints
+# NVDA's words since the step before it, for reading in the report. It checks nothing of the words: it is a measurement.
+file home\AxKit\axChatCloud.json {}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file walk.jsonl {"k":"meta","claudeCode":"2.1.334"}\n{"t":0,"k":"in","what":"message","text":"Write while I read"}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"Write while I read"}}}\n{"k":"repeat","times":60,"every":0,"lines":[{"type":"assistant","message":{"content":[{"type":"text","text":"Part {n} written before the reading"}]}}]}\n{"k":"repeat","times":120,"every":600,"lines":[{"type":"assistant","message":{"content":[{"type":"text","text":"Beat {n}, the first row"}]}},{"type":"assistant","message":{"content":[{"type":"text","text":"Beat {n}, the second row"}]}}]}\n{"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1}}\n{"k":"in","what":"closed"}\n{"k":"exit","code":0}
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0walk.jsonl" %*
+start claude {temp}\st --claude {temp}\claude.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+# The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
+wait 1100
+type Write while I read
+keys enter
+expect said Sent
+wait 1500
+do Conversation
+
+# Check: Down from the top, a line a press, with what NVDA says after each
+keys ctrl+home
+wait 800
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+
+# Check: Up and Down near the end, where the lines arrive, with what NVDA says after each
+keys ctrl+end
+wait 800
+spoken
+keys up
+wait 700
+spoken
+keys up
+wait 700
+spoken
+keys up
+wait 700
+spoken
+keys up
+wait 700
+spoken
+keys up
+wait 700
+spoken
+keys up
+wait 700
+spoken
+keys up
+wait 700
+spoken
+keys up
+wait 700
+spoken
+keys up
+wait 700
+spoken
+keys up
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+keys down
+wait 700
+spoken
+
+# Check: The reply ends and the window is ready again
+# The recording writes for 72 s; the steps above take about 50.
+wait 20000
+expect state Claude: ready
