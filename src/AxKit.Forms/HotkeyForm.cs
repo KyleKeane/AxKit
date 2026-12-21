@@ -821,6 +821,9 @@ public abstract class HotkeyForm : AxKitForm
     /// </summary>
     protected override bool ShowWithoutActivation => true;
 
+    /// <summary>A hotkey window is on view only because his own key, pressed anywhere, brought it: the word Attention is never said before a notice it shows (AX-6.4; the maintainer, 2026-12-21).</summary>
+    protected override bool OpenedByGlobalKey => true;
+
     /// <summary>
     /// The window in front with <paramref name="text"/> in its field and the matches made from it, as a key of the
     /// app's brings it with a text it took (axTemplate's search with the selection taken, docs/axTemplate/SPEC.md

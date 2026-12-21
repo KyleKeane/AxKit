@@ -22,6 +22,9 @@ expect state "title":"Quick add
 expect state "notice":"Add a task"
 expect focus "name":"Type the title","role":"Text","value":""
 expect said Add a task, form
+# The form is the answer to his own key: the word of what asks by itself is not said before it (AX-6.4; the
+# maintainer, 2026-12-21).
+refuse said Attention
 # Nothing of a list is read before the form, nor with it.
 refuse said Your lists
 refuse said Fix the tap
@@ -68,6 +71,8 @@ wait 1100
 keys alt+d
 expect said Added to Home
 expect state "notice":"Fields of Paint the door"
+# Nor before the second form, which follows his own button.
+refuse said Attention
 expect focus "name":"Type the title","role":"Text","value":"Paint the door"
 run findstr /l /c:"Paint the door" "home\Documents\axKit\Tasks\Home\Paint the door.json"
 wait 1100

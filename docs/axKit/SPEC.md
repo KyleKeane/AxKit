@@ -738,8 +738,12 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     a notice shown at the user's own moment (`Notice.WordBefore`, the window base's `UserMoment`, the fact that decides
     a notice's hold): an error notice that answers his own key, a save that fails as he presses Ctrl+S, keeps its
     sound and its hold and has no word (the maintainer's decision of 2026-12-21, "No, not after my own command"); the
-    same error after an await, a timer or a run through axKit Tools has it. No notice and no window composes its own
-    sound or word (`EventDoorTests`).
+    same error after an await, a timer or a run through axKit Tools has it. Nor before any notice or form of a
+    window that a key of his, pressed anywhere, opened for one task (`AxKitForm.OpenedByGlobalKey`: Add a task from
+    anywhere, New template from the text, every hotkey window): the whole window answers his own key, so its forms
+    keep their sound and have no word (the maintainer, 2026-12-21: "we should only use that word for dialogs within
+    an app not for the global wizards"); an AI assistant's request keeps its word there too. No notice and no window
+    composes its own sound or word (`EventDoorTests`).
   - **A letter presses a notice's button only with Alt** (the maintainer's decision of 2026-12-08), in every notice
     and form: Alt with a button's underlined letter presses it from wherever the focus is in the notice. A plain
     letter presses nothing, also with the focus on a button, a check box or a radio button, where Windows would press

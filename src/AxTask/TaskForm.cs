@@ -231,6 +231,9 @@ public sealed partial class TaskForm : ItemForm
     /// <summary>The window of Add a task from anywhere never writes its place over axTask's own (TK-10.6; the reader's finding of 2026-12-20).</summary>
     protected override bool SavesWindowPlace => _quick is null && base.SavesWindowPlace;
 
+    /// <summary>The window of Add a task from anywhere is the answer to his own key: the word Attention is never said before its forms (TK-10.2, bundle AX-6.4).</summary>
+    protected override bool OpenedByGlobalKey => _quick is not null;
+
 
     /// <summary>A link reads the item it points to, or "missing: name" (IA-D3).</summary>
     protected override string SpokenValue(ItemRow? row, ItemField field) =>

@@ -41,6 +41,9 @@ public sealed class BrowserForm : ItemForm
     /// <summary>Whether that form has been opened (or the folder's read failed before it could be): its end is the window's.</summary>
     private bool _quickOpened;
 
+    /// <summary>The window of New template from the text is the answer to his own key: the word Attention is never said before its form (TP-4.11, bundle AX-6.4); the browser of a plain start, and one he chose to stay in, says it as every window.</summary>
+    protected override bool OpenedByGlobalKey => _quick is not null && !_stay;
+
     /// <summary>Add and stay in Templates was pressed in that form: the window stays, an ordinary browser.</summary>
     private bool _stay;
 

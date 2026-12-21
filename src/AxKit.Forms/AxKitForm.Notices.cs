@@ -102,6 +102,15 @@ public abstract partial class AxKitForm
     }
 
     /// <summary>
+    /// True in a window that a key of the user's pressed anywhere opened for one task (Add a task from anywhere, New
+    /// template from the text, a hotkey window): the whole window is the answer to his own key, so the user's word,
+    /// "Attention", is never said before a notice or a form it shows (the maintainer, 2026-12-21: "we should only
+    /// use that word for dialogs within an app not for the global wizards"). The sound of a notice and its hold are
+    /// as in every window; a request of an AI assistant keeps its word (<see cref="RequestWord"/> at its own place).
+    /// </summary>
+    protected virtual bool OpenedByGlobalKey => false;
+
+    /// <summary>
     /// The one place a notice is shown; callers pass only its content. It adds the chime of a notice the user did
     /// not open, the focus in the notice, the hidden main controls, the blocked menu and window shortcuts, and
     /// Enter and Escape on the default and cancel buttons; the panel's Populate adds the key line made from the
@@ -150,9 +159,10 @@ public abstract partial class AxKitForm
         // A notice that arrived by itself is an attention request: it chimes, and the user's word comes before it. The
         // fact is one (QuestionOpening.Arrived): it came by itself, and it does not follow the user's own command
         // (Silent: shown again after a find, an update offer after his own check). The word, not the sound, also waits
-        // for a notice shown at the user's own moment (Notice.WordBefore): an error that answers his key.
+        // for a notice shown at the user's own moment (Notice.WordBefore): an error that answers his key, and every
+        // notice of a window his key pressed anywhere opened for one task (OpenedByGlobalKey).
         var arrived = QuestionOpening.Arrived(byItself: notice.Unprompted, atUsersCommand: notice.Silent);
-        var wordBefore = Notice.WordBefore(notice, UserMoment);
+        var wordBefore = Notice.WordBefore(notice, UserMoment || OpenedByGlobalKey);
         if (arrived && NoticeChime)
         {
             // The notice says which kind of event it is (Notice.Kind), and the request's sound is raised by it.
