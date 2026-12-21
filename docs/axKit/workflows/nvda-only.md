@@ -304,26 +304,32 @@ Starts with: Open axDown with the file notes.md. Open axStart again, hidden.
 
 1. Press Ctrl+Alt+Shift+F6.
     NVDA says: Add a task.
-2. Type "Buy stamps".
-3. Press Enter.
+2. Go to the window that opened.
+3. Type "Buy stamps".
+4. Press Enter.
     NVDA says: Added to Home.
-4. Type "!".
+    NVDA says: notes.md.
+5. Go back to the first window.
+6. Type "!".
 
 ### Add a task, fill in its details, and leave them with Escape
 
 1. Press Ctrl+Alt+Shift+F6.
     NVDA says: Add a task.
-2. Type "Send the report".
-3. Press Tab.
+2. Go to the window that opened.
+3. Type "Send the report".
+4. Press Tab.
     NVDA says: Home.
-4. Press Down.
+5. Press Down.
     NVDA says: Work.
-5. Press Alt+D.
+6. Press Alt+D.
     NVDA says: Added to Work.
     NVDA says: Fields of Send the report.
-6. Press Escape.
+7. Press Escape.
     NVDA says: Added to Work.
-7. Type "?".
+    NVDA says: notes.md.
+8. Go back to the first window.
+9. Type "?".
 
 ## Hear what another program changed in a list as you come back to axTask
 

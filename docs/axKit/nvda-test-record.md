@@ -6,6 +6,22 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
+## 2026-12-20, night: the apps of the evening's changes, by the assistant with NVDA listening (`main` f2d0c45b)
+
+`.\nvda-pass.ps1 -NoBuild -Only` over axTemplate, axStart, axClip, axHelp, axTask's script 33, the scripts of
+axChatCloud's questions and its clear command (40, 44, 50, 55, 59, 100, 107, 108), axKit Tools' scripts 03 and 05 and
+the four NVDA-only scripts of these apps: 36 scripts, behind the spoken countdown, the maintainer away at his word
+(eight hours, with his yes to passes in a form), NVDA as installed (its version was not read), Windows 11 Pro, the
+capture add-on of the repository. Nothing else ran beside it.
+
+| What | Result |
+|---|---|
+| The 32 window scripts with real keys | Passed, every goal. No log of a window holds "Shown without an activation". |
+| The word before a list that arrives by itself (the evening's change) | "Attention" was heard before the lists that arrive by themselves in axChatCloud (the permission questions of 40 and 44, the refused command of 55, the plan of 59, the clear command's question of 107 and 108; NVDA's own words in `axChatCloud-stream-question-by-focus.txt`: "Responding", "Attention") and before the question of an AI assistant's command in another window (`mcp/03`, `mcp/05`, the list named "Automation request"); the scripts' `refuse said Attention` held after a list he opened himself, his own words' field and a question brought up again with its key. |
+| `axTemplate-put-in.txt` (the three keys of the evening, in axDown's text) | Passed, 7 goals. |
+| `axStart-first-showing.txt`, `axChatCloud-stream-question-by-focus.txt` | Passed. |
+| `axTask-add-a-task-from-anywhere.txt`, new: axStart's key pressed in axDown, the form Add a task, Enter, Alt+D with Escape in the second form, Escape in the first | Failed in the pass by the script's own two faults, mended and heard again alone, twice: the key was pressed before the hidden axStart had its keys (a wait of 3 s, as `axStart/06` has), and the script typed without adopting the form's window, so the runner brought axDown to the front and the title went into its text. Then passed, 3 goals. NVDA said "Quick add, axTask (axKit Tools: none) window", "Type the title edit blank", "Add a task, form"; after Enter "Added to Home" and then axDown's window with its file, and the character typed next landed at the caret in axDown; after Alt+D "Added to Work", then "Fields of Send the report" with its explanation; Escape there said "Added to Work" again and gave the front back; Escape in the first form said no "Added to". Between "Added to" and axDown's window NVDA also says "Add a task list" (the form's list losing its words as the window goes): for the maintainer's ear, in the hearing of the item "axTask: a task added from anywhere with one key". |
+
 ## 2026-12-20, afternoon: axFile after the address field's round and the walk of the conversation, by the assistant with NVDA listening (`main` 90a58ac5)
 
 `.\nvda-pass.ps1 -Only 'axFile\*', 'zz-nvda\axFile-*', 'axChatCloud\10*-while-output-arrives.txt'` behind the spoken
