@@ -1,0 +1,28 @@
+# Workflow: The window that starts an app plays the mark at once
+# axKit SPEC AX-7.11a, "The mark at once": axStart's Enter on an app of axKit starts a new process; axStart plays the mark
+# of the opening sound alone at that moment, before the process exists, and tells the new process in its environment, which
+# then plays only the app's figure. The sounds are recorded by name in a test run (the mark alone is "WindowOpened", the
+# figure alone "WindowFigure <type> <app>"). The hotkey is one nobody uses, unlike the other scripts'.
+file home\AxKit\axStart.json {"hotkey": "Ctrl+Alt+Shift+F8", "sayFirstMatch": true}
+file home\AxKit\axCalc.json {"keepHistory": false}
+
+start start
+expect focus Search programs
+wait 5000
+said
+
+# Goal: Start an app from axStart and hear the mark here and the figure in the app
+type axcalc
+expect said axCalc, 1 of 1
+keys enter
+expect said ♪ WindowOpened
+refuse said ♪ WindowOpened Conversation axCalc
+adopt
+expect said ♪ WindowFigure Conversation axCalc
+refuse said ♪ WindowOpened Conversation axCalc
+close
+
+# Goal: Quit axStart
+use 1
+menu Quit axStart
+expect closed

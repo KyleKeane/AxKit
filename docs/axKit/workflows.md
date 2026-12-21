@@ -867,6 +867,9 @@ Steps and keys: `docs/axKit/workflows/axStart.md` (in Claude's working folder: `
 7. **Press a key of axStart while it is still starting**
     - Add a task with its key pressed before axStart's window was made
     - Quit axStart
+8. **The window that starts an app plays the mark at once**
+    - Start an app from axStart and hear the mark here and the figure in the app
+    - Quit axStart
 
 ## axTask
 

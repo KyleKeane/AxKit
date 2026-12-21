@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axKit: when one axKit window starts another app, you hear the short opening mark the moment you press the key, not after the new app has loaded; the app adds its own sound when its window is there.
 - axChatCloud: a new switch, Options, Speech, "Speak reply lines while I read the conversation". It is on at first, so replies are spoken as before. Turned off, the reply's lines that arrive while you read the conversation are not spoken over you; they stay in the conversation, the tick still sounds and "Done" is still said.
 - axKit: the page of sounds (`docs/axKit/sounds.md`) gives each kind of moment its sound design, which way the pitch goes, the voices and how long at most, every sound's shape, the attention requests as one system, and the sounds that do not follow their design yet.
 - axKit: for developers, a window check can hold a key down (the step `held`), and with NVDA a failure says when a key that was sent never reached the window. A notice you open while a key is still down writes into the log how many keys it waits for, never which.

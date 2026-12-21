@@ -421,28 +421,36 @@ internal static class Sounds
         public static readonly Device Chimes = new("sounds") { Unbroken = Kept };
 
         /// <summary>The sound of the opening of a window of <paramref name="figure"/>'s app, or of <paramref name="type"/> when its app has no figure of its own.</summary>
-        private static byte[] Make(WindowType? type, WindowSounds.AppFigure? figure)
+        private static byte[] Make(WindowType? type, WindowSounds.AppFigure? figure, bool markPlayed)
         {
             var parts = EventPresenter.PartsOf(type, figure is not null)
+                .Skip(markPlayed ? 1 : 0)
                 .Select(part => part == EventSound.AppFigure ? figure!.Make() : Own(WindowSounds.FileName(part), WindowSounds.Make(part)))
                 .ToList();
             var joined = WindowSounds.Joined(parts);
-            return figure is null ? joined : Own(figure.FileName, joined);
+            return figure is null || markPlayed ? joined : Own(figure.FileName, joined);
         }
 
         /// <summary>The mute (<see cref="Sounds.Muted"/>), kept here so that the opening asks it without making every other sound.</summary>
         public static bool Muted;
 
         // Internal, not public: tools\families.ps1 reads every public method of this file as a sound of the door's.
-        internal static void Play(string? app, WindowType? type, bool throughMute)
+        internal static void Play(string? app, WindowType? type, bool throughMute, bool markPlayed)
         {
             if (Muted && !throughMute)
             {
                 return;
             }
 
+            // The mark was played by the window that started this process: a window of none of the types has no more.
+            if (markPlayed && type is null)
+            {
+                return;
+            }
+
             var figure = WindowSounds.FigureOf(app, type);
-            var name = type is not { } known ? "WindowOpened" : figure is null ? "WindowOpened " + known : $"WindowOpened {known} {figure.App}";
+            var word = markPlayed ? "WindowFigure" : "WindowOpened";
+            var name = type is not { } known ? word : figure is null ? $"{word} {known}" : $"{word} {known} {figure.App}";
             if (Played is { } listeners)
             {
                 listeners(name);
@@ -459,7 +467,7 @@ internal static class Sounds
 
             if (!Made.TryGetValue(name, out var sound))
             {
-                sound = new Sound(Make(type, figure));
+                sound = new Sound(Make(type, figure, markPlayed));
                 Made[name] = sound;
                 Kept.Add(sound);
                 Chimes.Add(sound);
@@ -536,7 +544,7 @@ internal static class Sounds
     /// window exists, at a start, and so made and played apart from every other sound (<see cref="Opening"/>). Nothing
     /// while muted, unless <paramref name="throughMute"/>: a window put away that a hand-over brings up again is coming up.
     /// </summary>
-    public static void WindowOpened(string? app, WindowType? type, bool throughMute) => Opening.Play(app, type, throughMute);
+    public static void WindowOpened(string? app, WindowType? type, bool throughMute, bool markPlayed = false) => Opening.Play(app, type, throughMute, markPlayed);
 
     /// <summary>A tiny typewriter-like tick: a line from Claude arrived.</summary>
     public static void Click() => Play("Click", () => Chimes.Play(LineTick, replace: false));

@@ -101,6 +101,9 @@ public static class AppHost
     /// </summary>
     private static void OpeningAtStart(string name, string[] args)
     {
+        // The starter's word that it played the mark already (WindowMenu.StartKept); taken out of the environment at once, so that no program started from here inherits it.
+        var markPlayed = Environment.GetEnvironmentVariable(WindowOpening.MarkPlayedVariable) == "1";
+        Environment.SetEnvironmentVariable(WindowOpening.MarkPlayedVariable, null);
         if (Dispatch.ByName(name) is not { } app)
         {
             return;
@@ -109,19 +112,19 @@ public static class AppHost
         var handsOver = WindowOpening.MayHandOver(app, args) && AppMessage.NewestWindow(name, WindowMenu.OpenWindows) != 0;
         if (WindowOpening.AtStart(app, args, handsOver))
         {
-            PlayOpening(app.Name, app.Window);
+            PlayOpening(app.Name, app.Window, markPlayed);
         }
     }
 
     /// <summary>The opening of a window of <paramref name="app"/> at a start, where the switch is on, and the log's line of how long after the process started it came.</summary>
-    private static void PlayOpening(string app, WindowType? type)
+    private static void PlayOpening(string app, WindowType? type, bool markPlayed = false)
     {
         if (!Theme.WindowSoundOn(AppPaths.ThemeFile))
         {
             return;
         }
 
-        EventDoor.WindowOpenedAtStart(app, type);
+        EventDoor.WindowOpenedAtStart(app, type, markPlayed);
         using var process = System.Diagnostics.Process.GetCurrentProcess();
         Log.Info($"The sound of the window opening handed to the sound device {(DateTime.Now - process.StartTime).TotalMilliseconds:0} ms after the process started");
     }

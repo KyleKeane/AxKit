@@ -90,13 +90,44 @@ public sealed class WindowOpeningTests
         // The door's call at a start is made in these two places alone, through PlayOpening, each with the app's name
         // for its own figure.
         Assert.Equal(1, Count(host, "EventDoor.WindowOpenedAtStart("));
-        Assert.Equal(1, Count(host, "PlayOpening(app.Name, app.Window)"));
+        Assert.Equal(1, Count(host, "PlayOpening(app.Name, app.Window, markPlayed)"));
         Assert.Equal(1, Count(host, "PlayOpening(name, WindowType.Hotkey)"));
         var forms = Directory.GetFiles(Path.Combine(SourceTexts.RepositoryRoot(), "src"), "*.cs", SearchOption.AllDirectories)
             .Where(file => !file.EndsWith("AppHost.cs", StringComparison.Ordinal) && !file.EndsWith("EventDoor.cs", StringComparison.Ordinal))
             .Where(file => File.ReadAllText(file).Contains("WindowOpenedAtStart(", StringComparison.Ordinal))
             .ToList();
         Assert.Empty(forms);
+    }
+
+    [Fact]
+    public void A_window_that_starts_an_app_plays_the_mark_and_tells_the_new_process_in_its_environment()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var menu = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "WindowMenu.cs"));
+        var host = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AppHost.cs"));
+
+        // The one place that starts an app asks the same question the new process asks, plays the mark alone and says so
+        // in the child's own environment; the child takes the word out of its environment at once and plays the figure alone.
+        Assert.Contains("WindowOpening.AtStart(app, arguments, handsOver)", menu, StringComparison.Ordinal);
+        Assert.Contains("EventDoor.WindowOpened(null, null);", menu, StringComparison.Ordinal);
+        Assert.Contains("info.Environment[WindowOpening.MarkPlayedVariable] = \"1\";", menu, StringComparison.Ordinal);
+        Assert.Contains("info.Environment.Remove(WindowOpening.MarkPlayedVariable);", menu, StringComparison.Ordinal);
+        Assert.Contains("Environment.SetEnvironmentVariable(WindowOpening.MarkPlayedVariable, null);", host, StringComparison.Ordinal);
+        Assert.True(menu.IndexOf("PlayMarkForStart(verb, arguments))", StringComparison.Ordinal) < menu.IndexOf("return Process.Start(info);", StringComparison.Ordinal), "the mark is played before the process exists");
+    }
+
+    [Fact]
+    public void The_mark_is_played_only_where_the_new_process_will_play_its_figure()
+    {
+        var axCalc = Dispatch.Of(Dispatch.AxCalc);
+        var axStart = Dispatch.Of(Dispatch.AxStart);
+
+        // What the starter asks is what the new process asks: a window app plays, a hotkey app and a hidden start do not.
+        Assert.True(WindowOpening.AtStart(axCalc, [], handsOver: false));
+        Assert.False(WindowOpening.AtStart(axStart, [], handsOver: false));
+        Assert.False(WindowOpening.AtStart(axCalc, [WindowOpening.Hidden], handsOver: false));
+        Assert.False(WindowOpening.AtStart(axCalc, [], handsOver: true));
+        Assert.Equal("AXKIT_OPENING_MARK_PLAYED", WindowOpening.MarkPlayedVariable);
     }
 
     private static int Count(string text, string what)

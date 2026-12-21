@@ -162,3 +162,22 @@ Starts with: Open axStart.
 ### Quit axStart
 
 1. Choose the menu item Quit axStart.
+
+## The window that starts an app plays the mark at once
+
+Starts with: Open axStart.
+
+### Start an app from axStart and hear the mark here and the figure in the app
+
+1. Type "axcalc".
+    You hear: axCalc, 1 of 1.
+2. Press Enter.
+    You hear the sound WindowOpened.
+3. Go to the window that opened.
+    You hear the sound WindowFigure Conversation axCalc.
+4. Close the window.
+
+### Quit axStart
+
+1. Go back to the first window.
+2. Choose Quit axStart in the Session menu.

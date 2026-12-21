@@ -181,7 +181,7 @@ public sealed partial class EventDoorTests
     {
         var root = SourceTexts.RepositoryRoot();
         var door = File.ReadAllText(Path.Combine(root, Door));
-        Assert.Contains("public static void WindowOpened(string? app, WindowType? type, bool throughMute = false)", door, StringComparison.Ordinal);
+        Assert.Contains("public static void WindowOpened(string? app, WindowType? type, bool throughMute = false, bool markPlayed = false)", door, StringComparison.Ordinal);
         Assert.Contains("Note(EventKind.WindowOpened);", door, StringComparison.Ordinal);
         var sounds = File.ReadAllText(Path.Combine(root, SoundsFile));
         Assert.Contains("WindowSounds.FigureOf(app, type)", sounds, StringComparison.Ordinal);

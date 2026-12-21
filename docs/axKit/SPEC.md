@@ -2865,6 +2865,16 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
     of the showing, and a window that a second start brings to the front with its file, folder, picture or message
     (axMedia, axPreview, axChatCloud put away, axHelp's conversation) as the hand-over arrives. Once per opening:
     the first showing after a start that played it plays nothing more (`EventDoor.TakeOpeningAtStart`).
+  - **The mark at once** (the maintainer, 2026-12-21: "Yes, build it"; the sound itself stays): where an axKit window
+    starts an app that will show a window (`WindowMenu.StartKept`, which axStart's Enter, every window's Apps menu
+    and each start from a window go through), it plays the mark alone at that moment, before the new process exists,
+    by the same question the new process asks (`WindowOpening.AtStart`; a hand-over to an open window, a hidden
+    start and a hotkey app's start play none there), and says so in the new process's own environment
+    (`WindowOpening.MarkPlayedVariable`, never a guess by time). The new process plays the app's figure alone, at
+    its start, with no breath before it: the figure follows the mark by however long the start took. A start from Windows (the Start menu, a file opened) has no such word and plays mark and
+    figure as before, as does a start by a starter whose sounds are off or muted, or for an app whose whole opening
+    the user has put in the sounds folder (AX-7.12). A start that then fails is said as it was (the log, and the
+    caller's line where it has one); the mark has been heard.
   - **Never** for a start that shows nothing: `--hidden` (at sign-in, axHelp's conversation kept ready), a second
     start that hands its paths or its "show" to the window already open and ends (there that window plays it, once,
     as it comes up), a hand-over that leaves the window where it is (axMedia's Add, End). Never when a window only

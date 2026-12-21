@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using AxKit.Core;
+using AxKit.Core.Audio;
 using static AxKit.Forms.User32;
 
 namespace AxKit.Forms;
@@ -211,6 +212,14 @@ public sealed class WindowMenu : ToolStripMenuItem
             info.ArgumentList.Add(argument);
         }
 
+        // The mark of the window's opening at once, before the process exists; the new process is told, and plays the app's figure alone (AX-7.11a).
+        // The variable is set or removed on every start, so that nothing a starter's own environment holds reaches the child.
+        info.Environment.Remove(WindowOpening.MarkPlayedVariable);
+        if (PlayMarkForStart(verb, arguments))
+        {
+            info.Environment[WindowOpening.MarkPlayedVariable] = "1";
+        }
+
         try
         {
             // Outside call, program, axKit: starts another window of axKit from the axKit menu (Apps, Access layers), the Window menu (Show
@@ -225,6 +234,35 @@ public sealed class WindowMenu : ToolStripMenuItem
             Log.Error($"axKit {verb} could not be started: Windows error {ex.NativeErrorCode}");
             return null;
         }
+    }
+
+    /// <summary>
+    /// Plays the mark of the opening sound for the start of an app that shows a window (<see cref="WindowOpening.AtStart"/>,
+    /// the same question the new process asks, a hand-over to an open window asked here too), and says whether it did, so
+    /// that the new process plays the app's figure alone. Not while the sounds are muted or Sound on opening a window is
+    /// off, and not for an app whose own whole opening the user has put in the sounds folder (AX-7.12): that file is
+    /// the mark and the figure in one, which the new process plays whole as before.
+    /// </summary>
+    private static bool PlayMarkForStart(string verb, IReadOnlyList<string> arguments)
+    {
+        if (Dispatch.OfVerb(verb) is not { } app || EventDoor.Muted || !Theme.WindowSoundOn(AppPaths.ThemeFile))
+        {
+            return false;
+        }
+
+        var handsOver = WindowOpening.MayHandOver(app, arguments) && AppMessage.NewestWindow(app.Name, OpenWindows) != 0;
+        if (!WindowOpening.AtStart(app, arguments, handsOver))
+        {
+            return false;
+        }
+
+        if (WindowSounds.FigureOf(app.Name, app.Window) is { } figure && File.Exists(Path.Combine(AppPaths.SoundsFolder, figure.FileName + ".wav")))
+        {
+            return false;
+        }
+
+        EventDoor.WindowOpened(null, null);
+        return true;
     }
 
     private const int SW_RESTORE = 9;

@@ -16,6 +16,14 @@ public static class WindowOpening
     /// <summary>The argument of a start that runs in the background with no window shown (AX-1.9; <c>SignInStart</c>).</summary>
     public const string Hidden = "--hidden";
 
+    /// <summary>
+    /// The variable of the new process's own environment block (set to "1") by which an axKit window that starts an app
+    /// says it has played the mark of the opening sound already, at once, before the process existed
+    /// (<c>AxKit.Forms/WindowMenu.StartKept</c>): the new process plays the app's figure alone and removes the variable
+    /// from its environment at its start. Never a guess by time. A start made any other way has none and plays both.
+    /// </summary>
+    public const string MarkPlayedVariable = "AXKIT_OPENING_MARK_PLAYED";
+
     /// <summary>The argument of axMedia and axPreview for a window of its own while one is open (and of axTemplate's test-run door, TP-4.11).</summary>
     public const string New = "--new";
 

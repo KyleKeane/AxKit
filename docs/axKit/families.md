@@ -715,7 +715,7 @@ The same quick rising mark for every window, then, after a breath, the app's own
   - Chosen: By ear, 2026-12-20, from candidates played with their spoken names.
   - Switch: Options, Text, Sound on opening a window, in every window.
   - The sound of: `window-opened`.
-  - Played from 2 files: AxKit.Forms/AppHost.cs, AxKit.Forms/AxKitForm.Theme.cs.
+  - Played from 3 files: AxKit.Forms/AppHost.cs, AxKit.Forms/AxKitForm.Theme.cs, AxKit.Forms/WindowMenu.cs.
 - `EditorVoice`: One held note, E5, 140 ms, after the mark.
   - Chosen: By ear, 2026-12-20, from candidates played with their spoken names.
   - Switch: Options, Text, Sound on opening a window, in every window.

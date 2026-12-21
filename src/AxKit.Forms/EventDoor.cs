@@ -180,12 +180,14 @@ public static class EventDoor
     /// a start, before the window is made: <see cref="AppHost"/>; at a hotkey or a hand-over, before anything else of
     /// the showing), and only where the switch is on, which the caller reads. Not a sound of a moment: an entry sound
     /// of the same turn still plays, after it. Nothing while the sounds are muted (<see cref="Muted"/>), unless
-    /// <paramref name="throughMute"/>: a window put away that a second start's hand-over brings up again.
+    /// <paramref name="throughMute"/>: a window put away that a second start's hand-over brings up again. With
+    /// <paramref name="markPlayed"/> the mark is left out: the window that started this process played it at once
+    /// (<c>WindowOpening.MarkPlayedVariable</c>), and the figure or the voice is heard alone.
     /// </summary>
-    public static void WindowOpened(string? app, WindowType? type, bool throughMute = false)
+    public static void WindowOpened(string? app, WindowType? type, bool throughMute = false, bool markPlayed = false)
     {
         Note(EventKind.WindowOpened);
-        Sounds.WindowOpened(app, type, throughMute);
+        Sounds.WindowOpened(app, type, throughMute, markPlayed);
     }
 
     /// <summary>
@@ -196,10 +198,10 @@ public static class EventDoor
     private static bool _openingAtStart;
 
     /// <summary>The sound of a window opening at a process's start: <see cref="WindowOpened"/>, kept for the first showing to take.</summary>
-    internal static void WindowOpenedAtStart(string app, WindowType? type)
+    internal static void WindowOpenedAtStart(string app, WindowType? type, bool markPlayed = false)
     {
         _openingAtStart = true;
-        WindowOpened(app, type);
+        WindowOpened(app, type, markPlayed: markPlayed);
     }
 
     /// <summary>True once, at the first showing after the start played the window's opening: that showing plays nothing more.</summary>
