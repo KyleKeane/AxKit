@@ -814,7 +814,7 @@
     {
       "id": "turns",
       "title": "Turns: where the conversation stands",
-      "learn": "One to three smooth notes at an even pace. Rising opens, falling closes. Beside the sent note, the three swoops of an answer charged by Enter: up as it charges, down as it is lost, the sent note and away as it goes. Beside the replying chime, two small bells for each piece of Claude's reply that arrives while you type, since your keys cut its words.",
+      "learn": "One to three smooth notes at an even pace. Rising opens, falling closes. Beside the sent swoop, the three swoops of an answer charged by Enter: up as it charges, down as it is lost, a low note and away as it goes. Beside the replying chime, two small bells for each piece of Claude's reply that arrives while you type, since your keys cut its words.",
       "members": [
         { "id": "Ready", "heard": "One high note, C6.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal.",
           "plain": "One high note.",
@@ -823,8 +823,8 @@
             { "apps": ["axTerminal"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, done, question" },
             { "apps": ["axChatLocal"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, replying, done" }
           ] },
-        { "id": "Sent", "heard": "One low note, A4.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal.",
-          "plain": "One low note.",
+        { "id": "Sent", "heard": "A quick swoop downward from 1400 to 300 Hz in 120 ms.", "chosen": "By ear, 2026-12-21, from eight falling candidates played with their names: 'fall alone'. Until then one low note, A4, from the first versions.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal.",
+          "plain": "A quick swoop downward.",
           "switches": [
             { "apps": ["axChatCloud"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, replying, done, question" },
             { "apps": ["axTerminal"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, done, question" },
@@ -836,8 +836,8 @@
         { "id": "ChargeLost", "heard": "A swoop down from 1000 to 300 Hz in 200 ms.", "chosen": "By ear, 2026-12-20, with its pair: 'one fall', 'a discharge noise when another key is pressed'.", "switch": "None: it always plays.",
           "plain": "A quick swoop down.",
           "switches": [] },
-        { "id": "ChargedSent", "heard": "The sent note, A4 for 80 ms, then a swoop away from 1400 to 300 Hz in 160 ms.", "chosen": "By ear, 2026-12-20: 'the sent note then away', 'similar to the message sent noise, but distinctive since it is a charged send'.", "switch": "None: it always plays.",
-          "plain": "The low sent note, then a quick swoop down and away.",
+        { "id": "ChargedSent", "heard": "The low note the sent sound had until 2026-12-21, A4 for 80 ms, then a swoop away from 1400 to 300 Hz in 160 ms.", "chosen": "By ear, 2026-12-20: 'the sent note then away', 'similar to the message sent noise, but distinctive since it is a charged send'.", "switch": "None: it always plays.",
+          "plain": "A low note, then a quick swoop down and away.",
           "switches": [] },
         { "id": "Responding", "heard": "C5, E5, up to a held G5.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud.",
           "plain": "Three notes rising, the last one held.",

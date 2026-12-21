@@ -253,16 +253,18 @@ internal static class Sounds
     private static readonly Sound LineTick = new(Own("click", WaveTone.Strikes(0.4, 10, 0.5, 1500)));
     private static readonly Sound ToolPop = new(Own("tool", WaveTone.Pop(0.3, 700, 300, 0.006, 0.030)));
 
-    // C6 alone, a high ping: Claude is ready. A4 alone, low: the message went out. C5, E5, G5 up to a long note:
+    // C6 alone, a high ping: Claude is ready. A quick swoop downward: the message went out (chosen by the maintainer
+    // by ear on 2026-12-21 from candidates played with their names; it falls because what goes away from the user
+    // falls in pitch, his rule of that day; a change is his ear's). C5, E5, G5 up to a long note:
     // Claude starts replying. The same notes down, G5, E5, C5: the turn is done. Two E5s: Claude needs an answer.
     // A quick C6-E6 trill: the answer notice opened in place of the conversation.
     private static readonly Sound ReadyChime = new(Own("ready", WaveTone.Notes(0.35, (1046.5, 120))));
-    private static readonly Sound SentChime = new(Own("sent", WaveTone.Notes(0.35, (440, 80))));
+    private static readonly Sound SentChime = new(Own("sent", WaveTone.Swoops(0.4, 1400, 300, 120, 1)));
 
     // The three sounds of a charged answer (AX-6.4), chosen by the maintainer by ear on 2026-12-20 from candidates
     // played with their names, built number for number as he heard them: "rise and hold", a swoop up and a held note,
     // for the first Enter in the list of a question that arrived by itself; "one fall", the swoop down, for the charge
-    // lost; "the sent note then away", the sent chime's note and a swoop away, for the second Enter that sends it
+    // lost; "the sent note then away", the low note the sent sound had until 2026-12-21 and the same swoop away, a little longer, so the two sends are heard as kin, for the second Enter that sends it
     // ("similar to the message sent noise, but distinctive since it is a charged send"). A change of any of the three
     // is the maintainer's ear's.
     private static readonly Sound ChargedChime = new(Own("charged", WaveTone.Joined(WaveTone.Swoops(0.4, 300, 1000, 200, 1), WaveTone.Notes(0.3, (1000, 120)))));
@@ -545,7 +547,7 @@ internal static class Sounds
     /// <summary>A single high ping: Claude is ready.</summary>
     public static void Ready() => Play("Ready", () => Chimes.Play(ReadyChime, replace: true));
 
-    /// <summary>A single low note: the message went out.</summary>
+    /// <summary>A quick swoop downward: the message went out.</summary>
     public static void Sent() => Play("Sent", () => Chimes.Play(SentChime, replace: true));
 
     /// <summary>A swoop up and a held note: the first Enter in the list of a question that arrived by itself charged the answer (AX-6.4).</summary>
@@ -554,7 +556,7 @@ internal static class Sounds
     /// <summary>One swoop down: the charged answer was lost.</summary>
     public static void ChargeLost() => Play("ChargeLost", () => Chimes.Play(ChargeLostChime, replace: true));
 
-    /// <summary>The sent note and a swoop away: the second Enter sent the charged answer.</summary>
+    /// <summary>The low note the sent sound had until 2026-12-21 and the same swoop away, a little longer: the second Enter sent the charged answer.</summary>
     public static void ChargedSent() => Play("ChargedSent", () => Chimes.Play(ChargedSentChime, replace: true));
 
     /// <summary>Three rising notes ending on a long one: Claude started replying.</summary>

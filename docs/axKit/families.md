@@ -604,15 +604,15 @@ Bell pings, a voice used for nothing else. Every one begins with the same mark, 
 
 ### Turns: where the conversation stands
 
-One to three smooth notes at an even pace. Rising opens, falling closes. Beside the sent note, the three swoops of an answer charged by Enter: up as it charges, down as it is lost, the sent note and away as it goes. Beside the replying chime, two small bells for each piece of Claude's reply that arrives while you type, since your keys cut its words.
+One to three smooth notes at an even pace. Rising opens, falling closes. Beside the sent swoop, the three swoops of an answer charged by Enter: up as it charges, down as it is lost, a low note and away as it goes. Beside the replying chime, two small bells for each piece of Claude's reply that arrives while you type, since your keys cut its words.
 
 - `Ready`: One high note, C6.
   - Chosen: From the first versions. Not chosen from candidates.
   - Switch: Options, Sounds, Chimes, in axChatCloud and axTerminal.
   - The sound of: `ready`.
   - Played from 3 files: AxChatCloud/MainForm.Model.cs, AxChatLocal/ChatForm.cs, AxTerminal/TerminalForm.Model.cs.
-- `Sent`: One low note, A4.
-  - Chosen: From the first versions. Not chosen from candidates.
+- `Sent`: A quick swoop downward from 1400 to 300 Hz in 120 ms.
+  - Chosen: By ear, 2026-12-21, from eight falling candidates played with their names: 'fall alone'. Until then one low note, A4, from the first versions.
   - Switch: Options, Sounds, Chimes, in axChatCloud and axTerminal.
   - The sound of: `sent`.
   - Played from 4 files: AxChatCloud/MainForm.Area.cs, AxChatCloud/MainForm.Input.cs, AxChatLocal/ChatForm.cs, AxTerminal/TerminalForm.Input.cs.
@@ -626,7 +626,7 @@ One to three smooth notes at an even pace. Rising opens, falling closes. Beside 
   - Switch: None: it always plays.
   - The sound of: `charge-lost`.
   - Played from 1 file: AxKit.Forms/ControlArea.cs.
-- `ChargedSent`: The sent note, A4 for 80 ms, then a swoop away from 1400 to 300 Hz in 160 ms.
+- `ChargedSent`: The low note the sent sound had until 2026-12-21, A4 for 80 ms, then a swoop away from 1400 to 300 Hz in 160 ms.
   - Chosen: By ear, 2026-12-20: 'the sent note then away', 'similar to the message sent noise, but distinctive since it is a charged send'.
   - Switch: None: it always plays.
   - The sound of: `charged-answer-sent`.
