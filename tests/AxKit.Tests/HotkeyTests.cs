@@ -21,6 +21,8 @@ public sealed class HotkeyTests
     [InlineData("Ctrl+Shift+Comma")]
     [InlineData("Ctrl+Shift+Apostrophe")]
     [InlineData("Ctrl+Shift+Semicolon")]
+    [InlineData("Ctrl+Shift+Backslash")]
+    [InlineData("Ctrl+Shift+Period")]
     public void The_text_comes_back_the_same(string text)
     {
         Assert.Equal(text, Hotkey.Parse(text)!.ToString());
@@ -69,6 +71,14 @@ public sealed class HotkeyTests
         Assert.Null(new Hotkey(Hotkey.Control | Hotkey.Shift, 0xBE).Refusal());
         Assert.Equal(new Hotkey(Hotkey.Control | Hotkey.Shift, 0xBE), Hotkey.Parse("Ctrl+Shift+Period"));
         Assert.Contains("Context menu", Hotkey.Parse("Ctrl+Period")!.Refusal(), StringComparison.Ordinal);
+    }
+
+    /// <summary>TP-1.3: Backslash is VK_OEM_5 (0xDC), the key right of Right bracket on a US keyboard, the one axTemplate's New template registers; the 102-key keyboard's extra key (VK_OEM_102) has no name here.</summary>
+    [Fact]
+    public void Backslash_is_the_key_right_of_right_bracket()
+    {
+        Assert.Equal(new Hotkey(Hotkey.Control | Hotkey.Shift, 0xDC), Hotkey.Parse("Ctrl+Shift+Backslash"));
+        Assert.Null(new Hotkey(Hotkey.Control | Hotkey.Shift, 0xDC).Refusal());
     }
 
     // ---- a retired default taken over (AX-8.11; HotkeySettings.TakenOver) ----

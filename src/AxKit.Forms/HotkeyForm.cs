@@ -91,8 +91,8 @@ public abstract class HotkeyForm : AxKitForm
     protected ToolStripMenuItem HotkeyItem() => CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Hotkey...", null, (_, _) => ShowHotkeyNotice()), CommandMark.Open), WithheldReason.Setting); // A setting: never through axKit Tools (mcp.md MC-7).
 
     /// <summary>
-    /// Options, Hotkeys, for an app with more than one system-wide key of the user's (axTemplate's four,
-    /// docs/axTemplate/SPEC.md TP-1.3): a submenu with the app's own hotkey under <paramref name="mainName"/> and
+    /// Options, Hotkeys, for an app with more than one system-wide key of the user's (axTemplate's three,
+    /// docs/axTemplate/SPEC.md TP-1.3; axStart's three, docs/axStart/SPEC.md AS-4.4): a submenu with the app's own hotkey under <paramref name="mainName"/> and
     /// every named key of <see cref="ExtraHotkeys"/> under its name, each opening the Hotkey notice for that key.
     /// Called in the app's constructor, once its settings are kept.
     /// </summary>
@@ -335,7 +335,7 @@ public abstract class HotkeyForm : AxKitForm
             taken.Add($"The hotkey {CurrentHotkey} is taken by another program.");
         }
 
-        // The app's other keys (axHelp's screenshot, docs/axHelp/SPEC.md HE-4; axTemplate's three, TP-1.3): taken or
+        // The app's other keys (axHelp's screenshot, docs/axHelp/SPEC.md HE-4; axTemplate's two, TP-1.3; axStart's two, AS-4.4): taken or
         // not, logged; a named one that is taken is said with the app's own, by its name, and one without a name the app
         // says itself.
         _extras = ExtraHotkeys;
@@ -421,7 +421,7 @@ public abstract class HotkeyForm : AxKitForm
 
     /// <summary>
     /// A system-wide key of the app beside its own (axHelp's screenshot, docs/axHelp/SPEC.md HE-4.1; axTemplate's
-    /// three, docs/axTemplate/SPEC.md TP-1.3): its name with its mnemonic, which Options, Hotkeys and the notice of a
+    /// two, docs/axTemplate/SPEC.md TP-1.3; axStart's two, docs/axStart/SPEC.md AS-4.4): its name with its mnemonic, which Options, Hotkeys and the notice of a
     /// key that is taken use (null for one the app says itself and keeps out of Options, axHelp's screenshot); the
     /// key, null while the user gave it to nothing; what a press does, from any program; and how a new key is kept in
     /// the app's settings, as its text, the empty text for no key.
@@ -607,7 +607,7 @@ public abstract class HotkeyForm : AxKitForm
 
     /// <summary>
     /// The window in front with <paramref name="text"/> in its field and the matches made from it, as a key of the
-    /// app's brings it with a text it took (axTemplate's Search with the selected text or word, docs/axTemplate/SPEC.md
+    /// app's brings it with a text it took (axTemplate's search with the selection taken, docs/axTemplate/SPEC.md
     /// TP-4.9). The first match is said as the setting says; <paramref name="said"/>, when given, is said in its place
     /// after the same pause.
     /// </summary>

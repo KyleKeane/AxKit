@@ -8,16 +8,16 @@ answers and works under your own Anthropic account and Anthropic's terms, which 
 ## The conversation
 
 axHelp runs in the background from sign-in (Options, General, Start with Windows). From any program, press
-Ctrl+Shift+Slash, the key with the question mark: an axChatCloud window titled axHelp comes up with the focus in its message field. Type and press Enter;
+Ctrl+Shift+Semicolon, the semicolon key beside L: an axChatCloud window titled axHelp comes up with the focus in its message field. Type and press Enter;
 the reply comes as in axChatCloud, and every key of axChatCloud reads it: h for headings, the reply keys, Ctrl+Home. Whether
 replies are spoken as they arrive is axChatCloud's setting, Options, Speech, Speak replies.
 
-It is one conversation that goes on: press Ctrl+Shift+Slash tomorrow and it is there, the earlier answers with it. To
+It is one conversation that goes on: press Ctrl+Shift+Semicolon tomorrow and it is there, the earlier answers with it. To
 start afresh, Session, New session in that window. Claude Code's own `/resume` lists the earlier conversations of
 axHelp's folder.
 
-Alt+F4 in the conversation hides it; it does not end it. Claude Code keeps running, and Ctrl+Shift+Slash brings the
-same window back at once, as you left it: nothing is loaded or read again. Ctrl+Shift+Slash always puts the caret in
+Alt+F4 in the conversation hides it; it does not end it. Claude Code keeps running, and Ctrl+Shift+Semicolon brings the
+same window back at once, as you left it: nothing is loaded or read again. Ctrl+Shift+Semicolon always puts the caret in
 the message field, ready to type, also when the window is already open and you were reading in the conversation.
 Coming back with Alt+Tab changes nothing: you are where you were. While it is hidden the conversation says nothing
 and plays no sound, and it is not in Alt+Tab or the Window menu; a reply that came meanwhile is in the conversation
@@ -46,7 +46,7 @@ stronger model, and tells you so.
 
 ## Pictures of the screen
 
-Press Ctrl+Shift+Period, the key with the greater-than sign, in any program: axHelp takes a picture of the window in front, the conversation comes up with
+Press Ctrl+Shift+Apostrophe, the quote key right of the semicolon, in any program: axHelp takes a picture of the window in front, the conversation comes up with
 "Screenshot of" and the picture's path in its message field, and the path is on the clipboard too. Type your question
 after it ("which button is the default?") and press Enter; with no question, Claude says what the window shows.
 
@@ -131,7 +131,7 @@ instructions for Claude about these tools, `.claude\rules\axkit-tools.md` in the
 again with each version, like the guides.
 
 The conversation runs on the fast model by default. Options, Conversation model chooses Fast, Balanced or Strongest; it
-counts from the conversation's next start, so end the conversation (its Session, End Claude and close this window) and press Ctrl+Shift+Slash. Choose the
+counts from the conversation's next start, so end the conversation (its Session, End Claude and close this window) and press Ctrl+Shift+Semicolon. Choose the
 model here rather than with `/model` in the conversation: Claude Code saves `/model` as its default for every new
 session, axChatCloud's too.
 
@@ -140,7 +140,7 @@ session, axChatCloud's too.
 Start menu, axKit axHelp, or the command `axHelp`, shows axHelp's own small window: one text that says what the two
 hotkeys do. Enter or Ctrl+Enter opens the conversation; Escape hides the window. Session, Quit axHelp ends axHelp.
 
-Options, Hotkey changes Ctrl+Shift+Slash. The screenshot's key is `screenshotHotkey` in the settings file
+Options, Hotkey changes Ctrl+Shift+Semicolon. The screenshot's key is `screenshotHotkey` in the settings file
 (`%APPDATA%\AxKit\axHelp.json`, Options, Developer, Open settings file); start axHelp again after changing it.
 
 Up to version 5.8.0 the two keys were Windows+Alt+H and Windows+Alt+S. If you never changed them, axHelp moves you to the new

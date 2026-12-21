@@ -7,10 +7,10 @@ code means this file.
 
 ## 1. Summary
 
-axHelp is a conversation with Claude from anywhere on the computer. One hotkey (Ctrl+Shift+Slash, the question mark's key) brings it up: an
+axHelp is a conversation with Claude from anywhere on the computer. One hotkey (Ctrl+Shift+Semicolon, the semicolon key beside L) brings it up: an
 axChatCloud window on Claude's own working folder, titled "axHelp", with the focus in its message field. It is one
 conversation that goes on until the user clears it, read with axChatCloud's keys, its replies spoken as axChatCloud speaks
-them, and Claude Code in it may do work on the computer, asking before each change. A second hotkey (Ctrl+Shift+Period)
+them, and Claude Code in it may do work on the computer, asking before each change. A second hotkey (Ctrl+Shift+Apostrophe)
 takes a picture of the window in front and drops its path into that conversation's message field, so that a question
 about the screen is one key and a sentence. `AxKit.exe help [--hidden | <picture>]`, Start entry `axKit axHelp`,
 command `axHelp`; a background process from sign-in, as axStart and axClip. It is an access layer (AX-11.1): Claude
@@ -28,10 +28,10 @@ agreement (AX-11.4) asked the first time.
 
 ## 3. Scenarios
 
-- In Word, Ctrl+Shift+Slash: "axHelp" and the message field. "how do I make a table of contents", Enter; the reply is
-  spoken as it comes. Later, Ctrl+Shift+Slash again: the same conversation, the earlier answer still there under h and the
+- In Word, Ctrl+Shift+Semicolon: "axHelp" and the message field. "how do I make a table of contents", Enter; the reply is
+  spoken as it comes. Later, Ctrl+Shift+Semicolon again: the same conversation, the earlier answer still there under h and the
   reply keys.
-- A dialog NVDA reads badly: Ctrl+Shift+Period. The conversation comes up with "Screenshot of "Save changes?": C:\...\
+- A dialog NVDA reads badly: Ctrl+Shift+Apostrophe. The conversation comes up with "Screenshot of "Save changes?": C:\...\
   2026-11-10 14.02.11.png " in its field; type "which button is the default?", Enter.
 - "Move every PDF in my Downloads folder into a folder named Papers": the conversation hands it to its agent, Claude
   Code asks before it moves anything, and says what it did.
@@ -289,18 +289,24 @@ agreement (AX-11.4) asked the first time.
 
 ### HE-4 The hotkeys
 
-- HE-4.1 Ctrl+Shift+Slash, the question mark's key, for the conversation (changed in Options, Hotkey, AS-4.2) and
-  Ctrl+Shift+Period, the greater-than sign's key, for the screenshot (`screenshotHotkey` in `axHelp.json`), each kept in
-  the settings (HE-D5; the bundle's system-wide keys, AX-8.11). The conversation's hotkey
+- HE-4.1 Ctrl+Shift+Semicolon, the semicolon key beside L, for the conversation (changed in Options, Hotkey, AS-4.2)
+  and Ctrl+Shift+Apostrophe, the quote key right of it, for the screenshot (`screenshotHotkey` in `axHelp.json`), each
+  kept in the settings (HE-D5; the bundle's system-wide keys, AX-8.11; the maintainer's keys of 2026-12-20, Slash and
+  Period before). The conversation's hotkey
   while axHelp's own window is in front hides it. A taken conversation hotkey shows the window with the notice (AS-4.3);
   a taken screenshot hotkey is said in the window's text.
-- HE-4.2 A settings file that holds one of the former keys, Windows+Alt+H and Windows+Alt+S (HE-D5), is taken over
-  to the new key as it is read, each of the two on its own (`HelpSettings.Load` through
-  `HotkeySettings.TakenOver`), and written with the next save; a key the user chose is kept. A user who had chosen
-  Windows+Alt+H themselves cannot be told from one who never chose: they get the new key and choose again.
-- HE-4.3 Ctrl+Shift+Period, the greater-than sign's key, is the screenshot's, and Ctrl+Shift+Comma axClip's (the
-  maintainer's decision of 2026-11-24, AX-8.11); a file that holds Ctrl+Shift+Comma or Windows+Alt+S for the
-  screenshot, its former keys, is taken over to it (`HelpSettings.RetiredScreenshotHotkeys`). Ctrl+Period without Shift cannot be a hotkey: it is the Context menu in
+- HE-4.2 A settings file that holds one of the former keys is taken over to the new key as it is read, each of the
+  two on its own (`HelpSettings.Load` through `HotkeySettings.TakenOver`), before the window registers anything, and
+  written with the next save; a key the user chose is kept. The conversation's former keys: Windows+Alt+H (HE-D5) and
+  Ctrl+Shift+Slash (until 2026-12-20, axStart's run an automation since, docs/axStart/SPEC.md AS-4.4); the
+  screenshot's: Windows+Alt+S, Ctrl+Shift+Comma and Ctrl+Shift+Period (until 2026-12-20, axStart's add a task since).
+  So axHelp never asks for axStart's two keys, and axTemplate, which takes Semicolon and Apostrophe over the same way
+  at its own load (docs/axTemplate/SPEC.md TP-1.3), never for axHelp's, whichever starts first (`HelpTests`;
+  `KeyTests`, the files of before the keys of 2026-12-20). A user who had chosen a former key themselves cannot be told
+  from one who never chose: they get the new key and choose again.
+- HE-4.3 Ctrl+Shift+Apostrophe is the screenshot's, and Ctrl+Shift+Comma axClip's (the maintainer's decisions of
+  2026-11-24 and 2026-12-20, AX-8.11); a file that holds a former key for the screenshot is taken over to it
+  (`HelpSettings.RetiredScreenshotHotkeys`). Ctrl+Period without Shift cannot be a hotkey: it is the Context menu in
   every axKit window.
 
 ### HE-5 Settings
@@ -338,12 +344,15 @@ names them all (`HelpText.Shortcuts`).
   cannot override, so the fast chat stays fast; the subagent carries the strong model only where it is needed.
 - **HE-D4 Ongoing, cleared by the user** (the user's decision, 2026-11-10), so
   that old answers stay reachable with the heading and reply keys.
-- **HE-D5 The hotkeys are on Ctrl+Shift** (the user's decision of 2026-11-14, with axStart's Ctrl+Shift+Space): the
-  question mark's key says "help", and the greater-than sign's key beside it is the screenshot (HE-4.3). Windows+Alt+H and
+- **HE-D5 The hotkeys are on Ctrl+Shift** (the user's decision of 2026-11-14, with axStart's Ctrl+Shift+Space): at
+  first the question mark's key, saying "help", and the greater-than sign's key beside it for the screenshot (HE-4.3);
+  since 2026-12-20 Semicolon and Apostrophe, under the right hand's resting fingers, the maintainer: "i am tempted to
+  make ; axhelp and ' axhelp with screenshot. it is just easier erhonomics for the most frequently used operation. then
+  we can use , . / for other things" (Period and Slash are axStart's two keys of things to come). Windows+Alt+H and
   Windows+Alt+S are retired: the user expected other programs to take them or to act on them. Not Ctrl+Shift+H or
   Ctrl+Shift+I, which are keys of axKit's editors and of every browser; not Ctrl+Shift+Enter, Excel's and
-  several chat programs'. No window of axKit uses Ctrl+Shift+Comma or Period (AX-8.11; axMedia's AM-D8). The cost outside axKit:
-  Word and Outlook lose smaller and larger font on those keys while axHelp runs.
+  several chat programs'. No window of axKit uses Ctrl+Shift+Semicolon or Apostrophe (AX-8.11). The cost outside
+  axKit of Comma and Period, Word's and Outlook's smaller and larger font, is axClip's and axStart's now.
 - **HE-D6 The guides as files, told by a rule file** (`ai-help.md` AH-D7): the retrieval is Claude
   Code's own reading of a folder, and the instruction is a file of axKit's in `.claude\rules`, not a line in the
   user's CLAUDE.md (which is theirs and written once) and not a system prompt option on the command line (which

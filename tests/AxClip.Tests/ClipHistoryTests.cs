@@ -207,7 +207,7 @@ public sealed class ClipHistoryTests
         var path = Path.Combine(temp.Path, "axClip.json");
         File.WriteAllText(path, """{ "hotkey": "Ctrl+Shift+Semicolon" }""");
         Assert.Equal("Ctrl+Shift+Comma", ClipSettings.Load(path, out _).HotkeyText);
-        // Ctrl+Shift+Apostrophe, a former key, axTemplate's Search with the selected text now.
+        // Ctrl+Shift+Apostrophe, a former key, axHelp's screenshot now.
         File.WriteAllText(path, """{ "hotkey": "Ctrl+Shift+Apostrophe" }""");
         Assert.Equal("Ctrl+Shift+Comma", ClipSettings.Load(path, out _).HotkeyText);
         File.WriteAllText(path, """{ "hotkey": "Windows+Alt+V", "sayFirstMatch": false }""");

@@ -892,9 +892,11 @@ every window" or under a heading that names the windows without it; under an app
 - Start as administrator. Menu: Context. Key: Ctrl+Shift+Enter. Mark: act.
 - Keyboard shortcuts in Windows. Menu: Help, Windows resources. Key: none. Mark: act.
 - Nothing to move to here yet. Menu: Navigation. Key: none. Mark: read.
-- Hotkey. Menu: Options. Key: none. Mark: open. Never run through axKit Tools.
 - Say the first match while typing. Menu: Options, General. Key: none. Mark: change. Never run through axKit Tools.
 - Start with Windows. Menu: Options, General. Key: none. Mark: act. Never run through axKit Tools.
+- Add a task. Menu: Options, Hotkeys. Key: none. Mark: open. Never run through axKit Tools.
+- Run an automation. Menu: Options, Hotkeys. Key: none. Mark: open. Never run through axKit Tools.
+- Search programs. Menu: Options, Hotkeys. Key: none. Mark: open. Never run through axKit Tools.
 - Hide. Menu: Session. Key: Escape. Mark: change.
 - Quit axStart. Menu: Session. Key: none. Mark: act.
 - Refresh programs. Menu: Session. Key: F5. Mark: read.
@@ -1047,13 +1049,11 @@ every window" or under a heading that names the windows without it; under an app
 - The marks of a template. Menu: Help, axTemplate resources. Key: none. Mark: act.
 - Nothing to move to here yet. Menu: Navigation. Key: none. Mark: read.
 - Filter. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
-- Hotkey. Menu: Options. Key: none. Mark: open. Never run through axKit Tools.
 - Say the first match while typing. Menu: Options, General. Key: none. Mark: change. Never run through axKit Tools.
 - Start with Windows. Menu: Options, General. Key: none. Mark: act. Never run through axKit Tools.
 - New template from the selected text or word. Menu: Options, Hotkeys. Key: none. Mark: open. Never run through axKit Tools.
 - Replace at once. Menu: Options, Hotkeys. Key: none. Mark: open. Never run through axKit Tools.
 - Search. Menu: Options, Hotkeys. Key: none. Mark: open. Never run through axKit Tools.
-- Search with the selected text or word. Menu: Options, Hotkeys. Key: none. Mark: open. Never run through axKit Tools.
 - Name. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
 - The list's own order. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
 - 0.3 seconds. Menu: Options, Wait before the clipboard comes back. Key: none. Mark: change. Never run through axKit Tools.

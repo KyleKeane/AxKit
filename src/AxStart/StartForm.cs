@@ -1,4 +1,5 @@
 using AxKit.Core;
+using AxKit.Core.Events;
 using AxKit.Forms;
 using AxStart.Core;
 
@@ -23,10 +24,11 @@ public sealed class StartForm : HotkeyForm
     private IReadOnlyList<ProgramEntry> _matches = [];
     private bool _reading;
 
-    public StartForm(bool hidden, StartSettings settings, string? settingsError)
+    public StartForm(bool hidden, StartSettings settings, string? settingsError, string? request = null)
         : base(AxStartApp.Name, settings, StartSettings.DefaultPath, settingsError, hidden)
     {
         _settings = settings;
+        _firstRequest = request;
 
         // ---- menus and keys (AS-3.3, AS-5.2, AS-5.3): one command list (docs/axKit/app-kit.md AK-2), each key from the
         // table; the match keys first, as the switch had them ----
@@ -43,7 +45,9 @@ public sealed class StartForm : HotkeyForm
         Add(context, new Command("&Information", AxStartKeys.Information, SayInformation) { Mark = CommandMark.Read });
 
         var options = new ToolStripMenuItem();
-        options.DropDownItems.Add(HotkeyItem());
+        // AS-4.2, AS-4.4: the search field's key and the two keys that say what they will soon do, each the user's to
+        // change or turn off.
+        options.DropDownItems.Add(HotkeysMenu("&Search programs"));
         options.DropDownItems.Add(CreateTextMenu());
         options.DropDownItems.Add(CreateGeneralMenu(StartWithWindowsItem(), SayFirstMatchItem()));
         options.DropDownItems.Add(CreateDeveloperMenu());
@@ -102,8 +106,63 @@ public sealed class StartForm : HotkeyForm
     [
         $"Programs: {_programs.Count}",
         $"Hotkey: {_settings.Key}, {(HotkeyRegistered ? "registered" : "not registered")}",
+        $"Add a task: {(object?)_settings.AddTaskKey ?? "no key"}, {(ExtraHotkeyRegistered(0) ? "registered" : "not registered")}",
+        $"Run an automation: {(object?)_settings.AutomationKey ?? "no key"}, {(ExtraHotkeyRegistered(1) ? "registered" : "not registered")}",
     ];
 
+    /// <summary>
+    /// AS-4.4: the two keys beside the search field's, in this order (the diagnostics read them by it), each from any
+    /// program: Add a task, Ctrl+Shift+Period, and Run an automation, Ctrl+Shift+Slash. Neither's work is built yet, so
+    /// each raises its kind, whose sound is a recorded voice that says what the key will soon do, and does nothing else:
+    /// no window shows, nothing takes the focus, nothing starts, and a shown axStart keeps its field and its list.
+    /// </summary>
+    protected override IReadOnlyList<ExtraHotkey> ExtraHotkeys =>
+    [
+        new("&Add a task", _settings.AddTaskKey, SayAddTaskSoon,
+            text => ChangeSettings<StartSettings>(settings => settings.AddTaskHotkeyText = text)),
+        new("Run an a&utomation", _settings.AutomationKey, SayAutomationSoon,
+            text => ChangeSettings<StartSettings>(settings => settings.AutomationHotkeyText = text)),
+    ];
+
+    /// <summary>Ctrl+Shift+Period (AS-4.4): the voice that says it will soon add a task, and nothing more.</summary>
+    private static void SayAddTaskSoon()
+    {
+        Log.Info("Add a task's key: not built yet, said by its sound");
+        EventDoor.Raise(EventKind.AddTaskSoon);
+    }
+
+    /// <summary>Ctrl+Shift+Slash (AS-4.4): the voice that says it will soon run an automation, and nothing more.</summary>
+    private static void SayAutomationSoon()
+    {
+        Log.Info("Run an automation's key: not built yet, said by its sound");
+        EventDoor.Raise(EventKind.AutomationSoon);
+    }
+
+    /// <summary>
+    /// A second start's "show" (AS-1.2): in a test run alone, with <see cref="AxStartApp.AddTaskRequest"/> or
+    /// <see cref="AxStartApp.AutomationRequest"/>, what that key does, the window scripts' door to the two keys
+    /// (Windows' hotkeys cannot be pressed on the hidden desktop); otherwise the window's own showing.
+    /// </summary>
+    protected override Action? TakeHandOver(HandOver message) =>
+        AxStartApp.Requests && message.Verb == AppMessage.Show && message.Paths.Count == 1 && message.Paths[0] is AxStartApp.AddTaskRequest or AxStartApp.AutomationRequest
+            ? () => PressedByRequest(message.Paths[0])
+            : base.TakeHandOver(message);
+
+    /// <summary>A start's request of a test run (<see cref="AxStartApp.Requests"/>): the key it names, as if pressed.</summary>
+    private static void PressedByRequest(string request)
+    {
+        if (request == AxStartApp.AddTaskRequest)
+        {
+            SayAddTaskSoon();
+        }
+        else
+        {
+            SayAutomationSoon();
+        }
+    }
+
+    /// <summary>A request of the start that made this window, carried out once the window is made; null for none.</summary>
+    private readonly string? _firstRequest;
 
     /// <summary>The field emptied (unless a start failed) and the window centred on the screen of the program that had the focus (AS-3.4).</summary>
     protected override void PrepareShowing(Rectangle area, bool keepText)
@@ -131,11 +190,14 @@ public sealed class StartForm : HotkeyForm
         Do(() => RefreshAsync(announce: false));
     }
 
-
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
         Do(() => RefreshAsync(announce: false));
+        if (_firstRequest is { } request)
+        {
+            BeginInvoke(() => PressedByRequest(request));
+        }
     }
 
     // ---- the matches (AS-2.2, AS-3.2, AS-3.3) ----

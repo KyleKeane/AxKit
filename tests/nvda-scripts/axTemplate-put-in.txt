@@ -4,9 +4,10 @@
 # (TP-2.3), what was on the clipboard stands for {clipboard} and is on it again afterwards (TP-4.3); Ctrl+Enter takes
 # that window's selection first (TP-4.2). Only a desktop with a real front window shows that, so it is run only with
 # --nvda, at the user's word, with the user away from the keyboard. The other window is axDown on a file of the
-# run's own; the launcher's four hotkeys are ones nobody uses. The three keys that start from the text in hand
-# (TP-4.9 to TP-4.11) are pressed in axDown, which shows its text to UI Automation, so the word is taken there.
-file home\AxKit\axTemplate.json {"hotkey": "Ctrl+Alt+Shift+F7", "searchWithTextHotkey": "Ctrl+Alt+Shift+F2", "replaceAtOnceHotkey": "Ctrl+Alt+Shift+F3", "newTemplateHotkey": "Ctrl+Alt+Shift+F5", "sayFirstMatch": false}
+# run's own; the launcher's three hotkeys are ones nobody uses. The three keys that start from the text in hand
+# (TP-4.9 to TP-4.11) are pressed in axDown, which shows its text to UI Automation, so the selection or the word is
+# taken there.
+file home\AxKit\axTemplate.json {"hotkey": "Ctrl+Alt+Shift+F7", "replaceAtOnceHotkey": "Ctrl+Alt+Shift+F3", "newTemplateHotkey": "Ctrl+Alt+Shift+F5", "sayFirstMatch": false}
 file home\Documents\axKit\Templates\Thanks.json {"schema": "list.json", "Title": "Thanks", "Text": "Dear {caret}, thank you for {clipboard}"}
 file home\Documents\axKit\Templates\Link.json {"schema": "list.json", "Title": "Link", "Text": "[{selection}]({caret})"}
 file notes.md A line.
@@ -58,14 +59,15 @@ use 1
 type address
 expect text [word](address)
 
-# Goal: Search with the word at the caret
-# TP-4.9: the second key reads the word the caret is after through UI Automation, no key sent, and the launcher
-# comes up with it in its field; Enter selects it in its place, checks it, and puts the template in there. The
-# clipboard holds the line copied at the start again.
+# Goal: Search for templates with the selected text
+# TP-4.9, TP-D11: the launcher's own key reads the selection through UI Automation, no key sent, and the launcher
+# comes up with it in its field, selected; Enter selects it in its place again, checks it, and puts the template in
+# there. The clipboard holds the line copied at the start again.
 keys end
 keys enter
 type thanks
-keys ctrl+alt+shift+f2
+keys ctrl+shift+left
+keys ctrl+alt+shift+f7
 expect spoken thanks
 keys down
 expect spoken Thanks, 1 of 1
@@ -76,7 +78,7 @@ type colleague
 expect text Dear colleague, thank you for A line.
 
 # Goal: Replace a word at once
-# TP-4.10: the third key puts in the one template the word names, with no window; the word is its {selection}.
+# TP-4.10: Replace at once puts in the one template the word names, with no window; the word is its {selection}.
 keys end
 keys enter
 type link
@@ -98,7 +100,7 @@ type !
 expect text zzz!
 
 # Goal: Make a new template of the selected text
-# TP-4.11: the fourth key opens the browser's form of a new template with the selection as its Text, the focus on
+# TP-4.11: New template opens the browser's form of a new template with the selection as its Text, the focus on
 # the name; Enter adds it and gives the front back to axDown, where the next key finds it by its name.
 keys end
 keys enter

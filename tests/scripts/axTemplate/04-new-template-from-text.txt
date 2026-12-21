@@ -6,7 +6,7 @@
 # script reaches through the launcher alone: a start's --new makes the same window with the words as its Text, a test
 # run's door alone (TP-1.2), with no program to go back to, so that its end closes it. The taking and the front's
 # return are the NVDA plan's.
-file home\AxKit\axTemplate.json {"hotkey": "Ctrl+Alt+Shift+F7", "searchWithTextHotkey": "Ctrl+Alt+Shift+F2", "replaceAtOnceHotkey": "Ctrl+Alt+Shift+F3", "newTemplateHotkey": "Ctrl+Alt+Shift+F5", "sayFirstMatch": false}
+file home\AxKit\axTemplate.json {"hotkey": "Ctrl+Alt+Shift+F7", "replaceAtOnceHotkey": "Ctrl+Alt+Shift+F3", "newTemplateHotkey": "Ctrl+Alt+Shift+F5", "sayFirstMatch": false}
 file home\Documents\axKit\Templates\Thanks.json {"schema": "list.json", "Title": "Thanks", "Text": "Thank you very much"}
 
 # Goal: Make a template from the text and go back
@@ -43,10 +43,11 @@ expect said New template, form
 keys escape
 expect closed
 
-# Check: With no text taken it says so once, with the form
+# Check: With no text taken the form comes up as with one, nothing said of it
+# TP-4.11 (the maintainer's keys of 2026-12-20): the words of no text taken are gone everywhere.
 start template --new ""
 expect focus "name":"Type the title","role":"Text","value":""
-expect said No text taken: select it first
 expect said New template, form
+refuse said No text taken
 keys escape
 expect closed

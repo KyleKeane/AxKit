@@ -35,7 +35,8 @@ public abstract class HotkeySettings : WindowSettings
 
     /// <summary>
     /// The defaults of earlier versions that no longer are (axHelp's Windows+Alt+H, bundle AX-8.11; axClip's
-    /// Ctrl+Shift+Semicolon and axTemplate's Ctrl+Shift+Apostrophe, swapped), none by default: a file that still
+    /// Ctrl+Shift+Semicolon and axTemplate's Ctrl+Shift+Apostrophe, swapped; axHelp's Ctrl+Shift+Slash and axTemplate's
+    /// Ctrl+Shift+Semicolon, moved on 2026-12-20), none by default: a file that still
     /// holds one is taken over to <see cref="DefaultHotkey"/> on loading. So a retired default is never a key of the
     /// user's choice for that app: each is another app's default now, or retired.
     /// </summary>
@@ -48,6 +49,17 @@ public abstract class HotkeySettings : WindowSettings
     /// </summary>
     public static string? TakenOver(string? text, Hotkey? retired, Hotkey now) =>
         retired is not null && Hotkey.Parse(text) == retired ? now.ToString() : text;
+
+    /// <summary>
+    /// A key beside the app's own as its text reads (axTemplate's two, docs/axTemplate/SPEC.md TP-7.2; axStart's two,
+    /// docs/axStart/SPEC.md AS-5.1): none for an empty text, a key the user gave to nothing, which stays so; the key the
+    /// text names when it can be a hotkey; otherwise <paramref name="fallback"/>, its default, as the app's own hotkey
+    /// falls back to its own. Moved here from axTemplate's settings on its second use, axStart's.
+    /// </summary>
+    public static Hotkey? KeyOf(string? text, Hotkey fallback) =>
+        string.IsNullOrWhiteSpace(text) ? null
+        : Hotkey.Parse(text) is { } key && key.Refusal() is null ? key
+        : fallback;
 
     /// <summary>The hotkey of the settings, or the default when the text is not a usable one.</summary>
     public Hotkey Key => Hotkey.Parse(HotkeyText) is { } key && key.Refusal() is null ? key : DefaultHotkey;

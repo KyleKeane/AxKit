@@ -3,16 +3,39 @@ using System.Globalization;
 namespace AxTemplate.Core;
 
 /// <summary>
-/// The text in hand (SPEC.md TP-4.9): what the launcher's keys beside its own take from the program in front, the
-/// selection there, or with nothing selected the word the caret is in or directly after. <see cref="Text"/> is the
-/// text without the blanks at its ends, which are no part of it; they are kept apart (<see cref="Lead"/>,
-/// <see cref="Trail"/>) and stand around what is put in its place, so that a selection that took a space with the
-/// word (a double click in Word) keeps that space. Pure; tested in <c>TextInHandTests</c>.
+/// The text in hand (SPEC.md TP-4.9): what the launcher's three keys take from the program in front, the selection
+/// there, or with nothing selected, for Replace at once and New template alone, the word the caret is in or directly
+/// after (<see cref="Taking"/>). <see cref="Text"/> is the text without the blanks at its ends, which are no part of it;
+/// they are kept apart (<see cref="Lead"/>, <see cref="Trail"/>) and stand around what is put in its place, so that a
+/// selection that took a space with the word (a double click in Word) keeps that space. Pure; tested in
+/// <c>TextInHandTests</c>.
 /// </summary>
 public sealed record TextInHand(string Text, string Lead, string Trail)
 {
-    /// <summary>What Search with the text and New template from the text say when nothing was taken (TP-4.9; a first draft for the maintainer's ear).</summary>
-    public const string NothingTaken = "No text taken: select it first";
+    /// <summary>
+    /// What a key reads where nothing is selected (TP-4.9, the maintainer's decision of 2026-12-20, "Merge, selection
+    /// only"): the search, the key that shows the launcher, takes the selection alone, since one that took the word would
+    /// nearly always open filtered by the last word typed and put the template in in its place; Replace at once and New
+    /// template take the word at the caret.
+    /// </summary>
+    public enum Taking
+    {
+        /// <summary>The selection, or with none the word at the caret: Replace at once and New template.</summary>
+        SelectionOrWord,
+
+        /// <summary>The selection alone, never the word: the search.</summary>
+        SelectionAlone,
+    }
+
+    /// <summary>Whether the word at the caret is looked for: only by a key that takes it (<see cref="Taking.SelectionOrWord"/>), and only where nothing is selected.</summary>
+    public static bool LooksForWord(Taking taking, string selected) => taking == Taking.SelectionOrWord && selected.Length == 0;
+
+    /// <summary>
+    /// The log's line of a take (TP-7.3, the read before the launcher shows measured): whether a text was taken and how
+    /// many milliseconds the reading took, from the note of the clipboard to the answer of UI Automation; never the text.
+    /// </summary>
+    public static string TakeLine(bool taken, long milliseconds) =>
+        $"{(taken ? "A text in hand taken through UI Automation" : "No text taken")} in {milliseconds} ms";
 
     /// <summary>How far the word at the caret is looked for on each side, in characters: a longer run of letters is no word a template is named by.</summary>
     public const int WordReach = 64;
@@ -38,6 +61,12 @@ public sealed record TextInHand(string Text, string Lead, string Trail)
 
     /// <summary>What the launcher's search field is given (TP-4.9): the text of one line; empty for several lines.</summary>
     public string FieldText => HasLines ? string.Empty : Text;
+
+    /// <summary>
+    /// What is said as the launcher comes up with this text (TP-4.9): for several lines, which the field does not hold,
+    /// how many were taken and where the template goes; null for one line, which the field holds, selected.
+    /// </summary>
+    public string? SaidAsShown => HasLines ? $"{PasteTarget.LinesOf(Text)} lines taken: the template you choose goes in in their place" : null;
 
     /// <summary>A template's text as it is put in in the text's place: the blanks that stood around the text in hand around it, so that the replacement keeps them.</summary>
     public string Around(string template) => Lead + template + Trail;

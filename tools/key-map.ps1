@@ -45,7 +45,7 @@ $problems = New-Object System.Collections.Generic.List[string]
 $keyNames = @{
     'return' = 'enter'; 'oemplus' = 'plus'; 'add' = 'plus'; 'oemminus' = 'minus'; 'subtract' = 'minus'
     'oemperiod' = 'period'; 'oemcomma' = 'comma'; 'oemquestion' = 'slash'; 'oemsemicolon' = 'semicolon'; 'oemquotes' = 'apostrophe'; 'back' = 'backspace'
-    'oemopenbrackets' = 'leftbracket'; 'oemclosebrackets' = 'rightbracket'
+    'oemopenbrackets' = 'leftbracket'; 'oemclosebrackets' = 'rightbracket'; 'oempipe' = 'backslash'
 }
 
 # "Keys.Control | Keys.Shift | Keys.P" as "ctrl+shift+p".

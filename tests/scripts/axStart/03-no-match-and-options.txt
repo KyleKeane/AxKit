@@ -47,7 +47,7 @@ expect said ! Calculator, 1 of
 
 # Check: The hotkey notice names the key in use and refuses Shift with a letter
 # 4.2 The Hotkey notice names the key in use; Shift with a letter is refused like a letter alone.
-menu Hotkey
+menu Search programs
 expect state "notice":"Hotkey"
 expect state Now: Ctrl+Alt+Shift+F8.
 expect focus "name":"Press the new key","role":"Text","value":"Ctrl+Alt+Shift+F8"

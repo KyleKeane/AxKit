@@ -847,6 +847,10 @@ Steps and keys: `docs/axKit/workflows/axStart.md` (in Claude's working folder: `
     - Bring up axStart for the first time after it started with Windows
     - Hide axStart and bring it up again
     - Quit axStart
+6. **Hear what axStart's keys of adding a task and running an automation will soon do**
+    - Hear that the key of adding a task will soon add one
+    - Hear that the key of running an automation will soon run one
+    - Quit axStart
 
 ## axTask
 
@@ -1014,7 +1018,7 @@ Steps and keys: `docs/axKit/workflows/axTemplate.md` (in Claude's working folder
     - Find a template by a word of its name or its text
     - Read a template before using it
     - Copy a template without putting it in
-    - Search with the selected text or word
+    - Search for templates with the selected text
     - Hear that no template matches the word to replace
     - Open the browser from the launcher
     - Quit the launcher
@@ -1194,7 +1198,7 @@ Steps and keys: `docs/axKit/workflows/nvda-only.md` (in Claude's working folder:
 21. **Put a template into another window from axTemplate's launcher, with NVDA**
     - Put a template in where the caret was
     - Put a template in around what is selected
-    - Search with the word at the caret
+    - Search for templates with the selected text
     - Replace a word at once
     - Make a new template of the selected text
 22. **Hear the caution of a command another program put into the command field**

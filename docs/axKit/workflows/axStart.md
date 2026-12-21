@@ -77,7 +77,7 @@ Starts with: Open axStart.
 
 ### Change the hotkey
 
-1. Choose Hotkey in the Options menu.
+1. Choose Search programs in the Options menu, Hotkeys.
 2. Press A.
     You hear: Use Ctrl, Alt or the Windows key with it.
 3. Press Ctrl+Alt+Shift+F9.
@@ -137,3 +137,21 @@ Starts with: Open axStart again, hidden.
 ### Quit axStart
 
 1. Choose the menu item Quit axStart.
+
+## Hear what axStart's keys of adding a task and running an automation will soon do
+
+Starts with: Open axStart.
+
+### Hear that the key of adding a task will soon add one
+
+1. Open axStart again with --task-key.
+    You hear the sound AddTaskSoon.
+
+### Hear that the key of running an automation will soon run one
+
+1. Open axStart again with --automation-key.
+    You hear the sound AutomationSoon.
+
+### Quit axStart
+
+1. Choose Quit axStart in the Session menu.

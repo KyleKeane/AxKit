@@ -74,15 +74,17 @@ public static class FocusedText
     }
 
     /// <summary>
-    /// The text in hand of the launcher's keys beside its own (TP-4.9), read through UI Automation alone, no key sent
-    /// and nothing selected: the selected text; with an empty selection the word the caret is in or directly after
+    /// The text in hand of the launcher's three keys (TP-4.9), read through UI Automation alone, no key sent and nothing
+    /// selected: the selected text; with an empty selection, for a key that takes it
+    /// (<see cref="TextInHand.LooksForWord"/>), the word the caret is in or directly after
     /// (<see cref="TextInHand.WordAt"/> on the text read back and forward from the caret), its range kept as the
-    /// <see cref="Place"/>. Empty text when the caret touches no word, or the word read back is not the one the
-    /// characters counted reach (a program whose characters are not the text's). Null when the field gives no text,
-    /// when it says it is a password (IsPassword, asked before any text is read), and on any failure: the caller then
-    /// takes nothing, and the log says no more than that.
+    /// <see cref="Place"/>. Empty text when nothing is selected and the key takes the selection alone (the search), when
+    /// the caret touches no word, or the word read back is not the one the characters counted reach (a program whose
+    /// characters are not the text's). Null when the field gives no text, when it says it is a password (IsPassword,
+    /// asked before any text is read), and on any failure: the caller then takes nothing, and the log says no more than
+    /// that.
     /// </summary>
-    public static (string Text, Place Where)? InHand()
+    public static (string Text, Place Where)? InHand(TextInHand.Taking taking)
     {
         try
         {
@@ -100,8 +102,9 @@ public static class FocusedText
 
             var caret = selection.GetElement(0);
             var selected = caret.GetText(-1) ?? string.Empty;
-            if (selected.Length > 0)
+            if (!TextInHand.LooksForWord(taking, selected))
             {
+                // A selection, or none where the key takes the selection alone: no word is read.
                 return (selected, new Place(caret.Clone()));
             }
 

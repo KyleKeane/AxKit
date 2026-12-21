@@ -16,17 +16,23 @@ public sealed class HelpSettings : HotkeySettings
     /// <summary>How many screenshots the working folder keeps (HE-3.2); the oldest beyond them is deleted as a new one is taken.</summary>
     public const int ScreenshotsKept = AxKit.Core.KeptFiles.PicturesKept;
 
-    /// <summary>Ctrl+Shift+Slash, the question mark's key (HE-4.1, bundle AX-8.11): the conversation.</summary>
-    protected override Hotkey DefaultHotkey => new(Hotkey.Control | Hotkey.Shift, 0xBF);
+    /// <summary>Ctrl+Shift+Semicolon (HE-4.1, bundle AX-8.11; the maintainer's move of 2026-12-20, "easier erhonomics for the most frequently used operation"): the conversation.</summary>
+    protected override Hotkey DefaultHotkey => new(Hotkey.Control | Hotkey.Shift, 0xBA);
 
-    /// <summary>Windows+Alt+H, the conversation's former default (HE-D5): a file that holds it is taken over to the new one.</summary>
-    protected override IReadOnlyList<Hotkey> RetiredDefaults => [new(Hotkey.Windows | Hotkey.Alt, 'H')];
+    /// <summary>
+    /// The conversation's former defaults (HE-D5), taken over to the new one where a file holds one: Windows+Alt+H, and
+    /// Ctrl+Shift+Slash, the question mark's key, until 2026-12-20, axStart's run an automation since.
+    /// </summary>
+    protected override IReadOnlyList<Hotkey> RetiredDefaults => [new(Hotkey.Windows | Hotkey.Alt, 'H'), new(Hotkey.Control | Hotkey.Shift, 0xBF)];
 
-    /// <summary>Ctrl+Shift+Period, the greater-than sign's key (HE-4.1, bundle AX-8.11; the maintainer's move of 2026-11-24, which gave Ctrl+Shift+Comma to axClip): the screenshot into the conversation.</summary>
-    public static Hotkey DefaultScreenshotHotkey => new(Hotkey.Control | Hotkey.Shift, 0xBE);
+    /// <summary>Ctrl+Shift+Apostrophe, right of Semicolon (HE-4.1, bundle AX-8.11; the maintainer's move of 2026-12-20): the screenshot into the conversation.</summary>
+    public static Hotkey DefaultScreenshotHotkey => new(Hotkey.Control | Hotkey.Shift, 0xDE);
 
-    /// <summary>Windows+Alt+S and Ctrl+Shift+Comma, the screenshot's former defaults (HE-D5), taken over as the conversation's is.</summary>
-    public static IReadOnlyList<Hotkey> RetiredScreenshotHotkeys => [new(Hotkey.Windows | Hotkey.Alt, 'S'), new(Hotkey.Control | Hotkey.Shift, 0xBC)];
+    /// <summary>
+    /// The screenshot's former defaults (HE-D5), taken over as the conversation's are: Windows+Alt+S, Ctrl+Shift+Comma
+    /// (axClip's since 2026-11-24), and Ctrl+Shift+Period until 2026-12-20, axStart's add a task since.
+    /// </summary>
+    public static IReadOnlyList<Hotkey> RetiredScreenshotHotkeys => [new(Hotkey.Windows | Hotkey.Alt, 'S'), new(Hotkey.Control | Hotkey.Shift, 0xBC), new(Hotkey.Control | Hotkey.Shift, 0xBE)];
 
     /// <summary>The screenshot's hotkey as text, the file's <c>screenshotHotkey</c>; <see cref="ScreenshotKey"/> reads it.</summary>
     [JsonPropertyName("screenshotHotkey")]

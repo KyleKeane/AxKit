@@ -100,7 +100,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 - **axStart**: `AxKit.exe start [--hidden]`, Start entry `axKit axStart`, command
   `axStart`, no File Explorer entry. A program launcher: a background process from sign-in (the Run key) with a
   global hotkey, Ctrl+Shift+Space unless the user chose another, that shows one search field over the Start menu's
-  programs, Down and Up through the matches with the caret kept in the field. Specification `docs/axStart/SPEC.md`,
+  programs, Down and Up through the matches with the caret kept in the field; and two hotkeys of things to come,
+  Ctrl+Shift+Period (add a task) and Ctrl+Shift+Slash (run an automation), each a recorded voice that says what it
+  will soon do (AS-4.4). Specification `docs/axStart/SPEC.md`,
   guide `docs/axStart/user-guide.md`, test plan `docs/axStart/nvda-test-plan.md`.
 - **axProcess**: `AxKit.exe process`, Start entry `axKit axProcess`, command `axProcess`,
   no File Explorer entry. What runs on the computer as one list with three views (processes, services, startup
@@ -127,10 +129,10 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   Enter pastes into the program that was in front. Specification `docs/axClip/SPEC.md`, guide
   `docs/axClip/user-guide.md`, test plan `docs/axClip/nvda-test-plan.md`.
 - **axMCP** (an access layer, AX-11, for MCP servers): `AxKit.exe mcpclient [<folder>]`, Start entry `axKit axMCP`, command `axMCP`: the MCP servers Claude Code knows on this computer and the user's own, in the item apps' window (`item-apps.md`); a server started by hand as a child process on its standard input and output shows its tools, resources and prompts, a tool's arguments are the detail pane's fields, Ctrl+Enter calls it and the result is a notice text; remote servers are listed and not started (its MP-D2). Specification `docs/axMCP/SPEC.md`, guide `docs/axMCP/user-guide.md`, test plan `docs/axMCP/nvda-test-plan.md`.
-- **axHelp** (an access layer, AX-11, for Claude Code): `AxKit.exe help [--hidden | <picture>]` (`describe`, the former verb, the same), Start entry `axKit axHelp`, command `axHelp`: a background process whose hotkey, Ctrl+Shift+Slash (the question mark's key, AX-8.11), brings up the conversation, an axChatCloud window on Claude's working folder titled axHelp, on a model of axHelp's own, and whose second hotkey, Ctrl+Shift+Period, puts a picture of the window in front into it (`docs/axHelp/SPEC.md`).
+- **axHelp** (an access layer, AX-11, for Claude Code): `AxKit.exe help [--hidden | <picture>]` (`describe`, the former verb, the same), Start entry `axKit axHelp`, command `axHelp`: a background process whose hotkey, Ctrl+Shift+Semicolon (AX-8.11), brings up the conversation, an axChatCloud window on Claude's working folder titled axHelp, on a model of axHelp's own, and whose second hotkey, Ctrl+Shift+Apostrophe, puts a picture of the window in front into it (`docs/axHelp/SPEC.md`).
 
 - **axAutomate**: `AxKit.exe automate [<folder>]`, Start entry `axKit axAutomate`, command `axAutomate`: the workflows that drive axKit's windows, the automated checks of every app first, read step by step in the item apps' window (`docs/axAutomate/SPEC.md`).
-- **axTemplate**: `AxKit.exe template [--launcher | --hidden]`, Start entry `axKit axTemplate`, command `axTemplate`: the user's templates, each an item of the item format in one folder, with a browser on the item apps' window and a launcher behind a hotkey (Ctrl+Shift+Semicolon unless the user chose another), a background process as axClip's, that puts a template into the program in front, with three more hotkeys that start from the selected text or word (Ctrl+Shift+Apostrophe, Left bracket and Right bracket: search with it, replace it at once, a new template of it) (`docs/axTemplate/SPEC.md`). The one app with two windows, each of a bundle type (TP-D8).
+- **axTemplate**: `AxKit.exe template [--launcher | --hidden]`, Start entry `axKit axTemplate`, command `axTemplate`: the user's templates, each an item of the item format in one folder, with a browser on the item apps' window and a launcher behind a hotkey (Ctrl+Shift+Right bracket unless the user chose another), a background process as axClip's, that takes the selection of the program in front with it and puts a template into that program, with two more hotkeys that start from the selected text or word (Ctrl+Shift+Left bracket and Backslash: replace it at once, a new template of it) (`docs/axTemplate/SPEC.md`). The one app with two windows, each of a bundle type (TP-D8).
 - **axChatLocal** (an access layer, AX-11, for language model servers): `AxKit.exe chatlocal`, Start entry `axKit axChatLocal`, command `axChatLocal`: a conversation with a language model over a chat API, llama.cpp's server on this computer first or any OpenAI-compatible server, in the bundle's conversation window; the reply arrives as it is written and is spoken a sentence at a time, stopped with Ctrl+I, and every reply is labelled as the model's (AX-11.12). The third and the fourth of the places where axKit's own code makes network requests: to the address the user gave and nowhere else, and the download of one pinned model file from Hugging Face when the user presses Download the model and says yes (AX-11.11). Specification `docs/axChatLocal/SPEC.md`, guide `docs/axChatLocal/user-guide.md`, test plan `docs/axChatLocal/nvda-test-plan.md`.
 ## 4. Functional requirements
 
@@ -1229,32 +1231,39 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 
   | Key | What it does | Where it is set |
   | --- | --- | --- |
-  | Ctrl+Shift+Space | axStart's search field (AS-4.1) | `AxKit.Core/Hotkey.Default`; Options, Hotkey in axStart |
-  | Ctrl+Shift+Slash, the question mark's key | axHelp's conversation with Claude (HE-4.1) | `AxHelp.Core/HelpSettings.DefaultHotkey`; Options, Hotkey in axHelp |
-  | Ctrl+Shift+Period, the greater-than sign's key | a screenshot of the window in front into axHelp's conversation (HE-4.1, HE-4.3) | `HelpSettings.DefaultScreenshotHotkey`; `screenshotHotkey` in `axHelp.json` |
+  | Ctrl+Shift+Space | axStart's search field (AS-4.1) | `AxKit.Core/Hotkey.Default`; Options, Hotkeys, Search programs in axStart |
+  | Ctrl+Shift+Period, the greater-than sign's key | axStart's add a task, not built yet: a recorded voice says "This will soon add a task" (AS-4.4) | `AxStart.Core/StartSettings.DefaultAddTaskHotkey`; Options, Hotkeys, Add a task in axStart |
+  | Ctrl+Shift+Slash, the question mark's key | axStart's run an automation, not built yet: a recorded voice says "This will soon run an automation" (AS-4.4) | `StartSettings.DefaultAutomationHotkey`; Options, Hotkeys, Run an automation in axStart |
+  | Ctrl+Shift+Semicolon | axHelp's conversation with Claude (HE-4.1) | `AxHelp.Core/HelpSettings.DefaultHotkey`; Options, Hotkey in axHelp |
+  | Ctrl+Shift+Apostrophe, the quote key | a screenshot of the window in front into axHelp's conversation (HE-4.1, HE-4.3) | `HelpSettings.DefaultScreenshotHotkey`; `screenshotHotkey` in `axHelp.json` |
   | Ctrl+Shift+Comma, the less-than sign's key | axClip's search field over the clipboard history (CP-1.3) | `AxClip.Core/ClipSettings.DefaultHotkey`; Options, Hotkey in axClip |
-  | Ctrl+Shift+Semicolon | axTemplate's search field over the templates (TP-1.3) | `AxTemplate.Core/TemplateSettings.DefaultHotkey`; Options, Hotkeys, Search in axTemplate's launcher |
-  | Ctrl+Shift+Apostrophe, the quote key | axTemplate's search with the selected text or word (TP-4.9) | `TemplateSettings.DefaultSearchWithTextHotkey`; Options, Hotkeys in axTemplate's launcher |
+  | Ctrl+Shift+Right bracket | axTemplate's search field over the templates, with the selection of the program in front taken with it (TP-1.3, TP-4.9) | `AxTemplate.Core/TemplateSettings.DefaultHotkey`; Options, Hotkeys, Search in axTemplate's launcher |
   | Ctrl+Shift+Left bracket | axTemplate's replace at once, the text by the template it names (TP-4.10) | `TemplateSettings.DefaultReplaceHotkey`; Options, Hotkeys in axTemplate's launcher |
-  | Ctrl+Shift+Right bracket | axTemplate's new template from the selected text or word (TP-4.11) | `TemplateSettings.DefaultNewTemplateHotkey`; Options, Hotkeys in axTemplate's launcher |
+  | Ctrl+Shift+Backslash, right of Right bracket | axTemplate's new template from the selected text or word (TP-4.11) | `TemplateSettings.DefaultNewTemplateHotkey`; Options, Hotkeys in axTemplate's launcher |
 
   The Windows+Alt keys, axHelp's Windows+Alt+H and Windows+Alt+S and axClip's Windows+Alt+V, are retired: the user
   expected other programs to take them or to act on them. A settings file that still holds one of them is taken over to the new key as it is
   read (`AxKit.Core/HotkeySettings.TakenOver`, tested; an app names its `RetiredDefaults`), and a key the user chose
-  stays. No table, the bundle's or a window's, holds one of the eight keys: the key would
+  stays. No table, the bundle's or a window's, holds one of the nine keys: the key would
   never reach the window. `BundleKeys.SystemWide` lists them, and `KeyTests` fails on a table that holds one and on
   a default that left the list. axMedia's Faster and Slower
   are Ctrl+U and Ctrl+Shift+U (AM-D8). Outside axKit, Word and Outlook lose their larger and smaller font on the comma
-  and period keys while axHelp runs. A hotkey's key is one of `Hotkey.Names`: a letter, a digit,
-  a function key, a navigation key, Slash, Comma, Semicolon, Apostrophe, Left bracket, Right bracket or Period,
-  Period only with Shift, since Ctrl+Period is the Context menu in every window (AX-8.15). Templates are used more, so
-  axTemplate has Ctrl+Shift+Semicolon (CP-D1, TP-D1), axClip is on Comma and axHelp's screenshot on Period (the
-  user's decisions of 2026-11-23 and 2026-11-24); Apostrophe, kept for axAutomate's launcher until then, and the two
-  brackets are axTemplate's three keys that start from the selected text (TP-D11, the user's decision of
-  2026-12-19). No window uses any of them; a test run registers none of them (`HotkeyForm.RegisterKey`).
-  A settings file that
-  holds an app's old default is taken over to the new one as it is read (`HotkeySettings.RetiredDefaults`, and
-  `HelpSettings.RetiredScreenshotHotkeys` for the screenshot).
+  and period keys while axClip and axStart run. A hotkey's key is one of `Hotkey.Names`: a letter, a digit,
+  a function key, a navigation key, Slash, Comma, Semicolon, Apostrophe, Left bracket, Right bracket, Backslash or
+  Period, Period only with Shift, since Ctrl+Period is the Context menu in every window (AX-8.15). Backslash is the
+  key right of Right bracket on a US keyboard, Windows' VK_OEM_5 (`Keys.OemPipe`), not the 102-key keyboard's extra
+  key beside the left Shift (VK_OEM_102, `Keys.OemBackslash`), which is no hotkey key. The keys of 2026-12-20 (the
+  maintainer: "i am tempted to use [ as replace in place selection or adjacent word and ] as template search from
+  selection and \ as the make template from selection or adjacent word. that will give ; and ' for other things that
+  will likely be more frequently used. i am tempted to make ; axhelp and ' axhelp with screenshot"; and of Period and
+  Slash, "you can place a placeholder string spoken on / that says this will soon run an automation and yes please
+  use . to be the quick add task"): axTemplate's three keys side by side on the brackets and Backslash, its search
+  taking the selection (TP-D11), axHelp on Semicolon and Apostrophe (HE-D5), axStart's two keys of things to come on
+  Period and Slash (AS-4.4), axClip on Comma (the user's decision of 2026-11-24). No window uses any of them; a test
+  run registers none of them (`HotkeyForm.RegisterKey`). A settings file that holds an app's old default is taken
+  over to the new one as it is read, by each app's own load before it registers a key (`HotkeySettings.RetiredDefaults`,
+  `HelpSettings.RetiredScreenshotHotkeys` for the screenshot, `TemplateSettings.RetiredNewTemplateHotkey` for New
+  template), so that no two background apps ask for one key after the update, whichever starts first (`KeyTests`).
 - AX-8.12 **The key test: whether a key reaches the window, and what it does there** (the user's decision,
   2026-11-15: a keyboard can make a function key another key, which then never reaches the window). Every window
   has **Help, Diagnostics, Test a key**, in the menu and the command palette, with no key of its own; it is not
@@ -1433,7 +1442,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 - AX-8.15 **Ctrl and a punctuation key: inside the window**, the partner of the same key with Ctrl and
   Shift, which is system-wide (AX-8.11). Two keys, both the bundle's (`BundleKeys`), in every window:
   - **Ctrl+Slash** runs Ask about this window, as Shift+F1 does, which stays the key the menu shows; Ctrl+Shift+Slash
-    brings up axHelp's conversation from anywhere.
+    was axHelp's conversation from anywhere until 2026-12-20, axStart's run an automation since (AX-8.11).
   - **Ctrl+Period** opens the context menu where the focus is: exactly what Shift+F10 does there, which stays, as
     does the Applications key. One place, the window base (`AxKitForm.ProcessCmdKey`): it runs the window's command
     on Shift+F10 whose `When` holds (a list's Context menu in the item windows, axFile, axMedia and
@@ -1442,7 +1451,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     bar's Context menu opens it (AX-9.11), a plain edit control shows Windows' own menu, and a control with neither
     does nothing. No window gets a menu it did not have. The bar's menu opens once Ctrl and the period key are up,
     as it waits for Shift and F10. Not in menu mode, where the keys are the menu's. Ctrl+Shift+Period is
-    axHelp's screenshot (AX-8.11), and Ctrl+Period can be no hotkey.
+    axStart's add a task (AX-8.11), and Ctrl+Period can be no hotkey.
   - Neither is in a window's table or is a system-wide key (`KeyTests`); both are in every F1 text, in the key test
     (AX-8.12) and in the window's list of its commands as further keys of the commands they run.
 - AX-8.16 **Selecting things in a list: Space, and one piece of code for every window** (the maintainer's decision

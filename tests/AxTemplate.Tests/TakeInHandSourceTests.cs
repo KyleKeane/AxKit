@@ -21,11 +21,14 @@ public sealed class TakeInHandSourceTests
         return body[..body.IndexOf("\n    }\n", StringComparison.Ordinal)];
     }
 
+    /// <summary>What a member that takes the text in hand, or starts the take, never names: a key sent to the program or a write of the clipboard.</summary>
+    private static readonly string[] NeverWhileTaking = ["KeySender", "TakeSelectionAsync", "SendCtrlC", "LeaveOnClipboard", "PrivateClipboard.Copy", "Clipboard.Set"];
+
     [Fact]
     public void Taking_the_text_in_hand_sends_no_key_and_writes_no_clipboard()
     {
-        var take = Member(Source("LauncherForm.cs"), "private async Task<Taken?> TakeInHandAsync()");
-        foreach (var never in new[] { "KeySender", "TakeSelectionAsync", "SendCtrlC", "LeaveOnClipboard", "PrivateClipboard.Copy", "Clipboard.Set" })
+        var take = Member(Source("LauncherForm.cs"), "private async Task<Taken?> TakeInHandAsync(TextInHand.Taking taking)");
+        foreach (var never in NeverWhileTaking)
         {
             Assert.DoesNotContain(never, take, StringComparison.Ordinal);
         }
@@ -40,12 +43,47 @@ public sealed class TakeInHandSourceTests
     [Fact]
     public void A_password_field_is_told_before_any_text_is_read_and_nothing_is_selected_while_taking()
     {
-        var inHand = Member(Source("FocusedText.cs"), "public static (string Text, Place Where)? InHand()");
+        var inHand = Member(Source("FocusedText.cs"), "public static (string Text, Place Where)? InHand(TextInHand.Taking taking)");
         var password = inHand.IndexOf("GetCurrentPropertyValue(IsPasswordPropertyId) is not false", StringComparison.Ordinal);
         Assert.True(password > 0);
         Assert.True(password < inHand.IndexOf("GetText(", StringComparison.Ordinal));
         Assert.True(password < inHand.IndexOf("GetCurrentPattern(", StringComparison.Ordinal));
         Assert.DoesNotContain(".Select()", inHand, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// TP-4.9 (the maintainer's decision of 2026-12-20, "Merge, selection only"): the launcher's own key, the search,
+    /// takes the selection alone through the same take as the other two keys, and the word at the caret is read only
+    /// after the one decision that a key takes it and nothing is selected.
+    /// </summary>
+    [Fact]
+    public void The_search_takes_the_selection_alone_through_the_same_take()
+    {
+        var source = Source("LauncherForm.cs");
+        Assert.Contains("Do(SearchAsync);", Member(source, "protected override bool OnHotkey()"), StringComparison.Ordinal);
+        var search = Member(source, "private async Task SearchAsync()");
+        Assert.Contains("TakeInHandAsync(TextInHand.Taking.SelectionAlone)", search, StringComparison.Ordinal);
+        Assert.DoesNotContain("SelectionOrWord", search, StringComparison.Ordinal);
+
+        // The key and the search send no key and write no clipboard either, before the take or after it, and a press
+        // while a read runs is passed over (the reader's findings of 2026-12-20).
+        var key = Member(source, "protected override bool OnHotkey()");
+        foreach (var never in NeverWhileTaking)
+        {
+            Assert.DoesNotContain(never, key, StringComparison.Ordinal);
+            Assert.DoesNotContain(never, search, StringComparison.Ordinal);
+        }
+
+        Assert.True(key.IndexOf("if (_searching)", StringComparison.Ordinal) is var passed and >= 0 && passed < key.IndexOf("Do(SearchAsync);", StringComparison.Ordinal));
+        var hidden = Member(source, "protected override void OnVisibleChanged(EventArgs e)");
+        Assert.Contains("_taken = null;", hidden, StringComparison.Ordinal);
+        Assert.Contains("SearchField.Clear();", hidden, StringComparison.Ordinal);
+
+        var inHand = Member(Source("FocusedText.cs"), "public static (string Text, Place Where)? InHand(TextInHand.Taking taking)");
+        var decided = inHand.IndexOf("TextInHand.LooksForWord(taking, selected)", StringComparison.Ordinal);
+        Assert.True(decided > 0);
+        Assert.True(decided < inHand.IndexOf("TextInHand.WordAt(", StringComparison.Ordinal));
+        Assert.True(decided < inHand.IndexOf("MoveEndpointByUnit(", StringComparison.Ordinal));
     }
 
     [Fact]

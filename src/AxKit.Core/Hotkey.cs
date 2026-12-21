@@ -113,12 +113,12 @@ public sealed record Hotkey(int Modifiers, int Key)
             [0x26] = "Up",
             [0x27] = "Right",
             [0x28] = "Down",
-            // The punctuation keys of the bundle's own system-wide keys (docs/axKit/SPEC.md AX-8.11): axHelp's
-            // Ctrl+Shift+Slash, the question mark's key, and its screenshot's Ctrl+Shift+Period, the greater-than
-            // sign's, which the maintainer gave it on 2026-11-24; axClip's Ctrl+Shift+Comma, the less-than sign's, the
-            // same day; and axTemplate's four, Ctrl+Shift+Semicolon, Apostrophe (the quote key, right of Semicolon),
-            // Left bracket (above them) and Right bracket (the maintainer's keys of 2026-12-19, docs/axTemplate/SPEC.md
-            // TP-D11).
+            // The punctuation keys of the bundle's own system-wide keys (docs/axKit/SPEC.md AX-8.11), each with
+            // Ctrl+Shift: axHelp's Semicolon and Apostrophe (the conversation and the screenshot, the maintainer's move
+            // of 2026-12-20 from Slash and Period); axClip's Comma; axTemplate's three, Left bracket, Right bracket and
+            // Backslash, right of Right bracket on a US keyboard (VK_OEM_5, Keys.OemPipe; docs/axTemplate/SPEC.md
+            // TP-D11); axStart's Period and Slash, the two keys that say what they will soon do (docs/axStart/SPEC.md
+            // AS-4.4).
             // The period never without Shift: Ctrl+Period is the Context menu in every axKit window (Refusal).
             [0xBF] = "Slash",
             [0xBE] = "Period",
@@ -127,6 +127,7 @@ public sealed record Hotkey(int Modifiers, int Key)
             [0xDE] = "Apostrophe",
             [0xDB] = "Left bracket",
             [0xDD] = "Right bracket",
+            [0xDC] = "Backslash",
         };
         for (var c = 'A'; c <= 'Z'; c++)
         {

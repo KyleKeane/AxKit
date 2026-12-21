@@ -12,7 +12,7 @@ namespace AxClip.Core;
 /// </summary>
 public sealed class ClipSettings : HotkeySettings
 {
-    /// <summary>Ctrl+Shift+Comma (CP-D1, bundle AX-8.11; the maintainer's move of 2026-11-24; Ctrl+Shift+Apostrophe, kept then for axAutomate's launcher, is axTemplate's Search with the selected text since 2026-12-19).</summary>
+    /// <summary>Ctrl+Shift+Comma (CP-D1, bundle AX-8.11; the maintainer's move of 2026-11-24; Ctrl+Shift+Apostrophe, kept then for axAutomate's launcher, is axHelp's screenshot since 2026-12-20).</summary>
     protected override Hotkey DefaultHotkey => new(Hotkey.Control | Hotkey.Shift, 0xBC);
 
     /// <summary>Windows+Alt+V, Ctrl+Shift+Semicolon and Ctrl+Shift+Apostrophe, defaults of earlier versions (CP-D1): a file that holds one is taken over to the new default.</summary>

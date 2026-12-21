@@ -54,8 +54,9 @@ do Open file location
 expect said No file location for Calculator
 
 # Goal: Change the hotkey
-# 4.1 to 4.3 The Hotkey notice: the key in use, a key without Ctrl, Alt or Windows refused, a new one taken.
-menu Hotkey
+# 4.1 to 4.3 The Hotkey notice of Options, Hotkeys, Search programs: the key in use, a key without Ctrl, Alt or
+# Windows refused, a new one taken.
+menu Search programs
 expect state "notice":"Hotkey"
 expect focus Ctrl+Alt+Shift+F10
 keys a
@@ -66,11 +67,11 @@ keys enter
 expect said Hotkey Ctrl+Alt+Shift+F9
 # Check: Escape in the hotkey notice keeps the key in use
 # 4.6 Escape keeps the key in use.
-menu Hotkey
+menu Search programs
 expect focus Ctrl+Alt+Shift+F9
 keys escape
 expect state "notice":null
-menu Hotkey
+menu Search programs
 expect focus Ctrl+Alt+Shift+F9
 keys escape
 

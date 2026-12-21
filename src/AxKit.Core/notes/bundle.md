@@ -194,7 +194,10 @@
 - `HotkeySettings`: on `WindowSettings`, the base of the classes of axStart, axClip, axHelp and axTemplate: the hotkey as text
   (`HotkeyText`, read as `Key`, the app's `DefaultHotkey` when the text is not a usable one), Start with Windows and
   Say the first match while typing, with `SanitizeHotkey`; the JSON names are the same in the four files.
-  `RetiredDefaults` with `TakenOver` (AX-8.11): a file's retired default becomes the new one on loading.
+  `RetiredDefaults` with `TakenOver` (AX-8.11): a file's retired default becomes the new one on loading, before the
+  window registers anything, so that keys moved between apps (the maintainer's keys of 2026-12-20) never ask for one
+  key twice. `KeyOf` reads a further key's text (axTemplate's two, axStart's two): empty is off and stays off, a text
+  that is no usable key is the default (moved here from axTemplate on its second use).
   `AxKit.Forms/HotkeyForm` reads it without knowing the app.
 - `Log`: one file per app (`Log.UseApp` first); `LogRoll` rolls it and two more logs.
 - `StartTimes` with `StartStage` (AX-1.7b): a stopwatch mark per stage of a start, kept in memory (`Mark`, the first

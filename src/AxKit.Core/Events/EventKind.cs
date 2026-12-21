@@ -111,6 +111,12 @@ public enum EventKind
     /// <summary>You said no, pressed Escape, or the thing was called off.</summary>
     Cancelled,
 
+    /// <summary>Ctrl+Shift+Period, the key of adding a task from anywhere, whose work is not built yet: a recorded voice says so (axStart AS-4.4).</summary>
+    AddTaskSoon,
+
+    /// <summary>Ctrl+Shift+Slash, the key of running an automation from anywhere, whose work is not built yet: a recorded voice says so (axStart AS-4.4).</summary>
+    AutomationSoon,
+
     // ---- Something arrived ----
 
     /// <summary>A line of output arrived from the program.</summary>
@@ -283,4 +289,12 @@ public enum EventSound
 
     /// <summary>The app's own figure in place of its type's voice: one per app, <c>AxKit.Core/Audio/WindowSounds.Figures</c>.</summary>
     AppFigure,
+
+    /// <summary>
+    /// The two recorded voices of the keys whose work is not built yet (axStart AS-4.4), asked for by the maintainer on
+    /// 2026-12-20: Windows' own speech saying "This will soon add a task" and "This will soon run an automation", made
+    /// once by tools\spoken-sound.ps1 and carried in the program (<c>AxKit.Core/Audio/SpokenSounds</c>).
+    /// </summary>
+    AddTaskSoon,
+    AutomationSoon,
 }

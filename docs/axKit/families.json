@@ -13,7 +13,7 @@
         { "id": "typing", "title": "Typing", "what": "Characters typed into a field. Typing is no command: NVDA echoes it and axKit says nothing, except in a text's navigation mode, where a letter is a command or is refused." },
         { "id": "menu", "title": "A menu item", "what": "A command chosen from the menu bar or the Context menu." },
         { "id": "palette", "title": "The command palette", "what": "F1 (or Ctrl+Comma), with nothing typed the keys and every command, words typed to find one, a line chosen with Enter. It runs what the menu item runs, and says a check item's new state since no menu shows it." },
-        { "id": "hotkey", "title": "A key from anywhere in Windows", "what": "Ctrl+Shift with Space or a punctuation key, in any program: it brings up axStart, axClip or axHelp." }
+        { "id": "hotkey", "title": "A key from anywhere in Windows", "what": "Ctrl+Shift with Space or a punctuation key, in any program: it brings up axStart, axClip, axHelp or axTemplate's launcher, has axTemplate put a template in, or, on Period and Slash, says what it will soon do." }
       ]
     },
     {
@@ -386,6 +386,24 @@
           "sounds": [],
           "words": "'Cancelled', 'Delete not run', 'Not started'.",
           "apps": "Every window."
+        },
+        {
+          "id": "add-task-soon",
+          "when": "Ctrl+Shift+Period was pressed in any program: the key of adding a task from anywhere, whose work is not built yet.",
+          "starts": ["hotkey"],
+          "sounds": ["AddTaskSoon"],
+          "words": "None: the recorded voice is the whole of it, since NVDA does not speak a program that is not in front.",
+          "apps": "axStart, which holds the key.",
+          "note": "The sound is the recording the maintainer asked for on 2026-12-20, a voice of Windows saying 'This will soon add a task'; nothing shows, nothing takes the focus, nothing starts. It goes when quick add of a task is built."
+        },
+        {
+          "id": "automation-soon",
+          "when": "Ctrl+Shift+Slash was pressed in any program: the key of running an automation from anywhere, whose work is not built yet.",
+          "starts": ["hotkey"],
+          "sounds": ["AutomationSoon"],
+          "words": "None: the recorded voice is the whole of it, since NVDA does not speak a program that is not in front.",
+          "apps": "axStart, which holds the key.",
+          "note": "The sound is the recording the maintainer asked for on 2026-12-20, a voice of Windows saying 'This will soon run an automation'; nothing shows, nothing takes the focus, nothing starts. It goes when automations run from a key."
         }
       ]
     },
@@ -953,6 +971,19 @@
           "switches": [
             { "menu": "Options, Text", "item": "Sound on opening a window" }
           ] }
+      ]
+    },
+    {
+      "id": "spoken",
+      "title": "Spoken: a recorded voice",
+      "learn": "A voice of Windows' own speech, recorded once into a small sound file that axKit carries, for a key whose work is not built yet: it says what the key will do, from any program, since NVDA does not speak a program that is not in front.",
+      "members": [
+        { "id": "AddTaskSoon", "heard": "A voice of Windows saying 'This will soon add a task', recorded by tools\\spoken-sound.ps1.", "chosen": "Asked by the maintainer on 2026-12-20: 'can you just play a synthesized speech wav file on those keypresses? i just want something to help us remember what will be there and break my axhelp muscle memory'.", "switch": "None: it always plays.",
+          "plain": "A voice saying: This will soon add a task.",
+          "switches": [] },
+        { "id": "AutomationSoon", "heard": "A voice of Windows saying 'This will soon run an automation', recorded by tools\\spoken-sound.ps1.", "chosen": "Asked by the maintainer on 2026-12-20, with its pair.", "switch": "None: it always plays.",
+          "plain": "A voice saying: This will soon run an automation.",
+          "switches": [] }
       ]
     }
   ],

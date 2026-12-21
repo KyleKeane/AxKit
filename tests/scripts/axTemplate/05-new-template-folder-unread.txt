@@ -3,7 +3,7 @@
 # SPEC TP-4.11) when the folder cannot be read: the window comes up with the error in the form's place, never a
 # window that shows nothing and says nothing, and its close goes back as Escape does. A file where the Templates folder
 # should be is what cannot be read here. A test run's door, --new, makes the window (TP-1.2).
-file home\AxKit\axTemplate.json {"hotkey": "Ctrl+Alt+Shift+F7", "searchWithTextHotkey": "Ctrl+Alt+Shift+F2", "replaceAtOnceHotkey": "Ctrl+Alt+Shift+F3", "newTemplateHotkey": "Ctrl+Alt+Shift+F5", "sayFirstMatch": false}
+file home\AxKit\axTemplate.json {"hotkey": "Ctrl+Alt+Shift+F7", "replaceAtOnceHotkey": "Ctrl+Alt+Shift+F3", "newTemplateHotkey": "Ctrl+Alt+Shift+F5", "sayFirstMatch": false}
 file home\Documents\axKit\Templates not a folder
 allow error The folder could not be read
 

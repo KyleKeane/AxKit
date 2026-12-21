@@ -22,8 +22,9 @@ public static class AxTemplateApp
     private const string HiddenArgument = "--hidden";
 
     /// <summary>
-    /// The window scripts' door to Search with the selected text or word (TP-1.2): the launcher with these words in its
-    /// field. Taken only in a test run (<see cref="Requests"/>); any other start refuses it as an unknown argument.
+    /// The window scripts' door to the search key with a selection taken (TP-1.2, TP-4.9): the launcher with these words
+    /// as that selection, in its field and selected; a plain second start is the key with none. Taken only in a test run
+    /// (<see cref="Requests"/>); any other start refuses it as an unknown argument.
     /// </summary>
     public const string SearchRequest = "--search";
 

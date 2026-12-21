@@ -345,14 +345,9 @@ public sealed class BrowserForm : ItemForm
         var fresh = FlatItem.New(string.Empty, _config);
         var shown = ItemView.Document(ItemView.Of(fresh, _config));
         // The empty document stays what the change is worked out from, so that the text in hand is written as typed.
+        // With no text in hand the Text is empty and nothing more is said (the maintainer's decision of 2026-12-20: the
+        // words of no text taken went everywhere).
         var filled = text.Length > 0 && ItemChange.Set(shown, ItemChange.Key(TemplateStore.TextField), JsonValue.Create(text)).Item is { } withText ? withText : shown;
-        if (text.Length == 0)
-        {
-            // Kept for the window's activation and said there once, joined to the form's own words, after NVDA has
-            // read the name field: not interrupting, so that it cuts nothing off.
-            Announce(TextInHand.NothingTaken, false);
-        }
-
         OpenItemForm(new ItemFormSource("the new template", filled, (changed, _) => AddTemplate(fresh, shown, changed))
         {
             Title = "New template",

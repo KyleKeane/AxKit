@@ -48,18 +48,19 @@ These keys work in any program, with no axKit window open: they bring an axKit a
 
 ### Ctrl+Shift+Space and Ctrl+Shift+punctuation: bring up axKit from anywhere in Windows
 
-Hold Ctrl and Shift and press Space or a punctuation key, in any program: an axKit app comes up. These are the only keys of axKit that work outside its windows (SPEC AX-8.11).
+Hold Ctrl and Shift and press Space or a punctuation key, in any program: an axKit app comes up, or axTemplate puts a template in, or, on Period and Slash, whose work is not built yet, a recorded voice says what they will soon do. These are the only keys of axKit that work outside its windows (SPEC AX-8.11).
 
 The keys:
 
 - Ctrl+Shift+Space: axStart's search field.
-- Ctrl+Shift+Slash: axHelp's conversation.
-- Ctrl+Shift+Period: axHelp's screenshot.
+- Ctrl+Shift+Period: axStart's add a task, said as soon to come.
+- Ctrl+Shift+Slash: axStart's run an automation, said as soon to come.
+- Ctrl+Shift+Semicolon: axHelp's conversation.
+- Ctrl+Shift+Apostrophe: axHelp's screenshot.
 - Ctrl+Shift+Comma: axClip's search field.
-- Ctrl+Shift+Semicolon: axTemplate's search field.
-- Ctrl+Shift+Apostrophe: axTemplate's search with the selected text or word.
+- Ctrl+Shift+Right bracket: axTemplate's search field, with the selected text.
 - Ctrl+Shift+Left bracket: axTemplate's replace at once.
-- Ctrl+Shift+Right bracket: axTemplate's new template from the selected text or word.
+- Ctrl+Shift+BACKSLASH: axTemplate's new template from the selected text or word.
 
 ## The same in every axKit window
 

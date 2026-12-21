@@ -1,6 +1,7 @@
 using System.Reflection;
 using AxKit.Core;
 using AxKit.Forms;
+using AxStart.Core;
 
 namespace AxStart;
 
@@ -13,15 +14,18 @@ public static class HelpText
         [
             $"{BundleKeys.Text(BundleKeys.Save)} has nothing to save here, and axStart says so.",
         ],
-        altF4: "hide axStart (Session, Quit axStart ends it)") + """
+        altF4: "hide axStart (Session, Quit axStart ends it)") + $"""
         ## Bringing axStart up
-          The hotkey, Ctrl+Shift+Space unless you chose another in Options, Hotkey, shows the search field from any program.
+          The hotkey, Ctrl+Shift+Space unless you chose another in Options, Hotkeys, shows the search field from any program.
           The same hotkey while axStart shows hides it again.
+
+        ## Two keys of things to come, from any program
+          {StartSettings.DefaultAddTaskHotkey}, Add a task, and {StartSettings.DefaultAutomationHotkey}, Run an automation, are not built yet: each plays a voice that says what it will soon do, and nothing else happens.
+          Options, Hotkeys changes either key or turns it off.
 
         ## In the search field
           The caret stays here: type and delete at any time.
           Type part of a program's name; after a short pause the first match is said, "Calculator, 1 of 2".
-          What you closed lately in axKit's windows is among the matches too, first when nothing is typed: Enter opens it again in its app.
           Each match is said with its place. At the first or the last match, a key that cannot move plays one short low note and says the match again.
           Start as administrator has Windows ask first.
           Information says the match, its kind and where its program file is.

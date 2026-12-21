@@ -31,4 +31,33 @@ public sealed class StartSettingsTests
         Assert.Equal(3, mended.Starts["Notepad"]);
         Assert.Single(mended.Starts);
     }
+
+    /// <summary>
+    /// AS-4.4 (the maintainer's keys of 2026-12-20): Add a task on Ctrl+Shift+Period and Run an automation on
+    /// Ctrl+Shift+Slash at first, also for a file written before they were; a key the user gave to nothing stays off, a
+    /// chosen key stays, and one that cannot be a key is the default.
+    /// </summary>
+    [Fact]
+    public void The_two_keys_of_soon_are_period_and_slash_at_first_and_a_choice_stays()
+    {
+        using var temp = new TempFolder("axstart-tests");
+        var path = Path.Combine(temp.Path, "axStart.json");
+        var settings = StartSettings.Load(path, out _);
+        Assert.Equal("Ctrl+Shift+Period", settings.AddTaskKey!.ToString());
+        Assert.Equal("Ctrl+Shift+Slash", settings.AutomationKey!.ToString());
+
+        File.WriteAllText(path, """{ "hotkey": "Ctrl+Shift+Space" }""");
+        var older = StartSettings.Load(path, out _);
+        Assert.Equal("Ctrl+Shift+Period", older.AddTaskHotkeyText);
+        Assert.Equal("Ctrl+Shift+Slash", older.AutomationHotkeyText);
+
+        File.WriteAllText(path, """{ "addTaskHotkey": "", "automationHotkey": "Ctrl+Alt+Shift+F4" }""");
+        var chosen = StartSettings.Load(path, out _);
+        Assert.Null(chosen.AddTaskKey);
+        Assert.Equal(string.Empty, chosen.AddTaskHotkeyText);
+        Assert.Equal("Ctrl+Alt+Shift+F4", chosen.AutomationHotkeyText);
+
+        File.WriteAllText(path, """{ "addTaskHotkey": "shift+a" }""");
+        Assert.Equal("Ctrl+Shift+Period", StartSettings.Load(path, out _).AddTaskHotkeyText);
+    }
 }

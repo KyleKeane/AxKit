@@ -27,8 +27,8 @@ public static class BundleKeys
     public const Keys AskClaude = Keys.Shift | Keys.F1;
 
     /// <summary>
-    /// A further key of the same command (AX-8.15): Ctrl+Slash, the in-window partner of the system-wide
-    /// Ctrl+Shift+Slash, which brings up axHelp's conversation from anywhere (AX-8.11).
+    /// A further key of the same command (AX-8.15): Ctrl+Slash, chosen as the in-window partner of the system-wide
+    /// Ctrl+Shift+Slash, axHelp's conversation until 2026-12-20, when that moved to Ctrl+Shift+Semicolon (AX-8.11).
     /// </summary>
     public const Keys AskClaudeAlso = Keys.Control | Keys.OemQuestion;
 
@@ -190,13 +190,14 @@ public static class BundleKeys
     public static readonly IReadOnlyList<(string Name, Keys Key)> SystemWide =
     [
         ("axStart's search field", Keys.Control | Keys.Shift | Keys.Space),
-        ("axHelp's conversation", Keys.Control | Keys.Shift | Keys.OemQuestion),
-        ("axHelp's screenshot", Keys.Control | Keys.Shift | Keys.OemPeriod),
+        ("axStart's add a task, said as soon to come", Keys.Control | Keys.Shift | Keys.OemPeriod),
+        ("axStart's run an automation, said as soon to come", Keys.Control | Keys.Shift | Keys.OemQuestion),
+        ("axHelp's conversation", Keys.Control | Keys.Shift | Keys.OemSemicolon),
+        ("axHelp's screenshot", Keys.Control | Keys.Shift | Keys.OemQuotes),
         ("axClip's search field", Keys.Control | Keys.Shift | Keys.Oemcomma),
-        ("axTemplate's search field", Keys.Control | Keys.Shift | Keys.OemSemicolon),
-        ("axTemplate's search with the selected text or word", Keys.Control | Keys.Shift | Keys.OemQuotes),
+        ("axTemplate's search field, with the selected text", Keys.Control | Keys.Shift | Keys.OemCloseBrackets),
         ("axTemplate's replace at once", Keys.Control | Keys.Shift | Keys.OemOpenBrackets),
-        ("axTemplate's new template from the selected text or word", Keys.Control | Keys.Shift | Keys.OemCloseBrackets),
+        ("axTemplate's new template from the selected text or word", Keys.Control | Keys.Shift | Keys.OemPipe),
     ];
 
     /// <summary>
@@ -235,6 +236,9 @@ public static class BundleKeys
             Keys.OemQuotes => "Apostrophe",
             Keys.OemOpenBrackets => "Left bracket",
             Keys.OemCloseBrackets => "Right bracket",
+            // VK_OEM_5, right of Right bracket on a US keyboard; Keys.OemBackslash is the 102-key keyboard's extra key
+            // beside the left Shift, which no table holds.
+            Keys.OemPipe => "Backslash",
             Keys.Back => "Backspace",
             // The enumeration gives Page Down its other name, Next, and Page Up as one word (in the command inventory,
             // axStart's and axClip's Page down would otherwise read "Next").

@@ -8,8 +8,8 @@
 mkdir myproject
 # The access layers' reminders agreed to already (AX-11.5): this script is about what comes after them.
 file home\AxKit\consent.json {"items":[{"app":"axTerminal","target":"Windows PowerShell","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"PowerShell 7","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Command Prompt","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Git Bash","version":"0","when":"2026-10-31T00:00:00"}]}
-# The launcher the browser starts gets four hotkeys nobody uses, so that the run never takes the user's.
-file home\AxKit\axTemplate.json {"hotkey": "Ctrl+Alt+Shift+F7", "searchWithTextHotkey": "Ctrl+Alt+Shift+F2", "replaceAtOnceHotkey": "Ctrl+Alt+Shift+F3", "newTemplateHotkey": "Ctrl+Alt+Shift+F5", "sayFirstMatch": false}
+# The launcher the browser starts gets three hotkeys nobody uses, so that the run never takes the user's.
+file home\AxKit\axTemplate.json {"hotkey": "Ctrl+Alt+Shift+F7", "replaceAtOnceHotkey": "Ctrl+Alt+Shift+F3", "newTemplateHotkey": "Ctrl+Alt+Shift+F5", "sayFirstMatch": false}
 start terminal {temp}\myproject
 expect said ♪ Ready
 menu axKit Tools can read this app

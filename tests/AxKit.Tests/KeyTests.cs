@@ -265,41 +265,80 @@ public sealed class KeyTests
 
     /// <summary>
     /// AX-8.11: the list the test above reads holds the hotkeys the background apps really start with (a default
-    /// changed in its settings class must change here), axTemplate's three beside its own (Apostrophe, which was kept for
-    /// axAutomate's launcher until the maintainer gave it to axTemplate on 2026-12-19, and the two brackets), and no
-    /// Windows+Alt key of axHelp's or axClip's.
+    /// changed in its settings class must change here): axStart's search and its two keys that say what they will soon
+    /// do, Period and Slash (axHelp's until the maintainer's keys of 2026-12-20); axHelp's Semicolon and Apostrophe;
+    /// axClip's Comma; axTemplate's search on Right bracket, Replace at once on Left bracket and New template on
+    /// Backslash; and no Windows+Alt key of axHelp's or axClip's.
     /// </summary>
     [Fact]
     public void The_system_wide_keys_are_the_background_apps_defaults()
     {
         // New settings, as an app has them without a file.
-        var start = new AxStart.Core.StartSettings().Key;
+        var starts = new AxStart.Core.StartSettings();
+        var start = starts.Key;
         var help = new AxHelp.Core.HelpSettings();
         var clip = new AxClip.Core.ClipSettings().Key;
         var templates = new AxTemplate.Core.TemplateSettings();
         var template = templates.Key;
-        Keys[] expected =
-        [
-            AsKeys(start),
-            AsKeys(help.Key),
-            AsKeys(help.ScreenshotKey),
-            AsKeys(clip),
-            AsKeys(template),
-            AsKeys(templates.SearchWithTextKey!),
-            AsKeys(templates.ReplaceKey!),
-            AsKeys(templates.NewTemplateKey!),
-        ];
-        Assert.Equal(expected, BundleKeys.SystemWide.Select(k => k.Key));
-        Assert.Equal(["Ctrl+Shift+Space", "Ctrl+Shift+Slash", "Ctrl+Shift+Period", "Ctrl+Shift+Comma", "Ctrl+Shift+Semicolon", "Ctrl+Shift+Apostrophe", "Ctrl+Shift+Left bracket", "Ctrl+Shift+Right bracket"],
-            new[] { start, help.Key, help.ScreenshotKey, clip, template, templates.SearchWithTextKey!, templates.ReplaceKey!, templates.NewTemplateKey! }.Select(key => key.ToString()));
+        AxKit.Core.Hotkey[] defaults = [start, starts.AddTaskKey!, starts.AutomationKey!, help.Key, help.ScreenshotKey, clip, template, templates.ReplaceKey!, templates.NewTemplateKey!];
+        Assert.Equal(defaults.Select(AsKeys), BundleKeys.SystemWide.Select(k => k.Key));
+        Assert.Equal(["Ctrl+Shift+Space", "Ctrl+Shift+Period", "Ctrl+Shift+Slash", "Ctrl+Shift+Semicolon", "Ctrl+Shift+Apostrophe", "Ctrl+Shift+Comma", "Ctrl+Shift+Right bracket", "Ctrl+Shift+Left bracket", "Ctrl+Shift+Backslash"],
+            defaults.Select(key => key.ToString()));
         // The menus' way of writing them is the same.
-        Assert.Equal(["Ctrl+Shift+Apostrophe", "Ctrl+Shift+Left bracket", "Ctrl+Shift+Right bracket"], BundleKeys.SystemWide.Skip(5).Select(k => BundleKeys.Text(k.Key)));
+        Assert.Equal(defaults.Select(key => key.ToString()), BundleKeys.SystemWide.Select(k => BundleKeys.Text(k.Key)));
+        // Backslash is VK_OEM_5, the key right of Right bracket on a US keyboard (Keys.OemPipe), not the 102-key
+        // keyboard's extra key beside the left Shift (Keys.OemBackslash).
+        Assert.Equal(Keys.OemPipe, BundleKeys.SystemWide[^1].Key & Keys.KeyCode);
+        Assert.Equal(0xDC, (int)Keys.OemPipe);
 
         static Keys AsKeys(AxKit.Core.Hotkey hotkey) =>
             (Keys)hotkey.Key
             | ((hotkey.Modifiers & AxKit.Core.Hotkey.Control) != 0 ? Keys.Control : Keys.None)
             | ((hotkey.Modifiers & AxKit.Core.Hotkey.Shift) != 0 ? Keys.Shift : Keys.None)
             | ((hotkey.Modifiers & AxKit.Core.Hotkey.Alt) != 0 ? Keys.Alt : Keys.None);
+    }
+
+    /// <summary>
+    /// AX-8.11 (the maintainer's keys of 2026-12-20): the settings files of before that day, every key at its default
+    /// then, read at the first start of the new version as the keys of now, each app's by its own load before it
+    /// registers anything; so no two background apps ask for one key, whichever of them starts first. axTemplate's
+    /// launcher leaves Semicolon for Right bracket and its New template Right bracket for Backslash, its Search with the
+    /// text is dropped, axHelp leaves Slash and Period for Semicolon and Apostrophe, and axStart's file, without its two
+    /// new keys, gets Period and Slash.
+    /// </summary>
+    [Fact]
+    public void The_files_of_before_the_keys_of_2026_12_20_read_as_the_keys_of_now_without_a_collision()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "axkit-test-" + TempFolder.Run + "keys-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            var templatePath = Path.Combine(folder, "axTemplate.json");
+            File.WriteAllText(templatePath, """{ "hotkey": "Ctrl+Shift+Semicolon", "searchWithTextHotkey": "Ctrl+Shift+Apostrophe", "replaceAtOnceHotkey": "Ctrl+Shift+Left bracket", "newTemplateHotkey": "Ctrl+Shift+Right bracket" }""");
+            var helpPath = Path.Combine(folder, "axHelp.json");
+            File.WriteAllText(helpPath, """{ "hotkey": "Ctrl+Shift+Slash", "screenshotHotkey": "Ctrl+Shift+Period" }""");
+            var startPath = Path.Combine(folder, "axStart.json");
+            File.WriteAllText(startPath, """{ "hotkey": "Ctrl+Shift+Space" }""");
+            var clipPath = Path.Combine(folder, "axClip.json");
+            File.WriteAllText(clipPath, """{ "hotkey": "Ctrl+Shift+Comma" }""");
+
+            var templates = AxTemplate.Core.TemplateSettings.Load(templatePath, out _);
+            var help = AxHelp.Core.HelpSettings.Load(helpPath, out _);
+            var starts = AxStart.Core.StartSettings.Load(startPath, out _);
+            var clip = AxClip.Core.ClipSettings.Load(clipPath, out _);
+            string[] keys =
+            [
+                starts.Key.ToString(), starts.AddTaskKey!.ToString(), starts.AutomationKey!.ToString(),
+                help.Key.ToString(), help.ScreenshotKey.ToString(), clip.Key.ToString(),
+                templates.Key.ToString(), templates.ReplaceKey!.ToString(), templates.NewTemplateKey!.ToString(),
+            ];
+            Assert.Equal(["Ctrl+Shift+Space", "Ctrl+Shift+Period", "Ctrl+Shift+Slash", "Ctrl+Shift+Semicolon", "Ctrl+Shift+Apostrophe", "Ctrl+Shift+Comma", "Ctrl+Shift+Right bracket", "Ctrl+Shift+Left bracket", "Ctrl+Shift+Backslash"], keys);
+            Assert.Equal(keys.Length, keys.Distinct(StringComparer.Ordinal).Count());
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
     }
 
     private static readonly IReadOnlyDictionary<string, string> F1Texts =new Dictionary<string, string>
@@ -428,6 +467,7 @@ public sealed class KeyTests
     [InlineData(Keys.Control | Keys.Shift | Keys.Oemcomma, "Ctrl+Shift+Comma")]
     [InlineData(Keys.Control | Keys.Shift | Keys.OemQuestion, "Ctrl+Shift+Slash")]
     [InlineData(Keys.Control | Keys.Shift | Keys.OemSemicolon, "Ctrl+Shift+Semicolon")]
+    [InlineData(Keys.Control | Keys.Shift | Keys.OemPipe, "Ctrl+Shift+Backslash")]
     [InlineData(Keys.Control | Keys.Up, "Ctrl+Up")]
     [InlineData(Keys.Back, "Backspace")]
     [InlineData(Keys.Return, "Enter")]

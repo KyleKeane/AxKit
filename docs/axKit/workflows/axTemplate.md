@@ -105,10 +105,11 @@ Starts with: Open axTemplate's launcher.
 2. Type "thanks".
 3. Press Shift+Enter (Copy without putting in; Context menu).
 
-### Search with the selected text or word
+### Search for templates with the selected text
 
-1. Open axTemplate's launcher again with --search sprint.
-2. Press Down.
+1. Open axTemplate's launcher again with --search thanks.
+2. Type "sprint".
+3. Press Down.
     You hear: Greeting, 2 of 2.
 
 ### Hear that no template matches the word to replace

@@ -296,7 +296,7 @@ events are posted back to it (AX-7.5).
   move an item in every list, the queue's files too, AM-3.7, and that the speed moves to a free key told to him; U
   for speeding up, Shift for its reverse, bundle AX-8.18 rule 2). The other keys near it are taken: Ctrl+Shift+Up
   and Ctrl+Shift+Down go between sections, as in the other item windows (AM-5.2), and Ctrl+Shift+Period and
-  Ctrl+Shift+Comma are the bundle's system-wide keys, axHelp's screenshot and axClip's search field
+  Ctrl+Shift+Comma are the bundle's system-wide keys, axStart's add a task and axClip's search field
   (bundle AX-8.11), which never reach a window. Ctrl+Left and Ctrl+Right stay the player's way through the file.
 
 ## 8. Testing

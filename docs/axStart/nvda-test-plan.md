@@ -44,12 +44,12 @@ Before starting: install the build (`publish.ps1`), or quit any running axStart 
 
 ## 4. The hotkey
 
-1. Options, Hotkey: the notice says the key in use; the field says "Ctrl+Shift+Space".
+1. Options, Hotkeys, Search programs: the notice says the key in use; the field says "Ctrl+Shift+Space".
 2. Press A alone: "Use Ctrl, Alt or the Windows key with it". Press Shift+A: the same.
 3. Press Ctrl+Alt+K: the field says it and NVDA reads it. Enter: "Hotkey Ctrl+Alt+K".
 4. Hide; Ctrl+Alt+K brings axStart up; Ctrl+Shift+Space no longer does.
-5. Options, Hotkey, a key another program holds (if one is known), Enter: "<key> is taken by another program"; the old key still works.
-6. Options, Hotkey, Escape: the key in use is unchanged. Set it back to Ctrl+Shift+Space.
+5. Options, Hotkeys, Search programs, a key another program holds (if one is known), Enter: "<key> is taken by another program"; the old key still works.
+6. Options, Hotkeys, Search programs, Escape: the key in use is unchanged. Set it back to Ctrl+Shift+Space.
 
 ## 5. Sign-in and update
 
@@ -58,6 +58,13 @@ Before starting: install the build (`publish.ps1`), or quit any running axStart 
 3. Options, General, Say the first match while typing off: typing says nothing; F8 says the match. On again.
 4. An update in place from another axKit window: afterwards Ctrl+Shift+Space still works (axStart was stopped and started again hidden).
 5. Session, Quit axStart: the hotkey does nothing until axStart is started again.
+
+## 6. Two keys of things to come (AS-4.4, 2026-12-20)
+
+1. In Word, with axStart hidden: Ctrl+Shift+Period plays a voice, "This will soon add a task"; nothing comes up, the caret stays in Word, and NVDA says nothing of a window. Ctrl+Shift+Slash: "This will soon run an automation", the same.
+2. The voice is clear at the usual volume, and neither key brings axHelp up any more (axHelp's keys are Ctrl+Shift+Semicolon and Ctrl+Shift+Apostrophe).
+3. With axStart shown: either key plays its voice and the window stays as it was.
+4. Options, Hotkeys, Add a task: the notice says "Ctrl+Shift+Period"; press Ctrl+Alt+K, Enter; Ctrl+Alt+K now plays the voice and Ctrl+Shift+Period does nothing. Options, Hotkeys, Add a task, Turn it off: no key plays it. Set it back to Ctrl+Shift+Period. The same for Run an automation.
 
 ## The menu bar and Context (bundle AX-9.1, AX-9.11, 2026-11-11)
 

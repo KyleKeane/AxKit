@@ -19,6 +19,10 @@
     <!-- The reporter token for the reports (docs/axKit/reports.md RP-6.2): written by publish.ps1 from the
          release secret through tools/reporter-token.ps1, ignored by git, embedded only when it is there. -->
     <EmbeddedResource Include="Reports/reporter.token" LogicalName="AxKit.Core.ReporterToken" Condition="Exists('Reports/reporter.token')" />
+    <!-- The recorded voices of the keys whose work is not built yet (docs/axStart/SPEC.md AS-4.4), made by
+         tools/spoken-sound.ps1 and read by Audio/SpokenSounds. -->
+    <EmbeddedResource Include="Audio/Spoken/add-task-soon.wav" LogicalName="Spoken.add-task-soon.wav" />
+    <EmbeddedResource Include="Audio/Spoken/automation-soon.wav" LogicalName="Spoken.automation-soon.wav" />
   </ItemGroup>
 
   <ItemGroup>

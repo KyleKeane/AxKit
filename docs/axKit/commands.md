@@ -223,6 +223,10 @@ and the pages it wrote are committed.
   axKit has already can stand beside the candidates. With the file alone it lists them and plays nothing; `-Play`
   plays the numbered ones on this computer's speakers, only at his word. The player is `tools/SoundTry`, which makes
   each sound with `WaveTone` itself, so the line he picks is built into `Sounds.cs` number for number.
+- `tools/spoken-sound.ps1 -Sentence <words> -Path <file.wav>`: records one sentence in Windows' own voice (SAPI's
+  default, 11,025 samples a second, 16 bits, mono) into a WAV file that axKit carries as a sound of its own, for a key
+  whose work is not built yet (axStart's AS-4.4); the recordings live in `src/AxKit.Core/Audio/Spoken`, read by
+  `SpokenSounds` and played through the door. It prints the voice and the size, and holds nothing of the computer.
 - `tools/owed.ps1` prints the owed page: everything tested in code and not yet heard or tried for real, by kind (a
   hearing with NVDA, a live check with a real outside program or situation, a window check on the hidden desktop, a
   test in code), from the rows of `cases.json` that carry `owed`, the entries of `owed.json` and the Owed sections of

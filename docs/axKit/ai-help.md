@@ -42,8 +42,8 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
 - In any axKit window, Shift+F1: "Ask Claude about this window"; "how do I turn word wrap off?"; the window sends its
   name, its keyboard shortcuts, its guide and the user's last actions, and the answer names F11; Tab, "and in
   axJSON?", Enter: the same session answers again.
-- From anywhere, axHelp's hotkey (Ctrl+Shift+Slash): the conversation with Claude in Claude's working folder;
-  Ctrl+Shift+Period puts a picture of the window in front into its message field (section 7).
+- From anywhere, axHelp's hotkey (Ctrl+Shift+Semicolon): the conversation with Claude in Claude's working folder;
+  Ctrl+Shift+Apostrophe puts a picture of the window in front into its message field (section 7).
 - AI help off: Shift+F1 opens the reminder at once, and its Turn on goes on with the question (AH-1.3).
 - Offline: "Claude Code could not reach Anthropic: …" as a notice, the document untouched.
 
@@ -510,9 +510,9 @@ file of the working folder.
 ## 7. axHelp, with axDescribe merged into it
 
 - **axHelp**, access layer for Claude Code (`docs/axHelp/SPEC.md`), a hidden process from sign-in as axStart: two
-  hotkeys into one conversation, and the conversation is an axChatCloud window (HE-D1). Ctrl+Shift+Slash (bundle
+  hotkeys into one conversation, and the conversation is an axChatCloud window (HE-D1). Ctrl+Shift+Semicolon (bundle
   AX-8.11) brings it up on Claude's working folder (AH-2.1), titled "axHelp", ongoing until the user clears it;
-  Ctrl+Shift+Period puts a picture of the window in front into its message field. What is judged first is the window
+  Ctrl+Shift+Apostrophe puts a picture of the window in front into its message field. What is judged first is the window
   in front and axKit's windows over it inside the picture: when one of them is a window of a sensitive app of axKit's
   (axClip, axPass, axChatLocal) or an axKit window whose app cannot be told, no picture is taken and the refusal is
   said in words (axHelp HE-3.1a); another program's window is not judged, whatever it shows, and neither is a picture

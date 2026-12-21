@@ -39,19 +39,19 @@ public static class HelpText
         [],
         altF4: "hide the launcher (Quit axTemplate, in its first menu, ends it)") + $$"""
         ## The launcher
-          Ctrl+Shift+Semicolon, or the hotkey you chose, shows the launcher from any program; pressed again, it hides the launcher.
+          {{TemplateSettings.DefaultSearchHotkey}}, or the hotkey you chose, shows the launcher from any program; pressed again, it hides the launcher.
+          What is selected in the program you were in comes with it, read as a screen reader reads it, with no key pressed and your clipboard untouched: a selection of one line is in the field, selected, and the templates are found by it; type to search for something else, or Backspace to clear it. A selection of several lines leaves the field empty. Enter then puts the template you choose in in the selection's place, the selection its {selection}. With nothing selected the launcher comes up empty.
           Typing lists only the templates that hold every word typed, in their name or in their text; names come first.
           Enter puts the template into the program you were in; the caret is left at {caret}, and the text you had copied is on the clipboard again afterwards; a picture, files, or a password copied as private are not put back.
-          Ctrl+Enter does the same around what is selected in that program, which is copied there first; not in a terminal, where Ctrl+C ends the running command.
+          Ctrl+Enter does the same around what is selected in that program, which is copied there first; not in a terminal, where Ctrl+C ends the running command. Where the launcher came up with a selection, Ctrl+Enter is Enter.
           Open the browser shows the window where templates are made and changed.
 
-        ## Three more keys, from any program
-          They act on the text in hand: what is selected in the program you are in, or with nothing selected the word the caret is in or just after, read as a screen reader reads it, with no key pressed and your clipboard untouched. Nothing is taken from a terminal, a password field or a window of axClip, axPass or axChatLocal.
-          {{TemplateSettings.DefaultSearchWithTextHotkey}}, Search with the selected text or word, shows the launcher with that text in the field; Enter puts the template you choose in its place.
+        ## Two more keys, from any program
+          They act on the text in hand: what is selected in the program you are in, or with nothing selected the word the caret is in or just after, read in the same way. Nothing is taken from a terminal, a password field or a window of axClip, axPass or axChatLocal, by these keys or by the launcher's own.
           {{TemplateSettings.DefaultReplaceHotkey}}, Replace at once, puts in the one template that text names, its name or the one name whose words start with its words, without showing the launcher. Otherwise nothing changes and you hear only the sound of nothing found: with no text, when no template fits or several do, and when the text is no longer where it was.
           Before a template goes in over the text, the launcher checks that the text is still where it was; if not, nothing is put in.
           {{TemplateSettings.DefaultNewTemplateHotkey}}, New template from the selected text or word, opens a new template's form with that text as its Text; Add and go back returns you to your program, Add and stay in Templates keeps the window.
-          Options, Hotkeys changes any of the four keys, or turns one of these three off.
+          Options, Hotkeys changes any of the three keys, or turns one of these two off.
         """ + BundleHelp.NoticesSection("axTemplate", "the list");
 
     /// <summary>docs/axTemplate/user-guide.md, embedded by AxTemplate.csproj.</summary>

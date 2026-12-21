@@ -39,10 +39,12 @@ taskbar. It works entirely offline (bundle G6).
    again, its own place kept.
 4. Ctrl+Shift+Space, `power`, Down to "Windows PowerShell", Ctrl+Shift+Enter: Windows asks for administrator rights
    (its own prompt) and PowerShell starts elevated.
-5. Options → Hotkey…: "Press the new key"; the user presses Ctrl+Alt+K: the field says "Ctrl+Alt+K";
+5. Options → Hotkeys → Search programs…: "Press the new key"; the user presses Ctrl+Alt+K: the field says "Ctrl+Alt+K";
    Enter: "Hotkey Ctrl+Alt+K". From then on that key brings axStart up and Ctrl+Shift+Space is free again.
 6. A program installed a minute ago: Ctrl+Shift+Space, its name: it is there, since the list is read again on each
    showing, in the background (AS-2.1).
+7. In Word, Ctrl+Shift+Period: a voice says "This will soon add a task", and Word keeps the focus; nothing shows.
+   Ctrl+Shift+Slash: "This will soon run an automation" (AS-4.4).
 
 ## 4. Functional requirements
 
@@ -171,25 +173,51 @@ taskbar. It works entirely offline (bundle G6).
   second, was activated, focused and not spoken. Top-most before the showing alone made it spoken one time in
   three; in this order it was spoken eight times of eight (the passes with NVDA of 2026-12-19,
   `tests/nvda-scripts/axStart-first-showing.txt`, which hears it in every pass).
-- AS-4.2 **Options → Hotkey…**: a notice "Hotkey" with one field, "Press the new key", that takes the next key
+- AS-4.2 **Options → Hotkeys → Search programs…** (Options → Hotkey… until the two keys of AS-4.4 came): a notice
+  "Hotkey" with one field, "Press the new key", that takes the next key
   pressed with its modifiers and shows it as a menu would ("Ctrl+Alt+K"); a key without Ctrl, Alt or the
   Windows key, or Escape, Enter or Tab alone, is not taken ("Use Ctrl, Alt or the Windows key with it"). Enter
   saves: the old key unregistered, the new one registered, "Hotkey Ctrl+Alt+K"; a key another program holds
   says "Ctrl+Alt+K is taken by another program" and the old key stays. Escape keeps the old key.
 - AS-4.3 A hotkey that cannot be registered at start (another program took it) shows the window once with the
-  notice "The hotkey Ctrl+Shift+Space is taken by another program. Options, Hotkey, to choose another.", so that the
+  notice "The hotkey Ctrl+Shift+Space is taken by another program. Options, Hotkeys, to choose another.", so that the
   user is never left with a launcher that cannot be reached.
+- AS-4.4 **Two keys of things to come** (the maintainer's word of 2026-12-20: "you can place a placeholder string
+  spoken on / that says this will soon run an automation and yes please use . to be the quick add task and i guess
+  that needs to be built so place a placeholder spoken message on that one too"; and, of a window with a sentence,
+  "no can you just play a stnrhesized speech wab file on thoe keypresses? i just want something to help us remember
+  what will be there and break my achelp muscle memory"). Beside its own, axStart, the launcher that always runs,
+  holds two system-wide keys (`HotkeyForm.ExtraHotkeys`), each registered as the first one is, no keyboard hook:
+  - **Add a task**, **Ctrl+Shift+Period**: adding a task from any program, not built yet.
+  - **Run an automation**, **Ctrl+Shift+Slash**: running an automation from any program, not built yet.
+  Until then a press raises its kind of event, `AddTaskSoon` or `AutomationSoon` (bundle `docs/axKit/events.md`), and
+  does nothing else: no window shows, nothing takes the focus, nothing starts, and a shown axStart keeps its field and
+  its list as they were. The kind's sound is a recording of Windows' own voice saying "This will soon add a task" or
+  "This will soon run an automation" (`AxKit.Core/Audio/SpokenSounds`, made once by `tools/spoken-sound.ps1`), since
+  NVDA does not speak a program that is not in front; a sound given to these kinds at the maintainer's ask, in the
+  words above. A WAV file named `add-task-soon.wav` or `automation-soon.wav` in the sounds folder replaces it, as any
+  sound's file does (AX-7.12). Each key is the user's to change or turn off under Options → Hotkeys, by its name
+  (Turn it off in its notice, kept as an empty text, which stays off); a key Windows refuses is named in the notice
+  of AS-4.3 by its own name. Period and Slash were axHelp's until the same day (docs/axHelp/SPEC.md HE-4.2), which
+  takes a file that still holds them over to its new keys before it registers anything, so the two apps never ask
+  for one key. In a test run neither default is registered (`HotkeyForm.RegisterKey`, `BundleKeys.SystemWide`), and
+  a second start's `--task-key` or `--automation-key`, taken only in a test run (`AxStartApp.Requests`), does
+  what the key does, the window scripts' door (`tests/scripts/axStart/07-keys-that-come-soon.txt`); any other start
+  refuses them as unknown arguments.
 
 ### AS-5 Settings, menus, keys, texts
 
-- AS-5.1 `%APPDATA%\AxKit\axStart.json` (AX-5.3): `hotkey` (the key as text, "Ctrl+Shift+Space"), `startWithWindows`
+- AS-5.1 `%APPDATA%\AxKit\axStart.json` (AX-5.3): `hotkey` (the key as text, "Ctrl+Shift+Space"), `addTaskHotkey`
+  and `automationHotkey` (AS-4.4: each a key's text, "Ctrl+Shift+Period" and "Ctrl+Shift+Slash" at first and for a
+  file written before them, the empty text for none, which stays none; a text that is no usable key is its default
+  again, `HotkeySettings.KeyOf`), `startWithWindows`
   (on), `sayFirstMatch` (on), `starts` (each program's display name and how often axStart started it, for the order),
   and the window base's font, update check and window fields (the place is saved as every window's and never
   restored: the window is centred each time it shows).
 - AS-5.2 Menus (AX-9.1, the bundle's eight): **Session (S):** Refresh programs F5 | ─ | Hide Escape |
   Quit axStart. **Actions (A)** and **Navigation (N):** one item each saying there is nothing yet. **Context (C)**, the
   program the selection is on (AX-9.11): Start Enter | Start as administrator Ctrl+Shift+Enter | Open file location
-  Ctrl+O | Information F8. **Options (O):** Hotkey… | Text ▸ (Font… |
+  Ctrl+O | Information F8. **Options (O):** Hotkeys ▸ (Search programs… | Add a task… | Run an automation…, AS-4.4) | Text ▸ (Font… |
   Larger text | Smaller text | Windows text size) | General ▸ (Start with Windows ✓ | Say the first match while typing
   ✓) | Developer ▸ (Open settings file). **Window (W)**, **axKit (K)** (AX-9.1).
   **Help (H):** Command palette… F1 | Keyboard shortcuts | User guide | ─ | Windows resources ▸ (Keyboard shortcuts in Windows). Every
@@ -199,12 +227,12 @@ taskbar. It works entirely offline (bundle G6).
   AS-3.3), Alt+F4 (hides, AS-3.4). Window-specific (`AxStartKeys`): Up, Down, Ctrl+Home, Ctrl+End (in the field,
   AS-3.3), Enter,
   Ctrl+Shift+Enter, Ctrl+O, F8, F5, Escape. The hotkey is a setting, not in a table; the collision test covers
-  the table, and Hotkey… refuses a key of the table only when it has no Ctrl, Alt or Windows key (AS-4.2).
+  the table, and a Hotkey notice refuses a key of the table only when it has no Ctrl, Alt or Windows key (AS-4.2).
 - AS-5.4 Announcements, one UI Automation notification each on the field, or on the notice while one shows (AX-7.3):
   "<name>, n of m", "No programs match <text>", the edge earcon, "<name>, desktop program, <path>" / "<name>, Store
   app", "Programs refreshed, n programs" (F5), "Could not start <name>: …", "Cannot start as administrator", "No file
   location for <name>", "Hotkey <key>", "<key> is taken by another program", "Text size n", "Nothing to save here"
-  (Ctrl+S). The notices: Hotkey…, the
+  (Ctrl+S); a key of AS-4.4 has its recorded voice and no words. The notices: each key's Hotkey notice, the
   hotkey taken at start, Keyboard shortcuts, User guide, About, the update notice.
 - AS-5.5 The log is `%LOCALAPPDATA%\AxKit\logs\axStart.log`: the start, the hotkey registered or refused, the count of
   programs read, a start that failed with Windows' message, each showing and each hiding with its reason (Escape, the
@@ -230,7 +258,8 @@ src/AxStart/         class library (net10.0-windows): AxStartApp (Run, Usage, th
                      the field with its KeyDown hook, the list, the menus, the keys), AppsFolder (the shell's
                      Applications folder read through IShellItem and IEnumShellItems, and the start through the
                      shell), AxStartKeys, HelpText; references AxStart.Core, AxKit.Core, AxKit.Forms
-tests/AxStart.Tests/ ProgramMatchTests (the order, the words, accents, the kinds), StartSettingsTests (the settings);
+tests/AxStart.Tests/ ProgramMatchTests (the order, the words, accents, the kinds), StartSettingsTests (the settings,
+                     the two keys of AS-4.4);
                      the hotkey's text both ways and its refusals are tests/AxKit.Tests' HotkeyTests
 docs/axStart/        this spec, user-guide.md (embedded), nvda-test-plan.md
 ```
@@ -275,7 +304,9 @@ axStart before it changes anything, starts it hidden afterwards, and its removal
 - `docs/axStart/nvda-test-plan.md`: the hotkey from axChatCloud, File Explorer and the desktop; typing, Up and Down with
   the caret kept, Backspace, the edge; Enter on a desktop program and a Store app; Ctrl+Shift+Enter; Escape with text and
   the focus given back; Alt+Tab away; Hotkey… with a free key and a taken one; a program installed while axStart
-  runs; Start with Windows across a sign-out; the update in place.
+  runs; Start with Windows across a sign-out; the update in place; the two voices of AS-4.4 by ear.
+- `tests/scripts/axStart/07-keys-that-come-soon.txt`: each key of AS-4.4 raises its kind, the field kept, a hidden
+  axStart left hidden, and Options → Hotkeys holds them.
 
 ## 9. Open questions
 

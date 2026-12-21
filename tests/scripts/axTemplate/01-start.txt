@@ -2,8 +2,8 @@
 # axTemplate's browser (docs/axTemplate/nvda-test-plan.md sections 1 to 4; SPEC TP-8, TP-2.1, TP-2.2), run by
 # tools/AxAutomate on a desktop of its own (docs/axKit/automation.md). The templates' folder is the run's own home,
 # empty at the start: the browser makes it and its list.json. The browser starts the launcher (TP-1.1), whose
-# hotkeys here, all four, are ones nobody uses, so that the run never takes the user's.
-file home\AxKit\axTemplate.json {"hotkey": "Ctrl+Alt+Shift+F7", "searchWithTextHotkey": "Ctrl+Alt+Shift+F2", "replaceAtOnceHotkey": "Ctrl+Alt+Shift+F3", "newTemplateHotkey": "Ctrl+Alt+Shift+F5", "sayFirstMatch": false}
+# hotkeys here, all three, are ones nobody uses, so that the run never takes the user's.
+file home\AxKit\axTemplate.json {"hotkey": "Ctrl+Alt+Shift+F7", "replaceAtOnceHotkey": "Ctrl+Alt+Shift+F3", "newTemplateHotkey": "Ctrl+Alt+Shift+F5", "sayFirstMatch": false}
 
 start template
 check commands

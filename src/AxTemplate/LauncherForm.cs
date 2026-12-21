@@ -49,11 +49,14 @@ public sealed class LauncherForm : HotkeyForm
     private int _reads;
 
     /// <summary>
-    /// What Search with the selected text or word took (TP-4.9), while the launcher shows for it: Put in puts the template in in the text in hand's place, after the one check
-    /// (<see cref="PlaceHolds"/>), and that text is the template's <c>{selection}</c>; null when the launcher came up
-    /// by its own hotkey.
+    /// The selection the search key took (TP-4.9), while the launcher shows for it: Put in puts the template in in its
+    /// place, after the one check (<see cref="PlaceHolds"/>), and that text is the template's <c>{selection}</c>; null
+    /// when nothing was taken, the launcher as a second start or the plain key shows it.
     /// </summary>
     private Taken? _taken;
+
+    /// <summary>Whether the showing under way gives the field its text selected whole (TP-4.9): a selection of one line taken, so that typing replaces it and Backspace clears it.</summary>
+    private bool _fieldSelected;
 
     /// <summary>Whether a key that takes the text in hand noted the clipboard's text before anything was copied: the next showing keeps that note.</summary>
     private bool _clipboardNoted;
@@ -85,7 +88,7 @@ public sealed class LauncherForm : HotkeyForm
         Add(context, new Command("&Read in full", AxTemplateKeys.ReadInFull, ReadInFull) { Mark = CommandMark.Read });
 
         var options = new ToolStripMenuItem();
-        // TP-1.3: the launcher's four system-wide keys, each the user's to change.
+        // TP-1.3: the launcher's three system-wide keys, each the user's to change.
         options.DropDownItems.Add(HotkeysMenu("&Search"));
         options.DropDownItems.Add(CreateTextMenu());
         options.DropDownItems.Add(CreateGeneralMenu(StartWithWindowsItem(), SayFirstMatchItem()));
@@ -139,29 +142,64 @@ public sealed class LauncherForm : HotkeyForm
     [
         $"Templates: {_templates.Count}",
         $"Hotkey: {_settings.Key}, {(HotkeyRegistered ? "registered" : "not registered")}",
-        $"Search with the selected text or word: {(object?)_settings.SearchWithTextKey ?? "no key"}, {(ExtraHotkeyRegistered(0) ? "registered" : "not registered")}",
-        $"Replace at once: {(object?)_settings.ReplaceKey ?? "no key"}, {(ExtraHotkeyRegistered(1) ? "registered" : "not registered")}",
-        $"New template from the selected text or word: {(object?)_settings.NewTemplateKey ?? "no key"}, {(ExtraHotkeyRegistered(2) ? "registered" : "not registered")}",
+        $"Replace at once: {(object?)_settings.ReplaceKey ?? "no key"}, {(ExtraHotkeyRegistered(0) ? "registered" : "not registered")}",
+        $"New template from the selected text or word: {(object?)_settings.NewTemplateKey ?? "no key"}, {(ExtraHotkeyRegistered(1) ? "registered" : "not registered")}",
     ];
 
     protected override IReadOnlyList<string> RestartArguments() => [Dispatch.AxTemplate, AxTemplateApp.LauncherArgument];
 
     /// <summary>
-    /// TP-1.3: the launcher's three keys beside its own, in this order (the diagnostics read them by it): Search with
-    /// the selected text or word, Replace at once, New template from the selected text or word. None is a menu item a
-    /// tool could run (TP-D7): what they take and type is read from another program after the key.
+    /// TP-1.3: the launcher's two keys beside its own, in this order (the diagnostics read them by it): Replace at once,
+    /// New template from the selected text or word. Neither is a menu item a tool could run (TP-D7): what they take and
+    /// type is read from another program after the key. The launcher's own key, the search, takes the selection
+    /// (<see cref="OnHotkey"/>).
     /// </summary>
     protected override IReadOnlyList<ExtraHotkey> ExtraHotkeys =>
     [
-        new("Search &with the selected text or word", _settings.SearchWithTextKey, () => Do(SearchWithTextAsync),
-            text => ChangeSettings<TemplateSettings>(settings => settings.SearchWithTextHotkeyText = text)),
         new("&Replace at once", _settings.ReplaceKey, () => Do(ReplaceAtOnceAsync),
             text => ChangeSettings<TemplateSettings>(settings => settings.ReplaceHotkeyText = text)),
         new("&New template from the selected text or word", _settings.NewTemplateKey, () => Do(NewTemplateAsync),
             text => ChangeSettings<TemplateSettings>(settings => settings.NewTemplateHotkeyText = text)),
     ];
 
-    /// <summary>A second start's "show" (TP-1.2): with <c>--search</c> or <c>--replace</c> and its words, that request; otherwise the window's own showing.</summary>
+    /// <summary>
+    /// The search, the launcher's own key (TP-4.9, the maintainer's decision of 2026-12-20, "Merge, selection only"): the
+    /// selection of the program in front read first, then the launcher shown with it (<see cref="SearchAsync"/>); the
+    /// base's own showing is not used. The base hides the window itself when the key is pressed in it.
+    /// </summary>
+    protected override bool OnHotkey()
+    {
+        if (_searching)
+        {
+            // A second press while the first one's read of the program in front has not ended (the reader's finding of
+            // 2026-12-20): one read, one showing.
+            Log.Info("The search key pressed while its read ran: passed over");
+            return true;
+        }
+
+        Do(SearchAsync);
+        return true;
+    }
+
+    /// <summary>Whether the search key's read of the program in front runs now (<see cref="SearchAsync"/>): a press of the key meanwhile is passed over.</summary>
+    private bool _searching;
+
+    /// <summary>
+    /// What the search key took is kept for the showing it was taken for and no longer (the reader's finding of
+    /// 2026-12-20): as the window hides, by any way, the selection taken and the field's text go, so that a hidden
+    /// launcher holds nothing of another program's text.
+    /// </summary>
+    protected override void OnVisibleChanged(EventArgs e)
+    {
+        base.OnVisibleChanged(e);
+        if (!Visible && !Disposing && !IsDisposed)
+        {
+            _taken = null;
+            SearchField.Clear();
+        }
+    }
+
+    /// <summary>A second start's "show" (TP-1.2): with <c>--search</c> or <c>--replace</c> and its words, that request; otherwise the window's own showing, nothing taken.</summary>
     protected override Action? TakeHandOver(HandOver message) =>
         AxTemplateApp.Requests && message.Verb == AppMessage.Show && message.Paths.Count == 2 && message.Paths[0] is AxTemplateApp.SearchRequest or AxTemplateApp.ReplaceRequest
             ? () => Do(() => TakeRequestAsync(message.Paths[0], message.Paths[1]))
@@ -188,8 +226,16 @@ public sealed class LauncherForm : HotkeyForm
             SearchField.Clear();
         }
 
-        // A key that took the text in hand noted the clipboard as it took it (TP-4.9); the launcher's own hotkey notes
-        // it now, and has no text in hand.
+        // TP-4.9: a selection of one line taken is in the field, selected whole before the window shows, so that the
+        // focus arrives on it so.
+        if (_fieldSelected)
+        {
+            _fieldSelected = false;
+            SearchField.SelectAll();
+        }
+
+        // A key that took the text in hand noted the clipboard as it took it (TP-4.9); a showing with nothing taken
+        // notes it now, and has no text in hand.
         if (_clipboardNoted)
         {
             _clipboardNoted = false;
@@ -355,7 +401,9 @@ public sealed class LauncherForm : HotkeyForm
     /// paste key is sent, the caret is moved back to its mark by Left keys (TP-2.3), and the clipboard's text of
     /// before is given back. When another window is in front by then, no key is sent and the text waits on the
     /// clipboard. A template of several lines (TP-4.8) goes into a field of one line made one line, and into a
-    /// terminal only after a question, <paramref name="breaks"/> then the answer.
+    /// terminal only after a question, <paramref name="breaks"/> then the answer. Where the search key took a
+    /// selection (TP-4.9), Enter and Ctrl+Enter are one: the template goes in in that selection's place after the one
+    /// check, the selection its <c>{selection}</c>, and no copy key is sent.
     /// </summary>
     private void PutIn(bool takeSelection, LineBreaks? breaks = null) => Do(async () =>
     {
@@ -366,7 +414,7 @@ public sealed class LauncherForm : HotkeyForm
 
         var before = _clipboard;
         var beforeWasPrivate = _clipboardPrivate;
-        // TP-4.9: the text in hand of Search with the text is the selection, already read: no copy key, and its place
+        // TP-4.9: the selection the search key took, already read: no copy key, Ctrl+Enter's included, and its place
         // checked before the paste; its window, the one it was read from, is the one pasted into.
         var taken = _taken;
         var inHand = taken?.InHand;
@@ -555,45 +603,43 @@ public sealed class LauncherForm : HotkeyForm
     /// <summary>
     /// The text in hand of the program in front (TP-4.9), the same for the three keys, read through UI Automation alone:
     /// no key is sent to the program, nothing in it is selected, and the clipboard is only noted (for <c>{clipboard}</c>),
-    /// never written. Nothing is taken from a console (TP-D4), from a window of a sensitive app of axKit's or of one
-    /// whose app cannot be told (the judgement of axHelp's screenshot, <see cref="SensitiveWindow.AppOf"/>), from a
-    /// field that says it is a password, or from one that gives no text: no copy key in its place (TP-D11: in axPass
-    /// it is Copy password, in axFile it copies files, in a terminal not on the console list it ends the running
-    /// command, and it costs the user's clipboard). Null when a window of this process is in front: the keys take the
-    /// text of another program.
+    /// never written. <paramref name="taking"/> says what is read where nothing is selected: the word at the caret for
+    /// Replace at once and New template, nothing for the search (<see cref="TextInHand.Taking"/>). Nothing is taken from
+    /// a console (TP-D4), from a window of a sensitive app of axKit's or of one whose app cannot be told (the judgement
+    /// of axHelp's screenshot, <see cref="SensitiveWindow.AppOf"/>), from a field that says it is a password, or from
+    /// one that gives no text: no copy key in its place (TP-D11: in axPass it is Copy password, in axFile it copies
+    /// files, in a terminal not on the console list it ends the running command, and it costs the user's clipboard).
+    /// Null when a window of this process is in front: the keys take the text of another program. The log says how
+    /// long the read took, in milliseconds, and never the text (TP-7.3).
     /// </summary>
-    private async Task<Taken?> TakeInHandAsync()
+    private async Task<Taken?> TakeInHandAsync(TextInHand.Taking taking)
     {
         var target = GetForegroundWindow();
         GetWindowThreadProcessId(target, out var owner);
         if (owner == (uint)Environment.ProcessId)
         {
             Log.Info("A key that takes the text in hand, pressed in axTemplate itself: nothing taken");
-            if (Visible)
-            {
-                Announce(TextInHand.NothingTaken, true);
-            }
-
             return null;
         }
 
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         var (before, beforePrivate) = NoteClipboard();
         var nothing = new Taken(null, target, before, beforePrivate);
         if (target == 0 || WindowInFront.LineBreaksOf(target) == LineBreaks.EachLineRuns || SensitiveOrUntold(target))
         {
             // TP-7.3: that nothing was taken, never where or why.
-            Log.Info("No text taken");
+            Log.Info(TextInHand.TakeLine(taken: false, clock.ElapsedMilliseconds));
             return nothing;
         }
 
         // TP-7.3: whether a text was taken, never the text.
-        if (await Task.Run(FocusedText.InHand) is { Text.Length: > 0 } read)
+        if (await Task.Run(() => FocusedText.InHand(taking)) is { Text.Length: > 0 } read)
         {
-            Log.Info("A text in hand taken through UI Automation");
+            Log.Info(TextInHand.TakeLine(taken: true, clock.ElapsedMilliseconds));
             return new Taken(TextInHand.From(read.Text), target, before, beforePrivate, read.Where);
         }
 
-        Log.Info("No text taken");
+        Log.Info(TextInHand.TakeLine(taken: false, clock.ElapsedMilliseconds));
         return nothing;
     }
 
@@ -608,50 +654,73 @@ public sealed class LauncherForm : HotkeyForm
         WindowOwner.InPicture(window, allOnView: false).Front is { } front && SensitiveWindow.AppOf(front) is var (sensitive, told) && (sensitive is not null || !told);
 
     /// <summary>
-    /// The launcher brought up with a text in hand: by Search with the selected text or word (TP-4.9), and again when
-    /// the one check fails after its Enter (TP-4.10); never by Replace at once, which shows nothing. What was taken is
-    /// kept for Put in, the clipboard as it was noted, and the field given <paramref name="field"/>, with
-    /// <paramref name="said"/> said in place of the first match when given. The note holds for this showing alone: when
-    /// the launcher already had the focus, no showing reads it, and the next showing by the launcher's own key starts
-    /// afresh (the reader's finding F8 of 2026-12-19).
+    /// The launcher brought up with a text in hand: by the search with a selection taken (TP-4.9), and again when the one
+    /// check fails after its Enter (TP-4.10); never by Replace at once, which shows nothing. What was taken is kept for
+    /// Put in, the clipboard as it was noted, and the field given <paramref name="field"/>, selected whole when it holds
+    /// a text (so that typing replaces it and Backspace clears it), with <paramref name="said"/> said in place of the
+    /// first match when given. The note holds for this showing alone: when the launcher already had the focus, no
+    /// showing reads it, and the next showing by the launcher's own key starts afresh (the reader's finding F8 of
+    /// 2026-12-19).
     /// </summary>
     private void ShowFor(Taken taken, string field, string? said)
     {
         _taken = taken;
         (_clipboard, _clipboardPrivate) = (taken.Before, taken.BeforePrivate);
         _clipboardNoted = true;
+        _fieldSelected = field.Length > 0;
         ShowWindowInFront(field, said);
+        if (_fieldSelected)
+        {
+            // The window had the focus already, so no showing came through PrepareShowing: the text selected here.
+            _fieldSelected = false;
+            SearchField.SelectAll();
+        }
+
         _clipboardNoted = false;
     }
 
-    /// <summary>What is said as the launcher comes up for a text in hand that the field does not hold: none taken, or a text of several lines (TP-4.9).</summary>
-    private static string? SaidOfInHand(TextInHand? inHand) =>
-        inHand is null ? TextInHand.NothingTaken
-        : inHand.HasLines ? $"{PasteTarget.LinesOf(inHand.Text)} lines taken: the template you choose goes in in their place"
-        : null;
-
     /// <summary>
-    /// Search with the selected text or word (TP-4.9), Ctrl+Shift+Apostrophe: the text in hand read, then the launcher
-    /// with it in the field and the matches made from it; Enter puts the chosen template in in its place, after the one
-    /// check (<see cref="PlaceHolds"/>); Escape leaves the program as it was.
+    /// The search (TP-4.9), the launcher's own key, Ctrl+Shift+Right bracket: the selection of the program in front read
+    /// (<see cref="TextInHand.Taking.SelectionAlone"/>, never the word at the caret), then the launcher with it in the
+    /// field, selected whole, and the matches made from it; Enter puts the chosen template in in its place after the one
+    /// check (<see cref="PlaceHolds"/>), also when the filter was changed or cleared; Escape leaves the program as it was.
+    /// A selection of several lines leaves the field empty and says so; with no selection, or none that can be taken, the
+    /// launcher shows as a second start shows it, with nothing said beyond its own opening.
     /// </summary>
-    private async Task SearchWithTextAsync()
+    private async Task SearchAsync()
     {
-        if (await TakeInHandAsync() is not { } taken)
+        _searching = true;
+        Taken? taken;
+        try
         {
+            taken = await TakeInHandAsync(TextInHand.Taking.SelectionAlone);
+        }
+        finally
+        {
+            _searching = false;
+        }
+
+        if (taken is { InHand: { } inHand })
+        {
+            ShowFor(taken, inHand.FieldText, inHand.SaidAsShown);
             return;
         }
 
-        ShowFor(taken, taken.InHand?.FieldText ?? string.Empty, SaidOfInHand(taken.InHand));
+        _taken = null;
+        ShowWindowInFront();
     }
 
     /// <summary>Replace at once (TP-4.10), Ctrl+Shift+Left bracket: the text in hand read and replaced by the one template it names, or nothing changed and the sound of nothing found; the launcher is never shown.</summary>
     private async Task ReplaceAtOnceAsync()
     {
-        if (await TakeInHandAsync() is { } taken)
+        if (await TakeInHandAsync(TextInHand.Taking.SelectionOrWord) is { } taken)
         {
             await ReplaceAsync(taken);
+            return;
         }
+
+        // Pressed in a window of axTemplate's own: the key's one other outcome, as for any text not taken.
+        NothingReplaced("pressed in axTemplate itself");
     }
 
     /// <summary>
@@ -694,7 +763,7 @@ public sealed class LauncherForm : HotkeyForm
         IReadOnlyList<Template> fitting = TemplateMatch.Fitting(templates, inHand.Text);
         if (fitting.Count > 1)
         {
-            // TP-4.10: several names fit, so none is meant; nothing is replaced unasked. Search with the text lists them.
+            // TP-4.10: several names fit, so none is meant; nothing is replaced unasked. The search with the selection lists them.
             NothingReplaced("several templates fit");
             return;
         }
@@ -760,7 +829,7 @@ public sealed class LauncherForm : HotkeyForm
     }
 
     /// <summary>
-    /// New template from the selected text or word (TP-4.11), Ctrl+Shift+Right bracket: the text in hand read, nothing
+    /// New template from the selected text or word (TP-4.11), Ctrl+Shift+Backslash: the text in hand read, nothing
     /// in the program changed (nothing selected, nothing sent), and the browser's own form of a new template in a
     /// window of this process, its Text the text in hand, which so never leaves the process (no command line, no file
     /// but the template). The form goes back to the program when it ends, unless the user stays in Templates. The folder
@@ -769,8 +838,10 @@ public sealed class LauncherForm : HotkeyForm
     /// </summary>
     private async Task NewTemplateAsync()
     {
-        if (await TakeInHandAsync() is not { } taken)
+        if (await TakeInHandAsync(TextInHand.Taking.SelectionOrWord) is not { } taken)
         {
+            // Pressed in a window of axTemplate's own (TP-4.9): nothing taken and no form, the sound of nothing found.
+            EventDoor.Raise(EventKind.NothingFound, EventSound.Edge);
             return;
         }
 
@@ -786,11 +857,12 @@ public sealed class LauncherForm : HotkeyForm
 
     /// <summary>
     /// A start's request in a test run alone (TP-1.2, <see cref="AxTemplateApp.Requests"/>): <c>--search</c> with words
-    /// shows the launcher as Search with the text does, the words the text in hand; <c>--replace</c> with words does
-    /// what Replace at once does with them: the sound of nothing found, nothing shown, and a launcher on view left with
-    /// its field and its list as they were. Nothing is taken from a program: the words are the start's own (the door the
-    /// window scripts use, docs/axKit/automation.md), and with no place in any program they are never pasted over: a
-    /// template they name ends in the failed check, the same sound.
+    /// shows the launcher as the search key does with a selection taken, the words that selection (a plain second
+    /// start is the key with none); <c>--replace</c> with words does what Replace at once does with them: the sound of
+    /// nothing found, nothing shown, and a launcher on view left with its field and its list as they were. Nothing is
+    /// taken from a program: the words are the start's own (the door the window scripts use, docs/axKit/automation.md),
+    /// and with no place in any program they are never pasted over: a template they name ends in the failed check, the
+    /// same sound.
     /// </summary>
     private async Task TakeRequestAsync(string kind, string words)
     {
@@ -803,7 +875,14 @@ public sealed class LauncherForm : HotkeyForm
             return;
         }
 
-        ShowFor(taken, taken.InHand?.FieldText ?? string.Empty, SaidOfInHand(taken.InHand));
+        if (taken.InHand is { } inHand)
+        {
+            ShowFor(taken, inHand.FieldText, inHand.SaidAsShown);
+            return;
+        }
+
+        _taken = null;
+        ShowWindowInFront();
     }
 
     /// <summary>

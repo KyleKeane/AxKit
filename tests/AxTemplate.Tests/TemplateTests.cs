@@ -330,7 +330,7 @@ public sealed class TemplateTests : IDisposable
     {
         var settings = TemplateSettings.Load(Path.Combine(_folder, "axTemplate.json"), out var error);
         Assert.Null(error);
-        Assert.Equal("Ctrl+Shift+Semicolon", settings.HotkeyText);
+        Assert.Equal("Ctrl+Shift+Right bracket", settings.HotkeyText);
         Assert.Empty(settings.RecentTemplates);
         Assert.Equal(600, settings.GiveBackMs);
     }
@@ -348,13 +348,20 @@ public sealed class TemplateTests : IDisposable
         Assert.Equal(["0.3 seconds", "0.6 seconds", "1 second", "2 seconds", "4 seconds"], TemplateSettings.GiveBackChoices.Select(TemplateSettings.SaidWait));
     }
 
-    [Fact]
-    public void The_first_default_now_axClips_is_taken_over_and_a_chosen_key_is_kept()
+    /// <summary>
+    /// TP-1.3, TP-D11: the launcher's former defaults, Apostrophe and Semicolon (axHelp's two keys since 2026-12-20), are
+    /// taken over to Right bracket, so that axTemplate never asks for axHelp's keys whichever starts first; a chosen key
+    /// is kept.
+    /// </summary>
+    [Theory]
+    [InlineData("Ctrl+Shift+Apostrophe")]
+    [InlineData("Ctrl+Shift+Semicolon")]
+    public void The_former_defaults_now_axHelps_are_taken_over_and_a_chosen_key_is_kept(string former)
     {
         Directory.CreateDirectory(_folder);
         var path = Path.Combine(_folder, "axTemplate.json");
-        File.WriteAllText(path, """{ "hotkey": "Ctrl+Shift+Apostrophe" }""");
-        Assert.Equal("Ctrl+Shift+Semicolon", TemplateSettings.Load(path, out _).HotkeyText);
+        File.WriteAllText(path, "{ \"hotkey\": \"" + former + "\" }");
+        Assert.Equal("Ctrl+Shift+Right bracket", TemplateSettings.Load(path, out _).HotkeyText);
         File.WriteAllText(path, """{ "hotkey": "Ctrl+Alt+Shift+T" }""");
         Assert.Equal("Ctrl+Alt+Shift+T", TemplateSettings.Load(path, out _).HotkeyText);
     }

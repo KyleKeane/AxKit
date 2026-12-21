@@ -354,18 +354,19 @@ Starts with: Open axDown with the file notes.md.
 9. Go back to the first window.
 10. Type "address".
 
-### Search with the word at the caret
+### Search for templates with the selected text
 
 1. Press End.
 2. Press Enter.
 3. Type "thanks".
-4. Press Ctrl+Alt+Shift+F2.
+4. Press Ctrl+Shift+Left.
+5. Press Ctrl+Alt+Shift+F7.
     NVDA says: thanks.
-5. Press Down.
+6. Press Down.
     NVDA says: Thanks, 1 of 1.
-6. Press Enter.
-7. Go back to the first window.
-8. Type "colleague".
+7. Press Enter.
+8. Go back to the first window.
+9. Type "colleague".
 
 ### Replace a word at once
 

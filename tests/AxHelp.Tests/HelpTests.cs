@@ -23,8 +23,8 @@ public sealed class HelpTests : IDisposable
         var path = Path.Combine(_folder, "axHelp.json");
         var settings = HelpSettings.Load(path, out var error);
         Assert.Null(error);
-        Assert.Equal("Ctrl+Shift+Slash", settings.Key.ToString());
-        Assert.Equal("Ctrl+Shift+Period", settings.ScreenshotKey.ToString());
+        Assert.Equal("Ctrl+Shift+Semicolon", settings.Key.ToString());
+        Assert.Equal("Ctrl+Shift+Apostrophe", settings.ScreenshotKey.ToString());
         Assert.Equal(HelpSettings.FastModel, settings.Model);
 
         settings.ScreenshotHotkeyText = "Ctrl+Alt+Shift+F11";
@@ -39,7 +39,7 @@ public sealed class HelpTests : IDisposable
         File.WriteAllText(path, """{ "screenshotHotkey": "nonsense", "model": " ", "exchanges": [ { "question": "q", "answer": "a" } ] }""");
         var old = HelpSettings.Load(path, out error);
         Assert.Null(error);
-        Assert.Equal("Ctrl+Shift+Period", old.ScreenshotKey.ToString());
+        Assert.Equal("Ctrl+Shift+Apostrophe", old.ScreenshotKey.ToString());
         Assert.Equal(HelpSettings.FastModel, old.Model);
     }
 
@@ -52,8 +52,8 @@ public sealed class HelpTests : IDisposable
         File.WriteAllText(path, """{ "hotkey": "Windows+Alt+H", "screenshotHotkey": "Windows+Alt+S", "model": "opus", "startWithWindows": false }""");
         var settings = HelpSettings.Load(path, out var error);
         Assert.Null(error);
-        Assert.Equal("Ctrl+Shift+Slash", settings.HotkeyText);
-        Assert.Equal("Ctrl+Shift+Period", settings.ScreenshotHotkeyText);
+        Assert.Equal("Ctrl+Shift+Semicolon", settings.HotkeyText);
+        Assert.Equal("Ctrl+Shift+Apostrophe", settings.ScreenshotHotkeyText);
         // Nothing else of the file changes.
         Assert.Equal("opus", settings.Model);
         Assert.False(settings.StartWithWindows);
@@ -63,11 +63,34 @@ public sealed class HelpTests : IDisposable
         // The file itself holds the new keys now (a plus sign may be written escaped, so only the key's name is looked for).
         var text = File.ReadAllText(path);
         Assert.DoesNotContain("Alt", text, StringComparison.Ordinal);
-        Assert.Contains("Slash", text, StringComparison.Ordinal);
-        Assert.Contains("Period", text, StringComparison.Ordinal);
+        Assert.Contains("Semicolon", text, StringComparison.Ordinal);
+        Assert.Contains("Apostrophe", text, StringComparison.Ordinal);
         var again = HelpSettings.Load(path, out _);
-        Assert.Equal("Ctrl+Shift+Slash", again.Key.ToString());
-        Assert.Equal("Ctrl+Shift+Period", again.ScreenshotKey.ToString());
+        Assert.Equal("Ctrl+Shift+Semicolon", again.Key.ToString());
+        Assert.Equal("Ctrl+Shift+Apostrophe", again.ScreenshotKey.ToString());
+    }
+
+    /// <summary>
+    /// HE-4.2, HE-D5 (the maintainer's keys of 2026-12-20): a file that still holds the defaults until that day,
+    /// Ctrl+Shift+Slash and Ctrl+Shift+Period, now axStart's two keys, is taken over to Semicolon and Apostrophe, so that
+    /// axHelp never asks for axStart's keys whichever starts first; written so with the next change.
+    /// </summary>
+    [Fact]
+    public void A_file_with_the_defaults_until_2026_12_20_is_taken_over_to_semicolon_and_apostrophe()
+    {
+        Directory.CreateDirectory(_folder);
+        var path = Path.Combine(_folder, "axHelp.json");
+        File.WriteAllText(path, """{ "hotkey": "Ctrl+Shift+Slash", "screenshotHotkey": "Ctrl+Shift+Period", "model": "opus" }""");
+        var settings = HelpSettings.Load(path, out var error);
+        Assert.Null(error);
+        Assert.Equal("Ctrl+Shift+Semicolon", settings.HotkeyText);
+        Assert.Equal("Ctrl+Shift+Apostrophe", settings.ScreenshotHotkeyText);
+        Assert.Equal("opus", settings.Model);
+
+        Assert.True(settings.Change(path, _ => { }));
+        var text = File.ReadAllText(path);
+        Assert.DoesNotContain("Slash", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Period", text, StringComparison.Ordinal);
     }
 
     /// <summary>HE-4.2: a key the user chose stays, and one retired key in the file does not move the other.</summary>
@@ -79,11 +102,11 @@ public sealed class HelpTests : IDisposable
         File.WriteAllText(path, """{ "hotkey": "Ctrl+Alt+J", "screenshotHotkey": "Windows+Alt+S" }""");
         var mixed = HelpSettings.Load(path, out _);
         Assert.Equal("Ctrl+Alt+J", mixed.HotkeyText);
-        Assert.Equal("Ctrl+Shift+Period", mixed.ScreenshotHotkeyText);
+        Assert.Equal("Ctrl+Shift+Apostrophe", mixed.ScreenshotHotkeyText);
 
         File.WriteAllText(path, """{ "hotkey": "Windows+Alt+H", "screenshotHotkey": "Windows+Alt+F9" }""");
         var other = HelpSettings.Load(path, out _);
-        Assert.Equal("Ctrl+Shift+Slash", other.HotkeyText);
+        Assert.Equal("Ctrl+Shift+Semicolon", other.HotkeyText);
         Assert.Equal("Windows+Alt+F9", other.ScreenshotHotkeyText);
     }
 

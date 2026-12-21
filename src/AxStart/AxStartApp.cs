@@ -23,15 +23,37 @@ public static class AxStartApp
           --help, --version this text, or the version
         """;
 
+    /// <summary>
+    /// The window scripts' door to Ctrl+Shift+Period, add a task (AS-4.4): the key's sound raised as if it were pressed,
+    /// nothing shown. Taken only in a test run (<see cref="Requests"/>); any other start refuses it as an unknown argument.
+    /// </summary>
+    public const string AddTaskRequest = "--task-key";
+
+    /// <summary>The window scripts' door to Ctrl+Shift+Slash, run an automation (AS-4.4), as <see cref="AddTaskRequest"/>.</summary>
+    public const string AutomationRequest = "--automation-key";
+
+    /// <summary>
+    /// Whether <see cref="AddTaskRequest"/> and <see cref="AutomationRequest"/> are taken, as an argument and as a second
+    /// start's hand-over: in a test run alone (<see cref="AutomationEnvironment.Requested"/>, the condition under which
+    /// the hotkey window registers no default key), as axTemplate's doors are.
+    /// </summary>
+    public static bool Requests => AutomationEnvironment.Requested;
+
     public static void Run(string[] args) =>
         AppHost.Run(Name, "axStart", Usage, args, arguments =>
         {
             var hidden = false;
+            string? request = null;
             foreach (var argument in arguments)
             {
                 if (argument == "--hidden")
                 {
                     hidden = true;
+                }
+                else if (Requests && argument is AddTaskRequest or AutomationRequest && request is null)
+                {
+                    // AS-4.4 in a test run: the key's own work, with no window shown by it.
+                    request = argument;
                 }
                 else
                 {
@@ -42,13 +64,18 @@ public static class AxStartApp
 
             // AS-1.2: one axStart; the running one shows its field, unless this start only wanted it running. A
             // running one that does not answer is asked about (bundle AX-1.9).
+            // A request goes with the "show" to a running axStart, which does what the key does and shows nothing; a
+            // first start with one runs hidden and does it once its window is made.
+            hidden = hidden || request is not null;
             if (!AppHost.OneCopy(Name, "AxStart", Dispatch.AxStart, Name, hidden,
-                running => hidden ? AppMessage.Answers(running) : AppMessage.SendTo(running, Name, AppMessage.Show, [])))
+                running => request is { } asked ? AppMessage.SendTo(running, Name, AppMessage.Show, [asked])
+                    : hidden ? AppMessage.Answers(running)
+                    : AppMessage.SendTo(running, Name, AppMessage.Show, [])))
             {
                 return null;
             }
 
             var settings = StartSettings.Load(StartSettings.DefaultPath, out var settingsError);
-            return new StartForm(hidden, settings, settingsError);
+            return new StartForm(hidden, settings, settingsError, request);
         });
 }

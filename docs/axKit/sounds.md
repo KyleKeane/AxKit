@@ -33,6 +33,8 @@ Most of these sounds can be replaced by a sound file of your own: Options, Open 
 - Three quick bell beeps running up, then one held tone. When: The focus entered a field to type in from outside it: a message field, a document, a name asked for, Find, the command palette, a rename in place. Switch: in every window, Options, Text, Entry sounds.
 - Three quick bell beeps running up, then one held tone, an octave lower than a field's and a little softer. When: The focus entered a text to read from outside it: a conversation, a help text, a question's words with its buttons, an answer, a file shown read-only. Switch: in every window, Options, Text, Entry sounds.
 - A quick trill on two high notes. When: The command could not do it. This sound plays when the failure opens a notice, when a program that an action of an axTask list ran fails, and when a reply in axChatLocal fails. Elsewhere a failure told in one line has no sound. Switch: in axChatCloud, Options, Sounds, Chimes: ready, sent, replying, done, question; in axTerminal, Options, Sounds, Chimes: ready, sent, done, question. In the other windows it has no switch.
+- A voice saying: This will soon add a task. When: Ctrl+Shift+Period was pressed in any program: the key of adding a task from anywhere, whose work is not built yet. Switch: none, it always plays.
+- A voice saying: This will soon run an automation. When: Ctrl+Shift+Slash was pressed in any program: the key of running an automation from anywhere, whose work is not built yet. Switch: none, it always plays.
 
 ## Something arrived
 

@@ -5,7 +5,7 @@ namespace AxTemplate.Tests;
 
 /// <summary>
 /// The launcher's keys beside its own (docs/axTemplate/SPEC.md TP-1.3, TP-4.9 to TP-4.11): the text in hand and what
-/// it makes of the search field, the word at the caret, the best match of Replace at once, and the settings' four keys.
+/// it makes of the search field, the word at the caret, the best match of Replace at once, and the settings' three keys.
 /// </summary>
 public sealed class TextInHandTests : IDisposable
 {
@@ -150,22 +150,40 @@ public sealed class TextInHandTests : IDisposable
         Assert.Null(TemplateMatch.Best([T("Intro"), T("intro letter")], text));
     }
 
+    // ---- what the search takes and what it says (TP-4.9, TP-D11) ----
+
     [Fact]
-    public void The_words_of_nothing_taken()
+    public void The_search_takes_the_selection_alone_and_the_other_keys_the_word_where_nothing_is_selected()
     {
-        Assert.Equal("No text taken: select it first", TextInHand.NothingTaken);
+        Assert.False(TextInHand.LooksForWord(TextInHand.Taking.SelectionAlone, string.Empty));
+        Assert.False(TextInHand.LooksForWord(TextInHand.Taking.SelectionAlone, "intro"));
+        Assert.True(TextInHand.LooksForWord(TextInHand.Taking.SelectionOrWord, string.Empty));
+        Assert.False(TextInHand.LooksForWord(TextInHand.Taking.SelectionOrWord, "intro"));
     }
 
-    // ---- the settings' four keys (TP-1.3, TP-7.2) ----
+    [Fact]
+    public void Several_lines_say_how_many_were_taken_and_one_line_says_nothing()
+    {
+        Assert.Equal("3 lines taken: the template you choose goes in in their place", TextInHand.From("one\r\ntwo\r\nthree\r\n")!.SaidAsShown);
+        Assert.Null(TextInHand.From(" intro ")!.SaidAsShown);
+    }
 
     [Fact]
-    public void The_four_keys_are_next_to_each_other_at_first()
+    public void The_log_line_of_a_take_says_whether_and_how_long_never_the_text()
+    {
+        Assert.Equal("A text in hand taken through UI Automation in 42 ms", TextInHand.TakeLine(taken: true, 42));
+        Assert.Equal("No text taken in 7 ms", TextInHand.TakeLine(taken: false, 7));
+    }
+
+    // ---- the settings' three keys (TP-1.3, TP-7.2) ----
+
+    [Fact]
+    public void The_three_keys_are_next_to_each_other_at_first()
     {
         var settings = new TemplateSettings();
-        Assert.Equal("Ctrl+Shift+Semicolon", settings.Key.ToString());
-        Assert.Equal("Ctrl+Shift+Apostrophe", settings.SearchWithTextKey!.ToString());
+        Assert.Equal("Ctrl+Shift+Right bracket", settings.Key.ToString());
         Assert.Equal("Ctrl+Shift+Left bracket", settings.ReplaceKey!.ToString());
-        Assert.Equal("Ctrl+Shift+Right bracket", settings.NewTemplateKey!.ToString());
+        Assert.Equal("Ctrl+Shift+Backslash", settings.NewTemplateKey!.ToString());
     }
 
     [Fact]
@@ -173,16 +191,54 @@ public sealed class TextInHandTests : IDisposable
     {
         Directory.CreateDirectory(_folder);
         var path = Path.Combine(_folder, "axTemplate.json");
-        File.WriteAllText(path, """{ "searchWithTextHotkey": "", "replaceAtOnceHotkey": "shift+a", "newTemplateHotkey": "ctrl+alt+shift+f3" }""");
+        File.WriteAllText(path, """{ "replaceAtOnceHotkey": "shift+a", "newTemplateHotkey": "" }""");
         var settings = TemplateSettings.Load(path, out _);
-        Assert.Null(settings.SearchWithTextKey);
-        Assert.Equal(string.Empty, settings.SearchWithTextHotkeyText);
         Assert.Equal("Ctrl+Shift+Left bracket", settings.ReplaceHotkeyText);
-        Assert.Equal("Ctrl+Alt+Shift+F3", settings.NewTemplateHotkeyText);
+        Assert.Null(settings.NewTemplateKey);
+        Assert.Equal(string.Empty, settings.NewTemplateHotkeyText);
         // A file without them has the defaults.
         File.WriteAllText(path, """{ "hotkey": "Ctrl+Alt+Shift+F7" }""");
         settings = TemplateSettings.Load(path, out _);
-        Assert.Equal("Ctrl+Shift+Apostrophe", settings.SearchWithTextHotkeyText);
+        Assert.Equal("Ctrl+Shift+Left bracket", settings.ReplaceHotkeyText);
+        Assert.Equal("Ctrl+Shift+Backslash", settings.NewTemplateHotkeyText);
+    }
+
+    /// <summary>
+    /// TP-1.3, TP-D11 (the maintainer's keys of 2026-12-20): a file of before that day, every key at its default then,
+    /// reads as the keys of now: the launcher on Right bracket, New template moved from Right bracket to Backslash so that
+    /// the two never ask for one key, and Search with the text's member dropped and never written back.
+    /// </summary>
+    [Fact]
+    public void A_file_of_the_keys_until_2026_12_20_reads_as_the_keys_of_now()
+    {
+        Directory.CreateDirectory(_folder);
+        var path = Path.Combine(_folder, "axTemplate.json");
+        File.WriteAllText(path, """{ "hotkey": "Ctrl+Shift+Semicolon", "searchWithTextHotkey": "Ctrl+Shift+Apostrophe", "replaceAtOnceHotkey": "Ctrl+Shift+Left bracket", "newTemplateHotkey": "Ctrl+Shift+Right bracket", "giveBackMs": 1000 }""");
+        var settings = TemplateSettings.Load(path, out var error);
+        Assert.Null(error);
+        Assert.Equal("Ctrl+Shift+Right bracket", settings.HotkeyText);
+        Assert.Equal("Ctrl+Shift+Left bracket", settings.ReplaceHotkeyText);
+        Assert.Equal("Ctrl+Shift+Backslash", settings.NewTemplateHotkeyText);
+        Assert.Equal(1000, settings.GiveBackMs);
+
+        Assert.True(settings.Change(path, _ => { }));
+        var written = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        Assert.False(written.ContainsKey(TemplateSettings.RetiredSearchWithTextMember));
+        Assert.Equal("Ctrl+Shift+Right bracket", (string?)written["hotkey"]);
+        Assert.Equal("Ctrl+Shift+Backslash", (string?)written["newTemplateHotkey"]);
+    }
+
+    /// <summary>TP-1.3: a key the user chose stays where it is, New template's included, and one turned off stays off.</summary>
+    [Fact]
+    public void Chosen_keys_stay_where_they_are()
+    {
+        Directory.CreateDirectory(_folder);
+        var path = Path.Combine(_folder, "axTemplate.json");
+        File.WriteAllText(path, """{ "hotkey": "Ctrl+Alt+Shift+F7", "searchWithTextHotkey": "", "replaceAtOnceHotkey": "", "newTemplateHotkey": "Ctrl+Alt+Shift+F3" }""");
+        var settings = TemplateSettings.Load(path, out _);
+        Assert.Equal("Ctrl+Alt+Shift+F7", settings.HotkeyText);
+        Assert.Null(settings.ReplaceKey);
+        Assert.Equal("Ctrl+Alt+Shift+F3", settings.NewTemplateHotkeyText);
     }
 
     [Fact]
@@ -199,12 +255,13 @@ public sealed class TextInHandTests : IDisposable
         Assert.Equal("Ctrl+Alt+Shift+F5", (string?)written["newTemplateHotkey"]);
         var read = TemplateSettings.Load(path, out _);
         Assert.Null(read.ReplaceKey);
-        Assert.Equal("Ctrl+Shift+Apostrophe", read.SearchWithTextHotkeyText);
+        Assert.Equal("Ctrl+Alt+Shift+F5", read.NewTemplateHotkeyText);
     }
 
     [Theory]
     [InlineData("Ctrl+Shift+Left bracket")]
     [InlineData("Ctrl+Shift+Right bracket")]
+    [InlineData("Ctrl+Shift+Backslash")]
     [InlineData("ctrl+shift+left bracket")]
     public void The_bracket_keys_read_as_hotkeys(string text)
     {
