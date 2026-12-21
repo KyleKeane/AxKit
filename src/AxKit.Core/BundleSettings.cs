@@ -9,8 +9,9 @@ namespace AxKit.Core;
 /// <see cref="SettingsFile"/>. An app's own file may hold that app's earlier Check for updates at start (Options,
 /// General); the first time the file is not there, the switch starts off if any app had its own turned off, so that no
 /// check the user had refused begins (<see cref="FromApps"/>). Read again at every use, since another window may have
-/// changed it. It holds the second switch of the bundle, Keep a log of events (<see cref="KeepEventLog"/>), and the
-/// word said before a list that arrives by itself (<see cref="QuestionWord"/>).
+/// changed it. It holds the second switch of the bundle, Keep a log of events (<see cref="KeepEventLog"/>), the
+/// word said before a list that arrives by itself (<see cref="QuestionWord"/>), and the third switch, Say why a
+/// command is refused (<see cref="SayWhyRefused"/>).
 /// Tested in <c>tests/AxKit.Tests/BundleSettingsTests</c>.
 /// </summary>
 public sealed class BundleSettings
@@ -25,6 +26,19 @@ public sealed class BundleSettings
     /// written to <see cref="AppPaths.EventLogFile"/>, never its words (<see cref="Events.EventLogger"/>). Off by default.
     /// </summary>
     public bool KeepEventLog { get; set; }
+
+    /// <summary>
+    /// Options, Say why a command is refused (docs/axKit/SPEC.md AX-7.3c; the maintainer's rule of 2026-12-21, "refused
+    /// sounds should have optional spoken error messages that can be toggled on or off in settings since these are very
+    /// important for learning", and his answer "On by default"): the words of every refusal said after the refused
+    /// sound. Off, the refused sound alone. The door drops the words (<c>AxKit.Forms/EventDoor</c>), following
+    /// <see cref="Events.RefusalWords"/>. On by default; a file without the member, or one that does not read, keeps it on.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonPropertyName(SayWhyRefusedMember)]
+    public bool SayWhyRefused { get; set; } = true;
+
+    /// <summary>The name of <see cref="SayWhyRefused"/> in the file.</summary>
+    public const string SayWhyRefusedMember = "sayWhyRefused";
 
     /// <summary>
     /// Options, Word said before a question (the maintainer's wishes of 2026-12-15 and 2026-12-20; <see cref="QuestionOpening"/>):

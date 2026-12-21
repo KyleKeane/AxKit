@@ -41,11 +41,12 @@ expect said ! Show program is for a process or a startup program
 keys space
 expect said ♪ Edge
 expect said ! Services are not selected: nothing here acts on several of them
-# Check: Shift with an arrow onto a service says why it selected nothing, after the row
-# Bundle AX-8.16: the row moves as always; the words follow it once, without interrupting and with no sound.
+# Check: Shift with an arrow on a service is refused as Space is
+# Bundle AX-8.16: no service in the range can be selected, so the refused sound and Space's words, the focus staying.
 keys shift+down
-expect said Services are not selected: nothing here acts on several of them
-refuse said ♪ Edge
+expect said ♪ Edge
+expect said ! Services are not selected: nothing here acts on several of them
+expect focus Windows Event Log (EventLog), running
 refuse list , selected
 
 # Goal: Go back from the services to the processes

@@ -141,9 +141,10 @@ keys in place of its words on a line:
   with the arrows goes by section in every navigator); Ctrl+J the file in axJSON. The rest are the item apps' (IA-3), F5 Refresh among them.
 - AU-4.4a **Running the selected workflows** (bundle AX-8.16). Space selects a workflow of a folder's
   level, with the bundle's other selection keys; a folder and a step are not selected: Space on a folder is
-  refused, the refused sound and "Workflows are selected, not folders: Right goes into this one", and a Shift key
-  that moves onto a folder and selects nothing says those words after the move (AX-8.16); on a step, the edge
-  sound alone. With
+  refused, the refused sound and "Workflows are selected, not folders: Right goes into this one"; a Shift key
+  pressed on a folder whose range reaches no workflow (from one folder to the next) is refused the same way and
+  nothing moves, and one that moves from a selection onto a folder says those words after the move (AX-8.16); on a
+  step, Space and the Shift keys are refused with the item window's own "Nothing to select here". With
   workflows selected, Ctrl+R in that folder runs the selected ones and no other, in the list's order: "Running 2
   selected workflows; Escape stops the run". With none selected Ctrl+R runs every workflow of the folder.
   The selection stays after the run, so that Ctrl+R runs the same ones again; Escape gives it up once no run is going

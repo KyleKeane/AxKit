@@ -53,8 +53,8 @@ Window-specific keys, in one table per app (AX-8); the ones here are the same in
 | Tab, Shift+Tab | to the detail pane | back to the navigator |
 | Ctrl+Tab, Ctrl+Shift+Tab, F6 | to the detail pane (the bundle's pane keys, AX-8.2, since 2026-11-09) | back to the navigator |
 | Escape | where the app has a selection: deselect all, while any is selected (bundle AX-8.16) | back to the navigator |
-| Space | the bundle's key that selects the row, where the app's navigator has a selection (AX-8.16, 2026-11-22: axTask, whose items it selects, docs/axTask/SPEC.md TK-4.7); on a row that cannot be selected, refused with the app's words for it (IA-2.3b), the edge sound alone where it has none | on a check: checked or not (IA-5.2) |
-| Shift+Space, Shift+Down, Shift+Up, Shift+Home, Shift+End, Ctrl+A, Ctrl+Shift+A | the rest of the bundle's selection keys, where the app has a selection (`ItemForm.HasSelection`); a Shift key that moves onto rows that cannot be selected and selects nothing says the app's words after the move, without interrupting (AX-8.16); the list's own keys elsewhere | — |
+| Space | the bundle's key that selects the row, where the app's navigator has a selection (AX-8.16, 2026-11-22: axTask, whose items it selects, docs/axTask/SPEC.md TK-4.7); on a row that cannot be selected, refused with the app's words for it (IA-2.3b), the item window's own "Nothing to select here" where it has none | on a check: checked or not (IA-5.2) |
+| Shift+Space, Shift+Down, Shift+Up, Shift+Home, Shift+End, Ctrl+A, Ctrl+Shift+A | the rest of the bundle's selection keys, where the app has a selection (`ItemForm.HasSelection`); a Shift key that moves from a selection onto a row that cannot be selected says the app's words after the move, without interrupting, and one pressed on such a row whose range reaches no row that can is refused as Space is there, nothing moving (AX-8.16); the list's own keys elsewhere | — |
 | Ctrl+N | new item in this list | no command: the knock of a key without one (IA-5.3) |
 | Ctrl+Shift+N | new list here | — |
 | F2 | rename in place (the Title field; bundle AX-8.7) | no command: the knock (IA-5.3) |

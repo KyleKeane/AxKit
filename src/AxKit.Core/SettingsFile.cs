@@ -33,6 +33,13 @@ public static class SettingsFile
     /// </summary>
     public static T Load<T>(string path, out string? error) where T : class, new() => ReadObject<T>(path, out error, out _) ?? new T();
 
+    /// <summary>
+    /// The settings a text already read holds, by the same reading as <see cref="Load{T}"/> (one value that does not
+    /// read costs that value alone; no object gives the defaults), for a reader that took the text itself, once and
+    /// without the retries of a held file (<c>Events.RefusalWords</c>, on a window's thread). Reads and writes no file.
+    /// </summary>
+    public static T Parse<T>(string text) where T : class, new() => FromText<T>(text, out _, out _) ?? new T();
+
     /// <summary>What the error text says before the names of the values that did not read; axHelp's guide quotes it, so that Claude can explain it.</summary>
     public const string NotUnderstood = "these settings were not understood and are at their defaults";
 

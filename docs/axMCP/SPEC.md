@@ -82,9 +82,10 @@ with Enter; a prompt is filled and fetched like a tool.
 - MP-1.5a **Several of Your servers** (bundle AX-8.16). Space selects one of Your servers, with the
   bundle's other selection keys; a server of Claude Code's, a heading and what a server offers are not selected,
   since Delete removes Your servers alone: Space on a server of Claude Code's is refused, the refused sound and "A
-  server of Claude Code's is not selected: Delete removes your own servers alone", and a Shift key that moves onto
-  one and selects nothing says those words after the move (AX-8.16); on a heading and what a server offers, the
-  edge sound alone. With servers selected, Delete acts on the selected
+  server of Claude Code's is not selected: Delete removes your own servers alone", a Shift key that moves from a
+  selection onto one says those words after the move, and one pressed on such a row whose range reaches none of
+  Your servers is refused the same way and nothing moves (AX-8.16); on a heading and what a server offers, the
+  words are the item window's own, "Nothing to select here". With servers selected, Delete acts on the selected
   ones, wherever the row you are on is (one selected server too, never the row you are on in its place): one
   selected is asked about as a server alone is, "Remove <name>?"; with two or more selected, Delete asks once, "Remove 3
   servers?", with "The servers leave axMCP's list; nothing is uninstalled." and their names; Remove stops each

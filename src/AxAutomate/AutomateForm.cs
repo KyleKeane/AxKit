@@ -179,7 +179,7 @@ public sealed partial class AutomateForm : ItemForm
     /// <summary>A workflow of a folder's level can be selected; a folder, a step and the lines that stand for nothing cannot.</summary>
     protected override bool CanSelectRow(ItemRow row) => _workflow is null && row.Tag is FolderEntry { IsFolder: false };
 
-    /// <summary>Why a folder is not selected, which the item window says (Space refused; a Shift key's move after the row); nothing on a step or a line that stands for nothing (the edge sound).</summary>
+    /// <summary>Why a folder is not selected, which the item window says (Space refused; a Shift key's move after the row); none on a step or a line that stands for nothing, where the item window says its own "Nothing to select here".</summary>
     protected override string? NothingToSelect(ItemRow? row) => row?.Tag is FolderEntry { IsFolder: true } ? FolderNotSelected : null;
 
     /// <summary>The words of <see cref="NothingToSelect"/> on a folder (AU-4.4a).</summary>

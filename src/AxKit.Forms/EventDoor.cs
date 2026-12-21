@@ -10,7 +10,10 @@ namespace AxKit.Forms;
 /// raised at all (a switch of the user's, a window that is not in front) is decided where it happens. The door carries
 /// the sounds (EV-5.1) and the words (events.md section 9 point 4): every announcement of a window, a notice or a
 /// shared control is raised here with its kind (<see cref="Say(EventKind, AxKitForm, string, bool)"/>,
-/// <see cref="SayOn"/>) and then said by the window's own speaking, so that the door changes nothing a user hears.
+/// <see cref="SayOn"/>) and then said by the window's own speaking, so that the door changes nothing a user hears,
+/// but for the one switch it asks: the words of a refusal are not spoken while Options, Say why a command is refused
+/// is off in the window that says them (<see cref="AxKitForm.DropsWords"/>), the refused sound playing all the same and
+/// the record of what was said keeping them, marked as not spoken.
 /// Every event that reaches the door, by its sound or by its words, is noted in the log of events while the user
 /// keeps one (<see cref="EventLogger"/>: its time and its kind, never its words); a kind's sound and then its words
 /// in the same turn are one event, noted once.
@@ -67,6 +70,12 @@ public static class EventDoor
     public static bool Say(EventKind kind, AxKitForm window, string words, bool interrupt)
     {
         Note(kind);
+        if (window.DropsWords(kind))
+        {
+            NotSpoken(words, interrupt);
+            return false;
+        }
+
         return window.Speak(words, interrupt);
     }
 
@@ -74,6 +83,12 @@ public static class EventDoor
     public static void SayAhead(EventKind kind, AxKitForm window, string words)
     {
         Note(kind);
+        if (window.DropsWords(kind))
+        {
+            NotSpoken(words, interrupt: false);
+            return;
+        }
+
         window.SpeakAhead(words);
     }
 
@@ -81,8 +96,24 @@ public static class EventDoor
     public static bool SayOn(EventKind kind, Control control, string words, bool interrupt)
     {
         Note(kind);
+        if (control.FindForm() is AxKitForm window && window.DropsWords(kind))
+        {
+            NotSpoken(words, interrupt);
+            return false;
+        }
+
         return Give(control, words, interrupt);
     }
+
+    /// <summary>
+    /// The words of a refusal while the user turned off Options, Say why a command is refused, in the window that says
+    /// them (<see cref="AxKitForm.DropsWords"/>; docs/axKit/SPEC.md AX-7.3c, the maintainer's rule of 2026-12-21): not
+    /// spoken, the refused sound, raised by its own call, playing alone. The switch is about what is spoken: the record
+    /// of what the window said (the automation channel's, axKit Tools' answer of a run and <c>axkit_window_said</c>)
+    /// still gets them, marked as not spoken (<see cref="Announcer.NotSpoken"/>), so that a command run for a tool or a
+    /// script still has its reason. The one place that asks the switch: no window's own code asks it.
+    /// </summary>
+    private static void NotSpoken(string words, bool interrupt) => Announcer.NotSpoken(words, interrupt);
 
     /// <summary>
     /// Words already raised at the door by <see cref="Say(EventKind, AxKitForm, string, bool)"/>, said now: the window's

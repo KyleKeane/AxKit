@@ -1162,19 +1162,21 @@ public sealed class OverlayPanel : Panel
     {
         if (choice.IsDefault && _inputSpec is { Required: true } spec && _input.Text.Length == 0)
         {
-            // Nothing to act on yet (Find with an empty field): say so and stay. Refused as everywhere (AX-7.3c): the
-            // sound, then the words.
+            // Nothing to act on yet (Find with an empty field): say so and stay. The refused sound (AX-7.3c), then what the
+            // notice needs before it goes on: an instruction, said as said, so that Say why a command is refused never
+            // leaves the user without it (one of the closed list of RefusalWordsTests).
             EventDoor.Raise(EventKind.Refused);
-            EventDoor.SayOn(EventKind.Refused, Source, spec.EmptyMessage, true);
+            EventDoor.SayOn(EventKind.Said, Source, spec.EmptyMessage, true);
             _input.Select();
             return;
         }
 
         if ((choice.NeedsConsent || (choice.IsDefault && !choice.IsCancel)) && Shown?.Consent is not null && !_consent.Checked)
         {
-            // The consent not given yet (AX-11.4): say so and stay, the focus where it was; refused as everywhere (AX-7.3c).
+            // The consent not given yet (AX-11.4): say so and stay, the focus where it was; the refused sound (AX-7.3c) and
+            // the instruction, said as said, as above.
             EventDoor.Raise(EventKind.Refused);
-            EventDoor.SayOn(EventKind.Refused, Source, "Check the box first", true);
+            EventDoor.SayOn(EventKind.Said, Source, "Check the box first", true);
             return;
         }
 

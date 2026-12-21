@@ -179,9 +179,9 @@ do Deselect all
 expect said ! None selected
 
 # Check: A server of Claude Code's is not selected, and Space and Shift with an arrow say why
-# MP-1.5a, bundle AX-8.16: Space is refused, the refused sound and then the words; Shift+Down from zzproj onto
-# zzremote, the run's other server of Claude Code's, moves as always and says the same words after the row, once,
-# with no sound of their own.
+# MP-1.5a, bundle AX-8.16: Space is refused, the refused sound and then the words; Shift+Down on zzproj, whose next
+# row zzremote is the run's other server of Claude Code's, is refused the same way, and the row stays (the
+# maintainer's answer of 2026-12-21).
 wait 1100
 type zzproj
 expect focus zzproj, stdio, stopped
@@ -189,9 +189,9 @@ keys space
 expect said ♪ Edge
 expect said ! A server of Claude Code's is not selected: Delete removes your own servers alone
 keys shift+down
-expect focus zzremote
-expect said A server of Claude Code's is not selected: Delete removes your own servers alone
-refuse said ♪ Edge
+expect said ♪ Edge
+expect said ! A server of Claude Code's is not selected: Delete removes your own servers alone
+expect focus zzproj, stdio, stopped
 refuse list , selected
 
 # Goal: Start a server

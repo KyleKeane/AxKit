@@ -94,6 +94,8 @@ public sealed class PassWindowTests
             try
             {
                 using var window = new AxPass.PassForm(null, new PassSettings(), null);
+                // The window's own Say why a command is refused (AX-7.3c), on as a first start has it, whatever the user's bundle.json says.
+                ((AxKit.Core.Events.RefusalWords)typeof(AxKit.Forms.AxKitForm).GetField("_refusalWords", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(window)!).On = true;
                 test(window);
             }
             catch (Exception ex)

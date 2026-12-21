@@ -170,8 +170,9 @@ are the same in every axKit window that has a selection, axFile among them.
 - **Shift+Space** selects every item from the nearest selected one to the item you are on.
 - **Ctrl+A** selects every item shown. **Ctrl+Shift+A** deselects all, and so does **Escape**: "None selected".
 - The status bar says how many are selected, "Home, 5 items, 2 selected"; Say the status reads it.
-- Items are selected, not lists or headings: Space on one of those says so, after the sound of a refusal, and
-  Shift with an arrow that lands on one says so after the row. Going into another list, or back out,
+- Items are selected, not lists or headings: Space on one of those says so, after the sound of a refusal, and so
+  does Shift with an arrow pressed on one where there is no item to reach, the focus staying where it is; Shift
+  with an arrow from a range of items that lands on one says so after the row. Going into another list, or back out,
   starts with nothing selected.
 
 With items selected, these act on all of them, each as one step that Ctrl+Z takes back:

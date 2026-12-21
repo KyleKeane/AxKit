@@ -169,6 +169,27 @@ public sealed class Marks
         return new(changed, string.Empty);
     }
 
+    /// <summary>
+    /// Whether a Shift key from <paramref name="current"/> to <paramref name="target"/> would reach a row that can be
+    /// marked: the range <see cref="Extend"/> would make (from where the range began while it goes on, else from the
+    /// current row) holds one. False on a row that cannot be marked whose key reaches no row that can (a list among
+    /// lists, a heading before a list): the window refuses the key there and nothing moves (AX-8.16, the maintainer's
+    /// answer of 2026-12-21). Changes nothing.
+    /// </summary>
+    public bool RangeCanMark(IReadOnlyList<MarkRow> shown, int current, int target)
+    {
+        var anchor = _anchor < 0 || current != _end ? current : Math.Clamp(_anchor, 0, shown.Count - 1);
+        for (var i = Math.Min(anchor, target); i <= Math.Max(anchor, target); i++)
+        {
+            if (shown[i].CanMark)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>The list made again (a read, a new order or filter): the marks on rows it no longer shows are gone, and the range ends. Nothing said; the window fills its items anew.</summary>
     public void Keep(IReadOnlyList<MarkRow> shown)
     {

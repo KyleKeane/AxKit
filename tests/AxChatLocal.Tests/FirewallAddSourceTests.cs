@@ -99,6 +99,27 @@ public sealed class FirewallAddSourceTests
         Assert.DoesNotContain("+ program", add, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// Bundle AX-7.3c (every refusal says why, and Options, Say why a command is refused turns the reasons off): after an
+    /// install, a refused rule's reason goes alone with the refused kind and the page's words after it with their own,
+    /// so that the switch never drops what the install did; any other outcome stays one sentence with the page's words.
+    /// </summary>
+    [Fact]
+    public void After_an_install_a_refused_rules_reason_is_said_apart_from_the_pages_words()
+    {
+        var source = Source("src/AxChatLocal/ChatForm.Server.cs");
+        var back = Member(source, "private void BackFromLlamaInstall(KeptConnection values, PageMode mode, string? failure, string? found)");
+        Assert.DoesNotContain("SayRuleOutcome(", back, StringComparison.Ordinal);
+        Assert.Contains("SayOutcomeAndPage(kind, outcome, words, false)", back, StringComparison.Ordinal);
+
+        var apart = Member(source, "private void SayOutcomeAndPage(EventKind kind, string? outcome, string page, bool interrupt)");
+        var refused = At(apart, "if (outcome is not null && kind == EventKind.Refused)");
+        var reason = At(apart, "SayRuleOutcome(kind, outcome, interrupt);");
+        var page = At(apart, "Announce(EventKind.Said, page, false);");
+        var joined = At(apart, "SayRuleOutcome(kind, (outcome is null ? string.Empty : outcome + \". \") + page, interrupt);");
+        Assert.True(refused < reason && reason < page && page < joined, "a refusal's reason alone, then the page's words as said; any other outcome joined to them");
+    }
+
     [Fact]
     public void The_notices_first_answer_is_Add_the_rule_now_and_it_holds_by_time()
     {
@@ -140,7 +161,7 @@ public sealed class FirewallAddSourceTests
         // no page (another notice, a reply coming: ShowLlamaPage refuses then) the words alone, never the page's.
         var page = back[At(back, "void Back(EventKind kind, string? outcome)")..nothingFound];
         Assert.True(At(page, "if (NoticeOpen || Replying)") < At(page, "ShowLlamaPage(shown, mode, failure, backFromInstall: true);"));
-        Assert.True(At(page, "ShowLlamaPage(shown, mode, failure, backFromInstall: true);") < At(page, "BeginInvoke(() => SayRuleOutcome(kind, before + words, false));"));
+        Assert.True(At(page, "ShowLlamaPage(shown, mode, failure, backFromInstall: true);") < At(page, "BeginInvoke(() => SayOutcomeAndPage(kind, outcome, words, false));"));
     }
 
     [Fact]

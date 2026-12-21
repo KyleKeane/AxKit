@@ -342,41 +342,60 @@ public abstract partial class ItemForm : AxKitForm
 
     /// <summary>
     /// The app's words for why a row cannot be selected (<paramref name="row"/> null: the level has nothing to select),
-    /// or null for none. Space, Shift+Space and Ctrl+A there say them through the window base's Refuse, or give the edge
-    /// sound alone without them; a Shift key that moves onto such a row and selects nothing says them after the move,
-    /// without interrupting the screen reader's reading of the row (AX-8.16). The app only gives the words: the item
-    /// window says them and raises the kind.
+    /// or null for none, when the item window's own <see cref="NothingToSelectHere"/> is said. Space, Shift+Space and
+    /// Ctrl+A there say them through the window base's Refuse, and so does a Shift key pressed on such a row whose range
+    /// reaches no row that can be selected, nothing moving; a Shift key that moves from a range that reaches a row that
+    /// can be selected onto such a row and selects nothing says them after the move, without interrupting the screen
+    /// reader's reading of the row (AX-8.16). The app only gives the words: the item window says them and raises the kind.
     /// </summary>
     protected virtual string? NothingToSelect(ItemRow? row) => null;
 
     /// <summary>
-    /// Space, Shift+Space or Ctrl+A where nothing can be selected: the app's words through Refuse, or the edge sound
-    /// alone when it has none.
+    /// Space, Shift+Space, Ctrl+A or a Shift key where nothing can be selected: refused with the app's words, or the
+    /// item window's own where it has none (<see cref="WhyNothingToSelect"/>); in an app whose navigator has no
+    /// selection at all Space has no command, and gives the edge sound of a key with none.
     /// </summary>
     private void RefuseSelecting(ItemRow? row)
     {
-        if (NothingToSelect(row) is { } words)
-        {
-            Refuse(words);
-        }
-        else
+        if (!HasSelection)
         {
             EventDoor.Raise(EventKind.NoCommand, EventSound.Edge);
+            return;
+        }
+
+        Refuse(WhyNothingToSelect(row));
+    }
+
+    /// <summary>Why <paramref name="row"/> (null: the level) cannot be selected: the app's words, or <see cref="NothingToSelectHere"/>.</summary>
+    private string WhyNothingToSelect(ItemRow? row) => NothingToSelect(row) ?? NothingToSelectHere;
+
+    /// <summary>
+    /// Why a row cannot be selected where the app gives no words of its own (<see cref="NothingToSelect"/> null: a
+    /// heading in most apps, a level with no row): one sentence for Space, Shift+Space, Ctrl+A and the Shift keys alike
+    /// (AX-7.3c, every refusal says why; the maintainer's rule of 2026-12-21).
+    /// </summary>
+    protected const string NothingToSelectHere = "Nothing to select here";
+
+    /// <summary>
+    /// A Shift key moved onto the row at <paramref name="index"/>, which cannot be selected, and selected nothing: the
+    /// app's words for that row, or the item window's own, said after the move and without interrupting, so that the
+    /// screen reader reads the row first (AX-8.16).
+    /// </summary>
+    private void SelectedNothingOn(int index)
+    {
+        if (index >= 0 && index < _rows.Count)
+        {
+            Announce(WhyNothingToSelect(_rows[index]), false);
         }
     }
 
     /// <summary>
-    /// A Shift key moved onto the row at <paramref name="index"/>, which cannot be selected, and selected nothing: the
-    /// app's words for that row, said after the move and without interrupting, so that the screen reader reads the row
-    /// first (AX-8.16; nothing at all where the app has no words, the row reading itself).
+    /// A Shift key on the row at <paramref name="index"/>, which cannot be selected, whose range reaches no row that can
+    /// (<see cref="ListSelection.Extend"/>): refused as Space is on the same row, with the app's words or the item
+    /// window's own, the focus staying and the row not read again (AX-8.16; the maintainer's answer of 2026-12-21,
+    /// "refused sound and focus stays on the current item without being spoken again", with a message why).
     /// </summary>
-    private void SelectedNothingOn(int index)
-    {
-        if (index >= 0 && index < _rows.Count && NothingToSelect(_rows[index]) is { } words)
-        {
-            Announce(words, false);
-        }
-    }
+    private void RefuseSelectingOn(int index) => RefuseSelecting(index >= 0 && index < _rows.Count ? _rows[index] : null);
 
     /// <summary>The app's word for a row, in the names of the commands that select as they move ("Select to the next item"); axMedia: file.</summary>
     protected virtual string RowNoun => "item";
@@ -779,7 +798,7 @@ public abstract partial class ItemForm : AxKitForm
         if (HasSelection)
         {
             Shared(KeyKind.Moves, new Command("Select to here", SelectionKeys.SelectTo, SelectToHere) { When = InNavigator, Mark = CommandMark.Change });
-            foreach (var move in Selection.MoveCommands(RowNoun, InNavigator, () => RefuseSelecting(null), SelectedNothingOn))
+            foreach (var move in Selection.MoveCommands(RowNoun, InNavigator, () => RefuseSelecting(null), SelectedNothingOn, RefuseSelectingOn))
             {
                 Shared(KeyKind.Moves, move);
             }

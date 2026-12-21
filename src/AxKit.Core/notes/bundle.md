@@ -122,7 +122,7 @@
   in part is copied to `.bad` only while no `.bad` is there, and its log line says "Settings read in part"; a file
   not read at all is copied as before. A file that is there and cannot be opened is tried again three times (`ReadText`).
   `Load` reads and writes nothing, so a window reads as often as it needs (a read that decides trust or a start is a
-  fresh `Load`). `Change` is the one write (AX-5.7): under the file's mutex (`MutexName`, waited for
+  fresh `Load`). `Parse` is the same reading of a text a caller read itself, once and without the retries (the switch Say why a command is refused, read on a window's thread at each activation, `Events/RefusalWords`). `Change` is the one write (AX-5.7): under the file's mutex (`MutexName`, waited for
   `MutexWaitMilliseconds`) the file read fresh, the change made on it and the file written whole (`SafeFile`); false,
   with the reason logged, when the mutex was not had, when the file could not be opened or read as an object (so it
   is never replaced), or when the write failed. `TakeOver` (AX-5.2a) copies a file of an app's name before

@@ -75,6 +75,8 @@ public abstract partial class AxKitForm : Form
         WireAnnouncing();
         // The log of events, as the bundle's switch says (off unless the user turned it on); read again at activation.
         EventLogger.FollowSettings(BundleSettings.DefaultPath);
+        // The words of a refusal, as the bundle's switch says (on unless the user turned them off); read again at activation.
+        _refusalWords.FollowSettings(BundleSettings.DefaultPath);
         // The theme file now, before the window's own constructor, which may take a display setting from it (TH-6);
         // painted in OnLoad once the controls exist. A Windows app theme change repaints every class from the theme's
         // defaults (docs/axKit/theme.md TH-3).
@@ -577,8 +579,8 @@ public abstract partial class AxKitForm : Form
     /// <summary>
     /// The end of every window's Options (AX-9.1): a separator, then the settings of all of axKit, the same in every
     /// window: Theme (the theme file, TH-4, <c>AxKitForm.Theme.cs</c>), Open the sounds folder (AX-7.12), Edit app keys
-    /// file (AX-8.18 rule 6), Check for updates at start (AX-3.1), Keep a log of events and Word said before a question
-    /// (<see cref="AskQuestionWord"/>). A new bundle-wide setting
+    /// file (AX-8.18 rule 6), Check for updates at start (AX-3.1), Keep a log of events, Say why a command is refused
+    /// (AX-7.3c, <see cref="ToggleRefusalWords"/>) and Word said before a question (<see cref="AskQuestionWord"/>). A new bundle-wide setting
     /// joins here, never an app's own part of Options.
     /// </summary>
     private void AddBundleOptions(ToolStripMenuItem options)
@@ -606,6 +608,11 @@ public abstract partial class AxKitForm : Form
         var eventLog = CommandPalette.Marked(new ToolStripMenuItem("Keep a log of &events", null, (_, _) => ToggleEventLog()), CommandMark.Change);
         options.DropDownItems.Add(eventLog);
         CommandPalette.RefreshedOnOpening(options, () => eventLog.Checked = BundleSettings.Read().KeepEventLog);
+        // AX-7.3c (the maintainer's rule of 2026-12-21, on by default at his answer): the words of every refusal after its
+        // sound, or the sound alone. A change: it writes the bundle's file and reaches nothing outside.
+        var refusalWords = CommandPalette.Marked(new ToolStripMenuItem("Sa&y why a command is refused", null, (_, _) => ToggleRefusalWords()), CommandMark.Change);
+        options.DropDownItems.Add(refusalWords);
+        CommandPalette.RefreshedOnOpening(options, () => refusalWords.Checked = BundleSettings.Read().SayWhyRefused);
         // The maintainer's wishes of 2026-12-15 and 2026-12-20: the user's own word, "Attention" by default, said before
         // the kind as a list that arrived by itself takes the focus. A change: it writes the bundle's file and reaches
         // nothing outside.
@@ -659,6 +666,38 @@ public abstract partial class AxKitForm : Form
         EventLogger.On = on;
         Announce(EventKind.Changed, MenuText.CheckSaid("Keep a log of events", on), true);
     }
+
+    /// <summary>The name of Options, Say why a command is refused, said with "checked" or "not checked".</summary>
+    internal const string SayWhyRefusedLabel = "Say why a command is refused";
+
+    /// <summary>
+    /// Options, Say why a command is refused (AX-7.3c): the bundle's switch turned over and saved, followed by this
+    /// window at once (<see cref="_refusalWords"/>, which the door asks) and by every other window at its next
+    /// activation, its new state said; the words of the switch itself are no refusal, so they are said either way.
+    /// </summary>
+    private void ToggleRefusalWords()
+    {
+        var on = !BundleSettings.Read().SayWhyRefused;
+        if (!BundleSettings.Change(settings => settings.SayWhyRefused = on))
+        {
+            Failed(SayWhyRefusedLabel, BundleNotWritten);
+            return;
+        }
+
+        _refusalWords.FollowSettings(BundleSettings.DefaultPath);
+        _refusalWords.On = on;
+        Announce(EventKind.Changed, MenuText.CheckSaid(SayWhyRefusedLabel, on), true);
+    }
+
+    /// <summary>
+    /// The switch Say why a command is refused as this window last read it from the bundle's settings (as it is made,
+    /// at each activation, and at once when it is turned here). Each window keeps its own, so that one window's state
+    /// is never another's.
+    /// </summary>
+    private readonly RefusalWords _refusalWords = new();
+
+    /// <summary>Whether the words of <paramref name="kind"/> are not spoken in this window: a refusal's while the switch is off. The door alone asks it (<see cref="EventDoor"/>).</summary>
+    internal bool DropsWords(EventKind kind) => _refusalWords.Drops(kind);
 
     /// <summary>What a switch of the bundle's says when its file was not written (the reason is in the log).</summary>
     private const string BundleNotWritten = "The bundle's settings could not be written.";
@@ -1282,6 +1321,7 @@ public abstract partial class AxKitForm : Form
         SayWhatWaitedForActivation();
         PaintThemeIfChanged();
         EventLogger.FollowSettings(BundleSettings.DefaultPath);
+        _refusalWords.FollowSettings(BundleSettings.DefaultPath);
     }
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]

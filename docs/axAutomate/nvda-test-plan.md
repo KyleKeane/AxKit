@@ -52,7 +52,7 @@ desktop; the window's run starts a further desktop of its own there, which works
    Run unavailable on it; Stop the run unavailable when nothing runs.
 4a. The selected workflows (AU-4.4a): in a folder, Space on a workflow: "Selected", the row reads ", selected"; End,
    Space on another: "Selected, 2 selected". Ctrl+R: "Running 2 selected workflows; Escape stops the run", and only those
-   two run. Escape after the run: "None selected". Space on a folder: the refused sound and "Workflows are selected, not folders: Right goes into this one"; on a step: the edge sound. In a folder that holds two folders, Shift+Down from the first onto the second: the row read first, then those words once, without the refused sound.
+   two run. Escape after the run: "None selected". Space on a folder: the refused sound and "Workflows are selected, not folders: Right goes into this one"; on a step: the refused sound and "Nothing to select here". In a folder that holds two folders, Shift+Down on the first: the refused sound and those words, the focus staying on the first folder.
 5. By ear (the script cannot): during a folder run of `tests\scripts\axDown`, work in another program: no axKit
    window of the run appears, takes the focus or plays a sound (a workflow's `run` step is a command on your own
    desktop, step 6); Alt+F4 on axAutomate during a run closes the window, and Task

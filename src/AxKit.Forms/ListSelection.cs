@@ -121,9 +121,12 @@ public sealed class ListSelection
     /// and nothing done, when the list has no row. When the key moved onto a row that cannot be selected and selected
     /// nothing (no mark flipped: the row and every row passed cannot be selected, or were selected already),
     /// <paramref name="selectedNothing"/> is given that row's index after the move, so that the window's words for it
-    /// follow the screen reader's reading of the row and never cut it off (AX-8.16).
+    /// follow the screen reader's reading of the row and never cut it off (AX-8.16). On a row that cannot be selected,
+    /// where the key would move and its range reaches no row that can (<see cref="Marks.RangeCanMark"/>), the key is
+    /// refused instead: nothing moves, the row is not read again, and <paramref name="refused"/> is given the current
+    /// row's index, for the window's refusal with its words for that row (the maintainer's answer of 2026-12-21).
     /// </summary>
-    public bool Extend(int target, Action<int>? selectedNothing = null)
+    public bool Extend(int target, Action<int>? selectedNothing = null, Action<int>? refused = null)
     {
         var rows = _rows();
         var current = _list.SelectedIndex;
@@ -133,6 +136,12 @@ public sealed class ListSelection
         }
 
         target = Math.Clamp(target, 0, rows.Count - 1);
+        if (refused is not null && target != current && !_marks.RangeCanMark(rows, current, target))
+        {
+            refused(current);
+            return true;
+        }
+
         var change = _marks.Extend(rows, current, target);
         Apply(change, rows);
         if (target != current)
@@ -173,14 +182,15 @@ public sealed class ListSelection
     /// entry" on Shift+Down and the like, with the window's word for a row and where the keys act.
     /// <paramref name="otherwise"/> runs when the list has no row to move over (an empty folder's one line);
     /// <paramref name="selectedNothing"/> when a key moved onto a row that cannot be selected and selected nothing
-    /// (<see cref="Extend"/>), with that row's index, after the move.
+    /// (<see cref="Extend"/>), with that row's index, after the move; <paramref name="refused"/> when the key is
+    /// refused on a row that cannot be selected (<see cref="Extend"/>), with the current row's index, nothing moved.
     /// </summary>
-    public IReadOnlyList<Command> MoveCommands(string noun, Func<bool> when, Action? otherwise = null, Action<int>? selectedNothing = null)
+    public IReadOnlyList<Command> MoveCommands(string noun, Func<bool> when, Action? otherwise = null, Action<int>? selectedNothing = null, Action<int>? refused = null)
     {
         Command Move(string which, Keys key, Func<int> target) =>
             new($"Select to the {which} {noun}", key, () =>
             {
-                if (!Extend(target(), selectedNothing))
+                if (!Extend(target(), selectedNothing, refused))
                 {
                     otherwise?.Invoke();
                 }

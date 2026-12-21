@@ -47,7 +47,7 @@ expect said ! List, heading level 2
 
 # Check: Keys that would type or delete change nothing
 # A key that would type has no command here: the bonk. A key that would delete or break the line: the edge
-# sound. Nothing changes, the title has no star.
+# sound and why. Nothing changes, the title has no star.
 said
 keys a
 expect said ♪ Unassigned
@@ -60,6 +60,8 @@ keys enter
 expect said ♪ Edge
 keys backspace
 expect said ♪ Edge
+# Every refusal says why (bundle AX-7.3c, the maintainer's rule of 2026-12-21), after the sound.
+expect said ! Navigation mode: press Ctrl+Space to edit
 keys delete
 expect said ♪ Edge
 do Undo
@@ -73,6 +75,13 @@ expect focus {"name":"modes.md","role":"Text","value":"## List"}
 # The menus' Undo and Paste say why they did nothing.
 menu Undo
 expect said ! Navigation mode: press Ctrl+Space to edit
+# A key held down says why at its press alone: its repeats give the sound and no words.
+said
+held 100 6 backspace
+expect said ♪ Edge
+expect said ! Navigation mode: press Ctrl+Space to edit
+refuse said Navigation mode: press Ctrl+Space to edit
+refuse state *modes.md
 # The arrows still move.
 keys down down
 expect focus {"name":"modes.md","role":"Text","value":"- one"}

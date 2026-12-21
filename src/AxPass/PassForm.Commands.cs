@@ -165,7 +165,7 @@ public sealed partial class PassForm
     /// </summary>
     protected override bool CanSelectRow(ItemRow row) => row.Tag is PassNode { IsGroup: false } node && !PassBin.Holds(Bin, node.Path) && !PassTwins.Are(EntriesNamed(node)) && _tree?.TwinGroupOf(node.Path, isGroup: false) is null;
 
-    /// <summary>Space on a row that stands for two entries or groups of one name says why (PW-6.8, PW-6.9); on any other row that cannot be selected, nothing (the edge sound).</summary>
+    /// <summary>Space on a row that stands for two entries or groups of one name says why (PW-6.8, PW-6.9); on any other row that cannot be selected, none, and the item window says its own "Nothing to select here".</summary>
     protected override string? NothingToSelect(ItemRow? row) => row?.Tag is PassNode node ? TwinsSaid(node) : null;
 
     protected override string RowNoun => "entry";

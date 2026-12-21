@@ -222,7 +222,9 @@ forgets the master password and shows only the notice that asks for it.
 - **PW-6.4a Several entries** (bundle AX-8.16). Space selects an entry outside the Recycle Bin, with
   the bundle's other selection keys; the status bar counts them. A group is not selected (only KeePassXC brings a
   group back, so a group goes one at a time, after its question), nor is anything in the Recycle Bin (there Delete
-  is for good, one at a time, after its question): on those Space is the edge sound. With entries selected, one
+  is for good, one at a time, after its question): on those Space is refused, the refused sound and the window's words for the row (a group of twins' own words, the
+  item window's "Nothing to select here" where it has none), and a Shift key pressed on such a row whose range
+  reaches no entry that can be selected is refused the same way, nothing moving. With entries selected, one
   alone too and wherever the row you are on is (bundle AX-8.16; never the row you are on in a selected entry's
   place), Delete moves each to the Recycle Bin, one run of the tool an entry, in the list's order, with no
   question where the bin is known (PW-6.4b; one question for all of them where it is not), as for one entry, since Ctrl+Z brings them back: "Moved 3 entries to the Recycle Bin; Ctrl+Z brings

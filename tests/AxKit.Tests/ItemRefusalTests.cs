@@ -13,9 +13,11 @@ namespace AxKit.Tests;
 /// Refuse, the kind Refused raised by its sound and by its words, in every list window alike. Run for real on a
 /// navigator made here (never shown, on a thread of its own, as <c>PassWindowTests</c> makes axPass's): Right on a list
 /// an app keeps out with words (axMCP's remote server, axPass's groups of one name), Enter and Delete with nothing
-/// selected, a command while work runs, F2 on a row that is not renamed, Space on a row that cannot be selected. And a
-/// Shift key that moves onto a row that cannot be selected and selects nothing says the app's words for it once, after
-/// the move and without interrupting, so that the screen reader reads the row first (AX-8.16). Read off the sources: no
+/// selected, a command while work runs, F2 on a row that is not renamed, Space on a row that cannot be selected, and a
+/// Shift key on such a row whose range reaches no row that can be (nothing moves; the maintainer's answer of
+/// 2026-12-21). And a Shift key that moves onto a row that cannot be selected and selects nothing says the app's words
+/// for it once, after the move and without interrupting, so that the screen reader reads the row first (AX-8.16). That
+/// every refusal of the bundle says why is <c>RefusalWordsTests</c>'. Read off the sources: no
 /// app gives the words and raises a kind itself, and no window has a "Nothing selected" of its own.
 /// </summary>
 [Trait("Holds", "events")]
@@ -108,6 +110,8 @@ public sealed partial class ItemRefusalTests
 
         public static string WorkingWords => WorkingSaid;
 
+        public static string NothingHere => NothingToSelectHere;
+
         public int At => Navigator.SelectedIndex;
 
         public void EmptyTheLevel()
@@ -141,6 +145,8 @@ public sealed partial class ItemRefusalTests
             {
                 using (window = new TestNavigator())
                 {
+                    // The window's own switch, on as a first start has it, whatever the user's bundle.json says.
+                    SwitchOf(window).On = true;
                     window.ShowLevel("heading");
                     noted.Clear();
                     test(window, noted);
@@ -164,6 +170,10 @@ public sealed partial class ItemRefusalTests
             System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
         }
     }
+
+    /// <summary>The window's own Say why a command is refused (AX-7.3c), which each window reads from bundle.json for itself.</summary>
+    private static RefusalWords SwitchOf(TestNavigator window) =>
+        (RefusalWords)typeof(AxKitForm).GetField("_refusalWords", Any)!.GetValue(window)!;
 
     /// <summary>What the window said, newest last: a window never shown keeps it for its first activation (the last four).</summary>
     private static List<(string Text, bool Interrupt)> Said(TestNavigator window) =>
@@ -233,7 +243,7 @@ public sealed partial class ItemRefusalTests
     }
 
     [Fact]
-    public void Space_on_a_row_that_cannot_be_selected_is_refused_with_the_apps_words_or_gives_the_edge_alone()
+    public void Space_on_a_row_that_cannot_be_selected_is_refused_with_the_apps_words_or_the_item_windows_own()
     {
         OnWindowThread((window, noted) =>
         {
@@ -242,39 +252,105 @@ public sealed partial class ItemRefusalTests
             window.PressSpace();
             AssertRefused("Space on a list", window, noted, TestNavigator.ListWords);
 
-            // No words of the app's for a heading: the edge sound alone, nothing said.
+            // No words of the app's for a heading: the item window's own (AX-7.3c, every refusal says why).
             window.ShowLevel("heading");
             noted.Clear();
-            var said = Said(window).Count;
             window.PressSpace();
-            Assert.Equal([EventKind.NoCommand], noted.Select(e => e.Kind));
-            Assert.Equal(said, Said(window).Count);
+            AssertRefused("Space on a heading", window, noted, TestNavigator.NothingHere);
+        });
+    }
+
+    /// <summary>
+    /// Options, Say why a command is refused, off in the window (AX-7.3c): the refused sound alone is heard, the words are
+    /// not spoken, and the record of what was said (the automation channel's, axKit Tools') still has them, marked as
+    /// not spoken.
+    /// </summary>
+    [Fact]
+    public void With_the_switch_off_a_refusal_is_its_sound_alone_and_the_record_keeps_why_as_not_spoken()
+    {
+        var raised = typeof(EventDoor).Assembly.GetType("AxKit.Forms.Announcer")!.GetEvent("Raised", BindingFlags.Static | BindingFlags.Public)!;
+        OnWindowThread((window, noted) =>
+        {
+            var heard = new List<string>();
+            var threadId = Environment.CurrentManagedThreadId;
+            Action<string, bool> listen = (text, _) =>
+            {
+                if (Environment.CurrentManagedThreadId == threadId)
+                {
+                    heard.Add(text);
+                }
+            };
+            raised.GetAddMethod()!.Invoke(null, [listen]);
+            try
+            {
+                SwitchOf(window).On = false;
+                window.PressF2();
+                Assert.Equal([EventKind.Refused, EventKind.Refused], noted.Select(e => e.Kind));
+                Assert.DoesNotContain(Said(window), s => s.Text == TestNavigator.RenameWords);
+                Assert.Equal("Not spoken: " + TestNavigator.RenameWords, Assert.Single(heard));
+
+                // On again: spoken, and recorded as it is said (the window never shown keeps it for its activation).
+                SwitchOf(window).On = true;
+                noted.Clear();
+                window.PressF2();
+                AssertRefused("F2 with the switch on again", window, noted, TestNavigator.RenameWords);
+            }
+            finally
+            {
+                raised.GetRemoveMethod()!.Invoke(null, [listen]);
+            }
         });
     }
 
     [Fact]
-    public void A_Shift_key_that_selects_nothing_says_the_apps_words_after_the_move_without_interrupting()
+    public void A_Shift_key_on_a_row_that_cannot_be_selected_and_reaches_none_is_refused_and_nothing_moves()
     {
         OnWindowThread((window, noted) =>
         {
             var down = CommandNamed(window, "Select to the next item");
+            var up = CommandNamed(window, "Select to the previous item");
 
-            // From the heading onto the list: nothing can be selected on either, so nothing is; the list's words after the move.
+            // On the heading, whose next row is a list: no row of the range can be selected, so the key is refused as
+            // Space is there, with the item window's own words where the app has none for a heading; nothing moves.
             down.Run();
-            Assert.Equal(1, window.At);
-            Assert.DoesNotContain(noted, e => e.Kind is EventKind.RowSelected or EventKind.RowDeselected or EventKind.Refused);
-            var words = Assert.Single(noted, e => e.Kind == EventKind.Said);
-            Assert.Equal(1, words.At);
-            Assert.Equal((TestNavigator.ListWords, false), Said(window)[^1]);
+            Assert.Equal(0, window.At);
+            AssertRefused("Shift+Down on a heading before a list", window, noted, TestNavigator.NothingHere);
 
-            // On onto the item, which the range selects: its sound, and no words.
+            // On the list, Shift+Up onto the heading: refused with the list's words, interrupting, and the row stays.
+            window.ShowLevel("list");
             noted.Clear();
+            up.Run();
+            Assert.Equal(1, window.At);
+            AssertRefused("Shift+Up on a list onto a heading", window, noted, TestNavigator.ListWords);
+        });
+    }
+
+    [Fact]
+    public void A_Shift_key_that_moves_onto_a_row_that_cannot_be_selected_says_the_apps_words_after_the_move_without_interrupting()
+    {
+        OnWindowThread((window, noted) =>
+        {
+            var down = CommandNamed(window, "Select to the next item");
+            window.ShowLevel("list");
+            noted.Clear();
+
+            // From the list onto the item, which the range selects: its sound, and no words.
             var said = Said(window).Count;
             down.Run();
             Assert.Equal(2, window.At);
             Assert.Contains(noted, e => e.Kind == EventKind.RowSelected);
-            Assert.DoesNotContain(noted, e => e.Kind == EventKind.Said);
+            Assert.DoesNotContain(noted, e => e.Kind is EventKind.Said or EventKind.Refused);
             Assert.Equal(said, Said(window).Count);
+
+            // On onto the remote list: the range reaches the item, selected already, so nothing flips; the key moves as
+            // always and the list's words follow the move, once and without interrupting.
+            noted.Clear();
+            down.Run();
+            Assert.Equal(3, window.At);
+            Assert.DoesNotContain(noted, e => e.Kind is EventKind.RowSelected or EventKind.RowDeselected or EventKind.Refused);
+            var words = Assert.Single(noted, e => e.Kind == EventKind.Said);
+            Assert.Equal(3, words.At);
+            Assert.Equal((TestNavigator.ListWords, false), Said(window)[^1]);
         });
     }
 

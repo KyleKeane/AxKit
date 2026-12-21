@@ -121,7 +121,7 @@ public class AxKitTextBox : TextBox
     /// </summary>
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
-        if (NavigationMode && FindForm() is AxKitForm window && window.TakeNavigationKey(this, keyData))
+        if (NavigationMode && FindForm() is AxKitForm window && window.TakeNavigationKey(this, keyData, AnswerKeys.IsRepeat(msg)))
         {
             return true;
         }
@@ -280,8 +280,18 @@ public class AxKitTextBox : TextBox
         {
             // AX-8.13: nothing changes the text in navigation mode. The keys are refused before they get here (the window
             // base's ProcessCmdKey); this stops what comes another way: Tab in an editor, a character a program sends,
-            // one that Ctrl+Alt makes on some keyboards, the menus' Cut and Paste.
-            EventDoor.Raise(EventKind.Refused);
+            // one that Ctrl+Alt makes on some keyboards, the menus' Cut and Paste. The window says why with the refused
+            // sound (AX-7.3c), the sound alone for a held key's repeat; a text in no window of axKit's has nowhere to
+            // say it, and gives the sound alone.
+            if (FindForm() is AxKitForm window)
+            {
+                window.RefuseInNavigationMode(AnswerKeys.IsRepeat(m));
+            }
+            else
+            {
+                EventDoor.Raise(EventKind.Refused);
+            }
+
             return;
         }
 

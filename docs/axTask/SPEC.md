@@ -317,9 +317,10 @@ selected ones (TK-4.4, TK-4.7).
     selected". A list, a project, a heading and a file that does not read as an item are not selected: Space
     there is refused, the refused sound and why ("Items are selected, not lists: Right goes into this one", "A
     heading: nothing to select"), and Ctrl+A at a top level the same with "No items here to select: go into a
-    list, Right". The keys that select many pass over such rows; a Shift key that moves onto one and selects
-    nothing says its words after the move, once, without interrupting and with no sound of its own (bundle
-    AX-8.16).
+    list, Right". The keys that select many pass over such rows; a Shift key that moves from a selection onto one says
+    its words after the move, once, without interrupting and with no sound of its own, and a Shift key pressed
+    on such a row whose range reaches no item (a list among lists, a heading before a list) is refused as Space
+    is there, the refused sound and the same words, nothing moving (bundle AX-8.16).
   - **How long it lasts.** The selection is one level's: going into a list, back out, to a smart list or to a
     search starts with none. The same level filled again (a change written, F5, done tasks hidden) keeps the
     selected items that are still shown. Nothing of it is written anywhere, and it is not a step for Ctrl+Z.

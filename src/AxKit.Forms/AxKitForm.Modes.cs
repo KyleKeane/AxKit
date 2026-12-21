@@ -73,8 +73,9 @@ public abstract partial class AxKitForm
     /// <summary>
     /// A key down in <paramref name="text"/> in navigation mode, from the text's own <c>ProcessCmdKey</c>, the first to
     /// see the key, ahead of the text box's own shortcuts (Ctrl+Backspace) and the window's commands; true when taken.
+    /// <paramref name="repeat"/>: the key is held down and this is its repeat (<see cref="AnswerKeys.IsRepeat"/>).
     /// </summary>
-    internal bool TakeNavigationKey(AxKitTextBox text, Keys keyData)
+    internal bool TakeNavigationKey(AxKitTextBox text, Keys keyData, bool repeat)
     {
         if (keyData == BundleKeys.ToggleMode)
         {
@@ -106,7 +107,7 @@ public abstract partial class AxKitForm
             }
             else
             {
-                EventDoor.Raise(EventKind.Refused);
+                RefuseInNavigationMode(repeat);
             }
 
             return true;
@@ -141,8 +142,28 @@ public abstract partial class AxKitForm
             return false;
         }
 
-        Refuse(TextModes.Refused(BundleKeys.Text(BundleKeys.ToggleMode)));
+        Refuse(NavigationModeWords);
         return true;
+    }
+
+    /// <summary>Why a text in navigation mode takes no change: "Navigation mode: press Ctrl+Space to edit" (AX-8.13).</summary>
+    private static string NavigationModeWords => TextModes.Refused(BundleKeys.Text(BundleKeys.ToggleMode));
+
+    /// <summary>
+    /// A key or a message that would change a text in navigation mode (AX-8.13), refused: the refused sound and why
+    /// (AX-7.3c), through <see cref="Refuse"/>; for the repeat of a key held down the sound alone, since its press
+    /// said the words and a held key would say them over and over (one of the closed list of refusals without words,
+    /// <c>RefusalWordsTests</c>).
+    /// </summary>
+    internal void RefuseInNavigationMode(bool repeat)
+    {
+        if (repeat)
+        {
+            EventDoor.Raise(EventKind.Refused);
+            return;
+        }
+
+        Refuse(NavigationModeWords);
     }
 
     /// <summary>The key test's words for a key of the focused text in navigation mode (AX-8.12): a jump letter, a paragraph key, a refused key; null otherwise.</summary>

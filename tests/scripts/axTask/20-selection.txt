@@ -24,14 +24,21 @@ keys space
 expect said ♪ Edge
 expect said ! Items are selected, not lists: Right goes into this one
 
-# Check: Shift with an arrow onto a list says why it selected nothing, after the row
-# The row moves as always; the words follow it once, without interrupting the row and with no sound of their own.
+# Check: Shift with an arrow on a heading or a list is refused and says why, and the row stays
+# The maintainer's answer of 2026-12-21: the refused sound, the focus staying on the row without its being read
+# again, and the words Space says on the same row.
 keys up
 expect focus Your lists, heading level 1
 keys shift+down
+expect said ♪ Edge
+expect said ! A heading: nothing to select
+expect focus Your lists, heading level 1
+keys down
 expect focus Home, list, 5 items
-expect said Items are selected, not lists: Right goes into this one
-refuse said ♪ Edge
+keys shift+down
+expect said ♪ Edge
+expect said ! Items are selected, not lists: Right goes into this one
+expect focus Home, list, 5 items
 keys right
 expect focus Buy paint
 

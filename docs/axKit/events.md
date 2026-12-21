@@ -169,7 +169,11 @@ Each line is a test over the sources, of the kind the repository has (`LayoutTes
 ### The words through the door, and the log of events
 
 Section 9 points 4 and 5. The door changes nothing a user hears: the same words, in the same order, at the same
-moment, with the same sounds.
+moment, with the same sounds; but for one switch of the user's, which the door alone asks: while Options, Say why a
+command is refused is off (`AxKit.Core/Events/RefusalWords`; on by default, the maintainer's rule of 2026-12-21,
+SPEC.md AX-7.3c), the words of the refused kind are noted and not said, and the refused sound plays alone. Each window reads the
+switch for itself; the words are dropped only at the speaking: what the window said (the automation channel, axKit
+Tools, `axkit_window_said`) still has them, marked "Not spoken: ".
 
 - **Every word said goes through the door.** The window's `Announce(text, interrupt)` is
   `EventDoor.Say(EventKind.Said, window, text, interrupt)`; a place that knows its kind says

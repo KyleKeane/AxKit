@@ -1414,14 +1414,17 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     3. **Copy and the commands**: Ctrl+C, Ctrl+Insert and Ctrl+A act as ever; every other key with Ctrl or Alt goes on
        to the window and the menus (the Ctrl jumps, F1, F7, F8, F9, Ctrl+M, Ctrl+Alt with a letter in a console window), and
        Escape, Tab and the function keys too.
-    4. **A key that would change the text is refused with the edge sound and changes nothing**: every key that types
+    4. **A key that would change the text is refused with the edge sound and why, and changes nothing**: every key that types
        a character (a letter that is no jump, a digit that is no jump, Space, a sign, the number pad), Enter (it never
        sends a message or a command in navigation mode), Backspace, Delete, Ctrl+Backspace, Ctrl+Delete,
        Alt+Backspace, Ctrl+V, Ctrl+X, Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z, Shift+Insert, Shift+Delete, and Ctrl+Enter, the
        main action, which would send what the field holds. A character that still reaches the control (Tab in an
        editor, a character a program sends, one that Ctrl+Alt makes on some keyboards) and a paste, cut, clear or
-       undo message are stopped by the control itself, with the edge sound. The edge sound, not a sentence: it comes
-       on every stray key, where words would be noise (`Sounds.Edge`, AX-8.6). **A plain key with no command at
+       undo message are stopped by the control itself, in the same way. Each press says why after the sound,
+       "Navigation mode: press Ctrl+Space to edit" (the maintainer's rule of 2026-12-21, AX-7.3c: every refusal says
+       why, until 2026-12-21 the edge sound alone), through the window base's `RefuseInNavigationMode`; the repeats
+       of a key held down give the sound alone, since the press said why, and Options, Say why a command is refused
+       turns the words off everywhere. **A plain key with no command at
        all** has a sound of its own (`Sounds.Unassigned`: a wooden bonk, 70 ms, falling from 420
        towards 260 Hz with a wood block's overtone, 0.4):
        a key that would type a character with no Ctrl
@@ -1481,10 +1484,15 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     every row the list shows, "n selected"; **Ctrl+Shift+A** deselects them all, "None selected", and so does
     **Escape** in the list while any row is selected, before Escape does anything else there. A row that cannot be
     selected (a heading) is passed over by the keys that select many, and Space on it is refused with why in the
-    window's words: the refused sound and then the words (AX-7.3c), or the edge sound alone where the window has no
-    words for that row. A Shift key that moves onto or over such rows and selects nothing moves as always, and once
-    the move is made says the same words once, without interrupting and with no sound of its own (the maintainer's
-    item of 2026-12-19: Shift+Down on a row that cannot be selected said nothing).
+    window's words: the refused sound and then the words (AX-7.3c), or the item window's own "Nothing to select
+    here" where the window has no words for that row. A Shift key pressed on such a row whose range reaches no row that can be selected (a list
+    among lists in axTask, a heading before a list) is refused in the same way, with the words Space says there, and
+    nothing moves: the focus stays on the row, which is not read again (the maintainer's answer of 2026-12-21:
+    "refused sound and focus stays on the current item without being spoken again", with a message saying why). A
+    Shift key that moves onto or over such rows from a range that holds a row that can be selected, and selects
+    nothing, moves as always, and once the move is made says the same words once, without interrupting and with no
+    sound of its own (the maintainer's item of 2026-12-19: Shift+Down on a row that cannot be selected said nothing).
+    At an end of the list the edge sound comes first, as above, on any row.
   - **The sounds** (chosen by the maintainer's ear on 2026-12-19; the same in every list where rows are selected,
     each a kind of event with its one sound): **two small clicks going up** as rows are selected (`row-selected`) and
     **the same two going down** as rows are deselected (`row-deselected`), before the words, once for the whole act,
@@ -1529,8 +1537,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     outside the Recycle Bin, which Delete moves there with one undo (docs/axPass/SPEC.md PW-6.4a), axMCP selects
     Your servers, which Delete removes with one undo (docs/axMCP/SPEC.md MP-1.5a), and axAutomate selects the
     workflows of a folder, which F5 runs (docs/axAutomate/SPEC.md AU-4.4a); on any other row Space is refused
-    with the window's words for it (a server of Claude Code's, a folder of workflows, a group of twins), or with the
-    edge sound alone where there are none. The other navigators on the type select the same way: axMedia's files, axProcess's
+    with the window's words for it (a server of Claude Code's, a folder of workflows, a group of twins), or with
+    "Nothing to select here" where there are none. The other navigators on the type select the same way: axMedia's files, axProcess's
     processes and startup programs. Every
     other list with a use for a selection follows, one app at a time (the priorities list). axMedia's queue is
     on it (docs/axMedia/SPEC.md AM-3.5): Space selects files, Delete takes the selected ones
@@ -1757,7 +1765,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     own submenus, then Text, General and Developer; then, after a separator, **the settings of
     all of axKit**, the same in every window and added by the base (`AxKitForm.AddBundleOptions`): Theme ▸ (H;
     `theme.md` TH-4), Open the sounds folder (O, AX-7.12), Edit app keys file… (K, AX-8.18 rule 6), and the bundle's
-    two switches, both in `%APPDATA%\AxKit\bundle.json` (`AxKit.Core/BundleSettings`): Check for updates at start (U,
+    switches, all in `%APPDATA%\AxKit\bundle.json` (`AxKit.Core/BundleSettings`): Check for updates at start (U,
     AX-3.1; not in the Store's copy) and **Keep a log of events** (E; `events.md` section 9 point 5, the maintainer's
     decision of 2026-11-25; off by default). While it is on, every event raised at the
     door (`AxKit.Forms/EventDoor`), by its sound or by its words, is a line of `%LOCALAPPDATA%\AxKit\logs\events.log`:
@@ -1765,8 +1773,12 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     kind once in one turn of the window's thread. Nothing is written while it is off; past 1 MB the file becomes
     `events.old.log`, replacing the one before; it stays on the computer (`AxKit.Core/Events/EventLogger`). Turned
     in one window, it holds in the others from their next activation; the item says "Keep a log of events,
-    checked" or "not checked". Last, **Word said before a question…** (Q; the maintainer's wishes of 2026-12-15 and
-    2026-12-20, `AxKitForm.AskQuestionWord`), the third setting of `bundle.json` (`wordBeforeQuestion`,
+    checked" or "not checked". Then **Say why a command is refused** (Y; AX-7.3c, the maintainer's rule of
+    2026-12-21), the bundle's third switch (`sayWhyRefused`, `BundleSettings.SayWhyRefused`; on by default): on, every
+    refusal says why after the refused sound; off, the refused sound alone. Turned in one window, it holds in the
+    others from their next activation (each window's own `AxKit.Core/Events/RefusalWords`, which the door asks); the item says its name
+    with "checked" or "not checked". Last, **Word said before a question…** (Q; the maintainer's wishes of 2026-12-15 and
+    2026-12-20, `AxKitForm.AskQuestionWord`), the fourth setting of `bundle.json` (`wordBeforeQuestion`,
     `BundleSettings.QuestionWord`): the user's own word, said first, just before the focus moves, at every list that
     arrives by itself and takes the focus (a question Claude asks, axChatCloud D33, FR-7.4b, and AI help on its window;
     an AI assistant's request to run a command, in every window, MC-7.3), and the question's kind, one of the closed
@@ -2709,7 +2721,20 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
   two ways): an app gives the words alone (`EntryRefused`, `RenameRefused`, `RefusedName`, `NothingToSelect`) and
   the item window refuses with them; a command on no row is `RefuseNoRow`, one "Nothing selected" for every list
   window; "Working…" while a piece of work runs is a refusal too; an end of a list or a level with nothing to say
-  stays the edge sound with no words (`ItemRefusalTests`). An error notice is of the failure
+  stays the edge sound with no words (`ItemRefusalTests`). **Every refusal says why** (the maintainer's rule of
+  2026-12-21: "refused sounds should have optional spoken error messages that can be toggled on or off in settings
+  since these are very important for learning"): wherever the refused kind is raised, its words go with it through
+  the door; a key that would change a text in navigation mode says "Navigation mode: press Ctrl+Space to edit"
+  (AX-8.13). A closed list of places keeps the sound alone, each with why (`RefusalWordsTests`): a press the hold on
+  a question took (AX-6.4), where words would talk over NVDA's reading of the question; the repeat of a key held down
+  in navigation mode, whose press said why; and a text in no window of axKit's, with no window to say it. A notice's
+  instructions, "Check the box first" and the words of an empty required field, keep the refused sound but are said
+  as plain words, whatever the switch: without them the notice cannot be answered. A row that cannot be selected
+  says the app's words for it, or the item window's own "Nothing to select here". The words
+  can be turned off: Options, **Say why a command is refused** (AX-9.1; on by default, his answer of 2026-12-21), the
+  refused sound playing alone then; the door (`EventDoor`) alone asks the switch, each window's own reading of it, and
+  leaves the words unspoken, so that no window asks it; what the window said (the automation channel, axKit Tools,
+  `axkit_window_said`) still records them, marked "Not spoken". An error notice is of the failure
   kind in every window (`ShowError`, `Fail`); a switch toggled says its menu item's name with "checked" or "not
   checked" (`MenuText.CheckSaid`), Word wrap, Hide done tasks and the theme's switches included. An answer that is empty ("No variables", "No changes") is no refusal.
 - AX-7.3d **A copy or a cut of selected text says the word and how the text begins** (the maintainer's choice of

@@ -166,7 +166,7 @@ public sealed class ProcessForm : ItemForm
     /// <summary>What Delete acts on can be selected: a process, a startup program. A list and a service cannot, since nothing here acts on several of them.</summary>
     protected override bool CanSelectRow(ItemRow row) => row.Tag is ProcessRow or StartupEntry;
 
-    /// <summary>Why a service cannot be selected, which the item window says; nothing on a list of the top (the edge sound).</summary>
+    /// <summary>Why a service cannot be selected, which the item window says; none on a list of the top, where the item window says its own "Nothing to select here".</summary>
     protected override string? NothingToSelect(ItemRow? row) =>
         row?.Tag is ServiceRow ? "Services are not selected: nothing here acts on several of them" : null;
 

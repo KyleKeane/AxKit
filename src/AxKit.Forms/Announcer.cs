@@ -25,4 +25,15 @@ internal static class Announcer
         var processing = interrupt ? AutomationNotificationProcessing.MostRecent : AutomationNotificationProcessing.All;
         return source.AccessibilityObject.RaiseAutomationNotification(AutomationNotificationKind.ActionCompleted, processing, text);
     }
+
+    /// <summary>What the record of what was said puts before words that were not spoken (<see cref="NotSpoken"/>).</summary>
+    public const string NotSpokenMark = "Not spoken: ";
+
+    /// <summary>
+    /// Words the window did not speak because the user turned them off (a refusal's, Options, Say why a command is
+    /// refused; docs/axKit/SPEC.md AX-7.3c): no notification, and the record of what was said (<see cref="Raised"/>) gets
+    /// them after <see cref="NotSpokenMark"/>, so that a tool's answer and a window script still have the reason and
+    /// can tell that the user did not hear it.
+    /// </summary>
+    public static void NotSpoken(string text, bool interrupt) => Raised?.Invoke(NotSpokenMark + text, interrupt);
 }

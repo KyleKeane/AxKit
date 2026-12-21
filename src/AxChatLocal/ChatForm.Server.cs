@@ -418,16 +418,15 @@ public sealed partial class ChatForm
         // while another notice shows or a reply is coming (the page is not shown then), the words alone, never the page's.
         void Back(EventKind kind, string? outcome)
         {
-            var before = outcome is null ? string.Empty : outcome + ". ";
             if (NoticeOpen || Replying)
             {
-                SayRuleOutcome(kind, before + (found is null ? words : "Install llama.cpp now, on the page of llama.cpp, fills the server program's field"), true);
+                SayOutcomeAndPage(kind, outcome, found is null ? words : "Install llama.cpp now, on the page of llama.cpp, fills the server program's field", true);
                 return;
             }
 
             ShowLlamaPage(shown, mode, failure, backFromInstall: true);
             // After the form's own words ("Start llama.cpp's server, form"), never over them.
-            BeginInvoke(() => SayRuleOutcome(kind, before + words, false));
+            BeginInvoke(() => SayOutcomeAndPage(kind, outcome, words, false));
         }
 
         if (found is null || NoticeOpen)
@@ -783,6 +782,24 @@ public sealed partial class ChatForm
         }
 
         Announce(kind, words, interrupt);
+    }
+
+    /// <summary>
+    /// The outcome of Add the rule now, if any, and then the words of the page after an install, as one sentence of the
+    /// outcome's kind; but a refusal's reason goes alone with the refused kind and the page's words after it as said
+    /// (bundle AX-7.3c), so that Options, Say why a command is refused turns off the reason and never what the install
+    /// did. The window joins the two as they come close together.
+    /// </summary>
+    private void SayOutcomeAndPage(EventKind kind, string? outcome, string page, bool interrupt)
+    {
+        if (outcome is not null && kind == EventKind.Refused)
+        {
+            SayRuleOutcome(kind, outcome, interrupt);
+            Announce(EventKind.Said, page, false);
+            return;
+        }
+
+        SayRuleOutcome(kind, (outcome is null ? string.Empty : outcome + ". ") + page, interrupt);
     }
 
     /// <summary>

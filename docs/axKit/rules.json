@@ -4,7 +4,7 @@
   "rules": [
     {
       "id": "accessibility", "kind": "product", "stated": "CLAUDE.md rule 1; docs/axKit/SPEC.md AX-7",
-      "rule": "Every control has an accessible name, every list is AxKitList, every action works without a mouse, the caret moves only on the user's own command, and the result of a command is one announcement.",
+      "rule": "Every control has an accessible name, every list is AxKitList, every action works without a mouse, the caret moves only on the user's own command, the result of a command is one announcement, and every refusal says why after the refused sound, but for a closed list of places with their reasons (the maintainer's rule of 2026-12-21; a switch of the user's turns the words off).",
       "others": [
         { "kind": "script", "name": "tools/run-scripts.ps1", "when": "work", "what": "the window scripts of the apps that use a changed piece, on the hidden desktop" },
         { "kind": "script", "name": "tools/window-passes.ps1", "when": "release", "what": "release.ps1 refuses while a window changed after its last recorded pass" },

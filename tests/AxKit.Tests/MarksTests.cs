@@ -143,4 +143,26 @@ public sealed class MarksTests
         Assert.Equal(1, marks.Count);
         Assert.True(marks.Contains("b"));
     }
+
+    [Fact]
+    public void A_Shift_key_whose_range_reaches_no_row_that_can_be_marked_is_known_before_anything_changes()
+    {
+        // Two lists, an item, two lists: as in axTask's top level beside a list's items.
+        IReadOnlyList<MarkRow> rows = [new("l1", "L1", CanMark: false), new("l2", "L2", CanMark: false), new("i", "I"), new("l3", "L3", CanMark: false), new("l4", "L4", CanMark: false)];
+        var marks = new Marks();
+
+        // From a list onto a list: nothing to mark. From a list onto the item, or from the item anywhere: something.
+        Assert.False(marks.RangeCanMark(rows, 0, 1));
+        Assert.True(marks.RangeCanMark(rows, 1, 2));
+        Assert.True(marks.RangeCanMark(rows, 2, 3));
+        Assert.True(marks.RangeCanMark(rows, 0, 4));
+        Assert.Equal(0, marks.Count);
+
+        // A range going on from the item reaches it still from the lists after it, so the key moves on over them.
+        marks.Extend(rows, 2, 3);
+        Assert.True(marks.RangeCanMark(rows, 3, 4));
+
+        // A fresh range from a list after it (the current row not where the range left it) does not.
+        Assert.False(marks.RangeCanMark(rows, 4, 3));
+    }
 }
