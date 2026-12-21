@@ -223,7 +223,7 @@ Starts with: Open axChatCloud with the folder st.
 
 ### Keep the reply's lines silent while reading the conversation
 
-1. Choose the menu item Speak reply lines while I read the conversation.
+1. Choose Speak reply lines while I read the conversation in the Options menu, Speech.
     You hear: Speak reply lines while I read the conversation.
 2. Type "Write about blue".
 3. Press Enter.

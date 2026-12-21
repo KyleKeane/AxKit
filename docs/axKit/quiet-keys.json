@@ -10,7 +10,6 @@
     {"node": "axAutomate.list|none", "action": "ctrl+pageup", "why": "screen reader says it", "note": "The selection goes to the first row of its section and the screen reader reads it; at the start the key gives the edge sound."},
     {"node": "axAutomate.list|none", "action": "escape", "why": "left alone", "note": "With nothing selected, nothing running and no search, the key is left alone by the item window's decision (ItemForm, the Deselect all command)."},
     {"node": "axMCP.list|none", "action": "ctrl+pagedown", "why": "screen reader says it", "note": "The selection goes to the last row of its section and the screen reader reads it; at the end the key gives the edge sound."},
-    {"node": "axMCP.list|none", "action": "ctrl+pageup", "why": "screen reader says it", "note": "The selection goes to the first row of its section and the screen reader reads it; at the start the key gives the edge sound."},
     {"node": "axMCP.list|none", "action": "escape", "why": "left alone", "note": "With nothing selected, nothing running and no search, the key is left alone by the item window's decision (ItemForm, the Deselect all command)."},
     {"node": "axTask.list|none", "action": "ctrl+pagedown", "why": "screen reader says it", "note": "The selection goes to the last row of its section and the screen reader reads it; at the end the key gives the edge sound."},
     {"node": "axTask.list|none", "action": "ctrl+pageup", "why": "screen reader says it", "note": "The selection goes to the first row of its section and the screen reader reads it; at the start the key gives the edge sound."},
@@ -29,9 +28,7 @@
     {"node": "axHelp.text|none", "action": "f6", "why": "no command here", "note": "axHelp has one control, so the key has no other control to go to and does nothing there."},
     {"node": "axHelp.text|none", "action": "shift+tab", "why": "no command here", "note": "axHelp has one control, so the key has no other control to go to and does nothing there."},
     {"node": "axHelp.text|none", "action": "tab", "why": "no command here", "note": "axHelp has one control, so the key has no other control to go to and does nothing there."},
-    {"node": "axPreview.details|none", "action": "ctrl+e", "why": "acts elsewhere", "note": "The file is opened in axDown, axJSON, axMedia or the Windows program, a window the map cannot see."},
     {"node": "axPreview.details|none", "action": "escape", "why": "left alone", "note": "There is nothing to give up in the viewer, and the key is left alone."},
-    {"node": "axPreview.text|none", "action": "ctrl+e", "why": "acts elsewhere", "note": "The file is opened in axDown, axJSON, axMedia or the Windows program, a window the map cannot see."},
     {"node": "axPreview.text|none", "action": "escape", "why": "left alone", "note": "There is nothing to give up in the viewer, and the key is left alone."}
   ]
 }
