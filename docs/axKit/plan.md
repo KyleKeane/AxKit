@@ -141,6 +141,17 @@ release shows them; `tools\item.ps1 list -Field Release -Value 6.1` prints one. 
 only when without it something the maintainer uses daily is broken or unsafe, or it deletes code or infrastructure
 (deletions go first), or he named it for that release; everything else moves to the next one.
 
+- **An access layer over a workflow discovery program** (asked 2026-12-20, aiming at 7.0): a program in which an
+  agent finds out how a task is done on the computer and writes it down as a workflow; the first such program is
+  being built by the maintainer's student. axKit runs it as it runs every outside program (root rule 12: its launcher,
+  its parser and its protocol in one place, a second program of the kind filling the same places), started with a key
+  that works in any program, beside the keys that record a workflow and stop the recording. Nothing is designed yet:
+  the item "axKit: an access layer over a program that discovers workflows" holds his words.
+- **An app for the rules by which axHelp reads a request** (pondered 2026-12-20, for the scoping of 6.4; working
+  names axParse or axDispatch): the decision tree as data the user can change, shown as a nested list with details per
+  item on the item window, as axTask shows lists; the user's own entries, each a phrase and what it runs: a window
+  command, a template, a workflow, an action of an axTask list, or a script of his own, run the one way a script is
+  run (asked first, as an action is). Nothing is decided: the item "axHelp: a fully local assistant" holds his words.
 - **A key curriculum** (asked 2026-12-02, for after 6.0.0, aiming at 7.0): the key rules taught in tiers, arrows, Tab
   and Enter first, then Alt and Shift, then the rest; every goal sorted by the smallest set of keys that reaches it,
   so that it is known what a user can do at each tier and what the next tier unlocks, and the basic goals need the

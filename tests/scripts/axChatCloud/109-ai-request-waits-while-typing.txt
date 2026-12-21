@@ -1,0 +1,94 @@
+# Workflow: Finish typing a message to Claude while an AI assistant's request waits
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# Bundle docs/axKit/mcp.md MC-7.3b, axChatCloud SPEC.md D33 (the maintainer, 2026-12-20, "Keep in 6.1"): an AI
+# assistant's request to run a command of the window (MC-7.3) waits for the window's line of offers, and then, while the
+# message field is the active control and holds a message the user is typing, behind the message as Claude's own
+# questions do. The field keeps its text and the focus; the request's sound and "Automation request waiting" are heard,
+# not "Attention". His Enter shows it and sends nothing, and unlike a question of Claude's nothing is owed a send after
+# it: the message stays in the field until his own next Enter. With the field empty the request is shown at once, as
+# before. The stand-in plays the recording of a turn, /clear and a message after it (tests/fixtures/streams/clear.jsonl).
+file home\AxKit\axChatCloud.json {}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir cl
+file clear.cmd @"%AXKIT_STANDIN%" standin --stream clear %*
+start claude {temp}\cl --claude {temp}\clear.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+# The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
+wait 1100
+
+# axChatCloud's read and control on, as in 108-stream-clear-not-run.
+menu axKit Tools can read this app
+expect state "notice":"Let axKit Tools read axChatCloud?"
+keys enter
+expect said axChatCloud, axKit Tools: read
+try said Not in a test run
+menu axKit Tools can control this app
+expect said axChatCloud, axKit Tools: read and control
+mcp start
+mcp call axkit_windows
+expect mcp "app": "axChatCloud"
+do Message field
+type Say before
+keys enter
+expect said Sent
+expect said Done. claude: before
+
+# Goal: Let an AI assistant clear the conversation asked while the message field is empty
+# Nothing is typed: the question takes the field's place at once, with its sound and the user's word.
+expect focus "name":"Message to Claude","role":"Text","value":""
+# Under NVDA the keys are real input: the window in front runs a command only after 3 s without one (MC-7.8).
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Clear the conversation"}
+expect mcp The window asks the user whether to run Clear the conversation
+expect said ♪ Offer
+expect said Attention
+refuse said Automation request waiting
+expect focus Automation request: it acts outside this window. axAutomate asks to run this window's command Clear the conversation
+wait 1500
+keys down
+expect focus 2. Yes, run it
+keys ctrl+enter
+expect said axAutomate ran Clear the conversation
+expect said Conversation cleared
+expect focus Message to Claude
+# The Enter that answered is not taken for a second Enter in the field: the next message waits a moment.
+wait 1100
+
+# Goal: Finish typing a message while an AI assistant's request waits
+# The message typed stays in the field with the focus; the request is heard by its sound and its kind alone.
+type Say after
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Clear the conversation"}
+expect mcp The window asks the user whether to run Clear the conversation
+expect said ♪ Offer
+expect said Automation request waiting
+refuse said Attention
+refuse focus asks to run
+expect focus "name":"Message to Claude","role":"Text","value":"Say after"
+
+# Check: A second request is refused while the first waits behind the message
+mcp call axkit_window_run {"window":"{window}","command":"Clear the conversation"}
+expect mcp error: The window asks the user about a command an AI assistant asked to run
+
+# Goal: Show the waiting request with Enter, and send nothing
+# Enter shows the question, as one the user brought up himself: no "Attention", and no message goes.
+keys enter
+expect focus Automation request: it acts outside this window. axAutomate asks to run this window's command Clear the conversation
+refuse said Attention
+refuse said Sent
+wait 1500
+keys escape
+expect said Clear the conversation not run
+expect focus "name":"Message to Claude","role":"Text","value":"Say after"
+refuse said Sent
+
+# Goal: Send the message with your own Enter after the answer
+# Nothing is owed a send: only the user's next Enter sends the message, once the field's hold has passed.
+wait 1100
+keys enter
+expect said Sent
+expect said Done. claude: after

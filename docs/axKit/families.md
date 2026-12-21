@@ -659,7 +659,7 @@ An alarm and not a chime, the loudest class, and the only one that glides. Decid
   - Chosen: By ear, 2026-11-13, played one by one.
   - Switch: Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in the other windows; the words are said either way.
   - The sound of: `ai-asks-to-run`.
-  - Played from 2 files: AxChatCloud/MainForm.Mcp.cs, AxKit.Forms/AxKitForm.Mcp.cs.
+  - Played from 3 files: AxChatCloud/MainForm.Mcp.cs, AxKit.Forms/AxKitForm.Mcp.cs, AxKit.Forms/ConversationForm.Requests.cs.
 
 ### The call from another window
 

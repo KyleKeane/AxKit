@@ -382,8 +382,8 @@ internal sealed partial class TerminalForm
         }
     }
 
-    /// <summary>To the gate a held request is the question that waits (MC-7.3): nothing runs and nothing more is asked until the user has answered it.</summary>
-    protected override bool OfferedRequestHeld => _heldRequest is not null;
+    /// <summary>To the gate a held request is the question that waits (MC-7.3), as one that waits behind the command being typed is (the base's, MC-7.3b): nothing runs and nothing more is asked until the user has answered it.</summary>
+    protected override bool OfferedRequestHeld => base.OfferedRequestHeld || _heldRequest is not null;
 
     /// <summary>
     /// What a command an AI assistant asks for would act on, while the view shows (MC-7.3): the command field, where
@@ -398,7 +398,8 @@ internal sealed partial class TerminalForm
     /// running, and never under the user's hands (MC-7.8: not while the window is in front and the user pressed a key
     /// or moved the mouse within the last 3 seconds, as at the program's own end). Until then it waits. The question
     /// says, after its caution, when it was asked (<see cref="ScreenView.AskedWhileWords"/>): what ran then may not be
-    /// what runs now.
+    /// what runs now. Shown through the base, it waits behind a command being typed in the field as any request does
+    /// (bundle mcp.md MC-7.3b), for the user's Enter there.
     /// </summary>
     private void ShowHeldRequest()
     {
@@ -423,7 +424,9 @@ internal sealed partial class TerminalForm
 
         _heldRequestTimer.Stop();
         FlashIfBehind();
-        Log.Info("The program left the screen: the held request of an AI assistant is asked");
+        Log.Info(RequestWaits
+            ? "The program left the screen: the held request of an AI assistant waits behind the command being typed"
+            : "The program left the screen: the held request of an AI assistant is asked");
     }
 
     /// <summary>The request with when it was asked after its name's caution, at the end of its text and as the last section of its explanation (AT-9.11, the words put together by <see cref="ScreenView"/>); its answers as they were.</summary>

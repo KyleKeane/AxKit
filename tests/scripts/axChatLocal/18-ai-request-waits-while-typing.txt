@@ -1,0 +1,76 @@
+# Workflow: Finish typing a message while an AI assistant's request waits
+# Bundle docs/axKit/mcp.md MC-7.3b (the maintainer, 2026-12-20, "Keep in 6.1"): an AI assistant's request to run a
+# command (MC-7.3) that comes while the message field is the active control and holds a message the user is typing
+# waits behind it. The field keeps its text and the focus; the request's sound and "Automation request waiting" are
+# heard, not "Attention". His Enter shows it and sends nothing; after his answer the message is still in the field, and
+# only his own next Enter sends it. axChatLocal is a sensitive app: the user opens its door for control first (MC-4.6).
+# Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
+# Chat stand-in: 39947
+file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"name": "Short", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39947/models/reply-short"}], "lastConnection": "Short"}
+
+start chatlocal
+expect said Opening Short
+expect said Connected to llama.cpp server
+expect focus "name":"Message"
+# The door opened for control by the user, in the window, as in mcp\09-sensitive-door.
+menu Open this window to axKit Tools
+expect focus Open this window to axKit Tools?
+wait 1100
+keys down
+expect focus "value":"Read and control"
+keys enter
+expect said axChatLocal, axKit Tools: read and control
+mcp start
+mcp call axkit_windows
+expect mcp "app": "axChatLocal"
+expect focus "name":"Message"
+
+# Goal: Finish typing a message while an AI assistant's request waits
+# The message typed stays in the field with the focus; the request is heard by its sound and its kind alone.
+type Name three colours of the rainbow in one short sentence.
+# Under NVDA the keys are real input: the window in front runs a command only after 3 s without one (MC-7.8).
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"A new connection"}
+expect mcp The window asks the user whether to run A new connection
+expect said ♪ Offer
+expect said Automation request waiting
+refuse said Attention
+refuse focus asks to open with
+expect focus "name":"Message","role":"Text","value":"Name three colours of the rainbow in one short sentence."
+
+# Goal: Show the waiting request with Enter, and send nothing
+# Enter shows the question, as one the user brought up himself: no "Attention", and no message goes.
+keys enter
+expect focus asks to open with this window's command A new connection
+refuse said Attention
+refuse said ♪ Sent
+wait 1100
+keys escape
+expect said A new connection not run
+expect focus "name":"Message","role":"Text","value":"Name three colours of the rainbow in one short sentence."
+refuse said ♪ Sent
+
+# Goal: Send the message with your own Enter after the answer
+# Nothing is owed a send: only the user's next Enter sends the message, once the field's hold has passed.
+wait 1100
+keys enter
+expect said ♪ Sent
+expect focus "name":"Message","role":"Text","value":""
+expect said ♪ Done
+
+# Check: The door closed, a request that waits goes with it unasked
+# MC-7.3b: closing the sensitive window's door drops the request that waits behind the message, without a sound; the
+# next Enter sends the message, and no question comes. After the No above the window asks no more for a minute (MC-7.3).
+wait 61000
+type Name another colour.
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"A new connection"}
+expect mcp The window asks the user whether to run A new connection
+expect said Automation request waiting
+menu Close this window to axKit Tools
+expect said axChatLocal, axKit Tools: none
+expect focus "name":"Message","role":"Text","value":"Name another colour."
+wait 1100
+keys enter
+expect said ♪ Sent
+refuse focus asks to open with

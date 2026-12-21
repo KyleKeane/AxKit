@@ -18,7 +18,7 @@ internal sealed partial class MainForm
     /// </summary>
     protected override bool ShowOfferedRequest(OfferedRequest request)
     {
-        if (_offers.Count + (_offerShown is null ? 0 : 1) >= McpRun.MaxWaiting)
+        if (_offers.Count + (_offerShown is null ? 0 : 1) + (RequestWaits ? 1 : 0) >= McpRun.MaxWaiting)
         {
             return false;
         }
@@ -52,7 +52,9 @@ internal sealed partial class MainForm
     /// <summary>
     /// Starts the settle for the oldest request when the window shows nothing else; called when a request arrives,
     /// when the transcript changes and when a notice of the window's closes. The question itself shows only if all of
-    /// that still holds after <see cref="OfferSettleMs"/>.
+    /// that still holds after <see cref="OfferSettleMs"/>; then, as in every conversation window, it waits behind the
+    /// message being typed (the base's <see cref="ConversationForm.RequestTakenToWait"/>, docs/axKit/mcp.md MC-7.3b)
+    /// until the user's Enter in the field or Claude's question again shows it (<see cref="ShowRequestAtKey"/>).
     /// </summary>
     private void ShowOfferWhenIdle()
     {
@@ -68,9 +70,29 @@ internal sealed partial class MainForm
             {
                 var request = _offers[0];
                 _offers.RemoveAt(0);
-                AskOffer(request, request.Explain, unprompted: true);
+                if (!RequestTakenToWait(request))
+                {
+                    AskOffer(request, request.Explain, unprompted: true);
+                }
             }
         });
+    }
+
+    /// <summary>
+    /// A request that waited behind the message, asked now at the user's Enter or key (MC-7.3b): in the line of offers
+    /// as any request, with the focus, no chime and not the user's word. Not while Claude asks something of its own
+    /// (<see cref="ProgramAsks"/>): a request is never asked over a question of Claude's, so the Enter goes on to the
+    /// field's own way, which shows Claude's question that waits (<c>ShowWaitingQuestion</c>), and the request waits on.
+    /// </summary>
+    protected override bool ShowRequestAtKey(OfferedRequest request)
+    {
+        if (ProgramAsks)
+        {
+            return false;
+        }
+
+        AskOffer(request, request.Explain, unprompted: false, atKey: true);
+        return true;
     }
 
     /// <summary>A request that waited behind a notice gets its turn when the notice closes; a sign-in whose notice is gone stops (MainForm.Stream.cs).</summary>
@@ -83,13 +105,15 @@ internal sealed partial class MainForm
 
     /// <summary>Claude asks nothing, no notice shows and nothing is in the control area; and the window is on view: put away (FR-9.6), a request waits as a question of Claude's does, and is asked, with its caution heard, when the window is brought up.</summary>
     private bool OfferMayShow() =>
-        !_putAway && _readyAnnounced && WaitSignature is null && !NoticeOpen && Area.Current is null && _offerShown is null;
+        !_putAway && _readyAnnounced && WaitSignature is null && !NoticeOpen && Area.Current is null && _offerShown is null && !RequestWaits;
 
     /// <summary>
     /// The question in the control area (MC-7.3): the list named with the command, starting on
     /// <paramref name="start"/>. Enter on Explain opens the text and comes back to the same list; Escape is No.
+    /// <paramref name="atKey"/>: one that waited behind the message, shown at the user's own Enter or key (MC-7.3b),
+    /// which takes the focus at once and is said without the user's word.
     /// </summary>
-    private void AskOffer(OfferedRequest request, int start, bool unprompted)
+    private void AskOffer(OfferedRequest request, int start, bool unprompted, bool atKey = false)
     {
         _offerShown = request;
         // The request's sound, raised by its kind.
@@ -105,7 +129,7 @@ internal sealed partial class MainForm
         // alone, "Attention"; it arrived by itself.
         ShowInArea(RequestSignature, request.Text, unprompted, AskType.Automation, named: true, arrived: true, focus =>
             AreaList(request.Name, request.Answers, start, null, focus, () => OfferStillShown(request), (chosen, _) => AnswerOffer(request, chosen),
-                () => AnswerOffer(request, request.No), typed: () => EventDoor.SayOn(EventKind.QuestionReadAgain, Area, request.Name, true)), chime);
+                () => AnswerOffer(request, request.No), typed: () => EventDoor.SayOn(EventKind.QuestionReadAgain, Area, request.Name, true)), chime, atKey);
         // The gate takes the list for a notice, as it takes every window's list of an AI's request (docs/axKit/mcp.md
         // MC-7.3): no run through axKit Tools goes on in the window under it. Were this window's own list not reported, runs
         // would go on.
@@ -157,13 +181,15 @@ internal sealed partial class MainForm
 
     /// <summary>
     /// The run of Claude Code has ended (a stop, a restart, New session, another folder: every end passes
-    /// <see cref="StopProcess"/>): the request shown and those that wait go with it, and one line says so when there
-    /// were any. Otherwise they would stay, and one that waited would be asked in the next run. Nothing waits on
-    /// them: the tool was answered when it asked.
+    /// <see cref="StopProcess"/>): the request shown and those that wait go with it, the one that waits behind the
+    /// message being typed too (MC-7.3b, without a sound), and one line says so when there were any. Otherwise they
+    /// would stay, and one that waited would be asked in the next run. Nothing waits on them: the tool was answered
+    /// when it asked.
     /// </summary>
     private void ForgetOffers()
     {
-        var dropped = _offers.Count + (_offerShown is null ? 0 : 1);
+        var dropped = _offers.Count + (_offerShown is null ? 0 : 1) + (RequestWaits ? 1 : 0);
+        EndRequestWait(RequestWaitEnd.Stopped);
         _offers.Clear();
         _offerShown = null;
         _offerSettle++;

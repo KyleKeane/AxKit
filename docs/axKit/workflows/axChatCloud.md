@@ -162,6 +162,41 @@ Starts with: Open axChatCloud with the folder cl.
     You hear: Conversation cleared.
 3. Press Alt+2 (Conversation; Navigation menu).
 
+## Finish typing a message to Claude while an AI assistant's request waits
+
+Starts with: Open axChatCloud with the folder cl.
+
+### Let an AI assistant clear the conversation asked while the message field is empty
+
+1. Ask Claude to run the command Clear the conversation.
+    The tool answers: The window asks the user whether to run Clear the conversation.
+    You hear the sound Offer.
+    You hear: Attention.
+2. Press Down.
+3. Press Ctrl+Enter (Send the message).
+    You hear: axAutomate ran Clear the conversation.
+    You hear: Conversation cleared.
+
+### Finish typing a message while an AI assistant's request waits
+
+1. Type "Say after".
+2. Ask Claude to run the command Clear the conversation.
+    The tool answers: The window asks the user whether to run Clear the conversation.
+    You hear the sound Offer.
+    You hear: Automation request waiting.
+
+### Show the waiting request with Enter, and send nothing
+
+1. Press Enter.
+2. Press Escape.
+    You hear: Clear the conversation not run.
+
+### Send the message with your own Enter after the answer
+
+1. Press Enter.
+    You hear: Sent.
+    You hear: Done. claude: after.
+
 ## Follow a turn of Claude Code's stream
 
 Starts with: Open axChatCloud with the folder st.

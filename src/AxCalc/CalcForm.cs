@@ -16,6 +16,9 @@ namespace AxCalc;
 /// </summary>
 public sealed class CalcForm : ConversationForm
 {
+    /// <summary>A request through axKit Tools never waits behind the expression (docs/axKit/mcp.md MC-7.3b): the expression is what Answer works on, and an assistant may have put it there itself, so the question is shown at once, as before.</summary>
+    protected override bool RequestsWaitBehindField => false;
+
     private readonly CalcSettings _settings;
     private readonly Calculator _calculator = new();
     private readonly List<CalcEntry> _entries = [];

@@ -192,9 +192,11 @@ internal sealed partial class MainForm
             }
 
             // A message the Enter that showed a waiting question owes a send goes now, after the user's answer, by the
-            // field's own way, only while nothing shows over the field (an AI assistant's request, a notice); or it is
-            // kept, said with "Question closed" in one notification (D33, Arrival).
-            var kept = SettleOwedSend(_offerShown is null && Area.Current is null && !NoticeOpen);
+            // field's own way, only while nothing shows over the field (an AI assistant's request, a notice) and no
+            // such request waits behind it unseen (MC-7.3b: sent, the message would leave that request behind an empty
+            // field, where nothing shows it; the second reader's finding of 2026-12-20); or it is kept, said with
+            // "Question closed" in one notification (D33, Arrival).
+            var kept = SettleOwedSend(_offerShown is null && Area.Current is null && !NoticeOpen && !RequestWaits);
             if ((closed, kept) is not (null, null))
             {
                 Announce(closed is null ? kept! : kept is null ? closed : closed + ". " + kept, false);

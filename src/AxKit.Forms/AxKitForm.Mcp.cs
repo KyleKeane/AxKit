@@ -73,6 +73,15 @@ public abstract partial class AxKitForm
         _channel?.Stop();
         _channel = null;
         PlaceForDoor();
+        DoorClosed();
+    }
+
+    /// <summary>
+    /// Called as a sensitive window's door to axKit Tools has closed, however it closed: a conversation window drops an
+    /// AI assistant's request that waits behind the message being typed (docs/axKit/mcp.md MC-7.3b). Nothing by default.
+    /// </summary>
+    private protected virtual void DoorClosed()
+    {
     }
 
     /// <summary>
@@ -475,7 +484,8 @@ public abstract partial class AxKitForm
     /// <summary>
     /// Whether the window holds an AI's request that <see cref="ShowOfferedRequest"/> took and has not shown yet, to
     /// show when its place comes back (axTerminal's screen view of a full-screen program, docs/axTerminal/SPEC.md
-    /// AT-9.11): to the gate it is the list that waits (MC-7.3), so that nothing runs and nothing more is asked
+    /// AT-9.11) or when the user asks for it (a conversation window's request that waits behind the message being
+    /// typed, MC-7.3b): to the gate it is the list that waits (MC-7.3), so that nothing runs and nothing more is asked
     /// before the user has answered it. False by default.
     /// </summary>
     protected virtual bool OfferedRequestHeld => false;
@@ -1126,15 +1136,19 @@ public abstract partial class AxKitForm
     /// which the answering keys do nothing. Explain opens the text as a notice with one button and comes back to the
     /// list (the notice rule); any other answer, or Escape for No, empties the area, calls <paramref name="closed"/>
     /// for the window to put its own control back, then the request's answer. False when the area or a notice is in use.
+    /// <paramref name="atKey"/>: a request that waited behind the message being typed, shown now at the user's own Enter
+    /// or key (docs/axKit/mcp.md MC-7.3b): no sound, since its sound was heard as it began to wait, and not the user's
+    /// word, which goes before a list that arrived by itself alone (<see cref="QuestionOpening.Words"/>, arrived); the
+    /// list is the same, held and charged as every list an AI made appear.
     /// </summary>
-    protected bool ShowOfferedRequestIn(ControlArea area, OfferedRequest request, Action shown, Action closed)
+    protected bool ShowOfferedRequestIn(ControlArea area, OfferedRequest request, Action shown, Action closed, bool atKey = false)
     {
         if (area.Current is not null || NoticeOpen || DialogShowing)
         {
             return false;
         }
 
-        if (NoticeChime)
+        if (NoticeChime && !atKey)
         {
             EventDoor.Raise(EventKind.AiAsksToRun);
         }
@@ -1163,8 +1177,13 @@ public abstract partial class AxKitForm
         // The list arrives by itself (byItself below): the user's word, "Attention", is said just before the focus moves
         // to it, and the focus then says its name, which starts with its kind, "Automation request: " (QuestionOpening;
         // the maintainer, 2026-12-20, "Every arriving list"); after what NVDA is reading, as nothing here cut it off
-        // before. The word alone, never the name: it carries nothing of the request.
-        SayRequestOpening(AskType.Automation);
+        // before. The word alone, never the name: it carries nothing of the request. Not before a request the user
+        // brought up himself (atKey): nothing arrived in front of him then.
+        if (!atKey)
+        {
+            SayRequestOpening(AskType.Automation);
+        }
+
         // Security rule SR-39: The question that lets a program's command run is answered only by choosing an answer with Enter or Space.
         area.ShowList(request.Name, request.Answers, request.Explain, null, focus: true, hold: true, byItself: true, (chosen, _) => Answer(chosen), () => Answer(request.No),
             typed: () => EventDoor.SayOn(EventKind.QuestionReadAgain, area, request.Name, true));

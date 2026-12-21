@@ -141,7 +141,7 @@ public sealed class QuestionGuardTests
         var settled = SourceTexts.Member("src/AxChatCloud/MainForm.Model.cs", "private void OnFrameSettled()").ReplaceLineEndings("\n");
         Assert.True(settled.IndexOf("SettleOwedSend(", StringComparison.Ordinal) > settled.IndexOf("CloseArea();", StringComparison.Ordinal), "The owed send is settled where nothing waits, after the area closes.");
         // Never a send under an AI assistant's request, a list or a notice.
-        Assert.Contains("SettleOwedSend(_offerShown is null && Area.Current is null && !NoticeOpen)", settled, StringComparison.Ordinal);
+        Assert.Contains("SettleOwedSend(_offerShown is null && Area.Current is null && !NoticeOpen && !RequestWaits)", settled, StringComparison.Ordinal);
         Assert.Contains("_questionWait.Arrives(_model.PendingQuestion, TypingAMessage, _settings.QuestionsWaitWhileTyping)", settled, StringComparison.Ordinal);
         // The interrupt's no is written by StreamAnswered and never marks the answer.
         Assert.DoesNotContain("AnswerWritten", answered, StringComparison.Ordinal);
@@ -188,7 +188,8 @@ public sealed class QuestionGuardTests
 
     /// <summary>
     /// An AI assistant's request never outlives the run it was made in (SPEC.md FR-2.12; docs/axKit/mcp.md MC-7.3): every end
-    /// of a run drops the request shown and those that wait.
+    /// of a run drops the request shown and those that wait, the one that waits behind the message being typed too
+    /// (MC-7.3b).
     /// </summary>
     [Fact]
     public void Every_end_of_a_run_drops_the_offers_of_that_run()
@@ -197,6 +198,21 @@ public sealed class QuestionGuardTests
         var forget = SourceTexts.Member("src/AxChatCloud/MainForm.Mcp.cs", "private void ForgetOffers()");
         Assert.Contains("_offers.Clear();", forget, StringComparison.Ordinal);
         Assert.Contains("_offerShown = null;", forget, StringComparison.Ordinal);
+        Assert.Contains("EndRequestWait(RequestWaitEnd.Stopped);", forget, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// A message owed a send never goes while an AI assistant's request waits behind it unseen (docs/axKit/mcp.md
+    /// MC-7.3b; the second reader's finding of 2026-12-20): sent, it would leave the request behind an empty field,
+    /// where nothing shows it and every run through axKit Tools is refused. And the question asked before axHelp's
+    /// conversation ends counts such a request as one not answered.
+    /// </summary>
+    [Fact]
+    public void An_owed_message_is_kept_while_a_request_waits_behind_it()
+    {
+        var model = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxChatCloud", "MainForm.Model.cs"));
+        Assert.Contains("SettleOwedSend(_offerShown is null && Area.Current is null && !NoticeOpen && !RequestWaits);", model, StringComparison.Ordinal);
+        Assert.Contains("var offer = _offerShown is not null || _offers.Count > 0 || RequestWaits;", SourceTexts.Member("src/AxChatCloud/MainForm.PutAway.cs", "private void EndRequested()"), StringComparison.Ordinal);
     }
 
     /// <summary>

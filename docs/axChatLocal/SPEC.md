@@ -374,6 +374,18 @@ Non-goals:
   does the server axChatLocal started (CH-10.1). Windows' own close and Close all
   windows ask nothing. The question's asking and its buttons are the conversation window's
   (`ConversationForm.AskedBeforeClosing`, shared with the console window).
+- CH-4.10 **An AI assistant's request waits behind the message being typed** (the maintainer, 2026-12-20, "Keep in
+  6.1"; bundle `docs/axKit/mcp.md` MC-7.3b). A command an AI assistant asks to run through axKit Tools, once the user
+  has opened the window's door for control (MC-4.6), would be a list in the message field's place; while the field is
+  the window's active control, holds text and the window is in front, it waits instead: the field keeps its text, its
+  caret and the focus, and the request's sound and "Automation request waiting" are heard, without interrupting and
+  without "Attention". Enter in the field shows it, with the focus, and sends nothing (no message is sent and none
+  joins the queue, CH-4.1a); after the answer the message is still in the field with the focus, and only the user's own
+  next Enter sends it. axChatLocal has no key that reads a waiting question again: Enter is the way. While it waits,
+  further runs, asks and moves through axKit Tools are refused as while a request shows; the reads are answered. An
+  empty field, another control active or the window behind shows it at once, as before. Closing the window or its door
+  to axKit Tools drops it unasked, nothing of it run. The rule is Core's `RequestWait`, used through `ConversationForm`;
+  tested by `RequestWaitTests` and the window script `tests/scripts/axChatLocal/18-ai-request-waits-while-typing.txt`.
 
 ### CH-5 The history and the context
 

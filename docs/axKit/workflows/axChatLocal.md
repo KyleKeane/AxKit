@@ -441,3 +441,27 @@ Starts with: Open axChatLocal.
 
 1. Choose Show the model's thinking in the Options menu, Conversations.
     You hear: Thinking shown.
+
+## Finish typing a message while an AI assistant's request waits
+
+Starts with: Open axChatLocal.
+
+### Finish typing a message while an AI assistant's request waits
+
+1. Type "Name three colours of the rainbow in one short sentence.".
+2. Ask Claude to run the command A new connection.
+    The tool answers: The window asks the user whether to run A new connection.
+    You hear the sound Offer.
+    You hear: Automation request waiting.
+
+### Show the waiting request with Enter, and send nothing
+
+1. Press Enter.
+2. Press Escape.
+    You hear: A new connection not run.
+
+### Send the message with your own Enter after the answer
+
+1. Press Enter.
+    You hear the sound Sent.
+    You hear the sound Done.

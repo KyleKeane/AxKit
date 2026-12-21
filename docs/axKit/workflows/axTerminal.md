@@ -505,3 +505,36 @@ Starts with: Open axTerminal with the folder myproject.
 4. Press Ctrl+Q.
 5. Press Escape.
     You hear: Clear transcript not run.
+
+## Finish typing a command while an AI assistant's request waits
+
+Starts with: Open axTerminal with the folder myproject.
+
+### Answer an AI assistant's request asked while the command field is empty
+
+1. Ask Claude to run the command Clear transcript.
+    The tool answers: The window asks the user whether to run Clear transcript.
+    You hear the sound Offer.
+    You hear: Attention.
+2. Press Down.
+3. Press Ctrl+Enter (Send the command).
+    You hear: axAutomate ran Clear transcript.
+
+### Finish typing a command while an AI assistant's request waits
+
+1. Type "Write-Output typed-while-asked".
+2. Ask Claude to run the command Clear transcript.
+    The tool answers: The window asks the user whether to run Clear transcript.
+    You hear the sound Offer.
+    You hear: Automation request waiting.
+
+### Show the waiting request with Enter, and run nothing
+
+1. Press Enter.
+
+### Run the typed command with your own Enter after the answer
+
+1. Press Enter.
+    You hear the sound Done.
+2. Ask Claude to read the window's text.
+    The tool answers: typed-while-asked.

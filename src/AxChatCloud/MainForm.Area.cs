@@ -272,11 +272,18 @@ internal sealed partial class MainForm
     /// never by this key, which the user presses to hear the question. A question Claude asks ends with its instruction
     /// (<see cref="QuestionInstruction.For"/>, a part of the text this speaks), and then comes the answer the focus is
     /// on. A question that waits behind the message being typed is shown by it instead, the message kept in the field,
-    /// unsent and owed nothing (<see cref="ShowWaitingQuestion"/>; D33, Arrival).
+    /// unsent and owed nothing (<see cref="ShowWaitingQuestion"/>; D33, Arrival); after it, an AI assistant's request
+    /// that waits behind the message, while Claude asks nothing (the base's <see cref="ConversationForm.ShowWaitingRequest"/>,
+    /// bundle mcp.md MC-7.3b).
     /// </summary>
     private void ReadQuestionAgain()
     {
         if (ShowWaitingQuestion(QuestionShowing.AtKey))
+        {
+            return;
+        }
+
+        if (ShowWaitingRequest(AxKit.Core.Mcp.RequestShowing.AtKey))
         {
             return;
         }

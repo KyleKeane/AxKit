@@ -1,4 +1,5 @@
 using AxKit.Core;
+using AxKit.Core.Mcp;
 using AxKit.Core.Transcript;
 
 namespace AxKit.Forms;
@@ -42,6 +43,8 @@ public abstract partial class ConversationForm : AxKitForm
         MinimumSize = new Size(600, 400);
 
         Model.Changed += OnModelChanged;
+        // A request still waiting behind the message is dropped with the window: it was never asked, and nothing of it ran.
+        Disposed += (_, _) => EndRequestWait(RequestWaitEnd.WindowClosed);
 
         Transcript = new TranscriptView(keys, transcriptName) { ShowMarkers = showMarkers, Dock = DockStyle.Fill, TabIndex = 1 };
         Transcript.EscapePressed += () => BottomControl.Focus();
@@ -176,15 +179,6 @@ public abstract partial class ConversationForm : AxKitForm
         Area.Visible = Area.Current is not null;
     }
 
-    /// <summary>An AI's request is a list in the control area, in the field's place (MC-7.3); the field comes back with the focus when it is answered.</summary>
-    protected override bool ShowOfferedRequest(OfferedRequest request) =>
-        ShowOfferedRequestIn(Area, request, () => Input.Visible = false, () =>
-        {
-            Input.Visible = !NoticeOpen;
-            // The request arrived by itself: the Enter that answered it, pressed twice, must not send the field.
-            FocusFieldByItself();
-        });
-
     // ---- the field's own hold (docs/axKit/SPEC.md AX-6.4; AxKit.Core/KeyHold, rule 3) ----
 
     /// <summary>
@@ -251,7 +245,9 @@ public abstract partial class ConversationForm : AxKitForm
     /// sends, in any conversation window, so that an Enter held down a moment too long does not send again into
     /// whatever the program asks next (one taken by its time has what it cut off said once the key is let go,
     /// <see cref="AnswerKeys.RepeatTaken"/>); and a press within the field's hold is heard and
-    /// sends nothing (<see cref="_fieldHold"/>). Shift+Enter is the field's own new line and repeats as text does.
+    /// sends nothing (<see cref="_fieldHold"/>). While an AI assistant's request waits behind the message, the press
+    /// shows it and is consumed whole: no message, no command, no line to a shell (<see cref="ShowWaitingRequest"/>,
+    /// docs/axKit/mcp.md MC-7.3b). Shift+Enter is the field's own new line and repeats as text does.
     /// </summary>
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
@@ -265,6 +261,11 @@ public abstract partial class ConversationForm : AxKitForm
             }
 
             if (!FieldTakesEnter())
+            {
+                return true;
+            }
+
+            if (ShowWaitingRequest(RequestShowing.AtEnter))
             {
                 return true;
             }

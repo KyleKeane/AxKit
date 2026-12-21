@@ -856,7 +856,8 @@ when he works himself: every door below passes his own work unchanged, and the t
   axKit does not know why it is asked; where the question is a notice, the notice's text holds `AiCaution.Request`
   too. Where the list shows: a window with a section worth keeping in view shows it at the
   bottom, the section still there to read (axChatCloud and axTerminal in the message field's place, with the
-  conversation above; the editors under the text; in axChatCloud it joins the window's line of offers, without
+  conversation above, and behind a message being typed there it waits for the user's Enter, MC-7.3b; the editors
+  under the text; in axChatCloud it joins the window's line of offers, without
   waiting for Claude's turn to end, since nothing is sent to Claude Code); every other window shows the same list over
   the whole window, its sections hidden as for a notice (`AxKitForm.ShowOfferedRequest`). While axTerminal's screen
   view of a full-screen program shows (docs/axTerminal/SPEC.md AT-9.11), its field's place is hidden behind the
@@ -1006,6 +1007,37 @@ when he works himself: every door below passes his own work unchanged, and the t
   Open URL (the entry's address, to the browser). `CommandPayloadTests` reads every act command of every source and
   fails for one that declares no payload, is not withheld from the tools, and is not named, with its reason, in its
   list of those that send nothing the question does not show.
+- MC-7.3b **A request waits behind the message being typed** (the maintainer, 2026-12-20, "Keep in 6.1": the same
+  waiting question as Claude's in axChatCloud, its SPEC.md D33, Arrival). In a conversation window whose field holds a message or a command (axTerminal,
+  axChatLocal, axChatCloud; not axCalc, whose expression is what Answer works on and may have been put there by the
+  assistant itself: its requests are shown at once, `ConversationForm.RequestsWaitBehindField`), when the list of MC-7.3 would take the field's place
+  while the window is the axKit window in front, its field has the focus and holds more than blanks, it is not shown:
+  the field keeps its text, its caret and the focus, and the request's sound (`ai-asks-to-run`) and one sentence,
+  "Automation request waiting", are heard, never interrupting, without the user's word, since nothing arrived in front
+  of him; nothing of the command, a path or what it would send. **Enter** (or Ctrl+Enter) in the field shows it and
+  sends nothing, no message, no command, no line to a shell: the press is consumed whole. axChatCloud's Claude's
+  question again (F7, Ctrl+Q) shows it too, after a question of Claude's that waits, which comes first; axTerminal and
+  axChatLocal have no key that reads what waits again, and Enter is their way. Shown so, it is the same list, held,
+  starting on Explain this command, its caution heard whole, its first Enter charging the answer as every list an AI
+  made appear (docs/axKit/SPEC.md AX-6.4), without its sound and without the user's word. **Nothing is owed a send**,
+  unlike Claude's questions in axChatCloud: after the user's answer the text is in the field as he left it, the focus
+  back there, and nothing is sent by itself; a typed line in axTerminal is a command of a shell, and nothing runs after
+  an answer that the user did not send himself (root rule 11, axChatCloud FR-2.10). While it waits it is the question
+  that waits to the gate, as AT-9.11's held request is (`AxKitForm.OfferedRequestHeld`): every further run, question or
+  move of a field is refused with `McpRun.RequestWaits`, so no second request is shown or queued in front of it, while
+  the reads are answered. The tool's answer was given when it asked ("The window asks the user whether to run ...;
+  axkit_window_said tells what came of it"), so no time limit of the call passes while the user types on; a request has
+  no time of its own, and an assistant cannot take one back. It ends unasked and without a sound when the window's program stops (axChatCloud's run of Claude Code, with the line "A command an AI assistant
+  asked to run was not answered when Claude stopped"), when a sensitive window's door closes (MC-4.6; a request that is shown stays there, and the door is asked
+  again at its Yes), and with the window; the log ("Request flow: ") and the recent actions keep its kind and the event, never its text. An empty
+  field, another control active, a window behind as it comes: shown at once, as before. Once it waits it waits for
+  the user's Enter or key, also when the field is emptied meanwhile (his own Send from the menu, his text deleted):
+  nothing shows it by itself then; in axChatCloud a message owed a send by a question of Claude's is kept unsent
+  while a request waits ("Message not sent, still in the field"), so that the request is never left behind a field
+  a send emptied; MC-7.8's refusal within 3 s of the user's
+  input stands in front of all of this. No setting: axChatCloud's Questions wait while I type governs Claude's
+  questions alone. The rule is `AxKit.Core/Mcp/RequestWait`, told the facts by `ConversationForm`
+  (`RequestTakenToWait`, `ShowWaitingRequest`, `EndRequestWait`).
 - MC-7.6 **What a client can reach**: nothing it could not already read. The tool goes through the same pipe and the same
   first switch as the reads; a window id is a pipe's random part; a window of another user or of a test run is never
   asked (MC-6.2). The broker checks the switch for its answer's words, and

@@ -732,7 +732,15 @@ public sealed class McpTests
         Assert.Contains("NoticeOpen = NoticeOpen || OfferedRequestShown || OfferedRequestHeld || ProgramAsks,", window, StringComparison.Ordinal);
         Assert.Contains(": OfferedRequestShown || OfferedRequestHeld ? McpRun.RequestWaits\n        : ProgramAsks ? McpRun.ProgramAsks", window.ReplaceLineEndings("\n"), StringComparison.Ordinal);
         var terminal = File.ReadAllText(Path.Combine(root, "src", "AxTerminal", "TerminalForm.Screen.cs"));
-        Assert.Contains("protected override bool OfferedRequestHeld => _heldRequest is not null;", terminal, StringComparison.Ordinal);
+        Assert.Contains("protected override bool OfferedRequestHeld => base.OfferedRequestHeld || _heldRequest is not null;", terminal, StringComparison.Ordinal);
+        // And a request a conversation window holds behind the message being typed (MC-7.3b), in every such window.
+        var conversation = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "ConversationForm.Requests.cs"));
+        Assert.Contains("protected override bool OfferedRequestHeld => _requestWait.Waiting;", conversation, StringComparison.Ordinal);
+        // The field's Enter shows it and is consumed, before any command or handler of the window could send the field.
+        var keys = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "ConversationForm.cs")).ReplaceLineEndings("\n");
+        var enter = keys.IndexOf("if (ShowWaitingRequest(RequestShowing.AtEnter))\n            {\n                return true;", StringComparison.Ordinal);
+        Assert.True(enter > 0 && enter < keys.IndexOf("return base.ProcessCmdKey(ref msg, keyData);", enter, StringComparison.Ordinal),
+            "ConversationForm.ProcessCmdKey shows a waiting request at the field's Enter and takes the key, before the window's own Enter");
         Assert.StartsWith("The window asks the user about a command an AI assistant asked to run", McpRun.RequestWaits, StringComparison.Ordinal);
         Assert.Equal(CommandRefusal.Notice, CommandGate.Window(CommandOrigin.ToolCaller, new CommandState { NoticeOpen = true }));
     }

@@ -649,6 +649,20 @@ colours of 24 bits; it takes no keys until its colour questions are answered or 
   close runs and no run can observe) and `McpTests` (the gate). No run reaches the line said
   again on activation, nor the pause of MC-7.8 before a held question shows: on the hidden desktop the window is not
   Windows' foreground window, so the pause never holds there; both are heard in the NVDA pass.
+- AT-9.12 **An AI assistant's request while a command is typed** (the maintainer, 2026-12-20, "Keep in 6.1"; bundle
+  `docs/axKit/mcp.md` MC-7.3b). A request that would take the command field's place while the field is the window's
+  active control, holds text and the window is in front waits behind the command being typed: the field keeps its text,
+  its caret and the focus, and the request's sound and "Automation request waiting" are heard, without interrupting and
+  without "Attention". Enter in the field shows it, in the field's place as any request, with the focus, and sends no
+  line to the shell; after the answer the command is still in the field and the focus there, and only the user's own
+  next Enter runs it. axTerminal has no key that reads a waiting question again: Enter is the way. While it waits it is
+  the question that waits (MC-7.3): every further run, ask or move is refused as for a held request (AT-9.11), the reads
+  are answered. An empty field, another control active or the window behind shows it at once, as before; a held request
+  shown after a view closes (AT-9.11) waits the same way when a command is being typed by then. Closing the window
+  drops it unasked, nothing of it run; the shell's end keeps it, as it keeps a shown question, and a Yes given after the
+  app's control was turned off meanwhile runs nothing and says so (MC-7.2).
+  The rule is Core's `RequestWait`, used through `ConversationForm`; tested by `RequestWaitTests` and the window script
+  `tests/scripts/axTerminal/17-ai-request-waits-while-typing.txt`.
 
 ## 5. Architecture
 

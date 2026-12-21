@@ -1,0 +1,80 @@
+# Workflow: Finish typing a command while an AI assistant's request waits
+# Bundle docs/axKit/mcp.md MC-7.3b (the maintainer, 2026-12-20, "Keep in 6.1"): an AI assistant's request to run a
+# command (MC-7.3) that comes while the command field is the active control and holds a line the user is typing waits
+# behind it. The field keeps its line and the focus; the request's sound and "Automation request waiting" are heard,
+# not "Attention", since nothing arrived in front of him. His Enter shows it and sends nothing to the shell; after his
+# answer the line is still in the field, and only his own next Enter runs it. With the field empty the request is shown
+# at once, as before. axKit Tools may read and control axTerminal in this script alone.
+mkdir myproject
+# The access layers' reminders agreed to already (AX-11.5): this script is about what comes after them.
+file home\AxKit\consent.json {"items":[{"app":"axTerminal","target":"Windows PowerShell","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"PowerShell 7","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Command Prompt","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Git Bash","version":"0","when":"2026-10-31T00:00:00"}]}
+file home\AxKit\mcp.json {"apps": {"terminal": {"read": true, "control": true}}}
+start terminal {temp}\myproject
+expect said ♪ Ready
+mcp start
+mcp call axkit_windows
+expect mcp "app": "axTerminal"
+
+# Goal: Answer an AI assistant's request asked while the command field is empty
+# Nothing is typed: the question takes the field's place at once, with its sound and the user's word.
+expect focus "name":"Command","role":"Text","value":""
+# Under NVDA the keys are real input: the window in front runs a command only after 3 s without one (MC-7.8).
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Clear transcript"}
+expect mcp The window asks the user whether to run Clear transcript
+expect said ♪ Offer
+expect said Attention
+refuse said Automation request waiting
+expect focus asks to run this window's command Clear transcript (Session)
+# A question that arrived by itself holds its keys for a moment (bundle AX-6.4).
+wait 1100
+keys down
+expect focus 2. Yes, run it
+keys ctrl+enter
+expect said axAutomate ran Clear transcript
+expect focus "name":"Command"
+# The Enter that answered is not taken for a second Enter in the field: the next command waits a moment.
+wait 1100
+
+# Goal: Finish typing a command while an AI assistant's request waits
+# The line typed stays in the field with the focus; the request is heard by its sound and its kind alone.
+type Write-Output typed-while-asked
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Clear transcript"}
+expect mcp The window asks the user whether to run Clear transcript
+expect said ♪ Offer
+expect said Automation request waiting
+refuse said Attention
+refuse focus asks to run
+expect focus "name":"Command","role":"Text","value":"Write-Output typed-while-asked"
+
+# Check: A second request is refused while the first waits behind the line
+mcp call axkit_window_run {"window":"{window}","command":"Clear transcript"}
+expect mcp error: The window asks the user about a command an AI assistant asked to run
+
+# Goal: Show the waiting request with Enter, and run nothing
+# Enter shows the question, as one the user brought up himself: no "Attention", and the shell gets no line.
+keys enter
+expect focus asks to run this window's command Clear transcript (Session)
+refuse said Attention
+refuse said ♪ Done
+
+# Check: The first Enter on the list he brought up only charges the answer, and Escape answers no
+# An AI made this list appear, so its first Enter only charges the answer, though his own Enter brought it up (AX-6.4).
+wait 1100
+keys enter
+expect said ♪ Charged
+expect said Enter again answers
+keys escape
+expect said Clear transcript not run
+expect focus "name":"Command","role":"Text","value":"Write-Output typed-while-asked"
+mcp call axkit_window_text {"window":"{window}"}
+refuse mcp typed-while-asked
+
+# Goal: Run the typed command with your own Enter after the answer
+# Nothing is owed a send: only the user's next Enter runs the line, once the field's hold has passed.
+wait 1100
+keys enter
+expect said ♪ Done
+mcp call axkit_window_text {"window":"{window}"}
+expect mcp typed-while-asked

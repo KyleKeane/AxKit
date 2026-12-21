@@ -250,7 +250,7 @@ internal sealed partial class MainForm
     {
         var busy = ClaudeBusy || ClaudeBackground is not null;
         var draft = Input.Text.Trim().Length > 0;
-        var offer = _offerShown is not null || _offers.Count > 0;
+        var offer = _offerShown is not null || _offers.Count > 0 || RequestWaits;
         _keeperLeft = true;
         if (!busy && !draft && !offer && !NoticeOpen)
         {

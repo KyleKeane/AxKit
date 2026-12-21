@@ -172,7 +172,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxTerminal` (the window), `src/AxTerminal.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxTerminal.Tests`.
 - Documents: `docs/axTerminal/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axTerminal/`, 16 scripts (their workflows are in `docs/axKit/workflows/axTerminal.md`).
+- Automated checks: `tests/scripts/axTerminal/`, 17 scripts (their workflows are in `docs/axKit/workflows/axTerminal.md`).
 - Run from the sources: `run.ps1 -App terminal`.
 
 ### axPass
@@ -200,7 +200,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxChatCloud` (the window), `src/AxChatCloud.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxChatCloud.Tests`.
 - Documents: `docs/axChatCloud/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `stream-mode.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axChatCloud/`, 53 scripts (their workflows are in `docs/axKit/workflows/axChatCloud.md`).
+- Automated checks: `tests/scripts/axChatCloud/`, 54 scripts (their workflows are in `docs/axKit/workflows/axChatCloud.md`).
 - Run from the sources: `run.ps1 -App chatcloud`.
 
 ### axChatLocal
@@ -213,7 +213,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxChatLocal` (the window), `src/AxChatLocal.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxChatLocal.Tests`.
 - Documents: `docs/axChatLocal/` (`data-flow.md`, `local-system.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axChatLocal/`, 16 scripts (their workflows are in `docs/axKit/workflows/axChatLocal.md`).
+- Automated checks: `tests/scripts/axChatLocal/`, 17 scripts (their workflows are in `docs/axKit/workflows/axChatLocal.md`).
 - Run from the sources: `run.ps1 -App chatlocal`.
 
 ## Access layers: utilities
