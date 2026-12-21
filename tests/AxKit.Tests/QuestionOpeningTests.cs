@@ -118,6 +118,63 @@ public sealed class QuestionOpeningTests
         }
     }
 
+    /// <summary>
+    /// The attention requests (docs/axKit/sounds.md; the maintainer, 2026-12-21: whatever asks him by itself starts with
+    /// Attention): the word follows one fact, that the request arrived by itself (a list's byItself, a notice's
+    /// Unprompted), unless his own key or command put it before him. So the word is never said before a list whose
+    /// Enter is one step, nor before a notice that does not chime.
+    /// </summary>
+    [Fact]
+    public void The_word_follows_the_one_fact_that_the_request_arrived_by_itself()
+    {
+        Assert.True(QuestionOpening.Arrived(byItself: true, atUsersCommand: false));
+        Assert.False(QuestionOpening.Arrived(byItself: true, atUsersCommand: true));
+        Assert.False(QuestionOpening.Arrived(byItself: false, atUsersCommand: false));
+        Assert.False(QuestionOpening.Arrived(byItself: false, atUsersCommand: true));
+    }
+
+    /// <summary>
+    /// Each request is raised at the door by its own kind, its words as well as its sound (rule 13): an automation
+    /// request as an AI assistant's ask to run, every question of a program as the program's ask.
+    /// </summary>
+    [Fact]
+    public void Each_request_is_raised_as_its_own_kind_of_event()
+    {
+        Assert.Equal(AxKit.Core.Events.EventKind.AiAsksToRun, QuestionOpening.EventOf(AskType.Automation));
+        Assert.Equal(AxKit.Core.Events.EventKind.ProgramAsks, QuestionOpening.EventOf(AskType.Question));
+        Assert.Equal(AxKit.Core.Events.EventKind.ProgramAsks, QuestionOpening.EventOf(AskType.Permission));
+        Assert.Equal(AxKit.Core.Events.EventKind.ProgramAsks, QuestionOpening.EventOf(AskType.Approval));
+    }
+
+    /// <summary>
+    /// The maintainer, 2026-12-21, "Yes, there too (Recommended)": the request to open an app is named from the one
+    /// table, and its name says what it asks, so the word is said alone before it.
+    /// </summary>
+    [Fact]
+    public void The_request_to_open_an_app_is_named_from_the_one_table_and_takes_the_word_alone()
+    {
+        Assert.Equal("Open axTask?", QuestionOpening.OpenAppName("axTask"));
+        Assert.True(QuestionOpening.Said(QuestionOpening.DefaultWord, named: true, cuts: false, arrived: true));
+        Assert.Equal(QuestionOpening.DefaultWord, QuestionOpening.Words(AskType.Question, background: false, QuestionOpening.DefaultWord, named: true, arrived: true));
+    }
+
+    /// <summary>
+    /// The maintainer's decision of 2026-12-21: no word before a notice shown at his own moment. An error notice made
+    /// as the window base's ShowError makes it (by itself, of the failure kind) has no word when it answers his key,
+    /// and has it when it comes at any other moment (after an await, a timer, a run through axKit Tools); a notice
+    /// shown again after his own command (Silent) has none at either moment, and one of his own command none.
+    /// </summary>
+    [Fact]
+    public void An_error_notice_at_the_users_own_moment_has_no_word_and_at_any_other_moment_has_it()
+    {
+        var error = AxKit.Forms.Notice.Plain("Could not save", "The disk is full.").ByItself() with { Kind = AxKit.Core.Events.EventKind.Failed };
+        Assert.False(AxKit.Forms.Notice.WordBefore(error, userMoment: true));
+        Assert.True(AxKit.Forms.Notice.WordBefore(error, userMoment: false));
+        Assert.False(AxKit.Forms.Notice.WordBefore(error with { Silent = true }, userMoment: false));
+        var help = AxKit.Forms.Notice.AsShown(AxKit.Forms.Notice.Plain("Help", "x").ByUser(), followsAnswer: false, forToolCaller: false, afterModalLoop: false, userMoment: true);
+        Assert.False(AxKit.Forms.Notice.WordBefore(help, userMoment: true));
+    }
+
     [Fact]
     public void The_words_read_as_the_maintainer_asked()
     {

@@ -66,7 +66,7 @@ public abstract partial class ConversationForm
         _waitingRequest = request;
         if (NoticeChime)
         {
-            EventDoor.Raise(EventKind.AiAsksToRun);
+            RequestSound(EventKind.AiAsksToRun);
         }
 
         Announce(EventKind.AiAsksToRun, RequestWait.WaitingWords, false);

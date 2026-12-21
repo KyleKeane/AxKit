@@ -47,6 +47,60 @@ public abstract partial class AxKitForm
     /// </summary>
     public void ShowError(string title, string message, string? recorded = null) => ShowNotice(Notice.Plain(title, message).ByItself() with { Kind = EventKind.Failed, Recorded = recorded });
 
+    // ---- the attention requests: everything that asks the user by itself (docs/axKit/sounds.md; events.md EV-5.7) ----
+    //
+    // The one place every request that arrives by itself is raised at the door (rule 13): a question, a permission
+    // request or an approval of a program, an AI assistant's automation request, its request to open an app, a notice
+    // that arrived by itself, a failure told in a notice. Its sound by the request's own kind (RequestSound), then the
+    // user's word as the same kind (RequestWord), then the focus reads the request's name. No notice and no window
+    // composes its own sound or its own word: they ask here, at the moments they had before.
+
+    /// <summary>
+    /// The sound of an attention request, raised at the door by the request's own kind (<paramref name="kind"/>: the
+    /// kind <see cref="QuestionOpening.EventOf"/> gives a program's question or an automation request, a notice's
+    /// <see cref="Notice.Kind"/>). Each request keeps the sound it had, chosen by the maintainer's ear, with no part
+    /// shared by the requests (his decision of 2026-12-21, docs/axKit/sounds.md). Whether it is raised at all (the
+    /// chimes' switch, the louder alert in its place) is the caller's to say, as for every sound.
+    /// </summary>
+    protected void RequestSound(EventKind kind)
+    {
+        switch (kind)
+        {
+            case EventKind.ProgramAsks:
+                // The kind has two sounds still (EV-3.3): a question shown in the window has the notice's.
+                EventDoor.Raise(EventKind.ProgramAsks, EventSound.Notice);
+                break;
+            case EventKind.AiAsksToRun:
+                EventDoor.Raise(EventKind.AiAsksToRun);
+                break;
+            case EventKind.Failed:
+                EventDoor.Raise(EventKind.Failed);
+                break;
+            default:
+                EventDoor.Raise(EventKind.NoticeByItself);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// The words just before the focus reaches an attention request (<see cref="QuestionOpening.Words"/>), raised at
+    /// the door as the request's own kind (<paramref name="kind"/>), never as words of no kind: the user's word,
+    /// "Attention" unless changed, read from the bundle's file at each request (<see cref="BundleSettings.ReadQuestionWord()"/>),
+    /// alone before a name that says what the request is (<paramref name="named"/>), else with the kind of
+    /// <paramref name="type"/>; the word only where <paramref name="arrived"/> (<see cref="QuestionOpening.Arrived"/>);
+    /// interrupting when <paramref name="cuts"/>, after what NVDA is reading otherwise; nothing where
+    /// <see cref="QuestionOpening.Said"/> says so. <paramref name="background"/>: a turn the program began by itself
+    /// ("Attention about background work").
+    /// </summary>
+    protected void RequestWord(EventKind kind, AskType type, bool named, bool cuts, bool arrived, bool background = false)
+    {
+        var word = BundleSettings.ReadQuestionWord();
+        if (QuestionOpening.Said(word, named, cuts, arrived))
+        {
+            Announce(kind, QuestionOpening.Words(type, background, word, named, arrived), cuts);
+        }
+    }
+
     /// <summary>
     /// The one place a notice is shown; callers pass only its content. It adds the chime of a notice the user did
     /// not open, the focus in the notice, the hidden main controls, the blocked menu and window shortcuts, and
@@ -93,19 +147,16 @@ public abstract partial class AxKitForm
 
         // A sensitive window records a notice by its fixed words or as "A notice", never by its title (MC-4.6).
         Recent.Add(RecentActionKind.Notice, RecentActions.NoticeText(Sensitive, notice.Title, notice.Recorded), DateTime.UtcNow);
-        if (notice.Unprompted && !notice.Silent && NoticeChime)
+        // A notice that arrived by itself is an attention request: it chimes, and the user's word comes before it. The
+        // fact is one (QuestionOpening.Arrived): it came by itself, and it does not follow the user's own command
+        // (Silent: shown again after a find, an update offer after his own check). The word, not the sound, also waits
+        // for a notice shown at the user's own moment (Notice.WordBefore): an error that answers his key.
+        var arrived = QuestionOpening.Arrived(byItself: notice.Unprompted, atUsersCommand: notice.Silent);
+        var wordBefore = Notice.WordBefore(notice, UserMoment);
+        if (arrived && NoticeChime)
         {
-            // The notice says which kind of event it is (Notice.Kind); each of the two has the notice sound today,
-            // and each is raised by its name, so that the door knows which it was.
-            switch (notice.Kind)
-            {
-                case EventKind.Failed:
-                    EventDoor.Raise(EventKind.Failed);
-                    break;
-                default:
-                    EventDoor.Raise(EventKind.NoticeByItself);
-                    break;
-            }
+            // The notice says which kind of event it is (Notice.Kind), and the request's sound is raised by it.
+            RequestSound(notice.Kind);
         }
 
         if (!NoticeOpen && !_chaining)
@@ -131,6 +182,13 @@ public abstract partial class AxKitForm
         Overlay.BringToFront();
         AcceptButton = Overlay.DefaultButton;
         CancelButton = Overlay.CancelButton;
+        if (wordBefore)
+        {
+            // The user's word just before the focus reaches the notice, alone, since its title says what it is; after
+            // what NVDA is reading. The focus then reads the notice.
+            RequestWord(notice.Kind, AskType.Question, named: true, cuts: false, arrived: true);
+        }
+
         Overlay.FocusStart();
         HideForNotice();
         if (MainMenuStrip is { } menu)

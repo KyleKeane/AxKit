@@ -139,19 +139,19 @@ Its design:
 
 ### The attention requests
 
-Everything that asks you by itself is one system. Its sound is made of two parts, as a window's opening is: first the part of the attention requests, the same for every request, then the part that names which request it is. Its words are your word, Attention unless you changed it, then the request's name. Each request is raised at the event door with its kind, its sound and its words alike.
+Everything that asks you by itself is one system. Each request has a sound of its own, chosen by the maintainer's ear. Its words are your word, Attention unless you changed it, then the request's name. Each request is raised at the event door with its kind, its sound and its words alike.
 
-Not chosen yet: the part of the attention requests waits for the maintainer's ear, and no request is made of two parts today. Today each request's sound is raised at the door with its kind, but the word said before a request, in axChatCloud and before an AI assistant's request, goes through the door as the kind said and not as the request's own kind.
+No part is shared by the requests and none is made of two parts: each keeps the sound it has, by the maintainer's ear on 2026-12-21, 'it is fine as is'. Every request that arrives by itself goes through one place of the window base: its sound is raised at the door by its own kind, and your word before it goes through the door as the same kind.
 
 - Question: The program asks you to choose an answer. Today: The notice trill when axChatCloud shows it as a list, the same note twice where it cannot. In axChatCloud your word comes first, then the question; axTerminal's guess that a program asks has no word.
 - Permission request: Claude Code asks leave to use a tool. Today: As a question in axChatCloud: the notice trill, and your word before it.
 - Approval: Claude Code asks you to approve its plan. Today: As a question in axChatCloud: the notice trill, and your word before it.
-- Automation request: An AI assistant asks to run a command of this window that acts outside it. Today: An alarm of its own, five falling swoops, and your word before the request's name, in every window.
-- Request to open an app: The notice that asks whether to open an app: Open, the app's name, and a question mark. Today: Not built yet. Decided on 2026-12-21: your word comes before it.
-- Notice that arrived by itself: An update found at start, settings that do not read, a hotkey taken, a program missing, an unexpected error. Today: The notice trill and the notice's own text, with no word before it.
+- Automation request: An AI assistant asks to run a command of this window that acts outside it. Today: An alarm of its own, five falling swoops, and your word before the request's name, in every window, also where it is asked in a notice.
+- Request to open an app: The notice that asks whether to open an app: Open, the app's name, and a question mark. Today: The notice trill, as a notice that arrived by itself, then your word, then the notice's name, Open axTask?. Its kind at the door is that of a notice that arrived by itself; a kind of its own waits for the maintainer.
+- Notice that arrived by itself: An update found at start, settings that do not read, a hotkey taken, a program missing, an unexpected error. Today: The notice trill, then your word, then the notice's title and its own text.
 - Late notice: A notice that comes some time after your command, when its work is finished. Today: No sound and no word before it: these notices are not marked as coming by themselves.
 - The call from a window behind: The program is done or asks while its window is not in front. Today: A call of its own, three notes rising twice, in place of the sound of what is done or asks, and the words of the event behind it.
-- A failure told in a notice: The command could not do it, and the error opens a notice marked as coming by itself. Today: The notice trill as the error notice opens, and the notice's text; the kind is in the class of your own command.
+- A failure told in a notice: The command could not do it, and the error opens a notice marked as coming by itself. Today: The notice trill as the error notice opens, then the notice's title and its text; your word before the title only when the error does not answer your own key (after work that went on, a timer, a run through axKit Tools), by the maintainer's decision of 2026-12-21, 'No, not after my own command'. The kind is in the class of your own command.
 - The unlock question after axPass locked itself: axPass locked the database by itself and asks for the master password again. Today: No sound; the word Locked, then the unlock question as a late notice. The kind is in the class of work that goes on behind.
 
 ### Its sounds
@@ -206,25 +206,26 @@ Its design:
 
 ## Sounds that do not follow their class
 
-Each of these goes against the design of its class, in its direction, its voice or its length. Each stays as it was chosen until the maintainer has heard it again: this list is for that hearing.
+Each of these goes against the design of its class, in its direction, its voice or its length. The maintainer has heard some of them again and kept them as they are; the others wait for that hearing.
 
-- The command ran and there is nothing of that kind to go to, in What came of your own command: A short low buzz. It is level, where its class says: When nothing came of the key, it falls: nothing there, no command, a refusal, a failure. A refusal is its sound and then the words that say why.
-- The command could not do it, in What came of your own command: A quick trill on two high notes. It is rising, where its class says: When nothing came of the key, it falls: nothing there, no command, a refusal, a failure. A refusal is its sound and then the words that say why.
-- Claude called a tool, in Something arrived: A tiny mouth pop, its pitch falling. It is falling, where its class says: What comes to you rises; a tick too short to carry a pitch may be level.
-- An AI assistant asks to run a command of this window that acts outside the window, in Something asks you: An alarm: five quick high swoops, each falling. The loudest of the sounds. It is falling, where its class says: What comes to you and asks rises, or stays on one note.
-- An AI assistant ran a command of this window or added a task, in Work that goes on behind: A quick trill on two high notes. Its voice is note, and the voices of its class are bell and chord.
+Waiting for the maintainer's ear:
+
+None today.
+
+Kept as they are by the maintainer's ear:
+
+- The command ran and there is nothing of that kind to go to, in What came of your own command: A short low buzz. It is level, where its class says: When nothing came of the key, it falls: nothing there, no command, a refusal, a failure. A refusal is its sound and then the words that say why. Kept as it is by the maintainer's ear, 2026-12-21: 'All stay as they are'.
+- The command could not do it, in What came of your own command: A quick trill on two high notes. It is rising, where its class says: When nothing came of the key, it falls: nothing there, no command, a refusal, a failure. A refusal is its sound and then the words that say why. Kept as it is by the maintainer's ear, 2026-12-21: 'All stay as they are'.
+- Claude called a tool, in Something arrived: A tiny mouth pop, its pitch falling. It is falling, where its class says: What comes to you rises; a tick too short to carry a pitch may be level. Kept as it is by the maintainer's ear, 2026-12-21: 'All stay as they are'.
+- An AI assistant asks to run a command of this window that acts outside the window, in Something asks you: An alarm: five quick high swoops, each falling. The loudest of the sounds. It is falling, where its class says: What comes to you and asks rises, or stays on one note. Kept as it is by the maintainer's ear, 2026-12-21: 'All stay as they are'.
+- An AI assistant ran a command of this window or added a task, in Work that goes on behind: A quick trill on two high notes. Its voice is note, and the voices of its class are bell and chord. Kept as it is by the maintainer's ear, 2026-12-21: 'All stay as they are'.
 
 ### The attention requests that do not follow the system yet
 
-Each request below is not yet what the rule of the attention requests says: one composed sound, the word before its name, and its own kind at the door.
+Each request below is not yet what the rule of the attention requests says: a sound, the word before its name, and its own kind at the door.
 
-- Question: Its sound is one of its own, not the part of the requests and then its own part. The word Attention comes before it in some windows only.
-- Permission request: Its sound is one of its own, not the part of the requests and then its own part.
-- Approval: Its sound is one of its own, not the part of the requests and then its own part.
-- Automation request: Its sound is one of its own, not the part of the requests and then its own part.
-- Request to open an app: Not built yet.
-- Notice that arrived by itself: Its sound is one of its own, not the part of the requests and then its own part. The word Attention does not come before it.
+- Question: The word Attention comes before it in some windows only.
 - Late notice: It has no sound. The word Attention does not come before it.
-- The call from a window behind: Its sound is one of its own, not the part of the requests and then its own part. The word Attention does not come before it.
-- A failure told in a notice: Its kind is in another class, What came of your own command. Its sound is one of its own, not the part of the requests and then its own part. The word Attention does not come before it.
+- The call from a window behind: The word Attention does not come before it.
+- A failure told in a notice: Its kind is in another class, What came of your own command.
 - The unlock question after axPass locked itself: Its kind is in another class, Work that goes on behind. It has no sound. The word Attention does not come before it.

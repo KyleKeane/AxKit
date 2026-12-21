@@ -181,12 +181,15 @@
   kind is heard once, from the name (the maintainer by ear, 2026-12-15: "it is very weird to hear action question
   question"), and still the kind alone for an empty word. `arrived`: the word is said only before a list that
   arrived by itself (the maintainer, 2026-12-20, "Every arriving list"); before one the user opened or brought up
-  with his own key the words are those of an empty word. `Said(word, named, cuts, arrived)` says whether the words
+  with his own key the words are those of an empty word. `Arrived` is that fact for every attention request
+  (docs/axKit/sounds.md): it came by itself (a list's `byItself`, a notice's `Unprompted`) and no key or command of
+  his put it before him. `EventOf` is the kind a request's words are raised as; `OpenAppName` names "Open axTask?".
+  The window base raises them in one place (`RequestSound`, `RequestWord`). `Said(word, named, cuts, arrived)` says whether the words
   are said at all: at every list that arrived by itself and takes the focus (the maintainer by ear, 2026-12-15: "it
   did not say my word"), but where they would be the kind alone before a name that says it with nothing to cut
   off; whether they interrupt is the window's to say (`cuts`). `QuestionKind`, `PermissionKind`, `ApprovalKind`
   and `AutomationKind` also start a question's name (axChatCloud's `Question.Heading`, `Mcp/McpRun.Label`) and the
-  sentence of a question that waits (axChatCloud's `QuestionWait`). `Cleaned` makes every control character a
+  sentence of a question that waits (axChatCloud's `QuestionWait`; `Mcp/RequestWait` for an AI's request). `Cleaned` makes every control character a
   space, trims the ends and cuts at `MaxWordLength` (never half a surrogate pair); `Cut` says whether it cut. The
   word is `BundleSettings.QuestionWord` (`bundle.json`, member `wordBeforeQuestion`, null until the user saves one,
   default `DefaultWord`, "Attention"), read at every question by `BundleSettings.ReadQuestionWord` (a missing or

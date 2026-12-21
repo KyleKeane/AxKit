@@ -116,8 +116,8 @@ internal sealed partial class MainForm
     private void AskOffer(OfferedRequest request, int start, bool unprompted, bool atKey = false)
     {
         _offerShown = request;
-        // The request's sound, raised by its kind.
-        Action chime = () => EventDoor.Raise(EventKind.AiAsksToRun);
+        // The request's sound, raised by its kind through the window base's one place of the attention requests.
+        Action chime = () => RequestSound(EventKind.AiAsksToRun);
         // Held for a moment, as every control the area shows is, and bound to this request (AreaList): an answer goes
         // to the request the list was shown for, while it is shown. Every character typed in it but Space reads the
         // request's name again, as every window's list of the question does (AxKitForm.ShowOfferedRequestIn), and moves
@@ -126,8 +126,8 @@ internal sealed partial class MainForm
         // name never reaches the recent actions (AxKitForm.ShowOfferedRequestIn says the same).
         // An AI assistant offers to run a command for the user: an automation request (QuestionOpening), whose own name
         // starts with that kind ("Automation request: ...", McpRun.Label), so that the opening words are the user's word
-        // alone, "Attention"; it arrived by itself.
-        ShowInArea(RequestSignature, request.Text, unprompted, AskType.Automation, named: true, arrived: true, focus =>
+        // alone, "Attention"; it arrived by itself (byItself, as its list is shown), unless his key brought it up (atKey).
+        ShowInArea(RequestSignature, request.Text, unprompted, AskType.Automation, named: true, byItself: true, atUsersCommand: false, focus =>
             AreaList(request.Name, request.Answers, start, null, focus, () => OfferStillShown(request), (chosen, _) => AnswerOffer(request, chosen),
                 () => AnswerOffer(request, request.No), typed: () => EventDoor.SayOn(EventKind.QuestionReadAgain, Area, request.Name, true)), chime, atKey);
         // The gate takes the list for a notice, as it takes every window's list of an AI's request (docs/axKit/mcp.md

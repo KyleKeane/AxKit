@@ -494,7 +494,6 @@ public class QuestionWaitTests
     [InlineData(AskType.Question, "Question waiting")]
     [InlineData(AskType.Permission, "Permission request waiting")]
     [InlineData(AskType.Approval, "Approval waiting")]
-    [InlineData(AskType.Automation, "Automation request waiting")]
     public void The_sentence_names_the_kind_alone(AskType kind, string words)
     {
         var wait = new QuestionWait();

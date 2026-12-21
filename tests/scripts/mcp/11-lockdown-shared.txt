@@ -27,6 +27,10 @@ wait 3500
 mcp call axkit_open {"app":"down","path":"C:\\Windows\\win.ini"}
 expect mcp The user is asked in this axDown window whether to open axDown
 expect state "notice":"Open axDown?"
+# The request to open an app is an attention request (docs/axKit/sounds.md; the maintainer, 2026-12-21, "Yes, there
+# too"): the notice sound, then the user's word alone just before the focus reads the notice's name.
+expect said ♪ Notice
+expect said Attention
 expect state axAutomate, an AI model, asks to open C:
 expect state win.ini in axDown.
 # A notice that comes by itself holds Escape for its first second (bundle AX-6.4).

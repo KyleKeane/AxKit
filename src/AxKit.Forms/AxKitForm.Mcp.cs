@@ -948,12 +948,9 @@ public abstract partial class AxKitForm
             return;
         }
 
-        // Elsewhere a notice, with the offer's chime, name and order of answers; its text is the explanation.
-        if (NoticeChime)
-        {
-            EventDoor.Raise(EventKind.AiAsksToRun);
-        }
-
+        // Elsewhere a notice, with the offer's chime, name and order of answers; its text is the explanation. It is an
+        // automation request that arrived by itself: the window base raises its sound by its kind and says the user's
+        // word before it, as for every attention request (ShowNotice, RequestSound, RequestWord).
         // Its title is kept in the recent actions: in a sensitive window fixed words, without the run's text, the tool's
         // own name or a name of the user's (McpRun.AskTitleIn).
         var title = McpRun.AskTitleIn(Sensitive, client, label, menu, text);
@@ -971,7 +968,7 @@ public abstract partial class AxKitForm
             new OverlayChoice(McpRun.NoButton, No, IsDefault: true, IsCancel: true),
         ])
         {
-            Silent = true,
+            Kind = EventKind.AiAsksToRun,
             Recorded = title,
             // The question about a tool's own run is the user's alone (MC-7.3a): its text, which shows what it
             // would send, is never for axKit Tools to read.
@@ -1150,7 +1147,7 @@ public abstract partial class AxKitForm
 
         if (NoticeChime && !atKey)
         {
-            EventDoor.Raise(EventKind.AiAsksToRun);
+            RequestSound(EventKind.AiAsksToRun);
         }
 
         void Answer(int answer)
@@ -1178,11 +1175,9 @@ public abstract partial class AxKitForm
         // to it, and the focus then says its name, which starts with its kind, "Automation request: " (QuestionOpening;
         // the maintainer, 2026-12-20, "Every arriving list"); after what NVDA is reading, as nothing here cut it off
         // before. The word alone, never the name: it carries nothing of the request. Not before a request the user
-        // brought up himself (atKey): nothing arrived in front of him then.
-        if (!atKey)
-        {
-            SayRequestOpening(AskType.Automation);
-        }
+        // brought up himself (atKey): nothing arrived in front of him then. The one fact (QuestionOpening.Arrived) is
+        // the list's own byItself, true, and his key.
+        RequestWord(EventKind.AiAsksToRun, AskType.Automation, named: true, cuts: false, arrived: QuestionOpening.Arrived(byItself: true, atUsersCommand: atKey));
 
         // Security rule SR-39: The question that lets a program's command run is answered only by choosing an answer with Enter or Space.
         area.ShowList(request.Name, request.Answers, request.Explain, null, focus: true, hold: true, byItself: true, (chosen, _) => Answer(chosen), () => Answer(request.No),
@@ -1190,21 +1185,6 @@ public abstract partial class AxKitForm
         OfferedRequestShownIn(area, request);
         shown();
         return true;
-    }
-
-    /// <summary>
-    /// The opening words before a list of <paramref name="kind"/> that arrived by itself and whose name starts with that
-    /// kind (<see cref="QuestionOpening.Words"/>, named): the user's word alone, "Attention", read from the bundle's
-    /// file at each list (<see cref="BundleSettings.ReadQuestionWord()"/>), never interrupting; nothing for an empty word,
-    /// since the name says the kind (<see cref="QuestionOpening.Said"/>).
-    /// </summary>
-    private void SayRequestOpening(AskType kind)
-    {
-        var word = BundleSettings.ReadQuestionWord();
-        if (QuestionOpening.Said(word, named: true, cuts: false, arrived: true))
-        {
-            Announce(QuestionOpening.Words(kind, background: false, word, named: true, arrived: true), false);
-        }
     }
 
     /// <summary>The window flashed on the taskbar until it comes to the front, when it is not in front: a notice an AI assistant caused waits for the user there.</summary>
@@ -1309,7 +1289,7 @@ public abstract partial class AxKitForm
     /// <summary>
     /// <c>axkit_open</c> of an app asked first (docs/axKit/mcp.md MC-6.5a), on the window's thread: the arguments checked
     /// again here, then the question "Open axTask?" with the AI caution, what opening does and where, No first and the
-    /// default; Open starts the app as the Window menu does. Refused as a drafted report is (MC-7.8: a notice or a
+    /// default, the user's word before it as before every attention request; Open starts the app as the Window menu does. Refused as a drafted report is (MC-7.8: a notice or a
     /// Windows dialog open, the key test, the user's hands); not held to the run switch, since nothing happens before
     /// the user's own Open. The door first, on the window's thread, as every request asks it.
     /// </summary>
@@ -1342,7 +1322,10 @@ public abstract partial class AxKitForm
         var text = path is null
             ? $"{AiCaution.OpenAsked(who)}\n\n{AiCaution.Again(who)} asks to open {app.Name}{where}. This {McpTools.OpenMeans(app.Verb)}"
             : $"{AiCaution.OpenPathAsked(who, DisplayText.Visible(path), app.Name)} {AiCaution.OpenCautionFor(who)}\n\nThis {McpTools.OpenMeans(app.Verb)}";
-        ShowNotice(new Notice($"Open {app.Name}?", text,
+        // A request to open an app, an attention request: its name from the one table (QuestionOpening.OpenAppName); the
+        // window base raises its sound and says the user's word before it, as a notice that arrived by itself
+        // (ShowNotice, RequestSound, RequestWord; the maintainer, 2026-12-21, "Yes, there too").
+        ShowNotice(new Notice(QuestionOpening.OpenAppName(app.Name), text,
         [
             new OverlayChoice(McpRun.NotOpenButton, () => Announce($"{app.Name} not opened", true), IsDefault: true, IsCancel: true),
             new OverlayChoice(McpRun.OpenButton, () =>

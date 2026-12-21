@@ -857,7 +857,7 @@ public sealed class McpTests
         Assert.Contains("Recorded = McpRun.QuestionRecorded(Sensitive, client, label, menu, opens, AppName, sends: payload is not null, toolName),", form, StringComparison.Ordinal);
         Assert.Contains("Recent.Add(RecentActionKind.Notice, RecentActions.NoticeText(Sensitive, request.Name, request.Recorded)", form, StringComparison.Ordinal);
         Assert.Contains("var title = McpRun.AskTitleIn(Sensitive, client, label, menu, text);\n        ShowNotice(new Notice(title, request.Text,", form, StringComparison.Ordinal);
-        Assert.Contains("Silent = true,\n            Recorded = title,", form, StringComparison.Ordinal);
+        Assert.Contains("Kind = EventKind.AiAsksToRun,\n            Recorded = title,", form, StringComparison.Ordinal);
     }
 
     [Fact]

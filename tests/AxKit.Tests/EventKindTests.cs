@@ -79,7 +79,8 @@ public sealed class EventKindTests
     /// <summary>
     /// The sounds page (docs/axKit/sounds.md, tools/sounds-page.ps1) has its source complete: every sound of the file
     /// has its words for a listener and its switches (an empty list for one that always plays), and every kind with
-    /// two sounds says when each is heard, so that every kind with a sound has its words on the page.
+    /// two sounds says when each is heard, so that every kind with a sound has its words on the page. A kind's
+    /// "keptByEar" (a sound the maintainer heard again and kept against its class's design) names its own sounds alone.
     /// </summary>
     [Fact]
     public void Every_sound_has_its_words_and_its_switches_for_the_sounds_page()
@@ -107,6 +108,10 @@ public sealed class EventKindTests
                     ? given.EnumerateObject().Select(entry => entry.Name).ToList()
                     : [];
                 Assert.True(heardWhen.All(sounds.Contains), $"'{id}': 'heardWhen' names a sound that is not one of the kind's.");
+                var kept = member.TryGetProperty("keptByEar", out var keptGiven)
+                    ? keptGiven.EnumerateObject().Select(entry => entry.Name).ToList()
+                    : [];
+                Assert.True(kept.All(sounds.Contains), $"'{id}': 'keptByEar' names a sound that is not one of the kind's.");
                 if (sounds.Count > 1)
                 {
                     Assert.True(sounds.All(heardWhen.Contains), $"'{id}' has two sounds: 'heardWhen' must say when each is heard.");
@@ -119,9 +124,9 @@ public sealed class EventKindTests
     /// The sound design (docs/axKit/sounds.md, EV-5.7): every class of events with a sound has its design, and each
     /// sound of each of its kinds is under exactly one of the design's directions; a direction names kinds of its class,
     /// words of the file's lists and where it comes from; every sound has its shape in the words of the file's lists.
-    /// The attention requests (the class that holds a "system") name every kind of their class that has a sound, and
-    /// each request says whether its sound is made of parts as the table makes it. A kind added with a sound and no
-    /// place in its class's design fails here.
+    /// The attention requests (the class that holds a "system") name every kind of their class that has a sound, each
+    /// request a kind of the file; each keeps a sound of its own (the maintainer's ear, 2026-12-21: no part shared by
+    /// the requests). A kind added with a sound and no place in its class's design fails here.
     /// </summary>
     [Fact]
     public void Every_kind_with_a_sound_has_its_place_in_its_class_design_and_every_sound_its_shape()
@@ -239,10 +244,6 @@ public sealed class EventKindTests
                     if (value is null)
                     {
                         wrong.Add($"The request '{name}' names the kind '{kind}', which is no kind of the file.");
-                    }
-                    else if (request.GetProperty("composed").GetBoolean() != EventPresenter.IsComposed(value.Value))
-                    {
-                        wrong.Add($"The request '{name}': its \"composed\" is not what EventPresenter.IsComposed says of '{kind}'.");
                     }
                 }
 

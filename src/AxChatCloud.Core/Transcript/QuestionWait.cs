@@ -307,7 +307,7 @@ public sealed class QuestionWait
     /// <summary>A question waits behind the message and is not shown.</summary>
     public bool Waiting => State == QuestionWaitState.Waits;
 
-    /// <summary>The one sentence heard when a question starts to wait, never interrupting: "Question waiting", "Permission request waiting", "Approval waiting", and for the kind of an AI assistant's request "Automation request waiting" (the kinds' words of <see cref="QuestionOpening.Kind"/>, the one table, as the questions' names have them). First drafts for the maintainer's ear.</summary>
+    /// <summary>The one sentence heard when a question of Claude's starts to wait, never interrupting: "Question waiting", "Permission request waiting", "Approval waiting" (the kinds' words of <see cref="QuestionOpening.Kind"/>, the one table, as the questions' names have them). An AI assistant's request never waits here: its own wait says "Automation request waiting" (<c>AxKit.Core/Mcp/RequestWait.WaitingWords</c>), built from the same table. First drafts for the maintainer's ear.</summary>
     public string WaitingWords => KindWords + " waiting";
 
     /// <summary>The one sentence heard when a message owed a send is kept unsent, never interrupting. A first draft for the maintainer's ear.</summary>

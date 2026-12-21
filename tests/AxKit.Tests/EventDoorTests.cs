@@ -150,6 +150,58 @@ public sealed partial class EventDoorTests
         Assert.True(raises > 0, "No raise was found under src: the pattern this test reads the sources with no longer fits the code.");
     }
 
+    /// <summary>The window base's file that is the one place of the attention requests (<c>AxKitForm.RequestSound</c> and <c>RequestWord</c>).</summary>
+    private static readonly string RequestsPlace = Path.Combine("src", "AxKit.Forms", "AxKitForm.Notices.cs");
+
+    /// <summary>
+    /// The attention requests (docs/axKit/sounds.md, events.md EV-5.7; the maintainer, 2026-12-21: "all part of the
+    /// unified attention request system ... and will pipe cleanly through the event handler"): every request that
+    /// arrives by itself is raised in one place, so that no notice and no window composes its own sound or its own word.
+    /// The sounds of an AI assistant's request, of a notice that arrived by itself and of a program's question shown in
+    /// the window are raised there alone, and the words before a request are built there alone, the user's word read
+    /// for them there alone (<c>BundleSettings.ReadQuestionWord()</c>; the Options field that edits it aside). The two notes of the
+    /// conversation window's signal (<c>ConversationForm.Signals.cs</c>) are not a request shown in the window, and
+    /// stand on the page's list of what does not follow the system yet.
+    /// </summary>
+    [Fact]
+    public void Every_attention_request_is_raised_in_one_place()
+    {
+        var offenders = new List<string>();
+        var found = 0;
+        foreach (var (relative, code) in Sources())
+        {
+            var place = relative.Equals(RequestsPlace, StringComparison.OrdinalIgnoreCase);
+            for (var i = 0; i < code.Count; i++)
+            {
+                var line = code[i];
+                var request = line.Contains("EventDoor.Raise(EventKind.AiAsksToRun)", StringComparison.Ordinal)
+                    || line.Contains("EventDoor.Raise(EventKind.NoticeByItself)", StringComparison.Ordinal)
+                    || line.Contains("EventDoor.Raise(EventKind.ProgramAsks, EventSound.Notice)", StringComparison.Ordinal)
+                    || line.Contains("QuestionOpening.Words(", StringComparison.Ordinal)
+                    // The user's word read to be said: the Options field that edits the word (SaveQuestionWord) shows it, and says nothing.
+                    || (line.Contains("BundleSettings.ReadQuestionWord()", StringComparison.Ordinal) && !line.Contains("SaveQuestionWord", StringComparison.Ordinal));
+                if (!request)
+                {
+                    continue;
+                }
+
+                if (place)
+                {
+                    found++;
+                }
+                else
+                {
+                    offenders.Add($"{relative}:{i + 1}: {line.Trim()}");
+                }
+            }
+        }
+
+        Assert.True(offenders.Count == 0,
+            "An attention request's sound or word outside its one place: raise it through RequestSound and RequestWord of the window base (docs/axKit/sounds.md, The attention requests): "
+            + string.Join("; ", offenders));
+        Assert.True(found >= 4, "The one place of the attention requests no longer raises their sounds and words: the pattern this test reads the sources with no longer fits the code.");
+    }
+
     [Fact]
     public void The_door_sends_each_sound_to_the_method_of_its_name()
     {

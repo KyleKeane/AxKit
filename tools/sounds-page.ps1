@@ -33,12 +33,18 @@ The sound design, read from the same file (docs\axKit\events.md EV-5.7):
                         { "is": [...], "says", "from": [rule ids or "as-built"], "kinds": [...], "sounds": [...]
                         when it holds only some of the kinds' sounds, "longestMs" when longer than the class's }.
                         Every sound of every kind of the class is under exactly one direction. One class may hold a
-                        "system" of requests (the attention requests): its rule, and each request with its kind,
-                        whether it is built, whether its sound is made of parts, and whether the word comes before it.
+                        "system" of requests (the attention requests): its rule, its "sound" sentence, and each
+                        request with its kind, whether it is built, and whether the word comes before it
+                        ("attention": always, some windows, never, or decided: at the moments the maintainer
+                        decided, which its "today" says).
+  events, each member   "keptByEar": { "<sound>": "<date>: '<his words>'" }, a sound of the kind that goes against
+                        its class's design and that the maintainer heard again and kept as it is.
 
 The page gives each class its design first, then its sounds with their shapes; and at its end the sounds whose
-direction, voice or length goes against the direction they are under, and the requests that do not follow their
-system yet: the list for the maintainer's ear. Nothing on it is decided by the page.
+direction, voice or length goes against the direction they are under, those he kept apart from those waiting for his
+ear, and the requests that do not follow their system yet. Nothing on it is decided by the page. A "keptByEar" on a
+sound that follows its class is a line to correct and no page is written, so that a mark cannot outlive its reason;
+a sound that strays and has no mark is listed as waiting, so that a new one shows itself.
 
 Every run, with or without -Check, holds the file to the windows: every switch is an item with those words under that
 menu in each window it names, or in every window, in the command inventory docs\axKit\window-commands.json; a key the
@@ -120,6 +126,11 @@ foreach ($family in $file.events) {
         if (Test-Has $member 'heardWhen') {
             foreach ($name in $member.heardWhen.PSObject.Properties.Name) {
                 if ($sounds -cnotcontains $name) { $problems.Add("events: '$($member.id)' has 'heardWhen' for '$name', which is not one of its sounds.") }
+            }
+        }
+        if (Test-Has $member 'keptByEar') {
+            foreach ($name in $member.keptByEar.PSObject.Properties.Name) {
+                if ($sounds -cnotcontains $name) { $problems.Add("events: '$($member.id)' has 'keptByEar' for '$name', which is not one of its sounds.") }
             }
         }
         if ($sounds.Count -gt 1) {
@@ -359,7 +370,7 @@ foreach ($family in $file.events) {
         $p.Add('')
         $p.Add($system.rule)
         $p.Add('')
-        $p.Add("$($system.classPart) $($system.door)")
+        $p.Add("$($system.sound) $($system.door)")
         $p.Add('')
         foreach ($request in @($system.requests)) { $p.Add("- $($request.name): $($request.what) Today: $($request.today)") }
     }
@@ -381,11 +392,8 @@ foreach ($family in $file.events) {
 
 # --- The sounds that do not follow their class: direction, voice or length against the direction they are under.
 $offCount = 0
-$p.Add('')
-$p.Add('## Sounds that do not follow their class')
-$p.Add('')
-$p.Add('Each of these goes against the design of its class, in its direction, its voice or its length. Each stays as it was chosen until the maintainer has heard it again: this list is for that hearing.')
-$p.Add('')
+$keptLines = New-Object System.Collections.Generic.List[string]
+$waitingLines = New-Object System.Collections.Generic.List[string]
 $systemOf = $null
 foreach ($family in $file.events) {
     if (-not (Test-Has $family 'design')) { continue }
@@ -405,13 +413,34 @@ foreach ($family in $file.events) {
             $limit = [int]$design.longestMs
             if (Test-Has $way 'longestMs') { $limit = [int]$way.longestMs }
             if ([int]$shape.ms -gt $limit) { $reasons.Add("It lasts $($shape.ms) milliseconds, longer than the $limit of its class.") }
-            if ($reasons.Count -eq 0) { continue }
+            $kept = (Test-Has $member 'keptByEar') -and (Test-Has $member.keptByEar $name)
+            if ($reasons.Count -eq 0) {
+                if ($kept) { $problems.Add("events: '$($member.id)' has 'keptByEar' for '$name', which follows its class: take the mark away.") }
+                continue
+            }
             $offCount++
-            $p.Add("- $(Get-ShortWhen $member.when), in $($family.title): $($sound.plain) $($reasons -join ' ')")
+            $line = "- $(Get-ShortWhen $member.when), in $($family.title): $($sound.plain) $($reasons -join ' ')"
+            if ($kept) { $keptLines.Add("$line Kept as it is by the maintainer's ear, $($member.keptByEar.$name).") } else { $waitingLines.Add($line) }
         }
     }
 }
-if ($offCount -eq 0) { $p.Add('None today.') }
+if ($problems.Count -gt 0) {
+    foreach ($problem in $problems) { Write-Host $problem }
+    Write-Host "docs/axKit/families.json does not hold for the sounds page: $($problems.Count) line(s) above to correct."
+    exit 1
+}
+$p.Add('')
+$p.Add('## Sounds that do not follow their class')
+$p.Add('')
+$p.Add('Each of these goes against the design of its class, in its direction, its voice or its length. The maintainer has heard some of them again and kept them as they are; the others wait for that hearing.')
+$p.Add('')
+$p.Add('Waiting for the maintainer''s ear:')
+$p.Add('')
+if ($waitingLines.Count -eq 0) { $p.Add('None today.') } else { foreach ($line in $waitingLines) { $p.Add($line) } }
+$p.Add('')
+$p.Add('Kept as they are by the maintainer''s ear:')
+$p.Add('')
+if ($keptLines.Count -eq 0) { $p.Add('None today.') } else { foreach ($line in $keptLines) { $p.Add($line) } }
 
 # --- The attention requests that do not follow their system yet.
 if ($systemOf) {
@@ -419,7 +448,7 @@ if ($systemOf) {
     $p.Add('')
     $p.Add("### $($system.name) that do not follow the system yet")
     $p.Add('')
-    $p.Add("Each request below is not yet what the rule of $($system.name.ToLowerInvariant()) says: one composed sound, the word before its name, and its own kind at the door.")
+    $p.Add("Each request below is not yet what the rule of $($system.name.ToLowerInvariant()) says: a sound, the word before its name, and its own kind at the door.")
     $p.Add('')
     foreach ($request in @($system.requests)) {
         $reasons = New-Object System.Collections.Generic.List[string]
@@ -430,7 +459,6 @@ if ($systemOf) {
             if ([string]$kindClass.id -cne [string]$systemOf.id) { $reasons.Add("Its kind is in another class, $($kindClass.title).") }
             $kindSounds = @(@($kindClass.members | Where-Object { [string]$_.id -ceq [string]$request.kind })[0].sounds | Where-Object { $_ })
             if ($kindSounds.Count -eq 0) { $reasons.Add('It has no sound.') }
-            elseif (-not $request.composed) { $reasons.Add('Its sound is one of its own, not the part of the requests and then its own part.') }
             if ([string]$request.attention -ceq 'some windows') { $reasons.Add('The word Attention comes before it in some windows only.') }
             if ([string]$request.attention -ceq 'never') { $reasons.Add('The word Attention does not come before it.') }
         }
@@ -439,7 +467,7 @@ if ($systemOf) {
     }
 }
 $text = ($p -join "`r`n") + "`r`n"
-$summary = "$lineCount lines for $kindCount kinds of event with a sound; $offCount do not follow their class."
+$summary = "$lineCount lines for $kindCount kinds of event with a sound; $offCount do not follow their class, $($keptLines.Count) of them kept by the maintainer's ear."
 
 if ($Check) {
     $current = if (Test-Path $documentPath) { [IO.File]::ReadAllText($documentPath) } else { '' }

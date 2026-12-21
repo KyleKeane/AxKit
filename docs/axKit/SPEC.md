@@ -721,6 +721,25 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     default, so that it is heard "Attention. Automation request: ...". Never before a list the user opened with a
     command of his own, nor before a question he brings up with his own key. The word comes before the AI caution
     of AX-11.12 and replaces none of it.
+  - **Everything that asks the user by itself is one system, the attention requests** (the maintainer, 2026-12-21:
+    "make sure all similar things like the attention and requests to open apps and run code are all part of the
+    unified attention request system and have the same spec for making composite earcons and will pipe cleanly
+    through the event handler"; `docs/axKit/sounds.md`, "The attention requests"): a question, a permission request
+    or an approval of a program shown in the window, an AI assistant's automation request (as a list or, where a
+    window has no place for one, as a notice), its request to open an app ("Open axTask?", MC-6.5a), a notice that
+    arrived by itself, and a failure told in a notice. Each is raised in one place of the window base
+    (`AxKitForm.RequestSound`, `RequestWord`), at the moments it had before: its sound at the door by the request's
+    own kind (events.md EV-5.7), the sound each request has, chosen by the maintainer's ear, with no part shared by
+    the requests (his decision of 2026-12-21, after hearing seven candidates for one: "it is fine as is"); then, just
+    before the focus reaches it, the user's word, raised as the same kind; then the focus reads its name. Whether the word is
+    said is one fact (`QuestionOpening.Arrived`): the request arrived by itself (a list's `byItself`, by which its
+    Enter is two steps; a notice's `Unprompted`, by which it chimes) and no key or command of the user's put it before
+    him; so it is never said before a list whose Enter is one step, nor before a notice that does not chime. Nor before
+    a notice shown at the user's own moment (`Notice.WordBefore`, the window base's `UserMoment`, the fact that decides
+    a notice's hold): an error notice that answers his own key, a save that fails as he presses Ctrl+S, keeps its
+    sound and its hold and has no word (the maintainer's decision of 2026-12-21, "No, not after my own command"); the
+    same error after an await, a timer or a run through axKit Tools has it. No notice and no window composes its own
+    sound or word (`EventDoorTests`).
   - **A letter presses a notice's button only with Alt** (the maintainer's decision of 2026-12-08), in every notice
     and form: Alt with a button's underlined letter presses it from wherever the focus is in the notice. A plain
     letter presses nothing, also with the focus on a button, a check box or a radio button, where Windows would press
@@ -1781,7 +1800,12 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     2026-12-20, `AxKitForm.AskQuestionWord`), the fourth setting of `bundle.json` (`wordBeforeQuestion`,
     `BundleSettings.QuestionWord`): the user's own word, said first, just before the focus moves, at every list that
     arrives by itself and takes the focus (a question Claude asks, axChatCloud D33, FR-7.4b, and AI help on its window;
-    an AI assistant's request to run a command, in every window, MC-7.3), and the question's kind, one of the closed
+    an AI assistant's request to run a command, in every window, MC-7.3), and at every notice that arrives by itself
+    (an AI assistant's request to open an app, "Open axTask?", MC-6.5a, the maintainer's answer of 2026-12-21, "Yes,
+    there too"; an AI assistant's request where a window has no place for its list; an update found at start, settings
+    that do not read, a hotkey taken, an error notice not shown at the user's own moment: AX-6.4, the attention
+    requests), alone before a notice, whose
+    title says what it is; before a list, the word and the question's kind, one of the closed
     list `AskType`, the one table of the kinds' words: "Question"; "Permission request" for a program's leave to use a
     tool (a tool call Claude asks leave for); "Approval" for a plan to approve (a kind of its own, his word of
     2026-12-15: "make it an approval"); "Automation request" for a list that offers to run something for the user (an

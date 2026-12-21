@@ -427,8 +427,11 @@ section 9.
   llama.cpp's server on its kept connection, is a sensitive app, never opened by a tool, and `RunsAProgram` still
   marks the items that open it act). It sends the checked arguments to the window whose
   process started this session's Claude Code (axChatCloud, axHelp; found among the processes above the broker), or else the newest
-  axKit window, and that window checks them again and asks (`AxKitForm.McpAskToOpen`): the notice "Open axTask?" whose
-  text starts with the AI caution (`AiCaution.OpenAsked`), then "Claude asks to open axTask on <folder>. This makes it
+  axKit window, and that window checks them again and asks (`AxKitForm.McpAskToOpen`): the notice "Open axTask?"
+  (named by `QuestionOpening.OpenAppName`), an attention request (bundle SPEC.md AX-6.4; the maintainer's answer of
+  2026-12-21, "Yes, there too"): the sound of a notice that arrived by itself, then the user's word alone, "Attention"
+  unless changed, just before the focus reads the notice, raised by the window base's one place as every request
+  that arrives by itself is (`RequestSound`, `RequestWord`); its text starts with the AI caution (`AiCaution.OpenAsked`), then "Claude asks to open axTask on <folder>. This makes it
   the folder axTask works in: ..." (`McpTools.OpenMeans`; for axChatCloud, Claude Code starting there, for axTerminal a
   shell; the folder with its hidden and reordering characters made visible, `McpTools.OpenWhere`), the
   buttons No, first, the default and Escape, and Open, which starts the app as the Window menu does. No
@@ -833,7 +836,8 @@ when he works himself: every door below passes his own work unchanged, and the t
   next, MC-7.0) is asked of the user first, in the window (the user's decision of 2026-11-13). It is a
   list answered with the arrows, so that Tab keeps its one meaning,
   the move between a window's sections: the chime of the kind `ai-asks-to-run` (`Sounds.Offer`), then the user's word,
-  "Attention" by default, said just before the focus reaches the list (docs/axKit/SPEC.md AX-6.4 and AX-9.1, the
+  "Attention" by default, said just before the focus reaches the list and raised as the same kind, both through the
+  window base's one place of the attention requests (docs/axKit/SPEC.md AX-6.4 and AX-9.1, the
   maintainer's answer of 2026-12-20: "Every arriving list"), a name that starts with "Automation request", the kind's
   word of every list that offers to run something for the user (`McpRun.Label`, `QuestionOpening.AutomationKind`;
   the maintainer, 2026-12-20: "things that you will run should be called automation requests"), never "Permission
@@ -869,7 +873,9 @@ when he works himself: every door below passes his own work unchanged, and the t
   `McpRun.RequestWaits`, while the reads are answered; and the tool's answer is the same "The window asks the user
   whether to run ...". Only when that place is
   taken (a Go to line field, a list of the window's own, three offers waiting) is it a notice, "Automation request: Claude
-  asks to run Open", with the same chime and the buttons **Yes, run it** and **No, do not run it**, the default. In
+  asks to run Open", of the kind `ai-asks-to-run` (`Notice.Kind`), with the same chime and the user's word before it,
+  raised by the window base's one place of the attention requests as the list's are (`RequestSound`, `RequestWord`;
+  docs/axKit/SPEC.md AX-6.4), and the buttons **Yes, run it** and **No, do not run it**, the default. In
   that notice form the two buttons carry no letter (`McpRun.YesButton`, `McpRun.NoButton`; the question that names what
   a run would send is the same notice): after the notice's hold it is answered by Enter or Space on a button, Enter on
   its text and Escape being No, and no typed character, a letter with Alt or without included, presses either button

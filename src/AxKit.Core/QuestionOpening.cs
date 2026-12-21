@@ -1,3 +1,5 @@
+using AxKit.Core.Events;
+
 namespace AxKit.Core;
 
 /// <summary>
@@ -17,7 +19,11 @@ namespace AxKit.Core;
 /// (<c>Mcp/McpRun.Label</c>) are all built from them. The user's word is the bundle's setting
 /// <see cref="BundleSettings.QuestionWord"/>, "Attention" by default, any text, empty for the kind alone. Every window
 /// that says such words builds them here, so that a second program beside Claude Code gets the same words (root rule
-/// 12). Pure; tested in <c>tests/AxKit.Tests/QuestionOpeningTests</c>.
+/// 12). The words of every attention request (docs/axKit/sounds.md, "The attention requests") come from here: whether
+/// the word is said (<see cref="Arrived"/>, the one fact), the word and the kind (<see cref="Words"/>), the kind of
+/// event they are raised as (<see cref="EventOf"/>), and the name of the request to open an app
+/// (<see cref="OpenAppName"/>); a window raises them through its one place, <c>AxKitForm.RequestWord</c>. Pure; tested
+/// in <c>tests/AxKit.Tests/QuestionOpeningTests</c>.
 /// </summary>
 public static class QuestionOpening
 {
@@ -49,6 +55,25 @@ public static class QuestionOpening
     /// <summary>The longest word kept, in characters; the rest is cut.</summary>
     public const int MaxWordLength = 100;
 
+    /// <summary>
+    /// The name of the request to open an app that an AI assistant makes through axKit Tools (docs/axKit/mcp.md
+    /// MC-6.5a), the notice's title, which the focus reads after the user's word: "Open axTask?". It says what it asks,
+    /// so the word is said alone before it, as before every request whose name says what it is.
+    /// </summary>
+    public static string OpenAppName(string app) => $"Open {app}?";
+
+    /// <summary>
+    /// Whether the user's word is said before a request, the one fact of the attention requests (docs/axKit/sounds.md,
+    /// "The attention requests"; the maintainer, 2026-12-21: whatever asks him by itself starts with Attention):
+    /// <paramref name="byItself"/>, the request arrived by itself, what a program or an AI assistant made appear, the
+    /// same fact a list of the control area is shown with (its <c>byItself</c>, by which its Enter is two steps) and a
+    /// notice opens with (its <c>Unprompted</c>, by which it chimes); and no key or command of the user's put it before
+    /// him now (<paramref name="atUsersCommand"/>: a request that waited and was brought up by his own key, a list of
+    /// the window's own he opened, a notice that follows his own command). So the word is never said before a list
+    /// whose Enter is one step, nor before a notice that does not chime.
+    /// </summary>
+    public static bool Arrived(bool byItself, bool atUsersCommand) => byItself && !atUsersCommand;
+
     /// <summary>The kind as it is said: <see cref="QuestionKind"/>, <see cref="PermissionKind"/>, <see cref="ApprovalKind"/> or <see cref="AutomationKind"/>, with <see cref="AboutBackground"/> after it in a turn begun by itself.</summary>
     public static string Kind(AskType type, bool background) =>
         type switch
@@ -59,6 +84,9 @@ public static class QuestionOpening
             _ => QuestionKind,
         }
         + (background ? AboutBackground : string.Empty);
+
+    /// <summary>The kind of event a request of <paramref name="type"/> is raised as at the door (docs/axKit/events.md, rule 13), its sound and the words before it alike: an automation request as <see cref="EventKind.AiAsksToRun"/>, every question, permission request and approval as <see cref="EventKind.ProgramAsks"/>.</summary>
+    public static EventKind EventOf(AskType type) => type == AskType.Automation ? EventKind.AiAsksToRun : EventKind.ProgramAsks;
 
     /// <summary>
     /// The opening words: <paramref name="word"/> as <see cref="Cleaned"/> leaves it, then the kind, "Attention.

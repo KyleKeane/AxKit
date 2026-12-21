@@ -151,6 +151,16 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
         : notice;
 
     /// <summary>
+    /// Whether the user's word comes before the notice (docs/axKit/SPEC.md AX-6.4): it arrived by itself and chimes
+    /// (<see cref="QuestionOpening.Arrived"/> of <see cref="Unprompted"/> and <see cref="Silent"/>), and it is not shown
+    /// at the user's own moment (<paramref name="userMoment"/>, <c>AxKitForm.UserMoment</c>, the same fact that decides
+    /// <see cref="AsShown"/>). An error notice that answers his own key (a save that fails as he presses Ctrl+S) keeps
+    /// its sound and its hold and has no word (the maintainer's decision of 2026-12-21).
+    /// </summary>
+    public static bool WordBefore(Notice notice, bool userMoment) =>
+        QuestionOpening.Arrived(byItself: notice.Unprompted, atUsersCommand: notice.Silent || userMoment);
+
+    /// <summary>
     /// Whether a notice that comes by itself (<paramref name="byItself"/>: no key of the user's handled, not from a
     /// notice's button or the action after one) in place of <paramref name="shown"/> takes the place of a question
     /// the user has not answered: a notice that holds its keys and asks, a cancel and a second choice, whatever its
@@ -199,9 +209,11 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     }
 
     /// <summary>
-    /// Which kind of event the notice is when it opens by itself (docs/axKit/events.md EV-3), for the sound the
-    /// window base raises with it: a notice no command of the user's asked for, unless the place that makes it says
-    /// that a command failed (<see cref="EventKind.Failed"/>). It changes nothing a notice shows or says.
+    /// Which kind of event the notice is when it opens by itself (docs/axKit/events.md EV-3), for the sound and the
+    /// user's word the window base raises with it, an attention request's (docs/axKit/sounds.md): a notice no command of
+    /// the user's asked for, unless the place that makes it says that a command failed (<see cref="EventKind.Failed"/>)
+    /// or that it is an AI assistant's automation request (<see cref="EventKind.AiAsksToRun"/>, where a window has no
+    /// place for its list). It changes nothing a notice shows.
     /// </summary>
     public EventKind Kind { get; init; } = EventKind.NoticeByItself;
 

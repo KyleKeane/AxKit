@@ -97,11 +97,18 @@ It is not a framework. An event is a record, the door is a method call on the UI
   a sound's shape is said in; each class of events has its `design` (what it is to the ear, its voices, how long at
   most, and its directions, each naming its kinds); each sound has its `shape` (voice, direction, length, register),
   which `SoundShapeTests` works out from the samples where they are made of WaveTone's makers. The class "Something
-  asks you" holds the attention requests as one system: every request that asks by itself, one composed sound (the
-  requests' part, then the request's own), the user's word before its name, and its kind at the door.
+  asks you" holds the attention requests as one system: every request that asks by itself, its own sound, the
+  user's word before its name, and its kind at the door. No part is shared by the requests and no request's sound is
+  made of two parts: the maintainer heard seven candidates for such a part on 2026-12-21 and kept the sounds as
+  they are, "it is fine as is". In code they pass one place of the window base (`AxKitForm.RequestSound`,
+  `RequestWord`; SPEC.md AX-6.4): a request's sound is raised by its own kind, and the word before it is raised as
+  the same kind, never as words of no kind; `EventDoorTests` fails on such a sound or word raised anywhere else.
   `tools/sounds-page.ps1` writes `sounds.md` from it, each class's design before its sounds, and at its end the
-  sounds and the requests that do not follow their design: the list for the maintainer's ear, changed by nobody
-  else. A new kind gets its sound so: its place in its class's design first (`EventKindTests` fails on a sound under
+  sounds that do not follow their design and the requests that do not follow their system: the list for the
+  maintainer's ear, changed by nobody else. A sound he heard again and kept as it is carries `keptByEar` on its kind
+  (the date and his words; the five of 2026-12-21, "All stay as they are") and is listed apart as kept; a sound that
+  strays without it is listed as waiting, and a mark on a sound that follows its class fails the page. A new kind
+  gets its sound so: its place in its class's design first (`EventKindTests` fails on a sound under
   no direction), then candidates that follow the design, played with their names through `tools\sound-try.ps1`, then
   the one his ear picks, built number for number with its shape.
 
@@ -243,8 +250,9 @@ same moment, by the same switch.
   brings a window that was put away up again; a chime or an entry sound waits behind it instead of cutting it off.
 - **Every place raises its kind**: each place that plays a sound or mutes the sounds, in the shared window pieces,
   axChatCloud, axTerminal, axTask, axFile and axMedia, has its kind; the raises that name a sound are the places of
-  the three kinds with two. A notice says its own kind (`Notice.Kind`: opened by itself, a failure), and the window
-  base raises it.
+  the three kinds with two. A notice says its own kind (`Notice.Kind`: opened by itself, a failure, an AI assistant's
+  automation request), and the window base raises it, through the one place of the attention requests (EV-5.7),
+  with the user's word before it.
 - **The boundary** (EV-6.2): `Sounds` is internal to `AxKit.Forms`, so the compiler refuses an app that names it.
   Inside the shared pieces `EventDoorTests` reads the sources: no file but the door plays a sound (the automation
   channel alone listens to what was played); every raise is written whole on one line and names its kind in so many

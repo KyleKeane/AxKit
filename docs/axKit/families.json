@@ -167,7 +167,8 @@
           "heardWhen": {
             "Nothing": "This sound follows a letter in a text's navigation mode.",
             "Edge": "This sound follows a typed name that no entry starts with, a search of the command palette or a hotkey window with no match, a section or heading jump in an item window, and axTask's search of every list."
-          }
+          },
+          "keptByEar": { "Nothing": "2026-12-21: 'All stay as they are'" }
         },
         {
           "id": "edge",
@@ -391,12 +392,13 @@
           "when": "The command could not do it.",
           "starts": ["key", "menu", "palette", "ai-tool", "script"],
           "sounds": ["Notice"],
-          "words": "One line is spoken with no sound: 'Failed: the reason'. Several lines, or an error with a title, open a notice, and that notice plays the notice sound.",
+          "words": "One line is spoken with no sound: 'Failed: the reason'. Several lines, or an error with a title, open a notice, and that notice plays the notice sound; your word, 'Attention', comes before its title only when the notice does not answer your own key.",
           "apps": "Every window.",
           "note": "The error notice chimes even though your own command caused it, because every error notice is marked as coming by itself. A program that an action of an axTask list ran and that failed, or could not be started, plays the same sound with its one line, 'Miss failed, exit code 1', since it ends some time after the key; its output then opens as a plain notice. So does a reply of axChatLocal's that fails, 'Failed: the server's words', which ends some time after the message was sent.",
           "heardWhen": {
             "Notice": "This sound plays when the failure opens a notice, when a program that an action of an axTask list ran fails, and when a reply in axChatLocal fails. Elsewhere a failure told in one line has no sound."
-          }
+          },
+          "keptByEar": { "Notice": "2026-12-21: 'All stay as they are'" }
         },
         {
           "id": "cancelled",
@@ -445,7 +447,8 @@
           "starts": ["program"],
           "sounds": ["Tool"],
           "words": "The tool call's row, when Speak tool calls is on.",
-          "apps": "axChatCloud."
+          "apps": "axChatCloud.",
+          "keptByEar": { "Tool": "2026-12-21: 'All stay as they are'" }
         },
         {
           "id": "reply-spoken",
@@ -604,30 +607,30 @@
         ],
         "system": {
           "name": "The attention requests",
-          "rule": "Everything that asks you by itself is one system. Its sound is made of two parts, as a window's opening is: first the part of the attention requests, the same for every request, then the part that names which request it is. Its words are your word, Attention unless you changed it, then the request's name. Each request is raised at the event door with its kind, its sound and its words alike.",
-          "given": "The maintainer, 2026-12-21: 'make sure all similar things like the attention and requests to open apps and run code are all part of the unified attention request system and have the same spec for making composite earcons and will pipe cleanly through the event handler'. The same day: the word Attention also comes before the notice that asks to open an app.",
-          "classPart": "Not chosen yet: the part of the attention requests waits for the maintainer's ear, and no request is made of two parts today.",
-          "door": "Today each request's sound is raised at the door with its kind, but the word said before a request, in axChatCloud and before an AI assistant's request, goes through the door as the kind said and not as the request's own kind.",
+          "rule": "Everything that asks you by itself is one system. Each request has a sound of its own, chosen by the maintainer's ear. Its words are your word, Attention unless you changed it, then the request's name. Each request is raised at the event door with its kind, its sound and its words alike.",
+          "given": "The maintainer, 2026-12-21: 'make sure all similar things like the attention and requests to open apps and run code are all part of the unified attention request system and have the same spec for making composite earcons and will pipe cleanly through the event handler'. The same day: the word Attention also comes before the notice that asks to open an app; and, having heard seven sounds for a part every request would start with beside the notice trill alone: 'it is fine as is'.",
+          "sound": "No part is shared by the requests and none is made of two parts: each keeps the sound it has, by the maintainer's ear on 2026-12-21, 'it is fine as is'.",
+          "door": "Every request that arrives by itself goes through one place of the window base: its sound is raised at the door by its own kind, and your word before it goes through the door as the same kind.",
           "requests": [
-            { "name": "Question", "what": "The program asks you to choose an answer.", "kind": "program-asks", "built": true, "composed": false, "attention": "some windows",
+            { "name": "Question", "what": "The program asks you to choose an answer.", "kind": "program-asks", "built": true, "attention": "some windows",
               "today": "The notice trill when axChatCloud shows it as a list, the same note twice where it cannot. In axChatCloud your word comes first, then the question; axTerminal's guess that a program asks has no word." },
-            { "name": "Permission request", "what": "Claude Code asks leave to use a tool.", "kind": "program-asks", "built": true, "composed": false, "attention": "always",
+            { "name": "Permission request", "what": "Claude Code asks leave to use a tool.", "kind": "program-asks", "built": true, "attention": "always",
               "today": "As a question in axChatCloud: the notice trill, and your word before it." },
-            { "name": "Approval", "what": "Claude Code asks you to approve its plan.", "kind": "program-asks", "built": true, "composed": false, "attention": "always",
+            { "name": "Approval", "what": "Claude Code asks you to approve its plan.", "kind": "program-asks", "built": true, "attention": "always",
               "today": "As a question in axChatCloud: the notice trill, and your word before it." },
-            { "name": "Automation request", "what": "An AI assistant asks to run a command of this window that acts outside it.", "kind": "ai-asks-to-run", "built": true, "composed": false, "attention": "always",
-              "today": "An alarm of its own, five falling swoops, and your word before the request's name, in every window." },
-            { "name": "Request to open an app", "what": "The notice that asks whether to open an app: Open, the app's name, and a question mark.", "kind": "", "built": false, "composed": false, "attention": "decided",
-              "today": "Not built yet. Decided on 2026-12-21: your word comes before it." },
-            { "name": "Notice that arrived by itself", "what": "An update found at start, settings that do not read, a hotkey taken, a program missing, an unexpected error.", "kind": "notice-by-itself", "built": true, "composed": false, "attention": "never",
-              "today": "The notice trill and the notice's own text, with no word before it." },
-            { "name": "Late notice", "what": "A notice that comes some time after your command, when its work is finished.", "kind": "late-notice", "built": true, "composed": false, "attention": "never",
+            { "name": "Automation request", "what": "An AI assistant asks to run a command of this window that acts outside it.", "kind": "ai-asks-to-run", "built": true, "attention": "always",
+              "today": "An alarm of its own, five falling swoops, and your word before the request's name, in every window, also where it is asked in a notice." },
+            { "name": "Request to open an app", "what": "The notice that asks whether to open an app: Open, the app's name, and a question mark.", "kind": "notice-by-itself", "built": true, "attention": "always",
+              "today": "The notice trill, as a notice that arrived by itself, then your word, then the notice's name, Open axTask?. Its kind at the door is that of a notice that arrived by itself; a kind of its own waits for the maintainer." },
+            { "name": "Notice that arrived by itself", "what": "An update found at start, settings that do not read, a hotkey taken, a program missing, an unexpected error.", "kind": "notice-by-itself", "built": true, "attention": "always",
+              "today": "The notice trill, then your word, then the notice's title and its own text." },
+            { "name": "Late notice", "what": "A notice that comes some time after your command, when its work is finished.", "kind": "late-notice", "built": true, "attention": "never",
               "today": "No sound and no word before it: these notices are not marked as coming by themselves." },
-            { "name": "The call from a window behind", "what": "The program is done or asks while its window is not in front.", "kind": "called-from-behind", "built": true, "composed": false, "attention": "never",
+            { "name": "The call from a window behind", "what": "The program is done or asks while its window is not in front.", "kind": "called-from-behind", "built": true, "attention": "never",
               "today": "A call of its own, three notes rising twice, in place of the sound of what is done or asks, and the words of the event behind it." },
-            { "name": "A failure told in a notice", "what": "The command could not do it, and the error opens a notice marked as coming by itself.", "kind": "failed", "built": true, "composed": false, "attention": "never",
-              "today": "The notice trill as the error notice opens, and the notice's text; the kind is in the class of your own command." },
-            { "name": "The unlock question after axPass locked itself", "what": "axPass locked the database by itself and asks for the master password again.", "kind": "locked-itself", "built": true, "composed": false, "attention": "never",
+            { "name": "A failure told in a notice", "what": "The command could not do it, and the error opens a notice marked as coming by itself.", "kind": "failed", "built": true, "attention": "decided",
+              "today": "The notice trill as the error notice opens, then the notice's title and its text; your word before the title only when the error does not answer your own key (after work that went on, a timer, a run through axKit Tools), by the maintainer's decision of 2026-12-21, 'No, not after my own command'. The kind is in the class of your own command." },
+            { "name": "The unlock question after axPass locked itself", "what": "axPass locked the database by itself and asks for the master password again.", "kind": "locked-itself", "built": true, "attention": "never",
               "today": "No sound; the word Locked, then the unlock question as a late notice. The kind is in the class of work that goes on behind." }
           ]
         }
@@ -661,14 +664,15 @@
           "sounds": ["Offer"],
           "words": "Your word, 'Attention', then the list 'Automation request: it acts outside this window. Claude asks to run this window's command Delete on a.txt', with the caution; it starts on Explain, and in a notice No is the default.",
           "apps": "Every window but axPass, axClip and axChatLocal.",
-          "note": "Five falling swoops, the one class that glides."
+          "note": "Five falling swoops, the one class that glides.",
+          "keptByEar": { "Offer": "2026-12-21: 'All stay as they are'" }
         },
         {
           "id": "notice-by-itself",
           "when": "A notice opened that no command of yours asked for: an update was found at start, the settings could not be read or saved, a hotkey is taken, a program is missing, the folder is gone, a repository wants to be trusted, the window met an unexpected error.",
           "starts": ["job", "timer", "system", "program", "other-window"],
           "sounds": ["Notice"],
-          "words": "The notice's own text. Enter, Escape and the other keys that answer it are held for a second after it shows, and again for a second after you come back to it, so that a key already on its way answers nothing.",
+          "words": "Your word, 'Attention' (Options, Word said before a question), just before the focus reaches the notice, then the notice's title and its own text; the same before an AI assistant's request to open an app, 'Open axTask?'. Enter, Escape and the other keys that answer it are held for a second after it shows, and again for a second after you come back to it, so that a key already on its way answers nothing.",
           "apps": "Every window.",
           "note": "The sound can be switched off only in axChatCloud and axTerminal (with their chimes). In those two windows the settings notes are a line of the conversation and make no sound."
         },
@@ -756,7 +760,8 @@
           "heardWhen": {
             "Notice": "This sound plays only while the window is not in front, once for a burst of commands."
           },
-          "switches": []
+          "switches": [],
+          "keptByEar": { "Notice": "2026-12-21: 'All stay as they are'" }
         },
         {
           "id": "locked-itself",

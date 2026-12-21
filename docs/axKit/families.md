@@ -281,7 +281,7 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
 - `failed`: The command could not do it.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: sound `Notice`.
-  - Said: One line is spoken with no sound: 'Failed: the reason'. Several lines, or an error with a title, open a notice, and that notice plays the notice sound.
+  - Said: One line is spoken with no sound: 'Failed: the reason'. Several lines, or an error with a title, open a notice, and that notice plays the notice sound; your word, 'Attention', comes before its title only when the notice does not answer your own key.
   - In: Every window.
   - Note: The error notice chimes even though your own command caused it, because every error notice is marked as coming by itself. A program that an action of an axTask list ran and that failed, or could not be started, plays the same sound with its one line, 'Miss failed, exit code 1', since it ends some time after the key; its output then opens as a plain notice. So does a reply of axChatLocal's that fails, 'Failed: the server's words', which ends some time after the message was sent.
 - `cancelled`: You said no, pressed Escape, or the thing was called off.
@@ -415,7 +415,7 @@ Something wants an answer or your attention, and you did not start it at that mo
 - `notice-by-itself`: A notice opened that no command of yours asked for: an update was found at start, the settings could not be read or saved, a hotkey is taken, a program is missing, the folder is gone, a repository wants to be trusted, the window met an unexpected error.
   - Started by: `job`, `timer`, `system`, `program`, `other-window`.
   - Heard: sound `Notice`.
-  - Said: The notice's own text. Enter, Escape and the other keys that answer it are held for a second after it shows, and again for a second after you come back to it, so that a key already on its way answers nothing.
+  - Said: Your word, 'Attention' (Options, Word said before a question), just before the focus reaches the notice, then the notice's title and its own text; the same before an AI assistant's request to open an app, 'Open axTask?'. Enter, Escape and the other keys that answer it are held for a second after it shows, and again for a second after you come back to it, so that a key already on its way answers nothing.
   - In: Every window.
   - Note: The sound can be switched off only in axChatCloud and axTerminal (with their chimes). In those two windows the settings notes are a line of the conversation and make no sound.
 - `late-notice`: A notice that comes some time after your command, when its work is finished: 'Claude says', 'x is installed', 'Result of x', 'Report not sent', the unlock question after axPass locked itself.
@@ -660,7 +660,7 @@ Short figures on one or two notes.
   - Chosen: Not chosen from candidates.
   - Switch: Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in the other windows.
   - The sound of: `failed`, `program-asks`, `notice-by-itself`, `ai-ran`.
-  - Played from 7 files: AxChatCloud/MainForm.Area.cs, AxChatLocal/ChatForm.cs, AxChatLocal/ChatForm.Kept.cs, AxChatLocal/ChatForm.Server.cs, AxKit.Forms/AxKitForm.Mcp.cs, AxKit.Forms/AxKitForm.Notices.cs, AxTask/TaskForm.Actions.cs.
+  - Played from 6 files: AxChatLocal/ChatForm.cs, AxChatLocal/ChatForm.Kept.cs, AxChatLocal/ChatForm.Server.cs, AxKit.Forms/AxKitForm.Mcp.cs, AxKit.Forms/AxKitForm.Notices.cs, AxTask/TaskForm.Actions.cs.
 
 ### Code: something asks to run or to act beyond the window
 
@@ -670,7 +670,7 @@ An alarm and not a chime, the loudest class, and the only one that glides. Decid
   - Chosen: By ear, 2026-11-13, played one by one.
   - Switch: Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in the other windows; the words are said either way.
   - The sound of: `ai-asks-to-run`.
-  - Played from 3 files: AxChatCloud/MainForm.Mcp.cs, AxKit.Forms/AxKitForm.Mcp.cs, AxKit.Forms/ConversationForm.Requests.cs.
+  - Played from 1 file: AxKit.Forms/AxKitForm.Notices.cs.
 
 ### The call from another window
 
