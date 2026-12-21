@@ -1,5 +1,5 @@
 {
-  "about": "The development procedure of axKit as data: the moments of a change, the steps of each in their order, what each step holds, what it costs and where it runs. tools\\process.ps1 prints it as a page and checks it against the scripts and the hooks. Each rule of the procedure is stated here once; the other documents point here. Times are measured on the development computer (7 GB) and carry their date; a time without a date is an earlier figure, not measured again.",
+  "about": "The development procedure of axKit as data: the moments of a change, the steps of each in their order, what each step holds, what it costs and where it runs. tools\\process.ps1 prints it as a page and checks it against the scripts and the hooks. Each rule of the procedure is stated here once; the other documents point here. Times are measured on the development computer (19.5 GB and 8 processors since 2026-12-20, 7 GB before) and carry their date; a time without a date is an earlier figure, not measured again.",
   "decided": "2026-12-16, by the maintainer: GitHub's build is the one full run of the tests; the checks of all apps' windows and the pass with NVDA run once, before a release.",
   "moments": [
     {

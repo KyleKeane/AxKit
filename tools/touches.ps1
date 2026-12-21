@@ -145,7 +145,8 @@ function Get-AppsReached($Sources, [string]$File) {
             foreach ($one in $Sources.Components.'window types') {
                 if ($one.class -eq $form -or $one.'with a program' -eq $form) { $kind = $one.id }
             }
-            $names = @($Sources.Components.apps | Where-Object { $_.type -eq $kind } | ForEach-Object { $_.app })
+            # An app is on the type by its window ("type") or by a second window ("second type", axTemplate's launcher).
+            $names = @($Sources.Components.apps | Where-Object { $_.type -eq $kind -or $_.'second type' -eq $kind } | ForEach-Object { $_.app })
             return @($Sources.Apps | Where-Object { $names -contains $_.Name })
         }
     }
@@ -402,6 +403,14 @@ function Get-Page($Sources, [string[]]$Files) {
     else {
         foreach ($app in Sort-Ordinal $apps { $_.Name }) {
             if (Test-Path -LiteralPath (Join-Path $root "tests\scripts\$($app.Name)")) { Add-Line $scripts ".\tools\run-scripts.ps1 tests\scripts\$($app.Name)" }
+        }
+        # The scripts only NVDA can hear (tests\nvda-scripts, named after their app) are owed a pass with NVDA.
+        $nvdaFolder = Join-Path $root 'tests\nvda-scripts'
+        if (Test-Path -LiteralPath $nvdaFolder) {
+            foreach ($app in Sort-Ordinal $apps { $_.Name }) {
+                $heard = @(Get-ChildItem -LiteralPath $nvdaFolder -File -Filter "$($app.Name)-*.txt" | ForEach-Object { $_.Name })
+                foreach ($name in Sort-Ordinal $heard) { Add-Line $scripts "owed a pass with NVDA (.\nvda-pass.ps1 $($app.Name)): tests\nvda-scripts\$name" }
+            }
         }
     }
 

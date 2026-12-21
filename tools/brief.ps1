@@ -129,6 +129,7 @@ if ($pushed -ne $head) {
 ) + $standing + @(
     'Each command in its plain form, the script alone in the command, from your worktree''s root: .\test.ps1 <Project> -Class <words> with nothing before or after it (no Set-Location, no pipe, no redirection, no second statement, no variable). The same for .\tools\run-scripts.ps1, .\tools\pages.ps1 -Check and .\tools\script-lint.ps1.'
     'Run the test classes of what you changed, never whole projects: the commit step is the one full run. Two test runs go on at once on the computer, one in a checkout, and window runs take turns among themselves beside them, so a run can wait some minutes before it starts.'
+    'Before you change a sentence a window speaks, search tests\nvda-scripts for its words: a script there holds a spoken sentence word for word, and a change that leaves it unmended fails a pass with NVDA. Before your tests, run .\tools\touches.ps1 on each file you change: it names the test classes that read that file''s source, and those are run too.'
     ''
     'Your one report, as your last message: what you built, file by file; each decision the brief did not make; each command you ran with what it printed, in a line; the goals you added to window scripts or renamed; what you could not check; a section "Looks wrong, not touched"; and the changelog line in a user''s words.'
 )

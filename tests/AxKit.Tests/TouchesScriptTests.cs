@@ -50,6 +50,28 @@ public sealed class TouchesScriptTests
     }
 
     [Fact]
+    public void A_change_to_an_app_owes_a_hearing_of_its_scripts_that_only_nvda_can_run()
+    {
+        var folder = Path.Combine(SourceTexts.RepositoryRoot(), "tests", "nvda-scripts");
+        var own = Directory.GetFiles(folder, "axTask-*.txt").Select(Path.GetFileName).ToArray();
+        Assert.NotEmpty(own);
+        var page = Page("axTask");
+        foreach (var name in own)
+        {
+            Assert.Contains(page, line => line.Contains(@"tests\nvda-scripts\" + name, StringComparison.Ordinal) && line.Contains("NVDA", StringComparison.Ordinal));
+        }
+    }
+
+    [Fact]
+    public void A_change_to_the_hotkey_window_reaches_an_app_with_a_second_window_of_that_type()
+    {
+        // components.json gives axTemplate its launcher as a "second type" of hotkey: the page follows the file.
+        var page = Page(@"src\AxKit.Forms\HotkeyForm.cs");
+        Assert.Contains(page, line => line.Contains("axTemplate", StringComparison.Ordinal) && line.Contains("reaches", StringComparison.Ordinal));
+        Assert.Contains(@".\tools\run-scripts.ps1 tests\scripts\axTemplate", page);
+    }
+
+    [Fact]
     public void A_name_that_is_no_path_and_no_app_is_refused_and_a_file_the_commit_takes_out_is_not()
     {
         // The commit step names every file of the commit, the ones it takes out too: those are passed over (git's

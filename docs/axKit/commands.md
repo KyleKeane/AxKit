@@ -381,7 +381,9 @@ made up for the occasion.
   `AxKit.Forms`), the `Security rule`, `Data written` and `Outside call` comments of the files with their records
   (`security.json`, `data-map.json`), the tests to run with the ready `test.ps1` line (for a shared file also the
   test project of each app reached whose tests name the file's type, with the ready `-Test` list of the commit
-  step; `TouchesScriptTests`), the window scripts owed, the
+  step; `TouchesScriptTests`), the window scripts owed (when six apps or fewer are reached, also each app's scripts
+  under `tests\nvda-scripts` as owed a pass with NVDA; an app is reached by its second window type as well, as
+  `components.json` names it, so a change to the hotkey window reaches axTemplate), the
   documents and the open items that name the file. Read before a change; `-Changed` takes the files changed against
   `origin/main`. `-Check`, among the quick checks: the page can be printed for every project folder under `src`.
 - `tools/replace.ps1 -File <path> -Old <text> -New <text> [-All]`, or `-Pairs <file.json>` (an array of `file`, `old`,

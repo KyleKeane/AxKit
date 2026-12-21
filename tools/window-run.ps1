@@ -54,7 +54,7 @@ function Build-WindowRun([string]$Root, [string]$Scratch) {
             $output = @(& dotnet build (Join-Path $Root 'tools\AxAutomate') -c Release --nologo -v q 2>&1 | ForEach-Object { "$_" })
             $ok = $LASTEXITCODE -eq 0
         }
-        # The development computer has 7 GB: the build servers end with the builds.
+        # The build servers end with the builds, so that none is left idle behind them.
         & dotnet build-server shutdown | Out-Null
     } finally {
         $ErrorActionPreference = $before
