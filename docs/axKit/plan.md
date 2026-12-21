@@ -20,7 +20,7 @@ and nowhere else; `tools/open-work.ps1` prints every place where open work or an
 
 ## The order of the work in hand
 
-The order of the work to 6.0.0 and the standard after it is `road-to-6.md`; the work of 6.1 is `road-to-6.1.md`.
+The order of the work is `road-to-6.1.md`; `road-to-6.md` keeps the decisions of 6.0.0 that are still cited.
 
 **The releases of 6, the Phoenix** (the maintainer, 2026-12-19: each major release is a mythical creature and its
 minor releases are names within that theme; "we should arise as the core axkit at the end of this"; new apps and

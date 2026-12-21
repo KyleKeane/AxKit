@@ -90,7 +90,7 @@ the same way before and after, with nothing dropped silently.
 
 Judged inside the inventory, each done there or closed as pruned: the two key-hold tests that fail now and then (the
 measuring runs show whether they still do), a log of each run's minutes, the inventory of procedures left from Stage E
-of `road-to-6.md`, the host checks and script repairs left after the prune of the window scripts (step 5 needs them),
+of the road to 6.0.0 (in git's history), the host checks and script repairs left after the prune of the window scripts (step 5 needs them),
 the goal title renames. The reflection on resources owed to the maintainer is the inventory's report.
 
 ### Stage 2: security and privacy as data

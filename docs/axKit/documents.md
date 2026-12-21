@@ -216,11 +216,10 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
 
 ## Plans and the process
 
-- `plan.md`: the direction, and what has been asked for and is not built yet; the order of the work is `road-to-6.md`.
-- `road-to-6.md`: the order of the work: the stages to 6.0.0 (the work in flight, the review's batches, one data map of
-  the bundle, the audit of every app, documents and procedures into code, the release preparation) and the standard
-  enforced after it; the maintainer's decisions and the threat model (section 4), the target dates (section 5), where
-  it stands (section 6).
+- `plan.md`: the direction, and what has been asked for and is not built yet; the order of the work is `road-to-6.1.md`.
+- `road-to-6.md`: the decisions of release 6.0.0 that the code and the security record still cite: the maintainer's
+  decisions of the audit of 2026-12-02 and the threat model (section 4) and the target dates (section 5); its plan
+  sections were removed on 2026-12-21 and are in git's history.
 - `road-to-6.1.md`: the plan of release 6.1, which takes over as the order of the work on the day 6.0.0 is released:
   the maintainer's frame of 2026-12-15, the four stages (speed, security and privacy as data, the faults of daily
   use, every question a list of answers), what is his to decide, and what left 6.1 and for which release.

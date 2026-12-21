@@ -1081,5 +1081,5 @@ Built: CH-1 to CH-10, with the server started plainly as the maintainer decided 
 `data-flow.md`, `DataFlowTests`). Not built: Ctrl+Up and Ctrl+Down for the messages sent (CH-4.1); the Anthropic and
 Ollama protocols, Ollama's preset, and the user's own dialects (CH-3.1, CH-3.2). CH-11 is withdrawn. The NVDA hearings owed are in `docs/axKit/nvda-test-record.md`.
 The local system around it (model management, collections of records, the intake check, the custody record), as the
-maintainer set it on 2026-11-30, is designed in `local-system.md`; the order of the work is `docs/axKit/road-to-6.md`.
+maintainer set it on 2026-11-30, is designed in `local-system.md`; the order of the work is `docs/axKit/road-to-6.1.md`.
 The priorities list's item "axChatLocal (name to settle)" holds the analysis this specification came from.

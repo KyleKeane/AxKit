@@ -179,7 +179,7 @@ public sealed record FormerApp(string Verb, string Name, string Now)
     public bool KeepsCommand { get; init; }
 }
 
-/// <summary>The class of what an app's window holds; the class decides the rules (docs/axKit/road-to-6.md, stage C).</summary>
+/// <summary>The class of what an app's window holds; the class decides the rules (docs/axKit/road-to-6.md section 4, decision 4 of the afternoon).</summary>
 public enum DataClass
 {
     /// <summary>Content that is or may be a secret: unlocked by a secret the user typed, or kept in memory alone. The sensitive apps (<see cref="App.Sensitive"/>).</summary>

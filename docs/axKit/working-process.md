@@ -3,9 +3,9 @@
 The one place that says how a session of the assistant works on axKit: where to start, how a batch of work runs from
 its brief to its pushed commit and its second look, what an agent may and may not do, and where the state is kept. The
 root `CLAUDE.md` holds the rules of the bundle; the road of the release in hand holds the order of the work
-(`road-to-6.1.md` since 6.0.0; `road-to-6.md` before it); `process.json` holds when each test, check and pass runs;
-this file holds the process between them. A process step that changes changes here first. Written at the maintainer's word of 2026-12-01; Stage E
-of `road-to-6.md` turns its manual steps into tools.
+(`road-to-6.1.md`); `process.json` holds when each test, check and pass runs;
+this file holds the process between them. A process step that changes changes here first. Written at the maintainer's word of 2026-12-01; the
+priorities list turns its manual steps into tools.
 
 ## 1. At the start of a session
 
@@ -205,7 +205,7 @@ ask first, putting it through the form) is words only.
 | Responsibility | The one source |
 | --- | --- |
 | The rules of the bundle | root `CLAUDE.md` |
-| The order of the work | `road-to-6.1.md` (to 6.0.0: `road-to-6.md`) |
+| The order of the work | `road-to-6.1.md` |
 | When each test, check and pass runs | `process.json` (`tools/process.ps1`) |
 | Which check holds which rule | `rules.json` and the test classes' own lines (`tools/rules.ps1`) |
 | How a session and a batch run | this file |
@@ -332,7 +332,7 @@ Explorer, and how a change feels.
 The rhythm of the work, written at the maintainer's word of 2026-12-01: "lock things in so there are processes that are
 mechanically enforced to ensure our progress is maintained and sustainable". Each line says what holds it today:
 **enforced** (a hook, a script or a test refuses without it, named) or **by hand** (done from this list; each one is
-made enforced by Stage E of `road-to-6.md`). A step moves from by hand to enforced here in the same commit as its lock.
+made enforced as its item on the priorities list comes up). A step moves from by hand to enforced here in the same commit as its lock.
 
 ### The same five steps close every stage
 
@@ -355,7 +355,7 @@ Each stage's last line below, "Closed when", is its test of the fifth step.
 - `tools/session-start.ps1` and acting on each line that is not ok: **enforced** (Claude Code's SessionStart hook in
   `.claude/settings.json` runs it; the acting on its lines is by hand).
 - A changed outside program verified (`tools/upstream.ps1 -Verify`) before other work: **by hand**.
-- Reading `road-to-6.md`, this file, the handoff and the ledger first: **by hand**.
+- Reading `road-to-6.1.md`, this file, the handoff and the ledger first: **by hand**.
 - Closed when: every ask of the maintainer's and every promise the assistant made in a reply of the session is done
   or on an item (a promise made in passing is written as its item in the same turn), nothing runs in the background
   unsaid, and the handoff's newest line says where things stand: **by hand**.
@@ -466,15 +466,14 @@ The consolidation: before a major version, the whole system is inventoried, audi
 - The documentation pruned: finished plans deleted (git is the archive), every running log turned into a current
   state, the root `CLAUDE.md` well under its limit with detail in linked documents, the working files and briefs of
   finished work archived, the assistant's memories pruned of what is no longer true: **by hand**.
-- `road-to-6.md` (or the next major's road) closed with where it ended, and the next road written: **by hand**.
+- The road of the release in hand (or the next major's road) closed with where it ended, and the next road written: **by hand**.
 - The key map, the workflow graph and the outside-calls page read whole for drift: **by hand** (each is generated and
   checked; the reading for sense is not).
 
 ### 9.7 What Stage E locks in
 
-Stage E of `road-to-6.md` takes every **by hand** line above and gives it its lock, or states why it stays by hand (the
-maintainer's word, a hearing by ear). The locks not built yet, the first six in the order of what has been missed
-before, are listed in `road-to-6.md`, Stage E.
+Every **by hand** line above is to be given its lock, or to state why it stays by hand (the maintainer's word, a
+hearing by ear); the locks not built yet are items on the priorities list.
 
 ## 10. Snags and their tools
 
@@ -504,7 +503,7 @@ without its tool is a defect of this list.
 | A folder run with `--inventory write` plays some of the folder's scripts and only counts the others | Every run plays every script it does not name as passed over, each named with its reason (`FolderChoice`, `FolderChoiceTests`) |
 | A bare `expect said` takes a part of a line read several steps before, in another case | A bare expectation takes a line read before the last input step only whole and as written (`Window.ReadEarlier`); the other such expectations are listed with their reasons (`BareSaidTests`) |
 | A window's settings, read in mid-life, undo another window's change at its next save | A window keeps no view of the settings: every write is one `SettingsFile.Change` on the file read fresh, and a read writes nothing (`SettingsFileTests`, `SettingsChangeTests`) |
-| A fix in a shared control changes a subclass's window (the conversation's text holds its output four seconds after every move), and no script of that window is played | A change in a shared control's class is played against a script of every subclass's window; the tests in three layers (`road-to-6.md` Q5) will name each component's set |
+| A fix in a shared control changes a subclass's window (the conversation's text holds its output four seconds after every move), and no script of that window is played | A change in a shared control's class is played against a script of every subclass's window; the tests in three layers will name each component's set |
 | A test lists script lines by their number, so a wait put in above one refuses a push | `BareSaidTests` lists by the script and the expectation's words; no test keys a script's line number |
 | A test that shows a window on a desktop of its own from inside the test process passes alone and fails some full runs (the thread cannot be moved to its desktop, error 170) | No unit test moves a thread to a desktop: a behaviour that needs the focus is held by a window script, the unit test reads the source; an unsteady test is caught by running the whole project ten times in a copy, which prints its message |
 | Scripts that are live or NVDA-only press Enter or Escape inside a notice's key hold, and fail | A script waits 1100 ms before the key that answers a notice; a change to the hold is followed by an NVDA pass of the live scripts |
