@@ -273,6 +273,9 @@ public sealed partial class FileForm
                 .Where(candidate => candidate.Text.EndsWith('\\')).ToList());
             if (read != _completionReads || !PathFieldInUse(inNotice) || PathText != typed)
             {
+                // Nothing is said for a dropped read, so the log says which of the three it was (a word alone, never
+                // the path): a key that completed nothing and said nothing was seen in window runs of 2026-12-20.
+                Log.Info("axFile: a completion's read was dropped (" + (read != _completionReads ? "a newer read began" : !PathFieldInUse(inNotice) ? "the field was left" : "the text changed") + ")");
                 return;
             }
 
