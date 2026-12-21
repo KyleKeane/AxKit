@@ -18,7 +18,7 @@ namespace AxKit.Forms;
 /// </summary>
 public abstract partial class ConsoleForm : ConversationForm
 {
-    private const string RecordItemText = "&Record raw stream for a bug report...";
+    private const string RecordItemText = "&Record raw stream...";
 
     /// <param name="model">The app's model on the bundle's <see cref="LineStore"/>, which the window feeds and shows; the app keeps its own typed reference.</param>
     /// <param name="keys">The window's keys for the view, from its table.</param>
@@ -63,7 +63,7 @@ public abstract partial class ConsoleForm : ConversationForm
     /// <summary>The console fields of the app's settings: the size, the recent folders, the sounds, the signals, the transcript options.</summary>
     protected ConsoleSettings ConsoleSettings { get; }
 
-    /// <summary>Options → Developer → Record raw stream for a bug report, or Stop recording while one runs.</summary>
+    /// <summary>Options → Developer → Record raw stream, or Stop recording while one runs.</summary>
     protected ToolStripMenuItem RecordItem { get; }
 
     /// <summary>The first menu's Open recent folder submenu, filled from the settings as it opens; a folder chosen goes to <see cref="SwitchFolder"/>.</summary>

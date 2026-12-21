@@ -970,7 +970,7 @@
     {
       "id": "openings",
       "title": "Openings: a way of working starts",
-      "learn": "Bell pings, a voice used for nothing else. Every one begins with the same mark, three quick beeps running up, which says the way you work has changed; then it goes down as its kind. An extended tone is text, discrete beeps are items, and a form has both.",
+      "learn": "Bell pings, the voice of these four (the two reply bells and the bell that ends a success sound are bells too). Every one begins with the same mark, three quick beeps running up, which says the way you work has changed; then it goes down as its kind. An extended tone is text, discrete beeps are items, and a form has both.",
       "members": [
         { "id": "FormOpen", "heard": "The mark, then beep, beep, tone, and the same lower: D6 twice and a held D5, A5 twice and a held A4. 0.7 s, the most complex, as a form is.", "chosen": "By ear, 2026-11-22: 'Mark 4 with the descending kinds' and 'Form B', after three sets and a second round in one voice.", "switch": "Options, Text, Entry sounds, in every window.",
           "plain": "Three quick bell beeps running up, then two beeps and a held tone, and the same again lower. The longest of the four entry sounds.",
@@ -1084,7 +1084,7 @@
     {
       "id": "code",
       "title": "Code: something asks to run or to act beyond the window",
-      "learn": "An alarm and not a chime, the loudest class, and the only one that glides. Decide with care.",
+      "learn": "An alarm and not a chime, the loudest class, and the one of five swoops in a row (single swoops glide in the turns too: sent, charged, lost, success). Decide with care.",
       "members": [
         { "id": "Offer", "heard": "Five swoops falling from 2400 to 900 Hz, 400 ms in all.", "chosen": "By ear, 2026-11-13, played one by one.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in the other windows; the words are said either way.",
           "plain": "An alarm: five quick high swoops, each falling. The loudest of the sounds.",

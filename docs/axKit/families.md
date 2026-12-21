@@ -585,7 +585,7 @@ Very short, right after your key and over before NVDA speaks. Each says how the 
 
 ### Openings: a way of working starts
 
-Bell pings, a voice used for nothing else. Every one begins with the same mark, three quick beeps running up, which says the way you work has changed; then it goes down as its kind. An extended tone is text, discrete beeps are items, and a form has both.
+Bell pings, the voice of these four (the two reply bells and the bell that ends a success sound are bells too). Every one begins with the same mark, three quick beeps running up, which says the way you work has changed; then it goes down as its kind. An extended tone is text, discrete beeps are items, and a form has both.
 
 - `FormOpen`: The mark, then beep, beep, tone, and the same lower: D6 twice and a held D5, A5 twice and a held A4. 0.7 s, the most complex, as a form is.
   - Chosen: By ear, 2026-11-22: 'Mark 4 with the descending kinds' and 'Form B', after three sets and a second round in one voice.
@@ -675,7 +675,7 @@ Short figures on one or two notes.
 
 ### Code: something asks to run or to act beyond the window
 
-An alarm and not a chime, the loudest class, and the only one that glides. Decide with care.
+An alarm and not a chime, the loudest class, and the one of five swoops in a row (single swoops glide in the turns too: sent, charged, lost, success). Decide with care.
 
 - `Offer`: Five swoops falling from 2400 to 900 Hz, 400 ms in all.
   - Chosen: By ear, 2026-11-13, played one by one.

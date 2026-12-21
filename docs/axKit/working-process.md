@@ -103,7 +103,7 @@ is its own:
   `Set-Location`, pipe, redirection or second statement), since a compound command can ask where the plain one
   does not (a builder stood for an hour on such a question, 2026-12-19).
 - A builder changes the tracking files through their tools, never by a hand-made edit or script: `tools\owed.ps1`
-  (`owed.json`), `tools\quiet-keys.ps1` (`quiet-keys.json`, `reconcile` after the map was written again), and reads
+  (`owed.json`), `tools\quiet-keys.ps1` (`quiet-keys.json`, `reconcile` after the map was written again; `tools\workflows.ps1` runs it by itself, so a builder never does), and reads
   specs, sections, lines and entries through `tools\show.ps1`.
 - Tests only through `.\test.ps1`, never a bare `dotnet test`, and the classes of what changed, never whole
   projects (section 2, step 3); a run that says it waits for another run is waiting

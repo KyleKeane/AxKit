@@ -5,7 +5,8 @@
 
 .DESCRIPTION
   The tools that run long write one line each when they end (tools\time-log.ps1): .\test.ps1 (kind test), the window
-  passes of tools\window-passes.ps1 -Run (window), the commit step (commit) and the push check (push), into
+  passes of tools\window-passes.ps1 -Run (window), the commit step (commit), the push check (push) and
+  tools\bring.ps1 (builder: one line for a builder's time, from the making of its worktree to the end of the bring), into
   times.jsonl in the notes folder of the management repository beside this one, never into this repository. This
   script reads that file and prints, for each kind, how many runs, how many passed, and the median seconds of a run
   and of its wait at the locks; under each kind, the same for each what (the projects, classes or apps named), the

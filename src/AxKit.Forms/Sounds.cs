@@ -607,7 +607,7 @@ internal static class Sounds
     /// <summary>Five short high falling swoops, an alarm: an AI assistant asks to run a command of the window that acts outside it, not a question of Claude's.</summary>
     public static void Offer() => Play("Offer", () => Chimes.Play(OfferChime, replace: true));
 
-    /// <summary>One short low note: the edge, nothing there (a key that moves nothing, a typed name no entry starts with).</summary>
+    /// <summary>Two short notes, the second an octave lower: the edge, nothing there (a key that moves nothing, a typed name no entry starts with).</summary>
     public static void Edge() => Play("Edge", () => Chimes.Play(EdgeTick, replace: true));
 
     /// <summary>A high glassy tick: a plain letter or digit was taken as a command in a text's navigation mode (AX-8.13), played before the command runs. It replaces what plays, as the edge does.</summary>

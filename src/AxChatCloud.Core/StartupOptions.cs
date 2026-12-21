@@ -75,7 +75,7 @@ public sealed record StartupOptions(
 
           <folder>            the project folder (default: the current folder, or the last one used)
           --claude <path>     claude.exe or claude.cmd to run (default: found on PATH or in the usual install folders)
-          --record <file.jsonl>  record Claude Code's stream for a bug report: its lines as it wrote them, in that file
+          --record <file.jsonl>  record Claude Code's stream: its lines as it wrote them, in that file
           --message <text>    put the text into the message field, not sent (axHelp's screenshot)
           --title <text>      the window's title in place of the folder's (axHelp's conversation, titled axHelp)
           --model <name>      Claude Code's model on every start of Claude in this window (axHelp's own model)

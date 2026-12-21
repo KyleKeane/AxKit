@@ -19,7 +19,7 @@ internal static class InventoryRun
 
     /// <summary>WF-2.10's words, the first of the lines of a run that found the inventory stale.</summary>
     public const string Stale = "The command inventory is stale (docs/axKit/window-commands.json): a window lists a command that the file does not hold as it is. "
-        + "Every script's own result stands. If you changed a menu, a key or a label, run the same scripts with --inventory write, then tools\\workflows.ps1, "
+        + "Every script's own result stands. If you changed a menu, a key or a label, run the same scripts with --inventory write, then tools\\workflows.ps1 (it reconciles the quiet keys itself, no step by hand), "
         + "and commit both with your change; if you did not, say so and change neither (docs/axKit/user-workflows.md WF-11.4).";
 
     /// <summary>WF-2.9b's words, the heading of the rows a write that drops rows names, one line each under it.</summary>
@@ -240,7 +240,7 @@ internal static class InventoryRun
             // The repository's files are checked out with CRLF (.gitattributes, text=auto): written so, a file that did
             // not change in substance is not changed on disk either. UTF-8 without a byte order mark.
             System.IO.File.WriteAllText(_path, text.Replace("\n", "\r\n", StringComparison.Ordinal), new UTF8Encoding(false));
-            lines.Add($"The command inventory ({File}) written: {added} row(s) added, {replaced} replaced, {removed} removed. Run tools\\workflows.ps1, and commit both with the change that made them differ (docs/axKit/user-workflows.md WF-11.4).");
+            lines.Add($"The command inventory ({File}) written: {added} row(s) added, {replaced} replaced, {removed} removed. Run tools\\workflows.ps1 (it reconciles the quiet keys itself), and commit both with the change that made them differ (docs/axKit/user-workflows.md WF-11.4).");
         }
 
         return (lines, false, dropped.Count > 0);

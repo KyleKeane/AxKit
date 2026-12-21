@@ -214,7 +214,7 @@ every window" or under a heading that names the windows without it; under an app
 - "Ready" when Claude starts. Menu: Options, Announcements. Key: none. Mark: change. Never run through axKit Tools.
 - "Responding" and "Responding to background work" when a reply starts. Menu: Options, Announcements. Key: none. Mark: change. Never run through axKit Tools.
 - "Sent" and "Queued" after a message. Menu: Options, Announcements. Key: none. Mark: change. Never run through axKit Tools.
-- Record raw stream for a bug report. Menu: Options, Developer. Key: none. Mark: act. Never run through axKit Tools.
+- Record raw stream. Menu: Options, Developer. Key: none. Mark: act. Never run through axKit Tools.
 - Say the event sources. Menu: Options, Developer. Key: none. Mark: read. Never run through axKit Tools.
 - Keep recordings and exported conversations out of git. Menu: Options, General. Key: none. Mark: act. Never run through axKit Tools.
 - Background music while Claude works. Menu: Options, Sounds. Key: Ctrl+M. Mark: change. Never run through axKit Tools.
@@ -1138,7 +1138,7 @@ every window" or under a heading that names the windows without it; under an app
 - Next bookmark. Menu: Navigation. Key: K in the terminal. Mark: open.
 - Previous bookmark. Menu: Navigation. Key: Shift+K in the terminal. Mark: open.
 - Terminal. Menu: Navigation. Key: Alt+2. Mark: open.
-- Record raw stream for a bug report. Menu: Options, Developer. Key: none. Mark: act. Never run through axKit Tools.
+- Record raw stream. Menu: Options, Developer. Key: none. Mark: act. Never run through axKit Tools.
 - Background music while a command runs. Menu: Options, Sounds. Key: Ctrl+M. Mark: change. Never run through axKit Tools.
 - Chimes: ready, sent, done, question. Menu: Options, Sounds. Key: none. Mark: change. Never run through axKit Tools.
 - Ticks for new lines. Menu: Options, Sounds. Key: none. Mark: change. Never run through axKit Tools.
