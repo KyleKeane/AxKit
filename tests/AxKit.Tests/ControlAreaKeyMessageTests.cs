@@ -716,6 +716,144 @@ public sealed class ControlAreaKeyMessageTests
     }
 
     /// <summary>
+    /// A menu item picked while a question's list is charged (<see cref="ControlArea.MenuPicked"/>, from the window base's
+    /// one place of every pick): the charge is lost, heard once, and the next Enter charges anew and answers nothing. The
+    /// focus stays in the list through a menu and the menu's keys never reach it, so without this the one Enter after a
+    /// menu command answered (measured by a window script, 2026-12-21). A pick with nothing charged is silent.
+    /// </summary>
+    [Fact]
+    public void A_menu_pick_loses_the_charge_and_the_next_Enter_charges_anew()
+    {
+        var (area, list, chosen) = Question();
+        using var owned = area;
+        area.MenuPicked();
+        Assert.Empty(_steps);
+        KeyMessages.Press(list, Keys.Enter);
+        KeyMessages.Release(list, Keys.Enter);
+        area.MenuPicked();
+        KeyMessages.Press(list, Keys.Enter);
+        Assert.Empty(chosen);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged, AxKit.Core.Events.EventKind.ChargeLost, AxKit.Core.Events.EventKind.AnswerCharged], _steps);
+        KeyMessages.Release(list, Keys.Enter);
+        KeyMessages.Press(list, Keys.Enter);
+        Assert.Equal([0], chosen);
+
+        // The window base's one place of every pick tells every area of the window, before the item's command runs.
+        var window = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitForm.cs")).ReplaceLineEndings("\n");
+        var pick = window.IndexOf("internal void WritePick(ToolStripMenuItem item)", StringComparison.Ordinal);
+        Assert.True(pick >= 0 && window.IndexOf("LoseChargesOfAreas(this);", pick, StringComparison.Ordinal) - pick is > 0 and < 600,
+            "WritePick loses the charge of every area of the window");
+        // The menu bar opened without a pick (Alt, then Escape) loses it as well: its keys never reach the list either.
+        Assert.Contains("bar.MenuActivate += (_, _) => LoseChargesOfAreas(this);", window, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// The window becoming the active one again with a question's list still its focused control (another window
+    /// closed with Escape, and the user's second Escape lands at once on the question; the maintainer's report of
+    /// 2026-12-21): Windows takes the focus from the list as the window goes to the back and gives it back as it comes
+    /// to the front, and that arrival starts the hold again (rule 3 of <see cref="KeyHold"/>), so that an Escape or an
+    /// Enter pressed in the first moment after coming back is refused and heard; a charge held as the window went is
+    /// lost. Two real windows of one thread, activated in turn on the tests' own desktop (test.ps1), where a window
+    /// script's windows, each of its own process, never take the activation from one another.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_window_active_again_starts_the_hold_of_its_question_again(bool charged)
+    {
+        var escaped = 0;
+        var chosen = 0;
+        bool? focusedAfterReturn = null;
+        bool? holdingAfterReturn = null;
+        bool? lostWhileAway = null;
+        string? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                using var window = new Form { ShowInTaskbar = false, Text = "The question's window", StartPosition = FormStartPosition.Manual, Bounds = new Rectangle(0, 0, 400, 300) };
+                using var other = new Form { ShowInTaskbar = false, Text = "Another window", StartPosition = FormStartPosition.Manual, Bounds = new Rectangle(50, 50, 300, 200) };
+                var area = ChargingArea();
+                area.Dock = DockStyle.Fill;
+                window.Controls.Add(area);
+                ListBox? list = null;
+                var steps = new Queue<Action>(
+                [
+                    () =>
+                    {
+                        area.ShowList("Which colour?", ["1. Red", "2. Blue"], 0, null, focus: true, hold: true, byItself: true, (_, _) => chosen++, () => escaped++);
+                        list = (ListBox)area.Current!;
+                    },
+                    () =>
+                    {
+                        // The hold of its arrival is long over.
+                        _now += 60_000;
+                        if (charged)
+                        {
+                            KeyMessages.Press(list!, Keys.Enter);
+                            KeyMessages.Release(list!, Keys.Enter);
+                        }
+
+                        other.Show();
+                        other.Activate();
+                    },
+                    () =>
+                    {
+                        lostWhileAway = !list!.Focused;
+                        _now += 60_000;
+                        window.Activate();
+                    },
+                    () =>
+                    {
+                        focusedAfterReturn = list!.Focused;
+                        holdingAfterReturn = area.Holding;
+                        KeyMessages.Press(list!, Keys.Escape);
+                        KeyMessages.Press(list!, Keys.Enter);
+                    },
+                ]);
+                using var timer = new System.Windows.Forms.Timer { Interval = 300 };
+                timer.Tick += (_, _) =>
+                {
+                    if (steps.Count == 0)
+                    {
+                        timer.Stop();
+                        area.Dispose();
+                        Application.ExitThread();
+                        return;
+                    }
+
+                    try
+                    {
+                        steps.Dequeue()();
+                    }
+                    catch (Exception ex)
+                    {
+                        failure ??= ex.ToString();
+                    }
+                };
+                timer.Start();
+                Application.Run(window);
+            }
+            catch (Exception ex)
+            {
+                failure ??= ex.ToString();
+            }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(60)), "the windows' thread ended");
+        Assert.True(failure is null, failure);
+        Assert.True(lostWhileAway, "the list lost the focus as its window went to the back");
+        Assert.True(focusedAfterReturn, "the list has the focus again as its window comes back");
+        Assert.True(holdingAfterReturn, "the hold counts again from the window's return");
+        Assert.Equal(0, escaped);
+        Assert.Equal(0, chosen);
+        Assert.Equal(2, _heard);
+        // A charge held as the window went is lost, heard once; the Enter refused after the return charges nothing.
+        Assert.Equal(charged ? [AxKit.Core.Events.EventKind.AnswerCharged, AxKit.Core.Events.EventKind.ChargeLost] : [], _steps);
+    }
+
+    /// <summary>
     /// A list the user opened himself (<c>byItself: false</c>) takes one Enter, as before, held or not (the hold is a
     /// value of its own), and nothing of the charge is heard; Shift+Enter there is no answer of its own.
     /// </summary>

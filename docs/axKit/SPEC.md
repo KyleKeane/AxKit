@@ -929,8 +929,13 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
       is heard alone. The second Enter must be a new press: the key let go between the two (the list's own key-up of Enter),
       and a held Enter, whose repeats never answer, never counts; an Enter that the hold took charges nothing. Any
       other key in the list (an arrow, a letter, a digit, Space, Escape, Tab, a window's key such as F7 or Ctrl+Q,
-      a character that comes alone), the selection or a tick changed without a key (a click, UI Automation), the
-      focus leaving the list, and the question shown again or replaced lose the
+      a character that comes alone), the selection or a tick changed without a key (a click, UI Automation), a menu
+      item of the window picked, by the menu's own keys, a click, the palette, a script or axKit Tools, before its
+      command runs (the focus stays in the list, and the menu's keys never reach it: the one Enter after a menu
+      command answered, measured 2026-12-21; `ControlArea.MenuPicked`, from the window base's one place of every
+      pick), the menu bar opened without a pick (Alt let go, F10, a click on it: `MenuActivate`, so Alt keeps the
+      charge only while it is held for another key that opens no menu), the focus leaving the list, and the question
+      shown again or replaced lose the
       charge, with the kind `ChargeLost` (a falling swoop) when one was held; Shift, Ctrl, Alt or Windows pressed
       alone keep it, since Ctrl stops the screen reader's speech. Shift+Enter and Ctrl+Enter answer at once, through
       the same gate as every answer (`ControlArea.Takes`): never inside the hold, never as a repeat, and heard as

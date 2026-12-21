@@ -1163,6 +1163,12 @@ public abstract partial class AxKitForm : Form
     {
         base.OnLoad(e);
         PaintTheme(this);
+        // AX-6.4: the menu bar opened (Alt, F10, a click on it) loses the charge of a question's list as a pick does:
+        // the keys pressed in the menu never reach the list, so an Enter after Escape from the menu would answer.
+        if (MainMenuStrip is { } bar)
+        {
+            bar.MenuActivate += (_, _) => LoseChargesOfAreas(this);
+        }
     }
 
     /// <summary>The first showing: a settings file that could not be read is reported, then the update check runs when the setting says (AX-3.1).</summary>
@@ -1815,9 +1821,28 @@ public abstract partial class AxKitForm : Form
         // A pick is the user's command (or the palette's or a script's): a notice its click shows is its first result
         // (UserMoment). A click made for axKit Tools, or any while a tool's run is on, is never the user's.
         _userKey.MarkPick(forTool: ClickedForToolCaller || _toolRun is not null);
+        // AX-6.4: a pick loses the charge of a question's list, whichever area of the window shows it, before the
+        // item's command runs: the list kept the focus, and the menu's keys never reached it.
+        LoseChargesOfAreas(this);
         if (!_commandItems.TryGetValue(item, out _))
         {
             Recent.Add(RecentActionKind.Command, RecentActions.CommandText(item.Text ?? string.Empty, CommandPalette.MenusOf(item), CommandPalette.KeyTextOf(item)), DateTime.UtcNow);
+        }
+    }
+
+    /// <summary>Every question area under <paramref name="parent"/> told that a menu item was picked (<see cref="ControlArea.MenuPicked"/>).</summary>
+    private static void LoseChargesOfAreas(Control parent)
+    {
+        foreach (Control child in parent.Controls)
+        {
+            if (child is ControlArea area)
+            {
+                area.MenuPicked();
+            }
+            else
+            {
+                LoseChargesOfAreas(child);
+            }
         }
     }
 

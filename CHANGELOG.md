@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axKit: a question whose answer you charged with Enter no longer answers at the one Enter after you used the menu. Picking a menu command, or opening the menu bar with Alt, drops the charge with its falling sound, and the next Enter charges again.
 - axTemplate: when Replace at once puts in a template, you now hear a short swoop down and a small bell, the sound of success, and nothing is said.
 - axKit: whatever asks you by itself now starts with your word, Attention, also an AI assistant's request to open an app and a notice that comes by itself; an error that answers your own key has no word before it, and neither has a form that a key pressed anywhere opened, such as Add a task. Every such request goes through one place, with the sound it had.
 - axTemplate: when Replace at once cannot replace your text, you hear the sound of nothing found and then a Windows notification that says why ("No text taken", "No matching template", "Several templates match", "The template makes no text", "Not put in: the place of the text changed"); NVDA reads it while you stay in your program, and it stays in the notification centre. For this, axTemplate shows an icon in the notification area from the first such notification on.

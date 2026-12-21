@@ -51,8 +51,8 @@ namespace AxKit.Forms;
 /// with the words "Enter again answers:" and the row in focus; the next Enter, the key let go between, answers with the
 /// row in focus, however long after, heard as <see cref="EventKind.ChargedAnswerSent"/> once the caller has taken it,
 /// never after a refusal (the caller keeps its own sound of an answer back while <see cref="ChargedSending"/>). Shift+Enter and Ctrl+Enter answer
-/// at once, heard the same way as the second Enter. Any other key pressed in the list (Shift, Ctrl or Alt alone aside), the focus leaving the list, and the list
-/// shown again or replaced lose the charge, heard once as <see cref="EventKind.ChargeLost"/>. Every
+/// at once, heard the same way as the second Enter. Any other key pressed in the list (Shift, Ctrl or Alt alone aside), a menu item of the window picked
+/// (<see cref="MenuPicked"/>), the focus leaving the list, and the list shown again or replaced lose the charge, heard once as <see cref="EventKind.ChargeLost"/>. Every
 /// one of these Enters passes rules 1 to 5 first: an Enter the hold took or a repeat charges nothing. A list shown with
 /// <c>byItself: false</c> (one the user opened with a command of their own) answers at the first Enter, as before,
 /// held or not, unless a command run through axKit Tools opened it (<see cref="HoldAsArrived"/>). The one place that
@@ -561,6 +561,15 @@ public sealed class ControlArea : Panel
     private static bool KeepsCharge(Keys keyData) =>
         keyData is Keys.Enter or (Keys.Shift | Keys.Enter) or (Keys.Control | Keys.Enter)
         || (keyData & Keys.KeyCode) is Keys.ShiftKey or Keys.ControlKey or Keys.Menu or Keys.LWin or Keys.RWin;
+
+    /// <summary>
+    /// A menu item of the window was picked (with the menu's own keys, a click, the palette, a script or axKit Tools):
+    /// the charge of the list shown is lost, heard once when one was held, before the item's command runs. A pick
+    /// leaves the focus in the list, and the keys that made it went to the menu, which the list never sees: without
+    /// this, the one Enter after the menu closed answered what the Enter before it charged (AX-6.4). The window
+    /// base's one place of every pick tells it (<see cref="AxKitForm"/>'s <c>WritePick</c>).
+    /// </summary>
+    public void MenuPicked() => LoseCharge();
 
     /// <summary>The charge of the list shown is lost: heard once when one was held, and nothing when none was.</summary>
     private void LoseCharge()

@@ -59,11 +59,14 @@ public sealed class UserPipeTests
         using (var own = UserPipe.Connect(name, connected, 2000))
         {
             Assert.NotNull(own);
-            await first.WaitAsync(TimeSpan.FromSeconds(5));
+            // Thirty seconds, not five, here and below: beside every other test class, with builders' test runs on the
+            // computer, the thread pool was too busy to hand over the connection in five (three commit steps of
+            // 2026-12-21); alone it takes milliseconds.
+            await first.WaitAsync(TimeSpan.FromSeconds(30));
             // The read first, on a thread of its own: a pipe made without a buffer, as axKit's are, holds a write until it is read.
             var read = Task.Run(server.ReadByte);
             own.WriteByte(7);
-            Assert.Equal(7, await read.WaitAsync(TimeSpan.FromSeconds(5)));
+            Assert.Equal(7, await read.WaitAsync(TimeSpan.FromSeconds(30)));
         }
 
         server.Disconnect();
@@ -72,8 +75,8 @@ public sealed class UserPipeTests
         Assert.NotEqual(other, UserPipe.User());
         Assert.Null(UserPipe.Connect(name, connected, 2000, other));
         // The connection was made and let go: nothing of a request reached the pipe.
-        await second.WaitAsync(TimeSpan.FromSeconds(5));
-        Assert.Equal(-1, await Task.Run(server.ReadByte).WaitAsync(TimeSpan.FromSeconds(5)));
+        await second.WaitAsync(TimeSpan.FromSeconds(30));
+        Assert.Equal(-1, await Task.Run(server.ReadByte).WaitAsync(TimeSpan.FromSeconds(30)));
     }
 
     /// <summary>
