@@ -51,6 +51,9 @@ public static class HelpText
         ## axKit Tools
           While this window is open and axKit Tools can read axTask (axKit menu, axKit Tools, axKit Tools can read this app), an AI assistant reads your lists, and adds an item while axKit Tools can control this app is on too: "Claude added Call the dentist to Personal". Undo takes it back.
 
+        ## Add a task from anywhere
+          axStart's key for Add a task, {BundleKeys.Text(Keys.Control | Keys.Shift | Keys.OemPeriod)} at first, opens the form Add a task from any program, without your lists: the Title, then Tab to the List, which starts on the list your last task from that key went to, then the two dates, Start and Due. Enter saves the task and takes you back where you were, "Added to Home"; Save and fill details, {BundleKeys.Text(Keys.Alt | Keys.D)}, saves it and opens its own form, with every field of its list, where Escape keeps the task as it was added. Escape in the first form adds nothing.
+
         ## Everywhere in axTask
           {BundleKeys.Text(AxTaskKeys.OpenInAxJson)} on a list edits its configuration in axJSON: its details, the fields of its items and its actions, written first when the list has none. On an item or a smart list, it opens its file there. Back in axTask, one line says what the configuration holds now, or that it does not read and at which line.
           A list written by an earlier version of axTask says "earlier format" and is not opened: Enter on it asks to convert it, and a copy is kept among the Archived lists.

@@ -16,6 +16,8 @@ public sealed partial class TaskForm
 {
     protected override object? McpAppRequest(string tool, JsonObject arguments, string client) => tool switch
     {
+        // TK-10.6: the window of Add a task is the user's form alone, with no tool of its own.
+        _ when _quick is not null => null,
         McpTools.TaskLists => McpLists(),
         McpTools.TaskItems => McpItems(arguments),
         McpTools.TaskAdd => McpAdd(arguments, client),

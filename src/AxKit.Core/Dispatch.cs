@@ -268,6 +268,12 @@ public static class Dispatch
     public const string AxChatLocal = "chatlocal";
 
     /// <summary>
+    /// axTask's start in its form alone, Add a task (docs/axTask/SPEC.md TK-10): the argument after axTask's verb that
+    /// axStart's key from anywhere gives (docs/axStart/SPEC.md AS-4.4), named here since an app never refers to another.
+    /// </summary>
+    public const string TaskQuickAdd = "--quick-add";
+
+    /// <summary>
     /// The verbs and names apps were released under before they took their present ones (AX-1.1a), each with the
     /// present verb of the app it now is: axDescribe, merged into axHelp, and axClaude, renamed axChatCloud. Not
     /// apps: no list of the windows, no page and no key table reads this. A former verb starts the app

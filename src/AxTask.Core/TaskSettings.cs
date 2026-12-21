@@ -6,7 +6,7 @@ namespace AxTask.Core;
 /// Everything axTask remembers between runs (SPEC.md TK-7), in <c>%APPDATA%\AxKit\axTask.json</c> through the
 /// bundle's <see cref="SettingsFile"/>: the font, the update check and the window's place from
 /// <see cref="WindowSettings"/>, the top folder, the list open last, the row each list was left on (TK-4.5c), whether
-/// done tasks are hidden, and the project folders (TK-7b.1). The actions of a list the user accepted are in the bundle's consent file (<see cref="ListActions.Accepted"/>).
+/// done tasks are hidden, the project folders (TK-7b.1), and the list the last task of Add a task went to (TK-10.2). The actions of a list the user accepted are in the bundle's consent file (<see cref="ListActions.Accepted"/>).
 /// </summary>
 public sealed class TaskSettings : WindowSettings
 {
@@ -17,6 +17,12 @@ public sealed class TaskSettings : WindowSettings
     public string? LastList { get; set; }
 
     public bool HideDone { get; set; }
+
+    /// <summary>
+    /// The list the last task of Add a task went to (SPEC.md TK-10.2), by its folder's name in the top folder ("Home"):
+    /// the form's List starts on it; null before the first, and when it is no plain folder name.
+    /// </summary>
+    public string? QuickAddList { get; set; }
 
     /// <summary>
     /// The folders axTask looks in for the user's other folders of lists (SPEC.md TK-7b.1, TK-D6): none by default; each a
@@ -191,6 +197,13 @@ public sealed class TaskSettings : WindowSettings
         if (string.IsNullOrWhiteSpace(LastList) || LastList.Contains("..", StringComparison.Ordinal) || Path.IsPathRooted(LastList))
         {
             LastList = null;
+        }
+
+        // TK-10.2: the list of the last task added from anywhere is a folder's name alone, which names nothing outside
+        // the top folder.
+        if (QuickAddList is not null && !IsFileName(QuickAddList))
+        {
+            QuickAddList = null;
         }
     }
 }

@@ -24,8 +24,9 @@ public static class AxStartApp
         """;
 
     /// <summary>
-    /// The window scripts' door to Ctrl+Shift+Period, add a task (AS-4.4): the key's sound raised as if it were pressed,
-    /// nothing shown. Taken only in a test run (<see cref="Requests"/>); any other start refuses it as an unknown argument.
+    /// The window scripts' door to Ctrl+Shift+Period, add a task (AS-4.4): what the key does, as if it were pressed,
+    /// axTask's form Add a task started and nothing of axStart shown. Taken only in a test run (<see cref="Requests"/>);
+    /// any other start refuses it as an unknown argument.
     /// </summary>
     public const string AddTaskRequest = "--task-key";
 
@@ -52,7 +53,7 @@ public static class AxStartApp
                 }
                 else if (Requests && argument is AddTaskRequest or AutomationRequest && request is null)
                 {
-                    // AS-4.4 in a test run: the key's own work, with no window shown by it.
+                    // AS-4.4 in a test run: the key's own work, with no window of axStart's shown by it.
                     request = argument;
                 }
                 else

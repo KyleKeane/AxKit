@@ -299,7 +299,6 @@ public static class EventDoor
             case EventSound.Alert: Sounds.Alert(); break;
             case EventSound.BackgroundStart: Sounds.BackgroundStart(); break;
             case EventSound.BackgroundFinish: Sounds.BackgroundFinish(); break;
-            case EventSound.AddTaskSoon: Sounds.AddTaskSoon(); break;
             case EventSound.AutomationSoon: Sounds.AutomationSoon(); break;
             default:
                 // The music and the chords last or take a number: Working and BackgroundRunning are their calls.

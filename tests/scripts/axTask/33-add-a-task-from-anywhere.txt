@@ -1,0 +1,112 @@
+# Workflow: Add a task from anywhere
+# axTask's Add a task from anywhere (SPEC TK-10; docs/axTask/nvda-test-plan.md, "Add a task from anywhere"): axStart's
+# Ctrl+Shift+Period starts axTask in the form Add a task alone, nothing of a list shown or read first: a title, the
+# list the last task went to, the dates. Save and close adds it and goes back; Save and fill details adds it and opens
+# its own form, where Escape keeps it. A system-wide key cannot be pressed on the hidden desktop, and in a test run the
+# key is not registered: axStart's --task-key, a test run's door alone, does what the key does, and the window axTask
+# opens is taken over with adopt. The later goals start the form as the key does, with axTask's --quick-add. There is
+# no program to go back to here; the front's return is the NVDA plan's.
+file home\AxKit\axStart.json {"hotkey": "Ctrl+Alt+Shift+F5", "sayFirstMatch": false}
+file home\Documents\axKit\Tasks\Home\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false},{"title":"Due","type":"date","value":""},{"title":"Room","type":"text","value":""}],"actions":[]}
+file "home\Documents\axKit\Tasks\Home\Fix the tap.json" {"schema":"list.json","Title":"Fix the tap","Done":false,"Due":"","Room":""}
+file home\Documents\axKit\Tasks\Work\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false},{"title":"Due","type":"date","value":""}],"actions":[]}
+
+# Goal: Add a task with the key from any program
+start start
+expect focus Search programs
+keys escape
+expect state "visible":false
+launch start --task-key
+adopt
+expect state "title":"Quick add
+expect state "notice":"Add a task"
+expect focus "name":"Type the title","role":"Text","value":""
+expect said Add a task, form
+# Nothing of a list is read before the form, nor with it.
+refuse said Your lists
+refuse said Fix the tap
+type Buy stamps
+keys enter
+expect said Added to Home
+expect closed
+run findstr /l /c:"Buy stamps" "home\Documents\axKit\Tasks\Home\Buy stamps.json"
+
+# Check: The form starts on the list the last task went to
+# TK-10.2: Work chosen once is where the next form starts.
+start task --quick-add
+expect focus "name":"Type the title","role":"Text","value":""
+type Send the report
+keys tab
+expect focus Choose List
+expect focus Home
+keys down
+expect focus Work
+wait 1100
+keys enter
+expect closed
+run findstr /l /c:"Send the report" "home\Documents\axKit\Tasks\Work\Send the report.json"
+run findstr /l /c:"Work" "home\AxKit\axTask.json"
+start task --quick-add
+expect focus "name":"Type the title","role":"Text","value":""
+keys tab
+expect focus Work
+wait 1100
+keys escape
+expect closed
+
+# Goal: Add a task and fill in its details
+# Alt+D, Save and fill details: the task is saved at once, and its own form, the one Enter on it opens in axTask,
+# comes in the first's place with every field of its list. Escape there leaves the task as the first form saved it,
+# and says so again.
+start task --quick-add
+expect focus "name":"Type the title","role":"Text","value":""
+type Paint the door
+keys tab
+keys up
+expect focus Home
+wait 1100
+keys alt+d
+expect said Added to Home
+expect state "notice":"Fields of Paint the door"
+expect focus "name":"Type the title","role":"Text","value":"Paint the door"
+run findstr /l /c:"Paint the door" "home\Documents\axKit\Tasks\Home\Paint the door.json"
+wait 1100
+keys escape
+expect said Added to Home
+expect closed
+run findstr /l /c:"Paint the door" "home\Documents\axKit\Tasks\Home\Paint the door.json"
+
+# Check: Escape in the first form adds nothing
+start task --quick-add
+expect said Add a task, form
+type Not kept
+keys escape
+expect closed
+run if exist "home\Documents\axKit\Tasks\Home\Not kept.json" (exit 1) else (exit 0)
+# TK-10.6: the window wrote nothing of its own as it closed, here or in the starts before: not its place over
+# axTask's saved one, and no line of Recently closed.
+run findstr /i /l /c:"maximized" "home\AxKit\axTask.json" & if errorlevel 1 (exit 0) else (exit 1)
+run if not exist "home\AxKit\recently-closed.json" (exit 0) else (findstr /l /c:"axTask" "home\AxKit\recently-closed.json" & if errorlevel 1 (exit 0) else (exit 1))
+
+# Check: A task needs its title
+# TK-10.2: Enter with the title empty is refused as the item's form refuses it, and the form stays.
+start task --quick-add
+expect said Add a task, form
+wait 1100
+keys enter
+expect said Type the task's title
+expect state "notice":"Add a task"
+expect focus "name":"Type the title","role":"Text","value":""
+wait 1100
+keys escape
+expect closed
+
+# Check: With no lists yet the window says how to make one
+# TK-10.6: a top folder with no list: the notice says so, Escape closes the window, and nothing is written.
+run rmdir /s /q "home\Documents\axKit\Tasks"
+start task --quick-add
+expect said You have no lists yet to add a task to
+wait 1100
+keys escape
+expect closed
+run if exist "home\Documents\axKit\Tasks" (exit 1) else (exit 0)

@@ -1240,7 +1240,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   | Key | What it does | Where it is set |
   | --- | --- | --- |
   | Ctrl+Shift+Space | axStart's search field (AS-4.1) | `AxKit.Core/Hotkey.Default`; Options, Hotkeys, Search programs in axStart |
-  | Ctrl+Shift+Period, the greater-than sign's key | axStart's add a task, not built yet: a recorded voice says "This will soon add a task" (AS-4.4) | `AxStart.Core/StartSettings.DefaultAddTaskHotkey`; Options, Hotkeys, Add a task in axStart |
+  | Ctrl+Shift+Period, the greater-than sign's key | axStart's add a task: axTask's form Add a task alone, a title, a list and the dates, saved into the list chosen, its end going back to the program in front (AS-4.4; axTask's TK-10) | `AxStart.Core/StartSettings.DefaultAddTaskHotkey`; Options, Hotkeys, Add a task in axStart |
   | Ctrl+Shift+Slash, the question mark's key | axStart's run an automation, not built yet: a recorded voice says "This will soon run an automation" (AS-4.4) | `StartSettings.DefaultAutomationHotkey`; Options, Hotkeys, Run an automation in axStart |
   | Ctrl+Shift+Semicolon | axHelp's conversation with Claude (HE-4.1) | `AxHelp.Core/HelpSettings.DefaultHotkey`; Options, Hotkey in axHelp |
   | Ctrl+Shift+Apostrophe, the quote key | a screenshot of the window in front into axHelp's conversation (HE-4.1, HE-4.3) | `HelpSettings.DefaultScreenshotHotkey`; `screenshotHotkey` in `axHelp.json` |

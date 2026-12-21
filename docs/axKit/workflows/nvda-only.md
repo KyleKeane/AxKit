@@ -296,6 +296,35 @@ Starts with: Open axDown with the file notes.md. Open axStart again, hidden.
 
 1. Choose the menu item Quit axStart.
 
+## Add a task from another program with axStart's key, with NVDA
+
+Starts with: Open axDown with the file notes.md. Open axStart again, hidden.
+
+### Add a task from another program and go back to it
+
+1. Press Ctrl+Alt+Shift+F6.
+    NVDA says: Add a task.
+2. Type "Buy stamps".
+3. Press Enter.
+    NVDA says: Added to Home.
+4. Type "!".
+
+### Add a task, fill in its details, and leave them with Escape
+
+1. Press Ctrl+Alt+Shift+F6.
+    NVDA says: Add a task.
+2. Type "Send the report".
+3. Press Tab.
+    NVDA says: Home.
+4. Press Down.
+    NVDA says: Work.
+5. Press Alt+D.
+    NVDA says: Added to Work.
+    NVDA says: Fields of Send the report.
+6. Press Escape.
+    NVDA says: Added to Work.
+7. Type "?".
+
 ## Hear what another program changed in a list as you come back to axTask
 
 Starts with: Open axTask with the folder tasks. Open axCalc.

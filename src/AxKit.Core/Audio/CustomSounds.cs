@@ -46,7 +46,6 @@ public static class CustomSounds
         ("background-start", "work started in the background"),
         ("background-finish", "work in the background ended"),
         ("working-music", "the music while Claude works, played as a loop"),
-        (SpokenSounds.AddTaskSoonName, "axStart's key of adding a task, from anywhere: a voice saying that the key will soon add a task"),
         (SpokenSounds.AutomationSoonName, "axStart's key of running an automation, from anywhere: a voice saying that the key will soon run an automation"),
         ("window-mark", "a window opens: the first part, the same for every window"),
         ("editor-voice", "a window opens: the part after the mark that says a text editor (axDown, axJSON, axPreview)"),

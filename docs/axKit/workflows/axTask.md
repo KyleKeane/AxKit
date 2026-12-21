@@ -1084,3 +1084,27 @@ Starts with: Open axTask with the folder tasks.
 4. Press Ctrl+Enter (Done or not done; Context menu).
     You hear: Made Clients: Responsibilities with dates.
     You hear: Days worked: Monday, Tuesday, Wednesday, Thursday, Friday. Set the hours of work a day in the list's details to see the expected day.
+
+## Add a task from anywhere
+
+### Add a task with the key from any program
+
+1. Open axStart.
+2. Press Escape.
+3. Open axStart again with --task-key.
+4. Go to the window that opened.
+    You hear: Add a task, form.
+5. Type "Buy stamps".
+6. Press Enter.
+    You hear: Added to Home.
+
+### Add a task and fill in its details
+
+1. Open axTask with --quick-add.
+2. Type "Paint the door".
+3. Press Tab.
+4. Press Up.
+5. Press Alt+D.
+    You hear: Added to Home.
+6. Press Escape.
+    You hear: Added to Home.

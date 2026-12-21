@@ -871,6 +871,64 @@ The process is `docs/axKit/outside-reports.md` (OR-n.m); axTask's part of it:
 - **TK-9.3 Never for axKit Tools.** The three items are withheld from them (`CommandPalette.NeverForAxKitTools`) and
   marked act; the passphrase field is hidden, and nothing of it is kept (OR-5.4, OR-5.5).
 
+## 7e. Add a task from anywhere
+
+The maintainer, 2026-12-20, his words: "yes please use . to be the quick add task ... adding a task should be a form
+with the ability to target a list and add dates and other basic things that any task has abailable ... it opens a
+simple window with title and list selector and then if i hit one key it just saves and if i hit another it opens a
+second form with the fields for that list ... it should save the item as soon as the first one is passed either way so
+esc on the second screen just closes the details but the item remains from the first form". Asked whether it is built
+now: "Build it now". Code: `src/AxTask/TaskForm.QuickAdd.cs`, the pure half `AxTask.Core/QuickTask`.
+
+- **TK-10.1 The key.** axStart's Ctrl+Shift+Period, from any program (axStart's AS-4.4; bundle AX-8.11), starts
+  axTask with `--quick-add` in a start of its own, as axStart starts any app: no app refers to another and no process
+  is added. The lists of the top folder are read before the window is made, and the window comes up in the form "Add
+  a task" alone: NVDA hears the window's title ("Quick add"), the form's title and "form", and the Title's box; nothing
+  of a list is shown or read. The window is the one of its own start and ends with it; an axTask window already open
+  is not touched and never gets a second window (bundle AX-7.2). The program in front as the key was pressed is
+  noted as the process starts, and gets the front back at the end (axStart allows the start to take the front).
+- **TK-10.2 The first form.** In this order, Tab between them as in every item form (AF-14.1): Title, empty (nothing
+  is taken from the program the key was pressed in: no selection, no word, no clipboard; the coordinator's decision of
+  2026-12-20, since his design names a title he types); List, one answer among the lists of the top folder (not the
+  projects' nor the Archive), starting on the list the last task added by this key went to (kept by its folder's name
+  in axTask's settings, `quickAddList`; a name that is no plain folder name is dropped as the file is read), and on the
+  first list at the first use or when that list is gone; Start and Due, the two dates every task has
+  (TK-4.0's default fields; Done is not asked, since a task is added to be done), typed as in the item form ("today",
+  "+3", "friday", 2026-12-24) and read the same way. Then the buttons, in this order: "Save and close", "Save and fill
+  details" (Alt+D). Enter in a field is the first button; Escape closes the form, saves nothing and gives the front
+  back. A title left empty is refused as the item form refuses a field that must be filled: "Type the task's title",
+  the focus back in the Title, and the form stays. So is a date for a field the chosen list does not have ("Errands has
+  no Due field: empty Due, or choose another list"), since it would be kept and shown to no one (as TK-8.3 refuses it),
+  a list gone since the form opened, a list of the earlier format (to open in axTask, which converts it, AF-13.6) and a
+  list whose configuration does not read, each with the field to go back to.
+- **TK-10.3 Saved as the first form is passed.** Either button writes the task into the list chosen as Ctrl+N
+  writes one (TK-4.3b): the same item (the list's fields with their starting values, Created where the list has it,
+  then the dates typed, as a title's date words give them, TK-4.3c), the same file at a free name, the same line of
+  the history (TK-4.11), the list's configuration written first when it has none. The step's undo belongs to this
+  window, which ends a moment later: a task added so is taken back in axTask, by archiving it. Save and close
+  says "Added to Home" and gives the front back, as axTemplate's Add and go back does (its TP-4.11). Save and fill
+  details says the same and opens, in the same window in the first form's place, the saved item's own form, exactly the
+  one Enter on it opens in axTask (TK-4.0a), with every field of its list; saving there says its own words ("Saved")
+  and gives the front back; Escape there leaves the task as the first form made it, says "Added to Home" again and
+  gives the front back.
+- **TK-10.4 An axTask window already open** shows the new task as it shows any change made from outside (TK-4.5d):
+  as it comes to the front, its level is read again and "List changed, 1 new" is said when the task is in the list it
+  shows. Nothing of that was changed for this key.
+- **TK-10.5 A locked flow** (the maintainer's rule of 2026-12-04): the first form's controls are the same whatever
+  list is chosen; what differs by list is the second form alone.
+- **TK-10.6 When it cannot add.** With no list in the top folder, a notice in the form's place says so and how to make
+  one in axTask (New list, Ctrl+Shift+N), and Escape closes the window; when the top folder cannot be read, the
+  window's error says so with the reason, as axTask's window says an error. Nothing is written in either. The window
+  writes nothing of its own as it closes: not its place over axTask's saved one, and no line of Recently closed. Its
+  start plays the sound of a window opening, axTask's (bundle AX-7.11a), as its process starts, then the
+  form's own sound as the form shows: the first is what says that the key was taken while the window is made. The
+  window has the door to axKit Tools every window has, closed by default, and answers none of axTask's tools (TK-8).
+  The door is axTask's, one for the app: a user who opened it for reading, so that an AI assistant can read his
+  lists, has opened this form for reading too, the title as he types it; nothing is run or changed in it (a form
+  refuses every run), and while it shows, `axkit_task_*` asked of axTask reaches this newest window and is answered
+  with its refusal, an open axTask window behind it not asked. Whether the form is withheld from reading is the
+  maintainer's to decide.
+
 ## 8. Decisions
 
 - **TK-D1 The All tasks entry is not a file.** It is the one smart list nobody can delete or break; every other one is
@@ -966,6 +1024,14 @@ The process is `docs/axKit/outside-reports.md` (OR-n.m); axTask's part of it:
   reached by Ctrl+3 and Ctrl+Shift+3 at a top level as Ctrl+1 and Ctrl+2 reach theirs (TK-D14), Ctrl+3 staying
   action key 3 in a list. Ctrl+Shift+Up and Ctrl+Shift+Down still go to the heading before or after, of any level. The names of
   the keys are axDown's ("Previous heading level 3"), so that the same key is the same thing in both windows.
+- **TK-D22 Add a task from anywhere is a window of axTask in a start of its own** (2026-12-20, taken by the builder
+  within the maintainer's design of TK-10, "it opens a simple window with title and list selector"): axTemplate's New
+  template from the text is the pattern, so the task is written by the window's own `Commit` (the same file, undo and
+  history, TK-10.3) and no code of axTask moves into axStart. The first form asks Title, List, Start and Due
+  ("the basic things that any task has"): the default fields of TK-4.0 that a list may lack are refused only when
+  typed for a list without them, so the form stays one shape (TK-10.5); a title's date words are not read in this
+  title, since the dates have their own boxes. The list remembered is a folder's name in axTask's settings, the place
+  `KeepRecent` writes the window's other remembered things.
 - **TK-D21 Ctrl+0 for a level above 1, if one ever comes** (the user, 2026-11-11): no heading above level 1 exists.
   If a level above Your lists, Smart lists and the rest is ever added, Ctrl+0 at a top
   level goes between those headings, as Ctrl+1 does between its own. All tasks is Alt+0 (bundle AX-8.18, a place of

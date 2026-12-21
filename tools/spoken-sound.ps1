@@ -18,7 +18,7 @@
     -Path      the WAV file to write; an existing one is replaced
 
 .EXAMPLE
-  .\tools\spoken-sound.ps1 -Sentence 'This will soon add a task' -Path src\AxKit.Core\Audio\Spoken\add-task-soon.wav
+  .\tools\spoken-sound.ps1 -Sentence 'This will soon run an automation' -Path src\AxKit.Core\Audio\Spoken\automation-soon.wav
 #>
 param(
     [Parameter(Mandatory = $true)][string]$Sentence,

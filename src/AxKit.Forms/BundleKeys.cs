@@ -190,7 +190,7 @@ public static class BundleKeys
     public static readonly IReadOnlyList<(string Name, Keys Key)> SystemWide =
     [
         ("axStart's search field", Keys.Control | Keys.Shift | Keys.Space),
-        ("axStart's add a task, said as soon to come", Keys.Control | Keys.Shift | Keys.OemPeriod),
+        ("axStart's add a task, axTask's form Add a task", Keys.Control | Keys.Shift | Keys.OemPeriod),
         ("axStart's run an automation, said as soon to come", Keys.Control | Keys.Shift | Keys.OemQuestion),
         ("axHelp's conversation", Keys.Control | Keys.Shift | Keys.OemSemicolon),
         ("axHelp's screenshot", Keys.Control | Keys.Shift | Keys.OemQuotes),

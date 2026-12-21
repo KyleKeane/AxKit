@@ -138,14 +138,9 @@ Starts with: Open axStart again, hidden.
 
 1. Choose the menu item Quit axStart.
 
-## Hear what axStart's keys of adding a task and running an automation will soon do
+## Hear what axStart's key of running an automation will soon do
 
 Starts with: Open axStart.
-
-### Hear that the key of adding a task will soon add one
-
-1. Open axStart again with --task-key.
-    You hear the sound AddTaskSoon.
 
 ### Hear that the key of running an automation will soon run one
 

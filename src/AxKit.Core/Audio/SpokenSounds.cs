@@ -12,13 +12,7 @@ namespace AxKit.Core.Audio;
 public static class SpokenSounds
 {
     /// <summary>The sound's name: its file in src/AxKit.Core/Audio/Spoken and in the user's sounds folder, without ".wav".</summary>
-    public const string AddTaskSoonName = "add-task-soon";
-
-    /// <summary>The sound's name: its file in src/AxKit.Core/Audio/Spoken and in the user's sounds folder, without ".wav".</summary>
     public const string AutomationSoonName = "automation-soon";
-
-    /// <summary>"This will soon add a task": Ctrl+Shift+Period, the key of adding a task from anywhere.</summary>
-    public static byte[] AddTaskSoon() => Read(AddTaskSoonName);
 
     /// <summary>"This will soon run an automation": Ctrl+Shift+Slash, the key of running an automation from anywhere.</summary>
     public static byte[] AutomationSoon() => Read(AutomationSoonName);

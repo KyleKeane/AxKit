@@ -112,24 +112,36 @@ public sealed class StartForm : HotkeyForm
 
     /// <summary>
     /// AS-4.4: the two keys beside the search field's, in this order (the diagnostics read them by it), each from any
-    /// program: Add a task, Ctrl+Shift+Period, and Run an automation, Ctrl+Shift+Slash. Neither's work is built yet, so
-    /// each raises its kind, whose sound is a recorded voice that says what the key will soon do, and does nothing else:
-    /// no window shows, nothing takes the focus, nothing starts, and a shown axStart keeps its field and its list.
+    /// program: Add a task, Ctrl+Shift+Period, which starts axTask's form Add a task, and Run an automation,
+    /// Ctrl+Shift+Slash, whose work is not built yet: it raises its kind, whose sound is a recorded voice that says what
+    /// the key will soon do, and does nothing else. Neither shows axStart's window, and a shown axStart keeps its field
+    /// and its list.
     /// </summary>
     protected override IReadOnlyList<ExtraHotkey> ExtraHotkeys =>
     [
-        new("&Add a task", _settings.AddTaskKey, SayAddTaskSoon,
+        new("&Add a task", _settings.AddTaskKey, StartAddTask,
             text => ChangeSettings<StartSettings>(settings => settings.AddTaskHotkeyText = text)),
         new("Run an a&utomation", _settings.AutomationKey, SayAutomationSoon,
             text => ChangeSettings<StartSettings>(settings => settings.AutomationHotkeyText = text)),
     ];
 
-    /// <summary>Ctrl+Shift+Period (AS-4.4): the voice that says it will soon add a task, and nothing more.</summary>
-    private static void SayAddTaskSoon()
+    /// <summary>
+    /// Ctrl+Shift+Period (AS-4.4, axTask's SPEC TK-10.1): axTask started in its form Add a task alone, a start of its
+    /// own, as axStart starts any app of axKit (AS-2.3); the right to the front handed to that process alone, which this
+    /// one holds from the key, so that the form comes up in front of the program the key was pressed in.
+    /// </summary>
+    private static void StartAddTask()
     {
-        Log.Info("Add a task's key: not built yet, said by its sound");
-        EventDoor.Raise(EventKind.AddTaskSoon);
+        Log.Info("Add a task's key: axTask's form started");
+        using var started = WindowMenu.StartKept(Dispatch.AxTask, [Dispatch.TaskQuickAdd]);
+        if (started is not null)
+        {
+            AllowSetForegroundWindow(started.Id);
+        }
     }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool AllowSetForegroundWindow(int processId);
 
     /// <summary>Ctrl+Shift+Slash (AS-4.4): the voice that says it will soon run an automation, and nothing more.</summary>
     private static void SayAutomationSoon()
@@ -153,7 +165,7 @@ public sealed class StartForm : HotkeyForm
     {
         if (request == AxStartApp.AddTaskRequest)
         {
-            SayAddTaskSoon();
+            StartAddTask();
         }
         else
         {

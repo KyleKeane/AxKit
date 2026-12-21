@@ -16,7 +16,7 @@ public sealed class StartSettings : HotkeySettings
     /// <summary>Ctrl+Shift+Space (AS-4.1).</summary>
     protected override Hotkey DefaultHotkey => Hotkey.Default;
 
-    /// <summary>Ctrl+Shift+Period (AS-4.4, the maintainer's word of 2026-12-20, "please use . to be the quick add task"): add a task from anywhere, not built yet; the key says so.</summary>
+    /// <summary>Ctrl+Shift+Period (AS-4.4, the maintainer's word of 2026-12-20, "please use . to be the quick add task"): add a task from anywhere, axTask's form Add a task (its SPEC TK-10).</summary>
     public static Hotkey DefaultAddTaskHotkey => new(Hotkey.Control | Hotkey.Shift, 0xBE);
 
     /// <summary>Ctrl+Shift+Slash (AS-4.4, the same word: "a placeholder string spoken on / that says this will soon run an automation"): run an automation from anywhere, not built yet; the key says so.</summary>

@@ -416,3 +416,25 @@ The runner's script is `tests/scripts/axTask/32-kinds-of-list.txt`.
    `Clients`, Tab: "Choose the template, list, Responsibilities with dates"; Up: "Simple list"; Down again. Escape:
    nothing made. Again, then Ctrl+Enter: "Made Clients: Responsibilities with dates" and the settings' sentence after
    it.
+
+## 16. Add a task from anywhere (TK-10)
+
+The runner's script is `tests/scripts/axTask/33-add-a-task-from-anywhere.txt`; the NVDA pass's is
+`tests/nvda-scripts/axTask-add-a-task-from-anywhere.txt`. axStart runs; an axTask window may be open on Home, behind.
+
+1. In Notepad, type a few words. Ctrl+Shift+Period: at once the sound of a window opening, axTask's, then the form's sound, "Quick add", "Type the title, edit", then "Add a
+   task, form". Nothing of a list is read. The time from the key to the first word: note it.
+2. Type `Buy stamps`, Tab: "Choose List, list, Home" (or the list the last task went to). Down: the next list. Shift+Tab,
+   Enter: "Added to Work", and Notepad is in front again with its caret where it was.
+3. Ctrl+Shift+Period again: Tab says the list chosen in step 2. Escape: nothing added, Notepad in front.
+4. Ctrl+Shift+Period, Enter at once: the refusal sound and "Type the task's title"; the focus in the Title, the form
+   still open. Escape.
+5. Ctrl+Shift+Period, type `Paint the door`, Tab to the List, choose Home, Alt+D: "Added to Home", then "Fields of
+   Paint the door, form" with every field of Home. Escape: "Added to Home" again, Notepad in front; the task is in
+   Home.
+6. Again with Alt+D, then in the second form Tab to Notes, type a word, Ctrl+Enter: "Saved", Notepad in front, and
+   the task holds the word.
+7. Bring the axTask window on Home to the front: "List changed, 2 new" (TK-4.5d), the new tasks in the list.
+8. Tab in the first form to Due: "Type Due: a date such as ..."; type `friday`, Enter: the task's Due is
+   that Friday. With a list that has no Due, the refusal "... has no Due field: empty Due, or choose another list",
+   the focus in the Due box.

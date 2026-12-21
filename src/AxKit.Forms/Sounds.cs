@@ -351,11 +351,10 @@ internal static class Sounds
     private static readonly Sound BackgroundStartTone = new(Own("background-start", AmbientSounds.BackgroundStart()));
     private static readonly Sound BackgroundFinishTone = new(Own("background-finish", AmbientSounds.BackgroundFinish()));
 
-    // The recorded voices of the two keys whose work is not built yet (axStart AS-4.4), asked for by the maintainer on
+    // The recorded voice of the key whose work is not built yet (axStart AS-4.4), asked for by the maintainer on
     // 2026-12-20 ("can you just play a synthesized speech wav file on those keypresses?"): Windows' own voice saying
-    // "This will soon add a task" and "This will soon run an automation", made once by tools\spoken-sound.ps1 and
-    // carried in the program (AxKit.Core's Audio/SpokenSounds); a user's own file of the name replaces each, as any.
-    private static readonly Sound AddTaskSoonVoice = new(Own(SpokenSounds.AddTaskSoonName, SpokenSounds.AddTaskSoon()));
+    // "This will soon run an automation", made once by tools\spoken-sound.ps1 and carried in the program (AxKit.Core's
+    // Audio/SpokenSounds); a user's own file of the name replaces it, as any.
     private static readonly Sound AutomationSoonVoice = new(Own(SpokenSounds.AutomationSoonName, SpokenSounds.AutomationSoon()));
 
     // The chords, by chord and number of things: made at their first use, off the UI thread (some tens of
@@ -364,7 +363,7 @@ internal static class Sounds
     private static readonly bool[,] BackgroundChordsBeingMade = new bool[AmbientSounds.ChordNames.Count, AmbientSounds.MostThings];
 
     // The chimes' device is made with the sound of a window opening (Opening), which a start plays before these exist.
-    private static readonly Device Chimes = Opening.Chimes.Also([LineTick, ToolPop, ReadyChime, SentChime, ChargedChime, ChargeLostChime, ChargedSentChime, RespondingChime, DoneChime, QuestionChime, NoticeChime, OfferChime, EdgeTick, RecallTick, HeadingTick, FavoriteBell, FavoriteAddedBells, FavoriteRemovedBells, SelectedClicks, DeselectedClicks, OnSelectedClick, AlertChime, BackgroundStartTone, BackgroundFinishTone, NavKeyClick, NothingTone, UnassignedKnock, FormOpenTone, ListOpenTone, FieldOpenTone, TextOpenTone, AddTaskSoonVoice, AutomationSoonVoice]);
+    private static readonly Device Chimes = Opening.Chimes.Also([LineTick, ToolPop, ReadyChime, SentChime, ChargedChime, ChargeLostChime, ChargedSentChime, RespondingChime, DoneChime, QuestionChime, NoticeChime, OfferChime, EdgeTick, RecallTick, HeadingTick, FavoriteBell, FavoriteAddedBells, FavoriteRemovedBells, SelectedClicks, DeselectedClicks, OnSelectedClick, AlertChime, BackgroundStartTone, BackgroundFinishTone, NavKeyClick, NothingTone, UnassignedKnock, FormOpenTone, ListOpenTone, FieldOpenTone, TextOpenTone, AutomationSoonVoice]);
     private static readonly Device Music = new("working music", WorkingMusic);
 
     // The recurring chords of background work, 4.6 s each, on a third device of their own: on the chimes' device
@@ -640,9 +639,6 @@ internal static class Sounds
 
     /// <summary>The same three notes down: work in the background ended.</summary>
     public static void BackgroundFinish() => Play("BackgroundFinish", () => Chimes.Play(BackgroundFinishTone, replace: false));
-
-    /// <summary>A voice saying "This will soon add a task": Ctrl+Shift+Period, whose work is not built yet (axStart AS-4.4).</summary>
-    public static void AddTaskSoon() => Play("AddTaskSoon", () => Chimes.Play(AddTaskSoonVoice, replace: true));
 
     /// <summary>A voice saying "This will soon run an automation": Ctrl+Shift+Slash, whose work is not built yet (axStart AS-4.4).</summary>
     public static void AutomationSoon() => Play("AutomationSoon", () => Chimes.Play(AutomationSoonVoice, replace: true));

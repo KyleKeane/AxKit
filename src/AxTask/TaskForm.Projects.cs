@@ -244,6 +244,12 @@ public sealed partial class TaskForm
     protected override void OnNoticeClosed()
     {
         base.OnNoticeClosed();
+        // TK-10.3: the end of Add a task's forms ends the window.
+        if (QuickAddEnded())
+        {
+            return;
+        }
+
         if (_refillHeld && !Navigator.Renaming && !DetailPane.Renaming)
         {
             _refillHeld = false;

@@ -65,6 +65,26 @@ Two panes side by side, and a status bar.
 - A row reads its title and, for a task, "done", "due 30 October" or "overdue since 22 October".
 - Ctrl+H hides the done tasks of a list, and shows them again.
 
+## Add a task from anywhere: Ctrl+Shift+Period
+
+From any program, **Ctrl+Shift+Period** opens a small form, Add a task, without opening your lists. axStart holds the
+key, so it works while axStart runs; Options, Hotkeys in axStart changes it.
+
+- **Title**: type the task. Nothing is taken from the program you were in.
+- **List**: Up and Down choose the list it goes to, among the lists of your top folder. It starts on the list your last
+  task from this key went to.
+- **Start** and **Due**, the two dates: typed as in the item's form ("today", "tomorrow", "+3", "friday", 2026-12-24), or
+  left empty. A date for a field the chosen list does not have is refused, with the words to choose another list.
+- **Save and close**, Enter in any field: the task is added, you hear "Added to Home", and you are back where you were.
+- **Save and fill details**, Alt+D: the task is added the same way, then its own form opens in the same window, with
+  every field of its list, the form Enter on it opens in axTask. Enter there saves those fields; Escape leaves the task
+  as it was added, says "Added to Home" again, and takes you back.
+- **Escape** in the first form adds nothing and takes you back.
+
+The task is written as Ctrl+N writes one in axTask, into the list's folder. The form is a window of its own, so Ctrl+Z
+in an axTask window does not take it back: Delete on it there does. An axTask window already open says "List changed, 1 new" when you come back to it on
+that list. With no list yet, the form says so: make one in axTask with Ctrl+Shift+N first.
+
 ## Target dates: the items whose date has come
 
 An item's **Due** is the date it is meant to be done by; a list made in axTask has the field. An item is due when it

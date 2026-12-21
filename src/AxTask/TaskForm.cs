@@ -40,10 +40,12 @@ public sealed partial class TaskForm : ItemForm
     /// <summary>The folder of the list the navigator shows (TK-4.5c), whose row is kept as it is left; null at any other level.</summary>
     private string? _listShown;
 
-    public TaskForm(string? path, TaskSettings settings, string? settingsError)
+    /// <param name="quick">Add a task from anywhere (SPEC.md TK-10), the lists read already: the window comes up in that form alone and ends with it; null for axTask's own start.</param>
+    public TaskForm(string? path, TaskSettings settings, string? settingsError, QuickTaskRead? quick = null)
         : base(AxTaskApp.Name, settings, TaskSettings.DefaultPath, settingsError)
     {
         _settings = settings;
+        _quick = quick;
 
         // ---- menus and keys: one command list (docs/axKit/app-kit.md AK-2), each key from the tables (TK-7) ----
         // The shared keys (ItemKeys) are ItemForm's commands, registered after these by PlaceControls; the items here
@@ -203,7 +205,16 @@ public sealed partial class TaskForm : ItemForm
         // TK-4.6: Enter on a file that does not read as an item opens it in axJSON; on the gathering lists' row of them it reads the row.
         AddKey(KeyKind.Acts, new Command("Open the file in axJSON", ItemKeys.Open, OpenUnreadable) { When = OnUnreadable, Mark = CommandMark.Open });
         PlaceControls(_menu);
-        Start(path);
+        if (quick is null)
+        {
+            Start(path);
+        }
+        else
+        {
+            // TK-10.1: nothing of a level is read; the form opens as the window loads (OnLoad).
+            _folder = TopFolder;
+            Fill(select: null);
+        }
     }
 
     // ---- what the window base asks for ----
@@ -214,8 +225,11 @@ public sealed partial class TaskForm : ItemForm
     protected override IEnumerable<string> DiagnosticsLines =>
         [$"Level: {(_search is not null ? "search" : _smart is not null ? "smart list" : AtTop ? "top" : "list")}{(_project is null ? string.Empty : ", in a project")}, {Rows.Count} rows, {_settings.ProjectFolders.Count} project folders"];
 
-    /// <summary>The folder of lists, for Recently closed (AX-9.4): the user's own, never a project's.</summary>
-    protected override string? PathInHand => _settings.TopFolder;
+    /// <summary>The folder of lists, for Recently closed (AX-9.4): the user's own, never a project's; nothing for the window of Add a task from anywhere, which holds nothing to open again (TK-10.6).</summary>
+    protected override string? PathInHand => _quick is null ? _settings.TopFolder : null;
+
+    /// <summary>The window of Add a task from anywhere never writes its place over axTask's own (TK-10.6; the reader's finding of 2026-12-20).</summary>
+    protected override bool SavesWindowPlace => _quick is null && base.SavesWindowPlace;
 
 
     /// <summary>A link reads the item it points to, or "missing: name" (IA-D3).</summary>
@@ -452,6 +466,12 @@ public sealed partial class TaskForm : ItemForm
 
     protected override (IReadOnlyList<ItemRow> Rows, string Name, Opened? Title, string Place) ReadLevel()
     {
+        if (_quick is not null)
+        {
+            // TK-10.1: the window of Add a task is its form alone; no level is read under it.
+            return ([], QuickTask.FormTitle, new Opened(QuickTask.WindowTitle), string.Empty);
+        }
+
         var today = Today;
         var rows = new List<ItemRow>();
         string name;

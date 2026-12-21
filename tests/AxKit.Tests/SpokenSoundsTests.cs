@@ -10,7 +10,6 @@ namespace AxKit.Tests;
 public sealed class SpokenSoundsTests
 {
     [Theory]
-    [InlineData(SpokenSounds.AddTaskSoonName)]
     [InlineData(SpokenSounds.AutomationSoonName)]
     public void Each_recording_reads_in_the_devices_shape(string name)
     {
@@ -29,11 +28,9 @@ public sealed class SpokenSoundsTests
     }
 
     [Fact]
-    public void The_two_recordings_are_the_ones_the_methods_give()
+    public void The_recording_is_the_one_the_method_gives()
     {
-        Assert.Equal(SpokenSounds.Read(SpokenSounds.AddTaskSoonName), SpokenSounds.AddTaskSoon());
         Assert.Equal(SpokenSounds.Read(SpokenSounds.AutomationSoonName), SpokenSounds.AutomationSoon());
-        Assert.NotEqual(SpokenSounds.AddTaskSoon(), SpokenSounds.AutomationSoon());
     }
 
     [Fact]
@@ -42,10 +39,17 @@ public sealed class SpokenSoundsTests
         Assert.Throws<InvalidOperationException>(() => SpokenSounds.Read("no-such-recording"));
     }
 
+    /// <summary>The voice of adding a task went when Ctrl+Shift+Period got its work (axTask's SPEC TK-10): neither the recording nor its custom sound's name is left.</summary>
+    [Fact]
+    public void The_voice_of_adding_a_task_is_gone()
+    {
+        Assert.Throws<InvalidOperationException>(() => SpokenSounds.Read("add-task-soon"));
+        Assert.DoesNotContain(CustomSounds.Names, entry => entry.Name == "add-task-soon");
+    }
+
     [Fact]
     public void Each_name_is_a_custom_sounds_name()
     {
-        Assert.Contains(CustomSounds.Names, entry => entry.Name == SpokenSounds.AddTaskSoonName);
         Assert.Contains(CustomSounds.Names, entry => entry.Name == SpokenSounds.AutomationSoonName);
     }
 }

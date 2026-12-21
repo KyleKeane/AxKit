@@ -19,8 +19,9 @@ public static class HelpText
           The hotkey, Ctrl+Shift+Space unless you chose another in Options, Hotkeys, shows the search field from any program.
           The same hotkey while axStart shows hides it again.
 
-        ## Two keys of things to come, from any program
-          {StartSettings.DefaultAddTaskHotkey}, Add a task, and {StartSettings.DefaultAutomationHotkey}, Run an automation, are not built yet: each plays a voice that says what it will soon do, and nothing else happens.
+        ## Two more keys, from any program
+          {StartSettings.DefaultAddTaskHotkey}, Add a task, brings up axTask's small form Add a task: a title, its list and its dates, then Enter adds it and takes you back where you were.
+          {StartSettings.DefaultAutomationHotkey}, Run an automation, is not built yet: it plays a voice that says what it will soon do, and nothing else happens.
           Options, Hotkeys changes either key or turns it off.
 
         ## In the search field

@@ -241,7 +241,7 @@ public sealed partial class TaskForm
         // TK-4.3c: a date and a !priority at the end of the title fill Due and Priority and leave the title.
         var words = TitleWords.Read(title, list.Config.ItemFields, DateOnly.FromDateTime(DateTime.Now));
         title = words.Title;
-        var item = TaskRules.WithCreated(FlatItem.New(title, list.Config), list.Config, DateTime.Now);
+        var item = TaskRules.NewItem(title, list.Config, DateTime.Now);
         item = ItemChange.SetFile(item, list.Config, ItemChange.Titled(words.Values)).File ?? item;
 
         var path = ItemFiles.FreePath(folder, ItemFiles.FileStem(title), ".json");
@@ -905,6 +905,12 @@ public sealed partial class TaskForm
     {
         base.OnActivated(e);
         if (Busy)
+        {
+            return;
+        }
+
+        // TK-10.1: the window of Add a task shows no level to look at again.
+        if (_quick is not null)
         {
             return;
         }

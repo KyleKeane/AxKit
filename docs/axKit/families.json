@@ -388,15 +388,6 @@
           "apps": "Every window."
         },
         {
-          "id": "add-task-soon",
-          "when": "Ctrl+Shift+Period was pressed in any program: the key of adding a task from anywhere, whose work is not built yet.",
-          "starts": ["hotkey"],
-          "sounds": ["AddTaskSoon"],
-          "words": "None: the recorded voice is the whole of it, since NVDA does not speak a program that is not in front.",
-          "apps": "axStart, which holds the key.",
-          "note": "The sound is the recording the maintainer asked for on 2026-12-20, a voice of Windows saying 'This will soon add a task'; nothing shows, nothing takes the focus, nothing starts. It goes when quick add of a task is built."
-        },
-        {
           "id": "automation-soon",
           "when": "Ctrl+Shift+Slash was pressed in any program: the key of running an automation from anywhere, whose work is not built yet.",
           "starts": ["hotkey"],
@@ -978,10 +969,7 @@
       "title": "Spoken: a recorded voice",
       "learn": "A voice of Windows' own speech, recorded once into a small sound file that axKit carries, for a key whose work is not built yet: it says what the key will do, from any program, since NVDA does not speak a program that is not in front.",
       "members": [
-        { "id": "AddTaskSoon", "heard": "A voice of Windows saying 'This will soon add a task', recorded by tools\\spoken-sound.ps1.", "chosen": "Asked by the maintainer on 2026-12-20: 'can you just play a synthesized speech wav file on those keypresses? i just want something to help us remember what will be there and break my axhelp muscle memory'.", "switch": "None: it always plays.",
-          "plain": "A voice saying: This will soon add a task.",
-          "switches": [] },
-        { "id": "AutomationSoon", "heard": "A voice of Windows saying 'This will soon run an automation', recorded by tools\\spoken-sound.ps1.", "chosen": "Asked by the maintainer on 2026-12-20, with its pair.", "switch": "None: it always plays.",
+        { "id": "AutomationSoon", "heard": "A voice of Windows saying 'This will soon run an automation', recorded by tools\\spoken-sound.ps1.", "chosen": "Asked by the maintainer on 2026-12-20: 'can you just play a synthesized speech wav file on those keypresses? i just want something to help us remember what will be there and break my axhelp muscle memory'. Its pair, the voice of adding a task, went when that key started axTask's form Add a task.", "switch": "None: it always plays.",
           "plain": "A voice saying: This will soon run an automation.",
           "switches": [] }
       ]

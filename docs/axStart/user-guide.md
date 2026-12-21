@@ -28,19 +28,19 @@ How matching works: every word you type must be in the name, in any order, with 
 - **Escape** hides axStart at once and puts you back where you were, whatever you had typed; the field is empty the next time. **Alt+F4** hides it too, and so does switching to another program.
 - Pressing the hotkey while axStart shows hides it again.
 
-## Two keys of things to come
+## Add a task, and a key of a thing to come
 
-axStart holds two more keys, from any program, for work that is not built yet. Each plays a voice that says what it will soon do, and nothing else happens: no window, and the program you are in keeps the focus.
+axStart holds two more keys, from any program.
 
-- **Ctrl+Shift+Period**: "This will soon add a task".
-- **Ctrl+Shift+Slash**: "This will soon run an automation".
+- **Ctrl+Shift+Period**: Add a task. axTask's small form comes up, without your lists: type the title, choose the list and the dates, and Enter adds the task and takes you back where you were. axTask's guide, "Add a task from anywhere", says the rest.
+- **Ctrl+Shift+Slash**: for running an automation, not built yet. It plays a voice, "This will soon run an automation", and nothing else happens: no window, and the program you are in keeps the focus. To hear another sound, put a WAV file named `automation-soon.wav` into the sounds folder (Options, Open the sounds folder).
 
-These two keys were axHelp's until axHelp moved to Ctrl+Shift+Semicolon and Ctrl+Shift+Apostrophe. To hear another sound, put a WAV file named `add-task-soon.wav` or `automation-soon.wav` into the sounds folder (Options, Open the sounds folder).
+These two keys were axHelp's until axHelp moved to Ctrl+Shift+Semicolon and Ctrl+Shift+Apostrophe.
 
 ## Options
 
 - **Options, Hotkeys, Search programs**: press the key you want to bring axStart up, with Ctrl, Alt or the Windows key in it, then Enter. "Hotkey Ctrl+Alt+K" when it is set; "Ctrl+Alt+K is taken by another program" when another program holds it, and the old key stays. If the hotkey is taken when axStart starts, axStart shows itself once with a notice saying so, so that you can choose another.
-- **Options, Hotkeys, Add a task** and **Run an automation**: the same for the two keys of things to come; Turn it off in the notice gives a key to nothing.
+- **Options, Hotkeys, Add a task** and **Run an automation**: the same for those two keys; Turn it off in the notice gives a key to nothing.
 - **Options, General, Start with Windows** (on): axStart starts in the background when you sign in.
 - **Options, General, Say the first match while typing** (on): turn it off and axStart says nothing while you type; F8 says the match on demand.
 - **Options, Text**: the font and its size, as in every axKit window.

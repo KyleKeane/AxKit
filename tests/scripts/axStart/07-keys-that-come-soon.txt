@@ -1,31 +1,24 @@
-# Workflow: Hear what axStart's keys of adding a task and running an automation will soon do
+# Workflow: Hear what axStart's key of running an automation will soon do
 # axStart's two keys beside its own (AS-4.4; the maintainer's keys of 2026-12-20; docs/axStart/nvda-test-plan.md
-# section 6): Ctrl+Shift+Period and Ctrl+Shift+Slash, from any program, each play a recorded voice that says what the
-# key will soon do, and do nothing else: no window shows, nothing takes the focus, a shown axStart keeps its field. A
+# section 6): Ctrl+Shift+Slash, from any program, plays a recorded voice that says what the key will soon do, and does
+# nothing else: no window shows, nothing takes the focus, a shown axStart keeps its field. Ctrl+Shift+Period starts
+# axTask's form Add a task, which tests\scripts\axTask\33-add-a-task-from-anywhere.txt drives through the same door. A
 # system-wide key cannot be pressed on the hidden desktop, and in a test run neither default is registered
-# (HotkeyForm.RegisterKey): a second start's --task-key and --automation-key, a test run's door alone, do what the
-# key does. The voice itself is the NVDA plan's, by ear. The search field's hotkey is one nobody uses.
+# (HotkeyForm.RegisterKey): a second start's --automation-key, a test run's door alone, does what the key does. The
+# voice itself is the NVDA plan's, by ear. The search field's hotkey is one nobody uses.
 file home\AxKit\axStart.json {"hotkey": "Ctrl+Alt+Shift+F5", "sayFirstMatch": false}
 
 start start
 expect focus Search programs
 type notepad
 
-# Goal: Hear that the key of adding a task will soon add one
-launch start --task-key
-expect said ♪ AddTaskSoon
-expect focus "name":"Search programs","role":"Text","value":"notepad"
-
 # Goal: Hear that the key of running an automation will soon run one
 launch start --automation-key
 expect said ♪ AutomationSoon
 expect focus "name":"Search programs","role":"Text","value":"notepad"
 
-# Check: A hidden axStart stays hidden at either key
+# Check: A hidden axStart stays hidden at the key
 keys escape
-expect state "visible":false
-launch start --task-key
-expect said ♪ AddTaskSoon
 expect state "visible":false
 launch start --automation-key
 expect said ♪ AutomationSoon

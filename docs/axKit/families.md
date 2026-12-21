@@ -2,7 +2,7 @@
 
 Written by `tools/families.ps1` from `docs/axKit/families.json`; never by hand. One data structure for the four families of axKit and the links between them, asked by the maintainer on 2026-11-16 so that he and the assistant name the same things by the same short names. It describes what the code does today, read from the code that day; it changes no behaviour. Since 2026-11-17 the kinds of event and the sounds are in code too (AxKit.Core/Events: EventKind, EventSound and the table EventPresenter), held to this file both ways by EventKindTests, and every sound is played by raising its kind at the door (AxKit.Forms/EventDoor; docs/axKit/events.md, section 10). Each of the four lists has the same shape, a family with its members. The keys stay in docs/axKit/key-families.json and the commands in docs/axKit/window-commands.json; this file names them and does not copy them. Where the same kind of event sounds one way in one place and another way elsewhere, the event's note says so: those are the open choices, and a sound is added or changed only when the maintainer has chosen it by ear.
 
-Status: proposed. In numbers: 66 kinds of event, 41 with a sound, 25 without; 41 sounds; 11 families of functions; 13 kinds of start.
+Status: proposed. In numbers: 65 kinds of event, 40 with a sound, 25 without; 40 sounds; 11 families of functions; 13 kinds of start.
 
 ## How to read it
 
@@ -289,12 +289,6 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Heard: no sound.
   - Said: 'Cancelled', 'Delete not run', 'Not started'.
   - In: Every window.
-- `add-task-soon`: Ctrl+Shift+Period was pressed in any program: the key of adding a task from anywhere, whose work is not built yet.
-  - Started by: `hotkey`.
-  - Heard: sound `AddTaskSoon`.
-  - Said: None: the recorded voice is the whole of it, since NVDA does not speak a program that is not in front.
-  - In: axStart, which holds the key.
-  - Note: The sound is the recording the maintainer asked for on 2026-12-20, a voice of Windows saying 'This will soon add a task'; nothing shows, nothing takes the focus, nothing starts. It goes when quick add of a task is built.
 - `automation-soon`: Ctrl+Shift+Slash was pressed in any program: the key of running an automation from anywhere, whose work is not built yet.
   - Started by: `hotkey`.
   - Heard: sound `AutomationSoon`.
@@ -736,13 +730,8 @@ The same quick rising mark for every window, then, after a breath, the app's own
 
 A voice of Windows' own speech, recorded once into a small sound file that axKit carries, for a key whose work is not built yet: it says what the key will do, from any program, since NVDA does not speak a program that is not in front.
 
-- `AddTaskSoon`: A voice of Windows saying 'This will soon add a task', recorded by tools\spoken-sound.ps1.
-  - Chosen: Asked by the maintainer on 2026-12-20: 'can you just play a synthesized speech wav file on those keypresses? i just want something to help us remember what will be there and break my axhelp muscle memory'.
-  - Switch: None: it always plays.
-  - The sound of: `add-task-soon`.
-  - Played from 1 file: AxStart/StartForm.cs.
 - `AutomationSoon`: A voice of Windows saying 'This will soon run an automation', recorded by tools\spoken-sound.ps1.
-  - Chosen: Asked by the maintainer on 2026-12-20, with its pair.
+  - Chosen: Asked by the maintainer on 2026-12-20: 'can you just play a synthesized speech wav file on those keypresses? i just want something to help us remember what will be there and break my axhelp muscle memory'. Its pair, the voice of adding a task, went when that key started axTask's form Add a task.
   - Switch: None: it always plays.
   - The sound of: `automation-soon`.
   - Played from 1 file: AxStart/StartForm.cs.

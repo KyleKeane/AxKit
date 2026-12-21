@@ -43,8 +43,9 @@ taskbar. It works entirely offline (bundle G6).
    Enter: "Hotkey Ctrl+Alt+K". From then on that key brings axStart up and Ctrl+Shift+Space is free again.
 6. A program installed a minute ago: Ctrl+Shift+Space, its name: it is there, since the list is read again on each
    showing, in the background (AS-2.1).
-7. In Word, Ctrl+Shift+Period: a voice says "This will soon add a task", and Word keeps the focus; nothing shows.
-   Ctrl+Shift+Slash: "This will soon run an automation" (AS-4.4).
+7. In Word, Ctrl+Shift+Period: axTask's form Add a task comes up alone; a title, Enter: "Added to Home", and Word
+   has the front again (AS-4.4; axTask's TK-10). Ctrl+Shift+Slash: a voice says "This will soon run an automation",
+   and Word keeps the focus; nothing shows.
 
 ## 4. Functional requirements
 
@@ -182,27 +183,33 @@ taskbar. It works entirely offline (bundle G6).
 - AS-4.3 A hotkey that cannot be registered at start (another program took it) shows the window once with the
   notice "The hotkey Ctrl+Shift+Space is taken by another program. Options, Hotkeys, to choose another.", so that the
   user is never left with a launcher that cannot be reached.
-- AS-4.4 **Two keys of things to come** (the maintainer's word of 2026-12-20: "you can place a placeholder string
-  spoken on / that says this will soon run an automation and yes please use . to be the quick add task and i guess
-  that needs to be built so place a placeholder spoken message on that one too"; and, of a window with a sentence,
-  "no can you just play a stnrhesized speech wab file on thoe keypresses? i just want something to help us remember
-  what will be there and break my achelp muscle memory"). Beside its own, axStart, the launcher that always runs,
-  holds two system-wide keys (`HotkeyForm.ExtraHotkeys`), each registered as the first one is, no keyboard hook:
-  - **Add a task**, **Ctrl+Shift+Period**: adding a task from any program, not built yet.
-  - **Run an automation**, **Ctrl+Shift+Slash**: running an automation from any program, not built yet.
-  Until then a press raises its kind of event, `AddTaskSoon` or `AutomationSoon` (bundle `docs/axKit/events.md`), and
-  does nothing else: no window shows, nothing takes the focus, nothing starts, and a shown axStart keeps its field and
-  its list as they were. The kind's sound is a recording of Windows' own voice saying "This will soon add a task" or
-  "This will soon run an automation" (`AxKit.Core/Audio/SpokenSounds`, made once by `tools/spoken-sound.ps1`), since
-  NVDA does not speak a program that is not in front; a sound given to these kinds at the maintainer's ask, in the
-  words above. A WAV file named `add-task-soon.wav` or `automation-soon.wav` in the sounds folder replaces it, as any
-  sound's file does (AX-7.12). Each key is the user's to change or turn off under Options → Hotkeys, by its name
+- AS-4.4 **Add a task, and a key of a thing to come** (the maintainer's word of 2026-12-20: "you can place a
+  placeholder string spoken on / that says this will soon run an automation and yes please use . to be the quick add
+  task and i guess that needs to be built so place a placeholder spoken message on that one too"; and, of a window
+  with a sentence, "no can you just play a stnrhesized speech wab file on thoe keypresses? i just want something to
+  help us remember what will be there and break my achelp muscle memory"). Beside its own, axStart, the launcher that
+  always runs, holds two system-wide keys (`HotkeyForm.ExtraHotkeys`), each registered as the first one is, no
+  keyboard hook:
+  - **Add a task**, **Ctrl+Shift+Period**: axTask started with `--quick-add`, in a start of its own as axStart starts
+    any app, which comes up in its form Add a task alone (axTask's SPEC TK-10; built the same day, the maintainer's
+    "Build it now"); axStart allows the start to take the front, and shows nothing of its own.
+  - **Run an automation**, **Ctrl+Shift+Slash**: running an automation from any program, not built yet. Until then a
+    press raises its kind of event, `AutomationSoon` (bundle `docs/axKit/events.md`), and does nothing else: no window
+    shows, nothing takes the focus, nothing starts, and a shown axStart keeps its field and its list as they were. The
+    kind's sound is a recording of Windows' own voice saying "This will soon run an automation"
+    (`AxKit.Core/Audio/SpokenSounds`, made once by `tools/spoken-sound.ps1`), since NVDA does not speak a program that
+    is not in front; a sound given to the kind at the maintainer's ask, in the words above. A WAV file named
+    `automation-soon.wav` in the sounds folder replaces it, as any sound's file does (AX-7.12). Add a task had the
+    same kind of placeholder, a kind of event of its own and the voice "This will soon add a task", until its form was
+    built.
+  Each key is the user's to change or turn off under Options → Hotkeys, by its name
   (Turn it off in its notice, kept as an empty text, which stays off); a key Windows refuses is named in the notice
   of AS-4.3 by its own name. Period and Slash were axHelp's until the same day (docs/axHelp/SPEC.md HE-4.2), which
   takes a file that still holds them over to its new keys before it registers anything, so the two apps never ask
   for one key. In a test run neither default is registered (`HotkeyForm.RegisterKey`, `BundleKeys.SystemWide`), and
   a second start's `--task-key` or `--automation-key`, taken only in a test run (`AxStartApp.Requests`), does
-  what the key does, the window scripts' door (`tests/scripts/axStart/07-keys-that-come-soon.txt`); any other start
+  what the key does, the window scripts' door (`tests/scripts/axStart/07-keys-that-come-soon.txt`, and for Add a task
+  `tests/scripts/axTask/33-add-a-task-from-anywhere.txt`); any other start
   refuses them as unknown arguments.
 
 ### AS-5 Settings, menus, keys, texts

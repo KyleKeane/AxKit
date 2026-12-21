@@ -38,6 +38,13 @@ public static class TaskRules
         return value is null ? item : ItemChange.SetFile(item, config, ItemChange.Titled([new(field.Title, JsonValue.Create(value))])).File ?? item;
     }
 
+    /// <summary>
+    /// A new item of a list as axTask makes every one (TK-4.3b, TK-10.3): the Title alone with the list's fields at their
+    /// first values, and its Created filled (<see cref="WithCreated"/>). Ctrl+N's item and Add a task's start here, each
+    /// then setting what was typed through <see cref="ItemChange.SetFile"/>.
+    /// </summary>
+    public static FlatItem NewItem(string title, ListConfig config, DateTime now) => WithCreated(FlatItem.New(title, config), config, now);
+
     /// <summary>The task with its Done check set (TK-4.2), through the one way an item is changed (<see cref="ItemChange"/>); a plain item, without a Done check, as it is.</summary>
     public static ItemDocument WithDone(ItemDocument item, bool done) =>
         DoneIndex(item) is var index and >= 0

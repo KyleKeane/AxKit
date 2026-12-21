@@ -847,8 +847,7 @@ Steps and keys: `docs/axKit/workflows/axStart.md` (in Claude's working folder: `
     - Bring up axStart for the first time after it started with Windows
     - Hide axStart and bring it up again
     - Quit axStart
-6. **Hear what axStart's keys of adding a task and running an automation will soon do**
-    - Hear that the key of adding a task will soon add one
+6. **Hear what axStart's key of running an automation will soon do**
     - Hear that the key of running an automation will soon run one
     - Quit axStart
 
@@ -999,6 +998,9 @@ Steps and keys: `docs/axKit/workflows/axTask.md` (in Claude's working folder: `w
     - Give the item its estimate
     - Hear the day an item is expected with F8
     - Make a list of a kind that ships with axKit
+31. **Add a task from anywhere**
+    - Add a task with the key from any program
+    - Add a task and fill in its details
 
 ## axTemplate
 
@@ -1191,15 +1193,18 @@ Steps and keys: `docs/axKit/workflows/nvda-only.md` (in Claude's working folder:
     - Hear axStart come up the first time after it started with Windows
     - Hide axStart and hear it come up again
     - Quit axStart
-19. **Hear what another program changed in a list as you come back to axTask**
+19. **Add a task from another program with axStart's key, with NVDA**
+    - Add a task from another program and go back to it
+    - Add a task, fill in its details, and leave them with Escape
+20. **Hear what another program changed in a list as you come back to axTask**
     - Hear the items another program added
-20. **Put a template into a field of a form**
+21. **Put a template into a field of a form**
     - Choose a template from a form field's menu
-21. **Put a template into another window from axTemplate's launcher, with NVDA**
+22. **Put a template into another window from axTemplate's launcher, with NVDA**
     - Put a template in where the caret was
     - Put a template in around what is selected
     - Search for templates with the selected text
     - Replace a word at once
     - Make a new template of the selected text
-22. **Hear the caution of a command another program put into the command field**
+23. **Hear the caution of a command another program put into the command field**
     - Hear that another program put the command there, before the command, and again on coming back to the field

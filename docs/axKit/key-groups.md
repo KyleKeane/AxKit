@@ -53,7 +53,7 @@ Hold Ctrl and Shift and press Space or a punctuation key, in any program: an axK
 The keys:
 
 - Ctrl+Shift+Space: axStart's search field.
-- Ctrl+Shift+Period: axStart's add a task, said as soon to come.
+- Ctrl+Shift+Period: axStart's add a task, axTask's form Add a task.
 - Ctrl+Shift+Slash: axStart's run an automation, said as soon to come.
 - Ctrl+Shift+Semicolon: axHelp's conversation.
 - Ctrl+Shift+Apostrophe: axHelp's screenshot.

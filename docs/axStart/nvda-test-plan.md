@@ -59,12 +59,12 @@ Before starting: install the build (`publish.ps1`), or quit any running axStart 
 4. An update in place from another axKit window: afterwards Ctrl+Shift+Space still works (axStart was stopped and started again hidden).
 5. Session, Quit axStart: the hotkey does nothing until axStart is started again.
 
-## 6. Two keys of things to come (AS-4.4, 2026-12-20)
+## 6. Add a task, and a key of a thing to come (AS-4.4, 2026-12-20)
 
-1. In Word, with axStart hidden: Ctrl+Shift+Period plays a voice, "This will soon add a task"; nothing comes up, the caret stays in Word, and NVDA says nothing of a window. Ctrl+Shift+Slash: "This will soon run an automation", the same.
+1. In Word, with axStart hidden: Ctrl+Shift+Period brings up axTask's form Add a task alone (axTask's test plan, section 16, hears the form itself); Escape: Word has the front again. Ctrl+Shift+Slash plays a voice, "This will soon run an automation"; nothing comes up, the caret stays in Word, and NVDA says nothing of a window.
 2. The voice is clear at the usual volume, and neither key brings axHelp up any more (axHelp's keys are Ctrl+Shift+Semicolon and Ctrl+Shift+Apostrophe).
-3. With axStart shown: either key plays its voice and the window stays as it was.
-4. Options, Hotkeys, Add a task: the notice says "Ctrl+Shift+Period"; press Ctrl+Alt+K, Enter; Ctrl+Alt+K now plays the voice and Ctrl+Shift+Period does nothing. Options, Hotkeys, Add a task, Turn it off: no key plays it. Set it back to Ctrl+Shift+Period. The same for Run an automation.
+3. With axStart shown: Ctrl+Shift+Slash plays its voice and the window stays as it was; Ctrl+Shift+Period brings up the form over it.
+4. Options, Hotkeys, Add a task: the notice says "Ctrl+Shift+Period"; press Ctrl+Alt+K, Enter; Ctrl+Alt+K now brings up the form and Ctrl+Shift+Period does nothing. Options, Hotkeys, Add a task, Turn it off: no key brings it up. Set it back to Ctrl+Shift+Period. The same for Run an automation, with its voice.
 
 ## The menu bar and Context (bundle AX-9.1, AX-9.11, 2026-11-11)
 

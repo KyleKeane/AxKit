@@ -1,0 +1,61 @@
+# Workflow: Add a task from another program with axStart's key, with NVDA
+# Needs: the foreground; run only with --nvda, the user away.
+# NVDA tier (docs/axKit/automation.md, tier 3): axTask TK-10 (the maintainer's design of 2026-12-20): axStart's key
+# for Add a task, pressed in another program, brings up axTask's form Add a task alone; Save and close adds the task
+# and gives the front back to that program, as does Escape in either form. Only a desktop with a real front window
+# shows the front given back, so this is no hidden-desktop script. The other program is axDown on a file of the run's
+# own; in a test run no key of BundleKeys.SystemWide is registered, so axStart's key for Add a task is one nobody uses,
+# as is its search field's.
+file home\AxKit\axStart.json {"hotkey": "Ctrl+Alt+Shift+F5", "addTaskHotkey": "Ctrl+Alt+Shift+F6", "automationHotkey": "Ctrl+Alt+Shift+F8", "sayFirstMatch": false}
+file home\Documents\axKit\Tasks\Home\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false},{"title":"Due","type":"date","value":""},{"title":"Room","type":"text","value":""}],"actions":[]}
+file home\Documents\axKit\Tasks\Work\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false},{"title":"Due","type":"date","value":""}],"actions":[]}
+file notes.md A line.
+start down {temp}\notes.md
+expect spoken notes.md
+launch start --hidden
+keys end
+
+# Goal: Add a task from another program and go back to it
+# The first form is read and nothing of a list; Enter adds the task, "Added to Home" is heard, and axDown has the
+# front again with its caret where it was.
+keys ctrl+alt+shift+f6
+expect spoken Add a task
+refuse spoken Your lists
+type Buy stamps
+keys enter
+expect spoken Added to Home
+wait 1000
+type !
+expect text A line.!
+
+# Goal: Add a task, fill in its details, and leave them with Escape
+# Alt+D adds the task and opens its own form in the same window; Escape there says "Added to Work" again and gives
+# the front back, the task kept.
+keys ctrl+alt+shift+f6
+expect spoken Add a task
+type Send the report
+keys tab
+expect spoken Home
+keys down
+expect spoken Work
+wait 1100
+keys alt+d
+expect spoken Added to Work
+expect spoken Fields of Send the report
+wait 1100
+keys escape
+expect spoken Added to Work
+wait 1000
+type ?
+expect text A line.!?
+
+# Check: Escape in the first form adds nothing and gives the front back
+keys ctrl+alt+shift+f6
+expect spoken Add a task
+type Not kept
+wait 1100
+keys escape
+refuse spoken Added to
+wait 1000
+type .
+expect text A line.!?.
