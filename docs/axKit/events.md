@@ -191,11 +191,12 @@ moment, with the same sounds.
 No place plays a sound; it names what happened, and each kind sounds as its place sounded before the door, at the
 same moment, by the same switch.
 
-- **The kinds in code** (EV-3.2): `AxKit.Core/Events/EventKind`, 65 values in the order and the six classes of
+- **The kinds in code** (EV-3.2): `AxKit.Core/Events/EventKind`, 66 values in the order and the six classes of
   `families.json`; a kind's id in the file is its name in small letters with hyphens (`EventPresenter.Id`). The sounds
-  by name are `EventSound`, the 40 of the file. `EventKindTests` holds both lists to the file, both ways.
-- **The presenter's table** (EV-5.2): `EventPresenter.SoundsOf(kind)`: none for 25 kinds, one sound for 36
-  (question-read-again among them, the wooden bonk of a key with no command, the maintainer's choice by ear of
+  by name are `EventSound`, the 41 of the file. `EventKindTests` holds both lists to the file, both ways.
+- **The presenter's table** (EV-5.2): `EventPresenter.SoundsOf(kind)`: none for 25 kinds, one sound for 37
+  (question-read-again among them, reply-while-typing, axChatCloud's two bells of 2026-12-21 for a piece of Claude's
+  reply that arrives while a message is typed, its SPEC.md FR-7.3c, the wooden bonk of a key with no command, the maintainer's choice by ear of
   2026-12-19 beside the edge sound; the selection's three of the same day, row-selected, row-deselected and
   landed-on-selected, SPEC AX-8.16; and automation-soon, axStart's key of a thing to come, whose sound is a recording
   of Windows' own voice saying what the key will soon do, at the maintainer's ask of 2026-12-20: "can you just play a

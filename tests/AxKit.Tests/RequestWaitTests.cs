@@ -13,9 +13,16 @@ public class RequestWaitTests
     private static RequestWait Waiting()
     {
         var wait = new RequestWait();
-        Assert.Equal(RequestArrival.Waits, wait.Arrives(inFront: true, fieldActive: true, "git status"));
+        Assert.Equal(RequestArrival.Waits, wait.Arrives(RequestWait.Typing(inFront: true, fieldActive: true, "git status")));
         Assert.True(wait.Waiting);
         return wait;
+    }
+
+    [Fact]
+    public void A_message_is_being_typed_in_the_window_in_front_with_the_field_active_and_holding_more_than_blanks()
+    {
+        Assert.True(RequestWait.Typing(inFront: true, fieldActive: true, "git status"));
+        Assert.True(RequestWait.Typing(inFront: true, fieldActive: true, " a "));
     }
 
     [Fact]
@@ -41,7 +48,8 @@ public class RequestWaitTests
     public void A_request_is_shown_at_once_behind_a_window_with_another_control_active_or_with_an_empty_field(bool inFront, bool fieldActive, string field)
     {
         var wait = new RequestWait();
-        Assert.Equal(RequestArrival.Show, wait.Arrives(inFront, fieldActive, field));
+        Assert.False(RequestWait.Typing(inFront, fieldActive, field));
+        Assert.Equal(RequestArrival.Show, wait.Arrives(RequestWait.Typing(inFront, fieldActive, field)));
         Assert.False(wait.Waiting);
     }
 
@@ -49,8 +57,8 @@ public class RequestWaitTests
     public void A_second_request_is_never_shown_or_taken_in_front_of_the_one_that_waits()
     {
         var wait = Waiting();
-        Assert.Equal(RequestArrival.Behind, wait.Arrives(inFront: false, fieldActive: false, string.Empty));
-        Assert.Equal(RequestArrival.Behind, wait.Arrives(inFront: true, fieldActive: true, "more"));
+        Assert.Equal(RequestArrival.Behind, wait.Arrives(typing: false));
+        Assert.Equal(RequestArrival.Behind, wait.Arrives(typing: true));
         Assert.True(wait.Waiting);
     }
 
@@ -69,8 +77,8 @@ public class RequestWaitTests
     {
         var wait = Waiting();
         wait.Show();
-        Assert.Equal(RequestArrival.Show, wait.Arrives(inFront: true, fieldActive: true, string.Empty));
-        Assert.Equal(RequestArrival.Waits, wait.Arrives(inFront: true, fieldActive: true, "dir"));
+        Assert.Equal(RequestArrival.Show, wait.Arrives(RequestWait.Typing(inFront: true, fieldActive: true, string.Empty)));
+        Assert.Equal(RequestArrival.Waits, wait.Arrives(RequestWait.Typing(inFront: true, fieldActive: true, "dir")));
     }
 
     [Theory]

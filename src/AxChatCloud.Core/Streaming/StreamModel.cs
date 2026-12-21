@@ -621,7 +621,7 @@ public sealed class StreamModel : LineStore
                     {
                         // A thinking block with text is shown under its label, made plain as a reply is; most blocks
                         // have no text and add no line.
-                        Add(LineKind.Thinking, ClaudeCodeTexts.ThinkingLabel, ClaudeCodeMarkdown.Plain(part.Text.Trim().Replace("\r\n", "\n").Split('\n')));
+                        Arrived(Add(LineKind.Thinking, ClaudeCodeTexts.ThinkingLabel, ClaudeCodeMarkdown.Plain(part.Text.Trim().Replace("\r\n", "\n").Split('\n'))));
                         changed = true;
                     }
 
@@ -1196,7 +1196,7 @@ public sealed class StreamModel : LineStore
         {
             // An error is the turn's answer: the response has started with it.
             Respond();
-            Add(LineKind.Error, ClaudeCodeTexts.ErrorLabel, lines);
+            Arrived(Add(LineKind.Error, ClaudeCodeTexts.ErrorLabel, lines));
             AskSignInWhenNamed(part.Text);
             return;
         }
@@ -1215,17 +1215,19 @@ public sealed class StreamModel : LineStore
 
         Respond();
         // Made to read as the screen shows a reply (SM-4.5): the stream gives the Markdown it was written in.
-        Add(LineKind.ClaudeReply, ClaudeCodeTexts.ClaudeLabel, ClaudeCodeMarkdown.Plain(lines));
+        Arrived(Add(LineKind.ClaudeReply, ClaudeCodeTexts.ClaudeLabel, ClaudeCodeMarkdown.Plain(lines)));
     }
 
     /// <summary>
     /// The lines of a labelled text: the label and the first line on one row, as Claude Code's screen prints them,
     /// the rest plain under it. A line written as a Markdown heading is one, a level under the exchange markers'
     /// (<c>#</c> is level 2), and keeps its marker, which the view hides when its option says so; on the labelled
-    /// row the marker goes, since the label stands in front of it.
+    /// row the marker goes, since the label stands in front of it. Returns the labelled row; null when there were no
+    /// lines (a text that was a code fence alone, made plain), and then nothing was added.
     /// </summary>
-    private void Add(LineKind kind, string label, string[] lines)
+    private Line? Add(LineKind kind, string label, string[] lines)
     {
+        Line? labelled = null;
         for (var i = 0; i < lines.Length; i++)
         {
             var text = lines[i].TrimEnd();
@@ -1233,7 +1235,7 @@ public sealed class StreamModel : LineStore
             if (i == 0)
             {
                 var first = level > 0 ? text.TrimStart('#').TrimStart(' ') : text;
-                var labelled = Final(kind, first.Length > 0 ? $"{label} {first}" : label);
+                labelled = Final(kind, first.Length > 0 ? $"{label} {first}" : label);
                 labelled.HeadingLevel = level;
                 _lines.Add(labelled);
             }
@@ -1243,6 +1245,26 @@ public sealed class StreamModel : LineStore
                 plain.HeadingLevel = level;
                 _lines.Add(plain);
             }
+        }
+
+        return labelled;
+    }
+
+    /// <summary>
+    /// A piece of Claude's reply entered the conversation live, as it arrived (SPEC.md FR-7.3c): raised once for each
+    /// labelled row of this run that is a piece by the C key's own rule (<see cref="ReplyPiece.IsPiece"/>), as the row
+    /// is put in, before the change is told. Never for a thinking block, a tool call, an error, a command's print, a
+    /// question, a note of Claude Code's or a line of the user's, nor for a conversation read back in
+    /// (<see cref="ShowOlder"/>).
+    /// </summary>
+    public event Action? ReplyArrived;
+
+    /// <summary>A labelled row put into the conversation live: <see cref="ReplyArrived"/> when the row is a piece of Claude's reply; nothing for none.</summary>
+    private void Arrived(Line? labelled)
+    {
+        if (labelled is not null && ReplyPiece.IsPiece(labelled))
+        {
+            ReplyArrived?.Invoke();
         }
     }
 

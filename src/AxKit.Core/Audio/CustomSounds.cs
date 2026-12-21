@@ -23,6 +23,7 @@ public static class CustomSounds
         ("charged-sent", "the second Enter sent the charged answer"),
         ("responding", "a reply starts"),
         ("done", "a turn is done"),
+        ("reply-bells", "a piece of Claude's reply arrived while you were typing a message in axChatCloud"),
         ("question", "a question waits for you"),
         ("notice", "a notice opened by itself"),
         ("offer", "an AI assistant asks to run a command of the window"),

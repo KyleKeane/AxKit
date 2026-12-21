@@ -39,6 +39,7 @@ Most of these sounds can be replaced by a sound file of your own: Options, Open 
 
 - A tiny typewriter strike, over at once. When: A line of output arrived from the program. Switch: in axChatCloud, Options, Sounds, Ticks for new lines and tool calls; in axTerminal, Options, Sounds, Ticks for new lines.
 - A tiny mouth pop, its pitch falling. When: Claude called a tool. Switch: in axChatCloud, Options, Sounds, Ticks for new lines and tool calls.
+- Two small soft bells, the second higher and ringing out. When: A piece of Claude's reply arrived while you were typing a message: the message field shows, has the focus in the window in front and holds text. A piece is one stop of the C key, a claude: line, so a long turn with tool calls between its texts rings several times; thinking, a tool call, a question, a notice and a conversation read back in ring nothing. Switch: in axChatCloud, Options, Sounds, Chimes: ready, sent, replying, done, question.
 
 ## Where the program stands
 

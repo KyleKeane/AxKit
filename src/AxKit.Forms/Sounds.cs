@@ -270,6 +270,12 @@ internal static class Sounds
     private static readonly Sound ChargedSentChime = new(Own("charged-sent", WaveTone.Joined(WaveTone.Notes(0.35, (440, 80)), WaveTone.Swoops(0.4, 1400, 300, 160, 1))));
     private static readonly Sound RespondingChime = new(Own("responding", WaveTone.Notes(0.35, (523.25, 90), (659.25, 90), (783.99, 220))));
     private static readonly Sound DoneChime = new(Own("done", WaveTone.Notes(0.35, (783.99, 90), (659.25, 90), (523.25, 220))));
+
+    // Two small bells, C6 then G6 140 ms later, the second ringing out: a piece of Claude's reply arrived while a
+    // message is being typed (axChatCloud FR-7.3c), where every key cuts NVDA's speech and the reply's words are lost.
+    // Chosen by the maintainer by ear on 2026-12-21 from six candidates played with their names, "two soft bells
+    // rising": "i liked the first one you played"; built number for number as he heard it. A change is his ear's.
+    private static readonly Sound ReplyBellsChime = new(Own("reply-bells", WaveTone.Pings(0.35, 0.45, (0, 1046.5, 1, 0.12), (0.14, 1568, 0.9, 0.2))));
     private static readonly Sound QuestionChime = new(Own("question", WaveTone.Notes(0.35, (659.25, 70), (0, 40), (659.25, 110))));
     private static readonly Sound NoticeChime = new(Own("notice", WaveTone.Notes(0.35, (1046.5, 45), (1318.5, 45), (1046.5, 45), (1318.5, 110))));
 
@@ -363,7 +369,7 @@ internal static class Sounds
     private static readonly bool[,] BackgroundChordsBeingMade = new bool[AmbientSounds.ChordNames.Count, AmbientSounds.MostThings];
 
     // The chimes' device is made with the sound of a window opening (Opening), which a start plays before these exist.
-    private static readonly Device Chimes = Opening.Chimes.Also([LineTick, ToolPop, ReadyChime, SentChime, ChargedChime, ChargeLostChime, ChargedSentChime, RespondingChime, DoneChime, QuestionChime, NoticeChime, OfferChime, EdgeTick, RecallTick, HeadingTick, FavoriteBell, FavoriteAddedBells, FavoriteRemovedBells, SelectedClicks, DeselectedClicks, OnSelectedClick, AlertChime, BackgroundStartTone, BackgroundFinishTone, NavKeyClick, NothingTone, UnassignedKnock, FormOpenTone, ListOpenTone, FieldOpenTone, TextOpenTone, AutomationSoonVoice]);
+    private static readonly Device Chimes = Opening.Chimes.Also([LineTick, ToolPop, ReadyChime, SentChime, ChargedChime, ChargeLostChime, ChargedSentChime, RespondingChime, DoneChime, ReplyBellsChime, QuestionChime, NoticeChime, OfferChime, EdgeTick, RecallTick, HeadingTick, FavoriteBell, FavoriteAddedBells, FavoriteRemovedBells, SelectedClicks, DeselectedClicks, OnSelectedClick, AlertChime, BackgroundStartTone, BackgroundFinishTone, NavKeyClick, NothingTone, UnassignedKnock, FormOpenTone, ListOpenTone, FieldOpenTone, TextOpenTone, AutomationSoonVoice]);
     private static readonly Device Music = new("working music", WorkingMusic);
 
     // The recurring chords of background work, 4.6 s each, on a third device of their own: on the chimes' device
@@ -556,6 +562,12 @@ internal static class Sounds
 
     /// <summary>Three falling notes ending on a long one: the turn is done.</summary>
     public static void Done() => Play("Done", () => Chimes.Play(DoneChime, replace: true));
+
+    /// <summary>
+    /// Two small bells rising: a piece of Claude's reply arrived while a message is being typed (axChatCloud FR-7.3c).
+    /// Queued behind what plays, never cutting it: the Responding chime of the same moment is heard whole first.
+    /// </summary>
+    public static void ReplyBells() => Play("ReplyBells", () => Chimes.Play(ReplyBellsChime, replace: false));
 
     /// <summary>The Done chime through the mute: for a window put away whose one switch says a turn's end is still heard (axChatCloud FR-9.6, <c>DoneChimeWhilePutAway</c>, off).</summary>
     public static void DoneWhileMuted()

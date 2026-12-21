@@ -37,7 +37,10 @@ public sealed class KeptConversationsTests : IDisposable
         Assert.Null(KeptConversations.Create(_temp.Path, name, conversation));
 
         var raw = File.ReadAllText(Path.Combine(_temp.Path, name));
-        foreach (var words in new[] { "lighthouse", "whisker", "Orange", "qwen", "llama.cpp", "Work model", "turns", "assistant" })
+        // Each of these holds a character that the protected text, base64, never has (a space, a dot, a hyphen, a
+        // quotation mark): a bare word such as "turns" turned up by chance in the random letters once (2026-12-21,
+        // "turNs"), and failed a commit that touched nothing here.
+        foreach (var words in new[] { "the lighthouse", "a whisker", "Orange, ", "qwen2.5-0.5b", "llama.cpp", "Work model", "\"turns\"", "\"assistant\"" })
         {
             Assert.DoesNotContain(words, raw, StringComparison.OrdinalIgnoreCase);
         }

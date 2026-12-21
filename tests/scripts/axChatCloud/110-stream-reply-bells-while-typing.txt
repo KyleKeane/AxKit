@@ -1,0 +1,50 @@
+# Workflow: Hear that Claude's reply arrived while you type a message, over Claude Code's stream
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# axChatCloud, SPEC.md FR-7.3c (the maintainer's decision of 2026-12-21): while a message is being typed (the message
+# field shows, has the focus in the window in front and holds text, docs/axKit/mcp.md MC-7.3b), every key cuts NVDA's
+# speech, so each piece of Claude's reply that arrives then plays two small bells, the kind reply-while-typing: once for
+# each piece, each stop of the C key, so a turn with a tool call between its two texts rings twice. Thinking, the tool
+# call and the turn's end ring nothing, and with the field empty a reply rings no bells. The chimes are on, as in a new
+# install. The recording is written by hand, as in script 100: the second turn is one Claude Code begins by itself at
+# the window's request for the next permission mode, so that the field holds what was typed while the reply comes; its
+# thinking is put after its texts, so that a bell it rang would be a third.
+file home\AxKit\axChatCloud.json {}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file bells.jsonl {"k":"meta","claudeCode":"2.1.332"}\n{"t":0,"k":"in","what":"initialize","id":"host-0"}\n{"t":10,"k":"out","line":{"type":"control_response","response":{"subtype":"success","request_id":"host-0","response":{"claude_code_version":"2.1.332"}}}}\n{"t":20,"k":"in","what":"message","text":"Hello"}\n{"t":30,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":40,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"Hello"}}}\n{"t":50,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"hello"}]}}}\n{"t":60,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1}}\n{"t":70,"k":"in","what":"mode","id":"host-1"}\n{"t":80,"k":"out","line":{"type":"control_response","response":{"subtype":"success","request_id":"host-1"}}}\n{"t":90,"k":"out","line":{"type":"system","subtype":"status","permissionMode":"acceptEdits"}}\n{"t":100,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"acceptEdits","session_id":"session-1"}}\n{"t":110,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"first piece"}]}}}\n{"t":120,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"tool_use","id":"call-1","name":"Read","input":{"file_path":"a.txt"}}]}}}\n{"t":130,"k":"out","line":{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"call-1","is_error":false,"content":"one line"}]}}}\n{"t":140,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"second piece"}]}}}\n{"t":150,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"thinking","thinking":"All read.","signature":"c2ln"}]}}}\n{"t":160,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":2}}\n{"t":170,"k":"in","what":"closed"}\n{"t":170,"k":"exit","code":0}
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0bells.jsonl" %*
+start claude {temp}\st --claude {temp}\claude.cmd
+# The folder's question comes first (stream-mode.md SM-7.1): Enter is no, so the yes is its own button.
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+# The first request is answered without a mode: Claude Code is taken to be up five seconds after its start (SM-4.10).
+wait 5500
+expect said Ready
+# The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
+do Message field
+wait 1100
+
+# Goal: Send a message and hear its reply without bells
+# The field is empty once the message is sent: the reply is spoken, and no bells ring.
+type Hello
+keys enter
+expect said Sent
+expect said Done. claude: hello
+expect said ♪ Done
+refuse said ♪ ReplyBells
+
+# Goal: Keep typing while Claude replies, and hear two bells for each piece of the reply
+# At this request the stand-in begins a turn by itself while the field holds the words: a text, a tool call, a second
+# text. Each text rings the bells once; the field keeps the words and the focus.
+type Typed words
+do Next permission mode
+expect said ♪ ReplyBells
+expect said ♪ ReplyBells
+expect focus "value":"Typed words"
+
+# Check: The thinking and the turn's end ring no third bell
+refuse said ♪ ReplyBells
+expect said ♪ Done
+expect focus "value":"Typed words"

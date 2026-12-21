@@ -428,6 +428,15 @@
           "apps": "axChatCloud (Speak replies) and axTerminal (Speak output)."
         },
         {
+          "id": "reply-while-typing",
+          "when": "A piece of Claude's reply arrived while you were typing a message: the message field shows, has the focus in the window in front and holds text. A piece is one stop of the C key, a claude: line, so a long turn with tool calls between its texts rings several times; thinking, a tool call, a question, a notice and a conversation read back in ring nothing.",
+          "starts": ["program"],
+          "sounds": ["ReplyBells"],
+          "words": "None of its own: what is spoken of the reply is unchanged, and every key you type cuts it, which is why the bells are there.",
+          "apps": "axChatCloud.",
+          "note": "The maintainer's decision of 2026-12-21: 'as i type i can hear that something has arrived that i should go listen to when i am done with my typing', once for each piece of the reply. One more sound at that moment, queued behind the Responding chime, never in its place. Off with the chimes."
+        },
+        {
           "id": "program-said",
           "when": "The program announced something of its own: Claude's bracketed rows such as accept edits on, its detailed view on or off, the conversation cleared; a full-screen program's selected entry or button in focus, when it moved.",
           "starts": ["program"],
@@ -805,7 +814,7 @@
     {
       "id": "turns",
       "title": "Turns: where the conversation stands",
-      "learn": "One to three smooth notes at an even pace. Rising opens, falling closes. Beside the sent note, the three swoops of an answer charged by Enter: up as it charges, down as it is lost, the sent note and away as it goes.",
+      "learn": "One to three smooth notes at an even pace. Rising opens, falling closes. Beside the sent note, the three swoops of an answer charged by Enter: up as it charges, down as it is lost, the sent note and away as it goes. Beside the replying chime, two small bells for each piece of Claude's reply that arrives while you type, since your keys cut its words.",
       "members": [
         { "id": "Ready", "heard": "One high note, C6.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal.",
           "plain": "One high note.",
@@ -835,6 +844,11 @@
           "switches": [
             { "apps": ["axChatCloud"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, replying, done, question" },
             { "apps": ["axChatLocal"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, replying, done" }
+          ] },
+        { "id": "ReplyBells", "heard": "Two small bells, C6 then G6, the second ringing out.", "chosen": "By ear, 2026-12-21, from six candidates played with their names: 'i liked the first one you played', 'two soft bells rising'.", "switch": "Options, Sounds, Chimes, in axChatCloud: the bells follow the chimes, though the item's words do not name them.",
+          "plain": "Two small soft bells, the second higher and ringing out.",
+          "switches": [
+            { "apps": ["axChatCloud"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, replying, done, question" }
           ] },
         { "id": "Done", "methods": ["Done", "DoneWhileMuted"], "heard": "G5, E5, down to a held C5.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in axMedia.",
           "plain": "Three notes falling, the last one held.",

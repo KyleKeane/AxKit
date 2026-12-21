@@ -55,20 +55,28 @@ public sealed class RequestWait
     public bool Waiting { get; private set; }
 
     /// <summary>
-    /// A request would be shown now: it waits when <paramref name="inFront"/> (the window is the axKit window in front),
-    /// <paramref name="fieldActive"/> (the message field has the focus) and <paramref name="field"/>, the field's text,
-    /// holds more than blanks; it is shown otherwise: an empty field, a field that is not the active control, a window
+    /// A message is being typed (MC-7.3b), the one meaning of it in a conversation window: <paramref name="inFront"/>
+    /// (the window is the axKit window in front), <paramref name="fieldActive"/> (the message field shows and has the
+    /// focus) and <paramref name="field"/>, the field's text, holds more than blanks. A request waits behind it, and in
+    /// axChatCloud a piece of Claude's reply that arrives then rings its bells (its SPEC.md FR-7.3c); the window reads
+    /// the facts once, <c>ConversationForm.MessageBeingTyped</c>.
+    /// </summary>
+    public static bool Typing(bool inFront, bool fieldActive, string field) => inFront && fieldActive && field.Trim().Length > 0;
+
+    /// <summary>
+    /// A request would be shown now: it waits when a message is being typed (<paramref name="typing"/>, by
+    /// <see cref="Typing"/>); it is shown otherwise: an empty field, a field that is not the active control, a window
     /// behind, as before. While one waits, another is <see cref="RequestArrival.Behind"/>: never shown or queued in front
     /// of it (the gate refuses a second request before this is asked, <c>McpRun.RequestWaits</c>; this holds it all the same).
     /// </summary>
-    public RequestArrival Arrives(bool inFront, bool fieldActive, string field)
+    public RequestArrival Arrives(bool typing)
     {
         if (Waiting)
         {
             return RequestArrival.Behind;
         }
 
-        if (!inFront || !fieldActive || field.Trim().Length == 0)
+        if (!typing)
         {
             return RequestArrival.Show;
         }

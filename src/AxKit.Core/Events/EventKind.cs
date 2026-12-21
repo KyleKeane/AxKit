@@ -125,6 +125,9 @@ public enum EventKind
     /// <summary>Lines of a reply or of a command's output became final and are spoken.</summary>
     ReplySpoken,
 
+    /// <summary>A piece of Claude's reply arrived while a message was being typed, when every key cuts the speech: two bells, so that it is heard to wait (axChatCloud FR-7.3c).</summary>
+    ReplyWhileTyping,
+
     /// <summary>The program announced something of its own.</summary>
     ProgramSaid,
 
@@ -257,6 +260,9 @@ public enum EventSound
     ChargeLost,
     ChargedSent,
     Responding,
+
+    /// <summary>Two small bells rising, chosen by ear on 2026-12-21: a piece of Claude's reply arrived while a message is being typed (axChatCloud FR-7.3c).</summary>
+    ReplyBells,
     Done,
     Question,
     Notice,

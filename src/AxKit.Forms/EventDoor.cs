@@ -292,6 +292,7 @@ public static class EventDoor
             case EventSound.ChargeLost: Sounds.ChargeLost(); break;
             case EventSound.ChargedSent: Sounds.ChargedSent(); break;
             case EventSound.Responding: Sounds.Responding(); break;
+            case EventSound.ReplyBells: Sounds.ReplyBells(); break;
             case EventSound.Done: Sounds.Done(); break;
             case EventSound.Question: Sounds.Question(); break;
             case EventSound.Notice: Sounds.Notice(); break;

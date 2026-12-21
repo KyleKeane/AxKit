@@ -90,6 +90,9 @@ public static class EventPresenter
         // Something arrived.
         EventKind.Line => [EventSound.Click],
         EventKind.ToolCall => [EventSound.Tool],
+        // A piece of Claude's reply while a message is typed (axChatCloud FR-7.3c), the maintainer's pick by ear of
+        // 2026-12-21 from six candidates played with their names: "i liked the first one you played".
+        EventKind.ReplyWhileTyping => [EventSound.ReplyBells],
 
         // Where the program stands.
         EventKind.Ready => [EventSound.Ready],

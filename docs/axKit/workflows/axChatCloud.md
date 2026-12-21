@@ -197,6 +197,25 @@ Starts with: Open axChatCloud with the folder cl.
     You hear: Sent.
     You hear: Done. claude: after.
 
+## Hear that Claude's reply arrived while you type a message, over Claude Code's stream
+
+Starts with: Open axChatCloud with the folder st.
+
+### Send a message and hear its reply without bells
+
+1. Type "Hello".
+2. Press Enter.
+    You hear: Sent.
+    You hear: Done. claude: hello.
+    You hear the sound Done.
+
+### Keep typing while Claude replies, and hear two bells for each piece of the reply
+
+1. Type "Typed words".
+2. Press Ctrl+P (Next permission mode; Claude Code menu).
+    You hear the sound ReplyBells.
+    You hear the sound ReplyBells.
+
 ## Follow a turn of Claude Code's stream
 
 Starts with: Open axChatCloud with the folder st.

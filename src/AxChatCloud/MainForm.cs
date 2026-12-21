@@ -111,6 +111,16 @@ internal sealed partial class MainForm : ConsoleForm
                 EventDoor.Raise(EventKind.Responding);
             }
         };
+        _model.ReplyArrived += () =>
+        {
+            // FR-7.3c: a piece of Claude's reply, one stop of the C key, arrived while a message is being typed (the
+            // meaning of MC-7.3b), when every key cuts the reply's spoken words: two bells, with the chimes on. One more
+            // sound at that moment, queued behind what plays; nothing else of the arrival changes.
+            if (ReplyPiece.Rings(MessageBeingTyped, _settings.SoundOnBell))
+            {
+                EventDoor.Raise(EventKind.ReplyWhileTyping);
+            }
+        };
         _model.MessageTaken += count =>
         {
             SayWhatIsOwed();

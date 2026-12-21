@@ -38,8 +38,15 @@ public abstract partial class ConversationForm
     protected override bool OfferedRequestHeld => _requestWait.Waiting;
 
     /// <summary>
+    /// A message is being typed in this window now (MC-7.3b, Core's <see cref="RequestWait.Typing"/>): it is the axKit
+    /// window in front, the message field shows and has the focus, and it holds more than blanks. The one reading of
+    /// these facts: a request waits behind it, and axChatCloud rings the bells of a piece of Claude's reply then.
+    /// </summary>
+    protected bool MessageBeingTyped => RequestWait.Typing(BundleWindows.InFront() == Handle, Input.Visible && Input.Focused, Input.Text);
+
+    /// <summary>
     /// A request as it would be shown now (MC-7.3b): true when the window takes it to wait behind the message being
-    /// typed (Core's <see cref="RequestWait.Arrives"/>: the axKit window in front, the field focused and holding text),
+    /// typed (Core's <see cref="RequestWait.Arrives"/> with <see cref="MessageBeingTyped"/>, in a window whose field it waits behind),
     /// and then its sound, the kind <see cref="EventKind.AiAsksToRun"/>'s as its showing would raise it, and one
     /// sentence of its kind alone, never interrupting and without the user's word, since nothing arrived in front of
     /// him; true too for a second request while one waits, which is dropped with a log line (the gate refuses it before,
@@ -47,7 +54,7 @@ public abstract partial class ConversationForm
     /// </summary>
     protected bool RequestTakenToWait(OfferedRequest request)
     {
-        switch (_requestWait.Arrives(BundleWindows.InFront() == Handle, RequestsWaitBehindField && Input.Visible && Input.Focused, Input.Text))
+        switch (_requestWait.Arrives(RequestsWaitBehindField && MessageBeingTyped))
         {
             case RequestArrival.Show:
                 return false;

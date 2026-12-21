@@ -2,7 +2,7 @@
 
 Written by `tools/families.ps1` from `docs/axKit/families.json`; never by hand. One data structure for the four families of axKit and the links between them, asked by the maintainer on 2026-11-16 so that he and the assistant name the same things by the same short names. It describes what the code does today, read from the code that day; it changes no behaviour. Since 2026-11-17 the kinds of event and the sounds are in code too (AxKit.Core/Events: EventKind, EventSound and the table EventPresenter), held to this file both ways by EventKindTests, and every sound is played by raising its kind at the door (AxKit.Forms/EventDoor; docs/axKit/events.md, section 10). Each of the four lists has the same shape, a family with its members. The keys stay in docs/axKit/key-families.json and the commands in docs/axKit/window-commands.json; this file names them and does not copy them. Where the same kind of event sounds one way in one place and another way elsewhere, the event's note says so: those are the open choices, and a sound is added or changed only when the maintainer has chosen it by ear.
 
-Status: proposed. In numbers: 65 kinds of event, 40 with a sound, 25 without; 40 sounds; 11 families of functions; 13 kinds of start.
+Status: proposed. In numbers: 66 kinds of event, 41 with a sound, 25 without; 41 sounds; 11 families of functions; 13 kinds of start.
 
 ## How to read it
 
@@ -315,6 +315,12 @@ Something came in that you did not ask for at that moment: a line from the progr
   - Heard: no sound.
   - Said: The lines, joined into one announcement that does not interrupt.
   - In: axChatCloud (Speak replies) and axTerminal (Speak output).
+- `reply-while-typing`: A piece of Claude's reply arrived while you were typing a message: the message field shows, has the focus in the window in front and holds text. A piece is one stop of the C key, a claude: line, so a long turn with tool calls between its texts rings several times; thinking, a tool call, a question, a notice and a conversation read back in ring nothing.
+  - Started by: `program`.
+  - Heard: sound `ReplyBells`.
+  - Said: None of its own: what is spoken of the reply is unchanged, and every key you type cuts it, which is why the bells are there.
+  - In: axChatCloud.
+  - Note: The maintainer's decision of 2026-12-21: 'as i type i can hear that something has arrived that i should go listen to when i am done with my typing', once for each piece of the reply. One more sound at that moment, queued behind the Responding chime, never in its place. Off with the chimes.
 - `program-said`: The program announced something of its own: Claude's bracketed rows such as accept edits on, its detailed view on or off, the conversation cleared; a full-screen program's selected entry or button in focus, when it moved.
   - Started by: `program`.
   - Heard: no sound.
@@ -598,7 +604,7 @@ Bell pings, a voice used for nothing else. Every one begins with the same mark, 
 
 ### Turns: where the conversation stands
 
-One to three smooth notes at an even pace. Rising opens, falling closes. Beside the sent note, the three swoops of an answer charged by Enter: up as it charges, down as it is lost, the sent note and away as it goes.
+One to three smooth notes at an even pace. Rising opens, falling closes. Beside the sent note, the three swoops of an answer charged by Enter: up as it charges, down as it is lost, the sent note and away as it goes. Beside the replying chime, two small bells for each piece of Claude's reply that arrives while you type, since your keys cut its words.
 
 - `Ready`: One high note, C6.
   - Chosen: From the first versions. Not chosen from candidates.
@@ -630,6 +636,11 @@ One to three smooth notes at an even pace. Rising opens, falling closes. Beside 
   - Switch: Options, Sounds, Chimes, in axChatCloud.
   - The sound of: `responding`.
   - Played from 2 files: AxChatCloud/MainForm.cs, AxChatLocal/ChatForm.cs.
+- `ReplyBells`: Two small bells, C6 then G6, the second ringing out.
+  - Chosen: By ear, 2026-12-21, from six candidates played with their names: 'i liked the first one you played', 'two soft bells rising'.
+  - Switch: Options, Sounds, Chimes, in axChatCloud: the bells follow the chimes, though the item's words do not name them.
+  - The sound of: `reply-while-typing`.
+  - Played from 1 file: AxChatCloud/MainForm.cs.
 - `Done`: G5, E5, down to a held C5.
   - Chosen: From the first versions. Not chosen from candidates.
   - Switch: Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in axMedia.

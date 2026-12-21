@@ -1,3 +1,4 @@
+using AxChatCloud.Core.Transcript;
 using AxKit.Core.Transcript;
 using AxKit.Forms;
 
@@ -134,9 +135,10 @@ public static class AxChatCloudKeys
     /// <summary>
     /// c and Shift+C, or a and Shift+A: the first line of each of Claude's replies, "claude: …", and the first line of
     /// each thinking block, "thinking: …", which is spoken as a reply is (FR-5). A block's other lines are plain, so
-    /// each block is one stop.
+    /// each block is one stop. Core's <c>ReplyPiece</c> is the rule, the same that rings the bells for a piece of the
+    /// reply that arrives while a message is typed (FR-7.3c).
     /// </summary>
-    private static readonly QuickKey ClaudeReplyKey = new(ClaudeReply, "Claude reply", l => l.Kind is LineKind.ClaudeReply or LineKind.Thinking);
+    private static readonly QuickKey ClaudeReplyKey = new(ClaudeReply, "Claude reply", ReplyPiece.IsStop);
 
     /// <summary>
     /// The conversation's keys for the bundle's transcript view (FR-5; the view is <c>AxKit.Forms/TranscriptView</c>,
