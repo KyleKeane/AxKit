@@ -52,7 +52,7 @@ public static class AxKitToolsRule
             "to find a window of another program: only axKit's windows are listed, and a hidden one is not.",
             "nothing before; afterwards the windows by app and title, in a sentence."),
         [McpTools.State] = new(
-            "for \"what is this window doing\": the title, the status bar, a notice it shows, where the focus is.",
+            "for \"what is this window doing\": the title, the status bar, a notice it shows, where the focus is; and before you ask to close a conversation window or run Clear the conversation, whether a message of the user's waits (messageWaits): a queued or owed message is answered first, when it arrives; text still in the field is the user's until they send it, so say that a message waits, send nothing, and ask again once nothing waits.",
             "for the content of a text or a list: axkit_window_text and axkit_window_list read those.",
             "what the window shows and where the focus is, shortly. A notice it shows is the user's to answer."),
         [McpTools.List] = new(

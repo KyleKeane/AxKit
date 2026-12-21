@@ -362,6 +362,11 @@ Each stage's last line below, "Closed when", is its test of the fifth step.
 - What the session used, by model and by agent, is `tools/usage.ps1` (tokens only; `-Since <time>` counts from a
   clear point): said at the session's close and at a clear point of a body of work, so that the cost is known
   where it is spent: **by hand**.
+- Before a rebuild form and before Clear the conversation (the clear point, `docs/axKit/process.json`), the assistant
+  reads `messageWaits` in `axkit_window_state` of the conversation window (docs/axKit/mcp.md MC-6.5; the maintainer's
+  decision of 2026-12-21): when it says anything but "nothing waits", a queued or owed message is answered first,
+  when it arrives, and text still in the field is his until he sends it: the assistant says that a message waits, sends
+  nothing, and asks the form or the clear again once nothing waits: **by hand**.
 
 ### 9.2 Every batch, before its commit
 

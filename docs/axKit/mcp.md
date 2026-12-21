@@ -372,7 +372,8 @@ section 9.
   `tools`, its door as the file holds it, "none", "read" or "read and control", or for a sensitive app "sensitive: only
   the user opens it, in its window (Session, Open this window to axKit Tools)", and `asksFirst`), `axkit_windows` (the
   open windows that serve a pipe: an id, the app, the title), and for one window by its id `axkit_window_state` (title,
-  status bar, the notice shown and its text, the focused control and its value, a secret field as "protected"),
+  status bar, the notice shown and its text, the focused control and its value, a secret field as "protected", and
+  `messageWaits`, below),
   `axkit_window_list` (the focused list's items, or the window's first list), `axkit_window_text` (the window's
   main text, at most 1 MB: the focused text, or the window's first visible text of several lines when the focus is in
   none; in a console window, axChatCloud's and axTerminal's, its view, the conversation or the terminal, wherever the
@@ -395,7 +396,23 @@ section 9.
   "protected"; a text field that is not the window's text for the tools (the message field and the command field of a
   console window, a field of a notice there) gives its name alone: the state does not give the caret's line of the
   message field (the text answer names that field with its caret line beside the view, never its text). Find over a withheld notice is withheld too, and the word typed in
-  it is not the one a later Find shows. Every read runs as a tool's run
+  it is not the one a later Find shows.
+  **Whether a message of the user's waits** (the maintainer's decision of 2026-12-21, "Your check is enough"): the state's
+  `messageWaits` says it in a conversation window whose field holds a message or a command the user sends, axChatCloud
+  and axTerminal, by its kind alone, never the text, its length or its first words: "nothing waits"; "text in the
+  message field" (more than blanks in the field, whatever has the focus, a control area or a notice in its place
+  included); "1 message queued" or "3 messages queued" (axChatCloud: the messages Claude Code holds for after its
+  turn, the status bar's count); "a message owed a send behind a question" (axChatCloud: the message the field's Enter
+  owes a send once Claude's question is answered, axChatCloud's SPEC.md D33, Arrival; its text is the field's, not said
+  twice); several joined by "; ", in that order. Nothing waiting is said in the same place, so that silence is never
+  read as nothing waits; the member is null in every other window, axCalc's included (its field is an expression), and
+  in a sensitive window (axChatLocal), which says nothing new; a window whose door is closed gives no state at all. The
+  one place: the window type's `ConversationForm.WaitingMessages` (axChatCloud adds its two kinds), read by
+  `AxKitForm.McpState` alone, the words Core's `MessageWaits`, which takes the field's text only to ask whether it
+  holds more than blanks. The assistant reads it before it asks for a rebuild and before it runs Clear the
+  conversation: a queued or owed message is answered first, when it arrives; text still in the field is the user's
+  until they send it, so the assistant says that a message waits, sends nothing, and asks again once nothing waits
+  (docs/axKit/working-process.md, section 9). The window asks nothing new at its own close. Every read runs as a tool's run
   (`AsToolCall`), and a window that is not shown is asked on its own thread, at the moment of use. `axkit_open` (`open`): an app by its verb, only while that app's read is on ("axKit Tools are closed for <app>: ..." otherwise), and never a sensitive app ("axKit Tools are closed for axPass, a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools."; every menu item that opens a sensitive app is withheld from the tools too, `WindowMenu.OpensApp`), on a path or none (every access layer, which starts a program as it opens, an act, MC-3.1, `Dispatch.App.RunsAProgram`, and any app on a path, axTask's making the path its top folder, MC-D12, only after the user's yes, with the full path, MC-6.5a and MC-7.0); the path fully qualified, on this computer
   (`LocalPaths`), through no link (a junction or a symbolic link, which may lead to a share; asked part by part
   before anything follows it), existing, and of a kind the app opens (`Dispatch.PathFor`). The path is first read as

@@ -556,6 +556,13 @@ internal sealed partial class MainForm
     private readonly QuestionWait _questionWait = new();
 
     /// <summary>
+    /// What of the user's waits, for the state axKit Tools read (docs/axKit/mcp.md MC-6.5, D33, Arrival): text in the
+    /// message field whatever has the focus, the messages Claude Code holds queued, and the message owed a send behind a
+    /// question; by kind and count alone, never the text.
+    /// </summary>
+    protected override AxKit.Core.Mcp.MessageWaits? WaitingMessages => AxKit.Core.Mcp.MessageWaits.Of(Input.Text, _model.QueuedMessages, _questionWait.Owes);
+
+    /// <summary>
     /// What Claude asks by itself settled while a message is typed (<see cref="QuestionWait.Arrives"/> said it waits):
     /// it is recorded and its <c>Question:</c> line written as at any arrival (<see cref="Handled"/>), and nothing is
     /// shown; for a question that starts to wait, the kind <see cref="EventKind.ProgramAsks"/> is raised at the door

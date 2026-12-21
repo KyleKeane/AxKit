@@ -1211,7 +1211,7 @@ public abstract partial class AxKitForm
         }
     }
 
-    /// <summary>What the pipe's <c>state</c> reads (MC-6.5): the title, the notice and its text (its title alone for one withheld from axKit Tools, with <c>noticeWithheld</c> true), the status bar, the focused control and its value, and the fields of a form the notice is (MC-7.10).</summary>
+    /// <summary>What the pipe's <c>state</c> reads (MC-6.5): the title, the notice and its text (its title alone for one withheld from axKit Tools, with <c>noticeWithheld</c> true), the status bar, whether a message of the user's waits (<c>messageWaits</c>), the focused control and its value, and the fields of a form the notice is (MC-7.10).</summary>
     internal object McpState()
     {
         var focused = Control.FromChildHandle(GetFocus());
@@ -1225,6 +1225,10 @@ public abstract partial class AxKitForm
             noticeWithheld = WithholdsFromAxKitTools ? true : (bool?)null,
             form = WithholdsFromAxKitTools ? null : OpenForm()?.Shown().Select(field => new { number = field.Number, name = field.Name, keys = field.Keys, kind = field.Kind, value = field.Value, focused = field.Focused }).ToArray(),
             status = StatusTexts(),
+            // Whether a message of the user's waits, by its kind alone, never its text (MC-6.5; the maintainer, 2026-12-21):
+            // the assistant reads it before a rebuild or a clear. A conversation window's alone, and never a sensitive
+            // window's, which says nothing new.
+            messageWaits = !Sensitive && this is ConversationForm conversation ? conversation.WaitingMessages?.Words : null,
             // What the text answer withholds, this withholds too (ReadingForTools): the caret's line of a notice withheld
             // from axKit Tools, of the message field and of the command field.
             focus = focused is null || focused.FindForm() != this ? null : new { name = focusName, value = focusValue },

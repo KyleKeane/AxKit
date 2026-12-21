@@ -131,6 +131,13 @@
   `WaitingWords` ("Automation request waiting", never "Attention"), `ShownRecord` and `EndedRecord` for the log under
   `LogStart` and the recent actions, never the request's text. No setting and no time. Used by `AxKit.Forms`'
   `ConversationForm.Requests.cs`; tested in `RequestWaitTests`.
+- `Mcp/MessageWaits` (MC-6.5, the maintainer's decision of 2026-12-21): whether a message of the user's waits in a
+  conversation window, the state's `messageWaits`, which the assistant reads before a rebuild or a clear. Three facts
+  (`InField`, `Queued`, `OwedSend`), made by `Of(field, queued, owedSend)`, which asks the field's text only whether it
+  holds more than blanks and keeps nothing of it (an owed message is the field's text, so it is not said twice); `Words`
+  gives the fixed words in one order, joined by `Joiner`: `OwedSendWords`, `InFieldWords`, `QueuedWords(count)`, or
+  `NothingWords` when nothing waits. Read by `AxKit.Forms`' `ConversationForm.WaitingMessages`; tested in
+  `MessageWaitsTests`, a marker typed into the field nowhere in the words.
 - `CommandNames` with `CommandName`, `CommandMatch` and `CommandResolution` (docs/axKit/user-workflows.md WF-1):
   the one resolver of a command's canonical name, its label plain and, where two share it, the label with
   its menus as the palette lists it without its key ("Heading, Navigation, Next"). `Resolve` compares whole plain

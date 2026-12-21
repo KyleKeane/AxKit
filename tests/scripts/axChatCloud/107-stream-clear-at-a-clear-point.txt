@@ -46,6 +46,10 @@ expect said We are at a clear point
 # The turn stands at the tool's call. Under NVDA the keys are real input: the window in front runs a command only after
 # 3 s without one (MC-7.8).
 wait 3500
+# Before a clear the assistant reads whether a message of the user's waits (docs/axKit/mcp.md MC-6.5, messageWaits):
+# the message just sent is Claude's, the field empty, and nothing is queued or owed a send.
+mcp call axkit_window_state {"window":"{window}"}
+expect mcp "messageWaits": "nothing waits"
 mcp call axkit_window_run {"window":"{window}","command":"Clear the conversation"}
 expect mcp The window asks the user whether to run Clear the conversation
 expect said ♪ Offer

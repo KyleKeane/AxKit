@@ -150,4 +150,13 @@ public abstract partial class ConversationForm
     /// assistant may have put there itself).
     /// </summary>
     protected virtual bool RequestsWaitBehindField => true;
+
+    /// <summary>
+    /// What of the user's waits to be sent in this window, for the state axKit Tools read (docs/axKit/mcp.md MC-6.5,
+    /// <c>messageWaits</c>, read by the window base's <c>McpState</c> alone): by default text in the field, whatever has
+    /// the focus; axChatCloud adds the messages queued in Claude Code and the message owed a send behind a question. The
+    /// field's text is asked only whether it holds more than blanks (Core's <see cref="MessageWaits.Of"/>), never handed
+    /// on. Null in a window whose field holds no message of the user's (<see cref="RequestsWaitBehindField"/> false: axCalc).
+    /// </summary>
+    protected internal virtual MessageWaits? WaitingMessages => RequestsWaitBehindField ? MessageWaits.Of(Input.Text, 0, false) : null;
 }

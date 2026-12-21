@@ -135,12 +135,14 @@ Starts with: Open axChatCloud with the folder st.
 3. Press Enter.
     You hear: Sent.
     You hear: We are at a clear point.
-4. Ask Claude to run the command Clear the conversation.
+4. Ask Claude to read the window's state.
+    The tool answers with message waits: nothing waits.
+5. Ask Claude to run the command Clear the conversation.
     The tool answers: The window asks the user whether to run Clear the conversation.
     You hear the sound Offer.
     You hear: Attention.
-5. Press Down.
-6. Press Ctrl+Enter (Send the message).
+6. Press Down.
+7. Press Ctrl+Enter (Send the message).
     You hear: axAutomate ran Clear the conversation. The conversation is cleared when Claude is done.
 
 ## Keep the conversation when the assistant asks to clear it, and clear it yourself

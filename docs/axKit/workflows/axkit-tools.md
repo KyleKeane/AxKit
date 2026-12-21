@@ -189,6 +189,8 @@ Starts with: Open axTerminal with the folder myproject.
     The tool answers: marker-for-axkit-tools.
 2. Ask Claude to read the window's text.
     The tool answers with name: Command.
+3. Ask Claude to read the window's state.
+    The tool answers with message waits: nothing waits.
 
 ### Close axTerminal to axKit Tools again
 

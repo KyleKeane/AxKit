@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axKit: before it asks to close or clear a conversation, an AI assistant can now tell whether a message of yours is still waiting (typed, queued, or owed a send after a question), without ever reading what you wrote.
 - axKit: a question whose answer you charged with Enter no longer answers at the one Enter after you used the menu. Picking a menu command, or opening the menu bar with Alt, drops the charge with its falling sound, and the next Enter charges again.
 - axTemplate: when Replace at once puts in a template, you now hear a short swoop down and a small bell, the sound of success, and nothing is said.
 - axKit: whatever asks you by itself now starts with your word, Attention, also an AI assistant's request to open an app and a notice that comes by itself; an error that answers your own key has no word before it, and neither has a form that a key pressed anywhere opened, such as Add a task. Every such request goes through one place, with the sound it had.

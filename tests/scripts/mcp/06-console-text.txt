@@ -32,12 +32,20 @@ expect mcp marker-for-axkit-tools
 mcp call axkit_window_text {"window":"{window}"}
 expect mcp "name": "Command"
 
+# The state says whether a message of the user's waits, never its text (MC-6.5, messageWaits; the maintainer,
+# 2026-12-21): with the field empty it says so in words, so that silence is never read as nothing waits.
+mcp call axkit_window_state {"window":"{window}"}
+expect mcp "messageWaits": "nothing waits"
+
 # Check: The question for a tool's run shows the command line it would send
-# The state gives the field's name and nothing of its line, as the text answer does (the lock-down, round 2, point 4).
+# The state gives the field's name and nothing of its line, as the text answer does (the lock-down, round 2, point 4);
+# that a line waits in the field is said by its kind alone (MC-6.5, messageWaits).
 type Write-Output typed-not-sent
 mcp call axkit_window_state {"window":"{window}"}
 expect mcp "name": "Command"
+mcp call axkit_window_state {"window":"{window}"}
 refuse mcp typed-not-sent
+expect mcp "messageWaits": "text in the message field"
 # MC-7.3a (the lock-down, round 2): Send without recording sends the command field's line; the question shows it
 # to the user, word for word, and a program reads the question through axKit Tools without it.
 menu axKit Tools can control this app
