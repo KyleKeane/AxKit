@@ -1,0 +1,76 @@
+# Workflow: Clear the conversation at a clear point, run for the assistant after your yes
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# axChatCloud, SPEC.md FR-2.13 (the maintainer, 2026-12-20: "you should run the clear yourself when i answer the
+# question"): at a clear point the assistant runs Clear the conversation through axKit Tools while its own turn is under
+# way. The window asks the user in the control area, as before every command a tool runs that acts (docs/axKit/mcp.md
+# MC-7.3): that question is the one question, and its yes the yes. The clear waits for the turn's end, so that the
+# turn's last text is said in full, and then the cleared line once. The stand-in's turn stands still after the tool's
+# call until the window writes its next request (the mode key, which goes in a turn as at rest, stream-mode.md SM-5.4),
+# so that the yes comes while the turn is under way at any pace of the run.
+file home\AxKit\axChatCloud.json {"replySpeech":"all"}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file point.jsonl {"k":"meta","claudeCode":"2.1.334"}\n{"t":0,"k":"in","what":"message","text":"Tell me when we reach a clear point","uuid":"message-1"}\n{"t":5,"k":"out","line":{"type":"command_lifecycle","state":"queued","command_uuid":"message-1"}}\n{"t":6,"k":"out","line":{"type":"command_lifecycle","state":"started","command_uuid":"message-1"}}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","model":"claude-haiku-5-5","permissionMode":"default","claude_code_version":"2.1.334","session_id":"session-1","capabilities":["msg_lifecycle_v1"]}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"uuid":"message-1","origin":{"kind":"human"},"message":{"content":"Tell me when we reach a clear point"}}}\n{"t":30,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"We are at a clear point."}]}}}\n{"t":40,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"call-1","name":"mcp__axkit__axkit_window_run","input":{"command":"Clear the conversation"}}]}}}\n{"t":50,"k":"in","what":"mode","id":"host-2","mode":"acceptEdits"}\n{"t":55,"k":"out","line":{"type":"control_response","response":{"subtype":"success","request_id":"host-2","response":{}}}}\n{"t":56,"k":"out","line":{"type":"system","subtype":"status","permissionMode":"acceptEdits"}}\n{"t":60,"k":"out","line":{"type":"user","parent_tool_use_id":null,"uuid":"other-1","message":{"content":[{"type":"tool_result","tool_use_id":"call-1","content":"The window asks the user whether to run Clear the conversation"}]}}}\n{"t":70,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"Every change is committed, and the clear runs after this."}]}}}\n{"t":80,"k":"out","line":{"stop_reason":"end_turn","terminal_reason":"completed","is_error":false,"num_turns":2,"subtype":"success","result":"Every change is committed, and the clear runs after this.","type":"result","queued_turn_count":0,"permission_denials":[],"user_message_uuids":["message-1"]}}\n{"t":81,"k":"out","line":{"type":"command_lifecycle","state":"completed","command_uuid":"message-1"}}\n{"t":90,"k":"in","what":"message","text":"/clear","uuid":"message-2"}\n{"t":91,"k":"out","line":{"type":"command_lifecycle","state":"queued","command_uuid":"message-2"}}\n{"t":92,"k":"out","line":{"type":"command_lifecycle","state":"started","command_uuid":"message-2"}}\n{"t":100,"k":"out","line":{"type":"conversation_reset","trigger":"clear","session_id":"session-1","new_conversation_id":"session-2"}}\n{"t":101,"k":"out","line":{"type":"system","subtype":"background_tasks_changed","tasks":[]}}\n{"t":110,"k":"out","line":{"type":"system","subtype":"init","model":"claude-haiku-5-5","permissionMode":"acceptEdits","claude_code_version":"2.1.334","session_id":"session-3","capabilities":["msg_lifecycle_v1"]}}\n{"t":111,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"uuid":"message-2","message":{"content":"<command-name>/clear</command-name> <command-message>clear</command-message> <command-args></command-args>"}}}\n{"t":112,"k":"out","line":{"is_error":false,"num_turns":0,"subtype":"success","result":"","type":"result","queued_turn_count":0,"permission_denials":[],"user_message_uuids":["message-2"]}}\n{"t":113,"k":"out","line":{"type":"command_lifecycle","state":"completed","command_uuid":"message-2"}}\n{"t":120,"k":"in","what":"closed"}\n{"t":121,"k":"exit","code":0}
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0point.jsonl" %*
+start claude {temp}\st --claude {temp}\claude.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+# The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
+wait 1100
+
+# axChatCloud's read and control on, as in 38-stream-keys.
+menu axKit Tools can read this app
+expect state "notice":"Let axKit Tools read axChatCloud?"
+keys enter
+expect said axChatCloud, axKit Tools: read
+try said Not in a test run
+menu axKit Tools can control this app
+expect said axChatCloud, axKit Tools: read and control
+mcp start
+mcp call axkit_windows
+expect mcp "app": "axChatCloud"
+
+# Check: axKit Tools list Clear the conversation among the window's commands
+mcp call axkit_window_commands {"window":"{window}"}
+expect mcp "label": "Clear the conversation"
+
+# Goal: Clear the conversation at a clear point, after your yes and after Claude's turn
+do Message field
+type Tell me when we reach a clear point
+keys enter
+expect said Sent
+expect said We are at a clear point
+# The turn stands at the tool's call. Under NVDA the keys are real input: the window in front runs a command only after
+# 3 s without one (MC-7.8).
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Clear the conversation"}
+expect mcp The window asks the user whether to run Clear the conversation
+expect said ♪ Offer
+expect focus Command offer: it acts outside this window. axAutomate asks to run this window's command Clear the conversation
+expect focus 1. Explain this command
+wait 1500
+keys down
+expect focus 2. Yes, run it
+keys ctrl+enter
+# The yes runs the command for the assistant, heard so, and the clear waits for the turn: nothing is sent yet.
+expect said axAutomate ran Clear the conversation. The conversation is cleared when Claude is done
+refuse said Sent
+refuse said Conversation cleared
+expect focus Message to Claude
+
+# Check: The turn's last text is said in full, then the cleared line once
+# The stand-in's turn goes on at the window's next request (the header).
+do Next permission mode
+expect said accept edits on
+expect said Done. claude: Every change is committed, and the clear runs after this.
+expect said Conversation cleared
+expect state Claude: ready
+expect focus Message to Claude
+refuse said Conversation cleared
+do Conversation
+expect text Conversation cleared by /clear
+refuse text clear point
+refuse text Every change is committed

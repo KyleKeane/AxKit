@@ -165,7 +165,22 @@ internal sealed partial class MainForm
             return;
         }
 
-        // Nothing waits on the user here: what waits is shown and refused above, or not put to the user yet and held.
+        // A message owed a send behind a question is owed no more, whichever way it went (D33, Arrival).
+        _questionWait.MessageSent();
+        Input.ReadOnly = false;
+        // FR-2.13: a clear that waits never outlives the user's next message, which it would take away at that
+        // message's own end; a typed /clear takes its place without a line.
+        DropWaitingClearFor(text);
+        WriteMessage(text, said: true);
+    }
+
+    /// <summary>
+    /// The one way a message or a slash command goes to Claude Code, the field's Enter and Clear the conversation
+    /// alike: its block in the model, its line on the stream, and "Sent" or "Queued" with the sent sound when
+    /// <paramref name="said"/>. Nothing waits on the user when it is called (the callers' checks).
+    /// </summary>
+    private void WriteMessage(string text, bool said)
+    {
         // "Queued" while Claude works: Claude Code holds the message and takes it up inside the running turn after a
         // tool's result, or at the start of the next turn (SM-5.1).
         var queued = ClaudeWorks;
@@ -173,11 +188,13 @@ internal sealed partial class MainForm
         var id = ClaudeCodeStream.NewMessageId();
         _model.Send(text, id: id);
         _messageSent = true;
-        // A message owed a send behind a question is owed no more, whichever way it went (D33, Arrival).
-        _questionWait.MessageSent();
-        Input.ReadOnly = false;
         // Over the stream a message is one line, written whole (stream-mode.md SM-5.1).
         StreamMessage(text, id);
+        if (!said)
+        {
+            return;
+        }
+
         // FR-7.3a: "Sent" and "Queued" can be switched off.
         if (_settings.AnnounceSent)
         {
@@ -188,6 +205,95 @@ internal sealed partial class MainForm
         {
             EventDoor.Raise(EventKind.Sent);
         }
+    }
+
+    /// <summary>A clear chosen while Claude worked, which goes at the turn's end (<see cref="ClearWhenDue"/>, FR-2.13).</summary>
+    private bool _clearWaits;
+
+    /// <summary>
+    /// Actions, Clear the conversation (FR-2.13): Claude Code's <c>/clear</c>, sent by the same way as the typed
+    /// command, so that what is heard is the same ("Sent", then the cleared line once), the field left as it is. By the
+    /// user's hands it asks nothing, as typing <c>/clear</c> asks nothing; through axKit Tools it is act, so the window
+    /// asks the user first (docs/axKit/mcp.md MC-7.3). While a turn runs, the turn that asked for it among them, it
+    /// waits for the turn's end and its Done (<see cref="ClearWhenDue"/>), so that the turn's last text is not cut off.
+    /// </summary>
+    private void ClearConversation()
+    {
+        // What Claude Code asks is answered by the user alone (ToolDoor.QuestionCheck), as for a message.
+        if (ProgramAsks && ToolDoor.QuestionCheck() is not null)
+        {
+            return;
+        }
+
+        switch (ConversationClear.At(ProcessRunning, _model.PromptPending, ClaudeWorks))
+        {
+            case ClearStep.Stopped:
+                Refuse(ClaudeStopped);
+                return;
+            case ClearStep.Asked:
+                // Nothing is written to Claude Code while something waits on the user (FR-2.10): Send message's words.
+                Refuse(SendRefusedWords);
+                return;
+            case ClearStep.Waits:
+                _clearWaits = true;
+                Log.Info("Clear the conversation waits for the turn's end");
+                Announce(ConversationClear.WaitsWords, false);
+                return;
+            default:
+                _clearWaits = false;
+                SendClear(said: true);
+                return;
+        }
+    }
+
+    /// <summary>The clear by the typed command's own way: a command the run does not take is said as typed it would be (<see cref="StreamHolds"/>).</summary>
+    private void SendClear(bool said)
+    {
+        if (!StreamHolds(ConversationClear.Command))
+        {
+            WriteMessage(ConversationClear.Command, said);
+        }
+    }
+
+    /// <summary>
+    /// A clear that waits goes once the turn has ended and its Done has been said (<see cref="ConversationClear.Due"/>),
+    /// with no "Sent": what is heard is the turn's last text, then the cleared line once. Asked at every change of the
+    /// conversation and at every settle.
+    /// </summary>
+    private void ClearWhenDue()
+    {
+        if (_clearWaits && ConversationClear.Due(ProcessRunning, _model.PromptPending, ClaudeWorks, _bellPending))
+        {
+            _clearWaits = false;
+            Log.Info("Clear the conversation goes at the turn's end");
+            SendClear(said: false);
+        }
+    }
+
+    /// <summary>
+    /// A clear that waited is dropped, on record in the conversation with why: with the run of Claude Code it waited on
+    /// (every end passes <see cref="StopProcess"/>), at the user's interrupt of the turn (<see cref="Interrupt"/>), and
+    /// at the user's next message (<see cref="DropWaitingClearFor"/>).
+    /// </summary>
+    private void ForgetWaitingClear(string why)
+    {
+        if (_clearWaits)
+        {
+            _clearWaits = false;
+            _model.AddSystemLine(ConversationClear.DroppedLine(why));
+        }
+    }
+
+    /// <summary>The user's message while a clear waits: the typed /clear takes its place without a line, any other message drops it with its line.</summary>
+    private void DropWaitingClearFor(string message)
+    {
+        if (ConversationClear.TakesItsPlace(message))
+        {
+            _clearWaits = false;
+            return;
+        }
+
+        ForgetWaitingClear(ConversationClear.DroppedByMessage);
     }
 
     /// <summary>
@@ -213,6 +319,9 @@ internal sealed partial class MainForm
         // after the user's answer and before the settle included, so that his message never starts a turn right after
         // he stopped Claude. It is kept in the field (D33, Arrival).
         OwedKept();
+        // FR-2.13: a clear that waited for this turn's end is dropped with it: it was to come after the turn's last text,
+        // and an interrupted end has reply lines not yet said.
+        ForgetWaitingClear(ConversationClear.DroppedByInterrupt);
         StreamInterrupt();
     }
 

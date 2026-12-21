@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axChatCloud: Actions, Clear the conversation does what `/clear` does, without typing it; the command palette finds it. Chosen while Claude is working, it waits ("The conversation is cleared when Claude is done") and goes after Claude's last words and Done have been read. If you send another message, interrupt Claude or Claude stops while it waits, nothing is cleared and a line in the conversation says so. An AI assistant can ask to run it through axKit Tools at a point where the work is done, and the window asks you first, as for every command an assistant asks to run.
 - axTemplate, axClip: when you type in the search field, the entries that start with your first word now come first, then those with a word that starts with it, then those that have it further in, as in axStart, the command palette and axFile's bookmarks; in axClip the newest comes first among entries that match alike. axTemplate now finds a name whatever its accents ("cafe" finds "Café"). The Filter of a list window (Options, Filter) keeps the list's own order.
 - axKit: every command that axKit Tools may not run now says why, from a closed list of reasons, and every key without a menu item says whether it moves, reads or acts, so that what you can do and what an AI assistant may do are listed side by side for your decision; `tools\withheld.ps1` prints the list by reason. Nothing more can be run by a tool than before.
 

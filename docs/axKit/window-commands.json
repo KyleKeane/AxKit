@@ -225,6 +225,7 @@
       "app": "axChatCloud",
       "commands": [
         {"label": "Choose the model", "menu": "Actions", "key": "", "also": [], "keyText": "", "mark": "act", "keyOnly": false, "ai": true},
+        {"label": "Clear the conversation", "menu": "Actions", "key": "", "also": [], "keyText": "", "mark": "act", "keyOnly": false, "ai": true},
         {"label": "Interrupt", "menu": "Actions", "key": "ctrl+i", "also": [], "keyText": "Ctrl+I", "mark": "act", "keyOnly": false, "ai": true},
         {"label": "Send message", "menu": "Actions", "key": "", "also": [], "keyText": "Enter in the message field", "mark": "act", "keyOnly": false, "ai": true},
         {"label": "axChatCloud, access layer for Claude Code", "menu": "axKit, Access layers", "key": "ctrl+shift+f5", "also": [], "keyText": "Ctrl+Shift+F5", "mark": "act", "keyOnly": false, "ai": false, "withheld": "acrossWindows"},

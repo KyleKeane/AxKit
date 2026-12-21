@@ -610,7 +610,8 @@ window says so where the user would look for it.
 - SM-8.3 Retired: the hand-over of a conversation between two sources, and the session kept for a folder in the
   settings. A conversation is taken up as SM-8.1 and SM-8.5 say, by the folder's newest session or the one chosen.
 - SM-8.4 **`/clear`** begins a new session and says so with a line of its own (measured): the window empties the
-  conversation and keeps the new id.
+  conversation and keeps the new id. Actions, Clear the conversation sends the same line by the same way, and holds
+  it while a turn runs until the turn's end (SPEC.md FR-2.13).
 - SM-8.5 **Choosing an earlier conversation**. A `--resume` with no id (New
   session's preset "Choose a conversation to resume", or the user's own) opens Claude Code's own list of conversations,
   a screen the stream does not have. So before the start the window asks with a list of its own

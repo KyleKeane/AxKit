@@ -648,7 +648,7 @@ when he works himself: every door below passes his own work unchanged, and the t
     every run through the tools, allowed or not: "Not done: what a program asks the user is answered by the user,
     never through axKit Tools." (`ToolDoor.QuestionCheck`, at the head of axChatCloud's `StreamAnswer` and
     `StreamAnswered`; and, while Claude Code waits on a question, at the head of
-    `SendAnswer`, `SendEscape`, `Interrupt` and `SendInput`.) The program's question counts for the gate as the window asking (`AxKitForm.ProgramAsks`, axChatCloud's:
+    `SendAnswer`, `SendEscape`, `Interrupt`, `SendInput` and `ClearConversation`.) The program's question counts for the gate as the window asking (`AxKitForm.ProgramAsks`, axChatCloud's:
     a question the model read; axTerminal's: while a command runs, its
     cursor row ends like a question, by the heuristic of AT-5.4's "Asks:", a colon, a question mark, a closing bracket
     or parenthesis, whatever the setting that says it and without its two quiet seconds; a heuristic: a prompt that
@@ -960,7 +960,9 @@ when he works himself: every door below passes his own work unchanged, and the t
   axTerminal's Interrupt, Send Escape and Send key items; for axChatCloud's Interrupt and Next permission mode the
   request that goes over Claude Code's stream, the next mode named in Claude Code's words ("a request that moves
   Claude Code to its next permission mode, accept edits on"); the slash command of
-  Choose the model and Choose the effort; the tool and every argument, as the JSON that goes, for axMCP's Call; for
+  Choose the model and Choose the effort, and axChatCloud's Clear the conversation, "1 line: /clear" (act, asked
+  first: what the conversation loses no Ctrl+Z brings back; sent at the end of the turn that runs, axChatCloud's SPEC.md
+  FR-2.13; the window's own command is the one way a tool clears the conversation, there is no tool of its own); the tool and every argument, as the JSON that goes, for axMCP's Call; for
   axClip's Paste the window that takes it and the clip whole, "the key Ctrl+V into the window work - PowerShell, of
   pwsh, after the clip is put on the clipboard; the clip, 2 lines, ..." (the window first, named by its title and
   program as Windows gives them when the question is asked; "nothing to a program, since none was in front" when

@@ -1,5 +1,6 @@
 using AxChatCloud.Core;
 using AxChatCloud.Core.Pty;
+using AxChatCloud.Core.Streaming;
 using AxChatCloud.Core.Transcript;
 using AxKit.Core;
 using AxKit.Forms;
@@ -261,8 +262,10 @@ internal sealed partial class MainForm
         // whether Claude runs.
         StopStream(terminateAtOnce);
         base.StopProcess(terminateAtOnce);
-        // What an AI assistant asked in this run goes with it (MainForm.Mcp.cs).
+        // What an AI assistant asked in this run goes with it (MainForm.Mcp.cs), and so does a clear that waited for its
+        // turn's end (FR-2.13).
         ForgetOffers();
+        ForgetWaitingClear(ConversationClear.DroppedStopped);
     }
 
     /// <summary>

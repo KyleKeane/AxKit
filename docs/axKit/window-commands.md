@@ -167,6 +167,7 @@ every window" or under a heading that names the windows without it; under an app
 ## axChatCloud
 
 - Choose the model. Menu: Actions. Key: none. Mark: act.
+- Clear the conversation. Menu: Actions. Key: none. Mark: act.
 - Interrupt. Menu: Actions. Key: Ctrl+I. Mark: act.
 - Send message. Menu: Actions. Key: Enter in the message field. Mark: act.
 - Choose the effort. Menu: Claude Code. Key: none. Mark: act.

@@ -66,7 +66,10 @@ public sealed class QuestionGuardTests
         var refused = send.IndexOf("if (_model.PromptPending && Area.Current is not null)", StringComparison.Ordinal);
         Assert.True(refused >= 0 && refused < send.IndexOf("Input.Text", StringComparison.Ordinal), "SendInput refuses while the area shows what Claude waits on, before it reads the field.");
         var pending = send.IndexOf("if (_model.PromptPending)", StringComparison.Ordinal);
-        Assert.True(pending > send.IndexOf("FieldWaitsForQuestion(", StringComparison.Ordinal) && pending < send.IndexOf("StreamHolds(", StringComparison.Ordinal) && pending < send.IndexOf("StreamMessage(", StringComparison.Ordinal), "SendInput refuses while anything waits on the user, before a command is held or a message written.");
+        Assert.True(pending > send.IndexOf("FieldWaitsForQuestion(", StringComparison.Ordinal) && pending < send.IndexOf("StreamHolds(", StringComparison.Ordinal) && pending < send.IndexOf("WriteMessage(", StringComparison.Ordinal), "SendInput refuses while anything waits on the user, before a command is held or a message written.");
+        // The message is written by the one way every message and slash command goes (SPEC.md FR-2.13), and by no other line of SendInput.
+        Assert.DoesNotContain("StreamMessage(", send, StringComparison.Ordinal);
+        Assert.Contains("StreamMessage(", SourceTexts.Member("src/AxChatCloud/MainForm.Input.cs", "private void WriteMessage(string text, bool said)"), StringComparison.Ordinal);
         Assert.DoesNotContain("SendAnswer(", send, StringComparison.Ordinal);
         Assert.DoesNotContain("WriteAnswer(", send, StringComparison.Ordinal);
     }
@@ -85,10 +88,10 @@ public sealed class QuestionGuardTests
         var at = send.IndexOf(branch, StringComparison.Ordinal);
         Assert.True(at >= 0, "SendInput shows a question that waits, and returns at once.");
         Assert.True(at < send.IndexOf("Input.Text", StringComparison.Ordinal), "The waiting question is shown before the field is read.");
-        Assert.True(at < send.IndexOf("StreamHolds(", StringComparison.Ordinal) && at < send.IndexOf("StreamMessage(", StringComparison.Ordinal) && at < send.IndexOf("_model.Send(", StringComparison.Ordinal), "Nothing is held, run or written before the waiting question is shown.");
+        Assert.True(at < send.IndexOf("StreamHolds(", StringComparison.Ordinal) && at < send.IndexOf("WriteMessage(", StringComparison.Ordinal), "Nothing is held, run or written before the waiting question is shown.");
         // The showing itself writes nothing to Claude Code.
         var show = SourceTexts.Member("src/AxChatCloud/MainForm.Area.cs", "private bool ShowWaitingQuestion(QuestionShowing why)");
-        foreach (var writes in new[] { "StreamMessage(", "WriteAnswer(", "SendAnswer(", "StreamAnswered(", "RunScreenCommand(", "_model.Send(", "SendInput(" })
+        foreach (var writes in new[] { "StreamMessage(", "WriteMessage(", "WriteAnswer(", "SendAnswer(", "StreamAnswered(", "RunScreenCommand(", "_model.Send(", "SendInput(" })
         {
             Assert.DoesNotContain(writes, show, StringComparison.Ordinal);
         }
@@ -134,6 +137,7 @@ public sealed class QuestionGuardTests
         Assert.Contains("SendInput();", settle, StringComparison.Ordinal);
         Assert.Contains("_questionWait.Settled(Input.Text, nothingOver)", settle, StringComparison.Ordinal);
         Assert.DoesNotContain("StreamMessage(", settle, StringComparison.Ordinal);
+        Assert.DoesNotContain("WriteMessage(", settle, StringComparison.Ordinal);
         var settled = SourceTexts.Member("src/AxChatCloud/MainForm.Model.cs", "private void OnFrameSettled()").ReplaceLineEndings("\n");
         Assert.True(settled.IndexOf("SettleOwedSend(", StringComparison.Ordinal) > settled.IndexOf("CloseArea();", StringComparison.Ordinal), "The owed send is settled where nothing waits, after the area closes.");
         // Never a send under an AI assistant's request, a list or a notice.

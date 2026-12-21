@@ -40,6 +40,7 @@ public sealed partial class CommandMarkTests
         // Without a question a tool runs only what views the window and what Ctrl+Z undoes in it (mcp.md MC-7): these
         // take away what no Ctrl+Z brings back.
         (Path.Combine("src", "AxTerminal", "TerminalForm.Ui.cs"), "&Clear transcript", "empties the transcript, the user's record of what ran, with no undo"),
+        (Path.Combine("src", "AxChatCloud", "MainForm.Ui.cs"), "&Clear the conversation", "takes away the conversation with Claude, which no Ctrl+Z brings back: the window's own question is the user's yes (FR-2.13)"),
         (Path.Combine("src", "AxChatLocal", "ChatForm.cs"), "S&top the reply", "cancels the user's request, as axChatCloud's Interrupt does"),
         (Path.Combine("src", "AxKit.Forms", "TextEditorForm.cs"), "&Undo", "the next change empties the redo side, and what Undo took back is gone"),
         (Path.Combine("src", "AxKit.Forms", "ItemForm.cs"), "Undo", "an item window has no redo"),

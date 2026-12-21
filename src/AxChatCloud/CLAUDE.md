@@ -20,7 +20,7 @@ The app records Claude Code's stream with `--record file.jsonl` or Options → D
 - `MainForm` is one class in partial files, one per section:
   - `MainForm.cs` (fields, the two constructors, `OnShown`, the closing question, the one key left outside the command list, the hooks: `Working`, `SaveCommand`, the restart arguments, the diagnostics lines)
   - `MainForm.Ui.cs` (the menus with their keys as one command list, `Add` and `AddKey` of `AxKitForm`, docs/axKit/app-kit.md AK-2: no menu item owns a `ShortcutKeys`; the Claude Code menu, `CreateClaudeCodeMenu` under `ClaudeCodeMenuName`, the one place of what the window has only because the program behind it is Claude Code, handed to `PlaceMenuBar` as the program's menu between Context and Options, SPEC.md FR-10, root rule 12; Speak replies)
-  - `MainForm.Input.cs` (the message field's keys, the quote of a line, sending over the stream, Interrupt, the next permission mode)
+  - `MainForm.Input.cs` (the message field's keys, the quote of a line, sending over the stream, Interrupt, the next permission mode; Clear the conversation, FR-2.13, `notes/message-path.md`)
   - `MainForm.Model.cs` (what the session model reports: the tick and the speech, the attention timer, what the control area shows, the status bar, the title)
   - `MainForm.Export.cs` (Export conversation, the git exclude)
   - `MainForm.Folder.cs` (the project folder and Show in)

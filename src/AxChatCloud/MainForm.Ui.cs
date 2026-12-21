@@ -1,5 +1,6 @@
 using AxChatCloud.Core;
 using AxChatCloud.Core.Pty;
+using AxChatCloud.Core.Streaming;
 using AxChatCloud.Core.Transcript;
 using AxKit.Core;
 using AxKit.Core.Transcript;
@@ -56,6 +57,11 @@ internal sealed partial class MainForm
         // FR-14.3: Choose the model, from ClaudeCodeSettings; a conversation window over another program has it too
         // (axChatLocal's Choose the model), so it stays here, and Choose the effort is in the Claude Code menu.
         AddClaudeCodeCommand(actions, ClaudeCodeSettings.Find("model"));
+        // FR-2.13: Claude Code's /clear as the window's command, here with what else is sent to Claude Code (a line of
+        // the stream, as Send message is), so that the palette and axKit Tools name it; a conversation window over another
+        // program would have it in the same words. Act: no Ctrl+Z brings the conversation back, so a run through axKit
+        // Tools asks the user first (mcp.md MC-7.0, MC-7.3), the question naming the line it sends (MC-7.3a). No key.
+        Add(actions, new Command("&Clear the conversation", Keys.None, ClearConversation) { Mark = CommandMark.Act, Payload = () => AxKit.Core.Mcp.McpRun.SentText(ConversationClear.Command) });
 
         var navigate = new ToolStripMenuItem();
         // The places on Alt+1, 2 and 3 (bundle AX-8.14): the console window's, under axChatCloud's names for them.

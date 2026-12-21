@@ -97,6 +97,8 @@ internal sealed partial class MainForm
         }
 
         ShowOfferWhenIdle();
+        // FR-2.13: a clear that waits goes when the turn has ended with no Done owed (an interrupted end rings none).
+        ClearWhenDue();
         // FR-7.10: the work in the background, signalled once it has stood still (MainForm.Background.cs).
         WatchBackground();
     }
@@ -213,6 +215,8 @@ internal sealed partial class MainForm
 
         // A bell is this settle's alone: a question that waits now takes its place.
         _bellPending = false;
+        // FR-2.13: a clear that waited for the turn's end goes after its Done, so that the turn's last text is heard first.
+        ClearWhenDue();
     }
 
     /// <summary>The settle's Done: the word by its switch, the chime and the taskbar signal; the bell is used up.</summary>

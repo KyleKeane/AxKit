@@ -123,6 +123,44 @@ Starts with: Open axChatCloud with the folder st.
     You hear: Sent: 1, No.
     You hear: c kept.
 
+## Clear the conversation at a clear point, run for the assistant after your yes
+
+Starts with: Open axChatCloud with the folder st.
+
+### Clear the conversation at a clear point, after your yes and after Claude's turn
+
+1. Press Alt+1 (Message field; Navigation menu).
+2. Type "Tell me when we reach a clear point".
+3. Press Enter.
+    You hear: Sent.
+    You hear: We are at a clear point.
+4. Ask Claude to run the command Clear the conversation.
+    The tool answers: The window asks the user whether to run Clear the conversation.
+    You hear the sound Offer.
+5. Press Down.
+6. Press Ctrl+Enter (Send the message).
+    You hear: axAutomate ran Clear the conversation. The conversation is cleared when Claude is done.
+
+## Keep the conversation when the assistant asks to clear it, and clear it yourself
+
+Starts with: Open axChatCloud with the folder cl.
+
+### Keep the conversation when the assistant asks to clear it
+
+1. Ask Claude to run the command Clear the conversation.
+    The tool answers: The window asks the user whether to run Clear the conversation.
+2. Press Escape.
+    You hear: Clear the conversation not run.
+3. Press Alt+2 (Conversation; Navigation menu).
+
+### Clear the conversation yourself from the Actions menu
+
+1. Press Alt+1 (Message field; Navigation menu).
+2. Choose Clear the conversation in the Actions menu.
+    You hear: Sent.
+    You hear: Conversation cleared.
+3. Press Alt+2 (Conversation; Navigation menu).
+
 ## Follow a turn of Claude Code's stream
 
 Starts with: Open axChatCloud with the folder st.
