@@ -589,7 +589,7 @@ public sealed class LauncherForm : HotkeyForm
     /// <summary>The words said when the one check fails after Enter in the launcher (TP-4.10): nothing was pasted or sent.</summary>
     private const string PlaceChanged = "Not put in: the place of the text changed";
 
-    /// <summary>The check failed after Enter in the launcher: nothing pasted, the launcher shown again with what its field held and <see cref="PlaceChanged"/>. Replace at once's own failure shows nothing (<see cref="NothingReplaced"/>).</summary>
+    /// <summary>The check failed after Enter in the launcher: nothing pasted, the launcher shown again with what its field held and <see cref="PlaceChanged"/>. Replace at once's own failure shows no window and gives the same words from behind (<see cref="NothingReplaced"/>).</summary>
     private void NotPutIn(Taken taken, string field) => ShowFor(taken, field, PlaceChanged);
 
     /// <summary>The clipboard's text now and whether it was copied as private (TP-4.3): the marks first, then the text, and the sequence number around both, so that a copy that landed in between counts as private, the safe answer when the marks may be another copy's.</summary>
@@ -656,7 +656,7 @@ public sealed class LauncherForm : HotkeyForm
 
     /// <summary>
     /// The launcher brought up with a text in hand: by the search with a selection taken (TP-4.9), and again when the one
-    /// check fails after its Enter (TP-4.10); never by Replace at once, which shows nothing. What was taken is kept for
+    /// check fails after its Enter (TP-4.10); never by Replace at once, which shows no window. What was taken is kept for
     /// Put in, the clipboard as it was noted, and the field given <paramref name="field"/>, selected whole when it holds
     /// a text (so that typing replaces it and Backspace clears it), with <paramref name="said"/> said in place of the
     /// first match when given. The note holds for this showing alone: when the launcher already had the focus, no
@@ -721,30 +721,30 @@ public sealed class LauncherForm : HotkeyForm
         }
 
         // Pressed in a window of axTemplate's own: the key's one other outcome, as for any text not taken.
-        NothingReplaced("pressed in axTemplate itself");
+        NothingReplaced("pressed in axTemplate itself", NoTextTaken);
     }
 
     /// <summary>
     /// The text in hand replaced by the one template it names (TP-4.10, <see cref="TemplateMatch.Fitting"/>), in the
     /// program it was read from, once the one check holds: that window in front, the text's place selected and read back
     /// as it was taken. Two outcomes alone, and the launcher is never shown: the text replaced, or nothing in the program
-    /// changed and <see cref="NothingReplaced"/>, the sound of nothing found with no words (with no text in hand, a text
-    /// of several lines, no template or several that fit, a template that makes no text, and the check failing). No
-    /// words, since a screen reader does not speak a program that is not in front; how they could reach the user is
-    /// still to be decided (the maintainer's answer of 2026-12-20, "Sound only for now"). A shown launcher, which only
-    /// a test run's door reaches this way, keeps its field and its list as they were.
+    /// changed and <see cref="NothingReplaced"/>, the sound of nothing found and then why in words (with no text in hand,
+    /// a text of several lines, no template or several that fit, a template that makes no text, and the check failing),
+    /// by a Windows notification from the hidden launcher (the maintainer's decisions of 2026-12-21). A shown launcher,
+    /// which only a test run's door reaches this way, keeps its field and its list as they were, and says the words.
     /// </summary>
     private async Task ReplaceAsync(Taken taken)
     {
         if (taken.InHand is not { } inHand)
         {
-            NothingReplaced("no text in hand");
+            NothingReplaced("no text in hand", NoTextTaken);
             return;
         }
 
         if (inHand.HasLines)
         {
-            NothingReplaced("a text of several lines");
+            // Several lines name no template (TemplateMatch.Fitting matches a name, which is one line).
+            NothingReplaced("a text of several lines", NoMatchingTemplate);
             return;
         }
 
@@ -765,20 +765,20 @@ public sealed class LauncherForm : HotkeyForm
         if (fitting.Count > 1)
         {
             // TP-4.10: several names fit, so none is meant; nothing is replaced unasked. The search with the selection lists them.
-            NothingReplaced("several templates fit");
+            NothingReplaced("several templates fit", SeveralMatch);
             return;
         }
 
         if (fitting is not [var best])
         {
-            NothingReplaced("no matching template");
+            NothingReplaced("no matching template", NoMatchingTemplate);
             return;
         }
 
         var text = await FreshTextAsync(best);
         if (TextTemplate.Expand(text, inHand.Text, taken.Before).Text.Length == 0)
         {
-            NothingReplaced("the template makes no text");
+            NothingReplaced("the template makes no text", MakesNoText);
             return;
         }
 
@@ -792,7 +792,7 @@ public sealed class LauncherForm : HotkeyForm
         // was taken; else nothing is pasted or sent.
         if (taken.Target == 0 || GetForegroundWindow() != taken.Target || !await PlaceHolds(taken))
         {
-            NothingReplaced("not put in, the place of the text changed");
+            NothingReplaced("not put in, the place of the text changed", PlaceChanged);
             return;
         }
 
@@ -804,16 +804,32 @@ public sealed class LauncherForm : HotkeyForm
     }
 
     /// <summary>
-    /// Replace at once's one outcome besides the replacement (TP-4.10): nothing in the program changed, nothing shown,
-    /// and the sound of nothing found, the same for every reason, raised at the door; it plays from the hidden window,
-    /// which is not put away. The log says which <paramref name="outcome"/>, one of the method's own fixed words, never
-    /// a name, a text or a word (TP-7.3).
+    /// Replace at once's one outcome besides the replacement (TP-4.10): nothing in the program changed, no window shown,
+    /// the sound of nothing found, the same for every reason, raised at the door (it plays from the hidden window, which
+    /// is not put away), and then <paramref name="words"/>, one of the fixed sentences below, by the door's
+    /// <see cref="EventDoor.SayOrNotify"/>: a Windows notification from the hidden launcher, which NVDA reads, or said
+    /// by the launcher when it is in front. Never a name, a text or a word of the user's: the notification stays in
+    /// Windows' notification centre. The log says which <paramref name="outcome"/>, one of the method's own fixed words
+    /// (TP-7.3).
     /// </summary>
-    private static void NothingReplaced(string outcome)
+    private void NothingReplaced(string outcome, string words)
     {
         Log.Info("Replace at once: " + outcome);
         EventDoor.Raise(EventKind.NothingFound, EventSound.Edge);
+        EventDoor.SayOrNotify(EventKind.NothingFound, this, words);
     }
+
+    /// <summary>Replace at once with no text in hand (TP-4.10): nothing selected and no word at the caret, a field that gives no text, a password field, a console, a sensitive window, or a window of axTemplate's own.</summary>
+    private const string NoTextTaken = "No text taken";
+
+    /// <summary>Replace at once with a text that names no template, or a text of several lines (TP-4.10).</summary>
+    private const string NoMatchingTemplate = "No matching template";
+
+    /// <summary>Replace at once with a text that several templates' names fit, so that none is meant (TP-4.10).</summary>
+    private const string SeveralMatch = "Several templates match";
+
+    /// <summary>Replace at once with the one template that fits making no text: none written yet, or its marks empty just now (TP-4.7, TP-4.10). Its name is not said: it is the text in hand.</summary>
+    private const string MakesNoText = "The template makes no text";
 
     /// <summary>A template's text with its file read again off the UI thread (TP-2.5), or its text as the folder's read gave it.</summary>
     private static async Task<string> FreshTextAsync(Template template)
@@ -860,10 +876,10 @@ public sealed class LauncherForm : HotkeyForm
     /// A start's request in a test run alone (TP-1.2, <see cref="AxTemplateApp.Requests"/>): <c>--search</c> with words
     /// shows the launcher as the search key does with a selection taken, the words that selection (a plain second
     /// start is the key with none); <c>--replace</c> with words does what Replace at once does with them: the sound of
-    /// nothing found, nothing shown, and a launcher on view left with its field and its list as they were. Nothing is
-    /// taken from a program: the words are the start's own (the door the window scripts use, docs/axKit/automation.md),
-    /// and with no place in any program they are never pasted over: a template they name ends in the failed check, the
-    /// same sound.
+    /// nothing found and why, no window shown, and a launcher on view left with its field and its list as they were,
+    /// saying why itself. Nothing is taken from a program: the words are the start's own (the door the window scripts
+    /// use, docs/axKit/automation.md), and with no place in any program they are never pasted over: a template they name
+    /// ends in the failed check, the same sound and "Not put in".
     /// </summary>
     private async Task TakeRequestAsync(string kind, string words)
     {

@@ -1225,11 +1225,14 @@ Steps and keys: `docs/axKit/workflows/nvda-only.md` (in Claude's working folder:
     - Hear the items another program added
 21. **Put a template into a field of a form**
     - Choose a template from a form field's menu
-22. **Put a template into another window from axTemplate's launcher, with NVDA**
+22. **Hear why Replace at once put nothing in, from another program, with NVDA**
+    - Hear that no text was taken
+    - Hear that no template matches the word
+23. **Put a template into another window from axTemplate's launcher, with NVDA**
     - Put a template in where the caret was
     - Put a template in around what is selected
     - Search for templates with the selected text
     - Replace a word at once
     - Make a new template of the selected text
-23. **Hear the caution of a command another program put into the command field**
+24. **Hear the caution of a command another program put into the command field**
     - Hear that another program put the command there, before the command, and again on coming back to the field

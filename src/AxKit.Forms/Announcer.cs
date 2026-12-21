@@ -36,4 +36,16 @@ internal static class Announcer
     /// can tell that the user did not hear it.
     /// </summary>
     public static void NotSpoken(string text, bool interrupt) => Raised?.Invoke(NotSpokenMark + text, interrupt);
+
+    /// <summary>What the record of what was said puts before words a hotkey window that is not in front gave as a Windows notification (<see cref="Notified"/>).</summary>
+    public const string NotifiedMark = "Notified: ";
+
+    /// <summary>
+    /// Words of a hotkey window that is not in front, which NVDA would not speak as a notification of the window's and
+    /// which go to a Windows notification instead (<see cref="BackgroundNotice"/>; docs/axKit/SPEC.md AX-7.3e): the record
+    /// of what was said (<see cref="Raised"/>) gets them after <see cref="NotifiedMark"/>, also where nothing could be
+    /// shown (a window script's run on its own desktop), so that a script and axKit Tools have the words and can tell
+    /// how they reached the user. No UI Automation notification.
+    /// </summary>
+    public static void Notified(string text) => Raised?.Invoke(NotifiedMark + text, true);
 }

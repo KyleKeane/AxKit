@@ -66,7 +66,7 @@ answer to a key.
   with a selection it took (TP-4.9), and `--replace <words>` does what Replace at once does with them
   (TP-4.10); the words are the start's own, never a text taken from a program, and a running launcher gets them with
   the second start's "show". Taken from no program, they have no place there, so a template they name is never
-  pasted (the check of TP-4.10 fails: the sound of nothing found, and a hidden launcher stays hidden). The window scripts reach those two keys through this door;
+  pasted (the check of TP-4.10 fails: the sound of nothing found and "Not put in", and a hidden launcher stays hidden). The window scripts reach those two keys through this door;
   and `--new <words>` makes the window of TP-4.11 with the words as its Text, as a start of its own (the folder read
   before the window is made, as the launcher reads it; no launcher started with it; no program to go back to),
   since a script reaches a process through its first window alone and the launcher's process answers through the
@@ -251,7 +251,7 @@ answer to a key.
     what is put in its place (`TextInHand.Around`), so that a selection that took a space with a word keeps the space.
   - Nothing is taken, and nothing is said of it (the maintainer's keys of 2026-12-20: the words "No text taken:
     select it first" are gone everywhere; the search shows the launcher as with nothing selected, Replace at once
-    plays its sound of nothing found, TP-4.10, New template opens its form with an empty Text, TP-4.11), where the
+    plays its sound of nothing found and gives "No text taken" by a Windows notification, TP-4.10, New template opens its form with an empty Text, TP-4.11), where the
     field gives no text to UI Automation;
     where it says it is a password (UI Automation's IsPassword, asked before any text is read); from a window of a
     sensitive app of axKit's (axClip, axPass, axChatLocal) or of one of axKit's whose app cannot be told, by the same
@@ -279,38 +279,46 @@ answer to a key.
   folder read again, and the one template it names (`TemplateMatch.Fitting`, when it gives one) put in in its place by
   the paste of TP-4.1, its marks filled (`{selection}` the text in hand), the caret placed and the clipboard given back
   as TP-2.3 and TP-4.3 say. The key has two outcomes and no other (the maintainer, 2026-12-20: "make [ just fail or
-  replace text, no other outcome"): the text is replaced, or nothing in the program changes and the sound of nothing
-  found plays; the launcher never shows, without exception. Only when it is unambiguous (the maintainer's word was "best match"; the rule is the assistant's, for his ear,
+  replace text, no other outcome"): the text is replaced, or nothing in the program changes, the sound of nothing
+  found plays and a Windows notification says why; the launcher never shows, without exception. Only when it is unambiguous (the maintainer's word was "best match"; the rule is the assistant's, for his ear,
   `TemplateMatch.Fitting`): the template whose name is the text in hand, case aside; else, when exactly one
   template's name has, for every word of the text in hand, a word that starts with it ("intro let" names "Intro
   letter"; a name's words are its runs of letters and digits), that one. A word found inside a word of a name ("in"
   in "Link", "a" in "Thanks") fits nothing, and a template's text is never looked at: the wrong text over the user's
   word is the one thing this key must not do.
   - **Nothing replaced**: one outcome for every reason, with nothing in the program changed, nothing selected and
-    nothing shown: the kind `NothingFound` raised at the door from the hidden launcher, its sound (the edge sound, as
-    the launcher's own no match) and no words. Its reasons: no text in hand; a text of several lines, which names no
-    template; no template fits; several fit (none is meant; the search, the key beside it, lists them for a
-    selection); the one that fits has no text or makes none (TP-4.7); and the check below failing. The log says
-    which, never a name, a text or a word (TP-7.3).
-  - **No words, for now.** NVDA does not speak a UI Automation notification of a program that is not in front (its
-    source read on 2026-12-20: notifications of background programs are dropped, with no setting around it), so the
-    hidden launcher cannot be heard saying "No matching template" or why nothing was replaced. Asked how the words
-    should reach him, the maintainer answered "Sound only for now" (2026-12-20). How axKit speaks with no window of
-    its own in front is to be decided, for every hotkey window at once and through the door (rule 13); until then
-    this key's failures are the sound alone. The words were heard before by bringing the launcher up to say them,
-    which made one key end in two very different places; that is what this decision removed.
+    no window shown: the kind `NothingFound` raised at the door from the hidden launcher, its sound (the edge sound, as
+    the launcher's own no match), then why in words. Its reasons, each with its sentence: no text in hand, "No text
+    taken"; a text of several lines, which names no template, and no template fitting, "No matching template";
+    several fitting (none is meant; the search, the key beside it, lists them for a selection), "Several templates
+    match"; the one that fits has no text or makes none (TP-4.7), "The template makes no text", without its name,
+    which is the text in hand; and the check below failing, "Not put in: the place of the text changed". Pressed in a
+    window of axTemplate's own, "No text taken". The log says which, never a name, a text or a word (TP-7.3).
+  - **The words by a Windows notification** (bundle AX-7.3e; the maintainer's three decisions of 2026-12-21, after
+    "Sound only for now" of 2026-12-20). NVDA does not speak a UI Automation notification of a program that is not in
+    front (its source read on 2026-12-20: notifications of background programs are dropped, with no setting around
+    it), so the hidden launcher gives its sentence as a Windows notification, titled axTemplate, which NVDA reads as
+    it appears; nothing takes the focus, the program in front keeps it, and under Do not disturb the sound alone is
+    heard. The notification stays in Windows' notification centre until the user clears it; it never holds the text
+    taken or a template's name or text, only the fixed sentence. The first such notification puts axTemplate's icon
+    among the notification area's hidden icons until the launcher quits. A launcher on view with the focus in it
+    (only a test run's door reaches it so) says the sentence itself. A replacement is its paste alone, no words. The
+    words were heard before by bringing the launcher up to say them, which made one key end in two very different
+    places; that is what the decision of 2026-12-20 removed.
   - **The one check before every paste over a text in hand** (this key's, and Enter's after the search with a selection):
     the window in front is the window the text was read from (its handle kept as it was taken), and the text's
     place, selected through UI Automation, reads back as the text was taken, blanks and all
     (`FocusedText.SelectAndCheck`). If either fails, nothing is pasted and no key is sent: for this key, the sound
-    of nothing found and nothing shown; for Enter in the launcher after the search with a selection, where the user is in
+    of nothing found and the notification "Not put in: the place of the text changed", no window shown; for Enter in the launcher after the search with a selection, where the user is in
     the launcher, it shows again with what its field held, selected whole as at the first showing, and says "Not put
     in: the place of the text changed".
     Until this check nothing in the program changes: with no match, with several, and after Escape, no word is left
     selected.
-  - Pressed in a window of axTemplate's own, the key takes nothing, as TP-4.9 says, and plays the same sound; so
-    does New template there (TP-4.11), and the search there shows the launcher as with nothing selected.
-  After a replacement nothing is said: the hidden window cannot be heard; what NVDA reads of the paste is its own.
+  - Pressed in a window of axTemplate's own, the key takes nothing, as TP-4.9 says, and plays the same sound with
+    "No text taken"; New template there plays the sound alone (TP-4.11), and the search there shows the launcher as
+    with nothing selected.
+  After a replacement nothing is said (a success is its sound alone, the maintainer's second decision of 2026-12-21:
+  here the paste itself); what NVDA reads of the paste is its own.
 - TP-4.11 **New template from the selected text or word** (Ctrl+Shift+Backslash since the maintainer's keys of
   2026-12-20, Right bracket before; his fourth key of 2026-12-19, TP-D11). The text in hand is taken as TP-4.9 says, several lines welcome (it is the template's text),
   and nothing in the program changes: nothing is selected, sent or pasted. Then the browser's own form of a new template comes up (TP-8.4's form, the same
@@ -483,7 +491,8 @@ answer to a key.
   heard by the launcher coming up with them; the maintainer, 2026-12-20: "it is a different thing than the search from
   selection and i do not want one key to have such a different interaction outcome; so make [ just fail or replace
   text, no other outcome". So Left bracket replaces or plays the sound of nothing found, and shows nothing (TP-4.10);
-  its words wait for how axKit speaks from the background, his answer "Sound only for now". A reader's findings of the same day changed the first build, at the
+  its words waited for how axKit speaks from the background, his answer "Sound only for now", until his three
+  decisions of 2026-12-21: the sound, then a Windows notification of the failure (bundle AX-7.3e). A reader's findings of the same day changed the first build, at the
   maintainer's word: the text in hand is read through UI Automation alone, as `{selection}` is (TP-4.2), and no copy
   key is ever sent in its place, since Ctrl+C on a row of axPass is Copy password, in axFile it copies files, in a
   terminal that is not on the console list it ends the running command, and it costs the user's clipboard; nothing is
@@ -586,6 +595,7 @@ axAutomate's step; what only a real front window shows (the paste, the caret, th
 `tests/nvda-scripts/axTemplate-put-in.txt`. What every NVDA pass found is `docs/axKit/nvda-test-record.md`; what is
 owed a hearing is what `tools\owed.ps1` prints. The keys of TP-4.9 to TP-4.11 are checked on the hidden desktop
 through the start's door of TP-1.2 (`03-launcher.txt`: the field filled, Replace at once's sound of nothing found
-with no words and the launcher left as it was, shown or hidden, a match never pasted where the words have no place,
-Options, Hotkeys), what the window's code must never do by
-`TakeInHandSourceTests`, and their taking of a text in another program in the NVDA pass (`axTemplate-put-in.txt`).
+and its words, said by a launcher on view and recorded as a notification's by a hidden one, the launcher left as it
+was, shown or hidden, a match never pasted where the words have no place, Options, Hotkeys), what the window's code
+must never do by `TakeInHandSourceTests`, and their taking of a text in another program in the NVDA pass
+(`axTemplate-put-in.txt`), with Replace at once's notifications heard there (`axTemplate-background-words.txt`).

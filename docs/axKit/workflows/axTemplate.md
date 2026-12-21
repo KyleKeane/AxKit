@@ -116,6 +116,7 @@ Starts with: Open axTemplate's launcher.
 
 1. Open axTemplate's launcher again with --replace zzz.
     You hear the sound Edge.
+    You hear: No matching template.
 2. Press Up.
     You hear: Sprint notes, 1 of 2.
 

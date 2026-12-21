@@ -355,6 +355,27 @@ Starts with: Open axTask with the folder tasks.
     You hear: Thanks inserted.
 5. Press Escape.
 
+## Hear why Replace at once put nothing in, from another program, with NVDA
+
+Starts with: Open axDown with the file notes.md. Open axTemplate again, hidden. Go back to the first window.
+
+### Hear that no text was taken
+
+1. Press End.
+2. Press Enter.
+3. Press Ctrl+Alt+Shift+F3.
+    NVDA says: No text taken.
+4. Type "here".
+
+### Hear that no template matches the word
+
+1. Press End.
+2. Press Enter.
+3. Type "zzz".
+4. Press Ctrl+Alt+Shift+F3.
+    NVDA says: No matching template.
+5. Type "!".
+
 ## Put a template into another window from axTemplate's launcher, with NVDA
 
 Starts with: Open axDown with the file notes.md.

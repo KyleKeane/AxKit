@@ -86,15 +86,16 @@ keys ctrl+alt+shift+f3
 wait 2000
 type site
 expect text [link](site)
-# Check: A word no template is named by changes nothing and shows nothing
-# TP-4.10: the sound of nothing found alone, from the hidden launcher (axDown's record does not hold it; it is heard).
-# No words, no launcher: axDown keeps the front and nothing in it was selected, so what is typed next goes after the
-# word, not over it.
+# Check: A word no template is named by changes nothing and shows no window
+# TP-4.10: the sound of nothing found from the hidden launcher (axDown's record does not hold it; it is heard), then
+# why, by a Windows notification that NVDA reads (bundle AX-7.3e; tests/nvda-scripts/axTemplate-background-words.txt
+# hears every reason). No launcher: axDown keeps the front and nothing in it was selected, so what is typed next goes
+# after the word, not over it.
 keys end
 keys enter
 type zzz
 keys ctrl+alt+shift+f3
-refuse spoken No matching template
+expect spoken No matching template
 refuse spoken Search templates
 type !
 expect text zzz!

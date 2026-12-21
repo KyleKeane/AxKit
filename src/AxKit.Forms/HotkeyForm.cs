@@ -455,6 +455,12 @@ public abstract class HotkeyForm : AxKitForm
             _keys = null;
         }
 
+        if (!RecreatingHandle)
+        {
+            // The notification area's icon of the words said from behind (BackgroundNotice), if this window added one.
+            BackgroundNotice.Remove(Handle);
+        }
+
         base.OnHandleDestroyed(e);
     }
 

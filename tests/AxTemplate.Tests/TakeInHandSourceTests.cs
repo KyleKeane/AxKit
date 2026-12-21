@@ -131,11 +131,13 @@ public sealed class TakeInHandSourceTests
 
     /// <summary>
     /// TP-4.10 (the maintainer's word of 2026-12-20, "make [ just fail or replace text, no other outcome"): Replace at
-    /// once never shows the launcher and says no words, and every way out before the paste is the one failure, the
-    /// sound of nothing found raised at the door. The scripts' door does the same as the key.
+    /// once never shows the launcher, and every way out before the paste is the one failure, the sound of nothing found
+    /// raised at the door and then why, in a fixed sentence, through the door's words from behind
+    /// (<c>EventDoor.SayOrNotify</c>, the maintainer's decisions of 2026-12-21: a Windows notification from the hidden
+    /// launcher), never the window's own Announce. The scripts' door does the same as the key.
     /// </summary>
     [Fact]
-    public void Replace_at_once_replaces_or_plays_the_sound_of_nothing_found_and_never_shows_the_launcher()
+    public void Replace_at_once_replaces_or_fails_with_its_sound_and_its_words_and_never_shows_the_launcher()
     {
         var source = Source("LauncherForm.cs");
         var replace = Member(source, "private async Task ReplaceAsync(Taken taken)");
@@ -150,7 +152,14 @@ public sealed class TakeInHandSourceTests
         var returns = Enumerable.Range(0, lines.Count).Where(i => lines[i] == "return;").ToList();
         Assert.Equal(6, returns.Count);
         Assert.All(returns, i => Assert.StartsWith("NothingReplaced(\"", lines[i - 1], StringComparison.Ordinal));
-        Assert.Contains("EventDoor.Raise(EventKind.NothingFound, EventSound.Edge);", Member(source, "private static void NothingReplaced(string outcome)"), StringComparison.Ordinal);
+
+        // Each way out names its sentence, a constant of the launcher's, never a text of the user's.
+        Assert.All(returns, i => Assert.Matches("^NothingReplaced\\(\"[a-z, ]+\", [A-Z][A-Za-z]+\\);$", lines[i - 1]));
+        var failed = Member(source, "private void NothingReplaced(string outcome, string words)");
+        var sound = failed.IndexOf("EventDoor.Raise(EventKind.NothingFound, EventSound.Edge);", StringComparison.Ordinal);
+        var said = failed.IndexOf("EventDoor.SayOrNotify(EventKind.NothingFound, this, words);", StringComparison.Ordinal);
+        Assert.True(sound > 0 && said > sound, "the sound of nothing found first, then the words through the door");
+        Assert.DoesNotContain("Announce(", failed, StringComparison.Ordinal);
 
         var request = Member(source, "private async Task TakeRequestAsync(string kind, string words)");
         var branch = request[request.IndexOf("if (kind == AxTemplateApp.ReplaceRequest)", StringComparison.Ordinal)..];

@@ -1,0 +1,52 @@
+# Workflow: Hear why Replace at once put nothing in, from another program, with NVDA
+# Needs: the foreground; run only with --nvda, the user away.
+# NVDA tier (docs/axKit/automation.md, tier 3): axTemplate TP-4.10 and bundle AX-7.3e (the maintainer's decisions of
+# 2026-12-21): Replace at once pressed in another program changes nothing there when it cannot replace, and shows no
+# window; the sound of nothing found plays, then a Windows notification says why, which NVDA reads although no window
+# of axKit's is in front, and nothing takes the focus. What NVDA says before the words (the app's name, Windows' own
+# words) is what each step's line prints after "NVDA:"; the pass's report keeps it for the maintainer's ear. Only the
+# user's own desktop has a notification area, so this is no hidden-desktop script. The other program is axDown on a
+# file of the run's own; the launcher's three hotkeys are ones nobody uses. The notifications stay in Windows'
+# notification centre after the run (the third decision: axKit takes none away).
+file home\AxKit\axTemplate.json {"hotkey": "Ctrl+Alt+Shift+F7", "replaceAtOnceHotkey": "Ctrl+Alt+Shift+F3", "newTemplateHotkey": "Ctrl+Alt+Shift+F5", "sayFirstMatch": false}
+file home\Documents\axKit\Templates\Thanks.json {"schema": "list.json", "Title": "Thanks", "Text": "Thank you very much"}
+file "home\Documents\axKit\Templates\Thank you note.json" {"schema": "list.json", "Title": "Thank you note", "Text": "Thank you for the note"}
+file notes.md A line.
+start down {temp}\notes.md
+expect spoken notes.md
+launch template --hidden
+# A hidden start: the wait lets it take its mutex and its hotkeys (as tests/scripts/axTemplate/06 does).
+wait 3000
+use 1
+
+# Goal: Hear that no text was taken
+# An empty line: nothing selected and no word at the caret. axDown keeps the front, and what is typed next lands there.
+keys end
+keys enter
+keys ctrl+alt+shift+f3
+expect spoken No text taken
+refuse spoken Search templates
+type here
+expect text A line.
+expect text here
+
+# Goal: Hear that no template matches the word
+keys end
+keys enter
+type zzz
+keys ctrl+alt+shift+f3
+expect spoken No matching template
+refuse spoken Search templates
+type !
+expect text zzz!
+
+# Check: A word that several templates' names start with replaces nothing and says so
+# Thank starts both Thanks and Thank you note, so none is meant (TP-4.10); the search key is the one that lists them.
+keys end
+keys enter
+type thank
+keys ctrl+alt+shift+f3
+expect spoken Several templates match
+refuse spoken Search templates
+type !
+expect text thank!

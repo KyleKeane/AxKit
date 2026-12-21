@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axTemplate: when Replace at once cannot replace your text, you hear the sound of nothing found and then a Windows notification that says why ("No text taken", "No matching template", "Several templates match", "The template makes no text", "Not put in: the place of the text changed"); NVDA reads it while you stay in your program, and it stays in the notification centre. For this, axTemplate shows an icon in the notification area from the first such notification on.
 - axKit: every refusal now says why after its sound, Backspace or Enter in navigation mode too, and a new switch in every window's Options, Say why a command is refused, turns the words off. Shift with an arrow on a list row or heading that cannot be selected now stays where it is and says why.
 - axTask: Add a task (Ctrl+Shift+Period) now starts with the text you had selected in the program you were in as its title, already selected, so typing replaces it and Enter adds it. With nothing selected the title is empty as before. Only the selection is taken, never the clipboard, and nothing from password fields or axKit's private apps.
 - axKit: when one axKit window starts another app, you hear the short opening mark the moment you press the key, not after the new app has loaded; the app adds its own sound when its window is there.

@@ -13,7 +13,8 @@ namespace AxKit.Forms;
 /// <see cref="SayOn"/>) and then said by the window's own speaking, so that the door changes nothing a user hears,
 /// but for the one switch it asks: the words of a refusal are not spoken while Options, Say why a command is refused
 /// is off in the window that says them (<see cref="AxKitForm.DropsWords"/>), the refused sound playing all the same and
-/// the record of what was said keeping them, marked as not spoken.
+/// the record of what was said keeping them, marked as not spoken. A hotkey window that is not in front, which NVDA
+/// would not hear, gives the words of a failure as a Windows notification (<see cref="SayOrNotify"/>).
 /// Every event that reaches the door, by its sound or by its words, is noted in the log of events while the user
 /// keeps one (<see cref="EventLogger"/>: its time and its kind, never its words); a kind's sound and then its words
 /// in the same turn are one event, noted once.
@@ -103,6 +104,37 @@ public static class EventDoor
         }
 
         return Give(control, words, interrupt);
+    }
+
+    /// <summary>
+    /// The words of an event of a hotkey window, which the user may be anywhere to hear (docs/axKit/SPEC.md AX-7.3e; the
+    /// maintainer's decisions of 2026-12-21): a window in front, shown with the focus in it, says them as
+    /// <see cref="Say(EventKind, AxKitForm, string, bool)"/> does, interrupting; a window that is not in front, which
+    /// NVDA would not hear (it drops a notification of a program not in front), gives them as a Windows notification
+    /// (<see cref="BackgroundNotice"/>), which NVDA reads, recorded in what the window said after
+    /// <see cref="Announcer.NotifiedMark"/>. The kind's sound is raised by its own call before this one, as for every
+    /// word path. For a failure in words alone, the decision's second form: a success is its sound alone. Only a fixed
+    /// sentence of the window's, never a text the user had in hand or anything of a sensitive window: the notification
+    /// stays in Windows' notification centre. Used by axTemplate's Replace at once for now; the other keys of the hotkey
+    /// windows wait for the maintainer's ear on it.
+    /// </summary>
+    public static void SayOrNotify(EventKind kind, HotkeyForm window, string words)
+    {
+        if (window.Visible && window.ContainsFocus)
+        {
+            Say(kind, window, words, interrupt: true);
+            return;
+        }
+
+        Note(kind);
+        if (window.DropsWords(kind))
+        {
+            NotSpoken(words, interrupt: true);
+            return;
+        }
+
+        Announcer.Notified(words);
+        BackgroundNotice.Show(window, words);
     }
 
     /// <summary>

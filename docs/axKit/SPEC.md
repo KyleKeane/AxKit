@@ -2756,6 +2756,26 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
   alone (`AxKitForm.Announce` with the recorded words, RP-4.2), and no log line holds a character of it. A command
   that copies a named thing keeps its own words ("Copied path", "Copied the password of ...", "Copied diagnostics",
   a notice's Copy button). Tested in `CopySaidTests`, `TextBoxTests` and axDown's `23-copy-and-cut` script.
+- AX-7.3e **A hotkey window that is not in front says a failure by a Windows notification** (the maintainer's three
+  decisions of 2026-12-21). NVDA does not speak a UI Automation notification of a program that is not in front (its
+  source: notifications of background programs are dropped, with no setting around it), so a hotkey window's words
+  from the background were heard by no one. The way: the kind's sound, then a Windows notification, which NVDA reads as
+  it appears in the user's own voice and speed; nothing takes the focus; under Do not disturb the notification is
+  silent and the sound alone is heard. Which moments: a notification only when something did not happen, a success
+  being its sound alone. Afterwards: axKit does not take its notification away; it stays in Windows' notification
+  centre until the user clears it. One shared piece for every hotkey window, through the door (rule 13):
+  `EventDoor.SayOrNotify(kind, window, words)`, raised after the kind's own sound; a window shown with the focus in it
+  says the words as any announcement; a window that is not gives them to `AxKit.Forms/BackgroundNotice`: the
+  notification area's balloon (`Shell_NotifyIconW`, no package identity needed), titled with the app's name, without
+  Windows' own notification sound. Its icon, the program file's, named by the app ("axTemplate"), is added at the first
+  such notification of the process and taken away only at the window's end (Quit, or Windows' end); it is in the
+  notification area's hidden icons and does nothing when pressed. Only a fixed sentence of the window's is shown, never
+  a text the user had in hand, a template's contents or anything of a sensitive window. Nothing is shown from a desktop
+  that is not the one in front: a window script on its own desktop shows none on the user's. The record of what the
+  window said (the automation channel's, axKit Tools' `axkit_window_said`) holds the words after "Notified: ". Moved
+  to it first: axTemplate's Replace at once (TP-4.10); the other keys of the hotkey windows that fail from the background
+  (axHelp's screenshot) follow once the maintainer has heard this one. Tested in `BackgroundWordsTests`; heard in
+  `tests/nvda-scripts/axTemplate-background-words.txt`.
 - AX-7.4 Enter and Escape reach a notice's buttons from every control (`AcceptButton`, `CancelButton`); handled keys
   set `SuppressKeyPress`; NVDA's own key combinations are never intercepted and no global keyboard hook is installed.
 - AX-7.5 The UI thread never blocks on I/O; background work is marshalled to the UI thread and batched.
@@ -3134,6 +3154,11 @@ dialogs) is .NET's, shipped inside the executable, and every project is marked a
   (the user's and the common one), which lose the Store apps.
 - **`SetCurrentProcessExplicitAppUserModelID`**, `shell32` (`src/AxKit/Program.cs`): one taskbar group per app
   (AX-1.6). Stable.
+- **`Shell_NotifyIconW`**, `shell32`, with `OpenInputDesktop`, `GetThreadDesktop`, `GetUserObjectInformationW` and
+  `CloseDesktop`, `user32` (`src/AxKit.Forms/BackgroundNotice.cs`): the words of a hotkey window that is not in front,
+  as the notification area's balloon, which Windows 10 and 11 show as a notification (AX-7.3e); nothing from a desktop
+  that is not the one in front. As old as Windows; the balloon a notification since Windows 10. No package identity
+  needed, which a toast would need; the fallback is the sound alone.
 - **MFPlay**, `mfplay` (`MFPCreateMediaPlayer`, the interfaces `IMFPMediaPlayer`, `IMFPMediaItem` and
   `IMFPMediaPlayerCallback` in `src/AxMedia.Core/MediaPlayer.cs`): axMedia's playback. Its documentation carries a
   deprecation notice while it is still shipped, Windows 11 included; the fallback is the Media Session (AM-D5),

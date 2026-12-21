@@ -189,6 +189,11 @@ Tools, `axkit_window_said`) still has them, marked "Not spoken: ".
   and a check item's state from the palette (changed), `TranscriptView`'s own words (nothing-found, edge, changed,
   done, failed, landed, said). Every other announcement (about 540 places in the apps and in the shared flows) names
   none and is raised as **said**, until its place is given its kind.
+- **Words from behind** (SPEC.md AX-7.3e, the maintainer's decisions of 2026-12-21): a hotkey window's failure says
+  its words by `EventDoor.SayOrNotify(kind, window, words)`, after the kind's sound: said as above while the window
+  is shown with the focus in it, else a Windows notification (`BackgroundNotice`, the notification area's balloon),
+  which NVDA reads where it drops a notification of a program not in front; the record of what was said gets them
+  after "Notified: " (`Announcer.Notified`). axTemplate's Replace at once alone, until the maintainer has heard it.
 - **The boundary**: `Announcer`, the one UI Automation notification, is internal and called by the door alone
   (`EventDoorTests`: no other file names it but the two channels that listen to `Raised`); the door's internal
   `Speak`, for words raised already and said later, is called only by `AxKitForm.Notices.cs` and `OverlayPanel.cs`.
