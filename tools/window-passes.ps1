@@ -247,13 +247,21 @@ if ($Run) {
     }
 
     $failures = 0
+    $passStarted = Get-Date
+    $passEnded = $false
     try {
         foreach ($name in $names) {
             $result = Invoke-WindowScripts $root $exe $name
             Write-Host $result.Line
             $failures += @($result.Failed).Count
         }
+        $passEnded = $true
     } finally {
+        # One line of times for the log (tools\time-log.ps1): the apps' names and the seconds, nothing else.
+        . (Join-Path $root 'tools\siblings.ps1')
+        . (Join-Path $root 'tools\work-folders.ps1')
+        . (Join-Path $root 'tools\time-log.ps1')
+        Write-TimeLine 'window' ($names -join ', ') $passStarted ($passEnded -and $failures -eq 0)
         Remove-Item -LiteralPath $scratch -Recurse -Force -ErrorAction SilentlyContinue
     }
 

@@ -147,6 +147,26 @@ public sealed class HealthScriptTests
     }
 
     [Fact]
+    public void The_seconds_of_the_newest_push_check_that_passed_are_read_from_the_log_of_times_and_left_out_without_one()
+    {
+        using var repository = new TempFolder("health-repository");
+        using var management = new TempFolder("health-management");
+        Plant(repository);
+        var without = Health(repository.Path, management.Path, "-Write");
+        Assert.Equal(0, without.ExitCode);
+        Assert.DoesNotContain("pushSeconds", LinesOf(management)[0], StringComparison.Ordinal);
+        Assert.Contains("pushSeconds", without.Error, StringComparison.Ordinal);
+
+        management.File(".process/times.jsonl", string.Join('\n',
+            "{\"kind\":\"push\",\"what\":\"push check\",\"started\":\"2026-12-21T10:00:00+01:00\",\"seconds\":40,\"waited\":0,\"passed\":true}",
+            "{\"kind\":\"test\",\"what\":\"axKit\",\"started\":\"2026-12-21T10:01:00+01:00\",\"seconds\":999,\"waited\":0,\"passed\":true}",
+            "{\"kind\":\"push\",\"what\":\"push check\",\"started\":\"2026-12-21T10:02:00+01:00\",\"seconds\":55,\"waited\":0,\"passed\":true}",
+            "{\"kind\":\"push\",\"what\":\"push check\",\"started\":\"2026-12-21T10:03:00+01:00\",\"seconds\":3,\"waited\":0,\"passed\":false}") + "\n");
+        Assert.Equal(0, Health(repository.Path, management.Path, "-Write").ExitCode);
+        Assert.EndsWith("\"oneUseScripts\":0,\"pushSeconds\":55}", LinesOf(management).Single(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_summary_says_a_rise_of_drift_and_the_lines_of_both_kinds_of_project_and_calls_nothing_of_them_a_fault()
     {
         using var repository = new TempFolder("health-repository");

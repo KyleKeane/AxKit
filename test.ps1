@@ -148,6 +148,11 @@ $checkoutMark = -join ([System.Security.Cryptography.SHA256]::Create().ComputeHa
 $checkoutLock = New-Object System.Threading.Mutex($false, ('AxKit.TestRun.Checkout.' + $checkoutMark))
 $slots = @(1..$testRuns | ForEach-Object { New-Object System.Threading.Mutex($false, ('AxKit.TestRun.' + $_)) })
 $limit = [TimeSpan]::FromMinutes(180)
+# The time of the run, for the log of times (tools\time-log.ps1, printed by tools\times.ps1): the wait at the locks is
+# counted apart from the run itself.
+. (Join-Path $root 'tools\work-folders.ps1')
+. (Join-Path $root 'tools\time-log.ps1')
+$waitStarted = Get-Date
 if ((Wait-AnyLock @($checkoutLock) ([TimeSpan]::Zero)) -lt 0) {
     Write-Host 'Waiting for another test run in this checkout to end: two would build into the same bin and obj.'
     if ((Wait-AnyLock @($checkoutLock) $limit) -lt 0) {
@@ -166,6 +171,9 @@ if ($slot -lt 0) {
     }
 }
 
+$runStarted = Get-Date
+$waitedSeconds = ($runStarted - $waitStarted).TotalSeconds
+$runPassed = $false
 try {
     # The runner writes a failing test to stderr; when this script's output is redirected (a log, a gate run), Windows
     # PowerShell would turn that line into a terminating error under Stop and end the run at the first failure. The
@@ -201,7 +209,13 @@ try {
             }
         }
     }
+    $runPassed = $true
 } finally {
+    # One line of times for the log: names of projects and classes only, never output or a path.
+    $timeWhat = if ($Only -eq '') { 'all projects' } else { $Only }
+    if ($Class.Count -gt 0) { $timeWhat += "; class $($Class -join ', ')" }
+    if ($All) { $timeWhat += '; with the slow set' }
+    Write-TimeLine 'test' $timeWhat $runStarted $runPassed $waitedSeconds
     # The build servers (the compiler server, any MSBuild node) end with the run instead of idling for minutes on
     # several hundred megabytes, whichever way the run ended (Directory.Build.rsp).
     dotnet build-server shutdown | Out-Null

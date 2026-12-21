@@ -22,7 +22,9 @@
   AxKit.Core and AxKit.Forms together: the page's "Projects" part), builtByHand (the entries of the member "built by
   hand" of docs\axKit\components.json: the places where an app still builds a control itself, to fall to none) and
   oneUseScripts (the .ps1 files directly in %TEMP%\axkit-work written since the newest tag v* was made: a script
-  written for one use is a missing tool; 0 where the folder is not there; -Outputs names another folder). A number
+  written for one use is a missing tool; 0 where the folder is not there; -Outputs names another folder) and
+  pushSeconds (the seconds of the newest push check that passed, the line of kind push in times.jsonl of the notes
+  folder, tools\time-log.ps1: left out until the push check writes one). A number
   whose source is missing or does not read is left out of the line, never 0 and never a guess, and one line on the
   error stream names it. The generated pages are not counted: asking tools\pages.ps1 builds a program.
 
@@ -64,7 +66,7 @@ function Write-ErrorLine([string]$Text) { [Console]::Error.WriteLine($Text) }
 $numberNames = @('tests', 'testClasses', 'windowScripts', 'nvdaScripts', 'goals', 'goalsOverFour', 'owed', 'itemsOpen',
     'itemsHigh', 'asksOpen', 'rules', 'rulesHeldByOne', 'rulesHeldByNone', 'securityRules', 'securityRulesNoTest',
     'sourceLines', 'largestFileLines', 'toolLines', 'apps', 'appsReplaced', 'appWindowLines', 'sharedLines', 'builtByHand',
-    'oneUseScripts')
+    'oneUseScripts', 'pushSeconds')
 # What shows drift away from the shared code: a rise is worth a word (the summary says so), though no fault.
 $riseNames = @('appsReplaced', 'builtByHand', 'oneUseScripts')
 # The lines of the apps' window projects and of the shared projects: neither way is a fault; the summary prints them.
@@ -251,6 +253,19 @@ if ($Write) {
             $tagMade = "$(& git -C $repository for-each-ref --sort=-creatordate --count=1 '--format=%(creatordate:iso-strict)' 'refs/tags/v*' 2>$null)".Trim()
             if ($tagMade) { $since = [datetimeoffset]::Parse($tagMade, [Globalization.CultureInfo]::InvariantCulture).LocalDateTime }
             @(Get-ChildItem -LiteralPath $Outputs -Filter '*.ps1' -File | Where-Object { $_.LastWriteTime -ge $since }).Count
+        }
+
+        # The seconds of the newest push check that passed, from the log of times (tools\time-log.ps1) that the push
+        # check writes at its end: the sync runs after it, so the line is there. No log or no push line is left out.
+        Add-Number 'pushSeconds' {
+            $times = Join-Path $Management '.process\times.jsonl'
+            if (-not (Test-Path -LiteralPath $times)) { throw 'no log of times' }
+            $found = $null
+            foreach ($text in [IO.File]::ReadAllLines($times, [Text.Encoding]::UTF8)) {
+                try { $one = $text | ConvertFrom-Json } catch { continue }
+                if ("$($one.kind)" -eq 'push' -and $one.passed -eq $true) { $found = $one.seconds }
+            }
+            $found
         }
 
         if ($left.Count -gt 0) { Write-ErrorLine "Health: left out of the line, source missing or unreadable: $($left -join ', ')." }
