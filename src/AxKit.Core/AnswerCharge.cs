@@ -8,7 +8,7 @@ namespace AxKit.Core;
 /// again or replaced (<see cref="Lose"/>). The second Enter must be a new press: the key let go after the first
 /// (<see cref="LetGo"/>, the key-up of Enter seen by the list) and not marked a repeat, so that a held Enter, marked or
 /// re-sent without its mark, never counts as the second. Shift+Enter and Ctrl+Enter answer at once and spend the charge
-/// in silence (<see cref="Spend"/>). Beside <see cref="KeyHold"/>, which it never weakens: the hold and the guard on a
+/// (<see cref="Spend"/>); the control hears that answer as the second Enter's. Beside <see cref="KeyHold"/>, which it never weakens: the hold and the guard on a
 /// repeat stand in front of every Enter that reaches this, so that an Enter the hold took never charges. One per
 /// control shown, new with the control. Its rules are held by <c>AnswerChargeTests</c>.
 /// </summary>
@@ -72,7 +72,7 @@ public sealed class AnswerCharge
         return was;
     }
 
-    /// <summary>The answer was given another way (Shift+Enter, Ctrl+Enter): the charge is spent, and nothing is heard of it.</summary>
+    /// <summary>The answer was given another way (Shift+Enter, Ctrl+Enter): the charge is spent with no sound of loss; the answer itself is heard as the charged answer sent.</summary>
     public void Spend()
     {
         _charged = false;

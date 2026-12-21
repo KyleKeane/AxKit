@@ -234,7 +234,7 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Heard: sound `ChargedSent`.
   - Said: What the answer says, as for any answer: 'Sent: 1, Red'.
   - In: As answer-charged.
-  - Note: In place of the sound an answer plays otherwise (sent in axChatCloud). Shift+Enter, Ctrl+Enter and a number key keep what an answer plays. The sound, the sent note then away, chosen by the maintainer's ear on 2026-12-20: 'similar to the message sent noise, but distinctive since it is a charged send'.
+  - Note: In place of the sound an answer plays otherwise (sent in axChatCloud). Shift+Enter and Ctrl+Enter, which answer at once, play it as well; a number key keeps what an answer plays. The sound, the sent note then away, chosen by the maintainer's ear on 2026-12-20: 'similar to the message sent noise, but distinctive since it is a charged send'.
 - `recalled`: An earlier command came back into the field from the history.
   - Started by: `key`.
   - Heard: sound `Recall`.

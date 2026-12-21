@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axKit: an answer you send at once with Shift+Enter or Ctrl+Enter, in a question that arrived by itself, now plays the same sound as the second Enter.
 - axKit: a message you send, in axChatCloud, axChatLocal and axTerminal, now plays a quick swoop downward, where it was a low note.
 - axKit: the keys of axStart, axClip, axHelp and axTemplate's launcher work from the moment the app starts, before its window is ready. A key pressed in those first seconds is no longer lost: it is answered once, as soon as the window can come up. The log's line of start times shows when the key began to work.
 - axChatCloud: while you type a message, each piece of Claude's reply that arrives plays two small soft bells, so that you know there is something to listen to when you have finished typing. Each ring is one stop of the C key. They are heard only while the message field has the focus and holds text, and they follow Options, Sounds, Chimes.

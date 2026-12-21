@@ -51,7 +51,7 @@ namespace AxKit.Forms;
 /// with the words "Enter again answers:" and the row in focus; the next Enter, the key let go between, answers with the
 /// row in focus, however long after, heard as <see cref="EventKind.ChargedAnswerSent"/> once the caller has taken it,
 /// never after a refusal (the caller keeps its own sound of an answer back while <see cref="ChargedSending"/>). Shift+Enter and Ctrl+Enter answer
-/// at once. Any other key pressed in the list (Shift, Ctrl or Alt alone aside), the focus leaving the list, and the list
+/// at once, heard the same way as the second Enter. Any other key pressed in the list (Shift, Ctrl or Alt alone aside), the focus leaving the list, and the list
 /// shown again or replaced lose the charge, heard once as <see cref="EventKind.ChargeLost"/>. Every
 /// one of these Enters passes rules 1 to 5 first: an Enter the hold took or a repeat charges nothing. A list shown with
 /// <c>byItself: false</c> (one the user opened with a command of their own) answers at the first Enter, as before,
@@ -498,7 +498,8 @@ public sealed class ControlArea : Panel
     }
 
     /// <summary>
-    /// True while the choice is handed the answer of the second Enter (the class's summary, the last part): its sound,
+    /// True while the choice is handed the answer of the second Enter, or of Shift+Enter or Ctrl+Enter in a list that
+    /// charges (the class's summary, the last part): its sound,
     /// <see cref="EventKind.ChargedAnswerSent"/>, plays once the choice returns without a refusal raised meanwhile
     /// (<see cref="EventDoor.Refusals"/>), and a caller that sounds an answer sent (axChatCloud's <c>SendAnswer</c>)
     /// leaves its own sound out, so that the charged one is heard in its place.
@@ -506,25 +507,34 @@ public sealed class ControlArea : Panel
     public bool ChargedSending { get; private set; }
 
     /// <summary>
-    /// The caller of a choice taken by the second Enter says that nothing was sent and no refusal was raised (an answer
-    /// while the program is not running): the charged answer's sound is left out, and the choice is as silent as one
-    /// given at once by Ctrl+Enter. A call outside such a choice does nothing.
+    /// The caller of a choice taken by the second Enter, or by Shift+Enter or Ctrl+Enter in a list that charges, says
+    /// that nothing was sent and no refusal was raised (an answer while the program is not running): the charged
+    /// answer's sound is left out, and the choice is as silent as one in a list the user opened. A call outside such a
+    /// choice does nothing.
     /// </summary>
     public void NothingSent() => ChargedSending = false;
 
     /// <summary>
     /// An Enter that passed the hold and the repeat rule in <paramref name="list"/>, the list shown: whether it answers
-    /// now. In a list the user opened, and for Shift+Enter and Ctrl+Enter (not <paramref name="plain"/>), at once, a
-    /// charge spent in silence. Otherwise the charge decides (<see cref="AxKit.Core.AnswerCharge.Enter"/>): the first
+    /// now. In a list the user opened, at once, with no charged sound. For Shift+Enter and Ctrl+Enter (not
+    /// <paramref name="plain"/>) in a list that charges, at once too: the charge is spent and the answer is heard as the
+    /// charged answer sent, like the second Enter. Otherwise the charge decides (<see cref="AxKit.Core.AnswerCharge.Enter"/>): the first
     /// Enter is heard as charged, with the row in focus said, and answers nothing; the next, the key let go between, is
     /// the answer, with <see cref="ChargedSending"/> set for the choice, and heard as the charged answer sent once the
     /// choice took it.
     /// </summary>
     private bool EnterAnswers(ListBox list, bool plain)
     {
-        if (!_charges || !plain)
+        if (!_charges)
         {
             _charge.Spend();
+            return true;
+        }
+
+        if (!plain)
+        {
+            _charge.Spend();
+            ChargedSending = ReferenceEquals(Current, list);
             return true;
         }
 

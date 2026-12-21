@@ -95,11 +95,12 @@ keys escape
 # The way back is heard by the focus: NVDA reads the list, named with the question, and nothing else is said.
 expect said → Question 1 of 2: What is your favourite colour?
 # Check: Shift+Enter answers at once
-# Shift+Enter, like Ctrl+Enter, answers the answer the focus is on at once, after the list's hold, with no charge.
+# Shift+Enter, like Ctrl+Enter, answers the answer the focus is on at once, after the list's hold, with no charge,
+# and is heard as the second Enter is, with the sound of a charged answer sent.
 keys end
 wait 1100
 keys shift+enter
-refuse said ♪ Charged
+expect said ♪ ChargedSent
 expect said Other chosen. Type your answer. Enter submits, Escape goes back to the answers
 type teal
 wait 1100

@@ -120,6 +120,7 @@ Starts with: Open axChatCloud with the folder st.
 
 1. Press Ctrl+P (Next permission mode; Claude Code menu).
 2. Press Shift+Enter.
+    You hear the sound ChargedSent.
     You hear: Sent: 1, No.
     You hear: c kept.
 

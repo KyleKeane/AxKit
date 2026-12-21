@@ -98,7 +98,9 @@ refuse said ♪ Unassigned
 
 # Check: Ctrl+Enter answers at once, and the words come back after it
 keys ctrl+enter
+expect said ♪ ChargedSent
 expect said Sent: 1, No
+refuse said ♪ Sent
 expect focus "value":"Kept words"
 keys ctrl+a delete
 
@@ -108,7 +110,9 @@ do Next permission mode
 expect focus "value":"1. No, Bash del c.txt"
 wait 1500
 keys shift+enter
+expect said ♪ ChargedSent
 expect said Sent: 1, No
+refuse said ♪ Sent
 expect said c kept
 
 # Check: Up from the first answer stays on it, the first of the list

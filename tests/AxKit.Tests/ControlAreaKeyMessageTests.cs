@@ -583,7 +583,7 @@ public sealed class ControlAreaKeyMessageTests
         Assert.False(area.ChargedSending);
     }
 
-    /// <summary>Shift+Enter and Ctrl+Enter answer at once, without a sound of the charge, a charge held before spent in silence; their repeats answer nothing.</summary>
+    /// <summary>Shift+Enter and Ctrl+Enter answer at once, heard as the charged answer sent as the second Enter is, a charge held before spent with no sound of a loss; their repeats answer nothing.</summary>
     [Theory]
     [InlineData(Keys.Shift)]
     [InlineData(Keys.Control)]
@@ -595,16 +595,35 @@ public sealed class ControlAreaKeyMessageTests
         Assert.Empty(chosen);
         KeyMessages.Press(list, modifier | Keys.Enter);
         Assert.Equal([0], chosen);
-        Assert.Empty(_steps);
+        Assert.True(_sendingSeen);
+        Assert.False(area.ChargedSending);
+        Assert.Equal([AxKit.Core.Events.EventKind.ChargedAnswerSent], _steps);
 
-        // Charged first, then the key with Shift or Ctrl: it answers, and the charge is gone without the sound of a loss.
+        // Charged first, then the key with Shift or Ctrl: it answers, heard as the charged answer sent, and the charge is
+        // gone without the sound of a loss.
         KeyMessages.Press(list, Keys.Down);
         KeyMessages.Press(list, Keys.Enter);
         KeyMessages.Press(list, modifier | Keys.Enter);
         Assert.Equal([0, 1], chosen);
-        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged], _steps);
+        Assert.Equal([AxKit.Core.Events.EventKind.ChargedAnswerSent, AxKit.Core.Events.EventKind.AnswerCharged, AxKit.Core.Events.EventKind.ChargedAnswerSent], _steps);
         area.Clear();
-        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged], _steps);
+        Assert.Equal(3, _steps.Count);
+    }
+
+    /// <summary>Shift+Enter and Ctrl+Enter whose choice is refused are heard as the refusal alone, as the second Enter is; so is one the caller says sent nothing.</summary>
+    [Theory]
+    [InlineData(Keys.Shift)]
+    [InlineData(Keys.Control)]
+    public void A_refused_choice_at_once_plays_no_charged_answer_sound(Keys modifier)
+    {
+        var (area, list, chosen) = Question();
+        using var owned = area;
+        _refuses = true;
+        KeyMessages.Press(list, modifier | Keys.Enter);
+        Assert.Empty(chosen);
+        Assert.Equal(1, _refused);
+        Assert.Empty(_steps);
+        Assert.False(area.ChargedSending);
     }
 
     /// <summary>Enter, an arrow, Enter: the arrow loses the charge, heard once, and the second Enter charges anew and answers nothing.</summary>

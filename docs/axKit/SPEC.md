@@ -910,7 +910,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
       focus leaving the list, and the question shown again or replaced lose the
       charge, with the kind `ChargeLost` (a falling swoop) when one was held; Shift, Ctrl, Alt or Windows pressed
       alone keep it, since Ctrl stops the screen reader's speech. Shift+Enter and Ctrl+Enter answer at once, through
-      the same gate as every answer (`ControlArea.Takes`): never inside the hold, never as a repeat. An answer's
+      the same gate as every answer (`ControlArea.Takes`): never inside the hold, never as a repeat, and heard as
+      `ChargedAnswerSent` exactly as the second Enter is (the maintainer's word of 2026-12-21), in a list that
+      charges; in a list the user opened they play the sound an answer plays otherwise. An answer's
       number answers as before. The rule is `AxKit.Core/AnswerCharge` (`AnswerChargeTests`), the keys
       `ControlAreaKeyMessageTests`; the hold and the rules above are unchanged by it.
     Every question of axKit is to become a list that starts on its confirming answer
