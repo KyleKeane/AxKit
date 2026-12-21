@@ -55,6 +55,7 @@ every window" or under a heading that names the windows without it; under an app
 - Edit app keys file. Menu: Options. Key: none. Mark: open. Never run through axKit Tools.
 - Keep a log of events. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Open the sounds folder. Menu: Options. Key: none. Mark: open. Never run through axKit Tools.
+- Say why a command is refused. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Word said before a question. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Open settings file. Menu: Options, Developer. Key: none. Mark: open. Never run through axKit Tools.
 - Entry sounds. Menu: Options, Text. Key: none. Mark: change. Never run through axKit Tools.
@@ -94,7 +95,6 @@ every window" or under a heading that names the windows without it; under an app
 - The automated checks of axKit. Menu: Help, axAutomate resources. Key: none. Mark: act.
 - Nothing to move to here yet. Menu: Navigation. Key: none. Mark: read.
 - Filter. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
-- Say why a command is refused. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Name. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
 - The list's own order. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
 - Open a folder of workflows. Menu: Session. Key: Ctrl+O. Mark: open.
@@ -158,7 +158,6 @@ every window" or under a heading that names the windows without it; under an app
 - Next bookmark. Menu: Navigation. Key: K in the history. Mark: open.
 - Previous bookmark. Menu: Navigation. Key: Shift+K in the history. Mark: open.
 - Keep history between runs. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
-- Say why a command is refused. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Degrees. Menu: Options, Angles. Key: none. Mark: change. Never run through axKit Tools.
 - Radians. Menu: Options, Angles. Key: none. Mark: change. Never run through axKit Tools.
 - Save history. Menu: Session. Key: Ctrl+S. Mark: act.
@@ -212,7 +211,6 @@ every window" or under a heading that names the windows without it; under an app
 - Message field. Menu: Navigation. Key: Alt+1. Mark: open.
 - Next bookmark. Menu: Navigation. Key: K in the conversation. Mark: open.
 - Previous bookmark. Menu: Navigation. Key: Shift+K in the conversation. Mark: open.
-- Say why a command is refused. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - "Ready" when Claude starts. Menu: Options, Announcements. Key: none. Mark: change. Never run through axKit Tools.
 - "Responding" and "Responding to background work" when a reply starts. Menu: Options, Announcements. Key: none. Mark: change. Never run through axKit Tools.
 - "Sent" and "Queued" after a message. Menu: Options, Announcements. Key: none. Mark: change. Never run through axKit Tools.
@@ -261,7 +259,6 @@ every window" or under a heading that names the windows without it; under an app
 - Message field. Menu: Navigation. Key: Alt+1. Mark: open.
 - Next bookmark. Menu: Navigation. Key: K in the conversation. Mark: open.
 - Previous bookmark. Menu: Navigation. Key: Shift+K in the conversation. Mark: open.
-- Say why a command is refused. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - "Queued" after a message that waits its turn. Menu: Options, Announcements. Key: none. Mark: change. Never run through axKit Tools.
 - Keep conversations. Menu: Options, Conversations. Key: none. Mark: change. Never run through axKit Tools.
 - Keep conversations for. Menu: Options, Conversations. Key: none. Mark: change. Never run through axKit Tools.
@@ -305,7 +302,6 @@ every window" or under a heading that names the windows without it; under an app
 - Nothing to move to here yet. Menu: Navigation. Key: none. Mark: read.
 - Hotkey. Menu: Options. Key: none. Mark: open. Never run through axKit Tools.
 - Pause recording. Menu: Options. Key: Ctrl+P. Mark: change. Never run through axKit Tools.
-- Say why a command is refused. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Say the first match while typing. Menu: Options, General. Key: none. Mark: change. Never run through axKit Tools.
 - Start with Windows. Menu: Options, General. Key: none. Mark: act. Never run through axKit Tools.
 - Hide. Menu: Session. Key: Escape. Mark: change.
@@ -387,7 +383,6 @@ every window" or under a heading that names the windows without it; under an app
 - List item. Menu: Navigation, Previous. Key: Ctrl+Shift+I. Mark: read.
 - Paragraph. Menu: Navigation, Previous. Key: Ctrl+Shift+P. Mark: read.
 - Table. Menu: Navigation, Previous. Key: Ctrl+Shift+T. Mark: read.
-- Say why a command is refused. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Templates in axTemplate. Menu: Options, General. Key: none. Mark: open. Never run through axKit Tools.
 - Word wrap. Menu: Options, Text. Key: F11. Mark: change. Never run through axKit Tools.
 - New. Menu: Session. Key: Ctrl+N. Mark: act.
@@ -449,7 +444,6 @@ every window" or under a heading that names the windows without it; under an app
 - Bookmarks. Menu: Navigation, Bookmarks. Key: Ctrl+B. Mark: open.
 - Add a program to Open with. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Filter. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
-- Say why a command is refused. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Show files and folders starting with a period. Menu: Options, General. Key: none. Mark: change. Never run through axKit Tools.
 - Show hidden files and folders. Menu: Options, General. Key: none. Mark: change. Never run through axKit Tools.
 - Date. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
@@ -505,7 +499,6 @@ every window" or under a heading that names the windows without it; under an app
 - Nothing to move to here yet. Menu: Navigation. Key: none. Mark: read.
 - Hotkey. Menu: Options. Key: none. Mark: open. Never run through axKit Tools.
 - Keep the conversation ready in the background. Menu: Options. Key: none. Mark: act. Never run through axKit Tools.
-- Say why a command is refused. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Balanced (Sonnet). Menu: Options, Conversation model. Key: none. Mark: change. Never run through axKit Tools.
 - Fast (Haiku). Menu: Options, Conversation model. Key: none. Mark: change. Never run through axKit Tools.
 - Strongest (Opus). Menu: Options, Conversation model. Key: none. Mark: change. Never run through axKit Tools.
@@ -561,7 +554,6 @@ every window" or under a heading that names the windows without it; under an app
 - Item. Menu: Navigation, Previous. Key: Ctrl+Shift+I. Mark: read.
 - Key. Menu: Navigation, Previous. Key: Ctrl+Shift+K. Mark: read.
 - Object. Menu: Navigation, Previous. Key: Ctrl+Shift+J. Mark: read.
-- Say why a command is refused. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Templates in axTemplate. Menu: Options, General. Key: none. Mark: open. Never run through axKit Tools.
 - Word wrap. Menu: Options, Text. Key: F11. Mark: change. Never run through axKit Tools.
 - New. Menu: Session. Key: Ctrl+N. Mark: act.
@@ -592,7 +584,6 @@ every window" or under a heading that names the windows without it; under an app
 - The Model Context Protocol. Menu: Help, MCP resources. Key: none. Mark: act.
 - Nothing to move to here yet. Menu: Navigation. Key: none. Mark: read.
 - Filter. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
-- Say why a command is refused. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Name. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
 - The list's own order. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
 - Refresh. Menu: Session. Key: F5. Mark: read.
@@ -662,7 +653,6 @@ every window" or under a heading that names the windows without it; under an app
 - Previous file. Menu: Navigation. Key: Ctrl+Shift+Left. Mark: open.
 - Filter. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Say each file as it starts. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
-- Say why a command is refused. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Name. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
 - The order added. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
 - Add files. Menu: Session. Key: Ctrl+O. Mark: open.
@@ -727,7 +717,6 @@ every window" or under a heading that names the windows without it; under an app
 - Nothing to move to here yet. Menu: Navigation. Key: none. Mark: read.
 - Filter. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - KeePassXC's tool. Menu: Options. Key: none. Mark: act. Never run through axKit Tools.
-- Say why a command is refused. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - 10 minutes. Menu: Options, Lock after. Key: none. Mark: change. Never run through axKit Tools.
 - 30 minutes. Menu: Options, Lock after. Key: none. Mark: change. Never run through axKit Tools.
 - 5 minutes. Menu: Options, Lock after. Key: none. Mark: change. Never run through axKit Tools.
@@ -827,7 +816,6 @@ every window" or under a heading that names the windows without it; under an app
 - List item. Menu: Navigation, Previous. Key: Ctrl+Shift+I. Mark: read.
 - Paragraph. Menu: Navigation, Previous. Key: Ctrl+Shift+P. Mark: read.
 - Table. Menu: Navigation, Previous. Key: Ctrl+Shift+T. Mark: read.
-- Say why a command is refused. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Word wrap. Menu: Options, Text. Key: F11. Mark: change. Never run through axKit Tools.
 - Edit in axDown. Menu: Session. Key: Ctrl+E. Mark: open.
 - New window. Menu: Session. Key: Ctrl+N. Mark: open.
