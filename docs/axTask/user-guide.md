@@ -459,7 +459,7 @@ A program an action runs:
 - is heard: "Running Answer the report" as it starts; the falling chime of a finished command and "Answer the report: done" with what it set, or "Answer the
   report failed, exit code 1", and then its output opens to read. Context, Actions of this list, Read the last output
   shows what the last program wrote. Actions, Stop the running action ends it.
-- shows in the status bar while it runs: "Running Answer the report" stands before the folder (NVDA+End).
+- shows in the status bar while it runs: "Running Answer the report" stands before the folder (NVDA+End, or NVDA+Shift+End in NVDA's laptop layout).
 - is never taken from the list's own folder, and runs only on this computer. axTask does not know what a program
   does or reaches: that is the program's doing, and your choice to run it.
 

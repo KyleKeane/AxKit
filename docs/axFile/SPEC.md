@@ -867,7 +867,7 @@ command (AF-D3).
   a second at most; a paste through the shell has no count to give), and its line is replaced when it ends; a
   failure, "Failed: <reason>"; an entry that was undone, "Renamed notes.md to todo.md, undone"; one that could not be
   undone when asked, "…, not undone: notes.md has changed". The status bar's left label is the newest entry's line
-  (AF-2.3), so that a running zip's count is there with NVDA+End. Nothing is spoken for an entry (the operation's own
+  (AF-2.3), so that a running zip's count is there with NVDA+End (NVDA+Shift+End in NVDA's laptop layout). Nothing is spoken for an entry (the operation's own
   announcement, AF-7, is what is heard). A change of the selection has no entry (AF-3.7); Cut, Copy, Copy path, Open,
   the hand-overs and the bookmarks change nothing on disk and have none. Ctrl+Z takes back the newest entry that can
   be, one per press, from the folder list (AF-4.14).

@@ -16,7 +16,7 @@ Run with NVDA before a release, after `.\run.ps1 -App clip`, with axDown open on
 2. Type a word of one item: after a moment "<that item>, 1 of 1". Backspace the word: the list shows all items again.
 3. Copy the first line again in axDown, then Ctrl+Shift+Comma, Down: that line is first, and it is in the list once.
 4. Copy a text of three lines: its item reads "<first line>, 3 lines". F7: the notice "Clipboard text, 3 lines" with the whole text; Escape.
-5. Ctrl+P: "Recording paused"; copy a line in axDown; Ctrl+Shift+Comma: that line is not in the list. Ctrl+P: "Recording". NVDA+End: "N items" and "Recording".
+5. Ctrl+P: "Recording paused"; copy a line in axDown; Ctrl+Shift+Comma: that line is not in the list. Ctrl+P: "Recording". NVDA+End (NVDA+Shift+End in NVDA's laptop layout): "N items" and "Recording".
 6. Copy a password from a password manager that marks it private (KeePassXC, Bitwarden, 1Password): it is not in the list.
 
 ## 3. Pasting (CP-4)

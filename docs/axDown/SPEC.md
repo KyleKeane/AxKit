@@ -348,7 +348,7 @@ Word wrap is not here: it is the bundle's, `display.wordWrap` in the theme file 
 Two labels through the bundle's `StatusLayout` (no `Spring`, fixed widths when the texts do not fit, as axChatCloud's
 §6.2): the left one the document's state ("notes.md", "notes.md, unsaved changes", and ", navigation mode" at the end while the text is in navigation mode, AD-5.3), the right one "Line 12,
 Column 4 · UTF-8 · CRLF", updated on caret moves (the file's lines counted by scanning the text 300 ms after the last key, `Position`, since `EM_LINEFROMCHAR` counts wrapped rows while word wrap is on). NVDA
-reads it with NVDA+End; nothing is spoken automatically.
+reads it with NVDA+End (NVDA+Shift+End in NVDA's laptop layout); nothing is spoken automatically.
 
 ### AD-10 Title
 
@@ -578,7 +578,7 @@ link, a table, a code block, and files of his own.
 ```
 
 Controls and accessible names: the editor `TextBox` named after the file; the `MenuStrip`; the `StatusStrip` with
-two labels and no names (NVDA+End reads the text); notices and the question area as the bundle's (AX-6.4). Minimum
+two labels and no names (NVDA+End, or NVDA+Shift+End in NVDA's laptop layout, reads the text); notices and the question area as the bundle's (AX-6.4). Minimum
 size 500×300; the system font and colours, light or dark as Windows is (AX-7.7).
 
 ## 6. Architecture
@@ -619,7 +619,8 @@ are read and written on the UI thread (a 32 MB file is the ceiling, AD-3.7).
   never converts a file unless asked (there is no such command in version one).
 - **AD-D5 The Notepad title convention**, a star for unsaved changes: short, known, read by NVDA as "star". It stands before the path (`notes.md, axDown, *C:\work\notes.md`, AD-10).
 - **AD-D6 Go to line carries the position.** One key, F12, both tells the line and column (in the field's name)
-  and moves; a separate "where am I" key would be one more key to learn, and the status bar is there for NVDA+End.
+  and moves; a separate "where am I" key would be one more key to learn, and the status bar is there for NVDA+End
+  (NVDA+Shift+End in NVDA's laptop layout).
 - **AD-D7 Navigation letters are NVDA's browse-mode letters.** The defaults are the keys NVDA
   users already know from web pages, with Ctrl for the next item and Ctrl+Shift for the previous: H heading, 1 to 6
   a heading of that level, K link, L list, I list item, Q block quote, T table. Ctrl+H is otherwise Replace in some

@@ -91,7 +91,7 @@ keys alt+enter
 expect said ! Read only: no new line here
 
 # Goal: Turn word wrap off and on
-# 1.6: the status bar (NVDA+End): the name, then "Line 5, Column 1 · UTF-8 · CRLF". Word wrap off and on, the caret kept.
+# 1.6: the status bar (NVDA+End, or NVDA+Shift+End in NVDA's laptop layout): the name, then "Line 5, Column 1 · UTF-8 · CRLF". Word wrap off and on, the caret kept.
 keys f12
 type 5
 keys enter

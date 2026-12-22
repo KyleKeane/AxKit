@@ -700,7 +700,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   wrap, AX-8.9), `EditKeys` (the KeyDown handler that gives an edit control all of them), `Announcer` (the UI Automation notification, AX-7.1), `TextJump` (a window's key pairs for the kinds of element in a text and the jump itself on an edit control, used by every notice text and by axDown's editor, AX-7.2), `StatusLayout`, the font
   handling (text size and the font picker), `BundleKeys` (AX-8), `CommandPalette` (the menu bar read into the
   palette's entries, AX-10), `WindowAccessibleObject` (the window's client area as its UI Automation rectangle, so
-  that NVDA+End finds the status bar), `WindowMenu` (the Window menu every window has, AX-9.1), `RecentMenu` (the "Open recent …" submenus, AX-9.5), `AppMessage` (the hand-over from a starting process to the open window of an app that keeps one window, one `WM_COPYDATA` message with a verb and paths, found through the Window menu's window list; axMedia and axPreview, docs/axMedia/SPEC.md AM-1.3; `SendTo` a window the caller found, axStart's hidden one, docs/axStart/SPEC.md AS-1.2), `TranscriptView` with `TranscriptKeys` and `QuickKey` (the read-only transcript of a console with its single-key navigation, the keys handed in by the window from its table; shared by axChatCloud and axTerminal, docs/axTerminal/SPEC.md §5),
+  that NVDA+End, or NVDA+Shift+End in NVDA's laptop layout, finds the status bar), `WindowMenu` (the Window menu every window has, AX-9.1), `RecentMenu` (the "Open recent …" submenus, AX-9.5), `AppMessage` (the hand-over from a starting process to the open window of an app that keeps one window, one `WM_COPYDATA` message with a verb and paths, found through the Window menu's window list; axMedia and axPreview, docs/axMedia/SPEC.md AM-1.3; `SendTo` a window the caller found, axStart's hidden one, docs/axStart/SPEC.md AS-1.2), `TranscriptView` with `TranscriptKeys` and `QuickKey` (the read-only transcript of a console with its single-key navigation, the keys handed in by the window from its table; shared by axChatCloud and axTerminal, docs/axTerminal/SPEC.md §5),
   and the text editor shell: `TextEditorForm` (the window every text editor app is: the file, the menus, find, go to
   line, the status bar, the notices, the fonts, the update flow), `EditorApp` (what differs between the editor apps, as data: name, verb, settings file, file types, F1 text,
   guide, the `TextJump` pairs of its outline, its resources pages and its commands on the text; `ReadOnly` and
@@ -2931,11 +2931,14 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
   the theme file's display settings as `display.headingSound` (`docs/axKit/theme.md` TH-6.6); it says "Sound on
   headings on" or "Sound on headings, not checked".
 - AX-7.10 **Say the status: F9 in every window** (the key is the user's choice, AX-8.18 rule 5). Every window's status
-  bar is two labels of a native status strip (`StatusLayout.Pair`), which NVDA reads with NVDA+End. NVDA finds a
-  status bar by a lookup on the screen, at the bottom-left of the foreground window (the reason for
-  `WindowAccessibleObject`), and that lookup can miss: NVDA can say "blank" in axChatCloud while the status bar holds
-  its full text, exposed to UI Automation, at 150 percent scaling in a maximized window, a restart of NVDA not
-  helping; the cause is not known. So the status has a command of axKit's own that does not depend on it: **F9**
+  bar is two labels of a native status strip (`StatusLayout.Pair`), which NVDA reads with NVDA+End (NVDA+Shift+End
+  in NVDA's laptop layout). NVDA finds a status bar by a lookup on the screen, at the bottom-left of the foreground
+  window (the reason for `WindowAccessibleObject`), and finds axKit's as it stands. The "blank" heard in axChatCloud
+  while the status bar held its full text (2026-11-15 to 2026-12-21) was the key, not the lookup: in NVDA's laptop
+  layout, which the development computer's NVDA uses (its settings, read 2026-12-21), NVDA+End moves the review
+  cursor to the end of the line, which on an empty field says "blank"; the status bar is read there by
+  NVDA+Shift+End (`tests/nvda-scripts/axChatCloud-status-bar-read.txt` presses both). The status also has a command of
+  axKit's own that depends on neither the layout nor the lookup: **F9**
   (`BundleKeys.SayStatus`), and Window, Say the status, say the status bar's texts as one interrupting announcement
   of the window (`AxKitForm.SayStatus`, AX-7.3): the labels' texts in order, an empty one left out, each without its
   own final full stop and parted by one, so that they are heard as separate parts ("Claude: ready | 1 shell in the

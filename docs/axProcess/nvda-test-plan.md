@@ -6,7 +6,7 @@ Run with NVDA before a release, after `.\run.ps1 -App process`. Start Notepad fi
 
 1. Start axProcess: NVDA reads "This computer, axProcess (axKit Tools: none) window", then the list; about a second later "Processes, N. <first item>", not interrupting. Nothing else is spoken.
 2. Down Arrow: the next item alone, "<name>, <memory>, <n>% CPU, process <id>". The list is largest memory first.
-3. NVDA+End: the status bar: "Processes, N" and "Memory N% in use".
+3. NVDA+End (NVDA+Shift+End in NVDA's laptop layout): the status bar: "Processes, N" and "Memory N% in use".
 4. F7: "N processes. Memory x of y GB in use, z%. Processor n%".
 5. Wait ten seconds without a key: nothing is spoken and the item under the cursor stays the same.
 6. F5: "Refreshed: Processes, N"; the selection is on the same process.

@@ -92,7 +92,7 @@ letter), and a `long.md` with headings and lines longer than the window.
 2. F12: the field "Go to line (now line n, column m)" is read with the correct numbers; type a number, Enter:
    "Line n of m" and the caret is at the start of that line; a number past the end lands on the last line; a word
    instead of a number: "Not a line number" and the caret has not moved; Escape returns to the editor where it was.
-3. NVDA+End reads the status bar: the name, "Line n, Column m", the encoding and the line ending.
+3. NVDA+End (NVDA+Shift+End in NVDA's laptop layout) reads the status bar: the name, "Line n, Column m", the encoding and the line ending.
 
 ## 5. Text size and font
 
@@ -175,7 +175,7 @@ letter), and a `long.md` with headings and lines longer than the window.
 7. Ctrl+Q: "Block quote, " and the first line; Ctrl+T: "Table with 3 rows and 2 columns" at the header line; nothing
    inside a fenced code block counts. Navigation, Next and Navigation, Previous list Link, List, List item, Block quote
    and Table with their keys.
-8. Navigation mode (bundle AX-8.13, AD-5.3): Ctrl+Space: "Navigation mode", and NVDA+End (or F9) reads ", navigation mode"
+8. Navigation mode (bundle AX-8.13, AD-5.3): Ctrl+Space: "Navigation mode", and NVDA+End (NVDA+Shift+End in NVDA's laptop layout, or F9) reads ", navigation mode"
    after the file's name. h, Shift+H, 2, k, l, i: the same jumps and words as Ctrl with the letter, each after a
    high glassy tick that is over before NVDA speaks (on a heading the heading sound follows it). h past the last heading:
    a low buzz and no tick, then "No next heading". A letter or a digit that is no jump, Space or a sign: a

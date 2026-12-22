@@ -157,7 +157,8 @@ Find again. A word that is not in the file says "Not found".
 
 F12 asks for a line number. The field is named with where you are, for example "Go to line (now line 120,
 column 1)", so F12 is also how you ask where you are; type a number and press Enter, or press Escape to stay. The
-status bar carries the line, the column, the file's encoding and its line ending; NVDA+End reads it.
+status bar carries the line, the column, the file's encoding and its line ending; NVDA+End (NVDA+Shift+End in NVDA's
+laptop layout) reads it.
 
 ## 10. Files, saving and encodings
 

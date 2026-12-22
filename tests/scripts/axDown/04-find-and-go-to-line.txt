@@ -76,7 +76,7 @@ keys escape
 expect focus {"name":"find.md","role":"Text","value":"The last line, line 7."}
 
 # Check: The status bar holds the name, the line and column, the encoding and the line ending
-# 4.3: the status bar holds the name, "Line n, Column m", the encoding and the line ending (NVDA+End reads it).
+# 4.3: the status bar holds the name, "Line n, Column m", the encoding and the line ending (NVDA+End reads it, NVDA+Shift+End in NVDA's laptop layout).
 expect state "status":["find.md","Line 7, Column 1 \u00B7 UTF-8 \u00B7 CRLF"]
 
 # Check: Find next reaches a second match on the same line

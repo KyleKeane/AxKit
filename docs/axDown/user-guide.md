@@ -36,7 +36,7 @@ The title is the file's name, then axDown, then the file's full path, with a sta
 
 Ctrl+F opens Find in the window: type the text, press Enter, and the caret lands on the next match after it, which NVDA reads; "Not found" is spoken when there is none. F3 finds the next match again and Shift+F3 the previous one, without opening Find.
 
-F12 asks for a line number; the field is named with where you are, for example "Go to line (now line 12, column 4)", so F12 is also how you ask where you are. Type a number and press Enter, or press Escape to stay. The status bar carries the line, the column and the encoding too; NVDA+End reads it.
+F12 asks for a line number; the field is named with where you are, for example "Go to line (now line 12, column 4)", so F12 is also how you ask where you are. Type a number and press Enter, or press Escape to stay. The status bar carries the line, the column and the encoding too; NVDA+End (NVDA+Shift+End in NVDA's laptop layout) reads it.
 
 ## Move by structure
 

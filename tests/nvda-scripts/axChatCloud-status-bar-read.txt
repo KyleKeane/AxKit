@@ -1,0 +1,145 @@
+# Workflow: Measure what NVDA says for NVDA+End in axChatCloud and in axCalc
+# Class: refinement
+# Needs: tools/AxAutomate's stand-in of Claude Code's stream (AXKIT_STANDIN); no Claude Code, no network and no model. Run only with --nvda, the user away.
+# NVDA tier (docs/axKit/automation.md, tier 3): the item "why NVDA+End says blank in axChatCloud" (bundle SPEC
+# AX-7.10). This computer's NVDA uses the laptop layout (read from NVDA's settings on 2026-12-21): there the status bar
+# is read by NVDA+Shift+End, and NVDA+End moves the review cursor to the end of the line, which on an empty field says
+# "blank". So the script presses both. NVDA+End is the measure: each press printed (spoken, which never fails), beside
+# the window's own status (expect state); in the laptop layout the empty fields should say "blank" and the field
+# holding xyz the last character, z. NVDA+Shift+End is the check: each press expects the status bar's words as the
+# window's own status gives them. A computer on NVDA's desktop layout reads the status bar with NVDA+End: there the
+# checks need nvda+end in place of nvda+shift+end.
+# Cases: axCalc, a window of the same window type with an empty field ("No answer yet", its test plan's words); then
+# axChatCloud at a normal size with the field empty, with text in it, and with a question showing (the control area in
+# the field's place, the focus in its list); then axChatCloud maximized with a question showing and with none. The
+# stand-in plays the recording of a Bash call (tests/fixtures/streams/tool.jsonl), as in
+# axChatCloud-stream-question-by-focus.txt.
+
+# Check: The status bar keys in axCalc with its field empty
+start calc
+expect focus Expression
+expect state No answer yet
+wait 2000
+spoken
+keys nvda+end
+wait 1500
+spoken
+keys nvda+shift+end
+expect spoken No answer yet
+wait 1500
+spoken
+close
+wait 2000
+
+# Check: The status bar keys in axChatCloud at a normal size, the message field empty
+file home\AxKit\axChatCloud.json {"window":{"x":40,"y":40,"width":900,"height":600,"maximized":false}}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream tool %*
+start claude {temp}\st --claude {temp}\claude.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 2000
+expect state Claude: ready
+expect focus Message to Claude
+spoken
+keys nvda+end
+wait 1500
+spoken
+keys nvda+shift+end
+expect spoken Claude: ready
+wait 1500
+spoken
+
+# Check: NVDA+End in axChatCloud at a normal size, the message field holding text
+# The laptop layout's end of line says the last character, z; the desktop layout would say the status bar.
+wait 1100
+type xyz
+wait 1500
+spoken
+keys nvda+end
+wait 1500
+spoken
+keys backspace backspace backspace
+wait 1500
+spoken
+
+# Check: The status bar keys in axChatCloud at a normal size, a question showing
+type Run the ping
+keys enter
+expect said Sent
+expect focus "role":"List"
+wait 3000
+expect state Claude: waiting for your answer
+spoken
+keys nvda+end
+wait 1500
+spoken
+keys nvda+shift+end
+expect spoken Claude: waiting for your answer
+wait 1500
+spoken
+# The list back on its first answer, should a key have reached it, then Yes, once, and the turn's end.
+keys home
+keys down
+keys down
+expect focus 3. Yes, once
+wait 1100
+keys ctrl+enter
+expect said Done. claude: pinged
+wait 2000
+spoken
+expect focus Message to Claude
+close
+wait 2000
+
+# Check: The status bar keys in axChatCloud maximized, a question showing
+file home\AxKit\axChatCloud.json {"window":{"x":40,"y":40,"width":900,"height":600,"maximized":true}}
+mkdir max
+file max.cmd @"%AXKIT_STANDIN%" standin --stream tool %*
+start claude {temp}\max --claude {temp}\max.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 2000
+expect focus Message to Claude
+wait 1100
+type Run the ping
+keys enter
+expect said Sent
+expect focus "role":"List"
+wait 3000
+expect state Claude: waiting for your answer
+spoken
+keys nvda+end
+wait 1500
+spoken
+keys nvda+shift+end
+expect spoken Claude: waiting for your answer
+wait 1500
+spoken
+keys home
+keys down
+keys down
+expect focus 3. Yes, once
+wait 1100
+keys ctrl+enter
+expect said Done. claude: pinged
+wait 2000
+spoken
+
+# Check: The status bar keys in axChatCloud maximized, the message field empty
+expect focus Message to Claude
+expect state Claude: ready
+keys nvda+end
+wait 1500
+spoken
+keys nvda+shift+end
+expect spoken Claude: ready
+wait 1500
+spoken

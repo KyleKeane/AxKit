@@ -27,6 +27,8 @@ public sealed partial class HandKeyTests
         ["src/AxChatCloud/MainForm.Ui.cs"] = 1,
         ["src/AxClip/HelpText.cs"] = 1,
         ["src/AxDown/HelpText.cs"] = 5,
+        // NVDA's own key for the status bar in its laptop layout, NVDA+Shift+End: NVDA's, in no table of axKit's.
+        ["src/AxFile/HelpText.cs"] = 1,
         ["src/AxHelp.Core/WorkingFolderFiles.cs"] = 1,
         ["src/AxHelp/HelpText.cs"] = 4,
         ["src/AxJSON/HelpText.cs"] = 4,

@@ -1216,9 +1216,9 @@ public abstract partial class AxKitForm : Form
 
     /// <summary>
     /// Say the status (AX-7.10, <see cref="BundleKeys.SayStatus"/>, F9, and Window, Say the status): the status bar's
-    /// texts as one interrupting announcement of the window's own, as NVDA+End would read them, on the notice while
-    /// one shows. NVDA finds a status bar by a lookup on the screen that can miss ("blank" over a full bar, the user,
-    /// 2026-11-15); this never depends on it.
+    /// texts as one interrupting announcement of the window's own, as NVDA+End (NVDA+Shift+End in NVDA's laptop
+    /// layout) would read them, on the notice while one shows. It depends on neither NVDA's key layout (in the laptop
+    /// layout NVDA+End is the review cursor's end of line, "blank" on an empty field) nor NVDA's lookup of the status bar.
     /// </summary>
     protected internal void SayStatus() => Announce(StatusWords(StatusTexts()), true);
 
@@ -1333,7 +1333,7 @@ public abstract partial class AxKitForm : Form
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern short GetAsyncKeyState(int key);
 
-    /// <summary>The window's client area as its UI Automation rectangle, so that NVDA+End finds the status bar.</summary>
+    /// <summary>The window's client area as its UI Automation rectangle, so that NVDA+End (NVDA+Shift+End in NVDA's laptop layout) finds the status bar.</summary>
     protected override AccessibleObject CreateAccessibilityInstance() => new WindowAccessibleObject(this);
 
     protected override void WndProc(ref Message m)

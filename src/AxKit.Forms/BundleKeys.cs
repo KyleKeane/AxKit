@@ -41,7 +41,8 @@ public static class BundleKeys
 
     /// <summary>
     /// Say the status (AX-7.10, the user's key of 2026-11-15): the window's status bar as one announcement of axKit's
-    /// own, so that the status never depends on NVDA finding the status bar (NVDA+End said "blank" over a full bar).
+    /// own, so that the status never depends on NVDA's key for it, NVDA+End (NVDA+Shift+End in NVDA's laptop layout,
+    /// where NVDA+End said "blank" over a full bar: the review cursor's end of line on an empty field).
     /// F9 (AX-8.18 rule 5, the maintainer's order: F7 read in full, F8 with details, F9 the status).
     /// </summary>
     public const Keys SayStatus = Keys.F9;

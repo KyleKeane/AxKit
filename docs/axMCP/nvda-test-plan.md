@@ -25,8 +25,8 @@ script `tests/scripts/axMCP/01-start.txt` runs sections 1 to 4 and 6 against a f
    (MP-2.1a); its check box, Connect refused until the box is checked, Not now: "Not connected to name". Right again,
    check the box, Connect. A server whose command line, folder or environment changed since asks again.
 2. "name, starting", then within a few seconds "name, running, Tools N, Resources N, Prompts N"; the navigator reads
-   "Tools, N" selected; the title is "name, axMCP"; NVDA+End reads the state in the
-   status bar.
+   "Tools, N" selected; the title is "name, axMCP"; NVDA+End (NVDA+Shift+End in NVDA's laptop layout) reads the
+   state in the status bar.
 3. Left: back to the top, the server's row now "name, stdio, running". Right again: the level at once, no new start.
 4. Ctrl+Shift+S: "Stopped name"; the level's one row "Stopped (exit code N): Enter starts it again"; Enter starts it
    again.

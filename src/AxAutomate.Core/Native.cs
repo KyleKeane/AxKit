@@ -456,8 +456,11 @@ internal static class Native
             "ctrl" => (ushort)0x11,
             "shift" => (ushort)0x10,
             "alt" => (ushort)0x12,
-            // NVDA's own modifier, Insert in its desktop layout: "nvda+1" turns input help on and off, which names
-            // what NVDA does with the next key (a probe, 2026-11-01).
+            // NVDA's own modifier, Insert: one of NVDA's modifier keys by default in both its keyboard layouts (the
+            // modifier keys are a setting apart from the layout; CapsLock is one only when the user chose it). The
+            // layout decides what a chord does: NVDA+End reads the status bar in the desktop layout, NVDA+Shift+End
+            // in the laptop layout. "nvda+1" turns input help on and off, which names what NVDA does with the next
+            // key (a probe, 2026-11-01).
             "nvda" or "insert" => (ushort)0x2D,
             _ => throw new ArgumentException($"unknown modifier {part}"),
         }).ToList();

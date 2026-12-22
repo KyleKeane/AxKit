@@ -6,14 +6,14 @@ Run with NVDA before a release, after `.\run.ps1 -App calc`. No files are needed
 
 1. Start axCalc: NVDA reads "axCalc (axKit Tools: none) window", then "Expression, edit". Nothing else is spoken.
 2. Shift+Tab: the history, a text since 2026-11-22: NVDA says "History" and that it is a read-only text, blank when empty, else the last line. Tab: the field again. F6 and Ctrl+Tab: the same two.
-3. NVDA+End: the status bar: "No answer yet" (or "Answer …") and "Degrees, no variables".
+3. NVDA+End (NVDA+Shift+End in NVDA's laptop layout): the status bar: "No answer yet" (or "Answer …") and "Degrees, no variables".
 4. Alt+F4 closes the window without a question.
 
 ## 2. Answers (AC-3, AC-6)
 
 1. Type `1920*1080*4`, Enter: "8294400". The field is empty. Shift+Tab: the history's last line "1920*1080*4 = 8294400".
 2. In the field, `*2`, Enter: "16588800". `-3`, Enter: "-3". `ans*2`, Enter: "-6".
-3. `rate = 1.25`, Enter: "rate = 1.25". `400 * rate`, Enter: "500". NVDA+End: "Degrees, 1 variable".
+3. `rate = 1.25`, Enter: "rate = 1.25". `400 * rate`, Enter: "500". NVDA+End (NVDA+Shift+End in NVDA's laptop layout): "Degrees, 1 variable".
 4. `sqrt(-1)`, Enter: "Error: not a real number"; the field still holds `sqrt(-1)` (Shift+Home reads it). `(2+3`, Enter: "Error: missing closing parenthesis". `foo`, Enter: "Error: unknown name foo".
 5. Ctrl+Delete with text: "Cleared". Ctrl+Delete again: "Empty". Enter on the empty field: "Type an expression".
    Type `3`, Escape: the edge sound, and the field still holds `3`; Ctrl+Delete.
