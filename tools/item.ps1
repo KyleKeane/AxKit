@@ -141,6 +141,18 @@
         the newest first, ten at most): one read of git's log of this repository. Exit code 0 when an item was
         found, 1 when none was, 2 when the lists are not beside the repository.
 
+    query -Query <the query> [-List <folder>] [-Only open|closed]
+        runs a query over a list of items (docs/axKit/item-query.md; AxKit.Core ItemQuery, in this script's words,
+        held to it by ItemScriptTests): one line of text, its parts between semicolons: the conditions, each a
+        field's title, a comparison and a value, joined all by and or all by or ("Release is 6.1 and Next step is
+        Build"; before and after a date include the day itself, as axTask's smart lists do); open or closed; by and the fields to order by ("by Order, Priority descending"); count, for the count
+        alone. It reads the list (the priorities list, or the folder of item files -List names, with its list.json)
+        and the list's own folder under Archive beside it, where the closed items are, each file once, and changes
+        nothing. -Only is the same as writing open or closed in the query. One line for each item that matches:
+        "open" or "closed", each field the query names with the item's value (the Title and a long text left out),
+        then the title; the last line is the count ("3 items match: 2 open and 1 closed." or "No item matches."). A
+        query that does not read is refused in one sentence, after "Not run: ", and the exit code is 1.
+
     from -EntriesFile <file.json>
         several of the forms above in one call, from a file written with the Write tool: an array of entries, each
         with "form" (new, note, done, set, release, ask or answered) and that form's options by their names
@@ -155,7 +167,7 @@
   The words name an item as a commit message's do (tools\items.ps1, which tools\item-of-commit.ps1 reads too): the
   items whose title holds them, without regard to case; they must name exactly one. Each form prints one line with
   the item's title and prints nothing else of the item (done and answered add a line for each other item they touch
-  or name; find, list and plan print more: they are the forms that read). Where the lists are not beside the repository the script
+  or name; find, list, plan, timeline and query print more: they are the forms that read). Where the lists are not beside the repository the script
   says so and ends with 1. Exit code 0 when the item was written, 1 when it was refused.
 
 .EXAMPLE
@@ -168,12 +180,14 @@
   .\tools\item.ps1 list -Field Due
   .\tools\item.ps1 timeline
   .\tools\item.ps1 find -Words 'history length' -App axCalc -Only closed -Commits
+  .\tools\item.ps1 query -Query 'Release is 6.1 and Next step is Build; open; by Order'
+  .\tools\item.ps1 query -Query 'App is axTask and Notes has query; count'
   .\tools\item.ps1 ask -Text 'Copy the proposed settings file over .claude\settings.json.' -Name 'history says its length' -Kind Other
   .\tools\item.ps1 answered -Ask 'proposed settings file' -How 'session-start says guard: installed: ok'
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true, Position = 0)][ValidateSet('new', 'note', 'done', 'set', 'release', 'list', 'plan', 'timeline', 'archive', 'find', 'ask', 'asks', 'answered', 'from')][string]$Form,
+    [Parameter(Mandatory = $true, Position = 0)][ValidateSet('new', 'note', 'done', 'set', 'release', 'list', 'plan', 'timeline', 'archive', 'find', 'query', 'ask', 'asks', 'answered', 'from')][string]$Form,
     # The entries of the form "from".
     [string]$EntriesFile,
     [string]$Title,
@@ -203,6 +217,9 @@ param(
     [string]$Tag,
     [ValidateSet('open', 'closed')][string]$Only,
     [switch]$Commits,
+    # The form "query": the query, and another folder of item files than the priorities list (-Only is find's above).
+    [string]$Query,
+    [string]$List,
     # Another list than the one beside the repository (the tests').
     [string]$Lists,
     # The code repository whose docs\axKit\approval-key.pub verifies an approval; this script's own by default (the tests' own).
@@ -227,7 +244,12 @@ if ($Form -eq 'find' -and -not (Test-Path -LiteralPath $Lists)) {
     exit 2
 }
 
-if (-not (Test-Path -LiteralPath $Lists)) {
+if ($Form -eq 'query' -and -not $List -and -not (Test-Path -LiteralPath $Lists)) {
+    Write-Host 'Not run: the priorities list is not beside this repository (..\axkit-management\priorities). The lists are on the maintainer''s computer alone.'
+    exit 1
+}
+
+if (-not (Test-Path -LiteralPath $Lists) -and $Form -ne 'query') {
     Refuse 'the priorities list is not beside this repository (..\axkit-management\priorities). The lists are on the maintainer''s computer alone.'
 }
 
@@ -671,6 +693,548 @@ function Get-ExpectedText($place) {
     $text = "expected $($place.Expected.ToString('yyyy-MM-dd', $invariantCulture))"
     if ($null -ne $place.Spare) { $text += ", $(Get-SpareText $place.Spare)" }
     return $text
+}
+
+# ---- query: a query over a list of items (docs/axKit/item-query.md; the maintainer, 2026-12-21: "a simple json in flat
+# files query language"). AxKit.Core ItemQuery, in this script's words: ItemScriptTests runs both over one list and
+# holds them to one result, refusals word for word. It changes nothing. A text is plain text, never a pattern. ----
+
+function Stop-Query([string]$why) {
+    Write-Host "Not run: $why"
+    exit 1
+}
+
+function Test-QuerySame([string]$first, [string]$second) {
+    return [string]::Equals($first, $second, [StringComparison]::OrdinalIgnoreCase)
+}
+
+function Test-QueryJoiner([string]$word) {
+    return (Test-QuerySame $word 'and') -or (Test-QuerySame $word 'or')
+}
+
+function Test-QueryComparisonWord([string]$word) {
+    foreach ($one in @('is', 'has', 'before', 'after', 'below', 'above')) { if (Test-QuerySame $word $one) { return $true } }
+    return $false
+}
+
+# The text split at a character that stands outside double quotes; $null when a double quote is not closed.
+function Get-QuerySplit([string]$line, [char]$separator) {
+    $parts = New-Object System.Collections.Generic.List[string]
+    $quoted = $false
+    $start = 0
+    for ($i = 0; $i -lt $line.Length; $i++) {
+        if ($line[$i] -ceq [char]'"') { $quoted = -not $quoted }
+        elseif ($line[$i] -ceq $separator -and -not $quoted) { $parts.Add($line.Substring($start, $i - $start)); $start = $i + 1 }
+    }
+    if ($quoted) { return $null }
+    $parts.Add($line.Substring($start))
+    return , $parts.ToArray()
+}
+
+# The words of a part: the runs between blanks outside double quotes, each quote kept in its word.
+function Get-QueryWords([string]$part) {
+    $found = New-Object System.Collections.Generic.List[string]
+    $word = New-Object System.Text.StringBuilder
+    $quoted = $false
+    foreach ($character in $part.ToCharArray()) {
+        if ($character -ceq [char]'"') { $quoted = -not $quoted }
+        if (-not $quoted -and [char]::IsWhiteSpace($character)) {
+            if ($word.Length -gt 0) { $found.Add($word.ToString()); [void]$word.Clear() }
+            continue
+        }
+        [void]$word.Append($character)
+    }
+    if ($word.Length -gt 0) { $found.Add($word.ToString()) }
+    return , $found.ToArray()
+}
+
+# The levels a key names (AxKit.Core ItemChange.Levels): Details.Link gives Details and Link, v1..2 gives v1.2; $null for
+# a key with an empty level.
+function Get-QueryLevels([string]$key) {
+    $levels = New-Object System.Collections.Generic.List[string]
+    $level = New-Object System.Text.StringBuilder
+    for ($i = 0; $i -lt $key.Length; $i++) {
+        if ($key[$i] -cne [char]'.') { [void]$level.Append($key[$i]); continue }
+        if ($i + 1 -lt $key.Length -and $key[$i + 1] -ceq [char]'.') { [void]$level.Append('.'); $i++; continue }
+        $levels.Add($level.ToString())
+        [void]$level.Clear()
+    }
+    $levels.Add($level.ToString())
+    if ($levels.Count -gt 1 -and @($levels | Where-Object { $_.Length -eq 0 }).Count -gt 0) { return $null }
+    return , $levels.ToArray()
+}
+
+# The fields a query names (AxKit.Core ListConfig's reading of "item fields"): the Title, then each field of the list's
+# configuration that is an object with a title, neither Title nor schema nor a second of its title; no type is text.
+function Get-QueryFields($config) {
+    $fields = @([pscustomobject]@{ Title = 'Title'; Type = 'text'; Options = @() })
+    $entries = $config.PSObject.Properties['item fields']
+    if ($null -eq $entries -or $entries.Value -isnot [array]) { return , $fields }
+    foreach ($entry in $entries.Value) {
+        if ($entry -isnot [pscustomobject]) { continue }
+        $titleOf = $entry.PSObject.Properties['title']
+        if ($null -eq $titleOf -or $titleOf.Value -isnot [string] -or -not $titleOf.Value.Trim()) { continue }
+        $spelled = $titleOf.Value.Trim()
+        if ((Test-QuerySame $spelled 'Title') -or (Test-QuerySame $spelled 'schema')) { continue }
+        if (@($fields | Where-Object { Test-QuerySame $_.Title $spelled }).Count -gt 0) { continue }
+        $typeOf = $entry.PSObject.Properties['type']
+        $typeName = if ($null -ne $typeOf -and $typeOf.Value -is [string] -and $typeOf.Value.Trim()) { $typeOf.Value.Trim() } else { 'text' }
+        $optionsOf = $entry.PSObject.Properties['options']
+        $offered = @(if ($null -ne $optionsOf -and $optionsOf.Value -is [array]) { $optionsOf.Value | Where-Object { $_ -is [string] } })
+        $fields += [pscustomobject]@{ Title = $spelled; Type = $typeName; Options = $offered }
+    }
+    return , $fields
+}
+
+function Get-QueryNoField([string]$named, $fields) {
+    return "$named is not a field of this list; its fields: $(@($fields | ForEach-Object { $_.Title }) -join ', ')."
+}
+
+# A field's title as a query writes it: a full stop written twice, one blank between its words.
+function Get-QueryTitleKey([string]$spelled) {
+    return (Get-QueryWords $spelled.Replace('.', '..')) -join ' '
+}
+
+# The comparisons a type takes; $null as the type is a level below a field, compared as text.
+function Get-QueryComparisons($typeName) {
+    if ($typeName -ceq 'check') { return , @('Is') }
+    if ($typeName -ceq 'choice') { return , @('Is', 'IsNot', 'IsEmpty', 'IsNotEmpty') }
+    if ($typeName -ceq 'number') { return , @('Is', 'Below', 'Above', 'IsEmpty', 'IsNotEmpty') }
+    if ($typeName -ceq 'date' -or $typeName -ceq 'datetime') { return , @('Is', 'Before', 'After', 'IsEmpty', 'IsNotEmpty') }
+    if ($typeName -ceq 'longtext' -or $typeName -ceq 'link') { return , @('Has', 'HasNo', 'IsEmpty', 'IsNotEmpty') }
+    if ($typeName -ceq 'password') { return , @() }
+    return , @('Is', 'IsNot', 'Has', 'HasNo', 'IsEmpty', 'IsNotEmpty')
+}
+
+function Get-QuerySaid([string]$comparison) {
+    switch ($comparison) {
+        'Is' { return 'is' }
+        'IsNot' { return 'is not' }
+        'Has' { return 'has' }
+        'HasNo' { return 'has no' }
+        'Before' { return 'before' }
+        'After' { return 'after' }
+        'Below' { return 'below' }
+        'Above' { return 'above' }
+        'IsEmpty' { return 'is empty' }
+    }
+    return 'is not empty'
+}
+
+function Get-QueryTypeSaid($typeName) {
+    if ($null -eq $typeName) { return 'a level below a field' }
+    if ($typeName -ceq 'password') { return 'a password' }
+    if (@('text', 'longtext', 'number', 'date', 'datetime', 'check', 'choice', 'link', 'username') -cnotcontains $typeName) { return 'a text' }
+    if ($typeName -ceq 'longtext') { return 'a long text' }
+    if ($typeName -ceq 'datetime') { return 'a date and time' }
+    if ($typeName -ceq 'username') { return 'a user name' }
+    return "a $typeName"
+}
+
+function Get-QueryTakesSaid($typeName) {
+    if ($typeName -ceq 'check') { return 'is true and is false' }
+    $said = @((Get-QueryComparisons $typeName) | ForEach-Object { Get-QuerySaid $_ })
+    if ($said.Count -eq 0) { return 'nothing: it is never compared' }
+    if ($said.Count -eq 1) { return $said[0] }
+    return ($said[0..($said.Count - 2)] -join ', ') + ' and ' + $said[$said.Count - 1]
+}
+
+$queryDateRule = 'A date in a query is 2027-01-31, today, or +3 or -3 for days from today.'
+
+# A date as a query writes it: 2027-01-31, today, or +3 and -3, days from today; $null for anything else.
+function Get-QueryDate([string]$given, [datetime]$day0) {
+    if (Test-QuerySame $given 'today') { return $day0 }
+    $days = 0
+    if ($given.Length -gt 1 -and ($given[0] -ceq [char]'+' -or $given[0] -ceq [char]'-') -and [int]::TryParse($given.Substring(1), [Globalization.NumberStyles]::None, $invariantCulture, [ref]$days) -and $days -le 36500) {
+        if ($given[0] -ceq [char]'+') { return $day0.AddDays($days) }
+        return $day0.AddDays(-$days)
+    }
+    $day = [datetime]::MinValue
+    if ([datetime]::TryParseExact($given, 'yyyy-MM-dd', $invariantCulture, [Globalization.DateTimeStyles]::None, [ref]$day)) { return $day }
+    return $null
+}
+
+# The comparison at a word and the value after it, checked against the field's type; refused in one sentence.
+function Read-QueryCompared($partWords, [int]$at, $fieldOf, $levels, [datetime]$day0) {
+    $below = @(if ($levels.Count -gt 1) { $levels[1..($levels.Count - 1)] })
+    $key = $fieldOf.Title.Replace('.', '..')
+    foreach ($level in $below) { $key += '.' + $level.Replace('.', '..') }
+    $count = $partWords.Count
+    $word1 = if ($at + 1 -lt $count) { $partWords[$at + 1] } else { '' }
+    $word2 = if ($at + 2 -lt $count) { $partWords[$at + 2] } else { '' }
+    $ends2 = ($at + 2 -ge $count) -or (Test-QueryJoiner $partWords[$at + 2])
+    $ends3 = ($at + 3 -ge $count) -or (Test-QueryJoiner $partWords[$at + 3])
+    if (Test-QuerySame $partWords[$at] 'is') {
+        if ((Test-QuerySame $word1 'not') -and (Test-QuerySame $word2 'empty') -and $ends3) { $comparison = 'IsNotEmpty'; $valueAt = $at + 3 }
+        elseif (Test-QuerySame $word1 'not') { $comparison = 'IsNot'; $valueAt = $at + 2 }
+        elseif ((Test-QuerySame $word1 'empty') -and $ends2) { $comparison = 'IsEmpty'; $valueAt = $at + 2 }
+        else { $comparison = 'Is'; $valueAt = $at + 1 }
+    } elseif (Test-QuerySame $partWords[$at] 'has') {
+        if (Test-QuerySame $word1 'no') { $comparison = 'HasNo'; $valueAt = $at + 2 } else { $comparison = 'Has'; $valueAt = $at + 1 }
+    } else {
+        $comparison = switch ($partWords[$at].ToLowerInvariant()) { 'before' { 'Before' } 'after' { 'After' } 'below' { 'Below' } default { 'Above' } }
+        $valueAt = $at + 1
+    }
+
+    $after = $valueAt
+    while ($after -lt $count -and -not (Test-QueryJoiner $partWords[$after])) { $after++ }
+    $valueWords = @(if ($after -gt $valueAt) { $partWords[$valueAt..($after - 1)] })
+
+    # A choice's option that starts with Not ("Outcome is Not a fault") is read whole first.
+    if ($below.Count -eq 0 -and $fieldOf.Type -ceq 'choice' -and $comparison -eq 'IsNot') {
+        $wholeWords = @(if ($after -gt $at + 1) { $partWords[($at + 1)..($after - 1)] })
+        if (@($fieldOf.Options | Where-Object { Test-QuerySame $_ ($wholeWords -join ' ') }).Count -gt 0) { $comparison = 'Is'; $valueWords = $wholeWords }
+    }
+
+    $typeName = if ($below.Count -gt 0) { $null } else { $fieldOf.Type }
+    if ((Get-QueryComparisons $typeName) -notcontains $comparison) { Stop-Query "$key is $(Get-QueryTypeSaid $typeName): it takes $(Get-QueryTakesSaid $typeName)." }
+    $condition = [pscustomobject]@{ Key = $key; Field = $fieldOf; Levels = $below; Comparison = $comparison; Given = ''; Number = $null; Moment = $null; DayOnly = $false }
+    if ($comparison -eq 'IsEmpty' -or $comparison -eq 'IsNotEmpty') { return [pscustomobject]@{ Condition = $condition; Next = $after } }
+
+    if ($valueWords.Count -eq 0) { Stop-Query "$key $(Get-QuerySaid $comparison): the value is missing." }
+    $first = $valueWords[0]
+    if ($valueWords.Count -eq 1 -and $first.Length -ge 2 -and $first[0] -ceq [char]'"' -and $first[$first.Length - 1] -ceq [char]'"') {
+        $given = $first.Substring(1, $first.Length - 2).Replace('""', '"')
+        if ($given.Length -eq 0) { Stop-Query "${key}: the value is empty; for a field with no value write $key is empty." }
+    } elseif (@($valueWords | Where-Object { $_.Contains('"') }).Count -gt 0) {
+        Stop-Query "${key}: a value in double quotes stands alone, with a double quote inside it written twice."
+    } else {
+        $given = $valueWords -join ' '
+    }
+
+    if ($typeName -ceq 'check') {
+        if (-not (Test-QuerySame $given 'true') -and -not (Test-QuerySame $given 'false')) { Stop-Query "${key}: Not true or false: $given." }
+        $given = $given.ToLowerInvariant()
+    } elseif ($typeName -ceq 'choice') {
+        $option = @($fieldOf.Options | Where-Object { Test-QuerySame $_ $given.Trim() }) | Select-Object -First 1
+        if ($null -eq $option) {
+            if (@($fieldOf.Options).Count -eq 0) { Stop-Query "${key}: This choice has no options: add them in axJSON." }
+            Stop-Query "${key}: $given is not one of its options: $(@($fieldOf.Options) -join ', ')."
+        }
+        $given = $option
+    } elseif ($typeName -ceq 'number') {
+        $read = 0.0
+        if (-not [double]::TryParse($given, [Globalization.NumberStyles]::Float, $invariantCulture, [ref]$read) -or [double]::IsNaN($read) -or [double]::IsInfinity($read)) { Stop-Query "${key}: Not a number: $given." }
+        $condition.Number = $read
+    } elseif ($typeName -ceq 'date') {
+        $day = Get-QueryDate $given $day0
+        if ($null -eq $day) { Stop-Query "${key}: Not a date: $given. $queryDateRule" }
+        $condition.Moment = $day
+        $condition.DayOnly = $true
+    } elseif ($typeName -ceq 'datetime') {
+        $day = Get-QueryDate $given $day0
+        $exact = [datetime]::MinValue
+        if ($null -ne $day) { $condition.Moment = $day; $condition.DayOnly = $true }
+        elseif ([datetime]::TryParseExact($given, "yyyy-MM-dd'T'HH:mm", $invariantCulture, [Globalization.DateTimeStyles]::None, [ref]$exact)) { $condition.Moment = $exact }
+        else { Stop-Query "${key}: Not a date and time: $given. A date and time in a query is 2027-01-31T14:00, or a date. $queryDateRule" }
+    }
+    $condition.Given = $given
+    return [pscustomobject]@{ Condition = $condition; Next = $after }
+}
+
+# The condition that starts at a word: its key is the words before the first comparison word after which they name a
+# field; then the comparison and the value up to the next and or or.
+function Read-QueryCondition($partWords, [int]$start, $fields, [datetime]$day0) {
+    $end = $start
+    while ($end -lt $partWords.Count -and -not ($end -gt $start -and (Test-QueryJoiner $partWords[$end]))) { $end++ }
+    $firstComparison = -1
+    for ($at = $start + 1; $at -lt $partWords.Count; $at++) {
+        if (-not (Test-QueryComparisonWord $partWords[$at])) { continue }
+        if ($firstComparison -lt 0) { $firstComparison = $at }
+        $levels = Get-QueryLevels (@($partWords[$start..($at - 1)]) -join ' ')
+        if ($null -eq $levels) { continue }
+        $fieldOf = @($fields | Where-Object { Test-QuerySame ((Get-QueryWords $_.Title) -join ' ') $levels[0] }) | Select-Object -First 1
+        if ($null -eq $fieldOf) { continue }
+        return Read-QueryCompared $partWords $at $fieldOf $levels $day0
+    }
+    if ($firstComparison -ge 0) {
+        $key = @($partWords[$start..($firstComparison - 1)]) -join ' '
+        $levels = Get-QueryLevels $key
+        if ($null -ne $levels) { Stop-Query (Get-QueryNoField $levels[0] $fields) }
+        Stop-Query "${key}: A key is a field's title, with a full stop before each level below it; a full stop in a title is written twice."
+    }
+    Stop-Query "$(@($partWords[$start..($end - 1)]) -join ' '): no comparison in it; a condition is a field, a comparison and a value, such as Release is 6.1."
+}
+
+# The conditions of the part, joined all by and or all by or.
+function Read-QueryConditions($partWords, $fields, [datetime]$day0) {
+    $conditions = @()
+    $joiner = $null
+    $at = 0
+    while ($true) {
+        if (Test-QueryJoiner $partWords[$at]) { Stop-Query "A condition is missing before $($partWords[$at])." }
+        $read = Read-QueryCondition $partWords $at $fields $day0
+        $conditions += $read.Condition
+        $at = $read.Next
+        if ($at -ge $partWords.Count) { break }
+        if ($null -ne $joiner -and -not (Test-QuerySame $joiner $partWords[$at])) { Stop-Query 'A query joins its conditions all with and or all with or, never both.' }
+        $joiner = $partWords[$at].ToLowerInvariant()
+        $at++
+        if ($at -ge $partWords.Count) { Stop-Query "The query ends with ${joiner}: a condition is missing after it." }
+    }
+    return [pscustomobject]@{ Conditions = $conditions; Any = ($joiner -eq 'or') }
+}
+
+# The fields after by, with commas between them, each with descending after it or not.
+function Read-QueryOrder([string]$rest, $fields) {
+    $keys = @()
+    foreach ($raw in $rest.Split(',')) {
+        $keyWords = Get-QueryWords $raw
+        if ($keyWords.Count -eq 0) { Stop-Query 'by: name the fields to order by, with commas between them, such as by Order, Title.' }
+        $descending = $keyWords.Count -gt 1 -and (Test-QuerySame $keyWords[$keyWords.Count - 1] 'descending')
+        $named = if ($descending) { @($keyWords[0..($keyWords.Count - 2)]) -join ' ' } else { $keyWords -join ' ' }
+        $fieldOf = @($fields | Where-Object { Test-QuerySame (Get-QueryTitleKey $_.Title) $named }) | Select-Object -First 1
+        if ($null -eq $fieldOf) { Stop-Query (Get-QueryNoField $named $fields) }
+        if ($fieldOf.Type -ceq 'password') { Stop-Query "$($fieldOf.Title.Replace('.', '..')) is a password: it is never compared or ordered by." }
+        $keys += [pscustomobject]@{ Field = $fieldOf; Descending = $descending }
+    }
+    return , $keys
+}
+
+# The query in a line of text, read against the list's fields; refused in one sentence.
+function Read-Query([string]$line, $fields, [datetime]$day0) {
+    if (-not $line.Trim()) { Stop-Query 'The query is empty: write a condition, such as Release is 6.1, or open for every open item.' }
+    $parts = Get-QuerySplit $line ';'
+    if ($null -eq $parts) { Stop-Query 'A double quote is not closed: a value in double quotes stands alone, with a double quote inside it written twice.' }
+    $parsed = [pscustomobject]@{ Conditions = @(); Any = $false; Only = ''; Order = @(); CountOnly = $false }
+    $conditionsSaid = $false
+    $scopeSaid = $false
+    $orderSaid = $false
+    foreach ($raw in $parts) {
+        $part = $raw.Trim()
+        if ($part.Length -eq 0) { Stop-Query 'A part between semicolons is empty: write a part there, or take the semicolon away.' }
+        $partWords = Get-QueryWords $part
+        $first = $partWords[0]
+        if ($partWords.Count -eq 1 -and ((Test-QuerySame $first 'open') -or (Test-QuerySame $first 'closed'))) {
+            if ($scopeSaid) { Stop-Query 'The query says open or closed once.' }
+            $scopeSaid = $true
+            $parsed.Only = $first.ToLowerInvariant()
+            continue
+        }
+        if ($partWords.Count -eq 1 -and (Test-QuerySame $first 'count')) {
+            if ($parsed.CountOnly) { Stop-Query 'The query says count once.' }
+            $parsed.CountOnly = $true
+            continue
+        }
+        if (Test-QuerySame $first 'by') {
+            if ($orderSaid) { Stop-Query 'The query says by once: name every field to order by in it, with commas between them.' }
+            $orderSaid = $true
+            $parsed.Order = Read-QueryOrder $part.Substring($first.Length) $fields
+            continue
+        }
+        if ($conditionsSaid) { Stop-Query 'The query has one part of conditions: join them with and, or with or, in that one part.' }
+        $conditionsSaid = $true
+        $read = Read-QueryConditions $partWords $fields $day0
+        $parsed.Conditions = $read.Conditions
+        $parsed.Any = $read.Any
+    }
+    return $parsed
+}
+
+# A value as a text (AxKit.Core FieldTypes.PlainText): a text itself, true and false, a number as written, nothing as
+# empty, a list or an object as its JSON.
+function Get-QueryPlain($held) {
+    if ($null -eq $held) { return '' }
+    if ($held -is [string]) { return $held }
+    if ($held -is [bool]) { return "$held".ToLowerInvariant() }
+    if ($held -is [pscustomobject] -or $held -is [array]) { return (ConvertTo-Json -InputObject $held -Compress -Depth 20) }
+    if ($held -is [System.IConvertible]) { return ([System.IConvertible]$held).ToString($invariantCulture) }
+    return "$held"
+}
+
+# The value a field or a level below it reads: the item's value, or the type's empty value where the file holds none.
+function Get-QueryValueOf($fieldOf, $below, $document) {
+    $member = $document.PSObject.Properties[$fieldOf.Title]
+    if ($null -ne $member) { $node = $member.Value } elseif ($fieldOf.Type -ceq 'check') { $node = $false } else { $node = '' }
+    foreach ($level in $below) {
+        $inner = if ($node -is [pscustomobject]) { $node.PSObject.Properties[$level] } else { $null }
+        $node = if ($null -ne $inner) { $inner.Value } else { $null }
+    }
+    return , $node
+}
+
+# A number as a value holds it: a JSON number, or a text that is one; $null for anything else.
+function Get-QueryNumber($held) {
+    if ($held -is [string]) {
+        $read = 0.0
+        if ([double]::TryParse($held.Trim(), [Globalization.NumberStyles]::Float, $invariantCulture, [ref]$read) -and -not [double]::IsNaN($read) -and -not [double]::IsInfinity($read)) { return $read }
+        return $null
+    }
+    if ($held -is [int] -or $held -is [long] -or $held -is [decimal] -or $held -is [double]) { return [double]$held }
+    return $null
+}
+
+# A date's day, or a date and time's moment (a date alone is its midnight); $null when the value is neither.
+function Get-QueryMoment([string]$typeName, $held) {
+    if ($held -isnot [string]) { return $null }
+    $moment = [datetime]::MinValue
+    if ($typeName -ceq 'datetime' -and [datetime]::TryParseExact($held, [string[]]@("yyyy-MM-dd'T'HH:mm", "yyyy-MM-dd'T'HH:mm:ss"), $invariantCulture, [Globalization.DateTimeStyles]::None, [ref]$moment)) { return $moment }
+    if ([datetime]::TryParseExact($held, 'yyyy-MM-dd', $invariantCulture, [Globalization.DateTimeStyles]::None, [ref]$moment)) { return $moment }
+    return $null
+}
+
+function Test-QueryHolds($condition, $document) {
+    $node = Get-QueryValueOf $condition.Field $condition.Levels $document
+    $plain = Get-QueryPlain $node
+    $typeName = if (@($condition.Levels).Count -gt 0) { 'text' } else { $condition.Field.Type }
+    if ($condition.Comparison -eq 'IsEmpty') { return $plain.Trim().Length -eq 0 }
+    if ($condition.Comparison -eq 'IsNotEmpty') { return $plain.Trim().Length -gt 0 }
+    if ($typeName -ceq 'check') { return (($node -is [bool]) -and $node) -eq ($condition.Given -eq 'true') }
+    if ($typeName -ceq 'number') {
+        $held = Get-QueryNumber $node
+        if ($null -eq $held) { return $false }
+        if ($condition.Comparison -eq 'Below') { return $held -lt $condition.Number }
+        if ($condition.Comparison -eq 'Above') { return $held -gt $condition.Number }
+        return $held -eq $condition.Number
+    }
+    if ($typeName -ceq 'date' -or $typeName -ceq 'datetime') {
+        $moment = Get-QueryMoment $typeName $node
+        if ($null -eq $moment -or $null -eq $condition.Moment) { return $false }
+        $compared = if ($condition.DayOnly) { $moment.Date.CompareTo($condition.Moment.Date) } else { $moment.CompareTo($condition.Moment) }
+        # The day or the moment itself included, as the smart lists do (IQ-6.2).
+        if ($condition.Comparison -eq 'Before') { return $compared -le 0 }
+        if ($condition.Comparison -eq 'After') { return $compared -ge 0 }
+        return $compared -eq 0
+    }
+    $holds = if ($condition.Comparison -eq 'Has' -or $condition.Comparison -eq 'HasNo') { $plain.IndexOf($condition.Given, [StringComparison]::OrdinalIgnoreCase) -ge 0 } else { Test-QuerySame $plain.Trim() $condition.Given.Trim() }
+    if ($condition.Comparison -eq 'IsNot' -or $condition.Comparison -eq 'HasNo') { return -not $holds }
+    return $holds
+}
+
+# What an item is ordered by for a field: Missing for an empty value or one not of the type; a Number, or Words.
+function Get-QuerySortKey($fieldOf, $document) {
+    $node = Get-QueryValueOf $fieldOf @() $document
+    $plain = (Get-QueryPlain $node).Trim()
+    if ($fieldOf.Type -ceq 'check') { return [pscustomobject]@{ Missing = $false; Number = $(if ($node -is [bool] -and $node) { 1.0 } else { 0.0 }); Words = $null } }
+    if ($fieldOf.Type -ceq 'choice') {
+        if ($plain.Length -eq 0) { return [pscustomobject]@{ Missing = $true; Number = 0.0; Words = $null } }
+        $offered = @($fieldOf.Options)
+        $place = $offered.Count
+        for ($o = 0; $o -lt $offered.Count; $o++) { if (Test-QuerySame $offered[$o] $plain) { $place = $o; break } }
+        return [pscustomobject]@{ Missing = $false; Number = [double]$place; Words = $null }
+    }
+    if ($fieldOf.Type -ceq 'number') {
+        $held = Get-QueryNumber $node
+        return [pscustomobject]@{ Missing = ($null -eq $held); Number = $(if ($null -ne $held) { $held } else { 0.0 }); Words = $null }
+    }
+    if ($fieldOf.Type -ceq 'date' -or $fieldOf.Type -ceq 'datetime') {
+        $moment = Get-QueryMoment $fieldOf.Type $node
+        return [pscustomobject]@{ Missing = ($null -eq $moment); Number = $(if ($null -ne $moment) { [double]$moment.Ticks } else { 0.0 }); Words = $null }
+    }
+    return [pscustomobject]@{ Missing = ($plain.Length -eq 0); Number = 0.0; Words = $(if ($plain.Length -gt 0) { $plain } else { $null }) }
+}
+
+# The items of one folder: every .json file in it but list.json, a name that starts with a full stop and a hidden or
+# system file; one that does not read as an item is counted and passed over. Closed: in an archive, or Done true.
+function Read-QueryFolder([string]$folder, [bool]$closedAll) {
+    $found = New-Object System.Collections.Generic.List[object]
+    $notRead = 0
+    foreach ($file in @(Get-ChildItem -LiteralPath $folder -Filter '*.json' -File -Force)) {
+        if ((Test-QuerySame $file.Name 'list.json') -or $file.Name.StartsWith('.') -or ($file.Attributes -band ([IO.FileAttributes]::Hidden -bor [IO.FileAttributes]::System))) { continue }
+        $document = $null
+        try { $document = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 | ConvertFrom-Json } catch { $document = $null }
+        $schemaOf = if ($document -is [pscustomobject]) { @($document.PSObject.Properties | Where-Object { $_.Name -ceq 'schema' }) | Select-Object -First 1 } else { $null }
+        if ($null -eq $schemaOf -or $schemaOf.Value -isnot [string] -or -not $schemaOf.Value.Trim()) { $notRead++; continue }
+        $doneOf = $document.PSObject.Properties['Done']
+        $isClosed = $closedAll -or ($null -ne $doneOf -and $doneOf.Value -is [bool] -and $doneOf.Value)
+        $titleOf = $document.PSObject.Properties['Title']
+        $shown = if ($null -ne $titleOf -and $titleOf.Value -is [string] -and $titleOf.Value.Trim()) { $titleOf.Value } else { $file.BaseName }
+        $found.Add([pscustomobject]@{ Path = $file.FullName; Document = $document; Closed = $isClosed; Shown = $shown; Keys = @() })
+    }
+    return [pscustomobject]@{ Items = $found; NotRead = $notRead }
+}
+
+function Test-QueryArchive([string]$full) {
+    $parent = [IO.Path]::GetDirectoryName($full)
+    return (Test-QuerySame ([IO.Path]::GetFileName($full)) 'Archive') -or ($null -ne $parent -and (Test-QuerySame ([IO.Path]::GetFileName($parent)) 'Archive'))
+}
+
+function Compare-QueryItems($parsed, $first, $second, $natural) {
+    if (@($parsed.Order).Count -eq 0 -and $first.Closed -ne $second.Closed) { if ($first.Closed) { return 1 } else { return -1 } }
+    for ($k = 0; $k -lt @($parsed.Order).Count; $k++) {
+        $one = $first.Keys[$k]
+        $other = $second.Keys[$k]
+        if ($one.Missing -ne $other.Missing) { if ($one.Missing) { return 1 } else { return -1 } }
+        if ($one.Missing) { continue }
+        $compared = if ($null -eq $one.Words) { $one.Number.CompareTo($other.Number) } else { $natural.Compare($one.Words, $other.Words) }
+        if ($compared -ne 0) { if ($parsed.Order[$k].Descending) { return -$compared } else { return $compared } }
+    }
+    $byTitle = $natural.Compare($first.Shown, $second.Shown)
+    if ($byTitle -ne 0) { return $byTitle }
+    return [string]::Compare($first.Path, $second.Path, [StringComparison]::OrdinalIgnoreCase)
+}
+
+# An item's line: open or closed, each field the query names once with the item's value (the Title and a long text
+# left out), then the title.
+function Get-QueryLine($parsed, $one) {
+    $parts = @($(if ($one.Closed) { 'closed' } else { 'open' }))
+    $said = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+    $shownFields = @()
+    foreach ($condition in $parsed.Conditions) { $shownFields += [pscustomobject]@{ Key = $condition.Key; Field = $condition.Field; Levels = @($condition.Levels) } }
+    foreach ($orderKey in $parsed.Order) { $shownFields += [pscustomobject]@{ Key = $orderKey.Field.Title.Replace('.', '..'); Field = $orderKey.Field; Levels = @() } }
+    foreach ($shownField in $shownFields) {
+        if ((Test-QuerySame $shownField.Field.Title 'Title') -or (@($shownField.Levels).Count -eq 0 -and $shownField.Field.Type -ceq 'longtext') -or -not $said.Add($shownField.Key)) { continue }
+        $plain = (Get-QueryPlain (Get-QueryValueOf $shownField.Field $shownField.Levels $one.Document)).Replace("`r`n", ' ').Replace("`r", ' ').Replace("`n", ' ').Trim()
+        $parts += "$($shownField.Key) $(if ($plain.Length -eq 0) { 'empty' } else { $plain })"
+    }
+    return "$($parts -join ', '): $($one.Shown)"
+}
+
+# The query run over the list's folder and its own folder under Archive, each file once; the lines it prints.
+function Invoke-ItemQuery([string]$line, [string]$folder) {
+    $full = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($folder)
+    if ($full.Length -gt 3 -and ($full.EndsWith('\') -or $full.EndsWith('/'))) { $full = $full.Substring(0, $full.Length - 1) }
+    if (-not (Test-Path -LiteralPath $full -PathType Container)) { Stop-Query 'The list''s folder is not there.' }
+    if (-not (Test-Path -LiteralPath (Join-Path $full 'list.json') -PathType Leaf)) { Stop-Query 'The folder has no list.json, so the fields of its items are not known.' }
+    $config = Get-ListConfig $full
+    if ($null -eq $config -or $config -isnot [pscustomobject]) { Stop-Query 'The list''s list.json does not read as a list''s configuration (format axkit-list 2), so the fields of its items are not known.' }
+    $parsed = Read-Query $line (Get-QueryFields $config) (Get-Date).Date
+
+    $own = Read-QueryFolder $full (Test-QueryArchive $full)
+    $every = New-Object System.Collections.Generic.List[object]
+    $every.AddRange([object[]]$own.Items.ToArray())
+    $notRead = $own.NotRead
+    $parent = [IO.Path]::GetDirectoryName($full)
+    if ($null -ne $parent -and -not (Test-QueryArchive $full)) {
+        $archive = Join-Path (Join-Path $parent 'Archive') ([IO.Path]::GetFileName($full))
+        if (Test-Path -LiteralPath $archive -PathType Container) {
+            $closedHalf = Read-QueryFolder $archive $true
+            $every.AddRange([object[]]$closedHalf.Items.ToArray())
+            $notRead += $closedHalf.NotRead
+        }
+    }
+
+    $matched = New-Object System.Collections.Generic.List[object]
+    foreach ($one in $every) {
+        if ($parsed.Only -eq 'open' -and $one.Closed) { continue }
+        if ($parsed.Only -eq 'closed' -and -not $one.Closed) { continue }
+        $conditions = @($parsed.Conditions)
+        if ($conditions.Count -gt 0) {
+            $held = @($conditions | ForEach-Object { Test-QueryHolds $_ $one.Document })
+            if ($parsed.Any -and $held -notcontains $true) { continue }
+            if (-not $parsed.Any -and $held -contains $false) { continue }
+        }
+        $one.Keys = @(@($parsed.Order) | ForEach-Object { Get-QuerySortKey $_.Field $one.Document })
+        $matched.Add($one)
+    }
+    $natural = Get-NaturalComparer
+    $matched.Sort([Comparison[object]] { param($x, $y) Compare-QueryItems $parsed $x $y $natural })
+
+    $lines = New-Object System.Collections.Generic.List[string]
+    if (-not $parsed.CountOnly) { foreach ($one in $matched) { $lines.Add((Get-QueryLine $parsed $one)) } }
+    $open = @($matched | Where-Object { -not $_.Closed }).Count
+    $countLine = if ($matched.Count -eq 0) { 'No item matches' } elseif ($matched.Count -eq 1) { "1 item matches: $open open and $($matched.Count - $open) closed" } else { "$($matched.Count) items match: $open open and $($matched.Count - $open) closed" }
+    if ($notRead -eq 1) { $countLine += '; 1 file does not read as an item and is passed over' }
+    elseif ($notRead -gt 1) { $countLine += "; $notRead files do not read as items and are passed over" }
+    $lines.Add("$countLine.")
+    return , $lines.ToArray()
+}
+
+if ($Form -eq 'query') {
+    $queryLine = (@("$Query", "$Only") | Where-Object { "$_".Trim() }) -join '; '
+    $queryFolder = if ($List) { $List } else { $Lists }
+    foreach ($printed in (Invoke-ItemQuery $queryLine $queryFolder)) { Write-Host $printed }
+    exit 0
 }
 
 if ($Form -eq 'timeline') {

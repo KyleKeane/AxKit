@@ -151,6 +151,7 @@ public sealed class AiDocumentationTests
             ["docs/axKit/theme.md"] = "the specification of themes",
             ["docs/axKit/command-language.md"] = "the specification of the commands as one language",
             ["docs/axKit/workflow-graph.md"] = "the specification of the workflow graph",
+            ["docs/axKit/item-query.md"] = "the specification of the query over item files, built in the core and a developer's script only",
             ["docs/axKit/for-your-return.md"] = "the assistant's record for the maintainer's return, a working page",
             ["docs/axKit/events.md"] = "the design of the events, built in part",
             ["docs/axKit/event-record.md"] = "a proposal for whoever builds a sound and speech engine, nothing built",

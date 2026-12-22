@@ -133,4 +133,14 @@
   test projects run in invariant mode too (`tests/Directory.Build.props`), so that a test meets what the executable
   meets.
 
+- `ItemQuery` with `Query`, `QueryCondition`, `QueryOrderKey`, `QueryComparison`, `QueryScope`, `QueryItem`,
+  `QueryFolder`, `QueryResult`, `QueryParsed` and `QueryAnswer` (docs/axKit/item-query.md, IQ-n; the maintainer's
+  words of 2026-12-21): the query over a list of items in flat JSON files, one line of text. `Parse` reads it against
+  the list's `ListConfig` (the Title and the item fields, by their titles; a level as `ItemChange.Levels` reads a key)
+  or gives the one sentence of its refusal; `Answer` reads the folder's `list.json`, the folder's items and the list's
+  own folder under Archive beside it (`ArchiveOf`, `IsArchive`), each file once with `FlatItem.Parse`, and runs it;
+  `Run`, `Matches`, `Holds`, `Lines`, `Line`, `CountLine`, `TitleOf`. A text is matched plainly, case aside, never as a
+  pattern. It writes nothing. `tools/item.ps1 query` runs the same rules in the script's own words: a change here is a
+  change there, and `ItemScriptTests` fails when the two part. Tested in `ItemQueryTests`, one test or more a rule.
+
 - `AxKitWindows.AppOf` takes the last part that is an app's name before the path (the first part after the second that is a whole path), so a folder "ideas, axTask" open in axFile is axFile's; `FileSize.Text` chooses the unit after rounding, never "1024 KB".

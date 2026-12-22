@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: a query over any list of items, one typed line of fields compared with values, in an order or as a count (docs/axKit/item-query.md); tools\item.ps1 query asks it of the priorities list, open and closed items alike.
 - axFile: the window always starts in the folder list. While you type a path, three lines over the list show what Enter, Escape and Tab do. A bookmark now says "bookmark" after its type: "Music, folder, bookmark". Coming back to the window on a bookmark plays its bell.
 - axStart: select a program's name anywhere and press Ctrl+Shift+Space. axStart opens with it already searched and selected, so typing replaces it. When nothing matches, typed or selected, it says "No matching programs".
 - axChatCloud, axTerminal: the menu item under Options, Developer is now called Record raw stream. It no longer says for a bug report, because no report carries a recording.

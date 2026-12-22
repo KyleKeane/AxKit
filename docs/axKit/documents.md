@@ -23,6 +23,10 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   command of which mark and what the user hears (section 3), the path each origin takes, how a name finds a command,
   the boundary of what axKit promises, and what is not built yet.
 - `item-apps.md` (IA-n): the shape axTask, axPass, axMCP and axAutomate share, the navigator and the detail pane.
+- `item-query.md` (IQ-n): the query over a list of items in flat JSON files, one line of text for every list of the
+  bundle (axTask's, the priorities list, a list's archive): its parts, the comparisons of each field type, how a text
+  is matched, open and closed, the order, the count and what is refused; what is built (`AxKit.Core/ItemQuery`,
+  `tools\item.ps1 query`) and what waits on the maintainer's reading.
 - `mcp.md` (MC-n): axKit Tools, what an AI assistant may read and run in axKit's windows and how the user stays in
   control.
 - `threat-model.md`: what axKit defends, what it leaves to Windows and what it does not defend, for the bundle and

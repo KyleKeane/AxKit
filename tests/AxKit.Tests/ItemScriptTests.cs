@@ -1031,4 +1031,88 @@ public sealed class ItemScriptTests
         Assert.Equal(0, NewWork(plain, "Gamma", "High").ExitCode);
         Assert.Equal(["1. High: Gamma", "2. Low: Beta", "Priorities list, release 6.1: 2 open item(s) in the order of work"], Lines(Script("item.ps1", plain, "plan", "-Release", "6.1")));
     }
+
+    // ---- query: a query over a list of items (docs/axKit/item-query.md; AxKit.Core ItemQuery) ----
+
+    /// <summary>What item.ps1 query prints for a query, worked out by the core: its lines, or its refusal after "Not run: ".</summary>
+    private static string[] QueryByCore(string folder, string query)
+    {
+        var answer = ItemQuery.Answer(query, folder, DateOnly.FromDateTime(DateTime.Now));
+        return answer.Result is { } result ? [.. ItemQuery.Lines(result)] : ["Not run: " + answer.Refused];
+    }
+
+    [Fact]
+    public void Query_prints_what_the_core_finds_over_the_list_and_its_archive_and_refuses_in_the_cores_words()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        TypedList(lists);
+        var archive = Path.Combine(temp.Path, "Archive", "priorities");
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        string Day(int days) => FieldTypes.DateText(today.AddDays(days));
+        // The members are written as one object, whose braces are taken off.
+        void Write(string folder, string title, string members)
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(Path.Combine(folder, ItemFiles.FileStem(title) + ".json"), $$"""{"schema":"list.json","Title":"{{title}}",{{members.Trim()[1..^1]}}}""");
+        }
+
+        // Every type, a value of another kind than its field's, a level below a field, names in axTask's order of
+        // names (Item 9 before Item 10), a done item in the list, closed items in its archive and a file that does not read.
+        Write(lists, "Item 10", $$"""{"Done":false,"Priority":"Low","Release":"6.1","App":"axTask","Due":"{{Day(3)}}","Estimate":8,"Reviewed":"{{Day(0)}}T09:30","Notes":"A query over the list.\nSecond line."}""");
+        Write(lists, "Item 9", $$"""{"Done":false,"Priority":"High","Release":"6.1","App":"axDown","Due":"{{Day(-2)}}","Estimate":"2.5","Notes":"A (6.1) [pattern] a.*b"}""");
+        Write(lists, "No values", "{\"Done\":false}");
+        Write(lists, "Done here", """{"Done":true,"Priority":"Normal","Release":"6.0.0","App":"axTask","Estimate":"soon","Details":{"Link":"https://example.org/x","Kind":"Bug"}}""");
+        Write(archive, "Archived", $$"""{"Done":true,"Priority":"High","Release":"6.0.0","App":"axTask","Due":"{{Day(-30)}}","Estimate":1}""");
+        File.Copy(Path.Combine(lists, ListConfig.FileName), Path.Combine(archive, ListConfig.FileName));
+        File.WriteAllText(Path.Combine(lists, "broken.json"), "{ not json");
+
+        var before = string.Join("\n", Directory.GetFiles(temp.Path, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal).Select(File.ReadAllText));
+        string[] queries =
+        [
+            "App is axTask",
+            "Release is 6.1 and Priority is not Low",
+            "Release is 6.1 or App is axDown; by Priority descending, Title",
+            "Notes has (6.1) [pattern]; open",
+            "Notes has no query and Notes is not empty",
+            "Estimate below 3; by Estimate",
+            "Estimate above 2 and Estimate is not empty; by Estimate descending",
+            "Due before today; by Due",
+            "Due after -3 and Due is not empty",
+            "Reviewed is today",
+            "Reviewed before " + Day(0) + "T10:00",
+            "Done is true; closed; by Release, Priority",
+            "Details.Link has example.org and details.kind is bug",
+            "Where it is written is empty; count",
+            "open",
+            "Release is Later",
+            "Urgency is High",
+            "Priority is Urgent",
+            "Estimate below three",
+            "Due before tomorrow",
+            "Done is not true",
+            "Notes is query",
+            "Release is 6.1 and App is axTask or App is axDown",
+            "Release 6.1",
+            "open; closed",
+            "by Urgency",
+            "Release is 6.1;",
+        ];
+        foreach (var query in queries)
+        {
+            var expected = QueryByCore(lists, query);
+            var printed = Script("item.ps1", lists, "query", "-Query", query);
+            Assert.True(expected.SequenceEqual(Lines(printed)), $"{query}\nexpected:\n{string.Join("\n", expected)}\nprinted:\n{printed.Output}");
+            Assert.Equal(expected[0].StartsWith("Not run: ", StringComparison.Ordinal) ? 1 : 0, printed.ExitCode);
+        }
+
+        // -Only is open or closed written in the query; -List names another folder of items, read with its own archive.
+        Assert.Equal(QueryByCore(lists, "App is axTask; closed"), Lines(Script("item.ps1", lists, "query", "-Query", "App is axTask", "-Only", "closed")));
+        Assert.Equal(QueryByCore(lists, "App is axTask; open; open"), Lines(Script("item.ps1", lists, "query", "-Query", "App is axTask; open", "-Only", "open")));
+        Assert.Equal(QueryByCore(archive, "App is axTask"), Lines(Script("item.ps1", Path.Combine(temp.Path, "none"), "query", "-Query", "App is axTask", "-List", archive)));
+        Assert.Equal(["Not run: The folder has no list.json, so the fields of its items are not known."], Lines(Script("item.ps1", lists, "query", "-Query", "open", "-List", temp.Path)));
+
+        // A query writes nothing.
+        Assert.Equal(before, string.Join("\n", Directory.GetFiles(temp.Path, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal).Select(File.ReadAllText)));
+    }
 }
