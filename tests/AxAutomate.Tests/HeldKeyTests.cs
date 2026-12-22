@@ -57,7 +57,51 @@ public sealed class HeldKeyTests
         Assert.Equal(30, plain.UpAt);
     }
 
+    [Fact]
+    public void A_key_held_as_NVDA_passes_it_on_has_a_key_up_after_each_key_down_before_the_next_and_before_a_press()
+    {
+        // As measured of NVDA in a text (src/AxKit.Forms/notes/gotchas.md, 2026-12-22): every key-down unmarked, each
+        // followed by its key-up a few milliseconds later, before the next key-down, and a key pressed while the key is
+        // held comes after such a key-up.
+        var step = ScriptReader.Step("held resent 100 2 enter escape", 3);
+        Assert.Equal(HeldPlan.ResentWord, step.Value(HeldPlan.ResentWord));
+        Assert.Equal("100", step.Value("ms"));
+        Assert.Equal("2", step.Value("repeats"));
+        Assert.Equal("enter", step.Value("key"));
+        Assert.Equal("escape", step.Value("keys"));
+        Assert.Equal("held resent 100 2 enter escape", ScriptLines.Line(step));
+        Assert.Equal("Hold down Enter as NVDA passes it on in a text while it repeats 2 times, one every 100 milliseconds, press Escape while it is down, then let it go", StepText.Sentence(step));
+        Assert.Null(ScriptLines.BadNumber("held resent 100 2 enter escape"));
+        Assert.True(ScriptReader.IsInput("held resent 100 2 enter escape"));
+
+        var plan = HeldPlan.Parse("resent 100 2 enter escape")!;
+        Assert.True(plan.Resent);
+        Assert.Equal([0L, 100, 200], Enumerable.Range(0, plan.Downs).Select(plan.DownAt));
+        Assert.Equal([8L, 108, 208], Enumerable.Range(0, plan.Downs).Select(index => plan.ResentUpAt(index)!.Value));
+        Assert.Equal(300, plan.PressAt(0));
+        Assert.Equal(400, plan.UpAt);
+        for (var index = 0; index < plan.Downs; index++)
+        {
+            var up = plan.ResentUpAt(index)!.Value;
+            Assert.True(up > plan.DownAt(index), "each key-up comes after its key-down");
+            Assert.True(index + 1 < plan.Downs ? up < plan.DownAt(index + 1) : up < plan.PressAt(0), "and before the next key-down, or the press");
+        }
+
+        // Held as a keyboard holds it: no key-up until the let-go.
+        var keyboard = HeldPlan.Parse("100 2 enter escape")!;
+        Assert.False(keyboard.Resent);
+        Assert.All(Enumerable.Range(0, keyboard.Downs), index => Assert.Null(keyboard.ResentUpAt(index)));
+
+        // The step's key-ups are the channel's, posted after each key-down on the run's own desktop alone.
+        var source = Member(RunSource(), "private (bool, string?) KeyHeld(string rest)");
+        Assert.Contains("if (!Nvda && plan.ResentUpAt(i) is { } upAt)", source, StringComparison.Ordinal);
+        Assert.True(source.IndexOf("window.Send(\"up \" + plan.Key)", StringComparison.Ordinal) > source.IndexOf("window.Send(\"down \" + plan.Key)", StringComparison.Ordinal), "the key-up is sent after its key-down");
+    }
+
     [Theory]
+    [InlineData("held resent 8 2 enter")]
+    [InlineData("held resent 100")]
+    [InlineData("held resent")]
     [InlineData("held")]
     [InlineData("held 50")]
     [InlineData("held 50 4")]

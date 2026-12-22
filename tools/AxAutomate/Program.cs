@@ -107,8 +107,10 @@
 //   held <ms> <repeats> <key> [<press> ...]   one key with no modifier held down: its key-downs <ms> apart with no
 //                             key-up between (the press, then <repeats> repeats), each <press> a tap while it is down,
 //                             then one pace later the key let go, on every path out of the step and again at the run's
-//                             end; with --nvda real key-downs (SendInput), otherwise the channel's down and up
-//                             (docs/axKit/automation.md section 2)
+//                             end; with --nvda real key-downs (SendInput), otherwise the channel's down and up;
+//                             held resent <ms> ... the same, held as NVDA passes it on in a text: on the run's own
+//                             desktop a key-up 8 ms after each key-down, so that none is marked (with --nvda the same as
+//                             held) (docs/axKit/automation.md section 2)
 //   hold <after-ms> <for-ms>  for the next step that presses keys: <after-ms> after its first key (0: before it) the
 //                             window's own thread is suspended, and resumed <for-ms> later (at most 2000); the key
 //                             step's detail gives the real times (docs/axKit/automation.md section 3)

@@ -708,11 +708,15 @@ public sealed class HeldEnterTests : IDisposable
     }
 
     /// <summary>
-    /// Without NVDA a held key's repeats come marked, and its key-up is the keyboard's: the notice takes its keys at
-    /// that key-up, as before. So does a key whose last key-down went to no text (the list's Enter that opened it).
+    /// A key whose last key-down went to no text (the list's Enter that opened the notice) is let go at its key-up, as
+    /// before: Escape answers at once. One whose last key-down went to the notice's text, marked or not, may have
+    /// NVDA's key-up (its first key-down sent on after one it let through comes marked, since Windows still reads the
+    /// key down): it is waited for until the time of the repeat rule has passed, or the moment from the notice's
+    /// showing, whichever comes first; without NVDA that is a key held past the repeat delay, so at most the rest of
+    /// that moment.
     /// </summary>
     [Fact]
-    public void A_marked_key_or_one_pressed_outside_a_text_is_let_go_at_its_key_up()
+    public void A_key_pressed_outside_a_text_is_let_go_at_its_key_up_and_one_marked_in_a_text_by_the_time()
     {
         var now = 100_000L;
         var heard = 0;
@@ -723,8 +727,9 @@ public sealed class HeldEnterTests : IDisposable
         _window.Controls.Add(panel);
         var notice = Notice.AsShown(Notice.Plain("Fields of Apples", "Title: Apples.").ByUser(), followsAnswer: false, forToolCaller: false, afterModalLoop: false, userMoment: true);
 
-        // A repeat with bit 30 in the notice's text, then the key-up: Escape at once.
+        // A repeat with bit 30 in the notice's text, then the key-up: Escape held until the moment from the showing ends.
         var list = Parked(new ListBox());
+        var shown = now;
         Note(Down(list, Keys.Enter), _time += 5_000);
         Show(panel, notice);
         now += 600;
@@ -734,10 +739,15 @@ public sealed class HeldEnterTests : IDisposable
         KeyMessages.Release(panel.Body, Keys.Enter);
         now += 1;
         PressNoted(panel.Body, Keys.Escape, _time += 1);
+        Assert.Empty(chosen);
+        Assert.Equal(1, heard);
+        now = shown + KeyHold.DefaultMs;
+        PressNoted(panel.Body, Keys.Escape, _time += 400);
         Assert.Equal(["&Close"], chosen);
-        Assert.Equal(0, heard);
+        Assert.Equal(1, heard);
 
         // The list's Enter alone, let go before any repeat: Escape at once.
+        heard = 0;
         chosen.Clear();
         down.Add(Keys.Enter);
         Note(Down(list, Keys.Enter), _time += 5_000);
@@ -780,6 +790,205 @@ public sealed class HeldEnterTests : IDisposable
         now += 517;
         PressNoted(button, Keys.Enter, _time += 517);
         Assert.Empty(chosen);
+        Assert.Equal(0, heard);
+    }
+
+    /// <summary>
+    /// axTask's script 35 with NVDA (2026-12-22) and its step <c>held resent</c> on the run's own desktop: Enter held on
+    /// an item opens its form, and a key-up comes after the list's key-down, where nothing says it may be NVDA's, so the
+    /// hold until the keys are let go let Enter go there; the key-downs of Enter that kept coming in the form's text, each
+    /// with NVDA's key-up, were then repeats of a key no longer waited for, and Escape pressed 0.7 ms after the last
+    /// key-up closed the form. A key-down of the key within the repeat rule's time of the key-up that let it go is the
+    /// key still held: it is waited for again, within the moment the notice's hold has at most, and Escape is refused and
+    /// heard.
+    /// </summary>
+    [Fact]
+    public void A_key_down_within_the_time_of_the_key_up_that_let_the_key_go_waits_for_the_key_again()
+    {
+        var now = 100_000L;
+        var heard = 0;
+        var chosen = new List<string>();
+        var down = new HashSet<Keys> { Keys.Enter };
+        var panel = new OverlayPanel(() => now, () => heard++, () => [.. down]);
+        panel.Chosen += choice => chosen.Add(choice.Text);
+        _window.Controls.Add(panel);
+
+        // The list's Enter opens the notice; a key-up 8 ms later, which lets the key go.
+        var list = Parked(new ListBox());
+        Note(Down(list, Keys.Enter), _time += 5_000);
+        Show(panel, Notice.AsShown(Notice.Plain("Fields of Apples", "Title: Apples.").ByUser(), followsAnswer: false, forToolCaller: false, afterModalLoop: false, userMoment: true));
+        ResentRelease(panel.Body, down, ref now, ref _time, 8);
+
+        // The key-downs that keep coming in the notice's text, unmarked, each with its key-up.
+        for (var repeat = 0; repeat < 2; repeat++)
+        {
+            down.Add(Keys.Enter);
+            now += 92;
+            PressNoted(panel.Body, Keys.Enter, _time += 92);
+            ResentRelease(panel.Body, down, ref now, ref _time, 8);
+        }
+
+        Assert.Empty(chosen);
+        Assert.Equal(0, heard);
+
+        // Escape just after the last key-up: refused, and heard.
+        now += 1;
+        PressNoted(panel.Body, Keys.Escape, _time += 1);
+        Assert.Empty(chosen);
+        Assert.Equal(1, heard);
+
+        // The hold is never made longer than the moment from the notice's showing: Escape then closes it.
+        now = 100_000L + KeyHold.DefaultMs;
+        PressNoted(panel.Body, Keys.Escape, _time += 1_000);
+        Assert.Equal(["&Close"], chosen);
+    }
+
+    /// <summary>
+    /// A key let go and pressed again at once on a button of the notice is a fresh press, as the maintainer decided
+    /// (2026-12-02): nothing on a button says a key-up was NVDA's, so only a key-down NVDA may have sent on in a text
+    /// waits for the key again.
+    /// </summary>
+    [Fact]
+    public void A_key_let_go_and_pressed_again_on_a_button_answers_at_once()
+    {
+        var now = 100_000L;
+        var heard = 0;
+        var chosen = new List<string>();
+        var down = new HashSet<Keys> { Keys.Enter };
+        var panel = new OverlayPanel(() => now, () => heard++, () => [.. down]);
+        panel.Chosen += choice => chosen.Add(choice.Text);
+        _window.Controls.Add(panel);
+
+        var list = Parked(new ListBox());
+        Note(Down(list, Keys.Enter), _time += 5_000);
+        Show(panel, Notice.AsShown(Notice.Plain("Fields of Apples", "Title: Apples.").ByUser(), followsAnswer: false, forToolCaller: false, afterModalLoop: false, userMoment: true));
+        ResentRelease(panel.Body, down, ref now, ref _time, 80);
+        down.Add(Keys.Enter);
+        now += 120;
+        PressNoted((Control)panel.DefaultButton!, Keys.Enter, _time += 120);
+        Assert.Equal(["&Close"], chosen);
+        Assert.Equal(0, heard);
+    }
+
+    /// <summary>
+    /// The same with the first key-down sent on in the text marked as a repeat (NVDA's first press after one it let
+    /// through, while Windows still read the key down), its key-up letting the key go: the next key-down within the time
+    /// waits for the key again. Enter or Space pressed then answers nothing either.
+    /// </summary>
+    [Theory]
+    [InlineData(Keys.Escape)]
+    [InlineData(Keys.Enter)]
+    [InlineData(Keys.Space)]
+    public void A_marked_key_down_and_its_key_up_followed_by_more_key_downs_is_the_key_still_held(Keys pressed)
+    {
+        var now = 100_000L;
+        var heard = 0;
+        var chosen = new List<string>();
+        var down = new HashSet<Keys> { Keys.Enter };
+        var panel = new OverlayPanel(() => now, () => heard++, () => [.. down]);
+        panel.Chosen += choice => chosen.Add(choice.Text);
+        _window.Controls.Add(panel);
+
+        var list = Parked(new ListBox());
+        Note(Down(list, Keys.Enter), _time += 5_000);
+        Show(panel, Notice.AsShown(Notice.Plain("Fields of Apples", "Title: Apples.").ByUser(), followsAnswer: false, forToolCaller: false, afterModalLoop: false, userMoment: true));
+
+        // A marked key-down in the text and its key-up: the key is let go.
+        now += 100;
+        Note(Down(panel.Body, Keys.Enter, repeat: true), _time += 100);
+        KeyMessages.Press(panel.Body, Keys.Enter, repeat: true);
+        ResentRelease(panel.Body, down, ref now, ref _time, 8);
+
+        // An unmarked key-down 92 ms later, with its key-up: the key still held.
+        down.Add(Keys.Enter);
+        now += 92;
+        PressNoted(panel.Body, Keys.Enter, _time += 92);
+        ResentRelease(panel.Body, down, ref now, ref _time, 8);
+
+        // A key pressed 0.7 ms later, Escape in the text, Enter and Space on the default button, where nothing judges a
+        // repeat by time: nothing is chosen. Escape and Space are heard as held; Enter is the key still held, taken
+        // with no sound.
+        now += 1;
+        PressNoted(pressed == Keys.Escape ? panel.Body : (Control)panel.DefaultButton!, pressed, _time += 1);
+        Assert.Empty(chosen);
+        Assert.Equal(pressed == Keys.Enter ? 0 : 1, heard);
+    }
+
+    /// <summary>
+    /// The second reader's gap of 2026-12-22: Enter on a list opens a form the user asked for; about 521 ms later NVDA
+    /// sends the first repeat on in the form's text marked (Windows still reads the key down), and its key-up follows a
+    /// few milliseconds later. That key-up may be NVDA's: a key pressed before the next key-down, Escape in the text or
+    /// Enter on the default button, answers nothing.
+    /// </summary>
+    [Theory]
+    [InlineData(Keys.Escape)]
+    [InlineData(Keys.Enter)]
+    public void A_key_pressed_after_the_key_up_of_a_marked_key_down_in_a_text_answers_nothing(Keys pressed)
+    {
+        var now = 100_000L;
+        var heard = 0;
+        var chosen = new List<string>();
+        var down = new HashSet<Keys> { Keys.Enter };
+        var panel = new OverlayPanel(() => now, () => heard++, () => [.. down]);
+        panel.Chosen += choice => chosen.Add(choice.Text);
+        _window.Controls.Add(panel);
+
+        var list = Parked(new ListBox());
+        Note(Down(list, Keys.Enter), _time += 5_000);
+        Show(panel, Notice.AsShown(Notice.Plain("Fields of Apples", "Title: Apples.").ByUser(), followsAnswer: false, forToolCaller: false, afterModalLoop: false, userMoment: true));
+        now += 521;
+        Note(Down(panel.Body, Keys.Enter, repeat: true), _time += 521);
+        KeyMessages.Press(panel.Body, Keys.Enter, repeat: true);
+        ResentRelease(panel.Body, down, ref now, ref _time, 8);
+
+        // 10 ms after the key-up, before the next key-down would come.
+        now += 10;
+        PressNoted(pressed == Keys.Escape ? panel.Body : (Control)panel.DefaultButton!, pressed, _time += 10);
+        Assert.Empty(chosen);
+        // Escape is heard as held; Enter is the key still held, taken with no sound.
+        Assert.Equal(pressed == Keys.Escape ? 1 : 0, heard);
+    }
+
+    /// <summary>
+    /// The cap for Enter (the third reading of 2026-12-22): Enter held on a list into the form for about 900 ms, its
+    /// last key-down in the form's text (marked without NVDA, unmarked with it), then let go: that key-up may be NVDA's,
+    /// so Enter on the form's button just before the moment from the notice's showing ends is the key still held, taken
+    /// with no sound. Once that moment has passed, with nothing between that asked the hold (a Tab), Enter on the button
+    /// answers.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Enter_on_a_button_answers_once_the_moment_from_the_showing_has_passed(bool marked)
+    {
+        var now = 100_000L;
+        var heard = 0;
+        var chosen = new List<string>();
+        var down = new HashSet<Keys> { Keys.Enter };
+        var panel = new OverlayPanel(() => now, () => heard++, () => [.. down]);
+        panel.Chosen += choice => chosen.Add(choice.Text);
+        _window.Controls.Add(panel);
+
+        var list = Parked(new ListBox());
+        var shown = now;
+        Note(Down(list, Keys.Enter), _time += 5_000);
+        Show(panel, Notice.AsShown(Notice.Plain("Fields of Apples", "Title: Apples.").ByUser(), followsAnswer: false, forToolCaller: false, afterModalLoop: false, userMoment: true));
+        now += 900;
+        Note(Down(panel.Body, Keys.Enter, repeat: marked), _time += 900);
+        KeyMessages.Press(panel.Body, Keys.Enter, repeat: marked);
+        ResentRelease(panel.Body, down, ref now, ref _time, 5);
+
+        // Just before the moment ends: the key still held.
+        var button = (Control)panel.DefaultButton!;
+        now = shown + KeyHold.DefaultMs - 50;
+        PressNoted(button, Keys.Enter, _time += 45);
+        Assert.Empty(chosen);
+        Assert.Equal(0, heard);
+
+        // Past it, nothing having asked the hold since: Enter answers.
+        now = shown + 1_100;
+        PressNoted(button, Keys.Enter, _time += 150);
+        Assert.Equal(["&Close"], chosen);
         Assert.Equal(0, heard);
     }
 

@@ -516,7 +516,9 @@ public sealed class Run(string exe, string temp, bool hosted = false)
     /// after the first as a repeat itself; each goes only while a window of the run is in front, which is looked at and
     /// never taken while the key is down (taking it is an Alt key press, which would join the held key). On the run's own
     /// desktop the channel posts each key-down (<c>down</c>), the repeat's mark on every one after the first, and the
-    /// key-up (<c>up</c>); a press while it is down is the channel's <c>press</c>. Every path out of the step lets the key
+    /// key-up (<c>up</c>); a press while it is down is the channel's <c>press</c>; a key <see cref="HeldPlan.Resent"/>
+    /// has a key-up posted after each key-down, so that none carries the mark, as NVDA passes a held key on in a text
+    /// (with NVDA, the real NVDA does that, and the word changes nothing). Every path out of the step lets the key
     /// go (<see cref="LetGo"/> in its <c>finally</c>, and again in <see cref="Finish"/>). The detail gives the moments
     /// after the first key-down: the last key-down, each press while down and the key-up.
     /// </summary>
@@ -564,6 +566,18 @@ public sealed class Run(string exe, string temp, bool hosted = false)
 
                 _pressed.Add(new KeyPress(at, plan.Key));
                 sent++;
+
+                // A key held as NVDA passes it on in a text (held resent): the key-up NVDA sends after each key-down,
+                // posted by the channel, which takes the key out of its held keys, so that the next key-down goes
+                // without the repeat's mark. With NVDA the real NVDA does it.
+                if (!Nvda && plan.ResentUpAt(i) is { } upAt)
+                {
+                    WaitUntil(clock, upAt);
+                    if (window.Send("up " + plan.Key) is var up && up.Contains("\"error\"", StringComparison.Ordinal))
+                    {
+                        return (false, up);
+                    }
+                }
             }
 
             for (var i = 0; i < plan.While.Count; i++)

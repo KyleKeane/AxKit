@@ -328,11 +328,19 @@ public static class ScriptReader
                 return walkKeys.Length == 0 ? [new("ms", walkPace), new("presses", presses)] : [new("ms", walkPace), new("presses", presses), new("keys", walkKeys)];
             case "held":
                 // The pace, the repeats, the key held, then the keys pressed while it is down (docs/axKit/automation.md
-                // section 2, "held").
+                // section 2, "held"), after the word resent when the key is held as NVDA passes it on.
+                List<StepValue> held = [];
+                if (Split(rest) is (HeldPlan.ResentWord, var afterResent))
+                {
+                    held.Add(new(HeldPlan.ResentWord, HeldPlan.ResentWord));
+                    rest = afterResent;
+                }
+
                 var (heldPace, afterHeldPace) = Split(rest);
                 var (repeats, heldKeys) = Split(afterHeldPace);
                 var (heldKey, whileDown) = Split(heldKeys);
-                List<StepValue> held = [new("ms", heldPace), new("repeats", repeats)];
+                held.Add(new("ms", heldPace));
+                held.Add(new("repeats", repeats));
                 if (heldKey.Length > 0)
                 {
                     held.Add(new("key", heldKey));

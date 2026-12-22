@@ -170,11 +170,12 @@ public static class StepText
     /// <summary>
     /// A held key's sentence: "Hold down Down while it repeats 4 times, one every 50 milliseconds, then let it go"; with
     /// keys pressed while it is down, "Hold down F1 while it repeats 2 times, one every 100 milliseconds, press Escape
-    /// while it is down, then let it go"; with no repeat, "Hold down F1, press Escape while it is down, then let it go".
+    /// while it is down, then let it go"; with no repeat, "Hold down F1, press Escape while it is down, then let it go";
+    /// held as NVDA passes it on, "Hold down Enter as NVDA passes it on in a text while it repeats 2 times, ...".
     /// </summary>
     private static string Held(WorkflowStep step)
     {
-        var key = Keys(step.Value("key"));
+        var key = Keys(step.Value("key")) + (step.Value(HeldPlan.ResentWord).Length > 0 ? " as NVDA passes it on in a text" : string.Empty);
         var repeats = step.Value("repeats");
         var repeating = repeats switch
         {

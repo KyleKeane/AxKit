@@ -364,6 +364,23 @@ including while the user works, because nothing takes the foreground.
     `tests/scripts/axTask/34-held-down-at-the-last-row.txt` (a list's edge), `35-held-enter-opens-a-form.txt` (a
     notice the user opens waits for the key), `tests/scripts/axCalc/08-held-keys-on-a-notice.txt` (a notice's answers)
     and `tests/scripts/axChatCloud/115-held-keys-on-a-question.txt` (a question's answers) use it.
+  - `held resent <ms> <repeats> <key> [<press> ...]`: the same key held as NVDA passes it on in a text, so that the run's
+    own desktop meets what a window gets under NVDA. NVDA takes each key-down of a held Enter, Backspace or Delete in a
+    text and sends it on as a fresh press and release (measured 2026-12-22, `src/AxKit.Forms/notes/gotchas.md`: every
+    key-down without the repeat's mark, each followed by its key-up 2 to 17 ms later, before the next key-down; a key
+    pressed while the key was held came 0.7 ms after such a key-up). So on the run's own desktop the channel posts the
+    key-up 8 ms after each key-down, the first's and the last's included (`HeldPlan.ResentUpMs`, the middle of the
+    measurement), and every key-down goes unmarked, since its key was up before it; the presses while it is down and
+    the let-go come at their moments, as in `held` (the let-go then finds the key up already and sends nothing). With
+    NVDA the real NVDA does it, and the word changes nothing. A pace of 8 ms or less is refused before the run (the
+    key-up comes before the next key-down). The step is NVDA's in a text, never a list's or a button's: there NVDA
+    sends a held key's repeats on marked, as `held` does. `held resent 100 2 enter escape` in
+    `tests/scripts/axTask/35-held-enter-opens-a-form.txt` is the symptom the pass with NVDA heard on 2026-12-22, on
+    the run's own desktop: the form opened by Enter on an item, Escape pressed just after a key-up, and the form still
+    open; and `tests/scripts/axCalc/08-held-keys-on-a-notice.txt` holds a question's text to it. The key-up after the
+    first key-down, which went to the item's list, is the step's and was not measured: NVDA has no script of its own
+    in a list, so its first key-up most likely follows its first key-down sent on in the form's text, which may carry
+    the mark; the step reproduces the symptom by the one order, and `HeldEnterTests` holds the likelier one.
   - `hold <after-ms> <for-ms>`: the window's own thread held still for a moment during the next step that presses
     keys (`keys`, `burst`, `quick`, `held`, and `do` by its key), as a busy window's thread is held up; section 3, "A window
     held still". No key, and no input step: a person does not do it.

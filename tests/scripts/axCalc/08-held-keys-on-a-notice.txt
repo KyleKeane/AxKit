@@ -28,6 +28,21 @@ expect state "notice":"Clear the history?"
 keys escape
 expect state "notice":null
 
+# Check: Enter held on Clear the history? as NVDA passes it on clears nothing
+# In the notice's text NVDA passes each repeat on as a fresh press with a key-up of its own (src/AxKit.Forms
+# notes/gotchas.md): the press is heard as held, and the key-downs that keep coming, unmarked, are the key still held.
+do Clear history
+expect state "notice":"Clear the history?"
+said
+held resent 100 14 enter
+expect said ♪ Edge
+refuse said ♪ Edge
+refuse said History cleared
+expect state "notice":"Clear the history?"
+wait 1100
+keys escape
+expect state "notice":null
+
 # Check: Escape held on Clear the history? answers only by its press
 # Escape held at once: the press inside the moment is heard as held, and the repeats after it cancel nothing.
 do Clear history

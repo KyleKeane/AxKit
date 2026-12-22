@@ -8,10 +8,28 @@ namespace AxAutomate.Core;
 /// section 2, "held"): one key held down, its key-downs <c>ms</c> apart, the first the press and <c>repeats</c> more the
 /// repeats a held key makes, then the presses written after the key, each a tap while the key is still down, and one
 /// pace later the key let go. The key is one key with no modifier, as a held key repeats alone; a press while it is down
-/// may have its own.
+/// may have its own. With the word <c>resent</c> first (<see cref="Resent"/>), the key is held as NVDA passes it on in
+/// a text: every key-down without the repeat's mark, and a key-up <see cref="ResentUpMs"/> after each.
 /// </summary>
-public sealed record HeldPlan(int Pace, int Repeats, string Key, IReadOnlyList<string> While)
+public sealed record HeldPlan(int Pace, int Repeats, string Key, IReadOnlyList<string> While, bool Resent = false)
 {
+    /// <summary>The word before the pace that asks for the key as NVDA passes it on (<see cref="Resent"/>).</summary>
+    public const string ResentWord = "resent";
+
+    /// <summary>
+    /// How long after each key-down its key-up comes when the key is <see cref="Resent"/>: the middle of what was
+    /// measured of NVDA in a text (src/AxKit.Forms/notes/gotchas.md, 2026-12-22: each key-up 2 to 17 ms after its
+    /// key-down, the middle 4 to 8 ms, and the next key-down 19 to 51 ms after the one before), so that each key-up
+    /// comes before the next key-down, and before a press while the key is down (Escape came 0.7 ms after an Enter
+    /// key-up there). The first key-down's key-up included: an order not measured where the first key-down goes to a
+    /// list (NVDA has no script of its own there, so its first key-up most likely follows its first key-down sent on in
+    /// a text); the step reproduces the symptom by this one order.
+    /// </summary>
+    public const int ResentUpMs = 8;
+
+    /// <summary>When the key-up after the <paramref name="index"/>th key-down goes (from 0), for a <see cref="Resent"/> key; null for a key held as a keyboard holds it, whose one key-up is <see cref="UpAt"/>.</summary>
+    public long? ResentUpAt(int index) => Resent ? DownAt(index) + ResentUpMs : null;
+
     /// <summary>The longest pace: a held key repeats every 30 ms or so, and a second between two key-downs is no repeat a keyboard makes.</summary>
     public const int MaxPace = 1000;
 
@@ -34,17 +52,25 @@ public sealed record HeldPlan(int Pace, int Repeats, string Key, IReadOnlyList<s
     public static HeldPlan? Parse(string rest)
     {
         var words = rest.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var resent = words.Length > 0 && words[0] == ResentWord;
+        if (resent)
+        {
+            words = words[1..];
+        }
+
         if (words.Length < 3
             || !int.TryParse(words[0], NumberStyles.None, CultureInfo.InvariantCulture, out var pace) || pace is < 1 or > MaxPace
             || !int.TryParse(words[1], NumberStyles.None, CultureInfo.InvariantCulture, out var repeats) || repeats > MaxRepeats
             || words[2].Contains('+') || AxKit.Core.KeyChord.Code(words[2]) is null
             // Each press while the key is down a chord of the one vocabulary, so that a misspelt one is refused before a run.
-            || words[3..].Any(press => AxKit.Core.KeyChord.Parse(press) is null))
+            || words[3..].Any(press => AxKit.Core.KeyChord.Parse(press) is null)
+            // A resent key's key-up comes before the next key-down.
+            || resent && pace <= ResentUpMs)
         {
             return null;
         }
 
-        var plan = new HeldPlan(pace, repeats, words[2].ToLowerInvariant(), words[3..]);
+        var plan = new HeldPlan(pace, repeats, words[2].ToLowerInvariant(), words[3..], resent);
         // The longest one step may hold a key: on the user's desktop a key held is the one thing a stopped runner can leave behind.
         return plan.UpAt > MaxLengthMs ? null : plan;
     }

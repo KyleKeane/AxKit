@@ -48,14 +48,26 @@ changing a control, a notice, a sound or an announcement of any window.
   before, `KeyHold.DefaultMs`) and the delay with one number of axKit's own, `HeldKeyRun.MarginMs` (100 ms):
   `HeldKeyRun.WindowMs`, the second on that computer and at every setting but 3, where it is 1.1 s. A key-down of the
   same key within it of the key's last key-down or key-up is a repeat (`AnswerKeys.IsRepeat`), and a notice's hold
-  until the keys are let go counts a key whose key-up may be NVDA's (its last key-down unmarked, in a text, one judged
-  by time: `AnswerKeys.UpMayBeResent`) as let go only once that time has passed since the key-up with no new key-down
-  of it (`OverlayPanel`, `AnswerKeys.LetGoAfterMs`); a key-down of it within that time, wherever it goes, is the key
-  still held (`OverlayPanel.StillHeldAfterResentUp`: after NVDA's key-up Windows may send the keyboard's next repeat
-  unmarked to a list, a check box or a button of the notice, where nothing judges by time; the second reader's
-  finding of 2026-12-22). A key whose last key-down was marked, or went to a list, a button or a menu, is let go at
-  its key-up as before. What it costs without NVDA: a key pressed in a text that opened a notice the user asked for,
-  let go before it repeated, holds that notice's keys until the cap of a second from the notice's showing ends the
-  hold.
+  until the keys are let go counts a key whose key-up may be NVDA's (its last key-down in a text, marked or not, one
+  judged by time: `AnswerKeys.UpMayBeResent`) as let go only once that time has passed since the key-up with no new
+  key-down of it (`OverlayPanel`, `AnswerKeys.LetGoAfterMs`); a key-down of it within that time, wherever it goes, is
+  the key still held (`OverlayPanel.StillHeldAfterResentUp`: after NVDA's key-up Windows may send the keyboard's next
+  repeat unmarked to a list, a check box or a button of the notice, where nothing judges by time; the second reader's
+  finding of 2026-12-22). Marked or not: NVDA's first key-down sent on in a text after a press it let through (the
+  list's Enter that opened a form) may carry the mark, since Windows still reads the key down, and its key-up is NVDA's
+  all the same (the second reader's finding of 2026-12-22; not measured). A key whose last key-down went to a list, a
+  button or a menu is let go at its key-up as before, and pressed again there it answers at once. In axTask's script
+  35 under NVDA (2026-12-22) Escape closed the form 291 ms after Enter opened it: Enter was let go at a key-up, and the
+  key-downs that kept coming in the form's text were repeats of a key no longer waited for. Which key-up let it go was
+  not measured: most likely the one after NVDA's first key-down sent on in the text, marked (above), since NVDA has no
+  script of its own in a list; the window scripts' `held resent` (docs/axKit/automation.md section 2) posts a key-up
+  8 ms after each key-down, the list's first included, which reproduces the symptom by the other order, and
+  `HeldEnterTests` holds both. So, besides, a key-down that NVDA may have sent on (in a text, a repeat by its time)
+  within that time of the key-up that let its key go makes the key waited for again (`OverlayPanel`'s `_letGoAt`).
+  Every such wait ends with the notice's moment at most, a second from its showing (`_letGoBy`, where `Holding`
+  clears every state). What it costs without NVDA: a key pressed in a text that opened a notice the user asked for,
+  let go before it repeated, or one held until it repeated into the notice's text and let go, holds that notice's
+  keys until the cap of a second from the notice's showing ends the hold (for the second, the rest of that second
+  after Windows' repeat delay).
 - The EDIT control's Ctrl+Up and Ctrl+Down scroll the view one row and leave the caret where it is, as Notepad's do; a screen reader hears nothing for them. `EditKeys.Move` gives them a meaning. From 2.4.0 it was Word's paragraph with the `p` key's blank-line rule (SPEC.md FR-2.1, §6.4), after a paragraph as a whole logical line and a step of one line keeping the column were tried and dropped; since 2026-11-30 (AX-8.19, the maintainer's rule: Ctrl+arrow the unit, Ctrl+Shift+arrow the parent) Ctrl+Up and Ctrl+Down go by logical line, the start of the line, which with word wrap on is what Up and Down are not, and the paragraph moved to Ctrl+Shift with the arrows; the selection by paragraph went.
 - The EDIT control with word wrap off (`ES_AUTOHSCROLL`) scrolls the view by a large part of its width the first times the caret passes an edge, and has no setting for that step: the maintainer found it jarring (2026-11-30). `EditKeys.KeepView` scrolls it back after the control's own move, one character at a time (`notes/controls.md`). `EM_LINESCROLL`'s step across is a "character" the control works out when its font is set, not a pixel and not the font's `tmAveCharWidth`: for a proportional font it is `(cx/26+1)/2` over the width of a to z and A to Z (Segoe UI 9: 7, against an average width of 6), which a scroll taken in the average width overshoots until the caret stands outside the view (`NoWrapView.Unit`). While the caret is outside the view the control parks it near x = -20000, so `GetCaretPos` then says nothing of where it is.

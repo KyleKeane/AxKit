@@ -315,7 +315,7 @@ public sealed class OverlayPanel : Panel
     /// fresh press and release), lets its key go only once the time of the repeat rule
     /// (<see cref="AnswerKeys.LetGoAfterMs"/>) has passed with no new key-down of it (<see cref="_upsToWait"/>), and a
     /// key-down of it within that time is no fresh press (<see cref="StillHeldAfterResentUp"/>); a key
-    /// whose last key-down was marked as a repeat, or went to no text, is let go at its key-up, as before. A key that
+    /// whose last key-down went to no text is let go at its key-up, as before. A key that
     /// went down after the notice opened is not waited for. And never
     /// longer than a timed hold lasts (<see cref="KeyHold.DefaultMs"/>, <see cref="_letGoBy"/>): a key whose up went to
     /// another window (Alt+Tab, a hotkey) would otherwise stay down in the thread's reading of the keyboard and lock the
@@ -335,6 +335,17 @@ public sealed class OverlayPanel : Panel
     /// </summary>
     private readonly Dictionary<Keys, long> _upsToWait = [];
 
+    /// <summary>
+    /// The keys waited for that a key-up let go at once (none that may be NVDA's, <see cref="_upsToWait"/>), each with
+    /// the moment of that key-up (<see cref="_clock"/>): a key-down of such a key within
+    /// <see cref="AnswerKeys.LetGoAfterMs"/> of it is the key still held, and is waited for again
+    /// (<see cref="StillHeldAfterResentUp"/>): should a key-up come with NVDA after a key-down where nothing says it
+    /// may be NVDA's (after the list's Enter that opened a form: an order not measured, which the window scripts'
+    /// <c>held resent</c> plays), the key-downs that keep coming after it are the key that was never let go (axTask's
+    /// script 35, 2026-12-22).
+    /// </summary>
+    private readonly Dictionary<Keys, long> _letGoAt = [];
+
     /// <summary>The moment (<see cref="_clock"/>) the hold until the keys are let go ends whatever the keyboard says.</summary>
     private long _letGoBy;
 
@@ -347,15 +358,28 @@ public sealed class OverlayPanel : Panel
         get
         {
             var now = _clock();
-            if (_untilLetGo && now >= _letGoBy)
-            {
-                _untilLetGo = false;
-                _waitingFor.Clear();
-                _upsToWait.Clear();
-            }
-
+            EndAtCap(now);
             return _hold.Holding(now) || _untilLetGo;
         }
+    }
+
+    /// <summary>
+    /// The hold until the keys are let go over, every state of it cleared, once <paramref name="now"/> has reached
+    /// <see cref="_letGoBy"/>: asked first wherever that state is read or written (<see cref="Holding"/>,
+    /// <see cref="LetGo"/>, <see cref="StillHeldAfterResentUp"/>, <see cref="KeyWentUp"/>), so that no key is held
+    /// past that moment by a path that never asks <see cref="Holding"/> (a Tab between, then Enter on a button).
+    /// </summary>
+    private void EndAtCap(long now)
+    {
+        if (now < _letGoBy)
+        {
+            return;
+        }
+
+        _untilLetGo = false;
+        _waitingFor.Clear();
+        _upsToWait.Clear();
+        _letGoAt.Clear();
     }
 
     /// <summary>
@@ -366,6 +390,7 @@ public sealed class OverlayPanel : Panel
     {
         _waitingFor.Clear();
         _upsToWait.Clear();
+        _letGoAt.Clear();
         _waitingFor.UnionWith(_keysDown());
         _untilLetGo = _waitingFor.Count > 0;
         _letGoBy = _clock() + KeyHold.DefaultMs;
@@ -390,6 +415,7 @@ public sealed class OverlayPanel : Panel
     /// </summary>
     private void LetGo(Keys pressed)
     {
+        EndAtCap(_clock());
         if (!_untilLetGo)
         {
             return;
@@ -425,22 +451,44 @@ public sealed class OverlayPanel : Panel
     /// came less than <see cref="AnswerKeys.LetGoAfterMs"/> ago (<see cref="_upsToWait"/>): the next repeat of a key NVDA
     /// sent on in a text may reach a list, a check box or a button of the notice with no bit 30, since NVDA's key-up
     /// left the key up in Windows' reading, and is no press. When it is, the key's moment starts again from now; it
-    /// stays waited for, and the key-down is taken as a repeat (<see cref="ProcessCmdKey"/>): no sound, no answer.
+    /// stays waited for, and the key-down is taken as a repeat (<see cref="ProcessCmdKey"/>): no sound, no answer. The
+    /// same for a key a key-up let go at once (<see cref="_letGoAt"/>) when <paramref name="sentOn"/>, its key-down one
+    /// NVDA may have sent on (in a text, a repeat by its time: <see cref="AnswerKeys.IsRepeat"/> and
+    /// <see cref="AnswerKeys.UpMayBeResent"/>), within that time of the key-up: the key-downs keep coming, so it was
+    /// never let go; it is waited for again, within the moment the hold has at most from the notice's showing
+    /// (<see cref="_letGoBy"/>, never moved), and its next key-up is judged as any other. A key let go and pressed again
+    /// on a button or a list answers at once, as before: nothing there says the key-up was NVDA's.
     /// </summary>
-    private bool StillHeldAfterResentUp(Keys key)
+    private bool StillHeldAfterResentUp(Keys key, bool sentOn = false)
     {
-        if (key == Keys.None || !_untilLetGo || !_upsToWait.TryGetValue(key, out var up))
+        if (key == Keys.None)
         {
             return false;
         }
 
         var now = _clock();
-        if (now - up >= AnswerKeys.LetGoAfterMs)
+        // Past the moment from the notice's showing nothing of the hold is left, in either branch below.
+        EndAtCap(now);
+        if (_untilLetGo && _upsToWait.TryGetValue(key, out var up))
+        {
+            if (now - up >= AnswerKeys.LetGoAfterMs)
+            {
+                return false;
+            }
+
+            _upsToWait[key] = now;
+            return true;
+        }
+
+        if (!sentOn || !_letGoAt.Remove(key, out var letGo) || now - letGo >= AnswerKeys.LetGoAfterMs || now >= _letGoBy || _waitingFor.Contains(key))
         {
             return false;
         }
 
+        // Waited for again until its next key-up, as a key down when the notice was shown.
+        _waitingFor.Add(key);
         _upsToWait[key] = now;
+        _untilLetGo = true;
         return true;
     }
 
@@ -448,11 +496,13 @@ public sealed class OverlayPanel : Panel
     /// <paramref name="key"/> went up in the window (the window base passes on a key up of its other controls): the
     /// keys waited for that are up now are let go. A key-up of a key waited for that may be NVDA's
     /// (<see cref="AnswerKeys.UpMayBeResent"/>) is noted with its moment, and its key is let go only once the time of
-    /// the repeat rule has passed (<see cref="AnswerKeys.LetGoAfterMs"/>, <see cref="_upsToWait"/>); any other key-up of it ends that wait.
+    /// the repeat rule has passed (<see cref="AnswerKeys.LetGoAfterMs"/>, <see cref="_upsToWait"/>); any other key-up of it ends that wait,
+    /// and its moment is kept, so that a key-down of the key within that time waits for it again (<see cref="_letGoAt"/>).
     /// </summary>
     internal void KeyWentUp(Keys key)
     {
         var code = key & Keys.KeyCode;
+        EndAtCap(_clock());
         if (_untilLetGo && _waitingFor.Contains(code))
         {
             if (AnswerKeys.UpMayBeResent(code))
@@ -462,6 +512,7 @@ public sealed class OverlayPanel : Panel
             else
             {
                 _upsToWait.Remove(code);
+                _letGoAt[code] = _clock();
             }
         }
 
@@ -1083,9 +1134,13 @@ public sealed class OverlayPanel : Panel
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
-        // A key-down of a key whose key-up may be NVDA's, inside the time, is the key still held wherever it went.
-        var repeat = AnswerKeys.IsRepeat(msg)
-            || (msg.Msg is User32.WM_KEYDOWN or WM_SYSKEYDOWN && StillHeldAfterResentUp(keyData & Keys.KeyCode));
+        // A key-down of a key whose key-up may be NVDA's, inside the time, is the key still held wherever it went; and
+        // one NVDA may have sent on in a text, a repeat by its time, of a key a key-up let go inside the time, is the
+        // key waited for again. Asked of every key-down, a repeat too.
+        var isRepeat = AnswerKeys.IsRepeat(msg);
+        var code = keyData & Keys.KeyCode;
+        var stillHeld = msg.Msg is User32.WM_KEYDOWN or WM_SYSKEYDOWN && StillHeldAfterResentUp(code, sentOn: isRepeat && AnswerKeys.UpMayBeResent(code));
+        var repeat = isRepeat || stillHeld;
         // For the key's own event in the text, which comes after this (a letter the notice gives a meaning).
         _repeat = repeat;
         _altCharacterNext = false;

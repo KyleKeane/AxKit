@@ -168,8 +168,9 @@ public static class GoalCounts
                 break;
             case "held":
                 // A key held down is one press however long it repeats, and so is each key pressed while it is down;
-                // the pace and the repeats are no press.
-                foreach (var press in rest.Split(' ', StringSplitOptions.RemoveEmptyEntries).Skip(2))
+                // the word resent, the pace and the repeats are no press.
+                var heldWords = rest.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                foreach (var press in heldWords.Skip(heldWords.FirstOrDefault() == HeldPlan.ResentWord ? 3 : 2))
                 {
                     yield return Press(press, app, inventory);
                 }

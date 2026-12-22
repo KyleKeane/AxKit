@@ -833,11 +833,17 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
        window active again, or a fresh press finds it up; a key pressed after the notice opened is not waited for, a
        repeat never answers; a key-up that may be NVDA's counts later: in a text NVDA sends each repeat of a held
        Enter, Backspace or Delete on as a fresh press and release, so the key-up of such a key whose last key-down
-       came unmarked to a text lets the key go only once the time of that rule (below, "A repeat never answers"; a
+       came to a text, marked or not (NVDA's first key-down sent on after one it let through may be marked, since
+       Windows still reads the key down), lets the key go only once the time of that rule (below, "A repeat never answers"; a
        second on the maintainer's computer) has passed since it with no new key-down of it, and a key-down of that key
        within the time, wherever it goes (a list, a check box or a button of the notice, where Windows may send it
        unmarked after NVDA's key-up), is the key still held: no answer and no sound, and the time starts again; while
-       a key whose last key-down was marked as a repeat, or went to a list, a button or a menu, is let go at its key-up;
+       a key whose last key-down went to a list, a button or a menu is let go at its key-up (a key let go there and
+       pressed again answers at once), and is waited for again when a key-down of it that NVDA may have sent on (in a
+       text, a repeat by its time) comes within the time of that key-up, since the key-downs that keep coming are the
+       key never let go (a key-up after the list's Enter that opened axTask's form: an order not measured under NVDA,
+       where the key-up more likely follows NVDA's first key-down sent on in the form's text; the window scripts'
+       `held resent` reproduces the symptom by the first order, `HeldEnterTests` holds the second; 2026-12-22);
        measured 2026-12-22: Escape pressed while Enter was held came 0.7 ms after such a key-up and closed axTask's
        form, `AnswerKeys.UpMayBeResent`, `OverlayPanel`), and at most for the moment a timed hold lasts (`KeyHold.DefaultMs`), whichever comes
        first: after that Escape always closes it and Enter answers it. A held Enter never answers it; an Enter let

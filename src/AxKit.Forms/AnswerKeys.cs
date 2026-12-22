@@ -140,21 +140,23 @@ internal static class AnswerKeys
     private static bool t_characterOwed;
 
     /// <summary>
-    /// The virtual key of the last key-down the thread took when that key-down came without bit 30, to a text, and is
+    /// The virtual key of the last key-down the thread took when that key-down came to a text, marked or not, and is
     /// one judged by its time (<see cref="HeldKeyRun.Judged"/>): a key-down NVDA may have sent on, whose key-up may be
-    /// NVDA's too, sent while the key is still held (<see cref="UpMayBeResent"/>). 0 when the last key-down was any
-    /// other.
+    /// NVDA's too, sent while the key is still held (<see cref="UpMayBeResent"/>). NVDA's first key-down sent on after
+    /// one it let through (the list's Enter that opened a form) may carry bit 30, since Windows still reads the key
+    /// down, and its key-up is NVDA's all the same (the second reader's finding of 2026-12-22). 0 when the last
+    /// key-down was any other.
     /// </summary>
     [ThreadStatic]
     private static int t_resentKey;
 
     /// <summary>
     /// Whether a key-up of <paramref name="key"/> taken now may be NVDA's, sent while the key is still held, and so is
-    /// no sign that the key was let go: the last key-down the thread took was of that key, without bit 30, in a text,
+    /// no sign that the key was let go: the last key-down the thread took was of that key, in a text, marked or not,
     /// and a key judged by its time. NVDA's own key-up comes 2 to 17 ms after its key-down there (measured 2026-12-22),
     /// and neither the message, the keyboard's state nor Raw Input tells it from the real one; a key whose last
-    /// key-down was marked, or went to a list, a button or a menu, sends a real key-up. For the notices' hold until
-    /// the keys are let go (<see cref="OverlayPanel"/>).
+    /// key-down went to a list, a button or a menu sends a real key-up. For the notices' hold until the keys are let
+    /// go (<see cref="OverlayPanel"/>).
     /// </summary>
     internal static bool UpMayBeResent(Keys key) => t_resentKey != 0 && t_resentKey == (int)(key & Keys.KeyCode);
 
@@ -210,7 +212,7 @@ internal static class AnswerKeys
                 Held(0, 0, false);
             }
 
-            t_resentKey = message.Msg == User32.WM_KEYDOWN && (message.LParam.ToInt64() & WasDown) == 0 && JudgedNow(key)
+            t_resentKey = message.Msg == User32.WM_KEYDOWN && JudgedNow(key)
                 && Control.FromChildHandle(message.HWnd) is TextBoxBase ? key : 0;
         }
         else if (message.Msg is WM_KEYUP or WM_SYSKEYUP)
