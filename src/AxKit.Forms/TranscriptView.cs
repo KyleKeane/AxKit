@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 using AxKit.Core;
@@ -60,6 +61,24 @@ public sealed class TranscriptView : AxKitTextBox
 
     /// <summary>How often the self-check found the control's text apart from the mirror's in this run (<see cref="PutWholeText"/>).</summary>
     private int _faults;
+
+    /// <summary>When the last update that changed the text ended (<see cref="Apply"/>), a <see cref="Stopwatch"/> timestamp; null before the first.</summary>
+    private long? _lastApplyEnded;
+
+    /// <summary>How long that last update took, in milliseconds.</summary>
+    private int _lastApplyTook;
+
+    /// <summary>How long the longest update that changed the text took since the last log line of an arrow key (<see cref="MeasureArrowKey"/>).</summary>
+    private int _longestApplyTook;
+
+    /// <summary>How many updates changed the text in this run, so that one while a key is handled is seen (<see cref="MeasureArrowKey"/>).</summary>
+    private int _applies;
+
+    /// <summary>Set by the view's own move of the caret to a line (<see cref="MoveTo"/>), cleared at each Up or Down measured (<see cref="MeasureArrowKey"/>).</summary>
+    private bool _jumped;
+
+    /// <summary>The Up and Down keys measured since the last log line of one (<see cref="MeasureArrowKey"/>), so that the line can say "1 of 400".</summary>
+    private int _arrowKeys;
 
     /// <param name="keys">The window's keys for the view, from its key table.</param>
     /// <param name="accessibleName">What NVDA calls the view: "Conversation" in axChatCloud, "Terminal" in axTerminal.</param>
@@ -200,6 +219,7 @@ public sealed class TranscriptView : AxKitTextBox
     /// <summary>The lines put into the control now, whatever holds them back: <see cref="Sync"/>'s second half.</summary>
     private void Apply(IReadOnlyList<Line> lines)
     {
+        var began = Stopwatch.GetTimestamp();
         _pending = null;
         var selectionStart = SelectionStart;
         var selectionEnd = selectionStart + SelectionLength;
@@ -273,6 +293,12 @@ public sealed class TranscriptView : AxKitTextBox
         // near the top whatever line it left (window script 106 of axChatCloud, 2026-12-20). The caret is brought
         // back into view, which moves nothing while it is in view.
         ScrollCaretIntoView();
+
+        // For the measure of an arrow key (MeasureArrowKey): when this update of the text ended and how long it took.
+        _lastApplyEnded = Stopwatch.GetTimestamp();
+        _lastApplyTook = (int)Stopwatch.GetElapsedTime(began, _lastApplyEnded.Value).TotalMilliseconds;
+        _longestApplyTook = Math.Max(_longestApplyTook, _lastApplyTook);
+        _applies++;
     }
 
     /// <summary>
@@ -400,8 +426,105 @@ public sealed class TranscriptView : AxKitTextBox
             _lastReaderTick = Environment.TickCount64;
         }
 
+        if (m.Msg == WM_KEYDOWN && (Keys)(int)m.WParam is Keys.Up or Keys.Down && ModifierKeys == Keys.None && Focused)
+        {
+            MeasureArrowKey(ref m);
+            return;
+        }
+
         base.WndProc(ref m);
     }
+
+    /// <summary>
+    /// Up or Down with no modifier, handled by the control as ever (<c>base.WndProc</c>: <see cref="OnKeyDown"/>, then
+    /// the control's own caret move) with what the key met measured around it, in numbers alone, and one log line for a
+    /// key worth reading afterwards (<see cref="ArrowKeyNote"/>; axChatCloud FR-13.2), so that the minute the maintainer
+    /// heard the same line twice can be read and not guessed. Nothing of the key changes: every message sent here only
+    /// asks the control (the caret's position, its rows, a row's start and length, the text's length), and the line is
+    /// written off the UI thread, so that the screen reader's read after the key never waits for the file.
+    /// </summary>
+    private void MeasureArrowKey(ref Message m)
+    {
+        var waited = ArrowKeyNote.Waited(GetMessageTime(), Environment.TickCount);
+        var started = Stopwatch.GetTimestamp();
+        var positionBefore = SelectionStart;
+        var rowBefore = RowOfPosition(positionBefore);
+        var caretRowBefore = CaretRow();
+        var rowsBefore = RowCount();
+        var lengthBefore = RowLength(rowBefore);
+        var held = _pending is not null;
+        var breaks = _mirror.HasBreaks;
+        var linesBelow = _mirror.LineCount == 0 ? 0 : _mirror.LineCount - 1 - _mirror.LineIndexAt(positionBefore);
+        int? sinceUpdate = _lastApplyEnded is { } ended ? (int)Stopwatch.GetElapsedTime(ended, started).TotalMilliseconds : null;
+        var applies = _applies;
+
+        base.WndProc(ref m);
+
+        var handled = (int)Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+        var positionAfter = SelectionStart;
+        var rowAfter = RowOfPosition(positionAfter);
+
+        // The caret's row within its transcript line, by the control's rows of the line's first and last position.
+        var (lineRow, lineRows) = (1, 1);
+        if (_mirror.LineCount > 0)
+        {
+            var index = _mirror.LineIndexAt(positionAfter);
+            var firstRow = RowOfPosition(_mirror.StartAt(index));
+            var lastRow = RowOfPosition(_mirror.StartAt(index) + _mirror.RenderedColumn(index, _mirror.TextAt(index).Length));
+            (lineRow, lineRows) = (rowAfter - firstRow + 1, lastRow - firstRow + 1);
+        }
+
+        var jumped = _jumped;
+        _jumped = false;
+        var note = new ArrowKeyNote(
+            Down: (Keys)(int)m.WParam == Keys.Down,
+            WaitedMs: waited,
+            HandledMs: handled,
+            PositionBefore: positionBefore,
+            PositionAfter: positionAfter,
+            RowBefore: rowBefore,
+            RowAfter: rowAfter,
+            CaretRowBefore: caretRowBefore,
+            CaretRowAfter: CaretRow(),
+            RowsBefore: rowsBefore,
+            RowsAfter: RowCount(),
+            AtRowStartAfter: positionAfter == (int)SendMessage(Handle, EM_LINEINDEX, rowAfter, IntPtr.Zero),
+            RowLengthBefore: lengthBefore,
+            RowLengthAfter: RowLength(rowAfter),
+            OutputHeld: held,
+            SinceUpdateMs: sinceUpdate,
+            UpdateTookMs: _lastApplyTook,
+            UpdateDuring: _applies != applies,
+            TextLength: TextLength,
+            Breaks: breaks,
+            LinesBelow: linesBelow,
+            Jumped: jumped,
+            LineRow: lineRow,
+            LineRows: lineRows,
+            LongestUpdateMs: _longestApplyTook);
+        _arrowKeys++;
+        if (note.Reasons().Count == 0)
+        {
+            return;
+        }
+
+        var line = $"{AccessibleName}: {note.Line(_arrowKeys)}";
+        _arrowKeys = 0;
+        _longestApplyTook = 0;
+        _ = Task.Run(() => Log.Info(line));
+    }
+
+    /// <summary>The control's row of a character position, from 0 (<c>EM_LINEFROMCHAR</c>): at a wrapped row's end, the row the position starts.</summary>
+    private int RowOfPosition(int position) => (int)SendMessage(Handle, EM_LINEFROMCHAR, position, IntPtr.Zero);
+
+    /// <summary>The row the control itself says the caret is on (<c>EM_LINEFROMCHAR</c> of -1, the caret's line).</summary>
+    private int CaretRow() => (int)SendMessage(Handle, EM_LINEFROMCHAR, -1, IntPtr.Zero);
+
+    /// <summary>The control's row count (<c>EM_GETLINECOUNT</c>).</summary>
+    private int RowCount() => (int)SendMessage(Handle, EM_GETLINECOUNT, IntPtr.Zero, IntPtr.Zero);
+
+    /// <summary>The length of a row of the control, without its line break (<c>EM_LINELENGTH</c> of the row's first position).</summary>
+    private int RowLength(int row) => (int)SendMessage(Handle, EM_LINELENGTH, SendMessage(Handle, EM_LINEINDEX, row, IntPtr.Zero), IntPtr.Zero);
 
     /// <summary>
     /// The edit control's own scroll-to-caret. WinForms' <c>ScrollToCaret</c> first fetches the whole text to see
@@ -747,6 +870,7 @@ public sealed class TranscriptView : AxKitTextBox
             RememberJump();
         }
 
+        _jumped = true;
         OwnSelect(_mirror.StartAt(index) + _mirror.RenderedColumn(index, column), 0);
         ScrollCaretIntoView();
         if (!Announce(EventKind.Landed, prefix + SpokenText(index, whole: false), true))
