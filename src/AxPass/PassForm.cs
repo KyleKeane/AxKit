@@ -213,7 +213,8 @@ public sealed partial class PassForm : ItemForm
         _entryMenu.DropDownItems.Add(Item("&Select or deselect", SelectRow, SelectionKeys.Select, CommandMark.Change));
         _entryMenu.DropDownItems.Add(Item("Select to &here", SelectToHere, SelectionKeys.SelectTo, CommandMark.Change));
 
-        _fieldMenu.DropDownItems.Add(Item("&Change...", ChangeField, ItemKeys.Open, CommandMark.Act));
+        // Its notice's field takes the field's new value (a password's notice hides it, which axKit Tools never fill).
+        _fieldMenu.DropDownItems.Add(CommandPalette.TakingText(Item("&Change...", ChangeField, ItemKeys.Open, CommandMark.Act), TextTaken.Free));
         _fieldMenu.DropDownItems.Add(Item("&Read in full", ReadAll, ItemKeys.ReadAll, CommandMark.Read));
         _fieldMenu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("Copy &user name", CopyUserName, AxPassKeys.CopyUserName, CommandMark.Act), WithheldReason.Secret));
         _fieldMenu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("Copy &password", CopyPassword, AxPassKeys.CopyPassword, CommandMark.Act), WithheldReason.Secret));

@@ -118,7 +118,7 @@ public sealed class MCPForm : ItemForm
 
         // Act, asked first for axKit Tools with the argument it sets (mcp.md MC-7.3a): the user's own Call sends what an
         // argument holds, and no Ctrl+Z takes an argument back.
-        _fieldMenu.DropDownItems.Add(CommandPalette.Carrying(Item("&Change...", ChangeField, ItemKeys.Open, CommandMark.Act), ArgumentPayload));
+        _fieldMenu.DropDownItems.Add(CommandPalette.TakingText(CommandPalette.Carrying(Item("&Change...", ChangeField, ItemKeys.Open, CommandMark.Act), ArgumentPayload), TextTaken.Free));
         _fieldMenu.DropDownItems.Add(Item("&Read in full", ReadAll, ItemKeys.ReadAll, CommandMark.Read));
 
         var options = new ToolStripMenuItem("&Options");

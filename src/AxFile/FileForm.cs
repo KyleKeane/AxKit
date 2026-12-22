@@ -124,7 +124,7 @@ public sealed partial class FileForm : ItemForm
         // AF-9.3: the window's operations, newest first, to read again and go to where one left things.
         Add(actions, new Command("Recent &operations...", Keys.None, ShowRecentOperations) { Mark = CommandMark.Read });
         actions.DropDownItems.Add(new ToolStripSeparator());
-        Add(actions, new Command("&New folder...", AxFileKeys.NewFolder, NewFolder) { Mark = CommandMark.Act });
+        Add(actions, new Command("&New folder...", AxFileKeys.NewFolder, NewFolder) { Mark = CommandMark.Act, Text = TextTaken.Name });
         Add(actions, new Command("New text &file", AxFileKeys.NewFile, NewFile) { Mark = CommandMark.Act });
         Add(actions, new Command("New &Markdown file", Keys.None, () => NewFile(".md")) { Mark = CommandMark.Act });
         Add(actions, new Command("New &JSON file", Keys.None, () => NewFile(".json")) { Mark = CommandMark.Act });
@@ -159,8 +159,9 @@ public sealed partial class FileForm : ItemForm
         // The keys without a menu item. Between the two stops, the address field and the folder list (AF-2.1), go the
         // item window's pane keys; Right and Left (AF-D12) are its Into and Up a level (EntryRefused, UpLevel), and
         // Context from the keyboard (AF-4.6, AF-D13, AX-9.11) its Context keys, in the folder list. Find is the
-        // list's, never the address field's, where the field's own keys are.
-        AddKey(KeyKind.Moves, new Command("Find", BundleKeys.Find, ShowFindNotice) { When = NotRenaming, Mark = CommandMark.Read });
+        // list's, never the address field's, where the field's own keys are. Find acts: it opens the Find notice with
+        // its field (KeyKind's stricter reading, 2026-12-21); Find next and previous move.
+        AddKey(KeyKind.Acts, new Command("Find", BundleKeys.Find, ShowFindNotice) { When = NotRenaming, Mark = CommandMark.Read, Text = TextTaken.Free });
         AddKey(KeyKind.Moves, new Command("Find next", BundleKeys.FindNext, () => FindInList(1)) { When = NotRenaming, Mark = CommandMark.Read });
         AddKey(KeyKind.Moves, new Command("Find previous", BundleKeys.FindPrevious, () => FindInList(-1)) { When = NotRenaming, Mark = CommandMark.Read });
 

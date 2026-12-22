@@ -123,6 +123,28 @@ public sealed class CommandPaletteTests
     }
 
     [Fact]
+    public void A_withheld_item_s_own_reason_comes_before_its_menus_and_the_nearest_menu_s_before_one_further_up()
+    {
+        // The catalogue's reason (mcp.md MC-7.0): the inventory writes the item's own reason, not the menu's over it.
+        var (_, session) = Bar();
+        var options = CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("&Options"), WithheldReason.Setting);
+        var text = CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("&Text"), WithheldReason.Template);
+        var own = CommandPalette.NeverForAxKitTools(Item("&Paste"), WithheldReason.Clipboard);
+        var under = Item("&Font");
+        var plain = Item("&Theme on");
+        text.DropDownItems.Add(own);
+        text.DropDownItems.Add(under);
+        options.DropDownItems.Add(text);
+        options.DropDownItems.Add(plain);
+        session.DropDownItems.Add(options);
+
+        Assert.Equal(WithheldReason.Clipboard, CommandPalette.WithheldWhy(own));
+        Assert.Equal(WithheldReason.Template, CommandPalette.WithheldWhy(under));
+        Assert.Equal(WithheldReason.Setting, CommandPalette.WithheldWhy(plain));
+        Assert.Null(CommandPalette.WithheldWhy(Item("&Save")));
+    }
+
+    [Fact]
     public void A_menu_marked_as_no_entry_is_left_out_with_everything_under_it()
     {
         var (bar, session) = Bar();

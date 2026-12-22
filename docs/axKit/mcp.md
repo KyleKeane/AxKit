@@ -631,14 +631,18 @@ when he works himself: every door below passes his own work unchanged, and the t
     whole, what is gone for good, the end of a program, and a key with no menu item). `CommandPalette.NeverForAxKitTools`
     takes the reason, and a withheld menu passes it to what is under it (`CommandPalette.WithheldWhy`). Every key with
     no menu item states its kind, `AxKit.Core/KeyKind`: it moves (focus, selection, through a text, a list or a field),
-    reads (says something or the edge sound) or acts (changes or opens); `AxKitForm.AddKey` takes it first. A command
+    reads (says something or the edge sound) or acts (changes or opens: a key that opens a notice with a field, Find
+    in an item window or axFile's list, acts, 2026-12-21); `AxKitForm.AddKey` takes it first. A command
     that opens a field for a text says of what kind, `AxKit.Core/TextTaken` (a path, a name, a free text; a command's
-    `Text`, or `CommandPalette.TakingText` for a menu item). All three are data alone: the gate, the doors and the
+    `Text`, or `CommandPalette.TakingText` for a menu item; the commands MC-7.9 names and no other). All three are data alone: the gate, the doors and the
     words said to a tool are as they were. Each row of the command inventory carries them (`text`, `withheld`,
     `keyKind`, each only where it holds a word), and `tools/withheld.ps1` prints every withheld command by its reason
     with its apps and menus, and by app the keys that act. `CommandMarkTests` holds it: a key with no menu item
     without its kind fails, a key that acts with no menu command of its window that runs the same fails unless it
-    stands in `ActsWithoutCommand` with why, a withholding without a reason of the list fails, and so does a row of
+    stands in `ActsWithoutCommand` with why (a key of a shared piece is judged in each app whose inventory lists it as
+    a key alone that acts, by that app's menus, and one app's key it refuses or runs another way stands in
+    `ActsWithoutCommandIn` with why), a withholding without a reason of the list fails, a command whose kind of text
+    MC-7.9 does not name or a name there with no such command fails, and so does a row of
     the inventory a tool may not run without its reason or a key alone without its kind.
   - *The run*: `AxKit.Core/ToolScope`, three states, Outside, Unasked and Allowed, over the flow of the code
     (`AsyncLocal`): set in one place, `AxKitForm.InToolRun`, Unasked for every request of the pipe of axKit Tools
@@ -1090,16 +1094,20 @@ when he works himself: every door below passes his own work unchanged, and the t
   open. The fill and its press are inside the tool's run (`AxKitForm.InToolRun`), so that a command the answer
   chooses is asked at the gate as the tool's (MC-7.1); the notices a fill answers are each a field of the command the
   tool named, whose answer completes that command and chooses no other (each checked in the code: Find and Find first, axTask's Find in every list, a filter, the editors' Go to line in their
-  control area, Go to time, an item's title or field, a new folder, list, smart list, item, entry, group or branch, a
-  commit's message; those that take a path: axFile's Go to folder (since 2026-12-20 the window's address field, no
+  control area, Go to time, an item's title or field, a new folder, list, smart list, item, entry or group; those that
+  take a path: axFile's Go to folder (since 2026-12-20 the window's address field, no
   notice: the text is typed there after Go to folder's own click, `FillOwnFieldForRun`) and Move to folder, axTask's Add a project folder,
   each judged as MC-7.0 says, the text made the path the command opens (a
   name in Go to folder is the folder shown's) and refused where it opens, and the path, not the text, filled after the
   user's yes;
   those that set a kept setting: axChatCloud's words that keep a reply line silent, the name of axFile's Add a program,
-  and a hotkey's capture, which a typed text never sets. Not among them: AI help's question, in the axKit menu, which
-  is withheld whole, and axMCP's address of a resource to read, asked by Enter, a key with no menu item);
-  the palette, whose answer chose a second command, is withheld (MC-7.1). A hidden field (a password) is never filled. A list or a field that a command run through axKit Tools put into a
+  the word said before a question, and a hotkey's capture, which a typed text never sets. Not among them: AI help's question, in the axKit menu, which
+  is withheld whole, and axMCP's address of a resource to read, asked by Enter, a key with no menu item; nor a form
+  (MC-7.10: axTask's New list from a template, its Change... and axTemplate's on an item with a form, a server added
+  in axMCP), whose fields a run never types, nor the rename box F2 opens in the list, which is no notice's field);
+  the palette, whose answer chose a second command, is withheld (MC-7.1). The command inventory's kind of text
+  (`TextTaken`: path, name, free) is the commands these names give and no other, held both ways by `CommandMarkTests`
+  (the second reader's finding of 2026-12-20). A hidden field (a password) is never filled. A list or a field that a command run through axKit Tools put into a
   window's control area holds its answering keys for a moment, as everything does that the user did not open with a
   key of their own (bundle AX-6.4; `AxKitForm.RunForMcp`), though the command's own code starts no hold
   for the user's key: a stray Enter of the user's does not answer a list a run through axKit Tools just opened. It counts as

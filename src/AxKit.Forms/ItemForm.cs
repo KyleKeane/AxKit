@@ -769,15 +769,16 @@ public abstract partial class ItemForm : AxKitForm
         }
 
         // Find acts where the focus is: in the text pane's text while it has the focus, in the
-        // navigator's rows otherwise. The text's three come first, so that they take the keys there.
+        // navigator's rows otherwise. The text's three come first, so that they take the keys there. Find itself acts: it
+        // opens the Find notice with its field (the stricter reading of KeyKind, 2026-12-21); Find next and previous move.
         if (Pane == SecondPane.Text)
         {
-            Shared(KeyKind.Moves, new Command("Find in the text", BundleKeys.Find, () => ShowFind(TextPane)) { When = InText, Mark = CommandMark.Read, Text = TextTaken.Free });
+            Shared(KeyKind.Acts, new Command("Find in the text", BundleKeys.Find, () => ShowFind(TextPane)) { When = InText, Mark = CommandMark.Read, Text = TextTaken.Free });
             Shared(KeyKind.Moves, new Command("Find next in the text", BundleKeys.FindNext, () => FindNext(TextPane, 1)) { When = InText, Mark = CommandMark.Read });
             Shared(KeyKind.Moves, new Command("Find previous in the text", BundleKeys.FindPrevious, () => FindNext(TextPane, -1)) { When = InText, Mark = CommandMark.Read });
         }
 
-        Shared(KeyKind.Moves, new Command("Find in the list", BundleKeys.Find, () => ShowFindInList(Navigator, NavigatorLabels)) { When = NotRenaming, Mark = CommandMark.Read, Text = TextTaken.Free });
+        Shared(KeyKind.Acts, new Command("Find in the list", BundleKeys.Find, () => ShowFindInList(Navigator, NavigatorLabels)) { When = NotRenaming, Mark = CommandMark.Read, Text = TextTaken.Free });
         Shared(KeyKind.Moves, new Command("Find next", BundleKeys.FindNext, () => FindInList(Navigator, NavigatorLabels, 1)) { When = NotRenaming, Mark = CommandMark.Read });
         Shared(KeyKind.Moves, new Command("Find previous", BundleKeys.FindPrevious, () => FindInList(Navigator, NavigatorLabels, -1)) { When = NotRenaming, Mark = CommandMark.Read });
         // Act, as the item windows' Undo items are (mcp.md MC-7.0): an item window has no redo. A key alone, which no tool
