@@ -44,7 +44,9 @@
   - A document (a .md file) in conflict inside a paragraph written as one long line (a SPEC.md, a CLAUDE.md): the
     three versions are split into phrases after "; ", ", ", ". " and ": ", merged by git merge-file, and joined again,
     with this checkout's line ends and byte order mark. When the phrase merge conflicts too, the file is left as git
-    left it and goes on to the question below ("Not merged phrase by phrase: <path>: <why>.").
+    left it and goes on to the question below ("Not merged phrase by phrase: <path>: <why>."). Never so a statement of
+    the repository (PRIVACY.md, SECURITY.md, a LICENSE file), the root CLAUDE.md or a file the guard's table keeps:
+    such a conflict is named, "Not settled: <path>: <why>, never merged phrase by phrase", and left as git left it.
   - Any other file: which files a script writes is known by tools\pages.ps1 alone, so it is asked by running it.
     It writes every page again from the sources as they now stand, the conflicts' marks left in place; a file it wrote
     over, without a mark, is a page, staged as written, with every other page the run changed (the staged result
@@ -762,6 +764,18 @@ function Use-OwnPage($file) {
     return ($LASTEXITCODE -eq 0)
 }
 
+# Why a document is never merged phrase by phrase, or '' (the phase's reading of 2026-12-22): a statement of the
+# repository to the world (PRIVACY.md, SECURITY.md, a LICENSE file, by name in any folder), the root CLAUDE.md, and
+# any file the guard's table keeps (Test-KeptPath): a join of phrases no person read must never stand there.
+function Get-StatementWhy([string]$path, $entries) {
+    $leaf = ($path -split '/')[-1]
+    if ($leaf -ieq 'PRIVACY.md' -or $leaf -ieq 'SECURITY.md' -or $leaf -ilike 'LICENSE*') { return 'a statement of the repository' }
+    if ($path -ieq 'CLAUDE.md') { return 'the root CLAUDE.md' }
+    $hit = Test-KeptPath $path $entries
+    if ($hit) { return "a file the guard keeps, $($hit.Kind) ($($hit.Row))" }
+    return ''
+}
+
 # A document in conflict inside a paragraph written as one long line (a SPEC.md, a CLAUDE.md): the three versions split
 # into phrases after "; ", ", ", ". " and ": ", merged by git merge-file, joined again, with this checkout's line ends
 # and byte order mark (2026-12-22: settled so by hand, phrase by phrase). True when the merge met no conflict and the
@@ -967,7 +981,12 @@ for ($at = 0; $at -lt $commits.Count; $at++) {
             $pagesTaken++
             continue
         }
-        if ($file.Path -like '*.md') {
+        $statement = Get-StatementWhy $file.Path $entries
+        if ($file.Path -like '*.md' -and $statement) {
+            # No script writes such a file, so no run of the pages is asked: it is not settled, as git left it.
+            $notSettled += "Not settled: $($file.Path): $statement, never merged phrase by phrase: left as git left it, for a person."
+            continue
+        } elseif ($file.Path -like '*.md') {
             $why = Merge-Phrases $file
             if (-not $why) {
                 Write-Host "Settled: $($file.Path), merged phrase by phrase (the three versions split after '; ', ', ', '. ' and ': '): both sides changed one long line."

@@ -265,7 +265,7 @@ agreement (AX-11.4) asked the first time.
   working folder's path, and the notification stays in Windows' notification centre. The same way since the
   maintainer's decision of 2026-12-21 ("Yes, all four the same way"): the refusal of HE-3.1a, and a working folder
   that cannot be made (the bundle's AI help, `ai-help.md` AH-2.1: the sound of a failure, then "Claude's working folder
-  could not be made; the log says why", `AiSettings.WorkingFolderNotMade`, the reason, which names the path, in the log alone), which
+  could not be made; the log says why", `AiSettings.WorkingFolderNotMade`, the kind of the failure in the log alone, never its message, which names the path), which
   either hotkey can meet before anything else is done.
 - HE-3.1a **No picture of a sensitive app's window**: what is judged before the picture is taken is the window in
   front and the windows of axKit's that lie over it inside the picture. A window of axKit's is one whose process is

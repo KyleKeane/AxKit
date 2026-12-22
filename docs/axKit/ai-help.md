@@ -101,7 +101,7 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
   [--model <model>] [--resume <session>]`, started without a window in **Claude's working folder** (AH-D6:
   `Documents\axKit\Claude` unless the file's `workingFolder` names another, made when first needed,
   `AiSettings.EnsureWorkingFolder`; one that cannot be made is the sound of a failure and then "Claude's working
-  folder could not be made; the log says why", `AiSettings.WorkingFolderNotMade`, the reason, which names the path, in the log alone,
+  folder could not be made; the log says why", `AiSettings.WorkingFolderNotMade`, the kind of the failure in the log alone, never its message, which names the path,
   given by a hotkey window through the door's words from behind, a Windows notification while it is out of sight, and
   said by any other window: SPEC.md AX-7.3e, the maintainer's decision of 2026-12-21; axKit menu, Claude, Claude's working folder, and axHelp's first menu, open it in
   axFile; a CLAUDE.md the user writes there is Claude's standing instructions, and Claude Code's own memory, settings

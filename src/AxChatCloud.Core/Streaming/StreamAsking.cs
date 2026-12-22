@@ -266,8 +266,7 @@ public sealed class StreamAsking
             return null;
         }
 
-        string Rules(bool whole) => "allow: " + string.Join(" and ", suggestion.Rules.Select(rule =>
-            rule.Content.Length == 0 ? "every use of " + DisplayText.VisibleCommand(rule.Tool) : Part(ClaudeCodeStream.RuleText(rule), whole)));
+        string Rules(bool whole) => "allow: " + string.Join(" and ", suggestion.Rules.Select(rule => Rule(rule, whole)));
         string Folders(bool whole) => $"let {Who} work in: " + string.Join(" and ", suggestion.Directories.Select(folder => Part(folder, whole)));
         return suggestion.Kind switch
         {
@@ -277,6 +276,23 @@ public sealed class StreamAsking
             SuggestionKind.AddDirectories => new LastingPart(reach, Folders(whole: true), Folders(whole: false)),
             _ => null,
         };
+    }
+
+    /// <summary>
+    /// One rule as shown ("every use of" a tool for a rule without content), never saying less than Claude Code allows
+    /// (the phase's reading of 2026-12-22): a rule of a tool whose rule reaches further than its name
+    /// (<see cref="LastingReach.Family"/>: Edit, Read, a whole MCP server) is followed, whole, by that family, and in the
+    /// label by <see cref="MoreWords"/>, once, since a rule cut short carries them already.
+    /// </summary>
+    private static string Rule(AskRule rule, bool whole)
+    {
+        var shown = rule.Content.Length == 0 ? "every use of " + DisplayText.VisibleCommand(rule.Tool) : Part(ClaudeCodeStream.RuleText(rule), whole);
+        if (LastingReach.Family(rule.Tool) is not { } family)
+        {
+            return shown;
+        }
+
+        return whole ? shown + LastingReach.FamilyStart + family : shown.EndsWith(MoreWords, StringComparison.Ordinal) ? shown : shown + MoreWords;
     }
 
     /// <summary>

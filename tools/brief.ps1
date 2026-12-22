@@ -48,7 +48,8 @@
   worktree or none). Everything after the empty line that follows it is the prompt, for the Agent tool as it is.
   Exit 0 when the prompt was printed or the brief removed, 1 when the commit in hand is not pushed or the brief was
   kept (git does not hold it as it is), 2 when the brief is not there, does not say its model, the target is neither
-  a worktree nor a commit, or a later round has no findings file. Nothing but a built brief is ever removed, and
+  a worktree nor a commit, or a later round has no findings file, and when the name holds \, / or .. or the file it
+  names is not a brief-<name>.md in the folder of the briefs (refused: a name never leaves that folder). Nothing but a built brief is ever removed, and
   nothing outside this computer is asked. The script stays ASCII.
 
 .EXAMPLE
@@ -101,6 +102,12 @@ if (-not $Name) {
     Write-Host 'Give the brief''s name: .\tools\brief.ps1 <name> [-Reader <worktree or commit>], or .\tools\brief.ps1 -Built <name>.'
     exit 2
 }
+# A name is a brief's name and nothing more: one that could leave the folder of the briefs is refused, so that -Built
+# never deletes another file of the management repository (the phase's reading of 2026-12-22).
+if ($Name.Contains('\') -or $Name.Contains('/') -or $Name.Contains('..')) {
+    Write-Host "Refused: a brief's name holds no \, / or .., and '$Name' does. Give the name alone, as brief-<name>.md has it in the folder of the briefs."
+    exit 2
+}
 $plain = ($Name -replace '^brief-', '') -replace '\.md$', ''
 $briefPath = Join-Path $Folder "brief-$plain.md"
 if (-not (Test-Path -LiteralPath $briefPath)) {
@@ -137,6 +144,11 @@ if ($Built) {
         exit 1
     }
     $full = [IO.Path]::GetFullPath($briefPath)
+    $folderFull = [IO.Path]::GetFullPath($Folder).TrimEnd('\')
+    if ((Split-Path -Parent $full).TrimEnd('\') -ne $folderFull -or -not (Split-Path -Leaf $full).StartsWith('brief-', [StringComparison]::Ordinal)) {
+        Write-Host "Refused: $full is not a brief in the folder of the briefs, $folderFull, so it is kept."
+        exit 2
+    }
     $topFull = [IO.Path]::GetFullPath(($top -replace '/', '\')).TrimEnd('\')
     $inRepository = $full.Substring($topFull.Length + 1) -replace '\\', '/'
     [void](Invoke-GitIn $topFull @('ls-files', '--error-unmatch', '--', $inRepository))

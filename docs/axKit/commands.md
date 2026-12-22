@@ -524,8 +524,8 @@ made up for the occasion.
 - `tools/native.ps1 <program> <arguments>`: a program's error output as plain lines and its own exit code, last, as
   `exit <code>`; Windows PowerShell 5.1 turns a program's error output under `2>&1` into errors and reports exit 1
   although the program succeeded.
-- `tools/redact.ps1`: a filter for any output: the profile folder, the account name and e-mail addresses replaced
-  (rule 6).
+- `tools/redact.ps1`: a filter for any output: the profile folder, the account name, e-mail addresses, GitHub tokens
+  and private keys replaced, the last two by the privacy scan's patterns (rule 6).
 - `tools/doc-checks.ps1`: the page checks and the tests of notes, documents, keys, menu marks, the changelog and the
   bundle's rules, in about a minute: what the assistant's edits fail most. Before
   a push that changed documents; it stands in for no test, which GitHub's build runs.

@@ -60,4 +60,67 @@ public sealed class ToFileScriptTests
 
         Assert.Equal(2, Run(output).ExitCode);
     }
+
+    /// <summary>
+    /// What a command prints reaches the file without a GitHub token or a private key (the phase's reading of
+    /// 2026-12-22: "redacted" said, and a token passed). Each made-up secret is built here from parts, so that no file
+    /// of the repository holds a string the privacy scan would take for a real one.
+    /// </summary>
+    [Fact]
+    public void A_token_and_a_private_key_never_reach_the_file()
+    {
+        using var temp = new TempFolder("to-file-script");
+        var classic = "gh" + "p_" + new string('A', 36);
+        var oauth = "gh" + "o_" + new string('b', 36);
+        var fine = "github" + "_pat_" + new string('C', 22) + "_" + new string('d', 59);
+        var begin = "-----BEGIN " + "OPENSSH PRIVATE KEY-----";
+        var end = "-----END " + "OPENSSH PRIVATE KEY-----";
+        var body = new string('Q', 40);
+        var lines = new[]
+        {
+            "classic " + classic + " here",
+            "oauth=" + oauth,
+            "fine " + fine,
+            begin,
+            body,
+            body,
+            end,
+            "after the key",
+            "one line " + "-----BEGIN " + "RSA PRIVATE KEY-----" + body + "-----END " + "RSA PRIVATE KEY-----" + " then text",
+        };
+        var printed = temp.File("printed.txt", string.Join("\n", lines) + "\n");
+        var script = temp.File("inner.ps1", "Get-Content -LiteralPath '" + printed + "'\n");
+        var output = Path.Combine(temp.Path, "run.txt");
+
+        Assert.Equal(0, Run(output, script).ExitCode);
+
+        var kept = File.ReadAllText(output).ReplaceLineEndings("\n").TrimEnd('\n').Split('\n');
+        Assert.Equal(
+            ["classic <token> here", "oauth=<token>", "fine <token>", "<private key>", "<private key>", "<private key>", "<private key>", "after the key", "one line <private key> then text", "exit 0"],
+            kept);
+        foreach (var secret in new[] { classic, oauth, fine, body })
+        {
+            Assert.DoesNotContain(secret, string.Join("\n", kept), StringComparison.Ordinal);
+        }
+    }
+
+    /// <summary>
+    /// The token's and the key's patterns of tools/redact.ps1 are the privacy scan's, copied as written in
+    /// PrivacyTests (which tools/privacy-scan.ps1 reads): the two never come to disagree.
+    /// </summary>
+    [Fact]
+    public void The_redaction_takes_the_privacy_scans_patterns_as_written()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var tests = File.ReadAllLines(Path.Combine(root, "tests", "AxKit.Tests", "PrivacyTests.cs"));
+        var redact = File.ReadAllText(Path.Combine(root, "tools", "redact.ps1"));
+        foreach (var method in new[] { "GitHubToken", "PrivateKey" })
+        {
+            var at = Array.FindIndex(tests, line => line.Contains("Regex " + method + "()", StringComparison.Ordinal));
+            Assert.True(at > 0, method);
+            var match = System.Text.RegularExpressions.Regex.Match(tests[at - 1], "\\[GeneratedRegex\\(@\"((?:[^\"]|\"\")*)\"");
+            Assert.True(match.Success, method);
+            Assert.Contains("'" + match.Groups[1].Value.Replace("\"\"", "\"", StringComparison.Ordinal) + "'", redact, StringComparison.Ordinal);
+        }
+    }
 }

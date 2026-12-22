@@ -618,6 +618,40 @@ public sealed class StreamAskingTests
         Assert.Contains("echo two)", lines.ExplainText, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// A rule whose reach is wider than its tool's name never says less than Claude Code allows (the phase's reading of
+    /// 2026-12-22): the label ends with the mark that more follows, once, and the explanation's line and the
+    /// conversation's line after the answer name the family.
+    /// </summary>
+    [Theory]
+    [InlineData("Edit", "", "every use of Edit")]
+    [InlineData("Edit", "src/**", "Edit(src/**)")]
+    [InlineData("Read", "./docs/**", "Read(./docs/**)")]
+    [InlineData("mcp__github", "", "every use of mcp__github")]
+    public void A_rule_of_a_family_says_more_follows_in_the_label_and_names_the_family_whole(string tool, string content, string said)
+    {
+        var rule = "{\"toolName\":" + JsonSerializer.Serialize(tool) + (content.Length == 0 ? string.Empty : ",\"ruleContent\":" + JsonSerializer.Serialize(content)) + "}";
+        var asking = new StreamAsking(ClaudeCodeStream.ReadAsk(Question(tool, "{\"file_path\":\"a.txt\"}", suggestions: "[{\"type\":\"addRules\",\"rules\":[" + rule + "],\"behavior\":\"allow\",\"destination\":\"session\"}]"))!);
+        var family = tool.StartsWith("mcp__", StringComparison.Ordinal) ? LastingReach.ServerTools + "github" : LastingReachTests.FamilyWords(tool);
+        Assert.Equal(family, LastingReach.Family(tool));
+
+        var label = asking.Current.Options.Single(option => option.Key == StreamAsking.LastingKey).Text;
+        Assert.Equal(StreamAsking.LastingStart + "for this session, allow: " + said + StreamAsking.MoreWords, label);
+
+        var whole = "for this session, allow: " + said + LastingReach.FamilyStart + family;
+        Assert.Contains("\n- " + whole + "\n", asking.ExplainText, StringComparison.Ordinal);
+        Assert.Equal($"You allowed Claude's use of {tool}, and gave Claude Code back its suggestion: {whole}.", asking.StandingWords(StreamAsking.LastingKey));
+    }
+
+    [Fact]
+    public void A_long_rule_of_a_family_says_more_follows_once()
+    {
+        var content = "src/" + new string('a', 2 * StreamAsking.LabelPartLimit);
+        var asking = new StreamAsking(ClaudeCodeStream.ReadAsk(Question("Edit", "{\"file_path\":\"a.txt\"}", suggestions: "[{\"type\":\"addRules\",\"rules\":[{\"toolName\":\"Edit\",\"ruleContent\":" + JsonSerializer.Serialize(content) + "}],\"behavior\":\"allow\",\"destination\":\"session\"}]"))!);
+        var label = asking.Current.Options.Single(option => option.Key == StreamAsking.LastingKey).Text;
+        Assert.Equal(StreamAsking.LastingStart + "for this session, allow: " + ("Edit(" + content + ")")[..StreamAsking.LabelPartLimit] + StreamAsking.MoreWords, label);
+    }
+
     [Fact]
     public void A_reason_of_several_lines_is_one_line()
     {

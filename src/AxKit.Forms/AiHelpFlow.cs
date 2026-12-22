@@ -33,8 +33,8 @@ internal sealed class AiHelpFlow
     /// file names another; false when it cannot be made, heard as a failure: its sound, then one fixed sentence,
     /// <see cref="AiSettings.WorkingFolderNotMade"/> (bundle AX-7.3e, the maintainer's decision of 2026-12-21). A hotkey
     /// window (axHelp's keys, pressed in another program) gives it through the door's words from behind, a Windows
-    /// notification while it is out of sight; any other window says it. The reason, whose text names the folder's path,
-    /// goes to the log alone, in every window, since the sentence is the same everywhere.
+    /// notification while it is out of sight; any other window says it. The kind of the failure goes to the log alone,
+    /// never its message, whose text names the folder's path, in every window, since the sentence is the same everywhere.
     /// </summary>
     public bool AiWorkingFolder(out string folder)
     {
@@ -44,7 +44,8 @@ internal sealed class AiHelpFlow
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
-            Log.Error("Claude's working folder could not be made: " + ex.Message);
+            // The kind, never the path: the message names the folder under the user's account (commit a2a205c5's rule).
+            Log.Error("Claude's working folder could not be made: " + ex.GetType().Name);
             EventDoor.Raise(EventKind.Failed);
             if (_form is HotkeyForm hotkey)
             {

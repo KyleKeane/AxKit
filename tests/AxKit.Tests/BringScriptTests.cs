@@ -516,6 +516,52 @@ public sealed class BringScriptTests
         Assert.Contains("<<<<<<< ", Text(repository.Path, "docs/SPEC.md"));
     }
 
+    /// <summary>
+    /// A statement of the repository and the root CLAUDE.md are never merged phrase by phrase, even where the phrases
+    /// would join cleanly (the phase's reading of 2026-12-22): the conflict is named and left as git left it, for a
+    /// person. A CLAUDE.md in a folder is a document like any other.
+    /// </summary>
+    [Theory]
+    [InlineData("PRIVACY.md")]
+    [InlineData("SECURITY.md")]
+    [InlineData("LICENSE.md")]
+    [InlineData("CLAUDE.md")]
+    [InlineData("docs/PRIVACY.md")]
+    public void A_statement_or_the_root_claude_md_is_never_merged_phrase_by_phrase(string name)
+    {
+        const string statement = "# Statement\n\nThe app keeps nothing; it sends nothing, and it asks first.\n";
+        using var repository = Repository((name, statement));
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Commit(repository.Path, "Here", (name, statement.Replace("keeps nothing", "keeps nothing of yours", StringComparison.Ordinal)));
+        Write(worktree, name, statement.Replace("and it asks first.", "and it asks you first.", StringComparison.Ordinal));
+
+        var result = Bring(repository, worktree);
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.DoesNotContain("merged phrase by phrase (", result.Output);
+        Assert.Contains("Not settled: " + name + ":", result.Output);
+        Assert.Contains("never merged phrase by phrase: left as git left it, for a person.", result.Output);
+        Assert.Equal("UU " + name + "\n", Status(repository.Path));
+        Assert.Contains("<<<<<<< ", Text(repository.Path, name));
+    }
+
+    [Fact]
+    public void A_claude_md_in_a_folder_is_still_merged_phrase_by_phrase()
+    {
+        const string notes = "# Notes\n\nThe app keeps nothing; it sends nothing, and it asks first.\n";
+        using var repository = Repository(("src/App/CLAUDE.md", notes));
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Commit(repository.Path, "Here", ("src/App/CLAUDE.md", notes.Replace("keeps nothing", "keeps nothing of yours", StringComparison.Ordinal)));
+        Write(worktree, "src/App/CLAUDE.md", notes.Replace("and it asks first.", "and it asks you first.", StringComparison.Ordinal));
+
+        var result = Bring(repository, worktree);
+
+        Assert.True(result.ExitCode == 0, result.Output + result.Error);
+        Assert.Contains("Settled: src/App/CLAUDE.md, merged phrase by phrase", result.Output);
+    }
+
     /// <summary>The command inventory as the repository's is shaped, one app a line, with the two apps' rows given.</summary>
     private static string Inventory(string first, string second) =>
         "{\n  \"format\": \"axkit-window-commands 1\",\n  \"apps\": [\n"

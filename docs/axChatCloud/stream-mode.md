@@ -488,7 +488,8 @@ window says so where the user would look for it.
   the true reach first, then what is allowed, so that nothing of a rule can stand in front of the reach or read as one:
   "Yes, and from now on in this folder, written by Claude Code into .claude\settings.local.json, allow: Bash(git
   init:*)" or "Yes, and for this session, turn accept edits on" (the mode in Claude Code's words,
-  `ClaudeCodeStream.ModeWords`); a rule without content is "every use of Bash"; each rule or folder in the label is its
+  `ClaudeCodeStream.ModeWords`); a rule without content is "every use of Bash"; a rule of Edit, Read or a whole MCP
+  server, whose reach is wider than its name, ends with ", and more, which the explanation shows" (below); each rule or folder in the label is its
   first line cut at 60 characters (`StreamAsking.LabelPartLimit`), with ", and more, which the explanation shows" when
   anything was left out, and the explanation and the conversation's line give it whole; the answer gives the
   suggestions back as they came (`ClaudeCodeStream.AllowWithSuggested`, `updatedPermissions`), and Claude Code itself
@@ -522,14 +523,32 @@ window says so where the user would look for it.
   own syntax gives it (`ClaudeCodeStream.ReachOf`: a rule without content is every use of its tool, a command rule
   without a wildcard that exact command alone, one ending in `:*` every command that starts with what stands before
   it, the web fetch's `domain:` a site): "What answer 4 covers: only the exact PowerShell command git init, in this
-  folder from now on; anything else is asked as before."; accept edits is said with what Claude Code's own
+  folder from now on; axKit cannot tell exactly how far that reaches, so it may cover more than these words say, and
+  Claude may still ask again for a call you expect it to cover." A rule of a tool whose rule reaches further than its
+  name names that family, by Claude Code's own permissions documentation, which axKit has not measured
+  (`ClaudeCodeStream.FamilyOf`, the phase's reading of 2026-12-22): an Edit rule holds for every built-in tool that
+  changes files, Write and NotebookEdit too ("every use of Edit, which by Claude Code's own documentation holds for
+  every tool of Claude Code that changes files, Write and NotebookEdit too"), a Read rule for Grep and Glob as well
+  ("reading files, and searching them with Grep and Glob"), a name `mcp__server` or `mcp__server__*` for every tool of
+  that server ("every tool of the server github"), with content or without; `mcp__server__tool` is that tool's name
+  alone. A rule's sentence ends "anything else is asked as before" only for a tool measured to reach that tool alone
+  (`ClaudeCodeStream.StandsAlone`), and none is: the recordings show the shapes Claude Code suggests and that a new
+  session obeyed a rule, never what else a rule allowed, so every rule's sentence ends hedged; where axKit cannot
+  tell, the words may say too much reach, never too little. Accept edits is said with what Claude Code's own
   documentation says that mode also allows, which nothing of axKit's measured, and the sentence then ends hedged:
   "What answer 4 covers: the edits and new files in the folders Claude works in and, by Claude Code's own description
   of that mode, common file commands there such as making, moving, copying and deleting files, for this session; and
   Claude's work in C:\other, as in its own folder, for this session; axKit cannot tell exactly how far that reaches,
   so it may cover more than these words say, and Claude may still ask again for a call you expect it to cover."; a
   rule of another shape or a kind not known here is named and the sentence ends the same way, never with "anything
-  else is asked as before". The words are one table, `LastingReach`; the answers' labels are as they were. And the conversation keeps "You allowed Claude's use of <tool>, and gave Claude Code back its suggestion:
+  else is asked as before". So do folders to work in and manual or plan mode ("nothing beyond this call: it only turns
+  plan mode on"), since no recording holds what they allow; any other mode (auto, bypass permissions, one not known)
+  is said as something axKit cannot describe, never as nothing beyond this call (`ClaudeCodeStream.AllowsNothingByItself`).
+  "Anything else is asked as before" ends a sentence only once a tool is measured to stand alone. The words are one
+  table, `LastingReach`, and the family's tools come from `ClaudeCodeStream.FamilyOf`. A rule of a family says so in
+  the answer's label too: it ends ", and more, which the explanation shows", once ("Yes, and for this session, allow:
+  every use of Edit, and more, which the explanation shows"), and the explanation's line and the conversation's line
+  give the family whole. And the conversation keeps "You allowed Claude's use of <tool>, and gave Claude Code back its suggestion:
   …" (`StreamAsking.StandingWords`), the reach first there too. Measured 2026-12-16 with Claude Code
   2.1.334 (section 12, point 3): a Write or Edit in the folder suggests accept edits for the session; a shell
   command a rule of the folder's local settings, which Claude Code wrote and a new session obeyed; a Write outside the

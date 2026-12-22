@@ -395,6 +395,25 @@ public enum RuleReach
 }
 
 /// <summary>
+/// The tools whose rule reaches further than their name, by Claude Code's own documentation of its permission rules
+/// (<see cref="ClaudeCodeStream.FamilyOf"/>), for the words that name the family (<see cref="LastingReach"/>).
+/// </summary>
+public enum RuleFamily
+{
+    /// <summary>No family known: the rule is said by its tool's name.</summary>
+    None,
+
+    /// <summary>An Edit rule: every built-in tool that changes files, Write and NotebookEdit too.</summary>
+    FileChanges,
+
+    /// <summary>A Read rule: applied to the searches of files, Grep and Glob, as well.</summary>
+    FileReading,
+
+    /// <summary>A rule that names an MCP server with no tool part: every tool of that server.</summary>
+    Server,
+}
+
+/// <summary>
 /// One lasting yes Claude Code suggests with a question (<c>permission_suggestions</c>), read down from its closed words:
 /// its kind, where it is kept, the mode of a <see cref="SuggestionKind.SetMode"/>, the rules of an
 /// <see cref="SuggestionKind.AddRules"/>, the folders of an <see cref="SuggestionKind.AddDirectories"/>.
@@ -739,6 +758,73 @@ public static class ClaudeCodeStream
 
         return (RuleReach.NotKnown, string.Empty);
     }
+
+    /// <summary>
+    /// The tools whose rule reaches further than their name (Claude Code's permissions page, as stream-mode.md SM-7.4
+    /// records it; not measured by axKit): an Edit rule holds for every built-in tool that changes files, a Read rule is
+    /// applied to Grep and Glob as well; each with the other tools it names. A name of an MCP server is
+    /// <see cref="FamilyOf"/>'s own case.
+    /// </summary>
+    private static readonly (string Tool, RuleFamily Family, string[] Others)[] RuleFamilies =
+    [
+        ("Edit", RuleFamily.FileChanges, ["Write", "NotebookEdit"]),
+        ("Read", RuleFamily.FileReading, ["Grep", "Glob"]),
+    ];
+
+    /// <summary>The modes that allow nothing by themselves: manual (Claude Code's <c>default</c>) and plan.</summary>
+    private static readonly string[] ModesAllowingNothing = ["default", PlanMode];
+
+    /// <summary>Whether a mode allows nothing by itself (<see cref="ModesAllowingNothing"/>); any other mode, auto and bypass permissions among them, allows more.</summary>
+    public static bool AllowsNothingByItself(string mode) => ModesAllowingNothing.Contains(mode, StringComparer.Ordinal);
+
+    /// <summary>How the name of an MCP tool or server starts in a rule, and what parts it (<c>mcp__server__tool</c>).</summary>
+    private const string McpMark = "mcp__";
+
+    /// <summary>Between the server and the tool in an MCP tool's name.</summary>
+    private const string McpSeparator = "__";
+
+    /// <summary>The tool part that stands for every tool of a server (<c>mcp__server__*</c>).</summary>
+    private const string McpEveryTool = "*";
+
+    /// <summary>
+    /// The tools a rule of which is measured to reach that tool alone, so that a sentence of its reach may end that
+    /// anything else is asked as before. Empty (checked 2026-12-22): the recordings and the probe's cases show the shapes
+    /// Claude Code suggests (an exact command, a command's start, a site) and that a new session obeyed a rule, never
+    /// what else a rule allowed; until a measurement says a tool stands alone, every rule's sentence ends hedged.
+    /// </summary>
+    private static readonly string[] MeasuredAlone = [];
+
+    /// <summary>
+    /// The family a rule's tool reaches by Claude Code's own documentation (root rule 12: this is the one place that
+    /// knows it), with the other tools it names and, for <see cref="RuleFamily.Server"/>, the server's name: a name
+    /// <c>mcp__server</c>, or <c>mcp__server__*</c>, holds for every tool of that server; <c>mcp__server__tool</c>
+    /// names one tool and has no family. Compared ordinally, as Claude Code writes the names.
+    /// </summary>
+    public static (RuleFamily Family, IReadOnlyList<string> Others, string Server) FamilyOf(string tool)
+    {
+        foreach (var (name, family, others) in RuleFamilies)
+        {
+            if (tool == name)
+            {
+                return (family, others, string.Empty);
+            }
+        }
+
+        if (tool.StartsWith(McpMark, StringComparison.Ordinal) && tool.Length > McpMark.Length)
+        {
+            var rest = tool[McpMark.Length..];
+            var parts = rest.Split(McpSeparator, 2, StringSplitOptions.None);
+            if (parts[0].Length > 0 && (parts.Length == 1 || parts[1] == McpEveryTool))
+            {
+                return (RuleFamily.Server, [], parts[0]);
+            }
+        }
+
+        return (RuleFamily.None, [], string.Empty);
+    }
+
+    /// <summary>Whether a rule of this tool is measured to reach that tool alone (<see cref="MeasuredAlone"/>).</summary>
+    public static bool StandsAlone(string tool) => MeasuredAlone.Contains(tool, StringComparer.Ordinal) && FamilyOf(tool).Family == RuleFamily.None;
 
     /// <summary>
     /// The file in which Claude Code keeps what a suggestion allows, relative to the folder it works in for the

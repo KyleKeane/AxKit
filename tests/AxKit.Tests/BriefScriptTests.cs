@@ -192,6 +192,51 @@ public sealed class BriefScriptTests
     }
 
     [Fact]
+    public void Built_refuses_a_name_that_could_leave_the_folder_of_the_briefs()
+    {
+        // The phase's reading of 2026-12-22: "..\..\HANDOFF" resolved to .process\HANDOFF.md, which git held unchanged,
+        // and -Built deleted it. A name with \, / or .. is refused, and the file stays.
+        using var repository = Repository();
+        using var management = new TempFolder("brief-management");
+        Assert.Equal(0, Git(management.Path, "init", "-q", "-b", "main").ExitCode);
+        Git(management.Path, "config", "user.name", "test");
+        Git(management.Path, "config", "user.email", "test");
+        Git(management.Path, "config", "core.autocrlf", "false");
+        management.File(".process/HANDOFF.md", "Notes.\n");
+        management.File(".process/brief-done.md", Brief);
+        management.File("brief-outside.md", Brief);
+        Assert.Equal(0, Git(management.Path, "add", "-A").ExitCode);
+        Assert.Equal(0, Git(management.Path, "commit", "-q", "-m", "Notes and briefs").ExitCode);
+        var folder = Path.Combine(management.Path, ".process");
+
+        ProcessResult Built(string name)
+        {
+            var start = new ProcessStartInfo(SystemPrograms.PowerShell);
+            foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(repository.Path, "tools", "brief.ps1"), "-Built", name, "-Folder", folder })
+            {
+                start.ArgumentList.Add(argument);
+            }
+
+            var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+            Assert.False(result.TimedOut, "brief.ps1 did not end");
+            return result;
+        }
+
+        foreach (var name in new[] { @"..\..\HANDOFF", "../../HANDOFF", "..", @"..\brief-outside", "../brief-outside" })
+        {
+            var refused = Built(name);
+            Assert.Equal(2, refused.ExitCode);
+            Assert.Contains("Refused: a brief's name holds no \\, / or ..", refused.Printed, StringComparison.Ordinal);
+        }
+
+        Assert.True(File.Exists(Path.Combine(folder, "HANDOFF.md")));
+        Assert.True(File.Exists(Path.Combine(management.Path, "brief-outside.md")));
+        // A brief's own name still works.
+        Assert.Equal(0, Built("done").ExitCode);
+        Assert.False(File.Exists(Path.Combine(folder, "brief-done.md")));
+    }
+
+    [Fact]
     public void No_prompt_without_the_brief_without_its_model_or_from_a_commit_not_pushed()
     {
         using var repository = Repository();
