@@ -359,10 +359,23 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   `docs/index.md` and `docs/why` (the rationale as numbered plain statements, the reasoning under it, the sources),
   with the measure as data: the tasks a person does on a computer (`docs/axKit/computer-tasks.json`, its page
   `docs/why/tasks.md`) and the benchmark over them (`docs/axKit/benchmark.json`, its page `docs/why/benchmark.md`).
-  Still to come: GitHub Pages is switched on at the maintainer's word alone; the three numbers of the benchmark's
-  estimate (the time of a key, of an announcement, the words heard in a minute) are his to confirm; each "what axKit
-  does about it" links to the component of the code that holds it, after the plan is done and axHelp works
-  (phase 5). Item: "axKit: a site on GitHub Pages that says why axKit was built".
+  GitHub Pages is on since 2026-12-22 at his word (https://kylekeane.github.io/AxKit/), its first page says how to
+  install, the Store first, and he confirmed the three numbers of the benchmark's estimate. Still to come: his own
+  reading of the site; each "what axKit does about it" links to the component of the code that holds it, after the
+  plan is done and axHelp works (phase 5). Item: "axKit: a site on GitHub Pages that says why axKit was built".
+- **One table of the facts that documents repeat, and templates** (the maintainer's idea of 2026-12-22, "a big
+  templating push", after README was found naming an old version of the Store's copy): the version, the Store's
+  ID, the keys, the counts and the names each read from one source and never typed, documents written as templates
+  that name a fact where they say one, and one script that writes every document from them, held by a check as the
+  generated pages are today. Not before phase 3 has settled the names of commands, menus and keys. Until then no
+  document says a fact that changes by itself unless a check holds it. Item: "axKit: one table of the facts that
+  documents repeat".
+- **The developer tools as one documented set with an API and MCP tools** (the maintainer's idea of 2026-12-22, "a
+  big developer experience push"): each standing tool of `tools` declares its inputs and its result as data, a
+  result can be had as one JSON object, and one MCP server for developers, apart from axKit Tools, offers them to
+  the assistant, its builders and other agents, with a builder's limits as the server's own and never a way
+  around the guard. After layer a of phase 3, so that it follows the shape axKit Tools settles on. Item: "For
+  developers: the developer tools as one documented set with an API and MCP tools".
 - **A sound design release** (the maintainer's word of 2026-12-21, a minor release of 7): the sounds developed as
   one design, and a second sound pack to choose in place of the first. Until then the rules already decided are kept
   where they are written, in `docs/axKit/families.json` and its page `docs/axKit/sounds.md` (what comes to the user
