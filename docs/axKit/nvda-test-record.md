@@ -6,6 +6,22 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
+## 2026-12-22, 11:48: twelve scripts over the day's work, the lists that draw their own rows first (`main` c2c8d147)
+
+`.\nvda-pass.ps1 -Only` with twelve scripts, by the assistant with NVDA listening (the computer, NVDA and voice of
+the passes of this day), behind the spoken countdown, the maintainer away at his word in a form. Eleven passed,
+one failed: 175 goals passed, 1 failed, 1 not run.
+
+| Script | Why it was played | Result |
+| --- | --- | --- |
+| `axTask\01-navigate-and-fields.txt`, `axTask\43-query-a-list.txt`, `axFile\01-browse.txt` | every list draws its own rows since 8ef26704 (the outline of a list without the keyboard): does NVDA read the rows, their positions and the focus as before | passed, 26, 9 and 87 goals: NVDA says what it said of the native list |
+| `axFile\21-start-in-the-address-field.txt` | Options, Start in, owed a hearing | passed, 8 goals |
+| `axChatCloud\121-stream-question-beside-the-reader.txt`, `zz-nvda\axChatCloud-question-beside-the-reader.txt` | the question that shows beside the reader (009c67fc, 7f909894), its words heard for the first time | passed, 11 goals and 1 |
+| `axChatCloud\120-stream-edge-sound-at-the-ends-of-a-text.txt`, `axDown\02-reading-and-writing.txt` | the edge sound at the ends of a text (8e30fe0f) | passed, 3 and 20 goals |
+| `axDown\25-down-from-a-wrapped-rows-start.txt`, `axDown\26-down-from-a-wrapped-rows-start-after-the-focus-comes-back.txt` | the caret on its row after a page and after the focus comes back (c2c8d147) | passed, 1 goal each |
+| `axDown\16-navigation-mode.txt` | failed in the night's pass: a held Backspace said its sentence at every repeat | passed, 7 goals: mended by bc7e8da0 (a held key told by time) |
+| `axTask\35-held-enter-opens-a-form.txt` | failed in the night's pass | FAILED at line 36, the check "Escape pressed while Enter is still down closes nothing": Enter held opened the form once (the first check passed), then Enter down three times 100 ms apart, Escape at 300 ms, Enter let go at 400 ms: the form opened and closed 291 ms later. The product's, under NVDA alone (the hidden desktop passes it); on the item of the held key |
+
 ## 2026-12-22, 03:30: the five scripts mended after the night's pass, heard again (`main` 1ad57d8b with the mend of axHelp's log line)
 
 `.\nvda-pass.ps1 -Only` with five scripts, by the assistant with NVDA listening (NVDA 2025.3.3, the computer and
