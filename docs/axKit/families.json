@@ -172,11 +172,11 @@
         },
         {
           "id": "edge",
-          "when": "Nothing further that way: the first or last entry of a list, the top level, a row that cannot be gone into, the end of the history, a key that selects as it moves at an end of the list.",
+          "when": "Nothing further that way: the first or last entry of a list, Up on the first row or Down on the last row of a text, the top level, a row that cannot be gone into, the end of the history, a key that selects as it moves at an end of the list.",
           "starts": ["key", "menu", "palette", "ai-tool", "script"],
           "sounds": ["Edge"],
-          "words": "At the first or last entry of a list, and in the palette, the hotkey windows and axFile's folder field, the entry you are on is said again. None in a list that holds nothing. 'Top of the fields', 'A section: Down goes into it'.",
-          "apps": "Every list of every window.",
+          "words": "At the first or last entry of a list, and in the palette, the hotkey windows and axFile's folder field, the entry you are on is said again. None in a list that holds nothing. None at the first or last row of a text, where the screen reader reads the row again. 'Top of the fields', 'A section: Down goes into it'.",
+          "apps": "Every list and every text of several lines of every window.",
           "note": "Two places give words and no sound for the same thing: axMedia's 'First file' and 'End of queue' on Ctrl+Shift+Left and Right, and axFile's 'Top' on Backspace at This PC, where Left at the same place plays the edge."
         },
         {

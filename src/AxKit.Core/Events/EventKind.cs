@@ -33,7 +33,7 @@ public enum EventKind
     /// <summary>The command ran and there is nothing of that kind to go to.</summary>
     NothingFound,
 
-    /// <summary>Nothing further that way: the first or last entry, the top level, the end of the history.</summary>
+    /// <summary>Nothing further that way: the first or last entry, the first or last row of a text, the top level, the end of the history.</summary>
     Edge,
 
     /// <summary>The key has no command where you are.</summary>

@@ -14,7 +14,9 @@ namespace AxKit.Forms;
 /// time as the caret passes an edge (<see cref="EditKeys.KeepView"/>, AX-8.9). A line break a key puts into an
 /// editable field of several lines is said, "new line", through the window's one announcement, unless Options, Text,
 /// Say new line is off (AX-7.8): the text and selection kept as Enter goes down, compared once the key is handled
-/// (<see cref="TypedLineBreak"/>). <c>TextBoxTests</c> fails on a plain <c>TextBox</c> made in an app
+/// (<see cref="TypedLineBreak"/>). In a multi-line control a plain Up on the first row and Down on the last play the
+/// edge sound, as in a list, when nothing else took the key and the control moved nothing (<see cref="TextEdge"/>,
+/// AX-8.6). <c>TextBoxTests</c> fails on a plain <c>TextBox</c> made in an app
 /// and on a second subscription of the keys.
 /// </summary>
 public class AxKitTextBox : TextBox
@@ -149,6 +151,44 @@ public class AxKitTextBox : TextBox
         if (!e.Handled)
         {
             EditKeys.Handle(this, e);
+        }
+
+        // A plain Up on the first row or Down on the last, which no handler took (AX-8.6): the edge sound once the
+        // control has handled the key and left the caret and the text as they were (MeetEdgeIfStayed).
+        _edgeArrow = !e.Handled && Multiline && IsHandleCreated
+            && TextEdge.Meets((int)e.KeyCode, e.Control, e.Shift, e.Alt, SelectionLength > 0, GetLineFromCharIndex(SelectionStart), (int)User32.SendMessage(Handle, User32.EM_GETLINECOUNT, IntPtr.Zero, IntPtr.Zero))
+            ? (SelectionStart, _textChanges)
+            : null;
+    }
+
+    // ---- the edge of a text (AX-8.6) ----
+
+    /// <summary>
+    /// A plain Up on the first row or Down on the last that the window's handlers passed by, as the key was handed on
+    /// to the control: the caret and the count of text changes then. Null otherwise; set in <see cref="OnKeyDown"/>,
+    /// read once the control has handled the key (<see cref="MeetEdgeIfStayed"/>).
+    /// </summary>
+    private (int Caret, int Changes)? _edgeArrow;
+
+    /// <summary>
+    /// The edge sound, as in a list (AX-8.6), when the arrow met an end of the text and the control moved nothing: the
+    /// caret where it was, nothing selected, the text unchanged and the focus still here. A window's own meaning of the
+    /// key (a command, a handler that took it) never reaches this; a caret that moved after all (word wrap's caret at
+    /// the end of a row, the conversation's held output put in first) gives no sound. Each key-down that meets the
+    /// edge sounds, a held key's repeats too, as a list's do; the key itself is the control's, and NVDA reads what it
+    /// reads.
+    /// </summary>
+    private void MeetEdgeIfStayed()
+    {
+        if (_edgeArrow is not { } arrow)
+        {
+            return;
+        }
+
+        _edgeArrow = null;
+        if (!IsDisposed && Focused && SelectionLength == 0 && SelectionStart == arrow.Caret && _textChanges == arrow.Changes)
+        {
+            EventDoor.Raise(EventKind.Edge);
         }
     }
 
@@ -301,6 +341,14 @@ public class AxKitTextBox : TextBox
             return;
         }
 
+        // AX-8.6: OnKeyDown, inside the base's handling of the key-down, says whether the arrow met an edge; the control
+        // has moved the caret or not once the base returns.
+        var keyDown = m.Msg == WM_KEYDOWN;
+        if (keyDown)
+        {
+            _edgeArrow = null;
+        }
+
         if (Measures(m.Msg))
         {
             var before = Place();
@@ -315,13 +363,19 @@ public class AxKitTextBox : TextBox
             }
 
             RaiseIfMoved(before);
-            return;
+        }
+        else
+        {
+            base.WndProc(ref m);
+            if (m.Msg == WM_CHAR && (int)m.WParam is 13 or 10 && _beforeEnter is not null)
+            {
+                SayIfLineBreakTyped();
+            }
         }
 
-        base.WndProc(ref m);
-        if (m.Msg == WM_CHAR && (int)m.WParam is 13 or 10 && _beforeEnter is not null)
+        if (keyDown)
         {
-            SayIfLineBreakTyped();
+            MeetEdgeIfStayed();
         }
     }
 

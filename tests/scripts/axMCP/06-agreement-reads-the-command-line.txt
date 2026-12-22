@@ -13,6 +13,12 @@ expect focus fake, stdio, stopped
 keys right
 expect said Before axMCP starts fake
 expect focus "name":"Before axMCP starts fake","role":"Text","value":"A reminder: axMCP is only an access layer.
+# Up on the first row of the agreement's text plays the edge sound, as at the start of a list (bundle AX-8.6,
+# 2026-12-22: a notice's text is a text like any other); the cursor stays on the first line.
+said
+keys up
+expect said ♪ Edge
+expect focus "value":"A reminder: axMCP is only an access layer.
 keys ctrl+down
 expect focus The MCP server fake is a program on this computer, which axMCP starts and talks to for you. Its command line is
 expect focus powershell.exe -NoProfile -ExecutionPolicy Bypass -File fake.ps1"

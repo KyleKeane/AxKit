@@ -67,6 +67,13 @@ Starts with: Open axDown with the file long.md.
 2. Press Page Down.
 3. Press Page Up.
 
+### Hear the edge sound at the first and the last line
+
+1. Press Down.
+    You hear the sound Edge.
+2. Press Ctrl+Home, Up.
+    You hear the sound Edge.
+
 ### Type text, then undo and redo it
 
 1. Open axDown with the file new.md.

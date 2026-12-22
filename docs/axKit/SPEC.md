@@ -1141,6 +1141,14 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   caret (axStart's and axClip's matches and the palette's, never focused) are the same control in its mode for
   that (`AxKitList.Field`, docs/axKit/framework.md FW-4.12): the field's keys move the selection,
   with the edge earcon at an end, and nothing typed reaches the list.
+  A text of several lines has the same end (the maintainer, 2026-12-22: "down on the bottom of a document anywhere
+  should have the same bonk as in a list at the bottom. and same for up at the top"): Down with no modifier on its
+  last row and Up with none on its first, nothing selected, play the edge earcon when no command or handler of the
+  window takes the key and the control moves nothing (the caret and the text as they were). The key stays the
+  control's: nothing is said, and NVDA reads the row again as it does; a key held down sounds at each repeat, as in a
+  list. In every text of the bundle, the editors, the conversation (once the output held back is put in, which Down
+  on its last row does first), a notice's text, a form's field and the message field alike; a field of one line has none. Built into
+  `AxKit.Forms/AxKitTextBox` (`AxKit.Core/TextEdge` the rule, tested).
 - AX-8.7 F2 renames in place in every list whose items can be renamed (the user's rule, 2026-10-24; axFile's AF-4.2): a box named "New name" over the item, holding its name with the part that changes selected (a
   file's name before its extension); Enter takes it, and a name the window refuses is said and the box stays; Escape,
   or the focus leaving the box, keeps the old name; Ctrl+Z in the box undoes the typing. Built into `AxKitList`

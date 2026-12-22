@@ -276,6 +276,17 @@ Starts with: Open axChatCloud with the folder st.
 4. Press Alt+2 (Conversation; Navigation menu).
     You hear: Done.
 
+## Hear the edge sound at the first and the last row of the conversation and the message field
+
+Starts with: Open axChatCloud with the folder st.
+
+### Hear the edge sound at the end of the conversation
+
+1. Press Alt+2 (Conversation; Navigation menu).
+2. Press Ctrl+End.
+3. Press Down.
+    You hear the sound Edge.
+
 ## Follow a turn of Claude Code's stream
 
 Starts with: Open axChatCloud with the folder st.

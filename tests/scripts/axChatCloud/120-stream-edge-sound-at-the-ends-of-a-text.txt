@@ -1,0 +1,47 @@
+# Workflow: Hear the edge sound at the first and the last row of the conversation and the message field
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# Bundle SPEC AX-8.6 (the maintainer, 2026-12-22: "down on the bottom of a document anywhere should have the same bonk
+# as in a list at the bottom. and same for up at the top. we need boundaries."): in every text of several lines, Down
+# with no modifier on the last row and Up on the first play the edge sound, as at the end of a list; the caret stays
+# and axChatCloud says nothing, NVDA reads the row again. The stand-in plays a turn (tests/fixtures/streams/turn.jsonl),
+# whose reply is the conversation's last line.
+file home\AxKit\axChatCloud.json {}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream turn %*
+start claude {temp}\st --claude {temp}\claude.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+# The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
+wait 1100
+type Say ok
+keys enter
+expect said Sent
+expect said Done. claude: ok
+
+# Goal: Hear the edge sound at the end of the conversation
+do Conversation
+keys ctrl+end
+expect focus claude: ok
+# Nothing is held back by then: the hold after a key is a quarter of a second, and the turn has ended.
+wait 1000
+said
+keys down
+expect said ♪ Edge
+expect focus claude: ok
+
+# Check: Up on the conversation's first row plays the edge sound too
+said
+keys ctrl+home up
+expect said ♪ Edge
+
+# Check: Down in the empty message field plays the edge sound
+# An empty field is one row, its first and its last.
+do Message field
+expect focus "name":"Message to Claude","role":"Text","value":""
+said
+keys down
+expect said ♪ Edge

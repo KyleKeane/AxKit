@@ -115,6 +115,25 @@ keys ctrl+end pagedown
 expect said ♪ Edge
 expect state Line 3, Column 12 ·
 
+# Goal: Hear the edge sound at the first and the last line
+# Bundle AX-8.6 (the maintainer, 2026-12-22: "down on the bottom of a document anywhere should have the same bonk as
+# in a list at the bottom. and same for up at the top"): Down on the last line and Up on the first play the edge
+# sound, and the cursor stays where it is; axDown says nothing, NVDA reads the line again.
+said
+keys down
+expect said ♪ Edge
+expect state Line 3, Column 12 ·
+keys ctrl+home up
+expect said ♪ Edge
+expect state Line 1, Column 1 ·
+# Check: Down and Up between the first and the last line play no edge sound
+said
+keys down
+expect state Line 2, Column 1 ·
+keys up
+expect state Line 1, Column 1 ·
+refuse said ♪ Edge
+
 # Goal: Type text, then undo and redo it
 # 2.2: typing, Backspace, Enter, Tab (the focus stays in the editor); one Ctrl+Z takes the whole sentence back.
 start down {temp}\new.md

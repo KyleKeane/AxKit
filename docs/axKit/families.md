@@ -140,11 +140,11 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Said: Often the reason: 'No next heading', 'No commands match x', 'Nothing found for x', 'Not found'. Sometimes none.
   - In: Every window.
   - Note: Not one sound today. Nothing (the low buzz) only for a letter in navigation mode. Edge for a typed name that no entry starts with, for the palette and the hotkey windows with no match, for a section or heading jump in the item windows, and for axTask's search of every list. No sound at all, only words, for a Ctrl jump in an editor, for Find ('Not found') and for axFile's filter.
-- `edge`: Nothing further that way: the first or last entry of a list, the top level, a row that cannot be gone into, the end of the history, a key that selects as it moves at an end of the list.
+- `edge`: Nothing further that way: the first or last entry of a list, Up on the first row or Down on the last row of a text, the top level, a row that cannot be gone into, the end of the history, a key that selects as it moves at an end of the list.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: sound `Edge`.
-  - Said: At the first or last entry of a list, and in the palette, the hotkey windows and axFile's folder field, the entry you are on is said again. None in a list that holds nothing. 'Top of the fields', 'A section: Down goes into it'.
-  - In: Every list of every window.
+  - Said: At the first or last entry of a list, and in the palette, the hotkey windows and axFile's folder field, the entry you are on is said again. None in a list that holds nothing. None at the first or last row of a text, where the screen reader reads the row again. 'Top of the fields', 'A section: Down goes into it'.
+  - In: Every list and every text of several lines of every window.
   - Note: Two places give words and no sound for the same thing: axMedia's 'First file' and 'End of queue' on Ctrl+Shift+Left and Right, and axFile's 'Top' on Backspace at This PC, where Left at the same place plays the edge.
 - `no-command`: The key has no command where you are.
   - Started by: `key`.
