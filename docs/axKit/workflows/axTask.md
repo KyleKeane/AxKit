@@ -1108,3 +1108,12 @@ Starts with: Open axTask with the folder tasks.
     You hear: Added to Home.
 6. Press Escape.
     You hear: Added to Home.
+
+## Add a task with the text selected in another program
+
+### Add the selected text as a task
+
+1. Open axTask with --quick-add --selection "Buy stamps".
+    You hear: Add a task, form.
+2. Press Enter.
+    You hear: Added to Home.

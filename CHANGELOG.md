@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- axStart, axTask: the text you select before pressing axStart's search key or the Add a task key is taken the same way by both: its first line, at most 200 characters for the search and 120 for a task's title, and a character you could neither see nor hear is shown as its code.
+- axTask: in Add a task, Enter right away now adds the title taken from your selection; before, it closed the form and added nothing.
 - axKit: Add axKit to Claude Code asks its reminder once for all of axKit, in its own words of what it adds to Claude Code, no longer once in every window; a yes you gave in a window before still counts there. Turning on axKit Tools' read now turns it on alone by default; adding to Claude Code is its own button. AI help's install of Claude Code keeps its yes for AI help alone.
 - axHelp, axStart, axTemplate: a failure in a window that is not in front is no longer silent. You hear the failure sound and a Windows notification with one fixed sentence: a screenshot refused because a sensitive app's window is in the picture (the notification never names the app), a conversation or Add a task that did not start, Claude's working folder that could not be made. In axTemplate a second press of the search key plays the refused sound, and the sound of success comes only when the paste really went out.
 - axProcess: the Startup list now shows what apps from the Microsoft Store start at sign-in, axKit's own start among them, each with the place Store app. You can switch such a start off and on; removing it is refused, since it belongs to its app.

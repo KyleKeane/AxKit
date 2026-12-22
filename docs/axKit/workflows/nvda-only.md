@@ -384,6 +384,17 @@ Starts with: Open axDown with the file notes.md. Open axStart again, hidden.
 8. Go back to the first window.
 9. Type "?".
 
+## Hear Add a task come up with the selected text as its title, with NVDA
+
+Starts with: Open axDown with the file notes.md.
+
+### Hear Add a task come up with the selected text as its title
+
+1. Open axTask again with --quick-add --selection "Buy stamps".
+2. Go to the window that opened.
+    NVDA says: Buy stamps.
+    NVDA says: Add a task, form.
+
 ## Hear what another program changed in a list as you come back to axTask
 
 Starts with: Open axTask with the folder tasks. Open axCalc.

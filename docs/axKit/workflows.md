@@ -1034,6 +1034,8 @@ Steps and keys: `docs/axKit/workflows/axTask.md` (in Claude's working folder: `w
 31. **Add a task from anywhere**
     - Add a task with the key from any program
     - Add a task and fill in its details
+32. **Add a task with the text selected in another program**
+    - Add the selected text as a task
 
 ## axTemplate
 
@@ -1244,18 +1246,20 @@ Steps and keys: `docs/axKit/workflows/nvda-only.md` (in Claude's working folder:
 23. **Add a task from another program with axStart's key, with NVDA**
     - Add a task from another program and go back to it
     - Add a task, fill in its details, and leave them with Escape
-24. **Hear what another program changed in a list as you come back to axTask**
+24. **Hear Add a task come up with the selected text as its title, with NVDA**
+    - Hear Add a task come up with the selected text as its title
+25. **Hear what another program changed in a list as you come back to axTask**
     - Hear the items another program added
-25. **Put a template into a field of a form**
+26. **Put a template into a field of a form**
     - Choose a template from a form field's menu
-26. **Hear why Replace at once put nothing in, from another program, with NVDA**
+27. **Hear why Replace at once put nothing in, from another program, with NVDA**
     - Hear that no text was taken
     - Hear that no template matches the word
-27. **Put a template into another window from axTemplate's launcher, with NVDA**
+28. **Put a template into another window from axTemplate's launcher, with NVDA**
     - Put a template in where the caret was
     - Put a template in around what is selected
     - Search for templates with the selected text
     - Replace a word at once
     - Make a new template of the selected text
-28. **Hear the caution of a command another program put into the command field**
+29. **Hear the caution of a command another program put into the command field**
     - Hear that another program put the command there, before the command, and again on coming back to the field

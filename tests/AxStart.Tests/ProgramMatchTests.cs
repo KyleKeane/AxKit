@@ -1,3 +1,4 @@
+using AxKit.Core;
 using AxStart.Core;
 
 namespace AxStart.Tests;
@@ -76,7 +77,10 @@ public sealed class ProgramMatchTests
         Assert.DoesNotContain("{", ProgramMatch.NoMatch, StringComparison.Ordinal);
     }
 
-    /// <summary>AS-4.5: the selection taken becomes the words searched, one line of it, whole; nothing taken leaves the field empty.</summary>
+    /// <summary>
+    /// AS-4.5: the selection taken becomes the words searched, the launch sequence's one line of it (LaunchText, the same
+    /// for every app that starts with the selection); nothing taken leaves the field empty.
+    /// </summary>
     [Fact]
     public void A_selection_is_searched_by_its_first_line_that_holds_anything()
     {
@@ -84,12 +88,17 @@ public sealed class ProgramMatchTests
         Assert.Equal("win power", ProgramMatch.SearchFrom("\n \t \r\nwin\tpower\r\nsecond line"));
         Assert.Equal(string.Empty, ProgramMatch.SearchFrom(null));
         Assert.Equal(string.Empty, ProgramMatch.SearchFrom(" \r\n\t "));
-        // A bidirectional override and the other format characters go; the joiners stay.
-        Assert.Equal("calc", ProgramMatch.SearchFrom("‮calc​"));
-        Assert.Equal("a‍b", ProgramMatch.SearchFrom("a‍b"));
-        // No length cuts it: the line is the words searched, whole.
-        var line = new string('x', 5000);
-        Assert.Equal(line, ProgramMatch.SearchFrom(line + "\nmore"));
+        // A bidirectional override and the other format characters go; a joiner that joins nothing is written out.
+        Assert.Equal("calc", ProgramMatch.SearchFrom("\U0000202Ecalc\U0000200B"));
+        Assert.Equal("a\U00002039U+200D\U0000203Ab", ProgramMatch.SearchFrom("a\U0000200Db"));
+        // The launch sequence's longest line, and the line the window's take gives is searched as it is.
+        Assert.Equal(new string('x', LaunchText.Longest), ProgramMatch.SearchFrom(new string('x', 5000) + "\nmore"));
+        foreach (var selection in new[] { "win\tpower\nmore", "a\U0000200Db", new string('x', 300) })
+        {
+            Assert.Equal(LaunchText.From(selection), ProgramMatch.SearchFrom(selection));
+            Assert.Equal(LaunchText.From(selection), ProgramMatch.SearchFrom(LaunchText.From(selection)));
+        }
+
         Assert.Equal(["Notepad", "Notepad++", "Sticky Notes", "OneNote"], Names(ProgramMatch.SearchFrom("note\nanything")));
     }
 

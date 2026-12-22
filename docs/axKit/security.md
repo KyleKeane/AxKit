@@ -113,7 +113,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - SR-88: What axChatLocal keeps on disk of a secret (a server's key, a kept conversation, a system prompt) is encrypted for the Windows account with a purpose of its own.
 - SR-89: axPass locks its database when Windows locks, the user switches away or disconnects, and when the computer sleeps.
 - SR-90: axPass locks its database after the idle minutes the user chose in Options (Lock after): no key or mouse move anywhere in Windows.
-- SR-104: The keys that take the text in hand, axTemplate's three and axTask's Add a task, send no key and take nothing from a password field or a sensitive app's window; a text in hand is pasted over only after its window is in front again and its place, selected, reads back as it was taken. axStart's search key takes the selection for its search field under the same rule, through the same take.
+- SR-104: The keys that take the text in hand, axTemplate's three and axTask's Add a task, send no key and take nothing from a password field or a sensitive app's window; a text in hand is pasted over only after its window is in front again and its place, selected, reads back as it was taken. axStart's search key takes the selection for its search field under the same rule, through the same take. axStart's key and Add a task take it through the one launch sequence (AxKit.Forms/LaunchSelection, docs/axKit/framework.md FW-6.5), and no other file reads the selection or the text in hand but axTemplate's launcher.
 
 ### Under user-privacy, 6 rule(s)
 
@@ -1130,13 +1130,13 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 
 ### SR-104
 
-- Rule: The keys that take the text in hand, axTemplate's three and axTask's Add a task, send no key and take nothing from a password field or a sensitive app's window; a text in hand is pasted over only after its window is in front again and its place, selected, reads back as it was taken. axStart's search key takes the selection for its search field under the same rule, through the same take.
+- Rule: The keys that take the text in hand, axTemplate's three and axTask's Add a task, send no key and take nothing from a password field or a sensitive app's window; a text in hand is pasted over only after its window is in front again and its place, selected, reads back as it was taken. axStart's search key takes the selection for its search field under the same rule, through the same take. axStart's key and Add a task take it through the one launch sequence (AxKit.Forms/LaunchSelection, docs/axKit/framework.md FW-6.5), and no other file reads the selection or the text in hand but axTemplate's launcher.
 - Under: secrets
 - Why: The maintainer's decision of 2026-12-19 (docs/axTemplate/SPEC.md TP-4.9, TP-4.10, TP-D11), on a reader's findings: a copy key sent to take a selection is Copy password on a row of axPass, copies files in axFile, ends the running command in a terminal that is not on the console list, and costs the user's clipboard; a password field's text or a sensitive window's would reach the launcher's field, which NVDA reads, or a template file; and a paste into a place that moved would put the wrong text over the user's. His yes of 2026-12-21 to the selection as the title of axTask's Add a task (docs/axTask/SPEC.md TK-10.1) brought that key under the same rule, through the same take; his decision of the same day that axStart's key opens its search with the selection (docs/axStart/SPEC.md AS-4.5) brought that key under it as well.
 - Cost: Where a program gives no text to UI Automation, the three keys take nothing and say so: the user selects nothing there and uses the launcher's own search; Add a task opens with an empty title, and axStart with an empty search field. A sensitive app's window (axClip, axPass, axChatLocal) never gives its text to them.
 - Turn back: The maintainer's to decide. A password could become a template or be read aloud, and a lookup could run a command in another window.
-- Held by: TakeInHandSourceTests, SensitiveWindowTests, StartSelectionSourceTests
-- Where: src/AxKit.Forms/SelectionInFront.cs, SelectionInFront.SensitiveOrUntold; src/AxStart/StartForm.cs, StartForm.ShowWithSelectionAsync; src/AxTemplate/LauncherForm.cs, LauncherForm.SensitiveOrUntold
+- Held by: TakeInHandSourceTests, SensitiveWindowTests, StartSelectionSourceTests, LaunchSequenceSourceTests
+- Where: src/AxKit.Forms/LaunchSelection.cs, LaunchSelection.Take; src/AxKit.Forms/LaunchSelection.cs, LaunchSelection.TakeAsync; src/AxKit.Forms/SelectionInFront.cs, SelectionInFront.SensitiveOrUntold; src/AxTemplate/LauncherForm.cs, LauncherForm.SensitiveOrUntold
 
 ## Retired ids
 

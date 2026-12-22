@@ -31,6 +31,9 @@ public sealed class StartForm : HotkeyForm
     /// <summary>Whether the showing under way brings a selection taken, which <see cref="PrepareShowing"/> selects whole in the field (AS-4.5).</summary>
     private bool _selectTaken;
 
+    /// <summary>Whether the hide under way is a start's, after which a start that fails shows the field as it was; every other hide empties it (<see cref="OnVisibleChanged"/>).</summary>
+    private bool _keepTextHidden;
+
     /// <summary>The words of a first start's <see cref="AxStartApp.SearchKeyRequest"/>, a test run's door alone, shown once the window is made; null otherwise.</summary>
     private string? _wordsAtStart;
 
@@ -186,8 +189,9 @@ public sealed class StartForm : HotkeyForm
     /// The search field's key (AS-4.5, the maintainer's decision of 2026-12-21), pressed while the window is not in
     /// front: the text selected in the program in front is read first, before this window takes the front, and the
     /// window comes up with it in its field, selected whole, the matches made from it (<see cref="ShowWithSelectionAsync"/>).
-    /// With nothing to take from (<see cref="WindowToTakeFrom"/>), the base's own showing, as before. The base hides the
-    /// window itself when the key is pressed in it.
+    /// With nothing to take from (<see cref="LaunchSelection.FrontToTakeFrom"/>: none while the window shows, in a test
+    /// run or with a window of this process in front), the base's own showing, as before. The base hides the window
+    /// itself when the key is pressed in it.
     /// </summary>
     protected override bool OnHotkey()
     {
@@ -198,7 +202,7 @@ public sealed class StartForm : HotkeyForm
             return true;
         }
 
-        var front = WindowToTakeFrom();
+        var front = LaunchSelection.FrontToTakeFrom(Visible);
         if (front == 0)
         {
             return false;
@@ -209,44 +213,20 @@ public sealed class StartForm : HotkeyForm
     }
 
     /// <summary>
-    /// The program in front whose selection the key takes (AS-4.5): the window in front as the key was pressed; none
-    /// while this window shows, so that a press then takes nothing of axStart's own, none when a window of this process
-    /// is in front, and none in a test run, whose hidden desktop has nothing of the user's to give and whose UI
-    /// Automation would read the user's own window (as axTask's Add a task, TK-10.1).
-    /// </summary>
-    private nint WindowToTakeFrom()
-    {
-        if (Visible || AutomationEnvironment.Requested)
-        {
-            return 0;
-        }
-
-        var front = User32.GetForegroundWindow();
-        User32.GetWindowThreadProcessId(front, out var owner);
-        return owner == (uint)Environment.ProcessId ? 0 : front;
-    }
-
-    /// <summary>
-    /// The selection of <paramref name="front"/> read off the UI thread through the one take of the selection
-    /// (<see cref="SelectionInFront.Of"/>: UI Automation alone, no key sent, the clipboard never touched, nothing from a
-    /// console, a sensitive or untold window of axKit's or a password field, the read given up after
-    /// <see cref="SelectionInFront.ReadMs"/>, the time axTask's Add a task waits too), then the window shown with it. Any
-    /// failure is no selection: the window comes up as without one. The text is never logged.
+    /// The selection of <paramref name="front"/> read off the UI thread through the launch sequence's take
+    /// (<see cref="LaunchSelection.TakeAsync"/> over <see cref="SelectionInFront.Of"/>: UI Automation alone, no key
+    /// sent, the clipboard never touched, nothing from a console, a sensitive or untold window of axKit's or a password
+    /// field, the read given up after <see cref="SelectionInFront.ReadMs"/>, the time axTask's Add a task waits too),
+    /// then the window shown with it. Any failure is no selection: the window comes up as without one. The text is
+    /// never logged.
     /// </summary>
     private async Task ShowWithSelectionAsync(nint front)
     {
         _taking = true;
-        string? selection;
+        string selection;
         try
         {
-            // Security rule SR-104: The keys that take the text in hand.
-            selection = await Task.Run(() => SelectionInFront.Of(front));
-        }
-        catch (Exception ex)
-        {
-            // Every failure of the read is no selection, and the key still brings the window up. The kind alone is logged.
-            Log.Info("The selection could not be read: " + ex.GetType().Name);
-            selection = null;
+            selection = await LaunchSelection.TakeAsync(front);
         }
         finally
         {
@@ -280,8 +260,8 @@ public sealed class StartForm : HotkeyForm
         }
 
         _selectTaken = true;
-        // Emptied first: the field keeps its text while hidden, and the same words put in again would be no change of
-        // the text, so the first match, said as the text changes, would not be.
+        // Emptied first: the field of a window shown already may hold text, and the same words put
+        // in again would be no change of the text, so the first match, said as the text changes, would not be.
         SearchField.Clear();
         ShowWindowInFront(words, said: null);
         if (_selectTaken)
@@ -325,6 +305,21 @@ public sealed class StartForm : HotkeyForm
         var bar = MenuBarHeightAt(_menu, width - (Width - ClientSize.Width));
         var height = Math.Max(MinimumSize.Height, Height - ClientSize.Height + bar + SearchField.Height + Matches.ItemHeight * 12 + _status.Height + 4);
         Bounds = new Rectangle(area.Left + (area.Width - width) / 2, area.Top + (area.Height - height) / 2, width, height);
+    }
+
+    /// <summary>
+    /// AS-4.5: the field emptied as the window hides, so that a selection taken (or anything typed) is not kept in a
+    /// hidden window until the next showing; a start's hide alone keeps it (<see cref="_keepTextHidden"/>), for the
+    /// showing again after a start that failed. Nothing is heard of it: the window is hidden, an empty field says no
+    /// match, and the next showing empties the field anyway (<see cref="PrepareShowing"/>) or puts a new selection in it.
+    /// </summary>
+    protected override void OnVisibleChanged(EventArgs e)
+    {
+        base.OnVisibleChanged(e);
+        if (!Visible && !_keepTextHidden && !IsDisposed && !Disposing)
+        {
+            SearchField.Clear();
+        }
     }
 
     /// <summary>The caret in the field, and a fresh read: a program installed since the last showing is there by the time the typing is done (AS-2.1).</summary>
@@ -422,7 +417,17 @@ public sealed class StartForm : HotkeyForm
         // Hidden first, so that the program comes up in front; the foreground is not handed back, or the program,
         // started by a process no longer in front, would open behind.
         Log.Info("Hidden: a program started");
-        HideWindow(giveBack: false);
+        // The field keeps its text through this hide alone: a start that fails shows the window again as it was.
+        _keepTextHidden = true;
+        try
+        {
+            HideWindow(giveBack: false);
+        }
+        finally
+        {
+            _keepTextHidden = false;
+        }
+
         string? error = null;
         if (entry.AppVerb is { } verb)
         {
@@ -441,6 +446,8 @@ public sealed class StartForm : HotkeyForm
             return;
         }
 
+        // Started: the text kept through the hide is emptied now, as every other hide empties it (OnVisibleChanged).
+        SearchField.Clear();
         ChangeSettings<StartSettings>(settings => settings.Started(entry.Name));
         Do(GiveForegroundBackLaterAsync);
     }

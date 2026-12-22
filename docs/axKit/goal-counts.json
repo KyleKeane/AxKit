@@ -751,6 +751,7 @@
     {"workflow": "Make a list of responsibilities with dates and see its timeline", "goal": "Make a list of a kind that ships with axKit", "script": "tests/scripts/axTask/32-kinds-of-list.txt", "actions": 4},
     {"workflow": "Add a task from anywhere", "goal": "Add a task with the key from any program", "script": "tests/scripts/axTask/33-add-a-task-from-anywhere.txt", "actions": 2},
     {"workflow": "Add a task from anywhere", "goal": "Add a task and fill in its details", "script": "tests/scripts/axTask/33-add-a-task-from-anywhere.txt", "actions": 3},
+    {"workflow": "Add a task with the text selected in another program", "goal": "Add the selected text as a task", "script": "tests/scripts/axTask/36-add-a-task-with-the-selection.txt", "actions": 1},
     {"workflow": "Make, write, rename and delete a template in axTemplate's browser", "goal": "Make a template", "script": "tests/scripts/axTemplate/01-start.txt", "actions": 2},
     {"workflow": "Make, write, rename and delete a template in axTemplate's browser", "goal": "Write the text of a template in its form", "script": "tests/scripts/axTemplate/01-start.txt", "actions": 4},
     {"workflow": "Make, write, rename and delete a template in axTemplate's browser", "goal": "Rename a template", "script": "tests/scripts/axTemplate/01-start.txt", "actions": 2},

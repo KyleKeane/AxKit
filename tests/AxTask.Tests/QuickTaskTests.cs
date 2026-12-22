@@ -66,12 +66,74 @@ public sealed class QuickTaskTests
         Assert.Contains("ItemDocument.TitleField, selectContents: quick.Title.Length > 0);", source, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// TK-10.2: Enter at once adds a title taken from the selection as it stands. The item form saves nothing when
+    /// nothing in it changed, and the taken title is the form's own starting value, so the first form says it saves
+    /// unchanged (found by tests/scripts/axTask/36-add-a-task-with-the-selection.txt, 2026-12-21: Enter closed the form
+    /// and added nothing), and the item form honours it; an empty title is refused before any save: the form's check,
+    /// which runs before either button saves, asks the source's Refuse, whose first test is the empty title.
+    /// </summary>
+    [Fact]
+    public void Enter_at_once_adds_the_title_taken_as_it_stands()
+    {
+        // The first form's own source says it, and no other form of the file.
+        var load = SourceTexts.Member("src/AxTask/TaskForm.QuickAdd.cs", "protected override void OnLoad(EventArgs e)");
+        var first = load[load.IndexOf("OpenItemForm(new ItemFormSource(\"the new task\"", StringComparison.Ordinal)..load.IndexOf("}, ItemDocument.TitleField, selectContents:", StringComparison.Ordinal)];
+        Assert.Contains("SavesUnchanged = true,", first, StringComparison.Ordinal);
+        var quickAdd = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxTask", "TaskForm.QuickAdd.cs"));
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(quickAdd, @"SavesUnchanged = true,"));
+
+        var save = SourceTexts.Member("src/AxKit.Forms/ItemForm.Form.cs", "private void SaveItemForm(ItemFormSource source, ItemDocument? changed)");
+        Assert.Contains("if (ReferenceEquals(changed, source.Document) && !source.SavesUnchanged)", save, StringComparison.Ordinal);
+        Assert.True(save.IndexOf("source.Save(changed, said);", StringComparison.Ordinal) > save.IndexOf("!source.SavesUnchanged", StringComparison.Ordinal));
+
+        // The refusal before the save: the form is shown with its check, the check asks the source's Refuse, and Add a
+        // task's Refuse refuses an empty title first.
+        var form = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "ItemForm.Form.cs"));
+        Assert.Contains("() => SaveItemForm(source, Typed().Changed), Refused, byUser: true", form, StringComparison.Ordinal);
+        Assert.Contains("if (typed.Changed is { } changed && source.Refuse(changed) is { } why)", form, StringComparison.Ordinal);
+        Assert.Contains("Refuse = form => QuickTaskRefused(quick, form),", first, StringComparison.Ordinal);
+        var refused = SourceTexts.Member("src/AxTask/TaskForm.QuickAdd.cs", "private (string Field, string Said)? QuickTaskRefused(QuickTaskRead quick, ItemDocument form)", bodyOnly: true);
+        Assert.StartsWith("    {\n        if (form.Title.Trim().Length == 0)\n        {\n            return (ItemDocument.TitleField, QuickTask.NoTitle);", refused, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// The test-run door to a taken selection (<c>--quick-add --selection &lt;words&gt;</c>) opens only in a test run and
+    /// only in its one exact shape; every other start takes the selection by the launch sequence. No other place names it.
+    /// </summary>
+    [Fact]
+    public void The_selection_door_opens_only_in_a_test_run_and_in_its_one_shape()
+    {
+        var app = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxTask", "AxTaskApp.cs")).ReplaceLineEndings("\n");
+        Assert.Contains("if (arguments is [Dispatch.TaskQuickAdd] || (AutomationEnvironment.Requested && arguments is [Dispatch.TaskQuickAdd, SelectionRequest, _]))", app, StringComparison.Ordinal);
+        Assert.Contains("var selection = arguments is [_, _, var words] ? words : LaunchSelection.Take(back);", app, StringComparison.Ordinal);
+        var code = string.Join("\n", app.Split('\n').Where(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal)));
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(code, @"\bSelectionRequest\b").Count);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(code, @"var words\b"));
+    }
+
     [Fact]
     public void A_long_selection_is_cut_at_the_length_a_title_gives_a_file_name_and_never_inside_a_pair()
     {
         Assert.Equal(ItemFiles.MaxStem, QuickTask.TitleFrom(new string('a', 500)).Length);
         var paired = new string('a', ItemFiles.MaxStem - 1) + "\U0001F600" + "tail";
         Assert.Equal(new string('a', ItemFiles.MaxStem - 1), QuickTask.TitleFrom(paired));
+    }
+
+    /// <summary>
+    /// TK-10.2: the Title is the launch sequence's line (LaunchText, the same for every app that starts with the
+    /// selection) at the Title's own length: a character still unseen after the cleaning is written out, and the line
+    /// the take gives, already made once, comes out the same.
+    /// </summary>
+    [Fact]
+    public void The_title_is_the_launch_sequences_line_at_the_titles_length()
+    {
+        Assert.Equal("a\U00002039U+200D\U0000203Ab", QuickTask.TitleFrom("a\U0000200Db"));
+        foreach (var selection in new[] { "  Buy milk\nand eggs", "x\U0000E000y", new string('a', 300) })
+        {
+            Assert.Equal(LaunchText.From(selection, ItemFiles.MaxStem), QuickTask.TitleFrom(selection));
+            Assert.Equal(QuickTask.TitleFrom(selection), QuickTask.TitleFrom(LaunchText.From(selection)));
+        }
     }
 
     /// <summary>TK-10.5: what differs by list is the second form alone; the first has the same controls for any lists.</summary>

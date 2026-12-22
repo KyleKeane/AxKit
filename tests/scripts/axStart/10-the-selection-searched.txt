@@ -37,6 +37,14 @@ expect focus "name":"Search programs","role":"Text","value":"zzqqxx"
 expect said ! No matching programs
 refuse said zzqqxx
 
+# Check: A long selection is cut at the launch sequence's longest line
+# Every app that starts with the selection takes at most 200 characters of its first line (docs/axKit/framework.md
+# FW-6.5): 250 letters come up as their first 200.
+keys escape
+expect state "visible":false
+launch start --search-key abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij
+expect focus "name":"Search programs","role":"Text","value":"abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij"
+
 # Check: The next showing has the field empty again
 keys escape
 expect state "visible":false

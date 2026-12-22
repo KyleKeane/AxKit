@@ -21,7 +21,7 @@ The caret never leaves the field: you can type more, Backspace, Delete, Left and
 
 Select a program's name in any program, an e-mail or a page, and press **Ctrl+Shift+Space**: axStart comes up with that text in its field, all of it selected, and the matches made from it at once. NVDA reads the field with its text, and after the pause axStart says the first match, or "No matching programs", as when you type (unless Say the first match while typing is off; F8 says it then). Enter starts the first match; typing replaces the text, since it is selected.
 
-- Only what is selected is taken, never the word at the caret, and only the first line of it that holds anything.
+- Only what is selected is taken, never the word at the caret, and only the first line of it that holds anything, up to 200 characters. A character you could neither see nor hear is written out in the field as its code, "‹U+200D›". axTask's Add a task takes your selection the same way.
 - axStart reads the selection the way a screen reader does: it presses no key in the program, selects nothing there and never touches your clipboard.
 - Nothing is taken from a console, from a password field, or from an axKit window that keeps its text private (axClip, axPass, axChatLocal). With nothing taken, or nothing selected, axStart comes up with the field empty, as always.
 - A program that does not answer holds axStart back for a second and a half at most; it then comes up with the field empty.

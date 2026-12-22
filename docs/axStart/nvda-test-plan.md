@@ -74,7 +74,7 @@ Say the first match while typing on, as at first. Have Notepad open with a line 
 1. In Notepad, select the word "calculator" (Ctrl+Shift+Right), Ctrl+Shift+Space: axStart comes up; NVDA says the window and "Search programs, edit" with "calculator" selected, and after the pause "Calculator, 1 of n", as for typed text; nothing else. Enter: Calculator starts.
 2. Again with "calculator" selected, Ctrl+Shift+Space, then type `note`: the selected word is replaced, "Notepad, 1 of n" after the pause. Escape: Notepad has the front again with its selection unchanged, and the clipboard holds what it held before.
 2a. Select "zzqqxx" in Notepad, Ctrl+Shift+Space: NVDA reads the field, then after the pause "No matching programs", without the text, as for typed text.
-3. Select the whole line and the empty line after it (Shift+Down twice), Ctrl+Shift+Space: the field holds the first line, selected.
+3. Select the whole line and the empty line after it (Shift+Down twice), Ctrl+Shift+Space: the field holds the first line, selected. A line of more than 200 characters selected: the field holds its first 200 (the launch sequence's longest, docs/axKit/framework.md FW-6.5).
 4. Nothing selected in Notepad, the caret in a word, Ctrl+Shift+Space: the field is empty, as always.
 5. With axStart shown and the focus in its field, Ctrl+Shift+Space hides it and takes nothing. Bring it up empty, then NVDA+N and Ctrl+Shift+Space: nothing of NVDA's menu is taken.
 6. In axPass, a row selected, and in a password field of a web page with its text selected: Ctrl+Shift+Space brings axStart up with the field empty. In a console (axTerminal or Windows Terminal) with text selected: empty too.

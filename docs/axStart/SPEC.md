@@ -240,6 +240,8 @@ taskbar. It works entirely offline (bundle G6).
   Add a task and axTemplate's search). The search field's key, pressed while axStart is hidden, first reads the text
   selected in the program in front, before axStart's window takes the front, and the window comes up with it in the
   field as the words searched, selected whole, so that the matches are made from it at once and typing replaces it.
+  - It is the bundle's launch sequence (docs/axKit/framework.md FW-6.5), the same as Add a task's: the window in front
+    noted and its selection read and made one line by `AxKit.Forms/LaunchSelection`, then the window's own showing.
   - The read is the bundle's one take of the selection (`AxKit.Forms/SelectionInFront`, security record SR-104), the
     same as Add a task's: UI Automation alone, no key sent, nothing in the program selected or changed, the clipboard
     never touched; nothing from a console, from a window of axKit's whose app is sensitive or cannot be told, from a
@@ -247,10 +249,16 @@ taskbar. It works entirely offline (bundle G6).
     caret. It runs off the window's thread and is given up after `SelectionInFront.ReadMs` (1.5 seconds), the time
     Add a task waits too: a program that does not answer holds the window no longer than that, and the window then
     comes up as without a selection. Any failure of the read is no selection.
-  - The field has one line, so, as Add a task makes its title, the words are the first line of the selection that
-    holds anything, each white space in it one space, the other control and format characters taken out, trimmed
-    (`ProgramMatch.SearchFrom`). The line is taken whole, however long: no length changes what is taken; a long one
-    simply matches nothing. With nothing selected, or nothing that may be taken, the field opens empty, as before.
+  - The field has one line, so, as Add a task makes its title, the words are the launch sequence's line
+    (`AxKit.Core/LaunchText`, through `ProgramMatch.SearchFrom`): the first line of the selection that holds anything,
+    each white space in it one space, the other control and format characters taken out, trimmed, a character still
+    unseen (a joiner that joins nothing, a character of private use) written as a list line writes it, "‹U+200D›",
+    and then at most `LaunchText.Longest` (200) characters, the codes counted, cut between two characters as seen and
+    never inside a code, the same for every app of the sequence (it was whole, however long, until the sequence was
+    shared on 2026-12-21: a page selected by mistake is not read out whole).
+    In the hidden window the field holds nothing: it is emptied as the window hides, but for a start's hide, which
+    keeps it for the showing again after a start that failed and empties it once the start went through.
+    With nothing selected, or nothing that may be taken, the field opens empty, as before.
   - The words put in are said as typed words are, by the same path and with no case of their own (the maintainer's
     decision of 2026-12-21: "both my typed searches and the inserted selection should both say no matching programs.
     since the text is selected on insertion it can just do whatever the screenreader does at that point"): NVDA reads
@@ -377,10 +385,12 @@ axStart before it changes anything, starts it hidden afterwards, and its removal
   axStart left hidden, and Options → Hotkeys holds them.
 - `tests/scripts/axStart/10-the-selection-searched.txt`: AS-4.5 through the scripts' door, a first start's and a
   second start's, the words in the field, selected whole, the first match or "No matching programs" said, typing
-  replacing them, and the next showing empty again.
-- `tests/AxStart.Tests/StartSelectionSourceTests`: the key takes through `SelectionInFront.Of` alone (in every source
-  of the window), never in a test run, while the window shows or from axStart's own process; a read that ends after
-  a showing or a close shows nothing; no match is the sentence alone; and no log call names the text.
+  replacing them, a long text cut at the sequence's 200 characters, and the next showing empty again.
+- `tests/AxStart.Tests/StartSelectionSourceTests`: the key takes through the launch sequence's
+  `LaunchSelection.TakeAsync` alone (in every source of the window), the window chosen by its `FrontToTakeFrom` with
+  the window's visibility; a read that ends after a showing or a close shows nothing; no match is the sentence alone;
+  and no log call names the text. The sequence's own refusals (a test run, a shown window, axStart's own process) and
+  its failures are `tests/AxKit.Tests/LaunchSequenceSourceTests`'.
 
 ## 9. Open questions
 

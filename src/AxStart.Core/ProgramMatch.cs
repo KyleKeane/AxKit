@@ -59,15 +59,11 @@ public static class ProgramMatch
 
     /// <summary>
     /// The words searched from the text selected in the program in front, as the search field's key brings the window up
-    /// with it (SPEC.md AS-4.5, the maintainer's decision of 2026-12-21): the field has one line, so, as axTask's Add a
-    /// task makes its title, the first line that holds anything, each white space in it one space, every other control
-    /// and format character taken out (the two joiners, U+200C and U+200D, stay), trimmed. Whole however long: no length
-    /// changes what is taken. Empty for no selection or one of blanks, and the field then opens empty, as without one.
+    /// with it (SPEC.md AS-4.5, the maintainer's decision of 2026-12-21): the line of the launch sequence that every app
+    /// starts with (<see cref="LaunchText.From"/>, as axTask's Add a task makes its title): the first line that holds
+    /// anything, each white space in it one space, every other control and format character taken out, trimmed, cut at
+    /// <see cref="LaunchText.Longest"/> characters, and a character still unseen written out. Empty for no selection or
+    /// one of blanks, and the field then opens empty, as without one.
     /// </summary>
-    public static string SearchFrom(string? selection) =>
-        (selection ?? string.Empty).ReplaceLineEndings("\n").Split('\n').Select(CleanLine).FirstOrDefault(line => line.Length > 0) ?? string.Empty;
-
-    /// <summary>One line of a selection as words to search: white space one space, the other control and format characters out, trimmed.</summary>
-    private static string CleanLine(string line) =>
-        new string([.. line.Select(c => char.IsWhiteSpace(c) ? ' ' : c).Where(c => !char.IsControl(c) && (c is '‌' or '‍' || char.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.Format))]).Trim();
+    public static string SearchFrom(string? selection) => LaunchText.From(selection);
 }

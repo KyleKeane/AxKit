@@ -894,12 +894,20 @@ now: "Build it now". Code: `src/AxTask/TaskForm.QuickAdd.cs`, the pure half `AxT
 - **TK-10.2 The first form.** In this order, Tab between them as in every item form (AF-14.1): Title, the text selected
   in the program the key was pressed in when there is one (the maintainer, 2026-12-21, in a question form: "Yes, the
   selection (Recommended)"), selected whole in the box so that typing replaces it and Enter adds it, else empty. Only
-  the selection: never the word at the caret, never the clipboard. It is taken as axTemplate's launcher takes its text
-  in hand (`AxKit.Forms/SelectionInFront` over `FocusedText.InHand`: UI Automation alone, no key sent, the clipboard
-  untouched), and nothing is taken from a password field, a console, a field that gives no text or a window of a
-  sensitive app of axKit's (SR-104). axTask reads it itself as its process starts, before its window is made, so no
-  text travels between processes. A title is one line: a selection of several lines gives its first line that holds
-  anything, trimmed, and one over `ItemFiles.MaxStem` (120) characters is cut there (`QuickTask.TitleFrom`; a tab becomes a space and every other control and format character, a bidirectional override among them, is taken out); the Title is selected whole when one was taken. The window judged is the one in front when axTask's process starts, some hundreds of milliseconds after the key, the same gap the launcher has; List, one answer among the lists of the top folder (not the
+  the selection: never the word at the caret, never the clipboard. It is the bundle's launch sequence
+  (docs/axKit/framework.md FW-6.5, `AxKit.Forms/LaunchSelection`), the same as axStart's search field's: taken as
+  axTemplate's launcher takes its text in hand (`AxKit.Forms/SelectionInFront` over `FocusedText.InHand`: UI
+  Automation alone, no key sent, the clipboard untouched), and nothing is taken from a password field, a console, a
+  field that gives no text or a window of a sensitive app of axKit's (SR-104). axTask reads it itself as its process
+  starts, before its window is made (`LaunchSelection.Take`), so no text travels between processes. A title is one
+  line, the sequence's (`AxKit.Core/LaunchText`, through `QuickTask.TitleFrom`): a selection of several lines gives its
+  first line that holds anything, trimmed, a tab becomes a space and every other control and format character, a
+  bidirectional override among them, is taken out, a character still unseen (a joiner that joins nothing, a
+  character of private use) is written as a list line writes it, "‹U+200D›", and the line, codes counted, is cut at
+  `ItemFiles.MaxStem` (120) characters (the Title's own length, under the sequence's 200), between two characters as
+  seen and never inside a code; the Title is selected whole when one was taken. In a test run alone, `--quick-add --selection <words>` (`AxTaskApp.SelectionRequest`) brings the form up
+  with the words as if the key had taken them, the window scripts' door
+  (`tests/scripts/axTask/36-add-a-task-with-the-selection.txt`); any other start refuses it. The window judged is the one in front when axTask's process starts, some hundreds of milliseconds after the key, the same gap the launcher has; List, one answer among the lists of the top folder (not the
   projects' nor the Archive), starting on the list the last task added by this key went to (kept by its folder's name
   in axTask's settings, `quickAddList`; a name that is no plain folder name is dropped as the file is read), and on the
   first list at the first use or when that list is gone; Start and Due, the two dates every task has

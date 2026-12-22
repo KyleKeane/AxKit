@@ -106,6 +106,9 @@ public sealed partial class TaskForm
             Button = "&Save and close",
             Also = ("Save and fill &details", (form, _) => SaveQuickTask(quick, form, details: true)),
             Refuse = form => QuickTaskRefused(quick, form),
+            // TK-10.2: a title taken from the selection is the task as it stands, and Enter at once adds it; an empty
+            // title is refused before (QuickTaskRefused).
+            SavesUnchanged = true,
             Text = $"Type the task's title, then Tab to its list and its dates. Enter or {BundleKeys.Text(BundleKeys.MainAction)} saves it in the list and goes back to where you were; Save and fill details, {BundleKeys.Text(details)}, saves it and opens its form with every field of its list. Escape goes back and adds nothing.",
         }, ItemDocument.TitleField, selectContents: quick.Title.Length > 0);
         Log.Info("Add a task: the form opened");

@@ -25,17 +25,27 @@ public static class AxTaskApp
           --help, --version this text, or the version
         """;
 
+    /// <summary>
+    /// The window scripts' door to Add a task started with a selection (SPEC.md TK-10.2): after
+    /// <see cref="Dispatch.TaskQuickAdd"/>, followed by words, the form comes up with them as the text selected in the
+    /// program in front. Nothing is read from any program: in a test run the start takes nothing, since UI Automation from
+    /// the hidden desktop would read the user's own window. Taken only in a test run
+    /// (<see cref="AutomationEnvironment.Requested"/>), as axStart's <c>--search-key</c>; any other start refuses it.
+    /// </summary>
+    public const string SelectionRequest = "--selection";
+
     public static void Run(string[] args) =>
         AppHost.Run(Name, "axTask", Usage, args, arguments =>
         {
-            if (arguments is [Dispatch.TaskQuickAdd])
+            if (arguments is [Dispatch.TaskQuickAdd] || (AutomationEnvironment.Requested && arguments is [Dispatch.TaskQuickAdd, SelectionRequest, _]))
             {
                 // TK-10.1: the program in front as the key was pressed, which gets the front back as the form ends; none
                 // in a test run, whose hidden desktop has nothing of the user's to give it to.
-                var back = AutomationEnvironment.Requested ? 0 : User32.GetForegroundWindow();
+                var back = LaunchSelection.FrontToTakeFrom(shown: false);
                 var quickSettings = TaskSettings.Load(TaskSettings.DefaultPath, out var quickError);
-                // TK-10.1: the selection of that program, taken before this window is made, by the one take of axTemplate's launcher.
-                var selection = back == 0 ? null : SelectionInFront.Of(back);
+                // TK-10.2: the selection of that program, taken before this window is made, by the launch sequence's
+                // take; in a test run the door's words in its place.
+                var selection = arguments is [_, _, var words] ? words : LaunchSelection.Take(back);
                 return new TaskForm(null, quickSettings, quickError, TaskForm.ReadForQuickAdd(quickSettings.TopFolder, back, selection));
             }
 

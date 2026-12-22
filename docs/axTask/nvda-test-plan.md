@@ -419,8 +419,9 @@ The runner's script is `tests/scripts/axTask/32-kinds-of-list.txt`.
 
 ## 16. Add a task from anywhere (TK-10)
 
-The runner's script is `tests/scripts/axTask/33-add-a-task-from-anywhere.txt`; the NVDA pass's is
-`tests/nvda-scripts/axTask-add-a-task-from-anywhere.txt`. axStart runs; an axTask window may be open on Home, behind.
+The runner's scripts are `tests/scripts/axTask/33-add-a-task-from-anywhere.txt` and, started with a selection,
+`36-add-a-task-with-the-selection.txt`; the NVDA pass's are `tests/nvda-scripts/axTask-add-a-task-from-anywhere.txt`
+and `axTask-add-a-task-with-the-selection.txt`. axStart runs; an axTask window may be open on Home, behind.
 
 1. In Notepad, type a few words. Ctrl+Shift+Period: at once the sound of a window opening, axTask's, then the form's sound, "Quick add", "Type the title, edit", then "Add a
    task, form". Nothing of a list is read. The time from the key to the first word: note it.
@@ -438,7 +439,7 @@ The runner's script is `tests/scripts/axTask/33-add-a-task-from-anywhere.txt`; t
 8. Tab in the first form to Due: "Type Due: a date such as ..."; type `friday`, Enter: the task's Due is
    that Friday. With a list that has no Due, the refusal "... has no Due field: empty Due, or choose another list",
    the focus in the Due box.
-9. The selection (TK-10.1), heard by the maintainer's own hand only: no script can take a selection, since a test run takes none from a program (the hidden desktop would read the user's own window) and the rule is not weakened for scripts. In
+9. The selection (TK-10.2, the launch sequence), the taking heard by the maintainer's own hand only: no script can take a selection, since a test run takes none from a program (the hidden desktop would read the user's own window) and the rule is not weakened for scripts; what is heard once the words are in the Title is `tests/nvda-scripts/axTask-add-a-task-with-the-selection.txt`, through the test run's door `--selection`. In
    Notepad select the words `Buy stamps today`, Ctrl+Shift+Period: the form opens and NVDA reads the Title with those
    words in it; type `Pay rent` (it replaces them), Enter: "Added to ..." and the task is `Pay rent`. Again with the words
    selected, Enter at once adds `Buy stamps today`. Select two lines: the Title is the first line. With nothing selected

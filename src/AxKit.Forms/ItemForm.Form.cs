@@ -37,6 +37,14 @@ public sealed record ItemFormSource(string Name, ItemDocument Document, Action<I
 
     /// <summary>The form's explanation in place of "The fields of ... saves them all as one step", for a form that makes something rather than changing it (axTask's New list from a template); the line about a box of several lines and the <see cref="Note"/> still follow it.</summary>
     public string? Text { get; init; }
+
+    /// <summary>
+    /// Whether the form saves its document when nothing in it was changed: a form that makes a new item with its fields
+    /// started filled (axTask's Add a task with the title taken from the selection, docs/axTask/SPEC.md TK-10.2), where
+    /// Enter at once adds it as it stands; false, the default, for a form over an item there is, where nothing changed
+    /// saves nothing and says so.
+    /// </summary>
+    public bool SavesUnchanged { get; init; }
 }
 
 /// <summary>
@@ -187,7 +195,7 @@ public abstract partial class ItemForm
         ShowForm(source.Title ?? "Fields of " + source.Name, text, form, source.Button, () => SaveItemForm(source, Typed().Changed), Refused, byUser: true, also: also);
     }
 
-    /// <summary>The form saved: nothing when nothing changed, said; otherwise the app's save with the words of what changed.</summary>
+    /// <summary>The form saved: nothing when nothing changed, said, unless the form saves its document as it stands (<see cref="ItemFormSource.SavesUnchanged"/>); otherwise the app's save with the words of what changed.</summary>
     private void SaveItemForm(ItemFormSource source, ItemDocument? changed)
     {
         if (changed is null)
@@ -196,7 +204,7 @@ public abstract partial class ItemForm
         }
 
         var said = ItemFormRules.Said(source.Document, changed);
-        if (ReferenceEquals(changed, source.Document))
+        if (ReferenceEquals(changed, source.Document) && !source.SavesUnchanged)
         {
             Announce(said, true);
             return;

@@ -6,10 +6,11 @@ namespace AxStart.Tests;
 /// <summary>
 /// The search field's key with the selection of the program in front (docs/axStart/SPEC.md AS-4.5; security record
 /// SR-104), read from the window's sources, since no test can press a system-wide key: the selection is taken through the
-/// one take, <c>SelectionInFront.Of</c>, and no other way anywhere in axStart's window (no key sent, no clipboard, no
-/// second reader); never in a test run, never while the window shows, never from a window of axStart's own process; a
-/// press while the read runs is passed over; a read that ends after the window was shown, closed or ended shows nothing;
-/// nothing matching says the sentence alone; and no log call names the text taken.
+/// launch sequence's take, <c>LaunchSelection.TakeAsync</c> over <c>SelectionInFront.Of</c>, and no other way anywhere in
+/// axStart's window (no key sent, no clipboard, no second reader); the window it is taken from is the sequence's
+/// (<c>LaunchSelection.FrontToTakeFrom</c>, whose refusals, a test run, a shown window and axStart's own process, are
+/// <c>LaunchSequenceSourceTests</c>'); a press while the read runs is passed over; a read that ends after the window was
+/// shown, closed or ended shows nothing; nothing matching says the sentence alone; and no log call names the text taken.
 /// </summary>
 [Trait("Holds", "user-privacy")]
 public sealed class StartSelectionSourceTests
@@ -48,13 +49,11 @@ public sealed class StartSelectionSourceTests
             }
         }
 
-        Assert.Equal(1, sources.Sum(source => Regex.Matches(source.Text, @"SelectionInFront\.Of\(").Count));
+        // The read is the launch sequence's alone (its failure is no selection there, LaunchSequenceSourceTests).
+        Assert.Equal(0, sources.Sum(source => Regex.Matches(source.Text, @"SelectionInFront\.Of\(").Count));
+        Assert.Equal(1, sources.Sum(source => Regex.Matches(source.Text, @"LaunchSelection\.TakeAsync\(").Count));
         var take = Member(Source(), "private async Task ShowWithSelectionAsync(nint front)");
-        Assert.Contains("SelectionInFront.Of(front)", take, StringComparison.Ordinal);
-
-        // Any failure of the read is no selection, and the window still comes up.
-        Assert.Contains("catch (Exception ex)", take, StringComparison.Ordinal);
-        Assert.True(take.IndexOf("SelectionInFront.Of(front)", StringComparison.Ordinal) < take.IndexOf("catch (Exception ex)", StringComparison.Ordinal));
+        Assert.Contains("selection = await LaunchSelection.TakeAsync(front);", take, StringComparison.Ordinal);
     }
 
     /// <summary>A read that ends after the window was shown meanwhile, or closed by Quit or an update, shows nothing and leaves the field as the user left it.</summary>
@@ -75,13 +74,33 @@ public sealed class StartSelectionSourceTests
         var source = Source();
         var key = Member(source, "protected override bool OnHotkey()");
         var passed = key.IndexOf("if (_taking)", StringComparison.Ordinal);
-        var chosen = key.IndexOf("WindowToTakeFrom()", StringComparison.Ordinal);
+        // The window's own visibility handed to the sequence's choice of the window, which refuses a shown window.
+        var chosen = key.IndexOf("LaunchSelection.FrontToTakeFrom(Visible)", StringComparison.Ordinal);
         var read = key.IndexOf("Do(() => ShowWithSelectionAsync(front));", StringComparison.Ordinal);
         Assert.True(passed >= 0 && chosen > passed && read > chosen);
+        Assert.DoesNotContain("GetForegroundWindow", source, StringComparison.Ordinal);
+    }
 
-        var window = Member(source, "private nint WindowToTakeFrom()");
-        Assert.Contains("if (Visible || AutomationEnvironment.Requested)", window, StringComparison.Ordinal);
-        Assert.Contains("owner == (uint)Environment.ProcessId ? 0 : front", window, StringComparison.Ordinal);
+    /// <summary>
+    /// AS-4.5: a selection taken is not kept in the hidden window: every hide empties the field, but a start's, which
+    /// keeps it for the showing again after a start that failed and empties it once the start went through.
+    /// </summary>
+    [Fact]
+    public void The_field_is_emptied_as_the_window_hides()
+    {
+        var source = Source();
+        var hidden = Member(source, "protected override void OnVisibleChanged(EventArgs e)");
+        var check = hidden.IndexOf("if (!Visible && !_keepTextHidden && !IsDisposed && !Disposing)", StringComparison.Ordinal);
+        Assert.True(check > 0 && hidden.IndexOf("SearchField.Clear();", check, StringComparison.Ordinal) > check);
+
+        var start = Member(source, "private void StartSelected(bool administrator)");
+        var kept = start.IndexOf("_keepTextHidden = true;", StringComparison.Ordinal);
+        var hide = start.IndexOf("HideWindow(giveBack: false);", StringComparison.Ordinal);
+        var ended = start.IndexOf("_keepTextHidden = false;", StringComparison.Ordinal);
+        var failed = start.IndexOf("ShowWindowInFront(keepText: true);", StringComparison.Ordinal);
+        var cleared = start.IndexOf("SearchField.Clear();", StringComparison.Ordinal);
+        Assert.True(kept > 0 && hide > kept && ended > hide && failed > ended && cleared > failed);
+        Assert.Single(Regex.Matches(source, @"_keepTextHidden = true;"));
     }
 
     /// <summary>AS-3.2, AS-4.5 (the maintainer's decision of 2026-12-21): the list's line of no match is the constant alone, never made from the field's text.</summary>

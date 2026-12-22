@@ -259,6 +259,29 @@ which app is on which type, and each component, is the data of `docs/axKit/compo
   that program's one adapter (rule 12, `events.md`).
 - FW-6.4 A difference between two apps of one type is one of those, or it is removed. A difference kept is
   written in the app's specification with its reason.
+- FW-6.5 **The launch sequence** (the maintainer's words of 2026-12-21: "launch app by name grab selection if it
+  exists, when app is launched put content in field and select it, then play noise for app and event"; the list of
+  apps and the limits were left to the assistant's best guess the same day). An app started by a key of the bundle
+  over another program, whose first field is for typing and where a text put there does nothing by itself, starts
+  with the text selected in that program, in these steps, the same for each: the window in front noted before
+  anything of axKit takes it; its selection read off the window's thread through the one take (`SelectionInFront`,
+  security record SR-104: UI Automation alone, no key sent, the clipboard untouched, nothing from a console, a
+  password field or a sensitive window of axKit's), any failure no selection; one line made of it
+  (`AxKit.Core/LaunchText`: the first line that holds anything, white space one space, the other control and format
+  characters taken out, a character still unseen written as list lines write it, then cut at a text element's
+  boundary and never inside a written code, so that the line, codes counted, is at most 200 characters, and a second
+  pass over it changes nothing); the
+  window shown, the line put in the app's first field by the app's one function and selected whole, so that typing
+  replaces it; then the app's opening and words exactly as when started with nothing. With nothing selected, or a
+  line that comes out empty, the start is the start with nothing. The text is never in a log, a window title or a
+  notification. The first three steps are `AxKit.Forms/LaunchSelection` (`FrontToTakeFrom`, `TakeAsync` for a
+  window that is made already, `Take` for a start before its window); the rest is the app's. The apps: axStart's
+  search field (docs/axStart/SPEC.md AS-4.5) and axTask's Add a task (docs/axTask/SPEC.md TK-10.2). Not on it, each
+  for its reason: axTemplate's launcher keeps its own take, since its search keeps the text's place for Put in to
+  replace it there (docs/axTemplate/SPEC.md TP-4.9); axClip is sensitive and takes nothing; axHelp's first field is
+  axChatCloud's message, in another process, and a text put there goes to Anthropic at one key, a cost of privacy
+  that waits for the maintainer's word; the other apps have no key of the bundle that starts them over another
+  program.
 
 ## 7. Held by tests
 
@@ -272,6 +295,11 @@ which app is on which type, and each component, is the data of `docs/axKit/compo
   (`tools/components.ps1`); a test holds the sources to it. The same script says which apps replace each member of a
   type (`-Overrides`) and measures the code's shape (`-Shape`), both read from the sources.
 - FW-7.4 `EventDoorTests`: no window raises an entry event; a component does.
+- FW-7.5 `LaunchSequenceSourceTests`: every app of the launch sequence (FW-6.5, its one list in the test) takes
+  through `LaunchSelection` and makes its line by `LaunchText`; no other file reads the selection or the text in
+  hand another way (axTemplate's launcher named with its reason); the sequence refuses a shown window, a test run and
+  a window of its own process, takes every failure for no selection and logs no text. `LaunchTextTests` holds the
+  line's limits.
 
 ## 9. Decisions
 

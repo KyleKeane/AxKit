@@ -1,0 +1,32 @@
+# Workflow: Add a task with the text selected in another program
+# axTask's Add a task from anywhere started with a selection (SPEC TK-10.2; the launch sequence, docs/axKit/framework.md
+# FW-6.5): the key, pressed in another program, reads the text selected there, and the form comes up with it as the
+# Title, selected whole, so that Enter adds it and typing replaces it. In a test run the start takes nothing from a
+# program, since UI Automation from the hidden desktop would read the user's own window: --quick-add --selection, a
+# test run's door alone, brings the form up with its words as if the key had taken them. The start with nothing selected
+# is 33-add-a-task-from-anywhere.txt; the taking itself is the NVDA plan's.
+file home\Documents\axKit\Tasks\Home\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false},{"title":"Due","type":"date","value":""}],"actions":[]}
+
+# Goal: Add the selected text as a task
+start task --quick-add --selection "Buy stamps"
+expect state "title":"Quick add
+expect said Add a task, form
+expect focus "name":"Type the title","role":"Text","value":"Buy stamps"
+wait 1100
+# Enter at once adds the title taken as it stands: the item form saves nothing unchanged, and this form says it does.
+keys enter
+expect said Added to Home
+expect closed
+run findstr /l /c:"Buy stamps" "home\Documents\axKit\Tasks\Home\Buy stamps.json"
+
+# Check: Typing replaces the text taken
+# The Title is selected whole, so the first letter typed replaces it.
+start task --quick-add --selection "Old words"
+expect focus "name":"Type the title","role":"Text","value":"Old words"
+type Call Ann
+expect focus "name":"Type the title","role":"Text","value":"Call Ann"
+wait 1100
+keys enter
+expect closed
+run findstr /l /c:"Call Ann" "home\Documents\axKit\Tasks\Home\Call Ann.json"
+run if exist "home\Documents\axKit\Tasks\Home\Old words.json" (exit 1) else (exit 0)
