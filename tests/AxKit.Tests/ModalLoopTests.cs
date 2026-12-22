@@ -11,6 +11,7 @@ namespace AxKit.Tests;
 /// through the base's <c>InModalLoop</c>, which this file reads the sources for.
 /// </summary>
 [Trait("Holds", "answers")]
+[Collection(nameof(ForegroundTaken))]
 public sealed class ModalLoopTests
 {
     /// <summary>The key of the moment is set for its handling, restored after it, and cleared by a loop inside it for the rest of the handling.</summary>

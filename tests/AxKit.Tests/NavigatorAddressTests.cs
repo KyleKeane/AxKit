@@ -12,6 +12,7 @@ namespace AxKit.Tests;
 /// field, the first in the order of Tab, and NVDA heard the field first); and the address field's keys stand over the
 /// list (<see cref="KeyHint"/>) while the field has the focus and the app gives lines, and never take the focus.
 /// </summary>
+[Collection(nameof(ForegroundTaken))]
 public sealed class NavigatorAddressTests
 {
     /// <summary>The probe's place, the field's text while nothing was typed.</summary>

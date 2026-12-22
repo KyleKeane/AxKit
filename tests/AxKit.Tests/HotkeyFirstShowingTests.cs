@@ -16,6 +16,7 @@ namespace AxKit.Tests;
 /// window on top as it makes the handle, which activated the hidden window, and a window that is active already gets
 /// no activation as it shows. The test runs on the tests' own desktop (test.ps1), so no window of it reaches the user's.
 /// </summary>
+[Collection(nameof(ForegroundTaken))]
 public sealed class HotkeyFirstShowingTests
 {
     private const int WM_HOTKEY = 0x0312;
