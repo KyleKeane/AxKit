@@ -1,0 +1,74 @@
+# Workflow: Turn a Store app's startup entry off and on again
+# axProcess: the startup tasks of Store apps in the Startup view (docs/axProcess/nvda-test-plan.md section 4, steps 11
+# to 14; SPEC PR-5.9). SAFETY: nothing here reads or changes what starts with Windows on this computer (PR-5.8). In a
+# test run the Store apps' tasks are read from the run's stand-in key, HKEY_CURRENT_USER\Software\AxKit\Runs\<the run's
+# mark>\Startup\User, below which lie the same key paths as Windows' own: the tasks under ...\AppModel\SystemAppData
+# and the record of the packages under ...\AppModel\Repository\Packages. stand-in-store.ps1, written here, seeds two
+# packages there (one task on, named by the manifest written beside it; one turned on by a policy, named by its
+# package's own name), looks at each task's State, and deletes the run's key at the end; it finds the key from the
+# run's folder as AppPaths.MarkOf does and touches nothing outside it. Two more keys with a State are seeded and are
+# no rows: one its package's manifest does not declare, and one of a package with no record (no Schemas, no manifest).
+file stand-in-store.ps1 param([string]$runHome, [string]$mode)\n$bytes = [Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($runHome.ToUpperInvariant()))\n$mark = -join ($bytes[0..5] | ForEach-Object { $_.ToString('X2') })\n$root = 'HKCU:\Software\AxKit\Runs\' + $mark\n$model = $root + '\Startup\User\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel'\n$tasks = $model + '\SystemAppData'\nfunction State($key) { $v = (Get-ItemProperty -Path ($tasks + '\' + $key) -ErrorAction SilentlyContinue).State; if ($null -eq $v) { -1 } else { [int]$v } }\nfunction Task($key, [int]$state) { New-Item -Path ($tasks + '\' + $key) -Force | Out-Null; New-ItemProperty -Path ($tasks + '\' + $key) -Name State -Value $state -PropertyType DWord -Force | Out-Null }\nfunction Package($family, $full, $folder, $name) { New-Item -Path ($tasks + '\' + $family + '\Schemas') -Force | Out-Null; Set-ItemProperty -Path ($tasks + '\' + $family + '\Schemas') -Name PackageFullName -Value $full; $record = $model + '\Repository\Packages\' + $full; New-Item -Path $record -Force | Out-Null; Set-ItemProperty -Path $record -Name PackageRootFolder -Value ($runHome + '\' + $folder); if ($name) { Set-ItemProperty -Path $record -Name DisplayName -Value $name } }\n$ok = $true\nif ($mode -eq 'seed') { Task 'Check.Store_abc123\CheckTask' 2; Task 'Check.Store_abc123\Undeclared' 2; Task 'Check.Policy_def456\PolicyTask' 4; Task 'Check.Bare_ghi789\BareTask' 2; Package 'Check.Store_abc123' 'Check.Store_1.0.0.0_x64__abc123' 'pkg' 'Check Store App'; Package 'Check.Policy_def456' 'Check.Policy_1.0.0.0_x64__def456' 'pkg2' '' }\nif ($mode -eq 'off') { $ok = (State 'Check.Store_abc123\CheckTask') -eq 1 }\nif ($mode -eq 'on') { $ok = (State 'Check.Store_abc123\CheckTask') -eq 2 }\nif ($mode -eq 'policy') { $ok = (State 'Check.Policy_def456\PolicyTask') -eq 4 }\nif ($mode -eq 'clean') { Remove-Item -Path $root -Recurse -Force -ErrorAction SilentlyContinue; $runs = 'HKCU:\Software\AxKit\Runs'; foreach ($up in @($runs, (Split-Path $runs))) { $key = Get-Item $up -ErrorAction SilentlyContinue; if ($key -and $key.SubKeyCount -eq 0 -and $key.ValueCount -eq 0) { Remove-Item $up -ErrorAction SilentlyContinue } }; $ok = -not (Test-Path $root) }\nif (-not $ok) { exit 1 }
+# The package's manifest, read as text: its task's display name is the row's name.
+file home\pkg\AppxManifest.xml <Package xmlns='http://schemas.microsoft.com/appx/manifest/foundation/windows10'><StartupTask TaskId='CheckTask' Enabled='true' DisplayName='Check Store Task' /></Package>
+# The policy's package declares its task without a name: the row takes the package's own name.
+file home\pkg2\AppxManifest.xml <Package xmlns='http://schemas.microsoft.com/appx/manifest/foundation/windows10'><StartupTask TaskId='PolicyTask' Enabled='true' /></Package>
+run powershell -NoProfile -ExecutionPolicy Bypass -File stand-in-store.ps1 "{temp}\home" seed
+
+start process
+expect state "status":["Processes,
+
+# Goal: Show the startup entries of Store apps
+# 4.11 Alt+3: the stand-in's two tasks and no other, each by its name, its state and "Store app".
+keys alt+3
+expect said ! Startup, 2. Check Store Task, enabled, Store app
+expect list Check.Policy, enabled by a policy, Store app
+
+# Goal: Turn a Store app's startup entry off
+# 4.12 Turn off: one sentence, the line reads disabled, the task's State is 1, as Task Manager writes it.
+menu Turn off
+expect said ! Check Store Task turned off: it no longer starts with Windows
+expect focus Check Store Task, disabled, Store app
+run powershell -NoProfile -ExecutionPolicy Bypass -File stand-in-store.ps1 "{temp}\home" off
+# Check: Turning off a Store app's entry already off is said and changes nothing
+menu Turn off
+expect said ! Check Store Task is already turned off
+
+# Goal: Turn a Store app's startup entry on again
+# 4.12 Turn on: the State is 2 again.
+menu Turn on
+expect said ! Check Store Task turned on: it starts with Windows again
+expect focus Check Store Task, enabled, Store app
+run powershell -NoProfile -ExecutionPolicy Bypass -File stand-in-store.ps1 "{temp}\home" on
+
+# Check: A Store app's startup entry is not removed
+# 4.13 Delete: no question, the refused sound and one sentence; the task stays on.
+keys delete
+expect said ♪ Edge
+expect said ! Check Store Task is its Store app's own entry, which goes when the app is uninstalled: Turn off keeps it from starting with Windows
+expect state "notice":null
+expect focus Check Store Task, enabled, Store app
+run powershell -NoProfile -ExecutionPolicy Bypass -File stand-in-store.ps1 "{temp}\home" on
+
+# Check: The details of a Store app's startup entry name its package and its task
+keys enter
+expect state "notice":"Check Store Task"
+expect state Package Check.Store_abc123
+expect state Task CheckTask
+expect state Set by its Store app
+wait 1200
+keys escape
+expect state "notice":null
+
+# Check: A Store app's startup entry set by a policy is left as it is
+# 4.14 Turn off on a task a policy turned on: the refused sound and one sentence; its State is still 4.
+keys down
+expect focus Check.Policy, enabled by a policy, Store app
+menu Turn off
+expect said ♪ Edge
+expect said ! Check.Policy is set by a policy of this computer, which axProcess does not change. Nothing changed
+expect focus Check.Policy, enabled by a policy, Store app
+run powershell -NoProfile -ExecutionPolicy Bypass -File stand-in-store.ps1 "{temp}\home" policy
+
+# Check: The stand-in's registry key is deleted at the end
+run powershell -NoProfile -ExecutionPolicy Bypass -File stand-in-store.ps1 "{temp}\home" clean

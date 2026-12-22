@@ -178,3 +178,22 @@ Starts with: Open axProcess.
     You hear: Selected.
 3. Press Shift+Down.
 4. Press Delete.
+
+## Turn a Store app's startup entry off and on again
+
+Starts with: Open axProcess.
+
+### Show the startup entries of Store apps
+
+1. Press Alt+3 (Startup; Navigation menu).
+    You hear: Startup, 2. Check Store Task, enabled, Store app.
+
+### Turn a Store app's startup entry off
+
+1. Choose the menu item Turn off.
+    You hear: Check Store Task turned off: it no longer starts with Windows.
+
+### Turn a Store app's startup entry on again
+
+1. Choose the menu item Turn on.
+    You hear: Check Store Task turned on: it starts with Windows again.

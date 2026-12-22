@@ -145,7 +145,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxProcess` (the window), `src/AxProcess.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxProcess.Tests`.
 - Documents: `docs/axProcess/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axProcess/`, 6 scripts (their workflows are in `docs/axKit/workflows/axProcess.md`).
+- Automated checks: `tests/scripts/axProcess/`, 7 scripts (their workflows are in `docs/axKit/workflows/axProcess.md`).
 - Run from the sources: `run.ps1 -App process`.
 
 ### axAutomate

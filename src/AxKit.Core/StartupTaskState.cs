@@ -17,9 +17,15 @@ public static class StartupTaskState
     /// <summary>The value of <c>State</c> that says on.</summary>
     public const int On = 2;
 
+    /// <summary>
+    /// The key under the user's registry (HKEY_CURRENT_USER) that holds every package's startup tasks, a key per package
+    /// family and below it a key per task; axProcess's Startup list reads the same key (docs/axProcess/SPEC.md PR-5.9).
+    /// </summary>
+    public const string SystemAppData = @"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData";
+
     /// <summary>The key of a task's state under the user's registry (HKEY_CURRENT_USER).</summary>
     public static string KeyOf(string familyName, string taskId) =>
-        $@"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData\{familyName}\{taskId}";
+        $@"{SystemAppData}\{familyName}\{taskId}";
 
     /// <summary>Whether a value read from <c>State</c> says on: a DWORD (an <see cref="int"/> as .NET reads it) of 2, and nothing else.</summary>
     public static bool IsOn(object? state) => state is int value && value == On;

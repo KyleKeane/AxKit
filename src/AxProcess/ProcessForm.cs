@@ -504,16 +504,22 @@ public sealed class ProcessForm : ItemForm
     /// the list as it was read, so shown at once, as the first result of the user's Enter. A process's details are
     /// read from the system first, and hold their keys for a moment as everything does that comes after an await.
     /// </summary>
-    private void ShowStartupDetails(StartupEntry entry) =>
-        ShowNotice(new Notice(entry.Name, string.Join("\n", entry.Details),
-        [
-            entry.Enabled
-                ? new OverlayChoice("Turn &off", () => ChangeStartup(entry, StartupAction.TurnOff))
-                : new OverlayChoice("Turn o&n", () => ChangeStartup(entry, StartupAction.TurnOn)),
-            new OverlayChoice("&Remove...", () => ChangeStartup(entry, StartupAction.Remove)),
-            new OverlayChoice("Show program in ax&File", () => ShowProgramOf(entry)),
-            new OverlayChoice("&Close", IsDefault: true, IsCancel: true),
-        ]).ByUser());
+    private void ShowStartupDetails(StartupEntry entry)
+    {
+        var turn = entry.Enabled
+            ? new OverlayChoice("Turn &off", () => ChangeStartup(entry, StartupAction.TurnOff))
+            : new OverlayChoice("Turn o&n", () => ChangeStartup(entry, StartupAction.TurnOn));
+        var close = new OverlayChoice("&Close", IsDefault: true, IsCancel: true);
+        // A Store app's task (PR-5.9) is not removed and names no program: its details offer the switch alone.
+        ShowNotice(new Notice(entry.Name, string.Join("\n", entry.Details), entry.Task is not null
+            ? [turn, close]
+            : [
+                turn,
+                new OverlayChoice("&Remove...", () => ChangeStartup(entry, StartupAction.Remove)),
+                new OverlayChoice("Show program in ax&File", () => ShowProgramOf(entry)),
+                close,
+            ]).ByUser());
+    }
 
     /// <summary>Delete on a process, Context → End process tree (PR-3.3): the process you are on.</summary>
     private void EndProcess(bool tree)
@@ -767,13 +773,14 @@ public sealed class ProcessForm : ItemForm
 
     /// <summary>
     /// Turn off, Turn on, Remove: what is refused is said before anything else (an entry of the whole computer, one
-    /// already off or on); a removal asks first, Cancel the default (PR-5.6); the others act at once.
+    /// already off or on, a Store app's task removed or held by a policy); a removal asks first, Cancel the default
+    /// (PR-5.6); the others act at once.
     /// </summary>
     private void ChangeStartup(StartupEntry entry, StartupAction action)
     {
         if (StartupChange.Refusal(action, entry, StartupPlaces.Current.Administrator) is { } refused)
         {
-            Announce(StartupChange.Said(action, entry, new StartupResult(refused)), true);
+            SayRefusal(action, entry, refused);
             return;
         }
 
@@ -784,6 +791,23 @@ public sealed class ProcessForm : ItemForm
         }
 
         ShowNotice(Notice.Ask(StartupChange.RemoveQuestion(entry), StartupChange.RemoveText(entry), "&Remove", () => ApplyStartup(entry, action), cancelIsDefault: true).ByUser());
+    }
+
+    /// <summary>
+    /// A change refused before anything is tried, in its one sentence (PR-5.7): a Store app's task's refusals
+    /// (PR-5.9) are the item window's, the refused sound through the door first (bundle AX-7.3c); the others are said
+    /// as they always were.
+    /// </summary>
+    private void SayRefusal(StartupAction action, StartupEntry entry, StartupOutcome refused)
+    {
+        var said = StartupChange.Said(action, entry, new StartupResult(refused));
+        if (StartupChange.IsRefusedKind(refused))
+        {
+            Refuse(said);
+            return;
+        }
+
+        Announce(said, true);
     }
 
     /// <summary>
@@ -803,8 +827,19 @@ public sealed class ProcessForm : ItemForm
         }
 
         Log.Info($"Startup entry {entry.Name} ({StartupEntry.PlaceText(entry.Place)}) {action}: {result.Outcome}{(result.Error is { } error ? ", " + error : string.Empty)}");
-        Announce(StartupChange.Said(action, entry, result), true);
-        if (result.Outcome is not (StartupOutcome.Done or StartupOutcome.Gone))
+        // A Store app's task found held by a policy, or in a state not known, at the write itself (PR-5.9): refused,
+        // and the list read again, since its state is no longer the one the row says.
+        var refusedAtWrite = StartupChange.IsRefusedKind(result.Outcome);
+        if (refusedAtWrite)
+        {
+            SayRefusal(action, entry, result.Outcome);
+        }
+        else
+        {
+            Announce(StartupChange.Said(action, entry, result), true);
+        }
+
+        if (!refusedAtWrite && result.Outcome is not (StartupOutcome.Done or StartupOutcome.Gone))
         {
             return;
         }
@@ -820,7 +855,7 @@ public sealed class ProcessForm : ItemForm
 
     /// <summary>
     /// Delete with several startup programs selected (PR-5.6a, AX-8.16): what cannot be removed here (an entry of
-    /// the whole computer without administrator rights) is said and stays; one question names the others, Cancel
+    /// the whole computer without administrator rights, a Store app's task) is said and stays; one question names the others, Cancel
     /// the default; each is removed on a background task; one sentence for all, "Removed 3 startup programs", with
     /// what could not be removed after it; the selection given up and the list read again.
     /// </summary>
@@ -829,18 +864,28 @@ public sealed class ProcessForm : ItemForm
         var administrator = StartupPlaces.Current.Administrator;
         var allowed = entries.Where(entry => StartupChange.Refusal(StartupAction.Remove, entry, administrator) is null).ToList();
         var refused = entries.Except(allowed).ToList();
+        // What cannot be removed here, each kind in a line of its own: the whole computer's (PR-5.5), a Store app's
+        // task, which is the app's own (PR-5.9).
+        var notRemoved = StartupChange.NotRemovedLines(refused);
         if (allowed.Count == 0)
         {
             var first = refused[0];
-            Announce(StartupChange.Said(StartupAction.Remove, first, new StartupResult(StartupChange.Refusal(StartupAction.Remove, first, administrator)!.Value)), true);
+            if (notRemoved.Count > 1)
+            {
+                // Both kinds and nothing to remove: both named, as the question would name them, the refused sound first.
+                Refuse(string.Join(". ", notRemoved));
+                return;
+            }
+
+            SayRefusal(StartupAction.Remove, first, StartupChange.Refusal(StartupAction.Remove, first, administrator)!.Value);
             return;
         }
 
         var text = "Each entry is deleted for good from its Run key or its Startup folder, not sent to the Recycle Bin. The programs themselves stay on the computer.\n"
             + string.Join(", ", allowed.Select(entry => entry.Name));
-        if (refused.Count > 0)
+        foreach (var line in notRemoved)
         {
-            text += $"\nNot removed, since they are the whole computer's and need administrator rights: {string.Join(", ", refused.Select(entry => entry.Name))}";
+            text += "\n" + line;
         }
 
         ShowNotice(Notice.Ask($"Remove {Count(allowed.Count, "startup program")} from the programs that start with Windows?", text, "&Remove", () => Do(async () =>

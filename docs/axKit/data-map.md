@@ -125,7 +125,7 @@ Every place axKit writes on the computer (docs/axKit/road-to-6.1.md stage 2 poin
 | Place | What | Where | Apps | Personal | Protection | Kept |
 | --- | --- | --- | --- | --- | --- | --- |
 | sign-in-start | The Run value that starts a background app at sign-in, written and removed by its Start with Windows. | HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run, one value per app (SignInStart.Apply) | axStart, axClip, axHelp, axTemplate | no: the program file's path | the settings door (ToolDoor.SettingsCheck) before the key is opened; the Store's copy uses its startup task instead | until the user turns Start with Windows off |
-| startup-entries | A startup program turned on or off (its StartupApproved value), or removed (its Run value or its file in a Startup folder), at the user's command in axProcess. | the Run keys and StartupApproved keys under HKEY_CURRENT_USER and HKEY_LOCAL_MACHINE, and the user's and everyone's Startup folders (StartupList.Apply, StartupPlaces) | axProcess | no | the file door (ToolDoor.WriteFile) with the entry's file or key; the computer's entries refused without administrator rights (StartupChange.Refusal) | the user's choice |
+| startup-entries | A startup program turned on or off (its StartupApproved value, or a Store app's task's State), or removed (its Run value or its file in a Startup folder), at the user's command in axProcess. | the Run keys and StartupApproved keys under HKEY_CURRENT_USER and HKEY_LOCAL_MACHINE, the user's and everyone's Startup folders, and the value State of a Store app's startup task's existing key under HKEY_CURRENT_USER\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData (StartupList.Apply, StartupPlaces) | axProcess | no | the file door (ToolDoor.WriteFile) with the entry's file or key; the computer's entries refused without administrator rights (StartupChange.Refusal); a Store app's task only switched, 1 or 2, in its own key that already holds a known State, never a key made, never removed, and a policy's state left (StoreTasks.Decide) | the user's choice |
 
 ## App: every app
 
@@ -243,7 +243,7 @@ Every place axKit writes on the computer (docs/axKit/road-to-6.1.md stage 2 poin
 
 | Place | Kind | Where | Personal |
 | --- | --- | --- | --- |
-| startup-entries | registry | the Run keys and StartupApproved keys under HKEY_CURRENT_USER and HKEY_LOCAL_MACHINE, and the user's and everyone's Startup folders (StartupList.Apply, StartupPlaces) | no |
+| startup-entries | registry | the Run keys and StartupApproved keys under HKEY_CURRENT_USER and HKEY_LOCAL_MACHINE, the user's and everyone's Startup folders, and the value State of a Store app's startup task's existing key under HKEY_CURRENT_USER\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData (StartupList.Apply, StartupPlaces) | no |
 
 ## App: axStart
 

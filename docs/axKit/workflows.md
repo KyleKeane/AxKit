@@ -836,6 +836,10 @@ Steps and keys: `docs/axKit/workflows/axProcess.md` (in Claude's working folder:
     - Select two processes with Space and Shift+Down
     - End the selected processes together
     - Select two startup programs and remove them together
+7. **Turn a Store app's startup entry off and on again**
+    - Show the startup entries of Store apps
+    - Turn a Store app's startup entry off
+    - Turn a Store app's startup entry on again
 
 ## axStart
 

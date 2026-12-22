@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axProcess: the Startup list now shows what apps from the Microsoft Store start at sign-in, axKit's own start among them, each with the place Store app. You can switch such a start off and on; removing it is refused, since it belongs to its app.
 - For developers: the window scripts' expectations that end before the announcement does were read in ten folders, none a fault; three whole texts the workflow pages showed as cut now show whole.
 - For developers: a query over any list of items, one typed line of fields compared with values, in an order or as a count (docs/axKit/item-query.md); tools\item.ps1 query asks it of the priorities list, open and closed items alike.
 - axFile: the window always starts in the folder list. While you type a path, three lines over the list show what Enter, Escape and Tab do. A bookmark now says "bookmark" after its type: "Music, folder, bookmark". Coming back to the window on a bookmark plays its bell.

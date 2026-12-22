@@ -27,11 +27,12 @@ off and on again there as Task Manager does it (PR-5.4). Nothing refreshes by it
   NVDA reads best; no grid, no columns.
 - **G3 Nothing moves under the reader** (AX-7.3): the list changes on the user's F5 or command, never on a timer.
 - **G4 Windows' own APIs, nothing else** (B-10): the processes through .NET, the services through the Service Control
-  Manager by P/Invoke, the startup programs from the registry's Run keys and the Startup folders.
+  Manager by P/Invoke, the startup programs from the registry's Run keys, the Startup folders and the state Windows
+  keeps for the Store apps' startup tasks.
 - **Non-goals.** Performance graphs, per-process network and disk use, GPU, users, the details of threads and
   handles, changing a process's priority or affinity, adding a startup program or editing one's command, changing
-  the startup programs of the whole computer (they need administrator rights, PR-5.5), the startup tasks of Store
-  apps and scheduled tasks, anything that needs administrator rights to read. Several computers.
+  the startup programs of the whole computer (they need administrator rights, PR-5.5), removing a Store app's
+  startup task (PR-5.9), scheduled tasks, anything that needs administrator rights to read. Several computers.
 
 ## 3. Scenarios
 
@@ -143,7 +144,8 @@ off and on again there as Task Manager does it (PR-5.4). Nothing refreshes by it
 ### PR-5 Startup
 
 - PR-5.1 The list holds what starts at sign-in from the five usual places: the Run key of the current user, the Run
-  key of the computer and its 32-bit twin, the user's Startup folder and the Startup folder of all users. Each is
+  key of the computer and its 32-bit twin, the user's Startup folder and the Startup folder of all users; and the
+  startup tasks of the Store apps (PR-5.9). Each is
   "<name>, <enabled or disabled>, <place>"; the place is "current user's Run key", "computer's Run key", "computer's
   Run key (32-bit)", "your Startup folder", "all users' Startup folder". Sorted by name. A file of a Startup folder
   is named without its extension and is a row of its own by its whole file name: `sync.lnk` and `sync.bat` of one
@@ -220,7 +222,51 @@ off and on again there as Task Manager does it (PR-5.4). Nothing refreshes by it
   the end) and never name the real places for a change: `StartupPlaces.Current`, the window's way to them, appears in
   no test source, and every `StartupList.Apply` of the tests is given the test's stand-in
   (`StartupChangeTests.No_test_names_the_real_places`). So the Startup view of a check shows the stand-in's entries
-  and no other, which the scripts expect by their count.
+  and no other, which the scripts expect by their count. The Store apps' tasks (PR-5.9) are read in a test run from
+  the same key paths below the stand-in's `User`; their unit tests are on data alone and touch no registry.
+- PR-5.9 **The startup tasks of Store apps** (the maintainer's decision of 2026-12-21, "Show and switch"). A Store
+  (MSIX) package may declare tasks that start it at sign-in; Windows keeps each one's state for the user under
+  `HKEY_CURRENT_USER\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData\<package family name>\<task id>`,
+  the DWORD `State`: 0 off as installed, 1 turned off by the user, 2 on, 3 turned off by a policy, 4 turned on by a
+  policy (the shapes seen on the developer's computer on 2026-12-21, read only: the states 0, 1 and 2, names plain and
+  as a package's resource with and without `/Resources/`; Microsoft documents no such place, the same one axKit's own
+  `StartupTaskState` reads, AX-13.4c). Each task is a row like the others, "<name>, <state>, Store app", sorted among
+  them by its name: "Contoso Notes, enabled, Store app"; "<name>, enabled by a policy, Store app" or "disabled by a
+  policy" for 4 and 3. A value that is none of the five (another number, another kind of value) reads "disabled",
+  the details saying "Disabled: Windows keeps a state for it that axProcess does not know", and is never switched.
+  Only a task its package's manifest was read and declares is a row, and so only such a task is ever switched: a key
+  that holds a `State` and that the manifest does not name is left out, and so is every task of a package whose
+  manifest could not be read (no full name in the family key's `Schemas`, which is never itself a task; no record
+  or folder of the package; no `AppxManifest.xml`, one past 4 MB, or one that is no XML). A task a manifest declares
+  that has no key with a `State` yet is not listed either, as the rows come from those keys alone (on the
+  developer's computer on 2026-12-21 every declared task had its key). The name is the task's display name from
+  the manifest, the name Windows' Startup apps page shows; else the package's display name from Windows' record of
+  the user's packages (`...\AppModel\Repository\Packages\<full name>`, the full name from `Schemas`); else the
+  package's own name, the family name up to its publisher's hash. A name that is a resource of the package is
+  resolved by Windows (`SHLoadIndirectString`), and only the package's own resources: the reference is refused,
+  and the next name taken, when what follows `ms-resource:` holds any of `{ } @ ?` or a control character, or names
+  another package; no package is started and no file of a package is run; the manifest is read as XML text without
+  a DTD. A name is the package maker's text: it is cut to 100 characters (at a space past the half where there is
+  one, with "…" after it) and any character not seen is written as its code, as the bundle's names are
+  (`DisplayText.Visible`), before it is in a row, a sentence, a notice's title or the log. Two tasks that would read
+  alike have their task's id after the name, "axKit (AxStart)". axKit's own three, axStart, axClip and axHelp, are
+  listed so when axKit is installed from the Store ("axKit axStart, enabled, Store app"). Enter shows "Package
+  <family name>", "Task <task id>", "Set by its Store app" and the state, with Turn off or Turn on and Close; Show
+  program in axFile says "Windows does not say where <name>'s program is". **Turn off** writes 1 and **Turn on** 2,
+  as Task Manager does, into the value `State` of the task's own key, which must be there already: the key is never
+  made, no other value and no other key is written, and only the user's own hive. What the key holds is read again
+  just before the write: a key or value gone is PR-5.7's "no longer among"; already so is "<name> is already turned
+  off" (a task off as installed counts as off). Refused before anything is tried, with the refused sound through the
+  door and one sentence (bundle AX-7.3c), each also when it is found at the write: **Remove**, "<name> is its Store
+  app's own entry, which goes when the app is uninstalled: Turn off keeps it from starting with Windows", no question
+  asked, and with several selected it is named in a line of its own, "Not removed, since they are their Store apps'
+  own and go when the apps are uninstalled: …"; a **policy's** state, "<name> is set by a policy of this computer,
+  which axProcess does not change. Nothing changed"; an **unknown** state, "<name> is in a state axProcess does not
+  know, so it is left as it is. Settings, Apps, Startup changes it". A write Windows refuses is PR-5.7's "Could not
+  turn off <name>: access is denied. Nothing changed", any other failure "Could not … <name>:" with Windows' message.
+  The decisions and the words are `AxProcess.Core/StoreTasks` and `StartupChange`, pure and tested from data
+  (`StoreTasksTests`); the read and the write are `StoreTasks.Read` and `StartupList.Apply`, on the window's
+  background task as the list's others.
 
 ### PR-6 Menus, keys, texts
 
@@ -268,7 +314,7 @@ off and on again there as Task Manager does it (PR-5.4). Nothing refreshes by it
   "Refreshed: <name>"; "Working…"; the summary; "Ended <name>", "<name> has already ended", the refusals of PR-3.3;
   "Started", "Stopped", "Restarted <display name>", "<display name> is still starting" and the refusals of PR-4.3;
   the sentences of PR-5.7 for a startup program turned off, turned on or removed and of PR-5.5 for one of the whole
-  computer; "Sorted by memory", "Sorted by processor", "Sorted by name"; "Copied"; "Nothing selected"; the three
+  computer; the three refusals of PR-5.9 for a Store app's task, each with the refused sound; "Sorted by memory", "Sorted by processor", "Sorted by name"; "Copied"; "Nothing selected"; the three
   refusals of PR-6.2; "Not found" (find); the bundle's text size and diagnostics announcements. "Working…",
   "Nothing selected" and Space's "Services are not selected: nothing here acts on several of them" on a service
   are refusals of the item window: the refused sound, then the words (bundle AX-7.3c); a Shift key pressed on a
@@ -288,6 +334,7 @@ src/AxProcess.Core/    class library (net10.0): ProcessTable (the samples, the p
                        the Startup folders, read and changed) with StartupEntry, StartupPlaces (Windows' own places
                        or a test run's stand-in) and CommandLine (the program of a command), StartupChange (which
                        entries need administrator rights, the StartupApproved bytes, the question, the sentences),
+                       StoreTasks (the Store apps' startup tasks: their states, names and rows, read; PR-5.9),
                        SystemInfo (the memory, a process's program file and details, by P/Invoke) with
                        SystemTimes (the processors' busy share), ProcessSettings; references AxKit.Core
 src/AxProcess/         class library (net10.0-windows): AxProcessApp (Run, Usage), ProcessForm (the window),
@@ -295,7 +342,8 @@ src/AxProcess/         class library (net10.0-windows): AxProcessApp (Run, Usage
 tests/AxProcess.Tests/ ProcessTableTests, ServiceAndStartupTests (labels, order, the processor arithmetic, the
                        command parsing, the StartupApproved bytes, and a read of this computer's lists),
                        StartupChangeTests (the decisions, the bytes and the words from data; turn off, turn on and
-                       remove on a stand-in of the test's own, PR-5.8)
+                       remove on a stand-in of the test's own, PR-5.8), StoreTasksTests (the Store apps' tasks from
+                       data alone, PR-5.9)
 docs/axProcess/        this spec, user-guide.md (embedded), nvda-test-plan.md
 ```
 
@@ -327,8 +375,8 @@ docs/axProcess/        this spec, user-guide.md (embedded), nvda-test-plan.md
 ## 7. Open questions
 
 - Grouping a program's processes into one item ("chrome, 12 processes, 1.2 GB").
-- The startup programs Windows keeps elsewhere: the startup tasks of Store apps (Settings, Apps, Startup lists them)
-  and scheduled tasks that run at sign-in.
+- The startup programs Windows keeps elsewhere: scheduled tasks that run at sign-in (the Store apps' tasks are
+  PR-5.9).
 - Remove through the Recycle Bin for a Startup folder's file, once axFile's operation is shared code (PR-5.6).
 - A filter field for the service list, which is long.
 
@@ -338,5 +386,6 @@ Built: PR-1 to PR-7, with their tests. The window is a navigator (PR-2.2): the t
 selecting processes and startup programs, Delete acting on all the selected (PR-3.3a, PR-5.6a). Turn off, Turn on
 and Remove in Startup (PR-5.4 to PR-5.8) have unit tests and the check script
 `tests/scripts/axProcess/04-startup-turn-off-remove.txt`, run on the test desktop; `06-select-several.txt` checks
-the selection. The test plan is `docs/axProcess/nvda-test-plan.md`. What every NVDA pass found is
+the selection. The Store apps' startup tasks (PR-5.9) have `StoreTasksTests` and `07-store-app-startup.txt`, on the
+run's stand-in. The test plan is `docs/axProcess/nvda-test-plan.md`. What every NVDA pass found is
 `docs/axKit/nvda-test-record.md`; what is owed a hearing is what `tools\owed.ps1` prints.

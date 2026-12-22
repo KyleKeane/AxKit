@@ -16,7 +16,7 @@ The computer has three lists here: Processes, Services and Startup. The window s
 
 - **Processes** (Alt+1): every running program, "chrome, 350 MB, 3% CPU, process 9120": its name, the memory it uses, its share of the processor over the last second, and its process ID. The largest first; View, Sort processes by, changes the order to processor or name.
 - **Services** (Alt+2): every Windows service, "Windows Update (wuauserv), running, manual": its name, its short name, whether it runs, and how it starts.
-- **Startup** (Alt+3): what starts when you sign in, "OneDrive, enabled, current user's Run key": its name, whether it is turned off ("disabled"), and where it is set. You can turn an entry off, on again, or remove it: see "Programs that start with Windows" below.
+- **Startup** (Alt+3): what starts when you sign in, "OneDrive, enabled, current user's Run key": its name, whether it is turned off ("disabled"), and where it is set; an app from the Microsoft Store reads "Store app" there. You can turn an entry off, on again, or remove it: see "Programs that start with Windows" below.
 
 Type the start of a name to jump to it, as in File Explorer: letters typed within a second of each other build one search, the same letter again goes to the next name starting with it, and Shift with a letter goes backwards. Pressing a list's key while that list already shows says its name again. At the first or the last row, Up, Down, Home and End play a short low sound, since there is nowhere to move; so do Right on a row that is no list and Left at This computer. **F5** reads the list again and says "Refreshed"; at This computer it reads all three. **F7** says the summary: how many processes run, how much memory is in use, and how busy the processor was.
 
@@ -41,6 +41,8 @@ In Startup (Alt+3) you can stop a program from starting when you sign in. The co
 After each of them the list stays where you were; after a removal you are on the next entry.
 
 Entries that read "computer's Run key" or "all users' Startup folder" are set for every user of the computer. Changing them needs administrator rights, which axProcess does not have and does not ask for; it says so and changes nothing. Turn those off in Windows' own places: Task Manager's Startup apps tab, or Settings, Apps, Startup.
+
+Apps from the Microsoft Store start at sign-in in their own way, and Startup lists them too, by the name Windows' Startup apps page gives them: "Contoso Notes, enabled, Store app". axKit's own axStart, axClip and axHelp are among them when axKit came from the Store. Turn off and Turn on work on them as on the others; Enter shows the app's package and its task. Such an entry cannot be removed, since it belongs to the app and goes when the app is uninstalled: Delete says so and changes nothing. An entry that reads "enabled by a policy" or "disabled by a policy" is held by a policy of this computer, and axProcess leaves it as it is.
 
 Some programs write their entry again every time they run. If a removed program is back in the list later, use Turn off instead, which such programs leave alone.
 

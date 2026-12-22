@@ -173,19 +173,27 @@ public sealed class StartupChangeTests : IDisposable
     [Fact]
     public void Windows_own_places_are_the_keys_Task_Manager_uses()
     {
-        // Looked at, never written: the paths and hives of the real places.
-        var places = StartupPlaces.For(null, null);
-        Assert.Null(places.Root);
-        Assert.Equal(("HKEY_CURRENT_USER", @"Software\Microsoft\Windows\CurrentVersion\Run"), Named(places.RunKeyOf(StartupPlace.UserRunKey)));
-        Assert.Equal(("HKEY_LOCAL_MACHINE", @"Software\Microsoft\Windows\CurrentVersion\Run"), Named(places.RunKeyOf(StartupPlace.MachineRunKey)));
-        Assert.Equal(("HKEY_LOCAL_MACHINE", @"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run"), Named(places.RunKeyOf(StartupPlace.MachineRunKey32)));
-        Assert.Equal(("HKEY_CURRENT_USER", @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"), Named(places.ApprovedKeyOf(StartupPlace.UserRunKey)));
-        Assert.Equal(("HKEY_LOCAL_MACHINE", @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"), Named(places.ApprovedKeyOf(StartupPlace.MachineRunKey)));
-        Assert.Equal(("HKEY_LOCAL_MACHINE", @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32"), Named(places.ApprovedKeyOf(StartupPlace.MachineRunKey32)));
-        Assert.Equal(("HKEY_CURRENT_USER", @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder"), Named(places.ApprovedKeyOf(StartupPlace.UserFolder)));
-        Assert.Equal(("HKEY_LOCAL_MACHINE", @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder"), Named(places.ApprovedKeyOf(StartupPlace.CommonFolder)));
+        // A stand-in's keys are Windows' own key paths below its User (the user's hive) and its Computer (the
+        // computer's), so the paths of the real places are read off a stand-in: no test asks for the real places.
+        var places = StartupPlaces.For("0123456789AB", @"C:\run\home");
+        const string root = @"Software\AxKit\Runs\0123456789AB\Startup\";
+        Assert.Equal(("User", @"Software\Microsoft\Windows\CurrentVersion\Run"), Below(places.RunKeyOf(StartupPlace.UserRunKey)));
+        Assert.Equal(("Computer", @"Software\Microsoft\Windows\CurrentVersion\Run"), Below(places.RunKeyOf(StartupPlace.MachineRunKey)));
+        Assert.Equal(("Computer", @"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run"), Below(places.RunKeyOf(StartupPlace.MachineRunKey32)));
+        Assert.Equal(("User", @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"), Below(places.ApprovedKeyOf(StartupPlace.UserRunKey)));
+        Assert.Equal(("Computer", @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"), Below(places.ApprovedKeyOf(StartupPlace.MachineRunKey)));
+        Assert.Equal(("Computer", @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32"), Below(places.ApprovedKeyOf(StartupPlace.MachineRunKey32)));
+        Assert.Equal(("User", @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder"), Below(places.ApprovedKeyOf(StartupPlace.UserFolder)));
+        Assert.Equal(("Computer", @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder"), Below(places.ApprovedKeyOf(StartupPlace.CommonFolder)));
+        Assert.Equal(("User", @"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData"), Below(places.RunKeyOf(StartupPlace.StoreApp)));
 
-        static (string, string) Named((RegistryKey Hive, string Path) key) => (key.Hive.Name, key.Path);
+        static (string, string) Below((RegistryKey Hive, string Path) key)
+        {
+            Assert.StartsWith(root, key.Path, StringComparison.Ordinal);
+            var rest = key.Path[root.Length..];
+            var slash = rest.IndexOf('\\');
+            return (rest[..slash], rest[(slash + 1)..]);
+        }
     }
 
     [Theory]
@@ -406,9 +414,10 @@ public sealed class StartupChangeTests : IDisposable
     // ---- the safety rule itself ----
 
     /// <summary>
-    /// The one way to the real places for a change is the property the window uses, <c>Current</c> of the places
-    /// (PR-5.8). No test source names it, so no test can hand the real places to <see cref="StartupList.Apply"/>; the
-    /// one read of the real list (<c>ServiceAndStartupTests</c>) takes no places and changes nothing.
+    /// The ways to the real places are the property the window uses, <c>Current</c> of the places, and <c>For</c>
+    /// without a run's mark (PR-5.8). No test source names either, so no test can hand the real places to
+    /// <see cref="StartupList.Apply"/>; the one read of the real list (<c>ServiceAndStartupTests</c>) takes no places
+    /// and changes nothing.
     /// </summary>
     [Fact]
     public void No_test_names_the_real_places()
@@ -420,10 +429,14 @@ public sealed class StartupChangeTests : IDisposable
         }
 
         Assert.NotNull(folder);
-        var forbidden = "StartupPlaces." + "Current";
+        string[] forbidden = ["StartupPlaces." + "Current", "StartupPlaces." + "For(null,", "StartupPlaces." + "For(string.Empty,", "StartupPlaces." + "For(\"\","];
         var files = Directory.GetFiles(Path.Combine(folder, "tests", "AxProcess.Tests"), "*.cs", SearchOption.TopDirectoryOnly);
         Assert.NotEmpty(files);
-        Assert.All(files, file => Assert.False(File.ReadAllText(file).Contains(forbidden, StringComparison.Ordinal), $"{Path.GetFileName(file)} names the real startup places"));
+        Assert.All(files, file =>
+        {
+            var text = File.ReadAllText(file).Replace(" ", string.Empty, StringComparison.Ordinal);
+            Assert.All(forbidden, words => Assert.False(text.Contains(words, StringComparison.Ordinal), $"{Path.GetFileName(file)} names the real startup places"));
+        });
 
         // And every Apply in the tests is given this test's stand-in.
         foreach (var file in files)

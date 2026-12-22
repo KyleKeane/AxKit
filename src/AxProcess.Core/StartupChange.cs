@@ -30,6 +30,15 @@ public enum StartupOutcome
 
     /// <summary>Another failure, with Windows' message.</summary>
     Failed,
+
+    /// <summary>Remove asked of a Store app's startup task, which is the app's own and goes with it (PR-5.9): nothing was tried.</summary>
+    AppsOwn,
+
+    /// <summary>A Store app's startup task turned on or off by a policy of the computer (PR-5.9): nothing was tried.</summary>
+    Policy,
+
+    /// <summary>A Store app's startup task in a state axProcess does not know (PR-5.9): nothing was tried.</summary>
+    UnknownState,
 }
 
 /// <summary>The outcome of a change, with Windows' message for <see cref="StartupOutcome.Failed"/>.</summary>
@@ -72,8 +81,9 @@ public static class StartupChange
         StartupPlaces.IsFolder(entry.Place) ? Path.GetFileName(entry.Command) : entry.Name;
 
     /// <summary>
-    /// What is refused before anything is tried (PR-5.5, PR-5.7): an entry of the whole computer without
-    /// administrator rights, then one already in the state asked for; null when the change may be tried.
+    /// What is refused before anything is tried (PR-5.5, PR-5.7, PR-5.9): an entry of the whole computer without
+    /// administrator rights; a Store app's task asked to be removed, held by a policy, or in a state axProcess does not
+    /// know; then one already in the state asked for; null when the change may be tried.
     /// </summary>
     public static StartupOutcome? Refusal(StartupAction action, StartupEntry entry, bool administrator)
     {
@@ -82,9 +92,43 @@ public static class StartupChange
             return StartupOutcome.NeedsAdministrator;
         }
 
+        if (entry.Task is { } task && StoreTasks.Refusal(action, task.State) is { } refused)
+        {
+            return refused;
+        }
+
         return (action == StartupAction.TurnOff && !entry.Enabled) || (action == StartupAction.TurnOn && entry.Enabled)
             ? StartupOutcome.Already
             : null;
+    }
+
+    /// <summary>
+    /// Whether a refusal is the item window's kind, said with the refused sound before the words (bundle AX-7.3c): the
+    /// three of a Store app's task (PR-5.9). The others of this list are said as they always were, without it.
+    /// </summary>
+    public static bool IsRefusedKind(StartupOutcome outcome) =>
+        outcome is StartupOutcome.AppsOwn or StartupOutcome.Policy or StartupOutcome.UnknownState;
+
+    /// <summary>
+    /// The lines of what is not removed among several selected (PR-5.6a, PR-5.9), each kind in a line of its own and
+    /// only the kinds there are: the whole computer's entries, then the Store apps' tasks.
+    /// </summary>
+    public static IReadOnlyList<string> NotRemovedLines(IReadOnlyList<StartupEntry> refused)
+    {
+        var lines = new List<string>();
+        var computers = refused.Where(entry => entry.Task is null).Select(entry => entry.Name).ToList();
+        if (computers.Count > 0)
+        {
+            lines.Add($"Not removed, since they are the whole computer's and need administrator rights: {string.Join(", ", computers)}");
+        }
+
+        var stores = refused.Where(entry => entry.Task is not null).Select(entry => entry.Name).ToList();
+        if (stores.Count > 0)
+        {
+            lines.Add($"Not removed, since they are their Store apps' own and go when the apps are uninstalled: {string.Join(", ", stores)}");
+        }
+
+        return lines;
     }
 
     /// <summary>The title of the question before a removal (PR-5.6).</summary>
@@ -120,6 +164,9 @@ public static class StartupChange
                 : $"{name} is set for every user of this computer: turning it {(action == StartupAction.TurnOff ? "off" : "on")} needs administrator rights. Use Task Manager's Startup apps tab, or Settings, Apps, Startup",
             StartupOutcome.Gone => $"{name} is no longer among the programs that start with Windows. Nothing changed",
             StartupOutcome.Denied => $"Could not {verb} {name}: access is denied. Nothing changed",
+            StartupOutcome.AppsOwn => $"{name} is its Store app's own entry, which goes when the app is uninstalled: Turn off keeps it from starting with Windows",
+            StartupOutcome.Policy => $"{name} is set by a policy of this computer, which axProcess does not change. Nothing changed",
+            StartupOutcome.UnknownState => $"{name} is in a state axProcess does not know, so it is left as it is. Settings, Apps, Startup changes it",
             _ => $"Could not {verb} {name}: {result.Error}",
         };
     }
