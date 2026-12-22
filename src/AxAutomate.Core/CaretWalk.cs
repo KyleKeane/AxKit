@@ -133,6 +133,9 @@ public sealed class CaretWalk(string? lands)
     /// <summary>How long after a landing a line the window says counts as said again, and before it as said just before.</summary>
     public const int SaidWithinMs = 10_000;
 
+    /// <summary>The longest the read after a real key (the NVDA tier) waits for the window to have handled it: a key that never arrives is judged then, as it stands.</summary>
+    public const int KeyWaitMs = 300;
+
     /// <summary>The shortest line text the door's words are searched for: a shorter one is found inside too many others.</summary>
     private const int ShortestSearched = 6;
 
@@ -169,6 +172,23 @@ public sealed class CaretWalk(string? lands)
     /// <summary>The way a key moves the caret: 1 down the text, -1 up it (Up, Page Up, a letter with Shift).</summary>
     public static int Direction(string key) =>
         key.ToLowerInvariant() is "up" or "pageup" || key.StartsWith("shift+", StringComparison.OrdinalIgnoreCase) ? -1 : 1;
+
+    /// <summary>
+    /// The NVDA tier: whether a read after a real key may be judged, <paramref name="waited"/> ms after the press. With
+    /// the window's count of key-downs its own loop has taken (the channel's <c>keydowns</c>, <see cref="KeysTaken"/>)
+    /// from before the press (<paramref name="takenBefore"/>) and from right before this read (<paramref name="takenNow"/>):
+    /// once the count changed. The channel answers on the window's thread, which takes its next message only after the
+    /// key's is handled, so the read after the count has the key's move in it, however late NVDA's hook let the key on.
+    /// Without a count (the window gave none): once the caret moved, its line's number or its text. A change of the text
+    /// alone never ends the wait: a reply line arrived before the window had the key, and the press was judged not moved
+    /// (axChatCloud's script 103 with NVDA, 2026-12-22). Either way after <see cref="KeyWaitMs"/>, when the press is
+    /// judged as it stands: a key that never arrived did not move.
+    /// </summary>
+    public static bool Handled(int? takenBefore, int? takenNow, WalkRead before, WalkRead read, long waited) =>
+        waited >= KeyWaitMs
+        || (takenBefore is { } was && takenNow is { } now
+            ? now != was
+            : read.Caret != before.Caret || read.CaretText != before.CaretText);
 
     private static bool IsLineKey(string key) => key.ToLowerInvariant() is "up" or "down";
 

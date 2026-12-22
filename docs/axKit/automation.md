@@ -307,8 +307,14 @@ including while the user works, because nothing takes the foreground.
     held a line a press had landed on before them, the presses that landed on a line said before them, the lines said
     twice, the records of the caret's line), then each failure by its press, its lines' numbers and how long before
     the press the text last changed (`AxAutomate.Core/CaretWalk`). On the run's own desktop each press goes through the
-    channel's `keys`; with NVDA it is a real key, and the read after it waits until the caret or the text moved, 300 ms
-    at most. What the window said before the step is taken and dropped. `tests/scripts/axChatCloud` 103 to 106, the
+    channel's `keys`; with NVDA it is a real key, and the read after it waits until the window has taken the key: the
+    runner asks the window's `keydowns` (section 3, "A key that did not arrive") before the press and before each read
+    after it, and judges the first read after the count changed, since the channel answers on the window's thread only
+    after the key's message is handled; a window that gives no count is read until the caret moved. A change of the
+    text alone never ends the wait: with NVDA a key passes NVDA's hook first, and a reply line that arrived before the
+    window had the key made a late move look like none (axChatCloud's script 103, 2026-12-22). The wait ends after
+    300 ms at most, and the press is judged as it stands then: a key that never arrived, or that moved no line or two,
+    still fails, and the pace of the presses is kept. What the window said before the step is taken and dropped. `tests/scripts/axChatCloud` 103 to 106, the
     scripts "-while-output-arrives", walk the conversation while the stand-in writes at a fixed rhythm.
   - `held <ms> <repeats> <key> [<press> ...]`: one key held down, as a person holds it: its key-downs `<ms>` apart
     with no key-up between, the first the press and `<repeats>` more its repeats, then each press written after the
@@ -836,7 +842,8 @@ the key had not arrived (`nvda-test-record.md`, "Owed: a Tab key that never reac
 - Before the first press of a step that presses real keys (`keys`, `quick`, `do` by its key, `held`) the runner asks
   the window's channel for `keydowns`, the count of key-downs its own message loop has taken (the thread's first
   message filter, `MessageCount`; a modifier's and a typed character's left out), and keeps it with how many keys the
-  step sent and the step's line. A `burst` or a `walk` clears what was kept.
+  step sent and the step's line. A `burst` or a `walk` clears what was kept; a `walk` asks the count around each of
+  its own presses, to read the caret only after the window has taken the key (section 2, "walk").
 - When a later step fails, and when the script fails after its steps, the runner asks again, and the failure's detail
   gains one sentence when the window took fewer: "The window took none of the 1 key sent by line 132.", "The window
   took 2 of the 3 keys sent by line 40." (`AxAutomate.Core/KeysTaken`). When every key arrived nothing is added. It

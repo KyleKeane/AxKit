@@ -127,6 +127,71 @@ public sealed class CaretWalkTests
         Assert.True(walk.Pressed("shift+c", 30, Read(25, 90, 100), Read(32, 89, 100)).Moved);
     }
 
+    /// <summary>
+    /// The NVDA tier's read after a real key, as <c>Run.Walk</c> takes it: each sample the window's count of key-downs
+    /// and a read, the first sample <see cref="CaretWalk.Handled"/> lets through judged; the press at 10 ms, the count
+    /// <paramref name="takenBefore"/> before it.
+    /// </summary>
+    private static WalkPress PressedAfterKey(CaretWalk walk, string key, WalkRead before, int? takenBefore, params (int? Taken, WalkRead Read)[] samples)
+    {
+        var (_, after) = samples.First(sample => CaretWalk.Handled(takenBefore, sample.Taken, before, sample.Read, sample.Read.At - 10));
+        return walk.Pressed(key, 10, before, after);
+    }
+
+    [Fact]
+    public void A_key_the_window_took_late_is_judged_on_the_read_after_it()
+    {
+        // Script 103 with NVDA (2026-12-22): a reply line arrived while NVDA's hook still held the key, and the read
+        // that saw it found the caret on its line; 47 ms after the press the caret was on the line above.
+        var walk = new CaretWalk(null);
+        var before = Read(0, 70, 100);
+        var arrived = Read(20, 70, 101);
+        Assert.False(CaretWalk.Handled(5, 5, before, arrived, 10));
+        var press = PressedAfterKey(walk, "up", before, 5, (5, arrived), (6, Read(57, 69, 101)));
+        Assert.True(press.Moved);
+        Assert.Equal(CaretWalk.ByText, press.Judged);
+        Assert.Equal(0, walk.Failed);
+    }
+
+    [Fact]
+    public void A_key_the_window_took_that_moved_nothing_fails()
+    {
+        var walk = new CaretWalk(null);
+        var press = PressedAfterKey(walk, "up", Read(0, 70, 100), 5, (5, Read(20, 70, 101)), (6, Read(40, 70, 101)));
+        Assert.False(press.Moved);
+        Assert.Equal(1, walk.Failed);
+    }
+
+    [Fact]
+    public void A_key_the_window_took_that_moved_two_lines_fails()
+    {
+        var walk = new CaretWalk(null);
+        var press = PressedAfterKey(walk, "up", Read(0, 70, 100), 5, (5, Read(20, 70, 101)), (6, Read(40, 68, 101)));
+        Assert.False(press.Moved);
+        Assert.Equal(68, press.To);
+    }
+
+    [Fact]
+    public void A_key_the_window_never_took_is_judged_as_it_stands_after_the_longest_wait()
+    {
+        var walk = new CaretWalk(null);
+        var before = Read(0, 70, 100);
+        Assert.False(CaretWalk.Handled(5, 5, before, Read(20, 70, 100), CaretWalk.KeyWaitMs - 1));
+        var press = PressedAfterKey(walk, "up", before, 5, (5, Read(20, 70, 100)), (5, Read(CaretWalk.KeyWaitMs + 10, 70, 100)));
+        Assert.False(press.Moved);
+    }
+
+    [Fact]
+    public void Without_a_count_the_read_waits_for_the_caret_and_not_for_the_text()
+    {
+        var before = Read(0, 70, 100);
+        Assert.False(CaretWalk.Handled(null, null, before, Read(20, 70, 101), 10));
+        Assert.True(CaretWalk.Handled(null, null, before, Read(40, 69, 101), 30));
+        Assert.True(CaretWalk.Handled(5, null, before, Read(40, 69, 101), 30));
+        var walk = new CaretWalk(null);
+        Assert.True(PressedAfterKey(walk, "up", before, null, (null, Read(20, 70, 101)), (null, Read(57, 69, 101))).Moved);
+    }
+
     [Fact]
     public void What_the_window_said_again_after_a_landing_is_counted()
     {

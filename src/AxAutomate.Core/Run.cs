@@ -761,7 +761,9 @@ public sealed class Run(string exe, string temp, bool hosted = false)
     /// the caret moved with no key; its detail is the walk's numbers and each failure. On the run's own desktop each
     /// press goes through the channel's <c>keys</c>, handled before the read after it; with NVDA it is a real key
     /// (<see cref="Native.Tap"/>, only while a window of the run is in front), and the read after it waits until the
-    /// caret or the text moved, 300 ms at most, since a real key passes the system's input queue first.
+    /// window's count of key-downs taken (<see cref="KeysTaken"/>) changed, or without a count until the caret moved,
+    /// <see cref="CaretWalk.KeyWaitMs"/> at most (<see cref="CaretWalk.Handled"/>), since a real key passes NVDA's hook
+    /// and the system's input queue first; a change of the text alone never ends the wait.
     /// </summary>
     private (bool, string?) Walk(string rest)
     {
@@ -816,12 +818,17 @@ public sealed class Run(string exe, string temp, bool hosted = false)
                     return (false, $"no window of the run is in front; {i} of {plan.Presses} presses were made; " + walk.Report(plan));
                 }
 
+                // The window's count of key-downs before the key and before each read after it: the read is judged
+                // once the window has taken the key (CaretWalk.Handled), never on a change of the text alone.
+                var takenBefore = KeyDownsOf(Current);
+                int? takenNow;
                 Native.Tap(key);
                 do
                 {
+                    takenNow = takenBefore is null ? null : KeyDownsOf(Current);
                     after = ReadCaret(clock);
                 }
-                while (after is not null && after.Caret == before.Caret && after.SameText(before) && clock.ElapsedMilliseconds - at < 300);
+                while (after is not null && !CaretWalk.Handled(takenBefore, takenNow, before, after, clock.ElapsedMilliseconds - at));
             }
             else
             {
