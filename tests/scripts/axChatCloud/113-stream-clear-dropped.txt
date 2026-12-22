@@ -1,0 +1,100 @@
+# Workflow: A clear that waits for Claude is dropped, and the window says so
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# axChatCloud, SPEC.md FR-2.13: Clear the conversation chosen while Claude writes waits for the turn's end. When the turn
+# does not end as it was waiting for, the clear is dropped and the conversation says why, so that nobody waits for a
+# clear that will not come: the user sends a message of his own, the user interrupts the turn, or Claude Code stops. The
+# stand-in plays a turn that stands still after its first text until the window writes what the recording waits for
+# (a message, the interrupt, the mode key), so that the clear is chosen while the turn is under way at any pace of the run.
+# Each goal has its own window and its own recording: the three share the turn's start and differ in what follows.
+file home\AxKit\axChatCloud.json {"replySpeech":"all"}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir m
+file by-message.jsonl {"k":"meta","claudeCode":"2.1.334"}\n{"t":0,"k":"in","what":"message","text":"Tell me when we reach a clear point","uuid":"message-1"}\n{"t":5,"k":"out","line":{"type":"command_lifecycle","state":"queued","command_uuid":"message-1"}}\n{"t":6,"k":"out","line":{"type":"command_lifecycle","state":"started","command_uuid":"message-1"}}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","model":"claude-haiku-5-5","permissionMode":"default","claude_code_version":"2.1.334","session_id":"session-1","capabilities":["msg_lifecycle_v1"]}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"uuid":"message-1","origin":{"kind":"human"},"message":{"content":"Tell me when we reach a clear point"}}}\n{"t":30,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"We are at a clear point."}]}}}\n{"t":50,"k":"in","what":"message","text":"A different message","uuid":"message-2"}\n{"t":80,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"stop_reason":"end_turn","terminal_reason":"completed","num_turns":1,"result":"We are at a clear point.","queued_turn_count":0,"permission_denials":[],"user_message_uuids":["message-1"]}}\n{"t":81,"k":"out","line":{"type":"command_lifecycle","state":"completed","command_uuid":"message-1"}}\n{"t":120,"k":"in","what":"closed"}\n{"t":121,"k":"exit","code":0}
+file by-message.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0by-message.jsonl" %*
+start claude {temp}\m --claude {temp}\by-message.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+# The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
+wait 1100
+do Message field
+type Tell me when we reach a clear point
+keys enter
+expect said Sent
+expect said We are at a clear point
+
+# The clear is chosen while the turn runs, and waits.
+menu Clear the conversation
+expect said The conversation is cleared when Claude is done
+
+# Goal: A message sent while the clear waits drops it
+do Message field
+type A different message
+keys enter
+expect said Queued
+do Conversation
+expect text Clear the conversation waited for Claude to finish, and is dropped: you sent a message. Nothing was cleared.
+refuse text Conversation cleared by /clear
+
+# Check: A second window plays the recording of the next drop
+close
+wait 2000
+
+mkdir i
+file by-interrupt.jsonl {"k":"meta","claudeCode":"2.1.334"}\n{"t":0,"k":"in","what":"message","text":"Tell me when we reach a clear point","uuid":"message-1"}\n{"t":5,"k":"out","line":{"type":"command_lifecycle","state":"queued","command_uuid":"message-1"}}\n{"t":6,"k":"out","line":{"type":"command_lifecycle","state":"started","command_uuid":"message-1"}}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","model":"claude-haiku-5-5","permissionMode":"default","claude_code_version":"2.1.334","session_id":"session-1","capabilities":["msg_lifecycle_v1"]}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"uuid":"message-1","origin":{"kind":"human"},"message":{"content":"Tell me when we reach a clear point"}}}\n{"t":30,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"We are at a clear point."}]}}}\n{"t":50,"k":"in","what":"interrupt","id":"host-1"}\n{"t":55,"k":"out","line":{"type":"control_response","response":{"subtype":"success","request_id":"host-1","response":{"still_queued":[]}}}}\n{"t":80,"k":"out","line":{"type":"result","subtype":"error_during_execution","is_error":true,"stop_reason":"tool_use","terminal_reason":"aborted_tools","num_turns":1,"queued_turn_count":0,"permission_denials":[],"user_message_uuids":["message-1"]}}\n{"t":81,"k":"out","line":{"type":"command_lifecycle","state":"cancelled","idle":true,"command_uuid":"message-1"}}\n{"t":120,"k":"in","what":"closed"}\n{"t":121,"k":"exit","code":0}
+file by-interrupt.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0by-interrupt.jsonl" %*
+start claude {temp}\i --claude {temp}\by-interrupt.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 1100
+do Message field
+type Tell me when we reach a clear point
+keys enter
+expect said Sent
+expect said We are at a clear point
+
+# The clear is chosen while the turn runs, and waits.
+menu Clear the conversation
+expect said The conversation is cleared when Claude is done
+
+# Goal: An interrupt while the clear waits drops it
+do Interrupt
+expect said Interrupted
+do Conversation
+expect text Clear the conversation waited for Claude to finish, and is dropped: you interrupted Claude. Nothing was cleared.
+refuse text Conversation cleared by /clear
+
+# Check: A second window plays the recording of the next drop
+close
+wait 2000
+
+mkdir s
+file by-stop.jsonl {"k":"meta","claudeCode":"2.1.334"}\n{"t":0,"k":"in","what":"message","text":"Tell me when we reach a clear point","uuid":"message-1"}\n{"t":5,"k":"out","line":{"type":"command_lifecycle","state":"queued","command_uuid":"message-1"}}\n{"t":6,"k":"out","line":{"type":"command_lifecycle","state":"started","command_uuid":"message-1"}}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","model":"claude-haiku-5-5","permissionMode":"default","claude_code_version":"2.1.334","session_id":"session-1","capabilities":["msg_lifecycle_v1"]}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"uuid":"message-1","origin":{"kind":"human"},"message":{"content":"Tell me when we reach a clear point"}}}\n{"t":30,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"We are at a clear point."}]}}}\n{"t":50,"k":"in","what":"mode","id":"host-2","mode":"acceptEdits"}\n{"t":55,"k":"out","line":{"type":"control_response","response":{"subtype":"success","request_id":"host-2","response":{}}}}\n{"t":56,"k":"out","line":{"type":"system","subtype":"status","permissionMode":"acceptEdits"}}\n{"t":60,"k":"exit","code":0}
+file by-stop.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0by-stop.jsonl" %*
+start claude {temp}\s --claude {temp}\by-stop.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 1100
+do Message field
+type Tell me when we reach a clear point
+keys enter
+expect said Sent
+expect said We are at a clear point
+
+# The clear is chosen while the turn runs, and waits.
+menu Clear the conversation
+expect said The conversation is cleared when Claude is done
+
+# Goal: Claude stopping while the clear waits drops it
+do Next permission mode
+do Conversation
+expect text Clear the conversation waited for Claude to finish, and is dropped: Claude stopped. Nothing was cleared.
+refuse text Conversation cleared by /clear

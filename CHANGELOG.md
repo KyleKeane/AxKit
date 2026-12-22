@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: the command Clear the conversation sends to Claude Code is read from the table of Claude Code's commands, and a window script holds a clear that was dropped.
 - axStart, axTask: the text you select before pressing axStart's search key or the Add a task key is taken the same way by both: its first line, at most 200 characters for the search and 120 for a task's title, and a character you could neither see nor hear is shown as its code.
 - axTask: in Add a task, Enter right away now adds the title taken from your selection; before, it closed the form and added nothing.
 - axKit: Add axKit to Claude Code asks its reminder once for all of axKit, in its own words of what it adds to Claude Code, no longer once in every window; a yes you gave in a window before still counts there. Turning on axKit Tools' read now turns it on alone by default; adding to Claude Code is its own button. AI help's install of Claude Code keeps its yes for AI help alone.

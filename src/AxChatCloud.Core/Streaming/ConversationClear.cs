@@ -1,3 +1,5 @@
+using AxChatCloud.Core.Transcript;
+
 namespace AxChatCloud.Core.Streaming;
 
 /// <summary>What Actions, Clear the conversation does when it is chosen (docs/axChatCloud/SPEC.md FR-2.13).</summary>
@@ -23,8 +25,8 @@ public enum ClearStep
 /// </summary>
 public static class ConversationClear
 {
-    /// <summary>What the command writes, the slash command typed whole (stream-mode.md SM-5.5, SM-8.4).</summary>
-    public const string Command = "/clear";
+    /// <summary>What the command writes, the slash command typed whole (stream-mode.md SM-5.5, SM-8.4); its name is the "clear" entry of <see cref="SlashCommands"/>, the one place of it.</summary>
+    public static readonly string Command = "/" + SlashCommands.All.Single(command => command.Name == "clear").Name;
 
     /// <summary>Said when the command waits for the turn's end, and again when it is chosen while it waits.</summary>
     public const string WaitsWords = "The conversation is cleared when Claude is done";

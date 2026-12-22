@@ -219,6 +219,29 @@ Starts with: Open axChatCloud with the folder st.
     You hear the sound ReplyBells.
     You hear the sound ReplyBells.
 
+## A clear that waits for Claude is dropped, and the window says so
+
+Starts with: Open axChatCloud with the folder m.
+
+### A message sent while the clear waits drops it
+
+1. Press Alt+1 (Message field; Navigation menu).
+2. Type "A different message".
+3. Press Enter.
+    You hear: Queued.
+4. Press Alt+2 (Conversation; Navigation menu).
+
+### An interrupt while the clear waits drops it
+
+1. Press Ctrl+I (Interrupt; Actions menu).
+    You hear: Interrupted.
+2. Press Alt+2 (Conversation; Navigation menu).
+
+### Claude stopping while the clear waits drops it
+
+1. Press Ctrl+P (Next permission mode; Claude Code menu).
+2. Press Alt+2 (Conversation; Navigation menu).
+
 ## Hear the reply's lines only when the cursor is not in the conversation
 
 Starts with: Open axChatCloud with the folder st.

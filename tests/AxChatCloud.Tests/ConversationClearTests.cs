@@ -102,4 +102,13 @@ public class ConversationClearTests
         // The same text a typed /clear is, so that it goes by the typed command's way (stream-mode.md SM-5.5).
         Assert.Equal(TypedText.Command, new StreamModel().TypedTextOf(ConversationClear.Command));
     }
+
+    [Fact]
+    public void The_command_is_taken_from_the_clear_entry_of_the_slash_command_table_and_cannot_differ_from_it()
+    {
+        // Rule 12: what is sent to Claude Code comes from one place; the table is that place, the command its slash and name.
+        var entry = Assert.Single(AxChatCloud.Core.Transcript.SlashCommands.All, command => command.Name == "clear");
+        Assert.Equal("/" + entry.Name, ConversationClear.Command);
+        Assert.Equal("/clear", ConversationClear.Command);
+    }
 }
