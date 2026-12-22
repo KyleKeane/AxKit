@@ -2435,7 +2435,9 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   names who asks and for what, "Asked by Claude, an AI: read the explanation before you allow it" is its text, heard
   every time; the list starts on No; and its explanation, everything Claude asks to do, begins with
   `AiCaution.ToolCall`: who asks, that it can be wrong, that axKit checked none of it, to read all of it and not to
-  allow what is not understood, and that allowing it is the user's own act; where Claude Code offers no lasting yes of
+  allow what is not understood, and that allowing it is the user's own act; where answer 4 is Claude Code's own
+  lasting yes, the explanation, after the caution, says in one plain sentence how far that yes reaches, or that axKit
+  cannot tell and Claude may ask again (`LastingReach`, SM-7.4); where Claude Code offers no lasting yes of
   its own and answer 4 is the window's yes for the session, the question is extra sensitive, its title starting
   `AiCaution.ExtraSensitive` and its text holding `AiCaution.ExtraCare` after the caution, and each call that yes
   then allows is written into the conversation and, unless the user switched that off, said, `docs/axChatCloud/SPEC.md` FR-14.6); full permission in an

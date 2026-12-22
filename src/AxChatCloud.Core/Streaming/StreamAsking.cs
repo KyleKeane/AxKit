@@ -368,6 +368,9 @@ public sealed class StreamAsking
             {
                 lines.AddRange([string.Empty, $"Answer {LastingKey} gives Claude Code back what Claude Code itself suggested, unchanged, and axKit keeps none of it. Claude Code will then:"]);
                 lines.AddRange(LastingWhole.Select(text => "- " + text));
+                // How far that reaches, in one plain sentence (LastingReach): a yes for one exact command or for the
+                // edits alone leaves the next call that differs asked again, which is then no yes that did not hold.
+                lines.Add(LastingReach.Sentence(_ask.Suggestions));
             }
             else if (OffersSessionYes)
             {

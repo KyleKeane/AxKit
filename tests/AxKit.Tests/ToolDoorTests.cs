@@ -227,7 +227,8 @@ public sealed class ToolDoorTests
         // The word is read on the chain of the window's consent work, after every withdrawal asked before it, and its
         // answer goes to FullPermissionRead alone, with the run it was asked on; a read that fails answers no, and an
         // answer that comes back to another run (a later one, whose question may bear the same id) answers nothing.
-        Assert.Contains("var run = _stream;\n        _fullPermissionReads.Add(requestId);\n        OnConsentChain(() => FullPermission.IsGiven(AppPaths.ConsentFile, folder), false, given => FullPermissionRead(line, requestId, asking, run, given));", own, StringComparison.Ordinal);
+        // The question waits on that link with the working music (SPEC.md FR-7.9), which changes nothing of the answer.
+        Assert.Contains("var run = _stream;\n        _fullPermissionReads.Add(requestId);\n        OnConsentChain(() => FullPermission.IsGiven(AppPaths.ConsentFile, folder), false, given => FullPermissionRead(line, requestId, asking, run, given), wait: _consentWait.Begin());", own, StringComparison.Ordinal);
         Assert.DoesNotContain("WriteAnswer(", own, StringComparison.Ordinal);
         var read = SourceTexts.MemberOfText(stream, "private void FullPermissionRead(StreamLine line, string requestId, StreamAsking asking, StreamHost? run, bool given)", bodyOnly: true);
         Assert.StartsWith("    {\n        if (run is null || !ReferenceEquals(run, _stream) || !_fullPermissionReads.Remove(requestId))\n        {\n            return;\n        }\n\n        if (given && FullPermissionOn)\n        {\n            AllowUnasked(requestId, asking, full: true);\n            return;\n        }", read, StringComparison.Ordinal);

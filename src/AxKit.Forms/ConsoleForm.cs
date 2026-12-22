@@ -77,8 +77,15 @@ public abstract partial class ConsoleForm : ConversationForm
     /// <summary>Whether the program is busy, for the music (axChatCloud FR-7.9, axTerminal AT-5.5): Claude working and not asking, a command running.</summary>
     protected abstract bool Working { get; }
 
-    /// <summary>The music plays while the program runs and works (<see cref="ProcessRunning"/>, <see cref="Working"/>): the window's own answers for its source.</summary>
-    protected sealed override bool SourceWorking => ProcessRunning && Working;
+    /// <summary>
+    /// Whether the program's start or its question waits on work of the window's own, for the music (axChatCloud
+    /// FR-7.9: a start or a question of Claude Code's waiting on the consent file): it plays then too, whether the program
+    /// runs or not. Nothing by default.
+    /// </summary>
+    protected virtual bool WaitsOnItsOwnWork => false;
+
+    /// <summary>The music plays while the program runs and works (<see cref="ProcessRunning"/>, <see cref="Working"/>), or while what it waits on is the window's own work (<see cref="WaitsOnItsOwnWork"/>): the window's own answers for its source.</summary>
+    protected sealed override bool SourceWorking => (ProcessRunning && Working) || WaitsOnItsOwnWork;
 
     /// <summary>The program's process ended with <paramref name="code"/>, its last output in and the process stopped: the window's system line and announcement.</summary>
     protected abstract void OnProcessExited(int code);

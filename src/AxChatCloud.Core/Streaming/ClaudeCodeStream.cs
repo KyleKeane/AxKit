@@ -375,6 +375,25 @@ public enum SuggestionPlace
 /// <summary>One rule of a suggestion: the tool, and the input it holds for (Claude Code's rule content, a command's start or a domain), empty for the whole tool.</summary>
 public sealed record AskRule(string Tool, string Content);
 
+/// <summary>How far one rule of a suggestion reaches (<see cref="ClaudeCodeStream.ReachOf"/>), for the words that say it (<see cref="LastingReach"/>).</summary>
+public enum RuleReach
+{
+    /// <summary>A shape of rule not known here: how far it reaches is not said, and that Claude may ask again is.</summary>
+    NotKnown,
+
+    /// <summary>A rule without content: every use of its tool.</summary>
+    EveryUse,
+
+    /// <summary>A command rule without a wildcard: that exact command alone.</summary>
+    ExactCommand,
+
+    /// <summary>A command rule that ends in Claude Code's mark for a prefix: every command that starts with what stands before it.</summary>
+    CommandsStartingWith,
+
+    /// <summary>A rule for one site: every use of its tool there.</summary>
+    Site,
+}
+
 /// <summary>
 /// One lasting yes Claude Code suggests with a question (<c>permission_suggestions</c>), read down from its closed words:
 /// its kind, where it is kept, the mode of a <see cref="SuggestionKind.SetMode"/>, the rules of an
@@ -672,6 +691,54 @@ public static class ClaudeCodeStream
 
     /// <summary>A rule as Claude Code writes it in its settings and its own screen shows it: the tool, then its content in brackets when it has one (<c>Bash(git init:*)</c>).</summary>
     public static string RuleText(AskRule rule) => rule.Content.Length == 0 ? rule.Tool : $"{rule.Tool}({rule.Content})";
+
+    /// <summary>
+    /// The tools whose rule content is a command (Claude Code's permission rules: <c>Bash(git init)</c> the exact command,
+    /// <c>Bash(git init:*)</c> every command that starts with it; measured with Claude Code 2.1.334, the fixtures
+    /// suggest-rule, a PowerShell command, and the probe's case control-suggested-shell, a Bash command).
+    /// </summary>
+    private static readonly string[] CommandTools = ["Bash", "PowerShell"];
+
+    /// <summary>How a command rule's content ends when it allows every command that starts with what stands before it.</summary>
+    private const string RulePrefixEnd = ":*";
+
+    /// <summary>The tool whose rule content may name one site (<see cref="RuleDomainStart"/>): Claude Code's web fetch.</summary>
+    private const string SiteTool = "WebFetch";
+
+    /// <summary>How the web fetch's rule content starts when it allows its every use on one site (measured 2026-12-16).</summary>
+    private const string RuleDomainStart = "domain:";
+
+    /// <summary>
+    /// How far one rule Claude Code suggests reaches, read from its own syntax (root rule 12: this is the one place
+    /// that knows it), with the command, its start or the site it names (empty for <see cref="RuleReach.EveryUse"/>
+    /// and <see cref="RuleReach.NotKnown"/>). A shape not measured here, such as a wildcard inside a command or a
+    /// file pattern, is <see cref="RuleReach.NotKnown"/>: its words say so, never a guess.
+    /// </summary>
+    public static (RuleReach Reach, string Subject) ReachOf(AskRule rule)
+    {
+        if (rule.Content.Length == 0)
+        {
+            return (RuleReach.EveryUse, string.Empty);
+        }
+
+        if (CommandTools.Contains(rule.Tool, StringComparer.Ordinal))
+        {
+            if (rule.Content.EndsWith(RulePrefixEnd, StringComparison.Ordinal) && rule.Content.Length > RulePrefixEnd.Length
+                && !rule.Content[..^RulePrefixEnd.Length].Contains('*'))
+            {
+                return (RuleReach.CommandsStartingWith, rule.Content[..^RulePrefixEnd.Length]);
+            }
+
+            return rule.Content.Contains('*') ? (RuleReach.NotKnown, string.Empty) : (RuleReach.ExactCommand, rule.Content);
+        }
+
+        if (rule.Tool == SiteTool && rule.Content.StartsWith(RuleDomainStart, StringComparison.Ordinal) && rule.Content.Length > RuleDomainStart.Length && !rule.Content.Contains('*'))
+        {
+            return (RuleReach.Site, rule.Content[RuleDomainStart.Length..]);
+        }
+
+        return (RuleReach.NotKnown, string.Empty);
+    }
 
     /// <summary>
     /// The file in which Claude Code keeps what a suggestion allows, relative to the folder it works in for the
@@ -1523,12 +1590,15 @@ public static class ClaudeCodeStream
     {
         "" => null,
         "default" => "manual mode on",
-        "acceptEdits" => "accept edits on",
+        AcceptEditsMode => "accept edits on",
         "plan" => "plan mode on",
         "auto" => "auto mode on",
         "bypassPermissions" => "bypass permissions on",
         _ => mode + " mode on",
     };
+
+    /// <summary>Claude Code's name of the mode in which it allows the edits of files without asking (measured: what it suggests for a Write or an Edit in the folder).</summary>
+    public const string AcceptEditsMode = "acceptEdits";
 
     /// <summary>The permission modes every Claude Code has, in the order the interactive program's Shift+Tab goes through them.</summary>
     private static readonly string[] ModesOfEveryRun = ["default", "acceptEdits", PlanMode];

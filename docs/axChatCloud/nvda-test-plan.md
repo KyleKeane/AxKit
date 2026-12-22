@@ -38,6 +38,11 @@ your own (steps 9 to 13 and steps 14 to 16 rest on the measurements of `stream-m
    again: no question, "Ready". Claude Code, "Forget this folder's trust": "Trust of <folder> forgotten: Claude Code asks
    again before it starts there over its stream"; Ctrl+Shift+R asks the folder's question again. The same item on a
    folder not trusted says so with the edge sound.
+1b. The wait on the consent file (FR-7.9; `ConsentWaitTests` and script 45's start, since no script holds the
+   file's lock): with Background music on, Tab to "Start Claude Code", Enter, and Ctrl+Shift+R later: where the file
+   answers at once nothing is heard of the wait, no click and no cut-off chord before "Ready"; where it is slow (a
+   busy computer, another window writing it), the soft pad of the working music fills the wait and stops before
+   "Ready". Whether a short wait leaves any sound, by ear.
 2. A turn (script 37): a message, "Sent", the reply's words when Speak replies is on, "Done". The conversation has
    "# Input 1", the message, "# Output 1 Reply from Claude" and "claude:" with the reply; h, i, o, c and t land on
    them. Whether a reply with Markdown reads well as it is.
@@ -55,7 +60,12 @@ your own (steps 9 to 13 and steps 14 to 16 rest on the measurements of `stream-m
    session, unless a hook asks.", and the next call of the tool is not asked: "Allowed without asking, as you said
    for this session:" and the call is said and written. Claude Code, Forget this session's remembered answers: "1
    remembered answer forgotten: its questions are asked again", and the next call is asked again. A Write in the
-   folder (live): answer 4 is "Yes, and for this session, turn accept edits on", no "Extra sensitive"; choosing it,
+   folder (live): answer 4 is "Yes, and for this session, turn accept edits on", no "Extra sensitive"; its
+   explanation, after the lines of what Claude Code will then do, says "What answer 4 covers: the edits and new files
+   in the folders Claude works in and, by Claude Code's own description of that mode, common file commands there
+   such as making, moving, copying and deleting files, for this session; axKit cannot tell exactly how far that
+   reaches, so it may cover more than these words say, and Claude may still ask again for a call you expect it to
+   cover." (script 45; a shell command's: "only the exact" command, or "every Bash command that starts with"); choosing it,
    the conversation keeps "System: You allowed Claude's use of Write, and gave Claude Code back its suggestion: for
    this session, turn accept edits on." A hook's question (a hook of the folder that asks; script 46): "Extra
    sensitive: A hook asks before Claude uses Write: …", the hook's reason after the caution and the extra sensitive

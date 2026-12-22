@@ -227,7 +227,21 @@ public sealed partial class ConsentOffThreadTests
         var stream = File.ReadAllText(Path.Combine(root, "src", "AxChatCloud", "MainForm.Stream.cs")).ReplaceLineEndings("\n");
         Assert.Matches(@"_consentWrites = _consentWrites\.ContinueWith\(_ =>\n\s*\{\n\s*T answer;\n\s*try\n\s*\{\n\s*answer = work\(\);\n\s*\}\n\s*catch \(Exception ex\)\n\s*\{\n[^\n]*\n\s*answer = failed;\n\s*\}\n\n\s*Post\(\(\) => done\(answer\)\);\n\s*\}, TaskScheduler\.Default\);",
             Declared(stream, "private void OnConsentChain<T>(Func<T> work, T failed, Action<T> done) =>"));
-        var work = SourceTexts.MemberOfText(File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "ItemForm.Work.cs")).ReplaceLineEndings("\n"), "protected async Task<(bool Ran, T Result)> RunWork<T>(string what, Func<T> work)");
+
+        // The link a start or a question waits on (the working music while it waits, SPEC.md FR-7.9) is that same
+        // chain and nothing more: the music asked for first, the work and its failure value passed through unchanged,
+        // the answer handled once, and the wait ended after it, however the handling ends. Running the work here, on
+        // the window's thread, changing the answer or reordering the links fails this.
+        Assert.Matches(@"^private void OnConsentChain<T>\(Func<T> work, T failed, Action<T> done, int wait\)\n\s*\{\n\s*UpdateMusic\(\);\n\s*OnConsentChain\(work, failed, answer =>\n\s*\{\n\s*try\n\s*\{\n\s*done\(answer\);\n\s*\}\n\s*finally\n\s*\{\n\s*if \(_consentWait\.End\(wait\)\)\n\s*\{\n\s*UpdateMusic\(\);\n\s*\}\n\s*\}\n\s*\}\);\n\s*\}\s*$",
+            Declared(stream, "private void OnConsentChain<T>(Func<T> work, T failed, Action<T> done, int wait)"));
+
+        // The music follows those waits: the console window's source of it is the program at work or a wait of the
+        // window's own, and axChatCloud's own wait is its consent waits (the decision ConsentWaitTests holds, pure).
+        Assert.Contains("\n    protected override bool WaitsOnItsOwnWork => _consentWait.Waiting;\n", stream, StringComparison.Ordinal);
+        var console = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "ConsoleForm.cs")).ReplaceLineEndings("\n");
+        Assert.Contains("\n    protected virtual bool WaitsOnItsOwnWork => false;\n", console, StringComparison.Ordinal);
+        Assert.Contains("\n    protected sealed override bool SourceWorking => (ProcessRunning && Working) || WaitsOnItsOwnWork;\n", console, StringComparison.Ordinal);
+        var work =SourceTexts.MemberOfText(File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "ItemForm.Work.cs")).ReplaceLineEndings("\n"), "protected async Task<(bool Ran, T Result)> RunWork<T>(string what, Func<T> work)");
         Assert.Contains("return (true, await Task.Run(work));", work, StringComparison.Ordinal);
     }
 

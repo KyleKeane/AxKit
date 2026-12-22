@@ -404,7 +404,9 @@ window says so where the user would look for it.
   done, "Trust of <folder> not forgotten: the consent file could not be written", and the folder stays trusted.
   The window reads and writes the consent file off its thread, one change or read after another in the order asked:
   a start reads the file after every write asked before it, so a forget followed at once by a restart is never read
-  as trusted. While a yes is being written it waits in a field that Forget this folder's trust, a stop and the
+  as trusted. Each of these can wait up to about two seconds behind a write (the file's lock): while the yes is
+  written and the start reads the file after it, the working music plays, as one sound, until the file's answer has
+  been handled (SPEC.md FR-7.9, the maintainer's answer of 2026-12-22). While a yes is being written it waits in a field that Forget this folder's trust, a stop and the
   interrupt clear, and so does another start; its write then comes back to nothing, and no start follows it. A yes
   the file did not take is said only when its start goes on. Forget this folder's trust and the interrupt, while a
   start is under way and no Claude Code is up yet (the file's read, the sign-in's check, the reading of the older
@@ -514,7 +516,20 @@ window says so where the user would look for it.
   Claude Code's own, the explanation says what it does, line by line ("Answer 4 gives Claude Code back what Claude Code itself suggested,
   unchanged, and axKit keeps none of it. Claude Code will then:"), right after the caution and the tool and in front
   of the call's input ("What the call holds:"), so that nothing of the input can imitate these lines in front of the
-  true ones; and the conversation keeps "You allowed Claude's use of <tool>, and gave Claude Code back its suggestion:
+  true ones; after those lines one plain sentence says how far the yes reaches (the maintainer's answer of
+  2026-12-22: a lasting yes is often one exact command, the edits alone or one folder, so the next question is
+  another one and the yes did hold), made from the kind of each suggestion and, for a rule, the reach Claude Code's
+  own syntax gives it (`ClaudeCodeStream.ReachOf`: a rule without content is every use of its tool, a command rule
+  without a wildcard that exact command alone, one ending in `:*` every command that starts with what stands before
+  it, the web fetch's `domain:` a site): "What answer 4 covers: only the exact PowerShell command git init, in this
+  folder from now on; anything else is asked as before."; accept edits is said with what Claude Code's own
+  documentation says that mode also allows, which nothing of axKit's measured, and the sentence then ends hedged:
+  "What answer 4 covers: the edits and new files in the folders Claude works in and, by Claude Code's own description
+  of that mode, common file commands there such as making, moving, copying and deleting files, for this session; and
+  Claude's work in C:\other, as in its own folder, for this session; axKit cannot tell exactly how far that reaches,
+  so it may cover more than these words say, and Claude may still ask again for a call you expect it to cover."; a
+  rule of another shape or a kind not known here is named and the sentence ends the same way, never with "anything
+  else is asked as before". The words are one table, `LastingReach`; the answers' labels are as they were. And the conversation keeps "You allowed Claude's use of <tool>, and gave Claude Code back its suggestion:
   …" (`StreamAsking.StandingWords`), the reach first there too. Measured 2026-12-16 with Claude Code
   2.1.334 (section 12, point 3): a Write or Edit in the folder suggests accept edits for the session; a shell
   command a rule of the folder's local settings, which Claude Code wrote and a new session obeyed; a Write outside the

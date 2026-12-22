@@ -14,11 +14,17 @@ file claude.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0lasting.jsonl" %*
 start claude {temp}\st --claude {temp}\claude.cmd
 
 # Check: Claude Code is started in the folder
-# The folder's question comes first (stream-mode.md SM-7.1): Enter is no, so the yes is its own button.
+# The folder's question comes first (stream-mode.md SM-7.1): Enter is no, so the yes is its own button. The start
+# waits on the consent file for the folder's trust first, with the working music while it waits (SPEC.md FR-7.9).
+expect said ♪ StartMusic
+expect said ♪ StopMusic
 expect said Start Claude Code in this folder?
 wait 1500
 keys tab
 keys enter
+# The yes is written, and the start reads the file again behind it: one sound of work, ended before Claude Code is up.
+expect said ♪ StartMusic
+expect said ♪ StopMusic
 expect said Ready
 # The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
 wait 1100
@@ -33,6 +39,20 @@ expect list 4. Yes, and for this session, turn accept edits on, Write a.txt
 expect list 5. Explain what Claude asks to do
 # A question the user did not cause holds its answering keys for a moment.
 wait 1500
+
+# Check: The explanation says how far the lasting yes reaches, after what Claude Code will then do
+keys end
+expect focus 5. Explain what Claude asks to do
+keys ctrl+enter
+expect state What Claude asks to do
+expect state - for this session, turn accept edits on
+expect state What answer 4 covers: the edits and new files in the folders Claude works in and, by Claude Code's own description of that mode, common file commands there such as making, moving, copying and deleting files, for this session; axKit cannot tell exactly how far that reaches, so it may cover more than these words say, and Claude may still ask again for a call you expect it to cover.
+# The text Enter opened holds its keys for a second (bundle AX-6.4), and the list's hold starts again as the focus
+# comes back to it.
+wait 1100
+keys enter
+expect focus 5. Explain what Claude asks to do
+wait 1100
 
 # Goal: Allow it with the lasting yes Claude Code suggests
 keys end

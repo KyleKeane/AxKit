@@ -344,7 +344,8 @@ internal sealed partial class MainForm
         var reading = ++_streamStarts;
         // The read is a link of the chain of consent writes: it comes after every yes, forget and full permission this
         // window asked for before the start, so that a forget followed at once by a restart is never read as trusted.
-        // A read that fails trusts nothing, as a file that does not read.
+        // A read that fails trusts nothing, as a file that does not read. The start waits on the file meanwhile, and the
+        // working music says so (FR-7.9).
         OnConsentChain(() =>
         {
             // Security rule SR-54: axChatCloud asks whether a folder is trusted before Claude Code first works there.
@@ -370,7 +371,7 @@ internal sealed partial class MainForm
             {
                 AskStreamTrust(folder);
             }
-        });
+        }, wait: _consentWait.Begin());
     }
 
     /// <summary>
@@ -994,6 +995,9 @@ internal sealed partial class MainForm
         _streamStarts++;
         _unsavedYesWhileReading = false;
         _yesWaiting = null;
+        // Nothing waits on the consent file any more: the working music of such a wait ends here (the caller's
+        // StopProcess updates the music), and a link's answer that comes later changes nothing of it.
+        _consentWait.Forget();
         if (_resuming is not null)
         {
             StreamConversationChoiceOver();
@@ -1055,7 +1059,8 @@ internal sealed partial class MainForm
                 // without end. Any later start reads the file afresh (StartStream clears the flag; so does the finally,
                 // for a start that ended or threw before StartStream). A start that waits on the choice of a
                 // conversation carries it in _resuming instead. A yes the file took is read from it by the start, as
-                // any trust is.
+                // any trust is. The start waits on the write meanwhile, and the working music says so (FR-7.9) through
+                // the start's own read after it, as one sound.
                 var yes = ++_streamStarts;
                 _yesWaiting = yes;
                 OnConsentChain(() => FolderTrust.Trust(AppPaths.ConsentFile, folder, BundleInfo.Version, DateTime.Now), false, kept =>
@@ -1085,7 +1090,7 @@ internal sealed partial class MainForm
                     {
                         _unsavedYes = false;
                     }
-                });
+                }, wait: _consentWait.Begin());
             },
             "&Do not start", () =>
             {
@@ -1314,10 +1319,10 @@ internal sealed partial class MainForm
         // Read on the chain of consent work, after every write of it this window asked for before the question: a
         // withdrawal still on its way to the file is never overtaken. A read that fails gives nothing. Its answer is
         // for this run alone (run, the host the answer is written on): a later run's question with the same id is
-        // never answered by it.
+        // never answered by it. The question waits on the file meanwhile, and the working music says so (FR-7.9).
         var run = _stream;
         _fullPermissionReads.Add(requestId);
-        OnConsentChain(() => FullPermission.IsGiven(AppPaths.ConsentFile, folder), false, given => FullPermissionRead(line, requestId, asking, run, given));
+        OnConsentChain(() => FullPermission.IsGiven(AppPaths.ConsentFile, folder), false, given => FullPermissionRead(line, requestId, asking, run, given), wait: _consentWait.Begin());
         return true;
     }
 
@@ -1454,6 +1459,43 @@ internal sealed partial class MainForm
 
             Post(() => done(answer));
         }, TaskScheduler.Default);
+
+    /// <summary>
+    /// The links of the chain a start of Claude Code or one of its questions waits on, while they are out (SPEC.md
+    /// FR-7.9, the maintainer's answer of 2026-12-22: the working sound while it waits): the working music plays from
+    /// the moment such a link is asked until its answer has been handled, however it ends (the file written, the
+    /// write failed), and stops when Claude Code is let go of (<see cref="StopStream"/>: a stop, a restart, the window
+    /// closing). No timer: a wait too short to notice is too short to hear.
+    /// </summary>
+    private readonly ConsentWait _consentWait = new();
+
+    /// <summary>The music plays while a start or a question waits on the consent file (<see cref="_consentWait"/>), whether Claude Code runs or not.</summary>
+    protected override bool WaitsOnItsOwnWork => _consentWait.Waiting;
+
+    /// <summary>
+    /// A link a start or a question waits on: one link of the chain, as the link above, counted as the wait
+    /// <paramref name="wait"/> (the caller's <c>_consentWait.Begin()</c>, as it asks for the link), with the working
+    /// music from now until <paramref name="done"/> has run. The wait ends after the answer is handled, so that a yes's
+    /// write followed by its start's read is one sound, never stopped and started again between them.
+    /// </summary>
+    private void OnConsentChain<T>(Func<T> work, T failed, Action<T> done, int wait)
+    {
+        UpdateMusic();
+        OnConsentChain(work, failed, answer =>
+        {
+            try
+            {
+                done(answer);
+            }
+            finally
+            {
+                if (_consentWait.End(wait))
+                {
+                    UpdateMusic();
+                }
+            }
+        });
+    }
 
     /// <summary>The yes of Full permission in this folder: kept in the consent file off the window's thread, and on only once the file took it (FR-14.7).</summary>
     private void GiveFullPermission(string folder) =>
