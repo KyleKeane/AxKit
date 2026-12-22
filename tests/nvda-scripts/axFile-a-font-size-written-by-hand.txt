@@ -13,8 +13,9 @@ file home\AxKit\axFile.json {"fontSize": "big"}
 
 # Check: Hear the notice name the size that was not understood
 start file {temp}\files
-expect spoken Settings
-expect spoken The settings file was read, except for the settings named here.
+# NVDA says the notice's title and its first line in one utterance, and one expectation takes one utterance: the
+# line holds both, with NVDA's own words between them as the pass of 2026-12-21 heard them.
+expect spoken Settings edit read only multi line The settings file was read, except for the settings named here.
 keys ctrl+down
 expect spoken these settings were not understood and are at their defaults: fontSize
 wait 1100

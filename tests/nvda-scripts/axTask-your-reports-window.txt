@@ -24,7 +24,9 @@ keys nvda+t
 expect spoken reports (axKit Tools: none)
 mcp start
 mcp call axkit_windows
-refuse mcp reports
+# The reports' folder by its path, as a title would hold it: the run's own folder is named after the script, whose
+# name holds the word reports, and the first window's title holds that folder.
+refuse mcp AxKit\\reports
 
 # Check: Hear Left at the reports' top stay there with no words
 keys left

@@ -29,8 +29,9 @@ wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Delete"}
 expect mcp The window asks the user whether to run Delete
 expect spoken Attention
-expect spoken asks to run this window's command Delete
-expect spoken and 4 more, 8 in all
+# The list's name is one utterance, and one expectation takes one utterance: the line holds the request, the cut with
+# how many more there are, and the caution, as the window says them.
+expect spoken asks to run this window's command Delete (Context) on eighth-of-the-files-with-a-long-name-08.txt, fifth-of-the-files-with-a-long-name-05.txt, first-of-the-files-with-a-long-name-01.txt, fourth-of-the-files-with-a-long-name-04.txt, second-of-the-files-wi... and 4 more, 8 in all. Asked by axAutomate, an AI: read the explanation before you allow it
 expect spoken Explain this command
 
 # Check: Hear the explanation list every selected file and name the folder

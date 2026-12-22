@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axMCP: the agreement shown before a server starts is read whole; before, the list behind it was announced at the same moment and cut the reading short. The same holds for any app on the item window that asks something as a list is gone into.
 - For developers: the four test classes that show a window and hold where its focus is take turns, after two of them took the foreground from each other in one build on GitHub.
 - For developers: four checks hold what their names say: the workflow pages on disk are compared with what the scripts give, every page the About and Help menus show is held to its file whole, each guide's Menus section to its form, and a network call is found by what it calls, with or without its comment.
 - For developers: 248 of the 270 checks that hold a rule have now been seen to fail on a fault planted in a copy of the repository; the 22 left say why no copy can prove them.

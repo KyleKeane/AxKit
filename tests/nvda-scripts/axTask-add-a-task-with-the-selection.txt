@@ -12,8 +12,8 @@ start down {temp}\notes.md
 expect spoken notes.md
 
 # Goal: Hear Add a task come up with the selected text as its title
-launch task --quick-add --selection "Buy stamps"
-adopt
+# A start, as tests/scripts/axTask/36 does: a plain launch waits for its process to end, which the form's never does.
+start task --quick-add --selection "Buy stamps"
 expect focus "name":"Type the title","role":"Text","value":"Buy stamps"
 expect spoken Buy stamps
 expect spoken Add a task, form

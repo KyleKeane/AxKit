@@ -30,8 +30,9 @@ wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Undo"}
 expect mcp The window asks the user whether to run Undo
 expect spoken Attention
-expect spoken Automation request: it acts outside this window
-expect spoken it takes back: axAutomate added Call the dentist to Personal
+# The list's name is one utterance, and one expectation takes one utterance: the line holds the kind, the command and
+# the step it takes back, as the window says them.
+expect spoken Automation request: it acts outside this window. axAutomate asks to run this window's command Undo (Actions). It sends: nothing; it takes back: axAutomate added Call the dentist to Personal
 expect spoken Explain this command
 refuse spoken Permission request
 

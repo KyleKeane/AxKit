@@ -18,7 +18,10 @@ keys enter
 expect said Lighthouses are towers or structures
 keys alt+f4
 expect spoken Close axChatLocal?
-expect spoken neither the message it answers nor what has come of the reply is kept
+# NVDA reads the title and the first line of the notice's text as the window wraps it, one utterance, which ended at
+# "nor what" in the pass of 2026-12-21; Down reads the rest of the sentence, the words that say nothing is kept.
+keys down
+expect spoken of the reply is kept
 wait 1100
 keys escape
 expect state "notice":null

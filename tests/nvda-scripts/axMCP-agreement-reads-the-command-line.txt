@@ -13,8 +13,13 @@ expect focus fake, stdio, stopped
 
 # Check: Hear the agreement read the whole command line
 keys right
-expect spoken Before axMCP starts fake
-expect spoken A reminder: axMCP is only an access layer.
+# NVDA says the agreement's title and its first line in one utterance, and one expectation takes one utterance: the
+# line holds both, with NVDA's own words between them as the pass of 2026-12-21 heard them.
+expect spoken Before axMCP starts fake edit read only multi line A reminder: axMCP is only an access layer.
+# Nothing of the level behind the agreement cuts its reading: in the pass of 2026-12-21 the server's level was
+# announced, interrupting, 35 ms after the agreement took the focus (ItemForm's AnnounceLevel after EnterList), and
+# NVDA cut the agreement for it.
+refuse spoken Not running: Enter starts it
 keys ctrl+down
 expect spoken Its command line is
 expect spoken powershell.exe -NoProfile -ExecutionPolicy Bypass -File fake.ps1

@@ -1228,7 +1228,14 @@ public abstract partial class ItemForm : AxKitForm
 
         EnterList(row);
         Fill(RowToOpenOn());
-        AnnounceLevel(OpenedNote());
+
+        // An app whose EnterList asks something first (axMCP's agreement before a server starts) has a notice open by
+        // now, and the level said over it cut NVDA's reading of the question (heard in the pass of 2026-12-21): the
+        // level waits, and is heard as the list takes the focus back when the notice closes.
+        if (!NoticeOpen)
+        {
+            AnnounceLevel(OpenedNote());
+        }
     }
 
     /// <summary>

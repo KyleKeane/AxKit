@@ -22,8 +22,10 @@ expect focus Your lists, heading level 1, 1 list
 # Check: No tool lists the reports' window
 mcp start
 mcp call axkit_windows
+# The refusal reads the answer while it waits, before the expectation takes it; the reports' folder by its path, as a
+# title would hold it, since the run's own folder is named after the script, whose name holds the word reports.
+refuse mcp AxKit\\reports
 expect mcp "app": "axTask"
-refuse mcp reports
 
 # Check: Left at the reports' top stays there
 keys left

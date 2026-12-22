@@ -11,6 +11,8 @@
 # after "NVDA:"; the pass's report keeps it for the maintainer's ear. Only the user's own desktop has a notification
 # area and takes a hotkey, so this is no hidden-desktop script. The other program is axDown on a file of the run's own;
 # axHelp's two hotkeys are ones nobody uses. The notifications stay in Windows' notification centre after the run.
+# The folder not made is logged as an error at each key, which is what this script makes happen.
+allow error Claude's working folder could not be made
 file home\AxKit\axHelp.json {"hotkey": "Ctrl+Alt+Shift+F8", "screenshotHotkey": "Ctrl+Alt+Shift+F9"}
 file home\Documents\axKit\Claude Not a folder.
 file notes.md A line.

@@ -18,8 +18,10 @@ wait 5000
 launch start --search-key calculator
 adopt
 expect focus "name":"Search programs","role":"Text","value":"calculator"
-expect spoken Search programs
-expect spoken calculator
+# NVDA says the field's name and its text, selected, in one utterance, and one expectation takes one utterance (a
+# second "expect spoken calculator", which matches without regard to case, took the match's "Calculator, 1 of 1" in
+# the pass of 2026-12-21): the line holds them, with NVDA's own words between them as that pass heard them.
+expect spoken Search programs edit selected calculator
 # After the pause the first match, as for typed words (the maintainer's decision of 2026-12-21).
 expect spoken Calculator, 1 of
 

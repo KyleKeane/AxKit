@@ -350,8 +350,7 @@ Starts with: Open axDown with the file notes.md. Open axStart again, hidden.
 
 1. Open axStart again with --search-key calculator.
 2. Go to the window that opened.
-    NVDA says: Search programs.
-    NVDA says: calculator.
+    NVDA says: Search programs edit selected calculator.
     NVDA says something with "Calculator, 1" in it.
 
 ### Quit axStart
@@ -399,8 +398,7 @@ Starts with: Open axDown with the file notes.md.
 
 ### Hear Add a task come up with the selected text as its title
 
-1. Open axTask again with --quick-add --selection "Buy stamps".
-2. Go to the window that opened.
+1. Open axTask with --quick-add --selection "Buy stamps".
     NVDA says: Buy stamps.
     NVDA says: Add a task, form.
 
