@@ -91,7 +91,8 @@ public sealed record TextJump(Keys Next, Keys Previous, string Name, Func<string
             return;
         }
 
-        text.Select(element.Start, 0);
+        // An element inside a paragraph (a link) can start a wrapped row: shown on that row (AX-8.9).
+        AxKitTextBox.PlaceCaretIn(text, element.Start);
         text.ScrollToCaret();
         announce(element.Spoken, true);
     }

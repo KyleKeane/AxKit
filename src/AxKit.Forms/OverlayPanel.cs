@@ -736,8 +736,10 @@ public sealed class OverlayPanel : Panel
 
         _body = shown.KeyLine ? WithKeyLine(text, shown.Choices) : text;
         var caret = _text.SelectionStart;
+        // At the end of a wrapped row where the user's key left it, kept there (AX-8.9).
+        var atRowEnd = _text.CaretLeftAtRowEnd;
         SetText();
-        _text.Select(Math.Min(caret, _text.TextLength), 0);
+        _text.PlaceCaret(Math.Min(caret, _text.TextLength), atRowEnd);
     }
 
     /// <summary>The default button pressed, as Enter presses it: a control of the window's own asks for it (Enter in the session controls' free field).</summary>

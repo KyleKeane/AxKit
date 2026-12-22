@@ -1,0 +1,25 @@
+# Workflow: Go on with Down from the start of a wrapped row Page Down put the cursor on
+# Bundle SPEC AX-8.9 and AX-8.2 (the maintainer's report of 2026-12-22, in the conversation, and the same in every
+# text): a wrapped row's first position is the same character index as the end of the row above, and the EDIT control
+# of Windows' common controls 6 shows a cursor that a selection message puts there at the end of the row above, from
+# which its next Down goes along the row the user is on. Every place that puts the cursor goes through
+# AxKitTextBox.PlaceCaret, which shows it at its row's start. The runner reads the cursor by its line, not by its row,
+# so the proof is where a typed letter lands: the paragraph is one word over and over, wrapped into rows of the same
+# width, and its last row is the text's last; a letter typed where Down left the cursor stands before a word when the
+# cursor was on the last row (Down has nowhere to go), and after the last word when Down went from the row above.
+# Script 26 holds the same after the focus comes back.
+# This script passes with SettleBeforeKey alone (Down from a selection message's caret), so it does not prove EditKeys.Page's own PlaceCaret.
+file wrapped.txt Top line.\nsame same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same same
+
+start down {temp}\wrapped.txt
+expect focus wrapped.txt
+
+# Goal: Down after Page Down to the start of a wrapped row goes from that row
+# The whole text fits the window, so Page Down from the top goes to the start of the last row, a row that continues the
+# paragraph above it (EditKeys.Page). Down there has nowhere to go: the cursor stays at the row's start, and Q typed
+# there stands before a word.
+keys ctrl+home
+keys pagedown
+keys down
+type Q
+expect focus Qsame

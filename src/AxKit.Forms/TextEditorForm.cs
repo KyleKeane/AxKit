@@ -637,7 +637,7 @@ public sealed partial class TextEditorForm : AxKitForm
         _replaying = false;
         _text = _editor.Text;
         _runTimer.Stop();
-        _editor.Select(start + text.Length, 0);
+        _editor.PlaceCaret(start + text.Length);
         _editor.ScrollToCaret();
         UpdateStatus();
     }
@@ -665,7 +665,7 @@ public sealed partial class TextEditorForm : AxKitForm
             _history.Record(before, _editor.Text, _editor.SelectionStart, -1);
             _text = _editor.Text;
             _editor.ClearUndo();
-            _editor.Select(Math.Min(caret, result.Text.Length), 0);
+            _editor.PlaceCaret(Math.Min(caret, result.Text.Length));
             _editor.ScrollToCaret();
             UpdateStatus();
         }
@@ -814,14 +814,20 @@ public sealed partial class TextEditorForm : AxKitForm
     {
         // "Not found" leaves the caret where it was.
         var (start, length) = (_editor.SelectionStart, _editor.SelectionLength);
+        var atRowEnd = _editor.CaretLeftAtRowEnd;
         _editor.Select(0, 0);
         if (FindNext(_editor, 1))
         {
             ScheduleStatus();
         }
-        else
+        else if (length > 0)
         {
             _editor.Select(start, length);
+        }
+        else
+        {
+            // Back where the user left it, at the end of a wrapped row too (AX-8.9).
+            _editor.PlaceCaret(start, atRowEnd);
         }
     });
 
@@ -873,7 +879,7 @@ public sealed partial class TextEditorForm : AxKitForm
     /// <summary>The caret to a line and column of the text (1-based), clamped to what is there (<see cref="TextLines"/>); the status bar follows.</summary>
     private void MoveTo(int line, int column)
     {
-        _editor.Select(TextLines.IndexOf(_editor.Text, line, column), 0);
+        _editor.PlaceCaret(TextLines.IndexOf(_editor.Text, line, column));
         _editor.ScrollToCaret();
         UpdateStatus();
     }
@@ -898,7 +904,7 @@ public sealed partial class TextEditorForm : AxKitForm
             return;
         }
 
-        _editor.Select(found.Start, 0);
+        _editor.PlaceCaret(found.Start);
         _editor.ScrollToCaret();
         Announce(found.Spoken, true);
         UpdateStatus();
@@ -970,7 +976,15 @@ public sealed partial class TextEditorForm : AxKitForm
         _editor.WordWrap = on;
         _editor.ScrollBars = on ? ScrollBars.Vertical : ScrollBars.Both;
         _loading = false;
-        _editor.Select(start, length);
+        if (length > 0)
+        {
+            _editor.Select(start, length);
+        }
+        else
+        {
+            _editor.PlaceCaret(start);
+        }
+
         _editor.ScrollToCaret();
         _wordWrapItem.Checked = on;
     }

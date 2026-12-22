@@ -135,6 +135,8 @@ public abstract partial class AxKitForm
 
         var back = notice with { Silent = true };
         var caret = Overlay.Body.SelectionStart;
+        // At the end of a wrapped row where the user's key left it, put back there (AX-8.9).
+        var atRowEnd = Overlay.Body is AxKitTextBox { CaretLeftAtRowEnd: true };
         bool ShowAgain()
         {
             // A notice whose work ended while the Find notice was up is not shown again (Notice.StillWanted).
@@ -145,7 +147,7 @@ public abstract partial class AxKitForm
             }
 
             ShowNotice(back);
-            Overlay.Body.Select(caret, 0);
+            AxKitTextBox.PlaceCaretIn(Overlay.Body, caret, atRowEnd);
             return true;
         }
 

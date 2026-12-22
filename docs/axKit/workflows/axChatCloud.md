@@ -357,6 +357,16 @@ Starts with: Open axChatCloud with the folder st.
 2. Press Ctrl+Home.
 3. Press Down nine times.
 
+## Go back to the conversation at the start of a wrapped row and read on with Down while output arrives, over Claude Code's stream
+
+Starts with: Open axChatCloud with the folder st.
+
+### Down from the start of a wrapped row goes to the next row after the focus came back and output arrived
+
+1. Choose Keyboard shortcuts in the Help menu.
+2. Press Escape.
+3. Press Down.
+
 ## Follow a turn of Claude Code's stream
 
 Starts with: Open axChatCloud with the folder st.

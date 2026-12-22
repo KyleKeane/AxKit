@@ -1184,6 +1184,14 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   measured again after the scroll and stepped once more while the caret is outside it; a change of the field's size
   scrolls the caret back into view the same way (a step taken as the font's average width would leave the caret out
   of sight with Segoe UI). The automation state's "room" is -1 for a caret outside the view.
+  **With word wrap on, a caret the window puts at the start of a wrapped row is on that row** (the maintainer's report
+  of 2026-12-22): the first position of a row that continues a paragraph is also the end of the row above, and the
+  Windows control shows a caret a window or the screen reader sets there at the end of the row above, from which Down
+  went along the row just heard. Every place that puts a caret with nothing selected (Page Up and Page Down, the line
+  and paragraph keys, the editors' jumps, Go to line, an edit's caret, a notice's text) goes through
+  `AxKitTextBox.PlaceCaret`, which shows it at its row's start, and after any other selection message (NVDA's Say all,
+  the caret put back as the focus arrives) the next Up, Down, Home or End goes from that row's start; the end of the
+  row above is kept only where the user's own key left the caret (End), `AxKit.Core/RowCaret`.
   **A field keeps its caret and its selection when the focus leaves and comes back**
   (otherwise, after the window sets a field's text, the message field emptied
   by a send, the next Tab into it selects everything typed since, and the next key replaces it); a value is selected

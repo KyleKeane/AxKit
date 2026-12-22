@@ -1,0 +1,55 @@
+# Workflow: Go back to the conversation at the start of a wrapped row and read on with Down while output arrives, over Claude Code's stream
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# axChatCloud, SPEC.md FR-3.3 (the caret stays on its line, column and row at an update; the end of the row above is
+# kept only where the user's own key left the caret). Script 122 holds the update's own placing of the caret; this one
+# a caret put by a selection message that is not the update's: the text box puts its caret back with that message as
+# the focus arrives (AxKitTextBox.OnGotFocus), as NVDA's Say all moves it from outside. On a wrapped row's first position the
+# EDIT control of Windows' common controls 6 shows such a caret at the end of the row above, and the update then kept it
+# there as if End had left it, so the next Down went along the row the user was on. The runner reads the caret by its
+# line, not by its row, so the window's own log is read: the line of an arrow key says "same row" when it stayed on
+# the row it went from. The stand-in writes a reply with a long
+# paragraph near the top, a hundred and fifty lines below it, then a line every 400 ms for 48 s (invented text).
+file home\AxKit\axChatCloud.json {}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file rows.jsonl {"k":"meta","claudeCode":"2.1.334"}\n{"t":0,"k":"in","what":"message","text":"Write while I read the rows"}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"Write while I read the rows"}}}\n{"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"Opening row before the paragraph"}]}}}\n{"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"Echo runs long so that it wraps: e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 e12 e13 e14 e15 e16 e17 e18 e19 e20 e21 e22 e23 e24 e25 e26 e27 e28 e29 e30 e31 e32 e33 e34 e35 e36 e37 e38 e39 e40 e41 e42 e43 e44 e45 e46 e47 e48 e49 e50 e51 e52 e53 e54 e55 e56 e57 e58 e59 e60 e61 e62 e63 e64 e65 e66 e67 e68 e69 e70 e71 e72 e73 e74 e75 e76 e77 e78 e79 e80 e81 e82 e83 e84 e85 e86 e87 e88 e89 e90 the tail of Echo."}]}}}\n{"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"Short row after the paragraph"}]}}}\n{"k":"repeat","times":150,"every":0,"lines":[{"type":"assistant","message":{"content":[{"type":"text","text":"Filler {n} stands below the paragraph"}]}}]}\n{"k":"repeat","times":120,"every":400,"lines":[{"type":"assistant","message":{"content":[{"type":"text","text":"Beat {n} arrives below"}]}}]}\n{"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1}}\n{"k":"in","what":"closed"}\n{"k":"exit","code":0}
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0rows.jsonl" %*
+start claude {temp}\st --claude {temp}\claude.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+# The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
+wait 1100
+type Write while I read the rows
+keys enter
+expect said Sent
+expect said Short row after the paragraph
+
+do Conversation
+keys ctrl+home
+# The sixth line is the paragraph: "# Input 1", the message, a blank line, "# Output 1", a blank line, the opening row.
+keys down down down down down down
+expect focus claude: Echo runs long
+# Down from the paragraph's first row: the start of its second row, by the control's own key.
+keys down
+expect focus claude: Echo runs long
+
+# Goal: Down from the start of a wrapped row goes to the next row after the focus came back and output arrived
+# The keyboard shortcuts open over the view and close again: the view keeps its line while the notice hides it (FR-3.3),
+# and its caret is put back as the focus arrives. Lines arrive below meanwhile, a line every 400 ms, so the text is
+# updated three times or more before the next Down.
+do Keyboard shortcuts
+expect state "notice":"Keyboard shortcuts"
+wait 1100
+keys escape
+expect state "notice":null
+expect focus claude: Echo runs long
+wait 1500
+keys down
+# The log line of each key is written off the window's thread. The caret is settled before the key is measured
+# (SettleBeforeKey), so the line never says "caret shown on the row above"; "same row" is the proof: Down stayed on the
+# row it went from.
+wait 500
+run findstr /c:"same row" home\AxKit\logs\axChatCloud.log >nul && exit 1 || exit 0

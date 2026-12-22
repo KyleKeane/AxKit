@@ -16,7 +16,8 @@ namespace AxKit.Forms;
 /// Say new line is off (AX-7.8): the text and selection kept as Enter goes down, compared once the key is handled
 /// (<see cref="TypedLineBreak"/>). In a multi-line control a plain Up on the first row and Down on the last play the
 /// edge sound, as in a list, when nothing else took the key and the control moved nothing (<see cref="TextEdge"/>,
-/// AX-8.6). <c>TextBoxTests</c> fails on a plain <c>TextBox</c> made in an app
+/// AX-8.6). With word wrap a caret the window puts on a wrapped row's first position is shown on that row
+/// (<see cref="PlaceCaret"/>, AX-8.9). <c>TextBoxTests</c> fails on a plain <c>TextBox</c> made in an app
 /// and on a second subscription of the keys.
 /// </summary>
 public class AxKitTextBox : TextBox
@@ -59,7 +60,9 @@ public class AxKitTextBox : TextBox
     /// what it already is sets that mark, so the base leaves the caret where the user left it; the EDIT control keeps
     /// it while it has no focus. A selection is never touched: the base selects only when there is none, and a form
     /// that selects a field's value on purpose (<c>FormControls.FocusFirst</c>, a Tab into a form's field of one line,
-    /// a notice's field) keeps it.
+    /// a notice's field) keeps it. That selection message, and the control's own taking of the focus after it, show a
+    /// caret on a wrapped row's first position at the end of the row above: the next Up, Down, Home or End goes from
+    /// the row's start (<see cref="SettleBeforeKey"/>; <see cref="HandleMessage"/> marks it at the focus, AX-8.9).
     /// </summary>
     protected override void OnGotFocus(EventArgs e)
     {
@@ -191,6 +194,229 @@ public class AxKitTextBox : TextBox
             EventDoor.Raise(EventKind.Edge);
         }
     }
+
+    // ---- the caret on its row (AX-8.9) ----
+
+    private const int WM_LBUTTONDOWN = 0x0201;
+    private const int WM_SETFOCUS = 0x0007;
+    private const int EM_SETSEL = 0x00B1;
+    private const int EM_LINEINDEX = 0x00BB;
+    private const int EM_LINELENGTH = 0x00C1;
+    private const int EM_LINEFROMCHAR = 0x00C9;
+    private const int EM_POSFROMCHAR = 0x00D6;
+
+    /// <summary>The x at or below which the EDIT control parks its caret while the caret is out of the view (-20000 and thereabouts).</summary>
+    private const int HiddenCaret = -10000;
+
+    /// <summary>What last put the caret where it is (<see cref="RowCaret"/>): a key of the control's own, at a wrapped row's end or not, or a selection message.</summary>
+    private CaretPut _caretPut;
+
+    /// <summary>The selection as the last selection message or <see cref="PlaceCaret"/> left it, or as a key, a character or a click found it: what the control's own move is told by (<see cref="NoteOwnMove"/>).</summary>
+    private (int Start, int Length) _placed;
+
+    /// <summary>True while <see cref="PlaceCaret"/> runs, so that a window that tells its own selection messages from the screen reader's (<c>TranscriptView</c>) takes these for its own.</summary>
+    protected bool PlacingCaret { get; private set; }
+
+    /// <summary>
+    /// Whether the caret stands at the end of a wrapped row where the user's own key left it: a window that puts the
+    /// user's caret back (after it changed the text, after a notice or a search that moved it) reads this before the
+    /// caret moves and hands it to <see cref="PlaceCaret"/> as <c>atRowAbove</c> (<see cref="RowCaret.KeepsRowEnd"/>).
+    /// </summary>
+    [System.ComponentModel.Browsable(false)]
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public bool CaretLeftAtRowEnd => RowCaret.KeepsRowEnd(_caretPut);
+
+    /// <summary>
+    /// The window's own move of the caret to <paramref name="position"/>, nothing selected, with the caret shown on the
+    /// position's row (AX-8.9). A wrapped row's first position is the same character index as the end of the row above,
+    /// and the EDIT control of Windows' common controls 6 shows a caret set there by <c>EM_SETSEL</c> at the end of the
+    /// row above, wherever it came from (measured 2026-12-22, on a desktop of its own and in window script 122 of
+    /// axChatCloud); its next Down then went along the row the user had just heard, to its end (the maintainer's report
+    /// of 2026-12-22). So the caret is set one position further and the control's own Left brings it back, as a key
+    /// does, which shows it at the row's start; Shift, Ctrl and Alt are let go in the thread's keyboard state for that
+    /// one message, so that a key held as the output arrives neither selects nor moves by a word.
+    /// <paramref name="atRowAbove"/> keeps the end of the row above, where the user's key left the caret, when the user
+    /// left it there (<see cref="CaretLeftAtRowEnd"/>; axChatCloud FR-3.3). Every place that puts a caret in a text with
+    /// nothing selected goes through here (<see cref="PlaceCaretIn"/> for one that holds a <see cref="TextBoxBase"/>).
+    /// </summary>
+    public void PlaceCaret(int position, bool atRowAbove = false)
+    {
+        if (!IsHandleCreated)
+        {
+            // No rows yet: the control keeps the position for its handle, and shows it as a key would there.
+            Select(position, 0);
+            return;
+        }
+
+        PlacingCaret = true;
+        try
+        {
+            _caretPut = PutOnRow(position, atRowAbove);
+            _placed = (SelectionStart, SelectionLength);
+        }
+        finally
+        {
+            PlacingCaret = false;
+        }
+    }
+
+    /// <summary><see cref="PlaceCaret"/> for a text held as a <see cref="TextBoxBase"/> (<see cref="EditKeys"/>, <see cref="TextJump"/>, a notice's text): every text box of the bundle is this class; any other is given the position alone.</summary>
+    public static void PlaceCaretIn(TextBoxBase box, int position, bool atRowAbove = false)
+    {
+        if (box is AxKitTextBox text)
+        {
+            text.PlaceCaret(position, atRowAbove);
+        }
+        else
+        {
+            box.Select(position, 0);
+        }
+    }
+
+    /// <summary><see cref="PlaceCaret"/>'s move, as the conversation's view made it: what the caret was put by afterwards (<see cref="RowCaret.Placed"/>).</summary>
+    private CaretPut PutOnRow(int position, bool atRowAbove)
+    {
+        Select(position, 0);
+        if (atRowAbove || !StartsWrappedRow(position))
+        {
+            return RowCaret.Placed(keptAtRowEnd: atRowAbove && StartsWrappedRow(position), settled: true);
+        }
+
+        Select(position + 1, 0);
+        var held = new byte[256];
+        if (!User32.GetKeyboardState(held))
+        {
+            Select(position, 0);
+            return RowCaret.Placed(keptAtRowEnd: false, settled: false);
+        }
+
+        var none = (byte[])held.Clone();
+        foreach (var key in ModifierKeyCodes)
+        {
+            none[key] = 0;
+        }
+
+        SetKeyboardState(none);
+        try
+        {
+            // Straight to the control's own procedure: never a key of the user's to the window's handlers or the
+            // measurement of Up and Down (WndProc).
+            var left = Message.Create(Handle, WM_KEYDOWN, (IntPtr)(int)Keys.Left, (IntPtr)1);
+            DefWndProc(ref left);
+        }
+        finally
+        {
+            SetKeyboardState(held);
+        }
+
+        if (SelectionStart != position || SelectionLength != 0)
+        {
+            // Not where the key should have left it: the position at least, as before.
+            Select(position, 0);
+            return RowCaret.Placed(keptAtRowEnd: false, settled: false);
+        }
+
+        return RowCaret.Placed(keptAtRowEnd: false, settled: true);
+    }
+
+    /// <summary>
+    /// Before the control handles a key down (AX-8.9): Up, Down, Home or End from a caret a selection message left on a
+    /// wrapped row's first position, shown at the end of the row above, go from its row's start
+    /// (<see cref="RowCaret.SettlesBefore"/>): the screen reader's Say all, a window's own put-back that nothing settled.
+    /// A window that measures the key around the control's handling (<c>TranscriptView</c>) calls it first itself.
+    /// </summary>
+    protected void SettleBeforeKey(Keys key)
+    {
+        if (IsHandleCreated && RowCaret.SettlesBefore(_caretPut, (int)(key & Keys.KeyCode), (ModifierKeys & Keys.Control) != 0, (ModifierKeys & Keys.Alt) != 0,
+            SelectionLength > 0, StartsWrappedRow(SelectionStart)))
+        {
+            PlaceCaret(SelectionStart);
+        }
+    }
+
+    /// <summary>
+    /// After the control's own key, character or click (AX-8.9): what put the caret where it is now, by where the control
+    /// shows it; only while the box has the focus, since the thread's caret (<c>GetCaretPos</c>) is the focused
+    /// control's, and a character sent to a box without it would be measured against another control's caret.
+    /// </summary>
+    private void NoteOwnMove()
+    {
+        var now = (Start: SelectionStart, Length: SelectionLength);
+        var moved = now != _placed;
+        _caretPut = RowCaret.AfterOwnMove(_caretPut, moved, moved && Focused && now.Length == 0 && StartsWrappedRow(now.Start) && CaretShownOnRow(now.Start) == false);
+        _placed = now;
+    }
+
+    /// <summary>Shift, Ctrl and Alt, either side, as virtual key codes: let go for the control's own Left in <see cref="PlaceCaret"/>.</summary>
+    private static readonly int[] ModifierKeyCodes = [0x10, 0x11, 0x12, 0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5];
+
+    /// <summary>Whether <paramref name="position"/> is the first position of a row that continues the row above it (word wrap's break, no line break between), short of the text's end.</summary>
+    protected bool StartsWrappedRow(int position)
+    {
+        if (position <= 0 || position >= TextLength)
+        {
+            return false;
+        }
+
+        var row = RowOfPosition(position);
+        if (row == 0 || (int)User32.SendMessage(Handle, EM_LINEINDEX, row, IntPtr.Zero) != position)
+        {
+            return false;
+        }
+
+        // The row above ends right at the position when no line break stands between them (EM_LINELENGTH leaves a
+        // line break out of a row's length).
+        var above = (int)User32.SendMessage(Handle, EM_LINEINDEX, row - 1, IntPtr.Zero);
+        return above + (int)User32.SendMessage(Handle, EM_LINELENGTH, above, IntPtr.Zero) == position;
+    }
+
+    /// <summary>The control's row of a character position, from 0 (<c>EM_LINEFROMCHAR</c>): at a wrapped row's end, the row the position starts.</summary>
+    protected int RowOfPosition(int position) => (int)User32.SendMessage(Handle, EM_LINEFROMCHAR, position, IntPtr.Zero);
+
+    /// <summary>
+    /// Whether the control shows the caret on the row of <paramref name="position"/> (true), or at the end of the row
+    /// above (false), the other place of the same index when the position starts a wrapped row: the caret's own point
+    /// (<c>GetCaretPos</c>, the thread's caret, there while the text has the focus) against the position's point
+    /// (<c>EM_POSFROMCHAR</c>, a row's start for that index) and the point of the character before it. Null when it is
+    /// neither: the caret out of view, no point, or a point the control has not drawn again yet (with the redraw off
+    /// during an update the caret is drawn anew at the next paint).
+    /// </summary>
+    protected bool? CaretShownOnRow(int position)
+    {
+        if (!GetCaretPos(out var caret) || caret.X <= HiddenCaret || PointOf(position) is not { } at)
+        {
+            return null;
+        }
+
+        if (caret.Y == at.Y)
+        {
+            return true;
+        }
+
+        return position > 0 && PointOf(position - 1) is { } before && caret.Y == before.Y && caret.X > before.X ? false : null;
+    }
+
+    /// <summary>The client point of a character (<c>EM_POSFROMCHAR</c>, two signed words); null when the control gives none.</summary>
+    private (int X, int Y)? PointOf(int position)
+    {
+        var point = (long)User32.SendMessage(Handle, EM_POSFROMCHAR, position, IntPtr.Zero);
+        return point == -1 ? null : ((short)(point & 0xFFFF), (short)((point >> 16) & 0xFFFF));
+    }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct CaretPoint
+    {
+        public int X;
+        public int Y;
+    }
+
+    /// <summary>The thread's caret's point in the client area of the window that owns it.</summary>
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool GetCaretPos(out CaretPoint point);
+
+    /// <summary>The thread's keyboard state set, as the control's key handling reads it: put back at once after the control's own Left in <see cref="PlaceCaret"/>.</summary>
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool SetKeyboardState(byte[] state);
 
     // ---- a move to another line by the user's own key (AX-7.9) ----
 
@@ -349,6 +575,21 @@ public class AxKitTextBox : TextBox
             _edgeArrow = null;
         }
 
+        // AX-8.9: a caret a selection message left on a wrapped row's first position goes to its row's start before the
+        // control moves from it (SettleBeforeKey); what the control's own key, character or click did is noted after
+        // (NoteOwnMove), and a selection message marks the caret as its own.
+        var ownMove = m.Msg is WM_KEYDOWN or WM_CHAR or WM_LBUTTONDOWN && IsHandleCreated;
+        var keptAtRowEnd = m.Msg == WM_SETFOCUS && CaretLeftAtRowEnd;
+        if (ownMove)
+        {
+            if (keyDown)
+            {
+                SettleBeforeKey((Keys)(int)m.WParam);
+            }
+
+            _placed = (SelectionStart, SelectionLength);
+        }
+
         if (Measures(m.Msg))
         {
             var before = Place();
@@ -371,6 +612,25 @@ public class AxKitTextBox : TextBox
             {
                 SayIfLineBreakTyped();
             }
+        }
+
+        if (ownMove && !IsDisposed && IsHandleCreated)
+        {
+            NoteOwnMove();
+        }
+        else if (m.Msg == EM_SETSEL && IsHandleCreated)
+        {
+            _caretPut = CaretPut.Selection;
+            _placed = (SelectionStart, SelectionLength);
+        }
+        else if (m.Msg == WM_SETFOCUS && IsHandleCreated)
+        {
+            // The focus has arrived (OnGotFocus's selection message, then the control's own taking of the focus): a
+            // caret on a wrapped row's first position is shown at the end of the row above, and the control's next Down
+            // goes from there. Put back at once, here, it was shown on its row and the next Down still went from the row
+            // above (axDown's window script 26, 2026-12-22); so it stays the selection message's, which the next Up,
+            // Down, Home or End settles (SettleBeforeKey), unless the user's own key had left it at the row's end.
+            _caretPut = keptAtRowEnd ? CaretPut.KeyAtRowEnd : CaretPut.Selection;
         }
 
         if (keyDown)

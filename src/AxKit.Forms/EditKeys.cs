@@ -109,7 +109,8 @@ public static class EditKeys
             return ToEnd(box, direction);
         }
 
-        box.Select(box.GetFirstCharIndexFromLine(target), 0);
+        // The row's start shown on that row, not at the end of the row above (AxKitTextBox.PlaceCaret, AX-8.9).
+        AxKitTextBox.PlaceCaretIn(box, box.GetFirstCharIndexFromLine(target));
         // Scroll so that the row keeps its place on screen, or to the top when it was scrolled out of view. The scroll
         // is explicit because the control's own scroll-to-caret is ignored while it does not have the focus.
         var offset = caretRow >= first && caretRow <= last ? caretRow - first : 0;
@@ -128,7 +129,7 @@ public static class EditKeys
             return false;
         }
 
-        box.Select(target, 0);
+        AxKitTextBox.PlaceCaretIn(box, target);
         if (box.IsHandleCreated)
         {
             SendMessage(box.Handle, EM_SCROLLCARET, IntPtr.Zero, IntPtr.Zero);
@@ -178,7 +179,9 @@ public static class EditKeys
             return true;
         }
 
-        SendMessage(box.Handle, EM_SETSEL, (IntPtr)to, (IntPtr)to);
+        // A logical line's start and a paragraph's end are never a wrapped row's first position, but the caret goes
+        // through the one place all the same (AxKitTextBox.PlaceCaret, AX-8.9).
+        AxKitTextBox.PlaceCaretIn(box, to);
         SendMessage(box.Handle, EM_SCROLLCARET, IntPtr.Zero, IntPtr.Zero);
         if (key is not (BundleKeys.LineUp or BundleKeys.LineDown))
         {
@@ -204,7 +207,7 @@ public static class EditKeys
         }
 
         var place = TextUnits.NewLine(box.Text, SelectionEnds(box).Caret, atEnd);
-        SendMessage(box.Handle, EM_SETSEL, (IntPtr)place.Caret, (IntPtr)place.Caret);
+        AxKitTextBox.PlaceCaretIn(box, place.Caret);
         if (place.Insert && box is TextBox field)
         {
             // TextBox's Paste of a text replaces the selection and keeps the control's undo (SelectedText's setter clears it).
@@ -228,9 +231,21 @@ public static class EditKeys
         return start == end || CaretAtEnd(box, start) ? (start, end) : (end, start);
     }
 
-    /// <summary>Selects from the anchor to the caret, the caret at the second place whichever of the two is lower, so that Shift with an arrow goes on from where the user was.</summary>
-    public static void Select(TextBoxBase box, int anchor, int caret) =>
+    /// <summary>
+    /// Selects from the anchor to the caret, the caret at the second place whichever of the two is lower, so that Shift
+    /// with an arrow goes on from where the user was; the same place twice is a caret with nothing selected, put through
+    /// <see cref="AxKitTextBox.PlaceCaret"/> (AX-8.9).
+    /// </summary>
+    public static void Select(TextBoxBase box, int anchor, int caret)
+    {
+        if (anchor == caret)
+        {
+            AxKitTextBox.PlaceCaretIn(box, caret);
+            return;
+        }
+
         SendMessage(box.Handle, EM_SETSEL, (IntPtr)anchor, (IntPtr)caret);
+    }
 
     /// <summary>
     /// Whether the caret is at the end of the selection rather than at its start. The control keeps the anchor to

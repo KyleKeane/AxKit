@@ -274,7 +274,7 @@ public abstract partial class AxKitForm
         var start = field.SelectionStart;
         field.Focus();
         field.SelectedText = text;
-        field.Select(Math.Min(start + caret, field.TextLength), 0);
+        field.PlaceCaret(Math.Min(start + caret, field.TextLength));
         Announce(oneLine ? $"{name} inserted on one line" : $"{name} inserted", true);
     }
 

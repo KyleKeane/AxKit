@@ -1,0 +1,26 @@
+# Workflow: Go on with Down from the start of a wrapped row after the focus comes back to the text
+# Bundle SPEC AX-8.9 (the maintainer's report of 2026-12-22, in the conversation, and the same in every text): the text
+# box puts its cursor back with a selection message as the focus arrives (AxKitTextBox.OnGotFocus), and on a wrapped
+# row's first position the EDIT control of Windows' common controls 6 shows that cursor at the end of the row above, from
+# which its next Down went along the row the user is on. The next Up, Down, Home or End after such a message goes from
+# the row's start (AxKitTextBox.SettleBeforeKey). The runner reads the cursor by its line, not by its row, so the proof
+# is where a typed letter lands, as in script 25: the paragraph is one word over and over, its last row the text's
+# last; a letter typed where Down left the cursor stands before a word when the cursor was on the last row, and after
+# the last word when Down went from the row above.
+file again.txt Top line.\nmore more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more more
+
+start down {temp}\again.txt
+expect focus again.txt
+# Home on the last row puts the cursor at that row's start by the control's own key.
+keys ctrl+end home
+
+# Goal: Down after the focus comes back to the start of a wrapped row goes from that row
+# Go to line and Escape take the focus away and back; Down then has nowhere to go, and Q typed there stands before a
+# word.
+do Go to line
+expect focus Go to line
+keys escape
+expect focus again.txt
+keys down
+type Q
+expect focus Qmore

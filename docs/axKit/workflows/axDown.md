@@ -740,3 +740,25 @@ Starts with: Open axDown with the file copy.md.
 1. Press Ctrl+Home, Ctrl+Shift+Right, Ctrl+Shift+Right.
 2. Press Ctrl+X.
     You hear: Cut: The quick.
+
+## Go on with Down from the start of a wrapped row Page Down put the cursor on
+
+Starts with: Open axDown with the file wrapped.txt.
+
+### Down after Page Down to the start of a wrapped row goes from that row
+
+1. Press Ctrl+Home.
+2. Press Page Down.
+3. Press Down.
+4. Type "Q".
+
+## Go on with Down from the start of a wrapped row after the focus comes back to the text
+
+Starts with: Open axDown with the file again.txt.
+
+### Down after the focus comes back to the start of a wrapped row goes from that row
+
+1. Press F12 (Go to line; Navigation menu).
+2. Press Escape.
+3. Press Down.
+4. Type "Q".

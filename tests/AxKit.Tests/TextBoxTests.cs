@@ -224,6 +224,25 @@ public sealed class TextBoxTests
     }
 
     /// <summary>
+    /// AX-8.9: a window that puts the user's own caret back where it was (a search that found nothing, a notice's text
+    /// set again, a notice shown again after Find) reads whether his key left it at the end of a wrapped row before the
+    /// caret moves, and hands that to PlaceCaret; otherwise End's place would come back at the start of the next row,
+    /// and the next Down would pass a row by.
+    /// </summary>
+    [Theory]
+    [InlineData("src/AxKit.Forms/TextEditorForm.cs", "private void ShowFindFirstInEditor()", "var atRowEnd = _editor.CaretLeftAtRowEnd;", "_editor.Select(0, 0);", "_editor.PlaceCaret(start, atRowEnd);")]
+    [InlineData("src/AxKit.Forms/OverlayPanel.cs", "public void SetBody(string text)", "var atRowEnd = _text.CaretLeftAtRowEnd;", "SetText();", "_text.PlaceCaret(Math.Min(caret, _text.TextLength), atRowEnd);")]
+    [InlineData("src/AxKit.Forms/AxKitForm.Find.cs", "private void ShowFindInNotice()", "var atRowEnd = Overlay.Body is AxKitTextBox { CaretLeftAtRowEnd: true };", "ShowNotice(back);", "AxKitTextBox.PlaceCaretIn(Overlay.Body, caret, atRowEnd);")]
+    public void A_caret_put_back_keeps_the_end_of_a_wrapped_row_the_user_left_it_at(string file, string signature, string read, string moved, string placed)
+    {
+        var body = SourceTexts.Member(file, signature);
+        var at = body.IndexOf(read, StringComparison.Ordinal);
+        var move = body.IndexOf(moved, StringComparison.Ordinal);
+        var back = body.IndexOf(placed, StringComparison.Ordinal);
+        Assert.True(at >= 0 && move > at && back > move, $"{file}, {signature}: whether the caret stands at the end of a wrapped row is read before the caret moves and handed to PlaceCaret as it is put back.");
+    }
+
+    /// <summary>
     /// AX-7.3d: the box never sends itself a copy or a cut for a purpose of its own, which would be said as the user's.
     /// </summary>
     [Fact]
