@@ -6,7 +6,8 @@ WinForms code every app of the bundle uses (`docs/axKit/SPEC.md` AX-6.2, AX-6.4)
 
 What a window type gives an app (what it must write, may write and may use, one sentence each) is printed from the code by `.\tools\components.ps1 -Members <type>` (`base`, `conversation`, `editor`, `navigator`, `hotkey`); every such member has a summary, which the script's `-Check` holds, so a new one is written with its summary. The notes of each piece are in `src/AxKit.Forms/notes`, one file per kind of window, so that a change to one kind is made with that file alone in hand. Read the file of the piece you change before changing it, and keep its bullet current in the same commit (`NotesTests` fails on a name the sources no longer have).
 
-- `notes/window-base.md`, the window base: `AxKitForm` (its partial files, the command list, `After`), the services it holds (`UpdateFlow`, `ProgramInstaller`, `ReportFlow`), `ThemePainter` with `ThemeMark`, `AppHost`.
+- `notes/window-base.md`, the window base: `AxKitForm` (its partial files, the command list, `After`, the places, `PutAway`).
+- `notes/window-services.md`, the services the window base holds and its surroundings: `UpdateFlow`, `ProgramInstaller`, `ReportFlow` (with `AxKitForm.Updates.cs`, `AxKitForm.Install.cs`, `AxKitForm.Consent.cs`, `AxKitForm.Report.cs`), `ThemePainter` with `ThemeMark`, `AppHost`.
 - `notes/notices.md`, the notices, the forms and the command palette: `FormControls` with `ShowForm` (every form, AX-8.10) and `ReportControls`, `OverlayPanel` with `Notice`, `OverlayChoice` and `OverlayInput`, `CommandPalette`.
 - `notes/menus-and-windows.md`, the menu bar, the Window menu, the lists of apps and the hand-over between windows: `RecentMenu`, the lists of apps, `WindowMenu`, `AppMessage` with `HandOver`, and the window base's `PlaceMenuBar` with `BarMenus`, `OpenBarMenu` and the menus every window has.
 - `notes/sounds.md`, the sounds behind the door: `Sounds` (internal to the project; what each sound is and when it is muted), the sounds of work in the background and of a tool call, `EventDoor.WindowOpened` (the sound of a window opening, with its switch), `EventDoor.Noted`.
@@ -16,7 +17,8 @@ What a window type gives an app (what it must write, may write and may use, one 
 - `notes/editor.md`, the text editor shell (axDown, axJSON, axPreview): `MarkdownKeys`, `TextJump`, `TextEditorForm`, `EditorApp`, `EditorKeys`, `EditorHost`.
 - `notes/item.md`, the item window, the bundle's navigator (axTask, axPass, axMCP, axAutomate, axMedia, axProcess, axFile, and axTemplate's browser, `BrowserForm`): `ContextBarMenu`, `ItemForm`, `ItemKeys`, `ItemRow`, `ItemDetail`, `ItemDetailLine`.
 - `notes/hotkey.md`, the hotkey window (axStart, axClip, axHelp, and axTemplate's launcher, `LauncherForm`): `HotkeyForm`, `KeySender`.
-- `notes/ai-and-automation.md`, AI help, axKit Tools and the automation channel: `AutomationChannel`, AI help (`AxKitForm.Ai.cs`, `AiHelpFlow`), axKit Tools (`McpChannel`, `McpBroker`, `AxKitForm.Mcp.cs`, `AxKitToolsSetup`), `WindowReading`.
+- `notes/ai-and-automation.md`, AI help and the automation channel: `AutomationChannel`, AI help (`AxKitForm.Ai.cs`, `AiHelpFlow`).
+- `notes/axkit-tools.md`, axKit Tools: `McpChannel`, `McpBroker`, `AxKitForm.Mcp.cs`, `AxKitToolsSetup`, the run and the typed data tools, the lock-down, `WindowReading`.
 - `notes/gotchas.md`, what the Windows controls and NVDA taught every window: the EDIT control's scrolling and its paragraph keys, the status strip, the sounds' devices, a burst of notifications, `AcceptButton`, the system keys.
 
 ## Rules
