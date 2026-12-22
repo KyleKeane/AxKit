@@ -33,7 +33,7 @@ not change what he hears or presses, his privacy or his security is in its commi
    is sent by itself once you have answered. If the question ends another way you hear "Message not sent, still
    in the field". F7 or Ctrl+Q opens it too, and then your text stays for your own Enter. The switch is Claude
    Code, Questions, Questions wait while I type, on at first. A question's own lines are rows above its answers,
-   so the arrows read it line by line. And **axTemplate's New template from the text** (Ctrl+Shift+Right bracket)
+   so the arrows read it line by line. And **axTemplate's New template from the text** (Ctrl+Shift+Backslash)
    opens as its form alone, titled "Template from your text".
 
 ## What the pass with NVDA found

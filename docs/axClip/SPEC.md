@@ -229,12 +229,12 @@ docs/axClip/        this spec, user-guide.md (embedded), nvda-test-plan.md
 ## 6. Design decisions
 
 - **CP-D1 Ctrl+Shift+Comma** (the user's decision of 2026-11-14, his swap of 2026-11-23 and his move of 2026-11-24).
-  Every system-wide key of axKit is on Ctrl+Shift (bundle AX-8.11): axStart's Space, axHelp's Slash and Period,
-  axTemplate's Semicolon, Apostrophe and the two brackets, and axClip's Comma, keys under the right hand
-  that no axKit window uses and few programs do. Semicolon was axTemplate's, whose templates the user expects to use
-  more ("i think templates should be ctrl+shift+; since it will be used more"); Apostrophe was kept for axAutomate's
-  launcher until axTemplate took it (docs/axTemplate/SPEC.md TP-D11); since 2026-12-20 both are axHelp's, and
-  axTemplate's keys are the brackets and Backslash (bundle AX-8.11). Not Ctrl+Shift+V, which pastes plain text in many programs, and not Windows+V, Windows' own history.
+  Every system-wide key of axKit is on Ctrl+Shift (bundle AX-8.11, whose table is the one list of them): axStart's
+  Space, Period and Slash, axHelp's Semicolon and Apostrophe, axTemplate's two brackets and Backslash, and axClip's
+  Comma, keys under the right hand that no axKit window uses and few programs do. Before 2026-12-20 Semicolon was
+  axTemplate's, whose templates the user expected to use more ("i think templates should be ctrl+shift+; since it
+  will be used more"), and Apostrophe was kept for axAutomate's launcher until axTemplate took it
+  (docs/axTemplate/SPEC.md TP-D11); since that day both are axHelp's. Not Ctrl+Shift+V, which pastes plain text in many programs, and not Windows+V, Windows' own history.
   Windows+Alt+V, the first default, is retired with axHelp's Windows+Alt keys, which the user expected other
   programs to take or to act on. A settings file that still holds it is taken over to the new key as it is read,
   and so are Ctrl+Shift+Semicolon and Ctrl+Shift+Apostrophe (`ClipSettings.RetiredDefaults`,
