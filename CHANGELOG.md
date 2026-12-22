@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: 248 of the 270 checks that hold a rule have now been seen to fail on a fault planted in a copy of the repository; the 22 left say why no copy can prove them.
 - axKit: the pages of a site that says why axKit was built, with a list of the tasks a person does on a computer and a benchmark of which of them axKit reaches today, in docs/index.md and docs/why; the site itself is not switched on yet.
 - For developers: a record of planted faults, one entry for every check that holds a rule, and a tool that plants each written fault in a copy of the repository and sees its check fail; 122 of 266 checks are proved so.
 - For developers: every script heard with NVDA says its class, workflow or refinement; the pass with NVDA plays one class when asked, lists what it would play, and starts only with NVDA running in its own session.
