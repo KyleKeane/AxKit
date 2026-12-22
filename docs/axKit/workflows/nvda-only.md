@@ -287,6 +287,32 @@ Starts with: Open axDown with the file notes.md. Open axHelp again, hidden. Go b
 2. Press End.
 3. Type "here".
 
+## Hear why axHelp took no screenshot of a sensitive app's window, with NVDA
+
+Starts with: Open axChatLocal. Open axHelp again, hidden. Go back to the first window.
+
+### Hear that axHelp takes no picture of a sensitive app's window
+
+1. Press Ctrl+Alt+Shift+F9.
+    NVDA says: No screenshot: a sensitive app's window is in the picture.
+
+## Hear that Claude's working folder could not be made, from another program, with NVDA
+
+Starts with: Open axDown with the file notes.md. Open axHelp again, hidden. Go back to the first window.
+
+### Hear that the working folder could not be made, from the screenshot key
+
+1. Press Ctrl+Alt+Shift+F9.
+    NVDA says: Claude's working folder could not be made.
+2. Press End.
+3. Type "here".
+
+### Hear that the working folder could not be made, from the conversation's key
+
+1. Press Ctrl+Alt+Shift+F8.
+    NVDA says: Claude's working folder could not be made.
+2. Type "!".
+
 ## Hear axStart come up after it started with Windows, with NVDA
 
 Starts with: Open axDown with the file notes.md. Open axStart again, hidden.

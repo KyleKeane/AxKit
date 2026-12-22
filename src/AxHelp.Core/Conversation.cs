@@ -37,6 +37,13 @@ public enum ConversationEnd
 /// </summary>
 public static class Conversation
 {
+    /// <summary>
+    /// What the conversation's hotkey says when the conversation's window, an axChatCloud window, did not start (SPEC.md
+    /// HE-2.1a, bundle AX-7.3e, the maintainer's decision of 2026-12-21): one fixed sentence after the sound of a
+    /// failure, by a Windows notification from the hidden window; the reason goes to the log alone.
+    /// </summary>
+    public const string NotStarted = "axChatCloud did not start";
+
     public static ConversationStep Next(bool windowExists, bool startedProcessRuns, bool yesBeingWritten) =>
         windowExists ? ConversationStep.HandOver
         : startedProcessRuns || yesBeingWritten ? ConversationStep.Wait

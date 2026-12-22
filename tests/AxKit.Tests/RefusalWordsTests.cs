@@ -31,6 +31,8 @@ public sealed partial class RefusalWordsTests
             "the repeat of a key held down in navigation mode: its press said why, and a held key would say it over and over",
         ["src/AxKit.Forms/AxKitTextBox.cs: HandleMessage"] =
             "a change sent to a text in navigation mode that is in no window of axKit's, where there is no window to say the words; in a window it is RefuseInNavigationMode's",
+        ["src/AxTemplate/LauncherForm.cs: OnHotkey"] =
+            "a second press of the search key while the first press's read of the program in front still runs (TP-4.9): the launcher comes up the moment that read ends and says itself, and words would talk over it",
     };
 
     /// <summary>The refused sound raised at the door.</summary>

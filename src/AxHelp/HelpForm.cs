@@ -388,8 +388,21 @@ public sealed class HelpForm : HotkeyForm
             return;
         }
 
-        Log.Info("The conversation started");
         StartConversation(folder, message);
+        if (_conversation is null)
+        {
+            // HE-2.1a (bundle AX-7.3e, the maintainer's decision of 2026-12-21): the key is pressed in another program,
+            // where NVDA would not hear this window: the sound of a failure, then one fixed sentence through the door, a
+            // Windows notification from the hidden window. The reason is in the log already (WindowMenu.StartKept).
+            Log.Info("The conversation did not start");
+            EventDoor.Raise(EventKind.Failed);
+            EventDoor.SayOrNotify(EventKind.Failed, this, Conversation.NotStarted);
+        }
+        else
+        {
+            Log.Info("The conversation started");
+        }
+
         Do(GiveForegroundBackLaterAsync);
     }
 
@@ -460,7 +473,8 @@ public sealed class HelpForm : HotkeyForm
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Log.Error("The working folder's files could not be written: " + ex.Message);
+            // The kind of failure and no more: an I/O exception's message holds the path, which is under the user's account.
+            Log.Error("The working folder's files could not be written: " + ex.GetType().Name);
         }
     }
 
@@ -481,8 +495,14 @@ public sealed class HelpForm : HotkeyForm
         var (front, above) = WindowOwner.InPicture(window, allOnView: !own);
         if (ScreenshotWindow.Refusal(front, above, ScreenPicture.AreaOf(bounds)) is { } refused)
         {
-            Log.Info("No screenshot: a window of axKit's in the picture is of a sensitive app or of one that cannot be told");
-            Refuse(refused);
+            // HE-3.1a (bundle AX-7.3e, the maintainer's decision of 2026-12-21): the key is pressed in another program,
+            // where NVDA would not hear this window: the refused sound, then the refusal through the door, a Windows
+            // notification from the hidden window. A notification never names the sensitive app (Windows keeps it with
+            // its time): it gives the fixed sentence; the refusal with the app's name is said by the window in front and
+            // logged, never a window's title or anything it shows.
+            Log.Info(refused);
+            EventDoor.Raise(EventKind.Refused);
+            EventDoor.SayOrNotify(EventKind.Refused, this, refused, ScreenshotWindow.Notified(refused));
             return;
         }
 

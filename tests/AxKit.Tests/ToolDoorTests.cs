@@ -1174,7 +1174,7 @@ public sealed class ToolDoorTests
     [
         ("src/AxKit.Core/Pty/PtyHost.cs", "public void Write(string text)", "_input.Write("),
         ("src/AxChatCloud.Core/Streaming/StreamHost.cs", "public void Write(string line)", "Enqueue(line);"),
-        ("src/AxKit.Forms/KeySender.cs", "private static void Send(string what, Input[] inputs)", "SendInput("),
+        ("src/AxKit.Forms/KeySender.cs", "private static bool Send(string what, Input[] inputs)", "SendInput("),
         ("src/AxMCP.Core/McpClient.cs", "public async Task<JsonObject> RequestAsync(", "Write(request);"),
     ];
 

@@ -97,6 +97,32 @@ public sealed class BackgroundWordsTests
         Assert.Equal(["EventDoor.cs"], callers);
     }
 
+    /// <summary>
+    /// A working folder of AI help that cannot be made (docs/axKit/ai-help.md AH-2.1; the maintainer's decision of
+    /// 2026-12-21): the sound of a failure, then one fixed sentence, through the door's words from behind in a hotkey
+    /// window (axHelp's keys, pressed in another program) and said in any other; the reason, whose text names the
+    /// folder's path, in the log alone.
+    /// </summary>
+    [Fact]
+    public void A_working_folder_that_cannot_be_made_is_a_failure_in_fixed_words_its_reason_in_the_log()
+    {
+        var source = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AiHelpFlow.cs")).ReplaceLineEndings("\n");
+        var made = source[source.IndexOf("public bool AiWorkingFolder(out string folder)", StringComparison.Ordinal)..];
+        made = made[..made.IndexOf("\n    }\n", StringComparison.Ordinal)];
+        var failed = made[made.IndexOf("catch (Exception ex)", StringComparison.Ordinal)..];
+        failed = failed[..failed.IndexOf("return false;", StringComparison.Ordinal)];
+        var logged = failed.IndexOf("Log.Error(\"Claude's working folder could not be made: \" + ex.Message);", StringComparison.Ordinal);
+        var sound = failed.IndexOf("EventDoor.Raise(EventKind.Failed);", StringComparison.Ordinal);
+        var sentence = $"{nameof(AxKit.Core.Ai.AiSettings)}.{nameof(AxKit.Core.Ai.AiSettings.WorkingFolderNotMade)}";
+        var fromBehind = failed.IndexOf($"EventDoor.SayOrNotify(EventKind.Failed, hotkey, {sentence});", StringComparison.Ordinal);
+        var said = failed.IndexOf($"_form.Announce(EventKind.Failed, {sentence}, true);", StringComparison.Ordinal);
+        Assert.True(logged >= 0 && sound > logged && fromBehind > sound && said > sound, "the reason logged, the failure's sound, then the fixed sentence");
+        Assert.Contains("if (_form is HotkeyForm hotkey)", failed, StringComparison.Ordinal);
+        // The reason is named where it is caught, in the catch's filter and in the log, and nowhere else.
+        Assert.Equal(3, System.Text.RegularExpressions.Regex.Matches(failed, @"\bex\b").Count);
+        Assert.DoesNotContain("Failed(", failed.Replace("EventKind.Failed", string.Empty, StringComparison.Ordinal), StringComparison.Ordinal);
+    }
+
     /// <summary>A hotkey window of the test's own, never shown: a field and its matches, nothing else.</summary>
     private sealed class ProbeWindow : HotkeyForm
     {

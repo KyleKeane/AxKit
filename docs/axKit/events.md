@@ -201,7 +201,10 @@ Tools, `axkit_window_said`) still has them, marked "Not spoken: ".
   is shown with the focus in it, else a Windows notification (`BackgroundNotice`, the notification area's balloon),
   which NVDA reads where it drops a notification of a program not in front; the record of what was said gets them
   after "Notified: " (`Announcer.Notified`). axTemplate's Replace at once, and since his ear on it (2026-12-21)
-  axHelp's screenshot that could not be taken; the other words from behind wait for his decision (SPEC.md AX-7.3e).
+  axHelp's screenshot that could not be taken; since his decision of the same day, axHelp's refusal of a sensitive
+  window (`SayOrNotify(kind, window, words, notified)`: the window in front says the refusal, the notification a fixed
+  sentence that names no app, since Windows keeps it with its time), a conversation of axHelp's or axStart's Add a task that did not start, and AI help's working folder that
+  could not be made (SPEC.md AX-7.3e).
 - **The boundary**: `Announcer`, the one UI Automation notification, is internal and called by the door alone
   (`EventDoorTests`: no other file names it but the two channels that listen to `Raised`); the door's internal
   `Speak`, for words raised already and said later, is called only by `AxKitForm.Notices.cs` and `OverlayPanel.cs`.

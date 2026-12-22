@@ -58,8 +58,9 @@ need a real reply and a real screen and are the user's by ear.
 5. axHelp's window, Ctrl+O: axPreview opens on the newest screenshot and reads its text; Alt+F4.
 6. `axDescribe` in a terminal: axHelp's window comes up (the former verb, HE-1.4).
 7. No picture of a sensitive app's window (HE-3.1a). With axPass open on a test database (never your own) and in
-   front, Ctrl+Shift+Apostrophe: the refusal's sound and "No screenshot: axPass is a sensitive app, and axHelp takes no
-   picture of its windows"; the conversation does not come up and the clipboard is unchanged. In axPass, File, Save as
+   front, Ctrl+Shift+Apostrophe: the refusal's sound and then a Windows notification NVDA reads, "No screenshot: a
+   sensitive app's window is in the picture" (bundle AX-7.3e), which names no app; the focus stays in axPass, the
+   conversation does not come up and the clipboard is unchanged. In axPass, File, Save as
    (its Windows dialog in front): the same words. Escape, then Alt+Tab to Notepad and Ctrl+Shift+Apostrophe: the picture
    of Notepad is taken, axPass lying under it. Each refusal is heard once, and nothing else is said. Not part of this
    step: a sensitive window lying over the window in front inside the picture ("No screenshot: a window of axPass is
@@ -73,6 +74,14 @@ need a real reply and a real screen and are the user's by ear.
    a failure, then a Windows notification NVDA reads, "The screenshot could not be taken"; no window of axKit's comes
    up, the conversation neither, and the focus stays in axDown. Owed his ear: whether the failure's sound and the
    notification sound right after Replace at once's.
+9. The other failures from behind (HE-3.1a, HE-2.1a, AI help's AH-2.1; the maintainer's decision of 2026-12-21),
+   each the kind's sound and then a Windows notification NVDA reads, the focus staying in the program:
+   `tests/nvda-scripts/axHelp-screenshot-refused.txt` (axChatLocal in front, a sensitive app: the refused sound, "No
+   screenshot: a sensitive app's window is in the picture", never the app's name) and
+   `tests/nvda-scripts/axHelp-working-folder-not-made.txt` (a file named `Claude` in place of the working folder, the
+   script's own home: the sound of a failure, "Claude's working folder could not be made; the log says why", from the screenshot key and
+   from the conversation's key alike). A conversation that does not start ("axChatCloud did not start") needs Windows
+   to refuse the program file and is held by the tests alone (`FailuresFromBehindTests`).
 
 ## 4. Quit
 

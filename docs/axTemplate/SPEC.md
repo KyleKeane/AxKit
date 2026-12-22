@@ -179,8 +179,13 @@ answer to a key.
 
 - TP-4.1 **Enter puts it in**, axClip's way (CP-4.1, CP-D3): the marks are filled, the text is put on the
   clipboard, the window hides and gives the front back, and when the program that was in front is in front again
-  the paste key, Ctrl+V, is sent to it; then the Left keys of TP-2.3. When another window is in front by then,
-  nothing is sent and the text stays on the clipboard.
+  the paste key, Ctrl+V, is sent to it; then the Left keys of TP-2.3. The foreground is checked once more just before
+  the paste key, against the window the paste is meant for; when it still holds and Windows took every key
+  (`KeySender.SendCtrlV`'s answer, `SendInput`'s count), the sound of success plays, Replace at once's (TP-4.10, the
+  kind `Succeeded`; the maintainer's decision of 2026-12-21, "Yes, the same sound"), with no words. When another
+  window is in front by then, or Windows did not take the keys, the text stays on the clipboard and no sound plays;
+  nor when the clipboard could not be written. A program running as administrator refuses the keys without Windows
+  lowering the count, so there the sound plays though nothing was pasted: axKit cannot tell that case.
 - TP-4.2 **Ctrl+Enter takes the selection first** (his answer: "A second key for it"): the window hides and gives
   the front back, the copy key, Ctrl+C, is sent to the program that was in front, what it puts on the clipboard is
   the template's `{selection}`, and then the template is put in as with Enter, in the selection's place. Not for
@@ -273,7 +278,10 @@ answer to a key.
   The read comes before the launcher shows: UI Automation's own client timeouts are its only bound (axKit sets
   none), and the log line of each take gives the milliseconds it took (`TextInHand.TakeLine`), whether a text was
   taken, never the text (TP-7.3). A press of the key while that read still runs is passed over: one read, one
-  showing. What the key took is kept for the showing it was taken for and no longer: as the launcher hides, by any
+  showing; the press is heard as the refused sound alone, no words (bundle AX-7.3e, the maintainer's decision of
+  2026-12-21, "minimal messages, never silence"; the kind of a press a question's hold takes, AX-6.4), since the first
+  press's launcher comes up the moment its read ends and says itself; a sentence beside it would be noise, and a
+  read slow enough for a sentence to help has no bound of axKit's that would say when. What the key took is kept for the showing it was taken for and no longer: as the launcher hides, by any
   way, the selection taken and the field's text go, so that a hidden launcher holds nothing of another program's text.
 - TP-4.10 **Replace at once** (Ctrl+Shift+Left bracket; TP-D11). The text in hand is taken as TP-4.9 says, the
   folder read again, and the one template it names (`TemplateMatch.Fitting`, when it gives one) put in in its place by
@@ -286,7 +294,7 @@ answer to a key.
   letter"; a name's words are its runs of letters and digits), that one. A word found inside a word of a name ("in"
   in "Link", "a" in "Thanks") fits nothing, and a template's text is never looked at: the wrong text over the user's
   word is the one thing this key must not do.
-  - **Replaced**: once the paste has been sent, the kind `Succeeded` is raised at the door, its sound a short swoop down and a small bell (the maintainer's pick by ear, 2026-12-21: "when a template is successfully replaced there should be a sound of success"), and nothing is said in words, since the program in front shows the text. Enter in the launcher (Put in) plays nothing.
+  - **Replaced**: once the paste has been sent (the window still in front just before the paste key, and Windows took every key; else, the text already selected, "Not put in: the place of the text changed" as below), the kind `Succeeded` is raised at the door, its sound a short swoop down and a small bell (the maintainer's pick by ear, 2026-12-21: "when a template is successfully replaced there should be a sound of success"), and nothing is said in words, since the program in front shows the text. Enter in the launcher (Put in, TP-4.1, TP-4.2) plays the same sound the moment its paste key went out (the maintainer's decision of 2026-12-21, "Yes, the same sound"), and never when nothing was pasted: a template that made no text, a clipboard that could not be written, another window in front (the text left on the clipboard), or the check failing. Held by `LauncherSoundsTests`.
   - **Nothing replaced**: one outcome for every reason, with nothing in the program changed, nothing selected and
     no window shown: the kind `NothingFound` raised at the door from the hidden launcher, its sound (the edge sound, as
     the launcher's own no match), then why in words. Its reasons, each with its sentence: no text in hand, "No text

@@ -100,6 +100,11 @@ agreement (AX-11.4) asked the first time.
   axChatCloud's: the message field, the transcript and its keys, the replies spoken by Options, Speech, Speak replies, the
   questions Claude asks, Session, New session to clear it, Claude Code's `/resume` for the folder's earlier
   conversations.
+- HE-2.1a **A conversation that did not start** (Windows refused the program file: a policy, an antivirus) is heard
+  where the key was pressed (bundle AX-7.3e, the maintainer's decision of 2026-12-21): the sound of a failure, then
+  "axChatCloud did not start" (`Conversation.NotStarted`, one fixed sentence) through the door's
+  `EventDoor.SayOrNotify`, a Windows notification from the hidden window; Windows' error number is in the log alone. The front goes back to the program as after any
+  start. The start ahead of HE-2.7, which no key of the user's asked for, says nothing whatever comes of it.
 - HE-2.2 **axHelp's window** is one read-only text, named "axHelp", that says what the two hotkeys do as they are set,
   where Claude works, and whether the screenshot's hotkey is taken; the menus hold the rest (HE-6). It is shown by a
   start without the hotkey, never by a hotkey.
@@ -257,16 +262,23 @@ agreement (AX-11.4) asked the first time.
   be taken" (`ScreenshotWindow.NotTaken`, one fixed sentence) through the door's `EventDoor.SayOrNotify`, a Windows
   notification from the hidden window, which NVDA reads while the user stays in the program, or said by axHelp's
   window when it is in front with the focus. The reason is written to the log alone: Windows' text of it can name the
-  working folder's path, and the notification stays in Windows' notification centre. The refusal of HE-3.1a, and a
-  working folder that cannot be made (the bundle's AI help, "Failed: Claude's working folder could not be made"),
-  still speak in axHelp's window, unheard while it is hidden: they wait for the maintainer's decision.
+  working folder's path, and the notification stays in Windows' notification centre. The same way since the
+  maintainer's decision of 2026-12-21 ("Yes, all four the same way"): the refusal of HE-3.1a, and a working folder
+  that cannot be made (the bundle's AI help, `ai-help.md` AH-2.1: the sound of a failure, then "Claude's working folder
+  could not be made; the log says why", `AiSettings.WorkingFolderNotMade`, the reason, which names the path, in the log alone), which
+  either hotkey can meet before anything else is done.
 - HE-3.1a **No picture of a sensitive app's window**: what is judged before the picture is taken is the window in
   front and the windows of axKit's that lie over it inside the picture. A window of axKit's is one whose process is
   named as this one (`BundleWindows.InPicture`: the name of the running program, AxKit unless the file was renamed;
   a renamed copy, or one run another way, is another program here). When the window in front is axKit's and its app
   is sensitive (`App.Sensitive`: axClip, axPass, axChatLocal), no picture is taken, nothing is written, copied or put
   into the conversation, and the refusal is said with its sound: "No screenshot: axPass is a sensitive app, and axHelp
-  takes no picture of its windows". Every window of axKit's that Windows lists above the window in front (visible, not
+  takes no picture of its windows" by axHelp's window when it is in front, and written to the log. Pressed in another
+  program (HE-3.1b's way, bundle AX-7.3e) it is the refused sound, then a Windows notification from the hidden window
+  that names no app: "No screenshot: a sensitive app's window is in the picture" (`ScreenshotWindow.SensitiveNotified`,
+  through `ScreenshotWindow.Notified` and `EventDoor.SayOrNotify`'s second form), since Windows keeps a notification
+  with its time and a name there would be a trail of which sensitive app was in front when. The refusal of a window
+  whose app cannot be told names none and is notified as it is. Never the window's title or anything it shows. Every window of axKit's that Windows lists above the window in front (visible, not
   minimized; every one on view when the picture is the whole screen, `BundleWindows.InPicture`) whose rectangle meets
   the picture, or whose rectangle Windows does not give, is judged the same way: "No screenshot: a window of axPass is
   in the picture, and axHelp takes no picture of a sensitive app's windows". The picture is the whole screen when the

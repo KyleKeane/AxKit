@@ -140,16 +140,24 @@ public sealed class StartForm : HotkeyForm
     /// <summary>
     /// Ctrl+Shift+Period (AS-4.4, axTask's SPEC TK-10.1): axTask started in its form Add a task alone, a start of its
     /// own, as axStart starts any app of axKit (AS-2.3); the right to the front handed to that process alone, which this
-    /// one holds from the key, so that the form comes up in front of the program the key was pressed in.
+    /// one holds from the key, so that the form comes up in front of the program the key was pressed in. A start that
+    /// failed is heard where the key was pressed (bundle AX-7.3e, the maintainer's decision of 2026-12-21): the sound of a
+    /// failure, then <see cref="StartSettings.AddTaskNotStarted"/> through the door, a Windows notification from the
+    /// hidden window; the reason is in the log already (<see cref="WindowMenu.StartKept"/>).
     /// </summary>
-    private static void StartAddTask()
+    private void StartAddTask()
     {
-        Log.Info("Add a task's key: axTask's form started");
         using var started = WindowMenu.StartKept(Dispatch.AxTask, [Dispatch.TaskQuickAdd]);
-        if (started is not null)
+        if (started is null)
         {
-            AllowSetForegroundWindow(started.Id);
+            Log.Info("Add a task's key: axTask's form did not start");
+            EventDoor.Raise(EventKind.Failed);
+            EventDoor.SayOrNotify(EventKind.Failed, this, StartSettings.AddTaskNotStarted);
+            return;
         }
+
+        Log.Info("Add a task's key: axTask's form started");
+        AllowSetForegroundWindow(started.Id);
     }
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
@@ -285,7 +293,7 @@ public sealed class StartForm : HotkeyForm
     }
 
     /// <summary>A start's request of a test run (<see cref="AxStartApp.Requests"/>): the key it names, as if pressed.</summary>
-    private static void PressedByRequest(string request)
+    private void PressedByRequest(string request)
     {
         if (request == AxStartApp.AddTaskRequest)
         {

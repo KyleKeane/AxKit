@@ -42,7 +42,7 @@
   run so that the run's app and the user's own never count as one.
 - `Ai` (docs/axKit/ai-help.md): `AiSettings` (AH-1.1: `ai-help.json`, the switch, the folders Claude
   may read, the model, `claudePath`, and `WorkingFolder` (plain data, bundle AX-5.6: what the file says is used) with `DefaultWorkingFolder`, `Documents\axKit\Claude` or the
-  test run's home, `EnsureWorkingFolder`, AH-2.1, AH-D6), `AiRequest` (the command line of `claude -p`, the
+  test run's home, `EnsureWorkingFolder`, `WorkingFolderNotMade`, AH-2.1, AH-D6), `AiRequest` (the command line of `claude -p`, the
   process started in the working folder with every allowed folder as `--add-dir`, the run with the prompt on standard
   input; `Line` is `ClaudeCodeProgram.LineFor` over `Arguments`, and a refused line, a `claude.cmd` with a folder
   holding `%`, is an error answer without a run, AH-2.1a), `AiAnswer` (the JSON result read), `AiPrompts` with `WindowContext` (the prompts: about this window, from

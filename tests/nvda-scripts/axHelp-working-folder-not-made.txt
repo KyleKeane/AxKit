@@ -1,0 +1,37 @@
+# Workflow: Hear that Claude's working folder could not be made, from another program, with NVDA
+# Needs: the foreground; run only with --nvda, the user away.
+# NVDA tier (docs/axKit/automation.md, tier 3): docs/axKit/ai-help.md AH-2.1, axHelp HE-3.1b and bundle AX-7.3e (the
+# maintainer's decision of 2026-12-21, "Yes, all four the same way"): either of axHelp's hotkeys pressed in another
+# program, when the working folder cannot be made, takes nothing, shows no window and starts no conversation; the
+# sound of a failure plays, then a Windows notification says "Claude's working folder could not be made; the log says why", which NVDA
+# reads although no window of axKit's is in front, and nothing takes the focus. The reason, which names the folder's
+# path, is in the log alone. The folder cannot be made because a file named Claude stands where it goes, under the
+# run's own home. What NVDA says before the words (the app's name, Windows' own words) is what the step's line prints
+# after "NVDA:"; the pass's report keeps it for the maintainer's ear. Only the user's own desktop has a notification
+# area and takes a hotkey, so this is no hidden-desktop script. The other program is axDown on a file of the run's own;
+# axHelp's two hotkeys are ones nobody uses. The notifications stay in Windows' notification centre after the run.
+file home\AxKit\axHelp.json {"hotkey": "Ctrl+Alt+Shift+F8", "screenshotHotkey": "Ctrl+Alt+Shift+F9"}
+file home\Documents\axKit\Claude Not a folder.
+file notes.md A line.
+start down {temp}\notes.md
+expect spoken notes.md
+launch help --hidden
+# A hidden start: the wait lets it take its mutex and its hotkeys (as tests/nvda-scripts/axHelp-screenshot-not-taken.txt does).
+wait 3000
+use 1
+
+# Goal: Hear that the working folder could not be made, from the screenshot key
+keys ctrl+alt+shift+f9
+expect spoken Claude's working folder could not be made
+refuse spoken Screenshot of
+# axDown keeps the front, and what is typed next lands there.
+keys end
+type here
+expect text A line.
+expect text here
+
+# Goal: Hear that the working folder could not be made, from the conversation's key
+keys ctrl+alt+shift+f8
+expect spoken Claude's working folder could not be made
+type !
+expect text here!

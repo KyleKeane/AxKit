@@ -65,6 +65,7 @@ Before starting: install the build (`publish.ps1`), or quit any running axStart 
 2. The voice is clear at the usual volume, and neither key brings axHelp up any more (axHelp's keys are Ctrl+Shift+Semicolon and Ctrl+Shift+Apostrophe).
 3. With axStart shown: Ctrl+Shift+Slash plays its voice and the window stays as it was; Ctrl+Shift+Period brings up the form over it.
 4. Options, Hotkeys, Add a task: the notice says "Ctrl+Shift+Period"; press Ctrl+Alt+K, Enter; Ctrl+Alt+K now brings up the form and Ctrl+Shift+Period does nothing. Options, Hotkeys, Add a task, Turn it off: no key brings it up. Set it back to Ctrl+Shift+Period. The same for Run an automation, with its voice.
+5. A form that does not start (bundle AX-7.3e, 2026-12-21): only when Windows refuses to start axKit (a policy, an antivirus), which no script brings about: Ctrl+Shift+Period in Word plays the sound of a failure, then a Windows notification NVDA reads, "axTask did not start"; the caret stays in Word. Held by `AddTaskKeyTests` until such a moment is heard.
 
 ## 7. The selection as the words searched (AS-4.5, 2026-12-21)
 

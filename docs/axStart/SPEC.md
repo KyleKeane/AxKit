@@ -209,7 +209,12 @@ taskbar. It works entirely offline (bundle G6).
   keyboard hook:
   - **Add a task**, **Ctrl+Shift+Period**: axTask started with `--quick-add`, in a start of its own as axStart starts
     any app, which comes up in its form Add a task alone (axTask's SPEC TK-10; built the same day, the maintainer's
-    "Build it now"); axStart allows the start to take the front, and shows nothing of its own.
+    "Build it now"); axStart allows the start to take the front, and shows nothing of its own. A start Windows
+    refuses (a policy, an antivirus) is heard where the key was pressed (bundle AX-7.3e, the maintainer's decision of
+    2026-12-21): the sound of a failure, then "axTask did not start" (`StartSettings.AddTaskNotStarted`, one fixed
+    sentence) through the door's `EventDoor.SayOrNotify`, a Windows notification from the hidden window, or said by
+    axStart when it is in front with the focus; Windows' error number is in the log alone. Held by `AddTaskKeyTests`
+    (no script can make Windows refuse a start).
   - **Run an automation**, **Ctrl+Shift+Slash**: running an automation from any program, not built yet. Until then a
     press raises its kind of event, `AutomationSoon` (bundle `docs/axKit/events.md`), and does nothing else: no window
     shows, nothing takes the focus, nothing starts, and a shown axStart keeps its field and its list as they were. The

@@ -42,7 +42,7 @@ How matching works: every word you type must be in the name, in any order, with 
 
 axStart holds two more keys, from any program.
 
-- **Ctrl+Shift+Period**: Add a task. axTask's small form comes up, without your lists: type the title, choose the list and the dates, and Enter adds the task and takes you back where you were. axTask's guide, "Add a task from anywhere", says the rest.
+- **Ctrl+Shift+Period**: Add a task. axTask's small form comes up, without your lists: type the title, choose the list and the dates, and Enter adds the task and takes you back where you were. axTask's guide, "Add a task from anywhere", says the rest. Should Windows refuse to start it, you hear the sound of a failure and then a Windows notification, "axTask did not start", where you are; axStart's log has Windows' reason.
 - **Ctrl+Shift+Slash**: for running an automation, not built yet. It plays a voice, "This will soon run an automation", and nothing else happens: no window, and the program you are in keeps the focus. To hear another sound, put a WAV file named `automation-soon.wav` into the sounds folder (Options, Open the sounds folder).
 
 These two keys were axHelp's until axHelp moved to Ctrl+Shift+Semicolon and Ctrl+Shift+Apostrophe.

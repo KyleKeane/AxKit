@@ -86,6 +86,18 @@ public static class ScreenshotWindow
     public const string Untold = "No screenshot: axHelp cannot tell which app of axKit this window belongs to";
 
     /// <summary>
+    /// The refusal of a sensitive app's window as a Windows notification gives it (HE-3.1a, bundle AX-7.3e; the
+    /// coordinator's decision of 2026-12-21, by the maintainer's standing word that private is the default): one fixed
+    /// sentence without the app's name, since Windows keeps a notification with its time and "axPass in front at 14:02"
+    /// would be a trail. The sentences with the name (<see cref="Sensitive"/>, <see cref="InPicture"/>) are said by
+    /// axHelp's window when it is in front, and logged.
+    /// </summary>
+    public const string SensitiveNotified = "No screenshot: a sensitive app's window is in the picture";
+
+    /// <summary>What a notification gives for <paramref name="refusal"/>, one of <see cref="Refusal"/>'s: <see cref="Untold"/> as it is, which names no sensitive app; every other, <see cref="SensitiveNotified"/>.</summary>
+    public static string Notified(string refusal) => refusal == Untold ? Untold : SensitiveNotified;
+
+    /// <summary>
     /// The words of a picture that could not be copied or written (HE-3.1b): one fixed sentence, since the key is pressed
     /// in another program and its words go out as a Windows notification that stays in the notification centre; the
     /// reason, whose text can name the working folder's path, goes to the log alone.

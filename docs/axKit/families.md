@@ -526,7 +526,7 @@ Very short, right after your key and over before NVDA speaks. Each says how the 
   - Chosen: Asked 2026-10-22; made louder and given its upper note on 2026-10-23 after it was lost under speech. Not chosen from candidates.
   - Switch: None: it always plays.
   - The sound of: `nothing-found`, `edge`, `no-command`, `refused`.
-  - Played from 27 files: AxCalc/CalcForm.cs, AxChatLocal/ChatForm.Server.cs, AxFile/FileForm.Browse.cs, AxFile/FileForm.Completion.cs, AxKit.Forms/AnswerKeys.cs, AxKit.Forms/AxKitForm.cs, AxKit.Forms/AxKitForm.Modes.cs, AxKit.Forms/AxKitForm.Notices.cs, AxKit.Forms/AxKitList.cs, AxKit.Forms/AxKitTextBox.cs, AxKit.Forms/EditKeys.cs, AxKit.Forms/FormControls.cs, AxKit.Forms/ItemForm.cs, AxKit.Forms/ItemForm.Fields.cs, AxKit.Forms/ItemForm.Order.cs, AxKit.Forms/ListSelection.cs, AxKit.Forms/OverlayPanel.cs, AxKit.Forms/TextEditorForm.cs, AxKit.Forms/TextEditorForm.Viewer.cs, AxKit.Forms/TranscriptView.cs, AxTask/TaskForm.Actions.cs, AxTask/TaskForm.Commands.cs, AxTask/TaskForm.cs, AxTask/TaskForm.Due.cs, AxTask/TaskForm.Projects.cs, AxTemplate/LauncherForm.cs, AxTerminal/TerminalForm.Input.cs.
+  - Played from 28 files: AxCalc/CalcForm.cs, AxChatLocal/ChatForm.Server.cs, AxFile/FileForm.Browse.cs, AxFile/FileForm.Completion.cs, AxHelp/HelpForm.cs, AxKit.Forms/AnswerKeys.cs, AxKit.Forms/AxKitForm.cs, AxKit.Forms/AxKitForm.Modes.cs, AxKit.Forms/AxKitForm.Notices.cs, AxKit.Forms/AxKitList.cs, AxKit.Forms/AxKitTextBox.cs, AxKit.Forms/EditKeys.cs, AxKit.Forms/FormControls.cs, AxKit.Forms/ItemForm.cs, AxKit.Forms/ItemForm.Fields.cs, AxKit.Forms/ItemForm.Order.cs, AxKit.Forms/ListSelection.cs, AxKit.Forms/OverlayPanel.cs, AxKit.Forms/TextEditorForm.cs, AxKit.Forms/TextEditorForm.Viewer.cs, AxKit.Forms/TranscriptView.cs, AxTask/TaskForm.Actions.cs, AxTask/TaskForm.Commands.cs, AxTask/TaskForm.cs, AxTask/TaskForm.Due.cs, AxTask/TaskForm.Projects.cs, AxTemplate/LauncherForm.cs, AxTerminal/TerminalForm.Input.cs.
 - `Heading`: G4 leaping an octave to G5, 85 ms.
   - Chosen: Asked 2026-11-11. Not chosen from candidates.
   - Switch: Options, Text, Sound on headings, in every window.
@@ -671,7 +671,7 @@ Short figures on one or two notes.
   - Chosen: Not chosen from candidates.
   - Switch: Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in the other windows.
   - The sound of: `failed`, `program-asks`, `notice-by-itself`, `ai-ran`.
-  - Played from 7 files: AxChatLocal/ChatForm.cs, AxChatLocal/ChatForm.Kept.cs, AxChatLocal/ChatForm.Server.cs, AxHelp/HelpForm.cs, AxKit.Forms/AxKitForm.Mcp.cs, AxKit.Forms/AxKitForm.Notices.cs, AxTask/TaskForm.Actions.cs.
+  - Played from 9 files: AxChatLocal/ChatForm.cs, AxChatLocal/ChatForm.Kept.cs, AxChatLocal/ChatForm.Server.cs, AxHelp/HelpForm.cs, AxKit.Forms/AiHelpFlow.cs, AxKit.Forms/AxKitForm.Mcp.cs, AxKit.Forms/AxKitForm.Notices.cs, AxStart/StartForm.cs, AxTask/TaskForm.Actions.cs.
 
 ### Code: something asks to run or to act beyond the window
 

@@ -2808,11 +2808,21 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
   that is not the one in front: a window script on its own desktop shows none on the user's. The record of what the
   window said (the automation channel's, axKit Tools' `axkit_window_said`) holds the words after "Notified: ". Moved
   to it first: axTemplate's Replace at once (TP-4.10); then, after the maintainer heard that one ("Right as it is",
-  2026-12-21), axHelp's screenshot that could not be taken (docs/axHelp/SPEC.md HE-3.1b). The other words of the hotkey
-  windows that speak from the background wait for his decision: axHelp's refusal of a sensitive window (HE-3.1a), a
-  working folder of AI help that cannot be made (said by the window base's `Failed`). Tested in
-  `BackgroundWordsTests`; heard in `tests/nvda-scripts/axTemplate-background-words.txt` and
-  `tests/nvda-scripts/axHelp-screenshot-not-taken.txt`.
+  2026-12-21), axHelp's screenshot that could not be taken (docs/axHelp/SPEC.md HE-3.1b); then, at his decision of the
+  same day ("Yes, all four the same way"), each the kind's sound and then one sentence, the reason in the log alone:
+  axHelp's refusal of a sensitive window (HE-3.1a: the refused sound, then, in the notification, "No screenshot: a
+  sensitive app's window is in the picture", which names no app, since Windows keeps a notification with its time;
+  the refusal that names the app is said by axHelp's window in front and logged); axHelp's conversation that did not
+  start (HE-2.1a: the sound of a failure, "axChatCloud did not start") and axStart's Add a task that did not start
+  (axStart AS-4.4: "axTask did not start"); a working folder of AI help that cannot be made (docs/axKit/ai-help.md
+  AH-2.1: the sound of a failure, "Claude's working folder could not be made; the log says why",
+  `AiSettings.WorkingFolderNotMade`, by the door from behind in a hotkey window and said in any other). axTemplate's
+  search key pressed again while its read runs (TP-4.9) is a press passed over: the refused sound alone, no words,
+  since the first press's launcher comes up the moment its read ends. Every caller of `SayOrNotify` and the sentences
+  it may give are held by `NotifiedWordsTests`. Tested in `BackgroundWordsTests`, `FailuresFromBehindTests` (axHelp),
+  `AddTaskKeyTests` (axStart) and `LauncherSoundsTests` (axTemplate); heard in `tests/nvda-scripts/axTemplate-background-words.txt`,
+  `tests/nvda-scripts/axHelp-screenshot-not-taken.txt`, `tests/nvda-scripts/axHelp-screenshot-refused.txt` and
+  `tests/nvda-scripts/axHelp-working-folder-not-made.txt`.
 - AX-7.4 Enter and Escape reach a notice's buttons from every control (`AcceptButton`, `CancelButton`); handled keys
   set `SuppressKeyPress`; NVDA's own key combinations are never intercepted and no global keyboard hook is installed.
 - AX-7.5 The UI thread never blocks on I/O; background work is marshalled to the UI thread and batched.

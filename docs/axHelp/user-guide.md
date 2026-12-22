@@ -50,10 +50,10 @@ Press Ctrl+Shift+Apostrophe, the quote key right of the semicolon, in any progra
 "Screenshot of" and the picture's path in its message field, and the path is on the clipboard too. Type your question
 after it ("which button is the default?") and press Enter; with no question, Claude says what the window shows.
 
-No picture is taken of a window of axClip, axPass or axChatLocal, the sensitive apps: with one in front axHelp says
-"No screenshot: axPass is a sensitive app, and axHelp takes no picture of its windows", and with one lying over the
-window in front, inside the picture, "No screenshot: a window of axPass is in the picture, and axHelp takes no picture
-of a sensitive app's windows"; nothing is saved or sent. What is looked at is the window in front and axKit's windows
+No picture is taken of a window of axClip, axPass or axChatLocal, the sensitive apps: with one in front, or one lying
+over the window in front inside the picture, you hear the sound of a refusal and then a Windows notification, "No
+screenshot: a sensitive app's window is in the picture"; nothing is saved or sent. The notification names no app,
+since Windows keeps it with its time in the notification centre; axHelp's log names the app. What is looked at is the window in front and axKit's windows
 over it. A window of another program is not looked at: if it shows something of a sensitive app, the picture shows it
 too; nor is a picture of your own (below).
 
@@ -165,7 +165,11 @@ Each menu with its commands and their keys, as the window lists them:
 "The screenshot could not be taken", after the sound of a failure: the picture could not be copied or saved (the
 working folder's screenshots folder cannot be made, or the disk refused the file); axHelp's log says why. Pressed in
 another program, it comes as a Windows notification, which NVDA reads where you are; the notification stays in
-Windows' notification centre until you clear it. "No
+Windows' notification centre until you clear it. The other things that go wrong while you are in another program come
+the same way, the sound first: "No screenshot: a sensitive app's window is in the picture" (after the sound of a
+refusal), "Claude's working folder could not be made; the log says why" (the folder Claude works in, Claude in your
+Documents\axKit folder, cannot be made) and "axChatCloud did not start" (Windows refused to start the conversation's window;
+the log has Windows' error number). "No
 screenshot: axHelp cannot tell which app of axKit this window belongs to": the window in front, or one of axKit's over
 it in the picture, is axKit's, but neither its title, nor the title of the window it belongs to, nor its process says
 which app it is, so it is kept from Claude as a sensitive app's would be. "x is not a

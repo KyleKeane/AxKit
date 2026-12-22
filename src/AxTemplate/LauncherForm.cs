@@ -173,8 +173,12 @@ public sealed class LauncherForm : HotkeyForm
         if (_searching)
         {
             // A second press while the first one's read of the program in front has not ended (the reader's finding of
-            // 2026-12-20): one read, one showing.
+            // 2026-12-20): one read, one showing. The press is heard as a press the window passes over (bundle AX-7.3e,
+            // the maintainer's decision of 2026-12-21, "minimal messages, never silence"): the refused sound alone, as a
+            // press a question's hold takes (AX-6.4), and no words, since the first press's launcher comes up the moment
+            // its read ends and says itself (TP-4.9).
             Log.Info("The search key pressed while its read ran: passed over");
+            EventDoor.Raise(EventKind.Refused);
             return true;
         }
 
@@ -477,7 +481,10 @@ public sealed class LauncherForm : HotkeyForm
             : takeSelection ? await TakeSelectionAsync()
             : text.Contains(TextTemplate.SelectionMark, StringComparison.Ordinal) ? await Task.Run(FocusedText.SelectedText) ?? string.Empty
             : string.Empty;
-        await PasteAsync(target, TextTemplate.Expand(inHand?.Around(text) ?? text, selection, before), breaks, lineBreaks, before, beforeWasPrivate);
+        // TP-4.1 (the maintainer's decision of 2026-12-21, "Yes, the same sound"): the sound of success the moment the
+        // paste key went out, as Replace at once's, never when nothing was pasted; no words (the program in front shows
+        // the text).
+        await PasteAsync(target, TextTemplate.Expand(inHand?.Around(text) ?? text, selection, before), breaks, lineBreaks, before, beforeWasPrivate, () => EventDoor.Raise(EventKind.Succeeded));
     });
 
     /// <summary>
@@ -486,9 +493,14 @@ public sealed class LauncherForm : HotkeyForm
     /// (TP-4.8), put on the clipboard as a private copy, the paste key, the caret placed at its mark or by the Left keys,
     /// and the clipboard's text of before given back (TP-4.3). Put in and Replace at once both end here.
     /// <paramref name="sent"/> runs right after the paste key went out, and never when nothing was pasted (a template
-    /// that made no text, a clipboard that could not be written): Replace at once's sound of success.
+    /// that made no text, a clipboard that could not be written, <paramref name="target"/> no longer in front just
+    /// before the key, or a key Windows did not take, <see cref="KeySender.SendCtrlV"/>): the sound of success of both.
+    /// A program running as administrator refuses the keys without Windows saying so, so there the sound plays though
+    /// nothing went in. When the key was not sent, <paramref name="notSent"/> null (Enter) leaves the text on the
+    /// clipboard, as Enter does when another window is in front (TP-4.1); given (Replace at once), the clipboard's text
+    /// of before is given back and <paramref name="notSent"/> runs, the place's own failure.
     /// </summary>
-    private async Task PasteAsync(nint target, TemplateText made, LineBreaks? breaks, LineBreaks lineBreaks, string before, bool beforeWasPrivate, Action? sent = null)
+    private async Task PasteAsync(nint target, TemplateText made, LineBreaks? breaks, LineBreaks lineBreaks, string before, bool beforeWasPrivate, Action? sent = null, Action? notSent = null)
     {
         if (PasteTarget.MadeOneLine(breaks, lineBreaks, TextTemplate.HasLines(made)))
         {
@@ -521,7 +533,28 @@ public sealed class LauncherForm : HotkeyForm
             return;
         }
 
-        KeySender.SendCtrlV();
+        // The window the paste is meant for, checked once more just before the key; the success only when it was in front
+        // and Windows took every key of the paste.
+        if (GetForegroundWindow() != target || !KeySender.SendCtrlV())
+        {
+            Log.Info("The paste was not made: another window came in front, or Windows did not take the paste key");
+            if (notSent is null)
+            {
+                // Enter: the text waits on the clipboard for the user's own paste, without the caret's mark (TP-4.1).
+                if (findMark)
+                {
+                    LeaveOnClipboard(made.Text, asPrivate: true);
+                }
+            }
+            else
+            {
+                GiveBack(before, beforeWasPrivate, sequence);
+                notSent();
+            }
+
+            return;
+        }
+
         Log.Info("Pasted");
         sent?.Invoke();
         if (findMark)
@@ -804,8 +837,10 @@ public sealed class LauncherForm : HotkeyForm
         // TP-7.3: that a template was put in, never its name or the text it replaced.
         Log.Info("Replace at once: a template put in");
         // TP-4.10: the sound of success the moment the paste key went out, never when nothing was pasted, and nothing
-        // in words (the program in front shows the text).
-        await PasteAsync(taken.Target, TextTemplate.Expand(inHand.Around(text), inHand.Text, taken.Before), null, WindowInFront.LineBreaksOf(taken.Target), taken.Before, taken.BeforePrivate, () => EventDoor.Raise(EventKind.Succeeded));
+        // in words (the program in front shows the text); a paste not made at the last moment (its window no longer in
+        // front, or a key Windows did not take) is the one failure, with the check's own words.
+        await PasteAsync(taken.Target, TextTemplate.Expand(inHand.Around(text), inHand.Text, taken.Before), null, WindowInFront.LineBreaksOf(taken.Target), taken.Before, taken.BeforePrivate, () => EventDoor.Raise(EventKind.Succeeded),
+            () => NothingReplaced("not put in, the paste was not made", PlaceChanged));
     }
 
     /// <summary>

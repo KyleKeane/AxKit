@@ -41,6 +41,13 @@ public sealed class AiSettings
     /// <summary>The working folder as a full path: the file's, or the default.</summary>
     public string ResolvedWorkingFolder() => WorkingFolder is null ? DefaultWorkingFolder : Path.GetFullPath(WorkingFolder);
 
+    /// <summary>
+    /// What is said when the working folder cannot be made (ai-help.md AH-2.1, bundle AX-7.3e, the maintainer's decision
+    /// of 2026-12-21): one fixed sentence after the sound of a failure, by a Windows notification from a hotkey window
+    /// out of sight (axHelp's keys); the reason, whose text names the folder's path, goes to the log alone.
+    /// </summary>
+    public const string WorkingFolderNotMade = "Claude's working folder could not be made; the log says why";
+
     /// <summary>The working folder, made when it is missing; throws as <see cref="Directory.CreateDirectory(string)"/> does.</summary>
     public string EnsureWorkingFolder()
     {

@@ -19,6 +19,13 @@ public sealed class StartSettings : HotkeySettings
     /// <summary>Ctrl+Shift+Period (AS-4.4, the maintainer's word of 2026-12-20, "please use . to be the quick add task"): add a task from anywhere, axTask's form Add a task (its SPEC TK-10).</summary>
     public static Hotkey DefaultAddTaskHotkey => new(Hotkey.Control | Hotkey.Shift, 0xBE);
 
+    /// <summary>
+    /// What Add a task's key says when axTask's form did not start (AS-4.4, bundle AX-7.3e, the maintainer's decision of
+    /// 2026-12-21): one fixed sentence after the sound of a failure, by a Windows notification from the hidden window;
+    /// the reason, Windows' error number, goes to the log alone.
+    /// </summary>
+    public const string AddTaskNotStarted = "axTask did not start";
+
     /// <summary>Ctrl+Shift+Slash (AS-4.4, the same word: "a placeholder string spoken on / that says this will soon run an automation"): run an automation from anywhere, not built yet; the key says so.</summary>
     public static Hotkey DefaultAutomationHotkey => new(Hotkey.Control | Hotkey.Shift, 0xBF);
 

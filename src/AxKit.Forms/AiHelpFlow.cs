@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using AxKit.Core;
 using AxKit.Core.Ai;
+using AxKit.Core.Events;
 using AxKit.Core.Mcp;
 
 namespace AxKit.Forms;
@@ -29,7 +30,11 @@ internal sealed class AiHelpFlow
 
     /// <summary>
     /// Claude Code's working folder (AH-2.1, AH-D6), made when it is missing: Documents\axKit\Claude unless the settings
-    /// file names another; false, said, when it cannot be made.
+    /// file names another; false when it cannot be made, heard as a failure: its sound, then one fixed sentence,
+    /// <see cref="AiSettings.WorkingFolderNotMade"/> (bundle AX-7.3e, the maintainer's decision of 2026-12-21). A hotkey
+    /// window (axHelp's keys, pressed in another program) gives it through the door's words from behind, a Windows
+    /// notification while it is out of sight; any other window says it. The reason, whose text names the folder's path,
+    /// goes to the log alone, in every window, since the sentence is the same everywhere.
     /// </summary>
     public bool AiWorkingFolder(out string folder)
     {
@@ -39,7 +44,17 @@ internal sealed class AiHelpFlow
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
-            _form.Failed("AI help", "Claude's working folder could not be made: " + ex.Message);
+            Log.Error("Claude's working folder could not be made: " + ex.Message);
+            EventDoor.Raise(EventKind.Failed);
+            if (_form is HotkeyForm hotkey)
+            {
+                EventDoor.SayOrNotify(EventKind.Failed, hotkey, AiSettings.WorkingFolderNotMade);
+            }
+            else
+            {
+                _form.Announce(EventKind.Failed, AiSettings.WorkingFolderNotMade, true);
+            }
+
             folder = string.Empty;
             return false;
         }

@@ -22,8 +22,13 @@ public static class KeySender
     private const ushort VkLeft = 0x25;
     private const ushort VkDelete = 0x2E;
 
-    /// <summary>Ctrl+V to the program in front: Ctrl down, V down, V up, Ctrl up, in one <c>SendInput</c>.</summary>
-    public static void SendCtrlV() => Send("The paste's keys",
+    /// <summary>
+    /// Ctrl+V to the program in front: Ctrl down, V down, V up, Ctrl up, in one <c>SendInput</c>. True when Windows took
+    /// every key (its count is the number given); false when it took fewer, or a run through axKit Tools sent none. A
+    /// program running as administrator refuses the keys without lowering the count, so true does not say that
+    /// program pasted.
+    /// </summary>
+    public static bool SendCtrlV() => Send("The paste's keys",
     [
         Key(VkControl, 0),
         Key(VkV, 0),
@@ -90,19 +95,23 @@ public static class KeySender
     [DllImport("user32.dll")]
     private static extern short GetAsyncKeyState(int key);
 
-    private static void Send(string what, Input[] inputs)
+    /// <summary>The keys sent in one <c>SendInput</c>; true when Windows took every one, false when it took fewer or none went (the door of axKit Tools).</summary>
+    private static bool Send(string what, Input[] inputs)
     {
         // Security rule SR-20: No text or key is sent to a program in a run through axKit Tools the user was not asked about.
         // Keys into the program in front: a run through axKit Tools the user was not asked about sends none (ToolDoor).
         if (ToolDoor.Check(Door.SendToProgram) is not null)
         {
-            return;
+            return false;
         }
 
         if (SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<Input>()) != inputs.Length)
         {
             Log.Info(what + " were not all sent");
+            return false;
         }
+
+        return true;
     }
 
     private static Input Key(ushort key, uint flags) => new() { Type = InputKeyboard, Keyboard = new KeyboardInput { Key = key, Flags = flags } };
