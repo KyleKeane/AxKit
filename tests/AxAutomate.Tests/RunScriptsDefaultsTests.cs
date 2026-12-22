@@ -39,6 +39,26 @@ public sealed class RunScriptsDefaultsTests
         Assert.Contains("if ($dropped) { exit 4 }", script, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void A_failed_script_is_played_again_alone_by_default_and_its_lines_are_printed_and_never_with_nvda()
+    {
+        // docs/axKit/automation.md, "A failed script played again alone": on unless -NoReplay, which hands the runner
+        // its option; the lines pass the filter of a run without -Full; the runner's loop asks PlayedAgain with the
+        // NVDA tier, and the second playing feeds nothing of the verdict.
+        var script = Script();
+        Assert.Contains("[switch]$NoReplay", script, StringComparison.Ordinal);
+        Assert.Contains($"if ($NoReplay) {{ $arguments += '{AxAutomate.Core.PlayedAgain.Option}' }}", script, StringComparison.Ordinal);
+        Assert.Contains($"|{AxAutomate.Core.PlayedAgain.Prefix}|", script, StringComparison.Ordinal);
+        var runner = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "tools", "AxAutomate", "Program.cs"));
+        Assert.Contains("PlayedAgain.Plays(scripts.Count, failedResults.Count, Run.Nvda, Run.Stopped is not null, options.NoReplay)", runner, StringComparison.Ordinal);
+        var again = runner[runner.IndexOf("PlayedAgain.Plays(", StringComparison.Ordinal)..runner.IndexOf("PlayedAgain.Counts(", StringComparison.Ordinal)];
+        Assert.DoesNotContain("failed.Add", again, StringComparison.Ordinal);
+        Assert.DoesNotContain("RecordRun.", again, StringComparison.Ordinal);
+        Assert.DoesNotContain("InventoryRun.", again, StringComparison.Ordinal);
+        Assert.DoesNotContain("GraphRun.", again, StringComparison.Ordinal);
+        Assert.DoesNotContain("goalResults", again, StringComparison.Ordinal);
+    }
+
     /// <summary>The runner's heading of the dropped rows, read from its source (the runner is a program, not referenced by the tests).</summary>
     private static string InventoryRunDroppedHeading()
     {

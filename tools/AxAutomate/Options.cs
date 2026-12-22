@@ -3,7 +3,7 @@ namespace AxAutomate;
 /// <summary>
 /// The command line of a run, read once (docs/axKit/user-workflows.md section 6.4):
 /// <c>AxAutomate &lt;script or folder&gt; (--exe &lt;AxKit.exe&gt; | --build) [--report &lt;file.md&gt;] [--keep]
-/// [--nvda] [--repository &lt;folder&gt;] [--inventory check|write|rewrite|off] [--record] [--live]</c>.
+/// [--nvda] [--repository &lt;folder&gt;] [--inventory check|write|rewrite|off] [--record] [--live] [--no-replay]</c>.
 /// <paramref name="Repository"/> is the folder named by <c>--repository</c>, else the one above the program that holds
 /// <c>AxKit.sln</c> (<see cref="FindRepository"/>), else null: without one the command inventory is off.
 /// <paramref name="Inventory"/> is one of <see cref="Check"/> (the default), <see cref="Write"/>,
@@ -26,6 +26,12 @@ internal sealed record RunOptions(string Target, string? Exe, bool Build, string
 
     /// <summary>Whether <see cref="LiveOption"/> was given.</summary>
     public bool Live { get; init; }
+
+    /// <summary>
+    /// Whether <c>--no-replay</c> (<see cref="AxAutomate.Core.PlayedAgain.Option"/>) was given: a script that failed is
+    /// not played once more alone after the run's last script.
+    /// </summary>
+    public bool NoReplay { get; init; }
 
     public const string Check = "check";
     public const string Write = "write";
@@ -55,6 +61,7 @@ internal sealed record RunOptions(string Target, string? Exe, bool Build, string
         var nvda = false;
         var record = false;
         var live = false;
+        var noReplay = false;
         var inventory = Check;
         for (var i = 1; i < args.Count; i++)
         {
@@ -73,6 +80,7 @@ internal sealed record RunOptions(string Target, string? Exe, bool Build, string
                 case "--nvda": nvda = true; break;
                 case "--record": record = true; break;
                 case LiveOption: live = true; break;
+                case AxAutomate.Core.PlayedAgain.Option: noReplay = true; break;
                 case "--repository": repository = args[++i]; break;
                 case "--inventory":
                     inventory = args[++i];
@@ -109,7 +117,7 @@ internal sealed record RunOptions(string Target, string? Exe, bool Build, string
             return (null, "--record writes the repository's docs/axKit/workflow-record.json, and this program is not in a repository: name it with --repository.");
         }
 
-        return (new RunOptions(args[0], exe, build, report, keep, nvda, repository, inventory, record) { Live = live }, string.Empty);
+        return (new RunOptions(args[0], exe, build, report, keep, nvda, repository, inventory, record) { Live = live, NoReplay = noReplay }, string.Empty);
     }
 
     /// <summary>

@@ -5,7 +5,7 @@
 //
 // Usage:
 //   AxAutomate <script or folder of scripts> [--exe <AxKit.exe> | --build] [--report <file.md>] [--keep] [--nvda]
-//              [--repository <folder>] [--inventory check|write|rewrite|off] [--record] [--live]
+//              [--repository <folder>] [--inventory check|write|rewrite|off] [--record] [--live] [--no-replay]
 //   AxAutomate --reference [--check] [--repository <folder>]
 //   AxAutomate --bounds [--check | --write | --page] [--repository <folder>]
 //   AxAutomate --coverage [--app <app>] [--unreached] [--check] [--repository <folder>]
@@ -64,6 +64,12 @@
 //   --record    the workflow record (RecordRun, WF-6): after the last script every section the run played is entered
 //                into the repository's docs/axKit/workflow-record.json for the run's tier (desktop, nvda under
 //                --nvda) with its result, the version, the commit and the date; one line says how many.
+//   --no-replay a script that failed is not played again (AxAutomate.Core PlayedAgain). Without it, a run of more than
+//                one script plays each script that failed once more, alone, after its last script, and says under the
+//                verdict, one line a script, whether it failed again (the step and line; a fault of the script or the
+//                program) or passed alone (the run or the computer's load: play it again by its file), then a line with
+//                the two counts; every line starts "Again alone". The verdict, the exit code, the inventory, the graph and
+//                the record are the first playing's. Never under --nvda.
 //   A folder runs every *.txt under it, one after another, each with fresh windows and a fresh {temp}. The exit code
 //   (WF-11.5) is 0 when every script passed and nothing is stale, 1 when a script failed, 2 when the run could not
 //   start (the command line, the build, the program, another window run that did not end within the lock's hour), 3
@@ -346,6 +352,8 @@ internal static class Program
         Console.WriteLine(built);
         var report = new StringBuilder($"# AxAutomate report\n\n{DateTime.Now:yyyy-MM-dd HH:mm}, {exe}\n{built}\n\n");
         var failed = new List<string>();
+        var failedResults = new List<(string Script, string Name, ScriptResult Result)>();
+        var playedAgain = new List<string>();
         var notHeard = new List<string>();
         var goalResults = new List<GoalResult>();
         var anySections = false;
@@ -448,6 +456,7 @@ internal static class Program
                 if (!ok)
                 {
                     failed.Add(name);
+                    failedResults.Add((script, name, result));
                     // A failed script's logs outlive a run without --keep (FailedLogs): a rare failure leaves its exception.
                     if (!keep && FailedLogs.Keep(temp, name, Path.Combine(FailedLogs.Folder, Path.GetFileName(root))) is not null)
                     {
@@ -465,6 +474,38 @@ internal static class Program
                     // script after it would fail at its first key the same way (an hour of them, once). No more is run.
                     break;
                 }
+            }
+
+            // A script that failed in a run of several is played once more, alone, after the last (PlayedAgain,
+            // automation.md "A failed script played again alone"): it failed again (the script or the program) or
+            // it passed alone (the run or the computer's load). Never with NVDA. The run's verdict stays as it is:
+            // nothing of the second playing reaches the failed list, the exit code, the inventory, the graph or the record.
+            if (PlayedAgain.Plays(scripts.Count, failedResults.Count, Run.Nvda, Run.Stopped is not null, options.NoReplay))
+            {
+                Console.WriteLine(PlayedAgain.Starting(failedResults.Count));
+                var failedAgain = 0;
+                foreach (var (script, name, first) in failedResults)
+                {
+                    Console.WriteLine($"== {name}, played again alone");
+                    var temp = Path.Combine(root, Path.GetFileNameWithoutExtension(script) + "-again-" + scripts.IndexOf(script));
+                    Directory.CreateDirectory(temp);
+                    var again = RunScript(script, exe, temp);
+                    report.Append($"## {name}, played again alone: {(again.Ok ? "PASS" : "FAIL")}\n\n```\n{again.Log}```\n\n");
+                    if (again.Ok)
+                    {
+                        playedAgain.Add(PlayedAgain.PassedAlone(name, PlayedAgain.FileOf(script, options.Repository)));
+                        continue;
+                    }
+
+                    failedAgain++;
+                    playedAgain.Add(PlayedAgain.FailedAgain(name, PlayedAgain.Where(first), PlayedAgain.Where(again)));
+                    if (!keep && FailedLogs.Keep(temp, Path.ChangeExtension(name, null) + "-again-alone", Path.Combine(FailedLogs.Folder, Path.GetFileName(root))) is not null)
+                    {
+                        logsKept = true;
+                    }
+                }
+
+                playedAgain.Add(PlayedAgain.Counts(failedAgain, failedResults.Count - failedAgain));
             }
 
             if (Run.Nvda)
@@ -498,6 +539,12 @@ internal static class Program
         var summary = failed.Count == 0
             ? $"PASS: {scripts.Count} script(s), {clock.Elapsed.TotalSeconds:0} s"
             : $"FAILED: {failed.Count} of {scripts.Count} script(s): {string.Join(", ", failed)}";
+        foreach (var line in playedAgain)
+        {
+            // Under the verdict, which they do not change: one line a failed script, then the counts.
+            summary += "\n" + line;
+        }
+
         if (notHeard.Count > 0)
         {
             // The window said it and NVDA did not speak it: the NVDA tier's own finding, told apart from the window's.
@@ -566,7 +613,7 @@ internal static class Program
         return Run.Stopped is not null ? CannotStart : failed.Count > 0 ? ScriptsFailed : inventory.Stale ? InventoryStale : inventory.Dropped ? InventoryDropped : 0;
     }
 
-    private const string Usage = "Usage: AxAutomate <script or folder> (--exe <AxKit.exe> | --build) [--report <file.md>] [--keep] [--nvda] [--repository <folder>] [--inventory check|write|rewrite|off] [--record] [--live], AxAutomate --reference [--check] [--repository <folder>], AxAutomate --bounds [--check | --write | --page] [--repository <folder>], or AxAutomate --coverage [--app <app>] [--unreached] [--check] [--repository <folder>]. See docs/axKit/automation.md.";
+    private const string Usage = "Usage: AxAutomate <script or folder> (--exe <AxKit.exe> | --build) [--report <file.md>] [--keep] [--nvda] [--repository <folder>] [--inventory check|write|rewrite|off] [--record] [--live] [--no-replay], AxAutomate --reference [--check] [--repository <folder>], AxAutomate --bounds [--check | --write | --page] [--repository <folder>], or AxAutomate --coverage [--app <app>] [--unreached] [--check] [--repository <folder>]. See docs/axKit/automation.md.";
 
     /// <summary>
     /// The exit codes (docs/axKit/user-workflows.md WF-11.5): 0 every script passed and nothing is stale, 1 a script

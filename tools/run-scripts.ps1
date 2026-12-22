@@ -17,7 +17,13 @@
   worktree a folder of its own beside it, program-<the worktree's name>); -Live adds
   the live scripts; -Record writes the passes into docs\axKit\workflow-record.json; -Inventory passes check, write,
   rewrite or off (check by default: with off, a run after a menu change would leave the command inventory
-  unchecked; a check only reads it, names each row that changed, and says the command that writes them). -Full prints every line of the runs, not only the failures and the totals. The
+  unchecked; a check only reads it, names each row that changed, and says the command that writes them). -Full prints every line of the runs, not only the failures and the totals.
+  A script that failed in a folder's run is played once more, alone, after the folder's last script (the runner's
+  loop, AxAutomate.Core PlayedAgain): one line more for each, "Again alone, failed again" (the step and line; a fault
+  of the script or the program, to find before the push) or "Again alone, passed" (the run or the computer's load:
+  play it again by its file), and a last line with the two counts. The verdict stays the first playing's: the exit
+  code, the inventory and the record do not change. Once, never more; -NoReplay turns it off. Each script or folder
+  named here is a run of its own, so a script named by its file is a run of one and is never played twice. The
   scratch build is made again here when it is missing or older than the newest file under src (a run would otherwise
   record passes for code it had not played). Exit code 0 when every script passed, 1 otherwise, 2 when the runner or
   the scratch build did not build, 3 when every script passed and the command inventory is stale, 4 when every script
@@ -34,7 +40,8 @@ param(
     [switch]$Live,
     [switch]$Record,
     [ValidateSet('check', 'write', 'rewrite', 'off')][string]$Inventory = 'check',
-    [switch]$Full
+    [switch]$Full,
+    [switch]$NoReplay
 )
 
 $ErrorActionPreference = 'Continue'
@@ -102,6 +109,7 @@ foreach ($script in $Scripts) {
     $arguments = @($script, '--exe', $Exe, '--inventory', $Inventory, '--repository', $root)
     if ($Live) { $arguments += '--live' }
     if ($Record) { $arguments += '--record' }
+    if ($NoReplay) { $arguments += '--no-replay' }
     $lines = @(& $runner @arguments 2>&1 | ForEach-Object { "$_" } | & (Join-Path $PSScriptRoot 'redact.ps1'))
     $code = $LASTEXITCODE
     if ($Full) {
@@ -112,7 +120,7 @@ foreach ($script in $Scripts) {
             # The stale rows follow the inventory's first line, indented: each is a row that changed; the dropped rows
             # of a write follow their own heading the same way.
             if ($line -match '^The command inventory (is stale|dropped)') { $rows = $true } elseif ($line -notmatch '^  ') { $rows = $false }
-            if ($rows -or $line -match '^(FAIL \d+|  FAILED|FAILED:|The command inventory|Rows this run)') {
+            if ($rows -or $line -match '^(FAIL \d+|  FAILED|FAILED:|Again alone|The command inventory|Rows this run)') {
                 if ($line.Length -gt 600) { $line.Substring(0, 600) + ' ...' } else { $line }
             }
         }

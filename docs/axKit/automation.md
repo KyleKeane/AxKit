@@ -42,6 +42,30 @@ the end unless `--keep` is given; the windows' logs of a script that failed are 
 `%TEMP%\axkit-automate-failed\<run>\<script>`, and the summary's last lines say where, so that a failure seen once
 leaves its exception to read (the newest ten runs stay; `AxAutomate.Core/FailedLogs.cs`).
 
+**A failed script played again alone.** In a run of more than one script, each script that failed is played once
+more after the run's last script, alone, with nothing else of the run going (`AxAutomate.Core/PlayedAgain.cs`, in the
+runner's loop, so `tools\run-scripts.ps1`, `tools\window-passes.ps1 -Run` and a run of the runner by hand all have it).
+On 2026-12-21 four scripts failed twice each at one step while ten agents worked on the computer, a shared window was
+suspected for an hour, and all four passed in the evening's run: the computer's load. The verdict does not change: the
+script counts as failed, the exit code is the same, and the command inventory, the workflow graph and the record
+(`--record`) take the first playing alone. What changes is what the run says: under the verdict one line for each
+failed script, then one with the two counts:
+
+```
+Again alone, failed again: 06-entries.txt at line 121, expect said Saved: a fault of the script or the program, to find before the push.
+Again alone, failed again: 03-x.txt at line 80, keys enter (in the run at line 73, expect focus Name): a fault of the script or the program, to find before the push.
+Again alone, passed: 33-x.txt: failed under the run or the computer's load; play it again by its file, tests\scripts\axTask\33-x.txt.
+Again alone: 2 failed again, 1 passed alone.
+```
+
+A script that fails again alone is a fault to find before the push; one that passed alone is played again by its
+file before anything is suspected. Once, never more, with no count or time to tune. `--no-replay` (`run-scripts.ps1
+-NoReplay`) turns it off; a run of one script never plays twice (there is nothing to tell apart), and each script or
+folder named on `run-scripts.ps1`'s line is a run of its own, so a script named by its file is such a run. A pass with
+NVDA (`--nvda`, `nvda-pass.ps1`) never plays twice either: `PlayedAgain.Plays` is asked with the tier. The report
+(`--report`) holds the second playing as a section of its own, and a second failure's logs are kept beside the
+first's, under the script's name and `-again-alone`.
+
 **Where these checks run.** On the developer's computer, by hand or by the assistant: `tools/AxAutomate` for one
 script or folder, `nvda-pass.ps1` for all of them with NVDA listening. Never in CI: `build.yml` builds the solution,
 runs the unit tests and checks the generated pages, and that is all it proves. A workflow of

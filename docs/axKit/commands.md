@@ -464,10 +464,14 @@ made up for the occasion.
   `BringScriptTests` holds it on a repository of its own. A worktree is read with `git -C <worktree> ...` and the
   file tools, never after a `cd` into it: the shell's folder stays there for the calls that follow, and the next
   script then runs against the worktree.
-- `tools/run-scripts.ps1 <scripts or folders>... [-Exe <AxKit.exe>] [-Live] [-Record] [-Inventory <mode>] [-Full]`:
+- `tools/run-scripts.ps1 <scripts or folders>... [-Exe <AxKit.exe>] [-Live] [-Record] [-Inventory <mode>] [-Full] [-NoReplay]`:
   window scripts on the hidden desktop from a runner built into a folder of its own under `%TEMP%`, so that a build
   of `tools/AxAutomate` beside it (`upstream.ps1 -Verify`) meets no lock; several at once, the failures and one line a
-  script, redacted. The scratch build of axKit that the scripts play (`%TEMP%\axkit-scratch\program`, and for a worktree `program-<its name>` beside it, so that no checkout plays another's build) is made again
+  script, redacted. A script that failed in a folder's run is played once more alone after the folder's last script,
+  and the run says under its verdict, which does not change, whether it failed again ("Again alone, failed again":
+  the step and line, a fault to find before the push) or passed alone ("Again alone, passed": the run or the
+  computer's load, played again by its file), then the two counts (`automation.md`, "A failed script played again
+  alone"); `-NoReplay` turns it off, and a script named by its file is a run of one, never played twice. The scratch build of axKit that the scripts play (`%TEMP%\axkit-scratch\program`, and for a worktree `program-<its name>` beside it, so that no checkout plays another's build) is made again
   by the script itself when it is missing or older than the code under `src`; no build by hand comes before a run. The command inventory is checked by default (`-Inventory check`, read only): a stale one names each row that changed, gives the
   command that writes them (the same scripts with `-Inventory write`, then `tools\workflows.ps1`), and exits with 3.
   A `do` step gives the inventory the one row it ran; only a `check commands` step gives the window's whole listing,
