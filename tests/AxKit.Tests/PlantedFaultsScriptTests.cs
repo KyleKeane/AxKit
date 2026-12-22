@@ -1,0 +1,182 @@
+using System.Diagnostics;
+using System.Security.Cryptography;
+using AxKit.Core;
+using AxKit.TestShared;
+
+namespace AxKit.Tests;
+
+/// <summary>
+/// The planted faults (<c>tools/planted-faults.ps1</c>), run by Windows PowerShell in a repository of the test's own
+/// with the real script and its helpers, a stand-in map of the rules that names two checks, a check that reads its file
+/// and one that looks at nothing: a check that passes on its fault fails the run, a fault that cannot be applied fails
+/// it too and never passes, the repository the run starts from is not changed by a byte, and -Check names a holder
+/// the record lacks (docs/axKit/plan.md, phase 2, lock 3: a lock nobody has seen fail is no lock).
+/// </summary>
+[Trait("Speed", "Slow")]
+[Trait("Holds", "procedure")]
+public sealed class PlantedFaultsScriptTests
+{
+    private const string RecordFile = "docs/axKit/planted-faults.json";
+
+    /// <summary>The map of the rules, as tools/rules.ps1 -List prints it: two checks that hold the rule procedure.</summary>
+    private const string RulesStandIn = """
+        param([switch]$List)
+        "procedure`tscript`ttools/check-reads.ps1"
+        "procedure`tscript`ttools/check-blind.ps1"
+        exit 0
+        """;
+
+    /// <summary>A check that reads its file and fails on the word bad in it.</summary>
+    private const string ReadingCheck = """
+        param([switch]$Check)
+        $root = Split-Path -Parent $PSScriptRoot
+        $text = [IO.File]::ReadAllText((Join-Path $root 'data.txt'))
+        if ($text.Contains('bad')) { Write-Host 'data.txt says bad.'; exit 1 }
+        Write-Host 'data.txt holds.'
+        exit 0
+        """;
+
+    /// <summary>A check that looks at nothing: it passes whatever the files hold.</summary>
+    private const string BlindCheck = """
+        param([switch]$Check)
+        Write-Host 'Everything holds.'
+        exit 0
+        """;
+
+    private const string ProvedEntry =
+        """{ "rule": "procedure", "holder": "tools/check-reads.ps1", "proof": "run", "fault": [{ "file": "data.txt", "find": "good", "put": "bad" }], "expect": "data.txt says bad" }""";
+
+    private const string BlindEntry =
+        """{ "rule": "procedure", "holder": "tools/check-blind.ps1", "proof": "run", "fault": [{ "file": "data.txt", "append": "bad\n" }], "expect": "bad" }""";
+
+    private const string BlindNotYet =
+        """{ "rule": "procedure", "holder": "tools/check-blind.ps1", "proof": "not yet", "why": "it looks at nothing" }""";
+
+    private static ProcessResult Git(string repository, params string[] arguments)
+    {
+        var start = new ProcessStartInfo("git");
+        foreach (var argument in new[] { "-C", repository }.Concat(arguments))
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+        Assert.False(result.TimedOut, $"git {string.Join(' ', arguments)} did not end");
+        return result;
+    }
+
+    /// <summary>A repository with one commit: the script and its helpers, the stand-ins, the record of the given entries and the file the checks read.</summary>
+    private static TempFolder Repository(params string[] entries)
+    {
+        var repository = new TempFolder("planted-faults");
+        Assert.Equal(0, Git(repository.Path, "init", "-q").ExitCode);
+        Git(repository.Path, "config", "user.name", "test");
+        Git(repository.Path, "config", "user.email", "test");
+        Git(repository.Path, "config", "core.autocrlf", "false");
+        var tools = Path.Combine(SourceTexts.RepositoryRoot(), "tools");
+        foreach (var real in new[] { "planted-faults.ps1", "ordinal.ps1", "own-desktop.ps1", "run-folder.ps1" })
+        {
+            repository.File("tools/" + real, File.ReadAllText(Path.Combine(tools, real)));
+        }
+
+        repository.File("tools/rules.ps1", RulesStandIn);
+        repository.File("tools/check-reads.ps1", ReadingCheck);
+        repository.File("tools/check-blind.ps1", BlindCheck);
+        repository.File("data.txt", "good\n");
+        repository.File(RecordFile, "{\n  \"about\": \"The record of a test.\",\n  \"entries\": [\n    " + string.Join(",\n    ", entries) + "\n  ]\n}\n");
+        Assert.Equal(0, Git(repository.Path, "add", "-A").ExitCode);
+        Assert.Equal(0, Git(repository.Path, "commit", "-q", "-m", "The first commit").ExitCode);
+        return repository;
+    }
+
+    private static ProcessResult Planted(TempFolder repository, params string[] arguments)
+    {
+        var start = new ProcessStartInfo(SystemPrograms.PowerShell) { WorkingDirectory = repository.Path };
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(repository.Path, "tools", "planted-faults.ps1") }.Concat(arguments))
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+        Assert.False(result.TimedOut, "planted-faults.ps1 did not end");
+        return result;
+    }
+
+    /// <summary>Every file of the repository, git's own folder aside, by its path, with the hash of its bytes.</summary>
+    private static SortedDictionary<string, string> Hashes(TempFolder repository)
+    {
+        var hashes = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        foreach (var file in Directory.EnumerateFiles(repository.Path, "*", SearchOption.AllDirectories))
+        {
+            var relative = Path.GetRelativePath(repository.Path, file);
+            if (relative.StartsWith(".git" + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            hashes[relative] = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file)));
+        }
+
+        return hashes;
+    }
+
+    [Fact]
+    public void A_check_that_passes_on_its_fault_fails_the_run_and_one_that_fails_on_it_is_proved()
+    {
+        using var repository = Repository(ProvedEntry, BlindEntry);
+
+        var result = Planted(repository);
+
+        Assert.True(result.ExitCode == 1, result.Printed + result.Error);
+        Assert.Contains("proved: procedure / tools/check-reads.ps1: failed, saying 'data.txt says bad'", result.Printed);
+        Assert.Contains("NOT PROVED: procedure / tools/check-blind.ps1: it passed with the fault planted", result.Printed);
+        Assert.Contains("Planted faults: 2 entries, 1 proved, 1 not proved, 0 not run", result.Printed);
+    }
+
+    [Fact]
+    public void A_fault_that_cannot_be_applied_fails_the_run_and_never_passes()
+    {
+        var missing = ProvedEntry.Replace("\"find\": \"good\"", "\"find\": \"a text the file does not hold\"", StringComparison.Ordinal);
+        using var repository = Repository(missing, BlindNotYet);
+
+        var result = Planted(repository);
+
+        Assert.True(result.ExitCode == 1, result.Printed + result.Error);
+        Assert.Contains("NOT PROVED: procedure / tools/check-reads.ps1: the fault cannot be applied: data.txt does not hold the text to replace", result.Printed);
+        Assert.Contains("not yet: procedure / tools/check-blind.ps1 (it looks at nothing)", result.Printed);
+        Assert.Contains("Planted faults: 2 entries, 0 proved, 1 not proved, 1 not run", result.Printed);
+    }
+
+    [Fact]
+    public void The_repository_the_run_starts_from_is_not_changed_by_a_byte()
+    {
+        // Every kind of change at once: a find, a whole file written, a file removed.
+        var everyChange = """{ "rule": "procedure", "holder": "tools/check-reads.ps1", "proof": "run", "fault": [{ "file": "data.txt", "find": "good", "put": "bad" }, { "file": "notes/new.txt", "write": "a new file\n" }, { "file": "tools/check-blind.ps1", "remove": true }], "expect": "data.txt says bad" }""";
+        using var repository = Repository(everyChange, BlindNotYet);
+        var before = Hashes(repository);
+        var statusBefore = Git(repository.Path, "status", "--porcelain").Printed;
+
+        var result = Planted(repository);
+
+        Assert.True(result.ExitCode == 0, result.Printed + result.Error);
+        Assert.Contains("proved: procedure / tools/check-reads.ps1", result.Printed);
+        Assert.Equal(before, Hashes(repository));
+        Assert.Equal(statusBefore, Git(repository.Path, "status", "--porcelain").Printed);
+        Assert.Equal("good\n", File.ReadAllText(Path.Combine(repository.Path, "data.txt")));
+    }
+
+    [Fact]
+    public void Check_names_a_holder_of_the_map_that_has_no_entry_and_passes_once_it_has_one()
+    {
+        using var lacking = Repository(ProvedEntry);
+        using var whole = Repository(ProvedEntry, BlindNotYet);
+
+        var named = Planted(lacking, "-Check");
+        var held = Planted(whole, "-Check");
+
+        Assert.Equal(1, named.ExitCode);
+        Assert.Contains("procedure / tools/check-blind.ps1 has no entry in the record", named.Printed);
+        Assert.True(held.ExitCode == 0, held.Printed + held.Error);
+        Assert.Contains("planted-faults.json holds: 2 entries for the holders of the rules, 1 proved by the whole run, 0 by hand, 1 not yet proved.", held.Printed);
+    }
+}

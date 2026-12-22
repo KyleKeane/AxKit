@@ -249,6 +249,10 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   test class that holds it; a test class says what it holds on itself, `[Trait("Holds", "<id>")]`. `tools\rules.ps1`
   prints the map and answers, before a check is pruned or merged, what it holds and what else holds the same
   (`-Holder`); its `-Check`, in the quick checks, holds the map both ways.
+- `planted-faults.json`: the planted faults, one entry for every holder `tools\rules.ps1 -List` names (care aside):
+  the smallest change that breaks the rule, as data planted in a copy of the repository, the failure the holder must
+  then show, and its proof (run, by hand, or not yet with the reason). `tools\planted-faults.ps1` plants and runs them
+  at a release; its `-Check`, in the quick checks, holds the record to the map both ways.
 - The priorities list of the private management repository (`..\axkit-management\priorities`) is the one place for
   open work (root `CLAUDE.md`, rule 9); the asks list beside it (`..\axkit-management\asks`) for the steps only the
   maintainer takes, each tied to its item (`working-process.md` section 4).

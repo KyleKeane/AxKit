@@ -22,7 +22,7 @@ public sealed class PagesScriptTests
     [
         "outside-calls", "data-flows", "workflows", "apps-page", "cases", "key-map", "families", "sounds-page", "graph-check",
         "guide-menus", "data-flow", "data-map", "security", "owed", "components", "map", "process", "rules", "toolbox",
-        "touches", "doc-menus", "upstream", "script-lint", "packages",
+        "touches", "doc-menus", "upstream", "script-lint", "packages", "planted-faults",
     ];
 
     /// <summary>
@@ -101,13 +101,13 @@ public sealed class PagesScriptTests
     {
         using var folder = Folder();
         // The first script waits until the last has run: one after the other, it would wait in vain and say so.
-        folder.File("behave/outside-calls.txt", "wait for packages");
+        folder.File("behave/outside-calls.txt", "wait for planted-faults");
 
         var result = Pages(folder, check: true);
 
         Assert.True(result.ExitCode == 0, result.Printed + result.Error);
         var expected = CheckOrder.SelectMany(name => new[] { $"{name}: a host line", $"{name}: an output line" })
-            .Append("Every quick check passed: the pages, the sources of the printed pages, the menu paths, the record of the outside programs, the scripts, the packages.");
+            .Append("Every quick check passed: the pages, the sources of the printed pages, the menu paths, the record of the outside programs, the scripts, the packages, the record of the planted faults.");
         Assert.Equal(expected, Lines(result));
         Assert.All(CheckOrder, name => Assert.Equal("True", File.ReadAllText(Path.Combine(folder.Path, "ran", name)).Trim()));
     }

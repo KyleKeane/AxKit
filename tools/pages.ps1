@@ -2,7 +2,7 @@
 .SYNOPSIS
   Writes every generated page again, in one run; or, with -Check, runs every quick check of the repository at once:
   the pages, the sources of the pages that are printed and never written, the documents' menu paths, the record of
-  the outside programs, the scripts' rules and the packages.
+  the outside programs, the scripts' rules, the packages and the record of the planted faults.
 
 .DESCRIPTION
   A change to a script, a command, a key or a document often makes several pages stale at once (the workflow pages,
@@ -258,8 +258,9 @@ if (-not $Check) {
     # doc-menus: the menu paths the documents name; upstream: the record of the outside programs' verified versions,
     # only that it is well formed (the installed versions are compared by tools\upstream.ps1 alone, never here, since
     # CI's computer has other versions); script-lint: the scripts' rules; packages: the test projects' lock files
-    # against the allowed list (the hard blocks, working-process.md section 3).
-    foreach ($name in 'doc-menus', 'upstream', 'script-lint', 'packages') { Add-Part $name 'other' $true @() }
+    # against the allowed list (the hard blocks, working-process.md section 3); planted-faults: the record of the
+    # planted faults against the map of the rules, every holder with its entry (the faults themselves run at a release).
+    foreach ($name in 'doc-menus', 'upstream', 'script-lint', 'packages', 'planted-faults') { Add-Part $name 'other' $true @() }
 }
 
 # Each part in a runspace of its own: every stream merged into its output in the order written, then its exit code,
@@ -323,6 +324,7 @@ $fixes = @{
     'upstream' = 'correct docs\axKit\upstream.json as its lines say'
     'script-lint' = 'correct the scripts as its lines say'
     'packages' = 'put back a lock file nobody meant to change, or take a wanted update in with tools\packages.ps1 -Write'
+    'planted-faults' = 'write the entry its lines name in docs\axKit\planted-faults.json, or correct the one they name'
 }
 # The order the parts start in: those that took longest when measured (2026-12-20) first, so that the run is not left
 # waiting on one that started last; the rest in the list's order. Only the start differs: the lines keep the list's.
@@ -408,7 +410,7 @@ if (-not $Check) {
 }
 
 if ($stalePages.Count -eq 0 -and $other.Count -eq 0) {
-    Write-Host 'Every quick check passed: the pages, the sources of the printed pages, the menu paths, the record of the outside programs, the scripts, the packages.'
+    Write-Host 'Every quick check passed: the pages, the sources of the printed pages, the menu paths, the record of the outside programs, the scripts, the packages, the record of the planted faults.'
     exit 0
 }
 

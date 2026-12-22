@@ -426,6 +426,11 @@ prints the checklist with the state of each step. The lines below are what the m
 - `main` not behind `origin/main`, the tree clean, the tag new, outside calls commented, GitHub's build green (it
   ran every test; the release script runs none): **enforced** (`release.ps1` refuses).
 - `.\release.ps1 -Rehearse <version>` first (`-WithTests` only on a day GitHub cannot be asked): **by hand**.
+- Every check that holds a rule seen to fail: `.\tools\planted-faults.ps1` plants the fault of each entry of
+  `docs/axKit/planted-faults.json` in a copy of the repository under `%TEMP%` and runs its check there, never in the
+  checkout; an entry passes only when its check fails as the entry says, and a check that passes on its fault is
+  mended, never the fault weakened to suit it (the step `planted-faults`, recorded). That every holder of the map has
+  its entry is held at every push: **enforced** (`tools\planted-faults.ps1 -Check` in the quick checks).
 - The capture add-on of the pass with NVDA the repository's: **enforced** (`nvda-pass.ps1` checks it).
 - Every owed hearing settled or knowingly carried (`tools/owed.ps1`): **by hand**.
 - The live checks with Claude Code (Haiku, a temp folder) for what changed in axChatCloud: **by hand**.

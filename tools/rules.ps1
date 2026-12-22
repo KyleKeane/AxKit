@@ -22,6 +22,11 @@ The page: each rule under its kind, with its holders and when each runs; then th
   -Holder <words>  the question before a prune: every check whose name holds the words, the rules it holds, and
                    what else holds each of them
 
+-List prints no page: one line for each rule and each of its holders, "<rule id><tab><kind><tab><holder>", the kind
+one of test, hook, script, guard, file, github and care, the holder as rules.json names it (a test class as
+"<project>/<class>", a row of the guard as "G1"). tools\planted-faults.ps1 reads it, so that the record of the
+planted faults is held to this map and to nothing of its own.
+
 -Check prints no page. It fails, with a line for each thing to correct, when:
   - a rule lacks its id, kind, words or where it is stated, or two rules share an id;
   - a holder named in the file is not in the repository (a script, a hook, a file, a row of the guard's table);
@@ -38,9 +43,10 @@ tools\pages.ps1 runs -Check among the quick checks. Nothing is written to disk. 
   .\tools\rules.ps1 -Kind security       the security rules and what holds them
   .\tools\rules.ps1 -Holder PrivacyTests what PrivacyTests holds, and what else holds it
   .\tools\rules.ps1 -Check               the map against the repository
+  .\tools\rules.ps1 -List                every rule and holder, one line each, for other scripts
 #>
 [CmdletBinding()]
-param([switch]$Check, [string]$Rule = '', [string]$Kind = '', [string]$Holder = '')
+param([switch]$Check, [string]$Rule = '', [string]$Kind = '', [string]$Holder = '', [switch]$List)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
@@ -89,7 +95,7 @@ foreach ($file in @(Sort-Ordinal $testFiles { $_.FullName })) {
     foreach ($id in $held) {
         if (-not $ids.ContainsKey($id)) { $problems.Add("$name says it holds '$id', which is no rule of docs\axKit\rules.json."); continue }
         $holders.Add([pscustomobject]@{
-            Id = $id; Name = $name; Sort = 0; Care = $false
+            Id = $id; Name = $name; Sort = 0; Care = $false; Kind = 'test'; Named = $name
             When = $(if ($slow) { 'the slow set: GitHub at every push, here with test.ps1 -All' } else { 'the tests: here after a change to it, GitHub at every push' })
             What = ''
         })
@@ -121,7 +127,7 @@ foreach ($entry in @($data.rules)) {
         $named["$($other.name)"] = $true
         $shown = if ($otherKind -eq 'guard') { "the assistant's guard, row $($other.name)" } elseif ($otherKind -eq 'care') { "care, asked for by $($other.name)" } else { "$($other.name)" }
         $holders.Add([pscustomobject]@{
-            Id = "$($entry.id)"; Name = $shown; Sort = $order[$otherKind]; Care = ($otherKind -eq 'care')
+            Id = "$($entry.id)"; Name = $shown; Sort = $order[$otherKind]; Care = ($otherKind -eq 'care'); Kind = $otherKind; Named = "$($other.name)"
             When = "$($other.when)"; What = "$($other.what)"
         })
     }
@@ -159,6 +165,11 @@ if ($problems.Count -gt 0) {
     $problems | ForEach-Object { Write-Host $_ }
     Write-Host "docs\axKit\rules.json does not hold: $($problems.Count) thing(s) to correct."
     exit 1
+}
+
+if ($List) {
+    foreach ($line in @(Sort-Ordinal @($holders | ForEach-Object { "$($_.Id)`t$($_.Kind)`t$($_.Named)" } | Select-Object -Unique))) { $line }
+    exit 0
 }
 
 $alone = @(@($data.rules) | Where-Object { @($byRule["$($_.id)"] | Where-Object { -not $_.Care }).Count -eq 1 })
@@ -210,13 +221,13 @@ foreach ($group in @($data.kinds)) {
     ''
     "## Rules of the kind: $group"
     foreach ($entry in $ofKind) {
-        $list = @(Get-Ordered $byRule["$($entry.id)"])
+        $ofRule = @(Get-Ordered $byRule["$($entry.id)"])
         ''
-        "### $($entry.id) (held by $($list.Count))"
+        "### $($entry.id) (held by $($ofRule.Count))"
         ''
         "$($entry.rule) Stated: $($entry.stated)."
         ''
-        $list | ForEach-Object { Format-Holder $_ }
+        $ofRule | ForEach-Object { Format-Holder $_ }
     }
 }
 if ($Rule -eq '' -and $Kind -eq '') {

@@ -115,6 +115,7 @@ public sealed class ReleaseStepsScriptTests
         using var repository = Repository();
         Record(repository, "audit", "Read.");
         Record(repository, "open-work", "Swept.");
+        Record(repository, "planted-faults", "Every fault planted; each check failed on its own.");
 
         var owed = Steps(repository, "-Version", "6.1.0", "-Check");
         Record(repository, "reflection", "Told; his answer is on the list.");
@@ -123,7 +124,7 @@ public sealed class ReleaseStepsScriptTests
         Assert.Equal(1, owed.ExitCode);
         Assert.Contains("reflection: owed. When it is done: tools\\release-steps.ps1 -Version 6.1.0 -Done reflection", owed.Printed);
         Assert.DoesNotContain("audit: owed", owed.Printed);
-        Assert.Contains("1 of 3 step(s) owed", owed.Printed);
+        Assert.Contains("1 of 4 step(s) owed", owed.Printed);
         // The Store's step comes after the tag and does not hold the release.
         Assert.True(current.ExitCode == 0, current.Printed + current.Error);
         Assert.Contains("every step owed before release.ps1 goes on is recorded and current", current.Printed);
@@ -135,6 +136,7 @@ public sealed class ReleaseStepsScriptTests
         using var repository = Repository();
         Record(repository, "audit", "Read.");
         Record(repository, "open-work", "Swept.");
+        Record(repository, "planted-faults", "Planted.");
         Record(repository, "reflection", "Told.");
         Commit(repository, "The record");
 
@@ -151,14 +153,14 @@ public sealed class ReleaseStepsScriptTests
         Assert.Equal(1, afterCode.ExitCode);
         Assert.Contains("audit: owed again: src changed after it was recorded (1 commit, the newest", afterCode.Printed);
         Assert.Contains("reflection: owed again", afterCode.Printed);
-        Assert.Contains("3 of 3 step(s) owed", afterCode.Printed);
+        Assert.Contains("4 of 4 step(s) owed", afterCode.Printed);
 
         // Recorded again on the new commit, the step is current once more.
         Record(repository, "audit", "Read again.");
         var again = Steps(repository, "-Version", "6.1.0", "-Check");
         Assert.Equal(1, again.ExitCode);
         Assert.DoesNotContain("audit:", again.Printed);
-        Assert.Contains("2 of 3 step(s) owed", again.Printed);
+        Assert.Contains("3 of 4 step(s) owed", again.Printed);
     }
 
     [Fact]

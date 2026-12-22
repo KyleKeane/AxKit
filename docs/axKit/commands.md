@@ -504,8 +504,8 @@ made up for the occasion.
 - `tools/push-check.ps1`: what the pre-push hook runs before anything leaves the computer: first, where the
   priorities list is beside the repository, that every commit of the push that is no merge names its item (rule 9,
   with the commit hook's passes; the hook itself runs only where it is installed); then the quick checks
-  (`tools/pages.ps1 -Check`, which holds the pages, the menu paths, the outside programs' record, the scripts and the
-  lock files), every one, so that all the stale pages are named at once; then
+  (`tools/pages.ps1 -Check`, which holds the pages, the menu paths, the outside programs' record, the scripts, the
+  lock files and the record of the planted faults), every one, so that all the stale pages are named at once; then
   `tools/packages.ps1 -Resolved`. Before the quick checks it runs `tools/privacy-scan.ps1`. It runs no test (the
   maintainer's decision, 2026-12-16; `process.json`, the moment "push"): GitHub's build runs every test after the
   push, and the run here takes about two minutes where it took about 25. A change not committed, or a file never
@@ -526,7 +526,13 @@ made up for the occasion.
   security` prints the security rules alone. `-Check` (in the quick checks) holds the map both ways: every holder
   named exists, and every test class that reads the repository, every script that takes `-Check`, every git hook and
   every row of the assistant's guard says which rule it holds. `dotnet test --filter Holds=<id>` runs the tests of
-  one rule.
+  one rule. `-List` prints one line per rule and holder, for `planted-faults.ps1`.
+- `tools/planted-faults.ps1 [-Rule <id>] [-Holder <words>] [-Check]`: every check that holds a rule seen to fail. It
+  copies the repository into a run folder under `%TEMP%`, plants each fault of `docs/axKit/planted-faults.json` there
+  and runs its holder (a test class, a script, a hook, a row of the guard); an entry passes only when the holder fails
+  as expected, and fails when it passes, fails without its fault, or the fault cannot be applied. The checkout is
+  never written. 43 minutes in its first whole run: a step of the release (`process.json`). `-Check` (in the quick checks) runs nothing: every
+  holder of the map has its entry, and every entry names a holder.
 - `tools/pages.ps1`: every generated page written again in one run, the same scripts the checks run; run it before a
   commit that changed a script, a command, a key or a document. With `-Check` it is the one list of the quick checks,
   for the push check and `build.yml`. With `-Written` it runs nothing and prints the files the page scripts write,
@@ -534,7 +540,7 @@ made up for the occasion.
   the pages on disk).
 - `tools/run-folder.ps1` (dot-sourced): a run's own folder under the temporary folder, named by the checkout and the
   process, for the scripts that build or copy into one (`workflows.ps1`, `graph-check.ps1`, `push-check.ps1`,
-  `check-new-app.ps1`, `upstream.ps1`), so that two sessions in one checkout never meet in it; each removes its
+  `check-new-app.ps1`, `upstream.ps1`, `planted-faults.ps1`), so that two sessions in one checkout never meet in it; each removes its
   folder at its end. `tools/run-scripts.ps1` keeps its runner between runs on purpose and names it otherwise.
 - `tools/make-icon.ps1`: the apps' icons from `Dispatch.Apps`. `tools/make-test-pictures.ps1`: the three test
   pictures of axHelp's screenshots in `tests/fixtures/pictures`, run only to change them.
