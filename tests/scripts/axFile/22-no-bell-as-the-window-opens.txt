@@ -1,0 +1,32 @@
+# Workflow: Start axFile on a bookmark's row without the bell
+# axFile, the maintainer's word of 2026-12-22 (docs/axFile/SPEC.md AF-3.9): the bookmark's bell plays as the selection
+# comes onto a bookmark, never as the window opens, in the list or in the address field: NVDA reads the window first,
+# so the bell would stand far from the row's name. Script 21 holds the start in the address field.
+# The files are made before the window starts, so that the folder's watch has nothing to say (AF-3.4).
+mkdir bell\first
+file bell\z.txt A file below the folder.
+
+# Goal: Make the first entry of a folder a bookmark
+start file {temp}\bell
+expect focus "name":"2 items","role":"List","value":"first, folder"
+# A modifier key sent while the window still settles can lose its modifier (the channel); let it settle.
+wait 500
+keys ctrl+space
+expect said ! Added to Bookmarks
+expect said ♪ FavoriteAdded
+expect focus "value":"first, folder, bookmark"
+close
+
+# Goal: Start axFile on a bookmark's row and hear no bell
+wait 1000
+start file {temp}\bell
+expect focus "name":"2 items","role":"List","value":"first, folder, bookmark"
+wait 500
+refuse said ♪ Favorite
+# Check: The bell still plays as the selection comes onto the bookmark by a key
+keys down
+expect focus "value":"z.txt"
+refuse said ♪ Favorite
+keys up
+expect said ♪ Favorite
+expect focus "value":"first, folder, bookmark"

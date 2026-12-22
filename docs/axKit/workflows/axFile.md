@@ -816,3 +816,17 @@ Starts with: Open axFile with the folder beside.
 1. Choose the menu item The list.
     You hear: From the next start, axFile starts in the list.
 2. Close the window.
+
+## Start axFile on a bookmark's row without the bell
+
+### Make the first entry of a folder a bookmark
+
+1. Open axFile with the folder bell.
+2. Press Ctrl+Space (Add to or remove from Bookmarks; Context menu).
+    You hear: Added to Bookmarks.
+    You hear the sound FavoriteAdded.
+3. Close the window.
+
+### Start axFile on a bookmark's row and hear no bell
+
+1. Open axFile with the folder bell.

@@ -128,7 +128,7 @@ public sealed partial class FileForm
         }
     }
 
-    /// <summary>Whether the start's folder is being shown (<see cref="StartAsync"/>): started in the address field, the field takes the path and the landing row rings no bell.</summary>
+    /// <summary>Whether the start's folder is being shown (<see cref="StartAsync"/>): the landing row rings no bell, and started in the address field, the field takes the path.</summary>
     private bool _starting;
 
     /// <summary>
@@ -226,9 +226,10 @@ public sealed partial class FileForm
         // AF-3.9: a folder shown anew (or a place chosen, <paramref name="landed"/>) whose landing row is a bookmark plays
         // the bell, before the words; a read of the same folder (F5, the watch, an operation's end) never does. A row
         // landed on that is selected plays the selection's click there first (AX-8.16), as an arrow onto it does; only
-        // a place chosen in the same folder can land so, since another folder starts with nothing selected. A start in
-        // the address field rings nothing: the focus is not on the row (AF-2.1a).
-        if ((changed || landed) && !(_starting && _startsInAddress) && CurrentEntry() is { } landedOn)
+        // a place chosen in the same folder can land so, since another folder starts with nothing selected. The window's
+        // start rings nothing, in the list or in the address field: NVDA reads the window first, so the bell would
+        // stand far from the row's name (the maintainer's word of 2026-12-22).
+        if ((changed || landed) && !_starting && CurrentEntry() is { } landedOn)
         {
             if (Selection.Contains(landedOn.Path))
             {

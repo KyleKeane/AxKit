@@ -116,7 +116,7 @@ folder of the file or project in hand, and sends back. It works entirely offline
   the start's folder is shown, the field holds its full path, the whole of it selected, as Go to folder (Alt+D) leaves
   it: NVDA reads the window and then the field, its name and the path, as at Alt+D, and the window says nothing of its
   own; the list behind it is on the entry AF-3.1 names (a file given is selected there), and no bookmark's bell plays
-  for it (AF-3.9), the focus not being on the row. A text typed into the field before the folder came in stays. The
+  for it, as at no start of the window (AF-3.9). A text typed into the field before the folder came in stays. The
   setting is read as the window is made and never after: a choice says "From the next start, axFile starts in the
   address field" or "From the next start, axFile starts in the list", is written through the settings' one way
   (`SettingsFile.Change`), and leaves the window it is made in where it is; New window and every later start follow
@@ -398,8 +398,9 @@ folder of the file or project in hand, and sends back. It works entirely offline
   each chosen by his ear on 2026-12-19 from candidates played between spoken rows): one bright bell as the selection
   comes onto a bookmark's row in the folder list by the user's own key (an arrow, a page key, Home, End, a typed
   name) and also when a folder is shown anew with a bookmark on the row the list lands on (going in, going up, the
-  address field, a bookmark or a recent operation chosen, the window's start in the list, not one in the address
-  field, AF-2.1a; the maintainer's word of 2026-12-19),
+  address field, a bookmark or a recent operation chosen; the maintainer's word of 2026-12-19; never at the
+  window's start, in the list or in the address field, AF-2.1a: NVDA reads the window first, and the bell "is not
+  connected to what is heard after the sound", his word of 2026-12-22),
   before NVDA reads the row, the kind of event `landed-on-favorite` (the kinds keep their ids of the time, AF-D18); in
   the address field and Move to folder the same bell plays as a completion (Alt+Down, Alt+Up, Alt+Right)
   comes onto a match that is a bookmark, and the match is said with "bookmark" after its type as a row is, "Music,

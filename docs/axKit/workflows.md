@@ -611,6 +611,9 @@ Steps and keys: `docs/axKit/workflows/axFile.md` (in Claude's working folder: `w
     - Start axFile on a file in the address field with the file selected in the list
     - Open a new window that starts in the address field
     - Choose to start axFile in the list again
+19. **Start axFile on a bookmark's row without the bell**
+    - Make the first entry of a folder a bookmark
+    - Start axFile on a bookmark's row and hear no bell
 
 ## axHelp
 
