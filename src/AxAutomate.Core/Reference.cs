@@ -64,6 +64,18 @@ public static class Reference
     /// <summary>The words an announcement never ends with (WF-7.4): a text that ends with one was cut short in the script.</summary>
     private static readonly string[] Joining = ["of", "to", "the", "and", "a", "an", "or", "at"];
 
+    /// <summary>
+    /// Whole announcements that the rule of <see cref="Read"/> would take for cut short (WF-7.4), each with the words it
+    /// is read as: one that ends with a joining word, one that ends with a colon the window says, one that begins with
+    /// the backslash of a diff's note.
+    /// </summary>
+    private static readonly Dictionary<string, string> WholeTexts = new(StringComparer.Ordinal)
+    {
+        ["Nothing to go back to"] = "Nothing to go back to",
+        ["Asks: Continue? (y/n):"] = "Asks: Continue? (y/n)",
+        ["\\ No newline at end of file"] = "\\ No newline at end of file",
+    };
+
     // The three preambles of 5.6, word for word and line for line.
     private static readonly string[] IndexPreamble =
     [
@@ -986,6 +998,10 @@ public static class Reference
     private static (string Words, bool Whole) Read(string text)
     {
         var given = text.Trim().TrimEnd('.', ' ');
+        if (WholeTexts.TryGetValue(given, out var whole))
+        {
+            return (whole, true);
+        }
 
         // A backslash first is the middle of a path ("\tasks"): the name after it is what is read.
         var words = Closed(given).Trim(Edges).TrimStart('\\');

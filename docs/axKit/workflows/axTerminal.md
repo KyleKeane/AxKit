@@ -53,7 +53,7 @@ Starts with: Open axTerminal with the folder myproject.
 1. Type "Read-Host "Continue? (y/n)"".
 2. Press Enter.
     You hear: Sent.
-    You hear something with "Asks: Continue? (y/n)" in it.
+    You hear: Asks: Continue? (y/n).
     You hear the sound Question.
 3. Type "y".
 4. Press Enter.

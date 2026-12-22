@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: the window scripts' expectations that end before the announcement does were read in ten folders, none a fault; three whole texts the workflow pages showed as cut now show whole.
 - For developers: a query over any list of items, one typed line of fields compared with values, in an order or as a count (docs/axKit/item-query.md); tools\item.ps1 query asks it of the priorities list, open and closed items alike.
 - axFile: the window always starts in the folder list. While you type a path, three lines over the list show what Enter, Escape and Tab do. A bookmark now says "bookmark" after its type: "Music, folder, bookmark". Coming back to the window on a bookmark plays its bell.
 - axStart: select a program's name anywhere and press Ctrl+Shift+Space. axStart opens with it already searched and selected, so typing replaces it. When nothing matches, typed or selected, it says "No matching programs".

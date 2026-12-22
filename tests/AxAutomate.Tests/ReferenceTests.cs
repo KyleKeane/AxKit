@@ -861,6 +861,30 @@ public sealed class ReferenceTests
     }
 
     [Fact]
+    public void Nothing_to_go_back_to_reads_as_a_whole_announcement()
+    {
+        Assert.True(Reference.IsWhole("! Nothing to go back to"));
+        Assert.Equal("Nothing to go back to", Reference.Heard("! Nothing to go back to"));
+        Assert.False(Reference.IsWhole("Before axTerminal connects to"));
+    }
+
+    [Fact]
+    public void A_question_ended_by_a_colon_reads_as_a_whole_announcement()
+    {
+        Assert.True(Reference.IsWhole("Asks: Continue? (y/n):"));
+        Assert.Equal("Asks: Continue? (y/n)", Reference.Heard("Asks: Continue? (y/n):"));
+        Assert.False(Reference.IsWhole("Asks:"));
+    }
+
+    [Fact]
+    public void A_diffs_note_that_begins_with_a_backslash_reads_as_a_whole_announcement()
+    {
+        Assert.True(Reference.IsWhole("\\ No newline at end of file"));
+        Assert.Equal("\\ No newline at end of file", Reference.Heard("\\ No newline at end of file"));
+        Assert.False(Reference.IsWhole("\\tasks"));
+    }
+
+    [Fact]
     public void One_word_heard_is_kept_unless_the_line_before_it_already_holds_it()
     {
         Assert.Equal(
