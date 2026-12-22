@@ -105,7 +105,12 @@ points here. Each app's own commands are in its `CLAUDE.md`.
   keyboard, where every letter of a script would arrive as a capital). `-Skip <app>, ...` leaves apps out and
   `-NoBuild` runs the last build again. `-Only <pattern>, ...` plays only the scripts whose name, or folder and
   name, match (`-Only '*-stream-*', 'axMedia\03-playing.txt'`): what a pass failed is heard again after its repair
-  without the whole pass. `-Class workflow` or `-Class refinement` plays one class of the two
+  without the whole pass. `-Part <n> -Of <m>` plays one of m parts of the pass, each within the two hours a
+  background task may run: the scripts in the pass's order cut by their count, folders whole where the parts stay
+  even, the NVDA-only scripts in one part; `-List -Of <m>` prints every part with its count, part 1 builds and a later
+  part plays that build (`-Build` builds again), and `-Part` beside `-Only` is refused. At the end of every pass the
+  report is kept through `tools/redact.ps1` in `%TEMP%\axkit-work` as `nvda-report-<yyyyMMdd-HHmm>[-part<n>of<m>].md`
+  (`tools/keep-report.ps1`), and the last line printed is `exit <code>`. `-Class workflow` or `-Class refinement` plays one class of the two
   (`docs/axKit/automation.md` section 3, "Two classes"), another word refused; `-List` prints the scripts a pass would
   play, each with its class, and builds, checks, says and takes nothing. `-Inventory check` or `off` gives the runner's `--inventory` mode; `-Inventory write` and
   `rewrite` are refused with words, since they also crawl the workflow graph, which must never run on the user's own

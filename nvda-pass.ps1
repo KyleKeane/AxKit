@@ -23,7 +23,21 @@
   user's own desktop; the inventory is written on the hidden desktop (tools\run-scripts.ps1 -Live -Inventory write). Windows' voice then repeats the warning through the run, with the number
   of the test that runs, how many remain and about how long they take, and says
   when it is over. The report is %TEMP%\axkit-nvda\report.md; the result
-  lines are printed without the account's paths. Exit code 0 when every script passed.
+  lines are printed without the account's paths. At the end of every pass the report is kept, through tools\redact.ps1,
+  in the work folder %TEMP%\axkit-work as nvda-report-<yyyyMMdd-HHmm>.md (with the part, -part2of3), the line that
+  names the copy is printed (tools\keep-report.ps1), and the last line printed is "exit <code>". Exit code 0 when
+  every script passed.
+
+  -Part <n> -Of <m> plays one of m parts of the pass, so that each part ends within the two hours a background task
+  of the assistant may run (the whole pass takes more than three). The scripts the pass would play with the other
+  options (an app, -Skip, -Class) are taken in the order it plays them and cut into m parts of about the same number
+  of scripts, the largest as small as it can be; each app's folder stays whole while that leaves no part empty and no
+  two parts further apart than the largest folder's count, else the cuts go between scripts; the NVDA-only scripts
+  of tests\nvda-scripts are always in one part, so that each plays once. The same options give the same parts.
+  -List -Of <m> prints every part with its count and its folders, -List -Part <n> -Of <m> that part's scripts, and
+  neither starts anything. Part 1 builds; a later part plays that build, or builds again with -Build, and refuses
+  (exit code 2) when there is none. -Part beside -Only, a part outside 1 to m, -Of without -Part and without -List,
+  and -Build beside -NoBuild are refused (exit code 2).
 
   -Class workflow or -Class refinement plays the scripts of that class alone (docs/axKit/automation.md section 3, "Two
   classes"): a script of tests\nvda-scripts says its class on its "# Class:" line, and every script of tests\scripts
@@ -39,6 +53,8 @@
   .\nvda-pass.ps1 axCalc -Inventory off                          # without the comparison with the command inventory
   .\nvda-pass.ps1 -Class refinement                              # the refinements of every app alone
   .\nvda-pass.ps1 axChatCloud -Class workflow -List              # the scripts it would play, and nothing started
+  .\nvda-pass.ps1 -List -Of 3                                    # the three parts of the whole pass, with their counts
+  .\nvda-pass.ps1 -Part 1 -Of 3                                  # the first of three parts, built; then -Part 2, -Part 3
 #>
 [CmdletBinding()]
 param(
@@ -66,7 +82,15 @@ param(
     [string]$Class = '',
     # The scripts the pass would play, by folder and name with their class, and nothing else: nothing is built, checked
     # or spoken, and the keyboard is not taken (NvdaPassListTests run it so).
-    [switch]$List
+    [switch]$List,
+    # One part of the pass, 1 to -Of: the scripts the pass would play with the other options, split by their count in
+    # the pass's order (Split-Pass below), so that each part ends within the two hours a background task may run.
+    [int]$Part = 0,
+    # How many parts the pass is split into: with -Part, the part's count of parts; with -List alone, every part is
+    # printed with its count and its folders.
+    [int]$Of = 0,
+    # Build again before a part after the first, which otherwise plays the build part 1 made.
+    [switch]$Build
 )
 
 $ErrorActionPreference = 'Stop'
@@ -89,6 +113,31 @@ if ($Inventory -eq 'write' -or $Inventory -eq 'rewrite') {
 $classNames = @('workflow', 'refinement')
 if ($Class -ne '' -and $classNames -notcontains $Class) {
     Write-Host "Not started: $Class is no class of the scripts heard with NVDA. The two are workflow and refinement."
+    exit 2
+}
+
+# The parts of a pass: -Part n -Of m plays the n-th of m parts of what the pass would play; -List -Of m prints them
+# all. -Only picks scripts by hand, so a split of the whole pass does not go with it.
+if ($Part -ne 0 -or $Of -ne 0) {
+    if ($Only.Count -gt 0) {
+        Write-Host 'Not started: -Part and -Of split the whole pass and -Only picks scripts by hand; give one or the other.'
+        exit 2
+    }
+    if ($Of -lt 1) {
+        Write-Host 'Not started: -Part needs -Of, the number of parts the pass is split into, 1 or more.'
+        exit 2
+    }
+    if ($Part -eq 0 -and -not $List) {
+        Write-Host "Not started: -Of without -Part only prints the parts, with -List; give the part to play, -Part 1 to -Part $Of."
+        exit 2
+    }
+    if ($Part -ne 0 -and ($Part -lt 1 -or $Part -gt $Of)) {
+        Write-Host "Not started: there is no part $Part of $Of; the parts are 1 to $Of."
+        exit 2
+    }
+}
+if ($Build -and $NoBuild) {
+    Write-Host 'Not started: -Build and -NoBuild say the opposite; give one of them.'
     exit 2
 }
 
@@ -152,12 +201,12 @@ if ($App -ne '' -and $apps.Count -eq 0) { Stop-WithoutPass "No scripts in tests\
 $gathered = @()
 foreach ($folder in $apps) {
     foreach ($file in @(Get-ChildItem -LiteralPath $folder.FullName -Recurse -File)) {
-        $gathered += [pscustomobject]@{ File = $file; NvdaOnly = $false; Place = $folder.Name + $file.FullName.Substring($folder.FullName.Length); Named = "$($file.Directory.Name)\$($file.Name)" }
+        $gathered += [pscustomobject]@{ File = $file; NvdaOnly = $false; Place = $folder.Name + $file.FullName.Substring($folder.FullName.Length); Named = "$($file.Directory.Name)\$($file.Name)"; Folder = $folder.Name }
     }
 }
 foreach ($file in @(Get-ChildItem (Join-Path $root 'tests\nvda-scripts') -Filter *.txt -File |
         Where-Object { $App -eq '' -or $_.Name.StartsWith($App, [StringComparison]::OrdinalIgnoreCase) })) {
-    $gathered += [pscustomobject]@{ File = $file; NvdaOnly = $true; Place = "zz-nvda\$($file.Name)"; Named = "zz-nvda\$($file.Name)" }
+    $gathered += [pscustomobject]@{ File = $file; NvdaOnly = $true; Place = "zz-nvda\$($file.Name)"; Named = "zz-nvda\$($file.Name)"; Folder = 'zz-nvda' }
 }
 
 # -Class and -Only: of what was gathered, the scripts of another class or that match no pattern are left out; the
@@ -184,12 +233,120 @@ if ($playing.Count -eq 0) {
     if ($asked.Count -gt 0) { Stop-WithoutPass "No script $($asked -join ' ')." 1 }
     Stop-WithoutPass 'No script to play.' 1
 }
+
+# The scripts to play as pieces in the pass's order: with $WholeFolders each folder's scripts are one piece, else
+# each script is one; the NVDA-only scripts (zz-nvda) are always one piece, so that they play in one part, once.
+function Get-PassPieces($Scripts, [bool]$WholeFolders) {
+    $pieces = New-Object System.Collections.Generic.List[object]
+    foreach ($entry in $Scripts) {
+        $together = $WholeFolders -or $entry.NvdaOnly
+        if ($together -and $pieces.Count -gt 0 -and $pieces[$pieces.Count - 1].Folder -eq $entry.Folder) {
+            $pieces[$pieces.Count - 1].Scripts.Add($entry)
+            continue
+        }
+        $piece = [pscustomobject]@{ Folder = $entry.Folder; Scripts = (New-Object System.Collections.Generic.List[object]) }
+        $piece.Scripts.Add($entry)
+        $pieces.Add($piece)
+    }
+    return , $pieces
+}
+
+# The pieces cut in their order into exactly $Count parts of at most $Limit scripts each: each part takes pieces
+# while they fit, and closes early only to leave one piece for each part still to come. $null when they do not fit.
+function Split-PassPieces($Pieces, [int]$Count, [int]$Limit) {
+    $shares = New-Object System.Collections.Generic.List[object]
+    $current = New-Object System.Collections.Generic.List[object]
+    for ($index = 0; $index -lt $Pieces.Count; $index++) {
+        $piece = $Pieces[$index]
+        if ($piece.Scripts.Count -gt $Limit) { return $null }
+        $sharesLeft = $Count - $shares.Count
+        $piecesLeft = $Pieces.Count - $index
+        if ($current.Count -gt 0 -and ($current.Count + $piece.Scripts.Count -gt $Limit -or $piecesLeft -lt $sharesLeft)) {
+            $shares.Add($current)
+            $current = New-Object System.Collections.Generic.List[object]
+        }
+        foreach ($entry in $piece.Scripts) { $current.Add($entry) }
+    }
+    if ($current.Count -gt 0) { $shares.Add($current) }
+    if ($shares.Count -ne $Count) { return $null }
+    return , $shares
+}
+
+# The pieces cut into $Count parts with the largest part as small as it can be: the smallest limit that fits, tried
+# upward from an even share. $null when there are fewer pieces than parts.
+function Split-PassEvenly($Pieces, [int]$Count) {
+    if ($Pieces.Count -lt $Count) { return $null }
+    $total = 0
+    $largest = 0
+    foreach ($piece in $Pieces) {
+        $total += $piece.Scripts.Count
+        $largest = [Math]::Max($largest, $piece.Scripts.Count)
+    }
+    for ($limit = [Math]::Max($largest, [int][Math]::Ceiling($total / $Count)); $limit -le $total; $limit++) {
+        $shares = Split-PassPieces $Pieces $Count $limit
+        if ($null -ne $shares) { return , $shares }
+    }
+    return $null
+}
+
+# The parts of the pass (-Part, -Of): the scripts to play, in the order the pass plays them, cut into $Count parts of
+# about the same number of scripts. Whole folders are kept together while that leaves no part empty and no two parts
+# further apart than the largest folder's count; else the cuts go between scripts, the NVDA-only scripts still
+# together. The same scripts give the same parts every time. $null when there are fewer scripts than parts.
+function Split-Pass($Scripts, [int]$Count) {
+    $folders = Get-PassPieces $Scripts $true
+    $shares = Split-PassEvenly $folders $Count
+    if ($null -ne $shares) {
+        $largest = 0
+        foreach ($piece in $folders) { $largest = [Math]::Max($largest, $piece.Scripts.Count) }
+        $sizes = @($shares | ForEach-Object { $_.Count } | Measure-Object -Minimum -Maximum)
+        if ($sizes[0].Maximum - $sizes[0].Minimum -le $largest) { return , $shares }
+    }
+    $shares = Split-PassEvenly (Get-PassPieces $Scripts $false) $Count
+    if ($null -eq $shares) { return $null }
+    return , $shares
+}
+
+# A part's folders with their counts, for -List -Of: "axCalc 7, axChatCloud 63".
+function Format-PassShare($Share) {
+    $counts = New-Object System.Collections.Generic.List[string]
+    $folder = ''
+    $count = 0
+    foreach ($entry in $Share) {
+        if ($entry.Folder -ne $folder -and $count -gt 0) { $counts.Add("$folder $count"); $count = 0 }
+        $folder = $entry.Folder
+        $count++
+    }
+    $counts.Add("$folder $count")
+    return ($counts -join ', ')
+}
+
+$named = ''
+if ($Of -gt 0) {
+    $shares = Split-Pass $playing $Of
+    if ($null -eq $shares) { Stop-WithoutPass "Not started: $($playing.Count) script(s) do not make $Of parts." 2 }
+    if ($Part -eq 0) {
+        for ($index = 0; $index -lt $shares.Count; $index++) {
+            Write-Host "Part $($index + 1) of ${Of}: $($shares[$index].Count) script(s): $(Format-PassShare $shares[$index])."
+        }
+        Write-Host "$($playing.Count) script(s) in $Of parts; nothing was started."
+        exit 0
+    }
+    # The part's scripts, and the other files of the folders they come from (message.txt beside the scripts that read it).
+    $playing = @($shares[$Part - 1])
+    $places = @($playing | ForEach-Object { $_.Place })
+    $fromFolders = @($playing | ForEach-Object { $_.Folder })
+    $chosen = @($chosen | Where-Object { $places -contains $_.Place -or (-not (Test-PassScript $_.File) -and $fromFolders -contains $_.Folder) })
+    $named = "part $Part of $Of"
+}
 if ($List) {
     foreach ($entry in $playing) { Write-Host "$($entry.Named): $(Get-PassClass $entry)" }
-    Write-Host "$($playing.Count) script(s) a pass would play; nothing was started."
+    if ($named -ne '') { Write-Host "$($playing.Count) script(s) $named would play; nothing was started." }
+    else { Write-Host "$($playing.Count) script(s) a pass would play; nothing was started." }
     exit 0
 }
 if ($asked.Count -gt 0) { Write-Host "Only $($playing.Count) script(s): the ones $($asked -join ' ')." }
+if ($named -ne '') { Write-Host "Part $Part of ${Of}: $($playing.Count) script(s), $(Format-PassShare $playing)." }
 
 $capture =Join-Path $env:APPDATA 'nvda\addons\axkitCapture\globalPlugins\axkitCapture.py'
 if (-not (Test-Path $capture)) {
@@ -252,6 +409,16 @@ if (Compare-Object @(Get-Content $capture) @(Get-Content (Join-Path $root 'tools
     exit 2
 }
 
+# Part 1 builds, a later part plays that build unless -Build is given, and -NoBuild plays the last build at any part:
+# the parts of one pass hear one build. Without a build there, nothing starts.
+$building = -not $NoBuild
+if ($Part -gt 1) { $building = [bool]$Build }
+if (-not $building -and -not ((Test-Path -LiteralPath $exe) -and (Test-Path -LiteralPath $runner))) {
+    if ($Part -gt 1) { Write-Host 'Not started: no build of the pass is in %TEMP%\axkit-nvda; play part 1 first, or this part with -Build.' }
+    else { Write-Host 'Not started: no build of the pass is in %TEMP%\axkit-nvda; start the pass without -NoBuild.' }
+    exit 2
+}
+
 # Said before anything is built, so that whoever is at the computer knows from the first moment what is coming.
 Write-Spoken 'NVDA test pass being prepared.'
 
@@ -265,7 +432,7 @@ foreach ($left in @(Get-Process AxKit -ErrorAction SilentlyContinue | Where-Obje
     Stop-Process -Id $left.Id -Force -Confirm:$false
 }
 
-if (-not $NoBuild) {
+if ($building) {
     Write-Host 'Building axKit and the runner into the scratch folder...'
     # Two builds, the program and then the runner, each into its own folder; the build servers (the compiler's, any
     # MSBuild node) end with them whichever way they ended, instead of idling on several hundred megabytes through a
@@ -283,7 +450,7 @@ if (-not $NoBuild) {
     } finally {
         dotnet build-server shutdown | Out-Null
     }
-    if ($built -ne 0) { Write-Spoken 'No test pass.' -Whole; Write-Host "$what did not build."; exit $built }
+    if ($built -ne 0) { Write-Spoken 'No test pass.' -Whole; Write-Host "$what did not build."; Write-Host "exit $built"; exit $built }
 }
 
 # The scripts of the pass in one folder, each app's in its own subfolder, in the runner's order: what was gathered and
@@ -301,6 +468,8 @@ $report = Join-Path $work 'report.md'
 $more = @()
 if ($Inventory -ne '') { $more = @('--inventory', $Inventory) }
 Stop-WhenSomeoneIsThereForThePass
+# The report is kept below only when this run wrote it, never an earlier part's left in its place.
+$started = Get-Date
 # The runner's error output is not redirected: under $ErrorActionPreference = 'Stop', Windows PowerShell 5.1 would turn
 # its first line into a terminating error and end this script before the summary (the root CLAUDE.md's 2>&1 gotcha).
 # --live: the pass means every script it gathered, the live ones among them (a run of a folder leaves those out by
@@ -323,4 +492,15 @@ try {
 } catch {
     Write-Host "tools\owed.ps1 -Check stopped ($($_.Exception.Message)). Run it by itself. The result of the pass stands."
 }
+# The report is kept in the work folder, through tools\redact.ps1, under the day, the time and the part, before the next
+# pass or part writes over report.md (tools\keep-report.ps1); and the last line is the exit code, the one line a
+# coordinator reads of a long run. A copy that fails is said, and the pass's exit code stands.
+try {
+    . (Join-Path $root 'tools\keep-report.ps1')
+    Write-Host (Save-KeptReport -Report $report -Since $started -Name (Get-KeptReportName -Prefix 'nvda-report' -At (Get-Date) -Part $Part -Of $Of))
+} catch {
+    "The report was not kept ($($_.Exception.Message)); it is still %TEMP%\axkit-nvda\report.md until the next pass. The result of the pass stands." |
+        & (Join-Path $root 'tools\redact.ps1') | ForEach-Object { Write-Host $_ }
+}
+Write-Host "exit $code"
 exit $code

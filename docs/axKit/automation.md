@@ -689,7 +689,7 @@ The assistant runs this tier itself to hear a change as NVDA speaks it, in the s
 
 ### The NVDA pass of every app: `nvda-pass.ps1`
 
-The NVDA test plans are run by the assistant: `.\nvda-pass.ps1 [<app>] [-NoBuild]` builds
+The NVDA test plans are run by the assistant: `.\nvda-pass.ps1 [<app>] [-NoBuild] [-Part <n> -Of <m>]` builds
 into `%TEMP%\axkit-nvda`, gathers `tests/scripts/<app>` (every app without a name) and the scripts of
 `tests/nvda-scripts` whose names start with the app's, and runs them with `--nvda`. Under `--nvda` every
 `expect said` is an NVDA check as well: what the window announced must also be spoken by NVDA within 5 s, a focus
@@ -709,6 +709,22 @@ window, and with NVDA listening that crawl would run on the user's own desktop w
 an app whose scripts are all live (axHelp's) are written on the hidden desktop, where `tools\run-scripts.ps1 -Live`
 plays the live scripts (`.\tools\run-scripts.ps1 tests\scripts\axHelp -Live -Inventory write`, then
 `tools\workflows.ps1`), whenever a pass names one of them as stale; the pass prints the rows it names.
+
+The whole pass in parts: `-Part <n> -Of <m>`. The whole pass takes more than three hours and a background task of the
+assistant is stopped after two, so the pass is played in parts (three for the whole pass, the night of 2026-12-21).
+The scripts the pass would play with the other options (an app, `-Skip`, `-Class`) are taken in the order it plays
+them and cut into m parts of about the same number of scripts, the largest as small as it can be: each app's folder
+stays whole while that leaves no part empty and no two parts further apart than the largest folder's count, else the
+cuts go between scripts; the NVDA-only scripts (`tests/nvda-scripts`) are always in one part, so that each plays
+once. The same options give the same parts. `.\nvda-pass.ps1 -List -Of 3` prints the three parts with their counts
+and folders, to be read before the user steps away, and `-List -Part 2 -Of 3` the scripts of one; neither starts
+anything. Part 1 builds; a later part plays that build (`-Build` builds again) and refuses when there is none, so that
+the parts of one pass hear one build. `-Part` beside `-Only` is refused: `-Only` picks scripts by hand.
+
+At the end of every pass, with parts or without, the report is kept: copied through `tools/redact.ps1` into the work
+folder `%TEMP%\axkit-work` as `nvda-report-<yyyyMMdd-HHmm>.md` (with a part, `-part2of3` before `.md`), the line that
+names the copy printed (`tools/keep-report.ps1`), so that the next part does not write over what this one heard. The
+last line the pass prints is `exit <code>`, the one line a coordinator reads of a run in the background.
 
 Two rules of the tier: a key is sent only while a window of the run is in front (the
 runner brings the current one back, and fails the step rather than type into the user's own window, which the
