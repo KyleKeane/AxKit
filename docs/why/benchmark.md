@@ -8,7 +8,7 @@ Written by `tools/benchmark.ps1` from [`docs/axKit/benchmark.json`](../axKit/ben
 4. axKit is the first entrant. It is measured from its own window scripts, the [workflows](../axKit/workflows.md) that are run against its windows.
 5. Most rows say no path yet: axKit reaches 2 of the 73 tasks and 5 in part.
 
-The three numbers of the estimate and the six levels are a first proposal, not yet confirmed by the maintainer.
+The three numbers of the estimate are confirmed by the maintainer. The six levels are a first proposal, not yet confirmed by him.
 
 ## The rules of a run
 

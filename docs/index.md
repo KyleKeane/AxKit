@@ -9,6 +9,31 @@ anyone else.
 This site says why axKit was built, what it holds itself to, and what its author proposes every tool should
 show before it uses the word accessible.
 
+## Install axKit
+
+There are two ways to install axKit. Both are free, and both need Windows 10 version 1809 or later.
+
+1. **From the Microsoft Store. This is the recommended way.** Open
+   [axKit's page in the Microsoft Store](https://apps.microsoft.com/detail/9PK01L2K5000) and choose Install. The
+   Store signs the package with Microsoft's certificate, installs it for your account and keeps it up to date by
+   itself.
+
+   The same install with one command, from the keyboard alone:
+
+   1. Press the Windows key, type `cmd` and press Enter. A Command Prompt window opens.
+   2. Type `winget install axKit -s msstore` and press Enter. If winget says it found more than one package, use
+      the Store's own number for axKit instead: `winget install 9PK01L2K5000 -s msstore`.
+   3. If it asks whether you agree to the terms, read them, then press Y and Enter.
+   4. Wait for the words "Successfully installed". Then type `exit` and press Enter to close the window.
+   5. Press the Windows key, type `axFile` (or the name of another app of axKit) and press Enter.
+
+2. **From GitHub.** Download
+   [install.cmd](https://github.com/KyleKeane/AxKit/releases/latest/download/install.cmd) and run it. No
+   administrator rights are needed. This copy adds an "Open with axKit" submenu to File Explorer and offers each
+   new release itself, in Help, Check for updates.
+
+What each copy holds, and how to remove one, is in [the README of axKit](axKit/README.md).
+
 ## In two minutes
 
 - Disability occurs where a person cannot complete a task. The same person can complete a task with one program

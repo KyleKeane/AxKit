@@ -310,6 +310,8 @@ $lines.Add("5. Most rows say no path yet: axKit reaches $(@($rows | Where-Object
 $lines.Add('')
 if ($bench.parametersConfirmed -and $bench.levelsConfirmed) {
     $lines.Add('The three numbers of the estimate and the six levels are confirmed by the maintainer.')
+} elseif ($bench.parametersConfirmed) {
+    $lines.Add('The three numbers of the estimate are confirmed by the maintainer. The six levels are a first proposal, not yet confirmed by him.')
 } else {
     $lines.Add('The three numbers of the estimate and the six levels are a first proposal, not yet confirmed by the maintainer.')
 }

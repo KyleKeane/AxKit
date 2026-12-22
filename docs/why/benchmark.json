@@ -3,7 +3,7 @@
   "about": "Written by tools/benchmark.ps1 from docs/axKit/benchmark.json, docs/axKit/computer-tasks.json, docs/axKit/goal-counts.json and docs/axKit/workflow-record.json, never by hand. One row a task: its level and, where axKit has a path, the path's goals, keys, announcements, words (a lower bound) and estimated seconds; where the task's sentence by sight states a time, that time and the ratio of the estimate to it.",
   "formula": "seconds = keys x secondsPerKey + announcements x secondsToTakeIn + words x 60 / wordsPerMinute",
   "parameters": {"secondsPerKey": 0.28, "secondsToTakeIn": 1.35, "wordsPerMinute": 450},
-  "parametersConfirmed": false,
+  "parametersConfirmed": true,
   "levelsConfirmed": false,
   "score": [{"level": 0, "name": "No path", "tasks": 66}, {"level": 1, "name": "A part", "tasks": 5}, {"level": 2, "name": "The whole task", "tasks": 0}, {"level": 3, "name": "Written and counted", "tasks": 0}, {"level": 4, "name": "Tested", "tasks": 2}, {"level": 5, "name": "Done by a person", "tasks": 0}],
   "tasks": [

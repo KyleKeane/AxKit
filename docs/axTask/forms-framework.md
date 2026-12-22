@@ -63,7 +63,7 @@ write an action by hand and know what it will do.
 - **AF-4.1 Placeholders.** A text of an action may hold names in braces, filled in when the action runs: `{Title}`
   and `{<a field's title>}`, the selected item's field as its text; `{form:<a form field's title>}`, what was typed
   in the form; `{file}`, the item's file with its full path; `{name}`, the file's name without `.json`; `{folder}`,
-  the list's folder; `{today}`, the date as 2026-11-21. `{{` and `}}` are braces themselves. These four names are written in lower case; `{field:<title>}` says an item's field whatever its title, for a field titled like one of them. A field of the list that the item's file does not hold yet is empty, not missing. A name the item or the
+  the list's folder; `{today}`, the date as 2026-11-21. An opening brace written twice is one opening brace itself, and a closing brace written twice one closing brace. These four names are written in lower case; `{field:<title>}` says an item's field whatever its title, for a field titled like one of them. A field of the list that the item's file does not hold yet is empty, not missing. A name the item or the
   form does not have refuses the action before anything happens: "Answer the report on GitHub names {Number}, which
   this item does not have".
 - **AF-4.2 A value is one argument, never a piece of a command.** In `run`, each element of `arguments` is one
