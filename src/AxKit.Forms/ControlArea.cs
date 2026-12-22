@@ -623,17 +623,53 @@ public sealed class ControlArea : Panel
     /// The area's list: a plain list box that tells the area whether the key it is handed is a repeat, and says the row
     /// it rests on once more after a burst of arrows (AX-7.14, <see cref="RestingRow"/>; the maintainer's report of
     /// 2026-11-30 came from a question's answers). Not the bundle's <see cref="AxKitList"/>: its letters are keys here
-    /// (<c>ListTests</c>), so it takes the resting row alone, in the same few lines as the checked list below.
+    /// (<c>ListTests</c>), so it takes the resting row and the current row's look (<see cref="RowOutline"/>, AX-7.7a)
+    /// alone, in the same few lines as the checked list below.
     /// </summary>
-    private sealed class AreaList(ControlArea area) : ListBox
+    private sealed class AreaList : ListBox
     {
+        private readonly ControlArea _area;
+
+        public AreaList(ControlArea area)
+        {
+            _area = area;
+            // AX-7.7a: the list draws its rows, its current row outlined alone while the keyboard is elsewhere (RowOutline).
+            DrawMode = DrawMode.OwnerDrawFixed;
+        }
+
         private RestingRow? _resting;
 
         private RestingRow Resting => _resting ??= new RestingRow(this, index => AccessibilityNotifyClients(AccessibleEvents.Focus, index));
 
+        protected override void OnDrawItem(DrawItemEventArgs e) => RowOutline.Draw(this, e, Focused);
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            RowOutline.FitRows(this);
+        }
+
+        protected override void OnFontChanged(EventArgs e)
+        {
+            base.OnFontChanged(e);
+            RowOutline.FitRows(this);
+        }
+
+        protected override void OnGotFocus(EventArgs e)
+        {
+            base.OnGotFocus(e);
+            RowOutline.Redraw(this);
+        }
+
+        protected override void OnLostFocus(EventArgs e)
+        {
+            base.OnLostFocus(e);
+            RowOutline.Redraw(this);
+        }
+
         protected override bool ProcessKeyMessage(ref Message m)
         {
-            area.NoteKey(m);
+            _area.NoteKey(m);
             return base.ProcessKeyMessage(ref m);
         }
 
@@ -663,12 +699,29 @@ public sealed class ControlArea : Panel
         }
     }
 
-    /// <summary>The area's list with check boxes, as <see cref="AreaList"/>, the resting row too.</summary>
+    /// <summary>
+    /// The area's list with check boxes, as <see cref="AreaList"/>, the resting row too. A check list draws its rows
+    /// itself (its boxes); its current row's outline goes over that drawing (<see cref="RowOutline.DrawOwn"/>, AX-7.7a).
+    /// </summary>
     private sealed class AreaCheckedList(ControlArea area) : CheckedListBox
     {
         private RestingRow? _resting;
 
         private RestingRow Resting => _resting ??= new RestingRow(this, index => AccessibilityNotifyClients(AccessibleEvents.Focus, index));
+
+        protected override void OnDrawItem(DrawItemEventArgs e) => RowOutline.DrawOwn(this, e, Focused, base.OnDrawItem);
+
+        protected override void OnGotFocus(EventArgs e)
+        {
+            base.OnGotFocus(e);
+            RowOutline.Redraw(this);
+        }
+
+        protected override void OnLostFocus(EventArgs e)
+        {
+            base.OnLostFocus(e);
+            RowOutline.Redraw(this);
+        }
 
         protected override bool ProcessKeyMessage(ref Message m)
         {

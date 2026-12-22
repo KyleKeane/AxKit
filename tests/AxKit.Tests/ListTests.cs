@@ -91,6 +91,47 @@ public sealed class ListTests
     }
 
     /// <summary>
+    /// AX-7.7a: in every list the current row is filled while the keyboard is in the list and outlined alone while it
+    /// is elsewhere. Every class of the sources that is a list box draws its rows through <c>RowOutline</c> and draws
+    /// its current row again as the focus comes and goes; one that draws its rows with no list box drawing them for it
+    /// fits their height to the font as the list box did. A list class without them fails here.
+    /// </summary>
+    [Fact]
+    public void Every_list_class_draws_its_current_row_by_the_one_rule()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var offenders = new List<string>();
+        foreach (var file in Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories))
+        {
+            var relative = Path.GetRelativePath(root, file);
+            if (relative.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+            {
+                continue;
+            }
+
+            var text = File.ReadAllText(file);
+            foreach (Match match in Regex.Matches(text, @"class\s+(\w+)(?:\([^)]*\))?\s*:\s*((?:Checked)?ListBox)\b"))
+            {
+                var next = text.IndexOf(" class ", match.Index + match.Length, StringComparison.Ordinal);
+                var body = next < 0 ? text[match.Index..] : text[match.Index..next];
+                var ownDrawing = match.Groups[2].Value == "CheckedListBox";
+                var holds = Regex.IsMatch(body, @"protected override void OnDrawItem\(DrawItemEventArgs e\) => RowOutline\.Draw" + (ownDrawing ? "Own" : @"\(this"))
+                    && Regex.IsMatch(body, @"base\.OnGotFocus\(e\);\s*RowOutline\.Redraw\(this\);")
+                    && Regex.IsMatch(body, @"base\.OnLostFocus\(e\);\s*RowOutline\.Redraw\(this\);")
+                    && (ownDrawing || (body.Contains("DrawMode = DrawMode.OwnerDrawFixed;", StringComparison.Ordinal)
+                        && Regex.IsMatch(body, @"base\.OnHandleCreated\(e\);\s*RowOutline\.FitRows\(this\);")
+                        && Regex.IsMatch(body, @"base\.OnFontChanged\(e\);\s*RowOutline\.FitRows\(this\);")));
+                if (!holds)
+                {
+                    offenders.Add($"{relative}: {match.Groups[1].Value}");
+                }
+            }
+        }
+
+        Assert.True(offenders.Count == 0, "A list whose current row is not drawn by RowOutline (AX-7.7a): " + string.Join("; ", offenders));
+    }
+
+    /// <summary>
     /// AX-7.14, the held-up window: a key that waited for the window marks its burst, and at rest the list says its
     /// row in axKit's own words, which NVDA cannot drop as it drops the focus event of a row it already holds. The
     /// three places of it: the wait read where the key is the thread's last message (the resting row's own

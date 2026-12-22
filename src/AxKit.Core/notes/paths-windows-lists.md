@@ -120,6 +120,10 @@
 - `TypeAhead` (docs/axFile/SPEC.md AF-3.6): where letters typed in a list
   jump, File Explorer's way: the prefix from the item in hand round the end, a run of one letter cycling from the next
   item.
+- `ListRowLook`, with `RowLook` (docs/axKit/SPEC.md AX-7.7a): the look of a list's row, the current one filled with
+  the keyboard in the list and outlined alone without it, every other plain; the outline's thickness an eighth of the
+  row's height, one pixel at the least. The marks of several selected rows never enter it. The window's side is
+  `AxKit.Forms/RowOutline`. Tested in `ListRowLookTests`.
 - `NaturalOrder`: `StrCmpLogicalW` of shlwapi as an `IComparer<string>`, File Explorer's order of names (2 before 10).
 - `Marks`, with `MarkChange` and `MarkRow` (docs/axKit/SPEC.md AX-8.16): the selection of a list as a set of marks on the rows it shows, and the Shift range being made. One
   method per key of `AxKit.Forms/SelectionKeys` (`Toggle`, `All`, `None`, `ToHere`, `Extend`; `Keep` for a list made

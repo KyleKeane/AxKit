@@ -833,6 +833,8 @@
         {"label": "Date", "menu": "Options, Sort by", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false, "withheld": "setting"},
         {"label": "Name", "menu": "Options, Sort by", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false, "withheld": "setting"},
         {"label": "Size", "menu": "Options, Sort by", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false, "withheld": "setting"},
+        {"label": "The address field", "menu": "Options, Start in", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false, "withheld": "setting"},
+        {"label": "The list", "menu": "Options, Start in", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false, "withheld": "setting"},
         {"label": "Entry sounds", "menu": "Options, Text", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false, "withheld": "setting"},
         {"label": "Font", "menu": "Options, Text", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false, "withheld": "setting"},
         {"label": "Larger text", "menu": "Options, Text", "key": "ctrl+plus", "also": [], "keyText": "Ctrl+Plus", "mark": "change", "keyOnly": false, "ai": false, "withheld": "setting"},

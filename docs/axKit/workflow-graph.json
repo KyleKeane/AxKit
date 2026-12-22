@@ -840,7 +840,7 @@
        {"action": "ctrl+shift+down", "command": "Next section", "to": "axTask.list|none", "kind": "landed-on-heading", "said": ""},
        {"action": "ctrl+shift+f", "command": "Find in every list", "to": "axTask.list|question", "kind": "field-entered", "said": ""},
        {"action": "ctrl+shift+n", "command": "New list", "to": "axTask.list|question", "kind": "field-entered", "said": ""},
-       {"action": "ctrl+shift+t", "command": "New list from a template", "to": "axTask.list|form", "kind": "form-entered", "said": "New list from a template, form"},
+       {"action": "ctrl+shift+t", "command": "New list from a template", "to": "axTask.list|form", "kind": "form-entered", "said": ""},
        {"action": "ctrl+shift+tab", "to": "axTask.fields|none", "kind": "list-entered", "said": ""},
        {"action": "ctrl+shift+up", "command": "Previous section", "to": "axTask.list|none", "kind": "landed-on-heading", "said": ""},
        {"action": "ctrl+space", "to": "axTask.list|none", "kind": "no-command", "said": ""},

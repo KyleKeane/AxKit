@@ -276,6 +276,58 @@ public static class ThemePainter
         (int)Math.Round(back.G + (fore.G - back.G) * share),
         (int)Math.Round(back.B + (fore.B - back.B) * share));
 
+    /// <summary>How a list's row text is drawn: as the native list box draws it, one line, tabs expanded, no ampersand taken as a key.</summary>
+    private const TextFormatFlags RowText = TextFormatFlags.SingleLine | TextFormatFlags.ExpandTabs | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.Top | TextFormatFlags.Left;
+
+    /// <summary>
+    /// A row of an owner-drawn list in its look (docs/axKit/SPEC.md AX-7.7a, <see cref="RowOutline"/>): filled with
+    /// Windows' selection colours, as the list box drew it before; outlined in the list's own text colour on its own
+    /// background; or plain. The colours are the list's, which this painter gave it (the theme's <c>list</c> class, or
+    /// the system's in high contrast and without a theme), so the outline reads on its background in every theme. The
+    /// text stands the outline's width in from the left in every look, so that the line never covers a letter and
+    /// nothing moves as the look changes. The focus rectangle is Windows' own, drawn when Windows asks for it.
+    /// </summary>
+    public static void DrawRow(ListBox list, DrawItemEventArgs e, RowLook look)
+    {
+        var back = look == RowLook.Filled ? SystemColors.Highlight : list.BackColor;
+        var fore = !list.Enabled ? SystemColors.GrayText : look == RowLook.Filled ? SystemColors.HighlightText : list.ForeColor;
+        using (var fill = new SolidBrush(back))
+        {
+            e.Graphics.FillRectangle(fill, e.Bounds);
+        }
+
+        var width = ListRowLook.OutlineWidth(e.Bounds.Height);
+        if (look == RowLook.Outlined)
+        {
+            DrawOutline(e.Graphics, e.Bounds, fore);
+        }
+
+        if (e.Index >= 0 && e.Index < list.Items.Count)
+        {
+            var text = new Rectangle(e.Bounds.X + width + 1, e.Bounds.Y, Math.Max(0, e.Bounds.Width - width - 1), e.Bounds.Height);
+            TextRenderer.DrawText(e.Graphics, list.GetItemText(list.Items[e.Index]), list.Font, text, fore, RowText);
+        }
+
+        if ((e.State & DrawItemState.Focus) != 0 && (e.State & DrawItemState.NoFocusRect) == 0)
+        {
+            ControlPaint.DrawFocusRectangle(e.Graphics, e.Bounds, fore, back);
+        }
+    }
+
+    /// <summary>The outline of a row: four bars of <paramref name="colour"/> inside <paramref name="bounds"/>, each <see cref="ListRowLook.OutlineWidth"/> of the row's height thick.</summary>
+    public static void DrawOutline(Graphics graphics, Rectangle bounds, Color colour)
+    {
+        var width = ListRowLook.OutlineWidth(bounds.Height);
+        using var bar = new SolidBrush(colour);
+        graphics.FillRectangle(bar, bounds.X, bounds.Y, bounds.Width, width);
+        graphics.FillRectangle(bar, bounds.X, bounds.Bottom - width, bounds.Width, width);
+        graphics.FillRectangle(bar, bounds.X, bounds.Y, width, bounds.Height);
+        graphics.FillRectangle(bar, bounds.Right - width, bounds.Y, width, bounds.Height);
+    }
+
+    /// <summary>The colour of a row's outline in a list that draws its rows itself (the check list of the control area): the list's text colour, as <see cref="DrawRow"/> takes it.</summary>
+    public static Color OutlineColour(ListBox list) => list.Enabled ? list.ForeColor : SystemColors.GrayText;
+
     /// <summary>An RGB value as a COLORREF, which is 0x00BBGGRR.</summary>
     private static uint ColorRef(int rgb) => (uint)(((rgb & 0xFF) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 0xFF));
 

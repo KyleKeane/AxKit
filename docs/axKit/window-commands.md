@@ -450,6 +450,8 @@ every window" or under a heading that names the windows without it; under an app
 - Date. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
 - Name. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
 - Size. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
+- The address field. Menu: Options, Start in. Key: none. Mark: change. Never run through axKit Tools.
+- The list. Menu: Options, Start in. Key: none. Mark: change. Never run through axKit Tools.
 - New window. Menu: Session. Key: Ctrl+N. Mark: open.
 - Open folder. Menu: Session. Key: Ctrl+O. Mark: open.
 - Refresh. Menu: Session. Key: F5. Mark: read.

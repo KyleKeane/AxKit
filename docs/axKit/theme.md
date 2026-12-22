@@ -109,7 +109,7 @@ What each class paints, in every window, by the control's kind, so that a new ap
 | `window` | the form and every panel behind the controls, and the labels on them (the band over a question's list, the control area's labels) |
 | `text` | every edit control the user reads or writes in: the editors (axDown, axJSON, axPreview), a notice's text, the fields inside notices, axCalc's field, axStart's and axClip's search field |
 | `transcript` | the console views of axChatCloud and axTerminal (`TranscriptView`), apart from the editors so that a conversation and a document can differ |
-| `list` | every `AxKitList` and the lists in the control area (a question's answers), the item panes, axFile's folder list; the selected row stays Windows' highlight in this version (TH-D5) |
+| `list` | every `AxKitList` and the lists in the control area (a question's answers), the item panes, axFile's folder list; the selected row stays Windows' highlight in this version (TH-D5), and its outline while the list has not the keyboard is this class's text colour (AX-7.7a) |
 | `field` | the console windows' message or command field, tinted (the tints are this class's defaults when the theme says `system`) |
 | `band` | the header band over that field with its name |
 | `notice` | the notice panel behind a notice's text and buttons (`OverlayPanel`) |
@@ -243,9 +243,10 @@ switch to (`theme.json` stays the one that is read).
   types six hex digits. axJSON's Format and its navigation keys are the editor.
 - **TH-D4 Windows' high contrast wins.** Someone who turned high contrast on chose their colours in Windows; the theme
   stands aside rather than argue with it.
-- **TH-D5 The list's selected row follows Windows in this version.** Painting it needs the list to draw its own rows
-  (owner draw), which touches every `AxKitList`; it waits for a need and an NVDA pass of its own, since the rows'
-  texts are what NVDA reads.
+- **TH-D5 The list's selected row follows Windows in this version.** The lists draw their own rows since 2026-12-22
+  (owner draw, the strings kept, for the outline of AX-7.7a), but the filled row keeps Windows' selection colours and
+  the outline takes the `list` class's text colour; no class of its own for the selected row until one is asked for
+  and heard.
 - **TH-D6 Colours are integers in Core.** `System.Drawing.Color` would tie the pure project to the Windows desktop
   assemblies; `#RRGGBB` to an `int` and back is six lines and tested.
 - **TH-D7 Display settings in the theme file, not a file of their own and not per app.** The user asked for one JSON

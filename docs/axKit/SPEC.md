@@ -2952,6 +2952,13 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
   picture's letterbox is not the window's colour. A theme file of the user's,
   `%APPDATA%\AxKit\theme.json`, may give each class of object a colour of its own, applied by the window base alone
   (`docs/axKit/theme.md`); without the file, or with `system` everywhere in it, nothing in this rule changes.
+- AX-7.7a The current row of a list, the one the focus is on or will land on, is filled with Windows' selection colours
+  while the keyboard is in the list (or in the field it shows its matches under) and drawn with an outline alone, in
+  the list's own text colour and no fill, while the keyboard is elsewhere, so that the eye sees where the focus will
+  land and that the list has it not yet; the focus alone decides, and the outline is an eighth of the row's height,
+  so it grows with the text (the maintainer's words of 2026-12-22). Every list of the bundle draws its rows by this
+  one rule (`AxKit.Core/ListRowLook`, `AxKit.Forms/RowOutline`), keeping its strings and its rows' height, so nothing
+  NVDA reads of a list changes; the rows selected with Space (AX-8.16) are told by their words, never by this look.
 - AX-7.8 A line break typed is said (the user's ask, 2026-11-11: spoken everywhere, B-18).
   NVDA says nothing for Enter, so in every field where a key puts a line break into the text, the editors of axDown
   and axJSON, an item app's long text, axChatCloud's message and axTerminal's command with Shift+Enter, the report's

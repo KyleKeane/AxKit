@@ -15,6 +15,9 @@ namespace AxKit.Forms;
 /// <item>The edge earcon (the kind <see cref="EventKind.Edge"/>, raised at the door) for Up or Home on the first item and Down or End on the last,
 /// where the key moves nothing and NVDA would say nothing, and after it the row the list stays on, said in axKit's
 /// own words (<see cref="MeetEdge"/>).</item>
+/// <item>The current row's look (AX-7.7a, <see cref="RowOutline"/>): filled while the keyboard is in the list, outlined
+/// alone while it is elsewhere, so that the eye sees where the focus will land. The list draws its rows for it and
+/// keeps its strings, so NVDA reads what it read before.</item>
 /// </list>
 /// The names are the items' texts unless the window gives others (<see cref="Names"/>: fewer when the list ends in a
 /// line that is no item, such as axFile's "Not shown"). A window's own keys come first: what it handles in
@@ -35,7 +38,31 @@ public class AxKitList : ListBox
     public AxKitList()
     {
         IntegralHeight = false;
+        // AX-7.7a: the list draws its rows, so that its current row is outlined alone while the keyboard is elsewhere.
+        DrawMode = DrawMode.OwnerDrawFixed;
     }
+
+    // ---- the current row's look (AX-7.7a, RowOutline) ----
+
+    /// <summary>Whether the keyboard is in the list: the list has the focus, or the field it shows its matches under has it (<see cref="Field"/>).</summary>
+    private bool KeyboardIn => Focused || _field?.Focused == true;
+
+    protected override void OnDrawItem(DrawItemEventArgs e) => RowOutline.Draw(this, e, KeyboardIn);
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        RowOutline.FitRows(this);
+    }
+
+    protected override void OnLostFocus(EventArgs e)
+    {
+        base.OnLostFocus(e);
+        RowOutline.Redraw(this);
+    }
+
+    /// <summary>The field the list shows its matches under took the focus or lost it: the current row is drawn again.</summary>
+    private void FieldFocusChanged(object? sender, EventArgs e) => RowOutline.Redraw(this);
 
     /// <summary>The names type-to-find searches, in the list's order; null for the items' texts. An empty list of names turns it off.</summary>
     [System.ComponentModel.Browsable(false)]
@@ -248,14 +275,26 @@ public class AxKitList : ListBox
         get => _field;
         set
         {
+            if (_field is not null)
+            {
+                _field.GotFocus -= FieldFocusChanged;
+                _field.LostFocus -= FieldFocusChanged;
+            }
+
             _field = value;
             TabStop = value is null;
+            if (value is not null)
+            {
+                value.GotFocus += FieldFocusChanged;
+                value.LostFocus += FieldFocusChanged;
+            }
         }
     }
 
     protected override void OnGotFocus(EventArgs e)
     {
         base.OnGotFocus(e);
+        RowOutline.Redraw(this);
         _field?.Focus();
     }
 
@@ -571,6 +610,7 @@ public class AxKitList : ListBox
     protected override void OnFontChanged(EventArgs e)
     {
         base.OnFontChanged(e);
+        RowOutline.FitRows(this);
         if (_renameBox is not null)
         {
             _renameBox.Font = Font;

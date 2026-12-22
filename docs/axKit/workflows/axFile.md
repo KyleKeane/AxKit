@@ -794,7 +794,7 @@ Starts with: Open axFile with the folder beside.
 ### Choose to start axFile in the address field
 
 1. Open axFile with the folder here.
-2. Choose the menu item The address field.
+2. Choose The address field in the Options menu, Start in.
     You hear: From the next start, axFile starts in the address field.
 
 ### Start axFile in the address field with the folder's path selected

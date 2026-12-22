@@ -22,7 +22,10 @@ Part of the notes of `src/AxKit.Forms` (the index is `src/AxKit.Forms/CLAUDE.md`
   control's class from its type (`TranscriptView`, `TextBox`, `ListBox`, `Button`, `MenuStrip`, `StatusStrip`, a label
   or a surface) or from its `ThemeMark` (`Mark`: the console field and its band, axMedia's video surface as `fixed`),
   each class painted from the theme or, for `system` and for no theme, with its default, the window's look without a
-  theme (the console tints live here). The caption through `DwmSetWindowAttribute`. `AxKitForm.Theme.cs` reads the
+  theme (the console tints live here). The caption through `DwmSetWindowAttribute`. `DrawRow` draws a list's row
+  in its look (AX-7.7a, for `RowOutline`): filled with Windows' selection colours, outlined (`DrawOutline`) in the
+  list's own text colour, which this painter gave it, or plain; the text the outline's width in from the left in every
+  look; `OutlineColour` for the check list that draws its own rows. `AxKitForm.Theme.cs` reads the
   file in the constructor (so that a window's own constructor can take a display setting from it) and on activation
   when it changed, paints the window in `OnLoad`, each notice as it opens and a control area's new controls, and holds
   Options, Theme (Edit theme file, Reload theme, Theme on), the one place the theme speaks; and the display
