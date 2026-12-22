@@ -35,6 +35,23 @@ public sealed class NavigatorAddressTests
     }
 
     [Fact]
+    public void A_window_that_starts_in_the_field_opens_there_when_it_is_activated_as_it_shows()
+    {
+        // axFile's Start in, the address field (docs/axFile/SPEC.md AF-2.1a, the maintainer's ask of 2026-12-22): the
+        // activation as the window shows gives the focus to the field and never to the list first.
+        var focus = new List<string>();
+        var fieldFocused = false;
+        Run(
+            window => focus.AddRange(window.FocusTrace),
+            window => window.TraceFocus(),
+            [window => fieldFocused = window.FieldFocused],
+            startsInAddress: true);
+
+        Assert.True(fieldFocused, "after the first showing the field has the focus: " + string.Join(", ", focus));
+        Assert.DoesNotContain("list", focus);
+    }
+
+    [Fact]
     public void The_address_keys_show_over_the_list_while_the_field_is_typed_in_and_take_no_focus()
     {
         var seen = new List<string>();
@@ -88,7 +105,7 @@ public sealed class NavigatorAddressTests
     /// The probe made and shown as a window's first showing is, activated by Windows as it shows (another window of the
     /// thread in front before it), then <paramref name="steps"/> one a tick, each after the messages of the one before.
     /// </summary>
-    private static void Run(Action<ProbeNavigator> after, Action<ProbeNavigator> made, IReadOnlyList<Action<ProbeNavigator>> steps)
+    private static void Run(Action<ProbeNavigator> after, Action<ProbeNavigator> made, IReadOnlyList<Action<ProbeNavigator>> steps, bool startsInAddress = false)
     {
         using var folder = new TempFolder("navigator-address");
         string? failure = null;
@@ -103,7 +120,7 @@ public sealed class NavigatorAddressTests
                 {
                     using var behind = new Form { ShowInTaskbar = false, Text = "The program in front", StartPosition = FormStartPosition.Manual, Bounds = new Rectangle(0, 0, 300, 200) };
                     behind.Show();
-                    using var window = new ProbeNavigator(Path.Combine(folder.Path, "axFile.json"));
+                    using var window = new ProbeNavigator(Path.Combine(folder.Path, "axFile.json"), startsInAddress);
                     made(window);
                     var queue = new Queue<Action<ProbeNavigator>>(steps);
                     using var timer = new System.Windows.Forms.Timer { Interval = 400 };
@@ -153,10 +170,13 @@ public sealed class NavigatorAddressTests
 
         private readonly MenuStrip _menu = new();
 
-        public ProbeNavigator(string settingsPath)
+        private readonly bool _startsInAddress;
+
+        public ProbeNavigator(string settingsPath, bool startsInAddress)
             // An app of Dispatch.Apps by name, as the window base asks (axFile: not sensitive).
             : base("axFile", new ProbeSettings(), settingsPath, null)
         {
+            _startsInAddress = startsInAddress;
             PlaceControls(_menu);
             AddressField.Text = Place;
             Fill(select: null);
@@ -205,6 +225,8 @@ public sealed class NavigatorAddressTests
         protected override string? AddressName => "Probe address";
 
         protected override SecondPane Pane => SecondPane.None;
+
+        protected override bool StartsInAddress => _startsInAddress;
 
         protected override IReadOnlyList<string> AddressKeyLines() => AddressField.Text == Place ? [] : KeyLines;
 

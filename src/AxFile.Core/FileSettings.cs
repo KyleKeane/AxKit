@@ -28,6 +28,13 @@ public sealed class FileSettings : WindowSettings
     public SortBy SortBy { get; set; } = SortBy.Name;
 
     /// <summary>
+    /// Where the window's focus is when it starts (AF-2.1a, Options → Start in; the maintainer's ask of
+    /// 2026-12-22): the folder list, the default, or the address field. Read at the window's start alone; a file
+    /// without it, or with a value not understood, is the list.
+    /// </summary>
+    public StartPlace StartIn { get; set; } = StartPlace.List;
+
+    /// <summary>
     /// The bookmarks: the folders and files the user pinned with Ctrl+Space (AF-3.9), in the order added, for Ctrl+B's
     /// list and Navigation → Bookmarks, both by name (AF-9.1); the entries of an older version are all folders, and
     /// stay as they are. The member keeps its name of the time they were favorites (renamed bookmarks on 2026-12-20,
@@ -71,6 +78,11 @@ public sealed class FileSettings : WindowSettings
         if (!Enum.IsDefined(SortBy))
         {
             SortBy = SortBy.Name;
+        }
+
+        if (!Enum.IsDefined(StartIn))
+        {
+            StartIn = StartPlace.List;
         }
 
         Favorites ??= [];
@@ -178,6 +190,24 @@ public sealed class FileSettings : WindowSettings
     /// </summary>
     public static (string Folder, string? Select) FavoritePlace(string favorite, bool isFile) =>
         isFile && Path.GetDirectoryName(favorite) is { Length: > 0 } folder ? (folder, Path.GetFileName(favorite)) : (favorite, null);
+
+    /// <summary>The choices of Options → Start in (AF-2.1a), in the menu's order, each with its item's words.</summary>
+    public static IReadOnlyList<(StartPlace Place, string Text)> StartChoices { get; } =
+        [(StartPlace.List, "The &list"), (StartPlace.AddressField, "The &address field")];
+
+    /// <summary>What a choice of Start in says (AF-2.1a): where the next start opens, since the window that is open stays as it started.</summary>
+    public static string StartInSaid(StartPlace place) =>
+        place == StartPlace.AddressField ? "From the next start, axFile starts in the address field" : "From the next start, axFile starts in the list";
+}
+
+/// <summary>Where axFile's window has the focus as it starts (<see cref="FileSettings.StartIn"/>): "list" or "addressField" in the file.</summary>
+public enum StartPlace
+{
+    /// <summary>The folder list, on the entry the start lands on; the default.</summary>
+    List,
+
+    /// <summary>The address field, the folder's whole path selected, as Alt+D leaves it.</summary>
+    AddressField,
 }
 
 /// <summary>What Ctrl+Space on the selected entries makes of the bookmarks (<see cref="FileSettings.ToggleMany"/>): the bookmarks after it, whether entries were added or taken out, how many, and the first added, null after a removal.</summary>

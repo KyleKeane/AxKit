@@ -605,7 +605,14 @@ public abstract partial class ItemForm : AxKitForm
 
         if (!NoticeOpen)
         {
-            Navigator.Select();
+            if (StartsInAddress && AddressName is not null)
+            {
+                FocusAddress();
+            }
+            else
+            {
+                Navigator.Select();
+            }
         }
 
         base.OnShown(e);
@@ -655,7 +662,8 @@ public abstract partial class ItemForm : AxKitForm
             // The window opens in the list (axFile AF-2.1), also when Windows activates it as it shows, before OnShown:
             // the activation gives the focus to the window's active control, or else to the first in the order of Tab,
             // which the field above the list is. NVDA heard the field first then (the maintainer's round of 2026-12-21).
-            ActiveControl = Navigator;
+            // An app whose user chose to start in the field (axFile's Start in, AF-2.1a) has it there from the same moment.
+            ActiveControl = StartsInAddress ? AddressField : Navigator;
             PlaceAddressKeys();
         }
 
@@ -694,7 +702,15 @@ public abstract partial class ItemForm : AxKitForm
     /// <summary>Where the address field's keys act.</summary>
     protected bool InAddress() => AddressField.Focused;
 
-    /// <summary>The focus in the address field with its whole text selected (Tab from the list, and an app's own key for it: axFile's Alt+D and F12).</summary>
+    /// <summary>
+    /// Whether the window starts with the focus in the field above the list, its whole text selected as
+    /// <see cref="FocusAddress"/> leaves it, rather than in the list: asked as the controls are placed and as the
+    /// window shows, so it is the start's alone (axFile's Start in, docs/axFile/SPEC.md AF-2.1a). False, the default;
+    /// it means nothing in a window without the field.
+    /// </summary>
+    protected virtual bool StartsInAddress => false;
+
+    /// <summary>The focus in the address field with its whole text selected (Tab from the list, an app's own key for it: axFile's Alt+D and F12, and the start where <see cref="StartsInAddress"/>).</summary>
     protected void FocusAddress()
     {
         AddressField.SelectAll();

@@ -587,6 +587,12 @@ Steps and keys: `docs/axKit/workflows/axFile.md` (in Claude's working folder: `w
     - Start axFile on a file in the list with the file selected
     - Start axFile with no path in the list
     - Reach the address field from the list after the start
+18. **Start axFile in the address field**
+    - Choose to start axFile in the address field
+    - Start axFile in the address field with the folder's path selected
+    - Start axFile on a file in the address field with the file selected in the list
+    - Open a new window that starts in the address field
+    - Choose to start axFile in the list again
 
 ## axHelp
 

@@ -101,11 +101,26 @@ folder of the file or project in hand, and sends back. It works entirely offline
   start and whatever it was started with: the folder list is the window's active control from the moment it is made,
   so that Windows' activation as the window shows gives the focus to the list and never to the address field, the
   first in the order of Tab (the maintainer's round of 2026-12-21: it started in the address field; the item window's
-  `PlaceWith`); the status bar. These two are the window's stops, always, and no pane comes or goes (the maintainer's word of
+  `PlaceWith`), unless Start in says the address field (AF-2.1a); the status bar. These two are the window's stops, always, and no pane comes or goes (the maintainer's word of
   2026-12-20, AF-D1): Tab, Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab and F6 go between them (AX-8.2), the field taking the
   focus with its whole path selected. A notice takes the place of both while it shows (AX-6.4). The window is the
   bundle's navigator (AF-D14): a folder is a level, its entries the rows; the address field is the navigator's field
   above its list (framework FW-4.7), and there is no second pane.
+- AF-2.1a **Start in** (Options → Start in ▸ **The list** | **The address field**, one checked, as Sort by is; on
+  Options itself, since under General it would be a menu deeper than the bundle's three levels; the maintainer's ask
+  of 2026-12-22, "whether the window opens with focus on the items or the address bar would be a nice setting"): the
+  list is the default, and a settings file without the setting, or with a value not understood, is the list
+  (`startIn`, AF-8.1). With the address field chosen, every start, whatever it was started with (no path, a folder, a
+  file to select, a second window by New window, another app's Show current folder in), has the field as the window's
+  active control from the moment it is made, as the list is otherwise (the item window's `StartsInAddress`), and, as
+  the start's folder is shown, the field holds its full path, the whole of it selected, as Go to folder (Alt+D) leaves
+  it: NVDA reads the window and then the field, its name and the path, as at Alt+D, and the window says nothing of its
+  own; the list behind it is on the entry AF-3.1 names (a file given is selected there), and no bookmark's bell plays
+  for it (AF-3.9), the focus not being on the row. A text typed into the field before the folder came in stays. The
+  setting is read as the window is made and never after: a choice says "From the next start, axFile starts in the
+  address field" or "From the next start, axFile starts in the list", is written through the settings' one way
+  (`SettingsFile.Change`), and leaves the window it is made in where it is; New window and every later start follow
+  it. Like the switches of Options → General, it is never run for axKit Tools (a setting).
 - AF-2.2 Items: a file by its name as it is; a folder as "<name>, folder"; a drive of This PC as "<label> (C:), drive"
   (AF-3.10); a bookmark (AF-3.9) with "bookmark" after its type, "Music, folder, bookmark", "notes.txt,
   bookmark", "Local Disk (C:), drive, bookmark" (`Entry.RowLabel`, tested). Folders first, then files, each group in
@@ -383,17 +398,14 @@ folder of the file or project in hand, and sends back. It works entirely offline
   each chosen by his ear on 2026-12-19 from candidates played between spoken rows): one bright bell as the selection
   comes onto a bookmark's row in the folder list by the user's own key (an arrow, a page key, Home, End, a typed
   name) and also when a folder is shown anew with a bookmark on the row the list lands on (going in, going up, the
-  address field, a bookmark or a recent operation chosen, the window's start; the maintainer's word of 2026-12-19),
+  address field, a bookmark or a recent operation chosen, the window's start in the list, not one in the address
+  field, AF-2.1a; the maintainer's word of 2026-12-19),
   before NVDA reads the row, the kind of event `landed-on-favorite` (the kinds keep their ids of the time, AF-D18); in
   the address field and Move to folder the same bell plays as a completion (Alt+Down, Alt+Up, Alt+Right)
   comes onto a match that is a bookmark, and the match is said with "bookmark" after its type as a row is, "Music,
-  folder, bookmark, 2 of 5"; as the window becomes the active one again (Alt+Tab back, a click on it; the
-  maintainer's round of 2026-12-21: "bookmark sound should play if possible when the window gets the focus") and the
-  focus comes back to the folder list on a bookmark's row, or to the address field whose text is a bookmark's path
-  (the folder shown, or a path typed whole; compared as the bookmarks are, never read from the disk), the same bell,
-  before NVDA reads the window; not while a notice has the focus, not as one of Windows' dialogs of the window closes
-  (Open with, Properties, the folder picker: the window was not left), and not at the window's first showing, whose
-  activation comes before the folder is read: there the bell is the landing's of the start, once; never when the list is filled again around the row (F5, the watch, an operation's end),
+  folder, bookmark, 2 of 5"; never as the window becomes the active one again (Alt+Tab back, a click on it: from
+  2026-12-21 to 2026-12-22 the bell played then, before NVDA read the window and so far from the row's name; the
+  maintainer's word of 2026-12-22, "you can just remove that sound on window focus"); never when the list is filled again around the row (F5, the watch, an operation's end),
   never when a key leaves the selection on the row it was on (Space marks a bookmark's row and takes the mark off
   without the bell), and never in Ctrl+B's list, where every line is one; on a bookmark that is also selected the
   bundle's click of a selected row plays first, then the bell (AF-3.7). Two bright bells going up as a bookmark is
@@ -729,7 +741,7 @@ and the started process finds its open window and hands the paths over with the 
   Alt+Enter | ─ | Windows menu… | ─ | Select or deselect this entry Space | Select to here Shift+Space; while entries
   are marked (AF-3.7) the line "n selected entries" first, then the same items acting on the marked entries, Copy
   path named Copy paths, and those for one entry alone unavailable. **Options (O):** Filter… | Sort by ▸ (Name ✓ | Date | Size) | ─ | Add a program to Open with… | Remove a program from Open with ▸ | ─
-  | Text ▸ (Font… | Larger text Ctrl+Plus | Smaller text Ctrl+Minus | Windows text size) | General ▸ (Show hidden files and folders | Show files and folders starting with a period) | Developer ▸ (Open
+  | Text ▸ (Font… | Larger text Ctrl+Plus | Smaller text Ctrl+Minus | Windows text size) | General ▸ (Show hidden files and folders | Show files and folders starting with a period) | Start in ▸ (The list ✓ | The address field; AF-2.1a) | Developer ▸ (Open
   settings file) | ─ | the settings of all of axKit (AX-9.1: Theme ▸ | Open the sounds folder | Edit app
   keys file… | Check for updates at start ✓ | Keep a log of events). **Window (W)**, **axKit (K)** (AX-9.1). **Help
   (H):** Command palette… F1 | Keyboard shortcuts | User guide | ─ | File resources ▸ (Keyboard shortcuts in Windows, the Microsoft page, in the browser). Every item has a
@@ -776,7 +788,8 @@ cancelled" (AF-4.3), "Already in this folder" (AF-4.13),
 good: the Recycle Bin could not be read" (AF-4.14),
 "Copied path", "Copied n paths", "Cut <name>", "Copied <name>", "Cut n items", "Copied n items", "Selected",
 "Deselected", "Selected, n selected", "Deselected, n selected", "n selected", "None selected" (AF-3.7), "Sorted by
-<order>", "Filter cleared" (AF-3.8), "Added to Bookmarks", "Removed from Bookmarks" (AF-3.9), "Top" (This PC,
+<order>", "Filter cleared" (AF-3.8), "From the next start, axFile starts in the address field", "From the next
+start, axFile starts in the list" (Start in, AF-2.1a), "Added to Bookmarks", "Removed from Bookmarks" (AF-3.9), "Top" (This PC,
 AF-3.10), "Ejecting <name>" (AF-3.11), "Added <name>", "Removed <name>", "Started <name>" (AF-4.11), "Compressed to
 <name>", "Extracted to <name>", "Compressing, please wait", "Extracting, please wait" (AF-4.12), "Pasted <name>",
 "Pasted n items", "Pasted n items, m already pasting" (AF-4.5), "Pasting, please wait" (a paste longer than a second), the notice "Checking the size of <what>" (a delete's weighing longer than a second, AF-4.3), "Deleting, please wait", "Moving, please wait" (the same, AF-4.5), "Added n to axMedia's queue", "No sound or
@@ -810,7 +823,8 @@ bells up or down for one added or taken out (AF-3.9).
   written before reads as it is and the rename of 2026-12-20 writes nothing new, `FileSettingsTests`; each by its
   full path, in the order added, which is kept and shown nowhere since the lists are by name; blanks and repeats
   dropped; the folders an older version kept stay as they are, nothing converted), `showHidden` off,
-  `showDotFiles` off (AF-2.2), `sortBy` name (`name`, `date` or `size`, AF-3.8), `programs` (the user's own, each a
+  `showDotFiles` off (AF-2.2), `sortBy` name (`name`, `date` or `size`, AF-3.8), `startIn` list (`list` or
+  `addressField`, AF-2.1a; missing or not understood, the list), `programs` (the user's own, each a
   `name` and a `path`, AF-4.11; an entry without either is dropped), and the window base's font, update check and
   window fields. The player's keys an older file may hold (`speed`, `seekSeconds`, `sayEachFile`) are axMedia's
   (`axMedia.json`, with its own defaults) and are ignored here.
@@ -1102,5 +1116,6 @@ AF-D4 (the volume) and AF-D6 (the queue fixed at Enter) went to axMedia with the
 Built: everything sections 4 to 6 describe. What every NVDA pass found is `docs/axKit/nvda-test-record.md`; what is
 owed a hearing is what `tools\owed.ps1` prints. Owed: the address field and the bookmarks of 2026-12-20 (AF-2.1,
 AF-3.3, AF-9.1) and Recent operations (AF-9, the test plan's section 6), not yet checked with NVDA; the round of
-2026-12-21 (the start in the list, AF-2.1; the keys over the list, AF-3.3; the word after the type and the bell as
-the window gets the focus, AF-3.9): the test plan's steps 1.1a, 1.7a and 6.2f.
+2026-12-21 (the start in the list, AF-2.1; the keys over the list, AF-3.3; the word after the type, AF-3.9): the
+test plan's steps 1.1a, 1.7a and 6.2;
+Start in of 2026-12-22 (AF-2.1a): the test plan's step 1.1b.

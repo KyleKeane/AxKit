@@ -1,0 +1,58 @@
+# Workflow: Start axFile in the address field
+# axFile, the maintainer's ask of 2026-12-22 (docs/axFile/SPEC.md AF-2.1a, Options, Start in; test plan
+# 1.1b): with Start in on the address field, every start has the focus in the address field, the folder's whole path
+# selected as Alt+D leaves it, whatever axFile was started with, and the window says nothing of its own: NVDA reads
+# the field. A choice counts from the next start: the window it is made in stays where it started. Back on the list,
+# the next start is in the list again (script 18 holds the start in the list without the setting).
+mkdir here\inner
+file here\a.txt The first file.
+file here\b.txt The second file.
+
+# Goal: Choose to start axFile in the address field
+start file {temp}\here
+expect focus "name":"3 items","role":"List","value":"inner, folder"
+expect commands "The list, Options, Start in, checked"
+menu The address field
+expect said ! From the next start, axFile starts in the address field
+expect commands "The address field, Options, Start in, checked"
+# Check: The window the choice is made in stays where it started
+expect focus "name":"3 items","role":"List"
+close
+
+# Goal: Start axFile in the address field with the folder's path selected
+wait 1000
+start file {temp}\here
+expect focus "name":"Address: type a folder and press Enter"
+expect focus \\here"
+# Check: The whole path is selected, so a letter typed replaces it
+type z
+expect focus "value":"z"
+keys escape
+expect focus \\here"
+keys tab
+expect focus "name":"3 items","role":"List","value":"inner, folder"
+close
+
+# Goal: Start axFile on a file in the address field with the file selected in the list
+wait 1000
+start file {temp}\here\b.txt
+expect focus "name":"Address: type a folder and press Enter"
+expect focus \\here"
+keys tab
+expect focus "name":"3 items","role":"List","value":"b.txt"
+
+# Goal: Open a new window that starts in the address field
+keys ctrl+n
+adopt
+expect focus "name":"Address: type a folder and press Enter"
+expect focus \\here"
+
+# Goal: Choose to start axFile in the list again
+menu The list
+expect said ! From the next start, axFile starts in the list
+close
+
+# Check: The next start is in the list
+wait 1000
+start file {temp}\here
+expect focus "name":"3 items","role":"List","value":"inner, folder"

@@ -33,7 +33,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxFile` (the window), `src/AxFile.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxFile.Tests`.
 - Documents: `docs/axFile/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axFile/`, 20 scripts (their workflows are in `docs/axKit/workflows/axFile.md`).
+- Automated checks: `tests/scripts/axFile/`, 21 scripts (their workflows are in `docs/axKit/workflows/axFile.md`).
 - Run from the sources: `run.ps1 -App file`.
 
 ### axClip

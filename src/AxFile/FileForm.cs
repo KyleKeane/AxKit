@@ -42,6 +42,8 @@ public sealed partial class FileForm : ItemForm
     {
         _settings = settings;
         _startPath = path;
+        // AF-2.1a: where this window starts, read once here; a choice of Start in counts from the next start.
+        _startsInAddress = settings.StartIn == StartPlace.AddressField;
         SetTitle(null);
 
         // ---- menus and keys (AF-6.1, AF-6.2): one command list (docs/axKit/app-kit.md AK-2), each key from the tables;
@@ -183,6 +185,8 @@ public sealed partial class FileForm : ItemForm
                 ChangeSettings<FileSettings>(settings => settings.ShowDotFiles = v);
                 Do(() => RefreshAsync(announce: false));
             })));
+        // AF-2.1a: where the window starts, on the menu itself: a choice under General would be deeper than menus go.
+        options.DropDownItems.Add(CreateStartInMenu());
         options.DropDownItems.Add(CreateDeveloperMenu());
 
         var help = CreateHelpMenu(HelpText.UserGuide, "File &resources",
@@ -210,15 +214,14 @@ public sealed partial class FileForm : ItemForm
         };
 
         // AF-3.4: coming back to the window reads the folder again when another program changed it; not when one of
-        // the Windows dialogs closes, which activates the window too (the base's DialogShowing). AF-3.9: coming back
-        // onto a bookmark, in the list or the address field, rings its bell first (RingOnBookmarkInHand); not after a
-        // dialog of the window's own either, which the user never left the window for.
+        // the Windows dialogs closes, which activates the window too (the base's DialogShowing). No bookmark's bell
+        // plays as the window comes back (AF-3.9: it rang before NVDA read the window, far from the row's name; the
+        // maintainer's word of 2026-12-22 took it out).
         Activated += (_, _) =>
         {
             _active = true;
             if (!DialogShowing)
             {
-                RingOnBookmarkInHand();
                 Do(RefreshIfChangedAsync);
             }
         };
@@ -260,6 +263,32 @@ public sealed partial class FileForm : ItemForm
 
     /// <summary>The lines of <see cref="AddressKeyLines"/>, one key each.</summary>
     private static readonly IReadOnlyList<string> AddressKeyWords = ["Enter, go to this folder.", "Escape, put the path back.", "Tab, back to the list."];
+
+    /// <summary>Whether this window started in the address field (AF-2.1a, Start in), read from the settings as it was made.</summary>
+    private readonly bool _startsInAddress;
+
+    /// <summary>The start in the address field (AF-2.1a; the maintainer's ask of 2026-12-22), as Start in said when the window was made; the path comes in as the start's folder is shown (<see cref="StartAsync"/>).</summary>
+    protected override bool StartsInAddress => _startsInAddress;
+
+    /// <summary>
+    /// Options → Start in (AF-2.1a): the list or the address field, one checked, as Sort by is made. A choice
+    /// is written through the settings door and said; it counts from the next start, this window staying as it
+    /// started. A setting, withheld from axKit Tools as the switches beside it are.
+    /// </summary>
+    private ToolStripMenuItem CreateStartInMenu()
+    {
+        var menu = CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("Start &in"), WithheldReason.Setting);
+        ChoiceItems<StartPlace> choices = null!;
+        choices = new ChoiceItems<StartPlace>(menu, FileSettings.StartChoices, _settings.StartIn, place =>
+        {
+            if (SettingsChanged<FileSettings>(settings => settings.StartIn = place))
+            {
+                choices.Check(place);
+                Announce(FileSettings.StartInSaid(place), true);
+            }
+        });
+        return menu;
+    }
 
     /// <summary>No second pane: the address field and the folder list are the window's two stops for Tab (AF-2.1).</summary>
     protected override SecondPane Pane => SecondPane.None;

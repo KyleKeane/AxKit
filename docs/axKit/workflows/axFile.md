@@ -788,3 +788,31 @@ Starts with: Open axFile with the folder beside.
 2. Press Tab.
 3. Press F12 (Go to folder; Navigation menu).
 4. Press Shift+Tab.
+
+## Start axFile in the address field
+
+### Choose to start axFile in the address field
+
+1. Open axFile with the folder here.
+2. Choose the menu item The address field.
+    You hear: From the next start, axFile starts in the address field.
+
+### Start axFile in the address field with the folder's path selected
+
+1. Open axFile with the folder here.
+
+### Start axFile on a file in the address field with the file selected in the list
+
+1. Open axFile with the file here\b.txt.
+2. Press Tab.
+
+### Open a new window that starts in the address field
+
+1. Press Ctrl+N (New window; Session menu).
+2. Go to the window that opened.
+
+### Choose to start axFile in the list again
+
+1. Choose the menu item The list.
+    You hear: From the next start, axFile starts in the list.
+2. Close the window.

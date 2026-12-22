@@ -115,8 +115,35 @@ public sealed partial class FileForm
             SayAtStart(notOpened);
         }
 
-        // NVDA reads the window, the list and its entry as the window opens; nothing is added (AF-3.1).
-        await ShowFolderAsync(folder, select, remember: true, announce: false);
+        // NVDA reads the window, the list and its entry as the window opens; nothing is added (AF-3.1). Started in the
+        // address field (Start in, AF-2.1a), it reads the field instead, which gets the folder's path as the folder is in.
+        _starting = true;
+        try
+        {
+            await ShowFolderAsync(folder, select, remember: true, announce: false);
+        }
+        finally
+        {
+            _starting = false;
+        }
+    }
+
+    /// <summary>Whether the start's folder is being shown (<see cref="StartAsync"/>): started in the address field, the field takes the path and the landing row rings no bell.</summary>
+    private bool _starting;
+
+    /// <summary>
+    /// The start in the address field (AF-2.1a, Start in): as the start's folder is shown, the field holds its path, the
+    /// whole of it selected, as Alt+D leaves it (<see cref="ItemForm.FocusAddress"/>, which put the focus there as the
+    /// window showed, before the read). Nothing is said: NVDA reads the field as it reads the list at a start in the
+    /// list. A text typed before the folder came in is the user's and stays.
+    /// </summary>
+    private void FillAddressAtStart()
+    {
+        if (_starting && _startsInAddress && AddressField.Text.Length == 0)
+        {
+            ShowAddress();
+            AddressField.SelectAll();
+        }
     }
 
     /// <summary>
@@ -194,12 +221,14 @@ public sealed partial class FileForm
         // AF-3.4: the watch follows the folder shown.
         WatchFolder(folder);
         Rearrange(select);
+        FillAddressAtStart();
         UpdateStatusBar();
         // AF-3.9: a folder shown anew (or a place chosen, <paramref name="landed"/>) whose landing row is a bookmark plays
         // the bell, before the words; a read of the same folder (F5, the watch, an operation's end) never does. A row
         // landed on that is selected plays the selection's click there first (AX-8.16), as an arrow onto it does; only
-        // a place chosen in the same folder can land so, since another folder starts with nothing selected.
-        if ((changed || landed) && CurrentEntry() is { } landedOn)
+        // a place chosen in the same folder can land so, since another folder starts with nothing selected. A start in
+        // the address field rings nothing: the focus is not on the row (AF-2.1a).
+        if ((changed || landed) && !(_starting && _startsInAddress) && CurrentEntry() is { } landedOn)
         {
             if (Selection.Contains(landedOn.Path))
             {

@@ -270,4 +270,65 @@ public sealed class FileSettingsTests
         Assert.Equal([new UserProgram("tidy", @"C:\elsewhere\other.ps1")], settings.Programs);
         Assert.False(File.Exists(path + ".changed"));
     }
+
+    [Fact]
+    public void Start_in_is_the_list_by_default_and_in_a_file_without_it()
+    {
+        // AF-2.1a, Start in (the maintainer's ask of 2026-12-22): every start in the list until the user chooses otherwise.
+        Assert.Equal(StartPlace.List, new FileSettings().StartIn);
+        using var temp = new TempFolder("axfile-settings");
+        var path = temp.File("axFile.json", """{"showHidden": true}""");
+
+        var settings = FileSettings.Load(path, out var error);
+        Assert.Null(error);
+        Assert.Equal(StartPlace.List, settings.StartIn);
+    }
+
+    [Fact]
+    public void Start_in_the_address_field_is_read_from_the_file()
+    {
+        using var temp = new TempFolder("axfile-settings");
+        var path = temp.File("axFile.json", """{"startIn": "addressField"}""");
+
+        var settings = FileSettings.Load(path, out var error);
+        Assert.Null(error);
+        Assert.Equal(StartPlace.AddressField, settings.StartIn);
+    }
+
+    [Fact]
+    public void Start_in_is_written_through_the_settings_door_and_read_back()
+    {
+        // The window writes the choice through SettingsFile.Change (FileSettings.Change), never a view of its own.
+        using var temp = new TempFolder("axfile-settings");
+        var path = temp.File("axFile.json", """{"favorites": ["C:\\f"]}""");
+
+        Assert.True(new FileSettings().Change(path, settings => ((FileSettings)settings).StartIn = StartPlace.AddressField));
+        Assert.Contains("\"startIn\": \"addressField\"", File.ReadAllText(path));
+        var loaded = FileSettings.Load(path, out _);
+        Assert.Equal(StartPlace.AddressField, loaded.StartIn);
+        Assert.Equal(["C:\\f"], loaded.Favorites);
+
+        Assert.True(new FileSettings().Change(path, settings => ((FileSettings)settings).StartIn = StartPlace.List));
+        Assert.Equal(StartPlace.List, FileSettings.Load(path, out _).StartIn);
+    }
+
+    [Theory]
+    [InlineData("""{"startIn": "somewhere"}""")]
+    [InlineData("""{"startIn": 7}""")]
+    [InlineData("""{"startIn": null}""")]
+    public void An_unknown_start_in_is_the_list(string text)
+    {
+        using var temp = new TempFolder("axfile-settings");
+        var path = temp.File("axFile.json", text);
+
+        var settings = FileSettings.Load(path, out _);
+        Assert.Equal(StartPlace.List, settings.StartIn);
+    }
+
+    [Fact]
+    public void Start_in_offers_the_list_first_and_the_address_field()
+    {
+        Assert.Equal([StartPlace.List, StartPlace.AddressField], FileSettings.StartChoices.Select(choice => choice.Place));
+        Assert.NotEqual(FileSettings.StartInSaid(StartPlace.List), FileSettings.StartInSaid(StartPlace.AddressField));
+    }
 }
