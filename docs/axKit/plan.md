@@ -690,6 +690,19 @@ infrastructure, then the build.
   the user set for both axList and axTask: plain text files on disk with a clear, documented format, so that an AI
   system or a script can read and change them as easily as the app does; no database the user cannot open in axDown
   (axTask's JSON files meet it one way, axList's Markdown another).
+- **axBudget** (asked 2026-12-22; the name is a placeholder; no spec yet, he helps to write it when new apps
+  start): budgets of several accounts. His words: "i have multiple accounts and i need to track the grant and start
+  amount and current amount and committed for things and then i need to know which are recurring and which are in
+  which status", and "i would also want a personal budget system, but that would likely be the same in some
+  configurable way just like axtask so that different budgets can have different types of metadata". A first
+  reading, to settle in its specification: on the shared item window, as axTask and axPass are; a budget is a folder
+  of plain JSON files, one a line of the budget, with the budget's own list of fields in its `list.json` (a grant's
+  budget and a personal one differ only there); an account has its start amount, and the current amount and what is
+  free are reckoned from the lines, never typed (spent, committed, recurring, each line with its status). To settle
+  with him: what an account and a line are called in his work; which sums he wants said and on which key; how a
+  recurring line is entered once and counted each period; whether amounts come in from a bank's or a grant office's
+  file, and in which format; one currency or several. Local only, no network. Item: "axBudget: budgets of several
+  accounts".
 - **axHTTP**, a REST client: requests with a history, the reply as a transcript, a JSON body opened in axJSON.
   Postman and the like are web views. .NET's own HTTP client; network use only on the user's command. axChatLocal
   (above) is the specialized app for chat APIs and comes first.
