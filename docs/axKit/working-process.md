@@ -63,7 +63,10 @@ date, and the road wins.
    changelog's Unreleased section), each file named with how; any other conflict stops it, the files named, for a
    settling by hand. A file left out that is the maintainer's waits
    for him as an ask; one that is the coordinator's own (`CHANGELOG.md`, the root `CLAUDE.md`) is made again by hand
-   after its change is read. Nothing of a builder's comes to `main` another way. Then **the documents the builder
+   after its change is read. Nothing of a builder's comes to `main` another way. A bring ends with "What the commit
+   will meet": each notes file over NotesTests' limit and each window script whose number another has is settled
+   before `tools\commit.ps1`. Each bring is kept in `.git\axkit-brought.json`, so the session's start names only the
+   worktrees made since and not brought; the brought ones are the maintainer's to remove, by the list the line names. Then **the documents the builder
    may not touch**: the CHANGELOG line in the user's words (CR LF in that file: write `\r\n`),
    the return page's entry for every decision the maintainer could turn back, the priorities items (`tools\item.ps1`
    note, done).
@@ -346,6 +349,10 @@ Explorer, and how a change feels.
 
 What the pass of the night of 2026-12-21 taught, each a rule since:
 
+- **The whole pass plays in parts**, since a background task is stopped after two hours: `.\nvda-pass.ps1 -List -Of 3`
+  prints the parts before the maintainer steps away, and `-Part <n> -Of 3` plays each; every NVDA-only script plays
+  once, each part keeps its report in the work folder by itself, and its last line is "exit <code>".
+
 - **While a pass plays, nothing is built, tested or written** under `src` or `tests` of the checkout, and nothing is
   pushed: a build slows the speech the pass listens for, and a file changed under a run makes its record count as
   changed again. A builder may read the failing report in its worktree and mend scripts there, running nothing; its
@@ -555,6 +562,16 @@ without its tool is a defect of this list.
 | Two key-hold tests fail in the full run only while the maintainer types, and a push is refused | `KeyMessages.Deliver` asserts the modifiers it set and that no focus arrived, so the failure names its cause; a push check refused with one of those two sentences is run again |
 | The push watches a commit that is no longer HEAD and waits for a build named after a later one | Read the pushed id from the push's own output; its item moves the watch to exactly the commit pushed |
 | Two tests of ProcessRunTests fail under load and refuse a push, and the push check keeps only the `[FAIL]` line, so which assertion failed is not known: at `-v q` the runner prints no message at all | `test.ps1` and `tools/push-check.ps1` ask the runner's console logger for the failures (`verbosity=minimal`); the push check prints each failing test's name and its message (20 lines each) and writes the whole output to `axkit-push-check-<project>-<time>.log` in the temporary folder. The two tests end their limit themselves once the program printed (`ProcessRun`'s internal overload with a token), so they do not depend on the computer's speed |
+| A notes file over its size limit is found only by the commit's test run after a bring (NotesTests in 18 failed runs of two days), and two builders each write a window script of one number | `tools/bring.ps1` ends with "What the commit will meet": each notes file the work changed with its bytes against NotesTests' own limit, and each brought script whose number another has (`BringScriptTests`) |
+| The session's start prints a line for each of 85 finished worktrees, and nothing tells which were brought | A bring keeps a record (`.git\axkit-brought.json`); `tools/session-start.ps1` says the worktrees in one line and names only those made since and not brought; the brought ones are the maintainer's to remove |
+| Window scripts fail under the load of many builders and a change to a shared window is suspected for an hour | The runner plays each failed script once more alone after the run and says "failed again" or "passed alone"; the verdict and the record do not change (`PlayedAgainTests`; `-NoReplay` turns it off; never with NVDA) |
+| The pass with NVDA is longer than a background task may run, and its parts are hand-typed `-Only` lists with the report copied by hand after each | `nvda-pass.ps1 -Part <n> -Of <m>`; every pass keeps its report, redacted, in the work folder and ends on the line "exit <code>" (`NvdaPassListTests`) |
+| A refusal of a script meets words of the run's own folder (a title NVDA read holds the path) | Every refusal judges its text with the paths of the run's folder taken out (`RunPaths`, `RunPathsTests`); a refused text with a separator in it is judged whole |
+| Two `expect spoken` lines of an NVDA script wait for words NVDA says in one utterance, and the second waits 15 seconds for what has passed | `OneUtteranceTests` reads the NVDA scripts against their twins; a true pair says so on the line above the second (`# Two utterances: <why>`) |
+| Two tests that each activate a window take the foreground from each other in GitHub's build | The classes are one collection, ForegroundTaken, and `ForegroundTakenTests` fails for a class that takes the foreground outside it |
+| With NVDA the walk judges a key that reached the window late as a key that did not move | The read after a real key waits for the window's count of key-downs taken (`CaretWalk.Handled`, `CaretWalkTests`) |
+| A find over the items prints two lines and a stretch of notes for forty items, read to learn one title | `tools/item.ps1 find -Titles` |
+| A time written into the notes from memory runs ahead of the clock, by as much as an hour in one night | A time is read from the clock (`Get-Date`) in the turn it is written, or is left out |
 
 ## 11. The hearing checkpoint
 
