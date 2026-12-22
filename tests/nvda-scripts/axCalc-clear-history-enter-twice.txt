@@ -13,7 +13,8 @@ expect focus Expression
 type 6*7
 keys enter
 expect said ! 42
-# An Enter in a text within a second of the one before is a repeat (AX-6.4): the menu's Enter is a press of its own.
+# An Enter in a text within a second (or Windows' repeat delay and a margin when longer) of the one before or of its
+# key-up is a repeat (AX-6.4): the menu's Enter is a press of its own.
 wait 1100
 
 # Goal: Hear that a doubled Enter on Clear history clears nothing

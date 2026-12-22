@@ -85,6 +85,15 @@ refuse state , axDown, *
 # The arrows still move.
 keys down down
 expect focus {"name":"modes.md","role":"Text","value":"- one"}
+# Backspace held with NVDA running: NVDA sends each repeat on in a text as a fresh press and release, none marked
+# as a repeat, some 35 ms apart (measured 2026-12-22). Each within a second (or Windows' repeat delay and a margin when
+# longer) of the one before is the key still held: the words at the press alone, as above.
+said
+quick 35 backspace backspace backspace backspace backspace backspace
+expect said ♪ Edge
+expect said ! Navigation mode: press Ctrl+Space to edit
+refuse said Navigation mode: press Ctrl+Space to edit
+refuse state , axDown, *
 
 # Check: The key test names the letters by what they do in this mode
 # The key test names the letters by what they do in this mode.

@@ -23,8 +23,8 @@ internal static class AnswerKeys
     /// <summary>The virtual key of Enter, the main keyboard's and the numeric keypad's alike.</summary>
     private const int VK_RETURN = 0x0D;
 
-    /// <summary>The character Enter types.</summary>
-    private const int CarriageReturn = 13;
+    /// <summary>A key let go, and with Alt down (or F10) a system key's.</summary>
+    private const int WM_KEYUP = 0x0101, WM_SYSKEYUP = 0x0105;
 
     /// <summary>
     /// Whether a key message is the repeat of a key held down, and no press: Windows sends key-down again and again
@@ -32,39 +32,48 @@ internal static class AnswerKeys
     /// types carries the bit too. A repeat of a key that answers never answers a question or a notice, held or not:
     /// the first press answered what the user heard, and a key still down a moment later would answer what came in
     /// its place. With Alt down the message is a system key's, which is read the same way (a button's letter).
-    /// In a text, NVDA takes a held Enter and sends it on as a fresh press and release each time, without the bit
-    /// (measured 2026-12-15; notes/gotchas.md): there an Enter, plain or with Shift, that comes within a second of
-    /// the Enter before it with no other key or typed character between is the same key still held (<see cref="EnterRun"/>), and so
-    /// is the character it types. A query only: where such a repeat is taken, the taker tells <see cref="RepeatTaken"/>.
+    /// In a text, NVDA takes a held Enter, Backspace or Delete and sends each repeat on as a fresh press and release,
+    /// without the bit (measured 2026-12-15 and 2026-12-22; notes/gotchas.md): there such a key that comes within a
+    /// second, or Windows' repeat delay and a margin when longer (<see cref="HeldKeyRun.WindowMs"/>, 1 s on the maintainer's computer), of
+    /// the same key's last key-down or key-up, with no other key or typed character between, is the same key still
+    /// held (<see cref="HeldKeyRun"/>), and so is the character it types. A query only: where such a repeat is taken,
+    /// the taker tells <see cref="RepeatTaken"/>.
     /// </summary>
     public static bool IsRepeat(in Message message) =>
         message.Msg is User32.WM_KEYDOWN or WM_SYSKEYDOWN or WM_CHAR
-        && ((message.LParam.ToInt64() & WasDown) != 0 || HeldEnterInText(message));
+        && ((message.LParam.ToInt64() & WasDown) != 0 || HeldInText(message));
 
     /// <summary>
-    /// Whether <paramref name="message"/> is the very message <see cref="Note"/> judged an Enter still held (its number
-    /// among those the thread took, and its window), an Enter key-down without Ctrl or Alt or its carriage return, and
-    /// its window a text. NVDA sends no other key that answers on in this way (only Enter and the numeric keypad's,
-    /// never with Ctrl, Shift or Alt; in a text it does the same with the arrows, Backspace and Delete, which answer
-    /// nothing) and none outside a text, so nothing else is judged by time.
+    /// Whether <paramref name="message"/> is the very message <see cref="Note"/> judged a key still held (its number
+    /// among those the thread took, and its window): a key-down that <see cref="HeldKeyRun.Judged"/> takes with the
+    /// modifiers down now, or the character it types, and its window a text. NVDA sends on in this way only in a text,
+    /// so nothing outside one is judged by time.
     /// </summary>
-    private static bool HeldEnterInText(in Message message) =>
+    private static bool HeldInText(in Message message) =>
         t_heldWindow != 0 && t_heldWindow == message.HWnd && t_heldMessage == MessageCount.Taken
-        && (message.Msg == User32.WM_KEYDOWN && (message.WParam.ToInt64() & 0xFFFF) == VK_RETURN && (Control.ModifierKeys & (Keys.Control | Keys.Alt)) == Keys.None
-            || message.Msg == WM_CHAR && (message.WParam.ToInt64() & 0xFFFF) == CarriageReturn)
+        && (message.Msg == User32.WM_KEYDOWN && JudgedNow((int)(message.WParam.ToInt64() & 0xFFFF))
+            || message.Msg == WM_CHAR && HeldKeyRun.Types(t_heldKey, (int)(message.WParam.ToInt64() & 0xFFFF)))
         && Control.FromChildHandle(message.HWnd) is TextBoxBase;
+
+    /// <summary>Whether a key-down of <paramref name="key"/> is judged by its time with the modifiers down now (<see cref="HeldKeyRun.Judged"/>).</summary>
+    private static bool JudgedNow(int key)
+    {
+        var modifiers = Control.ModifierKeys;
+        return HeldKeyRun.Judged(key, (modifiers & Keys.Control) != 0, (modifiers & Keys.Alt) != 0);
+    }
 
     /// <summary>
     /// Told where a repeat is taken (<see cref="IsRepeat"/> said true, and the key answers nothing), with no sound.
     /// For an Enter key-down taken as held by its time alone, with no bit 30 (NVDA's re-sent Enter in a text), the run
-    /// notes it (<see cref="EnterRun.Taken"/>) and the window that holds the text waits <see cref="EnterRun.AfterMs"/>
+    /// notes it (<see cref="HeldKeyRun.Taken"/>) and the window that holds the text waits <see cref="HeldKeyRun.AfterMs"/>
     /// from now before it says what the repeats cut off (<see cref="AxKitForm.WaitForHeldEnter"/>): each repeat puts it
     /// off again, so it speaks once the key is let go. Anything else (a marked repeat, the character that follows, a
-    /// key in a list) changes nothing. Told twice for one message, the same as once.
+    /// key in a list, a key other than Enter) changes nothing. Told twice for one message, the same as once.
     /// </summary>
     public static void RepeatTaken(in Message message)
     {
-        if (message.Msg != User32.WM_KEYDOWN || (message.LParam.ToInt64() & WasDown) != 0 || !HeldEnterInText(message))
+        if (message.Msg != User32.WM_KEYDOWN || (message.LParam.ToInt64() & WasDown) != 0
+            || (message.WParam.ToInt64() & 0xFFFF) != VK_RETURN || !HeldInText(message))
         {
             return;
         }
@@ -88,7 +97,7 @@ internal static class AnswerKeys
     internal static bool WaitingForHeldEnter => t_run?.Waiting == true;
 
     /// <summary>
-    /// The wait of <paramref name="window"/> is over, the key let go: what it says now (<see cref="EnterRun.Ended"/>),
+    /// The wait of <paramref name="window"/> is over, the key let go: what it says now (<see cref="HeldKeyRun.Ended"/>),
     /// from when it last gave words to the screen reader and whether a notice shows. Nothing when its wait is no longer
     /// the one that runs.
     /// </summary>
@@ -103,18 +112,18 @@ internal static class AnswerKeys
         return t_run.Ended(Environment.TickCount, saidAt, noticeShows);
     }
 
-    /// <summary>Another key, or a fresh Enter: the user has moved on, and the window waiting says nothing for the run.</summary>
+    /// <summary>Another key, or a fresh press: the user has moved on, and the window waiting says nothing for the run.</summary>
     private static void StopWaiting()
     {
         t_waiting?.StopWaitingForHeldEnter();
         t_waiting = null;
     }
 
-    /// <summary>The run of Enters on this thread: when the Enter before came.</summary>
+    /// <summary>The run of one key on this thread: which key, and when its last key-down or key-up came.</summary>
     [ThreadStatic]
-    private static EnterRun? t_run;
+    private static HeldKeyRun? t_run;
 
-    /// <summary>The number (<see cref="MessageCount.Taken"/>) of the message judged an Enter still held, the key-down or its character.</summary>
+    /// <summary>The number (<see cref="MessageCount.Taken"/>) of the message judged a key still held, the key-down or its character.</summary>
     [ThreadStatic]
     private static long t_heldMessage;
 
@@ -122,13 +131,46 @@ internal static class AnswerKeys
     [ThreadStatic]
     private static nint t_heldWindow;
 
-    /// <summary>Whether the character of an Enter judged still held is yet to come (Windows makes it from the key-down, as the next key message).</summary>
+    /// <summary>The virtual key of the key-down judged still held, whose character may follow (<see cref="t_characterOwed"/>).</summary>
+    [ThreadStatic]
+    private static int t_heldKey;
+
+    /// <summary>Whether the character of a key judged still held is yet to come (Windows makes it from the key-down, as the next key message).</summary>
     [ThreadStatic]
     private static bool t_characterOwed;
 
     /// <summary>
-    /// Every key message the thread takes, from its first message filter (<see cref="MessageCount"/>), so that an Enter
-    /// a menu, a list or a later filter takes is the Enter before as well. The message's own time, which Windows set
+    /// The virtual key of the last key-down the thread took when that key-down came without bit 30, to a text, and is
+    /// one judged by its time (<see cref="HeldKeyRun.Judged"/>): a key-down NVDA may have sent on, whose key-up may be
+    /// NVDA's too, sent while the key is still held (<see cref="UpMayBeResent"/>). 0 when the last key-down was any
+    /// other.
+    /// </summary>
+    [ThreadStatic]
+    private static int t_resentKey;
+
+    /// <summary>
+    /// Whether a key-up of <paramref name="key"/> taken now may be NVDA's, sent while the key is still held, and so is
+    /// no sign that the key was let go: the last key-down the thread took was of that key, without bit 30, in a text,
+    /// and a key judged by its time. NVDA's own key-up comes 2 to 17 ms after its key-down there (measured 2026-12-22),
+    /// and neither the message, the keyboard's state nor Raw Input tells it from the real one; a key whose last
+    /// key-down was marked, or went to a list, a button or a menu, sends a real key-up. For the notices' hold until
+    /// the keys are let go (<see cref="OverlayPanel"/>).
+    /// </summary>
+    internal static bool UpMayBeResent(Keys key) => t_resentKey != 0 && t_resentKey == (int)(key & Keys.KeyCode);
+
+    /// <summary>
+    /// The time after a key-up that may be NVDA's (<see cref="UpMayBeResent"/>) before the key counts as let go, with
+    /// Windows' repeat delay as it is set now (<see cref="SystemInformation.KeyboardDelay"/>, read from Windows each
+    /// time): <see cref="HeldKeyRun.WindowMs"/>, 1 s on the maintainer's computer.
+    /// </summary>
+    internal static int LetGoAfterMs => HeldKeyRun.WindowMs(RepeatDelayMs);
+
+    /// <summary>Windows' repeat delay as it is set now, in milliseconds (<see cref="HeldKeyRun.RepeatDelayMs"/>).</summary>
+    private static int RepeatDelayMs => HeldKeyRun.RepeatDelayMs(SystemInformation.KeyboardDelay);
+
+    /// <summary>
+    /// Every key message the thread takes, from its first message filter (<see cref="MessageCount"/>), so that a key
+    /// a menu, a list or a later filter takes is the key before as well. The message's own time, which Windows set
     /// when the key came: the clock at this moment would stretch the gap by whatever kept the thread busy, and NVDA's
     /// re-sent presses, a few tens of milliseconds apart, would read as a second apart after a slow repaint.
     /// </summary>
@@ -136,46 +178,55 @@ internal static class AnswerKeys
     {
         if (message.Msg is >= User32.WM_KEYDOWN and <= 0x0109)
         {
-            Note(message, User32.GetMessageTime());
+            Note(message, User32.GetMessageTime(), RepeatDelayMs);
         }
     }
 
     /// <summary>
-    /// A key message taken at <paramref name="time"/> (the message's own, in milliseconds): an Enter key-down, with
-    /// any modifier and whether marked or not, continues or starts the run, and one that follows the Enter before it
-    /// closely is noted with its character still to come; the key-down of any other key, a modifier's too, and a
-    /// character that is no line break (the window scripts' typing and a program's text come as characters with no
-    /// key-down of their own) end the run. A run that ends, or a fresh Enter, stops a window's wait to speak for the
-    /// run before it (<see cref="RepeatTaken"/>). Key ups change nothing. The tests hand the time in.
+    /// A key message taken at <paramref name="time"/> (the message's own, in milliseconds), with Windows' repeat delay
+    /// <paramref name="repeatDelayMs"/>: a key-down of Enter, Backspace or Delete (<see cref="HeldKeyRun.IsRunKey"/>),
+    /// with any modifier and whether marked or not, continues or starts the run, and one that follows the run is noted
+    /// with its character still to come; its key-up is the time the next key-down is judged from; the key-down of any
+    /// other key, a modifier's too, and a character the run's key does not type (the window scripts' typing and a
+    /// program's text come as characters with no key-down of their own) end the run. A run that ends, or a fresh press,
+    /// stops a window's wait to speak for the run before it (<see cref="RepeatTaken"/>). Every key-down also says
+    /// whether a key-up of its key may be NVDA's (<see cref="t_resentKey"/>). The tests hand the time and the delay in.
     /// </summary>
-    internal static void Note(in Message message, int time)
+    internal static void Note(in Message message, int time, int repeatDelayMs)
     {
-        var run = t_run ??= new EnterRun();
+        var run = t_run ??= new HeldKeyRun();
         var waiting = run.Waiting;
         var key = (int)(message.WParam.ToInt64() & 0xFFFF);
         if (message.Msg is User32.WM_KEYDOWN or WM_SYSKEYDOWN)
         {
-            if (key == VK_RETURN)
+            if (HeldKeyRun.IsRunKey(key))
             {
-                var held = run.Enter(time);
-                Held(held ? message.HWnd : 0, characterOwed: held);
+                var held = run.Down(key, time, repeatDelayMs);
+                Held(held ? message.HWnd : 0, key, characterOwed: held);
             }
             else
             {
                 run.OtherKey();
-                Held(0, false);
+                Held(0, 0, false);
             }
+
+            t_resentKey = message.Msg == User32.WM_KEYDOWN && (message.LParam.ToInt64() & WasDown) == 0 && JudgedNow(key)
+                && Control.FromChildHandle(message.HWnd) is TextBoxBase ? key : 0;
+        }
+        else if (message.Msg is WM_KEYUP or WM_SYSKEYUP)
+        {
+            run.Up(key, time);
         }
         else if (message.Msg == WM_CHAR)
         {
-            if (key == CarriageReturn && t_characterOwed)
+            if (t_characterOwed && HeldKeyRun.Types(t_heldKey, key))
             {
-                Held(message.HWnd, false);
+                Held(message.HWnd, t_heldKey, false);
             }
-            else if (key is not (CarriageReturn or LineFeed))
+            else if (!run.TypedByKey(key))
             {
                 run.OtherKey();
-                Held(0, false);
+                Held(0, 0, false);
             }
         }
 
@@ -185,14 +236,12 @@ internal static class AnswerKeys
         }
     }
 
-    /// <summary>The character Ctrl+Enter types; like the carriage return, no character typed between two Enters.</summary>
-    private const int LineFeed = 10;
-
-    /// <summary>The message taken now is an Enter still held, for <paramref name="window"/> (0: none is); <paramref name="characterOwed"/> when its character is yet to come.</summary>
-    private static void Held(nint window, bool characterOwed)
+    /// <summary>The message taken now is a key still held, <paramref name="key"/>, for <paramref name="window"/> (0: none is); <paramref name="characterOwed"/> when its character is yet to come.</summary>
+    private static void Held(nint window, int key, bool characterOwed)
     {
         t_heldMessage = MessageCount.Taken;
         t_heldWindow = window;
+        t_heldKey = key;
         t_characterOwed = characterOwed;
     }
 

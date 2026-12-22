@@ -20,7 +20,8 @@ expect said ! 2
 # the run's desktop, docs/axKit/automation.md): the question opens, and Enter pressed again at once clears nothing;
 # it is heard as held. The moment over, Escape keeps the history. The second's wait first: the step that chooses the
 # item presses no key, so without it the Enter below would follow the Enter of 1+1 within a second and be refused as
-# a key still held (AX-6.4, an Enter in a text within a second of the one before), not by the question's own hold.
+# a key still held (AX-6.4, an Enter in a text within a second, or Windows' repeat delay and a margin when longer, of
+# the one before or of its key-up), not by the question's own hold.
 wait 1100
 menu Clear history
 expect state "notice":"Clear the history?"

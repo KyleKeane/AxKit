@@ -391,7 +391,8 @@ public abstract partial class AxKitForm
     /// Every key message of a control of the window passes here: a key down marks the user's moment, for the key a
     /// control takes as its own input before the window's <see cref="ProcessCmdKey"/> ever sees it (Enter and Escape
     /// in a question's list, ControlArea's input keys; <see cref="UserMoment"/>); a key up tells the notice, whose hold
-    /// of a notice the user opened ends once no key is down (<see cref="OverlayPanel.KeyWentUp"/>). The panel sees the
+    /// of a notice the user opened ends once no key is down (<see cref="OverlayPanel.KeyWentUp"/>, which is told the
+    /// key, since a key-up NVDA may have sent counts only after Windows' repeat delay). The panel sees the
     /// key ups of its own controls; this one sees those that reach a control under it (a key whose down was sent before
     /// the notice opened, as the window scripts send their keys).
     /// </summary>
@@ -404,7 +405,7 @@ public abstract partial class AxKitForm
 
         if (NoticeOpen && m.Msg is User32.WM_KEYUP or WM_SYSKEYUP)
         {
-            Overlay.KeyWentUp();
+            Overlay.KeyWentUp((Keys)(int)(m.WParam.ToInt64() & 0xFFFF));
         }
 
         return base.ProcessKeyPreview(ref m);
@@ -898,8 +899,8 @@ public abstract partial class AxKitForm
     /// <summary>When <see cref="_saidLast"/> went, by <c>Environment.TickCount</c>, the clock of the key messages' times.</summary>
     private int _saidAt;
 
-    /// <summary>The wait from the last repeat of an Enter held in one of the window's texts to the moment it speaks for the run (<see cref="EnterRun.AfterMs"/>); one-shot, put off by each repeat, disposed with the window.</summary>
-    private readonly System.Windows.Forms.Timer _heldEnterWait = new() { Interval = EnterRun.AfterMs };
+    /// <summary>The wait from the last repeat of an Enter held in one of the window's texts to the moment it speaks for the run (<see cref="HeldKeyRun.AfterMs"/>); one-shot, put off by each repeat, disposed with the window.</summary>
+    private readonly System.Windows.Forms.Timer _heldEnterWait = new() { Interval = HeldKeyRun.AfterMs };
 
     /// <summary>Words of the window have just reached the screen reader (<see cref="EventDoor"/>'s one place that gives them): kept with their moment.</summary>
     internal void NoteSaid(string words)
@@ -925,7 +926,7 @@ public abstract partial class AxKitForm
     }
 
     /// <summary>
-    /// The key is let go (<see cref="EnterRun.Ended"/>): the words the repeats cut off are said again, words only (the
+    /// The key is let go (<see cref="HeldKeyRun.Ended"/>): the words the repeats cut off are said again, words only (the
     /// sound that came with them is not played twice); with nothing said since the run began, a notice says its text
     /// as its own read-in-full command does, and anywhere else the refused sound plays once. Nothing moves the caret or
     /// the focus.

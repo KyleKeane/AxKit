@@ -9,19 +9,31 @@ namespace AxKit.Tests;
 /// An Enter held down in a text is one key, though NVDA sends it on as fresh presses (docs/axKit/SPEC.md AX-6.4,
 /// "A repeat never answers"; measured on the maintainer's computer 2026-12-15: Enter held two seconds in axChatCloud's
 /// empty message field said "Nothing to send" about fifty times, and closed the Keyboard shortcuts notice it had
-/// opened from the menu). The rule by time (<see cref="EnterRun"/>), what is said once the key is let go
-/// (<see cref="EnterRun.Ended"/>; the maintainer's hearing of 2026-12-15: a second sound at the first repeat, and the
-/// words cut off by NVDA at every re-sent press), and the one function every key reader asks
-/// (<c>AnswerKeys.IsRepeat</c>, with <c>AnswerKeys.RepeatTaken</c> where a repeat is taken; internal, reached as
-/// <see cref="ControlAreaHoldTests"/> reaches the area's own), fed here as the thread's first message filter feeds it,
-/// with the message times in the test's hand.
+/// opened from the menu). The rule by time (<see cref="HeldKeyRun"/>: within Windows' repeat delay and the margin of
+/// the same key's last key-down or key-up; the times measured on the maintainer's computer 2026-12-22 with NVDA running
+/// are its cases), what is said once the key is let go (<see cref="HeldKeyRun.Ended"/>; the maintainer's hearing of
+/// 2026-12-15: a second sound at the first repeat, and the words cut off by NVDA at every re-sent press), the one
+/// function every key reader asks (<c>AnswerKeys.IsRepeat</c>, with <c>AnswerKeys.RepeatTaken</c> where a repeat is
+/// taken; internal, reached as <see cref="ControlAreaHoldTests"/> reaches the area's own), fed here as the thread's
+/// first message filter feeds it, with the message times and Windows' repeat delay in the test's hand, and a notice's
+/// hold until the keys are let go, which NVDA's re-sent key-up does not end.
 /// </summary>
 [Trait("Holds", "answers")]
 public sealed class HeldEnterTests : IDisposable
 {
     private const int WM_KEYDOWN = 0x0100;
+    private const int WM_KEYUP = 0x0101;
     private const int WM_CHAR = 0x0102;
     private const long WasDown = 1L << 30;
+
+    /// <summary>Windows' repeat delay in the tests, its default setting (1) and the maintainer's: 500 ms.</summary>
+    private const int Delay = 500;
+
+    /// <summary>The window of the rule at <see cref="Delay"/>: the second, larger than the delay and the margin (600 ms).</summary>
+    private const int Window = KeyHold.DefaultMs;
+
+    private const int Enter = (int)Keys.Enter;
+    private const int Back = (int)Keys.Back;
 
     /// <summary>A message time, in milliseconds, which the test moves.</summary>
     private int _time = 5_000_000;
@@ -66,64 +78,178 @@ public sealed class HeldEnterTests : IDisposable
 
     // ---- the rule by time ----
 
+    /// <summary>
+    /// Windows' repeat delay from its setting, a quarter of a second a step, and the window of the rule: the larger of
+    /// a second and the delay with the margin. At the settings 0 to 2 (the maintainer's is 1) the second; at 3 the delay
+    /// and the margin, 1.1 s.
+    /// </summary>
     [Fact]
-    public void An_Enter_under_a_second_after_the_Enter_before_follows_it_and_one_a_second_or_more_after_does_not()
+    public void The_window_is_the_larger_of_a_second_and_Windows_repeat_delay_with_the_margin()
     {
-        Assert.True(EnterRun.Follows(1_000, 1_500));
-        Assert.True(EnterRun.Follows(1_000, 1_999));
-        Assert.False(EnterRun.Follows(1_000, 2_000));
-        Assert.False(EnterRun.Follows(1_000, 2_500));
-        // A time before the one noted is no repeat: it reads as weeks later.
-        Assert.False(EnterRun.Follows(1_000, 900));
-
-        var run = new EnterRun();
-        Assert.False(run.Enter(10_000));
-        Assert.True(run.Enter(10_500));
-        Assert.False(run.Enter(12_000));
+        Assert.Equal(100, HeldKeyRun.MarginMs);
+        Assert.Equal([250, 500, 750, 1_000], new[] { 0, 1, 2, 3 }.Select(HeldKeyRun.RepeatDelayMs));
+        // A setting outside the range Windows gives is read as its nearest end.
+        Assert.Equal(250, HeldKeyRun.RepeatDelayMs(-1));
+        Assert.Equal(1_000, HeldKeyRun.RepeatDelayMs(7));
+        Assert.Equal([1_000, 1_000, 1_000, 1_100], new[] { 0, 1, 2, 3 }.Select(setting => HeldKeyRun.WindowMs(HeldKeyRun.RepeatDelayMs(setting))));
     }
 
-    /// <summary>A key held: twenty Enters 33 ms apart are one run, each judged against the one before; after a second's pause Enter is a press again.</summary>
     [Fact]
-    public void A_run_of_Enters_stays_a_run_and_ends_after_a_second()
+    public void A_key_down_within_the_window_of_the_one_before_follows_it_and_one_after_does_not()
     {
-        var run = new EnterRun();
+        Assert.True(HeldKeyRun.Within(1_000, 1_500, Delay));
+        Assert.True(HeldKeyRun.Within(1_000, 1_999, Delay));
+        Assert.False(HeldKeyRun.Within(1_000, 2_000, Delay));
+        Assert.False(HeldKeyRun.Within(1_000, 2_500, Delay));
+        // A time before the one noted is no repeat: it reads as weeks later.
+        Assert.False(HeldKeyRun.Within(1_000, 900, Delay));
+
+        var run = new HeldKeyRun();
+        Assert.False(run.Down(Enter, 10_000, Delay));
+        Assert.True(run.Down(Enter, 10_500, Delay));
+        Assert.False(run.Down(Enter, 11_600, Delay));
+    }
+
+    /// <summary>
+    /// At Windows' longest repeat delay (setting 3, 1 s) the delay and the margin are over the second: the keyboard's
+    /// first repeat, some 20 ms after the delay as measured, is still the key held, which a second alone would take for
+    /// a press; 1.1 s after the key's last key-up it is a press.
+    /// </summary>
+    [Fact]
+    public void At_the_longest_delay_the_window_is_the_delay_and_the_margin()
+    {
+        var longest = HeldKeyRun.RepeatDelayMs(3);
+        Assert.True(HeldKeyRun.Within(1_000, 2_022, longest));
+        Assert.True(HeldKeyRun.Within(1_000, 2_099, longest));
+        Assert.False(HeldKeyRun.Within(1_000, 2_100, longest));
+
+        var run = new HeldKeyRun();
+        Assert.False(run.Down(Back, 50_000, longest));
+        run.Up(Back, 50_004);
+        Assert.True(run.Down(Back, 51_022, longest));
+        run.Up(Back, 51_026);
+        Assert.False(run.Down(Back, 52_126, longest));
+    }
+
+    /// <summary>
+    /// The times measured on the maintainer's computer 2026-12-22, NVDA running, his own finger (tools/KeyProbe):
+    /// a held key in a text arrives as fresh presses, none marked, each with its key-up 2 to 17 ms later; the first
+    /// repeat 521 ms after the press, the ones after it 19 to 52 ms apart. Every one of them is the key still held; a
+    /// press a full second after the last key-up is a press again; Escape between is another key and ends the run.
+    /// </summary>
+    [Theory]
+    [InlineData(Enter)]
+    [InlineData(Back)]
+    public void The_measured_held_key_is_one_run_and_a_press_a_second_later_is_a_press(int key)
+    {
+        var run = new HeldKeyRun();
+        var time = 300_000;
+        Assert.False(run.Down(key, time, Delay));
+        run.Up(key, time + 4);
+        var gaps = new[] { 521, 19, 52, 35, 34, 21, 49, 33 };
+        var ups = new[] { 2, 17, 4, 8, 12, 3, 4, 8 };
+        for (var i = 0; i < gaps.Length; i++)
+        {
+            time += gaps[i];
+            Assert.True(run.Down(key, time, Delay), $"the key-down {gaps[i]} ms after the one before");
+            run.Up(key, time + ups[i]);
+        }
+
+        // Let go: the next press a full second after the last key-up acts.
+        var lastUp = time + ups[^1];
+        Assert.False(run.Down(key, lastUp + 1_000, Delay));
+
+        // The same key a moment after another key is a press of its own.
+        run.OtherKey();
+        Assert.False(run.Down(key, lastUp + 1_040, Delay));
+
+        // Another key of the run's kinds is no repeat of this one.
+        Assert.False(run.Down(key == Enter ? Back : Enter, lastUp + 1_080, Delay));
+    }
+
+    /// <summary>The window runs from the key's last key-up as well as its last key-down: a key-down 1.5 s after the key-down before and 0.7 s after its key-up is the key still held.</summary>
+    [Fact]
+    public void The_window_runs_from_the_last_key_up_as_well()
+    {
+        var run = new HeldKeyRun();
+        run.Down(Back, 1_000, Delay);
+        run.Up(Back, 1_800);
+        Assert.True(run.Down(Back, 2_500, Delay));
+        // A key-up of another key moves nothing.
+        run.Up(Enter, 3_200);
+        Assert.False(run.Down(Back, 3_600, Delay));
+    }
+
+    /// <summary>Which keys are judged by time in a text: Enter without Ctrl or Alt, Backspace and Delete without Alt; no other.</summary>
+    [Fact]
+    public void Enter_Backspace_and_Delete_are_judged_by_time_and_no_other_key()
+    {
+        Assert.True(HeldKeyRun.Judged(Enter, control: false, alt: false));
+        Assert.False(HeldKeyRun.Judged(Enter, control: true, alt: false));
+        Assert.False(HeldKeyRun.Judged(Enter, control: false, alt: true));
+        foreach (var key in new[] { Back, (int)Keys.Delete })
+        {
+            Assert.True(HeldKeyRun.Judged(key, control: false, alt: false));
+            Assert.True(HeldKeyRun.Judged(key, control: true, alt: false));
+            Assert.False(HeldKeyRun.Judged(key, control: false, alt: true));
+        }
+
+        foreach (var key in new[] { Keys.Escape, Keys.Space, Keys.A, Keys.Down, Keys.Home, Keys.ShiftKey })
+        {
+            Assert.False(HeldKeyRun.Judged((int)key, control: false, alt: false), key.ToString());
+            Assert.False(HeldKeyRun.IsRunKey((int)key), key.ToString());
+        }
+
+        Assert.True(HeldKeyRun.Types(Enter, '\r'));
+        Assert.True(HeldKeyRun.Types(Enter, '\n'));
+        Assert.True(HeldKeyRun.Types(Back, '\b'));
+        Assert.True(HeldKeyRun.Types(Back, 127));
+        Assert.False(HeldKeyRun.Types(Back, '\r'));
+        Assert.False(HeldKeyRun.Types((int)Keys.Delete, 127));
+    }
+
+    /// <summary>A key held: twenty Enters 33 ms apart are one run, each judged against the one before; after a pause as long as the window Enter is a press again.</summary>
+    [Fact]
+    public void A_run_of_Enters_stays_a_run_and_ends_after_the_window()
+    {
+        var run = new HeldKeyRun();
         var time = 77_000;
-        Assert.False(run.Enter(time));
+        Assert.False(run.Down(Enter, time, Delay));
         for (var i = 1; i < 20; i++)
         {
             time += 33;
-            Assert.True(run.Enter(time));
+            Assert.True(run.Down(Enter, time, Delay));
         }
 
-        time += KeyHold.DefaultMs;
-        Assert.False(run.Enter(time));
+        time += Window;
+        Assert.False(run.Down(Enter, time, Delay));
         time += 33;
-        Assert.True(run.Enter(time));
+        Assert.True(run.Down(Enter, time, Delay));
     }
 
     /// <summary>The message times wrap around about every 49.7 days, and turn negative as signed numbers after 24.8; the gap is read across both.</summary>
     [Fact]
     public void The_gap_is_read_across_the_wrap_of_the_message_time()
     {
-        Assert.True(EnterRun.Follows(int.MaxValue - 100, unchecked(int.MaxValue + 400)));
-        Assert.True(EnterRun.Follows(-200, 300));
-        Assert.True(EnterRun.Follows(-1, 0));
-        Assert.False(EnterRun.Follows(int.MaxValue - 100, unchecked(int.MaxValue + 1_000)));
+        Assert.True(HeldKeyRun.Within(int.MaxValue - 100, unchecked(int.MaxValue + 400), Delay));
+        Assert.True(HeldKeyRun.Within(-200, 300, Delay));
+        Assert.True(HeldKeyRun.Within(-1, 0, Delay));
+        Assert.False(HeldKeyRun.Within(int.MaxValue - 100, unchecked(int.MaxValue + 1_000), Delay));
 
-        var run = new EnterRun();
-        run.Enter(int.MaxValue - 10);
-        Assert.True(run.Enter(unchecked(int.MaxValue + 23)));
+        var run = new HeldKeyRun();
+        run.Down(Enter, int.MaxValue - 10, Delay);
+        Assert.True(run.Down(Enter, unchecked(int.MaxValue + 23), Delay));
     }
 
     /// <summary>Another key pressed between, or a character typed, ends the run: a held Enter makes nothing but Enters.</summary>
     [Fact]
     public void Another_key_between_ends_the_run()
     {
-        var run = new EnterRun();
-        run.Enter(1_000);
+        var run = new HeldKeyRun();
+        run.Down(Enter, 1_000, Delay);
         run.OtherKey();
-        Assert.False(run.Enter(1_100));
-        Assert.True(run.Enter(1_300));
+        Assert.False(run.Down(Enter, 1_100, Delay));
+        Assert.True(run.Down(Enter, 1_300, Delay));
     }
 
     // ---- what is said once the key is let go ----
@@ -137,49 +263,49 @@ public sealed class HeldEnterTests : IDisposable
     [Fact]
     public void Words_said_during_the_run_are_said_again_once_the_key_is_let_go()
     {
-        var run = new EnterRun();
+        var run = new HeldKeyRun();
         var time = 10_000;
-        run.Enter(time);
+        EnterAt(run,time);
         var said = time + 5;
         // The keyboard's delay, then the repeats NVDA sends on, each taken in silence.
         for (var i = 0; i < 30; i++)
         {
-            Assert.True(run.Enter(time += i == 0 ? 500 : 33));
+            Assert.True(EnterAt(run,time += i == 0 ? 500 : 33));
             run.Taken();
         }
 
         Assert.True(run.Waiting);
-        Assert.Equal(AfterHeldEnter.SayAgain, run.Ended(time + EnterRun.AfterMs, said, noticeShows: false));
+        Assert.Equal(AfterHeldEnter.SayAgain, run.Ended(time + HeldKeyRun.AfterMs, said, noticeShows: false));
         // Once for a run.
         Assert.False(run.Waiting);
-        Assert.Equal(AfterHeldEnter.Nothing, run.Ended(time + (2 * EnterRun.AfterMs), said, noticeShows: false));
+        Assert.Equal(AfterHeldEnter.Nothing, run.Ended(time + (2 * HeldKeyRun.AfterMs), said, noticeShows: false));
 
         // A single quick second press, with a notice showing: the words come first. Words at the very moment of the
         // repeat, and at the very moment of the first Enter, were cut too.
         run.OtherKey();
-        run.Enter(20_000);
-        Assert.True(run.Enter(20_300));
+        EnterAt(run,20_000);
+        Assert.True(EnterAt(run,20_300));
         run.Taken();
-        Assert.Equal(AfterHeldEnter.SayAgain, run.Ended(20_300 + EnterRun.AfterMs, 20_300, noticeShows: true));
+        Assert.Equal(AfterHeldEnter.SayAgain, run.Ended(20_300 + HeldKeyRun.AfterMs, 20_300, noticeShows: true));
         run.OtherKey();
-        run.Enter(30_000);
-        run.Enter(30_300);
+        EnterAt(run,30_000);
+        EnterAt(run,30_300);
         run.Taken();
-        Assert.Equal(AfterHeldEnter.SayAgain, run.Ended(30_300 + EnterRun.AfterMs, 30_000, noticeShows: false));
+        Assert.Equal(AfterHeldEnter.SayAgain, run.Ended(30_300 + HeldKeyRun.AfterMs, 30_000, noticeShows: false));
     }
 
     /// <summary>3b: words given after the last repeat taken were not cut off (a reply that came while the key was down, the words said again a moment ago): nothing is said again.</summary>
     [Fact]
     public void Words_said_after_the_last_repeat_are_not_said_again()
     {
-        var run = new EnterRun();
-        run.Enter(1_000);
-        run.Enter(1_500);
+        var run = new HeldKeyRun();
+        EnterAt(run,1_000);
+        EnterAt(run,1_500);
         run.Taken();
-        Assert.Equal(AfterHeldEnter.Nothing, run.Ended(1_500 + EnterRun.AfterMs, 1_501, noticeShows: false));
-        run.Enter(1_900);
+        Assert.Equal(AfterHeldEnter.Nothing, run.Ended(1_500 + HeldKeyRun.AfterMs, 1_501, noticeShows: false));
+        EnterAt(run,1_900);
         run.Taken();
-        Assert.Equal(AfterHeldEnter.Nothing, run.Ended(1_900 + EnterRun.AfterMs, 1_900 + EnterRun.AfterMs, noticeShows: true));
+        Assert.Equal(AfterHeldEnter.Nothing, run.Ended(1_900 + HeldKeyRun.AfterMs, 1_900 + HeldKeyRun.AfterMs, noticeShows: true));
     }
 
     /// <summary>
@@ -190,39 +316,39 @@ public sealed class HeldEnterTests : IDisposable
     [Fact]
     public void With_nothing_said_since_the_run_began_a_notice_reads_its_text_and_elsewhere_the_refused_sound_plays()
     {
-        var run = new EnterRun();
-        run.Enter(1_000);
-        run.Enter(1_500);
+        var run = new HeldKeyRun();
+        EnterAt(run,1_000);
+        EnterAt(run,1_500);
         run.Taken();
-        Assert.Equal(AfterHeldEnter.ReadNotice, run.Ended(1_500 + EnterRun.AfterMs, 999, noticeShows: true));
+        Assert.Equal(AfterHeldEnter.ReadNotice, run.Ended(1_500 + HeldKeyRun.AfterMs, 999, noticeShows: true));
 
-        run.Enter(1_900);
+        EnterAt(run,1_900);
         run.Taken();
-        Assert.Equal(AfterHeldEnter.Refused, run.Ended(1_900 + EnterRun.AfterMs, 999, noticeShows: false));
+        Assert.Equal(AfterHeldEnter.Refused, run.Ended(1_900 + HeldKeyRun.AfterMs, 999, noticeShows: false));
 
-        run.Enter(2_300);
+        EnterAt(run,2_300);
         run.Taken();
-        Assert.Equal(AfterHeldEnter.Refused, run.Ended(2_300 + EnterRun.AfterMs, null, noticeShows: false));
+        Assert.Equal(AfterHeldEnter.Refused, run.Ended(2_300 + HeldKeyRun.AfterMs, null, noticeShows: false));
 
         // Words said weeks before read as before the run, not after its last repeat.
-        run.Enter(2_700);
+        EnterAt(run,2_700);
         run.Taken();
-        Assert.Equal(AfterHeldEnter.Refused, run.Ended(2_700 + EnterRun.AfterMs, 1_000 - (20 * 24 * 3_600_000), noticeShows: false));
+        Assert.Equal(AfterHeldEnter.Refused, run.Ended(2_700 + HeldKeyRun.AfterMs, 1_000 - (20 * 24 * 3_600_000), noticeShows: false));
     }
 
     /// <summary>The times are read across the wrap of the clock, as the gap between two Enters is.</summary>
     [Fact]
     public void What_is_said_is_read_across_the_wrap_of_the_clock()
     {
-        var run = new EnterRun();
+        var run = new HeldKeyRun();
         var first = int.MaxValue - 100;
         var repeat = unchecked(first + 400);
-        var now = unchecked(repeat + EnterRun.AfterMs);
+        var now = unchecked(repeat + HeldKeyRun.AfterMs);
         foreach (var (said, after) in new (int, AfterHeldEnter)[] { (first + 10, AfterHeldEnter.SayAgain), (unchecked(repeat + 10), AfterHeldEnter.Nothing), (first - 10, AfterHeldEnter.Refused) })
         {
             run.OtherKey();
-            run.Enter(first);
-            Assert.True(run.Enter(repeat));
+            EnterAt(run,first);
+            Assert.True(EnterAt(run,repeat));
             run.Taken();
             Assert.Equal(after, run.Ended(now, said, noticeShows: false));
         }
@@ -236,35 +362,35 @@ public sealed class HeldEnterTests : IDisposable
     [Fact]
     public void Another_key_or_a_fresh_Enter_ends_the_wait_and_nothing_is_said()
     {
-        var run = new EnterRun();
-        run.Enter(1_000);
-        run.Enter(1_500);
+        var run = new HeldKeyRun();
+        EnterAt(run,1_000);
+        EnterAt(run,1_500);
         run.Taken();
         Assert.True(run.Waiting);
         run.OtherKey();
         Assert.False(run.Waiting);
-        Assert.Equal(AfterHeldEnter.Nothing, run.Ended(1_500 + EnterRun.AfterMs, 1_000, noticeShows: true));
+        Assert.Equal(AfterHeldEnter.Nothing, run.Ended(1_500 + HeldKeyRun.AfterMs, 1_000, noticeShows: true));
 
-        run.Enter(5_000);
-        run.Enter(5_500);
+        EnterAt(run,5_000);
+        EnterAt(run,5_500);
         run.Taken();
-        Assert.True(run.Enter(5_533));
+        Assert.True(EnterAt(run,5_533));
         Assert.True(run.Waiting);
-        Assert.False(run.Enter(5_533 + KeyHold.DefaultMs));
+        Assert.False(EnterAt(run,5_533 + KeyHold.DefaultMs));
         Assert.False(run.Waiting);
-        Assert.Equal(AfterHeldEnter.Nothing, run.Ended(6_533 + EnterRun.AfterMs, 5_000, noticeShows: false));
+        Assert.Equal(AfterHeldEnter.Nothing, run.Ended(6_533 + HeldKeyRun.AfterMs, 5_000, noticeShows: false));
 
-        run.Enter(9_000);
-        run.Enter(9_500);
+        EnterAt(run,9_000);
+        EnterAt(run,9_500);
         Assert.False(run.Waiting);
-        Assert.Equal(AfterHeldEnter.Nothing, run.Ended(9_500 + EnterRun.AfterMs, null, noticeShows: false));
+        Assert.Equal(AfterHeldEnter.Nothing, run.Ended(9_500 + HeldKeyRun.AfterMs, null, noticeShows: false));
     }
 
     // ---- AnswerKeys.IsRepeat ----
 
     /// <summary>In a text two unmarked Enters half a second apart are one key held; a second and a half apart, two presses.</summary>
     [Fact]
-    public void In_a_text_an_unmarked_Enter_within_a_second_of_the_one_before_is_a_repeat()
+    public void In_a_text_an_unmarked_Enter_within_the_window_of_the_one_before_is_a_repeat()
     {
         var text = Parked(new TextBox { Multiline = true, ReadOnly = true });
         var first = Down(text, Keys.Enter);
@@ -395,7 +521,7 @@ public sealed class HeldEnterTests : IDisposable
     }
 
     /// <summary>
-    /// Another key is never a repeat by its time; and the key-down of another key, a modifier's too, or a typed
+    /// A key other than Enter, Backspace and Delete is never a repeat by its time; and the key-down of another key, a modifier's too, or a typed
     /// character between two Enters ends the run: "2, Enter, 3, Enter" typed fast in axCalc, "y, Enter" after a
     /// command's Enter in axTerminal, and the window scripts' typing, which posts characters with no key-down, all act.
     /// A carriage return or a line feed between ends nothing, and key ups end nothing.
@@ -524,6 +650,194 @@ public sealed class HeldEnterTests : IDisposable
         Assert.False(Waiting());
     }
 
+    /// <summary>
+    /// The fault as measured 2026-12-22 (axTask's script 35 with NVDA, and the maintainer's own finger): Enter held on an
+    /// item opens its form, and NVDA sends each repeat on in the form's text as a press and a release; Escape pressed
+    /// while Enter is held came 0.7 ms after such a key-up, when nothing says Enter is down. That key-up may be NVDA's,
+    /// so the notice's hold until the keys are let go counts Enter as let go only once Windows' repeat delay and the
+    /// margin have passed since it with no new key-down: the Escape is refused and heard. A user who lets go and presses
+    /// Escape after that time is answered at once.
+    /// </summary>
+    [Fact]
+    public void A_key_up_NVDA_sent_does_not_end_the_hold_until_the_keys_are_let_go()
+    {
+        var now = 100_000L;
+        var heard = 0;
+        var chosen = new List<string>();
+        var down = new HashSet<Keys> { Keys.Enter };
+        var panel = new OverlayPanel(() => now, () => heard++, () => [.. down]);
+        panel.Chosen += choice => chosen.Add(choice.Text);
+        _window.Controls.Add(panel);
+
+        // The list's Enter opens the notice, the key still down.
+        var list = Parked(new ListBox());
+        Note(Down(list, Keys.Enter), _time += 5_000);
+        Show(panel, Notice.AsShown(Notice.Plain("Fields of Apples", "Title: Apples.").ByUser(), followsAnswer: false, forToolCaller: false, afterModalLoop: false, userMoment: true));
+
+        // NVDA's repeats in the notice's text: a press, and its release a few milliseconds later.
+        now += 100;
+        PressNoted(panel.Body, Keys.Enter, _time += 100);
+        ResentRelease(panel.Body, down, ref now, ref _time, 4);
+        down.Add(Keys.Enter);
+        now += 31;
+        PressNoted(panel.Body, Keys.Enter, _time += 31);
+        ResentRelease(panel.Body, down, ref now, ref _time, 4);
+        var lastUp = now;
+        var capLeft = KeyHold.DefaultMs - (int)(lastUp - 100_000L);
+        Assert.Empty(chosen);
+        Assert.Equal(0, heard);
+
+        // Escape 0.7 ms after the key-up: refused, and heard.
+        now += 1;
+        PressNoted(panel.Body, Keys.Escape, _time += 1);
+        Assert.Empty(chosen);
+        Assert.Equal(1, heard);
+
+        // Still held a moment before the window has passed (or the moment of a timed hold, whichever ends first).
+        var window = LetGoAfterMs();
+        now = lastUp + Math.Min(window, capLeft) - 1;
+        PressNoted(panel.Body, Keys.Escape, _time += 300);
+        Assert.Empty(chosen);
+        Assert.Equal(2, heard);
+
+        // Once it has passed with no new key-down of Enter, Escape closes the notice at once.
+        now = lastUp + window;
+        PressNoted(panel.Body, Keys.Escape, _time += 300);
+        Assert.Equal(["&Close"], chosen);
+        Assert.Equal(2, heard);
+    }
+
+    /// <summary>
+    /// Without NVDA a held key's repeats come marked, and its key-up is the keyboard's: the notice takes its keys at
+    /// that key-up, as before. So does a key whose last key-down went to no text (the list's Enter that opened it).
+    /// </summary>
+    [Fact]
+    public void A_marked_key_or_one_pressed_outside_a_text_is_let_go_at_its_key_up()
+    {
+        var now = 100_000L;
+        var heard = 0;
+        var chosen = new List<string>();
+        var down = new HashSet<Keys> { Keys.Enter };
+        var panel = new OverlayPanel(() => now, () => heard++, () => [.. down]);
+        panel.Chosen += choice => chosen.Add(choice.Text);
+        _window.Controls.Add(panel);
+        var notice = Notice.AsShown(Notice.Plain("Fields of Apples", "Title: Apples.").ByUser(), followsAnswer: false, forToolCaller: false, afterModalLoop: false, userMoment: true);
+
+        // A repeat with bit 30 in the notice's text, then the key-up: Escape at once.
+        var list = Parked(new ListBox());
+        Note(Down(list, Keys.Enter), _time += 5_000);
+        Show(panel, notice);
+        now += 600;
+        Note(Down(panel.Body, Keys.Enter, repeat: true), _time += 600);
+        KeyMessages.Press(panel.Body, Keys.Enter, repeat: true);
+        down.Clear();
+        KeyMessages.Release(panel.Body, Keys.Enter);
+        now += 1;
+        PressNoted(panel.Body, Keys.Escape, _time += 1);
+        Assert.Equal(["&Close"], chosen);
+        Assert.Equal(0, heard);
+
+        // The list's Enter alone, let go before any repeat: Escape at once.
+        chosen.Clear();
+        down.Add(Keys.Enter);
+        Note(Down(list, Keys.Enter), _time += 5_000);
+        Show(panel, notice);
+        now += 80;
+        down.Clear();
+        KeyMessages.Release(panel.Body, Keys.Enter);
+        now += 1;
+        PressNoted(panel.Body, Keys.Escape, _time += 81);
+        Assert.Equal(["&Close"], chosen);
+        Assert.Equal(0, heard);
+    }
+
+    /// <summary>
+    /// The second reader's path: Enter held in a text opens a notice of the user's whose focus is on a button; NVDA's
+    /// key-up of the press leaves the key up in Windows' reading, so the keyboard's first repeat, about 521 ms later,
+    /// reaches the button with no bit 30, where nothing judges a repeat by time. It is still the key held: no answer
+    /// and no sound, and the time after the key-up starts again.
+    /// </summary>
+    [Fact]
+    public void A_key_down_after_a_key_up_NVDA_sent_is_no_press_on_a_button_of_the_notice()
+    {
+        var now = 100_000L;
+        var heard = 0;
+        var chosen = new List<string>();
+        var down = new HashSet<Keys> { Keys.Enter };
+        var panel = new OverlayPanel(() => now, () => heard++, () => [.. down]);
+        panel.Chosen += choice => chosen.Add(choice.Text);
+        _window.Controls.Add(panel);
+
+        // The Enter in a text opens the notice, NVDA sends it on as a press and its release.
+        var text = Parked(new TextBox());
+        Note(Down(text, Keys.Enter), _time += 5_000);
+        Show(panel, Notice.AsShown(Notice.Plain("Fields of Apples", "Title: Apples.").ByUser(), followsAnswer: false, forToolCaller: false, afterModalLoop: false, userMoment: true));
+        ResentRelease(panel.Body, down, ref now, ref _time, 4);
+
+        // The keyboard's first repeat reaches the notice's button unmarked: nothing is chosen, nothing is heard.
+        var button = (Button)panel.DefaultButton!;
+        down.Add(Keys.Enter);
+        now += 517;
+        PressNoted(button, Keys.Enter, _time += 517);
+        Assert.Empty(chosen);
+        Assert.Equal(0, heard);
+    }
+
+    /// <summary>NVDA's release of a key it sent on: the key up in the keyboard's reading, its key-up noted and delivered, <paramref name="after"/> ms after the press.</summary>
+    private static void ResentRelease(Control control, HashSet<Keys> down, ref long now, ref int time, int after)
+    {
+        now += after;
+        time += after;
+        down.Remove(Keys.Enter);
+        Note(Up(control, Keys.Enter), time);
+        KeyMessages.Release(control, Keys.Enter);
+    }
+
+    /// <summary>
+    /// Backspace and Delete in a text, as NVDA sends them on when held (measured 2026-12-22): a key-down 521 ms after
+    /// the press, its key-up between, is the key still held, and so are the ones after it; a press a second after the
+    /// last key-up acts; in a list nothing is judged by time. Backspace's character goes with its key. Only an Enter's
+    /// repeat starts the wait to say what it cut off.
+    /// </summary>
+    [Fact]
+    public void In_a_text_an_unmarked_Backspace_or_Delete_within_the_window_is_a_repeat()
+    {
+        var text = Parked(new TextBox());
+        var list = Parked(new ListBox());
+        foreach (var key in new[] { Keys.Back, Keys.Delete })
+        {
+            var press = Down(text, key);
+            Note(press, _time += 5_000);
+            Assert.False(IsRepeat(press));
+            Note(Up(text, key), _time += 4);
+            var first = Down(text, key);
+            Note(first, _time += 517);
+            Assert.True(IsRepeat(first), key.ToString());
+            Note(Up(text, key), _time += 4);
+            var next = Down(text, key);
+            Note(next, _time += 31);
+            Assert.True(IsRepeat(next), key.ToString());
+
+            var again = Down(text, key);
+            Note(again, _time += 1_000);
+            Assert.False(IsRepeat(again), key.ToString());
+
+            Note(Down(list, key), _time += 5_000);
+            var inList = Down(list, key);
+            Note(inList, _time += 100);
+            Assert.False(IsRepeat(inList), key.ToString());
+        }
+
+        Note(Down(text, Keys.Back), _time += 5_000);
+        var held = Down(text, Keys.Back);
+        Note(held, _time += 40);
+        var character = Char(text, '\b');
+        Note(character, _time);
+        Assert.True(IsRepeat(character));
+        RepeatTaken(held);
+        Assert.False(Waiting());
+    }
+
     /// <summary>Ctrl+Enter and Alt+Enter are never a repeat by time: NVDA sends on plain Enter alone, and each is a command of its own. An Enter read with Shift down stays in its run.</summary>
     [Fact]
     public void Enter_with_Ctrl_or_Alt_is_never_a_repeat_by_time_and_with_Shift_is()
@@ -605,12 +919,23 @@ public sealed class HeldEnterTests : IDisposable
     private static Message Down(Control control, Keys key, bool repeat = false) =>
         Message.Create(control.Handle, WM_KEYDOWN, (nint)(int)key, (nint)((repeat ? WasDown : 0) | 1));
 
+    private static Message Up(Control control, Keys key) =>
+        Message.Create(control.Handle, WM_KEYUP, (nint)(int)key, unchecked((nint)(0xC0000000 | 1)));
+
     private static Message Char(Control control, char character) => Message.Create(control.Handle, WM_CHAR, character, 1);
+
+    /// <summary>An Enter key-down of <paramref name="run"/> at <paramref name="time"/>, at the tests' repeat delay.</summary>
+    private static bool EnterAt(HeldKeyRun run, int time) => run.Down(Enter, time, Delay);
 
     private static readonly Type AnswerKeysType = typeof(OverlayPanel).Assembly.GetType("AxKit.Forms.AnswerKeys", throwOnError: true)!;
 
+    /// <summary>A key message noted as the thread's first filter notes it, at <paramref name="time"/> and the tests' repeat delay.</summary>
     private static void Note(Message message, int time) =>
-        AnswerKeysType.GetMethod("Note", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [message, time]);
+        AnswerKeysType.GetMethod("Note", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [message, time, Delay]);
+
+    /// <summary>How long after a key-up that may be NVDA's a notice counts its key as let go, at Windows' repeat delay as this computer has it.</summary>
+    private static int LetGoAfterMs() =>
+        (int)AnswerKeysType.GetProperty("LetGoAfterMs", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
 
     private static bool IsRepeat(Message message) =>
         (bool)AnswerKeysType.GetMethod("IsRepeat", BindingFlags.Static | BindingFlags.Public)!.Invoke(null, [message])!;

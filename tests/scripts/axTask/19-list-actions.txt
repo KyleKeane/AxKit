@@ -135,7 +135,8 @@ expect said ! No action is running
 # command field, the item's file, whose name has spaces, in quotes as one part. Nothing ran: the user sends it.
 # The second's wait first: the steps since the Enter that ran Wait press no key, so without it the Enter below would
 # follow that Enter within a second and be taken in silence as a key still held (bundle AX-6.4, an Enter in a text
-# within a second of the one before), and the question would stay.
+# within a second, or Windows' repeat delay and a margin when longer, of the one before or of its key-up), and the
+# question would stay.
 wait 1100
 menu Look in the terminal
 expect state "notice":"Put Look in the terminal into axTerminal? An AI may have written it: read the explanation before you run it"

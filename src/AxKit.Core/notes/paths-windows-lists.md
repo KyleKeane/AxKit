@@ -82,14 +82,19 @@
   the gap and `KeyWait.FreeMs`, so that the window was not free to count it and counts it once more.
   `AxKit.Forms/RestingRow` says the resting row after one.
   `KeyRunTests`.
-- `EnterRun` (AX-6.4, "A repeat never answers"): whether an Enter key-down follows the Enter before it within
-  `KeyHold.DefaultMs` (`Follows`, the message times read across their wrap), with the run kept (`Enter`, `OtherKey`
-  ends it: another key or a typed character): in a text NVDA re-sends a held Enter as fresh presses without bit 30,
-  and cancels its own speech at each. A repeat taken in silence is noted (`Taken`, `Waiting`), and once the key is
+- `HeldKeyRun` (AX-6.4, "A repeat never answers"; until 2026-12-22 the run of Enter alone):
+  whether a key-down of Enter, Backspace or Delete is the same key still held, the one rule: a key-down of the same
+  key within the larger of a second (`KeyHold.DefaultMs`) and Windows' repeat delay with `MarginMs` (100 ms, with its
+  measurement) of that key's last key-down or key-up (`Within`, `WindowMs`; `RepeatDelayMs` reads Windows' setting 0 to 3; the message times read across their
+  wrap), with no other key between (`Down`, `Up`; `OtherKey` ends the run: another key or a character the key does
+  not type, `Types`, `TypedByKey`). `Judged` says which keys are judged with which modifiers (Enter without Ctrl or
+  Alt, Backspace and Delete without Alt), `IsRunKey` which make a run. In a text NVDA re-sends a held key as fresh
+  presses and releases without bit 30, and cancels its own speech at each. A repeat of Enter taken in silence is noted (`Taken`, `Waiting`), and once the key is
   let go (`AfterMs`, 250 ms after the last one) `Ended` says what the window does (`AfterHeldEnter`: say again the
   words the repeats cut off, nothing when its words came after them, a notice's text or the refused sound when it
   said nothing since the run began). `AxKit.Forms/AnswerKeys` feeds it from the thread's first message filter and
-  asks it in `IsRepeat`, `RepeatTaken` and `HeldEnterEnded`; `HeldEnterTests`.
+  asks it in `IsRepeat`, `RepeatTaken` and `HeldEnterEnded`, and for the notices' hold until the keys are let go in
+  `UpMayBeResent` and `LetGoAfterMs`; `HeldEnterTests`.
 - `CommandListing` (WF-2.3 to WF-2.5, section 5.2): a window's commands as data. `Rows` makes them from
   the menu bar's entries (`MenuCommand`) and every command of the window's list that has a key (`KeyCommand`, with
   whether its key acts now and whether it is a key with no menu item): the menu rows in menu order, then the keys with

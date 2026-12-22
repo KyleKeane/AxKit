@@ -819,7 +819,15 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
        no timed wait of its own: the panel notes which keys are down as it is shown (`GetKeyboardState`, read as the
        window's thread reads the keyboard) and holds its answering keys until each of those is up (a key up, the
        window active again, or a fresh press finds it up; a key pressed after the notice opened is not waited for, a
-       repeat never answers), and at most for the moment a timed hold lasts (`KeyHold.DefaultMs`), whichever comes
+       repeat never answers; a key-up that may be NVDA's counts later: in a text NVDA sends each repeat of a held
+       Enter, Backspace or Delete on as a fresh press and release, so the key-up of such a key whose last key-down
+       came unmarked to a text lets the key go only once the time of that rule (below, "A repeat never answers"; a
+       second on the maintainer's computer) has passed since it with no new key-down of it, and a key-down of that key
+       within the time, wherever it goes (a list, a check box or a button of the notice, where Windows may send it
+       unmarked after NVDA's key-up), is the key still held: no answer and no sound, and the time starts again; while
+       a key whose last key-down was marked as a repeat, or went to a list, a button or a menu, is let go at its key-up;
+       measured 2026-12-22: Escape pressed while Enter was held came 0.7 ms after such a key-up and closed axTask's
+       form, `AnswerKeys.UpMayBeResent`, `OverlayPanel`), and at most for the moment a timed hold lasts (`KeyHold.DefaultMs`), whichever comes
        first: after that Escape always closes it and Enter answers it. A held Enter never answers it; an Enter let
        go and pressed again does (`tests/scripts/axCalc/06-confirmation-holds.txt` shows Variables taking its keys
        at once and Clear the history? holding). The table of `NoticeHoldTests` stays as the list of the places that
@@ -868,23 +876,36 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
       a field there Enter and Escape; in a notice every key named above. In the field of a conversation window a
       repeat of Enter or Ctrl+Enter never sends, in axChatCloud, axTerminal and axCalc alike, so that an Enter held a
       moment too long does not answer what the program asks next. The arrows repeat, and so does everything typed
-      into a field. **In the field of a conversation window, a notice or a question, for one second after an Enter,
-      another Enter with no other key between does nothing and makes no sound; a key held down is taken once, and
-      what its repeats cut off is said a moment after it is let go.** In a text (a field, a notice's text, the message
-      field) an Enter, plain or with Shift, that comes within a second (`KeyHold.DefaultMs`) of the Enter before it,
-      acted on or not and wherever it went (a menu, a list, another control, the same field), with no key-down of
-      another key (a modifier's too) and no typed character but a line break between, is a repeat, and so is the
-      character it types: in an editable text NVDA takes Enter and sends it on as a new press and release each time
-      the keyboard repeats it, without the mark (measured 2026-12-15: Enter held two seconds in the message field said
-      "Nothing to send" about fifty times, and closed the Keyboard shortcuts notice that Enter had opened from the
-      menu). Each Enter is judged against the one before, so a key held for ten seconds is one press to its end, and
-      Enter acts again once a second has passed since the last one. Another key or a character between ends the run,
-      since a held Enter makes nothing but Enters: "2, Enter, 3, Enter" typed fast, "y, Enter" after a command's
+      into a field. **In a text, a key-down of Enter, Backspace or Delete that comes within a second, or within
+      Windows' repeat delay and a margin of 100 ms when that is longer, of the same key's last key-down or key-up,
+      with no other key between, is a repeat: it does nothing and makes no sound; a key held down is taken once, and
+      what the repeats of an Enter cut off is said a moment after it is let go.** One rule, one time
+      (`AxKit.Core/HeldKeyRun.WindowMs`): the second (`KeyHold.DefaultMs`) is the time an Enter in a text was a repeat
+      within before 2026-12-22, so that a doubled Enter up to a second apart is still taken once; the delay is
+      Windows' own keyboard setting, read from Windows each time (`SPI_GETKEYBOARDDELAY`, 0 to 3 for about 250 ms to
+      1 second), and with the margin it is the longer only at the setting 3, 1.1 s, where a keyboard's first repeat
+      comes after the second; the margin is the one number of axKit's own beside the second
+      (`AxKit.Core/HeldKeyRun.MarginMs`), since the keyboard's first repeat came some 20 ms after the setting and
+      message times move in steps of about 16 ms (measured 2026-12-22 on the maintainer's computer, NVDA running, his
+      own finger: a held key's first repeat 520.8 to 522.9 ms after the press at a setting of 500 ms, the repeats after
+      it 19 to 52 ms apart, each re-sent key-up 2 to 17 ms after its key-down; the time there is the second). In a text (a field, a notice's text, the message field, an editor) an Enter, plain or with Shift,
+      within that time of the Enter before it, acted on or not and wherever it went (a menu, a list, another control,
+      the same field), or of its key-up, with no key-down of another key (a modifier's too) and no typed character
+      but a line break between, is a repeat, and so is the character it types; so is a Backspace or a Delete, with
+      any modifier but Alt, within that time of the one before (and Backspace's character): in an editable text NVDA
+      takes these keys and sends each on as a new press and release each time the keyboard repeats it, without the
+      mark (measured 2026-12-15: Enter held two seconds in the message field said "Nothing to send" about fifty
+      times, and closed the Keyboard shortcuts notice that Enter had opened from the menu; 2026-12-22: Backspace held
+      in axDown's navigation mode said why at every repeat). Each key-down is judged against the one before, so a key
+      held for ten seconds is one press to its end, and the key acts again once that time has passed since its last
+      key-down or key-up. Another key or a character between ends the run,
+      since a held key makes nothing but its own presses: "2, Enter, 3, Enter" typed fast, "y, Enter" after a command's
       Enter, and text a program or the window scripts send as characters alone all act. Such an Enter, like a marked
-      repeat, makes no sound when it is taken. But NVDA cancels its own speech at every key press, a re-sent Enter
+      repeat, makes no sound when it is taken; such a Backspace or Delete in navigation mode plays the refused sound
+      without its words, as a marked repeat does (AX-8.13). But NVDA cancels its own speech at every key press, a re-sent Enter
       included, so the words the run's first Enter brought ("Nothing to send") are cut off while the key is held; no
       window can stop that. So each such Enter taken in silence puts off one wait of a quarter of a second
-      (`EnterRun.AfterMs`, 250 ms; the window's own one-shot timer), which ends a moment after the key is let go, or
+      (`HeldKeyRun.AfterMs`, 250 ms; the window's own one-shot timer), which ends a moment after the key is let go, or
       after a single quick second press; then, once, in the window that holds the text: words the window gave the
       screen reader after the run's first Enter and no later than its last repeat taken are said again, the newest of
       them, words only (the sound that came with them is not played twice); words given after the last repeat were
@@ -894,19 +915,22 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
       "i hear two earcons", and his decision of the same day). Another key, a typed character or a fresh Enter ends
       the wait and nothing is said. A marked repeat gets nothing of this. The window notes the words it gives the
       screen reader with their moment where every announcement reaches it (`EventDoor`, `AxKitForm.NoteSaid`), on
-      the clock of the key messages' times. Every Enter, key and character the window's thread takes is noted, at
-      the message's own time, by its first message filter (`MessageCount`); the one function `AnswerKeys.IsRepeat`
-      asks it (`AxKit.Core/EnterRun`), where a repeat is taken `AnswerKeys.RepeatTaken` starts the wait, and the
-      key test (Help, Diagnostics, Test a key) names a held Enter once. A
+      the clock of the key messages' times. Every key-down, key-up and character the window's thread takes is noted,
+      at the message's own time, by its first message filter (`MessageCount`); the one function `AnswerKeys.IsRepeat`
+      asks it (`AxKit.Core/HeldKeyRun`), where a repeat of Enter is taken `AnswerKeys.RepeatTaken` starts the wait,
+      and the key test (Help, Diagnostics, Test a key) names a held key once. A
       window's own filter of its keys asks the same function (`ConversationForm.IsKeyRepeat`: axChatLocal's, so that
       the Enter that sent a message, held, does not end the reading of the reply), and `HeldEnterTests` holds that
       nothing under `src` reads the mark by itself. Nothing changes for a list or a button, where NVDA lets the key
       through marked; nor for a document or a field of several lines, where Enter is a new line and nothing asks;
-      nor is Ctrl+Enter, Alt+Enter or any other key judged by time (NVDA sends on Enter and the numeric keypad's
-      Enter alone, read from its own files 2026-12-15), though an Enter with a modifier is the Enter before for the
-      one after it. What the rule costs is a person's quick second Enter in such a text (a notice opened with Enter
-      and closed with Enter at once, Enter twice at a shell's prompt): it does nothing, what the first Enter said is
-      said again a moment later (or the refused sound plays, when it said nothing), and it is pressed again.
+      nor is Ctrl+Enter, Alt+Enter, Alt with Backspace or Delete, or any other key judged by time (NVDA sends on in a
+      text Enter and the numeric keypad's Enter alone of the keys that answer, read from its own files 2026-12-15, and
+      the arrows and the other caret keys, which only move and are never asked whether they repeat), though such a
+      key with a modifier is the key before for the one after it. Without NVDA nothing changes for a key whose
+      repeats Windows marks. What the rule costs is a person's quick second press of such a key in such a text
+      within that time (a notice opened with Enter and closed with Enter at once, Enter twice at a shell's prompt,
+      Backspace twice in navigation mode): it does nothing, what the first Enter said is said again a moment later
+      (or the refused sound plays, when it said nothing), and it is pressed again.
     - **A held key is heard.** A fresh press of an answering key that a hold takes raises the kind of event
       `Refused` at the door (bundle rule 13; no words, which would
       cut off NVDA's reading of the question), at each press, with no limit. A key that did nothing is never

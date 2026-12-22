@@ -232,7 +232,7 @@ public abstract partial class ConversationForm : AxKitForm
 
     /// <summary>
     /// Whether a key message is the repeat of a key held down and no press (<see cref="AnswerKeys.IsRepeat"/>, the one
-    /// rule: the mark Windows gives a repeat, or in a text an Enter within a second of the Enter before it, as NVDA
+    /// rule: the mark Windows gives a repeat, or in a text an Enter within Windows' repeat delay and a margin of the Enter before it, as NVDA
     /// sends a held Enter on), for a conversation window's own filter of its keys: axChatLocal's, which ends the
     /// reading of a reply at a press and must not take a held Enter for one. Asked after the thread's first filter
     /// has taken the message, as every filter a window adds is.
@@ -241,7 +241,7 @@ public abstract partial class ConversationForm : AxKitForm
 
     /// <summary>
     /// Enter in the field, plain or with Ctrl, read before any command or handler of the window: a repeat of it (the
-    /// key was down already, or an Enter within a second of the one before, <see cref="AnswerKeys.IsRepeat"/>) never
+    /// key was down already, or an Enter within Windows' repeat delay and a margin of the one before, <see cref="AnswerKeys.IsRepeat"/>) never
     /// sends, in any conversation window, so that an Enter held down a moment too long does not send again into
     /// whatever the program asks next (one taken by its time has what it cut off said once the key is let go,
     /// <see cref="AnswerKeys.RepeatTaken"/>); and a press within the field's hold is heard and

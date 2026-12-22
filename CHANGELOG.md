@@ -29,6 +29,7 @@
 - axKit: when a settings file cannot be read, the copy kept for mending no longer replaces an older copy. A new copy gets a second name with the date and time, and both stay. axClip still deletes every such copy that holds clipboard history from an old version.
 - axHelp: when a screenshot cannot be taken, you hear the failure sound and a Windows notification, The screenshot could not be taken, in the program you pressed the key in.
 - axHelp: when a screenshot cannot be taken, the log says what kind of failure it was and no longer holds the picture's full path.
+- axKit: with NVDA running, holding Enter in a form no longer lets Escape close it while the key is still down, and holding Backspace or Delete in navigation mode says why only once. A key held down is now told from quick presses by time: a second, or Windows' own keyboard repeat delay when that is longer.
 - axTask: New: Navigation, Query this list. It asks one line, such as "Priority is High; open", and lists the items of the list that match, archived ones too; Enter on one opens it where it lives, and "count" in the line gives the numbers alone.
 - axTask: Delete now puts an item into its list's own folder in the Archive (Archive\Home for the list Home), where a query of the list finds it. Items archived before stay where they are.
 - axTask: Help, About, Licence now names an accepted action of the list you have open, as "the action Answer the report of the list Home", in place of "an action of a list" and a code. Nothing about it is stored: the names are worked out as About opens.
