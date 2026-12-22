@@ -66,7 +66,7 @@ expect state Claude: ready
 do Conversation
 keys ctrl+home
 keys l
-expect said ! Line 1 of
+expect said ! Line 1 of 13
 keys o t
 keys backspace
 expect said ! Back to Output 1 Reply from Claude heading level 1
