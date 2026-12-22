@@ -86,6 +86,9 @@ public sealed class BriefScriptTests
         Assert.Contains("is not tried again in any other form", result.Printed, StringComparison.Ordinal);
         Assert.Contains("the script alone in the command", result.Printed, StringComparison.Ordinal);
         Assert.Contains("never whole projects", result.Printed, StringComparison.Ordinal);
+        Assert.Contains("run only the scripts you wrote or changed, each once, by its file", result.Printed, StringComparison.Ordinal);
+        Assert.Contains("never a folder and never another app's scripts", result.Printed, StringComparison.Ordinal);
+        Assert.Contains("Do not commit", result.Printed, StringComparison.Ordinal);
         Assert.Contains("search tests\\nvda-scripts for its words", result.Printed, StringComparison.Ordinal);
         Assert.Contains("names the test classes that read that file's source", result.Printed, StringComparison.Ordinal);
 

@@ -30,7 +30,9 @@ date, and the road wins.
 1. **The brief.** One file per batch (`..\axkit-management\.process\brief-<name>.md`): what to build or fix, the decisions taken
    (the maintainer's words quoted, the assistant's own named as its own), the tests and window checks that hold it, and
    the rules of work (section 3). A finding from a second look goes in with its file and line and the reviewer's probe.
-2. **Two builders at most** (the maintainer's choice of 2026-12-03), each an agent started from the brief in a git
+2. **Several builders at once, each on a piece no other touches** (the maintainer's word of 2026-12-20, said again
+   on 2026-12-21, in place of his limit of two of 2026-12-03; a file two briefs would both change is named in both,
+   with which of them leaves it alone), each an agent started from the brief in a git
    worktree of its own, made from the pushed commit the brief names: push first. The checkout stays the
    coordinator's; read-only looks may run beside the builders. Their runs share the computer by locks of their own: two
    test runs at once, one in a checkout, and one window run beside them (`test.ps1`, the window runner's `RunLock`; on
@@ -43,8 +45,11 @@ date, and the road wins.
    named, so every start names it.
 3. **The tests**, as `docs/axKit/process.json` states them (its moment "work"; `tools\process.ps1` prints it): the
    builder runs the test classes of what it changed (`.\test.ps1 <App> -Class <words>`; the maintainer's yes of
-   2026-12-19, after two builders had each run whole projects at the one lock) and the window scripts of the apps
-   that use what changed; the commit step is the one run of the whole projects the change touched
+   2026-12-19, after two builders had each run whole projects at the one lock) and only the window scripts it wrote
+   or changed, each once, by its file, never a folder and never another app's (the maintainer's word of 2026-12-21,
+   "do not let things back up for desktop tests": seven folder runs of four builders stood in the queue that
+   afternoon); the folders of every app the brought work touched run once, by the coordinator, after the chain is
+   pushed (`tools\window-passes.ps1 -Run`); the commit step is the one run of the whole projects the change touched
    (`tools\commit.ps1 -Test <apps>`), and the assistant reruns nothing the builder reported passing
    (the maintainer, 2026-12-01: no excessive testing). No full run is owed before a commit or a push: GitHub's build
    runs every test at every push (the maintainer's decision, 2026-12-16), and the push check holds what cannot wait
@@ -66,6 +71,17 @@ date, and the road wins.
    `-BodyFile`) naming what was found and fixed; `-All -Pages -Test <apps>` is the whole step: the pages written
    again, the quick checks, the tests of the apps named, the commit. A step that runs tests may wait its turn at the
    lock: it is started as a background task with a time limit of an hour.
+   **A chain** is how several builders' work comes in (the maintainer's word of 2026-12-21: batching is the norm;
+   twenty commits came in so that evening, with one push, one window run and one pass with NVDA after them). The
+   order of the brings is written down before the first, each with its body file ready, and two pieces that share a
+   file stand next to each other. Each commit of the chain runs the test projects of its own code and names the rest
+   with `-TestsLeftOut` ("one of a chain: its last commit runs every test project"); the last commit of the chain is
+   `-Test all`; then one push; then the window scripts of every app the chain touched, once
+   (`tools\window-passes.ps1 -Run`); then, where the chain changed what is heard, the pass with NVDA at a time the
+   maintainer is away (section 8).
+   **What runs long ends in one line.** A commit step, a push, a window run or a pass writes its output to a file
+   under `%TEMP%\axkit-work`, whose last line says how it ended ("exit 0"); the coordinator reads that line and the
+   failing lines, never the file whole: the coordinator's context is what every later step costs.
 6. **The push**, once per chain or every few commits, not after every commit (a second look reads the local commit and
    needs no push): `tools\push-and-watch.ps1` as one tracked background task, which runs the push check; GitHub's build is
    watched by the pushed commit's full id (`gh run list --commit $(git rev-parse HEAD)`, read before the push: GitHub
@@ -116,7 +132,8 @@ is its own:
   one says so in its report and leaves it. What the guard refused is not reached another way.
 - Confirm each finding from the code first; a unit test per fix, seen failing on the old code where possible; a check
   that closes the class where a finding is one of a class.
-- Window checks only on the hidden desktop: `tools\run-scripts.ps1` (without `-Record`: a pass recorded over work not
+- Window checks only on the hidden desktop, and only the scripts the builder wrote or changed, each once, by its
+  file, never a folder (section 2, step 3): `tools\run-scripts.ps1` (without `-Record`: a pass recorded over work not
   yet committed does not count; the coordinator records every app's pass once, before a release, section 11). The script makes the scratch build
   itself when it is missing or older than the code, a worktree's in a folder of its own
   (`$env:TEMP\axkit-scratch\program-<the worktree's name>`, never the running app's bin and never another checkout's
@@ -326,6 +343,23 @@ tool to step away; it takes the keyboard (and so waits for 20 seconds without in
 add-on is not the repository's), and Windows' voice repeats the warning until it is over (`docs/axKit/automation.md`
 section 3). Ask the user for a pass by ear only for what it cannot hear: sound and video quality, the Start menu and
 Explorer, and how a change feels.
+
+What the pass of the night of 2026-12-21 taught, each a rule since:
+
+- **While a pass plays, nothing is built, tested or written** under `src` or `tests` of the checkout, and nothing is
+  pushed: a build slows the speech the pass listens for, and a file changed under a run makes its record count as
+  changed again. A builder may read the failing report in its worktree and mend scripts there, running nothing; its
+  scripts are heard again with `-Only`.
+- **An NVDA script is not trusted before its first hearing.** A builder can play only the twin on the hidden desktop,
+  so nine of 46 new scripts failed when NVDA first played them, eight by the script's own fault. A new script counts
+  as written, not as holding its hearing, until a pass has played it; the entry of `owed.json` it answers says "heard
+  by" only after that pass.
+- **A failure with NVDA alone is read against the report's timeline before anything is changed**: the report holds
+  what NVDA said at each step and each window's timeline with its times. The script is mended when the script
+  listened wrongly; a fault of the product is written as an item with what the user hears, and the script is left
+  failing until the mend.
+- **Before the maintainer rebuilds, every builder is stopped** and nothing runs during the pause; after it each is
+  resumed by a message, with its context whole (the maintainer's word of 2026-12-20: a pause means nothing runs).
 
 ## 9. The checklists, stage by stage
 
