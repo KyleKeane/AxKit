@@ -1,0 +1,26 @@
+# Workflow: Hear axChatLocal ask before closing while a reply is coming, with NVDA
+# Class: refinement
+# NVDA tier (docs/axKit/automation.md, tier 3): axChatLocal CH-4.9. Alt+F4 while a reply is still being written: NVDA
+# reads the question "Close axChatLocal?" and its line, that neither the message it answers nor what has come of the
+# reply is kept; Escape is Keep working and Ctrl+I stops the reply. The words were found on the run's own desktop by
+# tests/scripts/axChatLocal/19-close-while-a-reply-comes.txt. The stand-in plays a reply of eight seconds.
+# Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer. Run only with --nvda, the user away.
+# Chat stand-in: 39935
+file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"name": "Lines", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39935/models/reply-lines"}], "lastConnection": "Lines"}
+
+start chatlocal
+expect said Connected to llama.cpp server
+
+# Check: Hear the question at Alt+F4 say what is not kept
+wait 1100
+type Write a heading, a list of three facts about lighthouses and a closing sentence.
+keys enter
+expect said Lighthouses are towers or structures
+keys alt+f4
+expect spoken Close axChatLocal?
+expect spoken neither the message it answers nor what has come of the reply is kept
+wait 1100
+keys escape
+expect state "notice":null
+keys ctrl+i
+expect spoken Stopped

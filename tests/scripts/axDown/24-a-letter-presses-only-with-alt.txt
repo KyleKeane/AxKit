@@ -1,0 +1,53 @@
+# Workflow: Press a notice's button by its letter only with Alt
+# Bundle SPEC AX-6.4: in a notice a letter presses a button only with Alt (OverlayPanel.ProcessDialogChar), so a
+# plain letter with the focus on a button or the check box presses nothing. axDown's notice of a file changed by
+# another program (Write over, Reload and lose mine, Cancel): C and W press nothing, Alt+H opens no menu of the
+# bar, and Alt+C is Cancel. The AI help reminder (Turn on, Not now): N on its check box checks nothing and answers
+# nothing, and Alt+N is Not now. tests/nvda-scripts/axDown-a-letter-presses-only-with-alt.txt hears the same with
+# NVDA, where the real Alt is let go. AI help is off and stays off: no Claude Code is started.
+file home\AxKit\ai-help.json {"enabled": false, "folders": [], "claudePath": "fake-claude.cmd"}
+file home\AxKit\consent.json {"items":[]}
+file plain.txt Plain text file.
+start down {temp}\plain.txt
+expect focus plain.txt
+
+# Check: In the notice of a file changed on disk, C and W press nothing and Alt+C is Cancel
+type X
+wait 1100
+run echo Another line, added by another program.>> plain.txt
+do Save
+expect state "notice":"The file changed on disk"
+# A question whose default loses something holds its keys for a second, however it was opened (bundle AX-6.4).
+wait 1100
+keys tab
+expect focus "role":"PushButton","value":"&Write over"
+keys c
+keys w
+expect state "notice":"The file changed on disk"
+expect focus "role":"PushButton","value":"&Write over"
+refuse said Saved
+refuse said Reloaded
+keys alt+h
+expect state "notice":"The file changed on disk","noticeText"
+expect state "over":"question"
+keys alt+c
+expect state "notice":null
+expect focus "name":"plain.txt","role":"Text","value":"XPlain text file."
+run findstr /c:"Another line, added by another program." plain.txt
+
+# Check: In the AI help reminder, N on the check box presses nothing and Alt+N is Not now
+do Ask about this window
+expect state "notice":"Before Claude helps in axKit"
+keys tab
+expect said I understand
+# The reminder holds its keys for a second (bundle AX-6.4).
+wait 1100
+keys n
+expect state "notice":"Before Claude helps in axKit"
+expect focus "role":"CheckButton"
+refuse said checked
+refuse said Claude stays off
+keys alt+n
+expect said ! Claude stays off
+expect state "notice":null
+expect focus plain.txt

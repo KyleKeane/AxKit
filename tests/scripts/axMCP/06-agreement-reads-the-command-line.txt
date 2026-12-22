@@ -1,0 +1,22 @@
+# Workflow: Read a server's whole command line before agreeing to start it
+# axMCP, SPEC.md MP-2.1a: the agreement asked before a server's first start holds the whole of what would run, the
+# program found with its full path and every argument, in its second paragraph, which Ctrl+Down reads whole; Escape
+# is Not now, and nothing starts. tests/nvda-scripts/axMCP-agreement-reads-the-command-line.txt hears the same with
+# NVDA. The server's program is never started here.
+file home\AxKit\axMCP.json {"servers": [{"name": "fake", "commandLine": "powershell -NoProfile -ExecutionPolicy Bypass -File fake.ps1"}]}
+file fake.ps1 exit 0
+start mcpclient {temp}
+type fake
+expect focus fake, stdio, stopped
+
+# Check: The agreement reads the server's whole command line, and Not now starts nothing
+keys right
+expect said Before axMCP starts fake
+expect focus "name":"Before axMCP starts fake","role":"Text","value":"A reminder: axMCP is only an access layer.
+keys ctrl+down
+expect focus The MCP server fake is a program on this computer, which axMCP starts and talks to for you. Its command line is
+expect focus powershell.exe -NoProfile -ExecutionPolicy Bypass -File fake.ps1"
+wait 1100
+keys escape
+expect said ! Not connected to fake
+expect focus "name":"fake, stopped","role":"List","value":"Not running: Enter starts it"

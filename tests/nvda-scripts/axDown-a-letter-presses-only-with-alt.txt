@@ -1,0 +1,53 @@
+# Workflow: Hear a notice's button pressed by its letter only with Alt, with NVDA
+# Class: refinement
+# NVDA tier (docs/axKit/automation.md, tier 3): bundle SPEC AX-6.4. In a notice a letter presses a button only with
+# Alt. axDown's notice of a file changed by another program: on its button Write over, C and W press nothing, a real
+# Alt+H opens no menu of the bar (the Alt let go leaves the focus on the button), and Alt+C is Cancel. The AI help
+# reminder: N on its check box checks nothing, and Alt+N is Not now. The words were found on the run's own desktop by
+# tests/scripts/axDown/24-a-letter-presses-only-with-alt.txt. AI help stays off: no Claude Code is started. Run only
+# with --nvda, at the user's word, with the user away: the window comes to the front.
+file home\AxKit\ai-help.json {"enabled": false, "folders": [], "claudePath": "fake-claude.cmd"}
+file home\AxKit\consent.json {"items":[]}
+file plain.txt Plain text file.
+start down {temp}\plain.txt
+expect spoken plain.txt
+
+# Check: Hear C and W press nothing in the notice of a file changed on disk, and Alt+C cancel it
+type X
+wait 1100
+run echo Another line, added by another program.>> plain.txt
+do Save
+expect spoken The file changed on disk
+wait 1100
+keys tab
+expect spoken Write over
+keys c
+keys w
+wait 1000
+refuse spoken Saved
+refuse spoken Reloaded
+expect focus "role":"PushButton","value":"&Write over"
+keys alt+h
+wait 1000
+# No menu opened: the notice is still over the window and the focus on its button (NVDA's own word for a menu that
+# opens is in no place of axKit's, so the two lines below hold it and no refusal of that word does).
+expect state "over":"question"
+expect focus "role":"PushButton","value":"&Write over"
+keys alt+c
+expect spoken plain.txt
+expect state "notice":null
+
+# Check: Hear N on the AI help reminder's check box press nothing, and Alt+N answer Not now
+do Ask about this window
+expect spoken Before Claude helps in axKit
+keys tab
+expect spoken I understand that AI help is only an access layer
+wait 1100
+keys n
+wait 1000
+refuse spoken Claude stays off
+expect state "notice":"Before Claude helps in axKit"
+expect focus "role":"CheckButton"
+keys alt+n
+expect spoken Claude stays off
+expect state "notice":null

@@ -1,0 +1,54 @@
+# Workflow: Hear that a letter answers nothing in what an AI assistant opened, with NVDA
+# Class: refinement
+# Needs: the foreground; run only with --nvda, the user away.
+# NVDA tier (docs/axKit/automation.md, tier 3): docs/axKit/mcp.md MC-7.3 (bundle AX-6.4). axkit_open's question
+# "Open axDown?" and the report form with an AI assistant's draft carry no letter on their buttons: a real letter typed
+# on the text or on a button answers nothing, and Space on a button answers. The runner is the AI assistant; the
+# question is answered No and the form cancelled, so nothing opens and nothing is sent. The words were found on the
+# run's own desktop by tests/scripts/mcp/21-ai-questions-take-no-letter.txt.
+file notes.md # Notes\nFirst line of the notes.
+file home\AxKit\mcp.json {"apps": {"down": {"read": true, "control": true}}}
+start down {temp}\notes.md
+expect spoken notes.md
+mcp start
+mcp call axkit_windows
+expect mcp "app": "axDown"
+
+# Check: Hear a letter answer nothing in the question Open axDown
+# The window in front takes a tool's request only after 3 s without a key (MC-7.8).
+wait 3500
+mcp call axkit_open {"app":"down","path":"C:\\Windows\\win.ini"}
+expect mcp The user is asked in this axDown window whether to open axDown
+expect spoken Attention
+expect spoken Open axDown?
+wait 1500
+type o
+keys tab
+expect spoken No
+type o
+type n
+wait 1000
+refuse spoken not opened
+expect state "notice":"Open axDown?"
+keys space
+expect spoken axDown not opened
+
+# Check: Hear a letter answer nothing on the report form's Send
+wait 3500
+mcp call axkit_draft_report {"text":"The window says nothing after Ctrl+S."}
+expect mcp The report form is open
+expect spoken Report to axKit, form
+expect spoken Your report
+wait 1500
+keys tab tab tab tab
+expect spoken Send
+type s
+type c
+wait 1000
+expect state "notice":"Report to axKit"
+expect focus "role":"PushButton","value":"Send"
+keys tab
+expect spoken Cancel
+keys space
+expect spoken notes.md
+expect state "notice":null

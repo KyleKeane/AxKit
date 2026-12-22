@@ -1,0 +1,37 @@
+# Workflow: Hear c land on Claude's thinking line, and p pass it, with NVDA
+# Class: refinement
+# Needs: tools/AxAutomate's stand-in of Claude Code's stream (AXKIT_STANDIN); no Claude Code, no network and no model. Run only with --nvda, the user away.
+# NVDA tier (docs/axKit/automation.md, tier 3): axChatCloud SPEC.md FR-5, FR-7.4. In the conversation, c lands on the
+# line "thinking: ..." and NVDA reads it; p, the next paragraph, goes from the output's heading to Claude's reply and
+# never stops on the thinking line. A recording written by hand: a thinking block and a reply. The words were found
+# on the run's own desktop by tests/scripts/axChatCloud/118-thinking-line-by-its-key.txt.
+file home\AxKit\axChatCloud.json {"replySpeech":"none","interruptForQuestions":false,"workingMusic":false,"backgroundAlert":false}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir th
+file th.jsonl {"k":"meta","claudeCode":"2.1.334"}\n{"t":0,"k":"in","what":"message","text":"Say hello"}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"Say hello"}}}\n{"t":30,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"thinking","thinking":"A greeting, so I greet back.","signature":"c2ln"}]}}}\n{"t":40,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"Hello, how can I help?"}]}}}\n{"t":60,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1,"result":"Hello, how can I help?"}}\n{"t":70,"k":"in","what":"closed"}\n{"t":70,"k":"exit","code":0}
+file th.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0th.jsonl" %*
+start claude {temp}\th --claude {temp}\th.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 1100
+type Say hello
+keys enter
+expect said Done
+do Conversation
+wait 1000
+
+# Check: Hear c land on the thinking line
+keys ctrl+home
+keys c
+expect spoken thinking: A greeting, so I greet back.
+
+# Check: Hear p pass over the thinking line
+keys ctrl+home
+keys p
+expect spoken Output 1 Reply from Claude
+keys p
+expect spoken claude: Hello, how can I help?
+refuse spoken greet back

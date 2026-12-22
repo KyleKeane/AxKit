@@ -1,0 +1,32 @@
+# Workflow: Open your saved reports from Help, in a window no AI assistant reaches
+# axTask, docs/axTask/SPEC.md TK-4.5b; docs/axKit/mcp.md MC-7.0a (docs/axTask/nvda-test-plan.md 7.8): Help, Your
+# reports opens an axTask window on the saved reports, whose title ends "(axKit Tools: none)" though axTask's read is
+# on, which axkit_windows does not list, and whose Left at the top stays there with the edge's sound.
+# tests/nvda-scripts/axTask-your-reports-window.txt hears the same with NVDA.
+file home\AxKit\mcp.json {"apps": {"task": {"read": true, "control": false}}}
+file tasks\Home\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false}],"actions":[]}
+file "tasks\Home\Fix the tap.json" {"schema":"list.json","Title":"Fix the tap","Done":false}
+file home\AxKit\reports\Sent\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false}],"actions":[]}
+file "home\AxKit\reports\Sent\Crash at start.json" {"schema":"list.json","Title":"Crash at start","Done":false}
+start task {temp}\tasks
+expect state "title":"Lists, axTask
+expect state "windowTitle":"Lists, axTask,
+expect state (axKit Tools: read)"
+
+# Check: Help, Your reports opens a window whose title says axKit Tools reach nothing there
+menu Your reports
+adopt
+expect state \reports (axKit Tools: none)"
+expect focus Your lists, heading level 1, 1 list
+
+# Check: No tool lists the reports' window
+mcp start
+mcp call axkit_windows
+expect mcp "app": "axTask"
+refuse mcp reports
+
+# Check: Left at the reports' top stays there
+keys left
+expect said ♪ Edge
+expect state \reports (axKit Tools: none)"
+expect focus Your lists, heading level 1, 1 list

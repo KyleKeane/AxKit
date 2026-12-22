@@ -1,0 +1,55 @@
+# Workflow: Answer what an AI assistant opened only with Enter or Space on a button, never with a letter
+# docs/axKit/mcp.md MC-7.3 (bundle AX-6.4): the notices that let an AI assistant's request happen carry no letter on
+# their buttons, axkit_open's question "Open axDown?" (No and Open) and the report form with an AI assistant's draft
+# (Send), so a typed letter answers nothing, on the text or on a button; Space on a button answers. Each is answered
+# No or Cancel: nothing opens and nothing is sent. tests/nvda-scripts/axDown-ai-questions-take-no-letter.txt hears the
+# same with NVDA.
+file notes.md # Notes\nFirst line of the notes.
+file home\AxKit\mcp.json {"apps": {"down": {"read": true, "control": true}}}
+start down {temp}\notes.md
+expect focus notes.md
+mcp start
+mcp call axkit_windows
+expect mcp "app": "axDown"
+
+# Check: A letter answers nothing in the question Open axDown, and Space on No answers it
+# Under NVDA the keys are real input: the window in front runs a command only after 3 s without one (MC-7.8).
+wait 3500
+mcp call axkit_open {"app":"down","path":"C:\\Windows\\win.ini"}
+expect mcp The user is asked in this axDown window whether to open axDown
+expect state "notice":"Open axDown?"
+expect said Attention
+expect focus "name":"Open axDown?","role":"Text"
+# A notice that comes by itself holds its keys for a moment (bundle AX-6.4).
+wait 1500
+type o
+expect state "notice":"Open axDown?"
+keys tab
+expect focus "role":"PushButton","value":"No"
+type o
+type n
+expect state "notice":"Open axDown?"
+expect focus "role":"PushButton","value":"No"
+refuse said not opened
+keys space
+expect said ! axDown not opened
+expect state "notice":null
+
+# Check: A letter answers nothing on the report form's Send, and Space on Cancel closes it
+wait 3500
+mcp call axkit_draft_report {"text":"The window says nothing after Ctrl+S."}
+expect mcp The report form is open
+expect state "notice":"Report to axKit"
+expect focus "name":"Your report","role":"Text","value":"(Drafted by axAutomate, an AI assistant; read by me before sending.)"
+wait 1500
+keys tab tab tab tab
+expect focus "role":"PushButton","value":"Send"
+type s
+type c
+expect state "notice":"Report to axKit"
+expect focus "role":"PushButton","value":"Send"
+keys tab
+expect focus "role":"PushButton","value":"&Cancel"
+keys space
+expect state "notice":null
+expect focus notes.md

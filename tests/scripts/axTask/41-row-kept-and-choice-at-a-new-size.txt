@@ -1,0 +1,46 @@
+# Workflow: Come back into a list on the row you left, and pick a choice at a new text size
+# axTask, docs/axTask/SPEC.md TK-4.5c: a list left on its second item and gone into again from the level above opens on
+# that item, read as the first row is, the level and the item and nothing more. The window base's text size
+# (src/AxKit.Forms/notes/window-base.md): the list of a choice to pick from, open while Ctrl+Plus and Ctrl+Minus change
+# the text size, follows the size and reads as before as you move in it; Escape picks nothing.
+# tests/nvda-scripts/axTask-row-kept-and-choice-at-a-new-size.txt hears the same with NVDA.
+file tasks\Home\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false},{"title":"Priority","type":"choice","value":"","options":["High","Low"]}],"actions":[]}
+file "tasks\Home\Fix the tap.json" {"schema":"list.json","Title":"Fix the tap","Done":false}
+file "tasks\Home\Water plants.json" {"schema":"list.json","Title":"Water plants","Done":false}
+start task {temp}\tasks
+expect state "title":"Lists, axTask
+type h
+expect focus Home, list, 2 items
+keys right
+expect said ! Home, 2 items, Fix the tap
+
+# Check: A list gone into again opens on the row it was left on, read as the first row is
+keys down
+expect focus "value":"Water plants"
+keys left
+expect said ! Lists, 1 list, Home, list, 2 items
+keys right
+expect said ! Home, 2 items, Water plants
+expect focus "name":"Home, 2 items","role":"List","value":"Water plants"
+refuse said Fix the tap
+refuse said remembered
+
+# Check: The list of a choice follows a new text size and reads as before
+keys tab
+expect focus Title, text, Water plants
+keys end
+expect focus Priority, choice, empty
+keys enter
+expect focus "name":"Choose Priority","role":"List","value":"Not chosen"
+# The form's own keys: Ctrl+Plus and Ctrl+Minus are pressed as keys, since the window's commands wait under a form.
+keys ctrl+plus
+expect focus "name":"Choose Priority","role":"List","value":"Not chosen"
+keys down
+expect focus "name":"Choose Priority","role":"List","value":"High"
+keys ctrl+minus
+expect focus "name":"Choose Priority","role":"List","value":"High"
+keys down
+expect focus "name":"Choose Priority","role":"List","value":"Low"
+keys escape
+expect focus Priority, choice, empty
+run findstr /c:"Priority" "tasks\Home\Water plants.json" && exit 1 || exit 0

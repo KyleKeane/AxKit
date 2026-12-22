@@ -1,0 +1,34 @@
+# Workflow: Hear your saved reports' window say that no AI assistant reaches it, with NVDA
+# Class: refinement
+# NVDA tier (docs/axKit/automation.md, tier 3): axTask TK-4.5b; docs/axKit/mcp.md MC-7.0a (docs/axTask/nvda-test-plan.md
+# 7.8). Help, Your reports opens an axTask window on the saved reports: its title, as NVDA+T says it, ends "(axKit
+# Tools: none)" though axTask's read is on, axkit_windows does not list it, and Left at its top stays there with the
+# edge's sound and no words. The words were found on the run's own desktop by
+# tests/scripts/axTask/42-your-reports-window.txt. Run only with --nvda, at the user's word, with the user away: the
+# windows come to the front.
+file home\AxKit\mcp.json {"apps": {"task": {"read": true, "control": false}}}
+file tasks\Home\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false}],"actions":[]}
+file "tasks\Home\Fix the tap.json" {"schema":"list.json","Title":"Fix the tap","Done":false}
+file home\AxKit\reports\Sent\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false}],"actions":[]}
+file "home\AxKit\reports\Sent\Crash at start.json" {"schema":"list.json","Title":"Crash at start","Done":false}
+start task {temp}\tasks
+expect state "title":"Lists, axTask
+keys nvda+t
+expect spoken (axKit Tools: read)
+
+# Check: Hear the reports' window title say that axKit Tools reach nothing there
+menu Your reports
+adopt
+expect spoken Your lists
+keys nvda+t
+expect spoken reports (axKit Tools: none)
+mcp start
+mcp call axkit_windows
+refuse mcp reports
+
+# Check: Hear Left at the reports' top stay there with no words
+keys left
+expect said ♪ Edge
+wait 1000
+refuse spoken Home
+expect focus Your lists, heading level 1, 1 list

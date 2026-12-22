@@ -1,0 +1,41 @@
+# Workflow: Land on Claude's thinking line with c, and pass it with p
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# axChatCloud, SPEC.md FR-5, FR-7.4: in the conversation c goes to the next of Claude's lines and lands on a thinking:
+# line as on a reply, which is read; p, the next paragraph, never stops on a thinking line: from the output's heading
+# it lands on Claude's reply after it. A recording written by hand, as in 97-stream-reply-speech: a thinking block and
+# a reply. tests/nvda-scripts/axChatCloud-thinking-line-by-its-key.txt hears the same with NVDA.
+file home\AxKit\axChatCloud.json {"replySpeech":"none","interruptForQuestions":false,"workingMusic":false,"backgroundAlert":false}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir th
+file th.jsonl {"k":"meta","claudeCode":"2.1.334"}\n{"t":0,"k":"in","what":"message","text":"Say hello"}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"Say hello"}}}\n{"t":30,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"thinking","thinking":"A greeting, so I greet back.","signature":"c2ln"}]}}}\n{"t":40,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"Hello, how can I help?"}]}}}\n{"t":60,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1,"result":"Hello, how can I help?"}}\n{"t":70,"k":"in","what":"closed"}\n{"t":70,"k":"exit","code":0}
+file th.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0th.jsonl" %*
+start claude {temp}\th --claude {temp}\th.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 1100
+type Say hello
+keys enter
+expect said Sent
+expect said Done
+do Conversation
+expect text thinking: A greeting, so I greet back.
+
+# Check: c lands on the thinking line and reads it
+keys ctrl+home
+keys c
+expect said ! thinking: A greeting, so I greet back.
+expect focus thinking: A greeting, so I greet back.
+
+# Check: p passes over the thinking line
+keys ctrl+home
+keys p
+expect said ! Output 1 Reply from Claude heading level 1
+keys p
+expect said ! claude: Hello, how can I help?
+refuse said ! thinking:
+expect focus "name":"Conversation","role":"Text","value":"claude: Hello, how can I help?"
+keys p
+expect said ! No next paragraph

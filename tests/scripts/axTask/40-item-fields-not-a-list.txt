@@ -1,0 +1,51 @@
+# Workflow: Hear why a list's fields cannot change while its configuration's item fields is no list
+# axTask, docs/axTask/forms-framework.md AF-11.7, AF-13.6 (docs/axTask/nvda-test-plan.md section 9, step 4): while a
+# list's configuration holds an "item fields" that is no list, a change of the fields would write over it, so axTask
+# refuses to make the list a plain list or a checklist, to give it a template, and to convert a list of the earlier
+# format into it, each with the refused sound and one line that says Ctrl+J opens the configuration in axJSON to
+# mend. Nothing is written: no copy under the Archived lists, both files as they were.
+# tests/nvda-scripts/axTask-item-fields-not-a-list.txt hears the same with NVDA.
+file tasks\Home\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":"Done","actions":[]}
+file "tasks\Home\Fix the tap.json" {"schema":"list.json","Title":"Fix the tap","Done":false}
+file tasks\Shopping\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":"text","actions":[]}
+file tasks\Shopping\Milk.json {"format": "axkit-item 1", "fields": [{"title": "Title", "type": "text", "value": "Milk"}, {"title": "Done", "type": "check", "value": false}]}
+start task {temp}\tasks
+expect state "title":"Lists, axTask
+keys down
+expect focus Home, list, 1 item
+
+# Check: A plain list or a checklist is refused, and says that Ctrl+J opens the configuration
+do Remove Done from every item
+expect said ! The list's item fields are not a list: Ctrl+J opens its configuration in axJSON to mend
+do Add Done to every item
+expect said ! The list's item fields are not a list: Ctrl+J opens its configuration in axJSON to mend
+run findstr /c:"\"item fields\":\"Done\"" tasks\Home\list.json
+
+# Check: A template is refused the same way
+keys tab
+expect focus Section, text, empty
+keys down
+expect focus Template, choice, empty
+keys enter
+expect focus "name":"Template","role":"List"
+keys down
+keys enter
+expect said ! The list's item fields are not a list: Ctrl+J opens its configuration in axJSON to mend
+expect focus Template, choice, empty
+run findstr /c:"\"item fields\":\"Done\"" tasks\Home\list.json
+keys escape
+expect focus Home, list, 1 item
+
+# Check: A conversion into such a list is refused, and nothing is written
+keys down
+expect focus Shopping, list, earlier format: Enter converts it
+keys right
+expect state "notice":"Convert Shopping?"
+# A question whose default changes the files holds its keys for a moment (bundle AX-6.4).
+wait 1100
+keys enter
+expect said ! The list's item fields are not a list: Ctrl+J opens its configuration in axJSON to mend
+expect focus Shopping, list, earlier format: Enter converts it
+run findstr /c:"\"item fields\":\"text\"" tasks\Shopping\list.json
+run findstr /c:"axkit-item 1" tasks\Shopping\Milk.json
+run cmd /c if exist tasks\Archive (exit 1) else (exit 0)

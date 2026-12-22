@@ -1,0 +1,29 @@
+# Workflow: Be asked before closing axChatLocal while a reply is coming
+# axChatLocal, docs/axChatLocal/SPEC.md CH-4.9: Alt+F4 while a reply is still being written asks "Close
+# axChatLocal?", whose line says that neither the message it answers nor what has come of the reply is kept; Keep
+# working (Escape) leaves the reply coming. tests/nvda-scripts/axChatLocal-close-while-a-reply-comes.txt hears the same
+# with NVDA. The stand-in plays a reply of eight seconds.
+# Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
+# Chat stand-in: 39935
+file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"name": "Lines", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39935/models/reply-lines"}], "lastConnection": "Lines"}
+
+start chatlocal
+expect said Opening Lines
+expect said Connected to llama.cpp server
+
+# Check: Alt+F4 while a reply comes asks first, and says what is not kept
+wait 1100
+type Write a heading, a list of three facts about lighthouses and a closing sentence.
+keys enter
+expect said ♪ Responding
+expect said Lighthouses are towers or structures
+keys alt+f4
+expect state "notice":"Close axChatLocal?"
+expect state A reply is still being written. It is not finished: if you close now, it stops, and neither the message it answers nor what has come of the reply is kept.
+expect focus "name":"Close axChatLocal?","role":"Text","value":"A reply is still being written.
+# A question whose default ends something holds its keys for a moment (bundle AX-6.4).
+wait 1100
+keys escape
+expect state "notice":null
+keys ctrl+i
+expect said ! Stopped

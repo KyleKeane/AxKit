@@ -1,0 +1,55 @@
+# Workflow: Hear an AI assistant's request on several files, cut in its list and whole in its explanation, with NVDA
+# Class: refinement
+# Needs: the foreground; run only with --nvda, the user away.
+# NVDA tier (docs/axKit/automation.md, tier 3): docs/axKit/mcp.md MC-7.3. The runner is the AI assistant and asks to
+# run axFile's Delete on eight files with long names: NVDA reads the list's name cut with how many more there are, and
+# in the explanation each selected file on its own line and the folder by its full path. Answered No: nothing is
+# deleted. The words were found on the run's own desktop by tests/scripts/mcp/22-request-on-several-files.txt.
+mkdir files
+file files\first-of-the-files-with-a-long-name-01.txt a
+file files\second-of-the-files-with-a-long-name-02.txt a
+file files\third-of-the-files-with-a-long-name-03.txt a
+file files\fourth-of-the-files-with-a-long-name-04.txt a
+file files\fifth-of-the-files-with-a-long-name-05.txt a
+file files\sixth-of-the-files-with-a-long-name-06.txt a
+file files\seventh-of-the-files-with-a-long-name-07.txt a
+file files\eighth-of-the-files-with-a-long-name-08.txt a
+file home\AxKit\mcp.json {"apps": {"file": {"read": true, "control": true}}}
+start file {temp}\files
+expect focus eighth-of-the-files-with-a-long-name-08.txt
+do Select all
+expect said ! 8 selected
+mcp start
+mcp call axkit_windows
+expect mcp "app": "axFile"
+
+# Check: Hear the request's list name the first files and how many more there are
+# The window in front takes a tool's request only after 3 s without a key (MC-7.8).
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Delete"}
+expect mcp The window asks the user whether to run Delete
+expect spoken Attention
+expect spoken asks to run this window's command Delete
+expect spoken and 4 more, 8 in all
+expect spoken Explain this command
+
+# Check: Hear the explanation list every selected file and name the folder
+wait 1100
+keys ctrl+enter
+expect spoken Read this first
+keys ctrl+down ctrl+down ctrl+down ctrl+down ctrl+down ctrl+down ctrl+down ctrl+down
+keys ctrl+down ctrl+down ctrl+down ctrl+down ctrl+down ctrl+down ctrl+down ctrl+down
+expect spoken The 8 selected, one a line
+keys ctrl+down ctrl+down
+expect spoken eighth-of-the-files-with-a-long-name-08.txt
+keys ctrl+down
+expect spoken fifth-of-the-files-with-a-long-name-05.txt
+keys ctrl+down ctrl+down ctrl+down ctrl+down ctrl+down ctrl+down ctrl+down ctrl+down
+expect spoken In the folder
+wait 1100
+keys escape
+expect spoken Explain this command
+wait 1100
+keys escape
+expect spoken Delete not run
+run cmd /c if exist files\third-of-the-files-with-a-long-name-03.txt (exit 0) else (exit 1)

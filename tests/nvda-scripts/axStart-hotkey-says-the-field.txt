@@ -1,0 +1,29 @@
+# Workflow: Hear axStart's hotkey say the window and the field's name, and nothing of recently closed, with NVDA
+# Class: refinement
+# NVDA tier (docs/axKit/automation.md, tier 3): axStart AS-3.1, AS-D7 (docs/axStart/nvda-test-plan.md section 1 step
+# 1): the hotkey brings axStart up, and NVDA says the window "axStart (axKit Tools: none)", then the field "Search
+# programs", an edit, with no word of recently closed after it, which left the search on 2026-12-18. The window's own
+# words are held on the run's own desktop by tests/scripts/axStart/06-first-showing-after-sign-in.txt (the field) and
+# tests/scripts/mcp/16-title-says-the-door.txt (the title). The window in front before the press is axDown on a file
+# of the run's own; the hotkey is one nobody uses. Run only with --nvda, at the user's word, with the user away.
+file home\AxKit\axStart.json {"hotkey": "Ctrl+Alt+Shift+F5", "sayFirstMatch": false}
+file notes.md A line.
+start down {temp}\notes.md
+expect spoken notes.md
+# A hidden start, as at sign-in; the wait lets it take its mutex and its hotkey.
+launch start --hidden
+wait 3000
+
+# Check: Hear the hotkey say the window, the field and nothing more
+keys ctrl+alt+shift+f5
+expect spoken axStart (axKit Tools: none)
+expect spoken Search programs
+adopt
+expect focus "name":"Search programs","role":"Text","value":""
+wait 1500
+refuse spoken recently closed
+refuse spoken Recently closed
+
+# Check: Quit axStart
+menu Quit axStart
+expect closed

@@ -1,0 +1,58 @@
+# Workflow: Read an AI assistant's request on several files, cut in its list and whole in its explanation
+# docs/axKit/mcp.md MC-7.3: the list's name shows what a command would act on to 200 characters, then three dots and
+# how many more there are ("... and 4 more, 8 in all"); the explanation gives every selected file on a line of its own
+# and axFile's folder by its full path. axFile's Delete on eight files with long names, answered No: nothing is
+# deleted. tests/nvda-scripts/axFile-ai-request-on-several-files.txt hears the same with NVDA.
+mkdir files
+file files\first-of-the-files-with-a-long-name-01.txt a
+file files\second-of-the-files-with-a-long-name-02.txt a
+file files\third-of-the-files-with-a-long-name-03.txt a
+file files\fourth-of-the-files-with-a-long-name-04.txt a
+file files\fifth-of-the-files-with-a-long-name-05.txt a
+file files\sixth-of-the-files-with-a-long-name-06.txt a
+file files\seventh-of-the-files-with-a-long-name-07.txt a
+file files\eighth-of-the-files-with-a-long-name-08.txt a
+file home\AxKit\mcp.json {"apps": {"file": {"read": true, "control": true}}}
+start file {temp}\files
+expect focus eighth-of-the-files-with-a-long-name-08.txt
+do Select all
+expect said ! 8 selected
+mcp start
+mcp call axkit_windows
+expect mcp "app": "axFile"
+
+# Check: The request's list names the first files and how many more there are
+# Under NVDA the keys are real input: the window in front runs a command only after 3 s without one (MC-7.8).
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Delete"}
+expect mcp The window asks the user whether to run Delete
+expect said Attention
+expect focus asks to run this window's command Delete (Context) on eighth-of-the-files-with-a-long-name-08.txt, fifth-of-the-files-with-a-long-name-05.txt,
+expect focus second-of-the-files-wi... and 4 more, 8 in all. Asked by axAutomate, an AI: read the explanation before you allow it
+expect focus "value":"1. Explain this command"
+
+# Check: The explanation lists every selected file on a line and names the folder
+# Ctrl+Down by paragraph, an empty line between two: the sixteenth is the list's heading line, then each file.
+wait 1100
+keys ctrl+enter
+expect state "notice":"Automation request: about this window command"
+expect state The 8 selected, one a line:
+keys ctrl+down ctrl+down ctrl+down ctrl+down ctrl+down ctrl+down ctrl+down ctrl+down
+keys ctrl+down ctrl+down ctrl+down ctrl+down ctrl+down ctrl+down ctrl+down ctrl+down
+expect focus "value":"The 8 selected, one a line:"
+keys ctrl+down ctrl+down
+expect focus "value":"eighth-of-the-files-with-a-long-name-08.txt"
+keys ctrl+down
+expect focus "value":"fifth-of-the-files-with-a-long-name-05.txt"
+keys ctrl+down ctrl+down ctrl+down ctrl+down ctrl+down ctrl+down
+expect focus "value":"third-of-the-files-with-a-long-name-03.txt"
+keys ctrl+down ctrl+down
+expect focus "value":"In the folder C:\\
+expect focus \\files"
+wait 1100
+keys escape
+expect focus "value":"1. Explain this command"
+wait 1100
+keys escape
+expect said Delete not run
+run cmd /c if exist files\third-of-the-files-with-a-long-name-03.txt (exit 0) else (exit 1)

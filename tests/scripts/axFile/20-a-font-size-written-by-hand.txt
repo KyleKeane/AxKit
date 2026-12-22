@@ -1,0 +1,41 @@
+# Workflow: Start axFile with a font size its settings file does not understand
+# Bundle SPEC AX-5.3, AX-5.6: "fontSize": "big", written into axFile.json by hand, is not understood: the window
+# starts at the default size and says so in a notice, and keeps the file as it is, so that the notice comes again at
+# every start until a size is chosen in Options; after Larger text the file holds a size again and the next start says
+# nothing. tests/nvda-scripts/axFile-a-font-size-written-by-hand.txt hears the same with NVDA. The setting not
+# understood is logged as an error, which is what this script makes happen.
+allow error Settings read in part
+mkdir files
+file files\notes.txt a
+file home\AxKit\axFile.json {"fontSize": "big"}
+
+# Check: The notice says the size was not understood, and the file keeps it
+start file {temp}\files
+expect state "notice":"Settings"
+expect state The settings file was read, except for the settings named here.
+expect state these settings were not understood and are at their defaults: fontSize.
+expect focus "name":"Settings","role":"Text","value":"The settings file was read, except for the settings named here."
+# A notice that came by itself holds its keys for a moment (bundle AX-6.4).
+wait 1100
+keys escape
+expect focus notes.txt
+close
+run findstr /c:"\"fontSize\": \"big\"" home\AxKit\axFile.json
+
+# Check: The next start says it again
+start file {temp}\files
+expect state "notice":"Settings"
+expect state these settings were not understood and are at their defaults: fontSize.
+wait 1100
+keys escape
+expect focus notes.txt
+
+# Check: A size chosen in Options is kept, and the next start says nothing
+do Larger text
+expect said ! Text size 10
+close
+run findstr /c:"big" home\AxKit\axFile.json && exit 1 || exit 0
+start file {temp}\files
+expect focus notes.txt
+wait 1500
+refuse state "notice":"Settings"
