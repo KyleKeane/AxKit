@@ -98,6 +98,75 @@ public sealed class GoalCountsTests
     }
 
     [Fact]
+    public void The_keys_count_each_press_and_each_typed_character_and_nothing_that_is_not_counted()
+    {
+        var goal = Only(
+            "# Workflow: W",
+            "start down",
+            "keys ctrl+home",
+            "# Goal: G",
+            "do Find",
+            "type ab\\u00b7c",
+            "keys enter",
+            "keys down down enter",
+            "do Word wrap",
+            "menu Spell check, Tools",
+            "held 30 5 down",
+            "wait 500",
+            "iffound keys escape",
+            "close");
+
+        // Find 1; "ab·c" 4 and its Enter 1; Down, Down, Enter 3; Word wrap through the palette: F1, 9 characters, Enter;
+        // a menu item no row holds through the palette by its label alone: F1, 11 characters, Enter; the held Down 1 (its
+        // repeats are no press); Alt+F4 1. The setup, the wait and the step after iffound press none.
+        Assert.Equal(1 + 5 + 3 + 11 + 13 + 1 + 1, goal.Keys);
+        Assert.Equal(9, goal.Actions);
+    }
+
+    [Fact]
+    public void The_example_presses_no_counted_key_and_its_expectations_are_not_heard()
+    {
+        var goal = Only(
+            "# Workflow: W",
+            "start down",
+            "# Goal: Undo",
+            "type One two.",
+            "expect said One two.",
+            "keys enter",
+            "do Find",
+            "expect said Find, form",
+            "keys ctrl+z");
+
+        Assert.Equal(2, goal.Keys);
+        Assert.Equal(1, goal.Announcements);
+        Assert.Equal(2, goal.Words);
+    }
+
+    [Fact]
+    public void An_announcement_is_an_expected_string_and_its_words_are_split_at_white_space()
+    {
+        var goals = Count(
+            "# Workflow: W",
+            "start down",
+            "expect said Opened in the setup",
+            "# Goal: G",
+            "keys ctrl+s",
+            "expect said ♪ Saved",
+            "expect said ! Saved  a.md, 3 lines",
+            "expect said → Text",
+            "try said Maybe this",
+            "expect focus {\"role\":\"Text\"}",
+            "iffound expect said Not counted",
+            "# Check: C",
+            "expect said In a check");
+
+        var goal = Assert.Single(goals);
+        // The interrupting announcement and the focus move are heard; the sound, the try, the setup and the check are not.
+        Assert.Equal(2, goal.Announcements);
+        Assert.Equal(5, goal.Words);
+    }
+
+    [Fact]
     public void A_script_without_a_goal_line_is_one_goal_titled_by_its_label()
     {
         var goal = Only("# Workflow: Open a file", "file a.md x", "start down {temp}\\a.md", "keys ctrl+o");
@@ -113,7 +182,7 @@ public sealed class GoalCountsTests
         [
             new("W2", "Second", "tests/scripts/b.txt", 2),
             new("W1", "First", "tests/scripts/a.txt", 5),
-            new("W1", "Then", "tests/scripts/a.txt", 1),
+            new("W1", "Then", "tests/scripts/a.txt", 1, Keys: 12, Announcements: 2, Words: 7),
         ];
 
         var text = GoalCounts.Write(goals);
@@ -121,6 +190,8 @@ public sealed class GoalCountsTests
 
         Assert.NotNull(read);
         Assert.Equal(["First", "Then", "Second"], read.Select(goal => goal.Goal));
+        Assert.Contains("\"actions\": 1, \"keys\": 12, \"announcements\": 2, \"words\": 7}", text, StringComparison.Ordinal);
+        Assert.Equal(new GoalCount("W1", "Then", "tests/scripts/a.txt", 1, 12, 2, 7), read[1]);
         Assert.Equal(text, GoalCounts.Write(read));
         Assert.Null(GoalCounts.Read("{\"format\": \"axkit-workflow-graph 1\", \"goals\": []}"));
         Assert.Empty(GoalCounts.Read(GoalCounts.Write([]))!);

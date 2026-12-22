@@ -22,7 +22,8 @@
   each one's lines are printed whole, in the order of the lists below, as soon as it and every script before it have
   ended, so that a run prints what it printed when they ran one after the other (measured 2026-12-20: one after the
   other they took three minutes and more). What must come first waits: without -Check, apps-page (which lists each
-  app's documents) and doc-menus (which reads every document) wait for every page to be written; nothing waits under
+  app's documents) and doc-menus (which reads every document) wait for every page to be written, and benchmark (which
+  reads the counts) for graph-check; nothing waits under
   -Check, which writes nothing. A script that stops with an error stops this run with that error after the lines of
   the scripts before it, as it did when the scripts ran in this run's own scope.
 
@@ -62,7 +63,7 @@ $root = Split-Path -Parent $here
 # whether it is current. workflows.ps1 writes the key map and the families page as well, so a write run leaves those
 # two to it and writes each once; -Check runs every script of the list, those two among them. data-flows writes a
 # page in each app's documents folder, which apps-page lists, so apps-page waits for the pages to be written.
-$pages = 'outside-calls', 'data-flows', 'workflows', 'apps-page', 'cases', 'key-map', 'families', 'sounds-page', 'graph-check', 'guide-menus', 'data-flow', 'data-map', 'security'
+$pages = 'outside-calls', 'data-flows', 'workflows', 'apps-page', 'cases', 'key-map', 'families', 'sounds-page', 'graph-check', 'guide-menus', 'data-flow', 'data-map', 'security', 'computer-tasks', 'benchmark'
 $writtenByWorkflows = 'key-map', 'families'
 
 # The scripts that print their page and write none: in both modes they run with -Check, which holds the page's
@@ -85,6 +86,8 @@ $writtenFiles = [ordered]@{
     'data-flow' = @('docs/axChatLocal/data-flow.md')
     'data-map' = @('docs/axKit/data-map.md')
     'security' = @('docs/axKit/security.md')
+    'computer-tasks' = @('docs/why/tasks.md')
+    'benchmark' = @('docs/why/benchmark.json', 'docs/why/benchmark.md')
 }
 if ($Written) {
     foreach ($path in @(Sort-Ordinal @($writtenFiles.Values | ForEach-Object { $_ } | Select-Object -Unique))) { Write-Output $path }
@@ -248,7 +251,8 @@ function Add-Part([string]$Name, [string]$Kind, [bool]$WithCheck, [string[]]$Aft
 }
 if (-not $Check) {
     $writers = @($pages | Where-Object { $writtenByWorkflows -notcontains $_ })
-    foreach ($page in $writers) { Add-Part $page 'page' $false @(if ($page -eq 'apps-page') { $writers | Where-Object { $_ -ne 'apps-page' } }) }
+    # benchmark reads goal-counts.json, which graph-check writes.
+    foreach ($page in $writers) { Add-Part $page 'page' $false @(if ($page -eq 'apps-page') { $writers | Where-Object { $_ -ne 'apps-page' } } elseif ($page -eq 'benchmark') { 'graph-check' }) }
     foreach ($name in $printed) { Add-Part $name 'printed' $true @() }
     # doc-menus only checks: the documents' menu paths are written by hand and checked against the windows.
     Add-Part 'doc-menus' 'other' $true $writers

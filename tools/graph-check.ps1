@@ -20,7 +20,8 @@ count) and a goal no script has any more (it stays): a check put inside a goal s
 otherwise keep the 0. -Write takes every count in as it is: run it only for a cut or a rename the maintainer decided,
 and the commit shows the change. -Check writes nothing and exits with 1 when the baseline is not
 what the scripts give, or a goal is longer than the baseline holds (named, one line each); then run the script and
-commit what it writes. -Page writes nothing and is given alone. tools\pages.ps1 runs it with the other pages, and
+commit what it writes. Beside each count the baseline holds, never held to it, the goal's keys pressed, its
+announcements heard and their words, for the benchmark (tools\benchmark.ps1). -Page writes nothing and is given alone. tools\pages.ps1 runs it with the other pages, and
 test.ps1 the check. The script stays ASCII.
 #>
 [CmdletBinding()]

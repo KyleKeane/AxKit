@@ -355,6 +355,14 @@ release shows them; `tools\item.ps1 list -Field Release -Value 6.1` prints one. 
 only when without it something the maintainer uses daily is broken or unsafe, or it deletes code or infrastructure
 (deletions go first), or he named it for that release; everything else moves to the next one.
 
+- **The site that says why axKit was built** (the maintainer's ask of 2026-12-21): its pages are written,
+  `docs/index.md` and `docs/why` (the rationale as numbered plain statements, the reasoning under it, the sources),
+  with the measure as data: the tasks a person does on a computer (`docs/axKit/computer-tasks.json`, its page
+  `docs/why/tasks.md`) and the benchmark over them (`docs/axKit/benchmark.json`, its page `docs/why/benchmark.md`).
+  Still to come: GitHub Pages is switched on at the maintainer's word alone; the three numbers of the benchmark's
+  estimate (the time of a key, of an announcement, the words heard in a minute) are his to confirm; each "what axKit
+  does about it" links to the component of the code that holds it, after the plan is done and axHelp works
+  (phase 5). Item: "axKit: a site on GitHub Pages that says why axKit was built".
 - **A sound design release** (the maintainer's word of 2026-12-21, a minor release of 7): the sounds developed as
   one design, and a second sound pack to choose in place of the first. Until then the rules already decided are kept
   where they are written, in `docs/axKit/families.json` and its page `docs/axKit/sounds.md` (what comes to the user

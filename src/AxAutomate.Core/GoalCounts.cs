@@ -10,14 +10,19 @@ namespace AxAutomate.Core;
 /// the repository's root, the count, the counted actions in words, one entry an action, and the steps passed over as
 /// the example's text, in words.
 /// </summary>
-public sealed record CountedGoal(string Workflow, string Goal, string Script, int Actions, IReadOnlyList<string> Steps, IReadOnlyList<string> Example)
+public sealed record CountedGoal(string Workflow, string Goal, string Script, int Actions, IReadOnlyList<string> Steps, IReadOnlyList<string> Example,
+    int Keys = 0, int Announcements = 0, int Words = 0)
 {
     /// <summary>The goal's folder under <c>tests/scripts</c>, its app ("axDown"; "mcp" for the scripts of axKit Tools).</summary>
     public string App => GoalCounts.AppOf(Script);
 }
 
-/// <summary>A goal as the committed baseline holds it (<c>docs/axKit/goal-counts.json</c>, WG-3.4): its workflow, title, script and count.</summary>
-public sealed record GoalCount(string Workflow, string Goal, string Script, int Actions);
+/// <summary>
+/// A goal as the committed baseline holds it (<c>docs/axKit/goal-counts.json</c>, WG-3.4): its workflow, title, script
+/// and count, and beside the count what the benchmark reads (<c>docs/axKit/benchmark.json</c>): the keys pressed, the
+/// announcements heard and their words.
+/// </summary>
+public sealed record GoalCount(string Workflow, string Goal, string Script, int Actions, int Keys = 0, int Announcements = 0, int Words = 0);
 
 /// <summary>
 /// The count of a goal's own actions (docs/axKit/workflow-graph.md WG-3.3, SPEC.md G7), pure, and the baseline of the
@@ -35,6 +40,12 @@ public sealed record GoalCount(string Workflow, string Goal, string Script, int 
 /// those first steps, the typing and the typing keys between (Enter, Tab, Space, Backspace, Delete, letters and digits),
 /// are not counted. The command line writes the file and prints the page (<c>tools/AxAutomate --bounds</c>, BoundsRun);
 /// tested in <c>GoalCountsTests</c>.
+/// Beside the actions, for the benchmark (<c>docs/axKit/benchmark.json</c>), the same counted steps give the keys
+/// pressed: a press or a chord one, a typed text one a character, a command through the palette F1, its name's
+/// characters and Enter, every other counted step one; what WG-3.3 does not count (the free steps, what prepares or
+/// looks, a wait, the example) presses none, and a held key's repeats are no press. The announcements are the
+/// goal's <c>expect said</c> lines after the example, a sound left out (a sound is no string), and the words theirs, split
+/// at white space: what axKit's own window says, a lower bound of what a screen reader says.
 /// </summary>
 public static class GoalCounts
 {
@@ -44,7 +55,7 @@ public static class GoalCounts
     public const int Bound = 4;
 
     /// <summary>The file's sentence about itself, so that nobody writes it by hand.</summary>
-    public const string About = "The count of each goal's own actions (docs/axKit/workflow-graph.md WG-3.3), the baseline the check holds the scripts to: a goal may get shorter, never longer, and one within four actions never goes over them (WG-3.4). Written by tools/graph-check.ps1, which holds a count that grew; -Write takes it in, at the maintainer's word.";
+    public const string About = "The count of each goal's own actions (docs/axKit/workflow-graph.md WG-3.3), the baseline the check holds the scripts to: a goal may get shorter, never longer, and one within four actions never goes over them (WG-3.4). Written by tools/graph-check.ps1, which holds a count that grew; -Write takes it in, at the maintainer's word. Beside the actions, for the benchmark (docs/axKit/benchmark.json), never held: keys, the keys pressed in the counted steps (a press or chord one, a typed text one a character, a command through the palette F1, its name and Enter); announcements, the goal's expect said lines after the example, sounds left out; words, their words, a lower bound of what a screen reader says.";
 
     /// <summary>The folder of the scripts counted, from the repository's root.</summary>
     public const string ScriptsFolder = "tests/scripts";
@@ -63,8 +74,8 @@ public static class GoalCounts
     /// <summary>The words that cost nothing: an app's own key, a window coming up or taken, Claude's call.</summary>
     private static readonly HashSet<string> FreeWords = new(StringComparer.Ordinal) { "start", "launch", "adopt", "use", "mcp" };
 
-    /// <summary>One step of a goal as the count sees it: what it is, its cost, its words, and for a press its chord.</summary>
-    private sealed record Act(ActKind Kind, int Cost, string Words, string Chord = "");
+    /// <summary>One step of a goal as the count sees it: what it is, its cost, its words, for a press its chord, and the keys it presses.</summary>
+    private sealed record Act(ActKind Kind, int Cost, string Words, string Chord = "", int Keys = 1);
 
     private enum ActKind { Type, Press, Move, Typing, Command }
 
@@ -80,18 +91,52 @@ public static class GoalCounts
         foreach (var goal in workflow.Goals.Where(goal => !goal.Check))
         {
             var acts = new List<Act>();
+            var actLines = new List<int>();
             for (var number = goal.FirstLine; number <= goal.LastLine && number <= lines.Count; number++)
             {
-                acts.AddRange(Acts(lines[number - 1], apps[number - 1], inventory));
+                foreach (var act in Acts(lines[number - 1], apps[number - 1], inventory))
+                {
+                    acts.Add(act);
+                    actLines.Add(number);
+                }
             }
 
             var example = ExampleLength(acts);
             var counted = Joined(acts.Skip(example).ToList());
+            var heard = Heard(lines, example == 0 ? goal.FirstLine : actLines[example - 1] + 1, goal.LastLine);
             goals.Add(new CountedGoal(workflow.Title, goal.Title, path, counted.Sum(act => act.Cost),
-                [.. counted.Select(act => act.Words)], [.. acts.Take(example).Select(act => act.Words)]));
+                [.. counted.Select(act => act.Words)], [.. acts.Take(example).Select(act => act.Words)],
+                counted.Sum(act => act.Keys), heard.Count, heard.Sum(text => text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length)));
         }
 
         return goals;
+    }
+
+    /// <summary>
+    /// The strings a goal expects to be said, from line <paramref name="first"/> to <paramref name="last"/>: each
+    /// <c>expect said</c> line's text without its mark (<see cref="Reference.Heard"/>), a sound left out; never a
+    /// <c>try said</c>, which may not come, nor a line after <c>iffound</c>.
+    /// </summary>
+    private static List<string> Heard(IReadOnlyList<string> lines, int first, int last)
+    {
+        const string Said = "expect said ";
+        var heard = new List<string>();
+        for (var number = first; number <= last && number <= lines.Count; number++)
+        {
+            var text = lines[number - 1].Trim();
+            if (!text.StartsWith(Said, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var expected = ScriptLines.Filled(text[Said.Length..].Trim(), "{temp}");
+            if (!expected.StartsWith('♪'))
+            {
+                heard.Add(Reference.Heard(expected));
+            }
+        }
+
+        return heard;
     }
 
     /// <summary>What a script's line comes to: no act for a step that is free, prepares or looks, one act a press of a <c>keys</c> step.</summary>
@@ -131,7 +176,8 @@ public static class GoalCounts
 
                 break;
             case "type":
-                yield return new Act(ActKind.Type, 1, $"Type \"{Cut(rest)}\"");
+                // One key a character, each \uXXXX escape one character.
+                yield return new Act(ActKind.Type, 1, $"Type \"{Cut(rest)}\"", Keys: ScriptLines.Filled(rest, "{temp}").Length);
                 break;
             case "do":
                 CommandInventory.Resolve(inventory, app, rest, out var row);
@@ -165,7 +211,10 @@ public static class GoalCounts
             return new Act(ActKind.Command, 1, $"{name} ({key})");
         }
 
-        return row is null && !menu ? new Act(ActKind.Command, 1, name) : new Act(ActKind.Command, 2, $"{name} (F1, its name and Enter: 2)");
+        // Through the palette the keys are F1, the label's characters (the step's text up to its first comma, the menus
+        // after it, when no row holds it) and Enter.
+        var label = row?.Label ?? name.Split(',')[0].Trim();
+        return row is null && !menu ? new Act(ActKind.Command, 1, name) : new Act(ActKind.Command, 2, $"{name} (F1, its name and Enter: 2)", Keys: label.Length + 2);
     }
 
     private static Act Press(string press, string? app, IReadOnlyList<InventoryApp> inventory)
@@ -230,12 +279,13 @@ public static class GoalCounts
                     words.Add(acts[++i].Words);
                 }
 
-                act = new Act(ActKind.Move, 1, words.Count == 1 ? act.Words : string.Join(", ", words) + " (one move)");
+                act = new Act(ActKind.Move, 1, words.Count == 1 ? act.Words : string.Join(", ", words) + " (one move)", Keys: words.Count);
             }
 
             if (act.Kind is ActKind.Type or ActKind.Move && i + 1 < acts.Count && IsEnter(acts[i + 1]))
             {
-                act = act with { Words = act.Words + (act.Kind == ActKind.Type ? " and Enter" : ", Enter") };
+                // One action, and the Enter is still a key.
+                act = act with { Words = act.Words + (act.Kind == ActKind.Type ? " and Enter" : ", Enter"), Keys = act.Keys + 1 };
                 i++;
             }
 
@@ -275,7 +325,8 @@ public static class GoalCounts
         {
             if (before.TryGetValue(Key(goal.Workflow, goal.Goal), out var was))
             {
-                held.Add(new GoalCount(goal.Workflow, goal.Goal, goal.Script, goal.Actions == 0 && was.Actions > 0 ? was.Actions : Math.Min(goal.Actions, was.Actions)));
+                // The actions are held; the keys, the announcements and the words are written as they are now.
+                held.Add(Entry(goal) with { Actions = goal.Actions == 0 && was.Actions > 0 ? was.Actions : Math.Min(goal.Actions, was.Actions) });
             }
             else if (goal.Actions <= Bound)
             {
@@ -360,7 +411,7 @@ public static class GoalCounts
         return byKey;
     }
 
-    private static GoalCount Entry(CountedGoal goal) => new(goal.Workflow, goal.Goal, goal.Script, goal.Actions);
+    private static GoalCount Entry(CountedGoal goal) => new(goal.Workflow, goal.Goal, goal.Script, goal.Actions, goal.Keys, goal.Announcements, goal.Words);
 
     /// <summary>The baseline read; null when it is not a file of this format.</summary>
     public static IReadOnlyList<GoalCount>? Read(string json)
@@ -378,7 +429,7 @@ public static class GoalCounts
             return
             [
                 .. goals.EnumerateArray().Select(goal => new GoalCount(Text(goal, "workflow"), Text(goal, "goal"), Text(goal, "script"),
-                    goal.TryGetProperty("actions", out var actions) && actions.ValueKind == JsonValueKind.Number ? actions.GetInt32() : 0)),
+                    Number(goal, "actions"), Number(goal, "keys"), Number(goal, "announcements"), Number(goal, "words"))),
             ];
         }
         catch (JsonException)
@@ -402,7 +453,8 @@ public static class GoalCounts
         {
             var goal = ordered[i];
             text.Append(i == 0 ? "\n" : ",\n").Append("    {\"workflow\": ").Append(Quote(goal.Workflow)).Append(", \"goal\": ").Append(Quote(goal.Goal))
-                .Append(", \"script\": ").Append(Quote(goal.Script)).Append(", \"actions\": ").Append(goal.Actions).Append('}');
+                .Append(", \"script\": ").Append(Quote(goal.Script)).Append(", \"actions\": ").Append(goal.Actions)
+                .Append(", \"keys\": ").Append(goal.Keys).Append(", \"announcements\": ").Append(goal.Announcements).Append(", \"words\": ").Append(goal.Words).Append('}');
         }
 
         text.Append(ordered.Count == 0 ? "]\n}\n" : "\n  ]\n}\n");
@@ -411,6 +463,9 @@ public static class GoalCounts
 
     private static string Text(JsonElement element, string name) =>
         element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() ?? string.Empty : string.Empty;
+
+    private static int Number(JsonElement element, string name) =>
+        element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number ? value.GetInt32() : 0;
 
     private static string Quote(string value) => JsonSerializer.Serialize(value, Plain);
 }
