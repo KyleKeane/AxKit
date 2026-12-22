@@ -226,7 +226,12 @@ folder of the file or project in hand, and sends back. It works entirely offline
   typed; Ctrl+Space adds the place the text names to the bookmarks, or takes it out (AF-3.9). Open, not built: the
   folder list following the address as it is typed (the maintainer is unsure); Ctrl+Shift+Left taking the backslash
   with the word is the text field's own. The folder is
-  read on a task (`PathCompletion` in the pure code, tested, the cut of Alt+Left with its words among it). **New window** (Ctrl+N, File Explorer's key; Session →
+  read on a task (`PathCompletion` in the pure code, tested, the cut of Alt+Left with its words among it). A read
+  that comes back after the field's text changed (a letter typed before the key and handled after it) is made again
+  on the text as it is then, so that a completion key always completes what the field holds and is never lost
+  without a word (2026-12-21: it was dropped in silence, seen in window runs); a read that comes back after a newer
+  completion key began is dropped, the newer one answering, and so is one whose field the focus left; each drop and
+  each read made again is a line in the log, its reason in words, never the path. **New window** (Ctrl+N, File Explorer's key; Session →
   New window): another axFile window on the folder shown, through the bundle's starter (AX-9.2), so that two folders
   can be worked between; Ctrl+N is the other windows' New session, New document and New branch, and a new window of
   any app is the axKit menu's (AX-9).

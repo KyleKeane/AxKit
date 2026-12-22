@@ -131,6 +131,7 @@ public sealed class RefusalsTests
         ["tests/nvda-scripts/axChatCloud-stream-jump-keys-no-letter.txt: spoken l"] = "one typed character: NVDA must not say the letter of the jump key the script pressed",
         ["tests/nvda-scripts/axChatCloud-stream-jump-keys-no-letter.txt: spoken o"] = "one typed character: NVDA must not say the letter of the jump key the script pressed",
         ["tests/scripts/axDown/19-new-line-and-the-view.txt: state \"room\":-1}"] = "a JSON member's number: the room below the caret as the state gives it",
+        ["tests/scripts/axFile/19-a-path-key-always-answers.txt: said ! \\p"] = "one typed character: the run's own folder p, whose path must be said once and not a second time",
         ["tests/scripts/axMedia/01-queue.txt: said →"] = "a mark alone: no focus move at all",
         ["tests/scripts/axMedia/03-playing.txt: said 1:05"] = "a number: a time of the track",
         ["tests/scripts/axMedia/03-playing.txt: said 9:00"] = "a number: a time of the track",

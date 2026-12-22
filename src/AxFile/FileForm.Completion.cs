@@ -257,7 +257,10 @@ public sealed partial class FileForm
     /// The next or the previous completion in the field, "Documents, folder, 2 of 5"; the folder the text names is read
     /// on a task when the text is new; past either end the edge earcon and then the completion again, as the palette
     /// and axStart do at an end (AX-10.4); the earcon alone when no name starts with the text. A read that comes back
-    /// after the field changed, or after the focus left it, is dropped.
+    /// after a newer read began (the newer one answers), or after the focus left the field, is dropped. A read that
+    /// comes back after the text changed (a letter typed before the key and handled after it, measured 2026-12-21) is
+    /// made again on the text as it is now, until the text read is the field's: the key completes what the field holds,
+    /// and is never lost without a word.
     /// </summary>
     private async Task CompleteAsync(int step, bool jumped = false)
     {
@@ -265,18 +268,32 @@ public sealed partial class FileForm
         var typed = PathText;
         if (typed != _completed)
         {
-            var (folder, start) = PathCompletion.Split(typed, _folder);
-            var read = ++_completionReads;
-            var (hidden, dot) = (_settings.ShowHidden, _settings.ShowDotFiles);
-            // Both path fields complete folders alone (2026-12-20).
-            var found = await Task.Run(() => PathCompletion.Candidates(folder, start, hidden, dot)
-                .Where(candidate => candidate.Text.EndsWith('\\')).ToList());
-            if (read != _completionReads || !PathFieldInUse(inNotice) || PathText != typed)
+            List<Completion> found;
+            while (true)
             {
-                // Nothing is said for a dropped read, so the log says which of the three it was (a word alone, never
-                // the path): a key that completed nothing and said nothing was seen in window runs of 2026-12-20.
-                Log.Info("axFile: a completion's read was dropped (" + (read != _completionReads ? "a newer read began" : !PathFieldInUse(inNotice) ? "the field was left" : "the text changed") + ")");
-                return;
+                var (folder, start) = PathCompletion.Split(typed, _folder);
+                var read = ++_completionReads;
+                var (hidden, dot) = (_settings.ShowHidden, _settings.ShowDotFiles);
+                // Both path fields complete folders alone (2026-12-20).
+                found = await Task.Run(() => PathCompletion.Candidates(folder, start, hidden, dot)
+                    .Where(candidate => candidate.Text.EndsWith('\\')).ToList());
+                if (read != _completionReads || !PathFieldInUse(inNotice))
+                {
+                    // Nothing is said for a dropped read, so the log says which it was (a word alone, never the path):
+                    // a newer read answers the key itself, and a field the user left has nothing to say it in.
+                    Log.Info("axFile: a completion's read was dropped (" + (read != _completionReads ? "a newer read began" : "the field was left") + ")");
+                    return;
+                }
+
+                if (PathText == typed)
+                {
+                    break;
+                }
+
+                // The text changed while its folder was read: read again for the text as it is now (the measure of
+                // 2026-12-21: a letter still on its way as the key was handled; the key had completed nothing and said nothing).
+                Log.Info("axFile: a completion's read is made again (the text changed)");
+                typed = PathText;
             }
 
             _completions = found;

@@ -256,6 +256,15 @@ NVDA says: notes.md.
 5. Press Escape.
     NVDA says: notes.md.
 
+## Hear the path once at each arrival in the address field
+
+Starts with: Open axFile with the folder p.
+
+### Arrive in the address field by Alt+D from the list
+
+1. Press Alt+D (Go to folder; Navigation menu).
+    NVDA says: Address.
+
 ## Find a name backwards with Shift and a letter
 
 Starts with: Open axFile with the folder f.

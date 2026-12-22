@@ -1232,41 +1232,43 @@ Steps and keys: `docs/axKit/workflows/nvda-only.md` (in Claude's working folder:
 13. **Hear a reply stopped and a long reply's reading ended by a key, with NVDA listening**
 14. **Come back to the right place after a Windows dialog**
 15. **Hear axDown's notices and palette with NVDA**
-16. **Find a name backwards with Shift and a letter**
+16. **Hear the path once at each arrival in the address field**
+    - Arrive in the address field by Alt+D from the list
+17. **Find a name backwards with Shift and a letter**
     - Go back to the name before with Shift and its letter
-17. **Move through a typed path by level with Alt and the arrows**
+18. **Move through a typed path by level with Alt and the arrows**
     - Complete a path with Alt and Down, Alt let go
-18. **Hear why axHelp took no screenshot, from another program, with NVDA**
+19. **Hear why axHelp took no screenshot, from another program, with NVDA**
     - Hear that the screenshot could not be taken
-19. **Hear why axHelp took no screenshot of a sensitive app's window, with NVDA**
+20. **Hear why axHelp took no screenshot of a sensitive app's window, with NVDA**
     - Hear that axHelp takes no picture of a sensitive app's window
-20. **Hear that Claude's working folder could not be made, from another program, with NVDA**
+21. **Hear that Claude's working folder could not be made, from another program, with NVDA**
     - Hear that the working folder could not be made, from the screenshot key
     - Hear that the working folder could not be made, from the conversation's key
-21. **Hear axStart come up after it started with Windows, with NVDA**
+22. **Hear axStart come up after it started with Windows, with NVDA**
     - Hear axStart come up the first time after it started with Windows
     - Hide axStart and hear it come up again
     - Quit axStart
-22. **Hear axStart come up with the selected text as its words searched, with NVDA**
+23. **Hear axStart come up with the selected text as its words searched, with NVDA**
     - Hear axStart come up with the selected text in its field
     - Quit axStart
-23. **Add a task from another program with axStart's key, with NVDA**
+24. **Add a task from another program with axStart's key, with NVDA**
     - Add a task from another program and go back to it
     - Add a task, fill in its details, and leave them with Escape
-24. **Hear Add a task come up with the selected text as its title, with NVDA**
+25. **Hear Add a task come up with the selected text as its title, with NVDA**
     - Hear Add a task come up with the selected text as its title
-25. **Hear what another program changed in a list as you come back to axTask**
+26. **Hear what another program changed in a list as you come back to axTask**
     - Hear the items another program added
-26. **Put a template into a field of a form**
+27. **Put a template into a field of a form**
     - Choose a template from a form field's menu
-27. **Hear why Replace at once put nothing in, from another program, with NVDA**
+28. **Hear why Replace at once put nothing in, from another program, with NVDA**
     - Hear that no text was taken
     - Hear that no template matches the word
-28. **Put a template into another window from axTemplate's launcher, with NVDA**
+29. **Put a template into another window from axTemplate's launcher, with NVDA**
     - Put a template in where the caret was
     - Put a template in around what is selected
     - Search for templates with the selected text
     - Replace a word at once
     - Make a new template of the selected text
-29. **Hear the caution of a command another program put into the command field**
+30. **Hear the caution of a command another program put into the command field**
     - Hear that another program put the command there, before the command, and again on coming back to the field

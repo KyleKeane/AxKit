@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axFile: in the address field, a letter typed just before Alt+Down is always part of what the key completes; before, the key could now and then complete nothing and say nothing.
 - For developers: the catalogue of commands holds a command's kind of text to the list of axKit Tools' document both ways, counts Find as a key that acts, and judges a shared key in each app by that app's menus.
 - For developers: every text a window script refuses must be one the program can say, checked by reading the code, so that a misspelt or outdated refusal no longer passes for ever; three outdated refusals mended and two taken out.
 - axKit: the guides and the F1 texts that name NVDA+End for the status bar now also name NVDA+Shift+End, its key in NVDA's laptop keyboard layout, where NVDA+End reads to the end of the line and says "blank".

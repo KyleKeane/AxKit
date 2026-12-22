@@ -1,0 +1,81 @@
+# Workflow: A key in the address field always answers, and the path is said once
+# axFile, docs/axFile/SPEC.md AF-3.3 (test plan 7b). Two items of 2026-12-21. (1) A completion key that did nothing:
+# the measure of 2026-12-21 on this desktop found one reason, "the text changed": letters typed before Alt+Down and
+# handled after it (here a burst, whose letters reach the field behind the key) made the folder's read come back to
+# another text, and it was dropped in silence; the read is now made again on the text as it is. (2) The path said
+# once: the window says nothing of its own as the field takes the focus (NVDA reads the field), and says the path
+# once, interrupting, at Alt+D, F12 and Escape in the field; the second form is refused each time. What NVDA adds of
+# its own is heard by tests/nvda-scripts/axFile-address-said-once.txt.
+mkdir p\other-folder
+file p\inner-folder\deep-folder\deep-file.txt d
+file p\a.txt A.
+start file {temp}\p
+expect focus inner-folder, folder
+
+# Check: Letters typed just before Alt+Down are completed
+# The burst posts its keys at once: Alt+Down is handled while the field still holds the folder's path, and the two
+# letters land after it, so the read comes back to another text (until 2026-12-21: nothing said, nothing completed).
+keys alt+d
+expect focus "name":"Address: type a folder and press Enter"
+type {temp}\p\
+burst i n alt+down
+expect said ! inner-folder, folder, 1 of 1
+expect focus \\p\\inner-folder\\"
+refuse said other-folder
+keys escape
+expect said ! \p
+type {temp}\p\
+burst o t alt+down
+expect said ! other-folder, folder, 1 of 1
+expect focus \\p\\other-folder\\"
+keys escape
+expect said ! \p
+# Check: Alt+Down after typing that is in completes as before
+type {temp}\p\in
+keys alt+down
+expect said ! inner-folder, folder, 1 of 1
+keys escape
+expect said ! \p
+keys tab
+expect focus inner-folder, folder
+
+# Check: Alt+D from the list says nothing of the window's own
+# NVDA reads the field as the focus lands, its name and the path; the window adds no word.
+said
+keys alt+d
+expect focus "name":"Address: type a folder and press Enter"
+expect focus \\p"
+refuse said ! \p
+
+# Check: Alt+D in the field says the path once
+keys alt+d
+expect said ! \p
+refuse said ! \p
+# The caret moved first, so that Alt+D selects the path anew.
+keys end
+keys alt+d
+expect said ! \p
+refuse said ! \p
+
+# Check: F12 in the field says the path once
+keys f12
+expect said ! \p
+refuse said ! \p
+
+# Check: Escape after typing says the path once
+type {temp}\p\in
+keys escape
+expect said ! \p
+refuse said ! \p
+expect focus \\p"
+keys escape
+expect said ! \p
+refuse said ! \p
+
+# Check: Tab to the field says nothing of the window's own
+keys tab
+expect focus inner-folder, folder
+said
+keys tab
+expect focus "name":"Address: type a folder and press Enter"
+refuse said ! \p
