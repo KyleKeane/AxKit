@@ -259,7 +259,7 @@ The keys:
 
 ### The arrows, Page Up, Page Down, Tab, Shift+Tab and Backspace: move through what you are on
 
-The arrows and Page Up and Page Down move through a list or a text, as in every Windows program. In a list of levels, Right arrow goes in and Left arrow or Backspace comes back out; on a field with a choice of values, Left and Right arrow choose the value. Tab and Shift+Tab go to the next and the previous part of the window.
+The arrows and Page Up and Page Down move through a list or a text, as in every Windows program. In a list, Up and Down arrow go through the items; Left and Right arrow never do: in a list of levels, Right arrow goes in and Left arrow or Backspace comes back out; on a field of an item in the detail pane of the item window, Left and Right arrow choose the field's value; in any other list, a form's list of choices included, they move nothing and play the edge sound. Tab and Shift+Tab go to the next and the previous part of the window.
 
 Windows' own keys, as in every program:
 

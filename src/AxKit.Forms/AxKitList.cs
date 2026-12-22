@@ -14,7 +14,8 @@ namespace AxKit.Forms;
 /// with it. The list box's own one-letter jump gives way to it.</item>
 /// <item>The edge earcon (the kind <see cref="EventKind.Edge"/>, raised at the door) for Up or Home on the first item and Down or End on the last,
 /// where the key moves nothing and NVDA would say nothing, and after it the row the list stays on, said in axKit's
-/// own words (<see cref="MeetEdge"/>).</item>
+/// own words; and for a plain Left or Right, which go through no items of a list (AX-8.18): the key moves nothing and
+/// is heard as the edge, where the window gives it no meaning of its own (<see cref="ListEdge"/>).</item>
 /// <item>The current row's look (AX-7.7a, <see cref="RowOutline"/>): filled while the keyboard is in the list, outlined
 /// alone while it is elsewhere, so that the eye sees where the focus will land. The list draws its rows for it and
 /// keeps its strings, so NVDA reads what it read before.</item>
@@ -463,7 +464,7 @@ public class AxKitList : ListBox
             return;
         }
 
-        _repeat = AnswerKeys.IsRepeat(m);
+        Edge.KeyMessage(m);
         _userKey++;
         try
         {
@@ -475,71 +476,27 @@ public class AxKitList : ListBox
         }
     }
 
-    /// <summary>Whether the key message the list handles is the repeat of a key held down (<see cref="AnswerKeys.IsRepeat"/>).</summary>
-    private bool _repeat;
+    private ListEdge? _edge;
 
-    /// <summary>Whether a repeat of a held key met an end of the list: the row is said once, when the key is let go.</summary>
-    private bool _heldAtEdge;
-
-    /// <summary>
-    /// A key met an end of the list and moved nothing: the edge sound, and the row the list stays on said in axKit's
-    /// own words at rest (AX-8.6; <see cref="RestingRow.EdgeMet"/>), so that the user hears where they are and not
-    /// the sound alone. A press says the row; the repeats of a held key play the sound and say nothing, each would
-    /// cut the one before, and the row is said once when the key is let go (<see cref="OnKeyUp"/>).
-    /// </summary>
-    private void MeetEdge()
-    {
-        EventDoor.Raise(EventKind.Edge);
-        if (_repeat)
-        {
-            _heldAtEdge = true;
-        }
-        else
-        {
-            Resting.EdgeMet();
-        }
-    }
+    /// <summary>The list's edge (AX-8.6, AX-8.18, <see cref="ListEdge"/>): the ends, and Left and Right, which go through no items.</summary>
+    private ListEdge Edge => _edge ??= new ListEdge(this, Resting);
 
     protected override void OnKeyUp(KeyEventArgs e)
     {
         base.OnKeyUp(e);
-        if (_heldAtEdge)
-        {
-            _heldAtEdge = false;
-            Resting.EdgeMet();
-        }
+        Edge.KeyUp();
     }
 
+    /// <summary>
+    /// After the window's ProcessCmdKey has had its keys (a window's Right into a level, Left out of it) and the
+    /// handlers of a list made from this one: the edge (<see cref="ListEdge"/>). The earcon at an end instead of
+    /// silence (axFile's AF-3.6, every list) and the row; in a list that holds nothing the earcon alone (the
+    /// maintainer's report of 2026-11-22); a plain Left or Right moves nothing and is heard as the edge.
+    /// </summary>
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (e.Handled || e.Modifiers != Keys.None)
-        {
-            return;
-        }
-
-        if (Items.Count == 0)
-        {
-            // A list that holds nothing is at both its ends: the same earcon, never silence (the maintainer's
-            // report of 2026-11-22: Up and Down in an empty list of axTask made no sound, and NVDA has nothing to read).
-            if (e.KeyCode is Keys.Up or Keys.Down or Keys.Home or Keys.End)
-            {
-                EventDoor.Raise(EventKind.Edge);
-            }
-
-            return;
-        }
-
-        if (SelectedIndex < 0)
-        {
-            return;
-        }
-
-        // The key moves nothing at an end: the earcon instead of silence (axFile's AF-3.6, every list), and the row.
-        if ((e.KeyCode is Keys.Up or Keys.Home && SelectedIndex == 0) || (e.KeyCode is Keys.Down or Keys.End && SelectedIndex == Items.Count - 1))
-        {
-            MeetEdge();
-        }
+        Edge.KeyDown(e);
     }
 
     // ---- the rename in place (AX-8.7) ----

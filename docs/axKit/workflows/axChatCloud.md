@@ -367,6 +367,16 @@ Starts with: Open axChatCloud with the folder st.
 2. Press Escape.
 3. Press Down.
 
+## Hear the ends of a question's answers, where Left and Right move nothing
+
+Starts with: Open axChatCloud with the folder st.
+
+### Hear the ends of a question's answers
+
+1. Press Up.
+    You hear the sound Edge.
+    You hear: 1. No, Bash ping -n 2, and more.
+
 ## Follow a turn of Claude Code's stream
 
 Starts with: Open axChatCloud with the folder st.

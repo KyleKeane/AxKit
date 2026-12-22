@@ -1,0 +1,49 @@
+# Workflow: Hear that Left and Right move through no items of a list
+# axCalc, bundle docs/axKit/SPEC.md AX-8.18 rule 1 and AX-8.6 (the maintainer's word of 2026-12-22: "left and right
+# ... are being used to mean to move into and out of a nested structure, while up and down is about going through
+# items"). The list is the report form's Kind (F4), the bundle's list (AxKitList) in every window, flat: the window
+# gives Left and Right no meaning there, so they move nothing and play the edge sound alone, where a Windows list box
+# took them as Up and Down. Up and Down still go through the kinds, with the edge sound and the row at the ends.
+file home\AxKit\axCalc.json {"keepHistory": false}
+
+start calc
+expect focus Expression
+keys f4
+expect state "notice":"Report to axKit"
+expect focus "name":"Your report"
+keys tab
+expect focus "name":"Kind"
+expect focus Feedback
+
+# Goal: Hear that Left and Right move through no items of a list
+said
+keys right
+expect said ♪ Edge
+expect focus Feedback
+said
+keys left
+expect said ♪ Edge
+expect focus Feedback
+
+# Check: Up and Down still go through the items, with the edge sound and the row at the ends
+said
+keys up
+expect said ♪ Edge
+expect said ! Feedback
+keys down
+expect focus Bug
+keys down
+expect focus Feature request
+said
+keys down
+expect said ♪ Edge
+expect said ! Feature request
+
+# Check: Right on the last item moves nothing either
+said
+keys right
+expect said ♪ Edge
+expect focus Feature request
+keys escape
+expect state "notice":null
+expect focus Expression

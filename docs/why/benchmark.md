@@ -548,8 +548,8 @@ Runs by a person: none yet.
 For each app, how many of its workflows have no goal on any task's path.
 
 - axAutomate: 7 of 7 workflows.
-- axCalc: 4 of 4 workflows.
-- axChatCloud: 53 of 53 workflows.
+- axCalc: 5 of 5 workflows.
+- axChatCloud: 54 of 54 workflows.
 - axChatLocal: 17 of 17 workflows.
 - axClip: 4 of 4 workflows.
 - axDown: 23 of 26 workflows.

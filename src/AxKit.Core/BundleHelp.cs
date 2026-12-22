@@ -47,6 +47,7 @@ public static class BundleHelp
     public const string RulesSection =
         "## How the keys go\r\n"
         + "  A key alone moves and reads; with Shift, the other way, or select as you move.\r\n"
+        + "  In a list, Up and Down go through the items; Left and Right never do: they go out of and into a level where the list has levels, change a field's value in an item's detail pane, and otherwise move nothing, in a form's list of choices too.\r\n"
         + "  Ctrl with a letter acts on what you are on; Ctrl and Shift with it, the reverse or the wider form. In a text, Ctrl with NVDA's browse-mode letter jumps while you type.\r\n"
         + "  Ctrl with a number: the window's numbered action.\r\n"
         + "  Ctrl with an arrow moves by the unit, a line in a text; Ctrl and Shift with it, by its parent, a paragraph or a section; Ctrl with Page Up or Page Down goes to the parent's start or end, in a list the section's first or last item.\r\n"

@@ -161,13 +161,16 @@ public sealed class ListTests
     public void A_key_at_an_end_of_a_list_says_the_row_after_the_edge_sound()
     {
         var root = SourceTexts.RepositoryRoot();
+        // The edge is one piece for every list class (ListEdge; the classes are held to it below).
+        var edge = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "ListEdge.cs"));
+        Assert.Matches(@"private void MeetEdge\(\)\s*\{\s*EventDoor\.Raise\(EventKind\.Edge\);\s*if \(_repeat\)\s*\{\s*_heldAtEdge = true;\s*\}\s*else\s*\{\s*resting\.EdgeMet\(\);\s*\}\s*\}", edge);
+        Assert.Matches(@"case ListEdgeStep\.EdgeAndRow:\s*MeetEdge\(\);", edge);
+        Assert.Matches(@"public void KeyUp\(\)\s*\{\s*if \(_heldAtEdge\)\s*\{\s*_heldAtEdge = false;\s*resting\.EdgeMet\(\);", edge);
+        Assert.Matches(@"public void KeyMessage\(in Message message\) => _repeat = AnswerKeys\.IsRepeat\(message\);", edge);
         var list = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitList.cs"));
-        Assert.Matches(@"private void MeetEdge\(\)\s*\{\s*EventDoor\.Raise\(EventKind\.Edge\);\s*if \(_repeat\)\s*\{\s*_heldAtEdge = true;\s*\}\s*else\s*\{\s*Resting\.EdgeMet\(\);\s*\}\s*\}", list);
-        Assert.Matches(@"SelectedIndex == Items\.Count - 1\)\)\s*\{\s*MeetEdge\(\);", list);
-        Assert.Matches(@"protected override void OnKeyUp\(KeyEventArgs e\)\s*\{\s*base\.OnKeyUp\(e\);\s*if \(_heldAtEdge\)\s*\{\s*_heldAtEdge = false;\s*Resting\.EdgeMet\(\);", list);
-        Assert.Matches(@"_repeat = AnswerKeys\.IsRepeat\(m\);\s*_userKey\+\+;\s*try\s*\{\s*base\.WndProc", list);
-        // A list that holds nothing keeps the sound alone: the one other Edge of OnKeyDown is raised bare.
-        Assert.Matches(@"if \(e\.KeyCode is Keys\.Up or Keys\.Down or Keys\.Home or Keys\.End\)\s*\{\s*EventDoor\.Raise\(EventKind\.Edge\);\s*\}\s*return;", list);
+        Assert.Matches(@"Edge\.KeyMessage\(m\);\s*_userKey\+\+;\s*try\s*\{\s*base\.WndProc", list);
+        // A list that holds nothing keeps the sound alone: the one other Edge of the step is raised bare.
+        Assert.Matches(@"case ListEdgeStep\.Edge:\s*EventDoor\.Raise\(EventKind\.Edge\);\s*break;", edge);
 
         var resting = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "RestingRow.cs"));
         Assert.Matches(@"public void EdgeMet\(\)\s*\{\s*_atEdge = true;\s*AtRest\(SendFocus\);", resting);
@@ -207,5 +210,105 @@ public sealed class ListTests
         // run is ended before the row is said.
         Assert.Matches(@"private void RunOver\(\)\s*\{\s*_pause\.Stop\(\);\s*if \(!_run\.Ran\)\s*\{\s*return;\s*\}\s*if \(!_countedAgain && KeyRun\.PauseHeld\(_pauseFrom, Environment\.TickCount\)\)\s*\{\s*_countedAgain = true;\s*StartPause\(\);\s*return;\s*\}\s*_countedAgain = false;\s*_run\.Over\(\);", resting);
         Assert.Matches(@"_pause\.Stop\(\);\s*_countedAgain = false;\s*\}", resting);
+    }
+
+    /// <summary>
+    /// AX-8.18 rule 1, AX-8.6 (the maintainer's word of 2026-12-22): Up and Down go through the items of a list, Left
+    /// and Right never do, and every list has the edge, a question's answers included. Every class of the sources that
+    /// is a list box holds a <c>ListEdge</c> of its own, hands it every key message in its window procedure, the key
+    /// downs its own handlers left after them, and its key ups; the edge takes a plain Left or Right, so that the list
+    /// box never moves with it as Up or Down, before the sound. A class made from the bundle's list that takes keys of
+    /// its own hands the others on to it. A new list class without it fails here.
+    /// </summary>
+    [Fact]
+    public void Every_list_class_has_the_edge_and_takes_left_and_right_from_the_list_box()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var offenders = new List<string>();
+        var classes = new List<string>();
+        // Every class of the sources with its base, the base's namespace left out (": System.Windows.Forms.ListBox" is a
+        // list box too), with its body to the next class of its file.
+        var declared = new List<(string File, string Name, string Base, string Body)>();
+        foreach (var file in Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories))
+        {
+            var relative = Path.GetRelativePath(root, file);
+            if (relative.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+            {
+                continue;
+            }
+
+            var text = File.ReadAllText(file);
+            foreach (Match match in Regex.Matches(text, @"class\s+(\w+)(?:<[^>]*>)?(?:\([^)]*\))?\s*:\s*(?:global::)?(?:[\w]+\.)*(\w+)\b"))
+            {
+                var next = text.IndexOf(" class ", match.Index + match.Length, StringComparison.Ordinal);
+                declared.Add((relative, match.Groups[1].Value, match.Groups[2].Value, next < 0 ? text[match.Index..] : text[match.Index..next]));
+            }
+
+            // A list box made bare, its namespace written or not: the first check of this class holds the apps to the
+            // bundle's list by the short name, and the control area's file, allowed there, makes its own classes alone.
+            foreach (Match made in Regex.Matches(text, @"\bnew\s+(?:global::)?(?:System\.Windows\.Forms\.)?(?:Checked)?ListBox\s*[({]"))
+            {
+                if (Regex.IsMatch(made.Value, @"System\.Windows\.Forms\.") || relative == Path.Combine("src", "AxKit.Forms", "ControlArea.cs"))
+                {
+                    offenders.Add($"{relative}: a bare list box made, {made.Value.Trim()}");
+                }
+            }
+        }
+
+        // The list box classes hold the edge themselves.
+        foreach (var (file, name, _, body) in declared.Where(type => type.Base is "ListBox" or "CheckedListBox"))
+        {
+            classes.Add(name);
+            var holds = body.Contains("new ListEdge(this, Resting)", StringComparison.Ordinal)
+                && Regex.IsMatch(body, @"Edge\.KeyMessage\(m\);")
+                && Regex.IsMatch(body, @"protected override void OnKeyDown\(KeyEventArgs e\)\s*\{\s*base\.OnKeyDown\(e\);\s*Edge\.KeyDown\(e\);\s*\}")
+                && Regex.IsMatch(body, @"protected override void OnKeyUp\(KeyEventArgs e\)\s*\{\s*base\.OnKeyUp\(e\);\s*Edge\.KeyUp\(\);");
+            if (!holds)
+            {
+                offenders.Add($"{file}: {name}");
+            }
+        }
+
+        // A class made from one of them, at any depth (FormCheckList and FormRadioList from the bundle's list, and any
+        // class made from those), has the edge through its base: each of the three methods the edge is reached by that
+        // it overrides hands the key on to its base.
+        var family = new HashSet<string>(classes, StringComparer.Ordinal);
+        var derived = new List<string>();
+        for (var grew = true; grew;)
+        {
+            grew = false;
+            foreach (var (_, name, typeBase, _) in declared)
+            {
+                if (family.Contains(typeBase) && family.Add(name))
+                {
+                    derived.Add(name);
+                    grew = true;
+                }
+            }
+        }
+
+        foreach (var (file, name, _, body) in declared.Where(type => derived.Contains(type.Name)))
+        {
+            foreach (var method in new[] { "OnKeyDown", "OnKeyUp", "WndProc" })
+            {
+                if (Regex.IsMatch(body, @"override\s+\w+\s+" + method + @"\(") && !body.Contains("base." + method + "(", StringComparison.Ordinal))
+                {
+                    offenders.Add($"{file}: {name} keeps its {method} from the edge of its base");
+                }
+            }
+        }
+
+        Assert.Equal(["AreaCheckedList", "AreaList", "AxKitList"], classes.Order(StringComparer.Ordinal));
+        Assert.Contains("FormCheckList", derived);
+        Assert.Contains("FormRadioList", derived);
+        Assert.True(offenders.Count == 0, "A list without the edge, where Left and Right would move as Up and Down (ListEdge, AX-8.18): " + string.Join("; ", offenders));
+        var area = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "ControlArea.cs"));
+        Assert.Contains("ListBox list = ticked is null ? new AreaList(this) : new AreaCheckedList(this);", area, StringComparison.Ordinal);
+
+        var edge = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "ListEdge.cs"));
+        // Left and Right taken before the sound, so that the list box's own move never runs; and a key a window or a
+        // handler took is never the edge's.
+        Assert.Matches(@"case ListEdgeStep\.Across:\s*e\.Handled = e\.SuppressKeyPress = true;\s*EventDoor\.Raise\(EventKind\.Edge\);\s*break;", edge);
+        Assert.Matches(@"public void KeyDown\(KeyEventArgs e\)\s*\{\s*if \(e\.Handled\)\s*\{\s*return;\s*\}\s*switch \(ListEdgeKey\.Of\(\(int\)e\.KeyCode, e\.Modifiers != Keys\.None, list\.Items\.Count, list\.SelectedIndex\)\)", edge);
     }
 }

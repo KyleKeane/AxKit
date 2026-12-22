@@ -1152,10 +1152,15 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   once the key is handled (`RestingRow.EdgeMet`): the row's text, without NVDA's count; nothing of it is logged or
   kept among the recent actions. A key held down at an end plays the sound at each repeat and says the row at its
   press and once more when it is let go, never once per repeat. In a list that holds nothing, each of the four plays
-  the sound alone. Both are built into one control, `AxKit.Forms/AxKitList`, the list of every app (`AxKit.Core/TypeAhead` the
-  search, tested): a window makes an `AxKitList` and has them, and gives it the names to search only when its items
+  the sound alone. A plain Left or Right, which go through no items (AX-8.18 rule 1), plays the sound alone and
+  moves nothing, wherever the window gives it no meaning of its own in that list (the maintainer's word of
+  2026-12-22). Both are built into one control, `AxKit.Forms/AxKitList`, the list of every app (`AxKit.Core/TypeAhead` the
+  search, tested; the edge is `AxKit.Forms/ListEdge` over `AxKit.Core/ListEdgeKey`, tested): a window makes an `AxKitList` and has them, and gives it the names to search only when its items
   are not all names (`Names`). `ListTests` fails on a plain `ListBox` in an app; its one named exception is a
-  question's answers (axChatCloud D33), where, on a question of Claude's, every character typed but Space reads the question again and none jumps to an answer. The lists under a field that keeps the
+  question's answers (axChatCloud D33), where, on a question of Claude's, every character typed but Space reads the question again and none jumps to an answer. That list has the edge as every list does
+  (the same `ListEdge`; the maintainer's word of 2026-12-22: "the attention alert does not have the boundary noises
+  and it should"): the sound and the row at an end, the sound alone in an empty list and for Left and Right; none of
+  these keys answers, and none is held. The lists under a field that keeps the
   caret (axStart's and axClip's matches and the palette's, never focused) are the same control in its mode for
   that (`AxKitList.Field`, docs/axKit/framework.md FW-4.12): the field's keys move the selection,
   with the edge earcon at an end, and nothing typed reaches the list.
@@ -1222,7 +1227,11 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
      one included: typing replaces the value, and an arrow key first keeps it and moves in it; NVDA reads the
      selection itself. A box of several lines is never selected so, and the focus that comes another way (the form's
      start, its check of a missing field, a button that filled the field, a click, Ctrl+Down) leaves the caret where
-     it was (`FormControls.SelectsOnTab`, with the window base's `ProcessTabKey`).
+     it was (`FormControls.SelectsOnTab`, with the window base's `ProcessTabKey`). A choice shown as a list (`AddList`,
+     `AddRadioList`, `AddCheckList`) is a list of items: Up and Down move through it; Left and Right move nothing
+     there and play the edge sound, as in every list (AX-8.18 rule 1; the coordinator's decision of 2026-12-22 on
+     the maintainer's words "up and down is about going through items"). Left and Right change a value only in the
+     fields of an item in the item window's detail pane (rule 4).
   3. **Ctrl+Enter does the main action, in every window and every form** (`BundleKeys.MainAction`, bundle-wide,
      AX-8.2): it sends a form from any of its controls. The table below says what it is in each app.
   4. **In the item window's fields pane, which is an item editor and not a form, Right and Left change the field in
@@ -1666,6 +1675,13 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   main interactions. So an exception stands only for a key
   Windows itself taught (copy, rename, refresh, the next pane), each with its reason in `key-families.json`.
   1. No modifier: move and read where you are. Shift with the same key: the other direction, or select as you move.
+     In a list, Up and Down go through the items; Left and Right never do (the maintainer's word of 2026-12-22, "left
+     and right ... are being used to mean to move into and out of a nested structure, while up and down is about
+     going through items"): they go out of and into a level where the list has levels (the item window's navigator,
+     IA-3), change the value where the list holds an item's fields (AX-8.10 rule 4), and otherwise move nothing and
+     play the edge sound (AX-8.6). Windows' list box takes them as Up and Down; every list of axKit gives that up
+     (`AxKit.Core/ListEdgeKey`, `AxKit.Forms/ListEdge`, `ListTests`). Only the plain keys: with Shift, Ctrl or Alt
+     they keep their meanings, and a text inside a list (a rename box) keeps them for its caret.
   2. Ctrl with a letter: act on what you are on. Ctrl+Shift with the same letter: its reverse or wider form. In a
      text, Ctrl with NVDA's browse-mode letter jumps while you type (h a heading, k a link, l a list, i a list item,
      q a block quote, t a table in the editors; axJSON's k, j, l, i and e), since the letter alone types there and

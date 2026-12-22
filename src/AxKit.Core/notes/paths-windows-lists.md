@@ -124,6 +124,11 @@
   the keyboard in the list and outlined alone without it, every other plain; the outline's thickness an eighth of the
   row's height, one pixel at the least. The marks of several selected rows never enter it. The window's side is
   `AxKit.Forms/RowOutline`. Tested in `ListRowLookTests`.
+- `ListEdgeKey`, with `ListEdgeStep` (docs/axKit/SPEC.md AX-8.6, AX-8.18 rule 1): what a plain key that reached a
+  list itself does at its edge: Up or Home on the first row and Down or End on the last the sound and the row, the
+  four in an empty list the sound alone, and Left or Right, which go through no items (the maintainer's word of
+  2026-12-22), taken with the sound alone; any key with Shift, Ctrl or Alt nothing. The window's side is
+  `AxKit.Forms/ListEdge`. Tested in `ListEdgeKeyTests`.
 - `NaturalOrder`: `StrCmpLogicalW` of shlwapi as an `IComparer<string>`, File Explorer's order of names (2 before 10).
 - `Marks`, with `MarkChange` and `MarkRow` (docs/axKit/SPEC.md AX-8.16): the selection of a list as a set of marks on the rows it shows, and the Shift range being made. One
   method per key of `AxKit.Forms/SelectionKeys` (`Toggle`, `All`, `None`, `ToHere`, `Extend`; `Keep` for a list made

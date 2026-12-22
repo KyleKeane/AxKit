@@ -623,8 +623,9 @@ public sealed class ControlArea : Panel
     /// The area's list: a plain list box that tells the area whether the key it is handed is a repeat, and says the row
     /// it rests on once more after a burst of arrows (AX-7.14, <see cref="RestingRow"/>; the maintainer's report of
     /// 2026-11-30 came from a question's answers). Not the bundle's <see cref="AxKitList"/>: its letters are keys here
-    /// (<c>ListTests</c>), so it takes the resting row and the current row's look (<see cref="RowOutline"/>, AX-7.7a)
-    /// alone, in the same few lines as the checked list below.
+    /// (<c>ListTests</c>), so it takes the resting row, the current row's look (<see cref="RowOutline"/>, AX-7.7a) and
+    /// the edge (<see cref="ListEdge"/>, AX-8.6: the sound and the row at an end, and Left and Right, which go through no
+    /// answers, heard as the edge) alone, in the same few lines as the checked list below.
     /// </summary>
     private sealed class AreaList : ListBox
     {
@@ -640,6 +641,24 @@ public sealed class ControlArea : Panel
         private RestingRow? _resting;
 
         private RestingRow Resting => _resting ??= new RestingRow(this, index => AccessibilityNotifyClients(AccessibleEvents.Focus, index));
+
+        private ListEdge? _edge;
+
+        /// <summary>The list's edge (AX-8.6, AX-8.18, <see cref="ListEdge"/>), as the bundle's list has it.</summary>
+        private ListEdge Edge => _edge ??= new ListEdge(this, Resting);
+
+        /// <summary>After the area's own handler (the answers, the hold, <see cref="ListKeys"/>): the edge, for a key it left.</summary>
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            Edge.KeyDown(e);
+        }
+
+        protected override void OnKeyUp(KeyEventArgs e)
+        {
+            base.OnKeyUp(e);
+            Edge.KeyUp();
+        }
 
         protected override void OnDrawItem(DrawItemEventArgs e) => RowOutline.Draw(this, e, Focused);
 
@@ -681,6 +700,7 @@ public sealed class ControlArea : Panel
                 return;
             }
 
+            Edge.KeyMessage(m);
             Resting.KeyBegins(m.Msg, m.WParam);
             try
             {
@@ -708,6 +728,24 @@ public sealed class ControlArea : Panel
         private RestingRow? _resting;
 
         private RestingRow Resting => _resting ??= new RestingRow(this, index => AccessibilityNotifyClients(AccessibleEvents.Focus, index));
+
+        private ListEdge? _edge;
+
+        /// <summary>The list's edge (AX-8.6, AX-8.18, <see cref="ListEdge"/>), as the bundle's list has it.</summary>
+        private ListEdge Edge => _edge ??= new ListEdge(this, Resting);
+
+        /// <summary>After the area's own handler (the answers, the hold, <see cref="ListKeys"/>): the edge, for a key it left.</summary>
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            Edge.KeyDown(e);
+        }
+
+        protected override void OnKeyUp(KeyEventArgs e)
+        {
+            base.OnKeyUp(e);
+            Edge.KeyUp();
+        }
 
         protected override void OnDrawItem(DrawItemEventArgs e) => RowOutline.DrawOwn(this, e, Focused, base.OnDrawItem);
 
@@ -737,6 +775,7 @@ public sealed class ControlArea : Panel
                 return;
             }
 
+            Edge.KeyMessage(m);
             Resting.KeyBegins(m.Msg, m.WParam);
             try
             {

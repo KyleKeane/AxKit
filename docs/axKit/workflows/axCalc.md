@@ -211,3 +211,14 @@ Starts with: Open axCalc.
 
 1. Put in the template circle area.
 2. Type "4".
+
+## Hear that Left and Right move through no items of a list
+
+Starts with: Open axCalc.
+
+### Hear that Left and Right move through no items of a list
+
+1. Press Right.
+    You hear the sound Edge.
+2. Press Left.
+    You hear the sound Edge.
