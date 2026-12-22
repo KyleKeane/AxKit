@@ -704,3 +704,16 @@ made up for the occasion.
   (`"probes": ["stream"]` in `upstream.json`) and writes `docs/axChatCloud/stream-shape.json` again. `stream --record
   tests\fixtures\streams [--only <case>]` records the stream fixtures through its whitelist; its `README.md` has the
   rules, the `record-fixture` skill the steps. It is never shipped and never started by axKit.
+- `tools/KeyProbe [--send]` (built into a scratch folder: `dotnet build tools\KeyProbe -c Release -o
+  %TEMP%\axkit-scratch\keyprobe`, then `dotnet build-server shutdown`; run `KeyProbe.exe` from there) measures what a
+  window's text gets of a held key while NVDA runs: a window, "Key probe", of a single-line text and a multi-line text,
+  each named by what to press there (Backspace held, Tab; Enter held, then Enter held with one Escape; Alt+F4 ends it,
+  Escape does nothing). It writes `%TEMP%\axkit-work\key-probe-<yyyyMMdd-HHmmss>.txt`: every key message of the texts
+  with its lParam split, its time, its extra information, `GetKeyState` and `GetAsyncKeyState`; the async state of
+  Backspace, Enter and Escape sampled every 5 ms; every keyboard WM_INPUT (Raw Input, in front or behind); and at the
+  end a summary, one line per finding. Then the file's name goes into `%TEMP%\axkit-work\key-probe-last.txt`. A key
+  other than the measured ones, the modifiers, F4, Insert and Caps Lock is written as "other", with no code. Started
+  by hand it sends nothing; `--send` sends the keys itself once its window is in front (key-downs 33 ms apart for 1.5
+  s, then one key-up) and closes, stopping when the window leaves the front: for the coordinator's pass with NVDA,
+  when the maintainer is away. It shows its window on the desktop it is started on, so it is started by the
+  maintainer or at his word, never by a test or a probe. Its summary is tested by `KeyProbeSummaryTests`.

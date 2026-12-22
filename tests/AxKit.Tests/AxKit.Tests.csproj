@@ -13,4 +13,11 @@
     <ProjectReference Include="..\..\src\*\*.csproj" Exclude="..\..\src\AxKit\AxKit.csproj" />
   </ItemGroup>
 
+  <!-- The pure code of the key probe (tools\KeyProbe: its lines and its summary), compiled in as files for
+       KeyProbeSummaryTests: the probe is a window program no test starts, and a reference to its project would change
+       this project's lock file. -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\KeyProbe\ProbeLines.cs;..\..\tools\KeyProbe\ProbeSummary.cs" Link="KeyProbe\%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

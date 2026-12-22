@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A measuring tool of the repository, never shipped and never started by axKit or by a test: a window of two texts
+       that writes what it gets of a held key while NVDA runs (docs/axKit/commands.md). A Windows program with no
+       console; its output is a file under %TEMP%\axkit-work. No reference: plain WinForms and P/Invoke. Its lines and
+       its summary (ProbeLines.cs, ProbeSummary.cs) are pure code, compiled into tests/AxKit.Tests as well. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>$(AxKitDotNet)-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>KeyProbe</RootNamespace>
+    <AssemblyName>KeyProbe</AssemblyName>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+</Project>
