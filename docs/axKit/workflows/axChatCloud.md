@@ -330,6 +330,23 @@ Starts with: Open axChatCloud with the folder st. Close the window. Open axChatC
     You hear: Sent: 3, Yes, once.
     You hear: Done. claude: pinged.
 
+### Let a question take the keyboard at once as it arrives
+
+1. Type "Run the ping".
+2. Press Alt+2 (Conversation; Navigation menu).
+3. Press Ctrl+Home.
+4. Press Down three times.
+5. Choose Send message in the Actions menu (key: Enter in the message field).
+    You hear: Sent.
+    You hear: Attention.
+
+### Answer the question that took the keyboard at once
+
+1. Press Down twice.
+2. Press Ctrl+Enter (Send the message).
+    You hear: Sent: 3, Yes, once.
+    You hear: Done. claude: pinged.
+
 ## Read a wrapped paragraph row by row with Down while output arrives, over Claude Code's stream
 
 Starts with: Open axChatCloud with the folder st.

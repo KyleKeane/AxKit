@@ -23,11 +23,41 @@ public sealed partial class OwnListGuardTests
     {
         [Path.Combine("src", "AxKit.Forms", "AxKitForm.Mcp.cs")] = (2, "ShowOfferedRequestIn, the road of an AI assistant's request itself (marked a request by ConversationForm.ShowRequestInArea); and the door's question of a sensitive window, in an area of its own over the whole window, never the message field's place"),
         [Path.Combine("src", "AxChatCloud", "MainForm.Area.cs")] = (2, "AreaList and AreaField, axChatCloud's one funnel into its area: Claude Code's questions, the field of the user's own words to one and an AI assistant's request (each marked a request, MarkRequestShown); the window's own lists of a value ask the guard in StreamChoose (held below), and the conversation to resume is offered at a start, while nothing runs that could ask"),
+        [Path.Combine("src", "AxChatLocal", "ChatForm.cs")] = (1, "Offer, the models of a connection that answered: they come of the server's answer, with no key of the user's, so no refusal is said for them; while a request shows they wait (OfferWait) and are offered when it is gone (held below)"),
         [Path.Combine("src", "AxKit.Forms", "TextEditorForm.cs")] = (2, "the text editor shell, not a conversation window: Go to line and an editor's offer, in the editor's own area"),
+    };
+
+    /// <summary>
+    /// The members that call axChatCloud's helpers <c>AreaList</c> and <c>AreaField</c> (which the table above lets
+    /// through) without asking the guard, each by file and member with its reason: every one of them shows a request.
+    /// Any other caller of a helper asks the guard first, in the member's own flow.
+    /// </summary>
+    private static readonly IReadOnlyDictionary<string, string> HelperCallers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        [Path.Combine("src", "AxChatCloud", "MainForm.Area.cs") + "#ShowQuestionList"] = "Claude's question as a list, marked a request when Claude asks it; the window's own lists of a value come through it with a guard of their own in StreamChoose (held below)",
+        [Path.Combine("src", "AxChatCloud", "MainForm.Area.cs") + "#ShowOwnAnswer"] = "the field of the user's own words to Claude's question: a request (marked)",
+        [Path.Combine("src", "AxChatCloud", "MainForm.Mcp.cs") + "#AskOffer"] = "an AI assistant's request: a request (marked)",
+    };
+
+    /// <summary>
+    /// Members whose guard stands inside a branch that returns, so that the call after the branch is reached only with
+    /// no request showing (the depth rule below cannot see that), by file and member with why.
+    /// </summary>
+    private static readonly IReadOnlyDictionary<string, string> GuardInABranch = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        [Path.Combine("src", "AxChatLocal", "ChatForm.Connections.cs") + "#AskFill"] = "if (RequestShows) { the page comes back, OwnListRefused(); return; }: the page is put back before the refusal is said",
     };
 
     [GeneratedRegex(@"\.Show(?:List|Field)\(")]
     private static partial Regex Shows();
+
+    /// <summary>A call of a helper the table lets through; its own declaration (a type before its name) is none.</summary>
+    [GeneratedRegex(@"(?<!void )\bArea(?:List|Field)\(")]
+    private static partial Regex HelperCalls();
+
+    /// <summary>A method group of the area's show methods or of the helpers: a name not followed by its parenthesis.</summary>
+    [GeneratedRegex(@"\.Show(?:List|Field)\b(?!\s*\()|(?<!void )\bArea(?:List|Field)\b(?!\s*\()")]
+    private static partial Regex MethodGroups();
 
     /// <summary>A member's declaration: a line at the class's indentation that starts with an access word and opens its parameters.</summary>
     [GeneratedRegex(@"^    (?:private|protected|public|internal)\b[^\n]*\(", RegexOptions.Multiline)]
@@ -35,12 +65,104 @@ public sealed partial class OwnListGuardTests
 
     private const string Guard = "OwnListRefused()";
 
+    /// <summary>The member's name: the word before the first parenthesis of its declaration.</summary>
+    private static string MemberName(string text, Match member)
+    {
+        var line = member.Value;
+        var open = line.IndexOf('(');
+        var end = open;
+        while (end > 0 && line[end - 1] == ' ')
+        {
+            end--;
+        }
+
+        var start = end;
+        while (start > 0 && (char.IsLetterOrDigit(line[start - 1]) || line[start - 1] == '_'))
+        {
+            start--;
+        }
+
+        return line[start..end];
+    }
+
+    /// <summary>
+    /// Whether the guard at <paramref name="at"/> is asked in the form whose answer is used: in the condition of an
+    /// <c>if</c> (alone or joined by <c>||</c>, never <c>&amp;&amp;</c>) whose branch returns, with or without braces. A bare
+    /// statement <c>OwnListRefused();</c> refuses aloud and then goes on to replace the request.
+    /// </summary>
+    internal static bool AnswerIsUsed(string text, int at)
+    {
+        var lineStart = text.LastIndexOf('\n', at) + 1;
+        var before = text[lineStart..at].TrimStart();
+        if (!before.StartsWith("if (", StringComparison.Ordinal) || before.Contains("&&", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var after = text[at..Math.Min(text.Length, at + 160)];
+        var close = after.IndexOf("\n", StringComparison.Ordinal);
+        var rest = close < 0 ? after : after[close..];
+        var branch = rest.TrimStart();
+        if (branch.StartsWith('{'))
+        {
+            branch = branch[1..].TrimStart();
+        }
+
+        return branch.StartsWith("return", StringComparison.Ordinal) || after[..(close < 0 ? after.Length : close)].Contains("return", StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Whether the guard is asked before the call, in a block that still holds at the call: a guard in a branch that has
+    /// closed by then (another branch of the same member) does not count. Braces are counted from the member's declaration.
+    /// </summary>
+    private static bool AsksGuardFirst(string text, int memberStart, int call)
+    {
+        var depth = 0;
+        var guards = new List<int>();
+        for (var i = memberStart; i < call; i++)
+        {
+            switch (text[i])
+            {
+                case '{':
+                    depth++;
+                    break;
+                case '}':
+                    depth--;
+                    guards.RemoveAll(at => at > depth);
+                    break;
+                default:
+                    if (text[i] == Guard[0] && string.CompareOrdinal(text, i, Guard, 0, Guard.Length) == 0 && AnswerIsUsed(text, i))
+                    {
+                        guards.Add(depth);
+                    }
+
+                    break;
+            }
+        }
+
+        return guards.Count > 0;
+    }
+
+    [Fact]
+    public void A_guard_counts_only_where_its_answer_is_used()
+    {
+        const string Used = "    private void A()\n    {\n        if (OwnListRefused())\n        {\n            return;\n        }\n\n        _area.ShowList(";
+        const string UsedJoined = "    private void A()\n    {\n        if (OwnListRefused() || _asking is not null)\n        {\n            return;\n        }\n\n        _area.ShowList(";
+        const string Bare = "    private void A()\n    {\n        OwnListRefused();\n        _area.ShowList(";
+        const string Unused = "    private void A()\n    {\n        if (OwnListRefused())\n        {\n            Log();\n        }\n\n        _area.ShowList(";
+        Assert.True(AsksGuardFirst(Used, 0, Used.Length));
+        Assert.True(AsksGuardFirst(UsedJoined, 0, UsedJoined.Length));
+        Assert.False(AsksGuardFirst(Bare, 0, Bare.Length));
+        Assert.False(AsksGuardFirst(Unused, 0, Unused.Length));
+    }
+
     [Fact]
     public void Every_list_of_a_windows_own_asks_the_guard_before_it_takes_the_message_fields_place()
     {
         var root = SourceTexts.RepositoryRoot();
         var offenders = new List<string>();
         var unguarded = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var calledHelperCallers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var file in Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories))
         {
             var relative = Path.GetRelativePath(root, file);
@@ -64,10 +186,47 @@ public sealed partial class OwnListGuardTests
 
                 // The member the call stands in: the last declaration before it.
                 var member = members.LastOrDefault(declaration => declaration.Index < call.Index);
-                if (member is null || !text[member.Index..call.Index].Contains(Guard, StringComparison.Ordinal))
+                if (member is null || !(AsksGuardFirst(text, member.Index, call.Index) || GuardInABranch.ContainsKey(relative + "#" + MemberName(text, member))))
                 {
                     unguarded[relative] = unguarded.GetValueOrDefault(relative) + 1;
                 }
+            }
+
+            // The helpers the table lets through: each caller asks the guard first, or is listed with its reason.
+            foreach (Match call in HelperCalls().Matches(text))
+            {
+                var lineStart = text.LastIndexOf('\n', call.Index) + 1;
+                if (text[lineStart..call.Index].TrimStart().StartsWith("//", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                var member = members.LastOrDefault(declaration => declaration.Index < call.Index);
+                var key = member is null ? "?" : relative + "#" + MemberName(text, member);
+                if (member is null || !(AsksGuardFirst(text, member.Index, call.Index) || HelperCallers.ContainsKey(key) || GuardInABranch.ContainsKey(key)))
+                {
+                    offenders.Add($"{key} calls {call.Value.TrimEnd('(')} without asking {Guard} first, and the table of helper callers does not list it");
+                }
+
+                calledHelperCallers.Add(key);
+            }
+
+            // A method group of the area's show methods or the helpers is a call this test cannot follow.
+            foreach (Match group in MethodGroups().Matches(text))
+            {
+                var lineStart = text.LastIndexOf('\n', group.Index) + 1;
+                if (!text[lineStart..group.Index].TrimStart().StartsWith("//", StringComparison.Ordinal))
+                {
+                    offenders.Add($"{relative} names {group.Value.TrimStart('.')} as a method group: call it, so that the guard before it can be read");
+                }
+            }
+        }
+
+        foreach (var key in HelperCallers.Keys)
+        {
+            if (!calledHelperCallers.Contains(key))
+            {
+                offenders.Add($"{key} is listed as a caller of a helper and is none: take it off the list");
             }
         }
 
@@ -114,6 +273,11 @@ public sealed partial class OwnListGuardTests
         var offer = Read("AxChatCloud", "MainForm.Mcp.cs");
         offer = offer[offer.IndexOf("private void AskOffer(", StringComparison.Ordinal)..];
         Assert.Contains("MarkRequestShown();", offer[..offer.IndexOf("OfferedRequestShownIn(Area, request);", StringComparison.Ordinal)], StringComparison.Ordinal);
+        var local = Read("AxChatLocal", "ChatForm.cs");
+        var offerMember = local[local.IndexOf("private void Offer(", StringComparison.Ordinal)..];
+        offerMember = offerMember[..offerMember.IndexOf("Area.ShowList(", StringComparison.Ordinal)];
+        Assert.Contains("if (RequestShows)\n        {\n            _offerWait.Hold(origin);", offerMember, StringComparison.Ordinal);
+        Assert.DoesNotContain("Refuse(", offerMember[offerMember.IndexOf("_offerWait.Hold(origin);", StringComparison.Ordinal)..], StringComparison.Ordinal);
         var requests = Read("AxKit.Forms", "ConversationForm.Requests.cs");
         Assert.Contains("if (shown)\n        {\n            MarkRequestShown();", requests, StringComparison.Ordinal);
 

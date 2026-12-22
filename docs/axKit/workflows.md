@@ -129,6 +129,8 @@ Steps and keys: `docs/axKit/workflows/axChatCloud.md` (in Claude's working folde
     - Go to the question with Tab and answer it
     - Let a question take the keyboard from the conversation as it arrives
     - Answer the question the window went to
+    - Let a question take the keyboard at once as it arrives
+    - Answer the question that took the keyboard at once
 13. **Read a wrapped paragraph row by row with Down while output arrives, over Claude Code's stream**
     - Down from the start of a wrapped row goes to the next row after output arrives
 14. **Follow a turn of Claude Code's stream**

@@ -368,7 +368,15 @@ public abstract partial class ConversationForm : AxKitForm
     /// question), never a list of the window's own, which a command opened (a key of the user's or a run through axKit
     /// Tools). Called by every road a request takes into the area, right after it shows.
     /// </summary>
-    protected void MarkRequestShown() => _requestControl = Area.Current;
+    protected void MarkRequestShown()
+    {
+        _requestControl = Area.Current;
+        // A request that took the focus as it was shown had its Enter before this mark: the keep of the view's line is told now.
+        if (Area.ContainsFocus)
+        {
+            KeepCaret(keep => keep.RequestMarked());
+        }
+    }
 
     /// <summary>Whether the area shows a request now (<see cref="MarkRequestShown"/>): unlike the area's <c>Arrived</c>, never a list of the window's own that a run through axKit Tools opened.</summary>
     protected bool RequestShows => Area.Current is { } shown && ReferenceEquals(shown, _requestControl);

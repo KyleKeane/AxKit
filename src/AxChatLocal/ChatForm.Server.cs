@@ -820,6 +820,8 @@ public sealed partial class ChatForm
 
         var address = LlamaServer.Address(server.Port);
         _lastServerKey = key;
+        // Each start of the server is an origin of its own: a waiting offer of an older Go or start goes.
+        var origin = BeginOffers(server);
         Do(async () =>
         {
             var answer = await Task.Run(() => ChatRun.ModelsAsync(Http, address, key, _closing.Token));
@@ -837,7 +839,7 @@ public sealed partial class ChatForm
             }
 
             var model = preferred is { Length: > 0 } ? preferred : string.Empty;
-            Offer(new Connection(Dialects.LlamaCpp, address, key, string.Empty, saved, Started: true), answer.Models ?? [], model, takeKept: model.Length > 0, after);
+            Offer(new Connection(Dialects.LlamaCpp, address, key, string.Empty, saved, Started: true), answer.Models ?? [], model, takeKept: model.Length > 0, origin, after);
         });
     }
 

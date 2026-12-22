@@ -99,6 +99,35 @@ public sealed partial class ChatForm : ConversationForm
     /// <summary>A Go's model list is on its way (CH-2.2): a second Go is refused until it answers.</summary>
     private bool _connecting;
     private readonly Stopwatch _replyClock = new();
+
+    /// <summary>The models of a connection that arrived while a request showed, and what offers them again (<see cref="Offer"/>, CH-2.2).</summary>
+    private readonly OfferWait _offerWait = new();
+
+    private Action? _waitingOffer;
+
+    /// <summary>What the models offered now came of: the object of the last Go, or the server of the last server start; every Go and every start makes a new one and drops the waiting offer (<see cref="OfferWait"/>).</summary>
+    private object? _offerOrigin;
+
+    /// <summary>A Go or a server start begins: the offer that waits came of another, and goes; the models it asks for are of the origin returned.</summary>
+    private object BeginOffers(object? origin = null)
+    {
+        _offerWait.Drop();
+        _waitingOffer = null;
+        return _offerOrigin = origin ?? new object();
+    }
+
+    /// <summary>The request is gone from the area: the models that waited for it are offered, if no connection was taken meanwhile and the server of a started one still runs.</summary>
+    private void MakeWaitingOffer()
+    {
+        if (IsDisposed || !_offerWait.Release(RequestShows, _offerOrigin))
+        {
+            return;
+        }
+
+        var offer = _waitingOffer;
+        _waitingOffer = null;
+        offer?.Invoke();
+    }
     private TimeSpan? _lastReplyTook;
 
     /// <summary>The kept connection a start names (<c>AxKit.exe chatlocal &lt;name&gt;</c>, CH-1.3); null for none.</summary>
@@ -119,6 +148,13 @@ public sealed partial class ChatForm : ConversationForm
         _replyKeys = new ReplyKeyFilter(this);
         Application.AddMessageFilter(_replyKeys);
         SetTitle(null);
+        Area.Cleared += (_, _) =>
+        {
+            if (IsHandleCreated)
+            {
+                BeginInvoke(MakeWaitingOffer);
+            }
+        };
 
         // ---- menus and keys (CH-8.1): one command list (docs/axKit/app-kit.md AK-2), each key from the tables ----
         var session = new ToolStripMenuItem();
@@ -508,6 +544,8 @@ public sealed partial class ChatForm : ConversationForm
         }
 
         _connecting = true;
+        // The models of an older Go or server start that wait behind a request are no offer of this one.
+        var origin = BeginOffers();
         Announce(EventKind.Busy, "Connecting", false);
         Do(async () =>
         {
@@ -555,7 +593,7 @@ public sealed partial class ChatForm : ConversationForm
             }
 
             var preferred = keptModel.Length > 0 ? keptModel : dialect.DefaultModel;
-            Offer(new Connection(dialect, address, used, string.Empty, saved), answer.Models ?? [], preferred, opening && keptModel.Length > 0);
+            Offer(new Connection(dialect, address, used, string.Empty, saved), answer.Models ?? [], preferred, opening && keptModel.Length > 0, origin);
         });
     }
 
@@ -565,7 +603,7 @@ public sealed partial class ChatForm : ConversationForm
     /// kept model is taken at once when the server lists it. <paramref name="after"/> follows what is said of the
     /// connection, in the same announcement (a server start's sentence about the firewall rule, CH-10.6).
     /// </summary>
-    private void Offer(Connection connection, IReadOnlyList<string> models, string preferred, bool takeKept, string after = "")
+    private void Offer(Connection connection, IReadOnlyList<string> models, string preferred, bool takeKept, object origin, string after = "")
     {
         if (Replying || _opening)
         {
@@ -587,11 +625,23 @@ public sealed partial class ChatForm : ConversationForm
             return;
         }
 
-        // Never in the place of a request that waits unanswered (the conversation window's one guard).
-        if (OwnListRefused())
+        // Never in the place of a request that waits unanswered, and never refused aloud: the models come of the server's
+        // answer, no key of the user's asked for them. They wait, and are offered when the request is gone (MakeWaitingOffer).
+        if (RequestShows)
         {
+            _offerWait.Hold(origin);
+            _waitingOffer = () =>
+            {
+                // The server axChatLocal started may have ended meanwhile: then its models are no offer.
+                if (!connection.Started || _server is not null)
+                {
+                    Offer(connection, models, preferred, takeKept, origin, after);
+                }
+            };
             return;
         }
+
+        _offerWait.Drop();
 
         // CH-2.2: several models, offered in the field's place with the remembered or the dialect's own selected.
         Input.Visible = false;
@@ -678,6 +728,8 @@ public sealed partial class ChatForm : ConversationForm
     private void Connected(Connection connection, string after = "")
     {
         _connection = connection;
+        _offerWait.Drop();
+        _waitingOffer = null;
         _conversation.Model = connection.Model;
         KeepConnection(connection);
         // CH-5.1: the kept connection's system prompt goes first in every request from now on.

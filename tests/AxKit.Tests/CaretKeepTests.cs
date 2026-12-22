@@ -103,4 +103,36 @@ public sealed class CaretKeepTests
         keep.ListEntered(arrived: true);
         Assert.True(keep.Keeps);
     }
+
+    [Fact]
+    public void A_request_marked_after_it_took_the_focus_keeps_the_line_as_if_marked_before()
+    {
+        // The focus fires the list's Enter inside the area's own show, before the window marks the list a request.
+        var keep = new CaretKeep();
+        keep.ViewEntered();
+        keep.ListEntered(arrived: false);
+        Assert.False(keep.Keeps);
+        keep.RequestMarked();
+        Assert.True(keep.Keeps);
+
+        keep.QuestionGone();
+        Assert.False(keep.Keeps);
+    }
+
+    [Fact]
+    public void A_mark_after_a_list_that_did_not_come_from_the_view_keeps_nothing()
+    {
+        var keep = new CaretKeep();
+        keep.FieldEntered();
+        keep.ListEntered(arrived: false);
+        keep.RequestMarked();
+        Assert.False(keep.Keeps);
+
+        // A list of the window's own entered from the view, then gone: a later mark has nothing to tell.
+        keep.ViewEntered();
+        keep.ListEntered(arrived: false);
+        keep.QuestionGone();
+        keep.RequestMarked();
+        Assert.False(keep.Keeps);
+    }
 }

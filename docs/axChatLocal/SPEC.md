@@ -613,7 +613,11 @@ Non-goals:
     conversation keeps its caret's line while the request has the keyboard, until it is gone from the message field's
     place; while it waits there, Open a conversation, Keep conversations for, Change a saved connection, Fill from a
     saved connection, Choose the model, Models and its actions are refused with the refusal's sound and "Answer the
-    question first. Tab goes to it", and the request stays, by the conversation window's one guard, `OwnListRefused`);
+    question first. Tab goes to it", and the request stays, by the conversation window's one guard, `OwnListRefused`;
+    the models of a connection that answered with no key of his (the start on the last connection, a server's start)
+    are no such command: while a request shows they are not refused aloud but wait, and are offered once the request is
+    gone from the message field's place, if no connection was taken meanwhile and the server axChatLocal started still
+    runs, `OfferWait`);
     Developer, the bundle's.
   Delete in Open a conversation's list is `AxChatLocalKeys.RemoveKept`. The
   server program, the model folder and the context size are fields of a llama.cpp connection's page, with their

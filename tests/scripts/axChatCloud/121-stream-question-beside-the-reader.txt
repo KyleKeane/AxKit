@@ -112,3 +112,40 @@ expect focus "name":"Message to Claude"
 # The reply's lines came while the question was in its place: without the keep the caret would follow them to the newest.
 keys shift+tab
 expect focus "name":"Conversation","role":"Text","value":"# Output 1 from previous session Reply from Claude"
+
+# Check: A fourth window with Go to them at once on beside it
+# The question takes the focus as it is shown, so the list's Enter comes before the window has marked it a request; the
+# keep of his line must still start (CaretKeep.RequestMarked, FR-3.3, the second reader's finding of 2026-12-22).
+close
+wait 2000
+file home\AxKit\axChatCloud.json {"goToQuestionsWhileReading":true,"interruptForQuestions":true}
+start claude {temp}\st --claude {temp}\claude.cmd
+expect said Ready
+wait 1100
+
+# Goal: Let a question take the keyboard at once as it arrives
+type Run the ping
+do Conversation
+keys ctrl+home
+keys down
+keys down
+keys down
+expect focus "name":"Conversation","role":"Text","value":"# Output 1 from previous session Reply from Claude"
+menu Send message
+expect said Sent
+expect said Attention
+expect focus 1. No, Bash ping -n 2, and more
+
+# Goal: Answer the question that took the keyboard at once
+wait 1100
+keys down
+keys down
+expect focus 3. Yes, once, Bash ping -n 2, and more
+keys ctrl+enter
+expect said Sent: 3, Yes, once
+expect said Done. claude: pinged
+expect focus "name":"Message to Claude"
+
+# Check: The conversation kept its line though the question took the keyboard at once, through the reply that arrived meanwhile
+keys shift+tab
+expect focus "name":"Conversation","role":"Text","value":"# Output 1 from previous session Reply from Claude"

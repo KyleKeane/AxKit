@@ -51,7 +51,10 @@ Shared by the conversation windows (docs/axTerminal/SPEC.md §5, AT-D6); the got
   itself and took the focus from the view (the window's move or the user's Tab) has the keyboard; the question gone from
   the area (`QuestionGone`, at the area's `Cleared`, never on a key that leaves it there) or the focus in
   the message field or the view ends it (the maintainer, 2026-12-22). The window tells it each move of the focus and each
-  notice (`AxKit.Forms/ConversationForm`) and sets the view's `KeepCaret` from `Keeps`. Pure, no time; `CaretKeepTests`.
+  notice (`AxKit.Forms/ConversationForm`) and sets the view's `KeepCaret` from `Keeps`. A list that takes the focus as it
+  is shown fires its Enter before the window marks it a request: `ListEntered(false)` remembers the move from the view and
+  `RequestMarked`, told by `MarkRequestShown` while the area has the focus, starts the keep then (one road for every
+  request). Pure, no time; `CaretKeepTests`.
 - `Transcript/UnvisitedQuestion` with `BesideReaderWords`: a list left beside the reader and not visited yet, whose
   words the window says again at each activation while it shows (`AtActivation`; `ConversationForm.OnActivated`, the
   area's `Enter` calls `Visited`). Pure; `UnvisitedQuestionTests`.
