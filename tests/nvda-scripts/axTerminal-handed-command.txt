@@ -1,4 +1,5 @@
 # Workflow: Hear the caution of a command another program put into the command field
+# Class: refinement
 # NVDA tier (docs/axKit/automation.md, tier 3): axTerminal started with --command (docs/axTerminal/SPEC.md AT-1.5a).
 # The caution is the command field's own name while the line stands in it as it came, so NVDA speaks it as it reads
 # the field the focus lands in, before the command, and nothing can cut it off; as an announcement it was once lost

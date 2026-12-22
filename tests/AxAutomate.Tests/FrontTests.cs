@@ -79,6 +79,31 @@ public sealed class FrontTests
     }
 
     /// <summary>
+    /// The pass counts NVDA as running only in its own session, never an update's temporary copy, and only on an
+    /// unlocked screen: on 2026-12-21 the NVDA of the sign-in screen, in another session, let a pass start while this
+    /// session ran nvda_noUIAccess, which loads no add-on, and nothing could be heard. Read off the source: no test
+    /// can start NVDA.
+    /// </summary>
+    [Fact]
+    public void Nvda_pass_counts_only_the_nvda_of_its_own_session_on_an_unlocked_screen()
+    {
+        var script = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "nvda-pass.ps1"));
+        Assert.Contains("$session = (Get-Process -Id $PID).SessionId", script, StringComparison.Ordinal);
+        Assert.Contains("Where-Object { $_.SessionId -eq $session }", script, StringComparison.Ordinal);
+        Assert.Contains("$_.ProcessName -eq 'nvda'", script, StringComparison.Ordinal);
+        Assert.Contains("$_.ProcessName -like 'nvda_*'", script, StringComparison.Ordinal);
+        Assert.Contains("OpenInputDesktop(0, false, 0x0001)", script, StringComparison.Ordinal);
+        Assert.Contains("CloseDesktop(desktop)", script, StringComparison.Ordinal);
+        Assert.Contains("[AxKitNvdaPass.InputDesktop]::Name() -ne 'Default'", script, StringComparison.Ordinal);
+        // The old check, any process named nvda in any session, is gone.
+        Assert.DoesNotContain("if (-not (Get-Process nvda", script, StringComparison.Ordinal);
+        // A listing needs no NVDA: -List ends before the check.
+        var listing = script.IndexOf("if ($List) {", StringComparison.Ordinal);
+        var called = System.Text.RegularExpressions.Regex.Match(script, @"^Assert-NvdaForThePass\r?$", System.Text.RegularExpressions.RegexOptions.Multiline);
+        Assert.True(listing >= 0 && called.Success && listing < called.Index, "-List must end the script before NVDA is checked");
+    }
+
+    /// <summary>
     /// The files of NVDA's capture (the flag that turns it on, its log) are touched only by a run that holds the run
     /// lock, so only by the one run there is: a run started on the hidden desktop while a pass with NVDA ran took the
     /// flag away before it waited for the lock, and the pass heard nothing from then on (2026-12-13).

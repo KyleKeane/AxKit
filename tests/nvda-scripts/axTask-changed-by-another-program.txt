@@ -1,4 +1,5 @@
 # Workflow: Hear what another program changed in a list as you come back to axTask
+# Class: refinement
 # Needs: the foreground; run only with --nvda, the user away.
 # NVDA tier (docs/axKit/automation.md, tier 3): axTask TK-4.5d (the maintainer's answer of 2026-12-17, "Read again, say
 # when changed"): each time its window comes to the front it compares the level shown with its folder, and only when

@@ -1,4 +1,5 @@
 # Workflow: Press Enter twice quickly on Clear history in the Actions menu, with NVDA listening
+# Class: refinement
 # Needs: the foreground; run only with --nvda, the user away.
 # NVDA tier (docs/axKit/automation.md, tier 3), a refinement of the keys and no workflow (bundle AX-6.4; the
 # maintainer, 2026-12-15: a check a script can hear belongs in the suite and not on the list for his ear): Enter on

@@ -1,4 +1,5 @@
 # Workflow: Hear axStart come up after it started with Windows, with NVDA
+# Class: refinement
 # NVDA tier (docs/axKit/automation.md, tier 3): axStart started hidden, as the sign-in starts it (AS-1.1), and its
 # hotkey pressed ONCE: NVDA says the search field's name (AS-3.1, AS-3.4; docs/axStart/nvda-test-plan.md 5.1). The
 # maintainer's reports of 2026-12-15 and 2026-12-19: that first press was silent, the window shown and never activated,
@@ -17,6 +18,8 @@ wait 3000
 # Goal: Hear axStart come up the first time after it started with Windows
 keys ctrl+alt+shift+f6
 expect spoken Search programs
+# The field's name since AS-3.1's change: no word of recently closed after it (docs/axKit/owed.json).
+refuse spoken recently closed
 adopt
 expect focus "name":"Search programs","role":"Text","value":""
 
@@ -27,6 +30,7 @@ wait 1000
 expect state "visible":false
 keys ctrl+alt+shift+f6
 expect spoken Search programs
+refuse spoken recently closed
 expect focus "name":"Search programs","role":"Text","value":""
 
 # Goal: Quit axStart

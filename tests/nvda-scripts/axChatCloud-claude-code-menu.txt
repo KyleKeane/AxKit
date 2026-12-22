@@ -1,4 +1,5 @@
 # Workflow: Hear the Claude Code menu open with its letter, with NVDA listening
+# Class: refinement
 # Needs: tools/AxAutomate's stand-in of Claude Code's stream (AXKIT_STANDIN); no Claude Code, no network and no model. The foreground; run only with --nvda, the user away.
 # NVDA tier (docs/axKit/automation.md, tier 3): docs/axChatCloud/SPEC.md FR-10 (the maintainer, 2026-12-14: "the
 # claude code specific things need a home of their own"): Alt+L opens the Claude Code menu and NVDA says its first

@@ -105,7 +105,9 @@ points here. Each app's own commands are in its `CLAUDE.md`.
   keyboard, where every letter of a script would arrive as a capital). `-Skip <app>, ...` leaves apps out and
   `-NoBuild` runs the last build again. `-Only <pattern>, ...` plays only the scripts whose name, or folder and
   name, match (`-Only '*-stream-*', 'axMedia\03-playing.txt'`): what a pass failed is heard again after its repair
-  without the whole pass. `-Inventory check` or `off` gives the runner's `--inventory` mode; `-Inventory write` and
+  without the whole pass. `-Class workflow` or `-Class refinement` plays one class of the two
+  (`docs/axKit/automation.md` section 3, "Two classes"), another word refused; `-List` prints the scripts a pass would
+  play, each with its class, and builds, checks, says and takes nothing. `-Inventory check` or `off` gives the runner's `--inventory` mode; `-Inventory write` and
   `rewrite` are refused with words, since they also crawl the workflow graph, which must never run on the user's own
   desktop: the inventory is written on the hidden desktop, live scripts included
   (`tools\run-scripts.ps1 tests\scripts\axHelp -Live -Inventory write`, then `tools\workflows.ps1`). The spoken

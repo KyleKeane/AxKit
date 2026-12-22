@@ -755,6 +755,21 @@ last passed into `docs/axKit/workflow-record.json` by itself, and what it found 
 `docs/axKit/nvda-test-record.md` as "run by the assistant through nvda-pass.ps1" with the commit. What stays the
 user's: sound and video quality, the Start menu and Explorer (outside the windows), and how a change feels to use.
 
+### Two classes
+
+The scripts heard with NVDA are of two classes (the maintainer, 2026-12-15: "workflow stabilization and these ux
+refinements like hitting enter twice"):
+
+- **`workflow`**: a script that walks a task a user does, from its start to its result, and proves that NVDA says
+  each step of it. Every script of `tests/scripts/<app>` is a workflow by its folder, and says no class.
+- **`refinement`**: a script that pins how one key or one sentence sounds: a pause, an order of words, something
+  that must NOT be said, an edge. It is often a workflow's step heard closer, with what only NVDA shows.
+
+A script of `tests/nvda-scripts` says its class on the line after its label, `# Class: workflow` or
+`# Class: refinement`, a header line like `# Needs:` that the pages leave out (`NvdaClassTests` holds every script to
+it). `.\nvda-pass.ps1 -Class refinement` plays one class (with an app's name, that app's scripts of the class),
+alone or with `-Only`; `-List` prints what a pass would play, each script with its class, and starts nothing.
+
 ### Fast keys and NVDA's last word
 
 The maintainer's report, confirmed by a sighted friend: arrowing quickly through a question's answers in axChatCloud,

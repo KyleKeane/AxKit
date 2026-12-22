@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: every script heard with NVDA says its class, workflow or refinement; the pass with NVDA plays one class when asked, lists what it would play, and starts only with NVDA running in its own session.
 - For developers: sixteen hearings that were owed to the maintainer's ear are now NVDA scripts, each with a window script that found its words on the hidden desktop.
 - axFile: in the address field, a letter typed just before Alt+Down is always part of what the key completes; before, the key could now and then complete nothing and say nothing.
 - For developers: the catalogue of commands holds a command's kind of text to the list of axKit Tools' document both ways, counts Find as a key that acts, and judges a shared key in each app by that app's menus.
