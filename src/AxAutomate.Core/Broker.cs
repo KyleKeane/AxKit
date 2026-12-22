@@ -116,12 +116,15 @@ internal sealed partial class Broker : IDisposable
         return line;
     }
 
-    /// <summary>The first answer waiting that holds the text, left where it is; null when none does.</summary>
-    public string? Waiting(string text)
+    /// <summary>
+    /// The first answer waiting that holds the text, left where it is; null when none does. A refusal's: each answer
+    /// judged without the run's own paths (<see cref="RunPaths.Judged"/>, <paramref name="runFolder"/>).
+    /// </summary>
+    public string? Waiting(string text, string runFolder)
     {
         lock (_gate)
         {
-            return _lines.FirstOrDefault(line => line.Contains(text, StringComparison.OrdinalIgnoreCase));
+            return _lines.FirstOrDefault(line => RunPaths.Judged(line, text, runFolder).Contains(text, StringComparison.OrdinalIgnoreCase));
         }
     }
 

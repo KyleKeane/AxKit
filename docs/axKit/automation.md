@@ -801,6 +801,46 @@ last passed into `docs/axKit/workflow-record.json` by itself, and what it found 
 `docs/axKit/nvda-test-record.md` as "run by the assistant through nvda-pass.ps1" with the commit. What stays the
 user's: sound and video quality, the Start menu and Explorer (outside the windows), and how a change feels to use.
 
+### One utterance, one expectation
+
+NVDA says a control's name, its role and its first line in one utterance ("Settings edit read only multi line The
+settings file was read, ..."), and a list's whole name in one. `expect spoken` takes the first utterance that holds
+its text, with everything before it (`Speech.Take`), so a second `expect spoken` for other words of the same utterance
+waits 15 s for what already passed: six of the nine NVDA scripts that failed at their first hearing on 2026-12-21.
+The words of one utterance go into one line, NVDA's own words between them as a pass heard them.
+
+`OneUtteranceTests` holds it by reading `tests/nvda-scripts`: two `expect spoken` lines one after the other with no
+input step between them (`ScriptReader.IsInput`: a key, a `type`, a `use`, a `start` ...; other lines between do not
+part them) fail when the script's twin, a window script of `tests/scripts` it names in its comments
+(`tests/scripts/<app>/<name>.txt`), read both texts at one moment of the window: in one `expect said` value, or in the
+`expect focus` lines of one stretch without an input step, which read one focus and so what NVDA says as one
+utterance. A pair that NVDA says apart all the same (the word "Attention", then the question; a list's name, then its
+row) says why on the line right above its second line:
+
+```
+# Two utterances: NVDA says the list's name, then its row on its own.
+expect spoken Explain this command
+```
+
+The rule looks only where the twin can tell: a pair of a script that names no twin, or whose twin split the words
+over two moments, is not caught, and a twin named that is not there fails the test.
+
+### A refusal and the run's own folder
+
+The run's folder is named after its script (`%TEMP%\axkit-automate\<id>\axTask-your-reports-window-42`, `{temp}`), and
+the run's home folder is under it (`home\AxKit\reports`); a window's title that holds such a path is said, listed and
+answered whenever the window is. So a refused word that stands only in that path failed scripts that were right:
+`refuse mcp reports` met the folder's name in a title, `refuse spoken Home` the home folder (2026-12-21). Before a
+refusal of any kind (`refuse said`, `spoken`, `mcp`, `focus`, `state`, `list`, `text`, `commands`) judges a text,
+every path of the run's folder is taken out of it (`AxAutomate.Core/RunPaths`): the folder as the run was given it,
+with back slashes, with forward slashes and with doubled back slashes as JSON writes it, case ignored, where a
+separator, the path's end or the text's end follows it, and the rest of the path up to its end: a white space, a
+control character, a comma, a semicolon or a character no file name holds (`< > : " | ? *`). A name with a space in it
+is cut at its space, and a path written shorter than the run's folder (its name alone) is not cut. A refused text that
+names a path itself (a back slash or a slash in it: `refuse said ! \p`, `refuse mcp AxKit\\reports`) sees the text
+whole, so a refusal of a path in the run's folder is written with its separator. The failure line says what the
+refusal met, whole, as before; an expectation is never changed.
+
 ### Two classes
 
 The scripts heard with NVDA are of two classes (the maintainer, 2026-12-15: "workflow stabilization and these ux

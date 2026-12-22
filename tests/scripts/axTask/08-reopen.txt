@@ -86,7 +86,9 @@ run powershell -NoProfile -Command "if ((Get-Content 'home\AxKit\axTask.json' -R
 # The start without a folder opens the list kept last in the user's own folder, Home (above), never the reports.
 start task
 expect state "title":"Home, axTask
-refuse state reports
+# The reports' folder by its path, as the window's title holds it: a refusal judges without the run's own paths unless
+# it names a path itself.
+refuse state AxKit\\reports
 close
 
 # Check: A list opens again on the row it was left on

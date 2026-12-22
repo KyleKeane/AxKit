@@ -459,11 +459,16 @@ public sealed class Window : IDisposable
         return (e => e.Kind != "sound", text);
     }
 
-    /// <summary>Whether the text comes later in the announcement the last expectation matched: a refusal looks there too.</summary>
-    public bool WithinLast(string text)
+    /// <summary>
+    /// Whether the text comes later in the announcement the last expectation matched: a refusal looks there too, in
+    /// that rest of the announcement without the run's own paths (<see cref="RunPaths.Judged"/>, <paramref name="runFolder"/>).
+    /// </summary>
+    public bool WithinLast(string text, string runFolder)
     {
         var (fits, words) = Wanted(text);
-        return words.Length > 0 && _lastSay >= 0 && _all[_lastSay].Kind == "say" && fits(_all[_lastSay]) && _all[_lastSay].Spoken.IndexOf(words, _lastSayEnd, StringComparison.OrdinalIgnoreCase) >= 0;
+        return words.Length > 0 && _lastSay >= 0 && _all[_lastSay].Kind == "say" && fits(_all[_lastSay])
+            && _lastSayEnd <= _all[_lastSay].Spoken.Length
+            && RunPaths.Judged(_all[_lastSay].Spoken[_lastSayEnd..], words, runFolder).Contains(words, StringComparison.OrdinalIgnoreCase);
     }
 
     public List<Event> TakeAll()

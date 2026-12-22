@@ -1462,16 +1462,18 @@ public sealed class Run(string exe, string temp, bool hosted = false)
         var text = rest[(space + 1)..];
         Thread.Sleep(2000);
         var verb = rest[..space];
+        // Every kind judges what it read without the run's own paths (RunPaths): a word of the run's folder's name, or
+        // of its home folder, in a title is no failure; the failure line says what was met, whole, as before.
         if (verb is "focus" or "state" or "list" or "text" or "commands")
         {
             var answer = Current.Send(verb);
-            return Matches(answer, text) ? (false, answer) : (true, null);
+            return Matches(answer, text, temp) ? (false, answer) : (true, null);
         }
 
         if (verb == "mcp")
         {
             // An answer that must not come (an axPass window listed): the answers waiting, none taken.
-            return _broker?.Waiting(text) is { } seen ? (false, seen) : (true, null);
+            return _broker?.Waiting(text, temp) is { } seen ? (false, seen) : (true, null);
         }
 
         if (rest.StartsWith("spoken", StringComparison.Ordinal))
@@ -1479,14 +1481,14 @@ public sealed class Run(string exe, string temp, bool hosted = false)
             // A typed character is said before the sentence its key brings, and the expectation of that sentence took
             // it along: a refused character is looked for there too, in what came before the last sentence matched.
             var heard = text.Length == 1 ? _lastHeard.Concat(_speech.Pending()) : _speech.Pending();
-            var spoken = heard.FirstOrDefault(said => Speech.Holds(said, text));
+            var spoken = heard.FirstOrDefault(said => Speech.Holds(RunPaths.Judged(said, text, temp), text));
             return spoken is null ? (true, null) : (false, "NVDA said: " + spoken);
         }
 
         // Of the kind the mark names (Window.Wanted): a refused text never fails on a sound of the same name left over.
         var (fits, words) = Window.Wanted(text);
-        var bad = Current.Pending().FirstOrDefault(e => fits(e) && !Current.StaleSound(e) && e.Spoken.Contains(words, StringComparison.OrdinalIgnoreCase));
-        if (bad is null && Current.WithinLast(text))
+        var bad = Current.Pending().FirstOrDefault(e => fits(e) && !Current.StaleSound(e) && RunPaths.Judged(e.Spoken, words, temp).Contains(words, StringComparison.OrdinalIgnoreCase));
+        if (bad is null && Current.WithinLast(text, temp))
         {
             return (false, "said later in the last announcement matched");
         }
@@ -1544,12 +1546,18 @@ public sealed class Run(string exe, string temp, bool hosted = false)
     /// Whether an answer holds the text: as sent, with its quote and backslash escapes read, or flattened to its values.
     /// One text, never split: a palette line's label with its menus ("Due date, Options, Sort by") is one line of the
     /// <c>commands</c> answer, and several lines joined (<c>"A, Context","B, Context"</c>) match only side by side in that
-    /// order, which is why <see cref="ScriptLines.JoinedRefusal"/> refuses such a refusal.
+    /// order, which is why <see cref="ScriptLines.JoinedRefusal"/> refuses such a refusal. With
+    /// <paramref name="runFolder"/> (a refusal), each of the three forms is judged without the run's own paths
+    /// (<see cref="RunPaths.Judged"/>); an expectation gives none.
     /// </summary>
-    public static bool Matches(string answer, string text) =>
-        answer.Contains(text, StringComparison.OrdinalIgnoreCase)
-        || answer.Replace("\\\"", "\"").Replace("\\\\", "\\").Contains(text, StringComparison.OrdinalIgnoreCase)
-        || Flattened(answer).Contains(text, StringComparison.OrdinalIgnoreCase);
+    public static bool Matches(string answer, string text, string? runFolder = null)
+    {
+        return Holds(answer)
+            || Holds(answer.Replace("\\\"", "\"").Replace("\\\\", "\\"))
+            || Holds(Flattened(answer));
+
+        bool Holds(string form) => (runFolder is null ? form : RunPaths.Judged(form, text, runFolder)).Contains(text, StringComparison.OrdinalIgnoreCase);
+    }
 
     /// <summary>
     /// The one place a window becomes the run's current window: <c>start</c>, <c>adopt</c> and <c>use</c> come through

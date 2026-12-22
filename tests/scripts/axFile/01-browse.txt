@@ -264,7 +264,8 @@ expect focus "name":"Address: type a folder and press Enter"
 # Typing replaces the selected path, as after Go to folder.
 type C:\replaced
 expect focus \\replaced"
-refuse focus level-2-enter-me
+# The old path by its separator: a refusal judges without the run's own paths unless it names a path itself.
+refuse focus \\level-2-enter-me
 keys escape
 expect focus \\level-2-enter-me"
 keys tab
