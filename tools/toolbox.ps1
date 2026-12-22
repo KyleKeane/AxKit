@@ -22,8 +22,8 @@ PowerShell's help knows, so Get-Help still reads the header):
 "scripts" means that other scripts or a hook start it, nobody by hand. The groups, in a builder's order of work:
 find, test, window, check, write; then coordinator (the coordinator's own work: bring, commit, push, the lists, a
 brief, the NVDA pass), session, pages, release, measure, make and helper. The four scripts the guard keeps for the
-maintainer (commit.ps1, push-check.ps1, push-and-watch.ps1, release-key.ps1) carry their .ROLE here, in the table
-$keptRoles, until he copies it into their headers; a header's own .ROLE wins over the table.
+maintainer (commit.ps1, push-check.ps1, push-and-watch.ps1, release-key.ps1) carry their .ROLE in their own headers
+like every other script, since his yes of 2026-12-22.
 
 -For builder prints the page a builder is started with (tools\brief.ps1 names it in one line): the tools it may run,
 by group in the order of its work, each with its sentence and its one example line, and last the tools that are not
@@ -83,15 +83,6 @@ $headings = @{
 }
 $userNames = @('builder', 'coordinator', 'scripts')
 
-# The .ROLE of the scripts the guard keeps for the maintainer (working-process.md section 3), which no agent edits:
-# here until he copies each into its header, where it then wins.
-$keptRoles = @{
-    'tools\commit.ps1' = @{ Group = 'coordinator'; For = @('coordinator'); Why = 'the commit and the one full run of the projects, made in the checkout after your work is brought'; Example = '.\tools\commit.ps1 -Subject ''axTask: the history of a list'' -BodyFile $env:TEMP\axkit-work\body.txt -Item ''the day each item was made'' -All -Pages -Test axTask, axKit' }
-    'tools\push-and-watch.ps1' = @{ Group = 'coordinator'; For = @('coordinator'); Why = 'the push of main and the wait for GitHub''s build, once a chain is committed'; Example = '.\tools\push-and-watch.ps1 -Minutes 60' }
-    'tools\push-check.ps1' = @{ Group = 'helper'; For = @('scripts'); Why = ''; Example = '.\tools\push-check.ps1' }
-    'tools\release-key.ps1' = @{ Group = 'release'; For = @('coordinator'); Why = ''; Example = '.\tools\release-key.ps1 public' }
-}
-
 $files = @(Get-ChildItem -LiteralPath $root -Filter *.ps1 -File) + @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter *.ps1 -File)
 $files = @(Sort-Ordinal $files { $_.FullName.Substring($root.Length + 1) })
 
@@ -134,13 +125,7 @@ function Get-Tool($file) {
     if ($found.Success) { $synopsis = (($found.Groups[1].Value -split '\s+') -join ' ').Trim() }
     $path = $file.FullName.Substring($root.Length + 1)
     $role = Read-Role $header
-    $fromTable = $false
-    if (-not $role.Found -and $keptRoles.ContainsKey($path)) {
-        $kept = $keptRoles[$path]
-        $role = @{ Found = $true; Group = $kept.Group; For = $kept.For; Why = $kept.Why; Example = $kept.Example }
-        $fromTable = $true
-    }
-    return [pscustomobject]@{ Path = $path; Synopsis = $synopsis; Options = $options; Header = $header; Role = $role; FromTable = $fromTable }
+    return [pscustomobject]@{ Path = $path; Synopsis = $synopsis; Options = $options; Header = $header; Role = $role }
 }
 
 # The first sentence of a synopsis: up to the first full stop that ends one, or the whole synopsis.

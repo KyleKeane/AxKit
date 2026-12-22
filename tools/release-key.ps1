@@ -31,6 +31,11 @@
   history and shown in the list of processes), and it is never printed. Started with powershell -File and a
   redirected standard input, the script reads it from there. Until 2026-11-27 it read standard input alone, which a
   pipe inside PowerShell never reaches, so the lines above failed as written.
+
+.ROLE
+  Group: release
+  For: coordinator
+  Example: .\tools\release-key.ps1 public
 #>
 [CmdletBinding()]
 param(

@@ -20,6 +20,12 @@
 .EXAMPLE
   .\tools\push-and-watch.ps1
   .\tools\push-and-watch.ps1 -Minutes 60
+
+.ROLE
+  Group: coordinator
+  For: coordinator
+  Why: the push of main and the wait for GitHub's build, once a chain is committed
+  Example: .\tools\push-and-watch.ps1 -Minutes 60
 #>
 [CmdletBinding()]
 param(

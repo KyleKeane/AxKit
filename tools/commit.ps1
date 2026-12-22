@@ -47,6 +47,12 @@
   .\tools\commit.ps1 -Subject 'axTask: the history of a list' -Body $body -Item 'the day each item was made' -Paths src\AxTask, docs\axTask
   .\tools\commit.ps1 -Subject 'axTask: the history of a list' -BodyFile $env:TEMP\axkit-work\body-history.txt -Item 'the day each item was made' -All -Pages -Test axTask, axKit
   .\tools\commit.ps1 -Subject 'axKit: the guard sees a worktree' -BodyFile $env:TEMP\axkit-work\body-guard.txt -Item 'development tools' -All -Pages -Test axKit -Class GuardTests, CommitScript
+
+.ROLE
+  Group: coordinator
+  For: coordinator
+  Why: the commit and the one full run of the projects, made in the checkout after your work is brought
+  Example: .\tools\commit.ps1 -Subject 'axTask: the history of a list' -BodyFile $env:TEMP\axkit-work\body.txt -Item 'the day each item was made' -All -Pages -Test axTask, axKit
 #>
 [CmdletBinding()]
 param(

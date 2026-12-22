@@ -31,6 +31,11 @@
 
 .EXAMPLE
   .\tools\push-check.ps1
+
+.ROLE
+  Group: helper
+  For: scripts
+  Example: .\tools\push-check.ps1
 #>
 [CmdletBinding()]
 param()
