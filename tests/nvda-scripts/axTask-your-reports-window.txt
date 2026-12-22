@@ -29,8 +29,12 @@ mcp call axkit_windows
 refuse mcp AxKit\\reports
 
 # Check: Hear Left at the reports' top stay there with no words
+# What NVDA said before Left taken first: NVDA+T's reading of the title (line 23), which line 24 left behind since
+# the window's own reading held the same words, holds the run's folder, and so "home". After Left, the level read
+# again or a row read would say the top's first row, Your lists; a move to another level fails the focus below.
+spoken
 keys left
 expect said ♪ Edge
 wait 1000
-refuse spoken Home
+refuse spoken Your lists
 expect focus Your lists, heading level 1, 1 list

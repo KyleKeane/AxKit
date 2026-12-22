@@ -1,8 +1,8 @@
 # Workflow: Hear a server's whole command line before agreeing to start it, with NVDA
 # Class: refinement
 # NVDA tier (docs/axKit/automation.md, tier 3): axMCP SPEC.md MP-2.1a. Right on a server never agreed to opens the
-# agreement: NVDA reads its title and its first paragraph; Ctrl+Down reads the second whole, which names the program
-# found with its full path and every argument; Escape is Not now. The words were found on the run's own desktop by
+# agreement: NVDA reads its title and its first paragraph's first line; Ctrl+Down and Down read the second paragraph
+# line by line, which names the program found with its full path and every argument; Escape is Not now. The words were found on the run's own desktop by
 # tests/scripts/axMCP/06-agreement-reads-the-command-line.txt. The server's program is never started. Run only with
 # --nvda, at the user's word, with the user away: the window comes to the front.
 file home\AxKit\axMCP.json {"servers": [{"name": "fake", "commandLine": "powershell -NoProfile -ExecutionPolicy Bypass -File fake.ps1"}]}
@@ -20,9 +20,17 @@ expect spoken Before axMCP starts fake edit read only multi line A reminder: axM
 # announced, interrupting, 35 ms after the agreement took the focus (ItemForm's AnnounceLevel after EnterList), and
 # NVDA cut the agreement for it.
 refuse spoken Not running: Enter starts it
+# NVDA reads the second paragraph by the lines the notice wraps it into, one utterance a line, and one expectation
+# takes one utterance: in the pass of 2026-12-22 Ctrl+Down read its first line, which ended at "Its". Down reads each
+# line after it: the program with its full path and the first argument, then the rest of the arguments. The second
+# line's end is reckoned from the first line's width, never heard yet; the third line leaves out the hyphen before
+# ExecutionPolicy, which the wrap may leave at the second line's end.
 keys ctrl+down
-expect spoken Its command line is
-expect spoken powershell.exe -NoProfile -ExecutionPolicy Bypass -File fake.ps1
+expect spoken The MCP server fake is a program on this computer, which axMCP starts and talks to for you.
+keys down
+expect spoken command line is C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile
+keys down
+expect spoken ExecutionPolicy Bypass -File fake.ps1
 wait 1100
 keys escape
 expect spoken Not connected to fake
