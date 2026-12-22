@@ -7,7 +7,8 @@ namespace AxAutomate.Tests;
 /// The reference for people (Reference, docs/axKit/user-workflows.md WF-7, formats 5.6): the index, a group's page and
 /// the commands page as texts, from scripts and a command inventory given as values. What is pinned here is what a
 /// user has read to him and what Claude in axHelp answers from: the sentences word for word, and that nothing of the
-/// checks stands on a page.
+/// checks stands on a page. And the pages on disk are what the repository's scripts and command inventory give, compared
+/// whole, as tools/workflows.ps1 -Check compares them: a page edited by hand or left stale fails here too.
 /// </summary>
 [Trait("Holds", "workflows")]
 [Trait("Holds", "documents")]
@@ -1356,19 +1357,56 @@ public sealed class ReferenceTests
             ]));
     }
 
-    [Fact]
-    public void The_repositorys_scripts_make_their_pages()
-    {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "AxKit.sln")))
-        {
-            root = Path.GetDirectoryName(root) ?? throw new InvalidOperationException("No repository above the tests.");
-        }
-
-        var scripts = Directory.GetFiles(Path.Combine(root, "tests", "scripts"), "*.txt", SearchOption.AllDirectories)
+    /// <summary>Every script of the repository's two folders of scripts, by its path from the root, as tools/AxAutomate's ReferenceRun reads them.</summary>
+    private static List<ReferenceScript> RepositoryScripts(string root) =>
+        Directory.GetFiles(Path.Combine(root, "tests", "scripts"), "*.txt", SearchOption.AllDirectories)
             .Concat(Directory.GetFiles(Path.Combine(root, "tests", "nvda-scripts"), "*.txt", SearchOption.AllDirectories))
             .Select(path => new ReferenceScript(Path.GetRelativePath(root, path).Replace('\\', '/'), File.ReadAllLines(path)))
             .ToList();
+
+    /// <summary>
+    /// The pages on disk are what the repository's scripts and its command inventory give, line ends aside, and the
+    /// pages' folder holds no page that no folder of scripts makes (the rule "documents": every generated page is
+    /// current). A page changed by hand, or left behind by a script changed without tools/workflows.ps1, fails here as it
+    /// fails that script's -Check (AxAutomate --reference --check, in the quick checks): the script holds the pages at a
+    /// push, this test in every run of the tests and on GitHub. How the pages are made is the rest of this class.
+    /// </summary>
+    [Fact]
+    public void The_pages_on_disk_are_what_the_scripts_and_the_inventory_give()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var inventory = CommandInventory.Read(File.ReadAllText(Path.Combine(root, "docs", "axKit", "window-commands.json")));
+        Assert.NotEmpty(inventory);
+        var pages = Reference.Pages(RepositoryScripts(root), inventory);
+
+        var notCurrent = new List<string>();
+        foreach (var page in pages)
+        {
+            var file = Path.Combine(root, page.Path.Replace('/', Path.DirectorySeparatorChar));
+            if (!File.Exists(file))
+            {
+                notCurrent.Add($"{page.Path} is missing");
+            }
+            else if (File.ReadAllText(file).Replace("\r\n", "\n", StringComparison.Ordinal) != page.Text)
+            {
+                notCurrent.Add($"{page.Path} is not what the scripts and the command inventory give");
+            }
+        }
+
+        var made = pages.Select(page => page.Path).ToHashSet(StringComparer.Ordinal);
+        notCurrent.AddRange(Directory.GetFiles(Path.Combine(root, Reference.PagesFolder.Replace('/', Path.DirectorySeparatorChar)), "*.md")
+            .Select(file => Reference.PagesFolder + "/" + Path.GetFileName(file))
+            .Where(path => !made.Contains(path))
+            .Select(path => $"{path} is no page any more"));
+
+        Assert.True(notCurrent.Count == 0, "Run tools\\workflows.ps1 and commit the pages it writes (docs/axKit/user-workflows.md WF-11.4): " + string.Join("; ", notCurrent));
+    }
+
+    [Fact]
+    public void The_repositorys_scripts_make_their_pages()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var scripts = RepositoryScripts(root);
         Assert.NotEmpty(scripts);
 
         var pages = Reference.Pages(scripts, []);

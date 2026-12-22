@@ -3,7 +3,10 @@ using AxKit.Core.Updates;
 
 namespace AxKit.Tests;
 
-/// <summary>The About sections of the axKit menu (docs/axKit/SPEC.md AX-9.9): the version text names every app, from the one list, so that it never goes stale.</summary>
+/// <summary>
+/// The About sections of the axKit menu (docs/axKit/SPEC.md AX-9.9): the version text names every app, from the one
+/// list, so that it never goes stale; and every page the About and Help menus show from a file is that file whole.
+/// </summary>
 [Trait("Holds", "documents")]
 [Trait("Holds", "tools-door")]
 public sealed class BundleAboutTests
@@ -104,6 +107,32 @@ public sealed class BundleAboutTests
         Assert.StartsWith("# The sounds of axKit", page);
         Assert.Contains("Switch: ", page);
         Assert.Equal("Sounds", BundleAbout.SoundsPageTitle);
+    }
+
+    /// <summary>
+    /// Every page the About and Help menus show from a file of the repository is that file whole, as a window shows it
+    /// (EmbeddedText.Shown leaves out the scripts' marker lines): a file embedded under another's name in
+    /// AxKit.Core.csproj, a page read from the wrong name or cut short fails here. Whether a generated page is current
+    /// with its sources is its own script's -Check in the quick checks (the sounds page: tools/sounds-page.ps1); this
+    /// test holds that the window shows the page the repository holds.
+    /// </summary>
+    [Fact]
+    public void Every_page_the_menus_show_is_its_file_whole()
+    {
+        var root = AxKit.TestShared.SourceTexts.RepositoryRoot();
+        (string Shown, string Source)[] pages =
+        [
+            (BundleAbout.Licence(), "NOTICE.md"),
+            (BundleAbout.Privacy(), "PRIVACY.md"),
+            (BundleAbout.Notices(), "THIRD-PARTY-NOTICES.md"),
+            (BundleAbout.Guide(), "docs/axKit/README.md"),
+            (BundleAbout.SoundsPage(), "docs/axKit/sounds.md"),
+        ];
+        foreach (var (shown, file) in pages)
+        {
+            var written = EmbeddedText.Shown(File.ReadAllText(Path.Combine(root, file.Replace('/', Path.DirectorySeparatorChar))));
+            Assert.True(shown == written, $"The page shown for {file} is not that file whole: see its line in src/AxKit.Core/AxKit.Core.csproj and its member of BundleAbout.");
+        }
     }
 
     [Fact]

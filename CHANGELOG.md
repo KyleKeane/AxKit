@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: four checks hold what their names say: the workflow pages on disk are compared with what the scripts give, every page the About and Help menus show is held to its file whole, each guide's Menus section to its form, and a network call is found by what it calls, with or without its comment.
 - For developers: 248 of the 270 checks that hold a rule have now been seen to fail on a fault planted in a copy of the repository; the 22 left say why no copy can prove them.
 - axKit: the pages of a site that says why axKit was built, with a list of the tasks a person does on a computer and a benchmark of which of them axKit reaches today, in docs/index.md and docs/why; the site itself is not switched on yet.
 - For developers: a record of planted faults, one entry for every check that holds a rule, and a tool that plants each written fault in a copy of the repository and sees its check fail; 122 of 266 checks are proved so.
