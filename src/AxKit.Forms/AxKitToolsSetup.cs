@@ -108,10 +108,12 @@ internal sealed class AxKitToolsSetup
 
         List<OverlayChoice> choices = claude is null
             ? [new OverlayChoice("&Turn on", () => TurnOn(addToClaude: false), IsDefault: true)]
-            : [new OverlayChoice("&Turn on and add to Claude Code", () => TurnOn(addToClaude: true), IsDefault: true), new OverlayChoice("Turn on &only", () => TurnOn(addToClaude: false))];
+            // The default never does the larger thing (AX-11.15): Turn on only first and Enter's; adding to Claude Code,
+            // which runs Claude Code and writes its user-wide entry, is a button of its own.
+            : [new OverlayChoice("Turn on &only", () => TurnOn(addToClaude: false), IsDefault: true), new OverlayChoice("&Turn on and add to Claude Code", () => TurnOn(addToClaude: true))];
         choices.Add(new OverlayChoice("&Cancel", IsCancel: true));
         // Nothing lies between the menu item (ToggleRead, ToggleControl, ForAll) and the notice: no wait, picker or post.
-        _form.ShowNotice(new Notice(forAll ? "Let axKit Tools read all apps?" : $"Let axKit Tools read {App.Name}?", text, choices).ByUser(defaultLosesNothing: "Turn on sets the switch the user's own menu item named, and the same item turns it off"));
+        _form.ShowNotice(new Notice(forAll ? "Let axKit Tools read all apps?" : $"Let axKit Tools read {App.Name}?", text, choices).ByUser(defaultLosesNothing: "the default, Turn on or Turn on only, sets only the switch the user's own menu item named, and the same item turns it off; it runs no program"));
     }
 
     /// <summary>This app's door written and said; false after the notice that says why not.</summary>
@@ -262,6 +264,9 @@ internal sealed class AxKitToolsSetup
         _form.Announce(McpAccess.Said(App.Name, ToolsAccess.None), true);
     }
 
+    /// <summary>The title of Add axKit to Claude Code's reminder (AX-11.15): the bundle's, the same in every window.</summary>
+    internal const string AddToClaudeCodeTitle = "Before axKit connects to Claude Code";
+
     /// <summary>
     /// MC-6.8: Claude Code's own <c>claude mcp add</c> for every folder, with this very AxKit.exe, an earlier entry removed
     /// first; off the window's thread, the result said. Never in a test run, whose windows must not touch the user's
@@ -275,9 +280,11 @@ internal sealed class AxKitToolsSetup
             return;
         }
 
-        // AX-11.5: this runs Claude Code's program too (claude mcp add), so the same agreement comes first, under this
-        // window's app.
-        if (!_form.HasConsent(ConsentTarget.ClaudeCode, AddToClaudeCode, () => _form.Announce("axKit not added to Claude Code", true)))
+        // AX-11.5, AX-11.15: this runs Claude Code's program too (claude mcp add), so an agreement for Claude Code comes
+        // first, asked once for the bundle, since it is the same in every window; one an earlier version kept under this
+        // window's own app counts here alone.
+        if (!Consent.AddToClaudeCodeAgreed(AppPaths.ConsentFile, _form.ConsentApp)
+            && !_form.HasConsent(ConsentTarget.AddToClaudeCode, AddToClaudeCodeTitle, "&Connect", AddToClaudeCode, () => _form.Announce("axKit not added to Claude Code", true), Consent.BundleApp))
         {
             return;
         }

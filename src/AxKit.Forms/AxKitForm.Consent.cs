@@ -49,13 +49,9 @@ public abstract partial class AxKitForm
         return false;
     }
 
-    /// <summary>The check box's sentence (AX-11.4).</summary>
-    internal static string ConsentBox(string who, string program) =>
-        $"I understand that {who} is only an access layer, and that following the terms of {program} is up to me";
-
     /// <summary>
-    /// The notice of AX-11.4, a plain reminder: what the access layer does, whose program does the work and under whose
-    /// terms, with their address when one is known, the check box, and two buttons. <paramref name="action"/> names the
+    /// The notice of AX-11.4, a plain reminder: what the access layer does (or the target's own opening), whose program
+    /// does the work and under whose terms, with their address when one is known, the check box, and two buttons. <paramref name="action"/> names the
     /// default button (Connect, Install), which keeps the agreement for the window, hands its record to the pool and runs <paramref name="go"/>, under
     /// <paramref name="app"/> or this window's <see cref="ConsentApp"/>; the words name <paramref name="app"/> or
     /// <see cref="AppName"/>.
@@ -65,7 +61,7 @@ public abstract partial class AxKitForm
         var who = app ?? AppName;
         var key = app ?? ConsentApp;
         var text =
-            $"A reminder: {who} is only an access layer. It shows what {target.Name} does and passes your commands to it; {target.Name} is not part of axKit.\n" +
+            $"{target.OpeningFor(who)}\n" +
             $"{target.Work}\n" +
             $"Its terms are {target.Terms}, between you and its maker{(target.TermsUrl.Length > 0 ? ": " + target.TermsUrl : "; no address is known for them.")}\n" +
             "axKit is a set of personal tools shared as they are, not a product or a service (Help, About, Licence).";
@@ -84,7 +80,7 @@ public abstract partial class AxKitForm
             new OverlayChoice("&Not now", notNow, IsCancel: true),
         ])
         {
-            Consent = ConsentBox(who, target.Name),
+            Consent = target.BoxFor(who),
             // A shell of the user's own is recorded without its command line (ConsentTarget.Recorded).
             Recorded = target.RecordedTitle(title),
         };

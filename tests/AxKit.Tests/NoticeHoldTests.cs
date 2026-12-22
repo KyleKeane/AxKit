@@ -690,7 +690,7 @@ public sealed partial class NoticeHoldTests : IDisposable
         var allowed = new Dictionary<string, (int Calls, string Why)>(StringComparer.OrdinalIgnoreCase)
         {
             [Path.Combine("src", "AxKit.Forms", "AxKitForm.Notices.cs")] = (1, "ShowForm with byUser: true: a form's button keeps what was typed in it (its callers are in the table above)"),
-            [Path.Combine("src", "AxKit.Forms", "AxKitToolsSetup.cs")] = (1, "Let axKit Tools read?: Turn on sets the switch the user's own menu item named, which turns it off the same way"),
+            [Path.Combine("src", "AxKit.Forms", "AxKitToolsSetup.cs")] = (1, "Let axKit Tools read?: its default, Turn on or Turn on only, sets only the switch the user's own menu item named, which turns it off the same way, and runs no program"),
             [Path.Combine("src", "AxKit.Forms", "ItemForm.Fields.cs")] = (2, "the list of a choice and a long text's box: Choose and Save set a field, and Undo takes it back"),
             [Path.Combine("src", "AxKit.Forms", "TextEditorForm.Files.cs")] = (2, "Save as UTF-8? and Save changes?: their default keeps the work"),
             [Path.Combine("src", "AxTask", "TaskForm.Conversion.cs")] = (1, "Convert it?: a copy is kept, and Undo takes it back"),

@@ -83,7 +83,9 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
   goes on, "Claude on" said. Not now (Escape) leaves Claude off, "Claude stays off", nothing asked. Off from the
   switch is "Claude off" (`AiHelpFlow.TurnOnAi`, `ToggleAiHelp`, `AiReady`). An item never says only that AI help is
   off and does nothing: that would send the user to a menu to find a switch to find a notice.
-- AH-1.4 Claude Code missing: the item says so and offers Install it now, as axChatCloud does (AX-2.9).
+- AH-1.4 Claude Code missing: the item says so and offers Install it now, as axChatCloud does (AX-2.9). Its reminder,
+  "Before AI help installs Claude Code", is AH-1.2's, and its yes is kept under "AI help", never under the window's
+  own app (bundle AX-11.15).
 - AH-1.5 **Not offered in axChatLocal** (`docs/axChatLocal/local-system.md` D1, D2): an app whose row of
   `Dispatch.Apps` carries a refusal of AI help (`App.NoAiHelp`, beside `Holds`) refuses every ask in its windows
   with those words, before anything is asked or turned on: "AI help is not offered in axChatLocal: what this window holds

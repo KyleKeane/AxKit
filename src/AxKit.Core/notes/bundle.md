@@ -75,6 +75,7 @@
   out at the next write. `NotKept` is what a window says, through `SettingsNotSaved`, of a yes the file did not take;
   the targets' words and addresses (`ClaudeCode`, `Git`, `KeePassXC`, `Shell` per shell, `Server` per host,
   `For` from an installed program's name, which throws for a name it does not know). Tested in `ConsentTests`.
+  `BundleApp`, `AddToClaudeCodeAgreed`: agreements asked once for every window (AX-11.15; `FirstStartFormsTests`).
   The file is plain data (AX-5.6; `notes/safety.md`): an agreement it holds counts, whoever wrote it.
   `CommandLineShell`, the target of axTerminal's custom shell and the user's shells, names
   the command line, so that one line's agreement is not another's. `ConsentTarget.Name`

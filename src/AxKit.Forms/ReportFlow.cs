@@ -26,7 +26,7 @@ internal sealed class ReportFlow
         + $"Type your words; Enter makes a new line. Tab goes on to the kind, the box for more detail and what is sent with your report. {BundleKeys.Text(BundleKeys.MainAction)} or the Send button sends. Escape cancels.";
 
     /// <summary>The agreement to the reports is recorded under this name, not the app's: every window sends the same way (RP-6.6).</summary>
-    private const string ReportsConsentApp = "axKit";
+    private const string ReportsConsentApp = Consent.BundleApp;
 
     private const string CopyInstead = "Copy report puts the report on your clipboard, not encrypted, to send another way.";
 

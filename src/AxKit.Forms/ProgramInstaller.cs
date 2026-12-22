@@ -37,8 +37,10 @@ internal sealed class ProgramInstaller
     /// given, runs where the install leaves the user with nothing installed and no notice of its own: after Not now,
     /// after the download page opened for want of winget, and as the failure's notice closes; so that a caller whose
     /// button sat on a page of its own (axChatLocal's page of llama.cpp) brings that page back, one step back.
+    /// <paramref name="app"/> is the app the consent is recorded under: the window's own unless the caller is a service
+    /// every window shares (AI help, whose yes is never the window's own connection to the program).
     /// </summary>
-    public void InstallProgram(ProgramInstall program, Func<bool> installed, Action then, ConsentTarget? target = null, Action? left = null)
+    public void InstallProgram(ProgramInstall program, Func<bool> installed, Action then, ConsentTarget? target = null, Action? left = null, string? app = null)
     {
         if (_installing is { Exited.IsCompleted: false } running)
         {
@@ -59,12 +61,12 @@ internal sealed class ProgramInstaller
         // The consent of AX-11.4 in the step the user is already taking (AX-11.5): agreed here, it counts for the app's
         // first connection to the program too, so the user is asked once.
         target ??= ConsentTarget.For(program.Name);
-        if (!_form.HasConsent(target, $"Before {_form.AppName} installs {program.Name}", "&Install",
-                () => InstallProgram(program, installed, then, target, left), () =>
+        if (!_form.HasConsent(target, $"Before {app ?? _form.AppName} installs {program.Name}", "&Install",
+                () => InstallProgram(program, installed, then, target, left, app), () =>
                 {
                     _form.Announce($"{program.Name} not installed", true);
                     left?.Invoke();
-                }))
+                }, app))
         {
             return;
         }
@@ -162,7 +164,7 @@ internal sealed class ProgramInstaller
 
             _form.ShowNotice(new Notice(program.Name + " was not installed", why + " Its download page installs it by hand.",
             [
-                new OverlayChoice("&Try again", () => InstallProgram(program, installed, then, target, left)),
+                new OverlayChoice("&Try again", () => InstallProgram(program, installed, then, target, left, app)),
                 new OverlayChoice("&Open the download page", () => _form.OpenUrl(program.Page), StaysOpen: true),
                 left is null ? OverlayChoice.Close : OverlayChoice.Close with { Action = left },
             ]));

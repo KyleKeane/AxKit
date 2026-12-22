@@ -18,15 +18,15 @@ mcp call axkit_apps
 expect mcp "tools": "sensitive: only the user opens it, in its window (Session, Open this window to axKit Tools)"
 
 # Goal: Turn on axKit Tools
-# On from the axKit menu, axKit Tools, in a window of the app: asked once. The default turns it on and adds axKit to
-# Claude Code, which a test run never does (the user's Claude Code settings), and says so; or, without Claude Code
-# here, Turn on alone.
+# On from the axKit menu, axKit Tools, in a window of the app: asked once. The default turns it on alone (Turn on
+# only, or Turn on without Claude Code here): it never adds axKit to Claude Code, the larger thing, which has its own
+# button and which a test run refuses with "Not in a test run" (bundle AX-11.15, mcp.md MC-6.1).
 menu axKit Tools can read this app
 expect state "notice":"Let axKit Tools read axDown?"
 expect state this switch is the permission
 keys enter
 expect said axDown, axKit Tools: read
-try said Not in a test run
+refuse said Not in a test run
 
 # Check: With axDown's read on a call is answered, and no window asks about the tool
 # MC-6.4 (the maintainer's decision of 2026-12-02): the switches are the permission. The call is answered at once,
@@ -135,7 +135,7 @@ expect state axClip, axPass and axChatLocal are not touched
 wait 1100
 keys enter
 expect said Every app but axClip, axPass and axChatLocal, axKit Tools: read
-try said Not in a test run
+refuse said Not in a test run
 mcp call axkit_windows
 refuse mcp axPass
 

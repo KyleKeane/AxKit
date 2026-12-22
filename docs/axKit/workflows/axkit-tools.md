@@ -16,7 +16,6 @@ Starts with: Open axDown with the file notes.md.
 1. Choose axKit Tools can read this app in the axKit menu, axKit Tools.
 2. Press Enter.
     You hear: axDown, axKit Tools: read.
-    You may hear: Not in a test run.
 
 ### Let an AI assistant read a window's text, state and commands
 
@@ -44,7 +43,6 @@ Starts with: Open axDown with the file notes.md.
 1. Choose Read on for all apps in the axKit menu, axKit Tools.
 2. Press Enter.
     You hear: Every app but axClip, axPass and axChatLocal, axKit Tools: read.
-    You may hear: Not in a test run.
 3. Ask Claude to list the open windows.
 
 ### Turn off axKit Tools

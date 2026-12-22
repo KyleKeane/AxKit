@@ -128,6 +128,72 @@ public sealed class RefusingDefaultTests
         Assert.True(problems.Count == 0, "Security rule SR-62: An action of an axTask list that runs a program is asked about with Cancel the default: " + string.Join("; ", problems));
     }
 
+    /// <summary>
+    /// The reminder before a first connection (AX-11.4, AX-11.15): its default, Connect or Install, goes on only once its
+    /// box is checked, and the box starts unchecked, so Enter on the form as it comes allows nothing; Not now is Escape.
+    /// </summary>
+    [Fact]
+    public void The_consent_reminders_default_allows_nothing_until_its_box_is_checked()
+    {
+        var notice = Member("src/AxKit.Forms/AxKitForm.Consent.cs", "private Notice ConsentNotice(");
+        var answers = AnswersOf(notice);
+        Assert.True(answers.Count == 2 && answers[0].IsDefault && !answers[0].IsCancel && answers[1].Label == "&Not now" && answers[1].IsCancel && !answers[1].IsDefault,
+            "AX-11.4: the reminder no longer has its two answers, the default that goes on and Not now as Escape; read its answers here anew.");
+        Assert.True(notice.Contains("Consent = target.BoxFor(who)", StringComparison.Ordinal), "AX-11.4: the reminder is no longer made with its check box, which is what holds its default back.");
+
+        var run = Member("src/AxKit.Forms/OverlayPanel.cs", "private void Run(OverlayChoice choice)");
+        Assert.True(run.Contains("(choice.NeedsConsent || (choice.IsDefault && !choice.IsCancel)) && Shown?.Consent is not null && !_consent.Checked", StringComparison.Ordinal),
+            "AX-11.4: the notice no longer refuses its default while the consent's box is unchecked.");
+    }
+
+    /// <summary>
+    /// Add axKit to Claude Code (AX-11.15, MC-6.8): asked once for the bundle, after the one read of the earlier
+    /// agreements, under the bundle's app and with its own words; never under the window's own app.
+    /// </summary>
+    [Fact]
+    public void Add_axKit_to_Claude_Code_asks_once_for_the_bundle_with_its_own_words()
+    {
+        var add = Member("src/AxKit.Forms/AxKitToolsSetup.cs", "public void AddToClaudeCode()");
+        var asked = add.IndexOf("_form.HasConsent(", StringComparison.Ordinal);
+        Assert.True(asked >= 0 && add.IndexOf("_form.HasConsent(", asked + 1, StringComparison.Ordinal) < 0, "AX-11.15: Add axKit to Claude Code no longer asks its reminder once, through HasConsent.");
+        Assert.True(add.Contains("!Consent.AddToClaudeCodeAgreed(AppPaths.ConsentFile, _form.ConsentApp)", StringComparison.Ordinal), "AX-11.15: Add axKit to Claude Code no longer reads the bundle's agreement and the window's earlier one through Consent.AddToClaudeCodeAgreed.");
+        var own = OwnArguments(add, asked + "_form.HasConsent".Length);
+        Assert.True(own.StartsWith("ConsentTarget.AddToClaudeCode, AddToClaudeCodeTitle,", StringComparison.Ordinal) && own.TrimEnd().EndsWith(", Consent.BundleApp", StringComparison.Ordinal),
+            "AX-11.15: Add axKit to Claude Code's reminder is no longer asked with its own words under the bundle's app: " + own);
+    }
+
+    /// <summary>
+    /// AI help's Install Claude Code now (AH-1.4, AX-11.15): the yes is AI help's, recorded under "AI help", never under
+    /// the window's own app, where it would count for the window's full connection to Claude Code or for Add axKit to
+    /// Claude Code; and the installer hands that app on to the reminder.
+    /// </summary>
+    [Fact]
+    public void AI_helps_install_records_its_yes_under_AI_help_alone()
+    {
+        var flow = Regex.Replace(File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AiHelpFlow.cs")), @"//[^\n]*", string.Empty);
+        Assert.Contains("private const string AiApp = \"AI help\";", flow, StringComparison.Ordinal);
+        var installs = Regex.Matches(flow, @"InstallProgram\(").Select(call => OwnArguments(flow, call.Index + call.Length - 1)).ToList();
+        Assert.NotEmpty(installs);
+        Assert.All(installs, own => Assert.True(own.Contains("ConsentTarget.AiHelp", StringComparison.Ordinal) && own.TrimEnd().EndsWith("app: AiApp", StringComparison.Ordinal),
+            "AI help installs Claude Code without its own app, so the yes would be the window's: " + own));
+
+        var install = Member("src/AxKit.Forms/ProgramInstaller.cs", "public void InstallProgram(");
+        var asked = install.IndexOf("_form.HasConsent(", StringComparison.Ordinal);
+        Assert.True(asked >= 0 && OwnArguments(install, asked + "_form.HasConsent".Length).TrimEnd().EndsWith(", app", StringComparison.Ordinal),
+            "ProgramInstaller no longer hands the caller's app on to the reminder.");
+    }
+
+    /// <summary>The question that turns an app's read of axKit Tools on (MC-6.1, AX-11.15): its default turns it on alone and never adds axKit to Claude Code.</summary>
+    [Fact]
+    public void The_read_questions_default_never_adds_axKit_to_Claude_Code()
+    {
+        var answers = AnswersOf(Member("src/AxKit.Forms/AxKitToolsSetup.cs", "private void AskRead(bool forAll, ToolsAccess access)"));
+        var add = Assert.Single(answers, answer => answer.Label == "&Turn on and add to Claude Code");
+        Assert.False(add.IsDefault, "MC-6.1: Turn on and add to Claude Code is the default again; the default never does the larger thing.");
+        Assert.Contains(answers, answer => answer.Label == "Turn on &only" && answer.IsDefault);
+        Assert.Contains(answers, answer => answer.Label == "&Turn on" && answer.IsDefault);
+    }
+
     [Fact]
     public void A_default_that_goes_on_two_defaults_and_a_default_Escape_does_not_take_are_found()
     {

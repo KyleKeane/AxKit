@@ -39,6 +39,26 @@ public sealed record ConsentTarget(string Program, string Work, string Terms, st
     /// </summary>
     public string? Recorded { get; init; }
 
+    /// <summary>The reminder's first sentence where the access layer's own does not fit (Add axKit to Claude Code, AX-11.15); null keeps the access layer's.</summary>
+    public string? Opening { get; init; }
+
+    /// <summary>The check box's sentence where the access layer's own does not fit (Add axKit to Claude Code, AX-11.15); null keeps the access layer's.</summary>
+    public string? Box { get; init; }
+
+    /// <summary>The reminder's first sentence as <paramref name="who"/> asks it (AX-11.4): <see cref="Opening"/>, else <see cref="AccessLayerOpening"/>.</summary>
+    public string OpeningFor(string who) => Opening ?? AccessLayerOpening(who, Name);
+
+    /// <summary>The check box's sentence as <paramref name="who"/> asks it (AX-11.4): <see cref="Box"/>, else <see cref="AccessLayerBox"/>.</summary>
+    public string BoxFor(string who) => Box ?? AccessLayerBox(who, Name);
+
+    /// <summary>An access layer's first sentence of the reminder (AX-11.4), for every target without words of its own.</summary>
+    public static string AccessLayerOpening(string who, string name) =>
+        $"A reminder: {who} is only an access layer. It shows what {name} does and passes your commands to it; {name} is not part of axKit.";
+
+    /// <summary>An access layer's check box sentence (AX-11.4), for every target without words of its own.</summary>
+    public static string AccessLayerBox(string who, string name) =>
+        $"I understand that {who} is only an access layer, and that following the terms of {name} is up to me";
+
     /// <summary>What the recent actions keep of a reminder titled <paramref name="title"/>: the title with <see cref="Recorded"/> in the target's place; null, the title itself, for a target without such words.</summary>
     public string? RecordedTitle(string title) =>
         Recorded is { } words ? title.Replace(Program, words, StringComparison.Ordinal) : null;
@@ -58,6 +78,20 @@ public sealed record ConsentTarget(string Program, string Work, string Terms, st
         "Claude Code, Anthropic's program, answers under your own Anthropic account: your question, what the window gathered about itself (its name, its keyboard shortcuts and guide, the names of its controls and your last actions there, never the text of a document), a picture of the screen when you ask for one, and the files Claude reads in the folders you allowed go to Anthropic's service and use your account's usage or money. Here Claude Code runs with read-only tools: it changes no file and runs no command.",
         "Anthropic's terms and privacy policy",
         "https://www.anthropic.com/legal");
+
+    /// <summary>
+    /// Add axKit to Claude Code (docs/axKit/mcp.md MC-6.8; AX-11.15): the bundle's one agreement for it, with words of
+    /// its own that say what it writes. The program is "Claude Code", as the agreements kept before for it were, so they count still.
+    /// </summary>
+    public static readonly ConsentTarget AddToClaudeCode = new(
+        "Claude Code",
+        "Add axKit to Claude Code runs Claude Code's own command, claude mcp add, which writes axKit Tools into Claude Code's list of servers for your account, in every folder. A new Claude session can then read axKit's windows while their door to axKit Tools is open. Nothing else of Claude Code's settings changes.",
+        "Anthropic's terms and privacy policy",
+        "https://www.anthropic.com/legal")
+    {
+        Opening = "A reminder: Claude Code is another maker's program, not part of axKit. This lets axKit run one command of Claude Code's own.",
+        Box = "I agree that axKit adds axKit Tools to Claude Code's list of servers for my account, and that following the terms of Claude Code is up to me",
+    };
 
     public static readonly ConsentTarget Git = new(
         "Git",
@@ -237,6 +271,24 @@ public static class Consent
     /// says is Dispatch's and changes apart from it (<see cref="App.ConsentName"/>).
     /// </summary>
     public const string ChatCloudApp = "axClaude";
+
+    /// <summary>
+    /// The App of an agreement asked once for the whole bundle, the same in every window (AX-11.15): Add axKit to Claude
+    /// Code's agreement for Claude Code (docs/axKit/mcp.md MC-6.8), and the reports' (RP-6.6), each under its own target.
+    /// </summary>
+    public const string BundleApp = "axKit";
+
+    /// <summary>
+    /// Whether Add axKit to Claude Code may run Claude Code's program in a window of <paramref name="windowApp"/> (its
+    /// <see cref="App.ConsentApp"/>) without asking (AX-11.15): the bundle's agreement for Claude Code, asked once for
+    /// every window, or one an earlier version kept under this window's own app, which counts in this window alone, as
+    /// it said. Neither is ever taken for an access layer's own connection, which asks under its app (AX-11.5).
+    /// </summary>
+    public static bool AddToClaudeCodeAgreed(string file, string windowApp)
+    {
+        var agreed = Read(file);
+        return Given(agreed, BundleApp, ConsentTarget.AddToClaudeCode.Program) || Given(agreed, windowApp, ConsentTarget.AddToClaudeCode.Program);
+    }
 
     /// <summary>
     /// The agreements the file holds. The file is plain data (AX-5.6): what it says counts, whoever wrote it, a hand

@@ -239,8 +239,9 @@ section 9.
   window to axKit Tools, until that window closes or hides.",
   and "Every call is written in the log by the window that answered it, with the program that asked (axKit Tools,
   Read the log). What an AI assistant does with what it reads is under its maker's terms, and it may send it to its maker's
-  service."; with **Turn on and add to Claude Code** (the default, when Claude Code is found), Turn on only, and
-  Cancel. Turning control on while read is off asks the same notice, and its Turn on opens both; control on or off
+  service."; when Claude Code is found, with **Turn on only** (the default), Turn on and add to Claude Code, and
+  Cancel (the default never does the larger thing, bundle AX-11.15: adding runs Claude Code and writes its user-wide
+  entry, MC-6.8); else with Turn on (the default) and Cancel. Turning control on while read is off asks the same notice, and its Turn on opens both; control on or off
   while read is on, reading off (control goes with it), and Off for all apps need no question. Each change is said:
   "axCalc, axKit Tools: read" (none, read, read and control: the three words a window's title uses), or for all
   "Every app but axClip, axPass and axChatLocal, axKit Tools: read". **Every window's title ends in its door's state**
@@ -509,7 +510,9 @@ section 9.
   The result is said: "axKit is added to Claude Code: a new Claude session can use it", or Claude Code's own error
   line. Each runs with the environment every Claude Code started by axKit gets (axChatCloud FR-1.3,
   `ClaudeCodeProgram.SetEnvironment`): this process's, without the variables whose names begin with CLAUDE,
-  `CLAUDE_CONFIG_DIR` excepted. Never in a test run, which must not touch the user's Claude Code settings. The entry this writes is the
+  `CLAUDE_CONFIG_DIR` excepted. Before it first runs, the reminder for Claude Code (bundle AX-11.4), asked once for
+  the bundle and counted in every window, "Before axKit connects to Claude Code", kept under the app "axKit"; a yes an
+  earlier version kept under a window's own app counts in that window alone (bundle AX-11.5, AX-11.15). Never in a test run, which must not touch the user's Claude Code settings. The entry this writes is the
   top-level `mcpServers` of Claude Code's own file of the user's (`.claude.json` in the profile, or in
   `CLAUDE_CONFIG_DIR`); every axChatCloud window reads that file at each start of Claude Code, read
   only, to know whether the entry is there (`McpClaudeCode.UserFile`, `NamesServer`; MC-6.9), and logs only that it

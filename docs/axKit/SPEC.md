@@ -2247,7 +2247,8 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
     (AX-11.8); it goes only when the file is edited or deleted, since the one take-back inside a window is axChatCloud's,
     for its folder's trust (AX-11.5a).
   - Every window, axKit menu, axKit Tools, Add axKit to Claude Code (MC-6.8): it runs Claude Code's program (`claude mcp
-    add`), so the agreement for Claude Code comes first, under the window's own app.
+    add`), so an agreement for Claude Code comes first, asked once for the bundle, "Before axKit connects to Claude
+    Code", under the app "axKit"; one an earlier version kept under a window's own app counts in that window (AX-11.15).
   - A program installed from Install it now (AX-2.9) is agreed to in the same step, under the name the app connects to
     it by (axTerminal installs Git for Windows as its shell Git Bash), so that the connection asks nothing more.
   - **Install it now** (AX-2.9): before an installer runs, the same notice for the program it installs, titled
@@ -2491,6 +2492,76 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   and axChatLocal's window alone says otherwise; every other app's window stays in the pictures. No setting turns it
   on or off (`PrivateWindowsTests`). Like every protection here it is not one against code running as the user
   (AX-11.13), which reads the windows through accessibility as NVDA does.
+- AX-11.15 **The forms of a first start** (plan.md phase 2, point 11; the maintainer's word of 2026-12-21, "build the
+  consent and we will fix things later", with the limits: no two forms joined where a yes allows different things, no
+  form that starts on yes, no agreement asked again or taken for more than it said, AX-11.12's caution never part of a
+  remembered yes, nothing asked per folder made per bundle). The count of 2026-12-21, from the code and the window
+  scripts that start each app on a fresh profile (the run's own folders, `AppPaths.RunMark`): a person who starts every
+  app once meets five forms, the same five before and after this section, since each guards a different thing at its
+  first use: axChatCloud's reminder and its folder's trust, axTerminal's reminder for its first shell, axPass's reminder
+  before its first unlock (with a database), and axChatLocal's "A new connection". Every other form below comes only
+  at the first use of what it guards. Each form, with its decision in its last words:
+  - axChatCloud, Claude Code (AX-11.4, AX-11.5): at the first start of Claude Code, "Before axChatCloud connects to
+    Claude Code", the box unchecked; a yes lets axChatCloud start Claude Code, a Not now leaves the window not
+    connected and the next start asks again; `consent.json`, app "axClaude", once for the app (axHelp's conversation
+    reads the same). Stays: its yes is the conversation's alone.
+  - axChatCloud, the folder's trust (SM-7.1, AX-11.5a): before Claude Code's first start in a folder, "Start Claude Code
+    in this folder?", Do not start the default; a yes lets Claude Code start there (a folder's settings can name
+    programs), a no leaves nothing started and asks at the next start; `consent.json`, "Claude Code in the folder
+    <path>", per folder. Stays, per folder.
+  - axChatCloud, the sign-in (SM-6.2, AX-11.6): before a start while Claude Code is not signed in; Claude Code's own
+    step, asked while it is not signed in, nothing kept by axKit. Stays.
+  - axTerminal, each shell (AX-11.5, AT-1.6b): before a shell's first start, "Before axTerminal connects to <shell>",
+    the box unchecked; a yes lets that shell start, a Not now leaves no shell; `consent.json`, app "axTerminal", per
+    shell and command line. Stays: each shell is its own program.
+  - axPass, KeePassXC (AX-11.5): before the first master password goes to KeePassXC and before New database; a yes
+    lets the password go to KeePassXC's tool; `consent.json`, app "axPass". Stays: a sensitive app's own form.
+  - axChatLocal, "A new connection" (CH-2.1): at a first start with nothing saved, the kind of connection, then its
+    page; it connects to nothing by itself; `axChatLocal.json`. Stays: a sensitive app's own form, which allows
+    nothing alone. Its caution (CH-6.1) is a line of the conversation, never a form and never remembered.
+  - axMCP, each server (MP-2.1a, SR-80): at a server's first start, "Before axMCP starts <server>", the box unchecked,
+    by the whole of what would run; `consent.json`, app "axMCP", per server and command line. Stays.
+  - AI help (AH-1.2): at the first Shift+F1, "Before Claude helps in axKit", the box unchecked; a yes turns AI help on
+    and lets it send what the window gathered to Claude Code with read-only tools; Not now leaves it off;
+    `consent.json`, app "AI help", once for the bundle already. Stays: it allows other things than axChatCloud's yes.
+  - AI help, the files of Claude's working folder (AH-7.8, HE-2.9, SR-61): before a start with files Claude Code would
+    obey, Cancel the default; `consent.json` with the files' mark, per folder. Stays, per folder.
+  - Add axKit to Claude Code (MC-6.8): before Claude Code's `claude mcp add` first runs, the reminder, the box
+    unchecked; a yes lets axKit run Claude Code's own command that writes axKit Tools into Claude Code's list of
+    servers for the user's account, a Not now adds nothing. Until 2026-12-21 it was asked in each window under the
+    window's own app, the same thing asked again in every app, with the words of a connection to Claude Code. **Asked
+    once for the bundle**: "Before axKit connects to Claude Code", with words of its own that say what it writes
+    (`ConsentTarget.AddToClaudeCode`, whose program is still "Claude Code"): its first sentence, "A reminder: Claude
+    Code is another maker's program, not part of axKit. This lets axKit run one command of Claude Code's own.", and
+    its box, "I agree that axKit adds axKit Tools to Claude Code's list of servers for my account, and that following
+    the terms of Claude Code is up to me", in place of an access layer's (`ConsentTarget.Opening`, `Box`; every other
+    target keeps the access layer's words). It is kept under the app "axKit" (`Consent.BundleApp`), and it counts in
+    every window (`Consent.AddToClaudeCodeAgreed`). An agreement for Claude Code kept under a window's own app counts in
+    that window alone, as it did before: one an earlier version's Add kept there, axChatCloud's own connection in
+    axChatCloud's window, and Install it now's of Claude Code in axChatCloud's window, which is that connection's
+    (below). The leftover, said plainly: a yes for Claude Code that an earlier version kept under a window's own app
+    (the connection in axChatCloud, or AI help's install before 2026-12-21) still counts in that window for what that
+    window does with Claude Code, Add included, since a kept yes holds the app and the program and not the words it
+    was given to; nothing already agreed is asked again. The bundle's yes is never taken for an app's own connection
+    or for AI help's.
+  - Install it now (AX-2.9): before an installer runs, "Before <app> installs <program>", the box unchecked; its yes
+    counts for that app's first connection to the program, under the app's own key (axChatCloud: Claude Code; axPass:
+    KeePassXC; axTerminal: the shell; axChatLocal: llama.cpp). AI help's Install Claude Code now, which every window
+    offers, is the exception: titled "Before AI help installs Claude Code", in AI help's words, and kept under "AI
+    help", so that its yes is AI help's alone and never the window's own connection or Add axKit to Claude Code's. Stays.
+  - The reports (RP-6.6): before the first report goes, its check box; `consent.json`, app "axKit". Stays.
+  - axTask, an action of a list (TK-7a.3, SR-62): before an action's first run and after any change to it, Cancel the
+    default; `consent.json` with the action's mark. Stays.
+  Not forms of a first start, so not in the count: the update notice (AX-3.1, AX-11.7), asked for each release while
+  one is offered; the question that turns an app's read of axKit Tools on (MC-6.1), asked each time its switch is
+  turned on, whose default is Turn on only, since the default never does the larger thing (Turn on and add to Claude
+  Code also runs Claude Code and writes its entry: a button of its own); the notices of a settings file that did not
+  read (AX-5.3). A Not now or a no is never written: nothing
+  was agreed, so what it guards asks again at its next use, as each section above says. Held by
+  `FirstStartFormsTests` (a fresh profile agrees to nothing; the bundle's yes and the earlier yeses from consent files)
+  and `RefusingDefaultTests` (the reminder's default goes on only with its box checked; the trust questions' default
+  is no; Add asks once under the bundle's app with its own words; AI help's install keeps its yes under "AI help";
+  the read question's default adds nothing to Claude Code).
 
 ### AX-12 Reports from every window
 

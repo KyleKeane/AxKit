@@ -204,7 +204,7 @@ internal sealed class AiHelpFlow
             _form.ShowNotice(new Notice("Claude Code was not found",
                 "AI help runs Claude Code, Anthropic's program, which was not found on this computer. Install Claude Code now runs Claude Code's own installer for your account; Claude Code then asks you to log in the first time it runs. Or install it by hand from its page, or name its program file as claudePath in the settings file ai-help.json.",
             [
-                new OverlayChoice("&Install Claude Code now", () => _form.InstallProgram(ProgramInstall.ClaudeCode, () => ClaudeCodeProgram.Find(null) is not null, retry, ConsentTarget.AiHelp)),
+                new OverlayChoice("&Install Claude Code now", () => _form.InstallProgram(ProgramInstall.ClaudeCode, () => ClaudeCodeProgram.Find(null) is not null, retry, ConsentTarget.AiHelp, app: AiApp)),
                 new OverlayChoice("&Open install instructions", () => _form.OpenUrl(ProgramInstall.ClaudeCode.Page), StaysOpen: true),
                 OverlayChoice.Close,
             ]));

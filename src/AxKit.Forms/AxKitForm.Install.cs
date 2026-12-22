@@ -18,8 +18,9 @@ public abstract partial class AxKitForm
     /// <paramref name="target"/> is what the consent is recorded for, the program's own unless the caller connects to it
     /// under another name (axTerminal installs Git for Windows as its shell "Git Bash"). <paramref name="left"/>, when
     /// given, runs where the user is left with nothing installed and no notice: after Not now, after the download page
-    /// opened, and as the failure's notice closes (a caller's own page brought back).
+    /// opened, and as the failure's notice closes (a caller's own page brought back). <paramref name="app"/> is the
+    /// app the consent is recorded under, this window's unless the caller is a service every window shares (AI help).
     /// </summary>
-    protected internal void InstallProgram(ProgramInstall program, Func<bool> installed, Action then, ConsentTarget? target = null, Action? left = null) =>
-        _installer.InstallProgram(program, installed, then, target, left);
+    protected internal void InstallProgram(ProgramInstall program, Func<bool> installed, Action then, ConsentTarget? target = null, Action? left = null, string? app = null) =>
+        _installer.InstallProgram(program, installed, then, target, left, app);
 }
