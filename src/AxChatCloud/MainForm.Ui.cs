@@ -106,7 +106,9 @@ internal sealed partial class MainForm
         options.DropDownItems.Add(announcements);
 
         options.DropDownItems.Add(CreateTextMenu(TranscriptTextItems()));
-        options.DropDownItems.Add(CreateGeneralMenu(Toggle("&Keep recordings and exported conversations out of git", _settings.KeepFilesOutOfGit, v =>
+        // General: the conversation window's switch of where a question that arrives takes the focus (D33, Arrival), then
+        // what only this window has.
+        options.DropDownItems.Add(CreateGeneralMenu(CreateQuestionFocusItem(), Toggle("&Keep recordings and exported conversations out of git", _settings.KeepFilesOutOfGit, v =>
         {
             ChangeSettings<AppSettings>(s => s.KeepFilesOutOfGit = v);
             KeepFilesOutOfGit();

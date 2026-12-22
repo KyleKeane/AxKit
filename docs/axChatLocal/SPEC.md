@@ -606,7 +606,15 @@ Non-goals:
     always said.
   - Conversations, axChatLocal's own: Show the model's thinking (CH-4.3), Keep conversations (a check item) and Keep
     conversations for (CH-5.3).
-  - Text, General (hidden while it holds nothing), Developer, the bundle's.
+  - Text, the bundle's; General: Go to a question as it arrives while I read the conversation (off at first; bundle
+    AX-6.4: an AI assistant's request that arrives while the conversation is the active control is shown in the
+    message field's place and leaves the focus there, "Attention. Automation request. Tab goes to it", unless this is
+    on; said again each time the window becomes the active one while the request still shows unvisited; the
+    conversation keeps its caret's line while the request has the keyboard, until it is gone from the message field's
+    place; while it waits there, Open a conversation, Keep conversations for, Change a saved connection, Fill from a
+    saved connection, Choose the model, Models and its actions are refused with the refusal's sound and "Answer the
+    question first. Tab goes to it", and the request stays, by the conversation window's one guard, `OwnListRefused`);
+    Developer, the bundle's.
   Delete in Open a conversation's list is `AxChatLocalKeys.RemoveKept`. The
   server program, the model folder and the context size are fields of a llama.cpp connection's page, with their
   pickers and Install llama.cpp now there, and no command of their own.
@@ -620,7 +628,8 @@ Non-goals:
   (`contextSize`), the model and the sealed system
   prompt), the connection used last (`lastConnection`), how many models the router keeps loaded (`modelsMax`, CH-10),
   and the options of CH-8.1: the sounds and the signals under axChatCloud's names (`soundOnBell`, `workingMusic`,
-  `flashTaskbar`, `backgroundAlert`), Speak replies (`replySpeech`: `none`, `firstLines`, `all`), "Queued"
+  `flashTaskbar`, `backgroundAlert`), Go to a question as it arrives while I read the conversation
+  (`goToQuestionsWhileReading`), Speak replies (`replySpeech`: `none`, `firstLines`, `all`), "Queued"
   (`announceQueued`), "Done" (`announceDone`), and `showThinking`, `keepConversations` and `keepConversationsFor`. A
   file that holds the older switch of Speak replies, `speakReplies`, is read with its off as `none` and its on as the
   choice it holds, and the next change writes it no more (`ChatSettings`, `ChatTests`); every

@@ -721,7 +721,19 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     (`AxKit.Core/QuestionOpening`), and just before the focus reaches it the user's word is said, "Attention" by
     default, so that it is heard "Attention. Automation request: ...". Never before a list the user opened with a
     command of his own, nor before a question he brings up with his own key. The word comes before the AI caution
-    of AX-11.12 and replaces none of it.
+    of AX-11.12 and replaces none of it. In a conversation window (axChatCloud, axTerminal, axChatLocal) a list that
+    arrives by itself while the view is the active control is shown at once and leaves the focus with the reader
+    (the maintainer, 2026-12-22: "it should always arrive when it does... but it should not necessarily take the
+    cursor"): the word, the kind and the focus key are said in place of the focus, "Attention. Automation request. Tab
+    goes to it" (`QuestionOpening.BesideReader`), and the user goes to it with that key, where its hold starts again;
+    Options, General, Go to a question as it arrives while I read the conversation (the view's own name in each window;
+    `goToQuestionsWhileReading`, off in a new install) moves the focus to it as before (`QuestionOpening.StaysWithReader`).
+    The words are said again each time the window becomes the active one while the list still shows unvisited
+    (`UnvisitedQuestion`). A request (what a program or an AI assistant asks, shown by a request's road and so marked,
+    never a list of the window's own that a run through axKit Tools opened) is never emptied unanswered: while one
+    shows, every command that would put a list or a field of the window's own in its place, and Enter on a line, is
+    refused with "Answer the question first. Tab goes to it" (`QuestionOpening.AnswerFirst`), by one guard,
+    `ConversationForm.OwnListRefused` (`OwnListGuardTests`).
   - **Everything that asks the user by itself is one system, the attention requests** (the maintainer, 2026-12-21:
     "make sure all similar things like the attention and requests to open apps and run code are all part of the
     unified attention request system and have the same spec for making composite earcons and will pipe cleanly

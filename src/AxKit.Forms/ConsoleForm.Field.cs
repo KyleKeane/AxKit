@@ -115,6 +115,12 @@ public abstract partial class ConsoleForm
                 return;
             }
 
+            // A request (an AI assistant's) is never emptied unanswered: refused, and it stays (the one guard).
+            if (OwnListRefused())
+            {
+                return;
+            }
+
             CloseArea();
         }
 

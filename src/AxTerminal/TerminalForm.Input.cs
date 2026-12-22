@@ -171,6 +171,12 @@ internal sealed partial class TerminalForm
             return;
         }
 
+        // A request (an AI assistant's) is never put aside unanswered: refused, and it stays (the one guard).
+        if (OwnListRefused())
+        {
+            return;
+        }
+
         if (_history.Items.Count == 0)
         {
             Announce("No recent commands", true);

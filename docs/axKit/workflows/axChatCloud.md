@@ -287,6 +287,49 @@ Starts with: Open axChatCloud with the folder st.
 3. Press Down.
     You hear the sound Edge.
 
+## Read the conversation while a question arrives, and go to it with Tab
+
+Starts with: Open axChatCloud with the folder st. Close the window. Open axChatCloud with the folder st.
+
+### Read the conversation while a permission request arrives, the focus staying there
+
+1. Type "Run the ping".
+2. Press Alt+2 (Conversation; Navigation menu).
+3. Press Ctrl+Home.
+4. Press Down three times.
+5. Choose Send message in the Actions menu (key: Enter in the message field).
+    You hear: Sent.
+    You hear the sound Notice.
+    You hear: Attention. Permission request. Tab goes to it.
+
+### Go to the question with Tab and answer it
+
+1. Press Tab.
+    The focus moves to Permission request: Extra sensitive: Claude asks to use Bash: ping -n 2 127.0.0.1. Asked by Claude, an AI: read the explanation before you allow it. This is an extra sensitive operation: take extra care before you allow it.
+2. Press Down twice.
+3. Press Ctrl+Enter (Send the message).
+    You hear: Sent: 3, Yes, once.
+    You hear: Done. claude: pinged.
+
+### Let a question take the keyboard from the conversation as it arrives
+
+1. Type "Run the ping".
+2. Press Alt+2 (Conversation; Navigation menu).
+3. Press Ctrl+Home.
+4. Press Down three times.
+5. Choose Send message in the Actions menu (key: Enter in the message field).
+    You hear: Sent.
+    You hear the sound Notice.
+    You hear: Attention.
+    The focus moves to Permission request: Extra sensitive: Claude asks to use Bash: ping -n 2 127.0.0.1. Asked by Claude, an AI: read the explanation before you allow it. This is an extra sensitive operation: take extra care before you allow it.
+
+### Answer the question the window went to
+
+1. Press Down twice.
+2. Press Ctrl+Enter (Send the message).
+    You hear: Sent: 3, Yes, once.
+    You hear: Done. claude: pinged.
+
 ## Read a wrapped paragraph row by row with Down while output arrives, over Claude Code's stream
 
 Starts with: Open axChatCloud with the folder st.

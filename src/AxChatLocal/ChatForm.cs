@@ -206,7 +206,8 @@ public sealed partial class ChatForm : ConversationForm
         conversations.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Keep conversations &for...", null, (_, _) => ChooseKeepFor()), CommandMark.Change));
         options.DropDownItems.Add(conversations);
         options.DropDownItems.Add(CreateTextMenu());
-        options.DropDownItems.Add(CreateGeneralMenu());
+        // General: the conversation window's switch of where an AI assistant's request that arrives takes the focus.
+        options.DropDownItems.Add(CreateGeneralMenu(CreateQuestionFocusItem()));
         options.DropDownItems.Add(CreateDeveloperMenu());
 
         var help = CreateHelpMenu(HelpText.UserGuide, "Chat &resources",
@@ -583,6 +584,12 @@ public sealed partial class ChatForm : ConversationForm
         if (taken is not null)
         {
             Connect(connection with { Model = taken }, after);
+            return;
+        }
+
+        // Never in the place of a request that waits unanswered (the conversation window's one guard).
+        if (OwnListRefused())
+        {
             return;
         }
 

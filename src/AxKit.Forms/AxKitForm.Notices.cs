@@ -102,6 +102,15 @@ public abstract partial class AxKitForm
     }
 
     /// <summary>
+    /// The words of a request that arrived by itself and left the focus where the user reads (a conversation window's;
+    /// <see cref="QuestionOpening.BesideReader"/>, the maintainer, 2026-12-22): the user's word, the kind and the key
+    /// that goes to it, <paramref name="key"/>, "Attention. Permission request. Tab goes to it", said always, since no
+    /// focus reads the request then; raised as the request's own kind, like <see cref="RequestWord"/>.
+    /// </summary>
+    protected void RequestWordBesideReader(EventKind kind, AskType type, bool background, string key, bool cuts) =>
+        Announce(kind, QuestionOpening.BesideReader(type, background, BundleSettings.ReadQuestionWord(), key), cuts);
+
+    /// <summary>
     /// True in a window that a key of the user's pressed anywhere opened for one task (Add a task from anywhere, New
     /// template from the text, a hotkey window): the whole window is the answer to his own key, so the user's word,
     /// "Attention", is never said before a notice or a form it shows (the maintainer, 2026-12-21: "we should only

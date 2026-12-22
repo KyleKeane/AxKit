@@ -538,3 +538,21 @@ Starts with: Open axTerminal with the folder myproject.
     You hear the sound Done.
 2. Ask Claude to read the window's text.
     The tool answers: typed-while-asked.
+
+## Read the terminal while an AI assistant's request arrives, and answer it with Tab
+
+Starts with: Open axTerminal with the folder myproject.
+
+### Read the terminal while an AI assistant's request arrives, the focus staying there
+
+1. Press Alt+2 (Terminal; Navigation menu).
+2. Ask Claude to run the command Clear transcript.
+    The tool answers: The window asks the user whether to run Clear transcript.
+    You hear the sound Offer.
+    You hear: Attention. Automation request. Tab goes to it.
+
+### Go to the request with Tab and answer it
+
+1. Press Tab.
+2. Press Escape.
+    You hear: Clear transcript not run.

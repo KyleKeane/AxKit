@@ -128,8 +128,12 @@ internal sealed partial class MainForm
         // starts with that kind ("Automation request: ...", McpRun.Label), so that the opening words are the user's word
         // alone, "Attention"; it arrived by itself (byItself, as its list is shown), unless his key brought it up (atKey).
         ShowInArea(RequestSignature, request.Text, unprompted, AskType.Automation, named: true, byItself: true, atUsersCommand: false, focus =>
+        {
             AreaList(request.Name, request.Answers, start, null, focus, () => OfferStillShown(request), (chosen, _) => AnswerOffer(request, chosen),
-                () => AnswerOffer(request, request.No), typed: () => EventDoor.SayOn(EventKind.QuestionReadAgain, Area, request.Name, true)), chime, atKey);
+                () => AnswerOffer(request, request.No), typed: () => EventDoor.SayOn(EventKind.QuestionReadAgain, Area, request.Name, true));
+            // An AI assistant's request: no list of the window's own replaces it (ConversationForm.OwnListRefused).
+            MarkRequestShown();
+        }, chime, atKey);
         // The gate takes the list for a notice, as it takes every window's list of an AI's request (docs/axKit/mcp.md
         // MC-7.3): no run through axKit Tools goes on in the window under it. Were this window's own list not reported, runs
         // would go on.

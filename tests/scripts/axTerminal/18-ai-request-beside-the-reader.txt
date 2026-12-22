@@ -1,0 +1,55 @@
+# Workflow: Read the terminal while an AI assistant's request arrives, and answer it with Tab
+# Bundle docs/axKit/SPEC.md AX-6.4 and axTerminal SPEC.md, Options, General (the maintainer, 2026-12-22: "it should always
+# arrive when it does... but it should not necessarily take the cursor"): an AI assistant's request to run a command
+# (bundle mcp.md MC-7.3) that comes while the terminal is the window's active control is shown in the command field's
+# place at once, its sound and "Attention. Automation request. Tab goes to it" heard, and the focus stays in the terminal.
+# While it waits there, Enter on a terminal line and Recent commands are refused with the refusal's sound and "Answer the
+# question first. Tab goes to it", and the request stays (the second reader's finding of 2026-12-22: both emptied the
+# area, and the request went unanswered). Tab goes to it, and Escape answers no. axKit Tools may read and control
+# axTerminal in this script alone.
+mkdir myproject
+# The access layers' reminders agreed to already (AX-11.5): this script is about what comes after them.
+file home\AxKit\consent.json {"items":[{"app":"axTerminal","target":"Windows PowerShell","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"PowerShell 7","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Command Prompt","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Git Bash","version":"0","when":"2026-10-31T00:00:00"}]}
+file home\AxKit\mcp.json {"apps": {"terminal": {"read": true, "control": true}}}
+start terminal {temp}\myproject
+expect said ♪ Ready
+type Write-Output marker-beside-the-reader
+keys enter
+expect said ♪ Done
+mcp start
+mcp call axkit_windows
+expect mcp "app": "axTerminal"
+
+# Goal: Read the terminal while an AI assistant's request arrives, the focus staying there
+do Terminal
+expect focus "name":"Terminal"
+# Under NVDA the keys are real input: the window in front runs a command only after 3 s without one (MC-7.8).
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Clear transcript"}
+expect mcp The window asks the user whether to run Clear transcript
+expect said ♪ Offer
+expect said Attention. Automation request. Tab goes to it
+wait 1500
+expect focus "name":"Terminal"
+refuse focus asks to run
+
+# Check: Enter on a terminal line is refused while the request waits, and the request stays
+keys enter
+expect said Answer the question first. Tab goes to it
+expect focus "name":"Terminal"
+expect list asks to run this window's command Clear transcript
+
+# Check: Recent commands is refused while the request waits, and the request stays
+do Recent commands
+expect said Answer the question first. Tab goes to it
+expect focus "name":"Terminal"
+expect list asks to run this window's command Clear transcript
+
+# Goal: Go to the request with Tab and answer it
+keys tab
+expect focus asks to run this window's command Clear transcript (Session)
+refuse said Attention
+wait 1100
+keys escape
+expect said Clear transcript not run
+expect focus "name":"Command"

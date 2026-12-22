@@ -1,6 +1,7 @@
 using AxKit.Core;
 using AxKit.Core.Events;
 using AxKit.Core.Mcp;
+using AxKit.Core.Transcript;
 
 namespace AxKit.Forms;
 
@@ -25,14 +26,34 @@ public abstract partial class ConversationForm
     /// <summary>An AI's request is a list in the control area, in the field's place (MC-7.3), unless it waits behind the message being typed (MC-7.3b); the field comes back with the focus when it is answered.</summary>
     protected override bool ShowOfferedRequest(OfferedRequest request) => RequestTakenToWait(request) || ShowRequestInArea(request, atKey: false);
 
-    /// <summary>The request's list in the control area, the field hidden behind it; at its answer the field comes back with the focus, its text and its caret as they were.</summary>
-    private bool ShowRequestInArea(OfferedRequest request, bool atKey) =>
-        ShowOfferedRequestIn(Area, request, () => Input.Visible = false, () =>
+    /// <summary>
+    /// The request's list in the control area, the field hidden behind it; at its answer the field comes back with the
+    /// focus, its text and its caret as they were. While the user reads the conversation it arrives without the focus
+    /// (<see cref="QuestionStaysWithReader"/>; the maintainer, 2026-12-22), its kind and the focus key said, and he goes to
+    /// it with that key; never so when his own key showed it (<paramref name="atKey"/>).
+    /// </summary>
+    private bool ShowRequestInArea(OfferedRequest request, bool atKey)
+    {
+        var beside = !atKey && QuestionStaysWithReader;
+        var shown = ShowOfferedRequestIn(Area, request, () => Input.Visible = false, () =>
         {
             Input.Visible = !NoticeOpen;
             // The request arrived by itself: the Enter that answered it, pressed twice, must not send the field.
             FocusFieldByItself();
-        }, atKey);
+        }, atKey, besideReader: beside ? PlaceKeyText : null);
+        if (shown)
+        {
+            MarkRequestShown();
+        }
+
+        if (shown && beside)
+        {
+            // Its words, said by the base, are said again as the window comes to the front until it is visited (OnActivated).
+            _unvisited.LeftBeside(new BesideReaderWords(EventKind.AiAsksToRun, AskType.Automation, Background: false));
+        }
+
+        return shown;
+    }
 
     /// <summary>To the gate a request that waits behind the message is the question that waits (MC-7.3): nothing runs and nothing more is asked until the user has answered it.</summary>
     protected override bool OfferedRequestHeld => _requestWait.Waiting;

@@ -251,4 +251,48 @@ public sealed class QuestionOpeningTests
         Assert.Equal(new string('a', QuestionOpening.MaxWordLength - 1), cleaned);
         Assert.False(char.IsHighSurrogate(cleaned[^1]));
     }
+
+    /// <summary>
+    /// The maintainer, 2026-12-22: "it should always arrive when it does... but it should not necessarily take the
+    /// cursor". A list that arrives while the conversation is read leaves the focus there unless his switch says go;
+    /// anywhere else the focus goes as before.
+    /// </summary>
+    [Fact]
+    public void A_question_leaves_the_focus_with_the_reader_unless_his_switch_says_go()
+    {
+        Assert.True(QuestionOpening.StaysWithReader(reading: true, goWhileReading: false));
+        Assert.False(QuestionOpening.StaysWithReader(reading: true, goWhileReading: true));
+        Assert.False(QuestionOpening.StaysWithReader(reading: false, goWhileReading: false));
+        Assert.False(QuestionOpening.StaysWithReader(reading: false, goWhileReading: true));
+    }
+
+    /// <summary>
+    /// What is heard of a list that arrives while he reads: the word and the kind, since no name is read after them,
+    /// and then the key that goes to it; the kind alone with no word, and "about background work" in a turn begun by
+    /// itself; nothing of the question's text.
+    /// </summary>
+    [Fact]
+    public void A_question_beside_the_reader_says_its_kind_and_the_key_that_goes_to_it()
+    {
+        const string key = "Tab";
+        var word = QuestionOpening.DefaultWord;
+        Assert.Equal(word + ". " + QuestionOpening.PermissionKind + ". " + key + QuestionOpening.GoesToIt,
+            QuestionOpening.BesideReader(AskType.Permission, background: false, word, key));
+        Assert.Equal(word + ". " + QuestionOpening.AutomationKind + ". " + key + QuestionOpening.GoesToIt,
+            QuestionOpening.BesideReader(AskType.Automation, background: false, word, key));
+        Assert.Equal(QuestionOpening.QuestionKind + ". " + key + QuestionOpening.GoesToIt,
+            QuestionOpening.BesideReader(AskType.Question, background: false, string.Empty, key));
+        Assert.Equal(word + ". " + QuestionOpening.ApprovalKind + QuestionOpening.AboutBackground + ". " + key + QuestionOpening.GoesToIt,
+            QuestionOpening.BesideReader(AskType.Approval, background: true, word, key));
+        // The words are the opening words of a name that is not heard, then the key.
+        Assert.StartsWith(QuestionOpening.Words(AskType.Permission, background: false, word, named: false, arrived: true),
+            QuestionOpening.BesideReader(AskType.Permission, background: false, word, key), StringComparison.Ordinal);
+    }
+
+    /// <summary>A command that would empty the area under a list beside the reader is refused with these words (the second reader's finding of 2026-12-22).</summary>
+    [Fact]
+    public void A_command_refused_while_a_question_waits_beside_the_reader_names_the_key_that_goes_to_it()
+    {
+        Assert.Equal(QuestionOpening.AnswerFirstWords + ". Tab" + QuestionOpening.GoesToIt, QuestionOpening.AnswerFirst("Tab"));
+    }
 }

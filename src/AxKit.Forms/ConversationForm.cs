@@ -1,4 +1,5 @@
 using AxKit.Core;
+using AxKit.Core.Events;
 using AxKit.Core.Mcp;
 using AxKit.Core.Transcript;
 
@@ -49,6 +50,15 @@ public abstract partial class ConversationForm : AxKitForm
         Transcript = new TranscriptView(keys, transcriptName) { ShowMarkers = showMarkers, Dock = DockStyle.Fill, TabIndex = 1 };
         Transcript.EscapePressed += () => BottomControl.Focus();
         Transcript.BookmarkToggled += ToggleBookmark;
+        // Where the focus goes, for the one rule of the view's caret while it has not the focus (Core's CaretKeep).
+        Transcript.Enter += (_, _) => KeepCaret(keep => keep.ViewEntered());
+        Input.Enter += (_, _) => KeepCaret(keep => keep.FieldEntered());
+        Area.Enter += (_, _) =>
+        {
+            _unvisited.Visited();
+            KeepCaret(keep => keep.ListEntered(RequestShows));
+        };
+        Area.Cleared += (_, _) => KeepCaret(keep => keep.QuestionGone());
 
         Input.AccessibleName = inputName;
         Input.PlaceholderText = inputName;
@@ -94,7 +104,7 @@ public abstract partial class ConversationForm : AxKitForm
 
         // The window has two places, the view and the control at the bottom (the field, or the control area in its
         // place): every focus key moves between them, so a hidden control never takes the focus (app-kit AK-2).
-        foreach (var key in new[] { Keys.Tab, Keys.Shift | Keys.Tab, BundleKeys.NextControl, BundleKeys.PreviousControl, BundleKeys.NextControlAlso })
+        foreach (var key in new[] { PlaceKey, Keys.Shift | PlaceKey, BundleKeys.NextControl, BundleKeys.PreviousControl, BundleKeys.NextControlAlso })
         {
             AddKey(KeyKind.Moves, new Command("Switch between the view and the field", key, SwitchPlace) { Mark = CommandMark.Open });
         }
@@ -288,10 +298,101 @@ public abstract partial class ConversationForm : AxKitForm
     protected override Control AnnounceSource => Transcript;
 
     /// <summary>A reader keeps their line while the notice hides the view (axChatCloud FR-3.3): the notice opened from the view.</summary>
-    protected override void OnNoticeOpened(Control? focusBefore) => Transcript.KeepCaret = ReferenceEquals(focusBefore, Transcript);
+    protected override void OnNoticeOpened(Control? focusBefore) => KeepCaret(keep => keep.NoticeOpened(ReferenceEquals(focusBefore, Transcript)));
 
     /// <summary>Cleared after the notice's action, so that a system line the action adds does not move a reader's caret.</summary>
-    protected override void OnNoticeClosed() => Transcript.KeepCaret = false;
+    protected override void OnNoticeClosed() => KeepCaret(keep => keep.NoticeClosed());
+
+    // ---- the reader's line and the questions that arrive while he reads (axChatCloud FR-3.3, D33; the maintainer, 2026-12-22) ----
+
+    /// <summary>The one rule of whether the view keeps its caret on its line while it has not the focus (Core's <see cref="CaretKeep"/>).</summary>
+    private readonly CaretKeep _caretKeep = new();
+
+    /// <summary>A move of the focus or a notice told to the rule, and the view given its answer.</summary>
+    private void KeepCaret(Action<CaretKeep> moved)
+    {
+        moved(_caretKeep);
+        Transcript.KeepCaret = _caretKeep.Keeps;
+    }
+
+    /// <summary>The window's focus key between the view and the bottom of the window, Tab, the key named in the words of a question that arrives while the user reads (<see cref="SayBesideReader"/>).</summary>
+    private const Keys PlaceKey = Keys.Tab;
+
+    /// <summary>
+    /// Whether a list that arrives by itself now leaves the focus where the user reads (Core's
+    /// <see cref="QuestionOpening.StaysWithReader"/>): the view is the window's active control (the one with the focus, or
+    /// the one that gets it when the window comes to the front) and the user's switch, Go to a question as it arrives
+    /// while I read the conversation, is off. Never in a window whose settings have no such switch (axCalc): there every
+    /// list takes the focus as before.
+    /// </summary>
+    protected bool QuestionStaysWithReader => Settings is SignalSettings signals && QuestionOpening.StaysWithReader(ReferenceEquals(ActiveControl, Transcript), signals.GoToQuestionsWhileReading);
+
+    /// <summary>
+    /// The words said once as such a list arrives, "Attention. Permission request. Tab goes to it", through the base's
+    /// one place of the attention requests (<see cref="AxKitForm.RequestWordBesideReader"/>), the key from this window's
+    /// focus keys; kept until the list is visited, and said again each time the window becomes the active one while it
+    /// still shows (<see cref="OnActivated"/>).
+    /// </summary>
+    protected void SayBesideReader(EventKind kind, AskType type, bool background, bool cuts)
+    {
+        _unvisited.LeftBeside(new BesideReaderWords(kind, type, background));
+        RequestWordBesideReader(kind, type, background, PlaceKeyText, cuts);
+    }
+
+    /// <summary>The key named in those words, Tab, as said (<see cref="BundleKeys.Text"/>).</summary>
+    protected static string PlaceKeyText => BundleKeys.Text(PlaceKey);
+
+    /// <summary>The list left beside the reader and not visited yet, whose words the window says again as it comes to the front (Core's <see cref="UnvisitedQuestion"/>).</summary>
+    private readonly UnvisitedQuestion _unvisited = new();
+
+    /// <summary>
+    /// The window becomes the active one while a list that arrived by itself and was left beside the reader still shows
+    /// unvisited: its words are said again, after what NVDA reads of the window, and the focus stays where it was (the
+    /// second reader's finding of 2026-12-22: said from a window behind, where NVDA speaks nothing, they were never heard).
+    /// </summary>
+    protected override void OnActivated(EventArgs e)
+    {
+        base.OnActivated(e);
+        if (_unvisited.AtActivation(RequestShows) is { } words)
+        {
+            RequestWordBesideReader(words.Kind, words.Type, words.Background, PlaceKeyText, cuts: false);
+        }
+    }
+
+    /// <summary>The control a request put into the area (<see cref="MarkRequestShown"/>); what the area shows is a request while it is this one.</summary>
+    private Control? _requestControl;
+
+    /// <summary>
+    /// The control the area shows now is a request: what a program or an AI assistant asks (a question of Claude Code, a
+    /// permission request, an AI assistant's request to run a command, the field for the user's own words to such a
+    /// question), never a list of the window's own, which a command opened (a key of the user's or a run through axKit
+    /// Tools). Called by every road a request takes into the area, right after it shows.
+    /// </summary>
+    protected void MarkRequestShown() => _requestControl = Area.Current;
+
+    /// <summary>Whether the area shows a request now (<see cref="MarkRequestShown"/>): unlike the area's <c>Arrived</c>, never a list of the window's own that a run through axKit Tools opened.</summary>
+    protected bool RequestShows => Area.Current is { } shown && ReferenceEquals(shown, _requestControl);
+
+    /// <summary>
+    /// The one guard of every list or field of the window's own (a command's: Recent commands, Open a conversation,
+    /// Choose the model, a line entered from the view): while a request shows unanswered, the command is refused with
+    /// "Answer the question first. Tab goes to it" (the key left out while the focus is in the request) and the request
+    /// stays; true when it was refused, and the caller
+    /// returns. Asked first by every caller of the area's <c>ShowList</c> and <c>ShowField</c> that is not a request's
+    /// own road (<c>OwnListGuardTests</c>; bundle AX-6.4: a request is never emptied unanswered).
+    /// </summary>
+    protected bool OwnListRefused()
+    {
+        if (!RequestShows)
+        {
+            return false;
+        }
+
+        // The key is named only while the focus is elsewhere: from the request itself, Tab would leave it.
+        var inRequest = ActiveControl is { } active && (ReferenceEquals(active, Area) || Area.Contains(active));
+        Refuse(inRequest ? QuestionOpening.AnswerFirstWords : QuestionOpening.AnswerFirst(PlaceKeyText));
+        return true;
+    }
 
     /// <summary>The bold font of the field's name line, the window's own: the one before disposed when a new one is made (<see cref="ApplyFont"/>), the last with the window (<see cref="Dispose(bool)"/>).</summary>
     private Font? _inputNameFont;

@@ -196,6 +196,7 @@
   holds a text other than its default `FormerDefaultWord`, "Action", which every change of the file wrote, else
   the default), so that a change in another window holds at the next question; Options, Word said before a
   question, changes it (`AxKit.Forms/AxKitForm.AskQuestionWord`). The word is the user's text: never logged.
+  `StaysWithReader` (`SignalSettings.GoToQuestionsWhileReading`), `BesideReader`: axChatCloud D33, Arrival.
   Tested in `QuestionOpeningTests` and `BundleSettingsTests`.
 - `Transcript/ReplySpeechMode`: none, first lines, all, the Speak replies choices of axChatCloud and
   axChatLocal.

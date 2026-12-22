@@ -122,6 +122,38 @@ public static class QuestionOpening
     }
 
     /// <summary>
+    /// Whether a list that arrived by itself leaves the keyboard focus where the user reads (the maintainer, 2026-12-22:
+    /// "it should always arrive when it does... but it should not necessarily take the cursor"): <paramref name="reading"/>,
+    /// the conversation view is the window's active control, and the user's switch, <paramref name="goWhileReading"/>
+    /// (Options, General, Go to a question as it arrives while I read the conversation, off in a new install), is off. The
+    /// list is shown in its place all the same, at once; only the focus stays, and the user goes to it with the window's
+    /// focus key. No time is part of the rule.
+    /// </summary>
+    public static bool StaysWithReader(bool reading, bool goWhileReading) => reading && !goWhileReading;
+
+    /// <summary>What follows the key in the words of a list that arrived while the user reads: "Tab goes to it".</summary>
+    public const string GoesToIt = " goes to it";
+
+    /// <summary>
+    /// The words said once as a list arrives by itself and the focus stays with the reader (<see cref="StaysWithReader"/>),
+    /// in place of the focus that would read it: the opening words with the kind, as before a name that is not heard
+    /// ("Attention. Permission request"), then the key that goes to it, <paramref name="key"/> as the window's key table
+    /// names it ("Tab goes to it"). Nothing of the question's text: its list says it when the focus reaches it.
+    /// </summary>
+    public static string BesideReader(AskType type, bool background, string? word, string key) =>
+        Words(type, background, word, named: false, arrived: true) + ". " + key + GoesToIt;
+
+    /// <summary>How the refusal starts of a command that would put something in place of a list that arrived by itself and waits beside the reader.</summary>
+    public const string AnswerFirstWords = "Answer the question first";
+
+    /// <summary>
+    /// The words of a command refused while a list that arrived by itself waits in the field's place (Enter on a line of
+    /// the view, Recent commands; the second reader's finding of 2026-12-22): such a command would empty the area and
+    /// leave the request unanswered. "Answer the question first. Tab goes to it", the key from the window's table.
+    /// </summary>
+    public static string AnswerFirst(string key) => AnswerFirstWords + ". " + key + GoesToIt;
+
+    /// <summary>
     /// Whether the opening words are said at all as a question takes the focus: always before a list that arrived by
     /// itself (<paramref name="arrived"/>), the user's word being there to be heard at every one (the maintainer by
     /// ear, 2026-12-15: "it did not say my word", of a question that opened while nothing was being read), but for one

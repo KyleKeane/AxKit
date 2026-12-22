@@ -127,6 +127,15 @@ public abstract partial class ConversationForm
         return done;
     }
 
+    /// <summary>
+    /// Options → General → Go to a question as it arrives while I read the conversation (the view's own name in place of
+    /// "conversation"): the user's switch of <see cref="QuestionStaysWithReader"/> (<see cref="SignalSettings.GoToQuestionsWhileReading"/>,
+    /// off in a new install; the maintainer, 2026-12-22). On, a question that arrives by itself takes the focus from the
+    /// view as every question did before; off, it is shown in its place and the focus stays where the user reads.
+    /// </summary>
+    protected ToolStripMenuItem CreateQuestionFocusItem() =>
+        Toggle($"&Go to a question as it arrives while I read the {_transcriptName.ToLowerInvariant()}", Signals.GoToQuestionsWhileReading, v => ChangeSettings<SignalSettings>(s => s.GoToQuestionsWhileReading = v));
+
     /// <summary>The Speak replies choices of Options → Speech in menu order (axChatCloud FR-7.4, axChatLocal CH-4.4); the text without its mnemonic is what the choice announces.</summary>
     protected static readonly (ReplySpeechMode Mode, string Text)[] ReplySpeechChoices =
     [

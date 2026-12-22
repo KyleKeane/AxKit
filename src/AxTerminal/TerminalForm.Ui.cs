@@ -121,7 +121,8 @@ internal sealed partial class TerminalForm
         options.DropDownItems.Add(CreateDoneMenu("When a command is &done", _settings.AnnounceDone, v => ChangeSettings<TerminalSettings>(settings => settings.AnnounceDone = v)));
 
         options.DropDownItems.Add(CreateTextMenu(TranscriptTextItems()));
-        options.DropDownItems.Add(CreateGeneralMenu());
+        // General: the conversation window's switch of where an AI assistant's request that arrives takes the focus.
+        options.DropDownItems.Add(CreateGeneralMenu(CreateQuestionFocusItem()));
         options.DropDownItems.Add(CreateDeveloperMenu(RecordItem));
 
         var help = CreateHelpMenu(HelpText.UserGuide, "Shell &resources",

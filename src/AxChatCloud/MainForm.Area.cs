@@ -162,7 +162,12 @@ internal sealed partial class MainForm
     /// focus moves at once from the bottom of the window and after a moment from the conversation, and nothing
     /// interrupts but leftover reply speech (FR-7.4b): the opening words are said after what NVDA was reading, just
     /// before the focus, and NVDA reads the question when the focus reaches it (a focus change alone does not cut
-    /// NVDA off).
+    /// NVDA off). What arrived by itself while the conversation is the window's active control, with the user's switch
+    /// Go to a question as it arrives while I read the conversation off (the base's <see cref="ConversationForm.QuestionStaysWithReader"/>;
+    /// the maintainer, 2026-12-22), is shown at once and takes no focus, whatever Go to them at once says: the opening
+    /// words with its kind and the focus key are said once (<see cref="ConversationForm.SayBesideReader"/>,
+    /// "Attention. Permission request. Tab goes to it"), and he goes to it with Tab or the bundle's focus keys, where its
+    /// hold counts again (<see cref="ControlArea"/>).
     /// </summary>
     private void ShowInArea(string signature, string text, bool unprompted, AskType kind, bool named, bool byItself, bool atUsersCommand, Action<bool> show, Action? chime = null, bool atKey = false)
     {
@@ -176,9 +181,14 @@ internal sealed partial class MainForm
         // Whatever Go to them at once says, since the focus is at the bottom of the window already and goes to the
         // question without a jump.
         var interrupt = !NoticeOpen && (unprompted ? _settings.InterruptForQuestions : Area.ContainsFocus || Input.ContainsFocus);
+        // What arrives by itself while the user reads the conversation is shown at once and leaves the focus with him,
+        // unless his switch, Go to a question as it arrives while I read the conversation, is on (D33, Arrival; the
+        // maintainer, 2026-12-22: "it should always arrive when it does... but it should not necessarily take the
+        // cursor"), whatever Go to them at once says: its kind and the focus key are said, and he goes to it with that key.
+        var stays = arrived && !NoticeOpen && QuestionStaysWithReader;
         // A question that waited behind the message and is shown at the user's own key (atKey, Enter or Claude's
         // question again) takes the focus at once from wherever it is (D33, Arrival, 2026-12-19).
-        var focus = !NoticeOpen && (interrupt || atKey || Input.ContainsFocus || Area.ContainsFocus);
+        var focus = !NoticeOpen && !stays && (interrupt || atKey || Input.ContainsFocus || Area.ContainsFocus);
         // FR-7.4b: a question of Claude's that opens while NVDA may still be reading reply text the window spoke cuts
         // that speech off (the word below, just before the focus), whatever Go to them at once says: the reply is in the conversation,
         // and read to its end it would run into the question. The option still decides alone whether the focus
@@ -221,6 +231,12 @@ internal sealed partial class MainForm
         {
             SayOpeningWords(kind, named, interrupt || cut, arrived);
         }
+        else if (stays)
+        {
+            // No focus reads the question: the opening words with its kind, then the key that goes to it, once, as the
+            // request's own kind; interrupting as the opening words would.
+            SayBesideReader(QuestionOpening.EventOf(kind), kind, QuestionShown && _model.SelfStartedTurn, interrupt || cut);
+        }
 
         // Whatever is shown here holds its answering keys for a moment, the user's doing or not (KeyHold, the one
         // rule): unprompted decides the chime and the focus above, never the hold.
@@ -231,7 +247,7 @@ internal sealed partial class MainForm
         // area's control does the same for its name and its answers).
         _wait = new Wait(signature, Shown: true, AxKit.Core.DisplayText.VisibleLine(text)) { Asked = _model.Asked };
         var actedBefore = _userActedAt;
-        if (!focus && !NoticeOpen && (Transcript.ContainsFocus || !ContainsFocus))
+        if (!focus && !stays && !NoticeOpen && (Transcript.ContainsFocus || !ContainsFocus))
         {
             // From the conversation, or with the window not the active one, without the interrupting kind, or within
             // three seconds of the user's own answer: the focus goes to the question after a moment, so that it is
@@ -352,6 +368,11 @@ internal sealed partial class MainForm
                 choose(several ? ticks.Select(i => options[i]).ToList() : [options[focused]]);
             }, escape, typed: typed);
             _questionList = (Area.Current!, options, question.Core);
+            if (question.ClaudeAsks)
+            {
+                // What Claude Code asks is a request; a list of the window's own is not (ConversationForm.OwnListRefused).
+                MarkRequestShown();
+            }
         }, atKey: atKey);
     }
 
@@ -781,20 +802,25 @@ internal sealed partial class MainForm
         // before a question Claude asked, the kind not said again (named). It follows the user's own answer and did not
         // arrive by itself (a field, whose Enter is one step): no word of his before it (QuestionOpening.Arrived), the
         // kind alone only where it cuts something off.
-        ShowInArea(prompt, text, !UserActed(), _askedQuestion?.Kind ?? AskType.Question, _askedQuestion is { Heading.Length: > 0 }, byItself: false, atUsersCommand: true, focus => AreaField(name, focus, () => StillAsked(shownFor), typed =>
+        ShowInArea(prompt, text, !UserActed(), _askedQuestion?.Kind ?? AskType.Question, _askedQuestion is { Heading.Length: > 0 }, byItself: false, atUsersCommand: true, focus =>
         {
-            var words = typed.Trim();
-            if (words.Length == 0)
+            AreaField(name, focus, () => StillAsked(shownFor), typed =>
             {
-                // Nothing typed, nothing sent: a refusal, with its sound.
-                Refuse("Type an answer");
-                return;
-            }
+                var words = typed.Trim();
+                if (words.Length == 0)
+                {
+                    // Nothing typed, nothing sent: a refusal, with its sound.
+                    Refuse("Type an answer");
+                    return;
+                }
 
-            var said = OwnWordsSentWords(words);
-            SendAnswer(words);
-            SayAnswerSent(said);
-        }, SendEscape));
+                var said = OwnWordsSentWords(words);
+                SendAnswer(words);
+                SayAnswerSent(said);
+            }, SendEscape);
+            // Still what Claude Code asks: a request (ConversationForm.OwnListRefused).
+            MarkRequestShown();
+        });
     }
 
     /// <summary>

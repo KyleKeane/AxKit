@@ -47,6 +47,28 @@ Starts with: Open axChatCloud with the folder st.
 1. Press Alt+L.
     NVDA says: Force Claude to restart.
 
+## Hear a question arrive while reading the conversation, and go to it with Tab, with NVDA listening
+
+Starts with: Open axChatCloud with the folder st.
+
+You hear: Start Claude Code in this folder?
+1. Press Tab.
+2. Press Enter.
+    You hear: Ready.
+3. Type "Run the ping".
+4. Press Alt+2 (Conversation; Navigation menu).
+5. Choose Send message in the Actions menu (key: Enter in the message field).
+    You hear: Sent.
+    NVDA says: Attention. Permission request. Tab goes to it.
+6. Press Tab.
+    NVDA says: Claude asks to use Bash: ping -n 2 127.0.0.1. Asked by Claude, an AI: read the explanation before you allow it.
+    NVDA says: No.
+7. Press Down twice.
+    NVDA says: Yes, once.
+8. Press Ctrl+Enter (Send the message).
+    You hear: Sent: 3, Yes, once.
+    You hear: Done. claude: pinged.
+
 ## Read a long reply with Say all while Claude writes
 
 Starts with: Open axChatCloud with the folder read.

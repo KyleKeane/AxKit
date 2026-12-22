@@ -1,0 +1,114 @@
+# Workflow: Read the conversation while a question arrives, and go to it with Tab
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# axChatCloud, SPEC.md D33, Arrival, "A question that arrives while the user reads" (the maintainer, 2026-12-22: "it
+# should always arrive when it does... but it should not necessarily take the cursor"). The window takes up an earlier
+# conversation (tests/fixtures/records/stream-session.jsonl, written by the stand-in at the first start, as in script 51),
+# so that the conversation has lines to read; the caret is put on one in the middle, and the message is sent with
+# Actions, Send message while the focus stays in the conversation, so that the permission request arrives while he reads
+# there. With the file empty (Go to a question as it arrives while I read the conversation off), the question is shown in
+# the message field's place at once, its sound and one sentence are heard, and the focus and the caret stay on his line;
+# Tab goes to it, where it is read whole and answered as always; after the answer the message field has the focus, and
+# the conversation kept his line through the reply that came while the question was still in its place (FR-3.3: the
+# keep ends as the question is gone from the area). A third window with the switch on: the old way, the focus taken a
+# moment later, and the conversation's line kept while the question has the keyboard, the reply arriving meanwhile.
+# The stand-in plays the recording of a Bash call that was allowed (tests/fixtures/streams/tool.jsonl).
+# tests/nvda-scripts/axChatCloud-question-beside-the-reader.txt hears the same with NVDA.
+file home\AxKit\axChatCloud.json {}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file claude.cmd @set "CLAUDE_CONFIG_DIR=%~dp0home\.claude"& "%AXKIT_STANDIN%" standin --stream tool --session stream-session %*
+start claude {temp}\st --claude {temp}\claude.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 1100
+close
+wait 2000
+# The second window takes the earlier conversation up.
+start claude {temp}\st --claude {temp}\claude.cmd
+refuse said Start Claude Code in this folder?
+expect said Ready
+wait 1100
+
+# Goal: Read the conversation while a permission request arrives, the focus staying there
+type Run the ping
+do Conversation
+keys ctrl+home
+keys down
+keys down
+keys down
+expect focus "name":"Conversation","role":"Text","value":"# Output 1 from previous session Reply from Claude"
+menu Send message
+expect said Sent
+expect said ♪ Notice
+expect said Attention. Permission request. Tab goes to it
+expect state Claude: waiting for your answer
+# The question shows in the field's place; the window's move of before, a second later, does not come.
+expect list 1. No, Bash ping -n 2, and more
+wait 1500
+# The caret stays on the line it was on, in the middle, while the reply and the question come after it.
+expect focus "name":"Conversation","role":"Text","value":"# Output 1 from previous session Reply from Claude"
+refuse said → Permission request
+said
+
+# Goal: Go to the question with Tab and answer it
+keys tab
+expect said → Permission request: Extra sensitive: Claude asks to use Bash: ping -n 2 127.0.0.1. Asked by Claude, an AI: read the explanation before you allow it. This is an extra sensitive operation: take extra care before you allow it.
+expect focus 1. No, Bash ping -n 2, and more
+# His own key: the word is not said again.
+refuse said Attention
+# The hold counts again from when the focus arrived (bundle AX-6.4).
+wait 1100
+keys down
+keys down
+expect focus 3. Yes, once, Bash ping -n 2, and more
+keys ctrl+enter
+expect said Sent: 3, Yes, once
+expect said Done. claude: pinged
+expect focus "name":"Message to Claude"
+# Check: The conversation kept his line through the reply that came while the question was in its place
+# The reply's lines, "claude: pinged" the last, came after the answer and before the area emptied: without the keep
+# the caret would stand on the newest of them.
+keys shift+tab
+expect focus "name":"Conversation","role":"Text","value":"# Output 1 from previous session Reply from Claude"
+
+# Check: A third window with Go to a question as it arrives while I read the conversation on
+close
+wait 2000
+file home\AxKit\axChatCloud.json {"goToQuestionsWhileReading":true}
+start claude {temp}\st --claude {temp}\claude.cmd
+expect said Ready
+wait 1100
+
+# Goal: Let a question take the keyboard from the conversation as it arrives
+type Run the ping
+do Conversation
+keys ctrl+home
+keys down
+keys down
+keys down
+expect focus "name":"Conversation","role":"Text","value":"# Output 1 from previous session Reply from Claude"
+menu Send message
+expect said Sent
+expect said ♪ Notice
+expect said Attention
+expect said → Permission request: Extra sensitive: Claude asks to use Bash: ping -n 2 127.0.0.1. Asked by Claude, an AI: read the explanation before you allow it. This is an extra sensitive operation: take extra care before you allow it.
+expect focus 1. No, Bash ping -n 2, and more
+refuse said Tab goes to it
+
+# Goal: Answer the question the window went to
+wait 1100
+keys down
+keys down
+expect focus 3. Yes, once, Bash ping -n 2, and more
+keys ctrl+enter
+expect said Sent: 3, Yes, once
+expect said Done. claude: pinged
+expect focus "name":"Message to Claude"
+
+# Check: The conversation kept its line while the question had the keyboard, through the reply that arrived meanwhile
+# The reply's lines came while the question was in its place: without the keep the caret would follow them to the newest.
+keys shift+tab
+expect focus "name":"Conversation","role":"Text","value":"# Output 1 from previous session Reply from Claude"

@@ -1137,8 +1137,12 @@ public abstract partial class AxKitForm
     /// or key (docs/axKit/mcp.md MC-7.3b): no sound, since its sound was heard as it began to wait, and not the user's
     /// word, which goes before a list that arrived by itself alone (<see cref="QuestionOpening.Words"/>, arrived); the
     /// list is the same, held and charged as every list an AI made appear.
+    /// <paramref name="besideReader"/>: for a list that arrives while the user reads the conversation and leaves the focus
+    /// with him (a conversation window's, <see cref="QuestionOpening.StaysWithReader"/>), the key that goes to it, said
+    /// with the kind in place of the user's word alone (<see cref="RequestWordBesideReader"/>); the list is shown without the focus then, held and charged the same, and its hold counts again when
+    /// the focus reaches it. Null, as in every other window: the list takes the focus.
     /// </summary>
-    protected bool ShowOfferedRequestIn(ControlArea area, OfferedRequest request, Action shown, Action closed, bool atKey = false)
+    protected bool ShowOfferedRequestIn(ControlArea area, OfferedRequest request, Action shown, Action closed, bool atKey = false, string? besideReader = null)
     {
         if (area.Current is not null || NoticeOpen || DialogShowing)
         {
@@ -1177,10 +1181,19 @@ public abstract partial class AxKitForm
         // before. The word alone, never the name: it carries nothing of the request. Not before a request the user
         // brought up himself (atKey): nothing arrived in front of him then. The one fact (QuestionOpening.Arrived) is
         // the list's own byItself, true, and his key.
-        RequestWord(EventKind.AiAsksToRun, AskType.Automation, named: true, cuts: false, arrived: QuestionOpening.Arrived(byItself: true, atUsersCommand: atKey));
+        // While the user reads the conversation the list arrives without the focus (besideReader, the maintainer's word of
+        // 2026-12-22): its kind and the key that goes to it are said in place of the word, as the same kind, never interrupting.
+        if (besideReader is null)
+        {
+            RequestWord(EventKind.AiAsksToRun, AskType.Automation, named: true, cuts: false, arrived: QuestionOpening.Arrived(byItself: true, atUsersCommand: atKey));
+        }
+        else
+        {
+            RequestWordBesideReader(EventKind.AiAsksToRun, AskType.Automation, background: false, besideReader, cuts: false);
+        }
 
         // Security rule SR-39: The question that lets a program's command run is answered only by choosing an answer with Enter or Space.
-        area.ShowList(request.Name, request.Answers, request.Explain, null, focus: true, hold: true, byItself: true, (chosen, _) => Answer(chosen), () => Answer(request.No),
+        area.ShowList(request.Name, request.Answers, request.Explain, null, focus: besideReader is null, hold: true, byItself: true, (chosen, _) => Answer(chosen), () => Answer(request.No),
             typed: () => EventDoor.SayOn(EventKind.QuestionReadAgain, area, request.Name, true));
         OfferedRequestShownIn(area, request);
         shown();

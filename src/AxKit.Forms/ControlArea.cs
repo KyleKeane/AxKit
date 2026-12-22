@@ -415,7 +415,15 @@ public sealed class ControlArea : Panel
         _fieldEnter = null;
         _arrived = false;
         Visible = false;
+        Cleared?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>
+    /// Raised as the area empties (<see cref="Clear"/>): what it showed is gone from it. The conversation window ends
+    /// its keep of the view's line there (Core's <c>CaretKeep.QuestionGone</c>, axChatCloud FR-3.3), never on a key
+    /// that leaves the question in the area (Explain, Other, a field's Escape back to its list, the next question of a set).
+    /// </summary>
+    public event EventHandler? Cleared;
 
     /// <summary>
     /// The answering keys of the control shown do nothing for this long: its answer is on its way, and a second Enter

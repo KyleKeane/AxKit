@@ -63,6 +63,8 @@ public class SettingsTests
         Assert.True(missing.SpeakRepliesWhileReading);
         // A question Claude asks while a message is typed waits behind it (SPEC.md D33, Arrival; his word of 2026-12-19).
         Assert.True(missing.QuestionsWaitWhileTyping);
+        // A question that arrives while the conversation is read leaves the focus there (D33, Arrival; his word of 2026-12-22).
+        Assert.False(missing.GoToQuestionsWhileReading);
 
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         try

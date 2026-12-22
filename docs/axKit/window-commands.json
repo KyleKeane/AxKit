@@ -442,6 +442,7 @@
         {"label": "Keep conversations for", "menu": "Options, Conversations", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false, "withheld": "setting"},
         {"label": "Show the model's thinking", "menu": "Options, Conversations", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false, "withheld": "setting"},
         {"label": "Open settings file", "menu": "Options, Developer", "key": "", "also": [], "keyText": "", "mark": "open", "keyOnly": false, "ai": false, "withheld": "setting"},
+        {"label": "Go to a question as it arrives while I read the conversation", "menu": "Options, General", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false, "withheld": "setting"},
         {"label": "Background music while a reply is on its way", "menu": "Options, Sounds", "key": "", "also": [], "keyText": "Ctrl+M", "mark": "change", "keyOnly": false, "ai": false, "withheld": "setting"},
         {"label": "Chimes: ready, sent, replying, done", "menu": "Options, Sounds", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false, "withheld": "setting"},
         {"label": "Speak replies: all lines", "menu": "Options, Speech", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false, "withheld": "setting"},

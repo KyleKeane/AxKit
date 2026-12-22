@@ -909,6 +909,11 @@ public sealed partial class ChatForm
             return;
         }
 
+        if (OwnListRefused())
+        {
+            return;
+        }
+
         Announce(EventKind.Busy, "Asking the server for its models", false);
         Do(async () =>
         {
@@ -932,6 +937,12 @@ public sealed partial class ChatForm
                 return;
             }
 
+            // Asked again: a request can have arrived while the list was on its way.
+            if (OwnListRefused())
+            {
+                return;
+            }
+
             var start = Math.Max(0, models.ToList().FindIndex(model => model.Id == connection.Model));
             Input.Visible = false;
             Area.ShowList("Models on the server", [.. models.Select(RouterModels.Row)], start, null, focus: true, hold: true, byItself: false,
@@ -951,6 +962,11 @@ public sealed partial class ChatForm
     /// <summary>What can be done with one model (CH-10.3): Load it or Unload it by its state, and Use it in this conversation (CH-2.5).</summary>
     private void ShowModelActions(Connection connection, RouterModel model)
     {
+        if (OwnListRefused())
+        {
+            return;
+        }
+
         var unloads = RouterModels.Unloads(model.State);
         var shown = ModelChoice.Shown(model.Id);
         Input.Visible = false;

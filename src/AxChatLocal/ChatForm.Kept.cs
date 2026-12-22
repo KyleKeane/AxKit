@@ -110,6 +110,11 @@ public sealed partial class ChatForm
     /// <summary>Options, Conversations, Keep conversations for (D4): a week, a month, a year or until removed, in the field's place, the one in use selected.</summary>
     private void ChooseKeepFor()
     {
+        if (OwnListRefused())
+        {
+            return;
+        }
+
         KeepFor[] choices = [KeepFor.Week, KeepFor.Month, KeepFor.Year, KeepFor.UntilRemoved];
         Input.Visible = false;
         Area.ShowList("Keep conversations for", [.. choices.Select(choice => Capital(KeptConversations.Words(choice)))], Array.IndexOf(choices, _settings.KeepConversationsFor), null, focus: true, hold: true, byItself: false,
@@ -273,6 +278,11 @@ public sealed partial class ChatForm
             return;
         }
 
+        if (OwnListRefused())
+        {
+            return;
+        }
+
         Do(async () =>
         {
             var entries = await Task.Run(() => KeptConversations.List(AppPaths.ChatConversationsFolder));
@@ -294,6 +304,12 @@ public sealed partial class ChatForm
     /// <summary>The list of Open a conversation, <paramref name="start"/> selected: Enter opens, Delete removes after a question, Escape goes back.</summary>
     private void ShowKeptList(IReadOnlyList<KeptEntry> entries, int start)
     {
+        // Asked again here: a request can have arrived while the conversations were read off the window's thread.
+        if (OwnListRefused())
+        {
+            return;
+        }
+
         _keptRows = entries;
         Input.Visible = false;
         Area.ShowList($"Open a conversation, {BundleKeys.Text(AxChatLocalKeys.RemoveKept)} removes one", [.. entries.Select(KeptConversations.Row)], start, null, focus: true, hold: true, byItself: false,

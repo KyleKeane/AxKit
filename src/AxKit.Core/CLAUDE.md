@@ -14,7 +14,7 @@ The notes of each piece are in `src/AxKit.Core/notes`, one file per kind (one fi
 - `notes/axkit-tools.md`, axKit Tools: ToolScope, ToolDoor and ToolPaths (the lock-down, docs/axKit/mcp.md MC-7.0), McpAccess, McpPipeName, McpProtocol, ClaudeCodeProgram, McpClaudeCode, McpTools, CommandNames, CommandGate, McpRun, RequestWait (a request that waits behind the message being typed).
 - `notes/background-apps.md`, background apps: SignInStart, StartupTaskState, Hotkey, HotkeyWindow.
 - `notes/text-and-editors.md`, text and the editors: TypedLineBreak, CopySaid, TextUnits, NoWrapView, TextLines, MarkdownOutline, MarkdownSections, MarkdownMove, MarkdownMoveCheck, MarkdownEdit, TextTemplate, TextDocument, EditorSettings, EditHistory, the item format, JsonText, FieldStep, Changes, TemplateStore, ItemFiles, Reports, AxKitHttp, MediaFiles.
-- `notes/console-and-transcript.md`, the console and the transcript: PtyHost, VtParser, Screen, Line, LineStore, TranscriptMirror, Utterance.
+- `notes/console-and-transcript.md`, the console and the transcript: PtyHost, VtParser, Screen, Line, LineStore, TranscriptMirror, Utterance, CaretKeep (the view's caret while it has not the focus), UnvisitedQuestion.
 
 ## Tests
 

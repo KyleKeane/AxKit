@@ -398,6 +398,13 @@ gets its page shown in place of the transcript while it holds the screen, and no
   Background music while a command runs Ctrl+M) | Speech ▸ (Speak output: none ○ | Speak output: all lines ○ |
   ─ | Say when a program asks ✓) | When a command is done ▸ (Flash the taskbar button ✓ | Louder alert when the window
   is in the background) | Text ▸ (Time stamps | Markers in the text ✓ | ─ | Font… | Larger text | Smaller text | Windows text size)
+  | General ▸ (Go to a question as it arrives while I read the terminal: an AI assistant's request that arrives while the
+  terminal is the active control is shown in the command field's place and leaves the focus there, "Attention. Automation
+  request. Tab goes to it", unless this is on; said again each time the window becomes the active one while the request
+  still shows unvisited; while it waits there, Enter on a line of the terminal and Recent commands are refused with the
+  refusal's sound and "Answer the question first. Tab goes to it", and the request stays (the conversation window's
+  one guard, `OwnListRefused`); the terminal keeps its caret's line while the request has the keyboard, until it is
+  gone from the command field's place; bundle AX-6.4, the conversation window's `goToQuestionsWhileReading`)
   | Developer ▸ (Open settings file | Record raw stream) | ─ | the settings of all of axKit (AX-9.1).
   **Window (W)** (before Options), **axKit (K)**
   (AX-9.1). **Help (H):** Command palette… F1 | Keyboard shortcuts | User guide | ─ | Shell resources ▸ (PowerShell documentation |
@@ -435,7 +442,7 @@ file). The speech of output (AT-5.3) and the texts of the notices are the rest.
   `powershell`, `cmd`, `bash`, `custom`), `customShell`, `userShells` (the user's own shells, `name` and
   `commandLine` each, trimmed, a blank one dropped and a repeated name kept once, AT-1.6a), `userShellName` (the one
   in use, with `shell` `custom`; dropped when no shell of that name is listed), `lastFolder`, `recentFolders` (ten), `ptyColumns` 240, `ptyRows` 50,
-  `soundOnBell` on, `clickOnNewLine` on, `workingMusic` off, `backgroundAlert` off, `flashTaskbar` on, `outputSpeech`
+  `soundOnBell` on, `clickOnNewLine` on, `workingMusic` off, `backgroundAlert` off, `flashTaskbar` on, `goToQuestionsWhileReading` off, `outputSpeech`
   `all`, `announceQuestions` on, `announceDone` on, `markerTimeStamps` off, `showMarkers` on, `joinWrappedLines` on, `maxTranscriptLines` 20000, and the
   window base's font, update check and window fields. Unknown or out-of-range values fall back to the defaults.
 - AT-8.1a **The shells are plain data** (bundle AX-5.6, the maintainer's decision of 2026-12-02): `shell`,

@@ -1,0 +1,56 @@
+# Workflow: Hear a question arrive while reading the conversation, and go to it with Tab, with NVDA listening
+# Class: workflow
+# Needs: tools/AxAutomate's stand-in of Claude Code's stream (AXKIT_STANDIN); no Claude Code, no network and no model. Run only with --nvda, the user away.
+# NVDA tier (docs/axKit/automation.md, tier 3): a tool call's question that arrives while the focus is in the
+# conversation, with the user's own settings (the file is empty: Go to a question as it arrives while I read the
+# conversation off; docs/axChatCloud/SPEC.md D33, Arrival; the maintainer, 2026-12-22: "it should always arrive when it
+# does... but it should not necessarily take the cursor"). The question comes with its chime and one sentence, the
+# user's word, the kind and the key that goes to it, and NVDA reads nothing of the question then: the focus stays in
+# the conversation. Tab goes to it: NVDA reads the question, named with the call and the caution, the role and the
+# first answer, once, without the word again. The stand-in plays the recording of a Bash call that was allowed
+# (tests/fixtures/streams/tool.jsonl). The window's own script checks the same without NVDA:
+# tests/scripts/axChatCloud/121-stream-question-beside-the-reader.txt.
+file home\AxKit\axChatCloud.json {}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream tool %*
+start claude {temp}\st --claude {temp}\claude.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 2000
+spoken
+
+# The arrival in the conversation: the sentence, and not the question, since the focus stays.
+type Run the ping
+do Conversation
+menu Send message
+expect said Sent
+expect spoken Attention. Permission request. Tab goes to it
+wait 3000
+expect focus "name":"Conversation","role":"Text"
+refuse spoken Claude asks to use Bash
+spoken
+
+# Tab: the question read by the focus, once, without the word.
+keys tab
+expect focus "role":"List"
+expect spoken Claude asks to use Bash: ping -n 2 127.0.0.1. Asked by Claude, an AI: read the explanation before you allow it
+expect spoken No
+refuse spoken Attention
+wait 3000
+spoken
+
+# Down to Yes, once, and Ctrl+Enter, which answers at once: the answer is said, then Done with the reply.
+keys down
+keys down
+expect spoken Yes, once
+wait 1100
+keys ctrl+enter
+expect said Sent: 3, Yes, once
+expect said Done. claude: pinged
+wait 2000
+spoken
+expect focus Message to Claude

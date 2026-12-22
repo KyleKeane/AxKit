@@ -125,6 +125,11 @@ public sealed partial class ChatForm
             return;
         }
 
+        if (OwnListRefused())
+        {
+            return;
+        }
+
         var saved = _settings.Connections.ToList();
         var selected = on ?? _settings.LastConnection;
         var start = Math.Max(0, saved.FindIndex(connection => string.Equals(connection.Name, selected, StringComparison.OrdinalIgnoreCase)));
@@ -163,6 +168,14 @@ public sealed partial class ChatForm
         {
             OpenPage(typed, PageMode.New, key: key);
             Refuse("No connection of this kind is saved");
+            return;
+        }
+
+        if (RequestShows)
+        {
+            // The page comes back as it was, nothing typed lost, and the request stays where it waits.
+            OpenPage(typed, PageMode.New, key: key);
+            OwnListRefused();
             return;
         }
 
@@ -580,6 +593,11 @@ public sealed partial class ChatForm
             return;
         }
 
+        if (OwnListRefused())
+        {
+            return;
+        }
+
         Announce(EventKind.Busy, "Asking the server for its models", false);
         Do(async () =>
         {
@@ -608,6 +626,12 @@ public sealed partial class ChatForm
             {
                 // A reply began while the list was on its way: no list in the field's place, only to be refused at the choice (UseModel).
                 Refuse(ModelStaysWords(connection));
+                return;
+            }
+
+            // Asked again: a request can have arrived while the list was on its way.
+            if (OwnListRefused())
+            {
                 return;
             }
 

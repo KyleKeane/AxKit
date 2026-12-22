@@ -20,4 +20,12 @@ public abstract class SignalSettings : WindowSettings
 
     /// <summary>A longer, louder call in place of the done or question chime while the window is in the background (axChatCloud FR-7.3).</summary>
     public bool BackgroundAlert { get; set; }
+
+    /// <summary>
+    /// A question that arrives by itself while the conversation view has the focus takes the focus at once, as every
+    /// question did before 2026-12-22 (Options, General, Go to a question as it arrives while I read the conversation).
+    /// Off in a new install: the question is shown in its place and the focus stays where the user reads
+    /// (<see cref="QuestionOpening.StaysWithReader"/>; the maintainer, 2026-12-22, "it should not do that as a default").
+    /// </summary>
+    public bool GoToQuestionsWhileReading { get; set; }
 }

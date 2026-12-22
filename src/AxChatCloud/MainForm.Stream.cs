@@ -1690,7 +1690,8 @@ internal sealed partial class MainForm
     private void StreamChoose(ClaudeCodeSetting setting)
     {
         var model = _model;
-        if (_asking is not null)
+        // A list of the window's own never takes the place of a request that waits unanswered (ConversationForm's one guard).
+        if (OwnListRefused() || _asking is not null)
         {
             return;
         }

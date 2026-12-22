@@ -263,6 +263,7 @@ every window" or under a heading that names the windows without it; under an app
 - Keep conversations. Menu: Options, Conversations. Key: none. Mark: change. Never run through axKit Tools.
 - Keep conversations for. Menu: Options, Conversations. Key: none. Mark: change. Never run through axKit Tools.
 - Show the model's thinking. Menu: Options, Conversations. Key: none. Mark: change. Never run through axKit Tools.
+- Go to a question as it arrives while I read the conversation. Menu: Options, General. Key: none. Mark: change. Never run through axKit Tools.
 - Background music while a reply is on its way. Menu: Options, Sounds. Key: Ctrl+M. Mark: change. Never run through axKit Tools.
 - Chimes: ready, sent, replying, done. Menu: Options, Sounds. Key: none. Mark: change. Never run through axKit Tools.
 - Speak replies: all lines. Menu: Options, Speech. Key: none. Mark: change. Never run through axKit Tools.
