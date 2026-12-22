@@ -1,0 +1,72 @@
+# Workflow: Hear with NVDA the row the caret stands on when a reply's turn ends, and the next Down
+# Class: refinement
+# Needs: tools/AxAutomate's stand-in of Claude Code's stream (AXKIT_STANDIN); no Claude Code, no network and no model. Run only with --nvda, the user away.
+# NVDA tier (docs/axKit/automation.md, tier 3). The maintainer's hearing of 2026-12-21, reading a long reply with the
+# arrows as it arrived: "when i heard done i was moved up one row as far as i can tell", and Down then read the row he
+# had heard. The window script tests/scripts/axChatCloud/112-stream-down-through-a-turns-end-with-wrapped-rows.txt holds
+# the caret's line through the turn's end on the hidden desktop, by the line's text; this script plays the same
+# recording (invented text: each reply two long lines that wrap over several rows, then a short last line, then eight
+# seconds of Claude Code's thinking notes before the turn's end) and hears what NVDA says at the word Done and at the
+# next Down, the caret on the last row (turn one) and on the row above it, the last row of a wrapped line (turn two).
+# Each spoken step prints NVDA's words since the step before it, for reading in the report. Speak reply lines while I
+# read the conversation stays on, as at first: his fault was heard with it on.
+file home\AxKit\axChatCloud.json {}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file wrap.jsonl {"k":"meta","claudeCode":"2.1.334"}\n{"t":0,"k":"in","what":"message","text":"Write the first long reply"}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"Write the first long reply"}}}\n{"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"Alpha runs long so that it wraps: a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 a28 a29 a30 a31 a32 a33 a34 a35 a36 a37 a38 a39 a40 a41 a42 a43 a44 a45 a46 a47 a48 a49 a50 a51 a52 a53 a54 a55 a56 a57 a58 a59 a60 a61 a62 a63 a64 a65 a66 a67 a68 a69 a70 a71 a72 a73 a74 a75 a76 a77 a78 a79 a80 a81 a82 a83 a84 a85 a86 a87 a88 a89 a90 the tail of Alpha."}]}}}\n{"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"Bravo runs long so that it wraps: b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15 b16 b17 b18 b19 b20 b21 b22 b23 b24 b25 b26 b27 b28 b29 b30 b31 b32 b33 b34 b35 b36 b37 b38 b39 b40 b41 b42 b43 b44 b45 b46 b47 b48 b49 b50 b51 b52 b53 b54 b55 b56 b57 b58 b59 b60 b61 b62 b63 b64 b65 b66 b67 b68 b69 b70 b71 b72 b73 b74 b75 b76 b77 b78 b79 b80 b81 b82 b83 b84 b85 b86 b87 b88 b89 b90 the tail of Bravo."}]}}}\n{"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"Short closing row of the first reply"}]}}}\n{"k":"repeat","times":9,"every":1000,"lines":[{"type":"system","subtype":"thinking_tokens"}]}\n{"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1}}\n{"k":"in","what":"message","text":"Write the second long reply"}\n{"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"Write the second long reply"}}}\n{"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"Charlie runs long so that it wraps: c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 c16 c17 c18 c19 c20 c21 c22 c23 c24 c25 c26 c27 c28 c29 c30 c31 c32 c33 c34 c35 c36 c37 c38 c39 c40 c41 c42 c43 c44 c45 c46 c47 c48 c49 c50 c51 c52 c53 c54 c55 c56 c57 c58 c59 c60 c61 c62 c63 c64 c65 c66 c67 c68 c69 c70 c71 c72 c73 c74 c75 c76 c77 c78 c79 c80 c81 c82 c83 c84 c85 c86 c87 c88 c89 c90 the tail of Charlie."}]}}}\n{"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"Delta runs long so that it wraps: d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13 d14 d15 d16 d17 d18 d19 d20 d21 d22 d23 d24 d25 d26 d27 d28 d29 d30 d31 d32 d33 d34 d35 d36 d37 d38 d39 d40 d41 d42 d43 d44 d45 d46 d47 d48 d49 d50 d51 d52 d53 d54 d55 d56 d57 d58 d59 d60 d61 d62 d63 d64 d65 d66 d67 d68 d69 d70 d71 d72 d73 d74 d75 d76 d77 d78 d79 d80 d81 d82 d83 d84 d85 d86 d87 d88 d89 d90 the tail of Delta."}]}}}\n{"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"Short closing row of the second reply"}]}}}\n{"k":"repeat","times":9,"every":1000,"lines":[{"type":"system","subtype":"thinking_tokens"}]}\n{"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1}}\n{"k":"in","what":"closed"}\n{"k":"exit","code":0}
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0wrap.jsonl" %*
+start claude {temp}\st --claude {temp}\claude.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+# The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
+wait 1100
+
+# Check: The caret on the last row when the turn ends: NVDA's words at Done and at the next Down
+# An expect spoken prints what NVDA said up to its words; a bare spoken prints what NVDA said since the step before and
+# takes it, so that a refusal after the next key reads only what that key brought.
+type Write the first long reply
+keys enter
+expect said Sent
+# The reply's lines arrive at once and are read as they come; the turn ends eight seconds after them.
+wait 1000
+do Conversation
+spoken
+keys ctrl+end
+expect spoken Short closing row of the first reply
+# Done is given without interrupting: NVDA says it after the row it is reading.
+expect spoken Done
+wait 1500
+spoken
+# Down on the conversation's last row has no row to go to: the edit control leaves the caret where it is, and NVDA
+# reads that row again (src/AxChatCloud/CLAUDE.md, the reading breaks). A row above it would be a caret moved at Done.
+keys down
+wait 1000
+refuse spoken the tail of Bravo
+spoken
+expect state Claude: ready
+
+# Check: The caret on the row above the last when the turn ends: NVDA's words at Done, and the next Down reads the last row
+do Message field
+type Write the second long reply
+keys enter
+expect said Sent
+wait 1000
+do Conversation
+spoken
+keys ctrl+end
+expect spoken Short closing row of the second reply
+# Up from the short last row: the last row of the wrapped line before it, which ends with the tail of Delta.
+keys up
+expect spoken the tail of Delta
+expect spoken Done
+wait 1500
+spoken
+# The next Down must read the short last row, never the wrapped line's last row again.
+keys down
+wait 1000
+refuse spoken the tail of Delta
+expect spoken Short closing row of the second reply
+expect state Claude: ready

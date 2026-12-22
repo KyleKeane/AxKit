@@ -1,0 +1,83 @@
+# Workflow: Give Claude Code back its own lasting yes, as recorded, over Claude Code's stream
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# axChatCloud, docs/axChatCloud/stream-mode.md SM-7.4 (the maintainer's decision of 2026-12-16): the fourth answer is
+# Claude Code's own suggestion, given back unchanged as the answer's permission updates. The maintainer's report of
+# 2026-12-15, a permission asked again after "Yes, and do not ask again": this script holds what the window writes back
+# for the lasting yes, so that it is held by a window check as well as by the unit tests of the answer's JSON. The
+# stand-in plays two recordings of Claude Code 2.1.334 (tests/fixtures/streams): suggest-rule, a shell command with the
+# suggestion of a rule for the folder's local settings, and suggest-mode, a Write with the suggestion of the mode accept
+# edits for the session. Its log says in fixed words whether the updates that came back are the suggestions it asked
+# with, unchanged, and whether the call's input came back as asked (AxAutomate.Core GivenBack), never a value.
+file home\AxKit\axChatCloud.json {}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream suggest-rule %*
+start claude {temp}\st --claude {temp}\claude.cmd
+
+# Check: Claude Code is started in the folder
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+# The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
+wait 1100
+
+# Check: Claude asks to run a command, and the fourth answer is Claude Code's rule for this folder, its reach first
+type Run the command
+keys enter
+expect said Sent
+expect focus 1. No, PowerShell git init
+expect list 3. Yes, once, PowerShell git init
+expect list 4. Yes, and from now on in this folder, written by Claude Code into .claude\settings.local.json, allow: PowerShell(git init), PowerShell git init
+expect list 5. Explain what Claude asks to do
+# A question the user did not cause holds its answering keys for a moment.
+wait 1500
+
+# Goal: Allow a command with the rule Claude Code suggests for this folder
+keys end
+keys up
+expect focus 4. Yes, and from now on in this folder
+keys ctrl+enter
+expect said Sent: 4, Yes, and from now on in this folder
+expect said Done. claude: done
+
+# Check: Claude Code got back its rule unchanged, and the command as it asked
+# One permission update, the suggestion as it came; the call's input as Claude Code asked it.
+run findstr /c:"the window's answer was allow, with 1 permission updates, the updates are Claude Code's suggestions unchanged, the input as asked" st\stream-standin.log
+do Conversation
+expect text You allowed Claude's use of PowerShell, and gave Claude Code back its suggestion: from now on in this folder, written by Claude Code into .claude\settings.local.json, allow: PowerShell(git init).
+
+# Check: A second window asks for a Write, and the fourth answer is Claude Code's mode for this session
+close
+wait 2000
+mkdir mode
+file mode.cmd @"%AXKIT_STANDIN%" standin --stream suggest-mode %*
+start claude {temp}\mode --claude {temp}\mode.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 1100
+type Write the file
+keys enter
+expect said Sent
+expect focus 1. No, Write suggest-1.txt
+expect list 3. Yes, once, Write suggest-1.txt
+expect list 4. Yes, and for this session, turn accept edits on, Write suggest-1.txt
+expect list 5. Explain what Claude asks to do
+wait 1500
+
+# Goal: Allow a Write with the mode Claude Code suggests for this session
+keys end
+keys up
+expect focus 4. Yes, and for this session, turn accept edits on
+keys ctrl+enter
+expect said Sent: 4, Yes, and for this session, turn accept edits on
+expect said Done. claude: written
+
+# Check: Claude Code got back its mode unchanged, and the Write as it asked
+run findstr /c:"the window's answer was allow, with 1 permission updates, the updates are Claude Code's suggestions unchanged, the input as asked" mode\stream-standin.log
+do Conversation
+expect text You allowed Claude's use of Write, and gave Claude Code back its suggestion: for this session, turn accept edits on.

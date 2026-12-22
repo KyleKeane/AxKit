@@ -503,7 +503,10 @@ Claude Code, no network and no model.
   round every `every` ms, `gap` ms between two lines of a round, with `{n}` in them the round's number and `{n-K}` that
   number less K: output at a fixed rhythm, for the scripts that walk the conversation while it arrives (103 to 106).
   `stream-standin.log` in the working folder says what it did, kinds and numbers only, and
-  what the window answered (`run findstr /c:"the window's answer was allow" <folder>\stream-standin.log`). Every
+  what the window answered (`run findstr /c:"the window's answer was allow" <folder>\stream-standin.log`): the
+  answer's kind, how many permission updates came back and, in fixed words, whether they are the suggestions the
+  question carried, unchanged, and whether the call's input came back as asked (`AxAutomate.Core/GivenBack`; script
+  111 holds the lasting yes so). Every
   such script first answers the folder's question (`expect said Start Claude Code in this folder?`, `wait 1500`,
   `keys tab`, `keys enter`), and waits 1500 ms before it answers a question the user did not cause, as a notice's
   keys are held that long. `tests/scripts/axChatCloud/37` to `43` are the scripts. The same second

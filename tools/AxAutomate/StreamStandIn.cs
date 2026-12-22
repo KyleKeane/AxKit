@@ -57,7 +57,9 @@
 //                         a request of the window's is answered as below, a message is kept for the next record that
 //                         waits for one, and an interrupt takes the question back (control_cancel_request, as Claude
 //                         Code does) before it is answered. Only an answer of the subtype success answers it; the log
-//                         names its behaviour and counts the permission updates it gave back, never a value. A
+//                         names its behaviour and counts the permission updates it gave back, never a value, and says
+//                         in fixed words whether those are the suggestions asked with, unchanged, and whether the
+//                         input came back as asked (AxAutomate.Core GivenBack; axChatCloud's script 111). A
 //                         hand-written record with withdrawAfterMs has Claude Code take the question back by itself
 //                         when no answer came in that many milliseconds. Without --permission-prompt-tool stdio among
 //                         the arguments nothing is asked
@@ -83,6 +85,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using AxAutomate.Core;
 
 namespace AxAutomate;
 
@@ -718,6 +721,9 @@ internal static partial class StreamStandIn
         ("hookEvent", "decision_reason_hook_event"),
     ];
 
+    /// <summary>The input a question carries when its record has none (<see cref="Ask"/>), for <see cref="GivenBack"/>.</summary>
+    private static readonly JsonElement EmptyInput = JsonDocument.Parse("{}").RootElement.Clone();
+
     /// <summary>
     /// Asks the window what the recording's Claude Code asked, as Claude Code asks it on its stream
     /// (docs/axChatCloud/stream-mode.md SM-7.3): a control request of the subtype <c>can_use_tool</c> with the id
@@ -788,7 +794,8 @@ internal static partial class StreamStandIn
                     && StringOf(response, "request_id") == id)
                 {
                     // Only an answer of the subtype success answers the question, as for Claude Code; the log names the
-                    // behaviour and counts the permission updates that went back, never a value of them.
+                    // behaviour and counts the permission updates that went back, never a value of them, and says in fixed
+                    // words whether they are the question's suggestions unchanged and the input the one asked (GivenBack).
                     if (StringOf(response, "subtype") != "success")
                     {
                         log.Line("ask: the window answered the question with a response that is no success: passed over");
@@ -800,7 +807,11 @@ internal static partial class StreamStandIn
                     var updates = answer.ValueKind == JsonValueKind.Object && answer.TryGetProperty("updatedPermissions", out var given) && given.ValueKind == JsonValueKind.Array
                         ? given.GetArrayLength()
                         : 0;
-                    log.Line($"ask: the window's answer was {behavior ?? "not read"}, with {updates} permission updates, after {since.ElapsedMilliseconds} ms");
+                    var judged = GivenBack.Words(
+                        record.TryGetProperty("suggestions", out var suggested) ? suggested : null,
+                        record.TryGetProperty("input", out var asked) ? asked : EmptyInput,
+                        answer);
+                    log.Line($"ask: the window's answer was {behavior ?? "not read"}, with {updates} permission updates{(judged is null ? string.Empty : ", " + judged)}, after {since.ElapsedMilliseconds} ms");
                     PutBack(kept);
                     return behavior;
                 }

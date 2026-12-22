@@ -219,6 +219,26 @@ Starts with: Open axChatCloud with the folder st.
     You hear the sound ReplyBells.
     You hear the sound ReplyBells.
 
+## Give Claude Code back its own lasting yes, as recorded, over Claude Code's stream
+
+Starts with: Open axChatCloud with the folder st.
+
+### Allow a command with the rule Claude Code suggests for this folder
+
+1. Press End.
+2. Press Up.
+3. Press Ctrl+Enter (Send the message).
+    You hear: Sent: 4, Yes, and from now on in this folder.
+    You hear: Done. claude: done.
+
+### Allow a Write with the mode Claude Code suggests for this session
+
+1. Press End.
+2. Press Up.
+3. Press Ctrl+Enter (Send the message).
+    You hear: Sent: 4, Yes, and for this session, turn accept edits on.
+    You hear: Done. claude: written.
+
 ## A clear that waits for Claude is dropped, and the window says so
 
 Starts with: Open axChatCloud with the folder m.

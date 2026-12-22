@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: two window scripts of axChatCloud measure what the window sends back for a lasting yes to a permission, and where the caret stands through a turn's end with wrapped rows.
 - For developers: the command Clear the conversation sends to Claude Code is read from the table of Claude Code's commands, and a window script holds a clear that was dropped.
 - axStart, axTask: the text you select before pressing axStart's search key or the Add a task key is taken the same way by both: its first line, at most 200 characters for the search and 120 for a task's title, and a character you could neither see nor hear is shown as its code.
 - axTask: in Add a task, Enter right away now adds the title taken from your selection; before, it closed the form and added nothing.
