@@ -67,7 +67,7 @@ expect said ! Alt+H: opens the Help menu
 # Nothing was carried out: the text, the caret and the title are as they were.
 expect focus {"name":"a.md","role":"Text","value":"Some text here."}
 expect state Line 3, Column 2 ·
-refuse state a.md*
+refuse state , axDown, *
 
 # Goal: End the key test
 # Escape ends the test at once; Escape itself is never named by the test.

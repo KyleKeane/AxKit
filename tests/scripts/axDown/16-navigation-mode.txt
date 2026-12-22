@@ -69,7 +69,7 @@ expect said ♪ Edge
 # A character sent with no key of its own is stopped too.
 type xyz
 expect said ♪ Edge
-refuse state *modes.md
+refuse state , axDown, *
 refuse state unsaved changes
 expect focus {"name":"modes.md","role":"Text","value":"## List"}
 # The menus' Undo and Paste say why they did nothing.
@@ -81,7 +81,7 @@ held 100 6 backspace
 expect said ♪ Edge
 expect said ! Navigation mode: press Ctrl+Space to edit
 refuse said Navigation mode: press Ctrl+Space to edit
-refuse state *modes.md
+refuse state , axDown, *
 # The arrows still move.
 keys down down
 expect focus {"name":"modes.md","role":"Text","value":"- one"}

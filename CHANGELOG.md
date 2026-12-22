@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: every text a window script refuses must be one the program can say, checked by reading the code, so that a misspelt or outdated refusal no longer passes for ever; three outdated refusals mended and two taken out.
 - axKit: the guides and the F1 texts that name NVDA+End for the status bar now also name NVDA+Shift+End, its key in NVDA's laptop keyboard layout, where NVDA+End reads to the end of the line and says "blank".
 - For developers: two window scripts of axChatCloud measure what the window sends back for a lasting yes to a permission, and where the caret stands through a turn's end with wrapped rows.
 - For developers: the command Clear the conversation sends to Claude Code is read from the table of Claude Code's commands, and a window script holds a clear that was dropped.

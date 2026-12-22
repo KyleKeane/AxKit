@@ -249,6 +249,17 @@ including while the user works, because nothing takes the foreground.
     that order: an expectation may hold a menu's order so, and a refusal so joined would pass whenever the
     commands are not side by side, offered or not, so the reader refuses it before a run
     (`ScriptLines.JoinedRefusal`): one `refuse commands` line a command.
+  - A refused text the program can say: a `refuse` line passes when its text is not found, so a misspelt text, or a
+    sentence the program no longer says, would pass for ever. So every refused text of `tests/scripts` and
+    `tests/nvda-scripts`, a `said` line's mark taken away, is cut at the joints where a window puts its words together
+    (". ", ", ", ": ", a number, a quote, a brace, a bracket, a bar, a backslash, a JSON member's name; a sound's name at
+    its spaces), and each piece of two letters or more must be found, case ignored, in a string of the code under
+    `src` or of the stand-ins of `tools/AxAutomate` (a menu's `&` taken away, and across the holes of an interpolated
+    string, the text in each hole found the same way), in a recording under `tests/fixtures` (a streamed reply's pieces
+    joined), or in the script's own lines that are not comments and not refusals. A refusal with no such piece (a
+    number, a mark, one typed character) is one the rule cannot judge: `RefusalsTests` lists it apart with its kind,
+    never as passed, and its list of exceptions (a true refusal of an outside program's words, with the reason) may
+    only shrink (`AxAutomate.Core/Refusals`).
   - `launch <verb> --hidden` (`Window.LaunchesHidden`): a background app started hidden, as the sign-in, the installer
     and the build start it (axStart, axClip, axHelp, axTemplate's launcher). A plain `launch` waits for its process to
     end, which a hidden start never does, and a `start` waits for a pipe that a hidden window opens only at its first

@@ -75,8 +75,6 @@ expect commands Finish, Context, Actions of this list
 refuse commands Action keys
 # Check: No command of the GitHub lists is left
 # Step 6: axTask is local only (TK-7a.2, 2026-11-14): no command of the GitHub lists is left.
-refuse commands New GitHub list
-refuse commands GitHub account
 refuse commands Open on GitHub
 refuse commands Open in axClaude
 refuse commands Make it a bug
