@@ -30,15 +30,15 @@ public static class BundleAbout
     /// <summary>
     /// About, Licence (AX-11.8): NOTICE.md, then what the user has agreed to on this computer, one line each, so that the
     /// record needs no menu of its own. An agreement to the reports' earlier words (<see cref="ConsentTarget.GitHubReportsBefore"/>)
-    /// counts for nothing, so it is not listed. Deleting consent.json forgets every agreement at once, which the last line says.
+    /// counts for nothing, so it is not listed. <paramref name="wordsForMark"/> gives, for a record's mark, the words to say in place of its target, or null (the window's own names, worked out as About opens, never kept). Deleting consent.json forgets every agreement at once, which the last line says.
     /// </summary>
-    public static string LicenceWithAgreements(IReadOnlyList<ConsentRecord> agreed)
+    public static string LicenceWithAgreements(IReadOnlyList<ConsentRecord> agreed, Func<string, string?>? wordsForMark = null)
     {
         var counted = agreed.Where(item => !(item.App == "axKit" && ConsentTarget.GitHubReportsBefore.Contains(item.Target))).ToList();
         return Licence().TrimEnd() + "\n\n## What you have agreed to on this computer\n\n" +
             (counted.Count == 0
                 ? "Nothing yet."
-                : string.Join("\n", counted.Select(item => "- " + Consent.Line(item)))) +
+                : string.Join("\n", counted.Select(item => "- " + Consent.Line(item, item.Mark is { Length: > 0 } mark ? wordsForMark?.Invoke(mark) : null)))) +
             $"\n\nDeleting consent.json in {Path.GetDirectoryName(AppPaths.ConsentFile)} forgets every agreement at once: each program's first connection, each update's terms, the reports, the folders and repositories you trusted, the actions of your lists and the files of Claude's working folder, so that each is asked again.\n";
     }
 

@@ -2264,7 +2264,7 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   - axChatCloud: "Claude Code in the folder <full path>", the stream's trust question (docs/axChatCloud/stream-mode.md
     SM-7.1; `FolderTrust`).
   - axTask: "an action of a list, <the first 8 letters of its mark>", with the whole mark (the SHA-256 of the list's
-    folder and the action's whole text) as its mark (docs/axTask/SPEC.md TK-7a.3; `ListActions.Accepted`, `ListActions.Accept`).
+    folder and the action's whole text) as its mark (docs/axTask/SPEC.md TK-7a.3; `ListActions.Accepted`, `ListActions.Accept`). While axTask is open on a list, its own About, Licence names the accepted actions of that list ("the action <name> of the list <list>") in place of that target, worked out as About opens by matching the marks (`AxKitForm.AgreementWords`, `ListActions.WordsByMark`) and never stored; every other line and every other window says the target.
   - AI help: "the files of Claude's working folder, <full path of the folder>", one agreement for the folder, its mark
     one SHA-256 over every obeyed file's path and content hash in the ordinal order of the paths (docs/axKit/ai-help.md
     AH-7.8; `AiFolderCheck.Mark`, `AiFolderCheck.NotAccepted`, `AiFolderCheck.Accept`). Any of them changed, added or

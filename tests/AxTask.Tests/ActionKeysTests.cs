@@ -133,6 +133,22 @@ public sealed class ActionKeysTests
         Assert.False(ListActions.Accepted(consent, ListActions.MarkText(home, action)));
     }
 
+    [Fact]
+    public void The_names_of_an_open_lists_actions_are_found_by_their_marks_and_no_other_is_named()
+    {
+        using var temp = new TempFolder("axtask-keys");
+        var home = Path.Combine(temp.Path, "tasks", "Home");
+        var config = ListConfig.Parse("""{ "format": "axkit-list 2", "actions": [ { "name": "Answer", "does": "run", "program": "gh", "arguments": ["issue"] }, { "name": "Later", "does": "move", "to": "Work" } ] }""");
+        var words = ListActions.WordsByMark(home, config);
+        var answer = ListActions.Read(config)[0];
+
+        Assert.Equal(2, words.Count);
+        Assert.Equal("the action Answer of the list Home", words[ListActions.Mark(ListActions.MarkText(home, answer))]);
+        // The same action of another list, or a changed one, has another mark and no name here.
+        Assert.False(words.ContainsKey(ListActions.Mark(ListActions.MarkText(Path.Combine(temp.Path, "tasks", "Work"), answer))));
+        Assert.Empty(ListActions.WordsByMark(home, null));
+    }
+
     /// <summary>
     /// An axTask.json of an earlier form with its marks in <c>acceptedActionKeys</c>: they accept nothing, and the next
     /// change does not write them back. The consent file keeps its newest <see cref="Consent.MaxItems"/> agreements

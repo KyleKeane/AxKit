@@ -184,6 +184,19 @@ public sealed class ConsentTests
     }
 
     [Fact]
+    public void A_line_says_the_words_given_for_its_mark_in_place_of_its_target_and_the_licence_asks_by_mark()
+    {
+        var record = new ConsentRecord("axTask", "an action of a list, 1a2b3c4d", "6.0.0", new DateTime(2026, 12, 22)) { Mark = "m1" };
+        Assert.Equal("axTask, an action of a list, 1a2b3c4d, 22 December 2026, axKit 6.0.0", Consent.Line(record));
+        Assert.Equal("axTask, the action Answer of the list Home, 22 December 2026, axKit 6.0.0", Consent.Line(record, "the action Answer of the list Home"));
+
+        var other = record with { Target = "an action of a list, 99999999", Mark = "m2" };
+        var text = BundleAbout.LicenceWithAgreements([record, other], mark => mark == "m1" ? "the action Answer of the list Home" : null);
+        Assert.Contains("- axTask, the action Answer of the list Home, 22 December 2026", text, StringComparison.Ordinal);
+        Assert.Contains("- axTask, an action of a list, 99999999, 22 December 2026", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Each_agreement_reads_as_one_line()
     {
         Assert.Equal(

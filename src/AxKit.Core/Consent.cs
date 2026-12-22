@@ -378,12 +378,15 @@ public static class Consent
     /// "axChatCloud, Claude Code, 29 October 2026, axKit 4.0.0"; "Update to axKit 4.0.0, 29 October 2026". An agreement
     /// kept under an app's <see cref="App.ConsentName"/> is said under the app's present name (axChatCloud's, kept
     /// under <see cref="ChatCloudApp"/>): the key stays as stored, the words follow the name (AX-11.5).
+    /// <paramref name="targetWords"/>, when not null, are said in place of the stored target: a window that knows what
+    /// a record's mark stands for gives its names while About is open, and nothing of them is kept.
     /// </summary>
-    public static string Line(ConsentRecord item)
+    public static string Line(ConsentRecord item, string? targetWords = null)
     {
         var date = item.When.ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
         var app = Dispatch.Apps.FirstOrDefault(each => each.ConsentName == item.App)?.Name ?? item.App;
-        return item.App == UpdateApp ? $"Update to {item.Target}, {date}" : $"{app}, {item.Target}, {date}, axKit {item.Version}";
+        var target = targetWords ?? item.Target;
+        return item.App == UpdateApp ? $"Update to {target}, {date}" : $"{app}, {target}, {date}, axKit {item.Version}";
     }
 
     /// <summary>

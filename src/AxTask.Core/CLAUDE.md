@@ -60,7 +60,7 @@ The window is `src/AxTask`, with its own `CLAUDE.md`.
   and `NotUnderstood`, why it is never run (a kind not known, a member of the wrong type, a program or a folder with
   a placeholder, a hidden field named outside the input); `Described` is the one sentence of what it does, `Label`
   the menu's words, `MarkText` what an acceptance is for (the list's folder and the whole action as the file
-  holds it). `ActionValues` with `ActionContext`, `FilledRun` and `FilledTerminal`: the names in braces (`Names`,
+  holds it), `WordsByMark` the names About, Licence says for the accepted actions of an open list ("the action X of the list Y"), by the same `Mark`, kept nowhere. `ActionValues` with `ActionContext`, `FilledRun` and `FilledTerminal`: the names in braces (`Names`,
   `IsFixed`), `Fill`, and `Run`, `Terminal` and `Set`, which fill an action for an item. A value fills the one text it
   stands in and that text stays one argument; nothing here joins or splits a command line; a line break in an
   argument refuses the action. The terminal's command line is quoted by `AxKit.Core/ShellQuote`. Tested in

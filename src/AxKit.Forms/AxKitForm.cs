@@ -332,6 +332,9 @@ public abstract partial class AxKitForm : Form
     /// <summary>The control <see cref="Announce"/> raises on while no notice shows; the focus target unless the window says otherwise (a transcript, the list that has the focus).</summary>
     protected virtual Control AnnounceSource => FocusTarget;
 
+    /// <summary>The words About, Licence says in place of the target of an agreement whose mark is <paramref name="mark"/>, worked out as About opens and never kept; null (the default) leaves the stored target. A window that can tell what a mark stands for overrides it (axTask: the actions of its open list).</summary>
+    protected virtual string? AgreementWords(string mark) => null;
+
     /// <summary>Whether an unprompted notice plays the chime; a window with a sound setting says.</summary>
     protected virtual bool NoticeChime => true;
 
@@ -939,7 +942,7 @@ public abstract partial class AxKitForm : Form
         about.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Version", null, (_, _) => ShowNotice(Notice.Plain(BundleAbout.VersionTitle, BundleAbout.Version(LatestReleaseState)).ByUser())), CommandMark.Read));
         // The list of agreements holds folder, repository and file paths: never for axKit Tools, neither the item nor
         // the notice's text.
-        about.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Licence", null, (_, _) => ShowNotice((Notice.Plain(BundleAbout.LicenceTitle, BundleAbout.LicenceWithAgreements(Consent.Read(AppPaths.ConsentFile))) with { NotForAxKitTools = true }).ByUser())), CommandMark.Read), WithheldReason.Agreements));
+        about.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Licence", null, (_, _) => ShowNotice((Notice.Plain(BundleAbout.LicenceTitle, BundleAbout.LicenceWithAgreements(Consent.Read(AppPaths.ConsentFile), AgreementWords)) with { NotForAxKitTools = true }).ByUser())), CommandMark.Read), WithheldReason.Agreements));
         about.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Attribution", null, (_, _) => ShowNotice(Notice.Plain(BundleAbout.AttributionTitle, BundleAbout.Attribution).ByUser())), CommandMark.Read));
         about.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Privacy", null, (_, _) => ShowNotice(Notice.Plain(BundleAbout.PrivacyTitle, BundleAbout.Privacy()).ByUser())), CommandMark.Read));
         about.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Third-party &notices", null, (_, _) => ShowNotice(Notice.Plain(BundleAbout.NoticesTitle, BundleAbout.Notices()).ByUser())), CommandMark.Read));

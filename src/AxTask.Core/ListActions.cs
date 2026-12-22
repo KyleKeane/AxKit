@@ -162,6 +162,23 @@ public static class ListActions
     /// </summary>
     public static string AcceptanceTarget(string mark) => "an action of a list, " + mark[..8];
 
+    /// <summary>
+    /// The words About, Licence says in place of <see cref="AcceptanceTarget"/> for the actions of an open list, by
+    /// <see cref="Mark"/> (each worked out with <see cref="MarkText"/>, so that the match is exact): "the action
+    /// Answer the report of the list Home". Worked out as About opens from the list as it is then; nothing is kept.
+    /// </summary>
+    public static IReadOnlyDictionary<string, string> WordsByMark(string listFolder, ListConfig? config)
+    {
+        var words = new Dictionary<string, string>(StringComparer.Ordinal);
+        var list = Path.GetFileName(Path.TrimEndingDirectorySeparator(Path.GetFullPath(listFolder)));
+        foreach (var action in Read(config))
+        {
+            words[Mark(MarkText(listFolder, action))] = $"the action {action.Label} of the list {list}";
+        }
+
+        return words;
+    }
+
     // Security rule SR-62: An action of an axTask list that runs a program is asked about before its first run and again after any change to it.
     /// <summary>Whether an action of a list was accepted: the consent file read now. <paramref name="markText"/> is <see cref="MarkText"/>, so that another list or any change to the action is not accepted.</summary>
     public static bool Accepted(string consentFile, string markText)

@@ -454,7 +454,7 @@ A program an action runs:
   Run it once, and to Run it, and do not ask again for this action. Change anything of the action in the file and
   you are asked again. What you accepted is kept in axKit's consent file with your other yeses, as a hash that says
   nothing of the list; Help, About, Licence lists each as "axTask, an action of a list" and the hash's first
-  letters. When that file cannot be written, you hear that your yes could not be remembered: the action runs that
+  letters, and while axTask is open on that list as "axTask, the action Answer the report of the list Home". When that file cannot be written, you hear that your yes could not be remembered: the action runs that
   once and asks again next time. An action accepted before this version asks once more.
 - is heard: "Running Answer the report" as it starts; the falling chime of a finished command and "Answer the report: done" with what it set, or "Answer the
   report failed, exit code 1", and then its output opens to read. Context, Actions of this list, Read the last output

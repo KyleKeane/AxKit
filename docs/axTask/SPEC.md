@@ -718,7 +718,9 @@ The design is `docs/axKit/reports.md` section 8 (RP-8); the rules axTask keeps:
   action as the file holds it (`ListActions.MarkText`, `ListActions.Mark`), so that the file says nothing of a list.
   The consent file keeps its newest 1000 agreements of every kind (`Consent.MaxItems`) and is read fresh at every press. It is plain data (bundle AX-5.6, the maintainer's decision of 2026-12-02):
   an agreement it holds is an acceptance, whoever wrote it, and a file put back from a backup counts as it stands;
-  Help, About, Licence lists each. An acceptance the file did not take is said ("Your yes could not be remembered:
+  Help, About, Licence lists each, and while axTask is open on a list it says the accepted actions of that list by
+  their names ("the action <name> of the list <list>", matched by mark as About opens, `ListActions.WordsByMark`,
+  stored nowhere). An acceptance the file did not take is said ("Your yes could not be remembered:
   the consent file could not be written. It counts this once, and you are asked again next time.", a Settings
   notice): the action runs that once and is asked about again. The press's read of the file and an acceptance's
   write are done off the window's thread; when the window no longer shows the same list, items or action as the read
