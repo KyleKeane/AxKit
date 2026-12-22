@@ -187,6 +187,10 @@ public sealed class ScreenshotWindowTests
         // The reason is named twice, where it is caught and in the log, and nowhere else.
         Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(failed, @"\bproblem\b").Count);
         Assert.Contains("Log.Info(\"The screenshot could not be taken: \" + problem);", failed, StringComparison.Ordinal);
+        // What is logged is the kind of the failure, never the exception's message: a file error's message holds the full path.
+        var picture = File.ReadAllText(Path.Combine(root, "src", "AxHelp", "ScreenPicture.cs"));
+        Assert.Contains("return ex.GetType().Name;", picture, StringComparison.Ordinal);
+        Assert.DoesNotContain(".Message", picture, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -32,7 +32,11 @@ public static class ScreenPicture
     /// <summary>A rectangle of the screen as the screenshot's judgement takes it (<see cref="ScreenArea"/>).</summary>
     public static ScreenArea AreaOf(Rectangle bounds) => new(bounds.Left, bounds.Top, bounds.Right, bounds.Bottom);
 
-    /// <summary>Takes the picture of <paramref name="bounds"/> (<see cref="Bounds"/>) into <paramref name="path"/>, the folder made; the reason when it could not be taken, null when it was.</summary>
+    /// <summary>
+    /// Takes the picture of <paramref name="bounds"/> (<see cref="Bounds"/>) into <paramref name="path"/>, the folder made;
+    /// the reason when it could not be taken, null when it was. The reason is the kind of the failure (the exception's
+    /// type), never its message: the message of a file error holds the full path, and the reason goes to the log.
+    /// </summary>
     public static string? Capture(Rectangle bounds, string path)
     {
         try
@@ -50,7 +54,7 @@ public static class ScreenPicture
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or ArgumentException or ExternalException)
         {
-            return ex.Message;
+            return ex.GetType().Name;
         }
     }
 }
