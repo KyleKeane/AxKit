@@ -15,7 +15,7 @@ public sealed partial class TaskForm
     /// The lines of a step's parts added to the history files of the lists that keep one. A file that cannot be written
     /// is logged with the kind of error alone and never stops the step, which is already on disk.
     /// </summary>
-    private static void RecordHistory(IReadOnlyList<FileChange> parts)
+    private void RecordHistory(IReadOnlyList<FileChange> parts)
     {
         var keeps = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
         bool Keeps(string folder)
@@ -29,8 +29,9 @@ public sealed partial class TaskForm
             return on;
         }
 
-        // A moved item is named by its Title, read from the file where it is now, as every other line names it.
-        foreach (var group in ItemHistory.Lines(parts, DateTime.Now, Keeps, path => ItemFolder.ReadItem(path)?.Document.Title).GroupBy(line => line.Folder, StringComparer.OrdinalIgnoreCase))
+        // A moved item is named by its Title, read from the file where it is now, as every other line names it; a list's
+        // own folder under the Archive is named "Archive", as the Archive itself (IA-D4).
+        foreach (var group in ItemHistory.Lines(parts, DateTime.Now, Keeps, path => ItemFolder.ReadItem(path)?.Document.Title, folder => ItemHistory.ListNamed(TopOf(folder), folder)).GroupBy(line => line.Folder, StringComparer.OrdinalIgnoreCase))
         {
             try
             {

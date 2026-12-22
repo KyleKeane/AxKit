@@ -80,8 +80,8 @@ that reads differently is a defect. The specifications are `docs/axKit/item-apps
    and the file is as it was. Mend it in axJSON.
 6. F2 on Title in the fields: the knock, as on every field. F2 in the navigator on Fix the tap, type `Fix the sink`: "Renamed
    Fix the sink"; Ctrl+E shows `Fix the sink.json` in axFile.
-7. Ctrl+N in Shopping, type `Bread`: "Added Bread", with the list's fields, Done, Start, Due. Delete on Bread: "Archived Bread"; Ctrl+Z:
-   "Undone: Archived Bread".
+7. Ctrl+N in Shopping, type `Bread`: "Added Bread", with the list's fields, Done, Start, Due. Delete on Bread: "Archived Bread", and Bread is in
+   `Archive\Shopping` (IA-D4), Shopping one of the archived lists. Ctrl+Z: "Undone: Archived Bread", Bread back in Shopping and `Archive\Shopping` gone.
 8. Actions, Remove Done from every item in Shopping: "Shopping is a plain list: Done is hidden, and kept in the items that have it"; Washer reads without "done" or a Done field, and its last line is "1 more field kept: Done". Ctrl+Z: "Undone: Shopping is a plain list", and Done shows again as it was.
 9. Change Fix the sink in axJSON and save; in axTask, Ctrl+Enter on it: "The item changed on disk; it has been read again".
 10. Ctrl+Shift+N at the top, type `Garden`: "Made Garden". Ctrl+Z: Garden is gone.
@@ -311,7 +311,7 @@ The runner's script is `tests/scripts/axTask/20-selection.txt`.
 6. With the three selected, the list's set action (Ctrl+1): "Priority high: 3 items". Its move action (Ctrl+2),
    twice the first time: "Later: 3 items moved to Later"; the list shows the two left and nothing is selected.
    Ctrl+Z: all three back.
-7. Select two, Delete: "Archived 2 items", the focus on the next item. Ctrl+Z: "Undone: Archived 2 items".
+7. Select two, Delete: "Archived 2 items", the focus on the next item; both are in `Archive\Home`. Ctrl+Z: "Undone: Archived 2 items".
 8. Select one, Left, Right: nothing is selected; Ctrl+Enter: "Done: <the item>".
 9. With two selected, Enter: the form of the item you are on, not of the selected ones.
 10. Select two, Ctrl+M: "Move 2 items", the focus in the list "Choose the list" on the first other list, then the
@@ -445,3 +445,23 @@ and `axTask-add-a-task-with-the-selection.txt`. axStart runs; an axTask window m
    selected, Enter at once adds `Buy stamps today`. Select two lines: the Title is the first line. With nothing selected
    the Title is empty. In a password field of a browser, or in axPass, with text selected: the Title is empty. The
    clipboard is as it was (paste somewhere to hear).
+
+## 17. Query this list (TK-4.14)
+
+The runner's script is `tests/scripts/axTask/43-query-a-list.txt`; the query's words are `docs/axKit/item-query.md` (IQ).
+The command has no key: Navigation, Query this list, or F1 and `query`.
+
+1. At the top, among the lists, Query this list: the refusal sound and "Open a list first: a query runs over the list you
+   are in"; nothing opens.
+2. In Home, Query this list: "Query this list" with its explanation, then "Type the query, edit". Type `Colour is red`,
+   Enter: the refusal sound and "Colour is not a field of this list; its fields: ..." with Home's fields; the notice stays,
+   the text in the field.
+3. Clear the field, Enter: "The query is empty: write a condition, such as Release is 6.1, or open for every open item."
+4. Type `open`, Enter: "Query open, n items match: n open and 0 closed", then the first item, its line ending ", open".
+   Escape: back in Home, on the item you were on.
+5. Query this list again: the field holds `open`. Type `closed`, Enter: Water plants among the results, ", closed".
+   Enter on it: "Home, n items, Water plants", the list where it lives, on it.
+6. Query this list, `open; count`, Enter: "n items match: n open and 0 closed." and the list stays as it was.
+7. Delete Fix the tap, then Query this list, `closed`: Fix the tap is in the results, read from `Archive\Home`; Enter on
+   it: "Archive, Home, 1 item, Fix the tap". Escape back to Home, Ctrl+Z brings it back. A query whose conditions match nothing: the nothing-found sound and
+   "No item matches."

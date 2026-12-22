@@ -153,7 +153,7 @@ expect said ! Selected, 2 selected
 keys delete
 expect said ! Archived 2 items
 expect focus Fix the tap
-run cmd /c if exist "tasks\Archive\Buy paint.json" (exit 0) else (exit 1)
+run cmd /c if exist "tasks\Archive\Home\Buy paint.json" (exit 0) else (exit 1)
 # Check: Undo brings the archived items back
 do Undo
 expect said ! Undone: Archived 2 items
@@ -240,8 +240,8 @@ expect focus Fix the tap
 keys delete
 expect said ! Archived 2 items
 expect focus Fix the tap
-run cmd /c if exist "tasks\Archive\Buy paint.json" (exit 0) else (exit 1)
-run cmd /c if exist "tasks\Archive\Call the plumber.json" (exit 0) else (exit 1)
+run cmd /c if exist "tasks\Archive\Home\Buy paint.json" (exit 0) else (exit 1)
+run cmd /c if exist "tasks\Archive\Home\Call the plumber.json" (exit 0) else (exit 1)
 run cmd /c if exist "tasks\Home\Fix the tap.json" (exit 0) else (exit 1)
 do Undo
 expect said ! Undone: Archived 2 items

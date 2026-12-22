@@ -53,8 +53,10 @@ selected ones (TK-4.4, TK-4.7).
     heading of level 2 for each first word two or more share, holding them (TK-5.2a); then **Tags**, level 2, only
     when the tasks hold any, with a heading of **level 3 for each symbol** (TK-5.5).
   - **Date lists**, level 1: Overdue, Due today, Due in the next 7 days, No due date (TK-5.4).
-  - **Archived lists**, level 1, only when the Archive holds any: the lists in the Archive (IA-D4), then one row
-    "Archived items, 4" when the Archive holds items of its own, which opens like a list.
+  - **Archived lists**, level 1, only when the Archive holds any: the lists in the Archive (IA-D4), a list archived
+    whole and a list's own folder that Delete puts its items into ("Home, list, 2 items"), then one row "Archived
+    items, 4" when the Archive holds items of its own (put there by Delete before 2026-12-22, and kept there), which
+    opens like a list.
 - **TK-3a.2 Moving by heading** in the navigator: Ctrl+Shift+Up and Ctrl+Shift+Down go to the heading of any level
   before or after the selection (bundle AX-8.18: Ctrl+Shift with an arrow moves by the parent, the section of a
   list's rows); Ctrl+1, Ctrl+2 and Ctrl+3 to the next heading of level 1, 2 or 3, Ctrl+Shift+1, Ctrl+Shift+2
@@ -329,7 +331,7 @@ selected ones (TK-4.4, TK-4.7).
       one press never leaves them mixed and a second takes the first back. "Done: 2 tasks. 1 was done already."
       "Not done: 3 tasks". A selected item that is no task is passed over and counted: "1 selected item is not
       a task"; with no task among them, "None of the selected items is a task" and nothing changes.
-    - **Delete**: each into its own folder of lists' Archive, the links to them kept: "Archived 3 items". Not
+    - **Delete**: each into its list's own folder in its own folder of lists' Archive (IA-D4), the links to them kept: "Archived 3 items". Not
       from what a search found ("Open an item where it lives first: Enter. The search archives nothing") and not
       for items in the Archive already.
     - **An action of the list that sets fields or moves** (TK-7a.1a): each item filled from its own values and
@@ -411,7 +413,9 @@ selected ones (TK-4.4, TK-4.7).
   first: a record of what the user does is kept only once he turns it on, and only on this computer. While it is on,
   every change axTask makes in the list's items, and every Ctrl+Z, adds lines to `history.jsonl` beside `list.json`,
   one JSON object a line, never rewritten: the local time, the item by its title then, and the field with its value
-  before and after, or `made`, `removed`, `moved to` or `moved from` with the other list. A change made outside axTask
+  before and after, or `made`, `removed`, `moved to` or `moved from` with the other list (the Archive and every
+  folder in it named Archive: an item archived into its list's own folder there is "moved to Archive", IA-D4). The
+  copy of a list's configuration that Delete leaves in its folder under the Archive keeps no history. A change made outside axTask
   (axJSON, a sync) is not in it. Context, Item, History reads the item's lines, newest first, followed back through
   its renames, in a notice: "History of Fix the tap, 2 changes", each line "2026-11-24 18:30, Done: from not checked
   to checked". Turned off, nothing more is written and the file stays. The shape is kept plain for the long-term item
@@ -510,6 +514,30 @@ selected ones (TK-4.4, TK-4.7).
     `tools\session-start.ps1` names every item late on the timeline and is then not ok: "decide: raise its priority,
     move its date, or cut what stands before it (tools\item.ps1 timeline)"); `ItemScriptTests` holds the script and
     `Timeline` to one result.
+- **TK-4.14 Query this list** (the maintainer's answer of 2026-12-22, "The window command now"; the query is
+  `docs/axKit/item-query.md`, IQ-1 to IQ-13, and its rules are `AxKit.Core/ItemQuery`'s alone): Navigation, Query this
+  list, in the menu and the command palette, with no key (the find family's are taken: Ctrl+F, the list's find;
+  Ctrl+Shift+F, every list's).
+  - In a list (an archived one too), and in a query's own level for the list it ran over, a notice "Query this list"
+    with one field, "Type the query", starting with the query typed last. The line is IQ's, exactly as
+    `tools\item.ps1 query` takes it ("Priority is High; open; by Title"). Enter on a line that does not read is
+    refused in IQ's own sentence ("Priority: Urgent is not one of its options: High, Normal, Low."), the field kept;
+    an empty one says "The query is empty: write a condition, such as Release is 6.1, or open for every open item.";
+    a list without a `list.json`, or one that does not read, is refused as the notice would open, in IQ-2.6's words.
+    Escape closes the notice, nothing run. At the top, in a smart list or in the search: "Open a list first: a query
+    runs over the list you are in".
+  - It reads what IQ-2 names: the list, its own folder under the Archive, and the items of the Archive itself that
+    name the list's `list.json`; nothing is written.
+  - With `count`, or when nothing matches, the count alone is said and the list stays: "2 items match: 2 open and 0
+    closed.", "No item matches." (the latter with the sound of nothing found).
+  - Otherwise the items that match, in the query's order, in the search's level (TK-7b.4), said as a level is: "Query
+    Priority is High, 2 items match: 1 open and 1 closed, Fix the tap, open, Priority High". A row is the item's
+    title, then what IQ-11.1's line says of it before the title ("Old tap, closed, Priority High"). Nothing is said on
+    the arrows but the row. Right and Enter open an item where it lives (an archived one in its list's folder under the
+    Archive, "Archive, Home, 1 item, Old tap"); Left and Escape go back to the list, on the row it was left on; the
+    rows are changed as a found item is (TK-7b.4: F2, Delete and a move say to open it where it lives first).
+  - Open to axKit Tools, as Find in every list is: it reads and writes nothing, and its field takes a run's text
+    (`docs/axKit/mcp.md` MC-7.9). Built in `TaskForm.Query.cs`; checked by `tests/scripts/axTask/43-query-a-list.txt`.
 
 ## 5. All tasks and the smart lists
 

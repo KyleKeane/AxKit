@@ -75,7 +75,7 @@ expect said ! Renamed Washer 15 mm
 run findstr /l /c:"../Shopping/Washer 15 mm.json" "tasks\Home\Fix the tap.json"
 keys delete
 expect said ! Archived Washer 15 mm
-run findstr /l /c:"../Archive/Washer 15 mm.json" "tasks\Home\Fix the tap.json"
+run findstr /l /c:"../Archive/Shopping/Washer 15 mm.json" "tasks\Home\Fix the tap.json"
 
 # Goal: Make a checklist a plain list and back
 # 2.8 Shopping made a plain list and back. The switch is the list's configuration's alone (forms-framework.md

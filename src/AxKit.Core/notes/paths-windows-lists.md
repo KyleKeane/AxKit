@@ -137,9 +137,13 @@
   `QueryFolder`, `QueryResult`, `QueryParsed` and `QueryAnswer` (docs/axKit/item-query.md, IQ-n; the maintainer's
   words of 2026-12-21): the query over a list of items in flat JSON files, one line of text. `Parse` reads it against
   the list's `ListConfig` (the Title and the item fields, by their titles; a level as `ItemChange.Levels` reads a key)
-  or gives the one sentence of its refusal; `Answer` reads the folder's `list.json`, the folder's items and the list's
-  own folder under Archive beside it (`ArchiveOf`, `IsArchive`), each file once with `FlatItem.Parse`, and runs it;
-  `Run`, `Matches`, `Holds`, `Lines`, `Line`, `CountLine`, `TitleOf`. A text is matched plainly, case aside, never as a
+  or gives the one sentence of its refusal; `Answer` reads the folder's `list.json` (`ListOf`, its refusals the
+  constants `NoFolder`, `NoListFile`, `NoConfiguration`), the folder's items, the list's own folder under Archive
+  beside it (`ArchiveOf`, `IsArchive`) and the top Archive's items whose `"schema"` names this list's `list.json`
+  (`TopArchiveOf`, `NamesConfiguration`: nothing else in such an item tells its list, so one whose schema is its own
+  folder's `list.json` is no list's, and a file there that does not read is passed over uncounted), each file once
+  with `FlatItem.Parse`, and runs it; `Run`, `Matches`, `Holds`, `Lines`, `Line`, `Parts` (open or closed and the
+  fields named, which axTask's Query this list reads as its rows), `CountLine`, `TitleOf`, `EmptyQuery`. A text is matched plainly, case aside, never as a
   pattern. It writes nothing. `tools/item.ps1 query` runs the same rules in the script's own words: a change here is a
   change there, and `ItemScriptTests` fails when the two part. Tested in `ItemQueryTests`, one test or more a rule.
 

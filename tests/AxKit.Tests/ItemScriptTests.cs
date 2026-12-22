@@ -1072,6 +1072,12 @@ public sealed class ItemScriptTests
         Write(archive, "Archived", $$"""{"Done":true,"Priority":"High","Release":"6.0.0","App":"axTask","Due":"{{Day(-30)}}","Estimate":1}""");
         File.Copy(Path.Combine(lists, ListConfig.FileName), Path.Combine(archive, ListConfig.FileName));
         File.WriteAllText(Path.Combine(lists, "broken.json"), "{ not json");
+        // IQ-2.1: the Archive's own items, as axTask archived before 2026-12-22: the one that names this list's list.json
+        // is read, closed; one that names a list.json beside it, and a file that does not read, are not.
+        var topArchive = Path.Combine(temp.Path, "Archive");
+        File.WriteAllText(Path.Combine(topArchive, "Named.json"), "{\"schema\":\"../priorities/list.json\",\"Title\":\"Named\",\"Done\":false,\"Priority\":\"Low\",\"Release\":\"6.1\",\"App\":\"axTask\"}");
+        File.WriteAllText(Path.Combine(topArchive, "Beside.json"), "{\"schema\":\"list.json\",\"Title\":\"Beside\",\"App\":\"axTask\"}");
+        File.WriteAllText(Path.Combine(topArchive, "broken.json"), "{ not json");
 
         var before = string.Join("\n", Directory.GetFiles(temp.Path, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal).Select(File.ReadAllText));
         string[] queries =

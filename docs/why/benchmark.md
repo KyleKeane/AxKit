@@ -563,6 +563,6 @@ For each app, how many of its workflows have no goal on any task's path.
 - axPreview: 6 of 7 workflows.
 - axProcess: 7 of 7 workflows.
 - axStart: 9 of 9 workflows.
-- axTask: 32 of 32 workflows.
+- axTask: 33 of 33 workflows.
 - axTemplate: 5 of 5 workflows.
 - axTerminal: 14 of 15 workflows.

@@ -1049,6 +1049,11 @@ Steps and keys: `docs/axKit/workflows/axTask.md` (in Claude's working folder: `w
     - Add a task and fill in its details
 32. **Add a task with the text selected in another program**
     - Add the selected text as a task
+33. **Query a list of axTask**
+    - Query this list is refused where no list is shown
+    - Query a list by a field's value
+    - Count the items a query finds
+    - Open an item a query found where it lives
 
 ## axTemplate
 

@@ -46,10 +46,12 @@ public static class ItemHistory
     /// Title, which is what <see cref="Of"/> finds an item's lines by: for a move, the Title a write of the same step
     /// gives the file, or the one <paramref name="titleAt"/> reads at the path the file has now, and the file's name
     /// only when neither knows: by the file's name alone, the moves of an item titled "a/b: c?" or kept as
-    /// "Report - 2.json" would never be found again.
+    /// "Report - 2.json" would never be found again. The other list of a move is named by <paramref name="listName"/>
+    /// (<see cref="ListNamed"/> in the window), by its folder's name without it.
     /// </summary>
-    public static List<(string Folder, string Line)> Lines(IReadOnlyList<FileChange> parts, DateTime now, Func<string, bool> keeps, Func<string, string?>? titleAt = null)
+    public static List<(string Folder, string Line)> Lines(IReadOnlyList<FileChange> parts, DateTime now, Func<string, bool> keeps, Func<string, string?>? titleAt = null, Func<string, string?>? listName = null)
     {
+        var named = listName ?? (folder => Path.GetFileName(folder));
         var time = now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
         var lines = new List<(string, string)>();
         foreach (var part in parts)
@@ -78,12 +80,12 @@ public static class ItemHistory
 
                 if (keeps(from))
                 {
-                    lines.Add((from, Line(time, title, null, null, null, MovedTo, Path.GetFileName(to))));
+                    lines.Add((from, Line(time, title, null, null, null, MovedTo, named(to))));
                 }
 
                 if (keeps(to))
                 {
-                    lines.Add((to, Line(time, title, null, null, null, MovedFrom, Path.GetFileName(from))));
+                    lines.Add((to, Line(time, title, null, null, null, MovedFrom, named(from))));
                 }
 
                 continue;
@@ -130,6 +132,14 @@ public static class ItemHistory
 
         return lines;
     }
+
+    /// <summary>
+    /// The other list of a move as a line names it: its folder's name, or "Archive" for the Archive and every folder
+    /// in it, so that an item archived into its list's own folder there (IA-D4, <c>Archive\Home</c>) reads "moved to
+    /// Archive" in its list's history, not "moved to Home".
+    /// </summary>
+    public static string ListNamed(string top, string folder) =>
+        ItemFolder.IsArchive(top, folder) ? ItemFolder.ArchiveName : Path.GetFileName(folder);
 
     /// <summary>The parts of an undo, as the change the undo makes: each part taken back, in the reverse order.</summary>
     public static List<FileChange> Undone(IReadOnlyList<FileChange> parts) =>

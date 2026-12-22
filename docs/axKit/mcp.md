@@ -1093,7 +1093,7 @@ when he works himself: every door below passes his own work unchanged, and the t
   between); a control area's field that a command opens a moment later is filled on that pass. No run starts while a notice is
   open. The fill and its press are inside the tool's run (`AxKitForm.InToolRun`), so that a command the answer
   chooses is asked at the gate as the tool's (MC-7.1); the notices a fill answers are each a field of the command the
-  tool named, whose answer completes that command and chooses no other (each checked in the code: Find and Find first, axTask's Find in every list, a filter, the editors' Go to line in their
+  tool named, whose answer completes that command and chooses no other (each checked in the code: Find and Find first, axTask's Find in every list, axTask's Query this list, a filter, the editors' Go to line in their
   control area, Go to time, an item's title or field, a new folder, list, smart list, item, entry or group; those that
   take a path: axFile's Go to folder (since 2026-12-20 the window's address field, no
   notice: the text is typed there after Go to folder's own click, `FillOwnFieldForRun`) and Move to folder, axTask's Add a project folder,

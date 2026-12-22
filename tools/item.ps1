@@ -149,7 +149,8 @@
         field's title, a comparison and a value, joined all by and or all by or ("Release is 6.1 and Next step is
         Build"; before and after a date include the day itself, as axTask's smart lists do); open or closed; by and the fields to order by ("by Order, Priority descending"); count, for the count
         alone. It reads the list (the priorities list, or the folder of item files -List names, with its list.json)
-        and the list's own folder under Archive beside it, where the closed items are, each file once, and changes
+        and the list's own folder under Archive beside it, where the closed items are, with the items of the Archive
+        itself whose "schema" names this list's list.json, each file once, and changes
         nothing. -Only is the same as writing open or closed in the query. One line for each item that matches:
         "open" or "closed", each field the query names with the item's value (the Title and a long text left out),
         then the title; the last line is the count ("3 items match: 2 open and 1 closed." or "No item matches."). A
@@ -1150,6 +1151,29 @@ function Read-QueryFolder([string]$folder, [bool]$closedAll) {
     return [pscustomobject]@{ Items = $found; NotRead = $notRead }
 }
 
+# The items of the Archive itself that are of one list (IQ-2.1, ItemQuery.ReadNaming): each kept, closed, when its
+# "schema", a path from its own folder, names the list's list.json; a file that does not read, or names another, is of
+# no list here and is neither read nor counted.
+function Read-QueryNaming([string]$folder, [string]$configFile) {
+    $found = New-Object System.Collections.Generic.List[object]
+    $wantedConfig = [IO.Path]::GetFullPath($configFile)
+    foreach ($file in @(Get-ChildItem -LiteralPath $folder -Filter '*.json' -File -Force)) {
+        if ((Test-QuerySame $file.Name 'list.json') -or $file.Name.StartsWith('.') -or ($file.Attributes -band ([IO.FileAttributes]::Hidden -bor [IO.FileAttributes]::System))) { continue }
+        $document = $null
+        try { $document = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 | ConvertFrom-Json } catch { $document = $null }
+        $schemaOf = if ($document -is [pscustomobject]) { @($document.PSObject.Properties | Where-Object { $_.Name -ceq 'schema' }) | Select-Object -First 1 } else { $null }
+        if ($null -eq $schemaOf -or $schemaOf.Value -isnot [string] -or -not $schemaOf.Value.Trim()) { continue }
+        $relative = $schemaOf.Value.Trim().Replace('/', '\')
+        if ([IO.Path]::IsPathRooted($relative) -or $relative.Contains(':')) { continue }
+        $named = [IO.Path]::GetFullPath([IO.Path]::Combine($file.DirectoryName, $relative))
+        if (-not $named.Equals($wantedConfig, [StringComparison]::OrdinalIgnoreCase)) { continue }
+        $titleOf = $document.PSObject.Properties['Title']
+        $shown = if ($null -ne $titleOf -and $titleOf.Value -is [string] -and $titleOf.Value.Trim()) { $titleOf.Value } else { $file.BaseName }
+        $found.Add([pscustomobject]@{ Path = $file.FullName; Document = $document; Closed = $true; Shown = $shown; Keys = @() })
+    }
+    return $found
+}
+
 function Test-QueryArchive([string]$full) {
     $parent = [IO.Path]::GetDirectoryName($full)
     return (Test-QuerySame ([IO.Path]::GetFileName($full)) 'Archive') -or ($null -ne $parent -and (Test-QuerySame ([IO.Path]::GetFileName($parent)) 'Archive'))
@@ -1207,6 +1231,12 @@ function Invoke-ItemQuery([string]$line, [string]$folder) {
             $closedHalf = Read-QueryFolder $archive $true
             $every.AddRange([object[]]$closedHalf.Items.ToArray())
             $notRead += $closedHalf.NotRead
+        }
+        # The Archive itself, where axTask put an archived item before 2026-12-22: its items that name this list.
+        $topArchive = Join-Path $parent 'Archive'
+        if (Test-Path -LiteralPath $topArchive -PathType Container) {
+            $named = @(Read-QueryNaming $topArchive (Join-Path $full 'list.json'))
+            if ($named.Count -gt 0) { $every.AddRange([object[]]$named) }
         }
     }
 

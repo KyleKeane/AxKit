@@ -513,7 +513,7 @@ public sealed partial class TaskForm
         }
     }
 
-    /// <summary>Delete in the navigator (IA-D4): the item or list into the Archive list, the links to it kept; Ctrl+Z brings it back.</summary>
+    /// <summary>Delete in the navigator (IA-D4): a list into the Archive, an item into its list's own folder there (<see cref="ItemFolder.ArchiveParts"/>), the links to it kept; Ctrl+Z brings it back.</summary>
     protected override void DeleteRow(ItemRow row)
     {
         if (Selection.Count > 0)
@@ -561,12 +561,18 @@ public sealed partial class TaskForm
             return;
         }
 
-        var archive = ItemFolder.ArchiveFolder(top);
-        var to = row.IsList
-            ? ItemFiles.FreePath(archive, Path.GetFileName(row.Key), string.Empty)
-            : ItemFiles.FreePath(archive, Path.GetFileNameWithoutExtension(row.Key), ".json");
-        var parts = new List<FileChange> { FileChange.Move(row.Key, to) };
-        parts.AddRange(Links.AfterMove(ItemFolder.AllItems(top), row.Key, to));
+        // A list goes into the Archive whole; an item into its list's own folder there, Archive\Home (IA-D4).
+        List<FileChange> parts;
+        if (row.IsList)
+        {
+            var to = ItemFiles.FreePath(ItemFolder.ArchiveFolder(top), Path.GetFileName(row.Key), string.Empty);
+            parts = [FileChange.Move(row.Key, to), .. Links.AfterMove(ItemFolder.AllItems(top), row.Key, to)];
+        }
+        else
+        {
+            parts = ItemFolder.ArchiveParts(top, row.Key, ItemFolder.AllItems(top));
+        }
+
         if (row.Tag is not ItemFile item || CheckFresh(item.Path, item.Text))
         {
             Commit(new Step(parts, $"Archived {row.Name}"), NeighbourKey());
@@ -574,7 +580,7 @@ public sealed partial class TaskForm
     }
 
     /// <summary>
-    /// Delete with items selected (TK-4.7): every one of them into its own folder of lists' Archive, the links to
+    /// Delete with items selected (TK-4.7): every one of them into its list's own folder in its own folder of lists' Archive, the links to
     /// them kept, one step for Ctrl+Z, "Archived 3 items". Not from the search, where an item is opened where it
     /// lives first, and not for items that are in the Archive already.
     /// </summary>
@@ -602,10 +608,7 @@ public sealed partial class TaskForm
         CommitMoves([.. items.Select(item => (Func<List<FileChange>>)(() =>
         {
             var top = TopOf(item.Path);
-            var to = ItemFiles.FreePath(ItemFolder.ArchiveFolder(top), Path.GetFileNameWithoutExtension(item.Path), ".json");
-            var parts = new List<FileChange> { FileChange.Move(item.Path, to) };
-            parts.AddRange(Links.AfterMove(ItemFolder.AllItems(top), item.Path, to));
-            return parts;
+            return ItemFolder.ArchiveParts(top, item.Path, ItemFolder.AllItems(top));
         }))], $"Archived {ManyItems.Items(items.Count)}", select);
     }
 

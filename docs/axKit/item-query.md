@@ -14,12 +14,12 @@ step (a choice: Build, Measure, Design together, Your decision, Your hearing, Yo
 and Tags (texts), Estimate (a number), Where it is written (a text), Outcome (a choice: Built, Dropped, Not a fault,
 Merged) and Notes (a long text). The field Component, when the list gets it, is read like every other field.
 
-Built: the core, `AxKit.Core/ItemQuery` (tested in `ItemQueryTests`, one test or more for each rule), and the form
+Built: the core, `AxKit.Core/ItemQuery` (tested in `ItemQueryTests`, one test or more for each rule), the form
 `tools\item.ps1 query`, which runs the same rules in the script's own words and is held to the core by
-`ItemScriptTests`. Planned, not built, each waiting on the maintainer's reading of this page: a command of axTask's
-window that runs a query over the list in view; the query as an argument of axKit Tools' `axkit_task_items` (the
-count alone, or the titles, in place of every item whole); a smart list that holds a query; axHelp turning a question
-into a query.
+`ItemScriptTests`, and axTask's window command Navigation, Query this list, over the list in view (the maintainer's
+answer of 2026-12-22, "The window command now"; `docs/axTask/SPEC.md` TK-4.14). Planned, not built, each waiting for
+its phase: the query as an argument of axKit Tools' `axkit_task_items` (the count alone, or the titles, in place of
+every item whole); a smart list that holds a query; axHelp turning a question into a query.
 
 ## IQ-1 A query is one line of text
 
@@ -42,9 +42,15 @@ into a query.
 ## IQ-2 What a query reads
 
 - **IQ-2.1** A query runs over one list: a folder with its `list.json`, which gives the fields, and, where it is
-  there, the list's own folder under Archive beside it, `<the folder above>\Archive\<the list's name>`, where axTask
-  and `tools\item.ps1 archive` put the closed items. Nothing else is read: no folder inside the list, no other list,
-  no file but the `.json` files directly in those two folders.
+  there, the list's own folder under Archive beside it, `<the folder above>\Archive\<the list's name>` (the name of
+  the list's folder), where axTask's Delete and `tools\item.ps1 archive` put the closed items. Beside them, the items
+  of `<the folder above>\Archive` itself, where axTask's Delete put an item before 2026-12-22 and where such items
+  stay (the maintainer's answer of that day), that say they are of this list: an item whose `"schema"`, a path from
+  its own folder, names this list's `list.json` (`../priorities/list.json`). An item there that names `list.json`
+  beside it, as axTask left them, says nothing of its list and is not read by any list's query (axTask's Archived
+  items row shows them); a file there that does not read, or names another list, is no item of this list and is not
+  counted. Nothing else is read: no folder inside the list, no other list, no file but the `.json` files directly in
+  those three folders.
 - **IQ-2.2** An item is a `.json` file of the folder that reads as an item: a JSON object that names its
   configuration (`"schema"`). `list.json`, a name that starts with a full stop, and a hidden or system file are not
   items. A file that does not read as an item is passed over and counted (IQ-11.3).
@@ -255,8 +261,12 @@ into a query.
 ## IQ-13 Where it is built
 
 - **IQ-13.1** `AxKit.Core/ItemQuery`, pure but for the reading of the files: `Parse` (the line read against a list's
-  configuration, or the refusal), `Answer` (the list and its archive read, the query run), `Run`, `Lines`.
-  `ItemQueryTests` holds the rules on lists a test writes in a temporary folder.
+  configuration, or the refusal), `ListOf` (that configuration, or IQ-2.6's sentence), `Answer` (the list and its
+  archive read, `NamesConfiguration` for the Archive's own items, the query run), `Run`, `Lines` and `Parts` (an
+  item's line before its title). `ItemQueryTests` holds the rules on lists a test writes in a temporary folder.
+- **IQ-13.3** axTask's Navigation, Query this list (`docs/axTask/SPEC.md` TK-4.14): the line typed in a notice's
+  field, refused there in the sentences above, run over the list shown with `Answer`, its items in the window's list,
+  each its title and then its line's parts; with count, or with nothing found, the count's line alone.
 - **IQ-13.2** `tools\item.ps1 query -Query <the query> [-List <folder>] [-Only open|closed]`, over the priorities list
   or the folder -List names; -Only is open or closed written in the query. `ItemScriptTests` runs it over one list
   beside the core and holds the two to one result, every line and every refusal word for word.

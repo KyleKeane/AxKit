@@ -1,0 +1,68 @@
+# Workflow: Query a list of axTask
+# axTask (docs/axTask/SPEC.md TK-4.14; docs/axKit/item-query.md IQ-1 to IQ-13): Navigation, Query this list takes one
+# line, as tools\item.ps1 query takes it, and shows the items of the list and of its own folder under the Archive that
+# match, in the search's level; a line that does not read is refused in the query's own words, the field kept; count
+# says the count alone; Escape goes back to the list.
+file tasks\Home\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false},{"title":"Priority","type":"choice","value":"","options":["High","Normal","Low"]}],"actions":[]}
+file "tasks\Home\Fix the tap.json" {"schema":"list.json","Title":"Fix the tap","Done":false,"Priority":"High"}
+file "tasks\Home\Buy paint.json" {"schema":"list.json","Title":"Buy paint","Done":false,"Priority":"Normal"}
+file "tasks\Home\Water plants.json" {"schema":"list.json","Title":"Water plants","Done":true,"Priority":"Low"}
+file tasks\Archive\Home\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false},{"title":"Priority","type":"choice","value":"","options":["High","Normal","Low"]}],"actions":[]}
+file "tasks\Archive\Home\Old tap.json" {"schema":"list.json","Title":"Old tap","Done":true,"Priority":"High"}
+
+start task {temp}\tasks
+expect focus Your lists, heading level 1, 1 list
+
+# Goal: Query this list is refused where no list is shown
+do Query this list
+expect said ! Open a list first: a query runs over the list you are in
+
+# Goal: Query a list by a field's value
+keys down
+expect focus Home, list, 3 items
+keys right
+expect said ! Home, 3 items, Buy paint
+do Query this list
+expect state "notice":"Query this list"
+# Check: A line that does not read is refused in the query's own words, and the field stays
+type Priority is Urgent
+keys enter
+expect said ! Priority: Urgent is not one of its options: High, Normal, Low.
+expect state "notice":"Query this list"
+keys ctrl+a
+type Priority is High
+keys enter
+expect said ! Query Priority is High, 2 items match: 1 open and 1 closed, Fix the tap, open, Priority High
+# Check: The list's own folder under the Archive is read too, its items closed
+keys down
+expect focus Old tap, closed, Priority High
+# Check: Escape goes back to the list, on the row it was left on
+keys escape
+expect said ! Home, 3 items, Buy paint
+
+# Goal: Count the items a query finds
+do Query this list
+expect state "notice":"Query this list"
+keys ctrl+a
+type open; count
+keys enter
+expect said ! 2 items match: 2 open and 0 closed.
+# Check: A query that finds nothing says so in its own words
+do Query this list
+keys ctrl+a
+type Priority is Low; open
+keys enter
+expect said ! No item matches.
+
+# Goal: Open an item a query found where it lives
+do Query this list
+keys ctrl+a
+type Priority is High; by Title
+keys enter
+expect said ! Query Priority is High; by Title, 2 items match: 1 open and 1 closed, Fix the tap, open, Priority High
+# Check: Enter on an archived item a query found opens its list under the Archive, on the item
+keys down
+expect focus Old tap, closed, Priority High
+keys enter
+expect said ! Archive, Home, 1 item, Old tap
+close

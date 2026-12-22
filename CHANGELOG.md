@@ -29,6 +29,8 @@
 - axKit: when a settings file cannot be read, the copy kept for mending no longer replaces an older copy. A new copy gets a second name with the date and time, and both stay. axClip still deletes every such copy that holds clipboard history from an old version.
 - axHelp: when a screenshot cannot be taken, you hear the failure sound and a Windows notification, The screenshot could not be taken, in the program you pressed the key in.
 - axHelp: when a screenshot cannot be taken, the log says what kind of failure it was and no longer holds the picture's full path.
+- axTask: New: Navigation, Query this list. It asks one line, such as "Priority is High; open", and lists the items of the list that match, archived ones too; Enter on one opens it where it lives, and "count" in the line gives the numbers alone.
+- axTask: Delete now puts an item into its list's own folder in the Archive (Archive\Home for the list Home), where a query of the list finds it. Items archived before stay where they are.
 - axTask: Help, About, Licence now names an accepted action of the list you have open, as "the action Answer the report of the list Home", in place of "an action of a list" and a code. Nothing about it is stored: the names are worked out as About opens.
 - axTask: a list action that could not go on because the list or your item changed while it was being saved now says so instead of staying silent, and says whether it is accepted. An action key pressed while an acceptance is being saved hears Working and counts for nothing, for an action that runs a program or fills axTerminal too.
 - axChatCloud: forgetting a folder's trust right after giving full permission now turns full permission off in the window at once.

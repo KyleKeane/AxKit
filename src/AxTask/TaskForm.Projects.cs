@@ -25,8 +25,11 @@ public sealed partial class TaskForm
     /// <summary>Where a search was started from, to go back to with Left or Escape.</summary>
     private sealed record SearchReturn(string? Project, string? ProjectName, string Folder, SmartList? Smart, string? Select);
 
-    /// <summary>The search's level: the words, what they found, and where it was started from.</summary>
-    private sealed record SearchLevel(string Words, IReadOnlyList<SearchHit> Hits, SearchReturn Back);
+    /// <summary>
+    /// The search's level: the words, what they found, and where it was started from; for a query's level (Query this
+    /// list, <c>TaskForm.Query.cs</c>) the words are the query, with the query read and the files it passed over.
+    /// </summary>
+    private sealed record SearchLevel(string Words, IReadOnlyList<SearchHit> Hits, SearchReturn Back, Query? Query = null, int NotRead = 0);
 
     /// <summary>The project shown as the top (TK-7b.3); null for the user's own top folder.</summary>
     private string? _project;
@@ -369,6 +372,11 @@ public sealed partial class TaskForm
     /// <summary>The search's level (TK-7b.4): each item found, read again, "Fix the tap, in alpha / Home".</summary>
     private string ReadSearch(SearchLevel search, List<ItemRow> rows)
     {
+        if (search.Query is { } query)
+        {
+            return ReadQuery(search, query, rows);
+        }
+
         foreach (var hit in search.Hits)
         {
             if (ItemFolder.ReadItem(hit.Path) is { } item)

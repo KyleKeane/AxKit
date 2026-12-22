@@ -955,6 +955,7 @@ every window" or under a heading that names the windows without it; under an app
 - Find in every list. Menu: Navigation. Key: Ctrl+Shift+F. Mark: read.
 - Next section. Menu: Navigation. Key: Ctrl+Shift+Down. Mark: open.
 - Previous section. Menu: Navigation. Key: Ctrl+Shift+Up. Mark: open.
+- Query this list. Menu: Navigation. Key: none. Mark: read.
 - Add a project folder. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Approval passphrase. Menu: Options. Key: none. Mark: act. Never run through axKit Tools.
 - Filter. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.

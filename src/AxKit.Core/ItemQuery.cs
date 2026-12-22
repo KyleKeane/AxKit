@@ -59,8 +59,8 @@ public sealed record QueryAnswer(QueryResult? Result, string? Refused);
 /// <summary>
 /// The query over a list of items in flat JSON files (docs/axKit/item-query.md; the maintainer's words of
 /// 2026-12-21, "a simple json in flat files query language"): one line of text, read against the list's
-/// configuration (<see cref="Parse"/>), run over the list's folder and its own folder under Archive
-/// (<see cref="Answer"/>), and said one line an item with a last line of the count (<see cref="Lines"/>). Pure but
+/// configuration (<see cref="Parse"/>), run over the list's folder, its own folder under Archive and the Archive's
+/// items that name the list (<see cref="Answer"/>), and said one line an item with a last line of the count (<see cref="Lines"/>). Pure but
 /// for the reading of the files; nothing is written. <c>tools\item.ps1 query</c> runs the same rules in its own words,
 /// held to these by <c>ItemScriptTests</c>.
 /// </summary>
@@ -84,7 +84,7 @@ public static class ItemQuery
         var fields = FieldsOf(config);
         if (text.Trim().Length == 0)
         {
-            return Refusal("The query is empty: write a condition, such as Release is 6.1, or open for every open item.");
+            return Refusal(EmptyQuery);
         }
 
         if (SplitOutsideQuotes(text, ';') is not { } parts)
@@ -169,32 +169,18 @@ public static class ItemQuery
     }
 
     /// <summary>
-    /// The query run over a list (IQ-2): the folder's <c>list.json</c> gives the fields; the folder's items and,
-    /// where it is there, the list's own folder under Archive beside it (<see cref="ArchiveOf"/>) are read, each file
-    /// once, and nothing else. Nothing is written.
+    /// The query run over a list (IQ-2): the folder's <c>list.json</c> gives the fields; the folder's items, the list's
+    /// own folder under Archive beside it where it is there (<see cref="ArchiveOf"/>), and the items of the Archive
+    /// itself that name this list's <c>list.json</c> as their configuration (<see cref="NamesConfiguration"/>) are read,
+    /// each file once, and nothing else. Nothing is written.
     /// </summary>
     public static QueryAnswer Answer(string text, string folder, DateOnly today)
     {
         var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
-        if (!Directory.Exists(full))
+        var (config, refused) = ListOf(full);
+        if (config is null)
         {
-            return new QueryAnswer(null, "The list's folder is not there.");
-        }
-
-        var configFile = Path.Combine(full, ListConfig.FileName);
-        if (!File.Exists(configFile))
-        {
-            return new QueryAnswer(null, "The folder has no list.json, so the fields of its items are not known.");
-        }
-
-        ListConfig config;
-        try
-        {
-            config = ListConfig.Parse(File.ReadAllText(configFile));
-        }
-        catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
-        {
-            return new QueryAnswer(null, NoConfiguration);
+            return new QueryAnswer(null, refused);
         }
 
         var parsed = Parse(text, config, today);
@@ -215,6 +201,11 @@ public static class ItemQuery
                 notRead += closed.NotRead;
             }
 
+            if (TopArchiveOf(full) is { } top && Directory.Exists(top))
+            {
+                items.AddRange(ReadNaming(top, Path.Combine(full, ListConfig.FileName)));
+            }
+
             return new QueryAnswer(Run(query, items, notRead), null);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -223,8 +214,105 @@ public static class ItemQuery
         }
     }
 
+    /// <summary>
+    /// The configuration a query of the folder is read against (IQ-2): its <c>list.json</c>, or none with the one
+    /// sentence of why (<see cref="NoFolder"/>, <see cref="NoListFile"/>, <see cref="NoConfiguration"/>).
+    /// </summary>
+    public static (ListConfig? Config, string? Refused) ListOf(string folder)
+    {
+        var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+        if (!Directory.Exists(full))
+        {
+            return (null, NoFolder);
+        }
+
+        var configFile = Path.Combine(full, ListConfig.FileName);
+        if (!File.Exists(configFile))
+        {
+            return (null, NoListFile);
+        }
+
+        try
+        {
+            return (ListConfig.Parse(File.ReadAllText(configFile)), null);
+        }
+        catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
+        {
+            return (null, NoConfiguration);
+        }
+    }
+
+    /// <summary>What an empty query says (IQ-3.3).</summary>
+    public const string EmptyQuery = "The query is empty: write a condition, such as Release is 6.1, or open for every open item.";
+
+    /// <summary>What is said when the list's folder is not there (IQ-2.6).</summary>
+    public const string NoFolder = "The list's folder is not there.";
+
+    /// <summary>What is said when the folder has no list.json (IQ-2.6).</summary>
+    public const string NoListFile = "The folder has no list.json, so the fields of its items are not known.";
+
     /// <summary>What is said when a list's configuration does not read (IQ-2).</summary>
     public const string NoConfiguration = "The list's list.json does not read as a list's configuration (format axkit-list 2), so the fields of its items are not known.";
+
+    /// <summary>
+    /// The Archive itself beside a list (IQ-2.1), <c>..\Archive</c>, where axTask put an archived item before
+    /// 2026-12-22 and where such items stay: its items that name the list's <c>list.json</c> are the list's. Null for a
+    /// folder that is an archive or has no parent.
+    /// </summary>
+    public static string? TopArchiveOf(string folder)
+    {
+        var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+        var parent = Path.GetDirectoryName(full);
+        return parent is null || IsArchive(full) ? null : Path.Combine(parent, ArchiveName);
+    }
+
+    /// <summary>
+    /// Whether an item's <c>"schema"</c>, a path from the item's own folder, names this configuration file: the one
+    /// thing an item holds that says which list it is of (IQ-2.1). A path that is rooted or holds a colon names none.
+    /// </summary>
+    public static bool NamesConfiguration(string itemPath, string schema, string configFile)
+    {
+        var relative = schema.Trim().Replace('/', Path.DirectorySeparatorChar);
+        if (relative.Length == 0 || Path.IsPathRooted(relative) || relative.Contains(':'))
+        {
+            return false;
+        }
+
+        var named = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(itemPath)!, relative));
+        return named.Equals(Path.GetFullPath(configFile), StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// The items of the Archive itself that are of one list (IQ-2.1): each read as <see cref="Read"/> reads, all
+    /// closed, kept when its <c>"schema"</c> names the list's configuration. A file that does not read, or names another,
+    /// is no item of this list and is neither read as one nor counted.
+    /// </summary>
+    private static List<QueryItem> ReadNaming(string folder, string configFile)
+    {
+        var items = new List<QueryItem>();
+        foreach (var file in new DirectoryInfo(folder).EnumerateFiles("*.json"))
+        {
+            if (Same(file.Name, ListConfig.FileName) || file.Name.StartsWith('.') || (file.Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0)
+            {
+                continue;
+            }
+
+            try
+            {
+                var item = FlatItem.Parse(File.ReadAllText(file.FullName));
+                if (NamesConfiguration(file.FullName, item.Schema, configFile))
+                {
+                    items.Add(new QueryItem(file.FullName, item, Closed: true));
+                }
+            }
+            catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
+            {
+                // Not an item: of no list.
+            }
+        }
+
+        return items;
+    }
 
     /// <summary>Whether a folder is an archive, or a list inside one (IQ-2): its name or its parent's is Archive. Its items are all closed.</summary>
     public static bool IsArchive(string folder)
@@ -305,7 +393,13 @@ public static class ItemQuery
     /// An item's line (IQ-11): open or closed, each field the query names (its conditions, then its order) once with
     /// the item's value, the Title and a long text left out, then the title.
     /// </summary>
-    public static string Line(Query query, QueryItem item)
+    public static string Line(Query query, QueryItem item) => $"{string.Join(", ", Parts(query, item))}: {TitleOf(item)}";
+
+    /// <summary>
+    /// What an item's line says before its title (IQ-11.1): "open", then each field the query names with the item's
+    /// value, "Release 6.1"; axTask's window says them after the title in the query's rows.
+    /// </summary>
+    public static IReadOnlyList<string> Parts(Query query, QueryItem item)
     {
         var parts = new List<string> { item.Closed ? "closed" : "open" };
         var said = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -322,7 +416,7 @@ public static class ItemQuery
             parts.Add($"{key} {(text.Length == 0 ? "empty" : text)}");
         }
 
-        return $"{string.Join(", ", parts)}: {TitleOf(item)}";
+        return parts;
     }
 
     /// <summary>"3 items match: 2 open and 1 closed.", "No item matches.", with the files passed over (IQ-11).</summary>

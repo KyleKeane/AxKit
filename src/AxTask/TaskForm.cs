@@ -70,6 +70,9 @@ public sealed partial class TaskForm : ItemForm
         Add(navigation, new Command("&All tasks", AxTaskKeys.AllTasks, ShowAllTasks) { When = NotRenaming, Mark = CommandMark.Open });
         // TK-7b.4: the search across every list, the user's own and every project's.
         Add(navigation, new Command("Find in &every list...", AxTaskKeys.FindEverywhere, FindEverywhere) { When = NotRenaming, Mark = CommandMark.Read, Text = TextTaken.Free });
+        // TK-4.14: a query over the list shown and its archive (docs/axKit/item-query.md), in the menu and the palette
+        // alone: no key of the find family is free.
+        Add(navigation, new Command("&Query this list...", Keys.None, QueryList) { When = NotRenaming, Mark = CommandMark.Read, Text = TextTaken.Free });
         navigation.DropDownItems.Add(Item("Pre&vious section", () => JumpSection(-1), ItemKeys.PreviousSection, CommandMark.Open));
         navigation.DropDownItems.Add(Item("Ne&xt section", () => JumpSection(1), ItemKeys.NextSection, CommandMark.Open));
 
@@ -603,7 +606,7 @@ public sealed partial class TaskForm : ItemForm
         KeepRowLeft(_search is null && _smart is null && !AtTop ? _folder : null);
 
         // The title (AX-9.6): what is open, axTask, its folder; a search's and a smart list's gathering have no folder of their own.
-        var title = _search is not null ? new Opened("Found")
+        var title = _search is not null ? new Opened(_search.Query is null ? "Found" : "Query")
             : _smart is { } open ? new Opened(open.Name)
             : AtTop ? new Opened(_projectName ?? "Lists", TopFolder)
             : new Opened(ListTitle(), _folder);

@@ -339,6 +339,77 @@ public sealed class FolderTests : IDisposable
         Assert.True(Directory.Exists(from));
     }
 
+    /// <summary>
+    /// IA-D4, the maintainer's answer of 2026-12-22 ("Archive, then the list's folder"): Delete puts an item into its
+    /// list's own folder under the Archive, named as tools\item.ps1 archive names it, with a copy of the list's
+    /// configuration there so that it still reads as an item; a name taken there gets " - 2"; the Archive's own items
+    /// stay where they are; Ctrl+Z brings each back and takes away the folder the first one made.
+    /// </summary>
+    [Fact]
+    public void An_item_is_archived_into_its_lists_own_folder_under_the_Archive_and_undo_takes_it_back()
+    {
+        var home = Path.Combine(_top.Path, "Home");
+        var archive = Path.Combine(_top.Path, "Archive", "Home");
+        Assert.Equal(archive, ItemFolder.ArchiveOfList(_top.Path, home + Path.DirectorySeparatorChar));
+        var tap = Path.Combine(home, "Fix the tap.json");
+
+        var first = new Step(ItemFolder.ArchiveParts(_top.Path, tap, ItemFolder.AllItems(_top.Path)), "Archived Fix the tap");
+        Assert.True(first.Parts[0].MadeFolder);
+        Changes.Apply(first.Parts);
+        Assert.False(File.Exists(tap));
+        Assert.True(File.Exists(Path.Combine(archive, "Fix the tap.json")));
+        Assert.Equal(ItemFolder.ReadConfig(home).Text, ItemFolder.ReadConfig(archive).Text);
+        var archived = ItemFolder.Read(archive);
+        Assert.Equal(["Fix the tap"], archived.Items.Select(ItemFolder.NameOf));
+        Assert.Null(archived.Items[0].ConfigProblem);
+        var top = ItemFolder.ReadTop(_top.Path);
+        Assert.Equal(["Home", "Old list"], top.ArchivedLists.Select(Path.GetFileName));
+        Assert.Equal(1, top.ArchivedItems);
+        Assert.True(File.Exists(Path.Combine(_top.Path, "Archive", "Old thing.json")));
+
+        // A second item of the list goes beside it, the copy written once; a name taken there gets " - 2".
+        TestLists.Item(home, "Fix the tap");
+        var second = new Step(ItemFolder.ArchiveParts(_top.Path, tap, ItemFolder.AllItems(_top.Path)), "Archived Fix the tap");
+        Assert.Equal(FileChange.Move(tap, Path.Combine(archive, "Fix the tap - 2.json")), Assert.Single(second.Parts));
+        Changes.Apply(second.Parts);
+
+        Assert.Null(Changes.CheckUndo(second));
+        Changes.Undo(second);
+        File.Delete(tap);
+        Assert.Null(Changes.CheckUndo(first));
+        Changes.Undo(first);
+        Assert.True(File.Exists(tap));
+        Assert.False(Directory.Exists(archive));
+    }
+
+    /// <summary>
+    /// The copy of the configuration under the Archive begins no history there (TK-4.11): a list that keeps one is copied
+    /// without "keep history"; a list without a list.json gets the configuration it is shown with (AF-11.1), so that its
+    /// item reads as an item in the Archive too.
+    /// </summary>
+    [Fact]
+    public void The_archives_copy_of_a_lists_configuration_keeps_no_history_and_a_list_without_one_gets_its_starter()
+    {
+        var kept = Path.Combine(_top.Path, "Kept");
+        var config = TestLists.List(kept);
+        File.WriteAllText(Path.Combine(kept, ItemDocument.ListFile), ItemHistory.With(config, true).ToText());
+        var hinge = TestLists.Item(kept, "Oil the hinge");
+        Changes.Apply(ItemFolder.ArchiveParts(_top.Path, hinge, []));
+        var copy = ItemFolder.ReadList(Path.Combine(_top.Path, "Archive", "Kept"));
+        Assert.NotNull(copy);
+        Assert.False(ItemHistory.On(copy));
+        Assert.Equal(config.ItemFields.Select(field => field.Title), copy.ItemFields.Select(field => field.Title));
+
+        var bare = Path.Combine(_top.Path, "Bare");
+        Directory.CreateDirectory(bare);
+        var paint = Path.Combine(bare, "Paint.json");
+        File.WriteAllText(paint, """{ "schema": "list.json", "Title": "Paint", "Colour": "red" }""");
+        Changes.Apply(ItemFolder.ArchiveParts(_top.Path, paint, []));
+        var item = Assert.Single(ItemFolder.Read(Path.Combine(_top.Path, "Archive", "Bare")).Items);
+        Assert.Null(item.ConfigProblem);
+        Assert.Contains(item.Document.Fields, field => field.Title == "Colour");
+    }
+
     [Fact]
     public void TheArchiveIsKnown()
     {

@@ -61,6 +61,30 @@ public class ItemHistoryTests
         ], lines);
     }
 
+    /// <summary>
+    /// IA-D4 since 2026-12-22: Delete puts an item into its list's own folder under the Archive (Archive\Home), and its
+    /// list's history says "moved to Archive", as before, not the name of that folder, which is the list's own; its undo
+    /// says "moved from Archive".
+    /// </summary>
+    [Fact]
+    public void An_item_archived_into_its_lists_folder_under_the_Archive_is_moved_to_Archive_in_its_lists_history()
+    {
+        var top = Path.GetDirectoryName(Home)!;
+        var archive = Path.Combine(top, "Archive", "Home");
+        Assert.Equal("Archive", ItemHistory.ListNamed(top, archive));
+        Assert.Equal("Archive", ItemHistory.ListNamed(top, Path.Combine(top, "Archive")));
+        Assert.Equal("Home", ItemHistory.ListNamed(top, Home));
+
+        var parts = new[] { FileChange.Move(Path.Combine(Home, "Washer.json"), Path.Combine(archive, "Washer.json")) };
+        string? Named(string folder) => ItemHistory.ListNamed(top, folder);
+        var lines = ItemHistory.Lines(parts, Now, folder => folder.Equals(Home, StringComparison.OrdinalIgnoreCase), _ => "Washer", Named);
+        var line = Assert.Single(lines);
+        Assert.Equal(Home, line.Folder);
+        Assert.Equal("""{"time":"2026-11-24T18:30:05","item":"Washer","happened":"moved to","where":"Archive"}""", line.Line);
+        var undone = Assert.Single(ItemHistory.Lines(ItemHistory.Undone(parts), Now, folder => folder.Equals(Home, StringComparison.OrdinalIgnoreCase), _ => "Washer", Named));
+        Assert.Equal("""{"time":"2026-11-24T18:30:05","item":"Washer","happened":"moved from","where":"Archive"}""", undone.Line);
+    }
+
     /// <summary>A move's lines name the item by its Title, as every other line does and as <see cref="ItemHistory.Of"/> finds them: never by the file's name, which differs for a Title with a character a file name cannot hold or one kept under a numbered name.</summary>
     [Fact]
     public void A_moved_item_is_named_by_its_title_not_by_its_file()

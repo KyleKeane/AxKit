@@ -149,6 +149,36 @@ public sealed class ItemQueryTests
         Assert.Equal(archive, ItemQuery.ArchiveOf(list + Path.DirectorySeparatorChar));
     }
 
+    /// <summary>
+    /// IQ-2.1, the maintainer's answer of 2026-12-22: the items axTask put into the Archive itself before Delete went into
+    /// the list's own folder there stay where they are, and a query of the list finds those that say they are its own:
+    /// an item's "schema" naming the list's list.json. One that names "list.json" beside it says nothing of its list and
+    /// is not read; a file there that does not read is no item of the list and is not counted.
+    /// </summary>
+    [Fact]
+    public void IQ_2_the_Archives_own_items_that_name_the_lists_configuration_are_read_closed()
+    {
+        using var temp = new TempFolder("axkit-item-query");
+        var list = List(temp);
+        Item(list, "Open one", "\"Done\":false,\"App\":\"axTask\"");
+        Item(ArchiveOf(list), "In its own folder", "\"Done\":true,\"App\":\"axTask\"");
+        var top = Path.Combine(temp.Path, "Archive");
+        File.WriteAllText(Path.Combine(top, "Named.json"), "{\"schema\":\"../priorities/list.json\",\"Title\":\"Named\",\"Done\":false,\"App\":\"axTask\"}");
+        File.WriteAllText(Path.Combine(top, "Beside.json"), "{\"schema\":\"list.json\",\"Title\":\"Beside\",\"App\":\"axTask\"}");
+        File.WriteAllText(Path.Combine(top, "Other.json"), "{\"schema\":\"../other/list.json\",\"Title\":\"Other\",\"App\":\"axTask\"}");
+        File.WriteAllText(Path.Combine(top, "broken.json"), "{ not json");
+
+        Assert.Equal(["open, App axTask: Open one", "closed, App axTask: In its own folder", "closed, App axTask: Named", "3 items match: 1 open and 2 closed."], Lines(list, "App is axTask"));
+        Assert.True(ItemQuery.NamesConfiguration(Path.Combine(top, "Named.json"), "../priorities/list.json", Path.Combine(list, ListConfig.FileName)));
+        Assert.True(ItemQuery.NamesConfiguration(Path.Combine(top, "Named.json"), "..\\PRIORITIES\\list.json", Path.Combine(list, ListConfig.FileName)));
+        Assert.False(ItemQuery.NamesConfiguration(Path.Combine(top, "Beside.json"), "list.json", Path.Combine(list, ListConfig.FileName)));
+        Assert.False(ItemQuery.NamesConfiguration(Path.Combine(top, "Named.json"), Path.Combine(list, ListConfig.FileName), Path.Combine(list, ListConfig.FileName)));
+
+        // The Archive is not a list's archive of its own: a query of a folder in it reads that folder alone.
+        Assert.Null(ItemQuery.TopArchiveOf(ArchiveOf(list)));
+        Assert.Equal(top, ItemQuery.TopArchiveOf(list));
+    }
+
     [Fact]
     public void IQ_2_a_query_writes_nothing()
     {

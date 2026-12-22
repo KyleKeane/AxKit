@@ -227,7 +227,7 @@ A folder. Its configuration is `list.json` in it, never shown in the navigator:
 | Opens with | a folder | a `.kdbx` file and the master password, asked in a notice whose field hides what is typed |
 | Which fields an item has | the list's configuration, `list.json`'s `item fields`, edited in axJSON (IA-4.3) | KeePass's standard fields, custom attributes read only (PW-D3) |
 | A new item's fields | the configuration's, each with the value it starts with | KeePass's standard fields (Title, UserName, Password, URL, Notes) plus the user's own |
-| Delete | to the top folder's Archive list; Ctrl+Z brings it back | to KeePass's own Recycle Bin group |
+| Delete | to the top folder's Archive list, an item into its list's own folder there; Ctrl+Z brings it back | to KeePass's own Recycle Bin group |
 
 Everything not in this table is the same in both apps, and a change to one of those things changes this document and
 both apps in the same commit.
@@ -250,7 +250,11 @@ both apps in the same commit.
   "Waits on, link, missing: Washer".
 - **IA-D4 Delete archives.** Delete moves an item or a list into the app's archive: for axTask the list `Archive` in
   the top folder (made by the first Delete, shown last at the top, left out of All tasks and the smart lists), for
-  axPass KeePass's Recycle Bin group. Ctrl+Z brings it back; in the archive, Delete says that axFile (Ctrl+E) deletes
+  axPass KeePass's Recycle Bin group. In axTask a list goes there whole, and an item into its list's own folder there,
+  `Archive\Home`, named after the list's folder as `tools\item.ps1 archive` names it, with a copy of the list's
+  `list.json` beside it, so that the item still reads as an item and a query over the list finds it
+  (`docs/axKit/item-query.md` IQ-2; the maintainer's answer of 2026-12-22, "Archive, then the list's folder"). The
+  items Delete put into the Archive itself before that day stay there. Ctrl+Z brings it back; in the archive, Delete says that axFile (Ctrl+E) deletes
   for good. A task done stays where it is, marked done, until the user archives it (the user's thought of
   2026-10-24: "delete could just remove them and add them into an archive"). The Recycle Bin was the first draft;
   the archive is a list like the others, read by ear and by axFile, with no shell call behind it.

@@ -1948,6 +1948,7 @@
         {"label": "Find in every list", "menu": "Navigation", "key": "ctrl+shift+f", "also": [], "keyText": "Ctrl+Shift+F", "mark": "read", "keyOnly": false, "ai": true, "text": "free"},
         {"label": "Next section", "menu": "Navigation", "key": "ctrl+shift+down", "also": [], "keyText": "Ctrl+Shift+Down", "mark": "open", "keyOnly": false, "ai": true},
         {"label": "Previous section", "menu": "Navigation", "key": "ctrl+shift+up", "also": [], "keyText": "Ctrl+Shift+Up", "mark": "open", "keyOnly": false, "ai": true},
+        {"label": "Query this list", "menu": "Navigation", "key": "", "also": [], "keyText": "", "mark": "read", "keyOnly": false, "ai": true, "text": "free"},
         {"label": "Add a project folder", "menu": "Options", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false, "text": "path", "withheld": "setting"},
         {"label": "Approval passphrase", "menu": "Options", "key": "", "also": [], "keyText": "", "mark": "act", "keyOnly": false, "ai": false, "withheld": "approval"},
         {"label": "Check for updates at start", "menu": "Options", "key": "", "also": [], "keyText": "", "mark": "act", "keyOnly": false, "ai": false, "withheld": "setting"},

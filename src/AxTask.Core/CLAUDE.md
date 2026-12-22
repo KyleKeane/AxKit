@@ -29,7 +29,10 @@ The window is `src/AxTask`, with its own `CLAUDE.md`.
   for `CheckFresh`), `ReadList` and `ReadConfig`, `NewItemFile` (a new item's file from the window's document),
   `StarterConfig` (the configuration a list without one gets, from what its items hold, AF-11.1), `NameOf`,
   `RefusedListName`, `AllItems` (the Archive left out), `ArchiveFolder`, `IsArchive`, `ListName`, `LinkTo` and
-  `Resolve` (IA-D3). An `ItemFile` holds the file's own values (`Flat`), its `Config`, the `Document` the window
+  `Resolve` (IA-D3), `ArchiveOfList` (a list's own folder under the Archive, named by the list's folder name as
+  `tools/item.ps1 archive` names it) and `ArchiveParts` (Delete of an item, IA-D4: a copy of the list's `list.json`
+  written there first when it has none, without `keep history`, a starter for a list without one, the folder made by
+  that write so an undo takes it away; then the move to a free name and the links after it). An `ItemFile` holds the file's own values (`Flat`), its `Config`, the `Document` the window
   shows (the Title, then the configuration's fields with the item's values), what is `Kept` (`KeptLine`),
   `ConfigProblem` (why it is shown as plain text and cannot be changed, AF-13.4) and `TextWith`, the file after a
   change to the document: every write of an item goes through it, so that only what changed is written. `FileStem`
@@ -47,7 +50,8 @@ The window is `src/AxTask`, with its own `CLAUDE.md`.
   configuration's `keep history` is true (`On`, `With`), in `history.jsonl` beside list.json: `Lines` (a step's
   parts as lines, per list folder: a field changed with from and to, made, removed, moved to or from another list;
   only item files), `Undone` (an undo's parts as the change it makes), `Of` (one item's lines newest first, followed
-  back through its Title's changes) and `Said`. Tested in `ItemHistoryTests`.
+  back through its Title's changes) and `Said`; `ListNamed` gives "Archive" for a folder of the Archive (the top
+  one or a list's own under it), which the window passes to `Lines` as its `listName`. Tested in `ItemHistoryTests`.
 - `Links` (IA-D3): `AfterMove` (the writes that keep every link pointing where it did when a file or a folder moves,
   both the links to it and the links it holds), `Spoken` ("missing: name"), `Remap`.
 - The item's form rules, `ItemFormRules`, are `AxKit.Core`'s, shared with axTemplate's form (`src/AxKit.Core/notes/text-and-editors.md`).

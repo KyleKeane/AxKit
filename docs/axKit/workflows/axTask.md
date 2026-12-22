@@ -1117,3 +1117,35 @@ Starts with: Open axTask with the folder tasks.
     You hear: Add a task, form.
 2. Press Enter.
     You hear: Added to Home.
+
+## Query a list of axTask
+
+Starts with: Open axTask with the folder tasks.
+
+### Query this list is refused where no list is shown
+
+1. Choose Query this list in the Navigation menu.
+    You hear: Open a list first: a query runs over the list you are in.
+
+### Query a list by a field's value
+
+1. Press Down.
+2. Press Right.
+    You hear: Home, 3 items, Buy paint.
+3. Choose Query this list in the Navigation menu.
+
+### Count the items a query finds
+
+1. Choose Query this list in the Navigation menu.
+2. Press Ctrl+A (Select all; Actions menu).
+3. Type "open; count".
+4. Press Enter.
+    You hear: 2 items match: 2 open and 0 closed.
+
+### Open an item a query found where it lives
+
+1. Choose Query this list in the Navigation menu.
+2. Press Ctrl+A (Select all; Actions menu).
+3. Type "Priority is High; by Title".
+4. Press Enter.
+    You hear: Query Priority is High; by Title, 2 items match: 1 open and 1 closed, Fix the tap, open, Priority High.

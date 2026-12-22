@@ -434,6 +434,43 @@ public static class ItemFolder
 
     public static string ArchiveFolder(string top) => Path.Combine(top, ArchiveName);
 
+    /// <summary>
+    /// The list's own folder under the Archive (IA-D4; the maintainer's answer of 2026-12-22, "Archive, then the list's
+    /// folder"): <c>Archive\Home</c> for the list <c>Home</c>, named after the list's folder as
+    /// <c>tools\item.ps1 archive</c> names it (the folder's last name), where an item of the list goes as it is archived.
+    /// </summary>
+    public static string ArchiveOfList(string top, string list) =>
+        Path.Combine(ArchiveFolder(top), Path.GetFileName(Path.TrimEndingDirectorySeparator(list)));
+
+    /// <summary>
+    /// The parts of an item's archive (IA-D4, TK-4.7): the item moved into its list's own folder under the Archive
+    /// (<see cref="ArchiveOfList"/>), a name taken there handled as everywhere (<see cref="ItemFiles.FreePath"/>, "Bread -
+    /// 2.json"), and the links to it and held by it kept (<see cref="Links.AfterMove"/> over <paramref name="all"/>, the
+    /// items as read before the move). Where that folder holds no <c>list.json</c>, a copy of the list's own is written
+    /// first (the configuration a list without one is shown with, <see cref="StarterConfig"/>, for such a list), so that the
+    /// item still reads as an item there, as <c>tools\item.ps1 archive</c> leaves one: the file's text as it is, or, for a
+    /// list that keeps a history, its configuration without <c>keep history</c>, so that no history is begun in the
+    /// Archive (TK-4.11). A folder the step makes goes again with its undo.
+    /// </summary>
+    public static List<FileChange> ArchiveParts(string top, string item, IReadOnlyList<ItemFile> all)
+    {
+        var list = Path.GetDirectoryName(item)!;
+        var archive = ArchiveOfList(top, list);
+        var configuration = Path.Combine(archive, ItemDocument.ListFile);
+        var parts = new List<FileChange>();
+        if (!File.Exists(configuration))
+        {
+            var own = ReadConfig(list);
+            var text = own.Config is { } config && ItemHistory.On(config) ? ItemHistory.With(config, false).ToText() : own.Text ?? StarterConfig(list).ToText();
+            parts.Add(Directory.Exists(archive) ? FileChange.Write(configuration, null, text) : FileChange.WriteInNewFolder(configuration, text));
+        }
+
+        var to = ItemFiles.FreePath(archive, Path.GetFileNameWithoutExtension(item), ".json", taken: [configuration]);
+        parts.Add(FileChange.Move(item, to));
+        parts.AddRange(Links.AfterMove(all, item, to));
+        return parts;
+    }
+
     /// <summary>Whether a path is the Archive or inside it.</summary>
     public static bool IsArchive(string top, string path)
     {

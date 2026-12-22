@@ -244,6 +244,7 @@ public sealed partial class CommandMarkTests
         ("Find and Find first", null, "Find in the list", TextTaken.Free),
         ("Find and Find first", null, "Find in the text", TextTaken.Free),
         ("axTask's Find in every list", "axTask", "Find in every list", TextTaken.Free),
+        ("axTask's Query this list", "axTask", "Query this list", TextTaken.Free),
         ("a filter", null, "Filter", TextTaken.Free),
         ("the editors' Go to line", null, "Go to line", TextTaken.Free),
         ("Go to time", "axMedia", "Go to time", TextTaken.Free),

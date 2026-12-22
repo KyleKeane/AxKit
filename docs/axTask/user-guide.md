@@ -218,6 +218,26 @@ to checked". Changes made outside axTask, in axJSON or by a sync, are not in it.
 Everything else stays on the one item you are on, whatever is selected: Enter and its form, F2, F7, Ctrl+J,
 Ctrl+E, the detail pane, and an action that opens something or runs a program.
 
+### Asking a list a question: Query this list
+
+In a list, Navigation, Query this list (or F1, the command palette, "query") asks for one line and shows the items
+of the list that match it, the closed ones in its Archive too. The line is the conditions, each a field, a word of
+comparison and a value, joined all with "and" or all with "or"; then, each after a semicolon, "open" or "closed",
+"by" and the fields to order by, and "count" for the count alone:
+
+- `Priority is High`
+- `Priority is High; open; by Due`
+- `Due before today and Done is false`
+- `Notes has paint; count`
+
+A line that does not read says what is wrong in one sentence, "Priority: Urgent is not one of its options: High,
+Normal, Low.", and the field stays for you to mend it. The items found are a list of their own, "Query Priority is
+High, 2 items match: 1 open and 1 closed", each row its title and then what the query asked about, "Fix the tap,
+open, Priority High". Enter or Right opens an item where it lives; Escape or Left goes back to the list. With count,
+or when nothing matches, the count alone is said: "No item matches." Nothing is changed by a query. The words of a
+comparison for each kind of field, the dates (2027-01-31, today, +3, -3) and the rest are in axKit's page of the
+query, `docs/axKit/item-query.md`.
+
 ## Changing things
 
 In the navigator:
@@ -237,8 +257,10 @@ In the navigator:
   one form.
 - F2 renames the item or the list in place: a box over the line holds the name; type the new one and press Enter,
   or Escape to keep the old. Links to it from other items are kept.
-- Delete moves the item or the list into the Archive: an archived list is under **Archived lists**, archived items
-  under its line "Archived items". Ctrl+Z brings it back.
+- Delete moves the item or the list into the Archive, both under **Archived lists**: a list goes there whole, and an
+  item into its list's own folder there, which stands as a list of the same name ("Home, list, 2 items"; inside it
+  the level is "Archive, Home"). Items archived before 22 December 2026 stay under the line "Archived items". Ctrl+Z
+  brings it back.
   To delete something for good, show it in axFile with Ctrl+E and delete it there.
 
 The item's form:
@@ -570,7 +592,7 @@ Each menu with its commands and their keys, as the window lists them:
 <!-- menus: written by tools/guide-menus.ps1 from docs/axKit/window-commands.json; never edit by hand -->
 - **Session**: Exit (Alt+F4); Refresh (F5); Top folder.
 - **Actions**: Add Done to every item; Deselect all (Ctrl+Shift+A); New item (Ctrl+N); New list (Ctrl+Shift+N); New list from a template (Ctrl+Shift+T); New smart list; Remove Done from every item; Review due items (Ctrl+D); Select all (Ctrl+A); Stop the running action; Undo (Ctrl+Z).
-- **Navigation**: All tasks (Alt+0); Find in every list (Ctrl+Shift+F); Next section (Ctrl+Shift+Down); Previous section (Ctrl+Shift+Up).
+- **Navigation**: All tasks (Alt+0); Find in every list (Ctrl+Shift+F); Next section (Ctrl+Shift+Down); Previous section (Ctrl+Shift+Up); Query this list.
 - **Context**: A heading: nothing to act on; Approve this report; Archive (Delete); Change (Enter); Clear fields; Decline this report; Done or not done (Ctrl+Enter); Edit the list's configuration (Ctrl+J); History; Move down in the list (Alt+Down); Move to a list (Ctrl+M); Move to section (Ctrl+M); Move to the bottom of the list (Alt+Page Down); Move to the top of the list (Alt+Page Up); Move up in the list (Alt+Up); Open in axJSON (Ctrl+J); Open its form (Enter); Read in full (F7); Read with details (F8); Rename (F2); Select or deselect (Space); Select to here (Shift+Space); Set fields; Show in axFile (Ctrl+E); Actions of this list (Later (Ctrl+2), No actions in this list, Priority high (Ctrl+1), Read the last output).
 - **Options**: Add a project folder; Approval passphrase; Check for updates at start; Edit app keys file; Filter; Hide done tasks (Ctrl+H); Keep a history of changes in this list; Keep a log of events; New items at the top of this list; Open the sounds folder; Say why a command is refused; Word said before a question; Developer (Open settings file); Sort by (Due date, Name, The list's own order); Text (Entry sounds, Font, Larger text (Ctrl+Plus), Say new line, Smaller text (Ctrl+Minus), Sound on headings, Sound on opening a window, Windows text size); Theme (Edit theme file, Reload theme, Theme on).
 - Keys without a menu item: Ctrl+1 (Action key 1); Ctrl+2 (Action key 2); Ctrl+3 (Action key 3); Ctrl+4 (Action key 4); Ctrl+5 (Action key 5); Ctrl+6 (Action key 6); Ctrl+7 (Action key 7); Ctrl+8 (Action key 8); Ctrl+9 (Action key 9); Ctrl+Shift+1 (Action key Shift+1); Ctrl+Shift+2 (Action key Shift+2); Ctrl+Shift+3 (Action key Shift+3); Ctrl+Shift+4 (Action key Shift+4); Ctrl+Shift+5 (Action key Shift+5); Ctrl+Shift+6 (Action key Shift+6); Ctrl+Shift+7 (Action key Shift+7); Ctrl+Shift+8 (Action key Shift+8); Ctrl+Shift+9 (Action key Shift+9); Escape (Back from the search); Enter (Change the field); Space (Check the field); Ctrl+Delete (Clear the filter); Delete (Delete); Ctrl+F (Find in the list); F3 (Find next); Shift+F3 (Find previous); Ctrl+Page Up (First item of the section); Right (Into the list); Ctrl+Page Down (Last item of the section); Alt+Down (Move the item down); Alt+Page Down (Move the item to the bottom of its section); Alt+Page Up (Move the item to the top of its section); Alt+Up (Move the item up); Shift+Alt+Down (Move the section down); Shift+Alt+Page Up (Move the section first); Shift+Alt+Page Down (Move the section last); Shift+Alt+Up (Move the section up); Ctrl+1 (Next heading level 1); Ctrl+2 (Next heading level 2); Ctrl+3 (Next heading level 3); Enter (Open); Right (Open it where it lives); Enter (Open the file in axJSON); Ctrl+Shift+1 (Previous heading level 1); Ctrl+Shift+2 (Previous heading level 2); Ctrl+Shift+3 (Previous heading level 3); F7 (Read in full); F2 (Rename); Space (Select or deselect); Shift+Space (Select to here); Shift+Home (Select to the first item); Shift+End (Select to the last item); Shift+Down (Select to the next item); Shift+Up (Select to the previous item); Ctrl+Tab (Switch between the navigator and the detail pane); Shift+F10 (The Context menu); Shift+F10 (The field's menu); Right (The next value of the field); Left (The previous value of the field); Tab (To the detail pane); Tab (To the navigator); Left (Up a level).
