@@ -127,7 +127,7 @@
         The links of the list's link fields follow the move, as axTask's archive keeps them (AxTask.Core
         Links.AfterMove): the links to a moved item, of the list and of the Archive, and the links a moved item holds.
 
-    find -Words <words> [-App <app>] [-Tag <tag>] [-Only open|closed] [-Commits]
+    find -Words <words> [-App <app>] [-Tag <tag>] [-Only open|closed] [-Commits] [-Titles]
         finds the items, open and closed, that hold every word: in the Title, the Notes, the "Where it is written", the
         App or the Tags, taken together, without regard to case (a word is a run of characters without a blank,
         matched as plain text, never as a pattern). It reads the list and the list's own folder under Archive beside
@@ -138,8 +138,10 @@
         nothing when the words are only in the title. The open items first, then the closed, each half by title. The
         last line is the count ("3 open and 12 closed items hold these words." or "No item holds these words.").
         -Commits adds under each item the commits whose Item line names it (the short hash, the day, the subject,
-        the newest first, ten at most): one read of git's log of this repository. Exit code 0 when an item was
-        found, 1 when none was, 2 when the lists are not beside the repository.
+        the newest first, ten at most): one read of git's log of this repository. -Titles prints the first of the
+        two lines alone, no stretch of the Notes, for the title of an item whose words are common (forty items found
+        are forty lines, not thousands of words of notes); the last line is the same, and -Commits still adds its
+        lines. Exit code 0 when an item was found, 1 when none was, 2 when the lists are not beside the repository.
 
     query -Query <the query> [-List <folder>] [-Only open|closed]
         runs a query over a list of items (docs/axKit/item-query.md; AxKit.Core ItemQuery, in this script's words,
@@ -180,6 +182,7 @@
   .\tools\item.ps1 list -Field Due
   .\tools\item.ps1 timeline
   .\tools\item.ps1 find -Words 'history length' -App axCalc -Only closed -Commits
+  .\tools\item.ps1 find -Words 'window focus' -Titles
   .\tools\item.ps1 query -Query 'Release is 6.1 and Next step is Build; open; by Order'
   .\tools\item.ps1 query -Query 'App is axTask and Notes has query; count'
   .\tools\item.ps1 ask -Text 'Copy the proposed settings file over .claude\settings.json.' -Name 'history says its length' -Kind Other
@@ -212,11 +215,14 @@ param(
     [string]$Order,
     [string]$WaitsOn,
     [switch]$Summary,
-    # The form "find": the words, the narrowing by Tag (App is the option above), one half of the record, the commits.
+    # The form "find": the words, the narrowing by Tag (App is the option above), one half of the record, the commits,
+    # the first line of each item alone (-Titles; the variable is named apart from the locals $titles of new and ask,
+    # which a switch of that name would take over).
     [string]$Words,
     [string]$Tag,
     [ValidateSet('open', 'closed')][string]$Only,
     [switch]$Commits,
+    [Alias('Titles')][switch]$TitleLines,
     # The form "query": the query, and another folder of item files than the priorities list (-Only is find's above).
     [string]$Query,
     [string]$List,
@@ -1581,12 +1587,14 @@ if ($Form -eq 'find') {
         }
         Write-Host "$($head -join ', '): $($found.Item.Title)"
 
-        # The stretch of the Notes around the first word found there, on one line, 200 characters at most.
+        # The stretch of the Notes around the first word found there, on one line, 200 characters at most; none with -Titles.
         $flat = ($found.Notes -replace '\s+', ' ').Trim()
         $at = -1
-        foreach ($word in $wanted) {
-            $at = $flat.IndexOf($word, [StringComparison]::OrdinalIgnoreCase)
-            if ($at -ge 0) { break }
+        if (-not $TitleLines) {
+            foreach ($word in $wanted) {
+                $at = $flat.IndexOf($word, [StringComparison]::OrdinalIgnoreCase)
+                if ($at -ge 0) { break }
+            }
         }
         if ($at -ge 0) {
             $from = [Math]::Max(0, [Math]::Min($at - 80, $flat.Length - 200))

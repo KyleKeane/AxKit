@@ -908,7 +908,9 @@ public sealed class ControlAreaKeyMessageTests
 /// <summary>
 /// Tests that show a window and hold where the focus is as it is activated: they take turns, since two windows
 /// activated at the same moment take the foreground from each other (GitHub's build of 2026-12-21, where this class
-/// and <see cref="NavigatorAddressTests"/> each lost the focus within four seconds of the other).
+/// and <see cref="NavigatorAddressTests"/> each lost the focus within four seconds of the other). A class whose source
+/// shows a window activated or gives one the front is held to join it by <see cref="ForegroundTakenTests"/>, which
+/// says what the sign is.
 /// </summary>
 [CollectionDefinition(nameof(ForegroundTaken))]
 public sealed class ForegroundTaken;

@@ -270,6 +270,12 @@ public sealed class ItemScriptTests
         // -Commits reads this repository's log; no commit names these items, so the lines are the same.
         Assert.Equal(lines, Lines(Script("item.ps1", lists, "find", "-Words", "CACHE", "-Commits")));
 
+        // -Titles: the first line of each item alone, no stretch of the notes; the count the same.
+        Assert.Equal(5, lines.Length);
+        var titles = Script("item.ps1", lists, "find", "-Words", "CACHE", "-Titles");
+        Assert.Equal(0, titles.ExitCode);
+        Assert.Equal([lines[0], lines[2], lines[^1]], Lines(titles));
+
         // Nothing found: the sentence and exit code 1; lists not beside the repository: 2.
         var none = Script("item.ps1", lists, "find", "-Words", "nothing like this");
         Assert.Equal(1, none.ExitCode);
