@@ -39,6 +39,9 @@
     "Outside call, <kind>, <what>:", in the changed lines or two lines around them, or anywhere in a new file) is
     refused unless -SecondReader names who read it a second time, or "none, <why>": the message's line
     "Second reader: <words>".
+  - A change of the apps' code (a file under src that is not a .md file) without a change of CHANGELOG.md in the
+    same commit is refused unless -NoChangelog says why nothing changed for the user: the message's line
+    "No changelog line: <why>" (the maintainer's yes of 2026-12-22; until then the practice was held by care).
 
 .EXAMPLE
   .\tools\commit.ps1 -Subject 'axTask: the history of a list' -Body $body -Item 'the day each item was made' -Paths src\AxTask, docs\axTask
@@ -68,6 +71,9 @@ param(
     # Who read a second time a change at a line that holds a security rule or an outside call, or "none, <why>":
     # the message's line "Second reader: <words>".
     [string]$SecondReader = '',
+    # Why a change of the apps' code has no line in CHANGELOG.md (nothing changed for the user: a comment, a test's
+    # door, a refactoring): the message's line "No changelog line: <why>".
+    [string]$NoChangelog = '',
     # The model named in the attribution line: the one the session runs on (it was written into the script as one
     # model's name until 2026-11-27, and a session on another model signed with it).
     [string]$By = 'Claude Fable 5.2',
@@ -105,7 +111,7 @@ if (-not $commitStepTimed) {
 $lines = @(@($Item, $ItemDone, $ItemNone) | Where-Object { $_ })
 if ($lines.Count -ne 1) { Write-Host 'Give exactly one of -Item, -ItemDone or -ItemNone (root CLAUDE.md rule 9).'; exit 2 }
 if ($Subject -match '[\r\n]') { Write-Host 'The subject is one line.'; exit 2 }
-if ($TestsLeftOut -match '[\r\n]' -or $SecondReader -match '[\r\n]') { Write-Host '-TestsLeftOut and -SecondReader are one line each.'; exit 2 }
+if ($TestsLeftOut -match '[\r\n]' -or $SecondReader -match '[\r\n]' -or $NoChangelog -match '[\r\n]') { Write-Host '-TestsLeftOut, -SecondReader and -NoChangelog are one line each.'; exit 2 }
 if (-not $All -and $Paths.Count -eq 0) { Write-Host 'Name the -Paths to commit, or give -All.'; exit 2 }
 if ($BodyFile) {
     if ($Body.Trim()) { Write-Host 'Give the body once: -Body or -BodyFile.'; exit 2 }
@@ -201,6 +207,15 @@ if ($near.Count -gt 0 -and -not $SecondReader.Trim()) {
     Write-Host "Give -SecondReader '<who read it a second time>', or -SecondReader 'none, <why>'. Nothing committed."
     exit 2
 }
+
+# 4. A change of the apps' code says in the changelog what changed for the user, or says here why nothing did.
+$code = @($changedPaths | Where-Object { $_ -match '^src/' -and $_ -notmatch '\.md$' })
+$noChangelogLine = $code.Count -gt 0 -and ($changedPaths -notcontains 'CHANGELOG.md')
+if ($noChangelogLine -and -not $NoChangelog.Trim()) {
+    Write-Host ("This change is in $($code.Count) file(s) of the apps' code and not in CHANGELOG.md; the first: " + $code[0])
+    Write-Host "Write the line a user reads into CHANGELOG.md, or give -NoChangelog '<why nothing changed for the user>'. Nothing committed."
+    exit 2
+}
 $ErrorActionPreference = 'Stop'
 
 if ($Pages) { Invoke-Step 'Pages written again' (Join-Path $PSScriptRoot 'pages.ps1') @{} 'fail|error|not ' }
@@ -244,6 +259,7 @@ if ($Body.Trim()) { $text += "`n" + ($Body.Trim() -replace "`r`n", "`n") + "`n" 
 $text += "`n$itemLine`n"
 if ($missing.Count -gt 0) { $text += 'Tests left out: ' + ($missing -join ', ') + ': ' + $TestsLeftOut.Trim() + "`n" }
 if ($near.Count -gt 0) { $text += 'Second reader: ' + $SecondReader.Trim() + "`n" }
+if ($noChangelogLine) { $text += 'No changelog line: ' + $NoChangelog.Trim() + "`n" }
 # The attribution's address in two pieces, so that the privacy check (PrivacyTests) passes over a non-personal one.
 $text += "`nCo-Authored-By: $By <noreply" + '@' + "anthropic.com>`n"
 if ($Session.Trim()) { $text += "Claude-Session: $($Session.Trim())`n" }

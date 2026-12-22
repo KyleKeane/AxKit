@@ -215,6 +215,40 @@ public sealed class CommitScriptTests
     }
 
     [Fact]
+    public void A_change_of_the_apps_code_without_a_changelog_line_says_why()
+    {
+        using var repository = Repository();
+        repository.File("src/App/App.cs", "class App { }\n");
+
+        var refused = CommitOf(repository, "src/App/App.cs");
+
+        Assert.Equal(2, refused.ExitCode);
+        Assert.Contains("file(s) of the apps' code and not in CHANGELOG.md; the first: src/App/App.cs", refused.Output);
+        Assert.Contains("give -NoChangelog", refused.Output);
+        Assert.Equal("1", Commits(repository));
+
+        var said = CommitOf(repository, "src/App/App.cs", "-NoChangelog", "a class nobody meets yet");
+
+        Assert.True(said.ExitCode == 0, said.Output + said.Error);
+        var message = Git(repository.Path, "log", "-1", "--format=%B").Printed.ReplaceLineEndings("\n");
+        Assert.Contains("\n\nItem: none, upkeep\nNo changelog line: a class nobody meets yet\n\nCo-Authored-By: ", message);
+
+        // The notes beside the code are no code, and a commit that holds the changelog owes no reason.
+        repository.File("src/App/CLAUDE.md", "# Notes\n");
+        var notes = CommitOf(repository, "src/App/CLAUDE.md");
+        Assert.True(notes.ExitCode == 0, notes.Output + notes.Error);
+
+        // -All takes every file of the folder: the stand-in tools are committed first, so that it meets the two files alone.
+        Git(repository.Path, "add", "tools", "test.ps1");
+        Assert.Equal(0, Git(repository.Path, "commit", "-q", "-m", "The tools", "--", "tools", "test.ps1").ExitCode);
+        repository.File("src/App/App.cs", "class App { int more; }\n");
+        repository.File("CHANGELOG.md", "- App: more.\n");
+        var both = CommitOf(repository, "src/App/App.cs", "-All");
+        Assert.True(both.ExitCode == 0, both.Output + both.Error);
+        Assert.DoesNotContain("No changelog line", Git(repository.Path, "log", "-1", "--format=%B").Printed);
+    }
+
+    [Fact]
     public void A_change_at_a_security_rule_or_an_outside_call_names_its_second_reader()
     {
         using var repository = Repository();

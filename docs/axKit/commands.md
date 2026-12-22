@@ -434,7 +434,10 @@ made up for the occasion.
   by name, unless `-TestsLeftOut <why>` says why, which the message keeps as "Tests left out: <projects>: <why>";
   and a change at a line that holds a security rule or an outside call (the comments "Security rule SR-n:" and
   "Outside call, <kind>, <what>:", in the changed lines, the two lines around them, or a new file) is refused
-  unless `-SecondReader <who>` names its second reader, or `none, <why>`, kept as "Second reader: <words>".
+  unless `-SecondReader <who>` names its second reader, or `none, <why>`, kept as "Second reader: <words>"; and a
+  change of the apps' code (a file under `src` that is no `.md` file) with no change of `CHANGELOG.md` in the same
+  commit is refused unless `-NoChangelog <why>` says why nothing changed for the user, kept as "No changelog line:
+  <why>" (the maintainer's yes of 2026-12-22).
 - `tools/brief.ps1 <name> [-Reader <worktree>]`: the prompt an agent is started with from the brief
   `..\axkit-management\.process\brief-<name>.md`, never typed by hand: for a builder, its brief, the pushed commit
   its worktree stands on, the section of the rules (`working-process.md` section 3), the plain form of a command and
