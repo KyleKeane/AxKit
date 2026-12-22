@@ -35,6 +35,12 @@
   .\tools\outside-report.ps1 new -Title 'axStart: says nothing at its first launch' -Report 'KyleKeane/AxKit-reports issue 15'
   .\tools\outside-report.ps1 review -Name 'says nothing at its first' -Review 'Nothing found.' -Category 'New item' -Item 'axStart: ...' -Proposed '...' -Priority High
   .\tools\outside-report.ps1 ready -Name 'says nothing at its first'
+
+.ROLE
+  Group: coordinator
+  For: coordinator
+  Why: an outside report is worked only at the maintainer's signed word, by the coordinator
+  Example: .\tools\outside-report.ps1 ready -Name 'says nothing at its first'
 #>
 [CmdletBinding()]
 param(

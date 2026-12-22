@@ -9,6 +9,11 @@
   checkout, so the lists are found there too; without git's answer, the folder above this script's repository is
   used. Were each script to find the folders its own way, from a worktree that is not beside the checkout some would
   find nothing and pass in silence. The script stays ASCII.
+
+.ROLE
+  Group: helper
+  For: scripts
+  Example: . .\tools\siblings.ps1
 #>
 
 # Whether the git hooks are installed in the clone at $Root (root CLAUDE.md rules 7 and 9): core.hooksPath names its

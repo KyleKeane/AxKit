@@ -36,6 +36,11 @@
 .EXAMPLE
   .\tools\item-of-commit.ps1 .git\COMMIT_EDITMSG
   .\tools\item-of-commit.ps1 message.txt -Lists C:\temp\priorities -Check     say what would happen, write nothing
+
+.ROLE
+  Group: helper
+  For: scripts
+  Example: .\tools\item-of-commit.ps1 .git\COMMIT_EDITMSG -Check
 #>
 [CmdletBinding()]
 param(

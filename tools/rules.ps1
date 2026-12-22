@@ -44,6 +44,11 @@ tools\pages.ps1 runs -Check among the quick checks. Nothing is written to disk. 
   .\tools\rules.ps1 -Holder PrivacyTests what PrivacyTests holds, and what else holds it
   .\tools\rules.ps1 -Check               the map against the repository
   .\tools\rules.ps1 -List                every rule and holder, one line each, for other scripts
+
+.ROLE
+  Group: find
+  For: builder, coordinator
+  Example: .\tools\rules.ps1 -Holder PrivacyTests
 #>
 [CmdletBinding()]
 param([switch]$Check, [string]$Rule = '', [string]$Kind = '', [string]$Holder = '', [switch]$List)

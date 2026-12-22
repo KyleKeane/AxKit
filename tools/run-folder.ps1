@@ -18,6 +18,11 @@
   commit and the state of its sources, so that an unchanged runner is not built twice.
 
   The script stays ASCII (Windows PowerShell 5.1 reads it as ANSI).
+
+.ROLE
+  Group: helper
+  For: scripts
+  Example: . .\tools\run-folder.ps1
 #>
 
 function Get-RunFolder([string]$Root, [string]$Prefix) {

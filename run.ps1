@@ -27,6 +27,12 @@
   the same folder is ended before the build: axStart, axClip, axHelp with its hidden conversation, axTemplate's
   launcher, and a broker of axKit Tools whose Claude Code has ended; the background apps and the launcher are started
   hidden after it, whether they ran before or not.
+
+.ROLE
+  Group: coordinator
+  For: coordinator
+  Why: it shows a window on the maintainer's desktop; a builder plays window scripts on the hidden desktop
+  Example: .\run.ps1 -App calc
 #>
 [CmdletBinding()]
 param(

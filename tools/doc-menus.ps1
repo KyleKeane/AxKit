@@ -23,6 +23,11 @@ tools\pages.ps1 -Written names: they are written from the same data):
     its old place) and the name does not follow "to", "of" or their like, since the program's name is also prose
     ("Claude Code, Git, a shell"; "Add axKit to Claude Code, Read the log").
 A name is matched by its words from the start, the longest that is a name of the menu, without case.
+
+.ROLE
+  Group: pages
+  For: scripts
+  Example: .\tools\doc-menus.ps1 -Check
 #>
 [CmdletBinding()]
 param([switch]$Check)

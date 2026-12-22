@@ -26,6 +26,11 @@ and with the apps that reach it and when to docs\axKit\data-flows.json (DataFlow
 -Check writes nothing and exits with 1 when a call has no comment or the page on disk is not what the sources give;
 then run the script without -Check and commit the page. build.yml runs the check on every push; release.ps1 runs the
 script without -Check before the tests and commits the page with the release (docs/axKit/SPEC.md B-17).
+
+.ROLE
+  Group: pages
+  For: scripts
+  Example: .\tools\outside-calls.ps1 -Check
 #>
 [CmdletBinding()]
 param([switch]$Check)

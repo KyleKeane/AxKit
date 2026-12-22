@@ -23,6 +23,11 @@ what the scripts give, or a goal is longer than the baseline holds (named, one l
 commit what it writes. Beside each count the baseline holds, never held to it, the goal's keys pressed, its
 announcements heard and their words, for the benchmark (tools\benchmark.ps1). -Page writes nothing and is given alone. tools\pages.ps1 runs it with the other pages, and
 test.ps1 the check. The script stays ASCII.
+
+.ROLE
+  Group: pages
+  For: scripts
+  Example: .\tools\graph-check.ps1 -Check
 #>
 [CmdletBinding()]
 param([switch]$Check, [switch]$Write, [switch]$Page, [string]$BuiltRunnerFolder)

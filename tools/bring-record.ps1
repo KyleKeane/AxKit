@@ -32,6 +32,11 @@
     made before the record of brings began
                         not in the record and older than its first entry (all of them, while the record is empty):
                         one count, not asked for, since nothing can tell those brought by hand from the others.
+
+.ROLE
+  Group: helper
+  For: scripts
+  Example: . .\tools\bring-record.ps1
 #>
 
 # The record's file: axkit-brought.json in git's common folder of the checkout at $Root; '' when git gives none.

@@ -15,6 +15,11 @@
 
 .EXAMPLE
   .\tools\get-sdk-tools.ps1
+
+.ROLE
+  Group: release
+  For: coordinator
+  Example: .\tools\get-sdk-tools.ps1
 #>
 [CmdletBinding()]
 param(

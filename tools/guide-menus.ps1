@@ -22,6 +22,11 @@ numbered entries of a recent list ("1. a.md (...)") are left out: they are the u
 
 -Check writes nothing and exits with 1 when a guide is not what the inventory gives; then run the script without
 -Check and commit the guides. test.ps1 and build.yml run the check.
+
+.ROLE
+  Group: pages
+  For: scripts
+  Example: .\tools\guide-menus.ps1 -Check
 #>
 [CmdletBinding()]
 param([switch]$Check)

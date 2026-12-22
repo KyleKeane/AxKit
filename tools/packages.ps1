@@ -26,6 +26,11 @@
   .\tools\packages.ps1 -Check
   .\tools\packages.ps1 -Write
   .\tools\packages.ps1 -Resolved
+
+.ROLE
+  Group: check
+  For: coordinator, scripts
+  Example: .\tools\packages.ps1 -Check
 #>
 [CmdletBinding()]
 param([switch]$Write, [switch]$Check, [switch]$Resolved)

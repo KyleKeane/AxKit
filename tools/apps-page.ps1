@@ -14,6 +14,11 @@ scripts with their count; and the run.ps1 line that builds and starts it.
 A document that needs the apps points to this page; it does not repeat the list. -Check writes nothing and exits with
 1 when the page on disk is not what the sources give; then run the script without -Check and commit the page.
 test.ps1 and build.yml run the check.
+
+.ROLE
+  Group: pages
+  For: scripts
+  Example: .\tools\apps-page.ps1 -Check
 #>
 [CmdletBinding()]
 param([switch]$Check)

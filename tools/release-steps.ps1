@@ -52,6 +52,11 @@ refused or not given what it needs. The script stays ASCII.
   .\tools\release-steps.ps1 -Version 6.1.0 -Name Ember -Done audit -How "Read every change since 6.0.0; two repairs, both committed."
   .\tools\release-steps.ps1 -Version 6.1.0 -Check
   .\tools\release-steps.ps1 -Summary
+
+.ROLE
+  Group: release
+  For: coordinator, scripts
+  Example: .\tools\release-steps.ps1
 #>
 [CmdletBinding()]
 param([string]$Version = '', [string]$Name = '', [string]$Done = '', [string]$How = '', [switch]$Check, [switch]$Summary)

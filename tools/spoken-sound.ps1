@@ -19,6 +19,11 @@
 
 .EXAMPLE
   .\tools\spoken-sound.ps1 -Sentence 'This will soon run an automation' -Path src\AxKit.Core\Audio\Spoken\automation-soon.wav
+
+.ROLE
+  Group: make
+  For: coordinator
+  Example: .\tools\spoken-sound.ps1 -Sentence 'This will soon run an automation' -Path src\AxKit.Core\Audio\Spoken\automation-soon.wav
 #>
 param(
     [Parameter(Mandatory = $true)][string]$Sentence,

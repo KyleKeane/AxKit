@@ -21,6 +21,11 @@ pages. The script stays ASCII.
 .EXAMPLE
   .\tools\data-map.ps1          write the page
   .\tools\data-map.ps1 -Check   say whether it is current
+
+.ROLE
+  Group: pages
+  For: scripts
+  Example: .\tools\data-map.ps1 -Check
 #>
 [CmdletBinding()]
 param([switch]$Check)

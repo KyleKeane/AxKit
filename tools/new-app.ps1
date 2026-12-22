@@ -24,6 +24,11 @@
 .EXAMPLE
   .\tools\new-app.ps1 axSample sample Tools Files -Description 'axSample, an example of a new app'
   .\tools\new-app.ps1 axOCR ocr Documents Files -Description 'axOCR, the text of a picture' -IconLetters Ao -IconRgb 60,90,40
+
+.ROLE
+  Group: make
+  For: coordinator
+  Example: .\tools\new-app.ps1 axSample sample Tools Files -Description 'axSample, an example of a new app'
 #>
 [CmdletBinding()]
 param(

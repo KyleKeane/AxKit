@@ -54,6 +54,11 @@
   .\tools\health.ps1 -Last 10        the last ten
   .\tools\health.ps1 -Write          write HEAD's line (the push does this)
   .\tools\health.ps1 -Summary        the one line of the session start
+
+.ROLE
+  Group: measure
+  For: coordinator, scripts
+  Example: .\tools\health.ps1 -Last 10
 #>
 [CmdletBinding()]
 param([switch]$Write, [switch]$Summary, [int]$Last = 5, [string]$Root = '', [string]$Management = '', [string]$Outputs = '')

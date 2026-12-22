@@ -30,6 +30,11 @@ build.yml. -Moment <id> prints one moment alone. The script stays ASCII.
   .\tools\process.ps1               the whole page
   .\tools\process.ps1 -Moment push  one moment
   .\tools\process.ps1 -Check        the file against the scripts and the hooks
+
+.ROLE
+  Group: find
+  For: builder, coordinator
+  Example: .\tools\process.ps1 -Moment work
 #>
 [CmdletBinding()]
 param([switch]$Check, [string]$Moment = '')

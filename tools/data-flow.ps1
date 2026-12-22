@@ -21,6 +21,11 @@ pages, and test.ps1 runs the check. The script stays ASCII.
 .EXAMPLE
   .\tools\data-flow.ps1          write the page
   .\tools\data-flow.ps1 -Check   say whether it is current
+
+.ROLE
+  Group: pages
+  For: scripts
+  Example: .\tools\data-flow.ps1 -Check
 #>
 [CmdletBinding()]
 param([switch]$Check)

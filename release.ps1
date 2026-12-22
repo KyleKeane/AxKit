@@ -49,6 +49,12 @@
   .\release.ps1 -Rehearse 1.0.1   # the same, with the changelog section and the tag of 1.0.1 checked
   .\release.ps1 1.0.1
   .\release.ps1 1.0.1 -NoPush     # commit and tag only; push later with: git push origin main; git push origin v1.0.1
+
+.ROLE
+  Group: coordinator
+  For: coordinator
+  Why: a release is made at the maintainer's word alone
+  Example: .\release.ps1 -Rehearse
 #>
 [CmdletBinding()]
 param(

@@ -42,9 +42,11 @@ public sealed class BringScriptTests
 
     /// <summary>
     /// A stand-in for <c>tools/pages.ps1</c>: it writes two pages from src.txt, gen.md (its words on one line) and
-    /// count.md (its number of lines), and nothing else.
+    /// count.md (its number of lines), and nothing else; with -Written it names those two.
     /// </summary>
     private const string PagesStandIn = """
+        param([switch]$Written)
+        if ($Written) { 'count.md'; 'gen.md'; exit 0 }
         $root = Split-Path -Parent $PSScriptRoot
         $lines = @(Get-Content -LiteralPath (Join-Path $root 'src.txt'))
         [IO.File]::WriteAllText((Join-Path $root 'gen.md'), 'Words: ' + ($lines -join ' ') + "`n")
@@ -349,8 +351,10 @@ public sealed class BringScriptTests
         var result = Bring(repository, worktree);
 
         Assert.True(result.ExitCode == 0, result.Output + result.Error);
-        Assert.Contains("Settled: gen.md, written again by tools\\pages.ps1 from what both sides give.", result.Output);
+        // A generated page is taken from this checkout first, then the pages are written again from the sources.
+        Assert.Contains("Settled: gen.md, a generated page: this checkout's taken", result.Output);
         Assert.Contains("Written again by tools\\pages.ps1 as well: count.md.", result.Output);
+        Assert.Contains("Written again by tools\\pages.ps1 as well: gen.md.", result.Output);
         Assert.Contains("Brought from builder: 4 path(s), staged and not committed here.", result.Output);
         Assert.Equal("M  count.md\nM  gen.md\nA  n.txt\nM  src.txt\n", Status(repository.Path));
         Assert.Equal("Words: ONE two three four five six\n", Text(repository.Path, "gen.md"));
@@ -417,7 +421,7 @@ public sealed class BringScriptTests
     }
 
     [Fact]
-    public void A_conflict_in_a_file_the_pages_script_does_not_write_stops_and_leaves_every_file_as_git_left_it()
+    public void A_conflict_in_a_file_the_pages_script_does_not_write_stops_with_the_page_taken_from_this_checkout()
     {
         using var repository = Repository(("src.txt", Source), ("gen.md", "Words: one two three four five\n"), ("count.md", "Lines: 5\n"), ("tools/pages.ps1", PagesStandIn));
         var (folder, worktree) = Worktree(repository);
@@ -429,12 +433,87 @@ public sealed class BringScriptTests
         var result = Bring(repository, worktree);
 
         Assert.Equal(1, result.ExitCode);
+        Assert.Contains("Settled: gen.md, a generated page: this checkout's taken", result.Output);
         Assert.Contains("Not settled: src.txt: tools\\pages.ps1 does not write it.", result.Output);
-        Assert.Contains("Not settled: gen.md: a page, but written from a file not settled;", result.Output);
-        // The page the run wrote from the file in conflict is put back: nothing of the run stays.
-        Assert.Equal("UU gen.md\nUU src.txt\n", Status(repository.Path));
+        // What the run wrote from the file in conflict is put back: the page stays this checkout's, staged.
+        Assert.Equal("UU src.txt\n", Status(repository.Path));
         Assert.Equal("Lines: 5\n", Text(repository.Path, "count.md"));
-        Assert.Contains("<<<<<<< ", Text(repository.Path, "gen.md"));
+        Assert.Equal("Words: ONE two three four five\n", Text(repository.Path, "gen.md"));
+    }
+
+    /// <summary>
+    /// A stand-in for <c>tools/pages.ps1</c> that reads its JSON pages before it writes them, as the real pages do: a
+    /// page holding conflict marks makes it fail. With -Written it names its pages.
+    /// </summary>
+    private const string JsonPagesStandIn = """
+        param([switch]$Written)
+        if ($Written) { 'pages/*.json'; exit 0 }
+        $root = Split-Path -Parent $PSScriptRoot
+        foreach ($page in @(Get-ChildItem -LiteralPath (Join-Path $root 'pages') -Filter *.json)) {
+            try { $null = [IO.File]::ReadAllText($page.FullName) | ConvertFrom-Json -ErrorAction Stop } catch { Write-Host "pages: $($page.Name) does not read"; exit 1 }
+        }
+        $lines = @(Get-Content -LiteralPath (Join-Path $root 'src.txt'))
+        [IO.File]::WriteAllText((Join-Path $root 'pages\count.json'), '{ "lines": ' + $lines.Count + ' }' + "`n")
+        exit 0
+        """;
+
+    [Fact]
+    public void A_json_page_in_conflict_is_taken_from_this_checkout_before_the_pages_script_is_asked()
+    {
+        using var repository = Repository(("src.txt", Source), ("pages/count.json", "{ \"lines\": 5 }\n"), ("tools/pages.ps1", JsonPagesStandIn));
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Commit(repository.Path, "Here", ("src.txt", Source.Replace("one", "ONE", StringComparison.Ordinal)), ("pages/count.json", "{ \"lines\": 5, \"here\": 1 }\n"));
+        Write(worktree, "src.txt", Source + "six\n");
+        Write(worktree, "pages/count.json", "{ \"lines\": 6 }\n");
+
+        var result = Bring(repository, worktree);
+
+        Assert.True(result.ExitCode == 0, result.Output + result.Error);
+        Assert.Contains("Settled: pages/count.json, a generated page: this checkout's taken", result.Output);
+        Assert.DoesNotContain("Not settled", result.Output);
+        Assert.Equal("{ \"lines\": 6 }\n", Text(repository.Path, "pages/count.json"));
+        Assert.Equal("M  pages/count.json\nM  src.txt\n", Status(repository.Path));
+        Assert.False(PickNoted(repository), "a note of a pick is left behind");
+    }
+
+    [Fact]
+    public void A_document_both_sides_changed_on_one_long_line_is_merged_phrase_by_phrase_with_its_line_ends()
+    {
+        const string spec = "# Spec\r\n\r\nThe window opens; it reads the list, says its name, and waits.\r\nThe end.\r\n";
+        using var repository = Repository(("docs/SPEC.md", spec));
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Commit(repository.Path, "Here", ("docs/SPEC.md", spec.Replace("reads the list", "reads the whole list", StringComparison.Ordinal)));
+        Write(worktree, "docs/SPEC.md", spec.Replace("and waits.", "and waits for a key.", StringComparison.Ordinal));
+
+        var result = Bring(repository, worktree);
+
+        Assert.True(result.ExitCode == 0, result.Output + result.Error);
+        Assert.Contains("Settled: docs/SPEC.md, merged phrase by phrase", result.Output);
+        Assert.Equal("M  docs/SPEC.md\n", Status(repository.Path));
+        Assert.Equal(
+            "# Spec\r\n\r\nThe window opens; it reads the whole list, says its name, and waits for a key.\r\nThe end.\r\n",
+            File.ReadAllText(Path.Combine(repository.Path, "docs", "SPEC.md")));
+    }
+
+    [Fact]
+    public void A_document_both_sides_changed_in_the_same_phrase_is_left_as_git_left_it()
+    {
+        const string spec = "# Spec\n\nThe window opens; it reads the list, says its name, and waits.\n";
+        using var repository = Repository(("docs/SPEC.md", spec));
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Commit(repository.Path, "Here", ("docs/SPEC.md", spec.Replace("says its name", "says its title", StringComparison.Ordinal)));
+        Write(worktree, "docs/SPEC.md", spec.Replace("says its name", "says its full name", StringComparison.Ordinal));
+
+        var result = Bring(repository, worktree);
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("Not merged phrase by phrase: docs/SPEC.md: both sides changed the same phrase.", result.Output);
+        Assert.Contains("Not settled: docs/SPEC.md:", result.Output);
+        Assert.Equal("UU docs/SPEC.md\n", Status(repository.Path));
+        Assert.Contains("<<<<<<< ", Text(repository.Path, "docs/SPEC.md"));
     }
 
     /// <summary>The command inventory as the repository's is shaped, one app a line, with the two apps' rows given.</summary>

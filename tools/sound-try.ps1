@@ -47,6 +47,11 @@ with the build already there, for the second candidate and the ones after it.
   .\tools\sound-try.ps1 -File C:\work\favorite.txt -Play 1, 3 -NoBuild
   .\tools\sound-try.ps1 -File C:\work\favorite.txt -Play 1, 2 -NoBuild -Say 'folder one', 'folder two, favorite', 'folder three'
   .\tools\sound-try.ps1 -File C:\work\favorite.txt -Play 1, 2, 3 -NoBuild -Named
+
+.ROLE
+  Group: make
+  For: coordinator
+  Example: .\tools\sound-try.ps1 -File $env:TEMP\axkit-work\candidates.txt
 #>
 param(
     [Parameter(Mandatory = $true)][string]$File,

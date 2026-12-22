@@ -27,6 +27,11 @@
 .EXAMPLE
   .\tools\outside-check.ps1
   .\tools\outside-check.ps1 -Management C:\temp\management -Repository C:\temp\repo     for the tests
+
+.ROLE
+  Group: session
+  For: coordinator, scripts
+  Example: .\tools\outside-check.ps1
 #>
 [CmdletBinding()]
 param(

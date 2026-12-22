@@ -20,6 +20,11 @@ differ (WF-11.4). test.ps1 and build.yml run the check.
 Without -Check it also brings docs\axKit\quiet-keys.json to the workflow graph (tools\quiet-keys.ps1 reconcile): an
 entry that is no longer a quiet edge is taken out and named, a quiet edge the list lacks is named for a person to give
 its reason. Its answer is not this script's exit code (QuietKeysTests holds the list).
+
+.ROLE
+  Group: pages
+  For: scripts
+  Example: .\tools\workflows.ps1 -Check
 #>
 [CmdletBinding()]
 param([switch]$Check, [string]$BuiltRunnerFolder)

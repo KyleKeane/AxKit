@@ -52,6 +52,11 @@ build.yml. The script stays ASCII.
 
 .EXAMPLE
   .\tools\components.ps1 -Shape
+
+.ROLE
+  Group: find
+  For: builder, coordinator
+  Example: .\tools\components.ps1 -Members ItemForm
 #>
 [CmdletBinding()]
 param([switch]$Check, [string]$Members = '', [string]$Overrides = '', [switch]$Shape)

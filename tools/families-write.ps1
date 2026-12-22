@@ -26,6 +26,11 @@
 .EXAMPLE
   .\tools\families.ps1 add -Kind sent-late -Family result -After sent -When "It was sent after a wait." -Starts key,menu -Words "Sent." -Apps "Every window."
   .\tools\families.ps1 set -Kind edge -Note "A new note for the kind."
+
+.ROLE
+  Group: helper
+  For: scripts
+  Example: .\tools\families-write.ps1 set -Kind edge -Note 'A new note for the kind.'
 #>
 [CmdletBinding()]
 param(

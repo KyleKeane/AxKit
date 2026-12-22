@@ -47,6 +47,11 @@ folder kept and named at the end.
   .\tools\planted-faults.ps1 -Check                    the record against the map of the rules
   .\tools\planted-faults.ps1 -Holder SecondWindowTests one holder's faults planted and run
   .\tools\planted-faults.ps1                           every fault, at a release (most of an hour)
+
+.ROLE
+  Group: check
+  For: coordinator, scripts
+  Example: .\tools\planted-faults.ps1 -Holder SecondWindowTests
 #>
 [CmdletBinding()]
 param([switch]$Check, [string]$Rule = '', [string[]]$Holder = @(), [string]$Record = '', [switch]$Copy)

@@ -29,6 +29,11 @@
   .\tools\show.ps1 -Heading docs\axKit\working-process.md "What an agent does"
   .\tools\show.ps1 -Lines src\AxTask\CLAUDE.md 12,40-44
   .\tools\show.ps1 -Entry docs\axKit\families.json edge
+
+.ROLE
+  Group: find
+  For: builder, coordinator
+  Example: .\tools\show.ps1 -Spec AX-7.2
 #>
 [CmdletBinding()]
 param(

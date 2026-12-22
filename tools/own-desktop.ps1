@@ -23,6 +23,11 @@ one for each run, since two test runs on one desktop take the front from each ot
 program has ended; a run that is interrupted ends the program and what it started.
 
 The script stays ASCII.
+
+.ROLE
+  Group: helper
+  For: scripts
+  Example: . .\tools\own-desktop.ps1
 #>
 
 if (-not ('AxKitTools.OwnDesktop' -as [type])) {

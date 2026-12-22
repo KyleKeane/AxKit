@@ -22,6 +22,11 @@
 .EXAMPLE
   . .\tools\keep-report.ps1
   Save-KeptReport -Report $report -Since $started -Name (Get-KeptReportName -Prefix 'nvda-report' -At (Get-Date) -Part 2 -Of 3)
+
+.ROLE
+  Group: helper
+  For: scripts
+  Example: . .\tools\keep-report.ps1
 #>
 
 . (Join-Path $PSScriptRoot 'work-folders.ps1')

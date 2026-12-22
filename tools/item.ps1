@@ -73,7 +73,9 @@
         item's title. A field the list's items do not have is refused, with the fields they have. The Title is changed
         in axTask, which renames the item's file with it. Done set to true is refused while an ask is open for the
         item, as done is, and where the list has Outcome and the item has none (done -Outcome closes it). Prints one
-        line: "Priorities list, Priority High: <title>".
+        line: "Priorities list, Priority High: <title>". -Field Outcome alone reaches a done item that archive moved
+        into the Archive too (the sweep's "Done without an Outcome" is mended so; the line ends "(a done item, in the
+        Archive)"); words that name only an archived item are refused for every other field and form, with its title.
 
     release -Name <words of the title> -Release <release>
         the short way of set -Field Release -Value <release>: the item's Release, one of the options of the list's
@@ -127,8 +129,11 @@
         The links of the list's link fields follow the move, as axTask's archive keeps them (AxTask.Core
         Links.AfterMove): the links to a moved item, of the list and of the Archive, and the links a moved item holds.
 
-    find -Words <words> [-App <app>] [-Tag <tag>] [-Only open|closed] [-Commits] [-Titles]
-        finds the items, open and closed, that hold every word: in the Title, the Notes, the "Where it is written", the
+    find -Words <words> [-Closed] [-App <app>] [-Tag <tag>] [-Only open|closed] [-Commits] [-Titles]
+        finds the open items that hold every word, and with -Closed (or -Only closed) the closed ones too; without
+        it the closed are counted on the last line alone ("2 open items hold these words, and 9 closed ones not
+        listed: -Closed lists them."; 2026-12-22: a find with -Titles printed every closed item as well). An item
+        holds a word in the Title, the Notes, the "Where it is written", the
         App or the Tags, taken together, without regard to case (a word is a run of characters without a blank,
         matched as plain text, never as a pattern). It reads the list and the list's own folder under Archive beside
         it (where "archive" moves the done items; an item of the list with its Done checked counts as closed), and
@@ -163,9 +168,13 @@
         "outcome": "Built"}; "order", "next" and "waitsOn" for new, "next" for answered). A long note with quotes, dollar signs
         and line breaks reaches the item as written, where a command line would need a script around it (the review
         of the sessions up to 2026-12-17: nine scripts of one day were written for that alone). Every entry is read
-        before the first is written: an unknown form or option refuses the whole file. Then each runs as its own
-        call of this script and prints its line; the first refusal stops the run and says which entry it was, and
-        the entries before it stay written.
+        before the first is written: an unknown form or option refuses the whole file, and so does a missing field,
+        every one of every entry named in one refusal by the entry's own names ("entry 1 (new) lacks "app",
+        "where""). A new item's text is "notes" and a note's "text": each form takes the other's name too. Then the
+        whole file is tried on a copy of the lists (the list, the asks, the outside reports and the list's Archive)
+        in a temporary folder, each entry as its own call in order: an entry refused there is printed with its
+        refusal and nothing of the file is written. Only then does each run on the lists themselves and print its
+        line (a refusal there, which the copy did not meet, stops the run and says which entry it was).
 
   The words name an item as a commit message's do (tools\items.ps1, which tools\item-of-commit.ps1 reads too): the
   items whose title holds them, without regard to case; they must name exactly one. Each form prints one line with
@@ -183,11 +192,19 @@
   .\tools\item.ps1 list -Field Due
   .\tools\item.ps1 timeline
   .\tools\item.ps1 find -Words 'history length' -App axCalc -Only closed -Commits
+  .\tools\item.ps1 find -Words 'history length' -Closed
+  .\tools\item.ps1 set -Name 'history says its length' -Field Outcome -Value Built
   .\tools\item.ps1 find -Words 'window focus' -Titles
   .\tools\item.ps1 query -Query 'Release is 6.1 and Next step is Build; open; by Order'
   .\tools\item.ps1 query -Query 'App is axTask and Notes has query; count'
   .\tools\item.ps1 ask -Text 'Copy the proposed settings file over .claude\settings.json.' -Name 'history says its length' -Kind Other
   .\tools\item.ps1 answered -Ask 'proposed settings file' -How 'session-start says guard: installed: ok'
+
+.ROLE
+  Group: coordinator
+  For: coordinator
+  Why: the priorities list beside the repository is written by the coordinator alone
+  Example: .\tools\item.ps1 find -Words 'history says its length'
 #>
 [CmdletBinding()]
 param(
@@ -222,6 +239,8 @@ param(
     [string]$Words,
     [string]$Tag,
     [ValidateSet('open', 'closed')][string]$Only,
+    # find lists the open items alone unless -Closed asks for the closed ones too.
+    [switch]$Closed,
     [switch]$Commits,
     [Alias('Titles')][switch]$TitleLines,
     # The form "query": the query, and another folder of item files than the priorities list (-Only is find's above).
@@ -272,7 +291,11 @@ if ($Form -eq 'from') {
     if ($entries.Count -eq 0) { Refuse "the file holds no entry: $shape" }
     $forms = 'new', 'note', 'done', 'set', 'release', 'ask', 'answered'
     $options = 'Title', 'App', 'Priority', 'Release', 'Field', 'Value', 'Where', 'Notes', 'Name', 'Text', 'Kind', 'Command', 'Ask', 'How', 'Outcome', 'Next', 'Order', 'WaitsOn'
+    # What each form needs, by the entry's own names (lower case, as the file writes them). A new item's text is
+    # "notes" and a note's "text"; each takes the other's name too.
+    $needs = @{ 'new' = @('title', 'app', 'priority', 'where', 'notes'); 'note' = @('name', 'text'); 'done' = @('name'); 'set' = @('name', 'field', 'value'); 'release' = @('name', 'release'); 'ask' = @('text'); 'answered' = @('ask', 'how') }
     $calls = @()
+    $lacks = @()
     $at = 0
     foreach ($entry in $entries) {
         $at++
@@ -287,8 +310,66 @@ if ($Form -eq 'from') {
             if ($null -ne $member.Value -and $member.Value -isnot [string]) { Refuse "entry $at, '$($member.Name)': the value is a text in quotes." }
             $named[$option] = "$($member.Value)"
         }
+        # The other form's name for the text.
+        if ($entryForm -eq 'new' -and $named.ContainsKey('Text')) {
+            if ($named.ContainsKey('Notes')) { Refuse "entry $at (new) has both ""notes"" and ""text"": a new item's text is ""notes""." }
+            $named['Notes'] = $named['Text']
+            $named.Remove('Text')
+        }
+        if ($entryForm -eq 'note' -and $named.ContainsKey('Notes')) {
+            if ($named.ContainsKey('Text')) { Refuse "entry $at (note) has both ""text"" and ""notes"": a note's text is ""text""." }
+            $named['Text'] = $named['Notes']
+            $named.Remove('Notes')
+        }
+        # Every missing field of every entry, said together: a value may be empty only where the form empties with it.
+        $missing = @($needs[$entryForm] | Where-Object {
+            $key = $_
+            $given = $named.Keys | Where-Object { $_ -ieq $key } | Select-Object -First 1
+            if ($null -eq $given) { return $true }
+            if ($key -eq 'value') { return $false }
+            return -not "$($named[$given])".Trim()
+        } | ForEach-Object { """$_""" })
+        if ($missing.Count -gt 0) { $lacks += "entry $at ($entryForm) lacks $($missing -join ', ')" }
         $calls += , @($entryForm, $named)
     }
+    if ($lacks.Count -gt 0) { Refuse "the file lacks fields, so nothing of it is: $($lacks -join '; ')." }
+
+    # The whole file is tried first on a copy of the lists (the list, the asks and the outside reports beside it), each
+    # entry as its own call in order, so that an entry refused for any reason leaves nothing of the file written.
+    $trial = Join-Path ([IO.Path]::GetTempPath()) ('axkit-item-trial-' + [Guid]::NewGuid().ToString('N').Substring(0, 12))
+    $refusedAt = 0
+    $refusal = @()
+    try {
+        [void][IO.Directory]::CreateDirectory($trial)
+        $parentOfLists = Split-Path $Lists -Parent
+        $trialLists = Join-Path $trial (Split-Path $Lists -Leaf)
+        Copy-Item -LiteralPath $Lists -Destination $trialLists -Recurse
+        foreach ($beside in 'asks', 'outside-reports', ('Archive\' + (Split-Path $Lists -Leaf))) {
+            $besideFolder = Join-Path $parentOfLists $beside
+            if (-not (Test-Path -LiteralPath $besideFolder -PathType Container)) { continue }
+            $copied = Join-Path $trial $beside
+            [void][IO.Directory]::CreateDirectory((Split-Path $copied -Parent))
+            Copy-Item -LiteralPath $besideFolder -Destination $copied -Recurse
+        }
+        $at = 0
+        foreach ($call in $calls) {
+            $at++
+            $tried = $call[1].Clone()
+            $tried['Lists'] = $trialLists
+            $tried['PinnedFrom'] = if ($PinnedFrom) { $PinnedFrom } else { Split-Path $PSScriptRoot -Parent }
+            $global:LASTEXITCODE = -1
+            $said = @(& $PSCommandPath $call[0] @tried *>&1 | ForEach-Object { "$_" })
+            if ($LASTEXITCODE -ne 0) { $refusedAt = $at; $refusal = $said; break }
+        }
+    } finally {
+        if (Test-Path -LiteralPath $trial) { Remove-Item -LiteralPath $trial -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+    if ($refusedAt -gt 0) {
+        foreach ($line in $refusal) { Write-Host $line }
+        Write-Host "Stopped at entry $refusedAt of $($calls.Count), tried first on a copy of the lists: nothing of the file is written."
+        exit 1
+    }
+
     $at = 0
     foreach ($call in $calls) {
         $at++
@@ -318,13 +399,26 @@ function Get-FileStem([string]$of) {
     return $stem
 }
 
+# The done items archive moved out of the list: the list's own folder under the top folder's Archive.
+function Get-ArchivedItems {
+    $archived = Join-Path (Join-Path (Split-Path $Lists -Parent) 'Archive') (Split-Path $Lists -Leaf)
+    if (-not (Test-Path -LiteralPath $archived -PathType Container)) { return @() }
+    return @(Get-ListItems $archived)
+}
+
 # The one item the words name; none and several are refused, as a commit message's are. With $openOnly, among the items
-# not done (an ask belongs to work still open).
-function Get-NamedItem([string]$words, [bool]$openOnly = $false) {
+# not done (an ask belongs to work still open). With $archiveToo, among the done items of the Archive as well (set
+# -Field Outcome alone reaches those); without it, words that name only an archived item are refused with where it is.
+function Get-NamedItem([string]$words, [bool]$openOnly = $false, [bool]$archiveToo = $false) {
     if (-not $words) { Refuse 'say which item with -Name <words of its title>.' }
     $pool = @(Get-ListItems $Lists)
     if ($openOnly) { $pool = @($pool | Where-Object { -not (Get-ItemValue $_.Document 'Done') }) }
+    if ($archiveToo) { $pool += @(Get-ArchivedItems) }
     $found = @(Find-ListItems $pool $words)
+    if ($found.Count -eq 0 -and -not $archiveToo -and -not $openOnly) {
+        $archivedFound = @(Find-ListItems @(Get-ArchivedItems) $words)
+        if ($archivedFound.Count -gt 0) { Refuse "'$words' names a done item in the Archive ($($archivedFound[0].Title)): set -Field Outcome alone reaches it there." }
+    }
     if ($found.Count -eq 0) { Refuse ("no$(if ($openOnly) { ' open' }) item's title holds '$words'." + (Get-NearestTitles $pool $words)) }
     if ($found.Count -gt 1) {
         $titles = ($found | Select-Object -First 6 | ForEach-Object { '    ' + $_.Title }) -join "`n"
@@ -1305,9 +1399,9 @@ if ($Form -eq 'timeline') {
 }
 
 if ($Form -eq 'new') {
-    foreach ($needed in @(@('Title', $Title), @('App', $App), @('Priority', $Priority), @('Where', $Where), @('Notes', $Notes))) {
-        if (-not "$($needed[1])".Trim()) { Refuse "a new item needs -$($needed[0])." }
-    }
+    # Every missing option in one refusal, never one at a time.
+    $lacking = @(@(@('Title', $Title), @('App', $App), @('Priority', $Priority), @('Where', $Where), @('Notes', $Notes)) | Where-Object { -not "$($_[1])".Trim() } | ForEach-Object { "-$($_[0])" })
+    if ($lacking.Count -gt 0) { Refuse "a new item needs $($lacking -join ', ')." }
 
     # The fields of a new item are the list's own, from its configuration (list.json, "item fields"): the item is
     # the link to that file, its Title, and each field with the value a new item starts with.
@@ -1557,9 +1651,9 @@ if ($Form -eq 'find') {
 
     $matching = New-Object System.Collections.Generic.List[object]
     foreach ($one in $everyItem) {
-        $closed = [bool](Get-ItemValue $one.Document 'Done')
-        if ($Only -eq 'open' -and $closed) { continue }
-        if ($Only -eq 'closed' -and -not $closed) { continue }
+        $isDone = [bool](Get-ItemValue $one.Document 'Done')
+        if ($Only -eq 'open' -and $isDone) { continue }
+        if ($Only -eq 'closed' -and -not $isDone) { continue }
         $itemApp = "$(Get-ItemValue $one.Document 'App')"
         $itemTags = "$(Get-ItemValue $one.Document 'Tags')"
         $itemNotes = "$(Get-ItemValue $one.Document 'Notes')"
@@ -1570,7 +1664,7 @@ if ($Form -eq 'find') {
         $everyWord = $true
         foreach ($word in $wanted) { if (-not (& $holdsText $together $word)) { $everyWord = $false; break } }
         if (-not $everyWord) { continue }
-        $matching.Add([pscustomobject]@{ Item = $one; Closed = $closed; Notes = $itemNotes })
+        $matching.Add([pscustomobject]@{ Item = $one; Closed = $isDone; Notes = $itemNotes })
     }
 
     $ofHalf = @{}
@@ -1579,6 +1673,12 @@ if ($Form -eq 'find') {
     }
     $openFound = @($ofHalf[$false])
     $closedFound = @($ofHalf[$true])
+    # The closed half is listed when -Closed or -Only closed asks for it; otherwise it is counted on the last line alone.
+    $closedLeft = 0
+    if (-not $Closed -and $Only -ne 'closed') {
+        $closedLeft = $closedFound.Count
+        $closedFound = @()
+    }
 
     # The commits that name an item on an Item line, as the commit hook reads it: one read of the log, each Item line's
     # words resolved against every item as the hook resolves them.
@@ -1637,10 +1737,12 @@ if ($Form -eq 'find') {
     }
 
     if ($openFound.Count + $closedFound.Count -eq 0) {
-        Write-Host 'No item holds these words.'
+        if ($closedLeft -gt 0) { Write-Host "No open item holds these words; $closedLeft closed item(s) do: -Closed lists them." }
+        else { Write-Host 'No item holds these words.' }
         exit 1
     }
-    Write-Host "$($openFound.Count) open and $($closedFound.Count) closed items hold these words."
+    if ($closedLeft -gt 0) { Write-Host "$($openFound.Count) open items hold these words, and $closedLeft closed ones not listed: -Closed lists them." }
+    else { Write-Host "$($openFound.Count) open and $($closedFound.Count) closed items hold these words." }
     exit 0
 }
 
@@ -1860,7 +1962,10 @@ if ($Form -eq 'answered') {
     exit 0
 }
 
-$item = Get-NamedItem $Name
+# set -Field Outcome reaches a done item in the Archive too, and only that field there: the sweep's "Done without an
+# Outcome" is mended with this tool.
+$outcomeOnly = $Form -eq 'set' -and "$Field".Trim() -ieq $fieldOutcome
+$item = Get-NamedItem $Name $false $outcomeOnly
 
 # A field the item's file does not hold yet is one of the item's all the same when the list's configuration names it
 # (it is shown empty until it is given a value); a name neither has is refused.
@@ -1978,7 +2083,9 @@ if ($Form -eq 'set' -or $Form -eq 'release') {
         }
     }
     Save-ListItem $item.File $result.Document
-    Write-Host "Priorities list, $($result.Key) $($result.Said): $($item.Title)"
+    $inArchive = ''
+    if ((Split-Path -Leaf (Split-Path -Parent (Split-Path -Parent $item.File))) -ieq 'Archive') { $inArchive = ' (a done item, in the Archive)' }
+    Write-Host "Priorities list, $($result.Key) $($result.Said): $($item.Title)$inArchive"
     exit 0
 }
 

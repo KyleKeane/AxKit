@@ -353,13 +353,29 @@ and the pages it wrote are committed.
 Each removes a mistake the assistant made again and again: the mistake is in the script's header. The assistant uses these in place of a command
 made up for the occasion.
 
-- `tools/toolbox.ps1 [-About <words>] [-Check]`: the page of the standing tools, one line a script (its path, the
+- `tools/toolbox.ps1 [-About <words>] [-For builder|coordinator] [-Starters] [-Check]`: the page of the standing tools, one line a script (its path, the
   first sentence of its synopsis, its options), read from the scripts' own headers with PowerShell's parser, so it
   is never written by hand and never stale; `-About` prints the whole header of each script whose path or synopsis
   holds the words. Printed for the assistant at the start of a session and after a summary of the context by a
   SessionStart hook of `.claude/settings.json` (startup, resume and compact), before anything is written
-  for the occasion (a fix was once proposed that `tools/item.ps1` had had for three weeks). `-Check`, among the
-  quick checks: every script has its synopsis.
+  for the occasion (a fix was once proposed that `tools/item.ps1` had had for three weeks). Each script says in its
+  header's `.ROLE` its group, its users and one example that runs as written from a worktree's root (`Group: find`,
+  `For: builder, coordinator`, `Why:` for a coordinator's tool, `Example: .\tools\touches.ps1 -Changed`); the four
+  scripts the guard keeps for the maintainer have theirs in the script's table until their headers carry one.
+  `-For builder` prints the builder's page, under 120 lines, in the order of a builder's work (find, test, window,
+  check, write), each tool with its sentence and its example, and last the coordinator's tools with why each is
+  not a builder's; `tools/brief.ps1` names it in every builder's prompt. `-For coordinator` prints every group.
+  `-Starters` prints, for every script, what starts or names it (hooks, GitHub's build, `process.json`, the rules,
+  other scripts, tests, documents), the day of its last change and whether it was written for one occasion: the
+  inventory a clean-up of the tools starts from. `-Check`, among the quick checks: every script has its synopsis
+  and its role, a known group and users, a coordinator's tool its Why, an example that names the script and parses,
+  and the builder's page stays under 120 lines.
+- `tools/to-file.ps1 <file> <command> [<options>...]`: a long output kept out of the conversation, in place of `*>`
+  (which writes UTF-16 in Windows PowerShell 5.1) or a redirection made up for the occasion: every stream of the
+  command, a program's error output included, goes redacted into the file as UTF-8 without a byte order mark, its
+  last line `exit N`; the console gets one line (the file, its number of lines, the exit code), and the script ends
+  with the command's exit code. The options are handed on by their names as written
+  (`.\tools\to-file.ps1 $env:TEMP\axkit-work\pages-check.txt .\tools\pages.ps1 -Check`). `ToFileScriptTests` holds it.
 - `tools/usage.ps1 [-Since <time>] [-Transcript <file or folder>]`: what a session of Claude Code used, in tokens, by
   model and by agent (the main conversation and each subagent): calls, fresh input, output, cache written and cache
   read, a line for each, by model, and the sum. With no `-Transcript`, the newest session of this project's
@@ -438,24 +454,35 @@ made up for the occasion.
   change of the apps' code (a file under `src` that is no `.md` file) with no change of `CHANGELOG.md` in the same
   commit is refused unless `-NoChangelog <why>` says why nothing changed for the user, kept as "No changelog line:
   <why>" (the maintainer's yes of 2026-12-22).
-- `tools/brief.ps1 <name> [-Reader <worktree>]`: the prompt an agent is started with from the brief
+- `tools/brief.ps1 <name> [-Reader <worktree or commit> [-Round <n> -Findings <file>]] | -Built <name> [-Worktree <path>]`:
+  the prompt an agent is started with from the brief
   `..\axkit-management\.process\brief-<name>.md`, never typed by hand: for a builder, its brief, the pushed commit
-  its worktree stands on, the section of the rules (`working-process.md` section 3), the plain form of a command and
-  the form of its one report; with `-Reader`, the prompt of a second reader of the work in that worktree, read only,
-  ending in one plain line. The first line, starting with `#`, says how to start the agent (its model, a worktree or
-  none). It refuses a brief that is not there or names no model (exit 2) and a commit not pushed (exit 1).
-  `BriefScriptTests` holds it.
+  its worktree stands on, the section of the rules (`working-process.md` section 3), the builder's page of tools
+  (`tools/toolbox.ps1 -For builder`), that the maintainer may be at the computer and other builders beside it, the
+  window scripts the brief names, the plain form of a command and the form of its one report (the length the brief
+  gives, and its report section when it has one); with `-Reader`, the prompt of a second reader of the work in that
+  worktree or of that commit, read only, with the brief's section "For the second reader" in its own words, ending
+  in one plain line; `-Round 2` (and on) with `-Findings <file>` asks a reading of the mends alone, each finding of
+  the file closed, not closed or made worse. The first line, starting with `#`, says how to start the agent (its
+  model, a worktree or none). It refuses a brief that is not there or names no model (exit 2) and a commit not
+  pushed (exit 1). `-Built <name>` removes a built brief from its folder only when the folder's git holds it as it
+  is (else it keeps it and says why, exit 1); with `-Worktree <path>` it also says whether the record of brings
+  holds the worktree's commit and nothing is left uncommitted there ("free to go"), and removes neither the
+  worktree nor its branch. `BriefScriptTests` holds it.
 - `tools/bring.ps1 <worktree> [-Item <words>] [-Look]`: a builder's work brought from its worktree
   (`.claude/worktrees/<name>`) to this checkout: what the worktree has not committed is committed there, then
   `git cherry-pick -n` stages every commit since the common base here, one after the other, uncommitted. The files
   the guard's table (`tools/hooks/claude-guard.json`, read at each run) keeps for the maintainer (ask rows) or for
   the coordinator (deny rows for a subagent) are left out and named with their row, since the guard sees paths of
-  the main checkout only; a commit of the worktree that holds one is not brought (exit 1). Two kinds of conflict
+  the main checkout only; a commit of the worktree that holds one is not brought (exit 1). These kinds of conflict
   are settled by the script, each file named in one line with how: in `owed.json`, `quiet-keys.json` and the
   changelog's Unreleased section the entries both sides put in are kept, in the list's own order, an entry already
-  there once (one side's change to an entry the other side left alone is taken too); a page a script writes is
-  written again by `tools/pages.ps1`, run once then (some minutes), which alone knows which files are pages, and
-  every page that run changed is staged with it; in `window-commands.json` and `workflow-graph.json`, which a run of
+  there once (one side's change to an entry the other side left alone is taken too); a page a script writes (one
+  `tools/pages.ps1 -Written` names) is taken from this checkout first, then written again by `tools/pages.ps1`, run
+  once then (some minutes), and every page that run changed is staged with it; a document (`.md`) both sides
+  changed is merged phrase by phrase (split after each `. `, `, `, `; ` and `: `, its line ends and byte order mark
+  kept), so that two changes to one long line in different phrases both stand, and left as git left it when both
+  changed the same phrase; in `window-commands.json` and `workflow-graph.json`, which a run of
   the windows writes, this checkout's version is taken whole, never a join of their text, and the window runs of the
   apps the work changed there or in `tests/scripts` are said as owed, with the `run-scripts.ps1 ... -Inventory write`
   line that gives their rows again. Any other conflict stops the bring (exit 1) with the files named
@@ -620,12 +647,15 @@ made up for the occasion.
 - `tools/item.ps1`: an item of the priorities list written, noted and finished, in place of a script made up for the
   occasion. `from -EntriesFile <file.json>` runs several of its forms in one call, from an array of entries written with
   the Write tool (`{"form": "note", "name": "<words>", "text": "..."}`: the form and its options by their names), so
-  that a long note needs no script around it; every entry is read before the first is written, and the first
-  refusal stops the run and names its entry. `find -Words <words> [-App] [-Tag] [-Only open|closed] [-Commits] [-Titles]` reads
+  that a long note needs no script around it; every entry is read before the first is written, every field an entry
+  lacks is named at once ("entry 1 (new) lacks "app", "where""), `notes` and `text` stand for each other in a new and a
+  note, and the whole file is run first on a copy of the lists, so that a refusal names its entry and nothing of the
+  file is written. `find -Words <words> [-App] [-Tag] [-Only open|closed] [-Closed] [-Commits] [-Titles]` reads
   the open items and the closed ones of the Archive beside the list, finds those that hold every word in their title,
   notes, place, app or tags, and prints two lines each (the second the stretch of the notes around the word; with
   `-Titles` the first line alone, for common words), the commits that name the item on an Item line with `-Commits`;
-  it changes nothing. `new -Title -App -Priority -Where -Notes [-Release] [-Order] [-Next] [-WaitsOn]` writes a new item with the list's own fields, its file named
+  it lists the open ones alone and counts the closed ones in its last line, unless `-Closed` (or `-Only closed`) lists
+  them too; it changes nothing. `new -Title -App -Priority -Where -Notes [-Release] [-Order] [-Next] [-WaitsOn]` writes a new item with the list's own fields, its file named
   from the title as axTask names it, and refuses a name that exists and a priority the list does not have; `note
   -Name <words of the title> -Text` puts the text, stamped with the day and the time from the clock (`2026-12-19 14:05:`, never typed by hand), in front of the item's Notes; `done -Name <words> [-Outcome <outcome>]`
   checks its Done, with the Outcome where the list has that field (required there, refused elsewhere), and names in
@@ -633,7 +663,8 @@ made up for the occasion.
   checks and words of axTask's one way of changing an item (`docs/axTask/forms-framework.md` AF-15: a choice one of
   its options, a date 2027-01-31, a check true or false, a number a number; a link the words of another item's title,
   written as the path to it, and for Waits on neither the item itself nor a circle; a level below a field after a full stop,
-  `Details.Link`) and prints "Priorities list, Priority High: <title>"; `release -Name <words> -Release <release>`
+  `Details.Link`) and prints "Priorities list, Priority High: <title>", and with `-Field Outcome` alone it reaches a done
+  item in the Archive too; `release -Name <words> -Release <release>`
   is its short way for Release; `plan -Release <release>` prints the release's open items in work order (Order,
   Priority, title), each with its Next step and the item it waits on, then "Next for the assistant" and "Next for the
   maintainer" (the fields of a list for a project's work, `docs/axTask/SPEC.md` section 5a, and `working-process.md`

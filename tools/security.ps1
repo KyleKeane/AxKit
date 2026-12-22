@@ -21,6 +21,11 @@ script without -Check and commit the page. tools\pages.ps1 runs it with the othe
 .EXAMPLE
   .\tools\security.ps1          write the page
   .\tools\security.ps1 -Check   say whether it is current
+
+.ROLE
+  Group: pages
+  For: scripts
+  Example: .\tools\security.ps1 -Check
 #>
 [CmdletBinding()]
 param([switch]$Check)

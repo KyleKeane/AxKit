@@ -40,6 +40,11 @@
   .\test.ps1 axFile          # one project: tests\AxFile.Tests
   .\test.ps1 axKit -All      # one project with its slow classes, after a change to a script they test
   .\test.ps1 axKit -Class GuardTests, ItemScript   # the classes whose name holds a word, slow or not, and nothing else
+
+.ROLE
+  Group: test
+  For: builder, coordinator
+  Example: .\test.ps1 AxKit -Class BriefScriptTests
 #>
 [CmdletBinding()]
 param(

@@ -18,6 +18,11 @@
 
   ConvertTo-JsonText <text> gives a text as a JSON string with its quotes: backslash and quote escaped, and a text
   with a line end or another control character refused (a tracking entry is one line).
+
+.ROLE
+  Group: helper
+  For: scripts
+  Example: . .\tools\tracking-lines.ps1
 #>
 
 function Read-TrackingFile([string]$Path, [string]$OpenPattern) {

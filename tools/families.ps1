@@ -38,6 +38,11 @@ set -Kind <id> and the fields to change).
 .EXAMPLE
   .\tools\families.ps1          # writes the page
   .\tools\families.ps1 -Check   # exit code 1 when the file does not hold or the page is not what the file gives
+
+.ROLE
+  Group: write
+  For: builder, coordinator
+  Example: .\tools\families.ps1 set -Kind edge -Note 'A new note for the kind.'
 #>
 # No CmdletBinding: the words after add or set are the options of tools\families-write.ps1, passed on as they stand.
 param([switch]$Check)

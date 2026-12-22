@@ -13,6 +13,11 @@
   .\tools\make-icon.ps1                                   # every icon
   .\tools\make-icon.ps1 -Out x.ico -Text Ab -Rgb 90,40,120  # one icon of your own
   .\tools\make-icon.ps1 -Png publish\msix\package\Assets    # the MSIX package's images (publish.ps1 -Msix runs this)
+
+.ROLE
+  Group: make
+  For: coordinator, scripts
+  Example: .\tools\make-icon.ps1
 #>
 [CmdletBinding()]
 param(

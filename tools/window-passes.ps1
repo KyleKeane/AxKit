@@ -59,6 +59,12 @@ Exit code 0 when every script run passed, 1 when one failed, 2 when the run was 
   .\tools\window-passes.ps1 -Run       # run the scripts of every app named, with the record on
   .\tools\window-passes.ps1 -Run -Only axCalc
   .\tools\window-passes.ps1 -Nvda      # the same lines for the pass with NVDA listening alone
+
+.ROLE
+  Group: coordinator
+  For: coordinator
+  Why: it plays every app's folders once a chain is pushed, and records their passes
+  Example: .\tools\window-passes.ps1
 #>
 [CmdletBinding()]
 param([switch]$Check, [switch]$Run, [string[]]$Only, [switch]$Nvda)

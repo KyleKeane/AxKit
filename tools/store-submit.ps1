@@ -35,6 +35,11 @@
   .\tools\store-submit.ps1 5.11.0 -Rehearse
   .\tools\store-submit.ps1 5.11.0 -WhatsNew C:\scratch\whats-new.txt
   .\tools\store-submit.ps1 5.11.0 -WhatsNew C:\scratch\whats-new.txt -Submit
+
+.ROLE
+  Group: release
+  For: coordinator
+  Example: .\tools\store-submit.ps1 5.11.0 -Rehearse
 #>
 [CmdletBinding()]
 param(

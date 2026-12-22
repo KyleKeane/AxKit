@@ -43,6 +43,11 @@ folder is there and clones it when it is not. It never reads or copies the maint
   .\tools\new-computer.ps1 -Check   what is missing, nothing changed
   .\tools\new-computer.ps1          set up what the script can, and name the rest
   powershell -ExecutionPolicy Bypass -File .\tools\new-computer.ps1   the first run on a new Windows
+
+.ROLE
+  Group: session
+  For: coordinator, scripts
+  Example: .\tools\new-computer.ps1 -Check
 #>
 [CmdletBinding()]
 param([switch]$Check)

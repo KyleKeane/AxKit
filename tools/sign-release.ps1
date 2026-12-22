@@ -22,6 +22,11 @@
 .EXAMPLE
   .\tools\sign-release.ps1 3.7.0
   .\tools\sign-release.ps1 -Rehearse
+
+.ROLE
+  Group: release
+  For: coordinator, scripts
+  Example: .\tools\sign-release.ps1 -Rehearse
 #>
 [CmdletBinding()]
 param(

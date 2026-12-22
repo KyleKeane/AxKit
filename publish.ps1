@@ -34,6 +34,11 @@
   .\publish.ps1 -Msix              # build the MSIX package for the Store
 
   If PowerShell refuses to run scripts: powershell -ExecutionPolicy Bypass -File .\publish.ps1
+
+.ROLE
+  Group: release
+  For: coordinator
+  Example: .\publish.ps1 -NoInstall
 #>
 [CmdletBinding()]
 param(

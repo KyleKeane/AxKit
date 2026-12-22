@@ -26,6 +26,11 @@ true. test.ps1 and build.yml run -Check.
 .EXAMPLE
   .\tools\key-map.ps1          # writes the page
   .\tools\key-map.ps1 -Check   # exit code 1 when the page is not what the sources give
+
+.ROLE
+  Group: pages
+  For: scripts
+  Example: .\tools\key-map.ps1 -Check
 #>
 [CmdletBinding()]
 param([switch]$Check)

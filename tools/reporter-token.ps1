@@ -11,6 +11,11 @@
 .EXAMPLE
   .\tools\reporter-token.ps1 -Token $env:AXKIT_REPORTER_TOKEN
   .\tools\reporter-token.ps1 -Remove
+
+.ROLE
+  Group: release
+  For: scripts
+  Example: .\tools\reporter-token.ps1 -Remove
 #>
 param(
     [string]$Token,

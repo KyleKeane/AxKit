@@ -22,6 +22,11 @@
 
 .EXAMPLE
   .\tools\make-manifest.ps1 -Apps publish\msix\apps.json -Out publish\msix\package\AppxManifest.xml -Version 5.2.1
+
+.ROLE
+  Group: make
+  For: scripts
+  Example: .\tools\make-manifest.ps1 -Apps publish\msix\apps.json -Out publish\msix\package\AppxManifest.xml -Version 5.2.1
 #>
 [CmdletBinding()]
 param(

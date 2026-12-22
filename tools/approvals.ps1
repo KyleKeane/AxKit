@@ -13,6 +13,11 @@
 
   An entry is one item file of the outside reports list (..\axkit-management\outside-reports): the fields by their
   titles (OR-3). The script stays ASCII (Windows PowerShell 5.1 reads it as ANSI).
+
+.ROLE
+  Group: helper
+  For: scripts
+  Example: . .\tools\approvals.ps1
 #>
 
 $script:ApprovalTextFormat = 'axkit-approval 1'

@@ -5,6 +5,11 @@
 
 .EXAMPLE
   .\tools\release-notes.ps1 -Version 1.0.1
+
+.ROLE
+  Group: release
+  For: scripts
+  Example: .\tools\release-notes.ps1 -Version 1.0.1
 #>
 [CmdletBinding()]
 param(

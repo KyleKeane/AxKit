@@ -239,8 +239,8 @@ public sealed class ItemScriptTests
         var before = Directory.GetFiles(lists).Concat(Directory.GetFiles(archive)).OrderBy(path => path, StringComparer.Ordinal)
             .ToDictionary(path => path, File.ReadAllBytes);
 
-        // A word of the notes finds both halves: the open first, each with its two lines and the counts.
-        var both = Script("item.ps1", lists, "find", "-Words", "CACHE");
+        // With -Closed a word of the notes finds both halves: the open first, each with its two lines and the counts.
+        var both = Script("item.ps1", lists, "find", "-Words", "CACHE", "-Closed");
         Assert.Equal(0, both.ExitCode);
         var lines = Lines(both);
         Assert.StartsWith("open, axCalc, Priority High: " + openTitle, lines[0], StringComparison.Ordinal);
@@ -248,9 +248,16 @@ public sealed class ItemScriptTests
         Assert.StartsWith("closed, axFile, Priority Low, Tags speech: " + closedTitle, lines[2], StringComparison.Ordinal);
         Assert.Equal("1 open and 1 closed items hold these words.", lines[^1]);
 
+        // Without -Closed the open items alone are listed, and the closed are counted on the last line.
+        var openOnly = Lines(Script("item.ps1", lists, "find", "-Words", "CACHE"));
+        Assert.Equal([lines[0], lines[1], "1 open items hold these words, and 1 closed ones not listed: -Closed lists them."], openOnly);
+        var closedOnly = Script("item.ps1", lists, "find", "-Words", "cache closed screen");
+        Assert.Equal(1, closedOnly.ExitCode);
+        Assert.Equal(["No open item holds these words; 1 closed item(s) do: -Closed lists them."], Lines(closedOnly));
+
         // Every word must be there, taken together over the title, notes and place.
-        Assert.Equal(0, Script("item.ps1", lists, "find", "-Words", "cache closed screen").ExitCode);
-        Assert.Equal(1, Script("item.ps1", lists, "find", "-Words", "cache closed 3.5").ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "find", "-Words", "cache closed screen", "-Closed").ExitCode);
+        Assert.Equal(1, Script("item.ps1", lists, "find", "-Words", "cache closed 3.5", "-Closed").ExitCode);
 
         // A character a pattern would read is matched as written.
         Assert.Equal(0, Script("item.ps1", lists, "find", "-Words", "[old] 3.5 a*b").ExitCode);
@@ -260,19 +267,19 @@ public sealed class ItemScriptTests
 
         Assert.Equal("1 open and 0 closed items hold these words.", Lines(Script("item.ps1", lists, "find", "-Words", "cache", "-Only", "open"))[^1]);
         Assert.Equal("0 open and 1 closed items hold these words.", Lines(Script("item.ps1", lists, "find", "-Words", "cache", "-Only", "closed"))[^1]);
-        Assert.Equal("0 open and 1 closed items hold these words.", Lines(Script("item.ps1", lists, "find", "-Words", "cache", "-App", "axFile"))[^1]);
-        Assert.Equal("0 open and 1 closed items hold these words.", Lines(Script("item.ps1", lists, "find", "-Words", "cache", "-Tag", "speech"))[^1]);
+        Assert.Equal("0 open and 1 closed items hold these words.", Lines(Script("item.ps1", lists, "find", "-Words", "cache", "-App", "axFile", "-Closed"))[^1]);
+        Assert.Equal("0 open and 1 closed items hold these words.", Lines(Script("item.ps1", lists, "find", "-Words", "cache", "-Tag", "speech", "-Closed"))[^1]);
 
         // Words only in the title: no second line.
         var titled = Lines(Script("item.ps1", lists, "find", "-Words", "open one"));
         Assert.Equal(2, titled.Length);
 
         // -Commits reads this repository's log; no commit names these items, so the lines are the same.
-        Assert.Equal(lines, Lines(Script("item.ps1", lists, "find", "-Words", "CACHE", "-Commits")));
+        Assert.Equal(lines, Lines(Script("item.ps1", lists, "find", "-Words", "CACHE", "-Commits", "-Closed")));
 
         // -Titles: the first line of each item alone, no stretch of the notes; the count the same.
         Assert.Equal(5, lines.Length);
-        var titles = Script("item.ps1", lists, "find", "-Words", "CACHE", "-Titles");
+        var titles = Script("item.ps1", lists, "find", "-Words", "CACHE", "-Titles", "-Closed");
         Assert.Equal(0, titles.ExitCode);
         Assert.Equal([lines[0], lines[2], lines[^1]], Lines(titles));
 
@@ -823,14 +830,51 @@ public sealed class ItemScriptTests
         Assert.Equal(1, Script("item.ps1", lists, "from", "-EntriesFile",Path.Combine(temp.Path, "none.json")).ExitCode);
         Assert.Empty(Items(lists));
 
-        // A refusal of the script's own stops the run at its entry: the first is written, the third is not.
+        // A refusal of the script's own, met on a copy of the lists first, stops the run before anything is written:
+        // neither the first entry nor the third.
         var stopped = Script("item.ps1", lists, "from", "-EntriesFile",Entries(temp,
             first,
             new { form = "note", name = "no such item anywhere", text = "Lost." },
             new { form = "new", title = "axCalc: another thing", app = "axCalc", priority = "Low", where = "docs", notes = "Small." }));
         Assert.Equal(1, stopped.ExitCode);
-        Assert.Contains("Stopped at entry 2 of 3", stopped.Output, StringComparison.Ordinal);
-        Assert.Single(Items(lists));
+        Assert.Contains("no item's title holds 'no such item anywhere'", stopped.Output, StringComparison.Ordinal);
+        Assert.Contains("Stopped at entry 2 of 3, tried first on a copy of the lists: nothing of the file is written.", stopped.Output, StringComparison.Ordinal);
+        Assert.Empty(Items(lists));
+    }
+
+    [Fact]
+    public void A_file_with_missing_fields_names_every_one_at_once_and_notes_and_text_stand_for_each_other()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        PrioritiesList(lists);
+
+        // Two entries, three fields missing: one refusal names them all, by the entry's own names, and writes nothing.
+        var lacking = Script("item.ps1", lists, "from", "-EntriesFile", Entries(temp,
+            new { form = "new", title = Title, priority = "Low", notes = "Small." },
+            new { form = "note", name = "says its length" }));
+        Assert.Equal(1, lacking.ExitCode);
+        Assert.Equal(["Not written: the file lacks fields, so nothing of it is: entry 1 (new) lacks \"app\", \"where\"; entry 2 (note) lacks \"text\"."], Lines(lacking));
+        Assert.Empty(Items(lists));
+
+        // A new item's text given as "text", and a note's as "notes": each is taken.
+        var crossed = Script("item.ps1", lists, "from", "-EntriesFile", Entries(temp,
+            new { form = "new", title = Title, app = "axCalc", priority = "Low", where = "docs", text = "Small." },
+            new { form = "note", name = "says its length", notes = "Decided." }));
+        Assert.True(crossed.ExitCode == 0, crossed.Output);
+        var item = Path.Combine(lists, ItemFiles.FileStem(Title) + ".json");
+        Assert.EndsWith(": Decided. Small.", Field(item, "Notes").GetString(), StringComparison.Ordinal);
+
+        // Both names in one entry: refused, with the right one named.
+        var both = Script("item.ps1", lists, "from", "-EntriesFile", Entries(temp,
+            new { form = "note", name = "says its length", notes = "One.", text = "Two." }));
+        Assert.Equal(1, both.ExitCode);
+        Assert.Contains("a note's text is \"text\"", both.Output, StringComparison.Ordinal);
+
+        // A direct new without several options names them all at once too.
+        var direct = Script("item.ps1", lists, "new", "-Title", "axCalc: another thing", "-Priority", "Low");
+        Assert.Equal(1, direct.ExitCode);
+        Assert.Equal(["Not written: a new item needs -App, -Where, -Notes."], Lines(direct));
     }
 
     // ---- A list for a project's work: Order, Next step, Waits on, Outcome (docs/axTask/SPEC.md section 5a; the maintainer's decision of 2026-12-20) ----
@@ -904,6 +948,33 @@ public sealed class ItemScriptTests
         Assert.Equal(archived, AxTask.Core.ItemFolder.Resolve(alpha, FlatItem.Parse(File.ReadAllText(alpha)).Text("Waits on")));
         Assert.Equal(gamma, AxTask.Core.ItemFolder.Resolve(archived, FlatItem.Parse(File.ReadAllText(archived)).Text("Waits on")));
         Assert.Equal(string.Empty, FlatItem.Parse(File.ReadAllText(gamma)).Text("Waits on"));
+    }
+
+    /// <summary>The sweep's "Done without an Outcome" (2026-12-22): set -Field Outcome reaches a done item in the Archive, and only that field does.</summary>
+    [Fact]
+    public void Set_reaches_a_done_item_in_the_archive_for_its_outcome_alone()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        WorkList(lists);
+        Assert.Equal(0, NewWork(lists, "Alpha work", "Normal").ExitCode);
+        // Done by hand without its Outcome, as items were before the field, then archived.
+        var alpha = WorkFile(lists, "Alpha work");
+        File.WriteAllText(alpha, FlatItem.Parse(File.ReadAllText(alpha)).With("Done", System.Text.Json.Nodes.JsonValue.Create(true)).ToText());
+        Assert.Equal(0, Script("item.ps1", lists, "archive").ExitCode);
+        var archived = Path.Combine(temp.Path, "Archive", "priorities", "Alpha work.json");
+        Assert.True(File.Exists(archived));
+
+        // Another field, or another form, is refused with where the item is; nothing is written.
+        var before = File.ReadAllBytes(archived);
+        Assert.Equal(["Not written: 'Alpha' names a done item in the Archive (Alpha work): set -Field Outcome alone reaches it there."], Lines(Script("item.ps1", lists, "set", "-Name", "Alpha", "-Field", "Priority", "-Value", "High")));
+        Assert.Equal(1, Script("item.ps1", lists, "note", "-Name", "Alpha", "-Text", "Late.").ExitCode);
+        Assert.Equal(before, File.ReadAllBytes(archived));
+
+        // The Outcome is written in the Archive, checked against the field's options.
+        Assert.Equal([$"Not written: Outcome: Finished is not one of its options: {OutcomeOptions}."], Lines(Script("item.ps1", lists, "set", "-Name", "Alpha", "-Field", "Outcome", "-Value", "Finished")));
+        Assert.Equal(["Priorities list, Outcome Built: Alpha work (a done item, in the Archive)"], Lines(Script("item.ps1", lists, "set", "-Name", "Alpha", "-Field", "outcome", "-Value", "built")));
+        Assert.Equal("Built", FlatItem.Parse(File.ReadAllText(archived)).Text("Outcome"));
     }
 
     [Fact]

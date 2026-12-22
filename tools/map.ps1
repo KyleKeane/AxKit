@@ -15,6 +15,11 @@ app's own key, which no bound counts) come first. What the graph does not cover 
 Nothing is written to disk. -Check prints no page: it reads the graph and docs\axKit\components.json, makes the map
 from them and says its counts in one line; a file that cannot be read stops it with exit code 1. tools\pages.ps1
 runs -Check, and so test.ps1. The script stays ASCII.
+
+.ROLE
+  Group: find
+  For: builder, coordinator
+  Example: .\tools\map.ps1
 #>
 [CmdletBinding()]
 param([switch]$Check)

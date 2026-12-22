@@ -20,6 +20,11 @@
 .EXAMPLE
   .\tools\replace.ps1 -File src\AxTask\TaskForm.cs -Old 'Hide done tasks' -New 'Hide finished tasks'
   .\tools\replace.ps1 -Pairs C:\scratch\edits.json
+
+.ROLE
+  Group: write
+  For: builder, coordinator
+  Example: .\tools\replace.ps1 -File src\AxTask\TaskForm.cs -Old 'Hide done tasks' -New 'Hide finished tasks'
 #>
 [CmdletBinding()]
 param(

@@ -18,6 +18,11 @@
 .EXAMPLE
   .\tools\times.ps1              the page: a median for each kind and each what
   .\tools\times.ps1 -Last 50     only the newest fifty runs
+
+.ROLE
+  Group: measure
+  For: coordinator
+  Example: .\tools\times.ps1 -Last 50
 #>
 [CmdletBinding()]
 param([int]$Last = 0, [string]$File = '')

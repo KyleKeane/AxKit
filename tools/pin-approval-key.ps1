@@ -16,6 +16,11 @@
 
 .EXAMPLE
   .\tools\pin-approval-key.ps1 -Trailer 'Co-Authored-By: <the assistant> <address>'
+
+.ROLE
+  Group: session
+  For: coordinator
+  Example: .\tools\pin-approval-key.ps1 -Trailer 'Co-Authored-By: <the assistant> <address>'
 #>
 [CmdletBinding()]
 param(

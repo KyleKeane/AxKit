@@ -19,6 +19,11 @@
   network or GitHub: it would start the real Claude Code or ask a server, so it is run only by a person or the
   assistant who means to (docs/axKit/automation.md). The scripts whose line says "no Claude Code, no network" play a
   stand-in and are run. An app with a live script is run script by script, the others by their folder in one run.
+
+.ROLE
+  Group: helper
+  For: scripts
+  Example: . .\tools\window-run.ps1
 #>
 
 # What a "# Needs:" line says of a script that is never run unattended.

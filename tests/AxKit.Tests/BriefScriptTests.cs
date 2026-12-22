@@ -39,8 +39,10 @@ public sealed class BriefScriptTests
         Git(repository.Path, "config", "user.email", "test");
         Git(repository.Path, "config", "core.autocrlf", "false");
         var tools = Path.Combine(SourceTexts.RepositoryRoot(), "tools");
-        repository.File("tools/brief.ps1", File.ReadAllText(Path.Combine(tools, "brief.ps1")));
-        repository.File("tools/siblings.ps1", File.ReadAllText(Path.Combine(tools, "siblings.ps1")));
+        foreach (var script in new[] { "brief.ps1", "siblings.ps1", "tracking-lines.ps1", "ordinal.ps1", "bring-record.ps1" })
+        {
+            repository.File("tools/" + script, File.ReadAllText(Path.Combine(tools, script)));
+        }
         Assert.Equal(0, Git(repository.Path, "add", "-A").ExitCode);
         Assert.Equal(0, Git(repository.Path, "commit", "-q", "-m", "The first commit").ExitCode);
         if (pushed)
@@ -91,9 +93,102 @@ public sealed class BriefScriptTests
         Assert.Contains("Do not commit", result.Printed, StringComparison.Ordinal);
         Assert.Contains("search tests\\nvda-scripts for its words", result.Printed, StringComparison.Ordinal);
         Assert.Contains("names the test classes that read that file's source", result.Printed, StringComparison.Ordinal);
+        // The standing words the coordinator added by hand at every start, now the tool's own.
+        Assert.Contains("The maintainer may be at this computer", result.Printed, StringComparison.Ordinal);
+        Assert.Contains("no window on his desktop, no key sent, no sound, NVDA not started or stopped", result.Printed, StringComparison.Ordinal);
+        Assert.Contains(".\\tools\\toolbox.ps1 -For builder prints them", result.Printed, StringComparison.Ordinal);
+        // The brief has a section "The report" and states no length: its form is named, and no length.
+        Assert.Contains("Your one report, as your last message, in the form of the brief's section \"The report\"", result.Printed, StringComparison.Ordinal);
+        Assert.DoesNotContain(" words, in the form", result.Printed, StringComparison.Ordinal);
 
         // The name is taken with its "brief-" and its ".md" too.
         Assert.Equal(result.Printed, Run(repository, briefs, "brief-a-thing.md").Printed);
+    }
+
+    [Fact]
+    public void A_builders_prompt_takes_the_reports_length_and_the_window_scripts_the_brief_names()
+    {
+        using var repository = Repository();
+        using var briefs = new TempFolder("brief-folder");
+        briefs.File("brief-windows.md", "# Brief: windows\n\nModel: Opus.\n\nRun tests/scripts/axCalc/01-basics.txt and tests\\scripts\\axTask\\26-the-day.txt beside yours.\n\nThe report, under 300 words, as usual.\n");
+
+        var result = Run(repository, briefs, "windows");
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Contains("and the ones your brief names (tests\\scripts\\axCalc\\01-basics.txt, tests\\scripts\\axTask\\26-the-day.txt), each once, by its file", result.Printed, StringComparison.Ordinal);
+        // No section "The report": the standing form, with the brief's length.
+        Assert.Contains("Your one report, as your last message, under 300 words: what you built, file by file;", result.Printed, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Built_removes_a_brief_only_when_its_git_holds_it_as_it_is_and_names_a_brought_worktree_free()
+    {
+        using var repository = Repository();
+        using var management = new TempFolder("brief-management");
+        Assert.Equal(0, Git(management.Path, "init", "-q", "-b", "main").ExitCode);
+        Git(management.Path, "config", "user.name", "test");
+        Git(management.Path, "config", "user.email", "test");
+        Git(management.Path, "config", "core.autocrlf", "false");
+        management.File(".process/brief-done.md", Brief);
+        management.File(".process/brief-changed.md", Brief);
+        Assert.Equal(0, Git(management.Path, "add", "-A").ExitCode);
+        Assert.Equal(0, Git(management.Path, "commit", "-q", "-m", "Briefs").ExitCode);
+        management.File(".process/brief-changed.md", Brief + "A line more.\n");
+        management.File(".process/brief-new.md", Brief);
+        var folder = Path.Combine(management.Path, ".process");
+
+        ProcessResult Built(params string[] arguments)
+        {
+            var start = new ProcessStartInfo(SystemPrograms.PowerShell);
+            foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(repository.Path, "tools", "brief.ps1") }.Concat(arguments).Concat(["-Folder", folder]))
+            {
+                start.ArgumentList.Add(argument);
+            }
+
+            var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+            Assert.False(result.TimedOut, "brief.ps1 did not end");
+            return result;
+        }
+
+        // Not committed, or changed since: kept, and said why.
+        var fresh = Built("-Built", "new");
+        Assert.Equal(1, fresh.ExitCode);
+        Assert.Contains("Kept brief-new.md: its repository's git does not hold it.", fresh.Printed, StringComparison.Ordinal);
+        Assert.True(File.Exists(Path.Combine(folder, "brief-new.md")));
+        var changed = Built("-Built", "brief-changed.md");
+        Assert.Equal(1, changed.ExitCode);
+        Assert.Contains("Kept brief-changed.md: it differs from what its repository's git holds.", changed.Printed, StringComparison.Ordinal);
+        Assert.True(File.Exists(Path.Combine(folder, "brief-changed.md")));
+        Assert.Equal(2, Built("-Built", "not-there").ExitCode);
+
+        // A worktree with work, not in the record of brings: not free to go.
+        var worktree = Path.Combine(repository.Path, ".claude", "worktrees", "agent-one");
+        Assert.Equal(0, Git(repository.Path, "worktree", "add", "-q", "-b", "worktree-agent-one", worktree).ExitCode);
+        File.WriteAllText(Path.Combine(worktree, "work.txt"), "work\n");
+        Assert.Equal(0, Git(worktree, "add", "-A").ExitCode);
+        Assert.Equal(0, Git(worktree, "commit", "-q", "-m", "The work").ExitCode);
+        var held = Built("-Built", "done", "-Worktree", "agent-one");
+        Assert.Equal(0, held.ExitCode);
+        Assert.Contains("Removed brief-done.md: git holds it as it was", held.Printed, StringComparison.Ordinal);
+        Assert.False(File.Exists(Path.Combine(folder, "brief-done.md")));
+        Assert.Contains("Worktree agent-one (branch worktree-agent-one): not free to go: the record of brings does not hold it.", held.Printed, StringComparison.Ordinal);
+
+        // Once the record holds it at the commit its branch stands on: free to go, and nothing removed.
+        var head = Git(worktree, "rev-parse", "HEAD").Printed.Trim();
+        var record = "{\n  \"about\": \"The brings.\",\n  \"brought\": [\n    {\"worktree\": \"agent-one\", \"stood\": \"x\", \"head\": \"" + head + "\", \"time\": \"2026-12-22T10:00:00+01:00\", \"item\": \"work\", \"settled\": \"here\"}\n  ]\n}\n";
+        File.WriteAllText(Path.Combine(repository.Path, ".git", "axkit-brought.json"), record);
+        Assert.Equal(0, Git(management.Path, "add", "-A").ExitCode);
+        Assert.Equal(0, Git(management.Path, "commit", "-q", "-m", "More").ExitCode);
+        var free = Built("-Built", "new", "-Worktree", "agent-one");
+        Assert.Equal(0, free.ExitCode);
+        Assert.Contains("Worktree agent-one and its branch worktree-agent-one are free to go", free.Printed, StringComparison.Ordinal);
+        Assert.True(Directory.Exists(worktree));
+        Assert.Equal(0, Git(repository.Path, "rev-parse", "--verify", "-q", "worktree-agent-one").ExitCode);
+
+        // A change of its own in the worktree: not free.
+        File.WriteAllText(Path.Combine(worktree, "work.txt"), "more work\n");
+        var busy = Built("-Built", "changed", "-Worktree", "agent-one");
+        Assert.Contains("not free to go: it holds 1 change(s) not committed", busy.Printed, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -147,5 +242,38 @@ public sealed class BriefScriptTests
         var unknown = Run(repository, briefs, "a-thing", "-Reader", "agent-none");
         Assert.Equal(2, unknown.ExitCode);
         Assert.Contains("No worktree of that name", unknown.Printed, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_readers_prompt_carries_the_briefs_section_for_it_reads_a_commit_and_a_later_round_reads_the_mends_alone()
+    {
+        using var repository = Repository();
+        using var briefs = new TempFolder("brief-folder");
+        briefs.File("brief-a-thing.md", Brief + "\n## For the second reader\n\nLook first at the guard's rows.\nThen at the tests.\n\n## After\n\nNot the reader's.\n");
+        var commit = Head(repository);
+
+        var first = Run(repository, briefs, "a-thing", "-Reader", commit);
+        Assert.Equal(0, first.ExitCode);
+        Assert.Contains($"The work: the commit {commit} of this repository, its own changes against its first parent: git show --stat {commit}", first.Printed, StringComparison.Ordinal);
+        Assert.Contains("What the brief asks of its second reader, in its own words:", first.Printed, StringComparison.Ordinal);
+        Assert.Contains("Look first at the guard's rows.", first.Printed, StringComparison.Ordinal);
+        Assert.Contains("Then at the tests.", first.Printed, StringComparison.Ordinal);
+        Assert.DoesNotContain("Not the reader's.", first.Printed, StringComparison.Ordinal);
+        Assert.Contains("What to look for, in this order", first.Printed, StringComparison.Ordinal);
+
+        // A later round needs the last reading's findings, and reads the mends alone against them.
+        var without = Run(repository, briefs, "a-thing", "-Reader", commit, "-Round", "2");
+        Assert.Equal(2, without.ExitCode);
+        Assert.Contains("give them in a file with -Findings <file>", without.Printed, StringComparison.Ordinal);
+        var findings = briefs.File("findings.txt", "High: a thing.\n");
+        var second = Run(repository, briefs, "a-thing", "-Reader", commit, "-Round", "2", "-Findings", findings);
+        Assert.Equal(0, second.ExitCode);
+        Assert.Contains($"This is reading 2 of the commit {commit}, of the mends alone. The findings of the last reading are in {findings}: read that file first.", second.Printed, StringComparison.Ordinal);
+        Assert.Contains("closed, not closed, or made worse", second.Printed, StringComparison.Ordinal);
+        Assert.DoesNotContain("What to look for, in this order", second.Printed, StringComparison.Ordinal);
+
+        // Neither a worktree nor a commit.
+        var neither = Run(repository, briefs, "a-thing", "-Reader", "no-such-thing");
+        Assert.Equal(2, neither.ExitCode);
     }
 }

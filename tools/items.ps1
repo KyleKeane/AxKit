@@ -38,6 +38,11 @@
   item that holds it (docs/axKit/item-apps.md IA-D3; AxTask.Core ItemFolder.LinkTo and Resolve, in these words):
   Get-LinkPath <from item> <to item> writes one, Resolve-ItemLink <from item> <link> gives the full path it names, or
   $null for a link that is empty, not a text, or not relative (security rule SR-65).
+
+.ROLE
+  Group: helper
+  For: scripts
+  Example: . .\tools\items.ps1
 #>
 
 function Get-ListItems([string]$Lists) {

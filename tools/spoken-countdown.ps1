@@ -25,6 +25,11 @@
 
   The runner itself (tools\AxAutomate --nvda) has no countdown: it is started through nvda-pass.ps1. The script
   stays ASCII (Windows PowerShell 5.1 reads it as ANSI).
+
+.ROLE
+  Group: helper
+  For: scripts
+  Example: . .\tools\spoken-countdown.ps1
 #>
 
 Add-Type -Namespace AxKitNvdaPass -Name LastInput -MemberDefinition @'

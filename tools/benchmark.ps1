@@ -35,6 +35,11 @@ runs the script with the other pages, after tools\graph-check.ps1. The script st
   .\tools\benchmark.ps1              write the table and the page
   .\tools\benchmark.ps1 -Check       say whether both are current
   .\tools\benchmark.ps1 -Task B.2.1  print one task's row
+
+.ROLE
+  Group: pages
+  For: scripts
+  Example: .\tools\benchmark.ps1 -Check
 #>
 [CmdletBinding()]
 param([switch]$Check, [string]$Task)

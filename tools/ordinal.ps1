@@ -17,6 +17,11 @@ number at a fixed width: "{0}`t{1:D6}" -f $_.File, $_.Line.
 .EXAMPLE
   $files = @(Sort-Ordinal $files { $_.FullName })
   $names = @(Sort-Ordinal $names)
+
+.ROLE
+  Group: helper
+  For: scripts
+  Example: . .\tools\ordinal.ps1
 #>
 
 # The items in the order of their keys; the key is the item's own text unless a script block over $_ gives one.

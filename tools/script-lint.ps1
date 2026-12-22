@@ -32,6 +32,11 @@ script does the same without it.
 
 .EXAMPLE
   .\tools\script-lint.ps1 -Check
+
+.ROLE
+  Group: check
+  For: builder, coordinator
+  Example: .\tools\script-lint.ps1 -Check
 #>
 [CmdletBinding()]
 param([switch]$Check)

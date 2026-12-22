@@ -27,6 +27,11 @@ transcript, and is refused (exit 1). The script stays ASCII.
   .\tools\usage.ps1
   .\tools\usage.ps1 -Since '2026-12-21 08:00'
   .\tools\usage.ps1 -Transcript $folder
+
+.ROLE
+  Group: measure
+  For: coordinator
+  Example: .\tools\usage.ps1 -Since '2026-12-21 08:00'
 #>
 [CmdletBinding()]
 param([string]$Since = '', [string]$Transcript = '')

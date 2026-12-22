@@ -11,6 +11,11 @@
 
 .EXAMPLE
   .\tools\make-test-pictures.ps1
+
+.ROLE
+  Group: make
+  For: coordinator
+  Example: .\tools\make-test-pictures.ps1
 #>
 [CmdletBinding()]
 param()

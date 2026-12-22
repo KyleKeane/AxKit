@@ -52,6 +52,11 @@
   the app then starts the new version itself, and the next start removes the old file. Copies before 2.3.0 call
     install.ps1 -WaitForProcess <pid> [-Start <folder> [-ContinueConversation]] [-StartFile <file>] -LogFile <file>
   after they have closed; those parameters stay (AX-2.7), which is also how axClaude 1.7.0 becomes axKit.
+
+.ROLE
+  Group: release
+  For: coordinator
+  Example: .\install.ps1 -NoContextMenu
 #>
 [CmdletBinding()]
 param(

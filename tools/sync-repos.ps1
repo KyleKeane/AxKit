@@ -28,6 +28,11 @@
 .EXAMPLE
   .\tools\sync-repos.ps1            sync both
   .\tools\sync-repos.ps1 -Status    fetch and say where each stands; commit, pull and push nothing
+
+.ROLE
+  Group: session
+  For: coordinator, scripts
+  Example: .\tools\sync-repos.ps1 -Status
 #>
 [CmdletBinding()]
 param([switch]$Status)

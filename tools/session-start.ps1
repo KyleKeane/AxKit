@@ -42,6 +42,11 @@
 
 .EXAMPLE
   .\tools\session-start.ps1
+
+.ROLE
+  Group: session
+  For: coordinator, scripts
+  Example: .\tools\session-start.ps1
 #>
 [CmdletBinding()]
 param()

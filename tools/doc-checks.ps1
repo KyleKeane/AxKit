@@ -14,6 +14,11 @@
 
 .EXAMPLE
   .\tools\doc-checks.ps1
+
+.ROLE
+  Group: check
+  For: coordinator
+  Example: .\tools\doc-checks.ps1
 #>
 param()
 

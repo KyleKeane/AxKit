@@ -28,6 +28,11 @@ WF-2.11). It holds no number: nothing here is a baseline. The script stays ASCII
   .\tools\coverage.ps1                       every app, the counts alone
   .\tools\coverage.ps1 -App axCalc -Unreached  one app, with every command no step reaches
   .\tools\coverage.ps1 -Check                the page can be made
+
+.ROLE
+  Group: find
+  For: builder, coordinator
+  Example: .\tools\coverage.ps1 -App axCalc -Unreached
 #>
 [CmdletBinding()]
 param([string]$App = '', [switch]$Unreached, [switch]$Check)

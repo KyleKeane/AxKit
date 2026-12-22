@@ -50,6 +50,11 @@
   .\tools\pages.ps1          write every page
   .\tools\pages.ps1 -Check   every quick check, every failure named
   .\tools\pages.ps1 -Written the files the page scripts write
+
+.ROLE
+  Group: check
+  For: builder, coordinator
+  Example: .\tools\pages.ps1 -Check
 #>
 [CmdletBinding()]
 param([switch]$Check, [switch]$Written)

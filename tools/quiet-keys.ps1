@@ -29,6 +29,11 @@
   .\tools\quiet-keys.ps1 reconcile -LikeOthers
   .\tools\quiet-keys.ps1 add -Node "axTask.list|none" -Action ctrl+pagedown -Why "screen reader says it" -Note "The selection goes to the last row and the screen reader reads it."
   .\tools\quiet-keys.ps1 remove -Node "axTask.list|none" -Action ctrl+pagedown
+
+.ROLE
+  Group: write
+  For: builder, coordinator
+  Example: .\tools\quiet-keys.ps1 reconcile -LikeOthers
 #>
 [CmdletBinding()]
 param(

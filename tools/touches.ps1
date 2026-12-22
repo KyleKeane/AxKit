@@ -32,6 +32,11 @@ code 0 when all is well, 1 otherwise. Nothing is written to disk. The script sta
   .\tools\touches.ps1 axTask                       an app: its documents, tests and window scripts
   .\tools\touches.ps1 -Changed                     what the work in hand touches
   .\tools\touches.ps1 -Check                       the page can be printed for every project folder
+
+.ROLE
+  Group: find
+  For: builder, coordinator
+  Example: .\tools\touches.ps1 src\AxKit.Core\ToolDoor.cs
 #>
 [CmdletBinding()]
 param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Target = @(), [switch]$Changed, [switch]$Check)

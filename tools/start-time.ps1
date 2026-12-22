@@ -35,6 +35,11 @@
   .\tools\start-time.ps1
   .\tools\start-time.ps1 file -Times 3 -Fresh -Stages
   .\tools\start-time.ps1 file down -Configuration Debug
+
+.ROLE
+  Group: measure
+  For: coordinator
+  Example: .\tools\start-time.ps1 file -Times 3 -Fresh -Stages
 #>
 [CmdletBinding()]
 param(

@@ -30,6 +30,11 @@ other pages. The script stays ASCII.
 .EXAMPLE
   .\tools\data-flows.ps1          write the pages
   .\tools\data-flows.ps1 -Check   say whether they are current
+
+.ROLE
+  Group: pages
+  For: scripts
+  Example: .\tools\data-flows.ps1 -Check
 #>
 [CmdletBinding()]
 param([switch]$Check)

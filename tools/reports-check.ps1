@@ -19,6 +19,11 @@
 .EXAMPLE
   .\tools\reports-check.ps1
   .\tools\reports-check.ps1 -Lists C:\temp\priorities -IssuesFile C:\temp\issues.json     for the tests
+
+.ROLE
+  Group: session
+  For: coordinator, scripts
+  Example: .\tools\reports-check.ps1
 #>
 param(
     # The priorities list; <parent>\axkit-management\priorities by default.

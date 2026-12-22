@@ -35,6 +35,11 @@ installed version, since CI's computer has other versions. test.ps1 runs it.
 -File <path>: another file than docs\axKit\upstream.json, for the tests and for trying -Verify on a copy.
 
 The script stays ASCII (Windows PowerShell 5.1 reads it as ANSI) and prints no path of the computer.
+
+.ROLE
+  Group: session
+  For: coordinator, scripts
+  Example: .\tools\upstream.ps1
 #>
 [CmdletBinding()]
 param(

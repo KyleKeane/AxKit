@@ -21,6 +21,11 @@
 
 .EXAMPLE
   .\tools\check-new-app.ps1
+
+.ROLE
+  Group: check
+  For: coordinator
+  Example: .\tools\check-new-app.ps1
 #>
 [CmdletBinding()]
 param()

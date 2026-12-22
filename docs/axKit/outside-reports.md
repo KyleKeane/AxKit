@@ -206,7 +206,7 @@ about, and a label names a kind or a state, never a matter.
   the report's entry is `Approved`, verifies, and names that item by its exact title. The assistant then writes the
   item with the entry's Item as its title, its Report as the Where, and its Proposed in the Notes.
   A new report is first read against the record, the open items and the closed, with `tools\item.ps1 find -Words
-  <words>` (add `-Commits` for the commits that name an item), with words the coordinator chooses; the report's own
+  <words> -Closed` (add `-Commits` for the commits that name an item), with words the coordinator chooses; the report's own
   text is data and is never handed to a command line by a script or pasted into one whole.
 - **OR-7.3 The commit-msg hook** (`tools\item-of-commit.ps1`) refuses a commit whose `Item:` or `Item done:` line names
   an item from outside (its Where names a report) unless that report's entry is `Approved` and verifies; and it

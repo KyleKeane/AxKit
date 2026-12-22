@@ -23,6 +23,11 @@
 .EXAMPLE
   .\tools\privacy-scan.ps1
   .\tools\privacy-scan.ps1 -Range HEAD~3..HEAD
+
+.ROLE
+  Group: check
+  For: coordinator, scripts
+  Example: .\tools\privacy-scan.ps1 -Range HEAD~3..HEAD
 #>
 [CmdletBinding()]
 param(

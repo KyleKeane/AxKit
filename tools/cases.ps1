@@ -26,6 +26,11 @@ A change to how an unexpected situation is handled changes its row in the same c
 page. The page is never edited by hand. test.ps1 and build.yml run -Check, so that the table and its page never part.
 tests\AxKit.Tests\CasesTests holds the table to the repository: the writing, the lists, every proof and every
 constant; this script checks only what it needs to write the page.
+
+.ROLE
+  Group: pages
+  For: scripts
+  Example: .\tools\cases.ps1 -Check
 #>
 [CmdletBinding()]
 param([switch]$Check)

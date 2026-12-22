@@ -29,7 +29,7 @@
   with its row. -Look prints the same page as it would be and changes nothing, in the checkout or in the worktree.
 
   Several builders work at once, so every bring after the first met conflicts in the same files, each settled by hand
-  (2026-12-20). A conflict of three kinds is settled here, each file named in one line with how:
+  (2026-12-20). A conflict of five kinds is settled here, each file named in one line with how:
   - A list every builder adds an entry to (docs\axKit\owed.json, docs\axKit\quiet-keys.json, the Unreleased section
     of CHANGELOG.md): the three versions are compared entry by entry (an entry is a line; a JSON entry without its
     comma). What either side put in is kept, both where both put one in at one place, in the list's own order (at
@@ -37,7 +37,15 @@
     entry one side took out or changed goes when the other side left it alone; an entry already there is not put in
     twice; a JSON file must still read. When both sides changed or took out one entry differently, or one put an
     entry in among entries the other changed, or both changed the lines around the list, the file is not settled.
-  - A page a script writes: which files those are is known by tools\pages.ps1 alone, so it is asked by running it.
+  - A generated page, one that tools\pages.ps1 -Written names (the one list of them): this checkout's version is
+    taken and staged first, before pages.ps1 is asked anything (2026-12-22: a JSON page holding conflict marks made
+    its run fail, and every file was then "not settled"); the pages are written again from the sources below, once
+    nothing else is in conflict, or by the commit step's -Pages.
+  - A document (a .md file) in conflict inside a paragraph written as one long line (a SPEC.md, a CLAUDE.md): the
+    three versions are split into phrases after "; ", ", ", ". " and ": ", merged by git merge-file, and joined again,
+    with this checkout's line ends and byte order mark. When the phrase merge conflicts too, the file is left as git
+    left it and goes on to the question below ("Not merged phrase by phrase: <path>: <why>.").
+  - Any other file: which files a script writes is known by tools\pages.ps1 alone, so it is asked by running it.
     It writes every page again from the sources as they now stand, the conflicts' marks left in place; a file it wrote
     over, without a mark, is a page, staged as written, with every other page the run changed (the staged result
     is then true, and the commit step's -Pages finds nothing to write). A file it did not write is kept by hand: then
@@ -90,6 +98,12 @@
 .EXAMPLE
   .\tools\bring.ps1 agent-a4fdc329e77dc7c4f -Look
   .\tools\bring.ps1 agent-a4fdc329e77dc7c4f -Item 'the page of what a change touches'
+
+.ROLE
+  Group: coordinator
+  For: coordinator
+  Why: it brings your work to main's checkout once your report and diff are read
+  Example: .\tools\bring.ps1 agent-a4fdc329e77dc7c4f -Look
 #>
 [CmdletBinding()]
 param(
@@ -714,6 +728,79 @@ function Write-PagesOver($pendingFiles) {
     return [pscustomobject]@{ Ran = $true; NotSettled = @() }
 }
 
+# The generated pages, as tools\pages.ps1 -Written names them (the one list of them), each a regular expression of a
+# path from the repository's top: "*" any name within one folder. Asked once, when a conflict needs it; none when the
+# script is not there or does not answer.
+$pagePatterns = $null
+function Get-PagePatterns {
+    if ($null -ne $script:pagePatterns) { return $script:pagePatterns }
+    $script:pagePatterns = @()
+    $pagesScript = Join-Path $root 'tools\pages.ps1'
+    if (-not (Test-Path -LiteralPath $pagesScript)) { return $script:pagePatterns }
+    $shell = [Diagnostics.Process]::GetCurrentProcess().MainModule.FileName
+    $said = @(& $shell -NoProfile -ExecutionPolicy Bypass -File $pagesScript -Written 2>$null | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ })
+    if ($LASTEXITCODE -ne 0) { return $script:pagePatterns }
+    $script:pagePatterns = @($said | ForEach-Object { '^' + ([regex]::Escape($_) -replace '\\\*', '[^/]*') + '$' })
+    return $script:pagePatterns
+}
+
+function Test-GeneratedPage([string]$path) {
+    foreach ($pattern in @(Get-PagePatterns)) {
+        if ([regex]::IsMatch($path, $pattern, [Text.RegularExpressions.RegexOptions]::IgnoreCase)) { return $true }
+    }
+    return $false
+}
+
+# A generated page in conflict: this checkout's version taken and staged, before anything is asked of pages.ps1 (a page
+# with conflict marks, a JSON page above all, made pages.ps1 fail and every file "not settled", 2026-12-22). The pages
+# are written again from the sources once every other conflict is settled, here or by the commit step's -Pages.
+function Use-OwnPage($file) {
+    if (-not $file.Ours) { return $false }
+    & git -C $root checkout --ours -- $file.Path 2>$null | Out-Null
+    if ($LASTEXITCODE -ne 0) { return $false }
+    & git -C $root add -- $file.Path 2>$null | Out-Null
+    return ($LASTEXITCODE -eq 0)
+}
+
+# A document in conflict inside a paragraph written as one long line (a SPEC.md, a CLAUDE.md): the three versions split
+# into phrases after "; ", ", ", ". " and ": ", merged by git merge-file, joined again, with this checkout's line ends
+# and byte order mark (2026-12-22: settled so by hand, phrase by phrase). True when the merge met no conflict and the
+# file is written and staged: '' then; otherwise why not, with the file left as git left it.
+function Merge-Phrases($file) {
+    if (-not $file.Base -or -not $file.Ours -or -not $file.Theirs) { return 'one side took the file out, or both made it' }
+    $mark = [string][char]1
+    try {
+        $versions = @($file.Ours, $file.Base, $file.Theirs | ForEach-Object { Split-TextLines (Get-GitBytes $root $_) })
+    } catch { return 'its versions could not be read' }
+    $texts = @($versions | ForEach-Object { $_.Lines -join "`n" })
+    if (@($texts | Where-Object { $_.Contains($mark) }).Count -gt 0) { return 'it holds the character the split marks with' }
+    $folder = Join-Path ([IO.Path]::GetTempPath()) ('axkit-bring-phrases-' + [Guid]::NewGuid().ToString('N').Substring(0, 12))
+    [void][IO.Directory]::CreateDirectory($folder)
+    try {
+        $names = @('ours.md', 'base.md', 'theirs.md')
+        $utf8 = New-Object Text.UTF8Encoding($false)
+        for ($n = 0; $n -lt 3; $n++) {
+            $split = [regex]::Replace($texts[$n], '([;,.:] )', ('$1' + $mark + "`n"))
+            [IO.File]::WriteAllText((Join-Path $folder $names[$n]), $split, $utf8)
+        }
+        & git merge-file -q (Join-Path $folder 'ours.md') (Join-Path $folder 'base.md') (Join-Path $folder 'theirs.md') 2>$null | Out-Null
+        if ($LASTEXITCODE -ne 0) { return 'both sides changed the same phrase' }
+        $merged = [IO.File]::ReadAllText((Join-Path $folder 'ours.md'), $utf8).Replace($mark + "`n", '')
+        if ($merged.Contains($mark)) { return 'the phrases did not join again' }
+        $full = Join-Path $root ($file.Path -replace '/', '\')
+        $own = [IO.File]::ReadAllBytes($full)
+        if ((New-Object Text.UTF8Encoding($false)).GetString($own).Contains("`r`n")) { $merged = $merged.Replace("`n", "`r`n") }
+        $body = $utf8.GetBytes($merged)
+        if ($versions[0].Bom) { $body = [byte[]]@(0xEF, 0xBB, 0xBF) + $body }
+        [IO.File]::WriteAllBytes($full, $body)
+        & git -C $root add -- $file.Path | Out-Null
+        if ($LASTEXITCODE -ne 0) { return "git add ended with exit code $LASTEXITCODE" }
+        return ''
+    } finally {
+        Remove-Item -LiteralPath $folder -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
 # --- The worktree named must be one of git's, and not this checkout.
 $checkoutTop = ''
 $line = @(& git -C $root rev-parse --show-toplevel)
@@ -870,9 +957,36 @@ for ($at = 0; $at -lt $commits.Count; $at++) {
         & git -C $root add -- $file.Path
         Write-Host "Settled: $($file.Path), the entries of both sides kept ($($merged.Counts))."
     }
+    # The generated pages first, this checkout's taken; then a document merged phrase by phrase; what is left is asked
+    # of tools\pages.ps1, which also writes the pages taken again once nothing else is in conflict.
+    $pagesTaken = 0
+    $left = @()
+    foreach ($file in $pending) {
+        if ((Test-GeneratedPage $file.Path) -and (Use-OwnPage $file)) {
+            Write-Host "Settled: $($file.Path), a generated page: this checkout's taken, and the pages are written again from the sources (here, or by the commit step's -Pages)."
+            $pagesTaken++
+            continue
+        }
+        if ($file.Path -like '*.md') {
+            $why = Merge-Phrases $file
+            if (-not $why) {
+                Write-Host "Settled: $($file.Path), merged phrase by phrase (the three versions split after '; ', ', ', '. ' and ': '): both sides changed one long line."
+                continue
+            }
+            Write-Host "Not merged phrase by phrase: $($file.Path): $why."
+        }
+        $left += $file
+    }
+    $pending = $left
     if ($notSettled.Count -eq 0 -and $pending.Count -gt 0) {
         $written = Write-PagesOver $pending
         $notSettled += @($written.NotSettled)
+        if ($written.Ran) { $pagesRunAt = $at }
+    } elseif ($notSettled.Count -eq 0 -and $pagesTaken -gt 0) {
+        # Only pages were in conflict, each settled: written again now, and a failure here stops nothing.
+        $written = Write-PagesOver @()
+        foreach ($text in @($written.NotSettled)) { Write-Host $text }
+        if (@($written.NotSettled).Count -gt 0) { Write-Host 'The commit step''s -Pages writes the pages again and names what fails.' }
         if ($written.Ran) { $pagesRunAt = $at }
     } else {
         foreach ($file in $pending) { $notSettled += "Not settled: $($file.Path): left as git left it." }

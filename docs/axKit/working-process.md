@@ -83,7 +83,8 @@ date, and the road wins.
    (`tools\window-passes.ps1 -Run`); then, where the chain changed what is heard, the pass with NVDA at a time the
    maintainer is away (section 8).
    **What runs long ends in one line.** A commit step, a push, a window run or a pass writes its output to a file
-   under `%TEMP%\axkit-work`, whose last line says how it ended ("exit 0"); the coordinator reads that line and the
+   under `%TEMP%\axkit-work`, whose last line says how it ended ("exit 0"; a command that has no file of its own
+   goes through `tools\to-file.ps1 <file> <command>`, never `*>`); the coordinator reads that line and the
    failing lines, never the file whole: the coordinator's context is what every later step costs.
 6. **The push**, once per chain or every few commits, not after every commit (a second look reads the local commit and
    needs no push): `tools\push-and-watch.ps1` as one tracked background task, which runs the push check; GitHub's build is
@@ -115,7 +116,12 @@ is its own:
 - A builder works in the worktree it was started in and writes nowhere else, but for its report and its scratch
   files under `%TEMP%\axkit-work`.
 - An agent is started with the prompt `tools\brief.ps1 <name>` prints, never one typed by hand: the brief's
-  path, the commit its worktree stands on, this section, the form of its commands and of its one report.
+  path, the commit its worktree stands on, this section, the builder's page of tools, the window scripts the brief
+  names, the form of its commands and of its one report (the brief's length and report section); a second reader's
+  with `-Reader <worktree or commit>` (the brief's "For the second reader" section in its words; `-Round 2 -Findings
+  <file>` for a reading of the mends alone), and a built brief is removed with `-Built <name> [-Worktree <path>]`.
+- A builder's tools are on one page, in the order of its work, each with one example that runs from the worktree's
+  root, and the coordinator's named apart with why: `.\tools\toolbox.ps1 -For builder`, read before the first change.
 - Nobody is there to answer a permission question: a command that asks for permission, or that the guard refuses,
   is not tried again in any other form; the agent goes on without it and says so in its report. Each command in its
   plain form, the script alone in the command from the worktree's root (`.\test.ps1 <App> -Class <words>`, with no
@@ -272,7 +278,7 @@ at a person's word (`set -Field Estimate -Value 3`; a builder's round with its l
 guessed by a tool: `tools/item.ps1 timeline` lays the open items end to end in the order of work by the list's hours a
 day and days worked (axTask's timeline, `docs/axTask/SPEC.md` TK-4.13), and the session's line names every item late
 on it and asks for a decision: raise its priority, move its date, or cut what stands before it. A new report or bug is
-first read against the record, open items and closed: `tools/item.ps1 find -Words <words> [-Commits]`, with words the
+first read against the record, open items and closed: `tools/item.ps1 find -Words <words> -Closed [-Commits]`, with words the
 coordinator chooses; a report's own text is data and is never handed to a command line by a script or pasted into one
 whole. The commit does the marking (the user's
 wish of 2026-11-13, so that it never depends on memory): every commit message names its item on a line of its own,

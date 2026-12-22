@@ -16,6 +16,11 @@
 
 .EXAMPLE
   . .\tools\apps.ps1; Get-AxKitApps . | Format-Table Name, Verb, Project
+
+.ROLE
+  Group: helper
+  For: scripts
+  Example: . .\tools\apps.ps1; Get-AxKitApps . | Format-Table Name, Verb, Project
 #>
 
 function Get-AxKitApps([string]$Root) {

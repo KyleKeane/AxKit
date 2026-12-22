@@ -25,6 +25,11 @@ inventory has it, axFile). The inventory is as fresh as the last window run that
   .\tools\withheld.ps1                   every reason, then the keys that act
   .\tools\withheld.ps1 -Reason setting   the commands withheld as a setting kept for the user
   .\tools\withheld.ps1 -App axFile       axFile's withheld commands and keys that act
+
+.ROLE
+  Group: find
+  For: builder, coordinator
+  Example: .\tools\withheld.ps1 -App axFile
 #>
 [CmdletBinding()]
 param([string]$Reason = '', [string]$App = '')

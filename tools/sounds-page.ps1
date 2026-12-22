@@ -59,6 +59,11 @@ The script stays ASCII (Windows PowerShell 5.1 reads it as ANSI).
 .EXAMPLE
   .\tools\sounds-page.ps1          # writes the page
   .\tools\sounds-page.ps1 -Check   # exit code 1 when the file does not hold or the page is not what the file gives
+
+.ROLE
+  Group: pages
+  For: scripts
+  Example: .\tools\sounds-page.ps1 -Check
 #>
 [CmdletBinding()]
 param([switch]$Check)

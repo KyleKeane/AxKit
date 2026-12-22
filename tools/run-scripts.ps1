@@ -32,6 +32,11 @@
 .EXAMPLE
   .\tools\run-scripts.ps1 tests\scripts\axTask\26-the-day-an-item-was-made.txt tests\scripts\axMedia
   .\tools\run-scripts.ps1 tests\scripts\axChatCloud\48-stream-live.txt -Live -Record
+
+.ROLE
+  Group: window
+  For: builder, coordinator
+  Example: .\tools\run-scripts.ps1 tests\scripts\axCalc\01-basics.txt
 #>
 [CmdletBinding()]
 param(

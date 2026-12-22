@@ -27,6 +27,11 @@
 
   Until 2026-12-16 the notes and the outputs were one folder with a fixed path on the development computer's drive,
   which no script made and which a new computer did not have. The script stays ASCII.
+
+.ROLE
+  Group: helper
+  For: scripts
+  Example: . .\tools\work-folders.ps1
 #>
 
 function Get-NotesFolder { return (Join-Path (Get-BesideFolder 'axkit-management') '.process') }

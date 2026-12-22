@@ -55,6 +55,12 @@
   .\nvda-pass.ps1 axChatCloud -Class workflow -List              # the scripts it would play, and nothing started
   .\nvda-pass.ps1 -List -Of 3                                    # the three parts of the whole pass, with their counts
   .\nvda-pass.ps1 -Part 1 -Of 3                                  # the first of three parts, built; then -Part 2, -Part 3
+
+.ROLE
+  Group: coordinator
+  For: coordinator
+  Why: it takes the maintainer's keyboard and his NVDA, only while he is away
+  Example: .\nvda-pass.ps1 -List -Of 3
 #>
 [CmdletBinding()]
 param(

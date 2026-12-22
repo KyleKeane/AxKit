@@ -29,6 +29,11 @@ pages. The script stays ASCII.
 .EXAMPLE
   .\tools\computer-tasks.ps1          write the page
   .\tools\computer-tasks.ps1 -Check   say whether it is current
+
+.ROLE
+  Group: pages
+  For: scripts
+  Example: .\tools\computer-tasks.ps1 -Check
 #>
 [CmdletBinding()]
 param([switch]$Check)

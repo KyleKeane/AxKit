@@ -21,6 +21,11 @@
   call Write-TimeLine around their own work (the lines each would need are in the report that built this).
 
   The script stays ASCII.
+
+.ROLE
+  Group: helper
+  For: scripts
+  Example: . .\tools\time-log.ps1
 #>
 
 function Get-TimesFile { return (Join-Path (Get-NotesFolder) 'times.jsonl') }

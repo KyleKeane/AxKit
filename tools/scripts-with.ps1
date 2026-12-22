@@ -20,6 +20,11 @@
   .\tools\scripts-with.ps1 "Edge" -App axTask
   .\tools\scripts-with.ps1 -Key ctrl+pagedown
   .\tools\scripts-with.ps1 "Folder changed" -Key enter
+
+.ROLE
+  Group: find
+  For: builder, coordinator
+  Example: .\tools\scripts-with.ps1 'Edge' -App axTask
 #>
 [CmdletBinding()]
 param(

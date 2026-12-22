@@ -17,6 +17,11 @@
 .EXAMPLE
   .\tools\store-screenshots.ps1                     # after publish.ps1 -Msix; the user away
   .\tools\store-screenshots.ps1 -WithAccessLayers   # axTerminal too, after its first Connect here
+
+.ROLE
+  Group: release
+  For: coordinator
+  Example: .\tools\store-screenshots.ps1
 #>
 [CmdletBinding()]
 param(

@@ -45,6 +45,11 @@ folder, in place of this one (the tests, on copies). One line is printed for wha
 Printing and -Check write nothing to disk. -Check reads the sources, refuses an entry whose kind cannot be told, with a line for
 each, and says the count in one line; exit code 1 on a refusal, 0 otherwise. tools\pages.ps1 runs -Check, and so
 test.ps1 and build.yml. The script stays ASCII.
+
+.ROLE
+  Group: write
+  For: builder, coordinator
+  Example: .\tools\owed.ps1 add -Type window -Words 'axCalc: the history says its length.'
 #>
 [CmdletBinding()]
 param(
