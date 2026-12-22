@@ -6,6 +6,28 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
+## 2026-12-22, 03:30: the five scripts mended after the night's pass, heard again (`main` 1ad57d8b with the mend of axHelp's log line)
+
+`.\nvda-pass.ps1 -Only` with five scripts, by the assistant with NVDA listening (NVDA 2025.3.3, the computer and
+voice of the night's pass), behind the spoken countdown, the maintainer away at his word in a form. All five passed,
+13 goals:
+
+| Script | What had failed on 2026-12-22 at 01:40 | Now |
+| --- | --- | --- |
+| `axChatCloud\103-plain-lines-while-output-arrives.txt` | one Up of 40 judged not moved: the walk read the caret before the window had the key | passed, 3 goals: the read waits for the window's count of keys taken (df5599cb) |
+| `zz-nvda\axFile-a-font-size-written-by-hand.txt` | Ctrl+Down read the path alone, the first wrapped line of the paragraph | passed, 3 goals: one Down more reads the line with the words (ad7209d0) |
+| `zz-nvda\axMCP-agreement-reads-the-command-line.txt` | the sentence was cut at the wrapped line's end | passed, 1 goal: one expectation a wrapped line; the reckoned line ends were right (ad7209d0) |
+| `zz-nvda\axTask-your-reports-window.txt` | a refusal met the run's folder in a title read earlier | passed, 2 goals (ad7209d0; refusals now judge without the run's own paths, 6a3da7a8) |
+| `zz-nvda\axTask-ai-request-words.txt` | passed before; one comment added for the check of one utterance | passed, 4 goals |
+
+Still failing with NVDA, not played here, both the product's and on their item ("under NVDA, in a text, a held
+Backspace says its sentence at every repeat, and a key pressed while Enter is held gets past a notice's hold"):
+`axDown\16-navigation-mode.txt` and `axTask\35-held-enter-opens-a-form.txt`. A measurement with the keyboard's own
+state comes first.
+
+The pass's own new parts were met for the first time: the report kept by itself in the work folder and the last
+line "exit 0".
+
 ## 2026-12-21, night: every app in three parts, by the assistant with NVDA listening (`main` 6939f5a6, then 814afa7f)
 
 `.\nvda-pass.ps1 -Only` in three parts, so that the NVDA-only scripts play once: the 46 NVDA-only scripts; the window
