@@ -6,6 +6,29 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
+## 2026-12-21, night: every app in three parts, by the assistant with NVDA listening (`main` 6939f5a6, then 814afa7f)
+
+`.\nvda-pass.ps1 -Only` in three parts, so that the NVDA-only scripts play once: the 46 NVDA-only scripts; the window
+scripts of axAutomate, axCalc, axChatCloud, axChatLocal, axClip and axDown (125, with `-NoBuild`); then, on the build
+of 814afa7f, the window scripts of the thirteen other folders with the scripts that had failed in the first two parts
+(171). Behind the spoken countdown each time, the maintainer away at his word (the first two parts in his eight hours,
+the third by his answer in a form), NVDA 2025.3.3 by his word of the day, Windows 11 Pro, the capture add-on of the
+repository. Nothing else built or ran beside a part. Goals: 86 of 96 in the first part, 779 of 781 in the second, 1253
+of 1259 in the third.
+
+| What | Result |
+|---|---|
+| The window scripts of every app with real keys (285 scripts) | Passed but three: `axChatCloud/103`, `axDown/16`, `axTask/35`, below. |
+| The 46 NVDA-only scripts, 20 of them written that evening from hearings owed to the maintainer's ear and never played with NVDA before | 37 passed. Nine failed at this first hearing; eight by the script's own mistake, most often two expectations for words NVDA says as one utterance (a control's name, its role and its first line). Mended in 814afa7f and heard again in the third part: six passed, three failed once more, below. |
+| axMCP, the agreement before a server starts (`axMCP-agreement-reads-the-command-line.txt`) | A fault of the item window, found by the first part: the level behind the agreement was announced 35 ms after the agreement took the focus, and NVDA cut the agreement for it. Mended in 814afa7f (`ItemForm.OpenList` says the level only when no notice is open). In the third part the script's refusal of the level's words held: the agreement was not cut. The script failed further on, at "Its command line is", which NVDA did not say as one line of its own within 15 s: the script's next mistake, not yet mended. |
+| `axDown/16`, line 83: a key held down in navigation mode says why at its press alone | Failed in both hearings. With NVDA a held Backspace says "Navigation mode: press Ctrl+Space to edit" again at its repeats: NVDA sends the held key on as fresh presses, as it does a held Enter, so the repeats carry no mark. Not mended; on the item of the NVDA classes. |
+| `axTask/35`, line 36: Escape pressed while Enter is still down closes nothing | Failed in the third part: the form "Fields of Apples" was not open after the held Enter. Not yet read against its timeline; of the same family as the line above. |
+| `axChatCloud/103`, the walk of Up while reply lines arrive | Failed in both hearings by one press of 40: the caret was on its line at the read right after the press and on the next line 47 ms after the press, the text unchanged. No line was said twice and the caret was never on a wrong line; the key moved late, or the walk reads too soon for a key that goes through NVDA. On the item "Down in the conversation reads the same line again". |
+| `axFile-a-font-size-written-by-hand.txt` | Failed twice by the script: the first hearing at the notice's title, the second at the sentence naming the setting, which NVDA did not say within 15 s after "Attention". Not yet mended. Seen beside it: "Attention" comes after NVDA has read a notice shown at a window's start, not before. |
+| `axTask-your-reports-window.txt` | Failed twice by the script: its refusals match the run's own folder names (first "reports", then "Home" in the window's title). Not yet mended. |
+| `axChatLocal-close-while-a-reply-comes.txt` | Passed after the mend. NVDA reads the first wrapped line of the question, which ends before it says what is not kept; the script presses Down for the rest. The wording is the maintainer's to weigh. |
+| The two AI requests (`axFile-ai-request-on-several-files.txt`, `axTask-ai-request-words.txt`) | Passed after the mend. The whole question was heard with its caution in both hearings. |
+
 ## 2026-12-20, night: the apps of the evening's changes, by the assistant with NVDA listening (`main` f2d0c45b)
 
 `.\nvda-pass.ps1 -NoBuild -Only` over axTemplate, axStart, axClip, axHelp, axTask's script 33, the scripts of
