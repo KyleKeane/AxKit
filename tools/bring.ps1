@@ -63,6 +63,27 @@
   worktree's name, "passed" when every conflict was settled here. It is written only where tools\time-log.ps1 and its
   two helpers are beside this script, inside a try: nothing of it changes the bring's answer.
 
+  When commits were brought, the bring is also written down: one line in the record of brings, axkit-brought.json in
+  git's common folder of this checkout (never a tracked file), with the worktree's name, the commit it stood on, the
+  commit brought, the time and the -Item words, "settled" here or by hand (tools\bring-record.ps1, through
+  tools\tracking-lines.ps1). git never sees a brought commit on main, since the bring stages it with cherry-pick -n;
+  this record is how tools\session-start.ps1 tells the worktrees brought from those not yet brought. Written only where
+  the two helpers are beside this script, inside a try: nothing of it changes the bring's answer.
+
+  At the end of a bring that ends well, and of -Look, a section "What the commit will meet" says what to settle before
+  tools\commit.ps1, a line for each thing it has to say and nothing when there is none (the night of 2026-12-21: four
+  notes files split by hand after the commit's first test run, and two window scripts of one number in one folder):
+  - each notes file the work brought changed, against the limit of NotesTests: "Notes over the limit: <path> is <n>
+    bytes, at most <limit> (NotesTests): split it ..." or "Notes under the limit: <path> is <n> bytes, <left> left of
+    <limit> (NotesTests).". The limit (NotesAtMost) and which files count are read from the test's own source,
+    tests\AxKit.Tests\NotesTests.cs, never typed here; the bytes are counted without carriage returns, as the test
+    counts them. When the source does not read, and the work changed a .md file, "Notes not measured: <why>".
+  - each window script the work added (tests\scripts\<app>\NN-*.txt, an NNb- one by its own number) whose number another
+    script of its folder has: "Window scripts with one number in <folder>: <one> (brought) and <other> (here) both have
+    <number>; renumber the one brought before the commit.".
+  After a bring the files are measured as staged here; for -Look, as they stand in the worktree. Neither changes the
+  exit code.
+
   Exit 0 when the work is brought (or nothing was to be), 1 when a commit holds a kept file, a conflict is not
   settled or git refused, 2 on a usage error.
 
@@ -496,6 +517,124 @@ function Write-BuilderTime([bool]$passed) {
     } catch { }
 }
 
+# The record of what was brought, one line in git's own folder of this checkout (the header says why). Only where
+# its helpers are beside this script, and nothing here may change the bring's answer.
+function Write-BroughtRecord([bool]$settledHere) {
+    try {
+        $helpers = @('tracking-lines.ps1', 'bring-record.ps1')
+        foreach ($helper in $helpers) { if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot $helper))) { return } }
+        foreach ($helper in $helpers) { . (Join-Path $PSScriptRoot $helper) }
+        Write-BroughtLine $root $name $base $wtHead $Item $settledHere
+    } catch { }
+}
+
+# The notes' limit as tests\AxKit.Tests\NotesTests.cs has it, read from the test's source and never typed
+# again here: AtMost (its constant NotesAtMost), and Rules, the files that count (each a top folder, a folder name
+# the file must be in or '', and a name pattern); Why says what could not be read.
+function Read-NotesLimit {
+    $source = Join-Path $root 'tests\AxKit.Tests\NotesTests.cs'
+    if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { return [pscustomobject]@{ Why = 'tests\AxKit.Tests\NotesTests.cs is not there'; AtMost = 0; Rules = @() } }
+    $text = [IO.File]::ReadAllText($source)
+    $constant = [regex]::Match($text, 'const\s+int\s+NotesAtMost\s*=\s*([0-9][0-9\s\*]*);')
+    if (-not $constant.Success) { return [pscustomobject]@{ Why = 'its constant NotesAtMost does not read in tests\AxKit.Tests\NotesTests.cs'; AtMost = 0; Rules = @() } }
+    $atMost = 1
+    foreach ($factor in ($constant.Groups[1].Value -split '\*')) { $atMost *= [int]$factor.Trim() }
+    $rules = @()
+    $method = [regex]::Match($text, '(?s)void\s+The_notes_stay_small_enough_to_hold\(\).*?Assert\.')
+    if ($method.Success) {
+        $body = $method.Value
+        foreach ($found in [regex]::Matches($body, 'Directory\.GetFiles\(Path\.Combine\(root,\s*"([^"]+)"\),\s*"([^"]+)",\s*SearchOption\.AllDirectories\)')) {
+            $rules += [pscustomobject]@{ Top = $found.Groups[1].Value; Folder = ''; Pattern = $found.Groups[2].Value }
+        }
+        foreach ($found in [regex]::Matches($body, 'Directory\.GetDirectories\(Path\.Combine\(root,\s*"([^"]+)"\),\s*"([^"]+)",\s*SearchOption\.AllDirectories\)\.SelectMany\(\w+\s*=>\s*Directory\.GetFiles\(\w+,\s*"([^"]+)"\)\)')) {
+            $rules += [pscustomobject]@{ Top = $found.Groups[1].Value; Folder = $found.Groups[2].Value; Pattern = $found.Groups[3].Value }
+        }
+    }
+    if ($rules.Count -eq 0) { return [pscustomobject]@{ Why = 'which files count does not read in tests\AxKit.Tests\NotesTests.cs (The_notes_stay_small_enough_to_hold)'; AtMost = $atMost; Rules = @() } }
+    return [pscustomobject]@{ Why = ''; AtMost = $atMost; Rules = $rules }
+}
+
+# Whether a path (forward slashes, from the repository's top) is a notes file by the rules NotesTests reads.
+function Test-NotesPath([string]$path, $rules) {
+    $parts = $path -split '/'
+    if ($parts.Count -lt 2) { return $false }
+    foreach ($rule in @($rules)) {
+        if ($parts[0] -ine $rule.Top) { continue }
+        if ($parts[-1] -notlike $rule.Pattern) { continue }
+        if (-not $rule.Folder) { return $true }
+        if ($parts.Count -ge 3 -and $parts[-2] -like $rule.Folder) { return $true }
+    }
+    return $false
+}
+
+# A window script's number as its folder has it, '' for another file: 19 of 19-name.txt, 3b of 03b-name.txt.
+function Get-ScriptNumber([string]$path) {
+    $found = [regex]::Match($path, '^tests/scripts/[^/]+/0*(\d+)([a-z]?)-[^/]*\.txt$', [Text.RegularExpressions.RegexOptions]::IgnoreCase)
+    if (-not $found.Success) { return '' }
+    return ($found.Groups[1].Value + $found.Groups[2].Value.ToLowerInvariant())
+}
+
+# What the commit step will meet, said before it: the notes files the work brought changed, each against the limit of
+# NotesTests, and each window script it added whose number another script of its folder has. $changed and $added are
+# the paths the work changed and added, $readFrom the folder whose files are measured (this checkout after a bring,
+# the worktree for -Look). Nothing here changes the exit code; nothing is said when there is nothing to say.
+function Write-CommitMeets([string[]]$changed, [string[]]$added, [string]$readFrom) {
+    $lines = New-Object System.Collections.Generic.List[string]
+    try {
+        $limit = Read-NotesLimit
+        if ($limit.Why) {
+            if (@($changed | Where-Object { $_ -like '*.md' }).Count -gt 0) { $lines.Add("Notes not measured: $($limit.Why); the limit is NotesTests' own.") }
+        } else {
+            foreach ($path in @(Sort-Ordinal @($changed | Where-Object { Test-NotesPath $_ $limit.Rules }))) {
+                $full = Join-Path $readFrom ($path -replace '/', '\')
+                if (-not (Test-Path -LiteralPath $full -PathType Leaf)) { continue }
+                $bytes = [IO.File]::ReadAllBytes($full)
+                # Without carriage returns, as NotesTests measures: the same on a checkout with either line end.
+                $length = $bytes.LongLength
+                foreach ($byte in $bytes) { if ($byte -eq 13) { $length-- } }
+                if ($length -gt $limit.AtMost) { $lines.Add("Notes over the limit: $path is $length bytes, at most $($limit.AtMost) (NotesTests): split it by kind into a notes folder under a short index before the commit.") }
+                else { $lines.Add("Notes under the limit: $path is $length bytes, $($limit.AtMost - $length) left of $($limit.AtMost) (NotesTests).") }
+            }
+        }
+    } catch { $lines.Add("Notes not measured: $($_.Exception.Message)") }
+    try {
+        $said = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+        foreach ($path in @(Sort-Ordinal @($added | Where-Object { Get-ScriptNumber $_ }))) {
+            $number = Get-ScriptNumber $path
+            $folder = $path.Substring(0, $path.LastIndexOf('/'))
+            $leaf = $path.Substring($path.LastIndexOf('/') + 1)
+            $names = @()
+            $onDisk = Join-Path $root ($folder -replace '/', '\')
+            if (Test-Path -LiteralPath $onDisk -PathType Container) { $names += @(Get-ChildItem -LiteralPath $onDisk -File | ForEach-Object { $_.Name }) }
+            $names += @($added | Where-Object { $_.StartsWith($folder + '/', [StringComparison]::OrdinalIgnoreCase) -and $_.IndexOf('/', $folder.Length + 1) -lt 0 } | ForEach-Object { $_.Substring($folder.Length + 1) })
+            foreach ($other in @(Sort-Ordinal @($names | Select-Object -Unique))) {
+                if ($other -ieq $leaf -or (Get-ScriptNumber "$folder/$other") -ne $number) { continue }
+                $pair = @(Sort-Ordinal @($leaf, $other))
+                if (-not $said.Add($folder + '/' + ($pair -join '|'))) { continue }
+                $whose = @($pair | ForEach-Object { if (@($added) -icontains "$folder/$_") { "$_ (brought)" } else { "$_ (here)" } })
+                $lines.Add("Window scripts with one number in ${folder}: $($whose -join ' and ') both have $number; renumber the one brought before the commit.")
+            }
+        }
+    } catch { $lines.Add("Window scripts not compared: $($_.Exception.Message)") }
+    if ($lines.Count -eq 0) { return }
+    Write-Host 'What the commit will meet:'
+    foreach ($text in $lines) { Write-Host "  $text" }
+}
+
+# The paths a worktree added and has not committed, from git status: untracked, or staged as added.
+function Get-UncommittedAdded([string]$folder) {
+    $paths = New-Object System.Collections.ArrayList
+    foreach ($line in @(& git -C $folder -c core.quotepath=false status --porcelain --untracked-files=all)) {
+        $text = [string]$line
+        if ($text.Length -lt 4) { continue }
+        if (-not ($text.StartsWith('??') -or $text[0] -eq 'A')) { continue }
+        $clean = $text.Substring(3).Trim()
+        if ($clean.Length -ge 2 -and $clean.StartsWith('"') -and $clean.EndsWith('"')) { $clean = $clean.Substring(1, $clean.Length - 2) }
+        if ($clean) { [void]$paths.Add($clean) }
+    }
+    return $paths.ToArray()
+}
+
 # The paths of this checkout that differ from what is staged, and those git does not track.
 function Get-WorkingChanges {
     $changed = @(& git -C $root -c core.quotepath=false diff --name-only | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ })
@@ -656,6 +795,9 @@ if ($Look) {
     $all = @(@($committed | Where-Object { -not (Test-KeptPath $_ $entries) }) + $others | Select-Object -Unique)
     if ($all.Count -gt 0) { Write-Host "From $name, $($all.Count) path(s) would be brought, staged and not committed here." }
     else { Write-Host "Nothing would be brought from $name." }
+    $addedThere = @(@(& git -C $wt -c core.quotepath=false diff --name-only --diff-filter=A $base HEAD | ForEach-Object { ([string]$_).Trim() }) + @(Get-UncommittedAdded $wt) |
+        Where-Object { $_ -and -not (Test-KeptPath $_ $entries) } | Select-Object -Unique)
+    Write-CommitMeets $all $addedThere $wt
     Write-LeftOut $wt
     exit 0
 }
@@ -744,6 +886,7 @@ for ($at = 0; $at -lt $commits.Count; $at++) {
         Write-Host 'The rest is left as git left it: settle the files named and commit with commit.ps1, or `git cherry-pick --abort`, which takes back all that was brought.'
         Write-OwedRuns
         Write-BuilderTime $false
+        Write-BroughtRecord $false
         exit 1
     }
     # Every conflict of this commit is settled: git's note of the pick goes, and the next commit follows.
@@ -768,6 +911,14 @@ if ($gitFolder -and ((Test-Path -LiteralPath (Join-Path $gitFolder 'CHERRY_PICK_
 if ($brought -gt 0) { Write-Host "Brought from ${name}: $brought path(s), staged and not committed here." }
 else { Write-Host "Nothing to bring from $name." }
 Write-OwedRuns
+if ($commits.Count -gt 0) {
+    $changedThere = @(& git -C $wt -c core.quotepath=false diff --name-only $base $wtHead | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ })
+    $addedThere = @(& git -C $wt -c core.quotepath=false diff --name-only --diff-filter=A $base $wtHead | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ })
+    Write-CommitMeets $changedThere $addedThere $root
+}
 Write-LeftOut $wt
-if ($commits.Count -gt 0) { Write-BuilderTime $true }
+if ($commits.Count -gt 0) {
+    Write-BuilderTime $true
+    Write-BroughtRecord $true
+}
 exit 0

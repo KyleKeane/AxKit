@@ -9,7 +9,10 @@
 
     1. git fetch origin, then how many commits main lacks of origin/main (and the branch in hand, when it is another);
        and how GitHub's build of origin/main's newest commit ended (gh), since a push that git took can still fail there;
-       and every worktree's branch that holds commits main lacks (finished work left beside main).
+       and, in one line, the worktrees whose branch holds commits main lacks: how many, how many of them the record of
+       brings says tools\bring.ps1 brought (they may be removed: the maintainer's step, by a named list), how many were
+       made before that record began, and by name only those made since and not brought, the only ones that make the
+       line ask (tools\bring-record.ps1 reads the record; every name is in %TEMP%\axkit-work\worktrees.txt).
     2. tools\sync-repos.ps1 -Status: the management lists and the reports clone, fetched and compared, nothing
        committed, pulled or pushed.
     3. tools\reports-check.ps1: the reports on GitHub against the items of the priorities list (CLAUDE.md rule 9).
@@ -117,21 +120,24 @@ if (-not $hasMain -or -not $hasOrigin) {
 }
 
 # ---- 1a. the worktrees: work finished on a branch beside and never brought into main ----
-# Work that lands on a branch in a worktree beside this one and is never merged would be believed undone, and its
-# items would be built a second time. So every worktree's branch that holds commits main lacks is named here, until
-# it is merged or removed.
+# Work that lands on a branch in a worktree beside this one and is never brought would be believed undone, and its
+# items would be built a second time. But a bring (tools\bring.ps1) stages a builder's work with cherry-pick -n, so git
+# never sees a brought worktree's commits on main: one line a worktree named 84 finished builders at every start
+# (2026-12-22). So the line is one, from the record of brings bring.ps1 keeps (tools\bring-record.ps1): how many
+# worktrees hold work main lacks, how many the record says were brought (the maintainer may remove them), how many were
+# made before the record began, and by name only those made since and not brought, the only ones that ask. Every name
+# goes to worktrees.txt in the folder of the outputs (tools\work-folders.ps1), which the line names.
 
 if ($hasMain) {
-    $worktreeBranches = @(& git -C $root worktree list --porcelain 2>$null | Where-Object { $_ -like 'branch refs/heads/*' } | ForEach-Object { $_.Substring('branch refs/heads/'.Length) } | Where-Object { $_ -ne 'main' })
-    $unmerged = New-Object System.Collections.Generic.List[string]
-    foreach ($other in $worktreeBranches) {
-        $ahead = [int]"$(& git -C $root rev-list --count main..$other 2>$null)".Trim()
-        if ($ahead -gt 0) { $unmerged.Add("$other has $(Get-Plural $ahead 'commit' 'commits') main lacks") }
-    }
-    if ($unmerged.Count -gt 0) {
-        Write-Asked "worktrees: work beside main is not merged: merge it into main once its checks pass, or remove the worktree and its branch" $unmerged
+    $helpers = @('ordinal.ps1', 'tracking-lines.ps1', 'work-folders.ps1', 'bring-record.ps1')
+    $missing = @($helpers | Where-Object { -not (Test-Path -LiteralPath (Join-Path $here $_)) })
+    if ($missing.Count -gt 0) {
+        Write-Asked "worktrees: tools\$($missing[0]) is missing: not checked" @()
     } else {
-        Write-Host "worktrees: $(Get-Plural $worktreeBranches.Count 'branch beside main' 'branches beside main'), nothing unmerged: ok"
+        foreach ($helper in $helpers) { . (Join-Path $here $helper) }
+        $worktreeList = Join-Path (Get-OutputsFolder) 'worktrees.txt'
+        $summary = Get-WorktreesSummary $root $worktreeList '%TEMP%\axkit-work\worktrees.txt'
+        if ($summary.Asked) { Write-Asked $summary.Line @() } else { Write-Host $summary.Line }
     }
 }
 

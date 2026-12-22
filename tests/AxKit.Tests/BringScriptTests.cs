@@ -491,4 +491,132 @@ public sealed class BringScriptTests
         Assert.Single(lines);
         Assert.Matches("^\\{\"kind\":\"builder\",\"what\":\"the page of what a change touches\",\"started\":\"[^\"]+\",\"seconds\":\\d+,\"waited\":0,\"passed\":true\\}$", lines[0]);
     }
+
+    /// <summary>A tool of the repository, as a file of the made-up one.</summary>
+    private static (string Name, string Text) Tool(string name) =>
+        ("tools/" + name, File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "tools", name)));
+
+    /// <summary>A text of the lines given, each ended with a carriage return and a line feed.</summary>
+    private static string WithReturns(int lines, string line) => string.Concat(Enumerable.Repeat(line + "\r\n", lines));
+
+    [Fact]
+    public void A_bring_and_a_look_say_what_the_commit_will_meet_notes_against_the_tests_limit_and_scripts_of_one_number()
+    {
+        // NotesTests' own source, as it is: the limit and which files count are read from it, never typed again.
+        using var repository = Repository(
+            ("tests/AxKit.Tests/NotesTests.cs", File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "tests", "AxKit.Tests", "NotesTests.cs"))),
+            ("src/AxA/CLAUDE.md", "# axA\n"),
+            ("tests/scripts/axFile/19-here.txt", "# Goal: here\n"),
+            ("tests/scripts/axFile/03b-other.txt", "# Goal: other\n"));
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        // 20 lines of 5 bytes and a carriage return: 100 bytes as NotesTests counts them.
+        Write(worktree, "src/AxA/CLAUDE.md", WithReturns(20, "axA."));
+        Write(worktree, "src/AxB/notes/big.md", new string('n', 200000));
+        Write(worktree, "docs/other.md", new string('d', 200000));
+        Write(worktree, "tests/scripts/axFile/19-brought.txt", "# Goal: brought\n");
+        Write(worktree, "tests/scripts/axFile/03-not-03b.txt", "# Goal: its own number\n");
+        Write(worktree, "tests/scripts/axFile/20-free.txt", "# Goal: free\n");
+
+        var look = Bring(repository, worktree, "-Look");
+        var result = Bring(repository, worktree);
+
+        foreach (var run in new[] { look, result })
+        {
+            Assert.True(run.ExitCode == 0, run.Output + run.Error);
+            var printed = run.Printed.ReplaceLineEndings("\n");
+            Assert.Contains("What the commit will meet:\n", printed);
+            Assert.Contains("  Notes under the limit: src/AxA/CLAUDE.md is 100 bytes, ", printed);
+            Assert.Matches(@"Notes under the limit: src/AxA/CLAUDE\.md is 100 bytes, \d+ left of \d+ \(NotesTests\)\.", printed);
+            Assert.Matches(@"  Notes over the limit: src/AxB/notes/big\.md is 200000 bytes, at most \d+ \(NotesTests\): split it by kind into a notes folder under a short index before the commit\.", printed);
+            Assert.Contains("  Window scripts with one number in tests/scripts/axFile: 19-brought.txt (brought) and 19-here.txt (here) both have 19; renumber the one brought before the commit.", printed);
+            Assert.DoesNotContain("docs/other.md", printed);
+            Assert.DoesNotContain("03-not-03b", printed);
+            Assert.DoesNotContain("03b-other", printed);
+            Assert.DoesNotContain("20-free", printed);
+            // The section comes before the step it prepares.
+            Assert.True(printed.IndexOf("What the commit will meet:", StringComparison.Ordinal) < printed.IndexOf("Next: ", StringComparison.Ordinal), printed);
+        }
+    }
+
+    [Fact]
+    public void A_notes_limit_that_does_not_read_is_said_and_a_bring_with_nothing_to_say_has_no_section()
+    {
+        using var repository = Repository(("tests/AxKit.Tests/NotesTests.cs", "public sealed class NotesTests { }\n"));
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Write(worktree, "n.txt", "new\n");
+        var quiet = Bring(repository, worktree, "-Look");
+        Write(worktree, "src/AxA/CLAUDE.md", "# axA\n");
+
+        var said = Bring(repository, worktree, "-Look");
+
+        Assert.True(quiet.ExitCode == 0, quiet.Output + quiet.Error);
+        Assert.DoesNotContain("What the commit will meet", quiet.Output);
+        Assert.True(said.ExitCode == 0, said.Output + said.Error);
+        Assert.Contains("  Notes not measured: its constant NotesAtMost does not read in tests\\AxKit.Tests\\NotesTests.cs; the limit is NotesTests' own.", said.Output);
+    }
+
+    /// <summary>The session's line about the worktrees, from tools/bring-record.ps1 in the made-up repository: the line, then True or False for whether it asks.</summary>
+    private static string[] WorktreesLine(string repository, string listFile)
+    {
+        var tools = Path.Combine(repository, "tools");
+        var command = $". '{Path.Combine(tools, "ordinal.ps1")}'; . '{Path.Combine(tools, "tracking-lines.ps1")}'; . '{Path.Combine(tools, "bring-record.ps1")}'; "
+            + $"$summary = Get-WorktreesSummary '{repository}' '{listFile}' 'LIST'; $summary.Line; $summary.Asked";
+        var start = new ProcessStartInfo(SystemPrograms.PowerShell);
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", command })
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+        Assert.False(result.TimedOut, "Get-WorktreesSummary did not end");
+        Assert.True(result.ExitCode == 0, result.Output + result.Error);
+        return result.Printed.ReplaceLineEndings("\n").TrimEnd().Split('\n');
+    }
+
+    [Fact]
+    public void A_bring_is_kept_in_the_record_of_brings_and_the_sessions_line_tells_brought_older_and_not_yet_brought()
+    {
+        using var repository = Repository(Tool("tracking-lines.ps1"), Tool("bring-record.ps1"));
+        Git(repository.Path, "branch", "-M", "main");
+        // A worktree made before the record began, its work never brought: git made its folder an hour ago.
+        var (olderFolder, older) = Worktree(repository, "older");
+        using var _older = olderFolder;
+        Commit(older, "Older work", ("o.txt", "older\n"));
+        Directory.SetCreationTime(Path.Combine(repository.Path, ".git", "worktrees", "older"), DateTime.Now.AddHours(-1));
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Write(worktree, "n.txt", "new\n");
+
+        var result = Bring(repository, worktree, "-Item", "the record of brings");
+
+        Assert.True(result.ExitCode == 0, result.Output + result.Error);
+        var record = Path.Combine(repository.Path, ".git", "axkit-brought.json");
+        Assert.True(File.Exists(record), "no record of the bring: " + result.Output);
+        var head = Git(worktree, "rev-parse", "HEAD").Printed.Trim();
+        var stood = Git(worktree, "rev-parse", "HEAD~1").Printed.Trim();
+        var lines = File.ReadAllLines(record);
+        var entry = Assert.Single(lines, line => line.Contains("\"worktree\"", StringComparison.Ordinal));
+        Assert.Matches("^    \\{\"worktree\": \"builder\", \"stood\": \"" + stood + "\", \"head\": \"" + head
+            + "\", \"time\": \"\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d[+-]\\d\\d:\\d\\d\", \"item\": \"the record of brings\", \"settled\": \"here\"\\}$", entry);
+
+        // Every worktree with work main lacks is brought or older: the line says so in one, and asks for nothing.
+        var listFile = Path.Combine(folder.Path, "list", "worktrees.txt");
+        Assert.Equal(
+            ["worktrees: 2 with work main lacks: 1 brought, by the record of tools\\bring.ps1 (the maintainer may remove them); 1 made before the record of brings began; every name in LIST: ok", "False"],
+            WorktreesLine(repository.Path, listFile));
+        Assert.Equal(
+            ["brought: builder (builder, 1 commit(s) main lacks)", "made before the record of brings began: older (older, 1 commit(s) main lacks)"],
+            File.ReadAllLines(listFile));
+
+        // A worktree made since, not brought, is named and asks; so is a brought one that went on working.
+        var (secondFolder, second) = Worktree(repository, "second");
+        using var _second = secondFolder;
+        Commit(second, "Second work", ("s.txt", "second\n"));
+        Commit(worktree, "More work", ("m.txt", "more\n"));
+        Assert.Equal(
+            ["worktrees: 3 with work main lacks: 2 not yet brought (builder, second): bring each with tools\\bring.ps1 once its checks pass; 1 made before the record of brings began; every name in LIST", "True"],
+            WorktreesLine(repository.Path, listFile));
+    }
 }

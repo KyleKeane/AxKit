@@ -454,7 +454,13 @@ made up for the occasion.
   and left as git left it. It ends with no note of a pick left in git. The checkout must be clean (exit 2
   otherwise); `-Look` prints what would be brought and left out and changes nothing. Next: `tools/touches.ps1
   -Changed`, then `tools/commit.ps1`. When commits were brought, one line of kind `builder` goes into the log of
-  times (`tools/time-log.ps1`): from the making of the worktree to the bring, named by `-Item` or the worktree.
+  times (`tools/time-log.ps1`): from the making of the worktree to the bring, named by `-Item` or the worktree; and
+  one line in the record of brings, `axkit-brought.json` in git's common folder of the checkout, never tracked (the
+  worktree, the commit it stood on, the commit brought, the time, the `-Item` words; `tools/bring-record.ps1`), which
+  `tools/session-start.ps1` reads. A bring that ends well, and `-Look`, end with "What the commit will meet": each
+  notes file the work changed against `NotesTests`' limit, read from that test's source ("Notes over the limit: ..."
+  or "Notes under the limit: <path> is <n> bytes, <left> left of <limit>"), and each window script it added whose
+  number another script of its folder has; neither changes the exit code.
   `BringScriptTests` holds it on a repository of its own. A worktree is read with `git -C <worktree> ...` and the
   file tools, never after a `cd` into it: the shell's folder stays there for the calls that follow, and the next
   script then runs against the worktree.
@@ -552,8 +558,10 @@ made up for the occasion.
 - `tools/make-icon.ps1`: the apps' icons from `Dispatch.Apps`. `tools/make-test-pictures.ps1`: the three test
   pictures of axHelp's screenshots in `tests/fixtures/pictures`, run only to change them.
 - `tools/session-start.ps1`: the start of a working session in one run, its checks in order, each by the script that
-  owns it: `git fetch origin` and whether `main` (and the branch in hand) lacks commits of `origin/main`, every
-  worktree's branch that holds commits `main` lacks (work finished beside main and never merged), and how GitHub's
+  owns it: `git fetch origin` and whether `main` (and the branch in hand) lacks commits of `origin/main`, in one line
+  the worktrees whose branch holds commits `main` lacks (how many; how many the record of brings says were brought,
+  which the maintainer may remove; how many were made before that record began; by name only those made since and
+  not brought, the only ones that ask; every name in `%TEMP%\axkit-work\worktrees.txt`), and how GitHub's
   build of `origin/main` ended; whether GitHub's protection of `main` refuses force pushes and its deletion, admins
   included (read with `gh`, said and passed over without it); whether `.claude/settings.json` runs the guard
   `tools/hooks/claude-guard.ps1`; the asks of the maintainer still open (`tools/item.ps1 asks -Summary`, "asks of the
