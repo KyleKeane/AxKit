@@ -134,7 +134,7 @@
           "when": "The move landed on a row that is one of your bookmarks.",
           "starts": ["key", "typing"],
           "sounds": ["Favorite"],
-          "words": "The row itself, read after the sound, with the word bookmark after its name: 'Music, bookmark, folder'.",
+          "words": "The row itself, read after the sound, with the word bookmark after its type: 'Music, folder, bookmark'.",
           "apps": "axFile's folder list, and its address field's completion.",
           "note": "For a move by your own key in the folder list (an arrow, a page key, Home, End or a typed name), for the row you land on when a folder is shown anew, and for a completion of the address field that is a bookmark. Not for a read of the same folder, and not in the list of Ctrl+B, where every line is one. The maintainer's ask of 2026-12-18; the sound chosen by ear on 2026-12-19. Favorites were renamed bookmarks on 2026-12-20; the kind's id and the sound's name stay."
         },

@@ -209,12 +209,15 @@ public sealed partial class FileForm : ItemForm
         };
 
         // AF-3.4: coming back to the window reads the folder again when another program changed it; not when one of
-        // the Windows dialogs closes, which activates the window too (the base's DialogShowing).
+        // the Windows dialogs closes, which activates the window too (the base's DialogShowing). AF-3.9: coming back
+        // onto a bookmark, in the list or the address field, rings its bell first (RingOnBookmarkInHand); not after a
+        // dialog of the window's own either, which the user never left the window for.
         Activated += (_, _) =>
         {
             _active = true;
             if (!DialogShowing)
             {
+                RingOnBookmarkInHand();
                 Do(RefreshIfChangedAsync);
             }
         };
@@ -245,6 +248,17 @@ public sealed partial class FileForm : ItemForm
     /// mine"). No second pane: the field and the list are the window's two stops for Tab.
     /// </summary>
     protected override string? AddressName => "Address: type a folder and press Enter";
+
+    /// <summary>
+    /// The address field's keys shown over the list while its text differs from the folder shown (AF-3.3; the
+    /// maintainer's decision of 2026-12-21, "Yes, today's keys in those lines"): what Enter, Escape and Tab do there, as
+    /// they do it. For the eye alone: nothing is said as they come and go.
+    /// </summary>
+    protected override IReadOnlyList<string> AddressKeyLines() =>
+        string.Equals(AddressField.Text, _folder ?? string.Empty, StringComparison.OrdinalIgnoreCase) ? [] : AddressKeyWords;
+
+    /// <summary>The lines of <see cref="AddressKeyLines"/>, one key each.</summary>
+    private static readonly IReadOnlyList<string> AddressKeyWords = ["Enter, go to this folder.", "Escape, put the path back.", "Tab, back to the list."];
 
     /// <summary>No second pane: the address field and the folder list are the window's two stops for Tab (AF-2.1).</summary>
     protected override SecondPane Pane => SecondPane.None;
@@ -495,6 +509,9 @@ public sealed partial class FileForm : ItemForm
         {
             ShowAddress();
         }
+
+        // The folder shown changed under a text typed in the field: whether it differs is asked again (AF-3.3).
+        FollowAddressKeys();
     }
 
     /// <summary>

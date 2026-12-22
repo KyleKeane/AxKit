@@ -9,11 +9,15 @@ public sealed record Entry(string Name, string Path, bool IsFolder, long Size, D
     public string Label => Name + Kind;
 
     /// <summary>
-    /// The row's words in the folder list (AF-2.2, AF-3.9): the label, with "bookmark" right after the name when the
-    /// entry is one, "Music, bookmark, folder", "notes.txt, bookmark", "Local Disk (C:), bookmark, drive". The name
-    /// itself never changes, so that type-to-find, find, a rename and the paths go by the name alone.
+    /// The row's words in the folder list (AF-2.2, AF-3.9): the label, with "bookmark" after the entry's type when the
+    /// entry is one (the maintainer's round of 2026-12-21: "say bookmark after the item type"), "Music, folder,
+    /// bookmark", "notes.txt, bookmark" (a file's type is no word), "Local Disk (C:), drive, bookmark". The name itself
+    /// never changes, so that type-to-find, find, a rename and the paths go by the name alone.
     /// </summary>
-    public string RowLabel(bool bookmark) => bookmark ? Name + ", bookmark" + Kind : Label;
+    public string RowLabel(bool bookmark) => bookmark ? Label + BookmarkWord : Label;
+
+    /// <summary>The word a bookmark's row and a bookmark's completion end with, after the entry's type (AF-3.9).</summary>
+    public const string BookmarkWord = ", bookmark";
 
     /// <summary>What follows the name in the item: ", drive", ", folder", or nothing for a file.</summary>
     private string Kind => IsDrive ? ", drive" : IsFolder ? ", folder" : string.Empty;

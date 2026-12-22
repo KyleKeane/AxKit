@@ -86,14 +86,15 @@ public sealed class PathCompletionTests : IDisposable
     }
 
     [Fact]
-    public void A_bookmark_completion_says_bookmark_after_its_name_and_going_into_one_says_no_place()
+    public void A_bookmark_completion_says_bookmark_after_its_type_and_going_into_one_says_no_place()
     {
         var folder = new Completion(@"C:\Documents\", "Documents, folder", "Documents");
-        Assert.Equal("Documents, bookmark, folder, 2 of 5", PathCompletion.Spoken(folder, 1, 5, bookmark: true));
+        Assert.Equal("Documents, folder, bookmark, 2 of 5", PathCompletion.Spoken(folder, 1, 5, bookmark: true));
         Assert.Equal("Documents, folder", PathCompletion.SpokenInto(folder));
-        Assert.Equal("Documents, bookmark, folder", PathCompletion.SpokenInto(folder, bookmark: true));
+        Assert.Equal("Documents, folder, bookmark", PathCompletion.SpokenInto(folder, bookmark: true));
         Assert.Equal("a.txt, bookmark", PathCompletion.SpokenInto(new Completion(@"C:\a.txt", "a.txt", "a.txt"), bookmark: true));
-        Assert.Equal("Documents, folder", PathCompletion.SpokenInto(new Completion(@"C:\Documents\", "Documents, folder"), bookmark: true));
+        // A completion whose name is not known says the word after its type all the same (AF-3.9, 2026-12-21).
+        Assert.Equal("Documents, folder, bookmark", PathCompletion.SpokenInto(new Completion(@"C:\Documents\", "Documents, folder"), bookmark: true));
     }
 
     [Fact]

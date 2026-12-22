@@ -558,7 +558,7 @@ expect said ! nav, 13 items, level-1-enter-me, folder
 # 1.8 Manual: Ctrl+O is the Windows folder picker, the Open recent folder submenu is filled as it opens (not in the palette), Ctrl+N starts a second window the runner cannot reach. Bookmarks: Ctrl+Space adds and removes the entry in focus, not the folder shown, its row says bookmark after its name, and Ctrl+B's list follows (section 6 has the list's own steps).
 keys ctrl+space
 expect said ! Added to Bookmarks
-expect focus "value":"level-1-enter-me, bookmark, folder"
+expect focus "value":"level-1-enter-me, folder, bookmark"
 # Check: The added folder is in the bookmarks
 # Ctrl+B: the notice Bookmarks, its field; Down says the one bookmark by its name alone; Escape back on the entry.
 keys ctrl+b
@@ -569,7 +569,7 @@ expect said ♪ Edge
 expect said ! level-1-enter-me
 keys escape
 expect state "notice":null
-expect focus "value":"level-1-enter-me, bookmark, folder"
+expect focus "value":"level-1-enter-me, folder, bookmark"
 # Goal: Remove the folder from the bookmarks
 keys ctrl+space
 expect said ! Removed from Bookmarks

@@ -484,7 +484,7 @@ Starts with: Open axFile with the folder act.
 1. Press Enter.
     You hear: favorite-me-too, 1 item, readme.txt.
 2. Press Backspace.
-    You hear: act, 8 items, favorite-me-too, bookmark, folder.
+    You hear: act, 8 items, favorite-me-too, folder, bookmark.
 
 ### Remove a bookmark from the list
 
@@ -725,7 +725,7 @@ Starts with: Open axFile with the folder fav.
 2. Type "fav\em".
 3. Press Alt+Down.
     You hear the sound Favorite.
-    You hear: empty, bookmark, folder, 1 of 1.
+    You hear: empty, folder, bookmark, 1 of 1.
 4. Press Tab.
 
 ## Move on from your row after a folder changed around it
@@ -765,3 +765,26 @@ Starts with: Open axFile with the folder beside.
     You hear: Removed from Bookmarks.
 3. Press Escape.
 4. Press Up.
+
+## Start axFile in the folder list
+
+### Start axFile on a folder in the list
+
+1. Open axFile with the folder here.
+2. Close the window.
+
+### Start axFile on a file in the list with the file selected
+
+1. Open axFile with the file here\b.txt.
+2. Close the window.
+
+### Start axFile with no path in the list
+
+1. Open axFile.
+
+### Reach the address field from the list after the start
+
+1. Press Alt+D (Go to folder; Navigation menu).
+2. Press Tab.
+3. Press F12 (Go to folder; Navigation menu).
+4. Press Shift+Tab.

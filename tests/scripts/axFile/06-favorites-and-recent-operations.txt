@@ -27,13 +27,13 @@ expect focus "value":"favorite-me, folder"
 # in the folder list and the row says bookmark after its name.
 keys ctrl+space
 expect said ! Added to Bookmarks
-expect focus "value":"favorite-me, bookmark, folder"
+expect focus "value":"favorite-me, folder, bookmark"
 # Check: A second folder is added the same way
 keys down
 expect focus "value":"favorite-me-too, folder"
 keys ctrl+space
 expect said ! Added to Bookmarks
-expect focus "value":"favorite-me-too, bookmark, folder"
+expect focus "value":"favorite-me-too, folder, bookmark"
 
 # Goal: Open the bookmarks and move through them
 # 6.2 Ctrl+B: the notice Bookmarks, its field, every bookmark under it by name; Down and Up from the field say each
@@ -87,7 +87,7 @@ expect state "notice":null
 expect said ! favorite-me-too, 1 item, readme.txt
 expect focus "value":"readme.txt"
 keys backspace
-expect said ! act, 8 items, favorite-me-too, bookmark, folder
+expect said ! act, 8 items, favorite-me-too, folder, bookmark
 # Check: The folder list keeps the order it is sorted by
 # Alt+Up and Alt+Down arranged the favorites until 2026-12-20; the bookmarks are by name, and the folder list refuses
 # them as every sorted list does.
@@ -107,7 +107,7 @@ expect said ! favorite-me-too
 # Check: Escape closes the bookmarks and the row has lost its word
 keys escape
 expect state "notice":null
-expect focus "value":"favorite-me-too, bookmark, folder"
+expect focus "value":"favorite-me-too, folder, bookmark"
 keys up
 expect focus "value":"favorite-me, folder"
 # Check: Ctrl+Space in the bookmarks takes one out as Delete does

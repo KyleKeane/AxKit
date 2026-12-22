@@ -113,16 +113,16 @@ public sealed class FolderListingTests : IDisposable
     }
 
     [Fact]
-    public void A_bookmarks_row_says_bookmark_right_after_its_name()
+    public void A_bookmarks_row_says_bookmark_after_its_type()
     {
-        // AF-3.9 (the maintainer's ask of 2026-12-18, the word bookmark his of 2026-12-20): the word after the name, every other part in its place.
+        // AF-3.9 (the maintainer's ask of 2026-12-18, the word bookmark his of 2026-12-20, after the type his of 2026-12-21): the word after the entry's type, every other part in its place.
         var when = new DateTime(2026, 12, 18, 9, 0, 0);
         var folder = new Entry("Music", @"C:\Music", true, 0, when);
         var file = new Entry("notes.txt", @"C:\Docs\notes.txt", false, 12, when);
         var drive = new Entry("Local Disk (C:)", @"C:\", true, 0, when, IsDrive: true);
-        Assert.Equal("Music, bookmark, folder", folder.RowLabel(bookmark: true));
+        Assert.Equal("Music, folder, bookmark", folder.RowLabel(bookmark: true));
         Assert.Equal("notes.txt, bookmark", file.RowLabel(bookmark: true));
-        Assert.Equal("Local Disk (C:), bookmark, drive", drive.RowLabel(bookmark: true));
+        Assert.Equal("Local Disk (C:), drive, bookmark", drive.RowLabel(bookmark: true));
 
         // Without the word the row is the label of before.
         Assert.Equal("Music, folder", folder.RowLabel(bookmark: false));
@@ -131,7 +131,7 @@ public sealed class FolderListingTests : IDisposable
         Assert.Equal(folder.Label, folder.RowLabel(bookmark: false));
 
         // A mark is the shared list's ", selected" after the whole row (AxKit.Forms/ListSelection.Suffix): it stays last.
-        Assert.Equal("Music, bookmark, folder, selected", folder.RowLabel(bookmark: true) + ", selected");
+        Assert.Equal("Music, folder, bookmark, selected", folder.RowLabel(bookmark: true) + ", selected");
 
         // The name, which type-to-find, find, a rename and the paths use, never holds the word.
         Assert.Equal("Music", folder.Name);

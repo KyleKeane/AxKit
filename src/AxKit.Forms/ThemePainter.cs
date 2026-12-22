@@ -266,6 +266,16 @@ public static class ThemePainter
 
     private static Color ToColor(ThemeColor colour) => Color.FromArgb(unchecked((int)0xFF000000) | (colour.Rgb!.Value & 0xFFFFFF));
 
+    /// <summary>
+    /// The colour <paramref name="share"/> of the way from <paramref name="back"/> to <paramref name="fore"/>, both
+    /// colours of a painted control: what a piece drawn over a control mixes its own from (<see cref="KeyHint"/>'s veil
+    /// and border), so that no colour is named outside this file (docs/axKit/theme.md TH-5.2).
+    /// </summary>
+    public static Color Blend(Color back, Color fore, double share) => Color.FromArgb(
+        (int)Math.Round(back.R + (fore.R - back.R) * share),
+        (int)Math.Round(back.G + (fore.G - back.G) * share),
+        (int)Math.Round(back.B + (fore.B - back.B) * share));
+
     /// <summary>An RGB value as a COLORREF, which is 0x00BBGGRR.</summary>
     private static uint ColorRef(int rgb) => (uint)(((rgb & 0xFF) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 0xFF));
 

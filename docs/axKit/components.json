@@ -119,6 +119,7 @@
       "what": "For things in levels: a list of rows you go into and out of, and beside it more of the row you are on; or, in place of that second pane, a field above the list whose name the app gives (axFile's address).",
       "panes": ["list", "list", "field"],
       "moving": "Right goes into a row that holds a level; Left and Backspace go up. Enter opens the row. Tab and the other pane keys switch to the second pane, or to the field above the list; Escape comes back.",
+      "for the eye": "KeyHint (src/AxKit.Forms/KeyHint.cs): while the field above the list has the focus and its text is not the app's place, the field's keys in a few lines drawn over the list's top right (the app's AddressKeyLines; axFile's Enter, Escape and Tab). No focus, no Tab stop, no click, nothing said; gone with the focus and under a notice.",
       "host": "axTask",
       "checks": ["tests/scripts/axTask/01-navigate-and-fields.txt", "tests/scripts/axTask/20-selection.txt", "tests/scripts/axTask/22-filter-and-sort.txt", "tests/scripts/axTask/23-edge-in-small-lists.txt"]
     },

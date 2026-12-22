@@ -15,7 +15,7 @@ wait 500
 keys ctrl+space
 expect said ! Added to Bookmarks
 expect said ♪ FavoriteAdded
-expect focus "value":"docs, bookmark, folder"
+expect focus "value":"docs, folder, bookmark"
 keys ctrl+b
 expect state "notice":"Bookmarks"
 expect focus "name":"Type to filter the bookmarks"
@@ -124,7 +124,7 @@ expect focus "value":"empty, folder, selected"
 keys ctrl+space
 expect said ! Added 2 to Bookmarks
 expect said ♪ FavoriteAdded
-expect focus "value":"empty, bookmark, folder, selected"
+expect focus "value":"empty, folder, bookmark, selected"
 # Check: The bookmarks hold the two folders and the file, by name
 # AF-9.1, the maintainer's answer of 2026-12-20, "By name": docs, empty, notes.txt, whatever the order they were added in.
 keys ctrl+b
@@ -135,7 +135,7 @@ expect said ! notes.txt
 keys down
 expect said ♪ Edge
 keys escape
-expect focus "value":"empty, bookmark, folder, selected"
+expect focus "value":"empty, folder, bookmark, selected"
 
 # Goal: Remove the selected entries from the bookmarks
 # 6.2c Ctrl+Space again, every selected entry a bookmark already: all of them are taken out, and the selection stays.
@@ -183,6 +183,6 @@ keys ctrl+a
 type {temp}\fav\em
 keys alt+down
 expect said ♪ Favorite
-expect said ! empty, bookmark, folder, 1 of 1
+expect said ! empty, folder, bookmark, 1 of 1
 keys tab
-expect focus "value":"empty, bookmark, folder, selected"
+expect focus "value":"empty, folder, bookmark, selected"

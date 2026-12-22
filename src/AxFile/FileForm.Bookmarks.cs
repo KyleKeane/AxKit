@@ -23,6 +23,38 @@ public sealed partial class FileForm
     /// <summary>The list's one line, and what is said, when no bookmark's name holds the words typed.</summary>
     private const string NoBookmarkMatches = "No bookmark matches";
 
+    /// <summary>
+    /// The window became the active one (AF-3.9; the maintainer's round of 2026-12-21: "bookmark sound should play if
+    /// possible when the window gets the focus and focus is on a bookmarked item in address bar or item list"): the
+    /// bookmark's bell, the kind an arrow onto a bookmark raises, when the focus comes back to the folder list on a
+    /// bookmark's row, or to the address field whose text is a bookmark's path as it stands (the folder shown, or a path
+    /// typed whole; compared as the bookmarks are, never read from the disk). Nothing while a notice has the focus,
+    /// and nothing before the first folder is shown: the window's first activation comes as it shows, before the read,
+    /// whose landing rings by itself (<see cref="ShowFolderAsync"/>). The focus is the window's active control, which
+    /// Windows gives back as the window is activated.
+    /// </summary>
+    private void RingOnBookmarkInHand()
+    {
+        if (NoticeOpen || _folder is null)
+        {
+            return;
+        }
+
+        var inHand = ActiveControl;
+        while (inHand is ContainerControl { ActiveControl: { } inner })
+        {
+            inHand = inner;
+        }
+
+        var place = ReferenceEquals(inHand, _list) ? CurrentEntry()?.Path
+            : ReferenceEquals(inHand, AddressField) ? AddressField.Text.Trim()
+            : null;
+        if (place is { Length: > 0 } && _settings.IsFavorite(place))
+        {
+            EventDoor.Raise(EventKind.LandedOnFavorite);
+        }
+    }
+
     /// <summary>The bookmarks the list under Ctrl+B's field shows now, by name, filtered by what is typed: an index into the list is an index into them.</summary>
     private IReadOnlyList<string> _bookmarksShown = [];
 

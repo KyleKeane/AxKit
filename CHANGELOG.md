@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axFile: the window always starts in the folder list. While you type a path, three lines over the list show what Enter, Escape and Tab do. A bookmark now says "bookmark" after its type: "Music, folder, bookmark". Coming back to the window on a bookmark plays its bell.
 - axStart: select a program's name anywhere and press Ctrl+Shift+Space. axStart opens with it already searched and selected, so typing replaces it. When nothing matches, typed or selected, it says "No matching programs".
 - axChatCloud, axTerminal: the menu item under Options, Developer is now called Record raw stream. It no longer says for a bug report, because no report carries a recording.
 - axKit: when a settings file cannot be read, the copy kept for mending no longer replaces an older copy. A new copy gets a second name with the date and time, and both stay. axClip still deletes every such copy that holds clipboard history from an old version.

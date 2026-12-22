@@ -531,6 +531,8 @@ public abstract partial class ItemForm : AxKitForm
     {
         _split.Visible = false;
         AddressField.Visible = false;
+        // The address field's key lines go with the field they tell of; its focus coming back shows them again.
+        AddressKeys?.HideLines();
     }
 
     protected override void ShowAfterNotice()
@@ -577,6 +579,8 @@ public abstract partial class ItemForm : AxKitForm
         DetailPane.Font = font;
         TextPane.Font = font;
         AddressField.Font = font;
+        // The key lines take the list's font as they show (KeyHint); shown now, they are measured again.
+        FollowAddressKeys();
     }
 
     /// <summary>Ctrl+S: every change is written at once.</summary>
@@ -646,6 +650,15 @@ public abstract partial class ItemForm : AxKitForm
         }
 
         PlaceControls(menu, [_split, .. address, .. between, _status]);
+        if (AddressName is not null)
+        {
+            // The window opens in the list (axFile AF-2.1), also when Windows activates it as it shows, before OnShown:
+            // the activation gives the focus to the window's active control, or else to the first in the order of Tab,
+            // which the field above the list is. NVDA heard the field first then (the maintainer's round of 2026-12-21).
+            ActiveControl = Navigator;
+            PlaceAddressKeys();
+        }
+
         AddSharedKeys();
     }
 
@@ -686,6 +699,41 @@ public abstract partial class ItemForm : AxKitForm
     {
         AddressField.SelectAll();
         AddressField.Focus();
+    }
+
+    /// <summary>
+    /// The keys of the address field as lines over the list, for the eye (<see cref="KeyHint"/>; axFile's, the
+    /// maintainer's decision of 2026-12-21: "Enter, go to this folder.", "Escape, put the path back.", "Tab, back to the
+    /// list."): asked while the field has the focus and no notice shows, and shown while the app gives any; none, the
+    /// default, shows nothing. axFile gives them while the field's text differs from the folder shown.
+    /// </summary>
+    protected virtual IReadOnlyList<string> AddressKeyLines() => [];
+
+    /// <summary>
+    /// The lines of <see cref="AddressKeyLines"/> over the list, a control of the list's panel; null in a window without
+    /// the address field. Found among the panel's controls rather than kept in a field, so that the item window's
+    /// fields stay the ones axPass's tests place as the database's or the window's.
+    /// </summary>
+    private KeyHint? AddressKeys => _split.Panel1.Controls.OfType<KeyHint>().FirstOrDefault();
+
+    /// <summary>The address field's key lines made and put over the list, followed as the field's text and focus change.</summary>
+    private void PlaceAddressKeys()
+    {
+        var hint = new KeyHint(Navigator);
+        _split.Panel1.Controls.Add(hint);
+        AddressField.TextChanged += (_, _) => FollowAddressKeys();
+        AddressField.Enter += (_, _) => FollowAddressKeys();
+        AddressField.Leave += (_, _) => hint.HideLines();
+    }
+
+    /// <summary>
+    /// The address field's key lines shown or hidden as things stand: shown while the field has the focus, no notice
+    /// shows and the app gives lines (<see cref="AddressKeyLines"/>), hidden otherwise. The window calls it as the field
+    /// changes; an app calls it when what its lines depend on changed under the field (axFile's folder).
+    /// </summary>
+    protected void FollowAddressKeys()
+    {
+        AddressKeys?.ShowLines(AddressField.Focused && !NoticeOpen ? AddressKeyLines() : []);
     }
 
     /// <summary>The bundle's focus keys in a window with the address field: from the list to the field, from the field to the list.</summary>

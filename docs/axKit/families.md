@@ -119,7 +119,7 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
 - `landed-on-favorite`: The move landed on a row that is one of your bookmarks.
   - Started by: `key`, `typing`.
   - Heard: sound `Favorite`.
-  - Said: The row itself, read after the sound, with the word bookmark after its name: 'Music, bookmark, folder'.
+  - Said: The row itself, read after the sound, with the word bookmark after its type: 'Music, folder, bookmark'.
   - In: axFile's folder list, and its address field's completion.
   - Note: For a move by your own key in the folder list (an arrow, a page key, Home, End or a typed name), for the row you land on when a folder is shown anew, and for a completion of the address field that is a bookmark. Not for a read of the same folder, and not in the list of Ctrl+B, where every line is one. The maintainer's ask of 2026-12-18; the sound chosen by ear on 2026-12-19. Favorites were renamed bookmarks on 2026-12-20; the kind's id and the sound's name stay.
 - `landed-on-selected`: The move landed on a row that is selected.
@@ -536,7 +536,7 @@ Very short, right after your key and over before NVDA speaks. Each says how the 
   - Chosen: By ear, 2026-12-19, from a second round of five played between spoken rows, after the first five were not 'cheery and bright' enough.
   - Switch: None: it always plays.
   - The sound of: `landed-on-favorite`.
-  - Played from 3 files: AxFile/FileForm.Browse.cs, AxFile/FileForm.Completion.cs, AxFile/FileForm.cs.
+  - Played from 4 files: AxFile/FileForm.Bookmarks.cs, AxFile/FileForm.Browse.cs, AxFile/FileForm.Completion.cs, AxFile/FileForm.cs.
 - `FavoriteAdded`: Two bright bells going up, G6 to C7, ending on the bell of a bookmark's row, 180 ms.
   - Chosen: By ear, 2026-12-19, from four pairs: what arrives rises.
   - Switch: None: it always plays.

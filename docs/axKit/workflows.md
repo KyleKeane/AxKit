@@ -575,6 +575,11 @@ Steps and keys: `docs/axKit/workflows/axFile.md` (in Claude's working folder: `w
     - Go up past the place of a file another program removed
     - Make the entry right above yours a bookmark
     - Go up to the entry right above yours after its words changed
+17. **Start axFile in the folder list**
+    - Start axFile on a folder in the list
+    - Start axFile on a file in the list with the file selected
+    - Start axFile with no path in the list
+    - Reach the address field from the list after the start
 
 ## axHelp
 

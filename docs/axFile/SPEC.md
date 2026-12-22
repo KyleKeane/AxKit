@@ -63,8 +63,8 @@ folder of the file or project in hand, and sends back. It works entirely offline
    2 items, 21:05", Enter: the list is `docs` with `a.txt` selected.
 8. Space on two folders of chapters, Ctrl+Q: "Added 24 to axMedia's queue"; the focus stays here and the sound
    goes on in axMedia.
-9. In `D:\`, on `Downloads, folder`, Ctrl+Space: "Added to Bookmarks", and the entry reads "Downloads, bookmark,
-   folder". Later, in another folder, Ctrl+B: "Bookmarks, Type to filter the bookmarks"; type `down`, and after a
+9. In `D:\`, on `Downloads, folder`, Ctrl+Space: "Added to Bookmarks", and the entry reads "Downloads, folder,
+   bookmark". Later, in another folder, Ctrl+B: "Bookmarks, Type to filter the bookmarks"; type `down`, and after a
    pause "Downloads"; Enter: "Downloads, 12 items, setup.exe", the focus in the folder list.
 
 ## 4. Functional requirements
@@ -97,15 +97,18 @@ folder of the file or project in hand, and sends back. It works entirely offline
 - AF-2.1 From the top: the menu bar; the **address field**, "Address: type a folder and press Enter" (its name is its
   instruction), holding the full path of the folder shown ("This PC" at This PC, empty before the first folder), which
   follows every move of the list (AF-3.3); the folder list, named with its count alone, "N items" ("24 items"; "1
-  item"; "Empty" for none; "24 items, filter chap, 3 shown" under a filter, AF-3.8), where the window opens; the
-  status bar. These two are the window's stops, always, and no pane comes or goes (the maintainer's word of
+  item"; "Empty" for none; "24 items, filter chap, 3 shown" under a filter, AF-3.8), where the window opens, at every
+  start and whatever it was started with: the folder list is the window's active control from the moment it is made,
+  so that Windows' activation as the window shows gives the focus to the list and never to the address field, the
+  first in the order of Tab (the maintainer's round of 2026-12-21: it started in the address field; the item window's
+  `PlaceWith`); the status bar. These two are the window's stops, always, and no pane comes or goes (the maintainer's word of
   2026-12-20, AF-D1): Tab, Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab and F6 go between them (AX-8.2), the field taking the
   focus with its whole path selected. A notice takes the place of both while it shows (AX-6.4). The window is the
   bundle's navigator (AF-D14): a folder is a level, its entries the rows; the address field is the navigator's field
   above its list (framework FW-4.7), and there is no second pane.
 - AF-2.2 Items: a file by its name as it is; a folder as "<name>, folder"; a drive of This PC as "<label> (C:), drive"
-  (AF-3.10); a bookmark (AF-3.9) with "bookmark" right after its name, "Music, bookmark, folder", "notes.txt,
-  bookmark", "Local Disk (C:), bookmark, drive" (`Entry.RowLabel`, tested). Folders first, then files, each group in
+  (AF-3.10); a bookmark (AF-3.9) with "bookmark" after its type, "Music, folder, bookmark", "notes.txt,
+  bookmark", "Local Disk (C:), drive, bookmark" (`Entry.RowLabel`, tested). Folders first, then files, each group in
   Windows' natural order (`StrCmpLogicalW`, so that `2` comes before `10`). Hidden and system entries are left out,
   and so are entries whose name starts with a period (`.git`, `.env`), each behind a switch in Options → General,
   **Show hidden files and folders** (`showHidden`) and **Show files and folders starting with a period**
@@ -165,7 +168,20 @@ folder of the file or project in hand, and sends back. It works entirely offline
   drops the completion in hand, selects the whole path and says it, as Go to folder pressed in the field does, and the
   focus stays in the field (the maintainer's decision of 2026-12-20, after his first hearing: Escape "stays in the
   field"); it does the same every time, also when nothing was typed. **Tab, Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab and
-  F6** go to the list, and the field shows the folder shown again as the focus leaves it. While the field has the focus the list's keys do not act there
+  F6** go to the list, and the field shows the folder shown again as the focus leaves it. **The keys over the list**
+  (the maintainer's ask of 2026-12-21, his decision of the same day: "Yes, today's keys in those lines"): while the
+  field has the focus and its text differs from the folder shown (in any case: a path typed, a completion taken), three
+  short lines stand over the folder list's top right corner, "Enter, go to this folder.", "Escape, put the path
+  back.", "Tab, back to the list."; they go as the text is the folder's path again (Escape), as the focus leaves the
+  field and while a notice stands over the window, and come back with the focus. They tell the keys as they are and
+  change none. They are for the eye: nothing is said as they come or go (announce on demand only), and their words are
+  their accessible name. They are the navigator's key lines (`AxKit.Forms/KeyHint`, the item window's
+  `AddressKeyLines`, framework FW-4.7): a child of the window over the list, no window of its own (AX-7.2), never the
+  focus, no stop for Tab, every click going through to the list under them; their font is the list's (the text size)
+  and their colours the list's, the background the list's own moved a seventh of the way to its text colour, which
+  reads as a veil over the list on a light theme and a dark one alike (a layered window that lets the rows show
+  through was not taken: a child window can be layered only under a manifest that names Windows 8 or later, and one
+  that is refused is not drawn at all; the rows under them are hidden while they show). While the field has the focus the list's keys do not act there
   (AF-6.2): Ctrl+Z, Ctrl+A, Delete, Home and End are the field's own. In a run through axKit Tools, a place no tool
   reaches (docs/axKit/mcp.md MC-7.0: a `.git` or `.claude` folder, axKit's own folders, a stream, a network path) is
   refused where it opens, with its words, whatever the text looked like; Go to folder and Move to folder are the
@@ -342,8 +358,10 @@ folder of the file or project in hand, and sends back. It works entirely offline
   is no entry (the empty folder's, the filter's, "Not shown: …") that line is said and nothing changes, as every
   command on an entry does (AF-7); before a folder is shown, "No folder". In Ctrl+B's list Ctrl+Space takes the
   bookmark in hand out, as Delete does there (AF-9.1). **The word**: in the folder list a bookmark's row says
-  "bookmark" right after its name, "Music, bookmark, folder", "notes.txt, bookmark", "Local Disk (C:), bookmark,
-  drive", ", selected" staying last ("notes.txt, bookmark, selected"; AF-2.2), so that an arrow key onto it says so;
+  "bookmark" after its type (the maintainer's round of 2026-12-21, "say bookmark after the item type"; right after
+  its name until then), "Music, folder, bookmark", "notes.txt, bookmark" (a file's type is no word), "Local Disk
+  (C:), drive, bookmark", ", selected" staying last ("notes.txt, bookmark, selected"; AF-2.2), so that an arrow key
+  onto it says so, and so do the read-again key and the sentence of a change of folder that lands on it (AF-3.1);
   type-to-find, Find, the filter, a rename, Copy path and the marks go by the name and the path alone, never the
   word. After Ctrl+Space (or Delete in Ctrl+B's list) the row is rewritten at once, in place, as a mark's flip
   rewrites it, the selection staying where it is; another window's rows follow when its settings have the change
@@ -363,8 +381,14 @@ folder of the file or project in hand, and sends back. It works entirely offline
   address field, a bookmark or a recent operation chosen, the window's start; the maintainer's word of 2026-12-19),
   before NVDA reads the row, the kind of event `landed-on-favorite` (the kinds keep their ids of the time, AF-D18); in
   the address field and Move to folder the same bell plays as a completion (Alt+Down, Alt+Up, Alt+Right)
-  comes onto a match that is a bookmark, and the match is said with "bookmark" after its name as a row is, "Music,
-  bookmark, folder, 2 of 5"; never when the list is filled again around the row (F5, the watch, an operation's end),
+  comes onto a match that is a bookmark, and the match is said with "bookmark" after its type as a row is, "Music,
+  folder, bookmark, 2 of 5"; as the window becomes the active one again (Alt+Tab back, a click on it; the
+  maintainer's round of 2026-12-21: "bookmark sound should play if possible when the window gets the focus") and the
+  focus comes back to the folder list on a bookmark's row, or to the address field whose text is a bookmark's path
+  (the folder shown, or a path typed whole; compared as the bookmarks are, never read from the disk), the same bell,
+  before NVDA reads the window; not while a notice has the focus, not as one of Windows' dialogs of the window closes
+  (Open with, Properties, the folder picker: the window was not left), and not at the window's first showing, whose
+  activation comes before the folder is read: there the bell is the landing's of the start, once; never when the list is filled again around the row (F5, the watch, an operation's end),
   never when a key leaves the selection on the row it was on (Space marks a bookmark's row and takes the mark off
   without the bell), and never in Ctrl+B's list, where every line is one; on a bookmark that is also selected the
   bundle's click of a selected row plays first, then the bell (AF-3.7). Two bright bells going up as a bookmark is
@@ -1037,7 +1061,8 @@ and AxPreview.Core; `MediaFiles` and `NaturalOrder` are shared in `AxKit.Core`.
   favorites into the on demand popup that behaves like axstart and axtemplate in that it opens a list that can be
   traversed with arrows and typing filters that list and enter opens it"; "yes ctrl+b is good and you can rename
   favorites to bookmarks"; the order, "By name"). What changed for a user of the version before: the word is
-  "bookmark" wherever it is heard or read ("Music, bookmark, folder", "Added to Bookmarks", Navigation → Bookmarks ▸);
+  "bookmark" wherever it is heard or read ("Music, folder, bookmark", after the type since 2026-12-21, AF-3.9; "Added
+  to Bookmarks"; Navigation → Bookmarks ▸);
   Ctrl+B opens the bookmarks as a field with the list under it, typing filtering it as the command palette does,
   Enter going to one and Escape closing it (AF-9.1); the list and the submenu are by name, and Alt+Up and Alt+Down
   no longer arrange them (the order arranged stays in the settings file and nothing new is written for it). Ctrl+Space
@@ -1071,4 +1096,6 @@ AF-D4 (the volume) and AF-D6 (the queue fixed at Enter) went to axMedia with the
 
 Built: everything sections 4 to 6 describe. What every NVDA pass found is `docs/axKit/nvda-test-record.md`; what is
 owed a hearing is what `tools\owed.ps1` prints. Owed: the address field and the bookmarks of 2026-12-20 (AF-2.1,
-AF-3.3, AF-9.1) and Recent operations (AF-9, the test plan's section 6), not yet checked with NVDA.
+AF-3.3, AF-9.1) and Recent operations (AF-9, the test plan's section 6), not yet checked with NVDA; the round of
+2026-12-21 (the start in the list, AF-2.1; the keys over the list, AF-3.3; the word after the type and the bell as
+the window gets the focus, AF-3.9): the test plan's steps 1.1a, 1.7a and 6.2f.

@@ -1,0 +1,36 @@
+# Workflow: Start axFile in the folder list
+# axFile, the maintainer's round of 2026-12-21 (docs/axFile/SPEC.md AF-2.1; test plan 1.1a): at every start the
+# focus is in the folder list on the entry AF-3.1 names, whatever axFile was started with; Alt+D, F12 and Tab still
+# reach the address field. Where the activation put the focus before OnShown (the field first, which NVDA read) is
+# held by NavigatorAddressTests; the run's desktop activates the window after the start, so this script holds the
+# focus each start ends in.
+mkdir here\inner
+file here\a.txt The first file.
+file here\b.txt The second file.
+
+# Goal: Start axFile on a folder in the list
+start file {temp}\here
+expect focus "name":"3 items","role":"List","value":"inner, folder"
+close
+
+# Goal: Start axFile on a file in the list with the file selected
+wait 1000
+start file {temp}\here\b.txt
+expect focus "name":"3 items","role":"List","value":"b.txt"
+close
+
+# Goal: Start axFile with no path in the list
+# The last folder opened, here.
+wait 1000
+start file
+expect focus "name":"3 items","role":"List"
+
+# Goal: Reach the address field from the list after the start
+keys alt+d
+expect focus "name":"Address: type a folder and press Enter"
+keys tab
+expect focus "name":"3 items","role":"List"
+keys f12
+expect focus "name":"Address: type a folder and press Enter"
+keys shift+tab
+expect focus "name":"3 items","role":"List"
