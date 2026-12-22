@@ -13,7 +13,7 @@ public class ArrowKeyNoteTests
     /// <summary>A Down in the middle of the text that met nothing: a quick key, a row down, at a row's start, no update near.</summary>
     private static readonly ArrowKeyNote Plain = new(
         Down: true, WaitedMs: 5, HandledMs: 1, PositionBefore: 400, PositionAfter: 480, RowBefore: 10, RowAfter: 11,
-        CaretRowBefore: 10, CaretRowAfter: 11, RowsBefore: 50, RowsAfter: 50, AtRowStartAfter: true, RowLengthBefore: 80,
+        CaretRowBefore: 10, CaretRowAfter: 11, ShownOnRowBefore: true, ShownOnRowAfter: true, RowAboveLength: 70, RowsBefore: 50, RowsAfter: 50, AtRowStartAfter: true, RowLengthBefore: 80,
         RowLengthAfter: 75, OutputHeld: false, SinceUpdateMs: 5000, UpdateTookMs: 3, UpdateDuring: false, TextLength: 4000,
         Breaks: false, LinesBelow: 20, Jumped: false, LineRow: 2, LineRows: 3, LongestUpdateMs: 12);
 
@@ -23,7 +23,7 @@ public class ArrowKeyNoteTests
         "Up", "Down", "of", "and", "keys", "since", "the", "line", "before", "waited", "ms", "handled", "in", "position",
         "to", "row", "rows", "caret", "start", "length", "output", "held", "last", "update", "taking", "none", "during",
         "text", "characters", "for", "yes", "no", "same", "within", "a", "updated", "slow", "handling", "longest",
-        "breaks", "lines", "below", "jumped",
+        "breaks", "lines", "below", "jumped", "shown", "on", "its", "above", "not", "known",
     };
 
     [Fact]
@@ -62,6 +62,34 @@ public class ArrowKeyNoteTests
             () => Assert.Empty((Plain with { RowBefore = 49, RowAfter = 49, RowsBefore = 50 }).Reasons()),
             () => Assert.Empty((Plain with { Down = false, RowBefore = 0, RowAfter = 0 }).Reasons()));
 
+    /// <summary>
+    /// The fault of 2026-12-22: the caret stood at a wrapped row's first position, shown at the end of the row above
+    /// (the other place of the same index), and Down went along the position's own row. By the rows shown the key went
+    /// one row down, so the line names where it started from, not "same row".
+    /// </summary>
+    [Fact]
+    public void A_Down_from_the_end_of_the_row_above_along_the_row_gives_the_caret_shown_above() =>
+        Assert.Equal(["caret shown on the row above", "within a row"],
+            (Plain with { RowAfter = Plain.RowBefore, ShownOnRowBefore = false, AtRowStartAfter = false }).Reasons());
+
+    [Fact]
+    public void A_Down_from_where_End_left_the_caret_to_the_next_rows_end_is_no_same_row() =>
+        Assert.Equal(["caret shown on the row above"], (Plain with { ShownOnRowBefore = false, ShownOnRowAfter = false }).Reasons());
+
+    /// <summary>A Down whose position went to the next row's index but whose caret was shown at the end of its own row stayed on its row: the rows shown say so, the positions' rows would not.</summary>
+    [Fact]
+    public void A_Down_shown_at_the_end_of_its_own_row_is_the_same_row() =>
+        Assert.Equal(["same row"], (Plain with { ShownOnRowAfter = false }).Reasons());
+
+    [Fact]
+    public void A_caret_shown_at_neither_place_is_taken_as_on_its_row() =>
+        Assert.Empty((Plain with { ShownOnRowBefore = null, ShownOnRowAfter = null }).Reasons());
+
+    [Fact]
+    public void The_line_says_where_the_caret_was_shown_and_the_row_above() =>
+        Assert.Contains(", caret shown on its row no to not known, row start yes, row length 80 to 75, row above length 70, ",
+            (Plain with { ShownOnRowBefore = false, ShownOnRowAfter = null }).Line(1), StringComparison.Ordinal);
+
     [Fact]
     public void A_position_within_a_row_gives_a_line() =>
         Assert.Equal(["within a row"], (Plain with { AtRowStartAfter = false }).Reasons());
@@ -95,6 +123,7 @@ public class ArrowKeyNoteTests
         {
             Plain with { WaitedMs = 62, HandledMs = 70, RowAfter = 10, AtRowStartAfter = false, UpdateDuring = true, OutputHeld = true },
             Plain with { Down = false, SinceUpdateMs = null, Breaks = true, Jumped = true },
+            Plain with { ShownOnRowBefore = false, ShownOnRowAfter = null },
         };
         foreach (var note in notes)
         {

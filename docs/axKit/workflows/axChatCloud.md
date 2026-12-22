@@ -287,6 +287,16 @@ Starts with: Open axChatCloud with the folder st.
 3. Press Down.
     You hear the sound Edge.
 
+## Read a wrapped paragraph row by row with Down while output arrives, over Claude Code's stream
+
+Starts with: Open axChatCloud with the folder st.
+
+### Down from the start of a wrapped row goes to the next row after output arrives
+
+1. Press Alt+2 (Conversation; Navigation menu).
+2. Press Ctrl+Home.
+3. Press Down nine times.
+
 ## Follow a turn of Claude Code's stream
 
 Starts with: Open axChatCloud with the folder st.

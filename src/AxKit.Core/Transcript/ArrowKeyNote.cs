@@ -16,6 +16,14 @@ namespace AxKit.Core.Transcript;
 /// <param name="RowAfter">The control's row of the caret's position after the key, from 0.</param>
 /// <param name="CaretRowBefore">The row the control itself says the caret is on before the key (its row of the caret, which at a wrapped row's end can be the row above the position's).</param>
 /// <param name="CaretRowAfter">The same after the key.</param>
+/// <param name="ShownOnRowBefore">
+/// Whether the control showed the caret on its position's row before the key: false when it showed it at the end of
+/// the row above, the other place of the same character index (a wrapped row's first position is the end of the row
+/// above it), from which the control's Down goes along the position's own row; null when it was at neither (out of
+/// view, or not drawn again yet after an update).
+/// </param>
+/// <param name="ShownOnRowAfter">The same after the key.</param>
+/// <param name="RowAboveLength">The length of the row above the caret's position's row before the key; 0 on the first row.</param>
 /// <param name="RowsBefore">The control's row count before the key.</param>
 /// <param name="RowsAfter">The control's row count after the key.</param>
 /// <param name="AtRowStartAfter">Whether the position after the key is the first position of its row.</param>
@@ -42,6 +50,9 @@ public sealed record ArrowKeyNote(
     int RowAfter,
     int CaretRowBefore,
     int CaretRowAfter,
+    bool? ShownOnRowBefore,
+    bool? ShownOnRowAfter,
+    int RowAboveLength,
     int RowsBefore,
     int RowsAfter,
     bool AtRowStartAfter,
@@ -86,10 +97,21 @@ public sealed record ArrowKeyNote(
             reasons.Add("slow handling");
         }
 
-        var couldMove = Down ? RowBefore < RowsBefore - 1 : RowBefore > 0;
-        if (couldMove && RowAfter == RowBefore)
+        // The rows the caret was shown on, never the rows of its positions alone: one character index stands at a wrapped
+        // row's start and at the end of the row above, and a key that went from the one place to the next row is no
+        // fault, nor one that went from the end of the row above along the row below (the fault of 2026-12-22, which
+        // the caret shown on the row above names).
+        var shownBefore = ShownOnRowBefore == false ? RowBefore - 1 : RowBefore;
+        var shownAfter = ShownOnRowAfter == false ? RowAfter - 1 : RowAfter;
+        var couldMove = Down ? shownBefore < RowsBefore - 1 : shownBefore > 0;
+        if (couldMove && shownAfter == shownBefore)
         {
             reasons.Add("same row");
+        }
+
+        if (ShownOnRowBefore == false)
+        {
+            reasons.Add("caret shown on the row above");
         }
 
         if (!AtRowStartAfter)
@@ -112,11 +134,15 @@ public sealed record ArrowKeyNote(
     public string Line(int keys) =>
         $"{(Down ? "Down" : "Up")}, 1 of {keys} Up and Down keys since the line before: waited {WaitedMs} ms, handled in {HandledMs} ms, " +
         $"position {PositionBefore} to {PositionAfter}, row {RowBefore} to {RowAfter}, rows {RowsBefore} to {RowsAfter}, " +
-        $"caret row {CaretRowBefore} to {CaretRowAfter}, row start {YesNo(AtRowStartAfter)}, row length {RowLengthBefore} to {RowLengthAfter}, " +
+        $"caret row {CaretRowBefore} to {CaretRowAfter}, caret shown on its row {Shown(ShownOnRowBefore)} to {Shown(ShownOnRowAfter)}, " +
+        $"row start {YesNo(AtRowStartAfter)}, row length {RowLengthBefore} to {RowLengthAfter}, row above length {RowAboveLength}, " +
         $"output held {YesNo(OutputHeld)}, last update {(SinceUpdateMs is { } since ? $"{since} ms before taking {UpdateTookMs} ms" : "none")}, " +
         $"update during {YesNo(UpdateDuring)}, longest update {LongestUpdateMs} ms, text {TextLength} characters, " +
         $"breaks {YesNo(Breaks)}, lines below {LinesBelow}, jumped {YesNo(Jumped)}, line row {LineRow} of {LineRows}; for {string.Join(", ", Reasons())}";
 
     /// <summary>A yes or no of the line.</summary>
     private static string YesNo(bool value) => value ? "yes" : "no";
+
+    /// <summary>Whether the caret was shown on its row, in the line's words: not known when it was out of view or not drawn at either place.</summary>
+    private static string Shown(bool? value) => value is { } shown ? YesNo(shown) : "not known";
 }

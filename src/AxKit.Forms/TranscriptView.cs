@@ -21,6 +21,10 @@ public sealed class TranscriptView : AxKitTextBox
     private const int EM_LINELENGTH = 0x00C1;
     private const int EM_GETLINE = 0x00C4;
     private const int EM_LINEFROMCHAR = 0x00C9;
+    private const int EM_POSFROMCHAR = 0x00D6;
+
+    /// <summary>The x at or below which the EDIT control parks its caret while the caret is out of the view (-20000 and thereabouts).</summary>
+    private const int HiddenCaret = -10000;
 
     /// <summary>
     /// How long output is held back after a key press while the view has focus. The screen reader reads the caret
@@ -240,6 +244,9 @@ public sealed class TranscriptView : AxKitTextBox
             return;
         }
 
+        // Where the user's caret is shown, before the edits move it: at the end of the row above when End left it there
+        // on a wrapped row (the same index as the next row's start), which the caret's restore below keeps.
+        var atRowAbove = Focused && selectionEnd == selectionStart && CaretShownOnRow(selectionStart) == false;
         SendMessage(Handle, WM_SETREDRAW, IntPtr.Zero, IntPtr.Zero);
         try
         {
@@ -271,14 +278,22 @@ public sealed class TranscriptView : AxKitTextBox
 
             if (focused)
             {
-                // The caret stays on the transcript line and column it was on (FR-3.3), wherever that line moved.
+                // The caret stays on the transcript line and column it was on (FR-3.3), wherever that line moved, and on
+                // its row (PlaceCaret).
                 var start = update.MapPosition(selectionStart);
                 var end = update.MapPosition(selectionEnd);
-                OwnSelect(start, Math.Max(0, end - start));
+                if (end > start)
+                {
+                    OwnSelect(start, end - start);
+                }
+                else
+                {
+                    PlaceCaret(start, atRowAbove);
+                }
             }
             else if (_mirror.LineCount > 0)
             {
-                OwnSelect(_mirror.StartAt(_mirror.LineCount - 1), 0);
+                PlaceCaret(_mirror.StartAt(_mirror.LineCount - 1));
             }
         }
         finally
@@ -393,7 +408,15 @@ public sealed class TranscriptView : AxKitTextBox
             var selected = SelectionLength;
             var was = TextLength;
             PutWholeText($"on taking the focus it differed from character {at} on, {was} characters long, not {_mirror.Length}");
-            OwnSelect(Math.Min(start, _mirror.Length), Math.Min(selected, _mirror.Length - Math.Min(start, _mirror.Length)));
+            var kept = Math.Min(start, _mirror.Length);
+            if (selected > 0)
+            {
+                OwnSelect(kept, Math.Min(selected, _mirror.Length - kept));
+            }
+            else
+            {
+                PlaceCaret(kept);
+            }
         }
 
         // Output that arrived while the view was unfocused moved the caret without the view following (Sync).
@@ -412,6 +435,83 @@ public sealed class TranscriptView : AxKitTextBox
         {
             _applying = false;
         }
+    }
+
+    /// <summary>
+    /// The view's own move of the caret to <paramref name="position"/>, nothing selected, with the caret shown on the
+    /// position's row. A wrapped row's first position is the same character index as the end of the row above, and the
+    /// EDIT control of Windows' common controls 6 shows a caret set there by <c>EM_SETSEL</c> at the end of the row
+    /// above, wherever it came from (measured 2026-12-22, on a desktop of its own and in window script 122 of
+    /// axChatCloud); its next Down then went along the row the user had just heard, to its end (the maintainer's report
+    /// of 2026-12-22). So the caret is set one position further and the control's own Left brings it back, as a key
+    /// does, which shows it at the row's start; Shift, Ctrl and Alt are let go in the thread's keyboard state for that
+    /// one message, so that a key held as the output arrives neither selects nor moves by a word.
+    /// <paramref name="atRowAbove"/> keeps the end of the row above, where End left the caret, when the user left it
+    /// there (axChatCloud FR-3.3).
+    /// </summary>
+    private void PlaceCaret(int position, bool atRowAbove = false)
+    {
+        OwnSelect(position, 0);
+        if (atRowAbove || !StartsWrappedRow(position))
+        {
+            return;
+        }
+
+        OwnSelect(position + 1, 0);
+        var held = new byte[256];
+        if (!GetKeyboardState(held))
+        {
+            OwnSelect(position, 0);
+            return;
+        }
+
+        var none = (byte[])held.Clone();
+        foreach (var key in ModifierKeyCodes)
+        {
+            none[key] = 0;
+        }
+
+        SetKeyboardState(none);
+        try
+        {
+            // Straight to the control's own procedure: never a key of the user's to the window's handlers or the
+            // measurement of Up and Down (WndProc).
+            var left = Message.Create(Handle, WM_KEYDOWN, (IntPtr)(int)Keys.Left, (IntPtr)1);
+            DefWndProc(ref left);
+        }
+        finally
+        {
+            SetKeyboardState(held);
+        }
+
+        if (SelectionStart != position || SelectionLength != 0)
+        {
+            // Not where the key should have left it: the position at least, as before.
+            OwnSelect(position, 0);
+        }
+    }
+
+    /// <summary>Shift, Ctrl and Alt, either side, as virtual key codes: let go for the control's own Left in <see cref="PlaceCaret"/>.</summary>
+    private static readonly int[] ModifierKeyCodes = [0x10, 0x11, 0x12, 0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5];
+
+    /// <summary>Whether <paramref name="position"/> is the first position of a row that continues the row above it (word wrap's break, no line break between), short of the text's end.</summary>
+    private bool StartsWrappedRow(int position)
+    {
+        if (position <= 0 || position >= TextLength)
+        {
+            return false;
+        }
+
+        var row = RowOfPosition(position);
+        if (row == 0 || (int)SendMessage(Handle, EM_LINEINDEX, row, IntPtr.Zero) != position)
+        {
+            return false;
+        }
+
+        // The row above ends right at the position when no line break stands between them (EM_LINELENGTH leaves a
+        // line break out of a row's length).
+        var above = (int)SendMessage(Handle, EM_LINEINDEX, row - 1, IntPtr.Zero);
+        return above + (int)SendMessage(Handle, EM_LINELENGTH, above, IntPtr.Zero) == position;
     }
 
     /// <summary>
@@ -450,8 +550,10 @@ public sealed class TranscriptView : AxKitTextBox
         var positionBefore = SelectionStart;
         var rowBefore = RowOfPosition(positionBefore);
         var caretRowBefore = CaretRow();
+        var shownBefore = CaretShownOnRow(positionBefore);
         var rowsBefore = RowCount();
         var lengthBefore = RowLength(rowBefore);
+        var aboveLength = rowBefore > 0 ? RowLength(rowBefore - 1) : 0;
         var held = _pending is not null;
         var breaks = _mirror.HasBreaks;
         var linesBelow = _mirror.LineCount == 0 ? 0 : _mirror.LineCount - 1 - _mirror.LineIndexAt(positionBefore);
@@ -486,6 +588,9 @@ public sealed class TranscriptView : AxKitTextBox
             RowAfter: rowAfter,
             CaretRowBefore: caretRowBefore,
             CaretRowAfter: CaretRow(),
+            ShownOnRowBefore: shownBefore,
+            ShownOnRowAfter: CaretShownOnRow(positionAfter),
+            RowAboveLength: aboveLength,
             RowsBefore: rowsBefore,
             RowsAfter: RowCount(),
             AtRowStartAfter: positionAfter == (int)SendMessage(Handle, EM_LINEINDEX, rowAfter, IntPtr.Zero),
@@ -519,6 +624,36 @@ public sealed class TranscriptView : AxKitTextBox
 
     /// <summary>The row the control itself says the caret is on (<c>EM_LINEFROMCHAR</c> of -1, the caret's line).</summary>
     private int CaretRow() => (int)SendMessage(Handle, EM_LINEFROMCHAR, -1, IntPtr.Zero);
+
+    /// <summary>
+    /// Whether the control shows the caret on the row of <paramref name="position"/> (true), or at the end of the row
+    /// above (false), the other place of the same index when the position starts a wrapped row: the caret's own point
+    /// (<c>GetCaretPos</c>, the thread's caret, there while the view has the focus) against the position's point
+    /// (<c>EM_POSFROMCHAR</c>, a row's start for that index) and the point of the character before it. Null when it is
+    /// neither: the caret out of view, no point, or a point the control has not drawn again yet (with the redraw off
+    /// during an update the caret is drawn anew at the next paint).
+    /// </summary>
+    private bool? CaretShownOnRow(int position)
+    {
+        if (!GetCaretPos(out var caret) || caret.X <= HiddenCaret || PointOf(position) is not { } at)
+        {
+            return null;
+        }
+
+        if (caret.Y == at.Y)
+        {
+            return true;
+        }
+
+        return position > 0 && PointOf(position - 1) is { } before && caret.Y == before.Y && caret.X > before.X ? false : null;
+    }
+
+    /// <summary>The client point of a character (<c>EM_POSFROMCHAR</c>, two signed words); null when the control gives none.</summary>
+    private (int X, int Y)? PointOf(int position)
+    {
+        var point = (long)SendMessage(Handle, EM_POSFROMCHAR, position, IntPtr.Zero);
+        return point == -1 ? null : ((short)(point & 0xFFFF), (short)((point >> 16) & 0xFFFF));
+    }
 
     /// <summary>The control's row count (<c>EM_GETLINECOUNT</c>).</summary>
     private int RowCount() => (int)SendMessage(Handle, EM_GETLINECOUNT, IntPtr.Zero, IntPtr.Zero);
@@ -598,8 +733,8 @@ public sealed class TranscriptView : AxKitTextBox
             e.Handled = e.SuppressKeyPress = true;
             if (SelectionLength > 0)
             {
-                // A selection is cleared first (FR-3.11); the caret goes back to where the selection began.
-                Select(SelectionStart, 0);
+                // A selection is cleared first (FR-3.11); the caret goes back to where the selection began, on its row.
+                PlaceCaret(SelectionStart);
                 Announce(EventKind.Changed, "Selection cleared", true);
                 return;
             }
@@ -763,8 +898,13 @@ public sealed class TranscriptView : AxKitTextBox
         {
             // At the start or the end of the conversation already (the last press goes to the very end).
             EventDoor.Raise(EventKind.Edge);
+            return;
         }
-        else if (from is not null)
+
+        // The page lands on a row's start by the control's selection message, which shows a wrapped row's start at the
+        // end of the row above (PlaceCaret).
+        PlaceCaret(SelectionStart);
+        if (from is not null)
         {
             RememberJump(from);
         }
@@ -871,7 +1011,7 @@ public sealed class TranscriptView : AxKitTextBox
         }
 
         _jumped = true;
-        OwnSelect(_mirror.StartAt(index) + _mirror.RenderedColumn(index, column), 0);
+        PlaceCaret(_mirror.StartAt(index) + _mirror.RenderedColumn(index, column));
         ScrollCaretIntoView();
         if (!Announce(EventKind.Landed, prefix + SpokenText(index, whole: false), true))
         {
@@ -936,4 +1076,19 @@ public sealed class TranscriptView : AxKitTextBox
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "SendMessageW")]
     private static extern IntPtr SendLineMessage(IntPtr hWnd, int msg, IntPtr wParam, [In, Out] char[] buffer);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct CaretPoint
+    {
+        public int X;
+        public int Y;
+    }
+
+    /// <summary>The thread's caret's point in the client area of the window that owns it.</summary>
+    [DllImport("user32.dll")]
+    private static extern bool GetCaretPos(out CaretPoint point);
+
+    /// <summary>The thread's keyboard state set, as the control's key handling reads it: put back at once after the control's own Left in <see cref="PlaceCaret"/>.</summary>
+    [DllImport("user32.dll")]
+    private static extern bool SetKeyboardState(byte[] state);
 }
