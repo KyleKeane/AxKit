@@ -314,6 +314,18 @@ if ($datesCheck.Code -eq 0 -and $datesLine.Count -eq 1) {
     Write-Asked 'target dates: tools\item.ps1 list -Field Due did not run to its end: run it by itself' $datesCheck.Lines
 }
 
+$componentsCheck = Invoke-Check 'item.ps1' @('components', '-Check')
+$componentsLine = @($componentsCheck.Lines | Where-Object { $_ -match '^components: ' } | Select-Object -Last 1)
+if ($componentsCheck.Code -eq 0 -and $componentsLine.Count -eq 1) {
+    Write-Host (Format-Line $componentsLine[0])
+} elseif ($componentsLine.Count -eq 1) {
+    Write-Asked (Format-Line $componentsLine[0]) @()
+} elseif (($componentsCheck.Lines -join ' ') -match 'the priorities list is not beside this repository') {
+    Write-Host 'components: the lists are not beside this repository: passed over.'
+} else {
+    Write-Asked 'components: tools\item.ps1 components -Check did not run to its end: run it by itself' $componentsCheck.Lines
+}
+
 # ---- 2. the repositories beside this one, as they stand ----
 
 $sync = Invoke-Check 'sync-repos.ps1' @('-Status')

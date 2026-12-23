@@ -14,7 +14,7 @@
   whose list.json has none of them is written exactly as before.
 
     new -Title <title> -App <app> -Priority <priority> -Where <where it is written> -Notes <notes>
-        [-Release <release>] [-Order <number>] [-Next <step>] [-WaitsOn <words of an item's title>]
+        [-Release <release>] [-Component <name>] [-Order <number>] [-Next <step>] [-WaitsOn <words of an item's title>]
         writes a new item as the list's items are (docs/axTask/forms-framework.md section 13): the link to the
         list's list.json, the Title, and each of the list's "item fields" with the value a new item starts with:
         Done not checked, Started, Tags and Due empty. The file is named from the title as axTask
@@ -176,6 +176,20 @@
         refusal and nothing of the file is written. Only then does each run on the lists themselves and print its
         line (a refusal there, which the copy did not meet, stops the run and says which entry it was).
 
+    components -From <file.json> [-List <folder>] [-Archive <folder>] [-Write]
+    components -Check [-List <folder>] [-Archive <folder>]
+        the field Component, a choice of the 24 names of the system's components (docs/axKit/plan.md, phase 2, lock 7),
+        placed after App: the component of the system an item relates to, so that the items, the closed ones too, can
+        be filtered by it (query -Query 'Component is item-window'). The first form adds the field to the list.json of
+        the list and of the Archive beside it where it is missing, and writes each item's Component from the data (an
+        "items" array of "file", "title", "component"), matched by file name and checked by title: a file whose title
+        differs, or whose component is not one of the names, is listed and not written. Only that one member of an item
+        is added or set, no other changes. A dry run unless -Write; it prints the counts (written, already the same, not
+        in the data, in the data but not found). -Check names every item, open or archived, with no component or one
+        not on the list, then "components: ok" or "components: N missing", the exit code 1 in the second case. Where
+        a list has the field, new (-Component <name>) and the entries of from ("component") state it, refused without it
+        or with a name that is not an option.
+
   The words name an item as a commit message's do (tools\items.ps1, which tools\item-of-commit.ps1 reads too): the
   items whose title holds them, without regard to case; they must name exactly one. Each form prints one line with
   the item's title and prints nothing else of the item (done and answered add a line for each other item they touch
@@ -208,7 +222,7 @@
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true, Position = 0)][ValidateSet('new', 'note', 'done', 'set', 'release', 'list', 'plan', 'timeline', 'archive', 'find', 'query', 'ask', 'asks', 'answered', 'from')][string]$Form,
+    [Parameter(Mandatory = $true, Position = 0)][ValidateSet('new', 'note', 'done', 'set', 'release', 'list', 'plan', 'timeline', 'archive', 'find', 'query', 'ask', 'asks', 'answered', 'from', 'components')][string]$Form,
     # The entries of the form "from".
     [string]$EntriesFile,
     [string]$Title,
@@ -248,6 +262,12 @@ param(
     [string]$List,
     # Another list than the one beside the repository (the tests').
     [string]$Lists,
+    # The form "components": the data file, the Archive's folder, -Write to write (a dry run without), -Check; -Component is new's.
+    [string]$From,
+    [string]$Archive,
+    [switch]$Write,
+    [Alias('Check')][switch]$CheckComponents,
+    [string]$Component,
     # The code repository whose docs\axKit\approval-key.pub verifies an approval; this script's own by default (the tests' own).
     [string]$PinnedFrom
 )
@@ -275,7 +295,7 @@ if ($Form -eq 'query' -and -not $List -and -not (Test-Path -LiteralPath $Lists))
     exit 1
 }
 
-if (-not (Test-Path -LiteralPath $Lists) -and $Form -ne 'query') {
+if (-not (Test-Path -LiteralPath $Lists) -and $Form -ne 'query' -and -not ($Form -eq 'components' -and $List)) {
     Refuse 'the priorities list is not beside this repository (..\axkit-management\priorities). The lists are on the maintainer''s computer alone.'
 }
 
@@ -290,7 +310,7 @@ if ($Form -eq 'from') {
     }
     if ($entries.Count -eq 0) { Refuse "the file holds no entry: $shape" }
     $forms = 'new', 'note', 'done', 'set', 'release', 'ask', 'answered'
-    $options = 'Title', 'App', 'Priority', 'Release', 'Field', 'Value', 'Where', 'Notes', 'Name', 'Text', 'Kind', 'Command', 'Ask', 'How', 'Outcome', 'Next', 'Order', 'WaitsOn'
+    $options = 'Title', 'App', 'Priority', 'Release', 'Field', 'Value', 'Where', 'Notes', 'Name', 'Text', 'Kind', 'Command', 'Ask', 'How', 'Outcome', 'Next', 'Order', 'WaitsOn', 'Component'
     # What each form needs, by the entry's own names (lower case, as the file writes them). A new item's text is
     # "notes" and a note's "text"; each takes the other's name too.
     $needs = @{ 'new' = @('title', 'app', 'priority', 'where', 'notes'); 'note' = @('name', 'text'); 'done' = @('name'); 'set' = @('name', 'field', 'value'); 'release' = @('name', 'release'); 'ask' = @('text'); 'answered' = @('ask', 'how') }
@@ -425,6 +445,88 @@ function Get-NamedItem([string]$words, [bool]$openOnly = $false, [bool]$archiveT
         Refuse "'$words' names $($found.Count) items; use more of the title:`n$titles"
     }
     return $found[0]
+}
+
+# ---- components: the field Component of every item, open or archived (docs/axKit/plan.md, phase 2, lock 7) ----
+# Written before the list's configuration is read, since it works on the list's folder and the Archive beside it, each
+# with its own list.json, and adds the field to those.
+if ($Form -eq 'components') {
+    $componentNames = @('list', 'text', 'field', 'choice', 'form', 'notice', 'furniture', 'window-base', 'conversation-window', 'item-window', 'hotkey-window', 'events-and-sounds', 'settings-store', 'axkit-tools', 'local-ai-help', 'workflows-and-scripts', 'development-tools', 'checks-and-security', 'documents-and-site', 'release-and-store', 'outside-adapters', 'app-logic', 'new-apps', 'core-services')
+    $mainFolder = if ($List) { $List } else { $Lists }
+    $archiveFolder = if ($Archive) { $Archive } else { Join-Path (Join-Path (Split-Path $mainFolder -Parent) 'Archive') (Split-Path $mainFolder -Leaf) }
+    $folders = @($mainFolder, $archiveFolder | Where-Object { Test-Path -LiteralPath $_ -PathType Container })
+    if ($folders.Count -eq 0 -or $folders[0] -ne $mainFolder) { Refuse "the list folder $mainFolder is not there." }
+
+    # The list.json of a folder with the field Component after App, in memory; $null where the folder has none that reads.
+    function Get-ConfigWithComponent([string]$folder) {
+        $config = Get-ListConfig $folder
+        if ($null -eq $config) { return $null }
+        $fields = @($config.'item fields')
+        if (@($fields | Where-Object { $null -ne $_ -and "$($_.title)" -ieq 'Component' }).Count -gt 0) { return $config }
+        $newField = [pscustomobject][ordered]@{ title = 'Component'; type = 'choice'; value = ''; options = @($componentNames) }
+        $at = $fields.Count
+        for ($i = 0; $i -lt $fields.Count; $i++) { if ($null -ne $fields[$i] -and "$($fields[$i].title)" -ieq 'App') { $at = $i + 1; break } }
+        $config.'item fields' = @($fields | Select-Object -First $at) + @($newField) + @($fields | Select-Object -Skip $at)
+        return $config
+    }
+
+    if ($CheckComponents) {
+        $missing = 0
+        foreach ($folder in $folders) {
+            $config = Get-ListConfig $folder
+            if ($null -eq $config) { Write-Host "components: $folder has no list.json that reads: passed over."; continue }
+            $componentField = @(@($config.'item fields') | Where-Object { $null -ne $_ -and "$($_.title)" -ieq 'Component' }) | Select-Object -First 1
+            $offered = @(if ($null -ne $componentField) { @($componentField.options) | ForEach-Object { "$_" } })
+            foreach ($one in @(Get-ListItems $folder)) {
+                $held = "$(Get-ItemValue $one.Document 'Component')".Trim()
+                if (-not $held) { Write-Host "no component: $($one.Title)"; $missing++ }
+                elseif (@($offered | Where-Object { $_ -ceq $held }).Count -eq 0) { Write-Host "not on the list: $($one.Title) ($held)"; $missing++ }
+            }
+        }
+        if ($missing -eq 0) { Write-Host 'components: ok'; exit 0 }
+        Write-Host "components: $missing missing"
+        exit 1
+    }
+
+    if (-not $From -or -not (Test-Path -LiteralPath $From -PathType Leaf)) { Refuse 'say the data with -From <file.json> (items with "file", "title" and "component"), or -Check.' }
+    try {
+        $data = Get-Content -LiteralPath $From -Raw -Encoding UTF8 | ConvertFrom-Json
+    } catch {
+        Refuse 'the data does not read as JSON.'
+    }
+    $byFile = @{}
+    foreach ($entry in @($data.items)) { if ($null -ne $entry -and "$($entry.file)") { $byFile["$($entry.file)".ToLowerInvariant()] = $entry } }
+    if ($byFile.Count -eq 0) { Refuse 'the data holds no item (an "items" array of "file", "title" and "component").' }
+
+    $written = 0; $same = 0; $notInData = 0; $differ = @(); $refused = @(); $seen = @{}
+    foreach ($folder in $folders) {
+        $config = Get-ConfigWithComponent $folder
+        if ($null -eq $config) { Write-Host "$folder has no list.json that reads: passed over."; continue }
+        $before = Get-ListConfig $folder
+        $had = @(@($before.'item fields') | Where-Object { $null -ne $_ -and "$($_.title)" -ieq 'Component' }).Count -gt 0
+        if (-not $had) {
+            if ($Write) { Save-ListItem (Join-Path $folder 'list.json') $config }
+            Write-Host "$(if ($Write) { 'Field Component added' } else { 'Field Component would be added' }) to $(Join-Path $folder 'list.json')."
+        }
+        foreach ($one in @(Get-ListItems $folder)) {
+            $itemFile = [IO.Path]::GetFileName($one.File)
+            $entry = $byFile[$itemFile.ToLowerInvariant()]
+            if ($null -eq $entry) { $notInData++; continue }
+            $seen[$itemFile.ToLowerInvariant()] = $true
+            if ($one.Title -cne "$($entry.title)") { $differ += "$itemFile (item: $($one.Title); data: $($entry.title))"; continue }
+            $wanted = "$($entry.component)".Trim()
+            $spelled = @($componentNames | Where-Object { $_ -ceq $wanted })
+            if ($spelled.Count -ne 1) { $refused += "$itemFile ($wanted)"; continue }
+            if ("$(Get-ItemValue $one.Document 'Component')" -ceq $spelled[0]) { $same++; continue }
+            $written++
+            if ($Write) { Save-ListItem $one.File (Set-ItemValue $one.Document 'Component' $spelled[0] $config) }
+        }
+    }
+    $notFound = @($byFile.Keys | Where-Object { -not $seen.ContainsKey($_) }).Count
+    foreach ($line in $differ) { Write-Host "title differs, not written: $line" }
+    foreach ($line in $refused) { Write-Host "component not on the list, not written: $line" }
+    Write-Host "Components, $(if ($Write) { 'written' } else { 'dry run, nothing written' }): $written $(if ($Write) { 'written' } else { 'to write' }), $same already the same, $notInData not in the data, $notFound in the data but not found, $($differ.Count) with another title, $($refused.Count) with a name not on the list."
+    exit 0
 }
 
 if (Test-EarlierList $Lists) {
@@ -1411,6 +1513,15 @@ if ($Form -eq 'new') {
     Assert-ApprovedFromOutside $Title.Trim() @($Title, $Where, $Notes)
     $document = New-ListItem $Title.Trim() $listConfig
 
+    # Where the list has the field Component, a new item states its component, one of the field's options.
+    $componentOfList = Get-ConfigField 'Component'
+    if ($null -ne $componentOfList) {
+        if (-not "$Component".Trim()) { Refuse "a new item needs -Component, one of $(@($componentOfList.options) -join ', ')." }
+        $document = Set-ItemValue $document "$($componentOfList.title)" (Get-TypedValue $componentOfList $Component) $listConfig
+    } elseif ("$Component".Trim()) {
+        Refuse "the list's items have no field 'Component' (list.json, ""item fields""), so -Component is not taken here."
+    }
+
     $priorityField = @($listConfig.'item fields') | Where-Object { "$($_.title)" -ieq 'Priority' } | Select-Object -First 1
     $priorities = @($priorityField.options)
     $chosen = @($priorities | Where-Object { $_ -ieq $Priority })
@@ -1727,8 +1838,8 @@ if ($Form -eq 'find') {
             }
         }
         if ($at -ge 0) {
-            $from = [Math]::Max(0, [Math]::Min($at - 80, $flat.Length - 200))
-            Write-Host "    $($flat.Substring($from, [Math]::Min(200, $flat.Length - $from)))"
+            $cutAt = [Math]::Max(0, [Math]::Min($at - 80, $flat.Length - 200))
+            Write-Host "    $($flat.Substring($cutAt, [Math]::Min(200, $flat.Length - $cutAt)))"
         }
 
         if ($commitsOf.ContainsKey($found.Item.File)) {
@@ -1750,25 +1861,25 @@ if ($Form -eq 'archive') {
     # The top folder's Archive (axTask's, docs/axKit/item-apps.md IA-D4), which axTask leaves out of every list and
     # smart list, with a list of the same name as this one: the done items move there, with a copy of this list's
     # list.json, so that they still read as items, in axTask's Archive and for tools\reports-check.ps1.
-    $archive = Join-Path (Join-Path (Split-Path $Lists -Parent) 'Archive') (Split-Path $Lists -Leaf)
+    $archivePath = Join-Path (Join-Path (Split-Path $Lists -Parent) 'Archive') (Split-Path $Lists -Leaf)
     $finished = @(Get-ListItems $Lists | Where-Object { Get-ItemValue $_.Document 'Done' })
     if ($finished.Count -eq 0) {
         Write-Host 'Priorities list, archived: no item is done'
         exit 0
     }
 
-    New-Item -ItemType Directory -Force -Path $archive | Out-Null
-    Copy-Item -LiteralPath (Join-Path $Lists 'list.json') -Destination (Join-Path $archive 'list.json') -Force
+    New-Item -ItemType Directory -Force -Path $archivePath | Out-Null
+    Copy-Item -LiteralPath (Join-Path $Lists 'list.json') -Destination (Join-Path $archivePath 'list.json') -Force
     # Where each done item goes: a name the Archive holds already, or one given to an item before it, gets " - 2", as
     # axTask names a file (AxKit.Core ItemFiles.FreePath).
     $movedTo = @{}
     $taken = @{}
     foreach ($one in $finished) {
         $stem = [IO.Path]::GetFileNameWithoutExtension($one.File)
-        $to = [IO.Path]::GetFullPath((Join-Path $archive "$stem.json"))
+        $to = [IO.Path]::GetFullPath((Join-Path $archivePath "$stem.json"))
         $count = 2
         while ((Test-Path -LiteralPath $to) -or $taken.ContainsKey($to.ToLowerInvariant())) {
-            $to = [IO.Path]::GetFullPath((Join-Path $archive "$stem - $count.json"))
+            $to = [IO.Path]::GetFullPath((Join-Path $archivePath "$stem - $count.json"))
             $count++
         }
         $taken[$to.ToLowerInvariant()] = $true
@@ -1780,7 +1891,7 @@ if ($Form -eq 'archive') {
     # written again from where its item will be to where the other will be.
     $linkTitles = @(@($listConfig.'item fields') | Where-Object { $null -ne $_ -and "$($_.type)" -eq 'link' } | ForEach-Object { "$($_.title)" })
     if ($linkTitles.Count -gt 0) {
-        $holders = @(Get-ListItems $Lists) + @(Get-ListItems $archive)
+        $holders = @(Get-ListItems $Lists) + @(Get-ListItems $archivePath)
         foreach ($one in $holders) {
             $holderKey = $one.File.ToLowerInvariant()
             $holderAfter = if ($movedTo.ContainsKey($holderKey)) { $movedTo[$holderKey] } else { $one.File }

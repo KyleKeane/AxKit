@@ -1198,4 +1198,126 @@ public sealed class ItemScriptTests
         // A query writes nothing.
         Assert.Equal(before, string.Join("\n", Directory.GetFiles(temp.Path, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal).Select(File.ReadAllText)));
     }
+
+    // ---- The field Component (docs/axKit/plan.md, phase 2, lock 7) ----
+
+    private static readonly string[] ComponentNames =
+    [
+        "list", "text", "field", "choice", "form", "notice", "furniture", "window-base", "conversation-window", "item-window", "hotkey-window", "events-and-sounds",
+        "settings-store", "axkit-tools", "local-ai-help", "workflows-and-scripts", "development-tools", "checks-and-security", "documents-and-site", "release-and-store",
+        "outside-adapters", "app-logic", "new-apps", "core-services",
+    ];
+
+    /// <summary>The priorities list's configuration of <see cref="PrioritiesList"/>, with the field Component after App when asked.</summary>
+    private static string ConfigText(bool withComponent)
+    {
+        static System.Text.Json.Nodes.JsonNode Text(string text) => System.Text.Json.Nodes.JsonValue.Create(text);
+        var fields = new List<ItemField>
+        {
+            new("Done", FieldTypes.Check, System.Text.Json.Nodes.JsonValue.Create(false), []),
+            new("Started", FieldTypes.Date, Text(string.Empty), []),
+            new("Priority", FieldTypes.Choice, Text(string.Empty), ["High", "Normal", "Low"]),
+            new("App", FieldTypes.Text, Text(string.Empty), []),
+        };
+        if (withComponent)
+        {
+            fields.Add(new("Component", FieldTypes.Choice, Text(string.Empty), ComponentNames));
+        }
+
+        fields.AddRange(
+        [
+            new("Tags", FieldTypes.Text, Text(string.Empty), []),
+            new("Due", FieldTypes.Date, Text(string.Empty), []),
+            new("Where it is written", FieldTypes.Text, Text(string.Empty), []),
+            new("Notes", FieldTypes.LongText, Text(string.Empty), []),
+        ]);
+        return ListConfig.New(fields).ToText();
+    }
+
+    private static string[] AllText(string folder) =>
+        [.. Directory.GetFiles(folder, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal).Select(File.ReadAllText)];
+
+    [Fact]
+    public void Components_adds_the_field_once_checks_the_titles_and_a_new_item_must_state_its_component()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        var archive = Path.Combine(temp.Path, "Archive", "priorities");
+        Assert.Equal(0, NewItem(lists, "Alpha work").ExitCode);
+        Assert.Equal(0, NewItem(lists, "Beta work").ExitCode);
+        Assert.Equal(0, NewItem(archive, "Closed work").ExitCode);
+        Assert.Equal(0, NewItem(lists, "Gamma work").ExitCode);
+        var data = temp.File("data/components.json", JsonSerializer.Serialize(new
+        {
+            items = new object[]
+            {
+                new { file = "Alpha work.json", title = "Alpha work", done = false, component = "list" },
+                new { file = "Beta work.json", title = "Another title", done = false, component = "text" },
+                new { file = "Closed work.json", title = "Closed work", done = true, component = "item-window" },
+                new { file = "Gone.json", title = "Gone", done = true, component = "form" },
+                new { file = "Gamma work.json", title = "Gamma work", done = false, component = "no-such-name" },
+            },
+        }));
+
+        // A dry run changes nothing and says the counts.
+        var untouched = AllText(temp.Path);
+        var dry = Script("item.ps1", lists, "components", "-From", data);
+        Assert.Equal(0, dry.ExitCode);
+        Assert.Equal(untouched, AllText(temp.Path));
+        Assert.Contains("2 to write, 0 already the same, 0 not in the data, 1 in the data but not found, 1 with another title, 1 with a name not on the list", dry.Output, StringComparison.Ordinal);
+
+        // -Write adds the field after App to both lists' configurations, as axTask writes them, and the one member to the items.
+        var alphaFile = Path.Combine(lists, "Alpha work.json");
+        var alphaBefore = FlatItem.Parse(File.ReadAllText(alphaFile));
+        var written = Script("item.ps1", lists, "components", "-From", data, "-Write");
+        Assert.Equal(0, written.ExitCode);
+        Assert.Contains("2 written, 0 already the same", written.Output, StringComparison.Ordinal);
+        Assert.Equal(ConfigText(true), File.ReadAllText(Path.Combine(lists, ListConfig.FileName)));
+        Assert.Equal(ConfigText(true), File.ReadAllText(Path.Combine(archive, ListConfig.FileName)));
+        var alpha = FlatItem.Parse(File.ReadAllText(alphaFile));
+        Assert.Equal("Title, Done, Started, Priority, App, Component, Tags, Due, Where it is written, Notes", string.Join(", ", alpha.Values.Select(pair => pair.Key)));
+        Assert.Equal("list", alpha.Text("Component"));
+        foreach (var pair in alphaBefore.Values)
+        {
+            Assert.Equal(pair.Value?.ToJsonString(), alpha.Values.First(other => other.Key == pair.Key).Value?.ToJsonString());
+        }
+
+        Assert.Equal("item-window", FlatItem.Parse(File.ReadAllText(Path.Combine(archive, "Closed work.json"))).Text("Component"));
+        // The title that differs and the name that is no option are listed and not written.
+        Assert.Contains("title differs, not written: Beta work.json", written.Output, StringComparison.Ordinal);
+        Assert.DoesNotContain("Component", File.ReadAllText(Path.Combine(lists, "Beta work.json")), StringComparison.Ordinal);
+        Assert.Equal(string.Empty, FlatItem.Parse(File.ReadAllText(Path.Combine(lists, "Gamma work.json"))).Text("Component"));
+
+        // A second run changes nothing.
+        var settled = AllText(temp.Path);
+        var again = Script("item.ps1", lists, "components", "-From", data, "-Write");
+        Assert.Equal(0, again.ExitCode);
+        Assert.Contains("0 written, 2 already the same", again.Output, StringComparison.Ordinal);
+        Assert.Equal(settled, AllText(temp.Path));
+
+        // The check names every item without a component or with one off the list, closed ones too.
+        var check = Script("item.ps1", lists, "components", "-Check");
+        Assert.Equal(1, check.ExitCode);
+        Assert.Equal(["no component: Beta work", "no component: Gamma work", "components: 2 missing"], Lines(check));
+        Assert.Contains("0 written", Script("item.ps1", lists, "components", "-From", data, "-Write").Output, StringComparison.Ordinal);
+
+        // A new item states its component: refused without, refused with a name that is no option, written with one.
+        var without = Script("item.ps1", lists, "new", "-Title", "Delta work", "-App", "axCalc", "-Priority", "Low", "-Where", "x", "-Notes", "y");
+        Assert.Equal(1, without.ExitCode);
+        Assert.StartsWith("Not written: a new item needs -Component, one of list, text, field", Lines(without)[0], StringComparison.Ordinal);
+        var wrong = Script("item.ps1", lists, "new", "-Title", "Delta work", "-App", "axCalc", "-Priority", "Low", "-Where", "x", "-Notes", "y", "-Component", "windows");
+        Assert.Equal(1, wrong.ExitCode);
+        Assert.Contains("windows is not one of its options: list, text", wrong.Output, StringComparison.Ordinal);
+        Assert.False(File.Exists(Path.Combine(lists, "Delta work.json")));
+        var right = Script("item.ps1", lists, "new", "-Title", "Delta work", "-App", "axCalc", "-Priority", "Low", "-Where", "x", "-Notes", "y", "-Component", "item-window");
+        Assert.Equal(0, right.ExitCode);
+        Assert.Equal("item-window", FlatItem.Parse(File.ReadAllText(Path.Combine(lists, "Delta work.json"))).Text("Component"));
+        var entry = Script("item.ps1", lists, "from", "-EntriesFile", Entries(temp, new { form = "new", title = "Echo work", app = "axCalc", priority = "Low", where = "x", notes = "y" }));
+        Assert.Equal(1, entry.ExitCode);
+        Assert.Contains("a new item needs -Component", entry.Output, StringComparison.Ordinal);
+        Assert.Equal(0, Script("item.ps1", lists, "from", "-EntriesFile", Entries(temp, new { form = "new", title = "Echo work", app = "axCalc", priority = "Low", where = "x", notes = "y", component = "form" })).ExitCode);
+
+        // The query reads it as any field, closed items included.
+        Assert.Equal(["closed, Component item-window: Closed work", "1 item matches: 0 open and 1 closed."], Lines(Script("item.ps1", lists, "query", "-Query", "Component is item-window", "-Only", "closed")));
+    }
 }

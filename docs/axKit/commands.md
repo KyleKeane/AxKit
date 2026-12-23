@@ -664,8 +664,9 @@ made up for the occasion.
   notes, place, app or tags, and prints two lines each (the second the stretch of the notes around the word; with
   `-Titles` the first line alone, for common words), the commits that name the item on an Item line with `-Commits`;
   it lists the open ones alone and counts the closed ones in its last line, unless `-Closed` (or `-Only closed`) lists
-  them too; it changes nothing. `new -Title -App -Priority -Where -Notes [-Release] [-Order] [-Next] [-WaitsOn]` writes a new item with the list's own fields, its file named
-  from the title as axTask names it, and refuses a name that exists and a priority the list does not have; `note
+  them too; it changes nothing. `new -Title -App -Priority -Where -Notes -Component [-Release] [-Order] [-Next] [-WaitsOn]` writes a new item with the list's own fields, its file named
+  from the title as axTask names it, and refuses a name that exists, a priority the list does not have, and, where the list has the field Component, a missing component or one that is no option (`component` in an entry of `from`);
+  `components -From <data.json> [-Write]` adds the field Component to the list and the Archive and writes each item's from the data, matched by file name and checked by title (a dry run without `-Write`, with the counts), and `components -Check` names every item without a component or with one off the list, ends with "components: ok" or "components: N missing" (the session start's line) and exits 1 in the second case; `note
   -Name <words of the title> -Text` puts the text, stamped with the day and the time from the clock (`2026-12-19 14:05:`, never typed by hand), in front of the item's Notes; `done -Name <words> [-Outcome <outcome>]`
   checks its Done, with the Outcome where the list has that field (required there, refused elsewhere), and names in
   one line each the open items whose Waits on pointed at it; `set -Name <words> -Field <key> -Value <value>` sets one value by its field's name, with the
