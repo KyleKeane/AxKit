@@ -1003,8 +1003,8 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Why: An unlocked database while the user is away is open to whoever sits down, and to any program while nobody listens (docs/axPass/SPEC.md PW-4.3).
 - Cost: After a lock or sleep the user types the master password again.
 - Turn back: The maintainer's to decide. The passwords would stay open while the user is away.
-- Held by: PassWindowTests.Windows_lock_a_switch_away_a_disconnect_and_sleep_lock_the_database
-- Where: src/AxPass.Core/PassLocks.cs, PassLocks.OfSessionSwitch; src/AxPass/PassForm.cs, PassForm.OnShown
+- Held by: PassWindowTests.Windows_lock_a_switch_away_a_disconnect_and_sleep_lock_the_database, CommandPayloadTests.A_locked_or_left_session_closes_a_sensitive_door
+- Where: src/AxKit.Core/Mcp/McpRun.cs, McpRun.SessionSwitchCloses; src/AxPass.Core/PassLocks.cs, PassLocks.OfSessionSwitch; src/AxPass/PassForm.cs, PassForm.OnShown
 
 ### SR-90
 

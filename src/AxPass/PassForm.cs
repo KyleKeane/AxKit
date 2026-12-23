@@ -156,17 +156,17 @@ public sealed partial class PassForm : ItemForm
         // for them only show them. A key in a second menu is an item showing it too: its command is the first menu's.
         // Enter on a locked window unlocks it, before Enter opens (ItemForm's, later on the list).
         AddKey(KeyKind.Acts, new Command("Unlock", ItemKeys.Open, UnlockOrOpen) { When = () => _password is null && InNavigator(), Mark = CommandMark.Open });
-        var file = new ToolStripMenuItem("&Session");
-        Add(file, new Command("&Open database...", AxPassKeys.OpenDatabase, ChooseDatabase) { When = NotRenaming, Mark = CommandMark.Open });
-        file.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&New database...", null, (_, _) => NewDatabase()), CommandMark.Act));
-        file.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Back up now", null, (_, _) => Do(BackUpNowAsync)), CommandMark.Act));
-        file.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Show backups in ax&File", null, (_, _) => ShowBackups()), CommandMark.Open));
+        var session = new ToolStripMenuItem("&Session");
+        Add(session, new Command("&Open database...", AxPassKeys.OpenDatabase, ChooseDatabase) { When = NotRenaming, Mark = CommandMark.Open });
+        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&New database...", null, (_, _) => NewDatabase()), CommandMark.Act));
+        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Back up now", null, (_, _) => Do(BackUpNowAsync)), CommandMark.Act));
+        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Show backups in ax&File", null, (_, _) => ShowBackups()), CommandMark.Open));
         // F5 and the item read the database again (item-apps.md: "read the folder again"), not only the navigator
         // filled again from the tree already read. It runs KeePassXC's tool with the master password on its input: act,
         // asked first for axKit Tools (mcp.md MC-D7).
-        Add(file, new Command("&Refresh", ItemKeys.Refresh, () => Do(RefreshDatabaseAsync)) { When = NotRenaming, Mark = CommandMark.Act });
-        file.DropDownItems.Add(new ToolStripSeparator());
-        file.DropDownItems.Add(CreateExitItem());
+        Add(session, new Command("&Refresh", ItemKeys.Refresh, () => Do(RefreshDatabaseAsync)) { When = NotRenaming, Mark = CommandMark.Act });
+        session.DropDownItems.Add(new ToolStripSeparator());
+        session.DropDownItems.Add(CreateExitItem());
 
         // Actions: what acts on the database as a whole, the same wherever the focus is (AX-9.1); Context holds what
         // acts on the group, the entry or the field the focus is on (AX-9.11, B-19).
@@ -239,7 +239,7 @@ public sealed partial class PassForm : ItemForm
         var help = CreateHelpMenu(HelpText.UserGuide, "KeePass &resources",
             [("KeePass&XC", "https://keepassxc.org/"), ("The KDBX &format", "https://keepass.info/help/kb/kdbx.html")]);
 
-        PlaceMenuBar(_menu, file, actions, new ToolStripMenuItem(), CreateContextMenu(_groupMenu, _entryMenu, _fieldMenu), options, help);
+        PlaceMenuBar(_menu, session, actions, new ToolStripMenuItem(), CreateContextMenu(_groupMenu, _entryMenu, _fieldMenu), options, help);
         PlaceControls(_menu);
 
         _lockTimer.Tick += (_, _) => LockWhenIdle();
@@ -772,7 +772,7 @@ public sealed partial class PassForm : ItemForm
     /// <summary>The whole list read again from the database (F5, and after a change), the selection on <paramref name="select"/>.</summary>
     private async Task ReloadAsync() => await ReloadAsync(SelectedKey());
 
-    /// <summary>F5 and File → Refresh: the database read again, the selection kept, and said.</summary>
+    /// <summary>F5 and Session, Refresh: the database read again, the selection kept, and said.</summary>
     private async Task RefreshDatabaseAsync()
     {
         var before = _tree;

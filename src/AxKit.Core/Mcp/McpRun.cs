@@ -422,6 +422,7 @@ public static class McpRun
     /// <summary>A handed "said" as the window in front says it: <see cref="SaidMark"/>, then the line with its hidden characters made visible.</summary>
     public static string SaidInFront(string line) => SaidMark + DisplayText.Visible(line);
 
+    // Security rule SR-89: axPass locks its database when Windows locks.
     /// <summary>
     /// Whether a switch of the Windows session (its reason by name, <c>Microsoft.Win32.SessionSwitchReason</c>) closes a
     /// sensitive window's open door, and the cause the log names: the session locked, the console or a remote

@@ -2,7 +2,7 @@ using AxPass.Core;
 
 namespace AxPass.Tests;
 
-/// <summary>axPass's settings (docs/axPass/SPEC.md PW-6): the values kept, nonsense mended, blank paths dropped.</summary>
+/// <summary>axPass's settings (docs/axPass/SPEC.md PW-4): the values kept, nonsense mended, blank paths dropped.</summary>
 public sealed class PassSettingsTests
 {
     [Fact]

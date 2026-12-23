@@ -256,7 +256,21 @@ public sealed class PassWindowTests
 
         var made = Member("PassForm.Commands.cs", "private void NewDatabase()");
         Assert.Contains("var doorClosed = CloseSensitiveDoorFor(OtherDatabase);", made, StringComparison.Ordinal);
-        Assert.True(made.LastIndexOf(".ByUser());", StringComparison.Ordinal) < made.IndexOf("SayToolsClosedAfterNotice();", StringComparison.Ordinal), "NewDatabase says it after its first notice.");
+        // Its first notice is not ByUser (the picker lies between), so the order is read from the notice's statement: the
+        // call stands after its end, the member's last "});", and not inside it, where its answers' lambdas are.
+        const string said = "SayToolsClosedAfterNotice();";
+        static bool SaidAfterFirstNotice(string body)
+        {
+            var notice = body.IndexOf("ShowNotice(", StringComparison.Ordinal);
+            var end = body.LastIndexOf("});", StringComparison.Ordinal);
+            return notice >= 0 && notice < end && end < body.IndexOf(said, StringComparison.Ordinal);
+        }
+
+        Assert.True(SaidAfterFirstNotice(made), "NewDatabase says it after its first notice.");
+        // The check itself: the same member with the call moved above its notice, or into the notice's statement, fails it.
+        var without = made.Replace(said, string.Empty, StringComparison.Ordinal);
+        Assert.False(SaidAfterFirstNotice(said + without));
+        Assert.False(SaidAfterFirstNotice(without.Insert(without.LastIndexOf("});", StringComparison.Ordinal), said)));
 
         var users = Lines().Where(line => line.Line.Contains("ToolsClosed", StringComparison.Ordinal) && !line.Line.Contains("private ", StringComparison.Ordinal)).Select(line => line.File).ToList();
         Assert.Equal(["PassForm.Commands.cs", "PassForm.Commands.cs", "PassForm.cs", "PassForm.cs"], users.Order(StringComparer.Ordinal));
@@ -320,13 +334,20 @@ public sealed class PassWindowTests
     public void Windows_lock_a_switch_away_a_disconnect_and_sleep_lock_the_database()
     {
         const string rule = "Security rule SR-89: axPass locks its database when Windows locks, the user switches away or disconnects, and when the computer sleeps";
-        string[] locking = ["SessionLock", "ConsoleDisconnect", "RemoteDisconnect", "SessionLogoff"];
-        var names = Enum.GetNames<Microsoft.Win32.SessionSwitchReason>();
-        Assert.Subset(names.ToHashSet(StringComparer.Ordinal), locking.ToHashSet(StringComparer.Ordinal));
-        foreach (var name in names)
+        // The switches that lock are the ones that close a sensitive window's door, named once in McpRun (and pinned
+        // there by CommandPayloadTests); here, every name Windows has is taken as McpRun takes it, and the rule's own
+        // sentence stands as the fixed points, by Windows' names: Windows locks, the user switches away or disconnects,
+        // the user signs out; never the unlock.
+        foreach (var name in Enum.GetNames<Microsoft.Win32.SessionSwitchReason>())
         {
-            Assert.True(PassLocks.OfSessionSwitch(name) == (locking.Contains(name) ? "Windows locked" : null), $"{rule}: the session switch {name} is taken wrongly.");
+            Assert.True(PassLocks.OfSessionSwitch(name) == (AxKit.Core.Mcp.McpRun.SessionSwitchCloses(name) is null ? null : "Windows locked"), $"{rule}: the session switch {name} is taken wrongly.");
         }
+
+        Assert.NotNull(PassLocks.OfSessionSwitch(nameof(Microsoft.Win32.SessionSwitchReason.SessionLock)));
+        Assert.NotNull(PassLocks.OfSessionSwitch(nameof(Microsoft.Win32.SessionSwitchReason.ConsoleDisconnect)));
+        Assert.NotNull(PassLocks.OfSessionSwitch(nameof(Microsoft.Win32.SessionSwitchReason.RemoteDisconnect)));
+        Assert.NotNull(PassLocks.OfSessionSwitch(nameof(Microsoft.Win32.SessionSwitchReason.SessionLogoff)));
+        Assert.Null(PassLocks.OfSessionSwitch(nameof(Microsoft.Win32.SessionSwitchReason.SessionUnlock)));
 
         Assert.True(PassLocks.OfPowerMode(nameof(Microsoft.Win32.PowerModes.Suspend)) == "the computer went to sleep", rule + ": the computer's sleep does not lock.");
         Assert.Null(PassLocks.OfPowerMode(nameof(Microsoft.Win32.PowerModes.Resume)));

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: axPass takes the switches of Windows' session that lock its database from the one list axKit Tools uses, and the test of New database checks that axKit Tools are closed after its notice.
 - For developers: axTerminal's words for a command's end, its status bar and What is running are made and tested in its core, its built-in shells stand in one table, and Git Bash, KeePassXC and NVDA are looked for under Program Files as Windows itself names the folders.
 - For developers: axClip reads the clipboard in one plain way, through the bundle's own check for a private copy, the names of the clipboard's private marks stand once, and the paste decision is tested.
 - axProcess: End process, End process tree and the question for several selected processes now say first, when the process is the screen reader (NVDA, JAWS or Narrator), when its tree holds one, or when the selection holds one, that speech stops when it ends.

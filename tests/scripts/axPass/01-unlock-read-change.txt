@@ -44,7 +44,7 @@ expect state "title":"test, axPass,
 check commands
 
 # Goal: Refresh the database
-# F5 reads the database again through the tool, as File → Refresh does (item-apps.md), and says so.
+# F5 reads the database again through the tool, as Session, Refresh does (item-apps.md), and says so.
 keys f5
 expect said ! Refreshed: test, 3 items
 

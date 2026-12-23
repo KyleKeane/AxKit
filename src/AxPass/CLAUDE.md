@@ -68,7 +68,7 @@ guide `docs/axPass/user-guide.md` is embedded by `AxPass.csproj`; the manual tes
   deletes nothing there. `DetailOf` shows the group's line for a row in one too and `ReadEntry` sends no path in one
   (a row shown until the next `Fill` after an `Undo`'s listing). `PassWindowTests` runs each refusal on a never-shown
   window.
-- `PassForm.Commands.cs`: `SaveFields` (`edit` with `EntryFields.EditOptions`; a change that would empty a field is refused first, and a value written into an empty field is kept as a `Step` that Ctrl+Z says it cannot take back, PW-6.1), `RenameItem`, `RenameTo`, `DeleteRow`
+- `PassForm.Commands.cs`: `SaveFields` (`edit` with `EntryFields.EditOptions`; a change that would empty a field is refused first, and a value written into an empty field is kept as a `Step` that Ctrl+Z says it cannot take back, PW-6.1), `RenameItem` (F2's box reaches it through the item window's `RenameTo`), `DeleteRow`
   (above; a group or the Recycle Bin's entries after a question), `NewItem`, `NewList`, `Undo` (the
   runs a `Step` keeps), the password's notices (`ChangeSpecial`, Generate, typed twice, `edit -p`), the copies (the
   user name by axPass, the password read with `show -s -a Password` and put on the clipboard marked private by `AxKit.Forms/PrivateClipboard`, cleared after 30 seconds, PW-5.4), the URL,
@@ -80,7 +80,7 @@ guide `docs/axPass/user-guide.md` is embedded by `AxPass.csproj`; the manual tes
 
 1. The master password and an entry's password never reach a log, the diagnostics, a file, a command line or an
    announcement; they go to the tool on standard input only, and the notice's field is emptied as soon as it is read.
-2. Every command of the tool goes through `Cli` (or `KeePassCli` from a `Task.Run`), never on the UI thread.
+2. Every command of the tool goes through `Cli` (or `KeePassCli` awaited through `Tool`, the one `Task.Run`), never on the UI thread.
 3. axPass never decrypts the database itself (PW-D1); a need the tool cannot meet is said, not worked around.
 4. Run the `accessibility-review` skill on a change here before it is pushed, and hear it with NVDA following the test plan at the time `docs/axKit/process.json` gives.
 5. axPass is a sensitive app (`Dispatch.App.Holds`, SPEC.md PW-4.6, bundle `mcp.md` MC-4.6): its door to axKit Tools is

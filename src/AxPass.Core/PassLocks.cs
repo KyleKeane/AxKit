@@ -16,13 +16,15 @@ public static class PassLocks
         locksThen != locksNow && askedThen == askedNow;
 
     /// <summary>
-    /// The reason the log gives when a switch of Windows' session locks the database (security rule SR-89): Windows
-    /// locked, the user switched away, a remote connection left, the user signed out; null for the switches back.
-    /// <paramref name="reason"/> is the name of Windows' <c>SessionSwitchReason</c>, which this project does not know.
+    /// The reason the log gives when a switch of Windows' session locks the database (security rule SR-89): the
+    /// switches that close a sensitive window's door to axKit Tools, <see cref="AxKit.Core.Mcp.McpRun.SessionSwitchCloses"/>
+    /// (Windows locked, the user switched away, a remote connection left, the user signed out), which names them once;
+    /// null for the switches back. <paramref name="reason"/> is the name of Windows' <c>SessionSwitchReason</c>, which
+    /// this project does not know.
     /// </summary>
     public static string? OfSessionSwitch(string reason) =>
         // Security rule SR-89: axPass locks its database when Windows locks.
-        reason is "SessionLock" or "ConsoleDisconnect" or "RemoteDisconnect" or "SessionLogoff" ? "Windows locked" : null;
+        AxKit.Core.Mcp.McpRun.SessionSwitchCloses(reason) is null ? null : "Windows locked";
 
     /// <summary>The reason the log gives when a change of the computer's power locks the database (security rule SR-89): the computer went to sleep; null for any other change. <paramref name="mode"/> is the name of Windows' <c>PowerModes</c>.</summary>
     public static string? OfPowerMode(string mode) => mode == "Suspend" ? "the computer went to sleep" : null;

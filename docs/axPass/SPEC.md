@@ -33,12 +33,13 @@ forgets the master password and shows only the notice that asks for it.
 
 ## 3. Scenarios
 
-1. `axpass C:\Vault\mine.kdbx`: the notice "Unlock mine", the field "Master password" whose text NVDA reads as
-   stars. Type it, Enter: "mine, 3 groups, Email, group, 4 entries".
-2. Right on Email: "Email, 4 entries, Gmail". Ctrl+B: "Copied the user name of Gmail". Ctrl+C: "Copied the password
+1. `axpass C:\Vault\mine.kdbx`: the notice "Unlock mine", the field "Type the master password to unlock mine" whose
+   text NVDA reads as stars. Type it, Enter: "mine, 3 items, Email, group, 4 items" (a level counts its groups and
+   entries together, as items).
+2. Right on Email: "Email, 4 items, Gmail". Ctrl+B: "Copied the user name of Gmail". Ctrl+C: "Copied the password
    of Gmail; the clipboard clears in 30 seconds".
 3. Tab: "Fields of Gmail, Title, text, Gmail". Down: "UserName, user name, sam", "Password, password, hidden".
-   Enter on Password: the notice "Change Password" with a hidden field and a Generate button.
+   Enter on Password: the notice "New password for Gmail" with a hidden field and a Generate button.
 4. Ctrl+L: "Locked"; the unlock notice in place of the panes.
 
 ## 4. Opening, the password, locking
@@ -159,8 +160,8 @@ forgets the master password and shows only the notice that asks for it.
 ## 6. axPass's part of the shared shape
 
 - **PW-6.1 The fields** are KeePass's standard ones in this order: Title (`text`), UserName (`username`), Password
-  (`password`), URL (`text`), Notes (`longtext`); then the entry's custom attributes, read only (Enter: "Change it in
-  KeePassXC"). Ctrl+N, F2 and Delete have no command in the fields (the knock; item-apps.md IA-5.3). **A field cannot be emptied here**:
+  (`password`), URL (`text`), Notes (`longtext`); then the entry's custom attributes, read only (Enter: "<name> is changed in
+  KeePassXC's own window"). Ctrl+N, F2 and Delete have no command in the fields (the knock; item-apps.md IA-5.3). **A field cannot be emptied here**:
   the tool's `edit` takes an option with an empty value as not given (`kdbx-notes.md` section 8), so axPass does not
   start it for such a change and says "URL cannot be emptied here: KeePassXC's tool takes an empty value as no
   change. Empty it in KeePassXC's own window"; the field keeps its value. For the same reason a value written into
