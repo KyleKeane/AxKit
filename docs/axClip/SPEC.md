@@ -95,11 +95,13 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
 - CP-3.2 A text that is in the history already moves to the top instead of being added again. At most 200 items; the
   oldest goes.
 - CP-3.3 A clipboard another program holds open, or one with no text on it yet (a program that empties it and fills it
-  in two steps; one of three quick copies was missed once, 2026-11-01), is read again after 100 ms, up to three times;
-  a copy that cannot be read then is left out and logged ("The clipboard could not be read"). So is a read during
-  which the clipboard changed: the marks and the text are read in three steps, and the clipboard's
+  in two steps; one of three quick copies was missed once, 2026-11-01), is read again after 100 ms, three reads in all
+  (the first and two again); a clipboard still held then is left out and logged ("The clipboard could not be read"),
+  and one with still no text is left out without a word. A read during which the clipboard changed is read again the
+  same way and, at the third read, left out and logged: the marks and the text are read in three steps, and the clipboard's
   sequence number is taken before and after them, so that a password copied in between is never read with the
-  marks of the copy before it.
+  marks of the copy before it. The marks are read through the bundle's check of a private copy
+  (`AxKit.Forms/PrivateClipboard`), under the format names written once in `AxKit.Core/ClipboardFormats`.
 - CP-3.4 **The history lives in memory only** (the maintainer's decision of 2026-12-03, CP-D5; `ClipSettings`,
   tested). axClip writes no clipboard text to disk: the history ends with the process (held against a later change
   by `NoClipboardTextOnDiskTests`, which reads axClip's sources for every write of a file and every log line).
@@ -229,15 +231,18 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
 ## 5. Architecture
 
 ```
-src/AxClip.Core/    class library (net10.0): ClipEntry (one item: the text, the time, the label), ClipHistory (the
+src/AxClip.Core/    class library (net10.0): ClipEntry (one item: the text and its label), ClipHistory (the
                     items newest first: add with the move to the top and the limit, remove, clear, find),
-                    ClipPolicy (whether a copy is kept, from the formats it carries), ClipSettings (no history;
-                    removes the kept one of an earlier version); references AxKit.Core (Hotkey, TextMatch,
-                    SettingsFile)
+                    ClipPolicy (whether a copy is kept, from the formats it carries), ClipPaste (whether Ctrl+V
+                    is sent, CP-D3), ClipSettings (no history; removes the kept one of an earlier version);
+                    references AxKit.Core (Hotkey, TextMatch, SettingsFile, ClipboardFormats)
 src/AxClip/         class library (net10.0-windows): AxClipApp (Run, Usage, the mutex), ClipForm (the window on
                     AxKit.Forms/HotkeyForm: the listener, the field and the list, the paste), AxClipKeys, HelpText
-tests/AxClip.Tests/ ClipHistoryTests, ClipPolicyTests, ClipSettingsTests
-docs/axClip/        this spec, user-guide.md (embedded), nvda-test-plan.md
+tests/AxClip.Tests/ ClipHistoryTests (the history, the labels and the search, what a copy is kept for and how the
+                    window reads it, and the settings), ClipPasteTests (the decision before a paste),
+                    NoClipboardTextOnDiskTests (no clipboard text written to disk or to the log)
+docs/axClip/        this spec, user-guide.md (embedded), nvda-test-plan.md, data-flow.md (where axClip's data
+                    flows, written by tools/data-flows.ps1)
 ```
 
 ## 6. Design decisions
@@ -275,7 +280,7 @@ docs/axClip/        this spec, user-guide.md (embedded), nvda-test-plan.md
 
 - Pinned items that stay through Clear and the limit.
 - Pictures and files, said by kind ("Picture, 1920 by 1080"; "3 files").
-- A Today view, or the copy's time in the label.
+- A Today view, or the copy's time in the label. Until this is decided no time is kept: an item is its text alone.
 
 ## 8. Status
 

@@ -20,9 +20,10 @@ public sealed class ClipForm : HotkeyForm
     /// <summary>How long after the window hid a paste waits for the program to be in front again (CP-4.1).</summary>
     private const int PasteDelayMs = 150;
 
-    /// <summary>A clipboard another program holds open is read again this often, at most <see cref="ReadAttempts"/> times (CP-3.3).</summary>
+    /// <summary>A clipboard another program holds open is read again after this long (CP-3.3).</summary>
     private const int RetryMs = 100;
 
+    /// <summary>How many times a change of the clipboard is read in all, the first read included: the first and two again at most (CP-3.3).</summary>
     private const int ReadAttempts = 3;
 
     private readonly ClipSettings _settings;
@@ -192,7 +193,7 @@ public sealed class ClipForm : HotkeyForm
     {
         if (m.Msg == WM_CLIPBOARDUPDATE)
         {
-            // After the writer has let the clipboard go; one still held is read again after RetryMs, three times at most.
+            // After the writer has let the clipboard go; one still held is read again after RetryMs, three reads in all.
             BeginInvoke(() => ReadClipboard(1));
         }
 
@@ -203,41 +204,17 @@ public sealed class ClipForm : HotkeyForm
 
     /// <summary>
     /// A change of the clipboard: its text kept when the policy says so (CP-3.1), the list made again; a clipboard
-    /// another program holds open read again a little later (CP-3.3). Nothing is said: a copy is the user's own act
-    /// in another program. The marks and the text are read in three steps, so the clipboard's sequence number is
-    /// taken before and after: when it changed, another copy landed in between (a password's would otherwise be read
-    /// with the marks of the copy before it), and the whole is read again as a held clipboard is.
+    /// another program holds open read again a little later (CP-3.3), <see cref="ReadAttempts"/> reads in all.
+    /// Nothing is said: a copy is the user's own act in another program. The marks and the text are read in three
+    /// steps, so the clipboard's sequence number is taken before and after: when it changed, another copy landed in
+    /// between (a password's would otherwise be read with the marks of the copy before it), and the whole is read
+    /// again as a held clipboard is.
     /// </summary>
     private void ReadClipboard(int attempt)
     {
-        string? text;
-        bool excluded;
-        int? historyValue;
-        try
-        {
-            var sequence = PrivateClipboard.Sequence;
-            if (!AxClipboard.ContainsText())
-            {
-                // A program may empty the clipboard and fill it in two steps: no text yet is read again as a held
-                // clipboard is, then let go (the NVDA pass missed one of three copies made by clip.exe, 2026-11-01).
-                if (attempt < ReadAttempts)
-                {
-                    throw new ExternalException("No text on the clipboard yet");
-                }
-
-                return;
-            }
-
-            excluded = ClipPolicy.ExcludingFormats.Any(format => IsClipboardFormatAvailable(RegisterClipboardFormat(format)));
-            // A value that is there and cannot be read comes back as 0, which keeps the copy out (CP-3.1).
-            historyValue = PrivateClipboard.FlagValue(ClipPolicy.HistoryFormat, Handle);
-            text = AxClipboard.GetText();
-            if (PrivateClipboard.Sequence != sequence)
-            {
-                throw new ExternalException("The clipboard changed while it was read");
-            }
-        }
-        catch (ExternalException)
+        // The one way to read again, from the three places that need it: a held clipboard, no text yet, a change
+        // while reading. After the last attempt the copy is left out and logged.
+        void ReadAgain()
         {
             if (attempt < ReadAttempts)
             {
@@ -251,7 +228,42 @@ public sealed class ClipForm : HotkeyForm
             {
                 Log.Info("The clipboard could not be read");
             }
+        }
 
+        string? text;
+        bool excluded;
+        int? historyValue;
+        var sequence = PrivateClipboard.Sequence;
+        try
+        {
+            if (!AxClipboard.ContainsText())
+            {
+                // A program may empty the clipboard and fill it in two steps: no text yet is read again as a held
+                // clipboard is, then let go without a word (the NVDA pass missed one of three copies made by
+                // clip.exe, 2026-11-01).
+                if (attempt < ReadAttempts)
+                {
+                    ReadAgain();
+                }
+
+                return;
+            }
+
+            excluded = PrivateClipboard.HasExcludingFormat();
+            // A value that is there and cannot be read comes back as 0, which keeps the copy out (CP-3.1).
+            historyValue = PrivateClipboard.FlagValue(ClipboardFormats.History, Handle);
+            text = AxClipboard.GetText();
+        }
+        catch (ExternalException)
+        {
+            // The clipboard is held open by another program.
+            ReadAgain();
+            return;
+        }
+
+        if (PrivateClipboard.Sequence != sequence)
+        {
+            ReadAgain();
             return;
         }
 
@@ -261,7 +273,7 @@ public sealed class ClipForm : HotkeyForm
         }
 
         var keep = Selected?.Text;
-        _history.Add(text!, DateTime.Now);
+        _history.Add(text!);
         Fill(keep);
     }
 
@@ -326,7 +338,7 @@ public sealed class ClipForm : HotkeyForm
         Do(async () =>
         {
             await Task.Delay(PasteDelayMs);
-            if (target != 0 && GetForegroundWindow() == target)
+            if (ClipPaste.SendsCtrlV(target, GetForegroundWindow()))
             {
                 KeySender.SendCtrlV();
                 Log.Info("Pasted");
@@ -435,7 +447,7 @@ public sealed class ClipForm : HotkeyForm
     /// <summary>CP-6.4: the door's details say that a copy made while it is open joins the history, where an AI assistant reads it.</summary>
     private const string CopiedWhileOpen = "What you copy while it is open to axKit Tools joins the history, and an AI assistant can read it there.";
 
-    // ---- the clipboard's own calls (CP-3); the paste's keys are AxKit.Forms/KeySender (CP-D3) ----
+    // ---- the clipboard's listener (CP-3); the marks are read through AxKit.Forms/PrivateClipboard, the paste's keys are AxKit.Forms/KeySender (CP-D3) ----
 
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
@@ -444,11 +456,4 @@ public sealed class ClipForm : HotkeyForm
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool RemoveClipboardFormatListener(nint hwnd);
-
-    [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
-    private static extern uint RegisterClipboardFormat(string name);
-
-    [DllImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool IsClipboardFormatAvailable(uint format);
 }

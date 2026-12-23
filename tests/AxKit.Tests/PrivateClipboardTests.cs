@@ -1,3 +1,4 @@
+using AxKit.Core;
 using AxKit.Forms;
 
 namespace AxKit.Tests;
@@ -24,13 +25,23 @@ public sealed class PrivateClipboardTests
     [Fact]
     public void What_Copy_marks_is_what_the_rule_reads()
     {
-        Assert.Equal(["ExcludeClipboardContentFromMonitorProcessing", "Clipboard Viewer Ignore"], PrivateClipboard.ExcludingFormats);
-        Assert.Equal("CanIncludeInClipboardHistory", PrivateClipboard.HistoryFormat);
-        Assert.Equal("CanUploadToCloudClipboard", PrivateClipboard.CloudFormat);
+        Assert.Equal(["ExcludeClipboardContentFromMonitorProcessing", "Clipboard Viewer Ignore"], ClipboardFormats.Excluding);
+        Assert.Equal("CanIncludeInClipboardHistory", ClipboardFormats.History);
+        Assert.Equal("CanUploadToCloudClipboard", ClipboardFormats.Cloud);
 
-        // Read off the source: a clipboard that cannot be opened to read the marks counts as private, and a value
-        // that is there and cannot be read is 0, the value that keeps a copy out.
+        // Read off the source: the names are AxKit.Core's, written once, and Copy sets the very names the rule reads;
+        // a clipboard that cannot be opened to read the marks counts as private, and a value that is there and cannot
+        // be read is 0, the value that keeps a copy out.
         var source = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "PrivateClipboard.cs")).ReplaceLineEndings("\n");
+        foreach (var name in ClipboardFormats.Excluding.Append(ClipboardFormats.History).Append(ClipboardFormats.Cloud))
+        {
+            Assert.DoesNotContain($"\"{name}\"", source, StringComparison.Ordinal);
+        }
+
+        Assert.Contains("foreach (var format in ClipboardFormats.Excluding)", source, StringComparison.Ordinal);
+        Assert.Contains("data.SetData(ClipboardFormats.History,", source, StringComparison.Ordinal);
+        Assert.Contains("data.SetData(ClipboardFormats.Cloud,", source, StringComparison.Ordinal);
+        Assert.Contains("HasExcludingFormat() => ClipboardFormats.Excluding.Any(", source, StringComparison.Ordinal);
         Assert.Contains("catch (ExternalException)\n        {\n            return true;\n        }", source, StringComparison.Ordinal);
         Assert.Contains("if (pointer == 0)\n            {\n                return 0;\n            }", source, StringComparison.Ordinal);
     }

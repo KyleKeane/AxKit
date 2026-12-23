@@ -6,8 +6,6 @@ namespace AxClip.Tests;
 [Trait("Holds", "secrets")]
 public sealed class ClipHistoryTests
 {
-    private static readonly DateTime Now = new(2026, 10, 23, 14, 0, 0, DateTimeKind.Local);
-
     [Fact]
     public void A_selection_is_searched_by_the_launch_sequences_line()
     {
@@ -26,11 +24,10 @@ public sealed class ClipHistoryTests
     public void A_copy_is_the_newest_and_a_copy_again_moves_it_to_the_top()
     {
         var history = new ClipHistory();
-        history.Add("one", Now);
-        history.Add("two", Now.AddMinutes(1));
-        history.Add("one", Now.AddMinutes(2));
+        history.Add("one");
+        history.Add("two");
+        history.Add("one");
         Assert.Equal(["one", "two"], history.Items.Select(item => item.Text));
-        Assert.Equal(Now.AddMinutes(2), history.Items[0].Copied);
     }
 
     [Fact]
@@ -39,7 +36,7 @@ public sealed class ClipHistoryTests
         var history = new ClipHistory();
         for (var i = 0; i < ClipHistory.MaxItems + 5; i++)
         {
-            history.Add($"item {i}", Now.AddSeconds(i));
+            history.Add($"item {i}");
         }
 
         Assert.Equal(ClipHistory.MaxItems, history.Items.Count);
@@ -57,17 +54,17 @@ public sealed class ClipHistoryTests
         var history = new ClipHistory();
         for (var i = 0; i < ClipHistory.MaxItems; i++)
         {
-            history.Add($"item {i}", Now.AddSeconds(i));
+            history.Add($"item {i}");
         }
 
         var count = history.Items.Count;
         var changes = history.Changes;
-        history.Add("a secret copied at the cap", Now.AddHours(1));
+        history.Add("a secret copied at the cap");
         Assert.Equal(count, history.Items.Count);
         Assert.Equal(changes + 1, history.Changes);
 
         // A copy again of the newest one leaves the count and the items as they were, and still counts: the door asks again.
-        history.Add("a secret copied at the cap", Now.AddHours(2));
+        history.Add("a secret copied at the cap");
         Assert.Equal(changes + 2, history.Changes);
         history.Remove(history.Items[0]);
         Assert.Equal(changes + 3, history.Changes);
@@ -78,22 +75,22 @@ public sealed class ClipHistoryTests
     [Fact]
     public void A_label_is_the_first_line_with_text_squeezed_and_cut()
     {
-        Assert.Equal("git status --porcelain", new ClipEntry("git status --porcelain", Now).Label);
-        Assert.Equal("First line, 3 lines", new ClipEntry("\r\n  First   line  \r\nsecond\r\nthird\r\n", Now).Label);
-        var long_ = new ClipEntry(new string('a', 200), Now).Label;
+        Assert.Equal("git status --porcelain", new ClipEntry("git status --porcelain").Label);
+        Assert.Equal("First line, 3 lines", new ClipEntry("\r\n  First   line  \r\nsecond\r\nthird\r\n").Label);
+        var long_ = new ClipEntry(new string('a', 200)).Label;
         Assert.Equal(ClipEntry.LabelLength + 1, long_.Length);
         Assert.EndsWith("…", long_);
-        Assert.Equal(3, new ClipEntry("a\nb\nc\n", Now).LineCount);
+        Assert.Equal(3, new ClipEntry("a\nb\nc\n").LineCount);
     }
 
     [Fact]
     public void Items_starting_with_the_first_word_come_first_then_newest_first()
     {
         var history = new ClipHistory();
-        history.Add("token first", Now);
-        history.Add("my token", Now.AddMinutes(1));
-        history.Add("mytoken", Now.AddMinutes(2));
-        history.Add("token second", Now.AddMinutes(3));
+        history.Add("token first");
+        history.Add("my token");
+        history.Add("mytoken");
+        history.Add("token second");
         Assert.Equal(["token second", "token first", "my token", "mytoken"], history.Find("token").Select(item => item.Text));
     }
 
@@ -101,9 +98,9 @@ public sealed class ClipHistoryTests
     public void Typing_narrows_to_the_items_with_every_word_newest_first()
     {
         var history = new ClipHistory();
-        history.Add("export TOKEN=abc", Now);
-        history.Add("git status", Now.AddMinutes(1));
-        history.Add("Café au lait token", Now.AddMinutes(2));
+        history.Add("export TOKEN=abc");
+        history.Add("git status");
+        history.Add("Café au lait token");
         Assert.Equal(["Café au lait token", "export TOKEN=abc"], history.Find("token").Select(item => item.Text));
         Assert.Equal(["Café au lait token"], history.Find("cafe TOKEN").Select(item => item.Text));
         Assert.Equal(3, history.Find("  ").Count);
@@ -116,8 +113,8 @@ public sealed class ClipHistoryTests
     public void Remove_and_clear()
     {
         var history = new ClipHistory();
-        history.Add("b", Now);
-        history.Add("a", Now.AddMinutes(1));
+        history.Add("b");
+        history.Add("a");
         Assert.Equal(["a", "b"], history.Items.Select(item => item.Text));
         history.Remove(history.Items[0]);
         Assert.Equal(["b"], history.Items.Select(item => item.Text));
@@ -142,31 +139,48 @@ public sealed class ClipHistoryTests
         Assert.False(ClipPolicy.Keeps(new string('x', ClipPolicy.MaxLength + 1), false, null, false));
 
     /// <summary>
-    /// CP-3.1: the window reads a copy's marks and its text in three steps, so a password copied in between would
-    /// otherwise be read with the marks of the copy before it. Read off the source, since the clipboard is the
+    /// CP-3.1, CP-3.3: the window reads a copy's marks and its text in three steps, so a password copied in between
+    /// would otherwise be read with the marks of the copy before it. Read off the source, since the clipboard is the
     /// user's while the tests run: the sequence number is taken first and compared after the text is read, and a
-    /// difference is read again as a held clipboard is.
+    /// difference is read again as a held clipboard is, through the one local function; nothing is thrown to reach it.
     /// </summary>
     [Fact]
     public void The_marks_and_the_text_are_read_as_one_copy()
     {
         var source = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxClip", "ClipForm.cs"));
-        var read = source[source.IndexOf("private void ReadClipboard(int attempt)", StringComparison.Ordinal)..];
+        var start = source.IndexOf("private void ReadClipboard(int attempt)", StringComparison.Ordinal);
+        Assert.True(start >= 0, "ClipForm has ReadClipboard");
+        var read = source[start..source.IndexOf("private void TogglePause()", start, StringComparison.Ordinal)].ReplaceLineEndings("\n");
         var taken = read.IndexOf("var sequence = PrivateClipboard.Sequence;", StringComparison.Ordinal);
-        var marks = read.IndexOf("excluded = ", StringComparison.Ordinal);
-        var history = read.IndexOf("historyValue = PrivateClipboard.FlagValue(ClipPolicy.HistoryFormat, Handle);", StringComparison.Ordinal);
+        var marks = read.IndexOf("excluded = PrivateClipboard.HasExcludingFormat();", StringComparison.Ordinal);
+        var history = read.IndexOf("historyValue = PrivateClipboard.FlagValue(ClipboardFormats.History, Handle);", StringComparison.Ordinal);
         var text = read.IndexOf("text = AxClipboard.GetText();", StringComparison.Ordinal);
         var compared = read.IndexOf("if (PrivateClipboard.Sequence != sequence)", StringComparison.Ordinal);
+        var again = compared < 0 ? -1 : read.IndexOf("ReadAgain();", compared, StringComparison.Ordinal);
         var kept = read.IndexOf("ClipPolicy.Keeps(", StringComparison.Ordinal);
-        Assert.True(taken >= 0 && taken < marks && marks < history && history < text && text < compared && compared < kept,
-            "ReadClipboard takes the sequence number, reads the marks, the history value and the text, and compares the number before it keeps anything");
+        Assert.True(taken >= 0 && taken < marks && marks < history && history < text && text < compared && compared < again && again < kept,
+            "ReadClipboard takes the sequence number, reads the marks, the history value and the text, and compares the number, reading again on a difference, before it keeps anything");
+        // A difference reads again and keeps nothing of this read: without the return, a password copied in between
+        // would be kept with the marks of the copy before it.
+        Assert.Contains("        if (PrivateClipboard.Sequence != sequence)\n        {\n            ReadAgain();\n            return;\n        }\n", read, StringComparison.Ordinal);
+        var add = read.IndexOf("_history.Add(", StringComparison.Ordinal);
+        Assert.True(add > kept && read.IndexOf("_history.Add(", add + 1, StringComparison.Ordinal) < 0,
+            "ReadClipboard adds to the history once, after ClipPolicy.Keeps");
+        // The marks are read by the shared check alone, under the names written once in AxKit.Core, and the retry is
+        // reached by a call, never by an exception thrown at itself.
+        Assert.DoesNotContain("RegisterClipboardFormat", read, StringComparison.Ordinal);
+        Assert.DoesNotContain("IsClipboardFormatAvailable", read, StringComparison.Ordinal);
+        Assert.DoesNotContain("throw ", read, StringComparison.Ordinal);
+        Assert.Contains("catch (ExternalException)", read, StringComparison.Ordinal);
+
         // The marks a private copy is given are the marks this policy keeps a copy out for, by the same names; and a
         // history value that is there and cannot be read is 0, which keeps the copy out.
         var marker = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "PrivateClipboard.cs"));
-        foreach (var format in ClipPolicy.ExcludingFormats.Append(ClipPolicy.HistoryFormat))
-        {
-            Assert.Contains($"\"{format}\"", marker, StringComparison.Ordinal);
-        }
+        Assert.Contains("foreach (var format in ClipboardFormats.Excluding)", marker, StringComparison.Ordinal);
+        Assert.Contains("data.SetData(ClipboardFormats.History,", marker, StringComparison.Ordinal);
+        Assert.Contains("HasExcludingFormat() => ClipboardFormats.Excluding.Any(", marker, StringComparison.Ordinal);
+        Assert.Equal(["ExcludeClipboardContentFromMonitorProcessing", "Clipboard Viewer Ignore"], AxKit.Core.ClipboardFormats.Excluding);
+        Assert.Equal("CanIncludeInClipboardHistory", AxKit.Core.ClipboardFormats.History);
 
         var unreadable = marker.IndexOf("if (pointer == 0)", StringComparison.Ordinal);
         Assert.True(unreadable >= 0 && marker.IndexOf("return 0;", unreadable, StringComparison.Ordinal) - unreadable < 60,

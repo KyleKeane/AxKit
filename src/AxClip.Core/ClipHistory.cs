@@ -3,8 +3,8 @@ using AxKit.Core;
 
 namespace AxClip.Core;
 
-/// <summary>One item of the history (SPEC.md CP-2.5, CP-3): the copied text and when it was copied, in memory only (CP-3.4).</summary>
-public sealed record ClipEntry(string Text, DateTime Copied)
+/// <summary>One item of the history (SPEC.md CP-2.5, CP-3): the copied text, in memory only (CP-3.4). No time is kept: nothing reads one until the open question of SPEC.md section 7 (a Today view, or the time in the label) is decided.</summary>
+public sealed record ClipEntry(string Text)
 {
     public const int LabelLength = 120;
 
@@ -56,11 +56,11 @@ public sealed class ClipHistory
     /// </summary>
     public long Changes { get; private set; }
 
-    /// <summary>A copy's text as the newest item; one already kept moves to the top with the new time.</summary>
-    public void Add(string text, DateTime copied)
+    /// <summary>A copy's text as the newest item; one already kept moves to the top.</summary>
+    public void Add(string text)
     {
         _items.RemoveAll(item => item.Text == text);
-        _items.Insert(0, new ClipEntry(text, copied));
+        _items.Insert(0, new ClipEntry(text));
         if (_items.Count > MaxItems)
         {
             _items.RemoveRange(MaxItems, _items.Count - MaxItems);
@@ -105,21 +105,16 @@ public sealed class ClipHistory
 
 /// <summary>
 /// Whether a copy is kept (SPEC.md CP-3.1, CP-D2): its text, and the formats the copying program put beside it, the
-/// ones a password manager sets to keep a copy out of clipboard histories.
+/// ones a password manager sets to keep a copy out of clipboard histories (their names are
+/// <see cref="ClipboardFormats"/>, the ones axKit's own private copies carry; the window reads them).
 /// </summary>
 public static class ClipPolicy
 {
     public const int MaxLength = 1_000_000;
 
-    /// <summary>The formats that alone keep a copy out.</summary>
-    public static readonly IReadOnlyList<string> ExcludingFormats = ["ExcludeClipboardContentFromMonitorProcessing", "Clipboard Viewer Ignore"];
-
-    /// <summary>The format whose value 0 keeps a copy out of clipboard history (Windows' own history honours it too).</summary>
-    public const string HistoryFormat = "CanIncludeInClipboardHistory";
-
     // Security rule SR-93: axClip keeps its history in memory alone.
-    /// <param name="excluded">Whether the copy carries one of <see cref="ExcludingFormats"/>.</param>
-    /// <param name="historyValue">The value of <see cref="HistoryFormat"/> when the copy carries it, null otherwise.</param>
+    /// <param name="excluded">Whether the copy carries one of <see cref="ClipboardFormats.Excluding"/>.</param>
+    /// <param name="historyValue">The value of <see cref="ClipboardFormats.History"/> when the copy carries it, null otherwise.</param>
     public static bool Keeps(string? text, bool excluded, int? historyValue, bool paused) =>
         !paused && !excluded && historyValue != 0 && text is { Length: > 0 and <= MaxLength } && text.Trim().Length > 0;
 }

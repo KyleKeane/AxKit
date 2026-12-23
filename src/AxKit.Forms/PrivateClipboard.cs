@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using AxKit.Core;
 
 namespace AxKit.Forms;
 
@@ -6,7 +7,8 @@ namespace AxKit.Forms;
 /// A secret on the clipboard (security rule SR-83; axPass PW-5.4): the text with the marks password managers set, which Windows
 /// clipboard history (Windows+V), the cloud clipboard and clipboard monitors such as axClip honour by keeping no
 /// copy: <c>ExcludeClipboardContentFromMonitorProcessing</c>, <c>CanIncludeInClipboardHistory</c> 0,
-/// <c>CanUploadToCloudClipboard</c> 0 and the older <c>Clipboard Viewer Ignore</c>. <see cref="ClearIfUnchanged"/>
+/// <c>CanUploadToCloudClipboard</c> 0 and the older <c>Clipboard Viewer Ignore</c>, named once in
+/// <see cref="ClipboardFormats"/>. <see cref="ClearIfUnchanged"/>
 /// empties the clipboard later only when nothing else was copied meanwhile, told by the clipboard's sequence number,
 /// so that the secret is never read back to compare.
 /// </summary>
@@ -20,13 +22,13 @@ public static class PrivateClipboard
     {
         var data = new DataObject();
         data.SetData(DataFormats.UnicodeText, text);
-        foreach (var format in ExcludingFormats)
+        foreach (var format in ClipboardFormats.Excluding)
         {
             data.SetData(format, new MemoryStream([0]));
         }
 
-        data.SetData(HistoryFormat, new MemoryStream(BitConverter.GetBytes(0)));
-        data.SetData(CloudFormat, new MemoryStream(BitConverter.GetBytes(0)));
+        data.SetData(ClipboardFormats.History, new MemoryStream(BitConverter.GetBytes(0)));
+        data.SetData(ClipboardFormats.Cloud, new MemoryStream(BitConverter.GetBytes(0)));
         AxClipboard.SetDataObject(data, copy: true);
         return GetClipboardSequenceNumber();
     }
@@ -53,18 +55,9 @@ public static class PrivateClipboard
     /// <summary>Whether the clipboard still holds what <see cref="Copy"/> put there: its sequence number then, <paramref name="copied"/>, is its number <paramref name="now"/>; nothing was copied since. Pure: the decision of <see cref="ClearIfUnchanged"/>.</summary>
     public static bool StillHolds(uint copied, uint now) => copied == now;
 
-    /// <summary>The formats whose presence alone marks a copy as private: no clipboard history or monitor keeps it.</summary>
-    public static readonly IReadOnlyList<string> ExcludingFormats = ["ExcludeClipboardContentFromMonitorProcessing", "Clipboard Viewer Ignore"];
-
-    /// <summary>The format whose value 0 keeps a copy out of clipboard history (Windows' own history honours it too).</summary>
-    public const string HistoryFormat = "CanIncludeInClipboardHistory";
-
-    /// <summary>The format whose value 0 keeps a copy off the cloud clipboard.</summary>
-    public const string CloudFormat = "CanUploadToCloudClipboard";
-
     /// <summary>
-    /// The rule of a private copy, pure: it carries one of <see cref="ExcludingFormats"/>, or
-    /// <see cref="HistoryFormat"/> or <see cref="CloudFormat"/> with the value 0 (<see cref="FlagValue"/>, which gives
+    /// The rule of a private copy, pure: it carries one of <see cref="ClipboardFormats.Excluding"/>, or
+    /// <see cref="ClipboardFormats.History"/> or <see cref="ClipboardFormats.Cloud"/> with the value 0 (<see cref="FlagValue"/>, which gives
     /// 0 for a value that is there and cannot be read, and null without the format).
     /// </summary>
     public static bool IsPrivate(bool excludingFormat, int? history, int? cloud) => excludingFormat || history == 0 || cloud == 0;
@@ -78,7 +71,7 @@ public static class PrivateClipboard
     {
         try
         {
-            return IsPrivate(HasExcludingFormat(), FlagValue(HistoryFormat, owner), FlagValue(CloudFormat, owner));
+            return IsPrivate(HasExcludingFormat(), FlagValue(ClipboardFormats.History, owner), FlagValue(ClipboardFormats.Cloud, owner));
         }
         catch (ExternalException)
         {
@@ -86,12 +79,12 @@ public static class PrivateClipboard
         }
     }
 
-    /// <summary>Whether the clipboard carries one of <see cref="ExcludingFormats"/> now; asked without opening the clipboard.</summary>
-    public static bool HasExcludingFormat() => ExcludingFormats.Any(format => IsClipboardFormatAvailable(RegisterClipboardFormat(format)));
+    /// <summary>Whether the clipboard carries one of <see cref="ClipboardFormats.Excluding"/> now; asked without opening the clipboard (axClip's window and <see cref="HoldsPrivateCopy"/>).</summary>
+    public static bool HasExcludingFormat() => ClipboardFormats.Excluding.Any(format => IsClipboardFormatAvailable(RegisterClipboardFormat(format)));
 
     /// <summary>
-    /// The value of a format that holds a number in its first four bytes (<see cref="HistoryFormat"/>,
-    /// <see cref="CloudFormat"/>) when the clipboard carries it; null without the format. A value that is there and
+    /// The value of a format that holds a number in its first four bytes (<see cref="ClipboardFormats.History"/>,
+    /// <see cref="ClipboardFormats.Cloud"/>) when the clipboard carries it; null without the format. A value that is there and
     /// cannot be read is 0, the value that keeps a copy out: taken for no value, it would let the copy be kept. Read
     /// through the clipboard API, since WinForms' GetData is obsolete in .NET 10; a clipboard held open by another
     /// program throws <see cref="ExternalException"/>, as Clipboard's own reads do, for the caller's retry.
