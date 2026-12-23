@@ -41,7 +41,7 @@
       "axKit": { "reach": "not yet", "apps": [], "how": "" }
     },
     {
-      "id": "T02", "category": "A", "title": "Following threaded conversations in Microsoft Teams", "depth": "in depth",
+      "id": "T02", "category": "A", "title": "Following the threads of a Teams channel", "depth": "in depth",
       "bySight": "Indentation, the senders' pictures, the times and the reactions show the shape of a whole thread at a glance.",
       "byScreenReader": "Replies must be expanded one by one, a reply's parent is often unclear, and the focus moves unexpectedly among many regions, so the place is lost.",
       "timesSlower": { "low": 30, "high": 80, "impossible": false, "note": "A discussion read in 2 minutes by sight can take 20 to 60 minutes." },
@@ -132,7 +132,7 @@
       "axKit": { "reach": "not yet", "apps": [], "how": "" }
     },
     {
-      "id": "A.3.2", "category": "A", "group": "Video conferencing", "title": "Managing breakout rooms", "depth": "short",
+      "id": "A.3.2", "category": "A", "group": "Video conferencing", "title": "Running a meeting's breakout rooms", "depth": "short",
       "bySight": "The host picks participants and rooms from lists on the screen and keeps an eye on several rooms at once.",
       "byScreenReader": "The breakout room controls are very hard to work through with a screen reader.",
       "whatCloses": [ "acting for the user" ],
@@ -148,7 +148,7 @@
       "axKit": { "reach": "not yet", "apps": [], "how": "" }
     },
     {
-      "id": "T05", "category": "B", "title": "Finding documents in deeply nested SharePoint sites", "depth": "in depth",
+      "id": "T05", "category": "B", "title": "Finding a document many folders down a SharePoint site", "depth": "in depth",
       "bySight": "Folder icons, indentation, breadcrumbs, recent shortcuts and the memory of where a document sat lead to a known document in about 30 seconds.",
       "byScreenReader": "The site's tree is gone through one element at a time, the right library has to be confirmed on a separate page, and remembering where something sat on the screen is no help.",
       "timesSlower": { "low": 30, "high": 100, "impossible": false, "note": "About 30 seconds by sight against 5 to 15 minutes." },
@@ -157,7 +157,7 @@
       "axKit": { "reach": "not yet", "apps": [], "how": "" }
     },
     {
-      "id": "T06", "category": "B", "title": "Comparing document versions with tracked changes", "depth": "in depth",
+      "id": "T06", "category": "B", "title": "Comparing two versions of a document by its tracked changes", "depth": "in depth",
       "bySight": "Word shows deletions, insertions and comments in colour and in the margin, so every change is seen in its context at once and accepted or rejected.",
       "byScreenReader": "Changes are announced one at a time and often out of context, a deleted word and an inserted one with no sign of where they stand; the report cites research in which only 62 percent of blind participants completed basic tracked changes tasks.",
       "timesSlower": { "low": 40, "high": 80, "impossible": false, "note": "20 changes reviewed in 10 minutes by sight; a heavily edited document can take 6 to 12 hours." },
@@ -225,7 +225,7 @@
     {
       "id": "T08", "category": "C", "title": "Reading two-column papers in PDF", "depth": "in depth",
       "bySight": "The eye runs down each column in turn and takes in the figures, the headings and the page's structure as it goes.",
-      "byScreenReader": "The text is often read across both columns line by line, figures break into it, equations come out as meaningless characters and scanned papers hold no text at all; the report cites research that about 75 percent of academic PDFs are largely inaccessible.",
+      "byScreenReader": "Speech often goes straight across both columns, a line of each at a time; figures cut into the text, an equation turns into symbols with no sense, and a scanned paper gives no text to read. Research puts the share of academic PDFs that are mostly inaccessible at about 75 percent.",
       "timesSlower": { "low": 30, "high": 100, "impossible": true, "note": "The times are for an accessible PDF; an inaccessible one is impossible until it is converted." },
       "whatCloses": [ "reflowing a document", "description of an image" ],
       "private": false,
@@ -233,7 +233,7 @@
     },
     {
       "id": "T09", "category": "C", "title": "Understanding scientific figures and charts", "depth": "in depth",
-      "bySight": "Relative sizes, trends and outliers in a chart are seen at a glance, and a complex figure is understood in 5 to 15 seconds.",
+      "bySight": "A glance at a chart shows which values are larger, where the trend goes and what stands apart; a complex figure takes 5 to 15 seconds to understand.",
       "byScreenReader": "A figure without a text alternative is heard only as an image or a figure number, and the alternatives that exist rarely give the detail academic reading needs.",
       "timesSlower": { "low": 100, "high": 500, "impossible": true, "note": "The times are with a detailed description, which takes 5 to 30 minutes; without one it is impossible." },
       "whatCloses": [ "description of an image" ],
@@ -308,7 +308,7 @@
     {
       "id": "T11", "category": "D", "title": "Working in the Blackboard Grade Center", "depth": "in depth",
       "bySight": "The grade grid shows every student and every assignment at once; grades are typed into its cells, and missing work or the spread of grades stands out.",
-      "byScreenReader": "A screen reader mode must be switched on at every session, and each grade is found by moving cell by cell to the right row and column, 30 to 60 seconds a lookup against 2 seconds by sight.",
+      "byScreenReader": "Its mode for screen readers is turned on again in every session, and each grade is found by moving cell by cell to the right row and column, 30 to 60 seconds a lookup against 2 seconds by sight.",
       "timesSlower": { "low": 30, "high": 60, "impossible": false, "note": "The times are for each grade; over a whole session of grading they add up to 50 to 100 times." },
       "whatCloses": [ "natural language to code or query", "acting for the user" ],
       "private": true,
@@ -374,8 +374,8 @@
       "axKit": { "reach": "not yet", "apps": [], "how": "" }
     },
     {
-      "id": "D.2.2", "category": "D", "group": "Assessment", "title": "Calculating final grades", "depth": "short",
-      "bySight": "Weighted averages, dropped scores and late penalties are checked by looking over the spreadsheet.",
+      "id": "D.2.2", "category": "D", "group": "Assessment", "title": "Working out the final grades", "depth": "short",
+      "bySight": "A look over the spreadsheet checks the weighting, the scores left out and the penalties for lateness.",
       "byScreenReader": "The calculations are checked cell by cell.",
       "whatCloses": [ "natural language to code or query" ],
       "private": true,
@@ -473,7 +473,7 @@
       "axKit": { "reach": "not yet", "apps": [], "how": "" }
     },
     {
-      "id": "F.1.3", "category": "F", "group": "PhD student management", "title": "Writing reference letters", "depth": "short",
+      "id": "F.1.3", "category": "F", "group": "PhD student management", "title": "Writing letters of reference", "depth": "short",
       "bySight": "A letter is drafted from what a student achieved and sent through a reference portal.",
       "byScreenReader": "Reference portals often have accessibility faults.",
       "whatCloses": [ "acting for the user" ],
@@ -574,7 +574,7 @@
     {
       "id": "H.1.1", "category": "H", "group": "Jupyter notebooks", "title": "Moving between a notebook's cells", "depth": "short",
       "bySight": "The alternating cells of code and text are seen by scrolling.",
-      "byScreenReader": "Moving between cells has improved in recent versions but stays hard.",
+      "byScreenReader": "Newer versions make the move from one cell to the next easier, but it is still hard work.",
       "whatCloses": [ "summary" ],
       "private": false,
       "axKit": { "reach": "not yet", "apps": [], "how": "" }

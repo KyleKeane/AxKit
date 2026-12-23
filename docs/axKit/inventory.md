@@ -47,7 +47,7 @@ lightly at the close of every release, for the apps whose windows changed since 
 2. Does every goal say an aim of the user's, in the user's words, a verb first and no key name (WF-3.4)? Read
    from: `workflows.md`, `goal-counts.json`.
 3. Which things a user does every day in this app have no workflow? Read from: `tools\coverage.ps1` beside the
-   app's menus and the sections of its user guide.
+   app's menus and the sections of its user guide, and the tasks `taxonomy.json` holds not yet reached (`docs/why/goals.md`).
 4. Is there a workflow for the app's first minute: the first start, the empty list, the first file?
 5. Is there a workflow for each failure a user will meet: the program under an access layer missing, a file gone,
    the network off, an action refused?

@@ -12,6 +12,7 @@
 //   AxAutomate --bounds [--check | --write | --page] [--repository <folder>]
 //   AxAutomate --coverage [--app <app>] [--unreached] [--check] [--repository <folder>]
 //   AxAutomate --api [--check] [--repository <folder>]
+//   AxAutomate --taxonomy [--check | --confirm] [--repository <folder>]
 //   --build    builds src\AxKit in Release into the run's own folder first (the running app's bin is never touched)
 //   --exe        the AxKit.exe to drive; there is no default: a run names its program or builds it
 //   --report     writes every script's steps and its whole timeline, with times, to a Markdown file
@@ -68,6 +69,12 @@
 //                from the command inventory and docs/axKit/api.json, once the two agree (each problem named, exit 1).
 //                tools\api-page.ps1 runs it.
 //     --check    writes nothing: exit 0 when the page is current, 1 when it is not.
+//   --taxonomy   plays nothing (TaxonomyRun): holds docs/axKit/taxonomy.json to the goals of tests\scripts and the tasks
+//                of docs/axKit/computer-tasks.json, and writes docs/why/goals.md with every way to each goal and the
+//                lowest rung of help that reaches it (AxAutomate.Core Taxonomy). tools\taxonomy.ps1 runs it.
+//     --check    writes nothing: exit 0 when the file holds and the page is current, 1 naming each fault.
+//     --confirm  besides the page, writes docs/axKit/taxonomy-baseline.json: new ids taken in, the goals' count of
+//                each workflow placed whole confirmed. Never passed by tools\pages.ps1: a person looks first.
 //   --record    the workflow record (RecordRun, WF-6): after the last script every section the run played is entered
 //                into the repository's docs/axKit/workflow-record.json for the run's tier (desktop, nvda under
 //                --nvda) with its result, the version, the commit and the date; one line says how many. In a snapshot
@@ -305,6 +312,24 @@ internal static class Program
             }
 
             return RecordRun.Bring(played, into, repository, Console.WriteLine);
+        }
+
+        // The taxonomy (TaxonomyRun.cs): the hierarchy of goals held to the scripts and the tasks, and its page written
+        // with every way to each goal; plays nothing.
+        if (args[0] == RunOptions.TaxonomyOption)
+        {
+            var confirm = args.Skip(1).Contains(RunOptions.ConfirmOption);
+            var (repository, check, refused) = RunOptions.ReadReference([.. args.Where((arg, index) => index == 0 || arg != RunOptions.ConfirmOption)]);
+            if (repository is null || (check && confirm))
+            {
+                var why = repository is null
+                    ? refused.Replace(RunOptions.ReferenceOption, RunOptions.TaxonomyOption, StringComparison.Ordinal).Replace("--check and", "--check, --confirm and", StringComparison.Ordinal)
+                    : $"{RunOptions.TaxonomyOption} takes --check or {RunOptions.ConfirmOption}, not both.";
+                Console.Error.WriteLine($"{why} {Usage}");
+                return CannotStart;
+            }
+
+            return TaxonomyRun.Run(repository, check, confirm, Console.WriteLine);
         }
 
         // Every option read once (Options.cs, docs/axKit/user-workflows.md section 6.4).
@@ -655,7 +680,7 @@ internal static class Program
         return Run.Stopped is not null ? CannotStart : failed.Count > 0 ? ScriptsFailed : inventory.Stale ? InventoryStale : inventory.Dropped ? InventoryDropped : 0;
     }
 
-    private const string Usage = "Usage: AxAutomate <script or folder> (--exe <AxKit.exe> | --build) [--report <file.md>] [--keep] [--nvda] [--repository <folder>] [--inventory check|write|rewrite|off] [--record [--record-file <file>]] [--live] [--no-replay], AxAutomate --bring-record <file> [--into <file>] [--repository <folder>], AxAutomate --reference [--check] [--repository <folder>], AxAutomate --bounds [--check | --write | --page] [--repository <folder>], AxAutomate --coverage [--app <app>] [--unreached] [--check] [--repository <folder>], or AxAutomate --api [--check] [--repository <folder>]. See docs/axKit/automation.md.";
+    private const string Usage = "Usage: AxAutomate <script or folder> (--exe <AxKit.exe> | --build) [--report <file.md>] [--keep] [--nvda] [--repository <folder>] [--inventory check|write|rewrite|off] [--record [--record-file <file>]] [--live] [--no-replay], AxAutomate --bring-record <file> [--into <file>] [--repository <folder>], AxAutomate --reference [--check] [--repository <folder>], AxAutomate --bounds [--check | --write | --page] [--repository <folder>], AxAutomate --coverage [--app <app>] [--unreached] [--check] [--repository <folder>], AxAutomate --api [--check] [--repository <folder>], or AxAutomate --taxonomy [--check | --confirm] [--repository <folder>]. See docs/axKit/automation.md.";
 
     /// <summary>
     /// The exit codes (docs/axKit/user-workflows.md WF-11.5): 0 every script passed and nothing is stale, 1 a script

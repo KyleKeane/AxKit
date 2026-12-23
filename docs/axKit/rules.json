@@ -155,6 +155,7 @@
         { "kind": "script", "name": "tools/doc-menus.ps1", "when": "push", "what": "every menu path a document names is one the windows have" },
         { "kind": "script", "name": "tools/computer-tasks.ps1", "when": "push", "what": "the page of the tasks a person does on a computer is current, and the tasks' file holds to itself" },
         { "kind": "script", "name": "tools/benchmark.ps1", "when": "push", "what": "the benchmark's table and page are current, and its paths name tasks that axKit reaches and goals that are counted" },
+        { "kind": "script", "name": "tools/taxonomy.ps1", "when": "push", "what": "the hierarchy of the goals places every computing task and every goal of the window scripts once, from closed lists of ways, rungs and reaches, keeps every id of its baseline, and its page is current" },
         { "kind": "script", "name": "tools/release-notes.ps1", "when": "release", "what": "the changelog section of the release is not empty" }
       ]
     },

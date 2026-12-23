@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: the tasks a person does at a computer are held as a hierarchy of goals, and a page says every way axKit reaches each goal and the lowest rung of help that tells its steps (docs/why/goals.md).
 - For developers: the window checks are played from a snapshot of a commit, so work goes on in the checkout while they run, and a recorded pass is of the commit it names.
 - axKit: the key of axStart, axClip, axTemplate and axHelp that works in any program now takes the text selected in the program in front, and the app opens with it in its field, selected; axHelp puts it in the message field and sends nothing. No copy key is sent and the clipboard is not read; a password field, a console and a sensitive window of axKit give nothing.
 - For developers: a check reads every window script and names an expectation of speech that is cut short of the sentence the program says; two scripts say the whole sentence now.

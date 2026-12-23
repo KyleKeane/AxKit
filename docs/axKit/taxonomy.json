@@ -1,0 +1,969 @@
+{
+  "format": "axkit-taxonomy 1",
+  "about": {
+    "file": "The tasks a person does at a computer as a hierarchy, in axKit's own words: activities, the domains of a working life at a computer; goals under each, an aim said as a person says it, a verb first and no key named (docs/axKit/user-workflows.md WF-3.4); tasks under a goal, one concrete thing done. Every task of computer-tasks.json and every goal of the window scripts of tests/scripts stands in it once. The ways to each goal and the lowest rung of help that reaches it are never written here: AxAutomate.Core's Taxonomy computes them from the goals' steps and the command inventory (docs/axKit/window-commands.json), and tools/taxonomy.ps1 writes the page docs/why/goals.md from them. TaxonomyTests holds the file.",
+    "ways": "The closed list of the ways a goal is reached today, in the order the page names them; the code computes each and the test holds this list to the code's. id, the way's name in data; name, in words; what, when a goal counts as reached that way.",
+    "rungs": "The closed list of the rungs of help, from the lowest: what a person can press or choose when stuck; the first three (keys, menu, palette) need no AI and are the ones the code gives a goal, the last two are AI help, counted apart. id; name; label and menu, the row of the command inventory the rung is (an empty menu matches the label in any menu, the keys with no menu item among them; an empty label is no row, Windows' own menu bar); what, what the rung gives. The page reads each rung's key and the apps that have it from the inventory, never from this file. Where an app has no row of the label, the row that holds the same key stands in its place.",
+    "moments": "The closed list of the moments a person asks the system for help, each with the rungs that answer it today, from the lowest, in the order of the rungs list (the code holds it). id; question, the moment in a person's words; rungs, ids of the rungs list.",
+    "namedSteps": "The steps of the window scripts that name what no row of the command inventory holds by design: a shell of the computer or a label that holds axKit's version, which the inventory leaves out on purpose, or an action of the script's own list, the user's data: app, the script's folder; step, as the script writes it; why, in words. The page names them apart from the commands the inventory does not list yet; each must be a step the walk leaves unmatched in its app (the code holds it).",
+    "activities": "id, a stable name in lower case; title. goals: id, the activity's id, a full stop and a name of its own; title, the aim in a person's words. tasks: id, the goal's id, a full stop and a name of its own; title; reach, how far axKit gets today, told by what shows it: reaches (a window script walks it), stated (a specification of an app states it whole and no window script walks it yet), in part (a window script walks part of it, a specification states part of it, or another task's goals reach part of it), not yet; computerTasks, the ids of computer-tasks.json the task holds, each placed once in the whole file; scripts, the goals of the window scripts placed here, each {workflow, goals}: workflow, the script's label, and goals, the titles of its goals as goal-counts.json names them, or no goals for every goal of that script; through, for a task reached in part by the goals of another task, that task's id; spec, for a task a specification states, whole or in part, and no window script walks, the section that states it. A task reached without goals of its own names its through; a stated task names its spec alone; a task reached in part names one of the three; a task not yet reached has none. An id is never renamed or reused: docs/axKit/taxonomy-baseline.json holds every id, and a merged task is retired there with the id that holds it now."
+  },
+  "ways": [
+    { "id": "navigation", "name": "Keyboard navigation alone", "what": "The goal needs only the keys every list and text has: the arrows, Home, End, the page keys, Tab, Enter, Escape, Space, Backspace, Delete and typing." },
+    { "id": "shortcut", "name": "A shortcut", "what": "Every command the goal runs has a key of a window's table, or the goal presses a key of the place it is in (a letter in a list or a conversation, a key of the field)." },
+    { "id": "menu", "name": "A menu", "what": "Every command the goal runs is an item of the menu bar, at the path the inventory gives, and the goal presses no key of a place." },
+    { "id": "palette", "name": "The command palette", "what": "Every command the goal runs can be run from the command palette by its name: every item of the menu bar is an entry of the palette." },
+    { "id": "axhelp", "name": "axHelp step by step", "what": "axHelp could run every step of the goal through axKit Tools: each step is a command whose row the inventory opens to axKit Tools. It runs only in an app whose door the user has opened, closed by default, with AI help switched on, Claude Code and the network, and at the user's yes. That a goal's steps stand on its workflow page, which AI help reads, is counted apart and is no way." }
+  ],
+  "rungs": [
+    { "id": "keys", "name": "The keys of the window alone", "label": "", "menu": "", "what": "No rung is asked: the goal needs only the keys every list and text has and the keys of the place it is in, such as a letter that finds an entry of a list. No row of the command inventory names these keys, so no rung of it is counted for them." },
+    { "id": "menu", "name": "The menu bar", "label": "", "menu": "", "what": "It opens the menu bar: every command of the window is an item there, with its key beside it." },
+    { "id": "palette", "name": "The command palette", "label": "Command palette", "menu": "Help", "what": "With nothing typed it lists the rules of the keys, the window's keys and every command, the keys with no menu item among them; a word typed finds a command by its name, and Enter runs it." },
+    { "id": "shortcuts", "name": "The keyboard shortcuts", "label": "Keyboard shortcuts", "menu": "Help", "what": "The window's keys as a text to read, by heading." },
+    { "id": "key-test", "name": "The key test", "label": "Test a key", "menu": "Help, Diagnostics", "what": "Each key pressed says what it would do, and nothing is done, until the test ends." },
+    { "id": "read-in-full", "name": "Read in full", "label": "Read in full", "menu": "", "what": "Reads in full what you are on: a notice's or a form's text with its explanation, or the window's own reading of where you are." },
+    { "id": "status", "name": "Say the status", "label": "Say the status", "menu": "Window", "what": "Says the window's status bar: where you are, and what the last command did." },
+    { "id": "guide", "name": "The user guide", "label": "User guide", "menu": "Help", "what": "The app's guide, opened as a text to read by heading." },
+    { "id": "refusals", "name": "Say why a command is refused", "label": "Say why a command is refused", "menu": "Options", "what": "A setting: a key that does nothing where it is pressed is followed by the reason in words." },
+    { "id": "report", "name": "Send a report", "label": "Send a report", "menu": "Help", "what": "A report of what went wrong, written to the maintainer, kept on the computer first and sent only when you choose." },
+    { "id": "ask-window", "name": "Ask about this window", "label": "Ask about this window", "menu": "axKit, Claude", "what": "AI help, an optional service that works once you turn it on: Claude answers a question about the window you are in from axKit's guides and the workflow pages, which hold every goal's steps with their keys. Its answer can be wrong, and axKit checks nothing of it." },
+    { "id": "axhelp", "name": "axHelp", "label": "axHelp, access layer for Claude Code", "menu": "axKit, Access layers", "what": "A conversation with Claude from anywhere on the computer: it answers from the same guides and pages, and at your yes may carry the steps out through axKit Tools, in the apps you allow. Its answer can be wrong, and axKit checks nothing of it." }
+  ],
+  "moments": [
+    { "id": "what-can-i-do", "question": "What can I do here?", "rungs": ["palette", "shortcuts", "guide", "ask-window", "axhelp"] },
+    { "id": "which-key", "question": "Which key does this, or what does this key do?", "rungs": ["menu", "palette", "shortcuts", "key-test"] },
+    { "id": "where-am-i", "question": "Where am I?", "rungs": ["read-in-full", "status", "ask-window"] },
+    { "id": "what-happened", "question": "What just happened?", "rungs": ["read-in-full", "status", "ask-window"] },
+    { "id": "what-is-asked", "question": "What is this question asking me?", "rungs": ["read-in-full", "ask-window"] },
+    { "id": "why-failed", "question": "It did not work: why?", "rungs": ["read-in-full", "status", "refusals", "report", "ask-window", "axhelp"] },
+    { "id": "first-minute", "question": "I have just opened this app: what is it, and where do I start?", "rungs": ["palette", "shortcuts", "guide", "ask-window"] },
+    { "id": "named-goal", "question": "How do I get done a thing I can name?", "rungs": ["menu", "palette", "ask-window", "axhelp"] }
+  ],
+  "namedSteps": [
+    { "app": "axDown", "step": "menu Check for updates (axKit", "why": "a label that holds axKit's version" },
+    { "app": "axTask", "step": "menu Find what I type", "why": "an action of the script's own list" },
+    { "app": "axTask", "step": "menu Look in the terminal", "why": "an action of the script's own list" },
+    { "app": "axTask", "step": "menu Wait", "why": "an action of the script's own list" },
+    { "app": "axTerminal", "step": "menu Command Prompt", "why": "a shell of the computer" },
+    { "app": "axTerminal", "step": "menu Windows PowerShell", "why": "a shell of the computer" }
+  ],
+  "activities": [
+    {
+      "id": "files", "title": "Keep, find and organise files",
+      "goals": [
+        { "id": "files.search", "title": "Search for a file across all my folders", "tasks": [
+          { "id": "files.search.name", "title": "Search every folder of a drive for a file by its name", "reach": "not yet" },
+          { "id": "files.search.text", "title": "Search the files of a folder and its folders for a word inside them", "reach": "not yet" },
+          { "id": "files.search.recent", "title": "List the files I changed in the last days", "reach": "not yet" }
+        ] },
+        { "id": "files.recover", "title": "Get back a file I deleted", "tasks": [
+          { "id": "files.recover.bin", "title": "Undo the last delete, which brings the files back from the Recycle Bin to their folder", "reach": "reaches", "scripts": [
+            { "workflow": "Copy, move, rename and delete files", "goals": ["Undo a delete", "Undo the delete of several entries"] }] },
+          { "id": "files.recover.older", "title": "Restore a file deleted long ago from the Recycle Bin", "reach": "not yet" },
+          { "id": "files.recover.empty", "title": "Empty the Recycle Bin", "reach": "not yet" }
+        ] },
+        { "id": "files.drives", "title": "Use drives and USB sticks", "tasks": [
+          { "id": "files.drives.plug", "title": "Hear that a USB stick was plugged in, and open it", "reach": "not yet" },
+          { "id": "files.drives.copy", "title": "Copy files onto a USB stick", "reach": "stated", "spec": "axFile's SPEC.md AF-3.11 with AF-4.5" },
+          { "id": "files.drives.eject", "title": "Eject a USB stick safely before pulling it out", "reach": "stated", "spec": "axFile's SPEC.md AF-3.11" },
+          { "id": "files.drives.network", "title": "Open a shared folder of the network", "reach": "in part", "spec": "axFile's SPEC.md AF-3.11" }
+        ] },
+        { "id": "files.archives", "title": "Pack and unpack archives of every kind", "tasks": [
+          { "id": "files.archives.other", "title": "Unpack a 7z, rar or tar archive", "reach": "not yet" },
+          { "id": "files.archives.password", "title": "Open an archive locked with a password", "reach": "not yet" }
+        ] },
+        { "id": "files.browse", "title": "Move through my folders and files", "tasks": [
+          { "id": "files.browse.move", "title": "Open a folder and move through what it holds", "reach": "reaches", "scripts": [
+            { "workflow": "Browse folders and files", "goals": ["Open a folder in axFile", "Move through the list of files", "Move between the list and the address field", "Open a folder in the list", "Go back to the folder above", "Go to the drives of This PC", "Open a drive", "Move down and up the folder tree", "Refresh the folder after a change from outside", "Show hidden files and names that start with a period"] }] },
+          { "id": "files.browse.path", "title": "Go straight to a folder or a file by its path", "reach": "reaches", "scripts": [
+            { "workflow": "Browse folders and files", "goals": ["Go to a folder by its path", "Go to a folder named by an environment variable", "Go to a file by its path", "Complete a path from its first letters", "Open a completed path"] }] },
+          { "id": "files.browse.details", "title": "Hear the details of a folder or a file", "reach": "reaches", "scripts": [
+            { "workflow": "Browse folders and files", "goals": ["Hear the details of a folder or a file"] }] },
+          { "id": "files.browse.start", "title": "Start where I left off, in the list or the address field", "reach": "reaches", "scripts": [
+            { "workflow": "Read axFile's notices, and open it on the last folder", "goals": ["Open axFile on the last folder"] },
+            { "workflow": "Start axFile in the folder list" },
+            { "workflow": "Start axFile in the address field" },
+            { "workflow": "Start axFile on a bookmark's row without the bell" }] },
+          { "id": "files.browse.watch", "title": "Hear a folder change while I am in it", "reach": "reaches", "scripts": [
+            { "workflow": "Hear a folder change while you are in it" },
+            { "workflow": "Move on from your row after a folder changed around it" }] }
+        ] },
+        { "id": "files.find", "title": "Find a file I am looking for", "tasks": [
+          { "id": "files.find.by-name", "title": "Find a file by its name or a part of it", "reach": "reaches", "scripts": [
+            { "workflow": "Browse folders and files", "goals": ["Find a file by typing its name", "Find a file by part of its name", "Go to the next and the previous match", "Go back to the previous match", "Show only the entries whose names contain a word", "Clear the filter", "Sort the list by date, size or name"] }] },
+          { "id": "files.find.half-remembered", "title": "Find a file I remember only in part", "reach": "in part", "computerTasks": ["T07"], "through": "files.find.by-name" },
+          { "id": "files.find.by-content", "title": "Find a file by what it is about", "reach": "not yet" }
+        ] },
+        { "id": "files.organise", "title": "Organise files into folders", "tasks": [
+          { "id": "files.organise.folders", "title": "Make, move, rename, compress and delete files and folders", "reach": "reaches", "computerTasks": ["B.2.1"], "scripts": [
+            { "workflow": "Copy, move, rename and delete files", "goals": ["Make a new folder", "Make a new text file", "Move selected files into a new folder", "Rename a folder", "Delete a folder to the Recycle Bin", "Compress a folder to a zip file", "Compress selected files into one zip file", "Extract a zip file here", "Undo a rename", "Undo a new folder", "Undo a move to a folder", "Undo a compress"] },
+            { "workflow": "Move files to a folder you type" },
+            { "workflow": "Take back a new text file" },
+            { "workflow": "Hear why a folder a program runs in cannot be renamed" }] },
+          { "id": "files.organise.many", "title": "Select several files and act on them at once", "reach": "reaches", "computerTasks": ["B.2.2"], "scripts": [
+            { "workflow": "Browse folders and files", "goals": ["Select several entries", "Select all the entries", "Clear the selection", "Select a run of entries in a row", "Select every entry from here to the last"] },
+            { "workflow": "Keep favorite folders and go back to recent operations", "goals": ["Select entries without an operation", "Select every entry from the marked one to here"] }] },
+          { "id": "files.organise.undo", "title": "Go back over what I did to files, and undo it", "reach": "reaches", "scripts": [
+            { "workflow": "Keep favorite folders and go back to recent operations", "goals": ["See the last operation in the status bar", "Read the recent operations again", "Go to the folder of an operation from Recent operations", "Undo the newest operation by its key", "Go to an operation done in another folder", "Undo the newest operation from the folder list"] }] }
+        ] },
+        { "id": "files.bookmarks", "title": "Keep the folders and files I use at hand", "tasks": [
+          { "id": "files.bookmarks.keep", "title": "Bookmark folders and files and go to them", "reach": "reaches", "scripts": [
+            { "workflow": "Browse folders and files", "goals": ["Add a folder to the bookmarks and remove it", "Remove the folder from the bookmarks", "Keep a bookmark from the address field"] },
+            { "workflow": "Keep favorite folders and go back to recent operations", "goals": ["Add a folder to the bookmarks", "Open the bookmarks and move through them", "Filter the bookmarks by typing", "Go to a bookmark from the list", "Remove a bookmark from the list"] },
+            { "workflow": "Make bookmarks of the entries in focus" }] },
+          { "id": "files.bookmarks.recent", "title": "Open a folder I used lately", "reach": "reaches", "scripts": [
+            { "workflow": "Open a recent folder in axFile from the command palette" }] }
+        ] },
+        { "id": "files.open-with", "title": "Open a file in the app that suits it", "tasks": [
+          { "id": "files.open-with.hand-over", "title": "Read or play a file from the list of files", "reach": "reaches", "scripts": [
+            { "workflow": "Play or read a file from axFile" },
+            { "workflow": "Preview a file from another app" }] },
+          { "id": "files.open-with.show", "title": "Show the file I work on among the files of its folder", "reach": "reaches", "scripts": [
+            { "workflow": "Open a folder in axFile from another app" },
+            { "workflow": "Show the current file in another app" }] }
+        ] },
+        { "id": "files.cloud", "title": "Share and sync files kept online", "tasks": [
+          { "id": "files.cloud.find", "title": "Find a document on a shared site of many folders", "reach": "not yet", "computerTasks": ["T05"] },
+          { "id": "files.cloud.share", "title": "Choose who may open a file", "reach": "not yet", "computerTasks": ["B.1.1"] },
+          { "id": "files.cloud.sync", "title": "Know whether my files are in sync", "reach": "not yet", "computerTasks": ["B.1.2"] },
+          { "id": "files.cloud.versions", "title": "Bring back an earlier version of a file", "reach": "not yet", "computerTasks": ["B.1.3"] }
+        ] },
+        { "id": "files.backup", "title": "Keep a backup of my files", "tasks": [
+          { "id": "files.backup.done", "title": "Know that a backup finished", "reach": "not yet", "computerTasks": ["B.2.3"] },
+          { "id": "files.backup.restore", "title": "Bring a file back from a backup", "reach": "not yet" }
+        ] }
+      ]
+    },
+    {
+      "id": "documents", "title": "Read and write documents",
+      "goals": [
+        { "id": "documents.proof", "title": "Check and polish what I wrote", "tasks": [
+          { "id": "documents.proof.spelling", "title": "Check the spelling of a document word by word", "reach": "not yet" },
+          { "id": "documents.proof.grammar", "title": "Check the grammar and the style of a text", "reach": "not yet" },
+          { "id": "documents.proof.count", "title": "Count the words and characters of a document", "reach": "not yet" },
+          { "id": "documents.proof.replace", "title": "Replace a word everywhere it stands in a document", "reach": "not yet" }
+        ] },
+        { "id": "documents.word", "title": "Work on Word documents with others", "tasks": [
+          { "id": "documents.word.edit", "title": "Change a Word document and save it as Word again", "reach": "not yet" },
+          { "id": "documents.word.comments", "title": "Read the comments of a document and answer them", "reach": "not yet" },
+          { "id": "documents.word.footnotes", "title": "Add a footnote and read the footnotes", "reach": "not yet" },
+          { "id": "documents.word.styles", "title": "Give a Word document headings by its styles", "reach": "not yet" }
+        ] },
+        { "id": "documents.pdf-forms", "title": "Fill in a PDF", "tasks": [
+          { "id": "documents.pdf-forms.fill", "title": "Fill in the fields of a PDF form and save it", "reach": "not yet" },
+          { "id": "documents.pdf-forms.sign", "title": "Sign a PDF", "reach": "not yet" }
+        ] },
+        { "id": "documents.open", "title": "Open, save and switch documents", "tasks": [
+          { "id": "documents.open.open", "title": "Open a text file, or start a new one", "reach": "reaches", "scripts": [
+            { "workflow": "Open a text file in axDown" },
+            { "workflow": "Hear why a file that is not text will not open" }] },
+          { "id": "documents.open.save", "title": "Save my changes, and keep them safe from another program's", "reach": "reaches", "scripts": [
+            { "workflow": "Open, save and switch files in axDown" }] }
+        ] },
+        { "id": "documents.read", "title": "Read a document", "tasks": [
+          { "id": "documents.read.text", "title": "Read a text by line, word, paragraph and page", "reach": "reaches", "scripts": [
+            { "workflow": "Read and write text in axDown", "goals": ["Read the text line by line and word by word", "Move by paragraph", "Hear the line and column", "Move by line however word wrap shows it", "Turn word wrap off and on", "Move by page"] },
+            { "workflow": "Move through a file with single letters without changing it, then type again" },
+            { "workflow": "Go on with Down from the start of a wrapped row Page Down put the cursor on" },
+            { "workflow": "Go on with Down from the start of a wrapped row after the focus comes back to the text" }] },
+          { "id": "documents.read.structure", "title": "Move by headings, lists, links and tables", "reach": "reaches", "scripts": [
+            { "workflow": "Move through a Markdown file by headings, lists and links" },
+            { "workflow": "Headings underlined with = or - in a README" }] },
+          { "id": "documents.read.preview", "title": "Look at a file without changing it", "reach": "reaches", "scripts": [
+            { "workflow": "Preview a text file" },
+            { "workflow": "Read a file's details", "goals": ["Read a file's details", "Find a line of the details by typing its first letters", "Move between the text and the details"] }] }
+        ] },
+        { "id": "documents.find", "title": "Find a place in a document", "tasks": [
+          { "id": "documents.find.text", "title": "Find a word, and go to a line by its number", "reach": "reaches", "scripts": [
+            { "workflow": "Find text and go to a line" }] }
+        ] },
+        { "id": "documents.write", "title": "Write and edit text", "tasks": [
+          { "id": "documents.write.type", "title": "Type, undo and redo, and hear the new lines", "reach": "reaches", "scripts": [
+            { "workflow": "Read and write text in axDown", "goals": ["Type text, then undo and redo it"] },
+            { "workflow": "Hear a line break as you type it" }] },
+          { "id": "documents.write.lines", "title": "Add lines, and read the long ones", "reach": "reaches", "scripts": [
+            { "workflow": "Add a line after a paragraph, and read a long line with word wrap off" }] },
+          { "id": "documents.write.move", "title": "Move lines, sections and list items", "reach": "reaches", "scripts": [
+            { "workflow": "Move lines, heading sections and list items, and jump by heading, section and paragraph" },
+            { "workflow": "The heading keys in a Markdown file alone, and what a move leaves as it was" }] },
+          { "id": "documents.write.copy", "title": "Select, copy and cut text, and hear what was taken", "reach": "reaches", "scripts": [
+            { "workflow": "Hear what a copy or a cut took" },
+            { "workflow": "Use axJSON's Context menu" },
+            { "workflow": "Use axPreview's Context menu" }] }
+        ] },
+        { "id": "documents.format", "title": "Give a document its structure and format", "tasks": [
+          { "id": "documents.format.markdown", "title": "Make headings, bold and italic words, and lists", "reach": "reaches", "scripts": [
+            { "workflow": "Give a line, a word and several lines their Markdown format, and take it away again" }] },
+          { "id": "documents.format.tables", "title": "Make a table a reader can follow", "reach": "in part", "computerTasks": ["C.1.3"], "scripts": [
+            { "workflow": "Put a template in at the caret: a link around the selected words, a table, and a template of your own", "goals": ["Put in a table and type into its first cell"] }] },
+          { "id": "documents.format.journal", "title": "Lay out a paper as a journal asks", "reach": "not yet", "computerTasks": ["C.1.1"] },
+          { "id": "documents.format.print", "title": "Print a document", "reach": "not yet" },
+          { "id": "documents.format.pdf", "title": "Save a document as a PDF", "reach": "not yet" }
+        ] },
+        { "id": "documents.formats", "title": "Read documents of other kinds", "tasks": [
+          { "id": "documents.formats.office", "title": "Read a Word or an OpenDocument text", "reach": "reaches", "scripts": [
+            { "workflow": "Read a file's details", "goals": ["Read a Word document"] },
+            { "workflow": "Read a PowerPoint presentation and an OpenDocument text", "goals": ["Read an OpenDocument text by its headings"] }] },
+          { "id": "documents.formats.zip", "title": "See what a zip file holds", "reach": "reaches", "scripts": [
+            { "workflow": "Read a file's details", "goals": ["Read the contents of a zip"] }] },
+          { "id": "documents.formats.picture", "title": "Read the text in a picture", "reach": "reaches", "scripts": [
+            { "workflow": "Read a file's details", "goals": ["Read the text in a picture", "Read the text of a picture on the clipboard"] }] },
+          { "id": "documents.formats.other", "title": "Read what any other file holds", "reach": "reaches", "scripts": [
+            { "workflow": "Read a file's details", "goals": ["Preview a sound file", "Read the text inside any other file"] }] },
+          { "id": "documents.formats.pdf", "title": "Read a paper laid out in two columns", "reach": "not yet", "computerTasks": ["T08"] },
+          { "id": "documents.formats.scan", "title": "Read a printed letter by scanning it", "reach": "not yet" }
+        ] },
+        { "id": "documents.compare", "title": "Follow the changes in a shared document", "tasks": [
+          { "id": "documents.compare.tracked", "title": "Compare two versions by their tracked changes", "reach": "not yet", "computerTasks": ["T06"] },
+          { "id": "documents.compare.coauthors", "title": "Follow what each co-author changed", "reach": "not yet", "computerTasks": ["C.1.2"] }
+        ] },
+        { "id": "documents.data", "title": "Edit structured data files", "tasks": [
+          { "id": "documents.data.open", "title": "Open a data file", "reach": "reaches", "scripts": [
+            { "workflow": "Open a JSON file in axJSON" }] },
+          { "id": "documents.data.move", "title": "Move through a data file by its structure", "reach": "reaches", "scripts": [
+            { "workflow": "Move through a JSON file by its structure" },
+            { "workflow": "Move values and go from value to value" }] },
+          { "id": "documents.data.format", "title": "Lay out and repair a data file", "reach": "reaches", "scripts": [
+            { "workflow": "Format a JSON file" }] },
+          { "id": "documents.data.choose", "title": "Write a configuration by choosing its values", "reach": "reaches", "scripts": [
+            { "workflow": "Write a list's configuration by choosing" }] }
+        ] },
+        { "id": "documents.templates", "title": "Put in text I use often", "tasks": [
+          { "id": "documents.templates.put", "title": "Put a template in where I write", "reach": "reaches", "scripts": [
+            { "workflow": "Put a template into axCalc's field from the command palette" },
+            { "workflow": "Put a template in at the caret: a link around the selected words, a table, and a template of your own", "goals": ["Make the selected word a link and type its address", "Put in a template of your own from the command palette, with the selected words carried into it"] }] },
+          { "id": "documents.templates.find", "title": "Find a template and use it in any program", "reach": "reaches", "scripts": [
+            { "workflow": "Find a template in the launcher and use it" },
+            { "workflow": "Bring up axTemplate's launcher after it started with Windows" },
+            { "workflow": "Search templates for the text selected in another program" },
+            { "workflow": "Bring up the launcher with nothing selected in the program in front" }] },
+          { "id": "documents.templates.make", "title": "Make, rename and put away templates", "reach": "reaches", "scripts": [
+            { "workflow": "Make, write, rename and delete a template in axTemplate's browser" },
+            { "workflow": "Delete several templates, and meet a file that is no template, in axTemplate's browser" },
+            { "workflow": "Make a template from the selected text" }] }
+        ] }
+      ]
+    },
+    {
+      "id": "communication", "title": "Talk with people: mail, messages and meetings",
+      "goals": [
+        { "id": "communication.invites", "title": "Answer the invitations I am sent", "tasks": [
+          { "id": "communication.invites.answer", "title": "Accept or decline an invitation to a meeting", "reach": "not yet" },
+          { "id": "communication.invites.send", "title": "Invite people to a meeting", "reach": "not yet" }
+        ] },
+        { "id": "communication.junk", "title": "Keep junk out of my mail", "tasks": [
+          { "id": "communication.junk.mark", "title": "Mark a message as junk", "reach": "not yet" },
+          { "id": "communication.junk.check", "title": "Look through the junk folder for a message I need", "reach": "not yet" },
+          { "id": "communication.junk.unsubscribe", "title": "Stop the mail of a list I no longer want", "reach": "not yet" }
+        ] },
+        { "id": "communication.calls", "title": "Call and text people", "tasks": [
+          { "id": "communication.calls.voice", "title": "Make and answer a voice call on the computer", "reach": "not yet" },
+          { "id": "communication.calls.texts", "title": "Send and read text messages of my phone", "reach": "not yet" }
+        ] },
+        { "id": "communication.social", "title": "Follow and post on social media", "tasks": [
+          { "id": "communication.social.read", "title": "Read the posts of the people I follow", "reach": "not yet" },
+          { "id": "communication.social.post", "title": "Write a post and answer one", "reach": "not yet" }
+        ] },
+        { "id": "communication.mail", "title": "Find what needs me in my mail", "tasks": [
+          { "id": "communication.mail.urgent", "title": "Pick out the urgent messages of a full inbox", "reach": "not yet", "computerTasks": ["T01"] },
+          { "id": "communication.mail.actions", "title": "Gather what a long thread asks of me", "reach": "not yet", "computerTasks": ["A.1.1"] },
+          { "id": "communication.mail.search", "title": "Find an old message", "reach": "not yet", "computerTasks": ["A.1.4"] }
+        ] },
+        { "id": "communication.write", "title": "Write, answer and file mail", "tasks": [
+          { "id": "communication.write.send", "title": "Write and send a message", "reach": "not yet" },
+          { "id": "communication.write.reply", "title": "Answer a message", "reach": "not yet" },
+          { "id": "communication.write.attachments", "title": "Open and save what a message brings", "reach": "not yet", "computerTasks": ["A.1.2"] },
+          { "id": "communication.write.rules", "title": "Sort incoming mail by rules", "reach": "not yet", "computerTasks": ["A.1.3"] },
+          { "id": "communication.write.contacts", "title": "Keep my contacts", "reach": "not yet" }
+        ] },
+        { "id": "communication.chat", "title": "Follow and join conversations in chat", "tasks": [
+          { "id": "communication.chat.threads", "title": "Follow a conversation with its replies", "reach": "not yet", "computerTasks": ["T02"] },
+          { "id": "communication.chat.channels", "title": "Keep up with many channels", "reach": "not yet", "computerTasks": ["A.2.1"] },
+          { "id": "communication.chat.react", "title": "React to a message", "reach": "not yet", "computerTasks": ["A.2.2"] },
+          { "id": "communication.chat.search", "title": "Find what a channel decided before", "reach": "not yet", "computerTasks": ["A.2.3"] },
+          { "id": "communication.chat.send", "title": "Write in a channel", "reach": "not yet" }
+        ] },
+        { "id": "communication.meet", "title": "Take part in a video meeting", "tasks": [
+          { "id": "communication.meet.join", "title": "Join a meeting, and hear why it did not connect", "reach": "not yet", "computerTasks": ["A.3.1"] },
+          { "id": "communication.meet.shared-screen", "title": "Follow what a speaker shows on the screen", "reach": "not yet", "computerTasks": ["T03"] },
+          { "id": "communication.meet.breakouts", "title": "Run small groups in a meeting", "reach": "not yet", "computerTasks": ["A.3.2"] },
+          { "id": "communication.meet.record", "title": "Record a meeting, and know it is recording", "reach": "not yet", "computerTasks": ["A.3.3"] },
+          { "id": "communication.meet.speak", "title": "Turn my microphone on and off, and ask to speak", "reach": "not yet" }
+        ] }
+      ]
+    },
+    {
+      "id": "web", "title": "Use the web and find information",
+      "goals": [
+        { "id": "web.browser", "title": "Work in my web browser", "tasks": [
+          { "id": "web.browser.tabs", "title": "Open, move between and close tabs", "reach": "not yet" },
+          { "id": "web.browser.sign-in", "title": "Sign in to a site, and stay signed in", "reach": "not yet" },
+          { "id": "web.browser.cookies", "title": "Get past a banner that asks about cookies", "reach": "not yet" },
+          { "id": "web.browser.history", "title": "Find a page I visited before", "reach": "not yet" }
+        ] },
+        { "id": "web.everyday", "title": "Use the sites of everyday life", "tasks": [
+          { "id": "web.everyday.maps", "title": "Find a place and the way there on a map", "reach": "not yet" },
+          { "id": "web.everyday.video", "title": "Find and play a video on a video site", "reach": "not yet" },
+          { "id": "web.everyday.travel", "title": "Book a train, a flight or a hotel", "reach": "not yet" },
+          { "id": "web.everyday.news", "title": "Read the news", "reach": "not yet" }
+        ] },
+        { "id": "web.pages", "title": "Read and move through web pages", "tasks": [
+          { "id": "web.pages.open", "title": "Open a web page and read it", "reach": "not yet" },
+          { "id": "web.pages.move", "title": "Move through a page by its headings, links and regions", "reach": "not yet" },
+          { "id": "web.pages.search", "title": "Search the web", "reach": "not yet" },
+          { "id": "web.pages.download", "title": "Download a file", "reach": "not yet" },
+          { "id": "web.pages.bookmark", "title": "Keep pages to come back to", "reach": "not yet" }
+        ] },
+        { "id": "web.forms", "title": "Get through the forms and checks of a site", "tasks": [
+          { "id": "web.forms.captcha", "title": "Prove I am a person to a site", "reach": "not yet", "computerTasks": ["I.2.1"] },
+          { "id": "web.forms.errors", "title": "Find which field of a form is wrong", "reach": "not yet", "computerTasks": ["I.2.2"] },
+          { "id": "web.forms.loading", "title": "Know whether a page is still loading", "reach": "not yet", "computerTasks": ["I.2.3"] }
+        ] },
+        { "id": "web.services", "title": "Do my business online", "tasks": [
+          { "id": "web.services.shop", "title": "Buy something", "reach": "not yet" },
+          { "id": "web.services.bank", "title": "Pay a bill, or see an account", "reach": "not yet" }
+        ] }
+      ]
+    },
+    {
+      "id": "time", "title": "Plan my time and my work",
+      "goals": [
+        { "id": "time.notes", "title": "Keep notes", "tasks": [
+          { "id": "time.notes.write", "title": "Write a note and find it again later", "reach": "not yet" },
+          { "id": "time.notes.sort", "title": "Sort my notes into topics", "reach": "not yet" }
+        ] },
+        { "id": "time.zones", "title": "Work across time zones", "tasks": [
+          { "id": "time.zones.convert", "title": "Tell what time it is in another city", "reach": "not yet" },
+          { "id": "time.zones.meeting", "title": "Find an hour that suits people in several time zones", "reach": "not yet" }
+        ] },
+        { "id": "time.lists", "title": "Keep lists of what to do", "tasks": [
+          { "id": "time.lists.move", "title": "Move through my lists and the fields of their items", "reach": "reaches", "scripts": [
+            { "workflow": "Move through tasks and change an item's fields" },
+            { "workflow": "Close axTask and come back to the list you had" },
+            { "workflow": "Open a folder of lists used lately" }] },
+          { "id": "time.lists.organise", "title": "Make lists, group them and give them their fields", "reach": "reaches", "scripts": [
+            { "workflow": "Make lists, link items and use smart lists" },
+            { "workflow": "Group lists into sections" },
+            { "workflow": "Rename a list, and change the fields of its items" },
+            { "workflow": "Give a list its configuration" },
+            { "workflow": "Make a smart list of your own" },
+            { "workflow": "Group smart lists and find items by tag" },
+            { "workflow": "Convert a list written in axTask's earlier format" },
+            { "workflow": "Find and mend a task whose file is damaged" }] },
+          { "id": "time.lists.items", "title": "Add items and change them", "reach": "reaches", "scripts": [
+            { "workflow": "Set a date in words, and add an item with its list's fields" },
+            { "workflow": "Change an item in its form" },
+            { "workflow": "Add an item to a list without going into it" },
+            { "workflow": "Keep the day each item was made" },
+            { "workflow": "Put a list in your own order" },
+            { "workflow": "Keep a history of a list's changes and read an item's" }] },
+          { "id": "time.lists.many", "title": "Act on several items at once", "reach": "reaches", "scripts": [
+            { "workflow": "Select several items and act on all of them" },
+            { "workflow": "Set or clear fields of several items at once" }] },
+          { "id": "time.lists.find", "title": "Find, narrow and sort items", "reach": "reaches", "scripts": [
+            { "workflow": "Filter and sort a list of axTask" }] }
+        ] },
+        { "id": "time.capture", "title": "Note a task the moment it comes up", "tasks": [
+          { "id": "time.capture.anywhere", "title": "Add a task from any program", "reach": "reaches", "scripts": [
+            { "workflow": "Add a task from anywhere" },
+            { "workflow": "Add a task with the text selected in another program" },
+            { "workflow": "Press a key of axStart while it is still starting" }] }
+        ] },
+        { "id": "time.review", "title": "See what is due and what is late", "tasks": [
+          { "id": "time.review.due", "title": "Go through the items whose date has come", "reach": "reaches", "scripts": [
+            { "workflow": "Review the items whose date has come" }] },
+          { "id": "time.review.timeline", "title": "See what must be done before a date", "reach": "reaches", "scripts": [
+            { "workflow": "See what stands before a date on the timeline" },
+            { "workflow": "Make a list of responsibilities with dates and see its timeline" }] }
+        ] },
+        { "id": "time.projects", "title": "Keep the tasks of my projects", "tasks": [
+          { "id": "time.projects.folders", "title": "Gather the lists of my project folders, and search them all", "reach": "reaches", "scripts": [
+            { "workflow": "Add project folders and search every list" }] }
+        ] },
+        { "id": "time.calendar", "title": "Find time and schedule it", "tasks": [
+          { "id": "time.calendar.free", "title": "Find a free time in my calendar", "reach": "not yet", "computerTasks": ["T20"] },
+          { "id": "time.calendar.travel", "title": "Fit meetings around a journey", "reach": "not yet", "computerTasks": ["E.1.1"] },
+          { "id": "time.calendar.recurring", "title": "Set up a meeting that comes back", "reach": "not yet", "computerTasks": ["E.1.2"] },
+          { "id": "time.calendar.add", "title": "Add an event to my calendar", "reach": "not yet" },
+          { "id": "time.calendar.remind", "title": "Be reminded before an event", "reach": "not yet" }
+        ] },
+        { "id": "time.clock", "title": "Keep track of the time", "tasks": [
+          { "id": "time.clock.timer", "title": "Set a timer or an alarm", "reach": "not yet" },
+          { "id": "time.clock.now", "title": "Hear the time and the date", "reach": "not yet" }
+        ] }
+      ]
+    },
+    {
+      "id": "numbers", "title": "Work with numbers and data",
+      "goals": [
+        { "id": "numbers.calculate", "title": "Calculate", "tasks": [
+          { "id": "numbers.calculate.expression", "title": "Calculate an expression, and go on from its answer", "reach": "reaches", "scripts": [
+            { "workflow": "Calculate and reuse earlier answers", "goals": ["Calculate an expression", "Empty the field", "Go on from the last answer", "Put an earlier expression back in the field", "Go back from the history to the field", "Get to the end and the start of the field with the page keys", "Get to the start of the field"] }] },
+          { "id": "numbers.calculate.variables", "title": "Use variables, angles and earlier answers", "reach": "reaches", "scripts": [
+            { "workflow": "Use variables, earlier answers and the history in axCalc" }] },
+          { "id": "numbers.calculate.history", "title": "Go back through my calculations, and hear an answer in other bases", "reach": "reaches", "scripts": [
+            { "workflow": "Move through axCalc's history and find in it" }] },
+          { "id": "numbers.calculate.convert", "title": "Convert units and currencies", "reach": "not yet" }
+        ] },
+        { "id": "numbers.query", "title": "Ask questions of a list of records", "tasks": [
+          { "id": "numbers.query.list", "title": "Find the records of a list by their fields, and count them", "reach": "reaches", "scripts": [
+            { "workflow": "Query a list of axTask" }] }
+        ] },
+        { "id": "numbers.sheets", "title": "Work in a spreadsheet", "tasks": [
+          { "id": "numbers.sheets.patterns", "title": "See the patterns in a table of figures", "reach": "not yet", "computerTasks": ["T15"] },
+          { "id": "numbers.sheets.clean", "title": "Clean up the data of a table", "reach": "not yet", "computerTasks": ["G.1.1"] },
+          { "id": "numbers.sheets.pivot", "title": "Summarise a table by its groups", "reach": "not yet", "computerTasks": ["G.1.2"] },
+          { "id": "numbers.sheets.formatting", "title": "Know what the colours of a table mean", "reach": "not yet", "computerTasks": ["G.1.3"] },
+          { "id": "numbers.sheets.enter", "title": "Enter and read figures in a spreadsheet", "reach": "not yet" }
+        ] },
+        { "id": "numbers.stats", "title": "Run statistics and read what they say", "tasks": [
+          { "id": "numbers.stats.plots", "title": "Understand a statistical plot", "reach": "not yet", "computerTasks": ["T16"] },
+          { "id": "numbers.stats.model", "title": "Set up a statistical model", "reach": "not yet", "computerTasks": ["G.2.1"] },
+          { "id": "numbers.stats.output", "title": "Read what a statistics program printed", "reach": "not yet", "computerTasks": ["G.2.2"] }
+        ] }
+      ]
+    },
+    {
+      "id": "media", "title": "Listen to and watch media",
+      "goals": [
+        { "id": "media.photos", "title": "Keep my photos", "tasks": [
+          { "id": "media.photos.import", "title": "Bring the photos of my phone onto the computer", "reach": "not yet" },
+          { "id": "media.photos.sort", "title": "Sort photos into albums by date and place", "reach": "not yet" },
+          { "id": "media.photos.share", "title": "Send a photo to someone", "reach": "not yet" }
+        ] },
+        { "id": "media.music", "title": "Keep a music library", "tasks": [
+          { "id": "media.music.browse", "title": "Find a song by its artist or album", "reach": "not yet" },
+          { "id": "media.music.playlist", "title": "Make a playlist and play it", "reach": "not yet" }
+        ] },
+        { "id": "media.sound", "title": "Set the sound of the computer", "tasks": [
+          { "id": "media.sound.volume", "title": "Turn the volume up, down or off", "reach": "not yet" },
+          { "id": "media.sound.device", "title": "Choose the headphones or speakers the sound comes from", "reach": "not yet" },
+          { "id": "media.sound.microphone", "title": "Choose the microphone and test it", "reach": "not yet" }
+        ] },
+        { "id": "media.play", "title": "Play sound and video files", "tasks": [
+          { "id": "media.play.queue", "title": "Build a play queue and put it in order", "reach": "reaches", "scripts": [
+            { "workflow": "Build and move through a play queue" },
+            { "workflow": "Add files to the queue from another app" },
+            { "workflow": "Use axMedia's Context menu" },
+            { "workflow": "Add a recent folder to the queue from the command palette" },
+            { "workflow": "Select files in the queue and take several out" },
+            { "workflow": "Filter and sort axMedia's queue" }] },
+          { "id": "media.play.control", "title": "Play, pause, seek and change the speed", "reach": "reaches", "scripts": [
+            { "workflow": "Play, pause and seek" },
+            { "workflow": "Hear why a file cannot be played" }] }
+        ] },
+        { "id": "media.listen", "title": "Listen to what is broadcast", "tasks": [
+          { "id": "media.listen.radio", "title": "Listen to the radio or a podcast", "reach": "not yet" }
+        ] },
+        { "id": "media.see", "title": "Know what a picture or a video shows", "tasks": [
+          { "id": "media.see.photo", "title": "Hear what a photo shows", "reach": "not yet" },
+          { "id": "media.see.video", "title": "Follow what a video shows", "reach": "not yet" }
+        ] },
+        { "id": "media.record", "title": "Record speech and write it down", "tasks": [
+          { "id": "media.record.voice", "title": "Record my voice", "reach": "not yet" },
+          { "id": "media.record.transcribe", "title": "Turn a recording into text", "reach": "not yet" }
+        ] }
+      ]
+    },
+    {
+      "id": "programming", "title": "Program, and run commands",
+      "goals": [
+        { "id": "programming.build", "title": "Build and test my code", "tasks": [
+          { "id": "programming.build.run", "title": "Build a project and hear its first error", "reach": "in part", "through": "programming.shell.run" },
+          { "id": "programming.build.test", "title": "Run the tests and hear which failed", "reach": "in part", "through": "programming.shell.run" },
+          { "id": "programming.build.packages", "title": "Add a package to a project, or update one", "reach": "in part", "through": "programming.shell.run" }
+        ] },
+        { "id": "programming.inspect", "title": "Find my way through code and its output", "tasks": [
+          { "id": "programming.inspect.search", "title": "Search the code of a project for a name", "reach": "in part", "through": "programming.shell.run" },
+          { "id": "programming.inspect.logs", "title": "Read a long log and find its errors", "reach": "in part", "through": "programming.shell.read" }
+        ] },
+        { "id": "programming.shell", "title": "Run commands in a shell", "tasks": [
+          { "id": "programming.shell.run", "title": "Run a command and read its output", "reach": "reaches", "scripts": [
+            { "workflow": "Start a terminal" },
+            { "workflow": "Hear a command's output as it arrives" },
+            { "workflow": "Run commands and read their output" },
+            { "workflow": "Repeat an earlier command" },
+            { "workflow": "Take a command another window hands over" },
+            { "workflow": "Switch the shell with a handed command still in the field" }] },
+          { "id": "programming.shell.read", "title": "Read, find and bookmark in the output", "reach": "reaches", "scripts": [
+            { "workflow": "Use axTerminal's text, notices and axKit menu" },
+            { "workflow": "Use axTerminal's Context menu" }] },
+          { "id": "programming.shell.shells", "title": "Choose my shell and my folder", "reach": "reaches", "scripts": [
+            { "workflow": "Switch shells and folders" },
+            { "workflow": "Agree to the reminder before a shell first starts" },
+            { "workflow": "Add a shell of your own" },
+            { "workflow": "Start a shell in a recent folder from the command palette" }] },
+          { "id": "programming.shell.fullscreen", "title": "Use a program that takes the whole screen", "reach": "reaches", "scripts": [
+            { "workflow": "Use a full-screen program" }] }
+        ] },
+        { "id": "programming.code", "title": "Write and understand code", "tasks": [
+          { "id": "programming.code.navigate", "title": "Find my way around a program's code", "reach": "not yet", "computerTasks": ["G.3.1"] },
+          { "id": "programming.code.review", "title": "Review a change to code", "reach": "not yet", "computerTasks": ["G.3.2"] },
+          { "id": "programming.code.version", "title": "Keep versions of code", "reach": "in part", "computerTasks": ["G.3.3"], "through": "programming.shell.run" },
+          { "id": "programming.code.debug", "title": "Find why a program goes wrong", "reach": "not yet", "computerTasks": ["T17"] },
+          { "id": "programming.code.edit", "title": "Edit code in an editor that knows its language", "reach": "not yet" }
+        ] },
+        { "id": "programming.notebooks", "title": "Work in notebooks of code", "tasks": [
+          { "id": "programming.notebooks.cells", "title": "Move from cell to cell", "reach": "not yet", "computerTasks": ["H.1.1"] },
+          { "id": "programming.notebooks.plots", "title": "Understand the plots a notebook draws", "reach": "not yet", "computerTasks": ["H.1.2"] },
+          { "id": "programming.notebooks.widgets", "title": "Use a notebook's controls", "reach": "not yet", "computerTasks": ["H.1.3"] }
+        ] }
+      ]
+    },
+    {
+      "id": "assistants", "title": "Work with an AI assistant",
+      "goals": [
+        { "id": "assistants.converse", "title": "Converse with an agent that works on my computer", "tasks": [
+          { "id": "assistants.converse.turn", "title": "Send a message and hear the reply", "reach": "reaches", "scripts": [
+            { "workflow": "Follow a turn of Claude Code's stream" },
+            { "workflow": "The core set of axChatCloud over the stream, with Claude Code itself" },
+            { "workflow": "Hear a message taken while Claude works, over Claude Code's stream" },
+            { "workflow": "Hear two messages taken together while Claude works, over Claude Code's stream" },
+            { "workflow": "Hear that Claude's reply arrived while you type a message, over Claude Code's stream" },
+            { "workflow": "Hear as much of a reply as Speak replies says, over Claude Code's stream" },
+            { "workflow": "Hear the reply's lines only when the cursor is not in the conversation" },
+            { "workflow": "Hear Claude go on by itself when work in the background ends, over Claude Code's stream" },
+            { "workflow": "Hear a command in the background end while Claude works, over Claude Code's stream" },
+            { "workflow": "Hear what runs in the background over Claude Code's stream" },
+            { "workflow": "Type a slash command or a ! line over Claude Code's stream" },
+            { "workflow": "Turn the background music off and on during a reply over Claude Code's stream" },
+            { "workflow": "Hear that a hook blocked a message, over Claude Code's stream" },
+            { "workflow": "Hear that Claude Code's stream ended" }] },
+          { "id": "assistants.converse.read", "title": "Read the conversation, and what the tools printed", "reach": "reaches", "scripts": [
+            { "workflow": "Read what a tool printed, over Claude Code's stream" },
+            { "workflow": "Read a wrapped paragraph row by row with Down while output arrives, over Claude Code's stream" },
+            { "workflow": "Go back to the conversation at the start of a wrapped row and read on with Down while output arrives, over Claude Code's stream" },
+            { "workflow": "Read the conversation while a question arrives, and go to it with Tab" }] },
+          { "id": "assistants.converse.questions", "title": "Answer what the agent asks me", "reach": "reaches", "scripts": [
+            { "workflow": "Answer Claude's own questions over Claude Code's stream" },
+            { "workflow": "Keep typing while Claude asks, and open the question when you choose, over Claude Code's stream" },
+            { "workflow": "Answer nothing with one Enter when Claude Code takes a question back and asks another while you type, over Claude Code's stream" },
+            { "workflow": "With questions shown at once while you type, answer only with a second Enter, over Claude Code's stream" },
+            { "workflow": "Change the word said before a question, and hear it at the next question, over Claude Code's stream" }] },
+          { "id": "assistants.converse.session", "title": "Start, stop, clear and take up a conversation again", "reach": "reaches", "scripts": [
+            { "workflow": "Change Claude Code's mode and use the window's commands over the stream" },
+            { "workflow": "Choose the model and the effort over Claude Code's stream" },
+            { "workflow": "Choose an earlier conversation to resume, over Claude Code's stream" },
+            { "workflow": "See the earlier conversation when Claude Code's stream takes it up" },
+            { "workflow": "Take a conversation of Claude Code's stream up again, with Claude Code itself" },
+            { "workflow": "Clear or compact the conversation over Claude Code's stream and go on" },
+            { "workflow": "Clear the conversation at a clear point, run for the assistant after your yes" },
+            { "workflow": "Keep the conversation when the assistant asks to clear it, and clear it yourself" },
+            { "workflow": "A clear that waits for Claude is dropped, and the window says so" },
+            { "workflow": "Clear a conversation taken up from before and go on" },
+            { "workflow": "A conversation window that starts hidden and hides on closing, over Claude Code's stream" },
+            { "workflow": "Interrupt Claude over Claude Code's stream" },
+            { "workflow": "Interrupt Claude while a message waits, over Claude Code's stream" }] }
+        ] },
+        { "id": "assistants.permissions", "title": "Decide what the agent may do", "tasks": [
+          { "id": "assistants.permissions.ask", "title": "Allow or refuse each thing the agent asks to do", "reach": "reaches", "scripts": [
+            { "workflow": "Answer what Claude asks to do, over Claude Code's stream" },
+            { "workflow": "Say no to Claude Code in a folder, and to what Claude asks to do" },
+            { "workflow": "Be asked again when Claude asks the same thing twice, over Claude Code's stream" },
+            { "workflow": "Allow a call with the lasting yes Claude Code suggests, over Claude Code's stream" },
+            { "workflow": "Hear that a hook asks before Claude's call, and why, over Claude Code's stream" },
+            { "workflow": "Hear the next question start on No after Claude Code took one back, over Claude Code's stream" },
+            { "workflow": "Let Claude run a command over its stream, with Claude Code itself" },
+            { "workflow": "Refuse a command, stop a reply and answer Claude's own question over the stream, with Claude Code itself" },
+            { "workflow": "Refuse what Claude asks to do and tell Claude why, over Claude Code's stream" },
+            { "workflow": "Have an answer go only to the question it was given to, over Claude Code's stream" },
+            { "workflow": "Give Claude Code back its own lasting yes, as recorded, over Claude Code's stream" }] },
+          { "id": "assistants.permissions.wide", "title": "Give a wider permission for a while, and take it back", "reach": "reaches", "scripts": [
+            { "workflow": "Allow a tool for the rest of the session, over Claude Code's stream" },
+            { "workflow": "Give Claude full permission in a folder, and take it back, over Claude Code's stream" },
+            { "workflow": "Approve Claude's plan, over Claude Code's stream" }] }
+        ] },
+        { "id": "assistants.local", "title": "Converse with a model on my own computer", "tasks": [
+          { "id": "assistants.local.connect", "title": "Connect to a model, and choose it", "reach": "reaches", "scripts": [
+            { "workflow": "Connect to a model on a local server" },
+            { "workflow": "Open a saved connection by its title" },
+            { "workflow": "Start llama.cpp's server from a new connection" },
+            { "workflow": "Start llama.cpp's server from axChatLocal and stop it" },
+            { "workflow": "List the server's models and load one" },
+            { "workflow": "Choose the model of the conversation" }] },
+          { "id": "assistants.local.converse", "title": "Ask the model, and hear its reply", "reach": "reaches", "scripts": [
+            { "workflow": "Ask the model and hear its reply" },
+            { "workflow": "Stop a reply while it is written" },
+            { "workflow": "Hear why the server did not answer" },
+            { "workflow": "Send a conversation too long for the model without its oldest exchanges" },
+            { "workflow": "Stop hearing a long reply with any key" },
+            { "workflow": "Send messages while a reply is written" },
+            { "workflow": "Hear every sound of a reply while a message waits, and stop hearing a long one" },
+            { "workflow": "Keep a conversation and open it again" }] },
+          { "id": "assistants.local.options", "title": "Choose how the replies are heard", "reach": "reaches", "scripts": [
+            { "workflow": "Find the options where axChatCloud has them, and turn the chimes off" },
+            { "workflow": "Hear the music key, the Queued announcement off, the first lines alone and the thinking switched" }] }
+        ] },
+        { "id": "assistants.help", "title": "Ask for help where I am", "tasks": [
+          { "id": "assistants.help.window", "title": "Ask about the window I am in", "reach": "reaches", "scripts": [
+            { "workflow": "Ask Claude about the window you are in" }] },
+          { "id": "assistants.help.anywhere", "title": "Ask from anywhere, with a picture of the screen", "reach": "reaches", "scripts": [
+            { "workflow": "Ask Claude for help from anywhere, with a picture of the screen" },
+            { "workflow": "Close axHelp's conversation and bring the same one back" },
+            { "workflow": "Bring up axHelp's conversation with the text selected in another program" },
+            { "workflow": "Bring up axHelp's conversation with nothing selected in the program in front" }] }
+        ] },
+        { "id": "assistants.tools", "title": "Let an assistant read and act in my windows", "tasks": [
+          { "id": "assistants.tools.door", "title": "Choose what an assistant may read and do", "reach": "reaches", "scripts": [
+            { "workflow": "Let an AI assistant read axKit, once you allow it" },
+            { "workflow": "Let an AI assistant run a window's commands" }] },
+          { "id": "assistants.tools.read", "title": "Let an assistant read a window, a form or my tasks", "reach": "reaches", "scripts": [
+            { "workflow": "Let an AI assistant read a console window's conversation while you type" },
+            { "workflow": "Let an AI assistant read a form's fields and move to one" },
+            { "workflow": "Let an AI assistant read and add tasks" }] },
+          { "id": "assistants.tools.approve", "title": "Approve or refuse an assistant before it acts", "reach": "reaches", "scripts": [
+            { "workflow": "Approve or deny an AI assistant before it acts" },
+            { "workflow": "Answer an AI assistant's request in a list, with the text still there" },
+            { "workflow": "Answer the question a command an AI assistant ran asks you" },
+            { "workflow": "Be asked before an AI assistant opens a file, starts a program or saves" },
+            { "workflow": "Keep your settings and your files from a run through axKit Tools unless you say yes" },
+            { "workflow": "Hear a command an AI assistant runs in a window behind the one you are in" },
+            { "workflow": "Be asked before an AI assistant takes away what Ctrl+Z cannot bring back" },
+            { "workflow": "Finish typing a message to Claude while an AI assistant's request waits" },
+            { "workflow": "Finish typing a message while an AI assistant's request waits" },
+            { "workflow": "Answer an AI assistant's request while a full-screen program holds the screen" },
+            { "workflow": "Finish typing a command while an AI assistant's request waits" },
+            { "workflow": "Read the terminal while an AI assistant's request arrives, and answer it with Tab" }] }
+        ] },
+        { "id": "assistants.servers", "title": "Try the tools a tool server offers", "tasks": [
+          { "id": "assistants.servers.use", "title": "Start a server and call its tools", "reach": "reaches", "scripts": [
+            { "workflow": "Start an MCP server and use its tools" },
+            { "workflow": "Fill in a number and a choice, and start a server again" }] },
+          { "id": "assistants.servers.own", "title": "Add and remove servers of my own", "reach": "reaches", "scripts": [
+            { "workflow": "Add, rename and remove a server of your own in axMCP" }] },
+          { "id": "assistants.servers.find", "title": "Find, narrow and sort the servers", "reach": "reaches", "scripts": [
+            { "workflow": "Find, filter and sort the servers in axMCP" }] }
+        ] }
+      ]
+    },
+    {
+      "id": "system", "title": "Run my computer",
+      "goals": [
+        { "id": "system.connect", "title": "Connect the computer to networks and devices", "tasks": [
+          { "id": "system.connect.wifi", "title": "Join a Wi-Fi network", "reach": "not yet" },
+          { "id": "system.connect.bluetooth", "title": "Pair a Bluetooth device", "reach": "not yet" },
+          { "id": "system.connect.printer", "title": "Add a printer, and hear why a print did not come out", "reach": "not yet" }
+        ] },
+        { "id": "system.power", "title": "Look after the power", "tasks": [
+          { "id": "system.power.battery", "title": "Hear how much battery is left", "reach": "not yet" },
+          { "id": "system.power.sleep", "title": "Put the computer to sleep, restart it or shut it down", "reach": "not yet" }
+        ] },
+        { "id": "system.programs", "title": "Install and remove programs", "tasks": [
+          { "id": "system.programs.install", "title": "Install a program", "reach": "not yet" },
+          { "id": "system.programs.uninstall", "title": "Uninstall a program", "reach": "not yet" }
+        ] },
+        { "id": "system.space", "title": "Keep room on the disk", "tasks": [
+          { "id": "system.space.see", "title": "Hear how much room the disk has left", "reach": "in part", "through": "files.browse.details" },
+          { "id": "system.space.free", "title": "Find what takes the most room, and clear it", "reach": "not yet" }
+        ] },
+        { "id": "system.alerts", "title": "Deal with what Windows tells me", "tasks": [
+          { "id": "system.alerts.notifications", "title": "Read the notifications I missed, and clear them", "reach": "not yet" },
+          { "id": "system.alerts.quiet", "title": "Silence notifications for a while", "reach": "not yet" }
+        ] },
+        { "id": "system.capture", "title": "Capture the screen", "tasks": [
+          { "id": "system.capture.screenshot", "title": "Take a screenshot and save it", "reach": "stated", "spec": "axHelp's SPEC.md HE-3.1" },
+          { "id": "system.capture.send", "title": "Send a screenshot to someone who helps me", "reach": "not yet" }
+        ] },
+        { "id": "system.start", "title": "Start a program", "tasks": [
+          { "id": "system.start.find", "title": "Find a program by a word of its name, and start it", "reach": "reaches", "scripts": [
+            { "workflow": "Find and start a program" },
+            { "workflow": "Search programs as you type and change axStart's hotkey" },
+            { "workflow": "Hear that nothing matches and turn the spoken match off" },
+            { "workflow": "Find an app of axKit" },
+            { "workflow": "Bring up axStart after it started with Windows" },
+            { "workflow": "Hear what axStart's key of running an automation will soon do" },
+            { "workflow": "The window that starts an app plays the mark at once" },
+            { "workflow": "Search programs for the text selected in another program" }] }
+        ] },
+        { "id": "system.windows", "title": "Move between apps and windows", "tasks": [
+          { "id": "system.windows.open-app", "title": "Open an app of axKit from any of its windows", "reach": "reaches", "scripts": [
+            { "workflow": "Calculate and reuse earlier answers", "goals": ["Open another app with its key"] }] },
+          { "id": "system.windows.recent", "title": "Open a file or a window I had lately", "reach": "reaches", "scripts": [
+            { "workflow": "Open a recent file or window from the command palette" },
+            { "workflow": "Open a recent file in axPreview from the command palette" }] },
+          { "id": "system.windows.close", "title": "Close a window", "reach": "reaches", "scripts": [
+            { "workflow": "Change axPreview's text size, read its guide and close it", "goals": ["Close the window"] }] }
+        ] },
+        { "id": "system.processes", "title": "See what runs, and end it", "tasks": [
+          { "id": "system.processes.end", "title": "Find a process and end it", "reach": "reaches", "scripts": [
+            { "workflow": "Find and end a process" },
+            { "workflow": "Find a process by typing its name and read a startup program's details", "goals": ["Find a process by typing its name"] },
+            { "workflow": "End a process with the processes it started" },
+            { "workflow": "Select several processes or startup programs and end or remove them together", "goals": ["Select two processes with Space and Shift+Down", "End the selected processes together"] }] },
+          { "id": "system.processes.services", "title": "Read the services of the computer", "reach": "reaches", "scripts": [
+            { "workflow": "Manage services and startup programs", "goals": ["Show the services", "Read a service's details", "Go back from the services to the processes", "Go up to This computer and into another list", "Find a service by typing its name"] }] }
+        ] },
+        { "id": "system.startup", "title": "Choose what starts with Windows", "tasks": [
+          { "id": "system.startup.choose", "title": "Turn a startup program off, on again, or remove it", "reach": "reaches", "scripts": [
+            { "workflow": "Find a process by typing its name and read a startup program's details", "goals": ["Read a startup program's details"] },
+            { "workflow": "Turn a startup program off, on again, or remove it" },
+            { "workflow": "Select several processes or startup programs and end or remove them together", "goals": ["Select two startup programs and remove them together"] },
+            { "workflow": "Turn a Store app's startup entry off and on again" }] }
+        ] },
+        { "id": "system.clipboard", "title": "Find and paste what I copied before", "tasks": [
+          { "id": "system.clipboard.history", "title": "Go back through what I copied, and paste it", "reach": "reaches", "scripts": [
+            { "workflow": "Find and paste something you copied earlier" },
+            { "workflow": "Copy again, read a long copy, and the history ends with axClip" },
+            { "workflow": "Narrow the clipboard history with several words" },
+            { "workflow": "Bring up axClip after it started with Windows" },
+            { "workflow": "Search the clipboard history for the text selected in another program" },
+            { "workflow": "Bring up axClip with nothing selected in the program in front" }] }
+        ] },
+        { "id": "system.updates", "title": "Keep my programs up to date", "tasks": [
+          { "id": "system.updates.check", "title": "Check for updates, and hear which version I have", "reach": "reaches", "scripts": [
+            { "workflow": "Check for updates and remove axKit" },
+            { "workflow": "Find a command in the menus, the palette and the help", "goals": ["Hear the version of axKit with its apps and folders", "Turn the update check at start on or off"] }] }
+        ] },
+        { "id": "system.settings", "title": "Change the computer's settings", "tasks": [
+          { "id": "system.settings.display", "title": "Change what the screen shows", "reach": "not yet" }
+        ] },
+        { "id": "system.notice", "title": "Notice what the screen shows without saying it", "tasks": [
+          { "id": "system.notice.dialog", "title": "Find and answer a dialog that appeared unannounced", "reach": "not yet", "computerTasks": ["T04"] }
+        ] }
+      ]
+    },
+    {
+      "id": "privacy", "title": "Keep passwords and private things safe",
+      "goals": [
+        { "id": "privacy.accounts", "title": "Keep my accounts safe", "tasks": [
+          { "id": "privacy.accounts.codes", "title": "Type the code of my second factor when a site asks", "reach": "not yet" },
+          { "id": "privacy.accounts.phishing", "title": "Tell a false message that wants my password from a real one", "reach": "not yet" },
+          { "id": "privacy.accounts.recover", "title": "Get back into an account I am locked out of", "reach": "not yet" }
+        ] },
+        { "id": "privacy.passwords", "title": "Keep my passwords", "tasks": [
+          { "id": "privacy.passwords.unlock", "title": "Open my password database, and choose when it locks", "reach": "reaches", "scripts": [
+            { "workflow": "Unlock a password database and change an entry", "goals": ["Unlock a password database", "Refresh the database"] },
+            { "workflow": "Agree to the reminder before the first unlock" },
+            { "workflow": "Read an entry in full and come back to the same database", "goals": ["Choose when axPass locks by itself", "Open the last database again without naming it"] }] },
+          { "id": "privacy.passwords.read", "title": "Find an entry and read its fields", "reach": "reaches", "scripts": [
+            { "workflow": "Unlock a password database and change an entry", "goals": ["Open a group and go back up", "Read an entry's fields", "Move between the entries and the fields"] },
+            { "workflow": "Read an entry in full and come back to the same database", "goals": ["Hear one field of an entry", "Hear every field of an entry at once"] },
+            { "workflow": "Find, filter, sort and select entries of a password database" }] },
+          { "id": "privacy.passwords.change", "title": "Add, change and delete entries", "reach": "reaches", "scripts": [
+            { "workflow": "Unlock a password database and change an entry", "goals": ["Change a user name", "Undo a change", "Rename an entry", "Add an entry", "Move an entry to the Recycle Bin and undo it", "Move several entries to the Recycle Bin at once and undo it", "Bring the entries back from the Recycle Bin", "Set a generated password", "Move an entry to another group"] },
+            { "workflow": "Change an entry's fields, keep a backup and delete for good", "goals": ["Write an entry's notes over two lines", "Change an entry's URL", "Set a password typed twice", "Change an entry's title in its fields", "Move an entry to the Recycle Bin", "Make a new group", "Move a group to the Recycle Bin", "Delete an entry for good from the Recycle Bin"] },
+            { "workflow": "Delete entries where the Recycle Bin is not yet known, and undo only what can be told apart" }] },
+          { "id": "privacy.passwords.backup", "title": "Make a backup of my passwords", "reach": "reaches", "scripts": [
+            { "workflow": "Change an entry's fields, keep a backup and delete for good", "goals": ["Make a backup now", "Show the backups in axFile"] }] }
+        ] },
+        { "id": "privacy.door", "title": "Keep my private windows from AI assistants and programs", "tasks": [
+          { "id": "privacy.door.sensitive", "title": "Open a private window to an assistant only while I need it", "reach": "reaches", "scripts": [
+            { "workflow": "Open a sensitive window to axKit Tools until it closes" },
+            { "workflow": "A sensitive window that hides closes to axKit Tools" },
+            { "workflow": "Choose whether axClip's history stays when you open it to axKit Tools" },
+            { "workflow": "Keep an AI assistant from opening your password database" }] }
+        ] },
+        { "id": "privacy.sign", "title": "Approve with a secret only I know", "tasks": [
+          { "id": "privacy.sign.approve", "title": "Approve or decline an entry with my passphrase", "reach": "reaches", "scripts": [
+            { "workflow": "Approve or decline a report from outside with the approval passphrase" }] }
+        ] }
+      ]
+    },
+    {
+      "id": "teaching", "title": "Teach and assess",
+      "goals": [
+        { "id": "teaching.course", "title": "Run a course online", "tasks": [
+          { "id": "teaching.course.grades", "title": "Enter and look up grades in a course's grade book", "reach": "not yet", "computerTasks": ["T11"] },
+          { "id": "teaching.course.modules", "title": "Build the modules of a course", "reach": "not yet", "computerTasks": ["D.1.1"] },
+          { "id": "teaching.course.assignment", "title": "Set up an assignment", "reach": "not yet", "computerTasks": ["D.1.2"] },
+          { "id": "teaching.course.forums", "title": "Keep watch over a course's discussions", "reach": "not yet", "computerTasks": ["D.1.3"] }
+        ] },
+        { "id": "teaching.assess", "title": "Assess students' work", "tasks": [
+          { "id": "teaching.assess.videos", "title": "Review the videos students hand in", "reach": "in part", "computerTasks": ["T12"], "through": "media.play.control" },
+          { "id": "teaching.assess.similarity", "title": "Review a report of matching text", "reach": "not yet", "computerTasks": ["T13"] },
+          { "id": "teaching.assess.questions", "title": "Write the questions of an exam", "reach": "not yet", "computerTasks": ["D.2.1"] },
+          { "id": "teaching.assess.final", "title": "Work out final grades", "reach": "not yet", "computerTasks": ["D.2.2"] },
+          { "id": "teaching.assess.voice", "title": "Give feedback by voice", "reach": "not yet", "computerTasks": ["D.2.3"] }
+        ] },
+        { "id": "teaching.slides", "title": "Make and read presentations", "tasks": [
+          { "id": "teaching.slides.read", "title": "Read a presentation slide by slide", "reach": "reaches", "scripts": [
+            { "workflow": "Read a PowerPoint presentation and an OpenDocument text", "goals": ["Read a PowerPoint presentation slide by slide"] }] },
+          { "id": "teaching.slides.make", "title": "Make a presentation every student can follow", "reach": "in part", "computerTasks": ["T14"], "through": "teaching.slides.read" }
+        ] }
+      ]
+    },
+    {
+      "id": "research", "title": "Do research and write it up",
+      "goals": [
+        { "id": "research.papers", "title": "Read a paper with its figures and equations", "tasks": [
+          { "id": "research.papers.figures", "title": "Understand a figure or a chart", "reach": "not yet", "computerTasks": ["T09"] },
+          { "id": "research.papers.equations", "title": "Understand an equation", "reach": "not yet", "computerTasks": ["T10"] }
+        ] },
+        { "id": "research.literature", "title": "Search the literature", "tasks": [
+          { "id": "research.literature.search", "title": "Search a database of papers", "reach": "not yet", "computerTasks": ["I.1.1"] },
+          { "id": "research.literature.export", "title": "Take the citations I found with me", "reach": "not yet", "computerTasks": ["I.1.2"] }
+        ] },
+        { "id": "research.references", "title": "Keep my references", "tasks": [
+          { "id": "research.references.duplicates", "title": "Remove the references I have twice", "reach": "not yet", "computerTasks": ["C.2.1"] },
+          { "id": "research.references.annotate", "title": "Keep notes on a paper beside its reference", "reach": "not yet", "computerTasks": ["C.2.2"] }
+        ] },
+        { "id": "research.latex", "title": "Write in LaTeX", "tasks": [
+          { "id": "research.latex.errors", "title": "Understand why a document did not compile", "reach": "not yet", "computerTasks": ["C.3.1"] },
+          { "id": "research.latex.equations", "title": "Check an equation as it will be printed", "reach": "not yet", "computerTasks": ["C.3.2"] }
+        ] },
+        { "id": "research.supervise", "title": "Supervise research students", "tasks": [
+          { "id": "research.supervise.progress", "title": "Follow how each student is getting on", "reach": "not yet", "computerTasks": ["F.1.1"] },
+          { "id": "research.supervise.chapter", "title": "Review a chapter of a thesis", "reach": "not yet", "computerTasks": ["F.1.2"] },
+          { "id": "research.supervise.letters", "title": "Write a letter of reference", "reach": "not yet", "computerTasks": ["F.1.3"] }
+        ] }
+      ]
+    },
+    {
+      "id": "admin", "title": "Handle forms and administration",
+      "goals": [
+        { "id": "admin.forms", "title": "Fill in long forms", "tasks": [
+          { "id": "admin.forms.portal", "title": "Fill in a long form of an employer's site", "reach": "not yet", "computerTasks": ["T19"] },
+          { "id": "admin.forms.leave", "title": "Ask for leave", "reach": "not yet", "computerTasks": ["E.2.1"] },
+          { "id": "admin.forms.ethics", "title": "Send in an application for ethical review", "reach": "not yet", "computerTasks": ["E.2.3"] }
+        ] },
+        { "id": "admin.money", "title": "Claim and keep track of money", "tasks": [
+          { "id": "admin.money.expenses", "title": "Claim expenses with pictures of the receipts", "reach": "not yet", "computerTasks": ["T18"] },
+          { "id": "admin.money.budget", "title": "Keep track of what is left of a budget", "reach": "not yet", "computerTasks": ["E.2.2"] }
+        ] }
+      ]
+    },
+    {
+      "id": "automation", "title": "Automate repeated work",
+      "goals": [
+        { "id": "automation.workflows", "title": "Run a series of steps again and again", "tasks": [
+          { "id": "automation.workflows.read", "title": "Browse the workflows, and read their steps", "reach": "reaches", "scripts": [
+            { "workflow": "Browse a folder of workflows and read their steps" },
+            { "workflow": "Read a workflow's marks and open its file as text" },
+            { "workflow": "Sort the workflows of a folder" },
+            { "workflow": "Close axAutomate and come back to the folder you had" }] },
+          { "id": "automation.workflows.run", "title": "Run workflows, and hear how they went", "reach": "reaches", "scripts": [
+            { "workflow": "Run a workflow and hear how it went" },
+            { "workflow": "Stop the run of a folder and see which checks need NVDA" },
+            { "workflow": "Hear that a workflow cannot use a sensitive app" }] }
+        ] },
+        { "id": "automation.actions", "title": "Let a list act on its items", "tasks": [
+          { "id": "automation.actions.run", "title": "Run an action of a list on an item", "reach": "reaches", "scripts": [
+            { "workflow": "Act on items with action keys" },
+            { "workflow": "Run the actions of a list" }] }
+        ] }
+      ]
+    },
+    {
+      "id": "learning", "title": "Learn and look things up",
+      "goals": [
+        { "id": "learning.books", "title": "Read books", "tasks": [
+          { "id": "learning.books.ebook", "title": "Read an ebook by chapter and keep my place", "reach": "not yet" },
+          { "id": "learning.books.daisy", "title": "Read a DAISY talking book", "reach": "not yet" },
+          { "id": "learning.books.borrow", "title": "Borrow a book from a library for blind readers", "reach": "not yet" }
+        ] },
+        { "id": "learning.words", "title": "Understand words and languages", "tasks": [
+          { "id": "learning.words.dictionary", "title": "Look up what a word means", "reach": "not yet" },
+          { "id": "learning.words.translate", "title": "Translate a text into my language", "reach": "not yet" }
+        ] },
+        { "id": "learning.lookup", "title": "Look something up", "tasks": [
+          { "id": "learning.lookup.fact", "title": "Look up a fact", "reach": "not yet" }
+        ] },
+        { "id": "learning.study", "title": "Learn something new", "tasks": [
+          { "id": "learning.study.course", "title": "Take a course online", "reach": "not yet" }
+        ] }
+      ]
+    },
+    {
+      "id": "games", "title": "Play games",
+      "goals": [
+        { "id": "games.play", "title": "Play a game by ear", "tasks": [
+          { "id": "games.play.cards", "title": "Play a card or board game against the computer", "reach": "not yet" },
+          { "id": "games.play.words", "title": "Solve a word puzzle", "reach": "not yet" },
+          { "id": "games.play.online", "title": "Play a game with friends online", "reach": "not yet" }
+        ] }
+      ]
+    },
+    {
+      "id": "health", "title": "Look after my health online",
+      "goals": [
+        { "id": "health.portal", "title": "Use my doctor's patient portal", "tasks": [
+          { "id": "health.portal.book", "title": "Book an appointment", "reach": "not yet" },
+          { "id": "health.portal.results", "title": "Read my test results", "reach": "not yet" },
+          { "id": "health.portal.message", "title": "Send a message to my doctor", "reach": "not yet" },
+          { "id": "health.portal.prescription", "title": "Order a repeat prescription", "reach": "not yet" }
+        ] }
+      ]
+    },
+    {
+      "id": "jobs", "title": "Look for work",
+      "goals": [
+        { "id": "jobs.apply", "title": "Apply for a job", "tasks": [
+          { "id": "jobs.apply.search", "title": "Search a job site for openings", "reach": "not yet" },
+          { "id": "jobs.apply.cv", "title": "Write my CV and keep it up to date", "reach": "not yet" },
+          { "id": "jobs.apply.form", "title": "Fill in an employer's application form and upload my CV", "reach": "not yet" },
+          { "id": "jobs.apply.interview", "title": "Take an interview by video call", "reach": "not yet" }
+        ] }
+      ]
+    },
+    {
+      "id": "access", "title": "Use the computer by ear and keyboard",
+      "goals": [
+        { "id": "access.devices", "title": "Set up how I read the screen", "tasks": [
+          { "id": "access.devices.braille", "title": "Read and write on a braille display", "reach": "not yet" },
+          { "id": "access.devices.rate", "title": "Change the speech rate and the voice of my screen reader", "reach": "not yet" },
+          { "id": "access.devices.magnifier", "title": "Enlarge part of the screen with a magnifier", "reach": "not yet" }
+        ] },
+        { "id": "access.learn", "title": "Learn the keys of a program", "tasks": [
+          { "id": "access.learn.practise", "title": "Practise a program's keys until I know them", "reach": "not yet" },
+          { "id": "access.learn.tutorial", "title": "Follow a lesson in using a new program", "reach": "not yet" }
+        ] },
+        { "id": "access.help", "title": "Find out what I can do here", "tasks": [
+          { "id": "access.help.palette", "title": "Find a command by its name, and run it", "reach": "reaches", "scripts": [
+            { "workflow": "Calculate and reuse earlier answers", "goals": ["Read the keys in the command palette"] },
+            { "workflow": "Find a command in the menus, the palette and the help", "goals": ["Move through the commands of the palette", "Run a command found by its name"] }] },
+          { "id": "access.help.shortcuts", "title": "Read the keys of the window", "reach": "reaches", "scripts": [
+            { "workflow": "Calculate and reuse earlier answers", "goals": ["Read the keyboard shortcuts"] },
+            { "workflow": "Find a command in the menus, the palette and the help", "goals": ["Open the keyboard shortcuts", "Move through the keyboard shortcuts by heading", "Find a word in the keyboard shortcuts", "Close the keyboard shortcuts and go back to the text"] },
+            { "workflow": "Use axMedia's notices and status bar" },
+            { "workflow": "Manage services and startup programs", "goals": ["Read the keyboard shortcuts"] }] },
+          { "id": "access.help.guide", "title": "Read the guide of an app", "reach": "reaches", "scripts": [
+            { "workflow": "Find a command in the menus, the palette and the help", "goals": ["Read the user guide", "Read the licence, the attribution and the axKit guide", "Read the attribution", "Read the axKit guide"] },
+            { "workflow": "Read axFile's notices, and open it on the last folder", "goals": ["Read the user guide"] },
+            { "workflow": "Change axPreview's text size, read its guide and close it", "goals": ["Read the user guide"] }] },
+          { "id": "access.help.sounds", "title": "Learn what each sound means", "reach": "reaches", "scripts": [
+            { "workflow": "Read axFile's notices, and open it on the last folder", "goals": ["Read what each sound means"] }] }
+        ] },
+        { "id": "access.keys", "title": "Find out what a key does", "tasks": [
+          { "id": "access.keys.test", "title": "Press a key and hear what it would do, with nothing done", "reach": "reaches", "scripts": [
+            { "workflow": "Find out whether a key arrives and what it does" },
+            { "workflow": "Find out whether a key arrives and what it does, in a list" },
+            { "workflow": "Find out whether a key arrives and what it does, in an item window" }] }
+        ] },
+        { "id": "access.where", "title": "Know where I am and what happened", "tasks": [
+          { "id": "access.where.status", "title": "Hear the status of the window", "reach": "reaches", "scripts": [
+            { "workflow": "Browse folders and files", "goals": ["Hear the status bar"] }] },
+          { "id": "access.where.opened", "title": "Hear what kind of thing opened", "reach": "reaches", "scripts": [
+            { "workflow": "Hear what kind of thing opened" }] }
+        ] },
+        { "id": "access.edges", "title": "Know when I reach the end", "tasks": [
+          { "id": "access.edges.end", "title": "Hear the first and the last of a list or a text", "reach": "reaches", "scripts": [
+            { "workflow": "Hear that Left and Right move through no items of a list" },
+            { "workflow": "Read and write text in axDown", "goals": ["Hear the edge sound at the first and the last line"] },
+            { "workflow": "Hear the edge sound at the first and the last row of the conversation and the message field" },
+            { "workflow": "Hear the ends of a question's answers, where Left and Right move nothing" },
+            { "workflow": "Hear the end of a list that holds one item or none" }] }
+        ] },
+        { "id": "access.keyboard", "title": "Keep control of the keyboard", "tasks": [
+          { "id": "access.keyboard.fast", "title": "Land on the item a fast run of arrows reaches", "reach": "reaches", "scripts": [
+            { "workflow": "Hear the answer a fast run of arrows lands on" },
+            { "workflow": "Hear the file a fast run of arrows lands on" }] },
+          { "id": "access.keyboard.caret", "title": "Come back to a field where I left it", "reach": "reaches", "scripts": [
+            { "workflow": "Come back to a text field where you left it" }] }
+        ] },
+        { "id": "access.look", "title": "Set how the text looks and sounds", "tasks": [
+          { "id": "access.look.size", "title": "Change the size of the text, and its font", "reach": "reaches", "scripts": [
+            { "workflow": "Change the text size and the font" },
+            { "workflow": "Change axPreview's text size, read its guide and close it", "goals": ["Change the text size"] }] },
+          { "id": "access.look.theme", "title": "Change the colours", "reach": "reaches", "scripts": [
+            { "workflow": "Change the colours with the theme file" }] },
+          { "id": "access.look.sounds", "title": "Turn the sounds of a text on and off", "reach": "reaches", "scripts": [
+            { "workflow": "Hear the heading sound as you move" }] }
+        ] },
+        { "id": "access.settings", "title": "Keep my settings as I set them", "tasks": [
+          { "id": "access.settings.windows", "title": "Change a setting with two windows of an app open", "reach": "reaches", "scripts": [
+            { "workflow": "Change settings in two windows of one app" }] }
+        ] }
+      ]
+    }
+  ]
+}

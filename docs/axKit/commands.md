@@ -203,6 +203,15 @@ and the pages it wrote are committed.
   `docs/axKit/benchmark.json`, the tasks, `goal-counts.json` and `workflow-record.json`: for each task a level and, where
   axKit has a path, its keys, announcements, words and estimated time; `-Check` says whether both are current and the
   data holds, `-Task` prints one task's row and writes nothing; `BenchmarkTests` holds the rest.
+- `tools/taxonomy.ps1 [-Check]` writes `docs/why/goals.md` from `docs/axKit/taxonomy.json`, the window scripts and the
+  command inventory, through `AxAutomate --taxonomy`: the tasks a person does at a computer as activities, goals and
+  tasks, every way axKit reaches each goal (navigation alone, a shortcut, a menu, the palette, axHelp step by step) and
+  the lowest rung of the help ladder that needs no AI, all computed; `-Confirm`, never passed by `tools/pages.ps1`,
+  also takes new ids into `docs/axKit/taxonomy-baseline.json` and confirms the goals' count of each workflow placed
+  whole, after a person has looked; `-Check` says
+  whether the file holds (every computing task and every goal of the scripts placed once, each reach as
+  `computer-tasks.json` says, every id of the baseline kept) and the page is current; `TaxonomyTests` holds the code
+  and the file.
 - `tools/map.ps1` prints the map of `workflow-graph.json` (`workflow-graph.md` WG-2.5): by app each waypoint and
   place, how it is reached and what can be done there. `-Check` says whether the map can be made from the graph.
 - `tools/graph-check.ps1` writes the baseline `goal-counts.json` (`workflow-graph.md` WG-3.3, WG-3.4) through

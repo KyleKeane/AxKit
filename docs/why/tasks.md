@@ -42,7 +42,7 @@ Each task names the kinds of help that would close its gap:
 - What closes it: summary, search by meaning and acting for the user, on the user's own computer only, since its content is private.
 - In axKit: not yet.
 
-### T02: Following threaded conversations in Microsoft Teams
+### T02: Following the threads of a Teams channel
 
 - Told in depth.
 - By sight: Indentation, the senders' pictures, the times and the reactions show the shape of a whole thread at a glance.
@@ -133,7 +133,7 @@ Each task names the kinds of help that would close its gap:
 - What closes it: watching the screen, on the user's own computer only, since its content is private.
 - In axKit: not yet.
 
-### A.3.2: Managing breakout rooms
+### A.3.2: Running a meeting's breakout rooms
 
 - In short, under Video conferencing.
 - By sight: The host picks participants and rooms from lists on the screen and keeps an eye on several rooms at once.
@@ -153,7 +153,7 @@ Each task names the kinds of help that would close its gap:
 
 9 tasks, 3 told in depth. axKit reaches 2, reaches 1 in part, and does not reach 6 yet.
 
-### T05: Finding documents in deeply nested SharePoint sites
+### T05: Finding a document many folders down a SharePoint site
 
 - Told in depth.
 - By sight: Folder icons, indentation, breadcrumbs, recent shortcuts and the memory of where a document sat lead to a known document in about 30 seconds.
@@ -162,7 +162,7 @@ Each task names the kinds of help that would close its gap:
 - What closes it: search by meaning, acting for the user and summary.
 - In axKit: not yet.
 
-### T06: Comparing document versions with tracked changes
+### T06: Comparing two versions of a document by its tracked changes
 
 - Told in depth.
 - By sight: Word shows deletions, insertions and comments in colour and in the margin, so every change is seen in its context at once and accepted or rejected.
@@ -236,7 +236,7 @@ Each task names the kinds of help that would close its gap:
 
 - Told in depth.
 - By sight: The eye runs down each column in turn and takes in the figures, the headings and the page's structure as it goes.
-- With a screen reader: The text is often read across both columns line by line, figures break into it, equations come out as meaningless characters and scanned papers hold no text at all; the report cites research that about 75 percent of academic PDFs are largely inaccessible.
+- With a screen reader: Speech often goes straight across both columns, a line of each at a time; figures cut into the text, an equation turns into symbols with no sense, and a scanned paper gives no text to read. Research puts the share of academic PDFs that are mostly inaccessible at about 75 percent.
 - How much slower: 30 to 100 times, or impossible. The times are for an accessible PDF; an inaccessible one is impossible until it is converted.
 - What closes it: reflowing a document and description of an image.
 - In axKit: not yet.
@@ -244,7 +244,7 @@ Each task names the kinds of help that would close its gap:
 ### T09: Understanding scientific figures and charts
 
 - Told in depth.
-- By sight: Relative sizes, trends and outliers in a chart are seen at a glance, and a complex figure is understood in 5 to 15 seconds.
+- By sight: A glance at a chart shows which values are larger, where the trend goes and what stands apart; a complex figure takes 5 to 15 seconds to understand.
 - With a screen reader: A figure without a text alternative is heard only as an image or a figure number, and the alternatives that exist rarely give the detail academic reading needs.
 - How much slower: 100 to 500 times, or impossible. The times are with a detailed description, which takes 5 to 30 minutes; without one it is impossible.
 - What closes it: description of an image.
@@ -323,7 +323,7 @@ Each task names the kinds of help that would close its gap:
 
 - Told in depth.
 - By sight: The grade grid shows every student and every assignment at once; grades are typed into its cells, and missing work or the spread of grades stands out.
-- With a screen reader: A screen reader mode must be switched on at every session, and each grade is found by moving cell by cell to the right row and column, 30 to 60 seconds a lookup against 2 seconds by sight.
+- With a screen reader: Its mode for screen readers is turned on again in every session, and each grade is found by moving cell by cell to the right row and column, 30 to 60 seconds a lookup against 2 seconds by sight.
 - How much slower: 30 to 60 times. The times are for each grade; over a whole session of grading they add up to 50 to 100 times.
 - What closes it: natural language to code or query and acting for the user, on the user's own computer only, since its content is private.
 - In axKit: not yet.
@@ -387,10 +387,10 @@ Each task names the kinds of help that would close its gap:
 - What closes it: natural language to code or query.
 - In axKit: not yet.
 
-### D.2.2: Calculating final grades
+### D.2.2: Working out the final grades
 
 - In short, under Assessment.
-- By sight: Weighted averages, dropped scores and late penalties are checked by looking over the spreadsheet.
+- By sight: A look over the spreadsheet checks the weighting, the scores left out and the penalties for lateness.
 - With a screen reader: The calculations are checked cell by cell.
 - What closes it: natural language to code or query, on the user's own computer only, since its content is private.
 - In axKit: not yet.
@@ -494,7 +494,7 @@ Each task names the kinds of help that would close its gap:
 - What closes it: summary, reflowing a document and description of an image, on the user's own computer only, since its content is private.
 - In axKit: not yet.
 
-### F.1.3: Writing reference letters
+### F.1.3: Writing letters of reference
 
 - In short, under PhD student management.
 - By sight: A letter is drafted from what a student achieved and sent through a reference portal.
@@ -605,7 +605,7 @@ Each task names the kinds of help that would close its gap:
 
 - In short, under Jupyter notebooks.
 - By sight: The alternating cells of code and text are seen by scrolling.
-- With a screen reader: Moving between cells has improved in recent versions but stays hard.
+- With a screen reader: Newer versions make the move from one cell to the next easier, but it is still hard work.
 - What closes it: summary.
 - In axKit: not yet.
 

@@ -379,7 +379,7 @@ public static class CommandInventory
     /// The form <c>AxKitWindows.Label</c> gives an entry of a list, "1. notes.md, axDown, C:\notes\notes.md" once plain: one character of 1
     /// to 9 or a to z, a full stop, a space, then text (WF-D-12).
     /// </summary>
-    private static bool IsNumberedEntry(string label)
+    internal static bool IsNumberedEntry(string label)
     {
         var plain = CommandNames.Plain(label);
         return plain.Length > 3 && (plain[0] is (>= '1' and <= '9') or (>= 'a' and <= 'z')) && plain[1] == '.' && plain[2] == ' ';

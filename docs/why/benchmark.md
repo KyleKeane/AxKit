@@ -54,7 +54,7 @@ Runs by a person: none yet.
 - By sight: 5 to 15 seconds.
 - What is missing: No app of axKit does this task or a part of it yet.
 
-### T02: Following threaded conversations in Microsoft Teams
+### T02: Following the threads of a Teams channel
 
 - Level: 0, No path.
 - Path: none yet.
@@ -121,7 +121,7 @@ Runs by a person: none yet.
 - Path: none yet.
 - What is missing: No app of axKit does this task or a part of it yet.
 
-### A.3.2: Managing breakout rooms
+### A.3.2: Running a meeting's breakout rooms
 
 - Level: 0, No path.
 - Path: none yet.
@@ -165,14 +165,14 @@ Runs by a person: none yet.
 - Estimated time: about 10 seconds.
 - What is missing: A timed run by a person (level 5).
 
-### T05: Finding documents in deeply nested SharePoint sites
+### T05: Finding a document many folders down a SharePoint site
 
 - Level: 0, No path.
 - Path: none yet.
 - By sight: about 30 seconds.
 - What is missing: No app of axKit does this task or a part of it yet.
 
-### T06: Comparing document versions with tracked changes
+### T06: Comparing two versions of a document by its tracked changes
 
 - Level: 0, No path.
 - Path: none yet.
@@ -328,7 +328,7 @@ Runs by a person: none yet.
 - Path: none yet.
 - What is missing: No app of axKit does this task or a part of it yet.
 
-### D.2.2: Calculating final grades
+### D.2.2: Working out the final grades
 
 - Level: 0, No path.
 - Path: none yet.
@@ -408,7 +408,7 @@ Runs by a person: none yet.
 - Path: none yet.
 - What is missing: No app of axKit does this task or a part of it yet.
 
-### F.1.3: Writing reference letters
+### F.1.3: Writing letters of reference
 
 - Level: 0, No path.
 - Path: none yet.

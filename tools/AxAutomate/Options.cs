@@ -258,6 +258,16 @@ internal sealed record RunOptions(string Target, string? Exe, bool Build, string
         return repository is null ? (null, false, refused.Replace(ReferenceOption, ApiOption, StringComparison.Ordinal)) : (repository, check, string.Empty);
     }
 
+    /// <summary>
+    /// The first word of the taxonomy's form, <c>AxAutomate --taxonomy [--check | --confirm] [--repository &lt;folder&gt;]</c>,
+    /// read as the reference's form is (<see cref="ReadReference"/>) with <see cref="ConfirmOption"/> besides:
+    /// docs/axKit/taxonomy.json held and docs/why/goals.md written or checked (TaxonomyRun).
+    /// </summary>
+    public const string TaxonomyOption = "--taxonomy";
+
+    /// <summary>The taxonomy's switch that writes its baseline (new ids taken in, the workflows placed whole confirmed); tools\pages.ps1 never passes it.</summary>
+    public const string ConfirmOption = "--confirm";
+
     /// <summary>The first word of the coverage's form: the page of what the scripts reach of the command inventory printed, or whether it can be made (CoverageRun, docs/axKit/local-help.md LH-3.3).</summary>
     public const string CoverageOption = "--coverage";
 
