@@ -27,7 +27,7 @@ launch clip
 expect state "visible":true
 expect focus "name":"Search the clipboard","role":"Text","value":""
 
-# Goal: Quit axClip
+# Check: Quit ends axClip
 menu Quit axClip
 expect closed
 

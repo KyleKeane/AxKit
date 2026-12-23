@@ -54,7 +54,7 @@ expect focus "name":"Search programs","role":"Text","value":""
 # The log is not searched for the words here: the door's own command line is in the start's log line (AppHost.Run),
 # where the key's text never goes. That the key logs no text is StartSelectionSourceTests'.
 
-# Goal: Quit axStart
+# Check: Quit ends axStart
 # Quit axStart, so that its hotkey goes with it.
 menu Quit axStart
 expect closed

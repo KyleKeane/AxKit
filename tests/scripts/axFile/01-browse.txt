@@ -989,3 +989,20 @@ wait 1200
 type two wo
 expect focus two words.txt
 refuse said Selected
+
+# Check: Down held at the last entry sounds the edge at every key-down
+# The list host's check for every list (docs/axKit/components.json; bundle AX-8.6, src/AxKit.Forms ListEdge): the press
+# and its repeats each play the edge sound at the last entry, and no more once the key is up.
+keys end
+expect focus zebra.txt
+# What came before is taken first, so that the expectations below meet only what the held key raised.
+wait 1500
+said
+held 50 4 down
+expect said ♪ Edge
+expect said ♪ Edge
+expect said ♪ Edge
+expect said ♪ Edge
+expect said ♪ Edge
+refuse said ♪ Edge
+expect focus zebra.txt

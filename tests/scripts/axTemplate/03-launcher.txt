@@ -158,7 +158,7 @@ expect focus broken, not a template
 close
 use 1
 
-# Goal: Quit the launcher
+# Check: Quit ends the launcher
 # Quit axTemplate, the one close that ends the launcher.
 launch template --launcher
 expect focus Search templates

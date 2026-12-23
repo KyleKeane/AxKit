@@ -29,6 +29,6 @@ expect spoken Calculator, 1 of
 type win
 expect focus "name":"Search programs","role":"Text","value":"win"
 
-# Goal: Quit axStart
+# Check: Quit ends axStart
 menu Quit axStart
 expect closed

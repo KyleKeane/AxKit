@@ -60,7 +60,7 @@ expect focus "value":"Ctrl+Alt+Shift+F8"
 keys escape
 expect state "notice":null
 
-# Goal: Quit axStart
+# Check: Quit ends axStart
 # Quit axStart, so that its hotkey goes with it.
 menu Quit axStart
 expect closed

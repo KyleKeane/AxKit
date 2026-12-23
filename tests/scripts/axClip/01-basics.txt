@@ -107,7 +107,7 @@ keys escape
 launch clip
 expect focus "name":"Search the clipboard","role":"Text","value":""
 
-# Goal: Quit axClip
+# Check: Quit ends axClip
 # Quit axClip, the one close that ends the process.
 menu Quit axClip
 expect closed

@@ -357,7 +357,6 @@ Steps and keys: `docs/axKit/workflows/axClip.md` (in Claude's working folder: `w
     - Remove an item
     - Clear the clipboard history
     - Hide the window and show it again
-    - Quit axClip
 2. **Copy again, read a long copy, and the history ends with axClip**
     - Read a copy of several lines in full
 3. **Narrow the clipboard history with several words**
@@ -365,7 +364,6 @@ Steps and keys: `docs/axKit/workflows/axClip.md` (in Claude's working folder: `w
 4. **Bring up axClip after it started with Windows**
     - Bring up axClip for the first time after it started with Windows
     - Hide axClip and bring it up again
-    - Quit axClip
 
 ## axDown
 
@@ -890,37 +888,28 @@ Steps and keys: `docs/axKit/workflows/axStart.md` (in Claude's working folder: `
     - Jump to the first match, then by a page
     - Hear the selected match's kind and path
     - Hide the window and show it again
-    - Quit axStart
 2. **Search programs as you type and change axStart's hotkey**
     - Hear the first match as you type
     - Hear the new first match after deleting a letter
     - Search by several words
     - Change the hotkey
-    - Quit axStart
 3. **Hear that nothing matches and turn the spoken match off**
     - Turn the spoken first match off and on
-    - Quit axStart
 4. **Find an app of axKit**
     - Find an app of axKit by its name
     - Hear that the match is an app of axKit
-    - Quit axStart
 5. **Bring up axStart after it started with Windows**
     - Bring up axStart for the first time after it started with Windows
     - Hide axStart and bring it up again
-    - Quit axStart
 6. **Hear what axStart's key of running an automation will soon do**
     - Hear that the key of running an automation will soon run one
-    - Quit axStart
 7. **Press a key of axStart while it is still starting**
     - Add a task with its key pressed before axStart's window was made
-    - Quit axStart
 8. **The window that starts an app plays the mark at once**
     - Start an app from axStart and hear the mark here and the figure in the app
-    - Quit axStart
 9. **Search programs for the text selected in another program**
     - Bring up axStart for the first time with the selected text
     - Search programs for the selected text
-    - Quit axStart
 
 ## axTask
 
@@ -1101,14 +1090,12 @@ Steps and keys: `docs/axKit/workflows/axTemplate.md` (in Claude's working folder
     - Search for templates with the selected text
     - Hear that no template matches the word to replace
     - Open the browser from the launcher
-    - Quit the launcher
 4. **Make a template from the selected text**
     - Make a template from the text and go back
     - Make a template from the text and stay in Templates
 5. **Bring up axTemplate's launcher after it started with Windows**
     - Bring up the launcher for the first time after it started with Windows
     - Hide the launcher and bring it up again
-    - Quit the launcher
 
 ## axTerminal
 
@@ -1288,10 +1275,8 @@ Steps and keys: `docs/axKit/workflows/nvda-only.md` (in Claude's working folder:
 23. **Hear axStart come up after it started with Windows, with NVDA**
     - Hear axStart come up the first time after it started with Windows
     - Hide axStart and hear it come up again
-    - Quit axStart
 24. **Hear axStart come up with the selected text as its words searched, with NVDA**
     - Hear axStart come up with the selected text in its field
-    - Quit axStart
 25. **Add a task from another program with axStart's key, with NVDA**
     - Add a task from another program and go back to it
     - Add a task, fill in its details, and leave them with Escape

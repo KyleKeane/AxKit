@@ -67,10 +67,6 @@ Starts with: Open axClip.
 1. Press Escape.
 2. Open axClip again.
 
-### Quit axClip
-
-1. Choose Quit axClip in the Session menu.
-
 ## Copy again, read a long copy, and the history ends with axClip
 
 Starts with: Open axClip.
@@ -109,7 +105,3 @@ Starts with: Open axClip again, hidden.
 
 1. Press Escape.
 2. Open axClip again.
-
-### Quit axClip
-
-1. Choose the menu item Quit axClip.

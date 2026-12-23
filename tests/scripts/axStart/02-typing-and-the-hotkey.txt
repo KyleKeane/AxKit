@@ -75,7 +75,7 @@ menu Search programs
 expect focus Ctrl+Alt+Shift+F9
 keys escape
 
-# Goal: Quit axStart
+# Check: Quit ends axStart
 # Quit axStart, so that its hotkey goes with it.
 menu Quit axStart
 expect closed

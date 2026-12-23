@@ -1161,7 +1161,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   once the key is handled (`RestingRow.EdgeMet`): the row's text, without NVDA's count; nothing of it is logged or
   kept among the recent actions. A key held down at an end plays the sound at each repeat and says the row at its
   press and once more when it is let go, never once per repeat. In a list that holds nothing, each of the four plays
-  the sound alone. A plain Left or Right, which go through no items (AX-8.18 rule 1), plays the sound alone and
+  the sound alone. A list whose one row says that it is empty (axFile's "No items in this folder", AF-2.2) holds a
+  row: Up, Home, Down and End there are at an end, and the sound is followed by that row, said again as in any list
+  (the maintainer, by ear in axFile, 2026-12-19: "Sound and row, as now"). A plain Left or Right, which go through no items (AX-8.18 rule 1), plays the sound alone and
   moves nothing, wherever the window gives it no meaning of its own in that list (the maintainer's word of
   2026-12-22). Both are built into one control, `AxKit.Forms/AxKitList`, the list of every app (`AxKit.Core/TypeAhead` the
   search, tested; the edge is `AxKit.Forms/ListEdge` over `AxKit.Core/ListEdgeKey`, tested): a window makes an `AxKitList` and has them, and gives it the names to search only when its items

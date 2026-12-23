@@ -92,7 +92,7 @@ keys escape
 launch start
 expect focus "name":"Search programs","role":"Text","value":""
 
-# Goal: Quit axStart
+# Check: Quit ends axStart
 # Quit axStart, the one close that ends the process (AS-1.4).
 menu Quit axStart
 expect closed

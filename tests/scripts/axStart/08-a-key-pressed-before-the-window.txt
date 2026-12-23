@@ -30,7 +30,7 @@ adopt
 expect state "visible":true
 expect focus "name":"Search programs","role":"Text","value":""
 
-# Goal: Quit axStart
+# Check: Quit ends axStart
 # Quit axStart, so that its keys go with it.
 menu Quit axStart
 expect closed

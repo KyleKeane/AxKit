@@ -40,6 +40,6 @@ expect focus "name":"Press the new key","role":"Text","value":"Ctrl+Shift+Slash"
 keys escape
 expect state "notice":null
 
-# Goal: Quit axStart
+# Check: Quit ends axStart
 menu Quit axStart
 expect closed

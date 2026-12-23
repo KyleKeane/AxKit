@@ -1,8 +1,8 @@
 # Workflow: Find an app of axKit
 # axStart, docs/axStart/nvda-test-plan.md section 3, steps 9 and 10 (SPEC AS-2.1, AS-2.3, AS-D8): the apps of axKit
 # are in the list whatever the Start menu has, each once, with their own words for Information and for Start as
-# administrator. Starting one is not run here (Enter starts a new window of the program file, outside this run); it
-# stays a step of the manual plan. The hotkey is one nobody uses, unlike the other scripts'.
+# administrator. Starting one is run in the last check but one (Enter starts a new window of the program file of axKit);
+# a program of the Start menu is not started here and stays a step of the manual plan. The hotkey is one nobody uses, unlike the other scripts'.
 file home\AxKit\axStart.json {"hotkey": "Ctrl+Alt+Shift+F7", "sayFirstMatch": true}
 
 start start
@@ -31,7 +31,16 @@ expect focus "name":"Search programs","role":"Text","value":"axcalc"
 do Open file location
 expect said No file location for axCalc
 
-# Goal: Quit axStart
+# Check: Enter on an app of axKit starts it and its window comes
+# AS-2.1 Enter on the one match starts a new window of the app (the program file of axKit, outside this window): its
+# window is adopted, its title read (AC-2.2: the app's name), and it is closed, so that the run ends with axStart alone.
+keys enter
+adopt
+expect state "title":"axCalc
+close
+use 1
+
+# Check: Quit ends axStart
 # Quit axStart, so that its hotkey goes with it.
 menu Quit axStart
 expect closed

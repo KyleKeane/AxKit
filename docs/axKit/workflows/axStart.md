@@ -49,10 +49,6 @@ Starts with: Open axStart.
 1. Press Escape.
 2. Open axStart again.
 
-### Quit axStart
-
-1. Choose Quit axStart in the Session menu.
-
 ## Search programs as you type and change axStart's hotkey
 
 Starts with: Open axStart.
@@ -84,10 +80,6 @@ Starts with: Open axStart.
 4. Press Enter.
     You hear: Hotkey Ctrl+Alt+Shift+F9.
 
-### Quit axStart
-
-1. Choose Quit axStart in the Session menu.
-
 ## Hear that nothing matches and turn the spoken match off
 
 Starts with: Open axStart.
@@ -96,10 +88,6 @@ Starts with: Open axStart.
 
 1. Choose Say the first match while typing in the Options menu, General.
     You hear: Say the first match while typing, not checked.
-
-### Quit axStart
-
-1. Choose Quit axStart in the Session menu.
 
 ## Find an app of axKit
 
@@ -114,10 +102,6 @@ Starts with: Open axStart.
 
 1. Press F8 (Information; Context menu).
     You hear: axCalc, an app of axKit.
-
-### Quit axStart
-
-1. Choose Quit axStart in the Session menu.
 
 ## Bring up axStart after it started with Windows
 
@@ -134,10 +118,6 @@ Starts with: Open axStart again, hidden.
 1. Press Escape.
 2. Open axStart again.
 
-### Quit axStart
-
-1. Choose the menu item Quit axStart.
-
 ## Hear what axStart's key of running an automation will soon do
 
 Starts with: Open axStart.
@@ -147,10 +127,6 @@ Starts with: Open axStart.
 1. Open axStart again with --automation-key.
     You hear the sound AutomationSoon.
 
-### Quit axStart
-
-1. Choose Quit axStart in the Session menu.
-
 ## Press a key of axStart while it is still starting
 
 ### Add a task with its key pressed before axStart's window was made
@@ -158,10 +134,6 @@ Starts with: Open axStart.
 1. Open axStart again with --task-key, hidden.
 2. Go to the window that opened.
 3. Press Escape.
-
-### Quit axStart
-
-1. Choose the menu item Quit axStart.
 
 ## The window that starts an app plays the mark at once
 
@@ -177,11 +149,6 @@ Starts with: Open axStart.
     You hear the sound WindowFigure Conversation axCalc.
 4. Close the window.
 
-### Quit axStart
-
-1. Go back to the first window.
-2. Choose Quit axStart in the Session menu.
-
 ## Search programs for the text selected in another program
 
 ### Bring up axStart for the first time with the selected text
@@ -193,7 +160,3 @@ Starts with: Open axStart.
 
 1. Open axStart again with --search-key calculator.
     You hear something with "Calculator, 1" in it.
-
-### Quit axStart
-
-1. Choose Quit axStart in the Session menu.

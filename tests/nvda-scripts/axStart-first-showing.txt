@@ -33,6 +33,6 @@ expect spoken Search programs
 refuse spoken recently closed
 expect focus "name":"Search programs","role":"Text","value":""
 
-# Goal: Quit axStart
+# Check: Quit ends axStart
 menu Quit axStart
 expect closed

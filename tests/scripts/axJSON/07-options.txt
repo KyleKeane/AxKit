@@ -64,6 +64,25 @@ keys escape
 expect focus list.json
 expect text "type": "choice", "value": false }
 
+# Check: Down held through the choices sounds the edge at every key-down at the last
+# The choice host's check for every choice in a field's place (docs/axKit/components.json; bundle AX-8.6, AX-7.14): from
+# choice, the seventh of the eight types, the press goes to link, the last, and its four repeats each meet the end and
+# play the edge sound; once the key is up nothing more sounds. Escape leaves the value as it was.
+keys ctrl+p
+expect focus {"name":"type: What the field holds","role":"List","value":"choice"}
+wait 1500
+said
+held 50 4 down
+expect said ♪ Edge
+expect said ♪ Edge
+expect said ♪ Edge
+expect said ♪ Edge
+refuse said ♪ Edge
+expect focus {"name":"type: What the field holds","role":"List","value":"link"}
+keys escape
+expect focus list.json
+expect text "type": "choice", "value": false }
+
 # Goal: Change a value in line to the next and the previous
 # Ctrl+D and Ctrl+Shift+D write the next and the previous of the member's values in place (K3; Alt+Down and Alt+Up
 # until 2026-11-30), said with its place among them; at the last value nothing changes, the edge sounds and it says

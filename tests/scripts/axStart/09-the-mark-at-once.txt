@@ -22,7 +22,7 @@ expect said ♪ WindowFigure Conversation axCalc
 refuse said ♪ WindowOpened Conversation axCalc
 close
 
-# Goal: Quit axStart
+# Check: Quit ends axStart
 use 1
 menu Quit axStart
 expect closed

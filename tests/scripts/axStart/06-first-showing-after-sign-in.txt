@@ -36,7 +36,7 @@ expect focus "name":"Search programs","role":"Text","value":""
 # window hides, so Windows leaves it the active window and this showing logs "Shown without an activation" (measured
 # 2026-12-19). On the user's desktop the hide gives the front back, and the NVDA script hears the second showing.
 
-# Goal: Quit axStart
+# Check: Quit ends axStart
 # Quit axStart, so that its hotkey goes with it.
 menu Quit axStart
 expect closed

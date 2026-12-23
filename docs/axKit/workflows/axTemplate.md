@@ -127,11 +127,6 @@ Starts with: Open axTemplate's launcher.
 3. Close the window.
 4. Go back to the first window.
 
-### Quit the launcher
-
-1. Open axTemplate's launcher again.
-2. Choose Quit axTemplate in the Session menu.
-
 ## Make a template from the selected text
 
 ### Make a template from the text and go back
@@ -164,7 +159,3 @@ Starts with: Open axTemplate again, hidden.
 
 1. Press Escape.
 2. Open axTemplate's launcher again.
-
-### Quit the launcher
-
-1. Choose the menu item Quit axTemplate.

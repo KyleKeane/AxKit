@@ -136,3 +136,22 @@ expect said ! Selection cleared
 expect focus "name":"History"
 keys escape
 expect focus "name":"Expression"
+
+# Check: Up held at the top of the history sounds the edge at every key-down
+# The text host's check for every text (docs/axKit/components.json; bundle AX-8.6, src/AxKit.Forms notes/controls.md,
+# the edge of a text): the press of a plain Up on the first line and each of its repeats play the edge sound, and no
+# more once the key is up.
+keys shift+tab
+expect focus "name":"History"
+keys ctrl+home
+expect focus "value":"255 = 255"
+# What came before is taken first, so that the expectations below meet only what the held key raised.
+wait 1500
+said
+held 50 3 up
+expect said ♪ Edge
+expect said ♪ Edge
+expect said ♪ Edge
+expect said ♪ Edge
+refuse said ♪ Edge
+expect focus "value":"255 = 255"
