@@ -427,9 +427,8 @@ What happens to a report once it is in, its harm review and the maintainer's sig
   maintainer's computer with `tools/ReportKey issues` (every open report: number, labels, state, title, the
   envelope's members in the clear, then the plain report; an issue of 5.8.0 or earlier is shown as it is and marked
   "not sealed") or `tools/ReportKey open <file>` for one body, by the maintainer and, on that computer, the
-  assistant. `tools/reports-check.ps1`, which reads numbers, states and titles alone, run with every push, names each open
-  report that no item of the priorities list points at, each open report whose items are done, and each closed
-  report with an item that is not (root `CLAUDE.md` rule 9). An issue is relabelled, closed, answered or blocked on
+  assistant. `tools/reports-check.ps1`, which reads numbers, states and titles alone, run with every push, names each
+  disagreement between the reports and the lists (`outside-reports.md` OR-7.1; root `CLAUDE.md` rule 9). An issue is relabelled, closed, answered or blocked on
   GitHub itself (RP-6.4). An answer, a title or a label in that repository is read by any holder of the reporter
   token (RP-6.2), so nothing of a report's content is written there (`outside-reports.md` section 3).
 - **RP-7.4 The later plan.** axGitHub: an access layer over the `gh` CLI for issues, on the shared item window, which

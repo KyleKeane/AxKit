@@ -153,7 +153,8 @@ computers worked on in turn are not merged (the one that pushes last is the copy
 
 ## 5. Gotchas of this computer, and keeping it current
 
-- The computer is a Hyper-V virtual machine with 7 GB of memory, seven logical processors and no graphics adapter
+- The computer is a Hyper-V virtual machine, since 2026-12-20 with 19.5 GB of memory and 8 logical processors (the
+  measurements below were made on 2026-11-08 and after, with 7 GB and seven processors, and are dated so), and no graphics adapter
   (Hyper-V Video and the Remote Display Adapter of the enhanced session), so the Desktop Window Manager composes every
   frame on the CPU, at the enhanced session's 2880 by 1800 pixels. Measured on 2026-11-08 from the process's own
   clock (the `\Process(dwm)` performance counter named the wrong one of the two dwm processes and read zero): with the
@@ -175,7 +176,7 @@ computers worked on in turn are not merged (the one that pushes last is the copy
   Edge processes resident with no window (460 MB), and the Start menu's web search kept six WebView2 processes under
   SearchHost (450 MB): the first is off in Edge's own files and its sign-in entry, both are off for good through the
   Edge and Explorer policies, which an administrator sets (the user-level Policies keys are protected from the user).
-  With 7 GB Windows runs every service in a process of its own (89 service hosts, 1.2 GB); raising
+  With 7 GB (measured then) Windows runs every service in a process of its own (89 service hosts, 1.2 GB); raising
   `SvcHostSplitThresholdInKB` above the installed memory groups them again after a restart. Defender exclusions for
   the build processes and the `bin` and `obj` folders take Defender out of every build. SysMain and DiagTrack can go.
 - Windows Magnifier, when it runs, takes Ctrl+Alt+H, K, L and M, which axChatCloud's reading keys use; check for
@@ -184,7 +185,7 @@ computers worked on in turn are not merged (the one that pushes last is the copy
   causes, both outside axKit's control. First, NVDA 2025.3.3 is a 32-bit process (`nvda.exe` is not
   large-address-aware, so a 2 GB address-space ceiling) and sat around 840 MB of private bytes; its OneCore speech
   driver threw `Exception in OcSpeech::speak: bad allocation` (`build\x86\localWin10\oneCoreSpeech.cpp`, in `%TEMP%\nvda.log`)
-  more than once, which drops the utterance being spoken and reads as a pause. With the VM's 7 GB of memory and about
+  more than once, which drops the utterance being spoken and reads as a pause. With the VM's then 7 GB of memory and about
   1.8 GB free, paging under load (`\Memory\Pages/sec` spiked to ~570) makes it worse; the memory levers in this
   section (no full-screen Magnifier, a smaller display, Edge and SearchHost off) leave NVDA more room. Second, without the
   hold described below, NVDA's continuous reading (Say all) over axClaude's live transcript aborts with `RuntimeError: Could not clone range` and

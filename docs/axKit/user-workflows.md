@@ -283,7 +283,7 @@ working folder with rules for answering from them (WF-8).
   and notes as they are; the sections are read beside them (`Workflow.Goals`).
 - WF-3.8 **A workflow file** (`.workflow.json`) marks a goal with a note-only step whose note starts `Goal:`, a
   check with one whose note starts `Check:`. No workflow
-  file exists in the repository; this is built with the converter of AU-5.2, not here.
+  file exists in the repository, and the converter of AU-5.2 is gone (`road-to-6.md`).
 - WF-3.9 **A failing step still stops its script** (AU-D2, `ScriptRunner.Play`). The report then names, for a
   script with goal or check lines, each section with its result: passed (every step of it passed), failed (with the
   line), not run (the script stopped before it). A step that fails in the setup runs no section. A failure after the
@@ -395,7 +395,7 @@ working folder with rules for answering from them (WF-8).
 - WF-7.1 **Written by a generator in C#**, `AxAutomate.Core/Reference`, from two inputs and nothing else: the
   scripts and the command inventory. Started by `tools/workflows.ps1`:
   without an option it writes the pages, with `-Check` it writes nothing and exits with 1 when a page on disk is
-  not what the inputs give, line ends aside. `test.ps1` and `build.yml` call it. (WP-B7, WP-B8)
+  not what the inputs give, line ends aside. Who calls it is `process.json`'s. (WP-B7, WP-B8)
 - WF-7.2 **The pages**: `docs/axKit/workflows.md`, the index: by group, each workflow's label and under it its
   goals' titles (section 5.6); `docs/axKit/workflows/<group>.md`, one page per group: each workflow with how it
   starts, and each goal with its steps and what is heard; `docs/axKit/window-commands.md`, every command of the
@@ -1587,7 +1587,7 @@ Left for later, each with where it would start:
   WP-B14), and `do` lines in the apps' scripts that still press their command keys through `keys`.
 - Shift+F1's prompt with the current window's goals beside the F1 text (`AiPrompts`); it reads the same folder,
   so the rule already reaches it.
-- Workflow files (`.workflow.json`) with goals (WF-3.8), with the converter of AU-5.2.
+- Workflow files (`.workflow.json`) with goals (WF-3.8); their converter is gone.
 - A tool that plays a goal by its title, if the user wants axHelp to do what it explains.
 - The record written by axAutomate's window (AU-D10 would have to change).
 - A command identifier that survives a renamed label (WF-D-1), if labels turn out to change often.

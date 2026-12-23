@@ -297,8 +297,7 @@ none, <the reason>` for upkeep that belongs to no item; the commit-msg hook (`to
 writes today's date into the item's Started field, or checks its Done. So the item is written before the first commit
 of its work. A report and its item are tied by the item's Where it is written, in the words `KyleKeane/AxKit-reports
 issue 8` (or `issues 8 and 9`); `tools/reports-check.ps1`, which runs with every push and is run at the start of a
-session, names every disagreement: an open report without an item (new: read it and write its item), an open report
-whose item is done (answer it with the commit and close it), a closed report whose item is not done. The pre-push
+session, names every disagreement (`outside-reports.md` OR-7.1 states them: a new report gets an entry, not an item). The pre-push
 hook pushes the lists with the next push of the code, so nothing of this lives in a session or a memory.
 
 The steps only the maintainer takes for an item are the asks list beside the priorities (`..\axkit-management\asks`,

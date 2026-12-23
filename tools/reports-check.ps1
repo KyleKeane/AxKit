@@ -8,9 +8,11 @@
   words "KyleKeane/AxKit-reports issue 8" or "KyleKeane/AxKit-reports issues 8 and 9" (up to the next semicolon).
   Nothing else ties the two together, so this script reads both and names every disagreement:
 
-    new          an open report that no item points at: read it and write its item
+    (docs/axKit/outside-reports.md OR-7.1 states every disagreement; the kinds this script names:)
+    new          an open report with no entry in the outside reports list: read it and write its entry
     close it     an open report whose items are all done: answer it and close it
     item open    a closed report with an item that is not done: finish the item, or mark it done
+    entry open   a closed report whose entry is not Done or Declined
 
   It changes nothing. One line per disagreement, or one line saying that they agree. Exit code 0 when they agree, 1
   when something is named, 2 when GitHub or the lists could not be read. tools\sync-repos.ps1 runs it on every push,

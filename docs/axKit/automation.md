@@ -1057,15 +1057,14 @@ The programs under the access layers update themselves, Claude Code sometimes da
 the place of axKit that reads it can break (the root `CLAUDE.md`, rule 12), and the user would be the first to notice,
 in daily work. The upstream watch lets the assistant notice first. It has no side the user sees.
 
-- **The record**, `upstream.json`: one entry per program (Claude Code, Git, KeePassXC's tool, Windows PowerShell,
-  PowerShell 7, Command Prompt, Git Bash, llama.cpp's server) with `places` (where it is looked for, in the app's own
+- **The record**, `upstream.json`: one entry per outside program; `tools\upstream.ps1` prints one line each, with `places` (where it is looked for, in the app's own
   order; a bare file name is searched in the PATH's full folders), `arguments` (its version question; the version is
   the first line of the standard output, or, with `versionLine`, the first line of either output that starts with its
   words, as llama-server prints `version: ...` on standard error), `verified` and `date` (the version
   the checks last passed with, and when; "not installed" for a program this computer lacks), `tests` (test projects)
   and `scripts` (folders or scripts of `tests/scripts`). Claude Code's entry also has `needs`, `signedIn` (the
   arguments that end with 0 when it is signed in) and `host`. A new access layer's program gets its entry;
-  `UpstreamTests` fails while Claude Code, Git, KeePassXC's tool, a shell or llama.cpp's server is missing.
+  `UpstreamTests` holds its own typed list of ids (`UpstreamTests.cs`) and fails while the record lacks a program that list names; a new program joins the record and that list.
 - **At the start of every session**: `.\tools\upstream.ps1`. One line per program, the installed version and the
   verified one, "changed" where they differ; no build, a few seconds. Exit code 0 when none changed, 1 when one did.
 - **When one changed**: `.\tools\upstream.ps1 -Verify` before other work (or `-Verify <id>` for one program, changed
@@ -1091,7 +1090,7 @@ in daily work. The upstream watch lets the assistant notice first. It has no sid
   failing step may be the new version's. To tell a new version's change from one's own: the first rows of a script's
   conversation name the version it ran; the older program files stay in the versions folder beside Claude Code's
   data, and the same recording script played with the old one and the new one shows what the new one draws.
-- **`-Check`**, in `test.ps1` and `build.yml` (both through `tools/pages.ps1 -Check`): only that the record is well
+- **`-Check`** (run through `tools/pages.ps1 -Check`): only that the record is well
   formed (every field, every named check exists). It never asks an installed version: CI's computer has other
   versions.
 - **Where `-Verify` writes**: with changes not committed in the working tree the checks run in a clean

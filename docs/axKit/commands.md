@@ -7,8 +7,8 @@ points here. Each app's own commands are in its `CLAUDE.md`.
 
 - `dotnet build AxKit.sln`. `Directory.Build.rsp` makes every build's MSBuild nodes exit with the build, and the
   scripts run `dotnet build-server shutdown` after theirs. After a bare `dotnet build` or `dotnet test`, run it
-  yourself: the development computer has 7 GB, and a build otherwise leaves about 1 GB of idle build servers behind for
-  ten to fifteen minutes (`development-environment.md` section 5).
+  yourself: a build otherwise leaves about 1 GB of idle build servers behind for ten to fifteen minutes
+  (`development-environment.md` section 5 gives the computer's size).
 - To check a change while axKit runs, `dotnet build <project> -o <scratch folder>`. A build of `src/AxKit` over an
   axKit that runs from the output folder stops in one line, before anything is compiled or copied (the target
   `StopOverRunningAxKit` in `src/AxKit/AxKit.csproj`).
@@ -33,7 +33,7 @@ points here. Each app's own commands are in its `CLAUDE.md`.
   what Release treats as errors. On the computer that has the management lists beside the
   repository, it first refuses a clone whose hooks are not installed and names the command
   (`git config core.hooksPath tools/hooks`).
-- `tools/script-lint.ps1 -Check`, run by `test.ps1` and `build.yml`: every `.ps1` is ASCII, parses, and assigns no
+- `tools/script-lint.ps1 -Check`: every `.ps1` is ASCII, parses, and assigns no
   local variable named like one of its parameters, and a script that takes `-Check` (the page scripts) sorts with
   `Sort-Ordinal` of `tools/ordinal.ps1`, never with `Sort-Object`, whose order differs between Windows PowerShell and
   PowerShell 7; and no script starts `dotnet test` itself (below); its header says what each rule cost.
@@ -127,12 +127,12 @@ points here. Each app's own commands are in its `CLAUDE.md`.
   through this script. The build servers end with its two builds, and `tools/owed.ps1 -Check` runs after the pass
   without its trouble changing the pass's exit code.
 - `tools/upstream.ps1` is the upstream watch (`automation.md`, "When an outside program changes"): for each outside
-  program (Claude Code, Git, KeePassXC's tool, the shells, llama.cpp's server) the installed version beside the one the checks last passed
+  program of `upstream.json` the installed version beside the one the checks last passed
   with, from `upstream.json`, and "changed" where they differ; exit code 1 when one did. Quick, no build: run it at
   the start of a session. `-Verify [<program>]` runs the checks of every changed program (or the one named) and
   writes the new version and the date into `upstream.json` where they pass; exit code 1 when a check failed, 2 when
   the checks could not run (not installed, Claude Code signed out, no network, no build). `-Check` only checks the
-  file's shape, for `test.ps1` and `build.yml`. `-File <path>` reads and writes another file.
+  file's shape. `-File <path>` reads and writes another file.
 - `manual_tests/prepare.ps1 [<app>]` makes and resets the files of the NVDA test passes in `manual_tests/<app>`, spoken
   WAV files and a scratch git repository among them. Git ignores all but the script and the `_main.md` files, so a
   file a test pass needs is added to the script, never committed.
@@ -153,7 +153,7 @@ points here. Each app's own commands are in its `CLAUDE.md`.
 ## The generated pages
 
 Each is written by its script from its sources and checked with `-Check`. The checks have one list,
-`tools/pages.ps1 -Check`, and `test.ps1`, the push check and `build.yml` all run that one command, so that no check
+`tools/pages.ps1 -Check`, the one command every runner of them calls (`process.json` says which), so that no check
 is missing from one of them. Never edit a page by hand: `tools/pages.ps1` writes every one of them in one run (each page's
 own script writes it alone, and each ends with an exit code of its own, so that one that fails is the one named),
 and the pages it wrote are committed.
@@ -224,8 +224,7 @@ and the pages it wrote are committed.
   `AxAutomate --bounds`: every goal of `tests/scripts` counted, the waypoint bound over `workflow-graph.json`. Without
   a switch a goal that grew keeps its old count in the baseline; `-Check` fails on a stale baseline and names every
   goal longer than the baseline holds; `-Write` takes those in, for a cut or a rename the maintainer decided; `-Page`
-  prints the goals over the bounds; `-BuiltRunnerFolder <folder>` is as for `workflows.ps1`. `tools/pages.ps1` runs it,
-  and `test.ps1` its check.
+  prints the goals over the bounds; `-BuiltRunnerFolder <folder>` is as for `workflows.ps1`. `tools/pages.ps1` runs its check, and without `-Check` writes its baseline.
 - `tools/coverage.ps1 [-App <app>] [-Unreached] [-Check]` prints, by app of `window-commands.json`, which of its
   commands a step of `tests/scripts` runs in its window (`local-help.md` LH-3.3) through `AxAutomate --coverage`: the
   app's scripts, goals and checks, its commands by mark, how many are reached (in a goal, only by a key several
@@ -304,12 +303,12 @@ and the pages it wrote are committed.
 - `install.ps1` and `install.cmd`: the per-user install (`-Uninstall`). Before it changes anything it stops the
   background apps that run from the installed folder (or from an earlier name's), and those alone: a copy that runs
   from another folder, a build from the source, is left alone and named.
-- `release.ps1 <version>`, after a `## <version>` section in `CHANGELOG.md`: its checks (below), the pages, the
-  tests, the version, the commit, the tag, the push; then it waits for the draft GitHub Actions builds, signs its zip
+- `release.ps1 <version>`, after a `## <version>` section in `CHANGELOG.md`: its checks (below), the outside-calls page
+  alone (it runs no tests: GitHub's build ran them on the commit, and runs them again on the release's own commit), the version, the commit, the tag, the push; then it waits for the draft GitHub Actions builds, signs its zip
   with the release key and publishes it (`tools/sign-release.ps1`), and that release is what the apps update from.
   Only at the maintainer's word. It refuses while the newest build of `origin/main` on GitHub is not a success: that
   build compiles the whole solution, `src/AxKit` and the tools among it, which no check on the development computer
-  does. When a push inside it is refused (the pre-push hook runs the tests) or fails, the commit and the tag are in
+  does. When a push inside it is refused (the pre-push hook runs the checks of `process.json`'s moment "push") or fails, the commit and the tag are in
   the clone and nothing is on GitHub: it says so and prints the two ways on as commands to type (push `main`, wait
   for its build, push the tag, `tools\sign-release.ps1 <version>`; or delete the tag, `git reset --soft HEAD~1` and
   put the project file back), and a second run of the same version says them again.
@@ -662,7 +661,7 @@ made up for the occasion.
   item is past its date or late on the timeline, "(59 days; late on the timeline by 9 days)"); `tools/sync-repos.ps1 -Status`; `tools/reports-check.ps1`;
   `tools/outside-check.ps1`; `tools/upstream.ps1`; `tools/health.ps1 -Summary`. One line each, starting with what
   was checked and ending with "ok" or with what to do ("code: main is 2 commits behind origin/main: git pull
-  --ff-only"; "reports: 1 open report without an item: read it and write its item"), the owning script's own lines
+  --ff-only"; "reports: 1 open report without an entry: read it and write its entry in the outside reports list (tools\outside-report.ps1)"), the owning script's own lines
   indented under a line that asks for something. It commits and pushes nothing, here or beside, and says the same
   when run twice; without the network it says so and compares with what was fetched last; a folder that is not
   beside the repository is said and passed over; no path of the computer is printed. Exit code 0 when nothing is
@@ -747,8 +746,8 @@ made up for the occasion.
 - `tools/reports-check.ps1`: the reports on GitHub (the issues of `KyleKeane/AxKit-reports`) against the items of the
   priorities list (the root `CLAUDE.md`, rule 9). An item points at its reports in Where it is written with
   `KyleKeane/AxKit-reports issue 8` or `issues 8 and 9`, up to the next semicolon. One line per disagreement: "new" (an
-  open report no item points at), "close it" (an open report whose items are all done), "item open" (a closed report
-  with an item not done); or one line saying they agree. It changes nothing. Exit code 0 when they agree, 1 when
+  open report with no entry in the outside reports list, `outside-reports.md` OR-7.1), "close it" (an open report whose items are all done), "item open" (a closed report
+  with an item not done), "entry open" (a closed report whose entry is not finished), all stated in `outside-reports.md` OR-7.1; or one line saying they agree. It changes nothing. Exit code 0 when they agree, 1 when
   something is named, 2 when GitHub or the lists could not be read. `tools/sync-repos.ps1` runs it with every push,
   without minding its exit code; run it at the start of a session. `-Lists` and `-IssuesFile` name other sources.
   A report with an entry in the outside reports list is judged by that entry, and a new report is

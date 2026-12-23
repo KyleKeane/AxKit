@@ -193,7 +193,7 @@ Non-goals:
     is the goal itself (axCalc's `type 2+2`, `keys enter` is one action). The rule does not see an example typed in the
     middle of a goal (axClaude's five lines typed to move through by page): those are counted, and the page shows
     them in the goal's steps.
-- WG-3.4 **The check** (`tools/graph-check.ps1`, in `test.ps1`, without a window): the shortest paths over the
+- WG-3.4 **The check** (`tools/graph-check.ps1`, in the quick checks, `tools/pages.ps1 -Check`, without a window): the shortest paths over the
   committed file, the bounds checked for every node and every goal, and every goal over them named with its count
   and its path. Until the shortenings are made (section 6, step 6), the list is a page, printed by
   `tools/graph-check.ps1 -Page`, and the check fails only on a goal that was within them and is no longer: the map may

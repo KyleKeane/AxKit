@@ -11,7 +11,7 @@ In axAutomate's code and documents, "SPEC.md" means this file.
 ## 1. Summary
 
 A workflow is one JSON file, `<name>.workflow.json`, in a folder of workflows, or a script of `tests/scripts` read
-as one (AU-5.2); a converted check of axDown would be `tests/workflows/axDown/02-palette.workflow.json` (AU-D6). The window is the item apps' (`docs/axKit/item-apps.md`):
+as one (AU-5.2). The window is the item apps' (`docs/axKit/item-apps.md`):
 the navigator lists the folder's workflows, Right goes into one, and its steps are rows read as a sentence: "3. Press
 F1", "4. Expect said: Command palette", "5. Choose the menu item Close all windows". Tab goes to the detail
 pane, where a step's parts are fields: what it does, its text, what happens when it fails, the message it reports.
@@ -168,9 +168,8 @@ keys in place of its words on a line:
   processes it started and their descendants, never the window's other children. The command line keeps its
   arguments, its output and its report; it runs a `.workflow.json` file too (AU-5.2). Windows' voice for the NVDA
   tier stays in the command line, which alone has that tier.
-- AU-5.2 Both formats are read while the tests move: a `.txt` script and a `.workflow.json` workflow run through the
-  same steps. A converter writes each script as a workflow, its `#` lines as notes; a test run of the converted
-  workflows must pass exactly as the scripts did, script by script, before the scripts are deleted.
+- AU-5.2 Both formats are read: a `.txt` script and a `.workflow.json` workflow run through the
+  same steps. There is no converter: the traces and the converter were removed (the maintainer, 2026-12-04, `docs/axKit/road-to-6.md`), and the scripts stay as they are.
 - AU-5.2a Every workflow has a label, a task in the user's own words (the user's ask of 2026-11-13: the workflows to
   stabilize, each with a high-level label that can become a tutorial for a user who asks for help). A script gives it
   as its first line, `# Workflow: Answer Claude's questions and screens`; the window lists the workflow by it in place
@@ -178,8 +177,8 @@ keys in place of its words on a line:
   with the same label. `tools/workflows.ps1` writes the workflow pages (`docs/axKit/user-workflows.md`
   WF-7) through the command line's `--reference`, from the scripts and the command inventory:
   `docs/axKit/workflows.md`, every workflow by app with its label and under it its goals, and
-  `docs/axKit/workflows/<app>.md`, each goal's steps with their keys and what is heard; `test.ps1` and `build.yml`
-  check the pages are current. A new workflow worth keeping working is a new script with its label.
+  `docs/axKit/workflows/<app>.md`, each goal's steps with their keys and what is heard; `tools/pages.ps1 -Check`
+  checks the pages are current (who runs it is `docs/axKit/process.json`'s). A new workflow worth keeping working is a new script with its label.
 - AU-5.2b Goals and checks inside a script (`docs/axKit/user-workflows.md` WF-3, which holds the whole
   of it). A comment line `# Goal: <title>` starts a goal, what a user gets done by the steps under it; `# Check:
   <title>` starts a check, steps that only test; either runs to the next such line or to the script's end, both in
@@ -347,8 +346,8 @@ keys in place of its words on a line:
   their block, not a level to go into: the arrows go through a workflow in the order it can run, and the marks on
   the holding step say what follows. Managing blocks when steps can be changed (adding a step into a block, moving one
   out) is to be specified with the editing (the user, 2026-11-11: it needs thought to be simple to manage).
-- AU-D6 The converted workflows will live in `tests/workflows/<app>`, beside `tests/scripts` while the runner reads
-  both, then in the scripts' place (AU-5.2); until the runner reads JSON the viewer reads the scripts themselves.
+- AU-D6 Struck: the converted workflows were to live in `tests/workflows/<app>`; with the converter gone (AU-5.2) the
+  viewer reads the scripts themselves.
 - AU-D7 The script interpreter is the engine (taken by the assistant on 2026-11-11, the user away, at the word "use
   your best judgement"): a `.txt` script plays its own lines exactly as the runner always read them, each tied to the
   step the reader made of it, and a `.workflow.json` file is written as the same lines (`ScriptLines`): an `expect

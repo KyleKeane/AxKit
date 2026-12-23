@@ -16,7 +16,7 @@ Today: 45 places written and 17 targets reached, by 18 apps.
 Writes:
 
 - app-settings, settings; personal: possible: the folders, files and repositories an app opened lately, the user's hotkeys; axChatLocal's system prompts, encrypted.
-- bundle-settings, settings; personal: no.
+- bundle-settings, settings; personal: possible: the word said before a question is text the user typed; the setting is never logged nor sent, and the notice that edits it is withheld from axKit Tools; once said, the word is part of an announcement like every other, and a window that records its announcements can carry it into a report's fuller form (BundleSettings.QuestionWord; AxKitForm.RequestWord, Recent.Add; ReportFlow).
 - recently-closed, settings; personal: yes: the paths of the files and folders the closed windows held; a sensitive app's entry keeps the app alone (RecentlyClosed.PathKept).
 - ai-help-settings, settings; personal: possible: the paths of the folders the user lets Claude read.
 - tools-settings, settings; personal: no.
@@ -27,7 +27,7 @@ Writes:
 - consent, consent; personal: yes: the paths of the folders and repositories agreed to, and the marks of what was agreed.
 - reports, report; personal: yes: the report's text as the user wrote it, and what he chose to add.
 - reports-settings, settings; personal: possible: the reporter id, a random number that names no one.
-- log, log; personal: possible: an exception's text can hold a path (src/AxPass/CLAUDE.md rule 6), and a line of the log of axKit Tools that could not be written there in time is written here with that line's own words (McpAudit.Append); no line of it goes into a report or Copy diagnostics.
+- log, log; personal: possible: an exception's text can hold a path (src/AxPass/CLAUDE.md rule 6), and a line of the log of axKit Tools that could not be written there in time is written here with that line's own words (McpAudit.Append); a standard window's report takes of it today's errors, masked, or in the fuller form the last lines, redacted (ReportFlow), and Copy diagnostics the last 200 lines, redacted (AxKitForm.CopyDiagnostics); a sensitive window's report and Copy diagnostics take none (ReportPrivacy.LogLinesOf).
 - event-log, log; personal: no.
 - tools-log, log; personal: possible: the result's words, which name a command run and can quote a path (redacted, McpAudit.Result); never the arguments, which are hashed.
 - list-copies, backup; personal: yes: the list's items as they were.
@@ -276,7 +276,7 @@ Reaches, listed by its name (and what every app reaches):
 | Place | Kind | Apps | Personal |
 | --- | --- | --- | --- |
 | app-settings | settings | every app | possible: the folders, files and repositories an app opened lately, the user's hotkeys; axChatLocal's system prompts, encrypted |
-| bundle-settings | settings | every app | no |
+| bundle-settings | settings | every app | possible: the word said before a question is text the user typed; the setting is never logged nor sent, and the notice that edits it is withheld from axKit Tools; once said, the word is part of an announcement like every other, and a window that records its announcements can carry it into a report's fuller form (BundleSettings.QuestionWord; AxKitForm.RequestWord, Recent.Add; ReportFlow) |
 | recently-closed | settings | every app | yes: the paths of the files and folders the closed windows held; a sensitive app's entry keeps the app alone (RecentlyClosed.PathKept) |
 | ai-help-settings | settings | every app | possible: the paths of the folders the user lets Claude read |
 | ai-folder-snapshot | settings | axHelp | possible: the names of the files in the working folder |
@@ -288,7 +288,7 @@ Reaches, listed by its name (and what every app reaches):
 | consent | consent | every app | yes: the paths of the folders and repositories agreed to, and the marks of what was agreed |
 | reports | report | every app | yes: the report's text as the user wrote it, and what he chose to add |
 | reports-settings | settings | every app | possible: the reporter id, a random number that names no one |
-| log | log | every app | possible: an exception's text can hold a path (src/AxPass/CLAUDE.md rule 6), and a line of the log of axKit Tools that could not be written there in time is written here with that line's own words (McpAudit.Append); no line of it goes into a report or Copy diagnostics |
+| log | log | every app | possible: an exception's text can hold a path (src/AxPass/CLAUDE.md rule 6), and a line of the log of axKit Tools that could not be written there in time is written here with that line's own words (McpAudit.Append); a standard window's report takes of it today's errors, masked, or in the fuller form the last lines, redacted (ReportFlow), and Copy diagnostics the last 200 lines, redacted (AxKitForm.CopyDiagnostics); a sensitive window's report and Copy diagnostics take none (ReportPrivacy.LogLinesOf) |
 | event-log | log | every app | no |
 | tools-log | log | every app | possible: the result's words, which name a command run and can quote a path (redacted, McpAudit.Result); never the arguments, which are hashed |
 | chat-keys | key | axChatLocal | yes: a secret, the key the user typed |
