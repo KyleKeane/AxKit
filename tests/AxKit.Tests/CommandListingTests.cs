@@ -332,6 +332,49 @@ public sealed class CommandListingTests
         Assert.Equal(rows.Select(row => (row.Text, row.Withheld, row.KeyKind)), read.Commands.Select(row => (row.Text, row.Withheld, row.KeyKind)));
     }
 
+    /// <summary>
+    /// A menu row that is a choice (docs/axKit/app-kit.md AK-2.7: a check item that flips, or one value of a group) says
+    /// so, written only where it is one and read back; a key alone is never one.
+    /// </summary>
+    [Fact]
+    public void A_row_says_whether_it_is_a_choice()
+    {
+        var rows = CommandListing.Rows(
+            [
+                new MenuCommand("Word wrap", "Options, Text", string.Empty, string.Empty, "change", Checked: false, Ai: false, Withheld: "setting", Choice: true),
+                new MenuCommand("Font...", "Options, Text", string.Empty, string.Empty, "change", null, Ai: false, Withheld: "setting"),
+            ],
+            [new KeyCommand("Next pane", "f6", "F6", "open", Applies: true, KeyOnly: true, Kind: "moves")]);
+
+        Assert.Equal([true, false, false], rows.Select(row => row.Choice));
+        var text = CommandListing.Write(new WindowCommands("axDown", null, rows));
+        Assert.Contains("\"withheld\":\"setting\",\"choice\":true}", text);
+        Assert.Equal(1, text.Split("\"choice\"").Length - 1);
+        Assert.Equal([true, false, false], CommandListing.Read(text)!.Commands.Select(row => row.Choice));
+    }
+
+    /// <summary>
+    /// A menu row that moves the caret or the row (docs/axKit/app-kit.md AK-2.7: Find, a heading, Go to line) says so,
+    /// written only where it does and read back; a key alone never does, its kind says what it does.
+    /// </summary>
+    [Fact]
+    public void A_row_says_whether_it_moves()
+    {
+        var rows = CommandListing.Rows(
+            [
+                new MenuCommand("Go to line...", "Navigation", "f12", "F12", "read", null, Ai: true, Text: "free", Moves: true),
+                new MenuCommand("Say the line", "Navigation", string.Empty, string.Empty, "read", null, Ai: true),
+            ],
+            [new KeyCommand("Next pane", "f6", "F6", "open", Applies: true, KeyOnly: true, Kind: "moves")]);
+
+        Assert.Equal([true, false, false], rows.Select(row => row.Moves));
+        var text = CommandListing.Write(new WindowCommands("axDown", null, rows));
+        Assert.Contains("\"text\":\"free\",\"moves\":true}", text);
+        Assert.Equal(1, text.Split("\"moves\":true").Length - 1);
+        Assert.DoesNotContain("\"moves\":false", text);
+        Assert.Equal([true, false, false], CommandListing.Read(text)!.Commands.Select(row => row.Moves));
+    }
+
     [Fact]
     public void The_catalogues_words_are_the_members_names_with_a_small_first_letter()
     {

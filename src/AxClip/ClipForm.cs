@@ -66,7 +66,7 @@ public sealed class ClipForm : HotkeyForm
 
         var options = new ToolStripMenuItem();
         options.DropDownItems.Add(HotkeyItem());
-        _pauseItem = Add(options, new Command("&Pause recording", AxClipKeys.PauseRecording, TogglePause) { Mark = CommandMark.Change });
+        _pauseItem = CommandPalette.AsChoice(Add(options, new Command("&Pause recording", AxClipKeys.PauseRecording, TogglePause) { Mark = CommandMark.Change }));
         options.DropDownItems.Add(CreateTextMenu());
         options.DropDownItems.Add(CreateGeneralMenu(StartWithWindowsItem(), SayFirstMatchItem()));
         options.DropDownItems.Add(CreateDeveloperMenu());

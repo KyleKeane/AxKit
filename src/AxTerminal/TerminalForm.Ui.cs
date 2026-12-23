@@ -22,7 +22,7 @@ internal sealed partial class TerminalForm
         var switchShell = new ToolStripMenuItem("S&witch shell");
         foreach (var (kind, text) in ShellChoices)
         {
-            var item = CommandPalette.Marked(new ToolStripMenuItem(text, null, (_, _) => SwitchShell(kind)), CommandMark.Act);
+            var item = CommandPalette.AsChoice(CommandPalette.Marked(new ToolStripMenuItem(text, null, (_, _) => SwitchShell(kind)), CommandMark.Act));
             _shellItems.Add((kind, item));
             switchShell.DropDownItems.Add(item);
         }

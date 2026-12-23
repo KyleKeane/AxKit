@@ -30,7 +30,7 @@ public abstract partial class AxKitForm
     {
         var menu = new ToolStripMenuItem("&Claude");
         // The switch and the folders Claude reads are never offered to axKit Tools (docs/axKit/app-kit.md AK-2.6, exception 3).
-        var on = CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("&Use Claude in axKit", null, (_, _) => _ai.ToggleAiHelp()), WithheldReason.AiHelp);
+        var on = CommandPalette.AsChoice(CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("&Use Claude in axKit", null, (_, _) => _ai.ToggleAiHelp()), WithheldReason.AiHelp));
         menu.DropDownItems.Add(on);
         menu.DropDownItems.Add(new ToolStripSeparator());
         menu.DropDownItems.Add(Item(AskAboutThisWindowLabel, AskAboutThisWindow, BundleKeys.AskClaude, CommandMark.Act));

@@ -170,7 +170,7 @@ internal sealed partial class MainForm
         // through them. Forgetting only makes the window ask again: change. Full permission takes away a check the user
         // relies on: act. Its check follows the window's knowledge (SetFullPermission), never a click alone.
         menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Forget this session's &remembered answers", null, (_, _) => ForgetSessionAnswers()), CommandMark.Change), WithheldReason.Permission));
-        _fullPermissionItem = CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Full permission in t&his folder", null, (_, _) => ToggleFullPermission()) { CheckOnClick = false, Checked = FullPermissionOn }, CommandMark.Act), WithheldReason.Permission);
+        _fullPermissionItem = CommandPalette.AsChoice(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Full permission in t&his folder", null, (_, _) => ToggleFullPermission()) { CheckOnClick = false, Checked = FullPermissionOn }, CommandMark.Act), WithheldReason.Permission));
         menu.DropDownItems.Add(_fullPermissionItem);
         menu.DropDownItems.Add(new ToolStripSeparator());
         // The settings of what only Claude Code has, each submenu saved as it is toggled. Never for axKit Tools, as the

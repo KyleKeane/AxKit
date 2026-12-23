@@ -504,9 +504,9 @@ public class CommandPayloadTests
         ("src/AxTask/TaskForm.cs", "Ar&chive"), // R, the selected list
         ("src/AxTask/TaskForm.cs", "Ar&chive"), // R, the selected item
         ("src/AxTemplate/LauncherForm.cs", "&Copy without putting in"), // S, the filled template onto the clipboard, where no program acts on it
-        ("src/AxTerminal/TerminalForm.NewShell.cs", "var item = CommandPalette.Marked(new ToolStripMenuItem(ShellMenuLabels.Switch(i, shell, taken), null, (_, _) => SwitchShell(shell))"), // P, the user's own shell by its name
+        ("src/AxTerminal/TerminalForm.NewShell.cs", "var item = CommandPalette.AsChoice(CommandPalette.Marked(new ToolStripMenuItem(ShellMenuLabels.Switch(i, shell, taken), null, (_, _) => SwitchShell(shell))"), // P, the user's own shell by its name
         ("src/AxTerminal/TerminalForm.Ui.cs", "&New session..."), // P, a form the user fills
-        ("src/AxTerminal/TerminalForm.Ui.cs", "var item = CommandPalette.Marked(new ToolStripMenuItem(text, null, (_, _) => SwitchShell(kind)), CommandMark.Act);"), // P, a built-in shell by its name
+        ("src/AxTerminal/TerminalForm.Ui.cs", "var item = CommandPalette.AsChoice(CommandPalette.Marked(new ToolStripMenuItem(text, null, (_, _) => SwitchShell(kind)), CommandMark.Act));"), // P, a built-in shell by its name
         ("src/AxTerminal/TerminalForm.Ui.cs", "Install &PowerShell 7..."), // P, winget, asked again by its own notice
         ("src/AxTerminal/TerminalForm.Ui.cs", "Install Git, for Git &Bash..."), // P, the same
         ("src/AxTerminal/TerminalForm.Ui.cs", "C&ustom shell..."), // P, a form the user fills

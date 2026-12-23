@@ -251,20 +251,21 @@ public sealed partial class TextEditorForm : AxKitForm
             }
         }
 
+        // Every item of Navigation moves the caret: read for the gate, the place for the contract (app-kit.md AK-2.7).
         var navigate = new ToolStripMenuItem();
-        Add(navigate, new Command("&Find...", BundleKeys.Find, ShowFindInEditor) { Mark = CommandMark.Read, Text = TextTaken.Free });
-        Add(navigate, new Command("Find &next", BundleKeys.FindNext, () => FindInEditor(1)) { Mark = CommandMark.Read });
-        Add(navigate, new Command("Find pre&vious", BundleKeys.FindPrevious, () => FindInEditor(-1)) { Mark = CommandMark.Read });
-        Add(navigate, new Command("Find fi&rst...", Keys.None, ShowFindFirstInEditor) { Mark = CommandMark.Read, Text = TextTaken.Free });
-        Add(navigate, new Command("&Go to line...", EditorKeys.GoToLine, ShowGoToLine) { Mark = CommandMark.Read, Text = TextTaken.Free });
+        Add(navigate, new Command("&Find...", BundleKeys.Find, ShowFindInEditor) { Mark = CommandMark.Read, Text = TextTaken.Free, Moves = true });
+        Add(navigate, new Command("Find &next", BundleKeys.FindNext, () => FindInEditor(1)) { Mark = CommandMark.Read, Moves = true });
+        Add(navigate, new Command("Find pre&vious", BundleKeys.FindPrevious, () => FindInEditor(-1)) { Mark = CommandMark.Read, Moves = true });
+        Add(navigate, new Command("Find fi&rst...", Keys.None, ShowFindFirstInEditor) { Mark = CommandMark.Read, Text = TextTaken.Free, Moves = true });
+        Add(navigate, new Command("&Go to line...", EditorKeys.GoToLine, ShowGoToLine) { Mark = CommandMark.Read, Text = TextTaken.Free, Moves = true });
         navigate.DropDownItems.Add(new ToolStripSeparator());
         // One item per kind under Next and under Previous, from the key pairs of the app's table (AD-D7, AX-7.2).
         var next = new ToolStripMenuItem("Ne&xt");
         var previous = new ToolStripMenuItem("&Previous");
         foreach (var jump in _app.Jumps)
         {
-            var toNext = new Command(TextJump.MenuLabel(jump), jump.Next, () => JumpTo(jump, 1)) { Mark = CommandMark.Read };
-            var toPrevious = new Command(TextJump.MenuLabel(jump), jump.Previous, () => JumpTo(jump, -1)) { Mark = CommandMark.Read };
+            var toNext = new Command(TextJump.MenuLabel(jump), jump.Next, () => JumpTo(jump, 1)) { Mark = CommandMark.Read, Moves = true };
+            var toPrevious = new Command(TextJump.MenuLabel(jump), jump.Previous, () => JumpTo(jump, -1)) { Mark = CommandMark.Read, Moves = true };
             Add(next, toNext);
             Add(previous, toPrevious);
             // A pair's second keys (axDown's Ctrl+Shift+Down and Up by heading, AD-2.3b), the same commands, in the
@@ -288,7 +289,7 @@ public sealed partial class TextEditorForm : AxKitForm
             // axJSON's siblings of a value (AJ-6.2), in a document of the app's kind; in any other the items are unavailable and the keys the text's own.
             foreach (var place in places)
             {
-                _placeItems.Add(Add(navigate, new Command(place.Label, place.Key, () => GoToPlace(place)) { Mark = CommandMark.Read, When = () => StructuredDocument }));
+                _placeItems.Add(Add(navigate, new Command(place.Label, place.Key, () => GoToPlace(place)) { Mark = CommandMark.Read, Moves = true, When = () => StructuredDocument }));
                 _structureTextKeys.Add(place.Key);
             }
         }
@@ -297,7 +298,7 @@ public sealed partial class TextEditorForm : AxKitForm
         // The item goes into the Text submenu the base makes, so it is made from the command here and its key added.
         var options = new ToolStripMenuItem();
         var wordWrap = new Command("&Word wrap", EditorKeys.WordWrap, ToggleWordWrap) { Mark = CommandMark.Change };
-        _wordWrapItem = Add(wordWrap);
+        _wordWrapItem = CommandPalette.AsChoice(Add(wordWrap));
         _wordWrapItem.Checked = WordWrapPreference;
         options.DropDownItems.Add(CreateTextMenu(_wordWrapItem));
         // General: the templates folder, for an editor that has templates (AD-13.4).

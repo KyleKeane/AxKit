@@ -9,10 +9,11 @@ namespace AxKit.Core;
 /// the item only shows as text), the key as the menu shows it, its mark (read, open, change, act), whether it is
 /// checked (null for an item that is no check item) and whether axKit Tools may see and run it; then the text it takes
 /// (<see cref="CommandCatalogue.Id(TextTaken)"/>, empty for none) and why it is withheld from axKit Tools
-/// (<see cref="CommandCatalogue.Id(WithheldReason)"/>, empty for an item they may run).
+/// (<see cref="CommandCatalogue.Id(WithheldReason)"/>, empty for an item they may run); last, whether it is a choice
+/// (<see cref="ListedCommand.Choice"/>) and whether it moves the caret or the row (<see cref="ListedCommand.Moves"/>).
 /// </summary>
 public sealed record MenuCommand(string Label, string Menu, string Key, string KeyText, string Mark, bool? Checked, bool Ai,
-    string Text = "", string Withheld = "");
+    string Text = "", string Withheld = "", bool Choice = false, bool Moves = false);
 
 /// <summary>
 /// One command of a window's list that has a key, in the order the window registered it: its plain label, its key as a
@@ -29,10 +30,16 @@ public sealed record KeyCommand(string Label, string Key, string KeyText, string
 /// command if pressed at this moment, empty when none would. The catalogue of what the user can do (mcp.md MC-7.0,
 /// *The catalogue*): <paramref name="Text"/> the text the command takes, empty for none; <paramref name="Withheld"/> why
 /// axKit Tools may not run it, empty when <paramref name="Ai"/> is true; <paramref name="KeyKind"/> what a key with no
-/// menu item does, empty for a menu row.
+/// menu item does, empty for a menu row. <paramref name="Choice"/> true for an item that is one of named values: a
+/// setting's check item, on or off (<c>AxKitForm.Toggle</c>, every item that checks on its click), or one item of a
+/// group of which one is checked (<c>ChoiceItems</c>); what the item is, never whether it is checked now, so the
+/// inventory keeps it (docs/axKit/app-kit.md AK-2.7, the input kind "choice" of <c>docs/axKit/api.json</c>).
+/// <paramref name="Moves"/> true for a menu item that moves the caret or the row it reads from (Find, a heading, Go to
+/// line), declared where it is made, whatever its mark says: what it gives back is the place (AK-2.7).
 /// </summary>
 public sealed record ListedCommand(string Label, string Menu, string Key, IReadOnlyList<string> Also, string KeyText,
-    string Mark, bool? Checked, bool KeyOnly, bool Ai, string Now, string Text = "", string Withheld = "", string KeyKind = "");
+    string Mark, bool? Checked, bool KeyOnly, bool Ai, string Now, string Text = "", string Withheld = "", string KeyKind = "", bool Choice = false,
+    bool Moves = false);
 
 /// <summary>A window's commands as data: the app's name as <see cref="Dispatch.Apps"/> has it, the title of the notice the window shows (null for none) and the rows.</summary>
 public sealed record WindowCommands(string App, string? Notice, IReadOnlyList<ListedCommand> Commands);
@@ -51,7 +58,7 @@ public static class CommandListing
 
     /// <summary>A row while it is put together: a <see cref="ListedCommand"/> without its <c>now</c>, whose further chords are added to as the keys with no menu item are read.</summary>
     private sealed record Row(string Label, string Menu, string Key, List<string> Also, string KeyText, string Mark, bool? Checked, bool KeyOnly, bool Ai,
-        string Text, string Withheld, string KeyKind);
+        string Text, string Withheld, string KeyKind, bool Choice, bool Moves);
 
     /// <summary>
     /// The rows of a window (WF-2.3): one per entry of <paramref name="menus"/>, in menu order, then one per label of
@@ -71,7 +78,7 @@ public static class CommandListing
     public static IReadOnlyList<ListedCommand> Rows(IReadOnlyList<MenuCommand> menus, IReadOnlyList<KeyCommand> keys)
     {
         var rows = menus.Select(menu => new Row(menu.Label, menu.Menu, menu.Key, [], menu.KeyText, menu.Mark, menu.Checked, KeyOnly: false, menu.Ai,
-            menu.Text, menu.Ai ? string.Empty : menu.Withheld, KeyKind: string.Empty)).ToList();
+            menu.Text, menu.Ai ? string.Empty : menu.Withheld, KeyKind: string.Empty, menu.Choice, menu.Moves)).ToList();
         var menuRows = rows.Count;
         foreach (var key in keys.Where(key => key.KeyOnly))
         {
@@ -95,12 +102,12 @@ public static class CommandListing
             {
                 // A key with no menu item is never for axKit Tools: they list and run menu items alone.
                 rows.Add(new Row(key.Label, string.Empty, key.Key, [], key.KeyText, key.Mark, Checked: null, KeyOnly: true, Ai: false,
-                    key.Text, CommandCatalogue.Id(WithheldReason.KeyAlone), key.Kind));
+                    key.Text, CommandCatalogue.Id(WithheldReason.KeyAlone), key.Kind, Choice: false, Moves: false));
             }
         }
 
         return rows.Select(row => new ListedCommand(row.Label, row.Menu, row.Key, row.Also, row.KeyText, row.Mark, row.Checked, row.KeyOnly, row.Ai,
-            Chords(row).FirstOrDefault(chord => Acts(row, chord, keys)) ?? string.Empty, row.Text, row.Withheld, row.KeyKind)).ToList();
+            Chords(row).FirstOrDefault(chord => Acts(row, chord, keys)) ?? string.Empty, row.Text, row.Withheld, row.KeyKind, row.Choice, row.Moves)).ToList();
     }
 
     /// <summary>
@@ -141,6 +148,17 @@ public static class CommandListing
                 }
             }
 
+            // A choice and a move only where they are one, as the inventory writes them.
+            if (row.Choice)
+            {
+                one["choice"] = true;
+            }
+
+            if (row.Moves)
+            {
+                one["moves"] = true;
+            }
+
             rows.Add(one);
         }
 
@@ -174,7 +192,7 @@ public static class CommandListing
 
                 rows.Add(new ListedCommand(label, Text(row, "menu"), Text(row, "key"), Texts(row, "also"), Text(row, "keyText"), Text(row, "mark"),
                     Flag(row, "checked"), Flag(row, "keyOnly") == true, Flag(row, "ai") == true, Text(row, "now"),
-                    Text(row, "text"), Text(row, "withheld"), Text(row, "keyKind")));
+                    Text(row, "text"), Text(row, "withheld"), Text(row, "keyKind"), Flag(row, "choice") == true, Flag(row, "moves") == true));
             }
 
             return new WindowCommands(app, JsonElements.GetString(root, "notice"), rows);

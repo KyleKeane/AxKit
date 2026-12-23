@@ -498,6 +498,71 @@ public sealed class CommandInventoryTests
         Assert.Equal("axDown: Between the text and the details has keyKind \"acts\"; the inventory has \"moves\"", Stale(between with { KeyKind = "acts" }));
     }
 
+    /// <summary>
+    /// Whether a row is a choice (docs/axKit/app-kit.md AK-2.7): what the item is, so kept where <c>checked</c> is not;
+    /// written only when true, read back, and named when a live window lists it otherwise.
+    /// </summary>
+    [Fact]
+    public void A_rows_choice_is_kept_written_only_when_true_read_and_compared()
+    {
+        var wrap = Row("Word wrap", "Options, Text", "", "", "change", ai: false) with { Withheld = "setting", Choice = true, Checked = true };
+        var font = Row("Font", "Options, Text", "", "", "change", ai: false) with { Withheld = "setting" };
+        var apps = Inventory(new WindowCommands("axDown", null, [wrap, font]));
+        var text = CommandInventory.Write(apps);
+        Assert.Contains("\"label\": \"Word wrap\", \"menu\": \"Options, Text\", \"key\": \"\", \"also\": [], \"keyText\": \"\", \"mark\": \"change\", \"keyOnly\": false, \"ai\": false, \"withheld\": \"setting\", \"choice\": true}", text, StringComparison.Ordinal);
+        Assert.Contains("\"label\": \"Font\", \"menu\": \"Options, Text\", \"key\": \"\", \"also\": [], \"keyText\": \"\", \"mark\": \"change\", \"keyOnly\": false, \"ai\": false, \"withheld\": \"setting\"}", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("checked", text, StringComparison.Ordinal);
+        Assert.Equal(text, CommandInventory.Write(CommandInventory.Read(text)));
+        var read = CommandInventory.Of(CommandInventory.Read(text), "axDown");
+        Assert.True(read.Single(row => row.Label == "Word wrap").Choice);
+        Assert.False(read.Single(row => row.Label == "Font").Choice);
+
+        Assert.Equal("axDown: Word wrap, Options, Text has choice false; the inventory has true",
+            Assert.Single(CommandInventory.Stale(apps, new WindowCommands("axDown", null, [wrap with { Choice = false }]), Temp, Profile)));
+        // Checked or not, the same row.
+        Assert.Empty(CommandInventory.Stale(apps, new WindowCommands("axDown", null, [wrap with { Checked = false }]), Temp, Profile));
+    }
+
+    /// <summary>
+    /// A live row that is checked and is no choice (docs/axKit/app-kit.md AK-2.7) is named, once: a check the window keeps
+    /// whose item left out CommandPalette.AsChoice. A choice, an unchecked row, a numbered entry of a list (the Window
+    /// menu's windows) and a row under a notice that is no key alone are not.
+    /// </summary>
+    [Fact]
+    public void A_checked_row_that_is_no_choice_is_named()
+    {
+        var byHand = Row("Hide done tasks", "Options", "ctrl+h", "Ctrl+H", "change", isChecked: true, ai: false) with { Withheld = "setting" };
+        var declared = byHand with { Label = "Keep a history", Choice = true };
+        var plain = Row("Font", "Options, Text", "", "", "change", ai: false) with { Withheld = "setting" };
+        var window = Row("1. notes.md, axDown", "Window", isChecked: true, ai: false) with { Withheld = "acrossWindows" };
+        var snapshot = new WindowCommands("axTask", null, [byHand, declared, plain, window, byHand]);
+
+        Assert.Equal(["axTask: Hide done tasks, Options is checked and is no choice"], CommandInventory.Undeclared(snapshot, Temp, Profile));
+        Assert.Empty(CommandInventory.Undeclared(snapshot with { Notice = "Rename" }, Temp, Profile));
+    }
+
+    /// <summary>
+    /// Whether a row moves the caret or the row (docs/axKit/app-kit.md AK-2.7): written only when true, after choice,
+    /// read back, and named when a live window lists it otherwise.
+    /// </summary>
+    [Fact]
+    public void A_rows_moves_is_kept_written_only_when_true_read_and_compared()
+    {
+        var line = Row("Go to line", "Navigation", "f12", "F12", "read") with { Text = "free", Moves = true };
+        var say = Row("Say the line", "Navigation", "", "", "read");
+        var apps = Inventory(new WindowCommands("axDown", null, [line, say]));
+        var text = CommandInventory.Write(apps);
+        Assert.Contains("\"label\": \"Go to line\", \"menu\": \"Navigation\", \"key\": \"f12\", \"also\": [], \"keyText\": \"F12\", \"mark\": \"read\", \"keyOnly\": false, \"ai\": true, \"text\": \"free\", \"moves\": true}", text, StringComparison.Ordinal);
+        Assert.Contains("\"label\": \"Say the line\", \"menu\": \"Navigation\", \"key\": \"\", \"also\": [], \"keyText\": \"\", \"mark\": \"read\", \"keyOnly\": false, \"ai\": true}", text, StringComparison.Ordinal);
+        Assert.Equal(text, CommandInventory.Write(CommandInventory.Read(text)));
+        var read = CommandInventory.Of(CommandInventory.Read(text), "axDown");
+        Assert.True(read.Single(row => row.Label == "Go to line").Moves);
+        Assert.False(read.Single(row => row.Label == "Say the line").Moves);
+
+        Assert.Equal("axDown: Go to line, Navigation has moves false; the inventory has true",
+            Assert.Single(CommandInventory.Stale(apps, new WindowCommands("axDown", null, [line with { Moves = false }]), Temp, Profile)));
+    }
+
     [Fact]
     public void A_name_resolves_among_an_apps_rows_and_in_some_app_for_an_unknown_app()
     {

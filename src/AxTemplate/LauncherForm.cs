@@ -367,11 +367,11 @@ public sealed class LauncherForm : HotkeyForm
             // The mnemonic on the digit that tells the choices apart: 0.&3, 0.&6, &1, &2, &4.
             var words = TemplateSettings.SaidWait(choice);
             var said = (choice < 1000 ? words.Insert(2, "&") : "&" + words) + (choice == TemplateSettings.DefaultGiveBackMs ? ", the default" : "");
-            var item = CommandPalette.Marked(new ToolStripMenuItem(said, null, (_, _) =>
+            var item = CommandPalette.AsChoice(CommandPalette.Marked(new ToolStripMenuItem(said, null, (_, _) =>
             {
                 ChangeSettings<TemplateSettings>(settings => settings.GiveBackMs = choice);
                 Announce($"The clipboard comes back {TemplateSettings.SaidWait(choice)} after a template is put in", true);
-            }), CommandMark.Change);
+            }), CommandMark.Change));
             menu.DropDownItems.Add(item);
         }
 

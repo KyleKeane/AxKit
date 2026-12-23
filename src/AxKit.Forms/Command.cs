@@ -34,6 +34,13 @@ public sealed record Command(string Label, Keys Key, Action Run)
     /// </summary>
     public TextTaken Text { get; init; }
 
+    /// <summary>
+    /// Whether the command moves the caret or the row it reads from (Find, a heading, Go to line), whatever its
+    /// <see cref="Mark"/> says (read stays the gate's word for what it changes). Data alone, for the command inventory's
+    /// <c>moves</c> and what the contract says it gives back, the place (docs/axKit/app-kit.md AK-2.7); off by default.
+    /// </summary>
+    public bool Moves { get; init; }
+
     /// <summary>The text the command takes as the inventory has it: a path for a command that <see cref="TakesPath"/>, else <see cref="Text"/>.</summary>
     public TextTaken Takes => TakesPath ? TextTaken.Path : Text;
 

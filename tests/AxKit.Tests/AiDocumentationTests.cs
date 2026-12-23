@@ -162,6 +162,7 @@ public sealed class AiDocumentationTests
             ["docs/axKit/road-to-6.1.md"] = "the plan of release 6.1, the order of the work after 6.0.0",
             ["docs/axKit/local-help.md"] = "the plan of axHelp as a local assistant, not built yet",
             ["docs/axKit/inventory.md"] = "the rules and the questions of an inventory of the repository",
+            ["docs/axKit/api.md"] = "the commands as a contract (what each takes, gives back and is reached through), a page written from api.json for developers; a user's question about a command is answered from the command lists",
             ["docs/axKit/working-process.md"] = "how a session of the assistant and a batch of work run",
             // docs/axKit: how the repository is worked on.
             ["docs/axKit/adding-an-app.md"] = "how a developer adds an app",

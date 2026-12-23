@@ -68,7 +68,8 @@
       "id": "tools-door", "kind": "security", "stated": "docs/axKit/SPEC.md AX-11; docs/axKit/mcp.md",
       "rule": "A program reaches axKit's windows only through axKit Tools: closed by default, the title says what is open, sensitive apps and commands are withheld, a command that acts outside the window asks the user first, and what runs unasked is a closed list, each command judged a view, an undo or harmless (docs/axKit/unasked-commands.json).",
       "others": [
-        { "kind": "script", "name": "tools/security.ps1", "when": "push", "what": "the page of the security record, every rule with its reason and the places its comments name, is current" }
+        { "kind": "script", "name": "tools/security.ps1", "when": "push", "what": "the page of the security record, every rule with its reason and the places its comments name, is current" },
+        { "kind": "script", "name": "tools/api-page.ps1", "when": "push", "what": "the page of every command's contract is current, and docs/axKit/api.json agrees with the command inventory" }
       ]
     },
     {

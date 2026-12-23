@@ -28,6 +28,13 @@ internal static class InventoryRun
         + "If one of them is still there, put the file back (git checkout -- docs/axKit/window-commands.json), add a check commands where a script reaches the command, "
         + "and run again (docs/axKit/user-workflows.md WF-2.9b).";
 
+    /// <summary>The heading of the rows a window lists checked that are no choice (docs/axKit/app-kit.md AK-2.7), one line each under it, under every mode.</summary>
+    public const string Undeclared = "A window lists a checked item that is no choice (docs/axKit/app-kit.md AK-2.7): a check the window keeps itself says so where its item is made, "
+        + "with CommandPalette.AsChoice, so that the command inventory and the contract say it takes a choice. Declare it, build, and run again.";
+
+    /// <summary>The rows of the run's listings that are checked and are no choice, each once, in the order they came.</summary>
+    private static readonly List<string> UndeclaredLines = [];
+
     private static string _mode = RunOptions.Off;
     private static string _path = string.Empty;
     private static string _temp = string.Empty;
@@ -131,6 +138,11 @@ internal static class InventoryRun
         foreach (var snapshot in result.Commands)
         {
             Seen.Add(snapshot);
+            foreach (var line in CommandInventory.Undeclared(snapshot, _temp, _profile).Where(line => !UndeclaredLines.Contains(line)))
+            {
+                UndeclaredLines.Add(line);
+            }
+
             if (!result.Ok)
             {
                 FailedApps.Add(snapshot.App);
@@ -181,6 +193,14 @@ internal static class InventoryRun
             return (lines, false, false);
         }
 
+        // Under every mode: a checked item that is no choice fails the run as a stale inventory does (exit code 3).
+        var undeclared = UndeclaredLines.Count > 0;
+        if (undeclared)
+        {
+            lines.Add(Undeclared);
+            lines.AddRange(UndeclaredLines.Select(line => "  " + line));
+        }
+
         if (_mode == RunOptions.Check)
         {
             if (StaleLines.Count > 0)
@@ -190,7 +210,7 @@ internal static class InventoryRun
             }
 
             lines.AddRange(Unheld.Select(app => $"The command inventory has no rows for {app} yet: its commands were not checked"));
-            return (lines, StaleLines.Count > 0, false);
+            return (lines, StaleLines.Count > 0 || undeclared, false);
         }
 
         IReadOnlyList<InventoryApp> written;
@@ -243,7 +263,7 @@ internal static class InventoryRun
             lines.Add($"The command inventory ({File}) written: {added} row(s) added, {replaced} replaced, {removed} removed. Run tools\\workflows.ps1 (it reconciles the quiet keys itself), and commit both with the change that made them differ (docs/axKit/user-workflows.md WF-11.4).");
         }
 
-        return (lines, false, dropped.Count > 0);
+        return (lines, undeclared, dropped.Count > 0);
     }
 
     /// <summary>Whether a script's lines hold a step that takes a snapshot: <c>check commands</c>, or <c>do</c>, after any <c>iffound</c>.</summary>

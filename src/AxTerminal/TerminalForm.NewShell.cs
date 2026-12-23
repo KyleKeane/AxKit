@@ -155,10 +155,10 @@ internal sealed partial class TerminalForm
         for (var i = 0; i < shells.Count; i++)
         {
             var shell = shells[i];
-            var item = CommandPalette.Marked(new ToolStripMenuItem(ShellMenuLabels.Switch(i, shell, taken), null, (_, _) => SwitchShell(shell))
+            var item = CommandPalette.AsChoice(CommandPalette.Marked(new ToolStripMenuItem(ShellMenuLabels.Switch(i, shell, taken), null, (_, _) => SwitchShell(shell))
             {
                 Checked = _userShell is { } user && string.Equals(user.Name, shell.Name, StringComparison.OrdinalIgnoreCase),
-            }, CommandMark.Act);
+            }, CommandMark.Act));
             switchShell.DropDownItems.Insert(at + i, item);
             _userShellItems.Add(item);
         }

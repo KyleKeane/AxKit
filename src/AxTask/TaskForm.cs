@@ -68,11 +68,12 @@ public sealed partial class TaskForm : ItemForm
         // Navigation: the moves and the finds (AX-9.1).
         var navigation = new ToolStripMenuItem();
         Add(navigation, new Command("&All tasks", AxTaskKeys.AllTasks, ShowAllTasks) { When = NotRenaming, Mark = CommandMark.Open });
-        // TK-7b.4: the search across every list, the user's own and every project's.
-        Add(navigation, new Command("Find in &every list...", AxTaskKeys.FindEverywhere, FindEverywhere) { When = NotRenaming, Mark = CommandMark.Read, Text = TextTaken.Free });
+        // TK-7b.4: the search across every list, the user's own and every project's. It shows what it found as a level of
+        // its own, so it moves the row (app-kit.md AK-2.7).
+        Add(navigation, new Command("Find in &every list...", AxTaskKeys.FindEverywhere, FindEverywhere) { When = NotRenaming, Mark = CommandMark.Read, Text = TextTaken.Free, Moves = true });
         // TK-4.14: a query over the list shown and its archive (docs/axKit/item-query.md), in the menu and the palette
-        // alone: no key of the find family is free.
-        Add(navigation, new Command("&Query this list...", Keys.None, QueryList) { When = NotRenaming, Mark = CommandMark.Read, Text = TextTaken.Free });
+        // alone: no key of the find family is free. Its matches are the search's level, so it moves the row too.
+        Add(navigation, new Command("&Query this list...", Keys.None, QueryList) { When = NotRenaming, Mark = CommandMark.Read, Text = TextTaken.Free, Moves = true });
         navigation.DropDownItems.Add(Item("Pre&vious section", () => JumpSection(-1), ItemKeys.PreviousSection, CommandMark.Open));
         navigation.DropDownItems.Add(Item("Ne&xt section", () => JumpSection(1), ItemKeys.NextSection, CommandMark.Open));
 
@@ -171,13 +172,13 @@ public sealed partial class TaskForm : ItemForm
 
         // Options: the app's own settings first (AX-9.1).
         var options = new ToolStripMenuItem();
-        _hideDoneItem = Add(options, new Command("&Hide done tasks", AxTaskKeys.HideDone, ToggleHideDone) { When = NotRenaming, Mark = CommandMark.Change });
+        _hideDoneItem = CommandPalette.AsChoice(Add(options, new Command("&Hide done tasks", AxTaskKeys.HideDone, ToggleHideDone) { When = NotRenaming, Mark = CommandMark.Change }));
         _hideDoneItem.Checked = settings.HideDone;
         // TK-4.10: where a new item of the list shown lands, the list's own setting, read as Options opens.
-        var newAtTop = CommandPalette.Marked(new ToolStripMenuItem("New items at the &top of this list", null, (_, _) => ToggleNewItemsAtTop()), CommandMark.Change);
+        var newAtTop = CommandPalette.AsChoice(CommandPalette.Marked(new ToolStripMenuItem("New items at the &top of this list", null, (_, _) => ToggleNewItemsAtTop()), CommandMark.Change));
         options.DropDownItems.Add(newAtTop);
         // TK-4.11: the list's history of changes, the list's own switch, off until turned on.
-        var keepHistory = CommandPalette.Marked(new ToolStripMenuItem("&Keep a history of changes in this list", null, (_, _) => ToggleKeepHistory()), CommandMark.Change);
+        var keepHistory = CommandPalette.AsChoice(CommandPalette.Marked(new ToolStripMenuItem("&Keep a history of changes in this list", null, (_, _) => ToggleKeepHistory()), CommandMark.Change));
         options.DropDownItems.Add(keepHistory);
         CommandPalette.RefreshedOnOpening(options, () =>
         {

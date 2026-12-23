@@ -120,6 +120,57 @@ across the repository. With the kit:
   program started, the clipboard, the network, keys sent to Claude Code or a shell, another account's settings) and
   wherever there is doubt; an item with no mark is a failure of the tests and of `check commands`, not a silent
   default.
+- AK-2.7 **The API: the catalogue as a contract** (the maintainer, 2026-12-22: "the menu just runs the api call and the
+  mcp just runs the api call and hotkeys just run the api ... i would want parity across all of these"; `plan.md`,
+  phase 2, lock 1). Every command of the command inventory (`window-commands.json`, which the window runs write from
+  `CommandPalette.Entries` and the command list) has one contract, written as data and never by hand:
+  - *takes*: `none`, `path`, `name` or `free` (`AxKit.Core/TextTaken`, the command's `Text` or `TakingText`), or
+    `choice`, an item that is one of named values: a setting's check item, on or off (`Toggle`, every item that checks
+    on its click, or a check the window keeps itself: Word wrap, Keep a log of events, the sounds of Options, Text), or
+    one value of a group (`ChoiceItems`, a shell, a wait); the inventory's `choice`, which the window lists
+    (`CommandPalette.IsChoice`, `user-workflows.md` 5.2). An item whose check the window keeps says so where it is made
+    (`CommandPalette.AsChoice`, data alone); one that does not takes `none`.
+  - *gives*, what it gives back as data beside its words: `words` (nothing beyond what the window says and the notice it
+    shows, which every run gives), `place` (where the window stands after it), `state` (the window's state after the
+    change) or `setting` (a setting's new value). From the code first: a choice gives `setting`; a menu item that moves
+    the caret or the row gives `place` (the inventory's `moves`, declared where the command is made, `Command.Moves` or
+    `CommandPalette.Moving`: the editors' Navigation, the conversation window's Find, axTask's search and query), so the
+    same move by its menu item and by a key alone gives one answer; a key with no menu item that moves gives `place`,
+    one that reads `words`; else by its mark: read `words`, open `place`, change `state`, act `words`; then the
+    exceptions, each by its app, its command and its reason (axMedia's Play, pause or resume, marked open, gives the
+    playback's state). The marks stay as they are: read is the gate's word for what a command changes (security rule
+    SR-7), and moving the caret changes nothing of the window's. No command gives more than its words and the notice
+    yet: the kinds are what the doors of phase 3 hand back, and a command whose result becomes its own data changes its
+    kind here first.
+  - *mark*: read, open, change, act, as the code states it (AK-2.1, AK-2.5).
+  - *doors*: the menu, a key, the command palette, axKit Tools and the command line, each with its closed list of
+    reasons for a command it does not reach: a key with no menu item has no menu and no palette line (`keyAlone`), a
+    command with no key at all has no key (`noKey`; a key the menu shows only as text, Alt+F4, counts as a key); axKit
+    Tools withhold for a reason of `AxKit.Core/WithheldReason`, as the inventory writes it (`CommandPalette.WithheldWhy`,
+    one source); the command line is an outside caller under the same lock, so a command withheld from axKit Tools is
+    withheld from it for the same reason, the Options menu whole among them as a setting, and every other command is
+    `notBuilt` until phase 3 builds it.
+
+  The closed lists, the result of each mark and the exceptions are `docs/axKit/api.json`; everything else is the
+  code's, through the inventory. `AxAutomate.Core/ApiContract` joins the two into one line a command and names what
+  disagrees (a field outside its list, a row withheld from a door with no reason of that door's, an exception that
+  names no row or equals its default); `tests/AxAutomate.Tests/ApiContractTests` holds it, and `tools/api-page.ps1`
+  writes the page `docs/axKit/api.md`, one heading an app, which the quick checks hold current.
+
+  The lock is the window's, under every door, never a wrapper's: an app's door of axKit Tools closed by default, the
+  withheld commands, each run said in the window and logged, the same whatever door the call came through. Every door
+  that runs a command reaches it through the window's one click (`AxKitForm.ClickFor`) or, for the user's own key and
+  menu item, the window's one run of a command; an outside caller reaches the click only past `CommandGate.Window` and
+  `CommandGate.Decide`, with the app's door read for it. `tests/AxKit.Tests/ApiLockTests` holds, read as text off the
+  sources: the lines of `src` that name `ClickFor`, `MenuLines`, `McpRunCommand`, `RunForMcp`, `AskToRunMcp`,
+  `RunWindowKey` (the window's run of a key as the user's own), `RunCommandKey` or `RunPaletteEntry`, each as a whole
+  word, called or handed on as a method group; the lines that call `Choose(` (the window's `Choose`, which clicks with
+  the automation channel's origin, called by that channel alone); and every run of a delegate named `Run` (`.Run()`,
+  `.Run.Invoke(`, `.Run?.Invoke(`, or handed on by a variable into a call, a list or a variable), each a closed list
+  by file (and member, for the last two), so that a new line of any of them fails until it is judged;
+  and the order of the gate's steps in the outside run. A caller that reaches these by another name (a delegate stored
+  under a name of its own, reflection) is not seen by it. Not built, phase 3's (layer a): the command line of
+  `AxKit.exe`, the doors that call the API by its name, and the check that the doors stay in parity.
 
 ## 3. Archetypes
 

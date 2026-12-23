@@ -643,7 +643,10 @@ when he works himself: every door below passes his own work unchanged, and the t
     a key alone that acts, by that app's menus, and one app's key it refuses or runs another way stands in
     `ActsWithoutCommandIn` with why), a withholding without a reason of the list fails, a command whose kind of text
     MC-7.9 does not name or a name there with no such command fails, and so does a row of
-    the inventory a tool may not run without its reason or a key alone without its kind.
+    the inventory a tool may not run without its reason or a key alone without its kind. The catalogue is part of a
+    contract for every command and every door, axKit Tools one of them: what it takes (a choice too, the inventory's
+    `choice`), what it gives back beside its words, and the doors it is reached through, each with its reason when not
+    (`app-kit.md` AK-2.7, `docs/axKit/api.json`, the page `docs/axKit/api.md`).
   - *The run*: `AxKit.Core/ToolScope`, three states, Outside, Unasked and Allowed, over the flow of the code
     (`AsyncLocal`): set in one place, `AxKitForm.InToolRun`, Unasked for every request of the pipe of axKit Tools
     (`McpChannel`, through `AsToolCall`, the reads included, so that a menu's opening handler that the

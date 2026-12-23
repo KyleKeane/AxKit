@@ -12,7 +12,7 @@ namespace AxKit.Forms;
 /// </summary>
 public abstract partial class AxKitForm
 {
-    private readonly ToolStripMenuItem _themeOnItem = CommandPalette.Marked(new("Theme &on"), CommandMark.Change);
+    private readonly ToolStripMenuItem _themeOnItem = CommandPalette.AsChoice(CommandPalette.Marked(new("Theme &on"), CommandMark.Change));
     private Theme? _theme;
     private DateTime _themeStamp;
     private bool _themeProblemLogged;
@@ -46,7 +46,7 @@ public abstract partial class AxKitForm
     /// </summary>
     private ToolStripMenuItem CreateSayNewLineItem(ToolStripMenuItem textMenu)
     {
-        var item = CommandPalette.Marked(new ToolStripMenuItem("Say &new line", null, (_, _) => ToggleSayNewLine()) { Checked = _theme?.SayNewLine ?? true }, CommandMark.Change);
+        var item = CommandPalette.AsChoice(CommandPalette.Marked(new ToolStripMenuItem("Say &new line", null, (_, _) => ToggleSayNewLine()) { Checked = _theme?.SayNewLine ?? true }, CommandMark.Change));
         CommandPalette.RefreshedOnOpening(textMenu, () => item.Checked = _theme?.SayNewLine ?? true);
         return item;
     }
@@ -70,7 +70,7 @@ public abstract partial class AxKitForm
     /// </summary>
     private ToolStripMenuItem CreateHeadingSoundItem(ToolStripMenuItem textMenu)
     {
-        var item = CommandPalette.Marked(new ToolStripMenuItem("Sound on &headings", null, (_, _) => ToggleHeadingSound()) { Checked = _theme?.HeadingSound ?? true }, CommandMark.Change);
+        var item = CommandPalette.AsChoice(CommandPalette.Marked(new ToolStripMenuItem("Sound on &headings", null, (_, _) => ToggleHeadingSound()) { Checked = _theme?.HeadingSound ?? true }, CommandMark.Change));
         CommandPalette.RefreshedOnOpening(textMenu, () => item.Checked = _theme?.HeadingSound ?? true);
         return item;
     }
@@ -94,7 +94,7 @@ public abstract partial class AxKitForm
     /// </summary>
     private ToolStripMenuItem CreateOpeningSoundsItem(ToolStripMenuItem textMenu)
     {
-        var item = CommandPalette.Marked(new ToolStripMenuItem("&Entry sounds", null, (_, _) => ToggleOpeningSounds()) { Checked = _theme?.OpeningSounds ?? true }, CommandMark.Change);
+        var item = CommandPalette.AsChoice(CommandPalette.Marked(new ToolStripMenuItem("&Entry sounds", null, (_, _) => ToggleOpeningSounds()) { Checked = _theme?.OpeningSounds ?? true }, CommandMark.Change));
         CommandPalette.RefreshedOnOpening(textMenu, () => item.Checked = _theme?.OpeningSounds ?? true);
         return item;
     }
@@ -118,7 +118,7 @@ public abstract partial class AxKitForm
     /// </summary>
     private ToolStripMenuItem CreateWindowSoundItem(ToolStripMenuItem textMenu)
     {
-        var item = CommandPalette.Marked(new ToolStripMenuItem("Sound on &opening a window", null, (_, _) => ToggleWindowSound()) { Checked = _theme?.WindowSound ?? true }, CommandMark.Change);
+        var item = CommandPalette.AsChoice(CommandPalette.Marked(new ToolStripMenuItem("Sound on &opening a window", null, (_, _) => ToggleWindowSound()) { Checked = _theme?.WindowSound ?? true }, CommandMark.Change));
         CommandPalette.RefreshedOnOpening(textMenu, () => item.Checked = _theme?.WindowSound ?? true);
         return item;
     }

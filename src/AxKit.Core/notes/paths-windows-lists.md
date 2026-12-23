@@ -109,7 +109,11 @@
   window side is `AxKit.Forms/AxKitForm.Commands.cs`. The catalogue (mcp.md MC-7.0): a row's `Text` (the text its
   field takes, `TextTaken`: path, name, free), `Withheld` (why axKit Tools may not run it, `WithheldReason`, empty
   where `Ai` is true; a key alone is `KeyAlone`) and `KeyKind` (what a key alone does, `KeyKind`: moves, reads,
-  acts), written as `CommandCatalogue.Id` gives them and only where they hold a word.
+  acts), written as `CommandCatalogue.Id` gives them and only where they hold a word. Beside them `Choice` (the API's
+  contract, docs/axKit/app-kit.md AK-2.7): a menu item that is one of named values (`CommandPalette.IsChoice`: a check
+  item that flips, one declared `CommandPalette.AsChoice`, or one of `ChoiceItems`), written `"choice": true` only
+  where it is true, and `Moves`, a menu item that moves the caret or the row (`CommandPalette.Moves`), written
+  `"moves": true` only where it is true; a key alone is never either, its kind says what it does.
 - `KeyKind`, `TextTaken`, `WithheldReason` and `CommandCatalogue` (mcp.md MC-7.0, *The catalogue*): closed lists, data
   alone, which nothing decides by. `WithheldReason` holds the reasons the code gave on 2026-12-20, each member's
   summary its words (`tools/withheld.ps1` prints them); a new reason is a member with its summary.

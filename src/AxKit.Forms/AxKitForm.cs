@@ -600,7 +600,7 @@ public abstract partial class AxKitForm : Form
             // bundle's, one switch for every app, read as the menu opens since another window may have changed it.
             // The Store's copy makes no check at start (AX-13.3), so it has no switch. Act for axKit Tools: on, it is a
             // network contact at every start.
-            var check = CommandPalette.Marked(new ToolStripMenuItem("Check for &updates at start", null, (_, _) => ToggleBundleUpdateCheck()), CommandMark.Act);
+            var check = CommandPalette.AsChoice(CommandPalette.Marked(new ToolStripMenuItem("Check for &updates at start", null, (_, _) => ToggleBundleUpdateCheck()), CommandMark.Act));
             options.DropDownItems.Add(check);
             CommandPalette.RefreshedOnOpening(options, () => check.Checked = BundleSettings.Read().CheckForUpdates);
         }
@@ -608,12 +608,12 @@ public abstract partial class AxKitForm : Form
         // Events.md section 9 point 5 (the maintainer's decision of 2026-11-25): the log of events, off until the user
         // turns it on; times and kinds only, on this computer. A change: it writes a file of axKit's own folder and
         // reaches nothing outside.
-        var eventLog = CommandPalette.Marked(new ToolStripMenuItem("Keep a log of &events", null, (_, _) => ToggleEventLog()), CommandMark.Change);
+        var eventLog = CommandPalette.AsChoice(CommandPalette.Marked(new ToolStripMenuItem("Keep a log of &events", null, (_, _) => ToggleEventLog()), CommandMark.Change));
         options.DropDownItems.Add(eventLog);
         CommandPalette.RefreshedOnOpening(options, () => eventLog.Checked = BundleSettings.Read().KeepEventLog);
         // AX-7.3c (the maintainer's rule of 2026-12-21, on by default at his answer): the words of every refusal after its
         // sound, or the sound alone. A change: it writes the bundle's file and reaches nothing outside.
-        var refusalWords = CommandPalette.Marked(new ToolStripMenuItem("Sa&y why a command is refused", null, (_, _) => ToggleRefusalWords()), CommandMark.Change);
+        var refusalWords = CommandPalette.AsChoice(CommandPalette.Marked(new ToolStripMenuItem("Sa&y why a command is refused", null, (_, _) => ToggleRefusalWords()), CommandMark.Change));
         options.DropDownItems.Add(refusalWords);
         CommandPalette.RefreshedOnOpening(options, () => refusalWords.Checked = BundleSettings.Read().SayWhyRefused);
         // The maintainer's wishes of 2026-12-15 and 2026-12-20: the user's own word, "Attention" by default, said before
@@ -1797,6 +1797,11 @@ public abstract partial class AxKitForm : Form
         if (command.Takes != TextTaken.None)
         {
             CommandPalette.TakingText(item, command.Takes);
+        }
+
+        if (command.Moves)
+        {
+            CommandPalette.Moving(item);
         }
 
         _commandItems.AddOrUpdate(item, command);

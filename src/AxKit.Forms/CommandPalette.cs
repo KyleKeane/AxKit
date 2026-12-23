@@ -66,6 +66,12 @@ public static class CommandPalette
 
         /// <summary>The item acts on no selection (<see cref="ActsOnNoSelection"/>).</summary>
         public bool NoTarget { get; set; }
+
+        /// <summary>The item is a choice of named values whose check the window keeps (<see cref="AsChoice"/>).</summary>
+        public bool Choice { get; set; }
+
+        /// <summary>The item moves the caret or the row it reads from (<see cref="Moving"/>).</summary>
+        public bool Moves { get; set; }
     }
 
     private static readonly ConditionalWeakTable<ToolStripItem, ItemInfo> Infos = [];
@@ -262,6 +268,40 @@ public static class CommandPalette
 
     /// <summary>The text an item takes (<see cref="TakingText"/>); none for an item that declared nothing.</summary>
     public static TextTaken TextOf(ToolStripItem item) => InfoOf(item)?.Text ?? TextTaken.None;
+
+    /// <summary>
+    /// Declares that an item is a choice of named values whose check the window keeps itself: a setting turned on and
+    /// off (Word wrap, Keep a log of events), or one value of a group of which one is checked (<see cref="ChoiceItems{T}"/>
+    /// gives it to each of its items; a shell, a wait). Data alone, for the command inventory's <c>choice</c>
+    /// (<see cref="IsChoice"/>; docs/axKit/app-kit.md AK-2.7): what the item does and says is unchanged. Returns the item.
+    /// </summary>
+    public static ToolStripMenuItem AsChoice(ToolStripMenuItem item)
+    {
+        Infos.GetOrCreateValue(item).Choice = true;
+        return item;
+    }
+
+    /// <summary>
+    /// Whether an item is a choice of named values, the input kind "choice" of <c>docs/axKit/api.json</c>: a check item
+    /// that flips on its click (a setting's <c>Toggle</c>), or one declared so where it is made (<see cref="AsChoice"/>).
+    /// What the item is, never whether it is checked now.
+    /// </summary>
+    public static bool IsChoice(ToolStripMenuItem item) => item.CheckOnClick || InfoOf(item)?.Choice == true;
+
+    /// <summary>
+    /// Declares that an item moves the caret or the row it reads from (Find, a heading, Go to line, a search's level),
+    /// whatever its mark says: read stays the gate's word for what it changes (security rule SR-7), and what it gives
+    /// back is the place (the command inventory's <c>moves</c>, docs/axKit/app-kit.md AK-2.7). Data alone: what the item
+    /// does and says is unchanged. <see cref="AxKitForm"/>'s Add gives it to a command that states <c>Moves</c>. Returns the item.
+    /// </summary>
+    public static ToolStripMenuItem Moving(ToolStripMenuItem item)
+    {
+        Infos.GetOrCreateValue(item).Moves = true;
+        return item;
+    }
+
+    /// <summary>Whether an item moves the caret or the row it reads from (<see cref="Moving"/>).</summary>
+    public static bool Moves(ToolStripMenuItem item) => InfoOf(item)?.Moves == true;
 
     /// <summary>
     /// Keeps an item, and everything under it, out of the entries (AX-10.2): a submenu whose items are made as it opens

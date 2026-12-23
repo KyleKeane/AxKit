@@ -217,6 +217,11 @@ and the pages it wrote are committed.
   reason (the reason's words, the menus, the key and the apps, "every app" for a row all of them have), and by app the
   keys with no menu item that act. `-Reason` prints one reason (`setting`, `keyAlone`), `-App` one app. It writes
   nothing; the inventory is as fresh as the last `-Inventory write`.
+- `tools/api-page.ps1 [-Check]` writes `api.md`, every command's contract (`app-kit.md` AK-2.7), from
+  `window-commands.json` and `api.json` through `AxAutomate --api`: one heading an app and one line a command, what it
+  takes, what it gives back beside its words, its mark, the doors it is reached through and the reason for each it is
+  not. While the two files disagree it names each problem and writes nothing; `-Check` fails on a stale page;
+  `-BuiltRunnerFolder <folder>` is as for `workflows.ps1`. `tools/pages.ps1` runs it.
 - `tools/cases.ps1` writes `cases.md` from `cases.json`, the table of how each unexpected situation is handled (SPEC
   AX-5.10). A change to how a situation is handled changes its row, then the script is run; the fields are described
   at the top of the script.

@@ -188,6 +188,16 @@ internal sealed record RunOptions(string Target, string? Exe, bool Build, string
             : (repository, check, write, page, string.Empty);
     }
 
+    /// <summary>The first word of the API's form: the page of every command's contract written or checked (ApiRun, docs/axKit/app-kit.md AK-2.7).</summary>
+    public const string ApiOption = "--api";
+
+    /// <summary>The API's form read: <c>AxAutomate --api [--check] [--repository &lt;folder&gt;]</c>, read as the reference's form is (<see cref="ReadReference"/>).</summary>
+    public static (string? Repository, bool Check, string Refusal) ReadApi(IReadOnlyList<string> args)
+    {
+        var (repository, check, refused) = ReadReference(args);
+        return repository is null ? (null, false, refused.Replace(ReferenceOption, ApiOption, StringComparison.Ordinal)) : (repository, check, string.Empty);
+    }
+
     /// <summary>The first word of the coverage's form: the page of what the scripts reach of the command inventory printed, or whether it can be made (CoverageRun, docs/axKit/local-help.md LH-3.3).</summary>
     public const string CoverageOption = "--coverage";
 

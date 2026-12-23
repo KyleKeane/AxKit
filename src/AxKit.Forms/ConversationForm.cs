@@ -649,9 +649,10 @@ public abstract partial class ConversationForm : AxKitForm
     /// <summary>Find…, Find next and Find previous as commands of the Navigate menu (axChatCloud FR-3.7).</summary>
     protected void AddFindItems(ToolStripMenuItem menu)
     {
-        Add(menu, new Command("&Find...", BundleKeys.Find, FindDialog) { Mark = CommandMark.Read, Text = TextTaken.Free });
-        Add(menu, new Command("Find &next", BundleKeys.FindNext, () => FindNext(backward: false)) { Mark = CommandMark.Read });
-        Add(menu, new Command("Find &previous", BundleKeys.FindPrevious, () => FindNext(backward: true)) { Mark = CommandMark.Read });
+        // Each moves the caret in the conversation: read for the gate, the place for the contract (app-kit.md AK-2.7).
+        Add(menu, new Command("&Find...", BundleKeys.Find, FindDialog) { Mark = CommandMark.Read, Text = TextTaken.Free, Moves = true });
+        Add(menu, new Command("Find &next", BundleKeys.FindNext, () => FindNext(backward: false)) { Mark = CommandMark.Read, Moves = true });
+        Add(menu, new Command("Find &previous", BundleKeys.FindPrevious, () => FindNext(backward: true)) { Mark = CommandMark.Read, Moves = true });
     }
 
     /// <summary>Next bookmark and Previous bookmark for the Navigation menu (axChatCloud FR-3.9), with the view's letters named; Bookmark this line is Context's (<see cref="CreateTranscriptContext"/>).</summary>

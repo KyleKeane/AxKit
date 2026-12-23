@@ -238,7 +238,10 @@ working folder with rules for answering from them (WF-8).
   no row for is not checked: the run says once "The command inventory has no rows for <app> yet: its commands were
   not checked", and the exit code does not change. That is how an app joins (WF-D-22, WP-B17). `--inventory off` is for a run against a build that is not the
   repository's, and for `tools/upstream.ps1 -Verify`, whose question is the outside program and not the windows'
-  menus (WF-D-13). (WP-B6)
+  menus (WF-D-13). (WP-B6) Under every mode, `write` and `rewrite` too, a row a window lists checked that is no
+  choice (a check the window keeps whose item left out `CommandPalette.AsChoice`, `app-kit.md` AK-2.7;
+  `CommandInventory.Undeclared`) is a line of the run's end under its own words, and the exit code is 3 when every
+  script passed.
 - WF-2.11 **The cheap check**, in `test.ps1` and CI, without a window: every `do` step of every script names a
   command that the inventory resolves (WF-1.3) under the app of the window the step reaches, read off the script's
   `start`, `use` and `adopt` steps (`ScriptApps.ByLine`). Where the app cannot be read (after `adopt`, a start by a
@@ -720,10 +723,19 @@ row = { "label":   <the plain label>,
         "text":    "path" | "name" | "free",  the text the command's field takes (AxKit.Core/TextTaken); left out for none
         "withheld": <why axKit Tools may not run it, a member of AxKit.Core/WithheldReason with its first letter small,
                      "setting", "keyAlone"; left out for a row they may run>,
-        "keyKind": "moves" | "reads" | "acts" what a key alone does (AxKit.Core/KeyKind); left out for a menu row }
+        "keyKind": "moves" | "reads" | "acts" what a key alone does (AxKit.Core/KeyKind); left out for a menu row,
+        "choice":  true                      a menu item that is one of named values: a check item that flips on its
+                                             click (a setting's Toggle), one whose check the window keeps
+                                             (CommandPalette.AsChoice) or one value of a group (ChoiceItems;
+                                             CommandPalette.IsChoice); left out for every other row,
+        "moves":   true                      a menu item that moves the caret or the row (Command.Moves,
+                                             CommandPalette.Moves); left out for every other row }
 ```
 
-The last three are the catalogue of `mcp.md` MC-7.0, each written only where it holds a word.
+The three before the last two are the catalogue of `mcp.md` MC-7.0, each written only where it holds a word; `choice`
+is the input kind "choice" of the API's contract (`app-kit.md` AK-2.7), and `moves` the fact that makes a row give the
+place, each written only where it is true. Unlike `checked`, they say what the item is, never whether it is checked
+now, so the inventory keeps them.
 
 axDown's window with a file open and the focus in the text gives, among its rows:
 
@@ -731,12 +743,12 @@ axDown's window with a file open and the focus in the text gives, among its rows
 {"app":"axDown","notice":null,"commands":[
 {"label":"Undo","menu":"Actions","key":"ctrl+z","also":[],"keyText":"Ctrl+Z","mark":"change","checked":null,"keyOnly":false,"ai":true,"now":"ctrl+z"},
 {"label":"Redo","menu":"Actions","key":"ctrl+y","also":["ctrl+shift+z"],"keyText":"Ctrl+Y","mark":"change","checked":null,"keyOnly":false,"ai":true,"now":"ctrl+y"},
-{"label":"Find","menu":"Navigation","key":"ctrl+f","also":[],"keyText":"Ctrl+F","mark":"read","checked":null,"keyOnly":false,"ai":true,"now":"ctrl+f"},
-{"label":"Go to line","menu":"Navigation","key":"f12","also":[],"keyText":"F12","mark":"read","checked":null,"keyOnly":false,"ai":true,"now":"f12"},
-{"label":"Heading","menu":"Navigation, Next","key":"ctrl+h","also":[],"keyText":"Ctrl+H","mark":"read","checked":null,"keyOnly":false,"ai":true,"now":"ctrl+h"},
-{"label":"Heading","menu":"Navigation, Previous","key":"ctrl+shift+h","also":[],"keyText":"Ctrl+Shift+H","mark":"read","checked":null,"keyOnly":false,"ai":true,"now":"ctrl+shift+h"},
-{"label":"Heading level 2","menu":"Navigation, Next","key":"ctrl+2","also":[],"keyText":"Ctrl+2","mark":"read","checked":null,"keyOnly":false,"ai":true,"now":"ctrl+2"},
-{"label":"Word wrap","menu":"Options, Text","key":"f11","also":[],"keyText":"F11","mark":"change","checked":true,"keyOnly":false,"ai":true,"now":"f11"},
+{"label":"Find","menu":"Navigation","key":"ctrl+f","also":[],"keyText":"Ctrl+F","mark":"read","checked":null,"keyOnly":false,"ai":true,"now":"ctrl+f","text":"free","moves":true},
+{"label":"Go to line","menu":"Navigation","key":"f12","also":[],"keyText":"F12","mark":"read","checked":null,"keyOnly":false,"ai":true,"now":"f12","text":"free","moves":true},
+{"label":"Heading","menu":"Navigation, Next","key":"ctrl+h","also":[],"keyText":"Ctrl+H","mark":"read","checked":null,"keyOnly":false,"ai":true,"now":"ctrl+h","moves":true},
+{"label":"Heading","menu":"Navigation, Previous","key":"ctrl+shift+h","also":[],"keyText":"Ctrl+Shift+H","mark":"read","checked":null,"keyOnly":false,"ai":true,"now":"ctrl+shift+h","moves":true},
+{"label":"Heading level 2","menu":"Navigation, Next","key":"ctrl+2","also":[],"keyText":"Ctrl+2","mark":"read","checked":null,"keyOnly":false,"ai":true,"now":"ctrl+2","moves":true},
+{"label":"Word wrap","menu":"Options, Text","key":"f11","also":[],"keyText":"F11","mark":"change","checked":true,"keyOnly":false,"ai":false,"now":"f11","withheld":"setting","choice":true},
 {"label":"Keyboard shortcuts","menu":"Help","key":"f1","also":[],"keyText":"F1","mark":"read","checked":null,"keyOnly":false,"ai":true,"now":"f1"},
 {"label":"Between the text and the field under it","menu":"","key":"ctrl+tab","also":["ctrl+shift+tab","f6"],"keyText":"Ctrl+Tab","mark":"open","checked":null,"keyOnly":true,"ai":false,"now":"ctrl+tab"}
 ]}
@@ -758,7 +770,8 @@ announces it ("Word wrap, checked"), or `{"error":"no menu item <label> in <menu
 { "format": "axkit-window-commands 1",
   "apps": [ { "app": <name>, "commands": [ <row>, ... ] }, ... ] }
 
-row = the row of 5.2 without "checked" and "now"; "text", "withheld" and "keyKind" after "ai", each only where it holds a word
+row = the row of 5.2 without "checked" and "now"; "text", "withheld" and "keyKind" after "ai", each only where it holds a word,
+      then "choice": true and "moves": true, each only where it is true
 ```
 
 The apps are in the order of their names without regard to case. An app's rows: the menu rows first, by their menus
@@ -1201,6 +1214,7 @@ AxAutomate <script or folder> (--exe <AxKit.exe> | --build) [--report <file.md>]
 AxAutomate --reference [--check] [--repository <folder>]
 AxAutomate --bounds [--check | --write | --page] [--repository <folder>]
 AxAutomate --coverage [--app <app>] [--unreached] [--check] [--repository <folder>]
+AxAutomate --api [--check] [--repository <folder>]
 ```
 
 `--live`: a run of a folder leaves out its live scripts, the ones whose `# Needs:` line names Claude
@@ -1233,8 +1247,13 @@ the rows of the step's window's app) and prints by app how many rows are reached
 by a step in that app's window. `--check` prints no page and exits with 1 on an app without scripts and on a `do`
 step WF-2.11 refuses.
 
+`--api` plays nothing (`ApiRun.cs`, `tools/api-page.ps1`, `app-kit.md` AK-2.7): it reads the command inventory and
+`docs/axKit/api.json`, names each problem of the two together (`ApiContract.Problems`) and writes nothing while there
+is one; else it writes `docs/axKit/api.md` (`ApiContract.Page`) with CRLF, UTF-8 without a byte order mark, or, with
+`--check`, compares it with line ends aside and exits with 1 when it differs or is missing.
+
 Each feature's code is a file of its own beside `Program.cs` (`RunLock.cs`, `Options.cs`, `InventoryRun.cs`,
-`RecordRun.cs`, `ReferenceRun.cs`; `GraphRun.cs` and `BoundsRun.cs` for the workflow graph; `CoverageRun.cs`), static classes that `Main` calls after each script and at the run's end, so that `Main` stays a list of calls.
+`RecordRun.cs`, `ReferenceRun.cs`; `GraphRun.cs` and `BoundsRun.cs` for the workflow graph; `CoverageRun.cs`; `ApiRun.cs`), static classes that `Main` calls after each script and at the run's end, so that `Main` stays a list of calls.
 
 `RunLock.cs` (WP-B0): one window run at a time on a computer (WF-D-29). `public static Mutex? Take(TimeSpan limit,
 Action<string> say)` waits for the named system mutex `AxKit.AxAutomate.WindowRun`. When it does not get it at once

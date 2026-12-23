@@ -21,6 +21,42 @@ public sealed class CommandPaletteTests
 
     private static ToolStripMenuItem Item(string text) => new(text, null, (_, _) => { });
 
+    /// <summary>
+    /// A choice (docs/axKit/app-kit.md AK-2.7) is what an item is: a check item that flips on its click, as a setting's
+    /// Toggle makes it, one whose check the window keeps and that says so where it is made (AsChoice, as Word wrap and
+    /// Keep a log of events do), or one value of a group, as ChoiceItems makes each; an item checked by hand that
+    /// declares nothing is none, and whether an item is checked now changes nothing.
+    /// </summary>
+    [Fact]
+    public void A_choice_is_a_check_item_or_one_value_of_a_group_whatever_is_checked()
+    {
+        var toggle = new ToolStripMenuItem("Say &new line") { CheckOnClick = true, Checked = false };
+        var wordWrap = CommandPalette.AsChoice(new ToolStripMenuItem("Word &wrap") { Checked = true });
+        var menu = new ToolStripMenuItem("&Theme");
+        var choices = new ChoiceItems<int>(menu, [(1, "&Light"), (2, "&Dark")], 1, _ => { });
+        var byHand = new ToolStripMenuItem("Sort by &date") { Checked = true };
+
+        Assert.True(CommandPalette.IsChoice(toggle));
+        Assert.True(CommandPalette.IsChoice(wordWrap));
+        wordWrap.Checked = false;
+        Assert.True(CommandPalette.IsChoice(wordWrap));
+        Assert.All(menu.DropDownItems.Cast<ToolStripMenuItem>(), item => Assert.True(CommandPalette.IsChoice(item)));
+        Assert.False(CommandPalette.IsChoice(byHand));
+        Assert.False(CommandPalette.IsChoice(Item("&Find...")));
+        choices.Check(2);
+        Assert.All(menu.DropDownItems.Cast<ToolStripMenuItem>(), item => Assert.True(CommandPalette.IsChoice(item)));
+    }
+
+    /// <summary>An item moves (docs/axKit/app-kit.md AK-2.7) only where it says so where it is made; its mark stays its own.</summary>
+    [Fact]
+    public void An_item_moves_only_where_it_is_declared_and_keeps_its_mark()
+    {
+        var find = CommandPalette.Moving(CommandPalette.Marked(Item("&Find..."), CommandMark.Read));
+        Assert.True(CommandPalette.Moves(find));
+        Assert.Equal(CommandMark.Read, CommandPalette.MarkOf(find));
+        Assert.False(CommandPalette.Moves(CommandPalette.Marked(Item("&What is playing"), CommandMark.Read)));
+    }
+
     [Fact]
     public void An_entry_has_its_plain_name_its_menus_and_its_key_and_the_bar_s_own_items_are_none()
     {

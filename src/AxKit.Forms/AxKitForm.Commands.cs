@@ -44,7 +44,11 @@ public abstract partial class AxKitForm
                 CommandPalette.ForAxKitTools(entry.Item),
                 // The catalogue (mcp.md MC-7.0): the text it takes and why axKit Tools may not run it, as data.
                 CommandCatalogue.Id(CommandPalette.TextOf(entry.Item)),
-                CommandPalette.WithheldWhy(entry.Item) is { } why ? CommandCatalogue.Id(why) : string.Empty));
+                CommandPalette.WithheldWhy(entry.Item) is { } why ? CommandCatalogue.Id(why) : string.Empty,
+                // The contract (app-kit.md AK-2.7): whether the item is one of named values, a check item or one of a
+                // group, and whether it moves the caret or the row.
+                CommandPalette.IsChoice(entry.Item),
+                CommandPalette.Moves(entry.Item)));
         }
 
         var keys = new List<KeyCommand>();

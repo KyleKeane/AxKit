@@ -348,6 +348,29 @@ public static class CommandInventory
                 .ThenBy(row => row.Menu, StringComparer.OrdinalIgnoreCase)
                 .ThenBy(row => row.Label, StringComparer.OrdinalIgnoreCase)]))];
 
+    /// <summary>
+    /// The rows of a live window that are checked and are no choice (docs/axKit/app-kit.md AK-2.7), one line a row, each
+    /// once, of the rows <see cref="Merge"/> would take in: a check the window keeps itself whose item does not say so
+    /// where it is made (<c>CommandPalette.AsChoice</c>) would stand in the inventory and the contract as taking
+    /// nothing. "&lt;app&gt;: &lt;the row's line&gt; is checked and is no choice". A check item not checked as the
+    /// window is listed reads <c>checked</c> null, so it is found only in a listing where it is checked.
+    /// </summary>
+    public static IReadOnlyList<string> Undeclared(WindowCommands snapshot, string temp, string profile)
+    {
+        var lines = new List<string>();
+        foreach (var row in snapshot.Commands.Where(row => Kept(row, temp, profile) && (snapshot.Notice is null || row.KeyOnly)
+            && row.Checked is not null && !row.Choice))
+        {
+            var line = $"{snapshot.App}: {CommandNames.Line(new CommandName(row.Label, row.Menu))} is checked and is no choice";
+            if (!lines.Contains(line))
+            {
+                lines.Add(line);
+            }
+        }
+
+        return lines;
+    }
+
     /// <summary>The rows of a snapshot that are merged and checked: the kept ones, stored; of a snapshot under a notice, its rows of keys alone (WF-2.7).</summary>
     private static List<ListedCommand> Checked(WindowCommands snapshot, string temp, string profile) =>
         [.. snapshot.Commands.Where(row => Kept(row, temp, profile) && (snapshot.Notice is null || row.KeyOnly)).Select(Stored)];
@@ -447,11 +470,12 @@ public static class CommandInventory
 
     private static bool SameChord(string key, string wanted) => key.Length > 0 && string.Equals(key, wanted, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Whether two rows are equal in every stored field (WF-2.10): label, menus, key, also, key text, mark, keyOnly, ai, text, withheld and keyKind.</summary>
+    /// <summary>Whether two rows are equal in every stored field (WF-2.10): label, menus, key, also, key text, mark, keyOnly, ai, text, withheld, keyKind, choice and moves.</summary>
     private static bool Equal(ListedCommand one, ListedCommand other) =>
         one.Label == other.Label && one.Menu == other.Menu && one.Key == other.Key && one.Also.SequenceEqual(other.Also)
         && one.KeyText == other.KeyText && one.Mark == other.Mark && one.KeyOnly == other.KeyOnly && one.Ai == other.Ai
-        && one.Text == other.Text && one.Withheld == other.Withheld && one.KeyKind == other.KeyKind;
+        && one.Text == other.Text && one.Withheld == other.Withheld && one.KeyKind == other.KeyKind && one.Choice == other.Choice
+        && one.Moves == other.Moves;
 
     /// <summary>The first stored field in which a live row differs from the inventory's row of its label and menus, named: "has key ctrl+shift+g; the inventory has ctrl+g".</summary>
     private static string Difference(ListedCommand live, ListedCommand held)
@@ -506,21 +530,33 @@ public static class CommandInventory
             return Has("text", Quoted(live.Text), Quoted(held.Text));
         }
 
-        return live.Withheld != held.Withheld
-            ? Has("withheld", Quoted(live.Withheld), Quoted(held.Withheld))
-            : Has("keyKind", Quoted(live.KeyKind), Quoted(held.KeyKind));
+        if (live.Withheld != held.Withheld)
+        {
+            return Has("withheld", Quoted(live.Withheld), Quoted(held.Withheld));
+        }
+
+        if (live.KeyKind != held.KeyKind)
+        {
+            return Has("keyKind", Quoted(live.KeyKind), Quoted(held.KeyKind));
+        }
+
+        return live.Choice != held.Choice
+            ? Has("choice", Flag(live.Choice), Flag(held.Choice))
+            : Has("moves", Flag(live.Moves), Flag(held.Moves));
     }
 
     /// <summary>
     /// A row on its one line of 5.3, without <c>checked</c> and <c>now</c>: two rows of two apps are the same row when their
     /// lines are equal (<see cref="Coverage"/>). The catalogue's fields, <c>text</c>, <c>withheld</c> and <c>keyKind</c>,
-    /// are written only when they hold a word, so that a row a tool runs and that takes no text reads as it always did.
+    /// are written only when they hold a word, and <c>choice</c> and <c>moves</c> only when they are true, so that a row a
+    /// tool runs and that takes no text reads as it always did.
     /// </summary>
     internal static string Line(ListedCommand row) =>
         "{\"label\": " + Quoted(row.Label) + ", \"menu\": " + Quoted(row.Menu) + ", \"key\": " + Quoted(row.Key)
         + ", \"also\": [" + string.Join(", ", row.Also.Select(Quoted)) + "], \"keyText\": " + Quoted(row.KeyText)
         + ", \"mark\": " + Quoted(row.Mark) + ", \"keyOnly\": " + (row.KeyOnly ? "true" : "false") + ", \"ai\": " + (row.Ai ? "true" : "false")
-        + Field("text", row.Text) + Field("withheld", row.Withheld) + Field("keyKind", row.KeyKind) + "}";
+        + Field("text", row.Text) + Field("withheld", row.Withheld) + Field("keyKind", row.KeyKind) + (row.Choice ? ", \"choice\": true" : string.Empty)
+        + (row.Moves ? ", \"moves\": true" : string.Empty) + "}";
 
     /// <summary>One more field of a row's line, ", \"name\": \"value\"", or nothing for an empty value.</summary>
     private static string Field(string name, string value) => value.Length == 0 ? string.Empty : ", \"" + name + "\": " + Quoted(value);

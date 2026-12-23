@@ -9,7 +9,8 @@
 //   AxAutomate --reference [--check] [--repository <folder>]
 //   AxAutomate --bounds [--check | --write | --page] [--repository <folder>]
 //   AxAutomate --coverage [--app <app>] [--unreached] [--check] [--repository <folder>]
-//   --build     builds src\AxKit in Release into the run's own folder first (the running app's bin is never touched)
+//   AxAutomate --api [--check] [--repository <folder>]
+//   --build    builds src\AxKit in Release into the run's own folder first (the running app's bin is never touched)
 //   --exe        the AxKit.exe to drive; there is no default: a run names its program or builds it
 //   --report     writes every script's steps and its whole timeline, with times, to a Markdown file
 //   --nvda       the NVDA tier (tier 3): the windows open on the user's own desktop and come to the front, the keys go
@@ -61,6 +62,10 @@
 //     --app      that app's part alone (its name or its verb); --unreached lists the commands not reached.
 //     --check    prints no page: exit 0 when it can be made, 1 naming each step it cannot read and each app
 //                without a script.
+//   --api        plays nothing (ApiRun, docs/axKit/app-kit.md AK-2.7): writes docs/axKit/api.md, every command's contract,
+//                from the command inventory and docs/axKit/api.json, once the two agree (each problem named, exit 1).
+//                tools\api-page.ps1 runs it.
+//     --check    writes nothing: exit 0 when the page is current, 1 when it is not.
 //   --record    the workflow record (RecordRun, WF-6): after the last script every section the run played is entered
 //                into the repository's docs/axKit/workflow-record.json for the run's tier (desktop, nvda under
 //                --nvda) with its result, the version, the commit and the date; one line says how many.
@@ -265,6 +270,20 @@ internal static class Program
             }
 
             return CoverageRun.Run(repository, app, unreached, check, Console.WriteLine);
+        }
+
+        // The API as a contract (ApiRun.cs, docs/axKit/app-kit.md AK-2.7): the page of every command's contract, from the
+        // command inventory and docs/axKit/api.json; plays nothing.
+        if (args[0] == RunOptions.ApiOption)
+        {
+            var (repository, check, refused) = RunOptions.ReadApi(args);
+            if (repository is null)
+            {
+                Console.Error.WriteLine($"{refused} {Usage}");
+                return CannotStart;
+            }
+
+            return ApiRun.Run(repository, check, Console.WriteLine);
         }
 
         // Every option read once (Options.cs, docs/axKit/user-workflows.md section 6.4).
@@ -615,7 +634,7 @@ internal static class Program
         return Run.Stopped is not null ? CannotStart : failed.Count > 0 ? ScriptsFailed : inventory.Stale ? InventoryStale : inventory.Dropped ? InventoryDropped : 0;
     }
 
-    private const string Usage = "Usage: AxAutomate <script or folder> (--exe <AxKit.exe> | --build) [--report <file.md>] [--keep] [--nvda] [--repository <folder>] [--inventory check|write|rewrite|off] [--record] [--live] [--no-replay], AxAutomate --reference [--check] [--repository <folder>], AxAutomate --bounds [--check | --write | --page] [--repository <folder>], or AxAutomate --coverage [--app <app>] [--unreached] [--check] [--repository <folder>]. See docs/axKit/automation.md.";
+    private const string Usage = "Usage: AxAutomate <script or folder> (--exe <AxKit.exe> | --build) [--report <file.md>] [--keep] [--nvda] [--repository <folder>] [--inventory check|write|rewrite|off] [--record] [--live] [--no-replay], AxAutomate --reference [--check] [--repository <folder>], AxAutomate --bounds [--check | --write | --page] [--repository <folder>], AxAutomate --coverage [--app <app>] [--unreached] [--check] [--repository <folder>], or AxAutomate --api [--check] [--repository <folder>]. See docs/axKit/automation.md.";
 
     /// <summary>
     /// The exit codes (docs/axKit/user-workflows.md WF-11.5): 0 every script passed and nothing is stale, 1 a script

@@ -1,0 +1,43 @@
+{
+  "format": "axkit-api 1",
+  "about": "The API of axKit as a contract (docs/axKit/app-kit.md AK-2.7; docs/axKit/plan.md, phase 2, lock 1): the closed lists that say, for every command of the command inventory (docs/axKit/window-commands.json, which the window runs write), what it takes, what it gives back as data beside its words, and the doors it is reached through, with the reason for each door it is not. The contract of each command is joined from the inventory and this file by AxAutomate.Core/ApiContract, and tools/api-page.ps1 writes it as docs/axKit/api.md. A takes id is a TextTaken member's name with its first letter small, or choice; a reason of axKit Tools and the command line is a WithheldReason member's id, with its meaning in that member's summary (tools/withheld.ps1 prints them). The lock is the window's, under every door, never a wrapper's. A check the window keeps itself is a choice only where its item says so where it is made (CommandPalette.AsChoice); outside the contract, since they are no command of the inventory: the presets of a new session (AxKit.Forms/SessionControls), radio buttons of a form, and the check of the Window menu, which marks the window in front and sets nothing. A checked item that left out AsChoice is named by the window runs (CommandInventory.Undeclared); a read row that moves the caret or the row and does not declare it (Command.Moves, CommandPalette.Moving) is not seen by any check yet. Held by tests/AxAutomate.Tests/ApiContractTests.",
+  "takes": [
+    { "id": "none", "meaning": "Nothing: the command runs on its click alone, with no text and no value (TextTaken.None)." },
+    { "id": "path", "meaning": "A path, made full against the window's folder and judged as a place before it is asked about or run (TextTaken.Path)." },
+    { "id": "name", "meaning": "A name the command gives to what it makes or renames: a folder, a list, an item, an entry, a program (TextTaken.Name)." },
+    { "id": "free", "meaning": "Any other text: a search, a question, a line number, a time, a date, an address, a filter (TextTaken.Free)." },
+    { "id": "choice", "meaning": "One of named values: the row is a setting's check item, on or off (Toggle, or a check the window keeps, declared where it is made by CommandPalette.AsChoice), or one value of a group of which one is checked (ChoiceItems, a shell, a wait), and its click sets it (the inventory's choice)." }
+  ],
+  "gives": [
+    { "id": "words", "meaning": "Nothing beyond the words: what the window says and the notice it shows, which every run gives back whatever it gives besides." },
+    { "id": "place", "meaning": "Where the window stands after it: the window, file or folder opened, or the place in the window it moved to, as a read of the window's state gives it." },
+    { "id": "state", "meaning": "The window's state after the change: what it holds and shows now, as a read of the window's state gives it." },
+    { "id": "setting", "meaning": "The new value of a setting: the check item on or off, or the value of its group now chosen." }
+  ],
+  "givesFromCode": [
+    { "when": "choice", "gives": "setting", "meaning": "A row that is a choice gives the setting's new value, whatever its mark: a choice outranks its mark, so a row that also acts (axTerminal's Switch shell starts a shell; Check for updates at start) is said to give setting." },
+    { "when": "moves", "gives": "place", "meaning": "A menu row that moves the caret or the row it reads from (the inventory's moves: Find, a heading, Go to line, a search's level) gives where it moved to, whatever its mark: read stays the gate's word for what it changes." },
+    { "when": "keyKind moves", "gives": "place", "meaning": "A key with no menu item that moves (KeyKind.Moves) gives where the focus, the selection or the caret now is." },
+    { "when": "keyKind reads", "gives": "words", "meaning": "A key with no menu item that reads (KeyKind.Reads) gives its words alone." }
+  ],
+  "givesByMark": [
+    { "mark": "read", "gives": "words", "meaning": "It says or shows something and changes nothing: its words are what it gives." },
+    { "mark": "open", "gives": "place", "meaning": "It opens a window or a file, or moves in the window: where the window now stands." },
+    { "mark": "change", "gives": "state", "meaning": "It changes the window's own state or the file it holds: the state after it." },
+    { "mark": "act", "gives": "words", "meaning": "It acts outside the window: what came of it is said, and nothing of the outside is read back as data." }
+  ],
+  "doors": [
+    { "id": "menu", "words": "the menu", "built": true, "outside": false, "meaning": "The window's menu bar: the user opens a menu and chooses the item.", "reasons": ["keyAlone"] },
+    { "id": "key", "words": "a key", "built": true, "outside": false, "meaning": "A key of the window: the row's own chord, a further chord, or a key the menu shows as text (Alt+F4, the editor's Cut).", "reasons": ["noKey"] },
+    { "id": "palette", "words": "the command palette", "built": true, "outside": false, "meaning": "The command palette: every item of the menu bar as a line, found by typing and run as the user's own.", "reasons": ["keyAlone"] },
+    { "id": "tools", "words": "axKit Tools", "built": true, "outside": true, "meaning": "axKit Tools, axkit_window_run: a program through the app's door, closed by default, past the window's gate, each run said in the window and logged.", "reasons": ["setting", "acrossWindows", "toolsDoor", "aiHelp", "palette", "sendsReports", "agreements", "sensitiveApp", "clipboard", "putIn", "template", "secret", "permission", "approval", "usersDecision", "notShownWhole", "goneForGood", "endsAProgram", "keyAlone"] },
+    { "id": "commandLine", "words": "the command line", "built": false, "outside": true, "meaning": "A command line of AxKit.exe, phase 3's (not built): an outside caller that reaches the window by the same lock as axKit Tools, so a row withheld from them is withheld from it for the same reason.", "reasons": ["setting", "acrossWindows", "toolsDoor", "aiHelp", "palette", "sendsReports", "agreements", "sensitiveApp", "clipboard", "putIn", "template", "secret", "permission", "approval", "usersDecision", "notShownWhole", "goneForGood", "endsAProgram", "keyAlone", "notBuilt"] }
+  ],
+  "reasons": [
+    { "id": "noKey", "meaning": "The command has no key: the menu and the command palette reach it." },
+    { "id": "notBuilt", "meaning": "The door is not built yet (phase 3, layer a); when it is, it reaches the row through the window's own lock." }
+  ],
+  "exceptions": [
+    { "command": "Play, pause or resume, Actions", "apps": ["axMedia"], "gives": "state", "reason": "It starts, pauses or resumes the playback: marked open, since it plays the file the list is on when nothing plays, and what it gives is the playback's state after it, not a place." }
+  ]
+}

@@ -1497,8 +1497,8 @@ public abstract partial class AxKitForm
         }
         else
         {
-            var read = CommandPalette.Marked(new ToolStripMenuItem("axKit Tools can &read this app", null, (_, _) => _axKitTools.ToggleRead()), CommandMark.Act);
-            var control = CommandPalette.Marked(new ToolStripMenuItem("axKit Tools can &control this app", null, (_, _) => _axKitTools.ToggleControl()), CommandMark.Act);
+            var read = CommandPalette.AsChoice(CommandPalette.Marked(new ToolStripMenuItem("axKit Tools can &read this app", null, (_, _) => _axKitTools.ToggleRead()), CommandMark.Act));
+            var control = CommandPalette.AsChoice(CommandPalette.Marked(new ToolStripMenuItem("axKit Tools can &control this app", null, (_, _) => _axKitTools.ToggleControl()), CommandMark.Act));
             menu.DropDownItems.Add(read);
             menu.DropDownItems.Add(control);
             CommandPalette.RefreshedOnOpening(menu, () =>
