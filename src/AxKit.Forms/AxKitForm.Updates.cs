@@ -14,7 +14,7 @@ public abstract partial class AxKitForm
     private readonly UpdateFlow _updates;
 
     /// <summary>What the last check found, for About, Version: "not checked yet", "checking...", "axKit 3.5.0 (newer than this one)"; the Help menu reads it.</summary>
-    protected internal string LatestReleaseState => _updates.LatestReleaseState;
+    private string LatestReleaseState => _updates.LatestReleaseState;
 
     /// <summary>Update and restart was chosen and the update is installed: the new version starts when the window closes.</summary>
     protected bool RestartPending => _updates.RestartPending;
@@ -27,7 +27,7 @@ public abstract partial class AxKitForm
     /// thing is shown: a newer release in a notice (unprompted at startup, or said as "in the Help menu" while a notice
     /// is up), the newest version or a failure when the check was manual (axKit → Check for updates), nothing otherwise.
     /// </summary>
-    protected void CheckForUpdates(bool manual) => _updates.CheckForUpdates(manual);
+    private void CheckForUpdates(bool manual) => _updates.CheckForUpdates(manual);
 
     /// <summary>axKit → Update to axKit n: the notice for the release the last check found.</summary>
     private void OfferKnownUpdate() => _updates.OfferKnownUpdate();

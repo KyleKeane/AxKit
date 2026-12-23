@@ -148,7 +148,7 @@ public sealed class ToolsWithheldTests
         Assert.Equal(2, Regex.Matches(fill, @"\.Fill\(text\)").Count);
 
         var paletteFile = File.ReadAllText(Path.Combine(forms, "AxKitForm.Palette.cs")).ReplaceLineEndings("\n");
-        var palette = SourceTexts.MemberOfText(paletteFile, "protected void ShowCommandPalette()");
+        var palette = SourceTexts.MemberOfText(paletteFile, "private void ShowCommandPalette()");
         var refused = palette.IndexOf("_toolRun is not null", StringComparison.Ordinal);
         Assert.True(refused >= 0 && refused < palette.IndexOf("MenuLines(", StringComparison.Ordinal), "the palette refuses to open inside a tool's run before it reads a command");
 

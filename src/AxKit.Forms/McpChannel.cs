@@ -429,7 +429,7 @@ internal sealed class McpChannel
 
         object result = verb switch
         {
-            "hello" => new { app = _form.AppNameForTools, title = _form.Title, handle = (long)_form.Handle, process = Environment.ProcessId },
+            "hello" => new { app = _form.AppName, title = _form.Title, handle = (long)_form.Handle, process = Environment.ProcessId },
             "state" => _form.McpState(),
             "list" => List(),
             "text" => Text(),

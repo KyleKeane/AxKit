@@ -92,7 +92,7 @@ public abstract partial class AxKitForm : Form
     protected internal string AppName { get; }
 
     /// <summary>The app's name as the user meets it (AX-11.2): "axChatCloud, access layer for Claude Code" for an access layer, the name alone otherwise; a window's title has the name alone (AX-9.6).</summary>
-    protected string AppTitle => Dispatch.ByName(AppName)?.Title ?? AppName;
+    private string AppTitle => Dispatch.ByName(AppName)?.Title ?? AppName;
 
     /// <summary>
     /// The title (AX-9.6, the maintainer's word of 2026-11-26): what the window holds open first, then the app's name
@@ -303,7 +303,7 @@ public abstract partial class AxKitForm : Form
     protected WindowSettings Settings { get; }
 
     /// <summary>The file the app's settings are kept in.</summary>
-    protected string SettingsPath { get; }
+    private string SettingsPath { get; }
 
     /// <summary>The notices panel (AX-7.2); the window adds it to its controls first, so that it docks over the rest.</summary>
     protected internal OverlayPanel Overlay { get; } = new();
@@ -798,7 +798,7 @@ public abstract partial class AxKitForm : Form
     protected const string FileMissing = "File missing";
 
     /// <summary>Whether <paramref name="path"/> is gone, then said as <paramref name="missing"/>: a Show in command on it starts nothing (AX-9.10).</summary>
-    protected bool SaidMissing(string path, string missing)
+    private bool SaidMissing(string path, string missing)
     {
         if (Path.Exists(path))
         {
@@ -976,7 +976,7 @@ public abstract partial class AxKitForm : Form
         timer.Start();
     }
 
-    /// <summary>Runs <paramref name="action"/> in the execution context captured where its timer was started (<see cref="After"/>, <see cref="OpenBarMenu"/>), so that the run of axKit Tools it belongs to goes with it.</summary>
+    /// <summary>Runs <paramref name="action"/> in the execution context captured where its timer was started (<see cref="After"/>, <see cref="WhenKeysAreUp"/>), so that the run of axKit Tools it belongs to goes with it.</summary>
     private static void Carried(ExecutionContext? context, Action action)
     {
         if (context is null)
@@ -995,31 +995,37 @@ public abstract partial class AxKitForm : Form
     /// until the keys that asked are up: F10 is itself the menu key, and with Shift down the letter is Shift and the
     /// letter; sent while they were held, Windows would only beep.
     /// </summary>
-    protected void OpenBarMenu(char letter)
+    protected void OpenBarMenu(char letter) => WhenKeysAreUp(() =>
+    {
+        // Alt, then the letter, as the user would press them: the bar in menu mode, then the menu's letter, which
+        // opens it from the keyboard with its first item read. A mnemonic in the Alt message itself would open the first menu.
+        PostMessage(Handle, WM_SYSCOMMAND, SC_KEYMENU, 0);
+        PostMessage(Handle, WM_KEYDOWN, char.ToUpperInvariant(letter), 0);
+        PostMessage(Handle, WM_KEYUP, char.ToUpperInvariant(letter), unchecked((nint)0xC0000001));
+    });
+
+    /// <summary>
+    /// <paramref name="then"/> once the keys that asked for a menu are up (Shift, F10, the Applications key, Ctrl and
+    /// the period key), or after three seconds at most, asked every 20 ms: <see cref="OpenBarMenu"/> and
+    /// <see cref="ShowFieldMenu"/> both wait so. The run of axKit Tools the request belongs to goes with the timer
+    /// (<see cref="After"/>): a menu then opens from posted keys, which are the user's, as every key in the menu is.
+    /// </summary>
+    private void WhenKeysAreUp(Action then)
     {
         var waited = 0;
-        // The run of axKit Tools this belongs to goes with the timer (After): the menu then
-        // opens from posted keys, which are the user's, as every key in the menu is.
         var context = ExecutionContext.Capture();
         var timer = new System.Windows.Forms.Timer { Interval = 20 };
         timer.Tick += (_, _) => Carried(context, () =>
         {
             waited += timer.Interval;
             // Ctrl and the period key too (BundleKeys.ContextMenu, AX-8.15): with Ctrl down the letter is no letter.
-            if (IsDown(VK_SHIFT) || IsDown(VK_F10) || IsDown(VK_APPS) || IsDown(VK_CONTROL) || IsDown(VK_OEM_PERIOD))
+            if ((IsDown(VK_SHIFT) || IsDown(VK_F10) || IsDown(VK_APPS) || IsDown(VK_CONTROL) || IsDown(VK_OEM_PERIOD)) && waited < 3000)
             {
-                if (waited < 3000)
-                {
-                    return;
-                }
+                return;
             }
 
             timer.Dispose();
-            // Alt, then the letter, as the user would press them: the bar in menu mode, then the menu's letter, which
-            // opens it from the keyboard with its first item read. A mnemonic in the Alt message itself would open the first menu.
-            PostMessage(Handle, WM_SYSCOMMAND, SC_KEYMENU, 0);
-            PostMessage(Handle, WM_KEYDOWN, char.ToUpperInvariant(letter), 0);
-            PostMessage(Handle, WM_KEYUP, char.ToUpperInvariant(letter), unchecked((nint)0xC0000001));
+            then();
         });
         timer.Start();
     }
@@ -1043,18 +1049,8 @@ public abstract partial class AxKitForm : Form
 
         // Once the keys that asked are up, as OpenBarMenu waits: F10 is itself the menu key, and its release would close
         // a menu shown at once (the second NVDA pass of 2026-11-24 heard nothing open).
-        var waited = 0;
-        var context = ExecutionContext.Capture();
-        var timer = new System.Windows.Forms.Timer { Interval = 20 };
-        timer.Tick += (_, _) => Carried(context, () =>
+        WhenKeysAreUp(() =>
         {
-            waited += timer.Interval;
-            if ((IsDown(VK_SHIFT) || IsDown(VK_F10) || IsDown(VK_APPS) || IsDown(VK_CONTROL) || IsDown(VK_OEM_PERIOD)) && waited < 3000)
-            {
-                return;
-            }
-
-            timer.Dispose();
             if (box.IsDisposed || !box.Focused)
             {
                 return;
@@ -1068,7 +1064,6 @@ public abstract partial class AxKitForm : Form
             var at = box.PointToScreen(new Point(Math.Max(0, caret.X), Math.Max(0, caret.Y) + box.Font.Height));
             InModalLoop(() => NativeMenu.Choose(this, strip.Items.OfType<ToolStripMenuItem>().ToList(), at));
         });
-        timer.Start();
         return true;
     }
 
@@ -2297,7 +2292,7 @@ public abstract partial class AxKitForm : Form
     }
 
     /// <summary>Options → Developer → Open settings file: the app's settings file in a new axJSON window, as any JSON file; written first with the defaults only when there is none.</summary>
-    protected void OpenSettingsFile()
+    private void OpenSettingsFile()
     {
         // Settings are the user's: their file is never opened through axKit Tools, allowed or not (ToolDoor).
         if (ToolDoor.SettingsCheck() is not null)

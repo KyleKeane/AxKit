@@ -17,9 +17,9 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
 
 ## 2. Goals and non-goals
 
-- G1. One service, written once in the shared pieces, that any window calls with a prompt and gets a text back;
-  Shift+F1 in every window (AH-6) is its use, and axHelp (section 7) takes its working folder, its guides and its
-  rule files; axDown's and axJSON's AI items (AH-3.2) come later (section 8).
+- G1. One service, written once in the shared pieces, that takes a prompt and gives a text back; Shift+F1 in every
+  window (AH-6) is its one use today, and axHelp (section 7) takes its working folder, its guides and its rule files;
+  a member for a window's own prompt comes back with axDown's and axJSON's AI items (AH-3.2, section 8).
 - G2. Optional and local first (bundle G6): nothing of any app depends on it; with it off, or offline, every window
   keeps its full use.
 - G3. The user's account and consent, through the program they already run: Claude Code, under Anthropic's terms,
@@ -35,9 +35,9 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
 
 ## 3. Scenarios
 
-- Later (AH-3.2, section 8): in axDown, a paragraph selected, AI, Improve the selection: "Asking Claude…", then a
+- Later (AH-3.2, section 8): in axDown, a paragraph selected, Improve the selection: "Asking Claude…", then a
   notice "Claude suggests" with the rewritten paragraph; Enter replaces the selection with it, one Ctrl+Z step;
-  Escape keeps the text as it was. In axJSON, AI, Explain this file: the answer as a notice text; Ctrl+C copies it;
+  Escape keeps the text as it was. In axJSON, Explain this file: the answer as a notice text; Ctrl+C copies it;
   Escape closes it.
 - In any axKit window, Shift+F1: "Ask Claude about this window"; "how do I turn word wrap off?"; the window sends its
   name, its keyboard shortcuts, its guide and the user's last actions, and the answer names F11; Tab, "and in
@@ -163,18 +163,15 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
   letters, Ctrl+F), then a field "Ask more about this answer" (AH-6.3), then the buttons Ask more (Enter), Copy
   (the whole answer to the clipboard, the notice kept) and Close (Escape). An error is "Claude could not answer"
   with Claude Code's own words. Every use starts here.
-- AH-3.2 **Offer a change**: an editor may ask for a rewrite of the selection or the document ("Improve", "Fix the
-  spelling", "Explain" asks only). The answer is a notice "Claude suggests" with the text and the buttons Replace and
-  Keep mine; Replace puts it in place of the selection (or the document) as one step of the window's own undo
-  (axDown AD-2.5), and says "Replaced, Ctrl+Z takes it back"; Keep mine (Escape) changes nothing. The window applies
-  the change, never the service; nothing is written to disk until the user saves.
+- AH-3.2 **Offer a change** (later, section 8): an editor asks for a rewrite and applies it itself; nothing of it is
+  built.
 - AH-3.3 **Open what it names** (later, section 8): a path in an answer that exists on this computer is opened with
   Enter on its line, through the bundle's dispatch, in the app for that kind of file; a folder on a network share is
   refused as elsewhere.
 - AH-3.4 While a question runs the window shows a notice "Asking Claude…" with Cancel, the keys of the window
   blocked as under any notice; the window's own work (axChatCloud's conversation, axTerminal's shell) goes on behind it.
-- AH-3.5 Every AI item lives in one menu named AI, after Edit (or the window's second menu), the same words in every
-  window that has it; a window without a use for it has no AI menu. F1 names its items.
+- AH-3.5 (Withdrawn.) AH-1.1 replaces it: every item of AI help is in the axKit menu's Claude submenu, the same in
+  every window; no window has a menu named AI.
 
 ### AH-4 Prompts
 
@@ -456,17 +453,21 @@ file of the working folder.
 
 - `AxKit.Core/Ai/AiSettings` (AH-1.1), `AiRequest` (the command line and the process, AH-2), `AiAnswer` (the JSON
   read, with the session), `AiPrompts` with `WindowContext` (AH-4, AH-6.2).
-- `AxKit.Forms/AxKitForm.Ai.cs` (the menu and the members a window calls) and `AxKit.Forms/AiHelpFlow.cs` (the work, a plain class the window holds): `CreateClaudeMenu` (axKit, Claude, AX-9.1, beside axKit Tools), `TurnOnAi` (AH-1.3), `AskAboutThisWindow` (Shift+F1,
-  AH-6), `AskClaude(prompt, extraFolders, resume, then)` with the switch, the program and the consent checks and the
-  waiting notice, `ShowAnswer(answer, extraFolders, closed)` with the follow-up field (AH-3.1, AH-6.3), the folders
-  notice (AH-2.3); `ConsentTarget.AiHelp` and `HasConsent`'s app name for the one agreement (AH-1.2); `Notice.FocusText`
-  for an answer read before its field; `OfferChange` for AH-3.2 when the editors' AI items come.
+- `AxKit.Forms/AxKitForm.Ai.cs` (the menu, and one line each onto the flow: the base's own `AskAboutThisWindow` and
+  `ShowAiFolders`, and `AiWorkingFolder` with `OpenAiWorkingFolder`, the two a window calls, axHelp's) and
+  `AxKit.Forms/AiHelpFlow.cs` (the work, a plain class the window holds): `CreateClaudeMenu` (axKit, Claude, AX-9.1,
+  beside axKit Tools), `TurnOnAi` (AH-1.3), `AskAboutThisWindow` (Shift+F1, AH-6), the flow's
+  `AskClaude(prompt, extraFolders, resume, then)` with the switch, the program and the consent checks and the waiting
+  notice, its `ShowAnswer(answer, extraFolders, closed)` with the follow-up field (AH-3.1, AH-6.3), the folders notice
+  (AH-2.3); `ConsentTarget.AiHelp` and `HasConsent`'s app name for the one agreement (AH-1.2); `Notice.FocusText` for an
+  answer read before its field.
 - `AxKit.Forms/WindowOwner`: the program and the title of the window in front (axHelp's picture, axClip's paste),
   and for axHelp's picture whether it is axKit's with its own and its owners' titles, its command line and its
   rectangle, and the same of axKit's windows over it, or of every one on view when the picture is the whole screen
   (`InPicture`, from `BundleWindows.InPicture`, one listing of the processes), which
   `AxHelp.Core/ScreenshotWindow` judges (HE-3.1a).
-- The windows call those with what they gather; no AI code of their own.
+- Shift+F1 is the one use today: the window base gathers what the window knows (`ContextOfThisWindow`); no window has
+  AI code of its own. A member for a window's own prompt comes back with the editors' AI items (section 8).
 
 ## 6. Decisions
 
@@ -542,3 +543,10 @@ file of the working folder.
 
 Later: axDown's and axJSON's AI items with Offer a change (AH-3.2); Enter on a path in an answer (AH-3.3); until
 then the answers name files, and Ctrl+C with axFile's Go to folder does the rest.
+
+- Offer a change (AH-3.2), as planned: an editor may ask for a rewrite of the selection or the document ("Improve",
+  "Fix the spelling", "Explain" asks only). The answer is a notice "Claude suggests" with the text and the buttons
+  Replace and Keep mine; Replace puts it in place of the selection (or the document) as one step of the window's own
+  undo (axDown AD-2.5), and says "Replaced, Ctrl+Z takes it back"; Keep mine (Escape) changes nothing. The window
+  applies the change, never the service; nothing is written to disk until the user saves. The window base would offer
+  it as one member, `OfferChange`, when the editors' AI items come.

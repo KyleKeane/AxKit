@@ -567,6 +567,21 @@ public abstract partial class AxKitForm
         {
             OfferTemplatesInForm(controls);
         }
+
+        // The form's check, asked by both buttons: true when nothing is missing; otherwise the refusal said, the focus on
+        // the control that needs something, and the form open.
+        bool Passes()
+        {
+            if (missing?.Invoke() is not { } lacking)
+            {
+                return true;
+            }
+
+            Refuse(lacking.Said);
+            lacking.Field.Select();
+            return false;
+        }
+
         // AX-8.10 rules 15 and 18: the keys every form has, at the end of its explanation, from the key table.
         List<OverlayChoice> choices = [new OverlayChoice(button, act, IsDefault: true)];
         if (also is { } second)
@@ -575,14 +590,10 @@ public abstract partial class AxKitForm
             // and the button acts, as any button does.
             choices.Add(new OverlayChoice(second.Button, () =>
             {
-                if (missing?.Invoke() is { } lacking)
+                if (Passes())
                 {
-                    Refuse(lacking.Said);
-                    lacking.Field.Select();
-                    return;
+                    CloseNotice(second.Act);
                 }
-
-                CloseNotice(second.Act);
             }, StaysOpen: true));
         }
 
@@ -592,17 +603,7 @@ public abstract partial class AxKitForm
             Custom = controls,
             Recorded = recorded,
             KeyLine = !controls.EnterMakesNewLine,
-            Accepts = missing is null ? null : () =>
-            {
-                if (missing() is not { } lacking)
-                {
-                    return true;
-                }
-
-                Refuse(lacking.Said);
-                lacking.Field.Select();
-                return false;
-            },
+            Accepts = missing is null ? null : Passes,
         };
         // A form holds its keys as every notice does (AX-6.4), unless the user's own command opened it at once
         // (byUser: true, which NoticeHoldTests lists): one an AI assistant drafted (the report) or a run through axKit Tools opened holds.
@@ -768,15 +769,8 @@ public abstract partial class AxKitForm
             Recent.Add(RecentActionKind.Said, _recordedAs ?? text, DateTime.UtcNow);
         }
 
-        if (_beforeActivation is { } held)
+        if (KeepForActivation(text, interrupt))
         {
-            // The last few only: a window left behind for an hour says what is recent, not its whole backlog.
-            held.Add((text, interrupt));
-            if (held.Count > 4)
-            {
-                held.RemoveAt(0);
-            }
-
             return true;
         }
 
@@ -790,18 +784,45 @@ public abstract partial class AxKitForm
 
         if (_joining.Count > 0 || Environment.TickCount64 - _lastRaiseTick < JoinMs)
         {
-            // The timer runs from the first piece that waits, never restarted: a steady trickle is said every third of
-            // a second, not held until it stops (which would say "Ready. Sent. before. Done" as one).
-            _joining.Add(text);
-            if (!_joinSay.Enabled)
-            {
-                _joinSay.Start();
-            }
-
+            JoinLater(text);
             return true;
         }
 
         return Raise(text, false);
+    }
+
+    /// <summary>
+    /// Before the window's first activation, <paramref name="text"/> kept for it and true; false once the window has
+    /// been activated. The last few only: a window left behind for an hour says what is recent, not its whole backlog.
+    /// </summary>
+    private bool KeepForActivation(string text, bool interrupt)
+    {
+        if (_beforeActivation is not { } held)
+        {
+            return false;
+        }
+
+        held.Add((text, interrupt));
+        if (held.Count > 4)
+        {
+            held.RemoveAt(0);
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// <paramref name="text"/> added to the words that wait to be joined, the timer started when it is not running.
+    /// The timer runs from the first piece that waits, never restarted: a steady trickle is said every third of a
+    /// second, not held until it stops (which would say "Ready. Sent. before. Done" as one).
+    /// </summary>
+    private void JoinLater(string text)
+    {
+        _joining.Add(text);
+        if (!_joinSay.Enabled)
+        {
+            _joinSay.Start();
+        }
     }
 
     /// <summary>
@@ -832,22 +853,12 @@ public abstract partial class AxKitForm
             Recent.Add(RecentActionKind.Said, text, DateTime.UtcNow);
         }
 
-        if (_beforeActivation is { } held)
+        if (KeepForActivation(text, false))
         {
-            held.Add((text, false));
-            if (held.Count > 4)
-            {
-                held.RemoveAt(0);
-            }
-
             return;
         }
 
-        _joining.Add(text);
-        if (!_joinSay.Enabled)
-        {
-            _joinSay.Start();
-        }
+        JoinLater(text);
     }
 
     /// <summary>Wires the two timers; called once from the constructor.</summary>

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: the window base drops two unused AI forwarders, keeps visible to apps only what an app can use, and waits for menu keys in one place.
 - For developers: a test run's console recordings go to the run's own folder, and every path under axKit's AppData folders is built in one place, held by a test.
 - For developers: three new checks hold that no sound of Windows is called outside the one sounds file, that no tracked file keeps a line a merge left, and that every kind of event is either raised in the code or marked as not yet raised.
 - For developers: axStart's line said with no match comes from one place, a sentence that could never be said is gone, and the notes are held to the fields, files and members they name.

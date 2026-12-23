@@ -448,7 +448,7 @@ public abstract partial class AxKitForm
     /// hand (MC-7.3), or the user working in the window in front (MC-7.8), since a change may move the caret, the focus
     /// or the selection as the user's own key would. A run and a typed data tool that changes (MC-8.3) both ask it.
     /// </summary>
-    protected string? McpChangeRefusal() =>
+    private string? McpChangeRefusal() =>
         // The gate's conditions of the window for axKit Tools, without the app and the switch, which a typed data tool
         // asks in its own order before this (McpApp): the key test (AX-8.12: nothing is carried out while the user
         // tries keys, a command through axKit Tools no more than a key's), a notice, a Windows dialog, the user's hands.
@@ -1213,9 +1213,6 @@ public abstract partial class AxKitForm
             User32.FlashUntilForeground(Handle);
         }
     }
-
-    /// <summary>For the pipe's <c>hello</c>: the app's name.</summary>
-    internal string AppNameForTools => AppName;
 
     /// <summary>What the items of the submenu axKit Tools do; made in the constructor (AxKitForm.cs).</summary>
     private readonly AxKitToolsSetup _axKitTools;

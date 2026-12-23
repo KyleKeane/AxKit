@@ -4,11 +4,15 @@ using AxKit.Core.Events;
 namespace AxKit.Forms;
 
 /// <summary>
-/// The theme on this window (docs/axKit/theme.md TH-3, TH-4): the file read as the window is made (so that a window's
-/// constructor can take a display setting from it, TH-6) and again when it has changed by the time the window is
+/// The theme file on this window (docs/axKit/theme.md TH-3, TH-4, TH-6): the file read as the window is made (so that a
+/// window's constructor can take a display setting from it) and again when it has changed by the time the window is
 /// activated, painted by <see cref="ThemePainter"/> over the whole window, over a notice as it opens and over a control
-/// area as it fills; and the three items of Options, Theme. Without a theme file every window is painted with the
-/// classes' defaults (AX-7.7).
+/// area as it fills, and the three items of Options, Theme. Without a theme file every window is painted with the
+/// classes' defaults (AX-7.7). The file's display settings (TH-6) are here too, since each is read from it: the editors'
+/// word wrap (<see cref="WordWrapPreference"/>, <see cref="SetWordWrapPreference"/>); the four switches of Options, Text
+/// (Say new line, Sound on headings, Entry sounds, Sound on opening a window); and the sounds and words that ask them,
+/// <see cref="SoundOnOpening"/>, <see cref="SoundOnEntry"/>, <see cref="SoundOnHeading"/> with
+/// <see cref="FollowHeadings"/>, and <see cref="SayTypedLineBreak"/>.
 /// </summary>
 public abstract partial class AxKitForm
 {

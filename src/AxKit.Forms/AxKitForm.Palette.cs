@@ -22,7 +22,7 @@ public abstract partial class AxKitForm
     /// the menus offer at this moment. The field and the list under it are the window's list of matches
     /// (<c>AxKitForm.Matches.cs</c>).
     /// </summary>
-    protected void ShowCommandPalette()
+    private void ShowCommandPalette()
     {
         if (NoticeOpen)
         {

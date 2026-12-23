@@ -72,7 +72,7 @@ public abstract partial class AxKitForm
     }
 
     /// <summary>Ctrl+Plus and Ctrl+Minus (AX-8.2), Options → Text → Larger text and Smaller text: one point, between 6 and 72, kept in the settings and said.</summary>
-    protected void ChangeTextSize(int delta)
+    private void ChangeTextSize(int delta)
     {
         var size = Math.Clamp((int)Math.Round(CurrentTextFont().SizeInPoints) + delta, 6, 72);
         ChangeSettings<WindowSettings>(settings => settings.FontSize = size);
@@ -81,7 +81,7 @@ public abstract partial class AxKitForm
     }
 
     /// <summary>Options → Text → Windows text size: back to the Windows font, which follows the text size setting under Accessibility.</summary>
-    protected void UseSystemFont()
+    private void UseSystemFont()
     {
         ChangeSettings<WindowSettings>(settings =>
         {
@@ -98,7 +98,7 @@ public abstract partial class AxKitForm
     /// OK is a new object it made: read for its family, size and bold, then disposed with the picker, never the window's
     /// own font it was handed.
     /// </summary>
-    protected void ChooseFont()
+    private void ChooseFont()
     {
         var current = CurrentTextFont();
         string family;
