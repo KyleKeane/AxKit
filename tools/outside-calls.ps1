@@ -199,20 +199,19 @@ $functions = @(
 
 $kindNames = [ordered]@{ network = 'Network'; program = 'Programs'; pipe = 'Pipes' }
 
-# The app a source folder belongs to, for the calls' lines.
-$apps = @{
-    AxChatCloud = 'axChatCloud'; AxDown = 'axDown'; AxJSON = 'axJSON'; AxTerminal = 'axTerminal'; AxFile = 'axFile'
-    AxMedia = 'axMedia'; AxPreview = 'axPreview'; AxStart = 'axStart'; AxProcess = 'axProcess'; AxTask = 'axTask'
-    AxPass = 'axPass'; AxCalc = 'axCalc'; AxClip = 'axClip'; AxAutomate = 'axAutomate'; AxMCP = 'axMCP'; AxHelp = 'axHelp'
-    AxChatLocal = 'axChatLocal'
-    AxKit = 'shared by every app'
-}
+# The app a source folder belongs to, for the calls' lines: every app of Dispatch.Apps by its project (tools\apps.ps1),
+# and the shared projects.
+. (Join-Path $root 'tools\apps.ps1')
+$apps = @{}
+foreach ($app in @(Get-AxKitApps $root)) { $apps[$app.Project] = $app.Name }
+$apps['AxKit'] = 'shared by every app'
 
 $marker = [regex]'//\s*Outside call, (\w+), ([^:]+):\s*(.*)$'
 $plainComment = [regex]'^\s*//(?!/)'
 $commentStart = [regex]'^\s*//\s?'
-$declaration = [regex]'^\s*(?:(?:public|private|protected|internal|static|async|override|virtual|sealed|partial|unsafe|extern)\s+)+(?!class\b|record\b|struct\b|interface\b|enum\b|readonly\b|const\b|event\b|delegate\b)[\w<>\[\],.?()\s]*?\b(\w+)\s*(?:\(|=>|\{|$)'
-$typeDeclaration = [regex]'^\s*(?:\w+\s+)*(?:class|record|struct|interface)\s+(\w+)'
+# $declaration and $typeDeclaration, and Get-OuterType: one file with tools\security.ps1, so that both pages name a
+# place alike.
+. (Join-Path $root 'tools\place-patterns.ps1')
 $import = [regex]'(?:DllImport|LibraryImport)\("([^"]+)"'
 
 $files = @(Sort-Ordinal @(Get-ChildItem -Path $sourceRoot -Recurse -Filter *.cs -File |
@@ -232,19 +231,11 @@ function AppOf([string]$relative) {
 # type declaration above it, so that a nested record declared earlier in the class does not pass for the class.
 function EnclosingMember([string[]]$lines, [int]$index) {
     $member = $null
-    $type = $null
-    $typeIndent = [int]::MaxValue
-    for ($j = $index - 1; $j -ge 0; $j--) {
-        if ($null -eq $member) {
-            $m = $declaration.Match($lines[$j])
-            if ($m.Success) { $member = $m.Groups[1].Value }
-        }
-        $t = $typeDeclaration.Match($lines[$j])
-        if ($t.Success) {
-            $indent = $lines[$j].Length - $lines[$j].TrimStart().Length
-            if ($indent -lt $typeIndent) { $type = $t.Groups[1].Value; $typeIndent = $indent }
-        }
+    for ($j = $index - 1; $j -ge 0 -and $null -eq $member; $j--) {
+        $m = $declaration.Match($lines[$j])
+        if ($m.Success) { $member = $m.Groups[1].Value }
     }
+    $type = Get-OuterType $lines ($index - 1)
     if ($null -eq $member) { return $type }
     if ($null -eq $type) { return $member }
     return "$type.$member"

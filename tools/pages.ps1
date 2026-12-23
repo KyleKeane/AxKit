@@ -44,12 +44,19 @@
   workflow-graph.json) are no page of these scripts, so neither is on the list. PagesScriptTests holds the list to the
   pages on disk: every pattern names a file, and every page that says it is written by one of these scripts is named.
 
+  -Parts runs nothing and builds nothing: it prints the parts of the run, one a line in the order their lines are
+  printed, each the name of its script and its kind ("page", a page script; "printed", a script that prints its page
+  and writes none; "other", another check), those of a write run, or with -Check those of a check run. PagesScriptTests
+  makes its stand-in scripts from it and reckons from it what it expects, in place of a copy of the lists (2026-12-22:
+  when api-page joined the list, three of its tests failed on GitHub's build alone until the copy was typed again).
+
   The script stays ASCII (Windows PowerShell 5.1 reads it as ANSI).
 
 .EXAMPLE
   .\tools\pages.ps1          write every page
   .\tools\pages.ps1 -Check   every quick check, every failure named
   .\tools\pages.ps1 -Written the files the page scripts write
+  .\tools\pages.ps1 -Parts -Check   the parts of a check run, in the order they are printed
 
 .ROLE
   Group: check
@@ -57,7 +64,7 @@
   Example: .\tools\pages.ps1 -Check
 #>
 [CmdletBinding()]
-param([switch]$Check, [switch]$Written)
+param([switch]$Check, [switch]$Written, [switch]$Parts)
 
 $ErrorActionPreference = 'Continue'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -98,6 +105,40 @@ $writtenFiles = [ordered]@{
 }
 if ($Written) {
     foreach ($path in @(Sort-Ordinal @($writtenFiles.Values | ForEach-Object { $_ } | Select-Object -Unique))) { Write-Output $path }
+    exit 0
+}
+
+# The parts of the run, in the order their lines are printed: the script, its options, what it is (a page, a printed
+# page, another check) and the parts it waits for. The runner's folder joins the options of the parts that use it once
+# it is built, below.
+$runParts = New-Object System.Collections.Generic.List[object]
+function Add-Part([string]$Name, [string]$Kind, [bool]$WithCheck, [string[]]$After) {
+    $with = @{}
+    if ($WithCheck) { $with['Check'] = $true }
+    $runParts.Add([pscustomobject]@{ Name = $Name; Kind = $Kind; With = $with; After = @($After | Where-Object { $_ }) })
+}
+if (-not $Check) {
+    $writers = @($pages | Where-Object { $writtenByWorkflows -notcontains $_ })
+    # benchmark reads goal-counts.json, which graph-check writes.
+    foreach ($page in $writers) { Add-Part $page 'page' $false @(if ($page -eq 'apps-page') { $writers | Where-Object { $_ -ne 'apps-page' } } elseif ($page -eq 'benchmark') { 'graph-check' }) }
+    foreach ($name in $printed) { Add-Part $name 'printed' $true @() }
+    # doc-menus only checks: the documents' menu paths are written by hand and checked against the windows.
+    Add-Part 'doc-menus' 'other' $true $writers
+} else {
+    foreach ($page in $pages) { Add-Part $page 'page' $true @() }
+    foreach ($name in $printed) { Add-Part $name 'printed' $true @() }
+    # doc-menus: the menu paths the documents name; upstream: the record of the outside programs' verified versions,
+    # only that it is well formed (the installed versions are compared by tools\upstream.ps1 alone, never here, since
+    # CI's computer has other versions); script-lint: the scripts' rules; packages: the test projects' lock files
+    # against the allowed list (the hard blocks, working-process.md section 3); planted-faults: the record of the
+    # planted faults against the map of the rules, every holder with its entry (the faults themselves run at a release).
+    foreach ($name in 'doc-menus', 'upstream', 'script-lint', 'packages', 'planted-faults') { Add-Part $name 'other' $true @() }
+}
+
+# -Parts: the parts of the run, one a line in the order their lines are printed, each its script's name and its kind
+# (the header says what it is for).
+if ($Parts) {
+    foreach ($part in $runParts) { Write-Output "$($part.Name) $($part.Kind)" }
     exit 0
 }
 
@@ -245,33 +286,8 @@ if ($runnerKey) {
     else { $removeRunner = $true }
     dotnet build-server shutdown | Out-Null
 }
-$runnerBuilt = [bool]$runnerFolder
-
-# The parts of the run, in the order their lines are printed: the script, its options, what it is (a page, a printed
-# page, another check) and the parts it waits for.
-$parts = New-Object System.Collections.Generic.List[object]
-function Add-Part([string]$Name, [string]$Kind, [bool]$WithCheck, [string[]]$After) {
-    $with = @{}
-    if ($WithCheck) { $with['Check'] = $true }
-    if ($runnerBuilt -and ($usesRunner -contains $Name)) { $with['BuiltRunnerFolder'] = $runnerFolder }
-    $parts.Add([pscustomobject]@{ Name = $Name; Kind = $Kind; With = $with; After = @($After | Where-Object { $_ }) })
-}
-if (-not $Check) {
-    $writers = @($pages | Where-Object { $writtenByWorkflows -notcontains $_ })
-    # benchmark reads goal-counts.json, which graph-check writes.
-    foreach ($page in $writers) { Add-Part $page 'page' $false @(if ($page -eq 'apps-page') { $writers | Where-Object { $_ -ne 'apps-page' } } elseif ($page -eq 'benchmark') { 'graph-check' }) }
-    foreach ($name in $printed) { Add-Part $name 'printed' $true @() }
-    # doc-menus only checks: the documents' menu paths are written by hand and checked against the windows.
-    Add-Part 'doc-menus' 'other' $true $writers
-} else {
-    foreach ($page in $pages) { Add-Part $page 'page' $true @() }
-    foreach ($name in $printed) { Add-Part $name 'printed' $true @() }
-    # doc-menus: the menu paths the documents name; upstream: the record of the outside programs' verified versions,
-    # only that it is well formed (the installed versions are compared by tools\upstream.ps1 alone, never here, since
-    # CI's computer has other versions); script-lint: the scripts' rules; packages: the test projects' lock files
-    # against the allowed list (the hard blocks, working-process.md section 3); planted-faults: the record of the
-    # planted faults against the map of the rules, every holder with its entry (the faults themselves run at a release).
-    foreach ($name in 'doc-menus', 'upstream', 'script-lint', 'packages', 'planted-faults') { Add-Part $name 'other' $true @() }
+if ($runnerFolder) {
+    foreach ($part in $runParts) { if ($usesRunner -contains $part.Name) { $part.With['BuiltRunnerFolder'] = $runnerFolder } }
 }
 
 # Each part in a runspace of its own: every stream merged into its output in the order written, then its exit code,
@@ -342,20 +358,20 @@ $fixes = @{
 $longest = 'touches', 'workflows', 'graph-check', 'families', 'components', 'key-map', 'outside-calls'
 $startOrder = New-Object System.Collections.Generic.List[int]
 foreach ($name in $longest) {
-    for ($index = 0; $index -lt $parts.Count; $index++) { if ($parts[$index].Name -eq $name) { $startOrder.Add($index) } }
+    for ($index = 0; $index -lt $runParts.Count; $index++) { if ($runParts[$index].Name -eq $name) { $startOrder.Add($index) } }
 }
-for ($index = 0; $index -lt $parts.Count; $index++) { if ($longest -notcontains $parts[$index].Name) { $startOrder.Add($index) } }
+for ($index = 0; $index -lt $runParts.Count; $index++) { if ($longest -notcontains $runParts[$index].Name) { $startOrder.Add($index) } }
 $running = @{}
 $ended = @{}
 $endedNames = @{}
 $next = 0
 $stopped = $null
 try {
-    while ($next -lt $parts.Count) {
+    while ($next -lt $runParts.Count) {
         # Start every part whose waits are over, the longest first.
         foreach ($index in $startOrder) {
             if ($running.ContainsKey($index) -or $ended.ContainsKey($index)) { continue }
-            $part = $parts[$index]
+            $part = $runParts[$index]
             if (@($part.After | Where-Object { -not $endedNames.ContainsKey($_) }).Count -gt 0) { continue }
             $shell = [PowerShell]::Create()
             $shell.RunspacePool = $pool
@@ -364,8 +380,8 @@ try {
         }
 
         # Print every part that has ended and follows the last printed, in order.
-        while ($next -lt $parts.Count -and $ended.ContainsKey($next)) {
-            $part = $parts[$next]
+        while ($next -lt $runParts.Count -and $ended.ContainsKey($next)) {
+            $part = $runParts[$next]
             Write-PartOutput $ended[$next]
             $ended[$next] = $null
             if ($null -ne $partStopped) { $stopped = $partStopped; break }
@@ -384,7 +400,7 @@ try {
             }
             $next++
         }
-        if ($null -ne $stopped -or $next -ge $parts.Count) { break }
+        if ($null -ne $stopped -or $next -ge $runParts.Count) { break }
 
         # Wait for the next part to end.
         $indexes = @($running.Keys)
@@ -401,7 +417,7 @@ try {
             $run.Shell.Dispose()
             $running.Remove($index)
             $ended[$index] = $records
-            $endedNames[$parts[$index].Name] = $true
+            $endedNames[$runParts[$index].Name] = $true
         }
     }
 } finally {

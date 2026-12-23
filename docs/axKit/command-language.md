@@ -387,10 +387,11 @@ Each origin, by function and file, down to the code that runs the command.
   (`SPEC.md` AX-8.1 to AX-8.3, AX-8.5), and no key of a window equals a bundle key but the overrides the user decided,
   listed by name; the keys two windows use for different actions are a known list, so that a new one fails. Held by
   `tests/AxKit.Tests/KeyTests` (AX-8.4).
-- CL-7.2 **What is a proposal**: `docs/axKit/key-map.md` (generated: every key and what it does in each app, the keys
+- CL-7.2 **The key families**: `docs/axKit/key-map.md` (generated: every key and what it does in each app, the keys
   with one meaning first, then the keys whose meaning differs) and `docs/axKit/key-families.json` (by hand: what each
-  kind of key is for, and the keys that do not fit). The families are `"status": "proposed"` until the maintainer
-  settles them: no test holds a key to its family and no key moved.
+  kind of key is for, and the keys that do not fit). The file's `"status"` says where the families stand, and the
+  page says it in the file's words: the maintainer settled them on 2026-11-26 and the keys moved that day (SPEC
+  AX-8.18); each misfit left is an exception kept on purpose, and no test holds a key to its family.
 - CL-7.3 **One name means one thing across apps** (section 8 (c)). Every command name that two apps
   or more share, the canonical name in each app (CL-5.1) compared without regard to case, a key alone of a menu row's
   label passed over, has one mark in all of them and, among those that have a chord, one chord; or it is listed in

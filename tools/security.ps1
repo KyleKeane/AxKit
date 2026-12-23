@@ -39,11 +39,11 @@ $documentPath = Join-Path $root 'docs\axKit\security.md'
 $data = [IO.File]::ReadAllText($sourcePath, [Text.Encoding]::UTF8) | ConvertFrom-Json
 $bundleRules = ([IO.File]::ReadAllText($rulesPath, [Text.Encoding]::UTF8) | ConvertFrom-Json).rules
 
-# The comment that names a rule, alone on its line, and the declarations a member is named by: the same patterns as
-# tools\outside-calls.ps1's, so that both pages name a place alike.
+# The comment that names a rule, alone on its line. The declarations a member and a type are named by, and the
+# outermost type above a line (Get-OuterType), are tools\outside-calls.ps1's too, from one file, so that both pages
+# name a place alike.
 $marker = [regex]'^\s*//\s*Security rule (SR-\d+):'
-$declaration = [regex]'^\s*(?:(?:public|private|protected|internal|static|async|override|virtual|sealed|partial|unsafe|extern)\s+)+(?!class\b|record\b|struct\b|interface\b|enum\b|readonly\b|const\b|event\b|delegate\b)[\w<>\[\],.?()\s]*?\b(\w+)\s*(?:\(|=>|\{|$)'
-$typeDeclaration = [regex]'^\s*(?:\w+\s+)*(?:class|record|struct|interface)\s+(\w+)'
+. (Join-Path $root 'tools\place-patterns.ps1')
 # A field given its value on the line (a list a rule's comment stands in), asked only where no member is declared.
 $fieldDeclaration = [regex]'^\s*(?:(?:public|private|protected|internal|static|readonly)\s+)+[^=;]*?\b(\w+)\s*=(?!>)'
 
@@ -55,20 +55,6 @@ function Get-Declared([string]$line) {
     $f = $fieldDeclaration.Match($line)
     if ($f.Success) { return $f.Groups[1].Value }
     return $null
-}
-
-# The outermost type declared above line $index, as outside-calls.ps1 finds it.
-function Get-OuterType([string[]]$lines, [int]$index) {
-    $type = $null
-    $typeIndent = [int]::MaxValue
-    for ($j = $index; $j -ge 0; $j--) {
-        $t = $typeDeclaration.Match($lines[$j])
-        if ($t.Success) {
-            $indent = $lines[$j].Length - $lines[$j].TrimStart().Length
-            if ($indent -lt $typeIndent) { $type = $t.Groups[1].Value; $typeIndent = $indent }
-        }
-    }
-    return $type
 }
 
 # The member a comment on line $index names: the declaration right below it when the comment stands above one (past

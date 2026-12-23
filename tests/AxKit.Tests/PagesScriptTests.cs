@@ -17,13 +17,38 @@ namespace AxKit.Tests;
 [Trait("Holds", "documents")]
 public sealed class PagesScriptTests
 {
-    /// <summary>Every script of a check run, in the order the run prints them.</summary>
-    private static readonly string[] CheckOrder =
-    [
-        "outside-calls", "data-flows", "workflows", "apps-page", "cases", "key-map", "families", "sounds-page", "graph-check",
-        "guide-menus", "data-flow", "data-map", "security", "computer-tasks", "benchmark", "api-page", "taxonomy", "owed", "components", "map", "process", "rules", "toolbox",
-        "touches", "measure", "inventory", "doc-menus", "upstream", "script-lint", "packages", "planted-faults",
-    ];
+    /// <summary>A part of a run: its script's name and its kind (page, printed or other).</summary>
+    private sealed record Part(string Name, string Kind);
+
+    /// <summary>
+    /// Every part of a check run and of a write run, in the order the run prints them, as the script itself says
+    /// (<c>-Parts</c>): a copy of its lists kept here went stale when api-page joined them (2026-12-22).
+    /// </summary>
+    private static readonly Lazy<Part[]> CheckParts = new(() => PartsOf(check: true));
+    private static readonly Lazy<Part[]> WriteParts = new(() => PartsOf(check: false));
+
+    private static Part[] PartsOf(bool check)
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var start = new ProcessStartInfo(SystemPrograms.PowerShell) { WorkingDirectory = root };
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(root, "tools", "pages.ps1"), "-Parts" })
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        if (check)
+        {
+            start.ArgumentList.Add("-Check");
+        }
+
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+        Assert.False(result.TimedOut, "pages.ps1 -Parts did not end");
+        Assert.True(result.ExitCode == 0, result.Printed + result.Error);
+        var parts = Lines(result).Select(line => line.Split(' ')).Select(words => new Part(words[0], words[1])).ToArray();
+        Assert.NotEmpty(parts);
+        Assert.All(parts, part => Assert.Contains(part.Kind, new[] { "page", "printed", "other" }));
+        return parts;
+    }
 
     /// <summary>
     /// A script's stand-in: it notes that it ran and with which switch, writes a host line and an output line, and does
@@ -62,9 +87,10 @@ public sealed class PagesScriptTests
             folder.File("tools/" + real, File.ReadAllText(Path.Combine(tools, real)));
         }
 
-        foreach (var name in CheckOrder)
+        // A check run's parts are every script the script runs: a write run's are among them.
+        foreach (var part in CheckParts.Value)
         {
-            folder.File($"tools/{name}.ps1", StandIn.Replace("NAME", name, StringComparison.Ordinal));
+            folder.File($"tools/{part.Name}.ps1", StandIn.Replace("NAME", part.Name, StringComparison.Ordinal));
         }
 
         folder.File("ran/.keep", string.Empty);
@@ -100,16 +126,17 @@ public sealed class PagesScriptTests
     public void The_scripts_run_side_by_side_and_each_ones_lines_come_whole_in_the_order_of_the_list()
     {
         using var folder = Folder();
+        var names = CheckParts.Value.Select(part => part.Name).ToArray();
         // The first script waits until the last has run: one after the other, it would wait in vain and say so.
-        folder.File("behave/outside-calls.txt", "wait for planted-faults");
+        folder.File($"behave/{names[0]}.txt", $"wait for {names[^1]}");
 
         var result = Pages(folder, check: true);
 
         Assert.True(result.ExitCode == 0, result.Printed + result.Error);
-        var expected = CheckOrder.SelectMany(name => new[] { $"{name}: a host line", $"{name}: an output line" })
+        var expected = names.SelectMany(name => new[] { $"{name}: a host line", $"{name}: an output line" })
             .Append("Every quick check passed: the pages, the sources of the printed pages, the menu paths, the record of the outside programs, the scripts, the packages, the record of the planted faults.");
         Assert.Equal(expected, Lines(result));
-        Assert.All(CheckOrder, name => Assert.Equal("True", File.ReadAllText(Path.Combine(folder.Path, "ran", name)).Trim()));
+        Assert.All(names, name => Assert.Equal("True", File.ReadAllText(Path.Combine(folder.Path, "ran", name)).Trim()));
     }
 
     [Fact]
@@ -146,19 +173,25 @@ public sealed class PagesScriptTests
 
         Assert.Equal(1, result.ExitCode);
         var lines = Lines(result);
-        // Fourteen pages are written in a write run (workflows writes the key map and the families page itself); the
-        // apps page waits for the thirteen others, the menu paths for all fourteen.
-        Assert.Contains("apps-page: 14 pages written before it", lines);
-        Assert.Contains("doc-menus: 15 pages written before it", lines);
+        var written = WriteParts.Value;
+        // Every page of a write run is written (workflows writes the key map and the families page itself, so they
+        // are not among them): the apps page waits for the others, the menu paths for all of them.
+        var pageCount = written.Count(part => part.Kind == "page");
+        Assert.Contains($"apps-page: {pageCount - 1} pages written before it", lines);
+        Assert.Contains($"doc-menus: {pageCount} pages written before it", lines);
         Assert.Contains(@"tools\touches.ps1 -Check failed.", lines);
         Assert.DoesNotContain("Every page is written.", lines);
         Assert.False(File.Exists(Path.Combine(folder.Path, "ran", "key-map")), "the key map is workflows.ps1's to write");
         Assert.False(File.Exists(Path.Combine(folder.Path, "ran", "families")), "the families page is workflows.ps1's to write");
-        Assert.Equal("True", File.ReadAllText(Path.Combine(folder.Path, "ran", "owed")).Trim());
-        Assert.Equal("False", File.ReadAllText(Path.Combine(folder.Path, "ran", "cases")).Trim());
-        // The order of the lines is the order of the list: the pages, then the printed pages, then the menu paths.
-        Assert.True(Array.IndexOf(lines, "security: an output line") < Array.IndexOf(lines, "owed: a host line"), string.Join("\n", lines));
-        Assert.True(Array.IndexOf(lines, "touches: an output line") < Array.IndexOf(lines, "doc-menus: a host line"), string.Join("\n", lines));
+        Assert.All(
+            CheckParts.Value.Where(part => written.All(other => other.Name != part.Name)),
+            part => Assert.False(File.Exists(Path.Combine(folder.Path, "ran", part.Name)), $"{part.Name} is no part of a write run, and ran"));
+        Assert.All(written, part => Assert.Equal(
+            part.Kind == "page" ? "False" : "True", File.ReadAllText(Path.Combine(folder.Path, "ran", part.Name)).Trim()));
+        // The order of the lines is the order of the parts: the pages, then the printed pages, then the menu paths.
+        Assert.Equal(
+            written.Select(part => $"{part.Name}: an output line"),
+            lines.Where(line => line.EndsWith(": an output line", StringComparison.Ordinal)));
     }
 
     [Fact]

@@ -855,8 +855,8 @@ These are keys of `BundleKeys` that work inside a text or a control and are no c
 ## Key families, settled
 
 From `docs/axKit/key-families.json`. A family is a pattern of keys and the one kind of thing such a key would do;
-a misfit is a command on a key of the pattern that does another kind of thing today. The families are a draft
-for the maintainer to settle: the first keys moved for them on 2026-11-16 (the places and views, to Alt+1, 2 and 3), and no test holds a key to its family.
+a misfit is a command on a key of the pattern that does another kind of thing today.
+The families are settled: each misfit left is an exception kept on purpose, its reason in its kind, and no test holds a key to its family.
 
 ### Ctrl+Shift+Space and Ctrl+Shift+punctuation: bring up axKit from anywhere in Windows
 
