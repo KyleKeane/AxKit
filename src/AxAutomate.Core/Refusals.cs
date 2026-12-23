@@ -12,13 +12,22 @@ public sealed record Refused(int Line, string Verb, string Text);
 /// number, a mark, one typed character, a JSON member's name alone), else the pieces no place holds in
 /// <see cref="Missing"/>, none when every piece was found.
 /// </summary>
-public sealed record RefusalJudgement(Refused Refused, IReadOnlyList<string> Pieces, IReadOnlyList<string> Missing)
+public sealed record RefusalJudgement(Refused Refused, IReadOnlyList<string> Pieces, IReadOnlyList<string> Missing, IReadOnlyList<string> Whole, int Firm)
 {
     /// <summary>Whether the rule could judge the refusal at all.</summary>
     public bool Judged => Pieces.Count > 0;
 
     /// <summary>Whether every piece of it is a text the program can produce.</summary>
     public bool Found => Judged && Missing.Count == 0;
+
+    /// <summary>
+    /// Whether it is found only through the holes of a string: a piece of it was matched across the holes of an
+    /// interpolated string, and no text of two words or more was found whole in a place (<see cref="Firm"/>, a piece
+    /// or the text in a hole; the template's own fixed part not counted). Such a text can still fit a live template
+    /// after the program stopped saying it (<c>asks to use axKit</c> fits <c>{Who} asks to use {tool}</c> long after
+    /// the pairing question went): judged weaker, and listed apart by the test.
+    /// </summary>
+    public bool Weak => Found && Pieces.Any(piece => !Whole.Contains(piece)) && Firm < 2;
 }
 
 /// <summary>
@@ -109,8 +118,64 @@ public static class Refusals
     {
         var pieces = Pieces(Words(refused), sound: refused.Verb == "said" && refused.Text.StartsWith('♪'));
         var missing = pieces.Where(piece => !Found(piece.ToLowerInvariant(), program, script, depth: 0)).ToList();
-        return new RefusalJudgement(refused, pieces, missing);
+        var whole = pieces.Where(piece => FoundWhole(piece.ToLowerInvariant(), program, script)).ToList();
+        var firm = pieces.Count == 0 ? 0 : pieces.Max(piece => Firmness(piece.ToLowerInvariant(), program, script, depth: 0));
+        return new RefusalJudgement(refused, pieces, missing, whole, firm);
     }
+
+    /// <summary>
+    /// The most words of a text found whole on the way a piece is found (<see cref="Found"/>'s way): the piece's own
+    /// when it stands whole in a place, else the most of the texts in the holes of the best string it fits; -1 when it
+    /// is not found, 0 for a text with fewer than two letters.
+    /// </summary>
+    private static int Firmness(string piece, ProgramPlaces program, string script, int depth)
+    {
+        if (!Worded(piece))
+        {
+            return 0;
+        }
+
+        if (FoundWhole(piece, program, script))
+        {
+            return WordCount(piece);
+        }
+
+        if (depth >= 2)
+        {
+            return -1;
+        }
+
+        var best = -1;
+        foreach (var part in program.Parts)
+        {
+            for (var at = piece.IndexOf(part.Text, StringComparison.Ordinal); at >= 0; at = piece.IndexOf(part.Text, at + 1, StringComparison.Ordinal))
+            {
+                var end = at + part.Text.Length;
+                if ((at > 0 && char.IsLetterOrDigit(piece[at - 1])) || (end < piece.Length && char.IsLetterOrDigit(piece[end])))
+                {
+                    continue;
+                }
+
+                var before = piece[..at].Trim();
+                var after = piece[end..].Trim();
+                var left = before.Length == 0 ? 0 : part.HoleBefore ? Firmness(before, program, script, depth + 1) : -1;
+                var right = after.Length == 0 ? 0 : part.HoleAfter ? Firmness(after, program, script, depth + 1) : -1;
+                if (left >= 0 && right >= 0)
+                {
+                    best = Math.Max(best, Math.Max(left, right));
+                }
+            }
+        }
+
+        return best;
+    }
+
+    /// <summary>The words of a text: its runs between spaces that hold a letter.</summary>
+    public static int WordCount(string text) => text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Count(word => word.Any(char.IsLetter));
+
+    /// <summary>Whether a piece, in lower case, stands whole in a place, never across the holes of a string.</summary>
+    private static bool FoundWhole(string piece, ProgramPlaces program, string script) =>
+        program.Text.Contains(piece, StringComparison.Ordinal) || script.Contains(piece, StringComparison.Ordinal);
 
     /// <summary>
     /// Whether a piece, in lower case, is found: whole in a place, or as the fixed part of an interpolated string

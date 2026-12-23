@@ -33,7 +33,7 @@ refuse said Not in a test run
 # and the window shows no question about the program that asked.
 mcp call axkit_windows
 expect mcp "app": "axDown"
-refuse state asks to use axKit
+expect state "notice":null
 mcp call axkit_apps
 expect mcp "tools": "read"
 

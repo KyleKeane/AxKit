@@ -283,7 +283,10 @@ including while the user works, because nothing takes the foreground.
     joined), or in the script's own lines that are not comments and not refusals. A refusal with no such piece (a
     number, a mark, one typed character) is one the rule cannot judge: `RefusalsTests` lists it apart with its kind,
     never as passed, and its list of exceptions (a true refusal of an outside program's words, with the reason) may
-    only shrink (`AxAutomate.Core/Refusals`).
+    only shrink (`AxAutomate.Core/Refusals`). A refusal found only across the holes of a string, with no text of two
+    words or more found whole (a piece, or the text in a hole), is judged weaker: a sentence the program no longer says
+    can still fit a live template that way (`asks to use axKit` fits `{Who} asks to use {tool}`). `RefusalsTests` lists
+    it apart in a list that may only shrink; it is mended by expecting, in a check, what the window does show there.
   - `launch <verb> --hidden` (`Window.LaunchesHidden`): a background app started hidden, as the sign-in, the installer
     and the build start it (axStart, axClip, axHelp, axTemplate's launcher). A plain `launch` waits for its process to
     end, which a hidden start never does, and a `start` waits for a pipe that a hidden window opens only at its first

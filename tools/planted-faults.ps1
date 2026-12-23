@@ -16,7 +16,8 @@ and never to a commit or a push. It copies the repository's files (git ls-files,
 into a run folder under %TEMP% (tools\run-folder.ps1), makes the copy a git repository of its own, and for each entry
 whose proof is "run":
   - plants the fault in the copy: each change to one file, "find" and "put" (the first find replaced; a find that is
-    not there fails the entry, never passes it), "append", "write" (a whole file) or "remove";
+    not there refuses the run before it starts, as -Check does, and fails the entry, never passes it, should the copy
+    still lack it), "append", "write" (a whole file) or "remove";
   - runs the holder against the copy: a test class through dotnet test in the copy (its project built there once,
     again only for a fault marked "build", in code the tests run rather than read), on a desktop of its own
     (tools\own-desktop.ps1); a script with its arguments (-Check unless "args" says otherwise); a hook with the call
@@ -37,8 +38,11 @@ then the counts and the time; exit 1 when an entry to be proved was not.
 -Check runs nothing and builds nothing: it holds the record to tools\rules.ps1 -List, both ways (every holder has
 its entry, every entry names a holder that exists, none is written twice), and each entry to its form (a proof of
 run, by hand or not yet; a reason for each but run; a fault and an expectation where the kind needs one; no proof
-by run for a file of the build or a workflow of GitHub). tools\pages.ps1 runs it among the quick checks. The script
-stays ASCII.
+by run for a file of the build or a workflow of GitHub), and each fault of a proof by run to the repository as it is,
+so that a fault whose text was edited away is found at the commit and not an hour into a release: every find is in
+its file, every file to append to or remove is there (a find held more than once is named, with the line of the first,
+the one the run replaces). Its last line is the count, "<n> checks, <r> proved by a run, <h> by hand, <y> not yet".
+tools\pages.ps1 runs it among the quick checks. The script stays ASCII.
 
 -Record <file> and -Copy are for this script's own tests (PlantedFaultsScriptTests): another record, and the run
 folder kept and named at the end.
@@ -86,7 +90,46 @@ if ($pairs.Count -eq 0) {
     exit 1
 }
 
+# An entry's changes held to the repository as it is, in their order, as the run would make them (a change reads the
+# file as the changes before it in the same entry left it): a find that the file does not hold, a file to append to or
+# remove that is not there. A find held more than once comes back as a note ("note: ..."), never a problem: the run
+# replaces the first, and the note says on which line. Cheap: it reads the files and builds nothing.
+function Get-ChangeProblems([string]$Name, $Entry) {
+    $said = New-Object System.Collections.Generic.List[string]
+    $texts = @{}
+    foreach ($change in @(Get-Changes $Entry)) {
+        $file = "$($change.file)"
+        if (-not $file.Trim() -or $file.Contains('..') -or [IO.Path]::IsPathRooted($file)) { continue }
+        $key = $file.Replace('\', '/').ToLowerInvariant()
+        if (-not $texts.ContainsKey($key)) {
+            $path = Join-Path $root ($file -replace '/', '\')
+            $texts[$key] = if (Test-Path -LiteralPath $path -PathType Leaf) { [IO.File]::ReadAllText($path, [Text.Encoding]::UTF8) } else { $null }
+        }
+        $text = $texts[$key]
+        if ($null -ne $change.PSObject.Properties['write']) { $texts[$key] = "$($change.write)"; continue }
+        if ($null -eq $text) { $said.Add("$Name changes $file, which is not in the repository: write the entry's fault for the file as it is now, or make the entry 'not yet' with the reason."); continue }
+        if ($null -ne $change.PSObject.Properties['remove']) { $texts[$key] = $null; continue }
+        if ($null -ne $change.PSObject.Properties['append']) { $texts[$key] = $text + "$($change.append)"; continue }
+        if ($null -eq $change.PSObject.Properties['find'] -or -not "$($change.find)") { continue }
+        $find = "$($change.find)"
+        $put = "$($change.put)"
+        if ($text.Contains("`r`n")) { $find = $find.Replace("`r`n", "`n").Replace("`n", "`r`n"); $put = $put.Replace("`r`n", "`n").Replace("`n", "`r`n") }
+        $at = $text.IndexOf($find, [StringComparison]::Ordinal)
+        if ($at -lt 0) { $said.Add("$Name finds in $file a text it no longer holds, '$($change.find)': write the find as $file reads now, or make the entry 'not yet' with the reason."); continue }
+        $count = 0
+        $from = 0
+        while (($from = $text.IndexOf($find, $from, [StringComparison]::Ordinal)) -ge 0) { $count++; $from += $find.Length }
+        if ($count -gt 1) {
+            $line = $text.Substring(0, $at).Split("`n").Count
+            $said.Add("note: $Name finds '$($change.find)' $count times in ${file}: the run replaces the first, on line $line.")
+        }
+        $texts[$key] = $text.Substring(0, $at) + $put + $text.Substring($at + $find.Length)
+    }
+    return $said.ToArray()
+}
+
 $problems = New-Object System.Collections.Generic.List[string]
+$notes = New-Object System.Collections.Generic.List[string]
 if (-not "$($data.about)".Trim()) { $problems.Add('The record has no about.') }
 $seen = @{}
 foreach ($entry in $entries) {
@@ -105,6 +148,7 @@ foreach ($entry in $entries) {
     if (@('file', 'github') -contains $kind) { $problems.Add("$name is a $kind, which this script cannot run: its proof is by hand or not yet."); continue }
     if ($kind -eq 'guard') { continue }
     if (-not "$($entry.expect)".Trim()) { $problems.Add("$name has no expect: the test that must fail, or the text the holder must print.") }
+    foreach ($said in @(Get-ChangeProblems $name $entry)) { if ($said.StartsWith('note: ')) { $notes.Add($said.Substring(6)) } else { $problems.Add($said) } }
     if ($kind -eq 'hook') {
         if ($null -eq $entry.input) { $problems.Add("$name is a hook and has no input, the call it reads.") }
         continue
@@ -121,6 +165,7 @@ foreach ($entry in $entries) {
 foreach ($key in @(Sort-Ordinal @($pairs.Keys))) {
     if (-not $seen.ContainsKey($key)) { $problems.Add("$($key.Replace("`t", ' / ')) has no entry in the record: write its fault, or 'not yet' with the reason.") }
 }
+$notes | ForEach-Object { Write-Host $_ }
 if ($problems.Count -gt 0) {
     $problems | ForEach-Object { Write-Host $_ }
     Write-Host "$(Split-Path -Leaf $recordPath) does not hold: $($problems.Count) thing(s) to correct."
@@ -130,6 +175,8 @@ $byProof = @{ 'run' = 0; 'by hand' = 0; 'not yet' = 0 }
 foreach ($entry in $entries) { $byProof["$($entry.proof)"]++ }
 if ($Check) {
     Write-Host "$(Split-Path -Leaf $recordPath) holds: $($entries.Count) entries for the holders of the rules, $($byProof['run']) proved by the whole run, $($byProof['by hand']) by hand, $($byProof['not yet']) not yet proved."
+    # The count for the close of phase 2 (docs/axKit/plan.md): one check is one entry, a holder for one rule.
+    Write-Host "$($entries.Count) checks, $($byProof['run']) proved by a run, $($byProof['by hand']) by hand, $($byProof['not yet']) not yet"
     exit 0
 }
 

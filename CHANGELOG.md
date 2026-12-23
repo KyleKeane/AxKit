@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: the check of the planted faults holds every fault to the files as they are at each commit, so that a fault whose text was edited away is found at the commit and not an hour into a release, and it ends with the count of checks seen failing (275 checks: 253 proved by a run, 3 by hand, 19 not yet); a refusal in a window script that only fits a sentence with holes is listed apart, and the one that had outlived its question is replaced by a read of the window.
 - axMCP: the agreement shown before a server starts is read whole; before, the list behind it was announced at the same moment and cut the reading short. The same holds for any app on the item window that asks something as a list is gone into.
 - For developers: the four test classes that show a window and hold where its focus is take turns, after two of them took the foreground from each other in one build on GitHub.
 - For developers: four checks hold what their names say: the workflow pages on disk are compared with what the scripts give, every page the About and Help menus show is held to its file whole, each guide's Menus section to its form, and a network call is found by what it calls, with or without its comment.

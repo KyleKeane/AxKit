@@ -114,6 +114,22 @@ public sealed class RefusalsTests
     }
 
     [Fact]
+    public void A_refusal_found_only_across_the_holes_of_a_string_is_weaker()
+    {
+        var program = new ProgramPlaces("history cleared\nclear the conversation\naxautomate\n", [new CodeString("asks to use", true, true), new CodeString("ran", true, true)]);
+
+        // A dead sentence that fits a live template: every piece only across holes, no piece of two words whole.
+        var dead = Refusals.Judge(new Refused(1, "state", "asks to use axAutomate"), program, string.Empty);
+        Assert.True(dead.Found);
+        Assert.True(dead.Weak);
+
+        // Found whole, or with a piece of two words whole beside the template: not weaker.
+        Assert.False(Refusals.Judge(new Refused(1, "said", "History cleared"), program, string.Empty).Weak);
+        Assert.False(Refusals.Judge(new Refused(1, "said", "axAutomate ran Clear the conversation"), program, string.Empty).Weak);
+        Assert.False(Refusals.Judge(new Refused(1, "said", "History clered"), program, string.Empty).Weak);
+    }
+
+    [Fact]
     public void A_streamed_reply_is_put_together_from_its_pieces()
     {
         var recording = "data: {\"choices\":[{\"delta\":{\"content\":\" celestial\"}}]}\ndata: {\"choices\":[{\"delta\":{\"content\":\" objects\\n\"}}]}\n{\"type\":\"text_delta\",\"text\":\"Done \\\"here\\\"\"}";
@@ -148,6 +164,17 @@ public sealed class RefusalsTests
         ["tests/scripts/axTerminal/14-screen-view.txt: text > edit notes.txt"] = "PowerShell's prompt, an outside program's words, before the command the script typed: the row of the prompt must not come again",
     };
 
+    /// <summary>
+    /// Refusals found only across the holes of a string (<see cref="RefusalJudgement.Weak"/>), by script and text, each
+    /// with what is known of it: a dead sentence can pass this way, so each is read against what the window shows now
+    /// and mended (an expectation of what the window does show, in a check) or kept with its reason. A list that may
+    /// only shrink.
+    /// </summary>
+    private static readonly Dictionary<string, string> Weaker = new(StringComparer.Ordinal)
+    {
+        ["tests/scripts/mcp/03-run-asks-first.txt: said axAutomate ran Open"] = "live and true: the same script expects the same sentence for another command (axAutomate ran New folder) before it, so the template is one the window says; after the No, Open must not run",
+    };
+
     [Fact]
     public void Every_refused_text_of_the_scripts_is_one_the_program_can_say()
     {
@@ -156,6 +183,7 @@ public sealed class RefusalsTests
         var missing = new List<string>();
         var apart = new HashSet<string>(StringComparer.Ordinal);
         var excepted = new HashSet<string>(StringComparer.Ordinal);
+        var weaker = new HashSet<string>(StringComparer.Ordinal);
         foreach (var file in Scripts(root))
         {
             var name = Path.GetRelativePath(root, file).Replace('\\', '/');
@@ -180,8 +208,17 @@ public sealed class RefusalsTests
                         missing.Add($"{name}:{refused.Line}: refuse {refused.Verb} {refused.Text} (no place holds: {string.Join(" | ", judged.Missing)})");
                     }
                 }
+                else if (judged.Weak)
+                {
+                    weaker.Add(key);
+                }
             }
         }
+
+        var unlistedWeak = weaker.Where(key => !Weaker.ContainsKey(key)).Order(StringComparer.Ordinal).ToList();
+        Assert.True(unlistedWeak.Count == 0, "A refused text found only across the holes of a string, with no text of two words found whole: a sentence the program no longer says can pass this way. Read what the window shows now and expect that in a check, or list it in RefusalsTests.Weaker with its reason:\n" + string.Join("\n", unlistedWeak));
+        var goneWeak = Weaker.Keys.Where(key => !weaker.Contains(key)).ToList();
+        Assert.True(goneWeak.Count == 0, "Listed as weaker and no longer one: take it off RefusalsTests.Weaker, which only shrinks:\n" + string.Join("\n", goneWeak));
 
         Assert.True(missing.Count == 0, "A refused text no place of the program holds, so the line could never fail: write the sentence as the source has it now, or take the refusal out where the program no longer says it at all (docs/axKit/automation.md, \"A refused text the program can say\"):\n" + string.Join("\n", missing));
         var unlisted = apart.Where(key => !Apart.ContainsKey(key)).Order(StringComparer.Ordinal).ToList();
@@ -208,7 +245,7 @@ public sealed class RefusalsTests
     [Fact]
     public void Each_entry_of_the_lists_says_why()
     {
-        Assert.All(Apart.Concat(Excepted), entry => Assert.False(string.IsNullOrWhiteSpace(entry.Value), entry.Key));
+        Assert.All(Apart.Concat(Excepted).Concat(Weaker), entry => Assert.False(string.IsNullOrWhiteSpace(entry.Value), entry.Key));
     }
 
     /// <summary>Every window script and NVDA script of the repository.</summary>

@@ -141,10 +141,11 @@ public sealed class PlantedFaultsScriptTests
 
         var result = Planted(repository);
 
+        // Refused with the record, before anything is copied or run: the same holding -Check does at every commit.
         Assert.True(result.ExitCode == 1, result.Printed + result.Error);
-        Assert.Contains("NOT PROVED: procedure / tools/check-reads.ps1: the fault cannot be applied: data.txt does not hold the text to replace", result.Printed);
-        Assert.Contains("not yet: procedure / tools/check-blind.ps1 (it looks at nothing)", result.Printed);
-        Assert.Contains("Planted faults: 2 entries, 0 proved, 1 not proved, 1 not run", result.Printed);
+        Assert.Contains("procedure / tools/check-reads.ps1 finds in data.txt a text it no longer holds, 'a text the file does not hold'", result.Printed);
+        Assert.DoesNotContain("Copying the repository", result.Printed);
+        Assert.DoesNotContain("proved:", result.Printed);
     }
 
     [Fact]
@@ -178,5 +179,27 @@ public sealed class PlantedFaultsScriptTests
         Assert.Contains("procedure / tools/check-blind.ps1 has no entry in the record", named.Printed);
         Assert.True(held.ExitCode == 0, held.Printed + held.Error);
         Assert.Contains("planted-faults.json holds: 2 entries for the holders of the rules, 1 proved by the whole run, 0 by hand, 1 not yet proved.", held.Printed);
+        Assert.EndsWith("2 checks, 1 proved by a run, 0 by hand, 1 not yet", held.Printed.TrimEnd());
+    }
+
+    [Fact]
+    public void Check_holds_each_fault_to_the_repository_as_it_is_and_names_a_find_held_twice()
+    {
+        // A find the file no longer holds, a file to remove that is not there: both refused at the commit, not an
+        // hour into a release. A find the file holds twice passes, named with the line the run replaces.
+        var stale = ProvedEntry.Replace("\"find\": \"good\"", "\"find\": \"fine\"", StringComparison.Ordinal);
+        var gone = BlindEntry.Replace("\"append\": \"bad\\n\"", "\"remove\": true", StringComparison.Ordinal).Replace("\"data.txt\"", "\"notes/gone.txt\"", StringComparison.Ordinal);
+        using var broken = Repository(stale, gone);
+        using var twice = Repository(ProvedEntry, BlindNotYet);
+        File.WriteAllText(Path.Combine(twice.Path, "data.txt"), "good\nand good again\n");
+
+        var refused = Planted(broken, "-Check");
+        var named = Planted(twice, "-Check");
+
+        Assert.Equal(1, refused.ExitCode);
+        Assert.Contains("procedure / tools/check-reads.ps1 finds in data.txt a text it no longer holds, 'fine': write the find as data.txt reads now", refused.Printed);
+        Assert.Contains("procedure / tools/check-blind.ps1 changes notes/gone.txt, which is not in the repository", refused.Printed);
+        Assert.True(named.ExitCode == 0, named.Printed + named.Error);
+        Assert.Contains("procedure / tools/check-reads.ps1 finds 'good' 2 times in data.txt: the run replaces the first, on line 1.", named.Printed);
     }
 }
