@@ -17,7 +17,9 @@ when
 
   - its window code has a commit after its last recorded pass,
   - it has no recorded pass on either tier at all,
-  - the commit of its pass is not in this repository, or
+  - the commit of its pass is not HEAD or a commit before it ("recorded at a commit this branch does not hold": a
+    later commit, another branch's, one the checkout left; of such a commit git log <pass>..HEAD names no change of
+    the window, so it would count as current for code this branch does not hold), or
   - its newest pass is current and a goal of one of its scripts is behind: the goal's last result on the desktop tier
     or with NVDA is not "passed", or neither tier holds a pass of it with no commit of the window code after it; or
     a script of it has no goal in the record. Each such goal is said in the app's line, script by script (a script
@@ -43,15 +45,24 @@ since .\nvda-pass.ps1 plays the live scripts too. Every app is named whose windo
 pass with NVDA, or one of whose goals has no current pass with NVDA. release.ps1 runs -Check -Nvda after -Check.
 The pass is made by .\nvda-pass.ps1 with nobody at the keyboard, never by -Run, which refuses -Nvda.
 
--Run does what the lines ask for. It builds AxKit once into a scratch folder (never into src\AxKit\bin), runs the
-scripts folder of each app named above on the hidden desktop with --record (tools\window-run.ps1), prints one line
-per app (passed, or the failing scripts) and ends with what is still named. A script whose "# Needs:" line names
-Claude Code signed in, the network or GitHub is never run here: an app that has one is run script by script without
-it, and its line says how many were left out; an app with live scripts alone (axHelp) stays named until a person
-runs them. -Only <app>, ... runs the named apps instead, changed or not. It refuses while src or tests hold a change
-that is not committed: a pass recorded over such work carries the + and counts as changed again with the next
-commit, so the run would be for nothing. The record file it changes is left in the working tree, to be committed.
-Exit code 0 when every script run passed, 1 when one failed, 2 when the run was refused or the build failed.
+-Run does what the lines ask for. It plays HEAD's commit from a snapshot of its own (tools\window-run.ps1,
+Get-WindowSnapshot: git archive's tree in %TEMP%\axkit-scratch\snapshot-<short id>, never src\AxKit\bin and never a
+git worktree), builds AxKit and the runner once there, runs the scripts folder of each app named above from there on
+the hidden desktop with --record into the run's own record (its path said in the first lines), prints one line per app
+(passed, or the failing scripts), brings each app's record into docs\axKit\workflow-record.json goal by goal as the
+app's scripts end (WF-6.8: a result the checkout recorded at a newer commit meanwhile stays; a run stopped later loses
+no app before it) and ends with what is still named. A script whose "# Needs:" line names Claude Code
+signed in, the network or GitHub is never run here: an app that has one is run script by script without it, and its
+line says how many were left out; an app with live scripts alone (axHelp) stays named until a person runs them.
+-Only <app>, ... runs the named apps instead, changed or not. Until 2026-12-22 it refused while src or tests held a
+change not committed, since a pass recorded over such work carries the + and counts for nothing, and the checkout
+then stood still for the hours a run takes (six, the night of 2026-12-21): the snapshot holds no uncommitted work, so
+the record names exactly the commit whose code was played, and the checkout may change meanwhile. A build that fails
+in the snapshot plays nothing and leaves the record as it was. The record file it changes is left in the working
+tree, to be committed. When the checkout's record does not read or changes while the run's is brought, nothing is
+written there: the run's own record is kept in %TEMP%\axkit-work and the last line says so. Exit code 0 when every
+script run passed, 1 when one failed, 2 when the run was refused or the build failed, 3 when every script passed and
+the record was written beside the checkout's.
 
 .EXAMPLE
   .\tools\window-passes.ps1            # what a release would say, exit code 0
@@ -74,6 +85,15 @@ $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
 . (Join-Path $root 'tools\apps.ps1')
 . (Join-Path $root 'tools\ordinal.ps1')
 . (Join-Path $root 'tools\window-run.ps1')
+
+# Whether a commit is HEAD or a commit before it, in this repository: a pass anywhere else counts for nothing here.
+# --quiet and the exit codes: nothing on the error stream, which Windows PowerShell would turn into an error under Stop.
+function Test-InHistory([string]$Commit) {
+    git -C $root rev-parse --verify --quiet "$Commit^{commit}" | Out-Null
+    if ($LASTEXITCODE -ne 0) { return $false }
+    git -C $root merge-base --is-ancestor $Commit HEAD | Out-Null
+    return ($LASTEXITCODE -eq 0)
+}
 
 # The apps a release waits on: for each its Name, the Line that says why, and Plain, whether a plain run (-Run) has
 # something of it to mend (not so when only goals of live scripts are behind).
@@ -114,16 +134,18 @@ function Get-ChangedWindows {
         # The newest of the app's passes: the one with the fewest commits between it and HEAD.
         $newest = $null
         $fewest = -1
+        $elsewhere = @()
         foreach ($commit in $passes[$folder].Keys) {
             $sha = $commit.TrimEnd('+')
-            # --quiet: nothing on the error stream, which Windows PowerShell would turn into an error under Stop.
-            git -C $root rev-parse --verify --quiet "$sha^{commit}" | Out-Null
-            if ($LASTEXITCODE -ne 0) { continue }
+            # A pass counts only at HEAD or a commit before it: of a later commit, or another branch's, git log
+            # <pass>..HEAD names no change of the window, and the pass would count as current for code this branch
+            # does not hold (the second reader's finding of 2026-12-22, once a run could play a snapshot of any commit).
+            if (-not (Test-InHistory $sha)) { $elsewhere += $commit; continue }
             $after = [int]"$(git -C $root rev-list --count "$sha..HEAD")".Trim()
             if ($fewest -lt 0 -or $after -lt $fewest) { $fewest = $after; $newest = $commit }
         }
         if (-not $newest) {
-            [pscustomobject]@{ Name = $app.Name; Plain = $true; Line = "$($app.Name)'s $pass is at a commit this repository does not have ($(@($passes[$folder].Keys) -join ', ')): $make" }
+            [pscustomobject]@{ Name = $app.Name; Plain = $true; Line = "$($app.Name)'s $pass is recorded at a commit this branch does not hold ($(@($passes[$folder].Keys) -join ', ')): $make" }
             continue
         }
 
@@ -150,8 +172,7 @@ function Get-ChangedWindows {
         $current = @{}
         foreach ($commit in $passes[$folder].Keys) {
             $sha = $commit.TrimEnd('+')
-            git -C $root rev-parse --verify --quiet "$sha^{commit}" | Out-Null
-            if ($LASTEXITCODE -ne 0) { continue }
+            if ($elsewhere -contains $commit) { continue }
             $current[$commit] = (@(git -C $root log --format=%h "$sha..HEAD" -- $folders).Count -eq 0)
         }
 
@@ -170,7 +191,9 @@ function Get-ChangedWindows {
                 $where = if ($tierName -eq 'nvda') { 'with NVDA' } else { 'on the desktop tier' }
                 if ($tier.last -and $tier.last.result -ne 'passed') { $why += "$($tier.last.result) $where" }
                 if ($tier.passed -and $tier.passed.commit -and $current[$tier.passed.commit]) { $passed = $true }
+                elseif ($tier.passed -and $elsewhere -contains $tier.passed.commit) { $why += "its pass $where recorded at a commit this branch does not hold" }
             }
+            if ($passed) { $why = @($why | Where-Object { $_ -notmatch 'this branch does not hold' }) }
             if ($why.Count -eq 0 -and -not $passed) { $why += $stale }
             if ($why.Count -eq 0) { continue }
             if (-not $behind.ContainsKey($file)) { $behind[$file] = @() }
@@ -238,28 +261,46 @@ if ($Run) {
         exit 0
     }
 
-    $uncommitted = @(git -C $root status --porcelain -- src tests)
-    if ($uncommitted.Count -gt 0) {
-        Write-Host "Not run: src or tests hold $($uncommitted.Count) change(s) that are not committed. A pass recorded over work not yet committed counts as changed again with the commit that holds the work, so the run would be for nothing. Commit first, then run this again."
-        exit 2
-    }
-
-    $scratch = Join-Path ([IO.Path]::GetTempPath()) "axkit-window-run\$PID"
-    Write-Host "Building axKit once into a scratch folder, then $($names.Count) app(s): $($names -join ', ')."
-    $exe = Build-WindowRun $root $scratch
-    if (-not $exe) {
-        Write-Host 'Not run: the build failed.'
+    # The commit is played from a snapshot of its own (tools\window-run.ps1): the checkout may change while it plays,
+    # and the record names the snapshot's commit, never one with a +.
+    $snapshot = Get-WindowSnapshot $root
+    if (-not $snapshot.Folder) {
+        Write-Host "Not run: $($snapshot.Line)."
         exit 2
     }
 
     $failures = 0
+    $beside = $false
+    $broughtLines = @()
     $passStarted = Get-Date
     $passEnded = $false
     try {
+        # A commit whose runner cannot write a record of its own would play and bring nothing home: refused before any build.
+        $refusal = Get-SnapshotRunnerRefusal $snapshot
+        if ($refusal) {
+            Write-Host "Not run: $refusal."
+            exit 2
+        }
+        Write-Host "Playing the commit $($snapshot.Short) from a snapshot of its own, so the checkout is free meanwhile: built once there, then $($names.Count) app(s): $($names -join ', ')."
+        $built = Build-SnapshotRun $snapshot
+        if (-not $built.Exe) {
+            Write-Host 'Not run: the build failed. The record is as it was.'
+            exit 2
+        }
+        $played = Join-Path $snapshot.Folder ".axkit-run\played-$PID.json"
+        Remove-Item -LiteralPath $played -Force -ErrorAction SilentlyContinue
+        # Said first: a run stopped before an app's record came home leaves it there, and the next run names it.
+        Write-Host "Each app's record is written into %TEMP%\axkit-scratch\snapshot-$($snapshot.Short)\.axkit-run\played-$PID.json and brought into docs\axKit\workflow-record.json when the app's scripts end."
         foreach ($name in $names) {
-            $result = Invoke-WindowScripts $root $exe $name
+            $result = Invoke-WindowScripts $snapshot.Folder $built.Runner $built.Exe $name $played
             Write-Host $result.Line
             $failures += @($result.Failed).Count
+            # The app's record, brought into the checkout's goal by goal (WF-6.8) as soon as its scripts end, so that a
+            # run stopped later loses no app before it: what the checkout recorded at a newer commit meanwhile stays.
+            $brought = Send-WindowRecord $built.Runner $root $played (Join-Path $root 'docs\axKit\workflow-record.json') $snapshot.Short
+            $lines = @($brought.Lines | & (Join-Path $root 'tools\redact.ps1'))
+            if ($brought.Code -eq 0) { $lines | ForEach-Object { Write-Host $_ } }
+            else { $beside = $true; $broughtLines += $lines }
         }
         $passEnded = $true
     } finally {
@@ -274,7 +315,7 @@ if ($Run) {
                 Write-TimeLine 'window' ($names -join ', ') $passStarted ($passEnded -and $failures -eq 0)
             }
         } catch { }
-        Remove-Item -LiteralPath $scratch -Recurse -Force -ErrorAction SilentlyContinue
+        Close-WindowSnapshot $snapshot
     }
 
     $named = @(Get-ChangedWindows)
@@ -282,6 +323,12 @@ if ($Run) {
     else {
         $named | ForEach-Object { Write-Host $_.Line }
         Write-Host "Still changed since the last recorded pass, or with a goal behind: $(@($named | ForEach-Object { $_.Name }) -join ', ')."
+    }
+    # The bringing's line is the last: a record written beside the checkout's is never a silent loss.
+    if ($beside) {
+        $broughtLines | ForEach-Object { Write-Host $_ }
+        if ($failures -gt 0) { exit 1 }
+        exit 3
     }
     Write-Host 'The passes are in docs/axKit/workflow-record.json, in the working tree: commit it.'
     if ($failures -gt 0) { exit 1 }

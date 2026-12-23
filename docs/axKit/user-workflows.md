@@ -341,7 +341,14 @@ working folder with rules for answering from them (WF-8).
 - WF-6.3 **The values.** The version is AxKit.exe's product version up to a `+`. The commit is
   `git rev-parse --short HEAD` in the repository, with a `+` after it when `git status --porcelain -- src tests`
   prints anything, read once per run by the command line (`tools/AxAutomate`, not the engine); "unknown" when git
-  does not answer. The date is the local date, `yyyy-MM-dd`.
+  does not answer. The date is the local date, `yyyy-MM-dd`. A run of a snapshot of a commit (since 2026-12-22,
+  `tools/window-run.ps1`, `Get-WindowSnapshot`: `git archive`'s tree in `%TEMP%\axkit-scratch\snapshot-<short id>`,
+  with the commit's full and short id in its `.axkit-snapshot`, written once the tree is whole) takes the commit from
+  that file, never with a `+`, and asks git nothing: the snapshot holds no uncommitted work, the program and the
+  runner are built inside it and the scripts played from it, so the record names exactly the code that was played.
+  `tools/window-passes.ps1 -Run` and `tools/run-scripts.ps1 -Record` play from a snapshot, so the checkout may change
+  while they run (it stood still about six hours the night of 2026-12-21, since a file changed under a run of the
+  working tree made its record a `+`); `nvda-pass.ps1` still plays the working tree.
 - WF-6.4 **No account path**: the workflow record holds labels, titles, repository paths of scripts, versions,
   commits and dates, nothing else.
 - WF-6.5 **Recording does not depend on memory.** `nvda-pass.ps1` always records: it passes `--record` and the
@@ -358,6 +365,30 @@ working folder with rules for answering from them (WF-8).
   heard for the first time, what is owed to the user's ear. When a goal last passed is not written there by hand,
   as the texts that tell the assistant what to write there say: the root `CLAUDE.md` ("Manual verification"), `docs/axKit/SPEC.md`'s list of documents and `docs/axKit/documents.md` (section 8,
   WP-B13). axAutomate's own window still writes no outcome to a file (AU-D10): this is the command line's record.
+- WF-6.8 **A snapshot's record comes home goal by goal.** A run of a snapshot writes its own record
+  (`--record-file`, `.axkit-run\played-<process id>.json` in the snapshot, named in the run's first lines), and as each
+  app's scripts (`window-passes.ps1 -Run`) or each script or folder (`run-scripts.ps1 -Record`) end,
+  `AxAutomate --bring-record <file> [--into <file>]` brings it into the checkout's record (`WorkflowRecord.Brought`),
+  never over the file whole, so that a run stopped later loses nothing brought before: for each goal and tier the run
+  played, the record's last result stays when its commit comes after the run's in git's history (or is the same
+  commit with a later date; of two results of one commit and one day the later write wins), else the run's is the
+  last; the run's pass replaces the record's pass on the same rule. So work recorded in the checkout while the
+  snapshot played is kept, and an older result never replaces a newer one. A goal no script of the checkout has is
+  left out, and the record is pruned as at every write (WF-6.2). When the record brought into is the checkout's own
+  and the run's commit is not HEAD or a commit before it at the moment of the bring (another branch's, one the checkout left: `window-passes.ps1` would count such a pass
+  as current for code the branch does not hold, and since 2026-12-22 counts none, "recorded at a commit this branch
+  does not hold"), when the checkout's record does not read as one, or when it changes while it is brought, nothing
+  is written there: the run's own record is copied to `%TEMP%\axkit-work` and the last line names it (exit code 5);
+  a bringing that ended any other way is copied there by the script that ran it, said the same way, and the played
+  file goes only once its copy is there whole. `run-scripts.ps1 -Commit <id> -Record` refuses a commit that is not
+  HEAD or one before it unless `-RecordFile` names a file of its own, which takes any commit. A commit made before
+  the runner had `--record-file` is refused in one line before any build. A played record a stopped run never
+  brought home is never removed with its snapshot: the next run, of that commit or another, names the file with the
+  command that brings it. A junction or link of a snapshot's name is never removed with what it holds. A reused snapshot is checked against the commit's
+  pages (the inventory, the graph, the record) and made again when a stopped run left one changed. Under `--inventory write` or `rewrite` the command
+  inventory and the workflow graph the run wrote in the snapshot come home whole while the checkout's are still the
+  commit's, and go beside to `%TEMP%\axkit-work` otherwise, said the same way; the snapshot's copies are put back to
+  the commit's. A build that fails in the snapshot plays nothing and leaves every file as it was.
 
 ### WF-7 The reference for people
 
@@ -569,7 +600,9 @@ working folder with rules for answering from them (WF-8).
   command line, the build, the program, another window run that did not end within the lock's hour); 3 when every
   script passed and the command inventory is stale; 4 when every script passed and a write dropped rows of the
   command inventory, each named (WF-2.9b). `tools/upstream.ps1 -Verify` runs with `--inventory off`
-  and so sees 0, 1 and 2 with the meanings it knows; `nvda-pass.ps1` passes the code on.
+  and so sees 0, 1 and 2 with the meanings it knows; `nvda-pass.ps1` passes the code on. The form `--bring-record`
+  ends with 0 when the record was brought or there was nothing to bring, 2 when it could not start, and 5 when the
+  run's record was written beside the checkout's (WF-6.8); `tools/run-scripts.ps1` passes the 5 on.
 
 ## 5. Formats
 
@@ -1190,6 +1223,8 @@ public static class WorkflowRecord
     public static string Write(IReadOnlyList<RecordedGoal> goals);                   // 5.5, sorted
     public static IReadOnlyList<RecordedGoal> With(IReadOnlyList<RecordedGoal> goals, string workflow, string goal, string script, string tier, RecordedRun run);   // WF-6.1
     public static IReadOnlyList<RecordedGoal> Pruned(IReadOnlyList<RecordedGoal> goals, IReadOnlyList<(string Workflow, string Goal, string Script)> existing);    // WF-6.2
+    public static IReadOnlyList<RecordedGoal> Brought(IReadOnlyList<RecordedGoal> goals, string workflow, string goal, string script, string tier, RecordedRun run, Func<string, string, bool> after);   // WF-6.8
+    public static bool Keeps(RecordedRun held, RecordedRun run, Func<string, string, bool> after);   // WF-6.8: the held result stays
 }
 
 // Reference.cs (WP-B7)
@@ -1214,7 +1249,8 @@ public static class Reference
 
 ```
 AxAutomate <script or folder> (--exe <AxKit.exe> | --build) [--report <file.md>] [--keep] [--nvda]
-           [--repository <folder>] [--inventory check|write|rewrite|off] [--record] [--live]
+           [--repository <folder>] [--inventory check|write|rewrite|off] [--record [--record-file <file>]] [--live]
+AxAutomate --bring-record <file> [--into <file>] [--repository <folder>]                                  (WF-6.8)
 AxAutomate --reference [--check] [--repository <folder>]
 AxAutomate --bounds [--check | --write | --page] [--repository <folder>]
 AxAutomate --coverage [--app <app>] [--unreached] [--check] [--repository <folder>]

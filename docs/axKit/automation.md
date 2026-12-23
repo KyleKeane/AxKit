@@ -1114,7 +1114,13 @@ about once a month; their check is axTerminal's, run once for all the shells.
   what a release would say). An app whose newest pass is current is named all the same while a goal of its scripts
   is behind: its last result on either tier is not "passed", or it has no pass since the window's newest change;
   each such goal is said, a live script's apart ("Live, run with -Live"), since `-Run` never plays those.
-  `test.ps1` does not run it: during ordinary work the windows are ahead of their record.
+  `test.ps1` does not run it: during ordinary work the windows are ahead of their record. The recorded runs
+  (`tools/window-passes.ps1 -Run`, `tools/run-scripts.ps1 -Record`) play a snapshot of the commit, never the working
+  tree: its tree copied by `git archive` into `%TEMP%\axkit-scratch\snapshot-<short id>`, the program and the runner
+  built there, the scripts played from there, so that the record names the commit whose code was played and the
+  checkout is free meanwhile; the run's record is brought into the checkout's goal by goal as each app or script ends,
+  a result recorded there at a newer commit kept, and a pass at a commit that is not HEAD or one before it is never
+  brought and never counted (`user-workflows.md` WF-6.3, WF-6.8).
 - A release waits on the pass with NVDA listening as well: `release.ps1` and its rehearsal refuse while an app's
   window code has a commit newer than the app's last pass with NVDA, or a goal of its scripts, the live ones
   included, has no current pass with NVDA (`tools/window-passes.ps1 -Check -Nvda`; the desktop tier does not count

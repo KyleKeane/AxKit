@@ -80,8 +80,12 @@ date, and the road wins.
    file stand next to each other. Each commit of the chain runs the test projects of its own code and names the rest
    with `-TestsLeftOut` ("one of a chain: its last commit runs every test project"); the last commit of the chain is
    `-Test all`; then one push; then the window scripts of every app the chain touched, once
-   (`tools\window-passes.ps1 -Run`); then, where the chain changed what is heard, the pass with NVDA at a time the
-   maintainer is away (section 8).
+   (`tools\window-passes.ps1 -Run`), played from a snapshot of the pushed commit under `%TEMP%\axkit-scratch`, so
+   that the checkout holds nothing still while they run: the next brief, bring and commit go on beside them, and the
+   run's record is brought into the checkout's at its end, goal by goal (since 2026-12-22; the checkout stood still
+   about six hours the night before, `docs/axKit/user-workflows.md` WF-6.8); then, where the chain changed what is
+   heard, the pass with NVDA at a time the maintainer is away (section 8), which still plays the working tree and so
+   still holds the checkout still.
    **What runs long ends in one line.** A commit step, a push, a window run or a pass writes its output to a file
    under `%TEMP%\axkit-work`, whose last line says how it ended ("exit 0"; a command that has no file of its own
    goes through `tools\to-file.ps1 <file> <command>`, never `*>`); the coordinator reads that line and the
@@ -142,8 +146,9 @@ is its own:
 - Confirm each finding from the code first; a unit test per fix, seen failing on the old code where possible; a check
   that closes the class where a finding is one of a class.
 - Window checks only on the hidden desktop, and only the scripts the builder wrote or changed, each once, by its
-  file, never a folder (section 2, step 3): `tools\run-scripts.ps1` (without `-Record`: a pass recorded over work not
-  yet committed does not count; the coordinator records every app's pass once, before a release, section 11). The script makes the scratch build
+  file, never a folder (section 2, step 3): `tools\run-scripts.ps1` (without `-Record`: a recorded run plays a snapshot
+  of the commit, not the work in the worktree, and the record is the coordinator's, who records every app's pass once,
+  before a release, section 11). The script makes the scratch build
   itself when it is missing or older than the code, a worktree's in a folder of its own
   (`$env:TEMP\axkit-scratch\program-<the worktree's name>`, never the running app's bin and never another checkout's
   build): no build by hand comes before a run, and no `-Exe`. Never a live script, `--live`, `-Live`, `--nvda` or `nvda-pass.ps1`.

@@ -5,7 +5,9 @@
 //
 // Usage:
 //   AxAutomate <script or folder of scripts> [--exe <AxKit.exe> | --build] [--report <file.md>] [--keep] [--nvda]
-//              [--repository <folder>] [--inventory check|write|rewrite|off] [--record] [--live] [--no-replay]
+//              [--repository <folder>] [--inventory check|write|rewrite|off] [--record [--record-file <file>]] [--live]
+//              [--no-replay]
+//   AxAutomate --bring-record <file> [--into <file>] [--repository <folder>]
 //   AxAutomate --reference [--check] [--repository <folder>]
 //   AxAutomate --bounds [--check | --write | --page] [--repository <folder>]
 //   AxAutomate --coverage [--app <app>] [--unreached] [--check] [--repository <folder>]
@@ -68,7 +70,13 @@
 //     --check    writes nothing: exit 0 when the page is current, 1 when it is not.
 //   --record    the workflow record (RecordRun, WF-6): after the last script every section the run played is entered
 //                into the repository's docs/axKit/workflow-record.json for the run's tier (desktop, nvda under
-//                --nvda) with its result, the version, the commit and the date; one line says how many.
+//                --nvda) with its result, the version, the commit and the date; one line says how many. In a snapshot
+//                of a commit (tools\window-run.ps1) the commit is the snapshot's, read from its .axkit-snapshot file.
+//     --record-file  the sections go into this file instead (a run of a snapshot: its own record, brought home after)
+//   --bring-record plays nothing: the file a run wrote under --record-file brought into the repository's workflow
+//                record (--into: another file), goal by goal; a result recorded there at a newer commit stays, and a
+//                goal no script of the repository has is left out (RecordRun.Bring, WF-6.8). When that record does not
+//                read or changes meanwhile, the file is copied to %TEMP%\axkit-work instead, exit 5, said in its line.
 //   --no-replay a script that failed is not played again (AxAutomate.Core PlayedAgain). Without it, a run of more than
 //                one script plays each script that failed once more, alone, after its last script, and says under the
 //                verdict, one line a script, whether it failed again (the step and line; a fault of the script or the
@@ -286,6 +294,19 @@ internal static class Program
             return ApiRun.Run(repository, check, Console.WriteLine);
         }
 
+        // A snapshot's record brought into the checkout's (RecordRun.Bring, WF-6.8): plays nothing either.
+        if (args[0] == RunOptions.BringRecordOption)
+        {
+            var (played, into, repository, refused) = RunOptions.ReadBring(args);
+            if (played is null || into is null || repository is null)
+            {
+                Console.Error.WriteLine($"{refused} {Usage}");
+                return CannotStart;
+            }
+
+            return RecordRun.Bring(played, into, repository, Console.WriteLine);
+        }
+
         // Every option read once (Options.cs, docs/axKit/user-workflows.md section 6.4).
         var (options, refusal) = RunOptions.Read(args);
         if (options is null)
@@ -366,7 +387,7 @@ internal static class Program
         GraphRun.Start(options.Inventory, options.Repository, root, exe);
 
         // The workflow record (RecordRun, WF-6): entered after the last script, under --record.
-        RecordRun.Start(options.Record, options.Repository, options.Nvda, exe);
+        RecordRun.Start(options.Record, options.Repository, options.Nvda, exe, options.RecordFile);
 
         // Which build this run drives, in the console and in the report's first lines.
         var built = $"AxKit.exe {FileVersionInfo.GetVersionInfo(exe).ProductVersion ?? "of unknown version"}, built {File.GetLastWriteTime(exe):yyyy-MM-dd HH:mm}";
@@ -634,7 +655,7 @@ internal static class Program
         return Run.Stopped is not null ? CannotStart : failed.Count > 0 ? ScriptsFailed : inventory.Stale ? InventoryStale : inventory.Dropped ? InventoryDropped : 0;
     }
 
-    private const string Usage = "Usage: AxAutomate <script or folder> (--exe <AxKit.exe> | --build) [--report <file.md>] [--keep] [--nvda] [--repository <folder>] [--inventory check|write|rewrite|off] [--record] [--live] [--no-replay], AxAutomate --reference [--check] [--repository <folder>], AxAutomate --bounds [--check | --write | --page] [--repository <folder>], AxAutomate --coverage [--app <app>] [--unreached] [--check] [--repository <folder>], or AxAutomate --api [--check] [--repository <folder>]. See docs/axKit/automation.md.";
+    private const string Usage = "Usage: AxAutomate <script or folder> (--exe <AxKit.exe> | --build) [--report <file.md>] [--keep] [--nvda] [--repository <folder>] [--inventory check|write|rewrite|off] [--record [--record-file <file>]] [--live] [--no-replay], AxAutomate --bring-record <file> [--into <file>] [--repository <folder>], AxAutomate --reference [--check] [--repository <folder>], AxAutomate --bounds [--check | --write | --page] [--repository <folder>], AxAutomate --coverage [--app <app>] [--unreached] [--check] [--repository <folder>], or AxAutomate --api [--check] [--repository <folder>]. See docs/axKit/automation.md.";
 
     /// <summary>
     /// The exit codes (docs/axKit/user-workflows.md WF-11.5): 0 every script passed and nothing is stale, 1 a script

@@ -142,6 +142,47 @@ public static class WorkflowRecord
     }
 
     /// <summary>
+    /// The record with one run of a snapshot brought in (WF-6.8): as <see cref="With"/>, except that what the record
+    /// holds at a newer commit stays. The tier's last result stays when it is newer than the run (<see cref="Keeps"/>),
+    /// else the run is its last; a run that passed becomes the tier's pass unless the pass the record holds is newer,
+    /// and another result keeps the pass it had. <paramref name="after"/> says whether the first commit comes after
+    /// the second in the repository's history (the command line asks git); it never says so of a commit and itself.
+    /// </summary>
+    public static IReadOnlyList<RecordedGoal> Brought(IReadOnlyList<RecordedGoal> goals, string workflow, string goal, string script, string tier, RecordedRun run, Func<string, string, bool> after)
+    {
+        var index = goals.ToList().FindIndex(known => known.Workflow == workflow && known.Goal == goal);
+        RecordedTier? before = null;
+        if (index >= 0)
+        {
+            goals[index].Tiers.TryGetValue(tier, out before);
+        }
+
+        var last = before is not null && Keeps(before.Last, run, after) ? before.Last : run;
+        var passed = before?.Passed;
+        if (run.Result == PassedResult && (passed is null || !Keeps(passed, run, after)))
+        {
+            passed = run;
+        }
+
+        // With enters the run as the tier's last and pass; the tier is then set to what this rule keeps.
+        var entered = With(goals, workflow, goal, script, tier, run).ToList();
+        var at = entered.FindIndex(known => known.Workflow == workflow && known.Goal == goal);
+        var tiers = new Dictionary<string, RecordedTier>(entered[at].Tiers, StringComparer.Ordinal) { [tier] = new RecordedTier(last, passed) };
+        entered[at] = entered[at] with { Tiers = tiers };
+        return entered;
+    }
+
+    /// <summary>
+    /// Whether a result the record holds stays against a run brought in (WF-6.8): its commit comes after the run's, or
+    /// it is at the same commit, written the same, with a later date. The record holds dates without a time of day, so
+    /// of two results of one commit and one day the later write wins, the run brought in. A result at a commit with a
+    /// <c>+</c> is at no commit of the history: <paramref name="after"/> is asked of it as the command line gives it.
+    /// </summary>
+    public static bool Keeps(RecordedRun held, RecordedRun run, Func<string, string, bool> after) =>
+        after(held.Commit, run.Commit)
+        || (held.Commit == run.Commit && string.CompareOrdinal(held.Date, run.Date) > 0);
+
+    /// <summary>
     /// The record without the goals no script has any more (WF-6.2): an entry stays when its label and title are among
     /// the existing ones; it takes their script's path, and the entries are put in the order of the existing ones.
     /// </summary>

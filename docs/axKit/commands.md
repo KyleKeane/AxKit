@@ -89,14 +89,20 @@ points here. Each app's own commands are in its `CLAUDE.md`.
   signed in, the network or GitHub) are said apart, after "Live, run with -Live", since a plain run never plays
   them: they are run with `tools/run-scripts.ps1 <scripts> -Live -Record`. `release.ps1` and its rehearsal run it with `-Check` and refuse
   while it names an app; `test.ps1` does not run it, since during ordinary work the windows are ahead of their
-  record. It reads and asks git; it writes nothing. `-Run` does what its lines ask for: AxKit built once into a
-  scratch folder, then the scripts folder of each app it names run on the hidden desktop with `--record`, one line per
-  app (passed, or the failing scripts), last what is still named; `-Run -Only <app>, ...` runs the named apps, changed
-  or not. A live script is never run by it: such an app is run script by script without them and its line says how
-  many were left out, and an app named for its live scripts alone is not run at all. It refuses while `src` or
-  `tests` hold a change not committed, since a pass recorded over such work counts as changed again with the commit.
-  The record it changes stays in the working tree, to be committed. Exit codes: 0 passed, 1 a script failed, 2
-  refused or the build failed. `tools/window-run.ps1` holds its functions.
+  record. It reads and asks git; it writes nothing. `-Run` does what its lines ask for, from a snapshot of HEAD's
+  commit (`git archive`'s tree in `%TEMP%\axkit-scratch\snapshot-<short id>`, `tools/window-run.ps1`): AxKit and the
+  runner built once there, then the scripts folder of each app it names run from there on the hidden desktop with
+  `--record`, one line per app (passed, or the failing scripts), each app's record brought into the checkout's goal by
+  goal as its scripts end (`user-workflows.md` WF-6.8: what the checkout recorded at a newer commit meanwhile stays; a
+  pass at a commit that is not HEAD or one before it is never counted, "recorded at a commit this branch does not
+  hold"), last what is still
+  named; `-Run -Only <app>, ...` runs the named apps, changed or not. A live script is never run by it: such an app is
+  run script by script without them and its line says how many were left out, and an app named for its live scripts
+  alone is not run at all. The checkout is free while it runs: uncommitted work is not in the snapshot, so it no
+  longer refuses it (until 2026-12-22 it did, and the checkout stood still for the hours of a run). The record it
+  changes stays in the working tree, to be committed. Exit codes: 0 passed, 1 a script failed, 2 refused or the build
+  failed (the record as it was), 3 every script passed and the record was written beside the checkout's in
+  `%TEMP%\axkit-work` (its last line names the file). `tools/window-run.ps1` holds its functions.
 - `nvda-pass.ps1 [<app>]` runs the same scripts with NVDA listening, plus `tests/nvda-scripts`: the NVDA test plans as
   the assistant runs them. It takes the keyboard, so only after the user has stepped away: it says so in Windows' voice from its
   start, counts from ten to one aloud before it takes the keyboard, and does not start when a key or the mouse is
@@ -509,7 +515,14 @@ made up for the occasion.
   `BringScriptTests` holds it on a repository of its own. A worktree is read with `git -C <worktree> ...` and the
   file tools, never after a `cd` into it: the shell's folder stays there for the calls that follow, and the next
   script then runs against the worktree.
-- `tools/run-scripts.ps1 <scripts or folders>... [-Exe <AxKit.exe>] [-Live] [-Record] [-Inventory <mode>] [-Full] [-NoReplay]`:
+- `tools/run-scripts.ps1 <scripts or folders>... [-Exe <AxKit.exe>] [-Live] [-Record [-RecordFile <file>]] [-Commit <id>] [-Inventory <mode>] [-Full] [-NoReplay]`:
+  with `-Record` (or `-Commit <id>`, another commit than HEAD) the scripts named are played from a snapshot of the
+  commit, with AxKit and the runner built inside it, never from the working tree; a script not in the commit is
+  refused, `-Exe` too, and the run's record is brought into `docs/axKit/workflow-record.json` goal by goal as each
+  script or folder ends (`-RecordFile <file>`: into that file, for a trial; `user-workflows.md` WF-6.8; `-Commit` of a
+  commit that is not HEAD or one before it only with `-RecordFile`), so the checkout is free while they
+  play; what cannot come home plainly is written beside it in `%TEMP%\axkit-work`, said last, exit code 5. Without
+  them, as follows,
   window scripts on the hidden desktop from a runner built into a folder of its own under `%TEMP%`, so that a build
   of `tools/AxAutomate` beside it (`upstream.ps1 -Verify`) meets no lock; several at once, the failures and one line a
   script, redacted. A script that failed in a folder's run is played once more alone after the folder's last script,
