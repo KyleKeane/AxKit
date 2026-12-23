@@ -41,7 +41,7 @@ spoken
 
 # l, the line number: the sentence, and no "l".
 keys l
-expect said ! Line 1 of
+expect said ! Line 1 of 6
 refuse spoken l
 spoken
 keys escape

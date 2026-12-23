@@ -251,10 +251,7 @@ public static class Refusals
     {
         var place = new StringBuilder();
         var parts = new List<CodeString>();
-        var code = Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)
-            .Concat(Directory.GetFiles(Path.Combine(root, "tools", "AxAutomate"), "*StandIn*.cs", SearchOption.TopDirectoryOnly))
-            .Where(file => !Built(root, file));
-        foreach (var file in code.OrderBy(file => file, StringComparer.Ordinal))
+        foreach (var file in CodeFiles(root))
         {
             foreach (var literal in CodeStrings(File.ReadAllText(file)))
             {
@@ -285,6 +282,18 @@ public static class Refusals
     }
 
     /// <summary>
+    /// The C# files whose strings are the program's words, in ordinal order: every one under <c>src</c> and the
+    /// stand-ins of <c>tools/AxAutomate</c>, bin and obj left out. <see cref="ReadPlaces"/> reads them, and
+    /// <see cref="CutExpectations"/> too.
+    /// </summary>
+    public static IReadOnlyList<string> CodeFiles(string root) =>
+        Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)
+            .Concat(Directory.GetFiles(Path.Combine(root, "tools", "AxAutomate"), "*StandIn*.cs", SearchOption.TopDirectoryOnly))
+            .Where(file => !Built(root, file))
+            .OrderBy(file => file, StringComparer.Ordinal)
+            .ToList();
+
+    /// <summary>
     /// The <c>content</c> and <c>text</c> values of the JSON in a recording, joined in their order with nothing between:
     /// a reply streamed in pieces (" celestial", " objects") as the window puts it together.
     /// </summary>
@@ -313,7 +322,7 @@ public static class Refusals
     private static bool Worded(string text) => text.Count(char.IsLetter) >= 2;
 
     /// <summary>A menu's text as it is shown: a single <c>&amp;</c> taken away, a doubled one made single.</summary>
-    private static string Unmarked(string text) => text.Replace("&&", "\u0001", StringComparison.Ordinal).Replace("&", string.Empty, StringComparison.Ordinal).Replace('\u0001', '&');
+    internal static string Unmarked(string text) => text.Replace("&&", "\u0001", StringComparison.Ordinal).Replace("&", string.Empty, StringComparison.Ordinal).Replace('\u0001', '&');
 
     /// <summary>Whether a file lies under a bin or obj folder of the repository.</summary>
     private static bool Built(string root, string file)

@@ -128,7 +128,7 @@ You hear: Start Claude Code in this folder?
 8. Press Shift+I.
     You hear: Input 1 heading level 1.
 9. Press L.
-    You hear something with "Line 1" in it.
+    You hear: Line 1 of 6.
 10. Press Escape.
 
 ## Hear a message queued while Claude works and taken, with NVDA listening

@@ -110,7 +110,7 @@ expect closed
 # TK-10.6: a top folder with no list: the notice says so, Escape closes the window, and nothing is written.
 run rmdir /s /q "home\Documents\axKit\Tasks"
 start task --quick-add
-expect said You have no lists yet to add a task to
+expect said You have no lists yet to add a task to. Open axTask and make one with New list, Ctrl+Shift+N; then this key adds to it. Escape goes back.
 wait 1100
 keys escape
 expect closed

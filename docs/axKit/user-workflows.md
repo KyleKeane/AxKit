@@ -455,6 +455,10 @@ working folder with rules for answering from them (WF-8).
     and says so, the part in quotes so that it never sounds whole (the maintainer's decision of 2026-11-25): "You
     hear something with "2 of" in it." (also "You may hear something with" and "NVDA says something with"). Whether
     a text ends in the middle of a word the scripts do not say: such a text reads as it stands.
+  - When a cut is allowed (`docs/axKit/plan.md`, phase 2, lock 2): only before a part that changes with the computer,
+    the day or the run (a path, a date, a count, a name the script made), so that a script holds every fixed word of
+    the sentence it expects and a page leaves out only what differs from run to run. `CutExpectationsTests` holds it
+    by reading the code's strings (`docs/axKit/automation.md`, "An expectation cut short ends where the words change").
   - Left out: a text with no letter and no digit left ("@@"), and a joining word alone.
   - One word is kept, since one word or one number can be the whole point ("You hear: 8294400." after a sum). It
     is left out only when the line before it already holds that word and it so only repeats it ("apple" said back

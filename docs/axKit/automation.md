@@ -287,6 +287,20 @@ including while the user works, because nothing takes the foreground.
     words or more found whole (a piece, or the text in a hole), is judged weaker: a sentence the program no longer says
     can still fit a live template that way (`asks to use axKit` fits `{Who} asks to use {tool}`). `RefusalsTests` lists
     it apart in a list that may only shrink; it is mended by expecting, in a check, what the window does show there.
+  - An expectation cut short ends where the words change (`docs/axKit/plan.md`, phase 2, lock 2): an expectation of
+    speech (`expect said` but a sound's, `try said`, `expect spoken`) that the workflow pages read as cut short
+    (`user-workflows.md` WF-7.4) is written whole, unless what follows changes with the computer, the day or the run
+    (a path, a date, a count, a name the script made). Checked by reading the same strings as the refusals: its words,
+    the mark taken away and case ignored, are looked for whole where a sentence of a string of the code starts (`src`
+    and the stand-ins; the string's start, a line break, after ". ", "? ", "! "), else as the longest end of them,
+    from the edge of a word, with which a string begins (a hole, a value or another string came before it: "Calculator,
+    1 of" ends with the " of " of a list's "{name}, {n} of {count}"), and only then whole inside a sentence of a
+    string (a help text that quotes an example). What follows them in that string, to its end or a line break, must
+    hold no letter and no digit in one string at least: a hole of an interpolation, a value joined to it or the
+    string's end comes next. When every string it matches goes on with fixed words, the script writes them, taken from
+    the code's string. An expectation that names the run's folder or a path in it (a backslash first) passes; one no
+    string matches is listed apart in `CutExpectationsTests` with why, never as passed, and its list of exceptions may
+    only shrink (`AxAutomate.Core/CutExpectations`).
   - `launch <verb> --hidden` (`Window.LaunchesHidden`): a background app started hidden, as the sign-in, the installer
     and the build start it (axStart, axClip, axHelp, axTemplate's launcher). A plain `launch` waits for its process to
     end, which a hidden start never does, and a `start` waits for a pipe that a hidden window opens only at its first

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: a check reads every window script and names an expectation of speech that is cut short of the sentence the program says; two scripts say the whole sentence now.
 - axKit: the update notice now starts on Later, so pressing Enter once never installs; choose an install button to update.
 - axKit: after an update, a background app started hidden waits a few seconds for its old copy to end instead of giving up, so its hotkey comes back.
 - For developers: the commands are written down as a contract (`docs/axKit/api.json`, the page `api.md`, AK-2.7): for every command of the command inventory what it takes, what it gives back as data and the doors it is reached through; a test holds every command to one line of it, and another holds who may call the window's click, a command's run and the palette's run. In the windows this is data alone: a setting the window checks itself says that it is a choice, and a command that moves the caret says so; nothing a window does or says has changed.
