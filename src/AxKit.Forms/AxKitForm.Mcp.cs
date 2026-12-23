@@ -576,8 +576,36 @@ public abstract partial class AxKitForm
         }
     }
 
-    /// <summary>Until when an act's run is refused without asking, after the user's Deny (milliseconds of <see cref="Environment.TickCount64"/>).</summary>
+    /// <summary>Until when a question a program would raise is refused without asking, after the user's No to one (milliseconds of <see cref="Environment.TickCount64"/>).</summary>
     private long _mcpRunDeniedUntil;
+
+    /// <summary>
+    /// The user's No to a question a program raised through axKit Tools: to a command's run (MC-7.3), to
+    /// <c>axkit_open</c>'s "Open axTask?" (MC-6.5a), or the Cancel of the report form with an AI assistant's draft
+    /// (MC-9.11, <see cref="ReportFlow"/>). From now the window raises no such question for a minute, whichever client
+    /// asks; the one place that starts the minute.
+    /// </summary>
+    internal void McpQuestionDenied()
+    {
+        // Security rule SR-13: After the user says no to a program's command.
+        _mcpRunDeniedUntil = Environment.TickCount64 + 60_000;
+    }
+
+    /// <summary>
+    /// Whether the minute after the user's No to a program's question runs (<see cref="McpQuestionDenied"/>): a window
+    /// that keeps a program's requests in a line of its own drops them unasked while it does, as the gate refuses new ones.
+    /// </summary>
+    protected bool McpDeniedLately => Environment.TickCount64 < _mcpRunDeniedUntil;
+
+    /// <summary>
+    /// Why the window does not ask the user to open an app (MC-6.5a) and opens no drafted report (MC-9.11) now, or null:
+    /// each is put before the user as a command that asks first is, and the gate decides it (<see cref="CommandGate.Question"/>):
+    /// the window's conditions (the key test, a notice, a Windows dialog, the user's hands, MC-7.8), then the minute
+    /// after the user's No (<see cref="McpQuestionDenied"/>), each in the gate's own words (<see cref="McpRefusal"/>).
+    /// The door and the app's switches are asked by each caller before this.
+    /// </summary>
+    private string? McpQuestionRefusal() =>
+        CommandGate.Question(McpGateState(allowed: true) with { AppServesNoToolCaller = false, DeniedLately = Environment.TickCount64 < _mcpRunDeniedUntil }) is { } held ? McpRefusal(held) : null;
 
     /// <summary>The last posted run (MC-7.1): its ticket, whether it was taken up, why it did not run (null when it ran), and why its text was not used (MC-7.9, null when it was or there was none).</summary>
     private (int Ticket, bool Done, string? NotRun, string? TextNote) _mcpRun;
@@ -908,8 +936,7 @@ public abstract partial class AxKitForm
 
         void No()
         {
-            // Security rule SR-13: After the user answers no to a program's command.
-            _mcpRunDeniedUntil = Environment.TickCount64 + 60_000;
+            McpQuestionDenied();
             Announce($"{label} not run", true);
         }
 
@@ -1253,7 +1280,9 @@ public abstract partial class AxKitForm
     /// <summary>
     /// <c>axkit_draft_report</c> (MC-9.11), on the window's thread: the report form opened with the AI assistant's draft for the
     /// user to read, change and send, or cancel; the AI assistant never sends. Refused while the window's door is closed, while a notice or
-    /// a Windows dialog is open or the key test runs, and while the user works in the window in front (MC-7.8); held to
+    /// a Windows dialog is open or the key test runs, while the user works in the window in front (MC-7.8), and within the
+    /// minute after the user's No to a question a program raised, which its own Cancel starts too
+    /// (<see cref="McpQuestionRefusal"/>, <see cref="McpQuestionDenied"/>); held to
     /// the app's control: it fills the window's form, which a read never does. Never
     /// in a sensitive window, whose report holds nothing of its content (<c>AxKitForm.Report.cs</c>), whatever the door.
     /// </summary>
@@ -1284,9 +1313,10 @@ public abstract partial class AxKitForm
             return new { error = McpReport.Refusal(text) };
         }
 
-        if (CommandGate.Window(CommandOrigin.ToolCaller, McpGateState(allowed: true) with { AppServesNoToolCaller = false }) is { } held)
+        // The gate's conditions of the window, and the minute after the user's No to a question a program raised.
+        if (McpQuestionRefusal() is { } held)
         {
-            return new { error = McpRefusal(held) };
+            return new { error = held };
         }
 
         // Said where the user is, as a command's run is (MC-7.5a).
@@ -1309,7 +1339,8 @@ public abstract partial class AxKitForm
     /// <c>axkit_open</c> of an app asked first (docs/axKit/mcp.md MC-6.5a), on the window's thread: the arguments checked
     /// again here, then the question "Open axTask?" with the AI caution, what opening does and where, No first and the
     /// default, the user's word before it as before every attention request; Open starts the app as the Window menu does. Refused as a drafted report is (MC-7.8: a notice or a
-    /// Windows dialog open, the key test, the user's hands); not held to the run switch, since nothing happens before
+    /// Windows dialog open, the key test, the user's hands, the minute after the user's No, which this question's No
+    /// starts too); not held to the run switch, since nothing happens before
     /// the user's own Open. The door first, on the window's thread, as every request asks it.
     /// </summary>
     internal object McpAskToOpen(IReadOnlyList<string> arguments, string client)
@@ -1330,6 +1361,13 @@ public abstract partial class AxKitForm
             return new { error = refusal };
         }
 
+        // The minute after the user's No to a question a program raised (MC-7.3), asked once the arguments name what
+        // would be asked about, as a run asks it after its command's name; the window's conditions with it, once more.
+        if (McpQuestionRefusal() is { } denied)
+        {
+            return new { error = denied };
+        }
+
         var app = Dispatch.Of(checkedArguments[0]);
         var path = checkedArguments.Length > 1 ? checkedArguments[1] : null;
         var who = McpRun.Speaker(client);
@@ -1346,7 +1384,11 @@ public abstract partial class AxKitForm
         // (ShowNotice, RequestSound, RequestWord; the maintainer, 2026-12-21, "Yes, there too").
         ShowNotice(new Notice(QuestionOpening.OpenAppName(app.Name), text,
         [
-            new OverlayChoice(McpRun.NotOpenButton, () => Announce($"{app.Name} not opened", true), IsDefault: true, IsCancel: true),
+            new OverlayChoice(McpRun.NotOpenButton, () =>
+            {
+                McpQuestionDenied();
+                Announce($"{app.Name} not opened", true);
+            }, IsDefault: true, IsCancel: true),
             new OverlayChoice(McpRun.OpenButton, () =>
             {
                 // Judged again at the user's Open: a link made while the question waited, or a place no tool
@@ -1378,7 +1420,9 @@ public abstract partial class AxKitForm
     /// not by the broker, whose process is a child of the AI assistant and ends with it where that assistant's processes are
     /// ended together (Claude Code over axChatCloud's stream). An app that is asked first is never started here: that is
     /// <see cref="McpAskToOpen"/>'s alone. Nothing of the window changes, so the gate is not asked; the door is,
-    /// first, on the window's thread, as every request asks it.
+    /// first, on the window's thread, as every request asks it. The start is refused within three seconds of the user's
+    /// last key or mouse move, whichever window is in front (<see cref="McpTools.StartRefusal"/>): the gate's question
+    /// of the user's hands is about this window in front, and the new window comes to the front wherever the user is.
     /// </summary>
     internal object McpStartApp(IReadOnlyList<string> arguments)
     {
@@ -1396,6 +1440,13 @@ public abstract partial class AxKitForm
         if (McpTools.AsksFirst(checkedArguments[0], checkedArguments.Length > 1 ? checkedArguments[1] : null))
         {
             return new { error = "This app opens only after the user's yes: it is asked for, never started so." };
+        }
+
+        // Never under the user's hands, whichever window is in front (MC-6.5): the new window comes to the front.
+        // Security rule SR-122: An app is started for a program's request to open it only when the user has pressed no key and moved no mouse for three seconds.
+        if (McpTools.StartRefusal(UserIdleMs()) is { } busy)
+        {
+            return new { error = busy };
         }
 
         using var started = WindowMenu.StartKept(checkedArguments[0], [.. checkedArguments.Skip(1)]);

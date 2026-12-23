@@ -36,6 +36,14 @@ expect said ! axDown not opened
 expect state "notice":null
 
 # Check: A letter answers nothing on the report form's Send, and Space on Cancel closes it
+# The No above starts the window's minute, in which it puts nothing more of a program's before the user (MC-7.3): the
+# draft is asked for in a new window.
+close
+expect closed
+start down {temp}\notes.md
+expect focus notes.md
+mcp call axkit_windows
+expect mcp "app": "axDown"
 wait 3500
 mcp call axkit_draft_report {"text":"The window says nothing after Ctrl+S."}
 expect mcp The report form is open
@@ -53,3 +61,11 @@ expect focus "role":"PushButton","value":"&Cancel"
 keys space
 expect state "notice":null
 expect focus notes.md
+
+# Check: The Cancel of a drafted report is the user's No, and the window asks nothing more for a minute
+# MC-7.3, MC-9.11: the Cancel starts the same minute as the No of a command's question, and a request to open is
+# refused inside it with no question.
+wait 3500
+mcp call axkit_open {"app":"down","path":"C:\\Windows\\win.ini"}
+expect mcp error: The user said no to a program's request a moment ago; this window asks no more within a minute.
+refuse state "notice":"Open axDown?"

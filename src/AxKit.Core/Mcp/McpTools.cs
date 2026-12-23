@@ -43,6 +43,30 @@ public static class McpTools
     /// </summary>
     public static string OpenWhere(string? path) => path is null ? string.Empty : $" on {DisplayText.Visible(path)}";
 
+    // Security rule SR-122: An app is started for a program's request to open it only when the user has pressed no key and moved no mouse for three seconds.
+    /// <summary>
+    /// MC-6.5: why an app is not started for <c>axkit_open</c> now, or null: the user pressed a key or moved the mouse
+    /// within the last <see cref="McpRun.UserBusyMs"/> milliseconds, whichever window is in front
+    /// (<paramref name="idleMs"/>: the time since the user's last input in this session, <c>GetLastInputInfo</c>; -1
+    /// when Windows cannot tell, which refuses nothing, as for a run). A new window comes to the front, so it never
+    /// opens under the user's hands. A run in a window asks only about that window in front
+    /// (<see cref="McpRun.IsUserBusy"/>), which says nothing of a window that is not there yet. Asked by whoever
+    /// starts the app: the window (<c>AxKitForm.McpStartApp</c>) and the broker before a start of its own.
+    /// </summary>
+    public static string? StartRefusal(long idleMs) => idleMs >= 0 && idleMs < McpRun.UserBusyMs ? StartWaitsForUser : null;
+
+    /// <summary>What the client is told when an app is not started because the user is at the keyboard or the mouse (<see cref="StartRefusal"/>).</summary>
+    public const string StartWaitsForUser = "The user is working right now (a key or the mouse within the last 3 seconds): a new window opens only while the user pauses. Try again in a moment.";
+
+    /// <summary>
+    /// MC-7.3: the line a window that keeps a program's requests in a line of its own (axChatCloud's) writes in its
+    /// conversation when it drops them unasked inside the minute after the user's No: how many, that nothing of them
+    /// ran, and the minute's own words (<see cref="McpRun.DeniedLately"/>), which the gate gives a program then.
+    /// </summary>
+    public static string DroppedInMinute(int count) => (count == 1
+        ? "A command an AI assistant asked to run is dropped, and nothing of it ran. "
+        : $"{count} commands an AI assistant asked to run are dropped, and nothing of them ran. ") + McpRun.DeniedLately;
+
     /// <summary>What became of an app a window was asked to start for <c>axkit_open</c> (<see cref="StartOutcomeOf"/>).</summary>
     public enum StartOutcome
     {
@@ -54,6 +78,12 @@ public static class McpTools
 
         /// <summary>The window took the request up, or may have, and whether the app started is not known: nobody starts it again.</summary>
         NotKnown,
+
+        /// <summary>
+        /// The window did not start it because the user is working (<see cref="StartWaitsForUser"/>): the answer is final,
+        /// the client is told it, and nobody starts the app.
+        /// </summary>
+        UserWorking,
     }
 
     /// <summary>What the client is told when it is not known whether the app opened: how to find out, before asking again.</summary>
@@ -82,7 +112,9 @@ public static class McpTools
     /// <paramref name="answer"/> is the line the window wrote, null when none came in the broker's time;
     /// <paramref name="sent"/> is whether the request reached the window's pipe at all. The broker starts the app
     /// itself only on <see cref="StartOutcome.NotStarted"/>: the request never went, or the window says it did not
-    /// start the app (it refused, or gave the request up before its thread took it). Where the window took the
+    /// start the app (it refused, or gave the request up before its thread took it); a refusal because the user is
+    /// working (<see cref="StartWaitsForUser"/>) is <see cref="StartOutcome.UserWorking"/>, final, so that an app is
+    /// never started by the broker where a window is open and refused it. Where the window took the
     /// request up and has not said how it ended (<c>notKnown</c>), where no answer came to a request that went, or
     /// where the answer cannot be read, the app may be starting: a broker that took every such case for a refusal and
     /// started the app as well would open it twice from a window that was busy for ten seconds.
@@ -110,6 +142,12 @@ public static class McpTools
             if (said["notKnown"] is JsonValue unknown && unknown.TryGetValue<bool>(out var not) && not)
             {
                 return StartOutcome.NotKnown;
+            }
+
+            // The user's hands: the window's answer is final, and the broker starts nothing after it.
+            if (said["error"] is JsonValue error && error.TryGetValue<string>(out var words) && words == StartWaitsForUser)
+            {
+                return StartOutcome.UserWorking;
             }
 
             return said["error"] is not null ? StartOutcome.NotStarted : StartOutcome.NotKnown;

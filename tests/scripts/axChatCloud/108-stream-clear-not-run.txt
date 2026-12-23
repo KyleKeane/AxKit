@@ -57,7 +57,7 @@ mcp call axkit_window_said {"window":"{window}"}
 expect mcp Clear the conversation not run
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Clear the conversation"}
-expect mcp error: The user denied running a command a moment ago
+expect mcp error: The user said no to a program's request a moment ago
 refuse focus asks to run
 
 # Goal: Clear the conversation yourself from the Actions menu

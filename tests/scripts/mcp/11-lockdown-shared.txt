@@ -21,49 +21,8 @@ mcp start
 mcp call axkit_windows
 expect mcp "app": "axDown"
 
-# Check: A file an AI assistant names is opened only after the user's yes, with its full path
-# Chain C1: axkit_open with a path asks in the window, the path and the app first, No the default; Escape is No.
-wait 3500
-mcp call axkit_open {"app":"down","path":"C:\\Windows\\win.ini"}
-expect mcp The user is asked in this axDown window whether to open axDown
-expect state "notice":"Open axDown?"
-# The request to open an app is an attention request (docs/axKit/sounds.md; the maintainer, 2026-12-21, "Yes, there
-# too"): the notice sound, then the user's word alone just before the focus reads the notice's name.
-expect said ♪ Notice
-expect said Attention
-expect state axAutomate, an AI model, asks to open C:
-expect state win.ini in axDown.
-# A notice that comes by itself holds Escape for its first second (bundle AX-6.4).
-wait 1500
-keys escape
-expect said axDown not opened
-
-# Check: A path in axKit Tools' never list is refused with no question
-# MC-7.0: a .claude folder, a .git folder, a .mcp.json file, axKit's own folders: refused in the words of the rule.
-mcp call axkit_open {"app":"down","path":"C:\\Windows\\.claude\\settings.json"}
-expect mcp error: Not done: axKit Tools never reach C:\Windows\.claude\settings.json: it is inside a .claude folder, where Claude Code keeps its settings and memory.
-refuse state "notice":"Open axDown?"
-
-# Check: An access layer opened on a folder is asked first
-# Chain C4: axTerminal runs a program, so axkit_open asks, and names the folder.
-wait 3500
-mcp call axkit_open {"app":"terminal","path":"C:\\Windows"}
-expect mcp The user is asked in this axDown window whether to open axTerminal
-expect state "notice":"Open axTerminal?"
-expect state an AI model, asks to open C:
-wait 1500
-keys escape
-expect said axTerminal not opened
-
-# Check: axTask opened on a folder is asked first
-# Chain C5: a path is asked about every time, whichever app.
-wait 3500
-mcp call axkit_open {"app":"task","path":"C:\\Windows"}
-expect mcp The user is asked in this axDown window whether to open axTask
-expect state "notice":"Open axTask?"
-wait 1500
-keys escape
-expect said axTask not opened
+# What runs unasked and the one question answered Yes come first: a No starts the window's minute, in which it puts
+# nothing more of a program's before the user (MC-7.3), so each No below is the last thing asked in its window.
 
 # Check: A template run through axKit Tools reads no clipboard
 # Chain C3: Insert template runs at once (Ctrl+Z undoes it), but the run reads no clipboard: the template's clipboard
@@ -98,9 +57,85 @@ wait 1100
 keys ctrl+enter
 expect said axAutomate ran Save
 
+# Check: A file an AI assistant names is opened only after the user's yes, with its full path
+# Chain C1: axkit_open with a path asks in the window, the path and the app first, No the default; Escape is No.
+wait 3500
+mcp call axkit_open {"app":"down","path":"C:\\Windows\\win.ini"}
+expect mcp The user is asked in this axDown window whether to open axDown
+expect state "notice":"Open axDown?"
+# The request to open an app is an attention request (docs/axKit/sounds.md; the maintainer, 2026-12-21, "Yes, there
+# too"): the notice sound, then the user's word alone just before the focus reads the notice's name.
+expect said ♪ Notice
+expect said Attention
+expect state axAutomate, an AI model, asks to open C:
+expect state win.ini in axDown.
+# A notice that comes by itself holds Escape for its first second (bundle AX-6.4).
+wait 1500
+keys escape
+expect said axDown not opened
+
+# Check: A path in axKit Tools' never list is refused with no question
+# MC-7.0: a .claude folder, a .git folder, a .mcp.json file, axKit's own folders: refused in the words of the rule.
+mcp call axkit_open {"app":"down","path":"C:\\Windows\\.claude\\settings.json"}
+expect mcp error: Not done: axKit Tools never reach C:\Windows\.claude\settings.json: it is inside a .claude folder, where Claude Code keeps its settings and memory.
+refuse state "notice":"Open axDown?"
+
+# Check: After the user's No the window puts nothing more of a program's before the user for a minute
+# MC-7.3: the No to "Open axDown?" above starts the window's minute, whichever question the No answered. Inside it a
+# second request to open, a command that would be asked and a drafted report are each refused, and nothing is shown.
+wait 3500
+mcp call axkit_open {"app":"terminal","path":"C:\\Windows"}
+expect mcp error: The user said no to a program's request a moment ago; this window asks no more within a minute.
+refuse state "notice":"Open axTerminal?"
+mcp call axkit_window_run {"window":"{window}","command":"Save"}
+expect mcp error: The user said no to a program's request a moment ago; this window asks no more within a minute.
+mcp call axkit_draft_report {"text":"A draft inside the minute."}
+expect mcp error: The user said no to a program's request a moment ago; this window asks no more within a minute.
+refuse state "notice":"Report
+
+# Check: An access layer opened on a folder is asked first
+# Chain C4: axTerminal runs a program, so axkit_open asks, and names the folder.
+# In a new window, after the No above (MC-7.3).
+close
+expect closed
+start down {temp}\notes.md
+expect focus notes.md
+mcp call axkit_windows
+expect mcp "app": "axDown"
+wait 3500
+mcp call axkit_open {"app":"terminal","path":"C:\\Windows"}
+expect mcp The user is asked in this axDown window whether to open axTerminal
+expect state "notice":"Open axTerminal?"
+expect state an AI model, asks to open C:
+wait 1500
+keys escape
+expect said axTerminal not opened
+
+# Check: axTask opened on a folder is asked first
+# Chain C5: a path is asked about every time, whichever app. In a new window, after the No above (MC-7.3).
+close
+expect closed
+start down {temp}\notes.md
+expect focus notes.md
+mcp call axkit_windows
+expect mcp "app": "axDown"
+wait 3500
+mcp call axkit_open {"app":"task","path":"C:\\Windows"}
+expect mcp The user is asked in this axDown window whether to open axTask
+expect state "notice":"Open axTask?"
+wait 1500
+keys escape
+expect said axTask not opened
+
 # Check: Another app opened from a menu is asked first
 # Point 7: Show current file in, axTerminal opens an app that runs a program (Dispatch.Apps, RunsAProgram), so the item is
-# act and asked first, with the file it acts on. Escape is No.
+# act and asked first, with the file it acts on. Escape is No. In a new window, after the No above (MC-7.3).
+close
+expect closed
+start down {temp}\notes.md
+expect focus notes.md
+mcp call axkit_windows
+expect mcp "app": "axDown"
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"axTerminal, access layer for your shell","menu":"Session, Show current file in"}
 expect mcp The window asks the user whether to run axTerminal, access layer for your shell

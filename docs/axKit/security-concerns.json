@@ -174,7 +174,7 @@
       "decision": "refused",
       "why": "An Enter meant for the message being typed must never approve a file or a command unheard. So a question that appears by itself holds its answering keys for a moment, no typed letter answers a program's question, running is never where its list starts, a no buys a minute of quiet in that window, no command runs for a program while he types there, and at most three requests wait in axChatCloud.",
       "decidedBy": "the user, 2026-11-13, docs/axKit/SPEC.md AX-11.12; the design, AX-6.4 and docs/axKit/mcp.md MC-7.3",
-      "rules": [ "SR-12", "SR-13", "SR-38", "SR-39", "SR-41", "SR-109" ],
+      "rules": [ "SR-12", "SR-13", "SR-38", "SR-39", "SR-41", "SR-109", "SR-122" ],
       "confirmation": null,
       "cost": "A question that arrives by itself ignores keys for a moment, the user moves to the yes before he presses Enter, and in a list that arrived by itself the first Enter only charges the answer and says it: the second Enter, a new press, answers. A refused assistant waits a minute.",
       "remains": "A user who answers yes to be rid of the questions has still answered yes.",

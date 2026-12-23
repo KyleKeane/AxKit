@@ -353,7 +353,8 @@ public static class McpBroker
     /// it are ended together when Claude Code is restarted or its window closes (<c>AxKit.Core.ChildJob</c>, which lets
     /// nothing leave), and an axDown opened here would go with them, its unsaved text lost. A window's process is the
     /// user's own. With no window open, or one that says it did not start the app and will not, the broker starts the
-    /// app itself. Where the window may be starting it (<see cref="McpTools.StartOutcomeOf"/>: it took the request up
+    /// app itself, but never after a window that refused because the user is working, whose answer the client gets
+    /// (<see cref="McpTools.StartOutcome.UserWorking"/>). Where the window may be starting it (<see cref="McpTools.StartOutcomeOf"/>: it took the request up
     /// and has not finished, or no answer came to a request that went), nobody starts it again and the client is told
     /// that it is not known (<see cref="McpTools.OpenNotKnown"/>); and the broker waits for that answer longer than the
     /// window may take over it (<see cref="RunAnswerMs"/> against the window's twenty seconds). Otherwise a window busy
@@ -396,6 +397,9 @@ public static class McpBroker
                     return new McpResult($"Opened {string.Join(" ", arguments)}.");
                 case McpTools.StartOutcome.NotKnown:
                     return new McpResult(McpTools.OpenNotKnown, true);
+                case McpTools.StartOutcome.UserWorking:
+                    // The window refused because the user is working: final, and the broker starts nothing (MC-6.5).
+                    return new McpResult(McpTools.StartWaitsForUser, true);
                 default:
                     // The window did not start it and will not: the broker does, below.
                     break;
@@ -419,6 +423,15 @@ public static class McpBroker
         if (McpAccess.Of(arguments[0]) == ToolsAccess.None)
         {
             return new McpResult(McpRun.Closed(arguments[0]), true);
+        }
+
+        // Never under the user's hands, whichever window is in front (MC-6.5): asked here as the window asks it, for a
+        // start of the broker's own (no window open, or one that did not start the app for another reason); a window's
+        // refusal for the user's hands was handed back above.
+        // Security rule SR-122: An app is started for a program's request to open it only when the user has pressed no key and moved no mouse for three seconds.
+        if (McpTools.StartRefusal(User32.IdleMilliseconds()) is { } busy)
+        {
+            return new McpResult(busy, true);
         }
 
         // Outside call, program, axKit: starts an axKit app for the tool axkit_open of axKit Tools, this very program file with a

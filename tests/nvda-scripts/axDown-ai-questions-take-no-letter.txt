@@ -34,6 +34,14 @@ keys space
 expect spoken axDown not opened
 
 # Check: Hear a letter answer nothing on the report form's Send
+# The No above starts the window's minute, in which it puts nothing more of a program's before the user (MC-7.3): the
+# draft is asked for in a new window.
+close
+expect closed
+start down {temp}\notes.md
+expect spoken notes.md
+mcp call axkit_windows
+expect mcp "app": "axDown"
 wait 3500
 mcp call axkit_draft_report {"text":"The window says nothing after Ctrl+S."}
 expect mcp The report form is open

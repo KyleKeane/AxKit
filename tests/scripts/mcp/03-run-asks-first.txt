@@ -87,5 +87,5 @@ expect focus notes.md
 # Under NVDA the keys are real input: the window in front runs a command only after 3 s without one (MC-7.8).
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"New folder"}
-expect mcp error: The user denied running a command a moment ago
+expect mcp error: The user said no to a program's request a moment ago
 refuse focus asks to run

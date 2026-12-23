@@ -239,6 +239,15 @@ public static class CommandGate
         }
     }
 
+    /// <summary>
+    /// Why the window puts nothing of a program's before the user now that is no command's question (docs/axKit/mcp.md
+    /// MC-6.5a, MC-9.11: <c>axkit_open</c>'s "Open axTask?", the report form with an AI assistant's draft), or null: the
+    /// window's conditions for axKit Tools first (<see cref="Window"/>), then condition 12, the minute after the user's
+    /// No, which holds every question a program raises as it holds a command that asks first.
+    /// </summary>
+    public static CommandRefusal? Question(CommandState state) =>
+        Window(CommandOrigin.ToolCaller, state) ?? (state.DeniedLately ? CommandRefusal.DeniedLately : null);
+
     /// <summary>Why this one command does not run for the origin, the window's conditions passed, or null.</summary>
     private static CommandRefusal? OfCommand(CommandOrigin origin, CommandMark mark, CommandState state)
     {
@@ -258,7 +267,7 @@ public static class CommandGate
             default:
                 // The name is resolved among the entries axKit Tools may see before the mark is asked, and only what
                 // would ask (an act or an open) is held by the minute after a No.
-                // Security rule SR-13: After the user answers no to a program's command.
+                // Security rule SR-13: After the user says no to a program's command.
                 return state.KeyOnly ? CommandRefusal.NoMenuItem
                     : state.NeverForAxKitTools ? CommandRefusal.Withheld
                     : state.NotOffered ? CommandRefusal.NotOffered

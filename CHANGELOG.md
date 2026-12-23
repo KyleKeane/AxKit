@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axKit: after your No to an AI assistant's request to open an app, or your Cancel of a report it drafted, the window asks nothing more of a program's for a minute, as after a No to a command, and axChatCloud drops the assistant's other requests that waited in line, with a line in the conversation that says so; an app is opened for an AI assistant only when you have pressed no key and moved no mouse for three seconds, and never by axKit Tools after a window refused it for that.
 - axKit: an entry in axKit Tools' file that no door is read from (a verb no app has, a verb an app had before, a sensitive app's, a standard app's second spelling) is taken out by the first start that meets one, in one write that changes no door; no write of that file opens a door, also where it names an app twice; a file without such an entry is not written, and a file that cannot be read or written ends no start.
 - axKit: the question for an AI assistant's send of an empty line says that Enter alone runs or answers whatever the program's line holds now.
 - axKit: in the explanation of an AI assistant's request and in its question's text, no text that is not axKit's own can start a heading; such a line's first character is written as its code.

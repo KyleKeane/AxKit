@@ -86,8 +86,20 @@ internal sealed class ReportFlow
         var text = drafter is null ? ReportText(own) : AiCaution.Drafted(drafter) + " " + ReportText(own);
         // An AI assistant's draft has no letter on Send (docs/axKit/mcp.md MC-7.3): no typed character sends it, a
         // letter with Alt included; Ctrl+Enter, or Enter or Space on Send, does.
-        _form.ShowForm(ReportTitle, text, controls.Panel, drafter is null ? "&Send" : McpReport.DraftSendButton, () => SaveReport(controls), controls.Missing, Cancelled, sayText: true, byUser: byUser);
+        _form.ShowForm(ReportTitle, text, controls.Panel, drafter is null ? "&Send" : McpReport.DraftSendButton, () => SaveReport(controls), controls.Missing, drafter is null ? Cancelled : DraftCancelled, sayText: true, byUser: byUser);
         return true;
+    }
+
+    /// <summary>
+    /// Escape or Cancel of the form with an AI assistant's draft (docs/axKit/mcp.md MC-9.11): the user's No to what a
+    /// program put before him, so the window raises no further question of a program's for a minute
+    /// (<see cref="AxKitForm.McpQuestionDenied"/>), then as <see cref="Cancelled"/>.
+    /// </summary>
+    private void DraftCancelled()
+    {
+        // Security rule SR-13: After the user says no to a program's command.
+        _form.McpQuestionDenied();
+        Cancelled();
     }
 
     /// <summary>

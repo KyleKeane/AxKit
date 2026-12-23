@@ -28,7 +28,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - SR-44: A report an assistant drafts is marked as an AI's draft, needs the app's control, opens only in a standard window, and is sent only by the user's own Send.
 - SR-103: The window answers a permission question of Claude Code's yes by itself only for what the user said yes to for this session, or in a folder where he gave full permission, which the consent file is asked about again at each such answer: each such yes is written into the conversation and said unless he switched the saying off, never for a question of Claude's own or a plan, nor for one that cannot be read, nor for a call that names, as written, a place in axKit's own folders, where the agreement itself is kept; neither is ever set or answered through axKit Tools, and the session's memory is written nowhere.
 
-### Under tools-door, 47 rule(s)
+### Under tools-door, 48 rule(s)
 
 - SR-1: Every app's door to axKit Tools is closed until the user opens it: an app with no entry in the switches' file, an entry that does not read, and control without read all count as closed, and an entry that is no standard app's (a verb no app has, a verb an app had before, a sensitive app's) is taken out of the file by the first start that meets one and can write the file, so that one a start has met does not wait there for an app added later.
 - SR-2: Every window's title says what axKit Tools may do there: none, read, or read and control.
@@ -42,7 +42,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - SR-10: No program runs the command palette, the Options, Window and axKit menus whole, a check item or an item withheld where it is made; the Session, Actions, Navigation, Context and Help menus and an access layer's menu of its program are offered, less what is withheld.
 - SR-11: A command that a program's run sets off inside the window is held at the same gate as the program's own command.
 - SR-12: No command runs for a program while the window shows a notice or a question, or within three seconds of the user's own input in the window in front.
-- SR-13: After the user answers no to a program's command, that window asks no more such questions for a minute.
+- SR-13: After the user says no to a program's command, to its request to open an app or to a report it drafted, that window puts none of these before the user for a minute.
 - SR-14: Every command run through axKit Tools is said in the window with who ran it.
 - SR-15: A change run through axKit Tools in a window that is not in front is said in the axKit window in front, or not done.
 - SR-16: No file is written in a run through axKit Tools the user was not asked about, but the closed list of writes ToolDoor names with their reasons.
@@ -77,6 +77,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - SR-112: The text of a run through axKit Tools is one line of at most 1000 characters, typed only into a field the run's own click opened, never into a field that hides what is typed; axkit_window_field moves the focus to a field and never types, checks or presses anything.
 - SR-113: axMCP answers a server's own request that it is not supported, on its reader's thread, tells a server that a request was cancelled, and tells it that it is initialized, without asking the send door: none carries a text of the user's or of an assistant's, the cancelled request asked the door before it went, and the initialized notice follows the initialize request, which asked the door.
 - SR-121: The headings of the explanation of a program's request, and of its question's text, are axKit's own: a line that starts with a text not axKit's own starts no heading, no heading's underline, no code block and no comment.
+- SR-122: An app is started for a program's request to open it only when the user has pressed no key and moved no mouse for three seconds, whichever window is in front; the window and the broker each ask just before starting, and a window's answer that the user is working is final.
 
 ### Under trust, 38 rule(s)
 
@@ -279,13 +280,13 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 
 ### SR-13
 
-- Rule: After the user answers no to a program's command, that window asks no more such questions for a minute.
+- Rule: After the user says no to a program's command, to its request to open an app or to a report it drafted, that window puts none of these before the user for a minute.
 - Under: tools-door
-- Why: A program that asks again and again wears the user down until a yes slips out; one no buys a minute of quiet (docs/axKit/mcp.md MC-7.3).
-- Cost: An assistant that was refused waits a minute before it may ask in that window again.
+- Why: A program that asks again and again wears the user down until a yes slips out; one no buys a minute of quiet, whichever of the three questions it answered, and axChatCloud drops the requests that wait in line (docs/axKit/mcp.md MC-7.3).
+- Cost: An assistant that was refused waits a minute before it may ask in that window again; its requests that waited in line in axChatCloud are dropped and must be asked again.
 - Turn back: The maintainer's to decide. A program could repeat its question until it is answered yes.
-- Held by: CommandGateTests, McpTests.Every_refusal_of_the_gate_is_known_by_its_kind
-- Where: src/AxKit.Core/CommandGate.cs, CommandGate.OfCommand; src/AxKit.Forms/AxKitForm.Mcp.cs, AxKitForm.AskToRunMcp
+- Held by: CommandGateTests, McpTests.Every_refusal_of_the_gate_is_known_by_its_kind, McpTests.A_No_to_any_question_a_program_raised_starts_the_minute_and_each_such_question_is_refused_inside_it, McpTests.Requests_in_line_dropped_inside_the_minute_are_said_with_the_minutes_words, QuestionGuardTests.A_programs_requests_in_line_are_dropped_unshown_while_the_minute_after_the_users_No_runs
+- Where: src/AxChatCloud/MainForm.Mcp.cs, MainForm.DropOffersInMinute; src/AxKit.Core/CommandGate.cs, CommandGate.OfCommand; src/AxKit.Forms/AxKitForm.Mcp.cs, AxKitForm.McpQuestionDenied; src/AxKit.Forms/ReportFlow.cs, ReportFlow.DraftCancelled
 
 ### SR-14
 
@@ -1326,6 +1327,16 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Turn back: The maintainer's to decide. A text a program gave could read as a part of axKit's own explanation.
 - Held by: McpTests.The_headings_of_an_explanation_are_axKits_own_whatever_its_texts_hold, McpTests.A_text_on_a_line_of_its_own_starts_no_heading_and_is_otherwise_as_it_was
 - Where: src/AxKit.Core/Mcp/McpRun.cs, McpRun.OnItsOwnLine
+
+### SR-122
+
+- Rule: An app is started for a program's request to open it only when the user has pressed no key and moved no mouse for three seconds, whichever window is in front; the window and the broker each ask just before starting, and a window's answer that the user is working is final.
+- Under: tools-door
+- Why: A new window takes the front, and a key the user was typing for another window would land in it; the start can come from a window or, when none is open, from the broker, so each asks the user's hands itself (docs/axKit/mcp.md MC-6.5).
+- Cost: A program's request to open an app is refused while the user types or moves the mouse; the program asks again in a moment.
+- Turn back: The maintainer's to decide. A window a program opened could take keys meant for another.
+- Held by: McpTests.An_app_is_started_only_while_the_user_pauses_whichever_window_is_in_front, McpTests.Whoever_starts_an_app_for_axkit_open_asks_the_users_hands_just_before, McpTests.A_windows_answer_that_the_user_is_working_is_final_and_the_broker_starts_nothing
+- Where: src/AxKit.Core/Mcp/McpTools.cs, McpTools.StartRefusal; src/AxKit.Forms/AxKitForm.Mcp.cs, AxKitForm.McpStartApp; src/AxKit.Forms/McpBroker.cs, McpBroker.Open
 
 ## Retired ids
 

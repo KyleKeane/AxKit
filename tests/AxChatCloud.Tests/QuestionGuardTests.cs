@@ -117,6 +117,62 @@ public sealed class QuestionGuardTests
     }
 
     /// <summary>
+    /// Claude's question again is judged a view for axKit Tools (docs/axKit/unasked-commands.json), so with control on it
+    /// runs for a program without a question: it must only say. What waits behind the message being typed is shown by
+    /// two methods alone, each of which shows nothing in a run through axKit Tools (<c>ShowWaitingQuestion</c>, the test
+    /// above; the conversation window's <c>ShowWaitingRequest</c>, held in <c>tests/AxKit.Tests/McpTests</c>); past
+    /// them the command says the question or refuses, and shows, focuses and answers nothing. The judgement's reason
+    /// says so.
+    /// </summary>
+    [Fact]
+    public void Claudes_question_again_shows_what_waits_at_the_users_own_key_alone_and_else_only_says()
+    {
+        var again = SourceTexts.Member("src/AxChatCloud/MainForm.Area.cs", "private void ReadQuestionAgain()", bodyOnly: true);
+        var question = again.IndexOf("if (ShowWaitingQuestion(QuestionShowing.AtKey))\n        {\n            return;", StringComparison.Ordinal);
+        var request = again.IndexOf("if (ShowWaitingRequest(AxKit.Core.Mcp.RequestShowing.AtKey))\n        {\n            return;", StringComparison.Ordinal);
+        Assert.True(question >= 0 && request > question, "A question of Claude's that waits comes first, then an AI assistant's request, each by its own guarded way.");
+        foreach (var acts in new[] { "ShowClaudeQuestion(", "ShowInArea(", "ShowRequestAtKey(", "AskOffer(", "SendAnswer(", "SendEscape(", "StreamAnswer", "WriteAnswer(", ".Focus()", ".Select()" })
+        {
+            Assert.DoesNotContain(acts, again, StringComparison.Ordinal);
+        }
+
+        var judged = File.ReadAllLines(Path.Combine(SourceTexts.RepositoryRoot(), "docs", "axKit", "unasked-commands.json")).Single(line => line.Contains("\"name\": \"Claude's question again\"", StringComparison.Ordinal));
+        Assert.Contains("\"kind\": \"view\"", judged, StringComparison.Ordinal);
+        Assert.Contains("A tool's run is refused while Claude Code asks or an AI assistant's request waits or shows", judged, StringComparison.Ordinal);
+        Assert.Contains("otherwise it only says that Claude is not asking anything, and shows nothing", judged, StringComparison.Ordinal);
+        Assert.Contains("Refuse(\"Claude is not asking anything\");", again, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// docs/axKit/mcp.md MC-7.3, security rule SR-13: inside the minute after the user's No to a program's question,
+    /// the requests that wait in the window's own line are dropped, never shown, before a settle starts and again as it
+    /// ends, each said in the conversation with the minute's words (<c>McpTools.DroppedInMinute</c>) and in the log; the
+    /// minute is the window base's (<c>McpDeniedLately</c>), the one the gate asks.
+    /// </summary>
+    [Fact]
+    public void A_programs_requests_in_line_are_dropped_unshown_while_the_minute_after_the_users_No_runs()
+    {
+        const string McpFile = "src/AxChatCloud/MainForm.Mcp.cs";
+        var show = SourceTexts.Member(McpFile, "private void ShowOfferWhenIdle()", bodyOnly: true);
+        var first = show.IndexOf("if (_offers.Count == 0 || DropOffersInMinute() || !OfferMayShow())", StringComparison.Ordinal);
+        var settle = show.IndexOf("After(OfferSettleMs", StringComparison.Ordinal);
+        var again = show.IndexOf("if (settle == _offerSettle && _offers.Count > 0 && !DropOffersInMinute() && OfferMayShow())", StringComparison.Ordinal);
+        var asked = show.IndexOf("AskOffer(", StringComparison.Ordinal);
+        Assert.True(first >= 0 && first < settle, "the line is dropped inside the minute before a settle starts");
+        Assert.True(again > settle && again < asked, "and again as the settle ends, before a request is shown");
+
+        var drop = SourceTexts.Member(McpFile, "private bool DropOffersInMinute()", bodyOnly: true);
+        Assert.Contains("if (!McpDeniedLately || _offers.Count == 0)", drop, StringComparison.Ordinal);
+        Assert.Contains("_offers.Clear();", drop, StringComparison.Ordinal);
+        Assert.Contains("Log.Info(", drop, StringComparison.Ordinal);
+        Assert.Contains("_model.AddSystemLine(McpTools.DroppedInMinute(dropped));", drop, StringComparison.Ordinal);
+        Assert.Contains("return true;", drop, StringComparison.Ordinal);
+
+        var form = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitForm.Mcp.cs"));
+        Assert.Contains("protected bool McpDeniedLately => Environment.TickCount64 < _mcpRunDeniedUntil;", form, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// The message an Enter owes a send (SPEC.md D33, Arrival; the maintainer's word of 2026-12-19) goes after the
     /// user's own answer is written, through the field's one way of sending (<c>SendInput</c>: its checks, words, sound
     /// and line), at the settle where nothing waits any more; never in place of the answer. The rule is Core's

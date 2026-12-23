@@ -700,7 +700,7 @@ Open: not decided or not yet built, 3 concerns. It is not decided, or decided an
 - Cost: A question that arrives by itself ignores keys for a moment, the user moves to the yes before he presses Enter, and in a list that arrived by itself the first Enter only charges the answer and says it: the second Enter, a new press, answers. A refused assistant waits a minute.
 - Remains: A user who answers yes to be rid of the questions has still answered yes.
 - Stated in: docs/axKit/SPEC.md AX-6.4, AX-11.12; docs/axKit/mcp.md MC-7.3, MC-7.8
-- Rules: SR-12, SR-13, SR-38, SR-39, SR-41, SR-109
+- Rules: SR-12, SR-13, SR-38, SR-39, SR-41, SR-109, SR-122
 
 ### A program changes through axKit Tools a setting of axKit, its own permission, or one of the user's agreements (SC-13)
 
@@ -1197,7 +1197,7 @@ Each rule in full, with its reason, its cost and its places in the code, is in `
 - SR-10, under SC-13, SC-82, SC-89: No program runs the command palette, the Options, Window and axKit menus whole, a check item or an item withheld where it is made; the Session, Actions, Navigation, Context and Help menus and an access layer's menu of its program are offered, less what is withheld.
 - SR-11, under SC-7: A command that a program's run sets off inside the window is held at the same gate as the program's own command.
 - SR-12, under SC-7, SC-12: No command runs for a program while the window shows a notice or a question, or within three seconds of the user's own input in the window in front.
-- SR-13, under SC-12: After the user answers no to a program's command, that window asks no more such questions for a minute.
+- SR-13, under SC-12: After the user says no to a program's command, to its request to open an app or to a report it drafted, that window puts none of these before the user for a minute.
 - SR-14, under SC-7: Every command run through axKit Tools is said in the window with who ran it.
 - SR-15, under SC-7: A change run through axKit Tools in a window that is not in front is said in the axKit window in front, or not done.
 - SR-16, under SC-10: No file is written in a run through axKit Tools the user was not asked about, but the closed list of writes ToolDoor names with their reasons.
@@ -1302,3 +1302,4 @@ Each rule in full, with its reason, its cost and its places in the code, is in `
 - SR-119, under SC-46, SC-47: Input from outside is bounded where it could take the stack or grow without end: axCalc nests at most 200 deep, a JSON document 512, a terminal's escape sequence runs to 4096 characters with 64 parameters and 16 intermediates, a terminal cell holds 16 characters, a window's answer to the broker is read to eight times a window's longest text, and the redaction's e-mail pattern runs without backtracking.
 - SR-120, under SC-49: A password typed into a notice's hidden field goes with the notice, whichever way it closed, and a notice without a field never holds what was typed into the last one.
 - SR-121, under SC-11: The headings of the explanation of a program's request, and of its question's text, are axKit's own: a line that starts with a text not axKit's own starts no heading, no heading's underline, no code block and no comment.
+- SR-122, under SC-12: An app is started for a program's request to open it only when the user has pressed no key and moved no mouse for three seconds, whichever window is in front; the window and the broker each ask just before starting, and a window's answer that the user is working is final.

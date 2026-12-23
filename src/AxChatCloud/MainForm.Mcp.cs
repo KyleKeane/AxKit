@@ -56,10 +56,11 @@ internal sealed partial class MainForm
     /// that still holds after <see cref="OfferSettleMs"/>; then, as in every conversation window, it waits behind the
     /// message being typed (the base's <see cref="ConversationForm.RequestTakenToWait"/>, docs/axKit/mcp.md MC-7.3b)
     /// until the user's Enter in the field or Claude's question again shows it (<see cref="ShowRequestAtKey"/>).
+    /// Inside the minute after the user's No, the requests in line are dropped instead (<see cref="DropOffersInMinute"/>).
     /// </summary>
     private void ShowOfferWhenIdle()
     {
-        if (_offers.Count == 0 || !OfferMayShow())
+        if (_offers.Count == 0 || DropOffersInMinute() || !OfferMayShow())
         {
             return;
         }
@@ -67,7 +68,7 @@ internal sealed partial class MainForm
         var settle = ++_offerSettle;
         After(OfferSettleMs, () =>
         {
-            if (settle == _offerSettle && _offers.Count > 0 && OfferMayShow())
+            if (settle == _offerSettle && _offers.Count > 0 && !DropOffersInMinute() && OfferMayShow())
             {
                 var request = _offers[0];
                 _offers.RemoveAt(0);
@@ -205,6 +206,29 @@ internal sealed partial class MainForm
                 ? "A command an AI assistant asked to run was not answered when Claude stopped, and is dropped. Nothing of it ran."
                 : $"{dropped} commands an AI assistant asked to run were not answered when Claude stopped, and are dropped. Nothing of them ran.");
         }
+    }
+
+    /// <summary>
+    /// MC-7.3, security rule SR-13: inside the minute after the user's No to a program's question (the window base's
+    /// <see cref="AxKitForm.McpDeniedLately"/>), the requests in line are not shown: they are dropped unasked, with one
+    /// line in the conversation that gives the minute's words, the words the gate gives a program then, and one in the
+    /// log, as <see cref="ForgetOffers"/> does. True when it dropped them. Nothing waits on them: the tool was answered
+    /// when it asked.
+    /// </summary>
+    private bool DropOffersInMinute()
+    {
+        // Security rule SR-13: After the user says no to a program's command.
+        if (!McpDeniedLately || _offers.Count == 0)
+        {
+            return false;
+        }
+
+        var dropped = _offers.Count;
+        _offers.Clear();
+        _offerSettle++;
+        Log.Info($"{dropped} requests of an AI assistant to run a command were dropped unasked: the minute after the user's No runs");
+        _model.AddSystemLine(McpTools.DroppedInMinute(dropped));
+        return true;
     }
 
     /// <summary>

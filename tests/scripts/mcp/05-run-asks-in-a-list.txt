@@ -57,4 +57,4 @@ expect focus notes.md
 # and each place must count it (kept at the coordinator's read of 2026-12-19: a trust check is not merged away).
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Copy diagnostics"}
-expect mcp error: The user denied running a command a moment ago
+expect mcp error: The user said no to a program's request a moment ago

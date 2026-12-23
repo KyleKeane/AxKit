@@ -299,8 +299,7 @@ public sealed partial class CommandGateTests
     public void ToolCaller_condition_12_after_a_No_the_window_asks_no_more_for_a_minute()
     {
         Assert.Equal(CommandVerdict.Never(CommandRefusal.DeniedLately), Decide(CommandOrigin.ToolCaller, CommandMark.Act, Calm with { DeniedLately = true }));
-        Assert.Equal("The user denied running a command a moment ago; this window asks no more within a minute.",
-            McpRun.Refusal(CommandRefusal.DeniedLately, Dispatch.AxDown, null));
+        Assert.Equal(McpRun.DeniedLately, McpRun.Refusal(CommandRefusal.DeniedLately, Dispatch.AxDown, null));
         // Only what would be asked is held, an open as an act: the other marks run as before.
         Assert.Equal(CommandVerdict.Never(CommandRefusal.DeniedLately), Decide(CommandOrigin.ToolCaller, CommandMark.Open, Calm with { DeniedLately = true }));
         foreach (var mark in new[] { CommandMark.Read, CommandMark.Change })

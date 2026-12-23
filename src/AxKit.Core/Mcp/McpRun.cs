@@ -135,7 +135,7 @@ public static class McpRun
     public const string DialogShown = "The window shows the user a Windows dialog: commands run once the user has closed it.";
 
     /// <summary>What the tool answers for an act within a minute of the user's No (MC-7.3): whichever client asks, the window asks no more.</summary>
-    public const string DeniedLately = "The user denied running a command a moment ago; this window asks no more within a minute.";
+    public const string DeniedLately = "The user said no to a program's request a moment ago; this window asks no more within a minute.";
 
     /// <summary>What the tool answers while the window shows a notice (MC-7.3), which it names by its title.</summary>
     public static string NoticeShown(string? title) =>

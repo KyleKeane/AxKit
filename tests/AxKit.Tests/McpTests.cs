@@ -174,6 +174,34 @@ public sealed class McpTests
         Assert.Contains("axkit_windows", McpTools.OpenNotKnown, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// MC-6.5: a window that did not start the app because the user is working gives the final answer. The broker hands
+    /// it to the client and starts nothing, even when the user has paused by the time the answer is read, since an app
+    /// is started by the open window where there is one; any other refusal of the window stays one the broker may follow
+    /// with its own start.
+    /// </summary>
+    [Fact]
+    public void A_windows_answer_that_the_user_is_working_is_final_and_the_broker_starts_nothing()
+    {
+        var busy = System.Text.Json.JsonSerializer.Serialize(new { error = McpTools.StartWaitsForUser });
+        Assert.Equal(McpTools.StartOutcome.UserWorking, McpTools.StartOutcomeOf(busy, sent: true));
+        // Known by the window's very words, the whole of them, and no other error.
+        Assert.Equal(McpTools.StartOutcome.NotStarted, McpTools.StartOutcomeOf(System.Text.Json.JsonSerializer.Serialize(new { error = McpTools.StartWaitsForUser + " " }), sent: true));
+    }
+
+    /// <summary>
+    /// MC-7.3, security rule SR-13: the requests of a program that wait in a window's own line (axChatCloud's) are not
+    /// shown inside the minute after the user's No; the line that says so counts them, says that nothing of them ran and
+    /// gives the minute's own words, as the gate gives them to a program.
+    /// </summary>
+    [Theory]
+    [InlineData(1, "A command an AI assistant asked to run is dropped, and nothing of it ran. ")]
+    [InlineData(3, "3 commands an AI assistant asked to run are dropped, and nothing of them ran. ")]
+    public void Requests_in_line_dropped_inside_the_minute_are_said_with_the_minutes_words(int count, string start)
+    {
+        Assert.Equal(start + McpRun.DeniedLately, McpTools.DroppedInMinute(count));
+    }
+
     /// <summary>The waits behind it, read off the sources: the broker waits for the start's answer longer than the window may take over it.</summary>
     [Fact]
     public void The_broker_waits_longer_for_a_start_than_the_window_may_take()
@@ -1269,6 +1297,115 @@ public sealed class McpTests
     public void A_run_waits_while_the_user_works_in_the_window_in_front(bool inFront, long idleMs, bool busy)
     {
         Assert.Equal(busy, McpRun.IsUserBusy(inFront, idleMs));
+    }
+
+    /// <summary>
+    /// MC-7.3b: a request that waits behind the message being typed is shown by the user's own Enter or key alone. In a
+    /// run through axKit Tools the method that shows it takes the key and shows nothing, before the window is asked to
+    /// show it, so that a window's command that reads what waits again (axChatCloud's Claude's question again, a view
+    /// to axKit Tools) only says when a program runs it.
+    /// </summary>
+    [Fact]
+    public void A_request_that_waits_behind_the_message_is_shown_by_the_users_own_key_alone()
+    {
+        var show = SourceTexts.Member("src/AxKit.Forms/ConversationForm.Requests.cs", "protected bool ShowWaitingRequest(RequestShowing why)", bodyOnly: true);
+        var held = show.IndexOf("if (ToolScope.State != ToolRunState.Outside)\n        {", StringComparison.Ordinal);
+        var shown = show.IndexOf("ShowRequestAtKey(request)", StringComparison.Ordinal);
+        Assert.True(held >= 0 && shown > held, "ShowWaitingRequest asks whether a tool's run is on before it shows the request");
+        Assert.Contains("return true;", show[held..shown], StringComparison.Ordinal);
+        Assert.DoesNotContain("_requestWait.Show();", show[..shown], StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// MC-6.5: an app is started for axkit_open only while the user pauses, whichever window is in front, since the new
+    /// window comes to the front; Windows not telling the time of the last input refuses nothing, as for a run.
+    /// </summary>
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(2999, true)]
+    [InlineData(3000, false)]
+    [InlineData(60_000, false)]
+    [InlineData(-1, false)]
+    public void An_app_is_started_only_while_the_user_pauses_whichever_window_is_in_front(long idleMs, bool refused)
+    {
+        Assert.Equal(refused ? McpTools.StartWaitsForUser : null, McpTools.StartRefusal(idleMs));
+        // The same three seconds as a run's, said as the time they are, and not a run's words, which speak of this
+        // window in front.
+        Assert.Contains($"within the last {McpRun.UserBusyMs / 1000} seconds", McpTools.StartWaitsForUser, StringComparison.Ordinal);
+        Assert.NotEqual(McpRun.UserBusy, McpTools.StartWaitsForUser);
+    }
+
+    /// <summary>
+    /// Whoever starts an app for axkit_open asks the user's hands just before the start (MC-6.5): the window, by the
+    /// time of the session's last input and never by whether it is itself in front, and the broker before a start of
+    /// its own. A window's refusal for the user's hands is final: the broker hands it back to the client and never
+    /// reaches its own start after it. Read in the source: no test makes a window or starts one.
+    /// </summary>
+    [Fact]
+    public void Whoever_starts_an_app_for_axkit_open_asks_the_users_hands_just_before()
+    {
+        const string windowFile = "src/AxKit.Forms/AxKitForm.Mcp.cs";
+        var window = SourceTexts.Member(windowFile, "internal object McpStartApp(", bodyOnly: true);
+        var asked = window.IndexOf("if (McpTools.StartRefusal(UserIdleMs()) is { } busy)\n        {\n            return new { error = busy };", StringComparison.Ordinal);
+        Assert.True(asked >= 0, "McpStartApp asks McpTools.StartRefusal and answers its words");
+        Assert.True(asked < window.IndexOf("WindowMenu.StartKept(", StringComparison.Ordinal), "the user's hands are asked before the app is started");
+        Assert.DoesNotContain("IsUserBusy", window, StringComparison.Ordinal);
+        Assert.Contains("private static long UserIdleMs() => User32.IdleMilliseconds();", File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), windowFile.Replace('/', Path.DirectorySeparatorChar))), StringComparison.Ordinal);
+
+        var broker = SourceTexts.Member("src/AxKit.Forms/McpBroker.cs", "private static McpResult Open(", bodyOnly: true);
+        asked = broker.IndexOf("if (McpTools.StartRefusal(User32.IdleMilliseconds()) is { } busy)\n        {\n            return new McpResult(busy, true);", StringComparison.Ordinal);
+        Assert.True(asked >= 0, "the broker asks McpTools.StartRefusal and answers its words as an error");
+        var started = broker.IndexOf("using var process = Process.Start(start);", StringComparison.Ordinal);
+        Assert.True(asked < started, "the user's hands are asked before the broker starts the app itself");
+        var request = broker.IndexOf("\"start \" + JsonSerializer.Serialize(new { arguments, client })", StringComparison.Ordinal);
+        var final = broker.IndexOf("case McpTools.StartOutcome.UserWorking:\n                    // The window refused because the user is working: final, and the broker starts nothing (MC-6.5).\n                    return new McpResult(McpTools.StartWaitsForUser, true);", StringComparison.Ordinal);
+        Assert.True(request >= 0 && final > request && final < started, "a window's refusal is not followed by a start: its answer that the user is working is handed back before the broker's own start");
+        Assert.Equal(1, broker.Split("McpTools.StartOutcomeOf(").Length - 1);
+    }
+
+    /// <summary>
+    /// MC-7.3, security rule SR-13: the minute after the user's No holds for every question a program can raise in a
+    /// window. The question of axkit_open (MC-6.5a) and the report form with an AI assistant's draft (MC-9.11) are
+    /// refused inside it as an act's run is, by the gate and in the minute's own words, and the No of each, the
+    /// draft's Cancel, starts it in the one place that does. Read in the source for the window's part.
+    /// </summary>
+    [Fact]
+    public void A_No_to_any_question_a_program_raised_starts_the_minute_and_each_such_question_is_refused_inside_it()
+    {
+        // The gate's part, pure: inside the minute nothing more of a program's is put before the user, in the minute's
+        // words; the window's own conditions come first, each with its words, and a window at rest refuses nothing.
+        Assert.Equal(CommandRefusal.DeniedLately, CommandGate.Question(new CommandState { DeniedLately = true }));
+        Assert.Null(CommandGate.Question(new CommandState()));
+        foreach (var (why, state) in new[]
+        {
+            (CommandRefusal.KeyTest, new CommandState { KeyTestRunning = true, DeniedLately = true }),
+            (CommandRefusal.Notice, new CommandState { NoticeOpen = true, DeniedLately = true }),
+            (CommandRefusal.Dialog, new CommandState { DialogShowing = true, DeniedLately = true }),
+            (CommandRefusal.UserBusy, new CommandState { UserBusy = true, DeniedLately = true }),
+        })
+        {
+            Assert.Equal(why, CommandGate.Question(state));
+            Assert.Equal(why, CommandGate.Question(state with { DeniedLately = false }));
+        }
+
+        Assert.Equal(McpRun.DeniedLately, McpRun.Refusal(CommandRefusal.DeniedLately, Dispatch.AxDown, null));
+
+        var root = SourceTexts.RepositoryRoot();
+        var form = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitForm.Mcp.cs")).ReplaceLineEndings("\n");
+        Assert.Contains("private string? McpQuestionRefusal() =>\n        CommandGate.Question(McpGateState(allowed: true) with { AppServesNoToolCaller = false, DeniedLately = Environment.TickCount64 < _mcpRunDeniedUntil }) is { } held ? McpRefusal(held) : null;", form, StringComparison.Ordinal);
+        var open = SourceTexts.MemberOfText(form, "internal object McpAskToOpen(", bodyOnly: true);
+        Assert.True(open.IndexOf("if (McpQuestionRefusal() is { } denied)\n        {\n            return new { error = denied };", StringComparison.Ordinal) is var asked and >= 0 && asked < open.IndexOf("ShowNotice(", StringComparison.Ordinal), "the question of axkit_open is refused inside the minute, before it is shown");
+        var draft = SourceTexts.MemberOfText(form, "internal object McpDraftReport(", bodyOnly: true);
+        Assert.True(draft.IndexOf("if (McpQuestionRefusal() is { } held)\n        {\n            return new { error = held };", StringComparison.Ordinal) is var drafted and >= 0 && drafted < draft.IndexOf("_reports.ShowReport(", StringComparison.Ordinal), "a drafted report is refused inside the minute, before its form opens");
+
+        // One place starts the minute, and the No of each of the three questions calls it.
+        Assert.Equal(1, form.Split("_mcpRunDeniedUntil = ").Length - 1);
+        Assert.Contains("internal void McpQuestionDenied()\n    {\n        // Security rule SR-13: After the user says no to a program's command.\n        _mcpRunDeniedUntil = Environment.TickCount64 + 60_000;\n    }", form, StringComparison.Ordinal);
+        Assert.Contains("void No()\n        {\n            McpQuestionDenied();", SourceTexts.MemberOfText(form, "private void AskToRunMcp(", bodyOnly: true), StringComparison.Ordinal);
+        Assert.Contains("new OverlayChoice(McpRun.NotOpenButton, () =>\n            {\n                McpQuestionDenied();", open, StringComparison.Ordinal);
+        var reports = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "ReportFlow.cs")).ReplaceLineEndings("\n");
+        Assert.Contains("drafter is null ? Cancelled : DraftCancelled, sayText: true, byUser: byUser);", reports, StringComparison.Ordinal);
+        Assert.Contains("private void DraftCancelled()\n    {\n        // Security rule SR-13: After the user says no to a program's command.\n        _form.McpQuestionDenied();\n        Cancelled();", reports, StringComparison.Ordinal);
     }
 
     private static readonly McpCommandName[] EditorCommands =

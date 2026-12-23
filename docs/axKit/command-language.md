@@ -181,8 +181,9 @@ The conditions:
     nothing at all.
 11. **The name must name one command the menus offer now** (section 5). Unknown, ambiguous or disabled: refused, in
     the tool's words.
-12. **After a No, the window asks no more for a minute**, whichever client asks: "The user denied running a command a
-    moment ago; this window asks no more within a minute."
+12. **After a No, the window asks no more for a minute**, whichever client asks: "The user said no to a program's
+    request a moment ago; this window asks no more within a minute." The No to `axkit_open`'s question and the Cancel of a
+    report an AI assistant drafted start the minute too, and both are refused inside it (`mcp.md` MC-6.5a, MC-9.11).
 13. **A Yes runs only what was asked.** At the Yes the window checks again: the selection is the one the question
     named (by its identity, not its few words), the app's control is still on, no notice came, the menu item
     is still offered. Otherwise it says "<command> not run: <reason>" ("Delete not run: the selection changed").

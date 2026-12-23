@@ -406,10 +406,17 @@ The doors, the pipes and the tools:
   refusal and nothing is started. The app is started once: the window answers one of three things, that it started the app, that it did not and will
   not (a refusal, or the request given up before its thread took it), or that it took the request up and has not
   finished (`notKnown`); the broker waits for that answer longer than the window may take over it (25 s against 20)
-  and starts the app itself only on the second (`McpTools.StartOutcomeOf`). Where the window may be starting it, or
+  and starts the app itself only on the second, never after a refusal because the user is working, below
+  (`McpTools.StartOutcomeOf`). Where the window may be starting it, or
   no answer came to a request that went, nobody starts it again, and the client is told "whether the app opened is
   not known: look at axkit_windows before you ask again". The broker's longer wait keeps a window that is busy and the
-  broker from each starting the app. What remains: with axChatCloud's window put away and no other axKit
+  broker from each starting the app. Never under the user's hands: within 3 seconds of the user's last key or mouse
+  move (`GetLastInputInfo`), whichever window is in front, the app is not started, by the window or by the broker,
+  since the new window comes to the front: "The user is working right now (a key or the mouse within the last 3
+  seconds): a new window opens only while the user pauses. Try again in a moment." (`McpTools.StartRefusal`; MC-7.8
+  asks only about the window in front, which says nothing of a window not yet there). A window's answer in those
+  words is final: the broker hands it to the client and starts nothing (`McpTools.StartOutcome.UserWorking`), since
+  the app is started by the open window where there is one. What remains: with axChatCloud's window put away and no other axKit
   window open, an app opened over the stream is still one of Claude Code's processes and ends with it.
 - MC-3.5 **Limits**: a text read is at most 1 MB per call (`McpChannel`; `axkit_window_text`, MC-6.5). There is no
   limit of calls a second (MC-6.6).
@@ -430,7 +437,10 @@ The doors, the pipes and the tools:
   buttons No, first, the default and Escape, and Open, which starts the app as the Window menu does. No
   says "axTask not opened". The client's answer is at once: "The user is asked in this <app> window whether to open
   axTask; it opens only if they choose Open." Refused as a drafted report is (MC-7.8: a notice or a Windows dialog open,
-  the key test, the user typing); held to the app's read (MC-6.5) and not to its control, since nothing happens before
+  the key test, the user typing), and within the minute after the user's No to a program's command, to this question
+  or to a drafted report (MC-7.3:
+  "The user said no to a program's request a moment ago; this window asks no more within a minute."), which this
+  question's No starts too; held to the app's read (MC-6.5) and not to its control, since nothing happens before
   the user's own Open.
 - MC-6.6 **The log**: every call in `%LOCALAPPDATA%\AxKit\mcp-audit.log`, one
   line: the time, the client's name and program, the tool, the first 16 hex digits of the SHA-256 of its arguments,
@@ -906,7 +916,12 @@ when he works himself: every door below passes his own work unchanged, and the t
   compares after the question has given the focus back to the control it was asked from, so that the same control is read; the assistant's choice of
   2026-11-11, for the user to confirm, since two folders named alike would make two selections one); after a Deny the window refuses an act's run without asking for a minute,
   per window and whichever client asks (the broker never learns of the user's Deny, since its
-  answer is that the user is asked); the tool's answer says "The window asks the user whether to run Delete". No key
+  answer is that the user is asked). The minute covers three questions: the question for a command, `axkit_open`'s
+  "Open axTask?" (MC-6.5a) and the report form with an AI assistant's draft (MC-9.11); the No of each, or the form's
+  Cancel, starts it, and inside it none of the three is put before the user (`AxKitForm.McpQuestionDenied`,
+  `McpQuestionRefusal`), axChatCloud's requests that wait in its own line included, which it drops unasked with a
+  line in the conversation, "A command an AI assistant asked to run is dropped, and nothing of it ran." followed by
+  the minute's words (`McpTools.DroppedInMinute`, `AxKitForm.McpDeniedLately`). The tool's answer says "The window asks the user whether to run Delete". No key
   tool exists, so only the user's own key answers. What a command would act on is the window's own description of its
   selection (`AxKitForm.McpTarget`, compared whole; the list's name and the notice show at most 200 characters and,
   where they cut words that list several things, how many more there are, "... and 35 more, 40 in all"; the
@@ -1302,8 +1317,9 @@ Explain, the chime, the "Automation request" label (`McpRun.Label`), the caution
   assistant can never send: only the user's own Send or Ctrl+Enter does, and Escape cancels and keeps nothing. It is refused in
   axPass, axClip and axChatLocal, their door open or not ("No draft opens in axPass, a sensitive app: its report holds
   nothing of what its window shows, and a draft could.",
-  `McpReport.SensitiveRefusal`), while a notice or a dialog is open, in the key test and while the user works in the window in
-  front (MC-7.8). The answer says the form waits there and nothing is sent.
+  `McpReport.SensitiveRefusal`), while a notice or a dialog is open, in the key test, while the user works in the window in
+  front (MC-7.8), and within the minute after the user's No to a program's command, to `axkit_open`'s question or to
+  a drafted report (MC-7.3), which the Cancel of a drafted report starts too. The answer says the form waits there and nothing is sent.
 
 Decisions:
 
