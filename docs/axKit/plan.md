@@ -252,8 +252,13 @@ reads.
   the program: it deletes, sends or starts a program (today's question before each such act is the state with
   Agency off). A request for a permission that is off raises the attention alert, with what is asked explained in
   its read-only Markdown element and four answers: deny once, deny for this session, allow once, allow for this
-  session, as the permission questions of axChatCloud have them. The four are set ahead for a window under the
-  menu name of today, axKit Tools, as four switches where two are now. No key is held back for a time: an alert
+  session, as the permission questions of axChatCloud have them. The four are set ahead in one kind of form
+  reached from three places, each inheriting from the one before (his answer of the same day): Permissions in the
+  axKit menu, the defaults of axKit that every window takes; Permissions in the Options menu, this app across all
+  sessions, since Options holds what lasts; Permissions in the Session menu, this session alone. It is the same
+  inheritance as the font size and the other settings to be unified, and is built as that pattern's exemplar with
+  the settings store (layer d); until then today's two switches stay as they are, and Automate and Agency are
+  given through the alert alone. No key is held back for a time: an alert
   lands on its list and an answer is sent by Enter pressed twice; a notice or a form that arrives by itself
   lands on its read-only Markdown element (his answer of the same day).
 - **c. Starting and global keys.** One small background process holds every key that works in any program and is
