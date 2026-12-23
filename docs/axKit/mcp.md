@@ -1129,8 +1129,11 @@ when he works himself: every door below passes his own work unchanged, and the t
   bundle AX-11.12: never only the first 200 characters of up to 1000, the end unseen); the list's name,
   the title and the words of a run show its first 200 characters and then ", and more" (`McpRun.ShownText`), and
   the question's own text, which is all the user reads where the question is a notice, gives a text longer than
-  that whole in a paragraph of its own ("The whole text it is run with:"). Which commands take a text is
-  never written by hand: it is whatever field the command opens.
+  that whole in a paragraph of its own ("The whole text it is run with:"). What a run fills is whatever
+  field the command's own click opens (no list of commands decides it); the kind of text a command takes is written by
+  hand where the command is made (`Command.Text`, `Command.TakesPath`, `CommandPalette.TakingText`), for the
+  inventory's `text` and the words said to the tool, and `CommandMarkTests` holds that writing both ways to the names
+  of MC-7.9.
 - MC-7.10 **A form's fields** (the maintainer, 2026-11-23: "each form should have nicely defined elements that can be
   accessed using mcp"): while a window shows a form (AX-8.10), `axkit_window_state` lists its fields under `form`,
   in the form's order, each with its number from 1, its name, its keys (the item form's field names and numbers,

@@ -162,10 +162,10 @@ public sealed partial class FileForm : ItemForm
         // item window's pane keys; Right and Left (AF-D12) are its Into and Up a level (EntryRefused, UpLevel), and
         // Context from the keyboard (AF-4.6, AF-D13, AX-9.11) its Context keys, in the folder list. Find is the
         // list's, never the address field's, where the field's own keys are. Find acts: it opens the Find notice with
-        // its field (KeyKind's stricter reading, 2026-12-21); Find next and previous move.
+        // its field (KeyKind's stricter reading, 2026-12-21); Find next and previous act too while nothing was searched: they open that notice.
         AddKey(KeyKind.Acts, new Command("Find", BundleKeys.Find, ShowFindNotice) { When = NotRenaming, Mark = CommandMark.Read, Text = TextTaken.Free });
-        AddKey(KeyKind.Moves, new Command("Find next", BundleKeys.FindNext, () => FindInList(1)) { When = NotRenaming, Mark = CommandMark.Read });
-        AddKey(KeyKind.Moves, new Command("Find previous", BundleKeys.FindPrevious, () => FindInList(-1)) { When = NotRenaming, Mark = CommandMark.Read });
+        AddKey(KeyKind.Acts, new Command("Find next", BundleKeys.FindNext, () => FindInList(1)) { When = NotRenaming, Mark = CommandMark.Read });
+        AddKey(KeyKind.Acts, new Command("Find previous", BundleKeys.FindPrevious, () => FindInList(-1)) { When = NotRenaming, Mark = CommandMark.Read });
 
         // Options, as the other windows' (AX-6): the filter and the order (AF-3.8) first, which the item window puts
         // there as in every navigator, then every setting in the submenu for what it is about.
