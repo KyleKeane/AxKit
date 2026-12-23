@@ -17,17 +17,6 @@ public sealed class FileSettingsTests
         Assert.Empty(settings.Favorites);
     }
 
-    [Fact]
-    public void A_bookmark_is_added_once_and_removed_by_the_same_toggle()
-    {
-        var settings = new FileSettings();
-        Assert.True(settings.ToggleFavorite("C:\\Music"));
-        Assert.True(settings.ToggleFavorite("C:\\Docs"));
-        Assert.True(settings.IsFavorite("c:\\music"));
-        Assert.False(settings.ToggleFavorite("c:\\MUSIC"));
-        Assert.Equal(["C:\\Docs"], settings.Favorites);
-    }
-
     /// <summary>Ctrl+Space on the selected entries (AF-3.9, 2026-12-19): those no bookmark yet added, in the order shown, after the bookmarks there were.</summary>
     [Fact]
     public void Ctrl_Space_on_a_selection_adds_the_entries_that_are_no_bookmark_yet_in_their_order()
@@ -36,7 +25,6 @@ public sealed class FileSettingsTests
         Assert.Equal(["C:\\Music", "C:\\b", "C:\\a"], change.Favorites);
         Assert.True(change.Added);
         Assert.Equal(2, change.Count);
-        Assert.Equal("C:\\b", change.FirstAdded);
         Assert.Equal("Added 2 to Bookmarks", FileSettings.BookmarksSaid(change.Added, change.Count));
     }
 
@@ -48,7 +36,6 @@ public sealed class FileSettingsTests
         Assert.Equal(["C:\\Music"], change.Favorites);
         Assert.False(change.Added);
         Assert.Equal(2, change.Count);
-        Assert.Null(change.FirstAdded);
         Assert.Equal("Removed 2 from Bookmarks", FileSettings.BookmarksSaid(change.Added, change.Count));
     }
 
@@ -66,20 +53,6 @@ public sealed class FileSettingsTests
         var one = FileSettings.ToggleMany(["C:\\a", "C:\\b"], ["C:\\a", "C:\\c", "C:\\b"]);
         Assert.Equal(["C:\\a", "C:\\b", "C:\\c"], one.Favorites);
         Assert.Equal("Added to Bookmarks", FileSettings.BookmarksSaid(one.Added, one.Count));
-    }
-
-    [Fact]
-    public void A_bookmark_is_removed_from_the_list_whatever_its_case_and_once()
-    {
-        // Delete in Ctrl+B's list (AF-9.1).
-        var settings = new FileSettings();
-        settings.ToggleFavorite("C:\\Music");
-        settings.ToggleFavorite("C:\\Docs");
-        settings.ToggleFavorite("D:\\");
-        Assert.True(settings.RemoveFavorite("c:\\docs"));
-        Assert.Equal(["C:\\Music", "D:\\"], settings.Favorites);
-        Assert.False(settings.RemoveFavorite("C:\\Docs"));
-        Assert.False(settings.IsFavorite("C:\\Docs"));
     }
 
     [Fact]
@@ -142,8 +115,9 @@ public sealed class FileSettingsTests
         Assert.Contains(FileSettings.FavoriteKey(@"e:\"), keys);
         Assert.DoesNotContain(FileSettings.FavoriteKey(@"D:\Music\Dune"), keys);
         // The toggle takes out the one it names, whatever its spelling, and leaves the rest.
-        Assert.False(settings.ToggleFavorite(@"d:\MUSIC"));
-        Assert.Equal([@"C:\Docs\notes.txt", @"E:\"], settings.Favorites);
+        var change = FileSettings.ToggleMany(settings.Favorites, [@"d:\MUSIC"]);
+        Assert.False(change.Added);
+        Assert.Equal([@"C:\Docs\notes.txt", @"E:\"], change.Favorites);
     }
 
     /// <summary>
@@ -181,11 +155,9 @@ public sealed class FileSettingsTests
         using var temp = new TempFolder("axfile-settings");
         var path = Path.Combine(temp.Path, "axFile.json");
         var settings = new FileSettings();
-        settings.ToggleFavorite("C:\\b");
-        settings.ToggleFavorite("C:\\a");
-        settings.ToggleFavorite("C:\\c");
-        settings.RemoveFavorite("C:\\a");
-        Assert.True(settings.Change(path, changed => ((FileSettings)changed).Favorites = [.. settings.Favorites]));
+        var bookmarks = FileSettings.ToggleMany([], ["C:\\b", "C:\\a", "C:\\c"]).Favorites;
+        bookmarks = FileSettings.ToggleMany(bookmarks, ["C:\\a"]).Favorites;
+        Assert.True(settings.Change(path, changed => ((FileSettings)changed).Favorites = [.. bookmarks]));
         var text = File.ReadAllText(path);
         Assert.Contains("\"favorites\"", text);
         Assert.DoesNotContain("bookmark", text, StringComparison.OrdinalIgnoreCase);
@@ -194,20 +166,15 @@ public sealed class FileSettingsTests
         Assert.Equal(["C:\\b", "C:\\c"], loaded.Favorites);
     }
 
+    /// <summary>A remembered folder goes into the recent folders and is the last folder; the newest first, once each and ten at most are AxKit.Tests' RecentPathsTests'.</summary>
     [Fact]
-    public void Remembered_folders_go_first_once_and_stay_ten()
+    public void A_remembered_folder_is_the_last_folder_and_goes_into_the_recent_folders()
     {
         var settings = new FileSettings();
-        for (var i = 0; i < 12; i++)
-        {
-            settings.RememberFolder($"C:\\f{i}");
-        }
-
-        settings.RememberFolder("c:\\F5");
-        Assert.Equal(10, settings.RecentFolders.Count);
-        Assert.Equal("c:\\F5", settings.RecentFolders[0]);
-        Assert.Equal("c:\\F5", settings.LastFolder);
-        Assert.Single(settings.RecentFolders, f => string.Equals(f, "C:\\f5", StringComparison.OrdinalIgnoreCase));
+        settings.RememberFolder("C:\\f1");
+        settings.RememberFolder("C:\\f2");
+        Assert.Equal("C:\\f2", settings.LastFolder);
+        Assert.Equal(["C:\\f2", "C:\\f1"], settings.RecentFolders);
     }
 
     [Fact]

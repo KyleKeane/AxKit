@@ -65,4 +65,37 @@ public sealed class MediaFolderTests : IDisposable
         Assert.Equal([In("2.mp3"), Path.Combine(_folder.Path, "sub", "a.flac")], MediaFolder.Expand([In("2.mp3"), In("sub")]));
         Assert.Empty(MediaFolder.Expand([In("gone")]));
     }
+
+    /// <summary>
+    /// A folder that cannot be read adds nothing, and the log names the exception's type, never the folder (AM-7.2:
+    /// no names of files): the exception's own message names the path. axKit.Tests' FolderReadLogTests holds the rule
+    /// over the sources of axFile and axMedia.
+    /// </summary>
+    [Fact]
+    public void A_denied_folder_adds_nothing_and_its_path_stays_out_of_the_log()
+    {
+        var denied = In("denied folder");
+        var directory = Directory.CreateDirectory(denied);
+        File.WriteAllBytes(Path.Combine(denied, "1.mp3"), []);
+        var user = System.Security.Principal.WindowsIdentity.GetCurrent().User!;
+        var rule = new System.Security.AccessControl.FileSystemAccessRule(user, System.Security.AccessControl.FileSystemRights.ListDirectory, System.Security.AccessControl.AccessControlType.Deny);
+        var security = directory.GetAccessControl();
+        security.AddAccessRule(rule);
+        directory.SetAccessControl(security);
+        try
+        {
+            var thrown = Assert.Throws<UnauthorizedAccessException>(() => MediaFolder.Files(denied));
+            Assert.Contains(denied, thrown.Message, StringComparison.OrdinalIgnoreCase);
+
+            Assert.Empty(MediaFolder.Expand([denied]));
+            var log = File.ReadAllText(AxKit.Core.Log.FilePath);
+            Assert.Contains("A folder could not be read for the queue (UnauthorizedAccessException)", log, StringComparison.Ordinal);
+            Assert.DoesNotContain(denied, log, StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            security.RemoveAccessRule(rule);
+            directory.SetAccessControl(security);
+        }
+    }
 }

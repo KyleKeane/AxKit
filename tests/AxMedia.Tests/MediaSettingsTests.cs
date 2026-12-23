@@ -15,19 +15,14 @@ public sealed class MediaSettingsTests
         Assert.Empty(settings.Recent);
     }
 
+    /// <summary>A file or folder added by command goes into the recent list; the newest first, once each and ten at most are AxKit.Tests' RecentPathsTests'.</summary>
     [Fact]
-    public void Remembered_paths_go_first_once_and_stay_ten()
+    public void A_remembered_path_goes_into_the_recent_list()
     {
         var settings = new MediaSettings();
-        for (var i = 0; i < 12; i++)
-        {
-            settings.Remember($"C:\\m{i}");
-        }
-
-        settings.Remember("c:\\M5");
-        Assert.Equal(10, settings.Recent.Count);
-        Assert.Equal("c:\\M5", settings.Recent[0]);
-        Assert.Single(settings.Recent, f => string.Equals(f, "C:\\m5", StringComparison.OrdinalIgnoreCase));
+        settings.Remember("C:\\m1");
+        settings.Remember("C:\\m2");
+        Assert.Equal(["C:\\m2", "C:\\m1"], settings.Recent);
     }
 
     [Fact]

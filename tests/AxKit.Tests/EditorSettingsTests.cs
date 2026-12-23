@@ -59,20 +59,13 @@ public sealed class EditorSettingsTests
         Assert.Equal([@"C:\work\a.md"], settings.RecentFiles);
     }
 
-    /// <summary>File → Open recent file (docs/axDown/SPEC.md AD-4.1): the newest first, each path once whatever its case, ten at most.</summary>
+    /// <summary>File → Open recent file (docs/axDown/SPEC.md AD-4.1): a file opened goes into the recent files; the newest first, once each and ten at most are <see cref="RecentPathsTests"/>'.</summary>
     [Fact]
-    public void Recent_files_keep_the_newest_first_once_each_and_ten_at_most()
+    public void A_remembered_file_goes_into_the_recent_files()
     {
         var settings = new EditorSettings();
-        for (var i = 0; i < 12; i++)
-        {
-            settings.RememberFile($@"C:\work\{i}.md");
-        }
-
-        settings.RememberFile(@"c:\WORK\11.md");
-        settings.RememberFile(@"C:\work\3.md");
-        Assert.Equal(RecentPaths.Max, settings.RecentFiles.Count);
-        Assert.Equal([@"C:\work\3.md", @"c:\WORK\11.md", @"C:\work\10.md"], settings.RecentFiles.Take(3));
-        Assert.DoesNotContain(@"C:\work\0.md", settings.RecentFiles);
+        settings.RememberFile(@"C:\work\a.md");
+        settings.RememberFile(@"C:\work\b.md");
+        Assert.Equal([@"C:\work\b.md", @"C:\work\a.md"], settings.RecentFiles);
     }
 }

@@ -222,7 +222,8 @@ public sealed partial class FileForm
             }
             catch (Exception ex) when (ex is COMException or InvalidCastException or Win32Exception)
             {
-                Log.Error("The Windows menu failed", ex);
+                // The exception's type alone, never a path (AF-8.2).
+                Log.Error($"The Windows menu failed ({ex.GetType().Name})");
                 Failed("Windows menu failed", ex.Message);
             }
         });

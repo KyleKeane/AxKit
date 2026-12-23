@@ -49,7 +49,7 @@ dotnet build AxKit.sln
       - `Selection` is the item window's, the bundle's `AxKit.Forms/ListSelection` over `AxKit.Core/Marks` (bundle AX-8.16, shared; the keys are `AxKit.Forms/SelectionKeys`), on its rows, the shown entries by path and name; it makes each item, rewrites the items whose mark flipped and says the words;
       - the keys (Space, Shift+Space, Ctrl+A, Ctrl+Shift+A, Escape, the four Shift keys of its `MoveCommands`) are the item window's commands, which say the line on a line that is no entry (`NothingToSelect`); the menu items only show them; a change of the marks is no operation of the window's history (SPEC.md AF-3.7), so nothing of the selection is axFile's own;
       - the item window keeps only the marks on the entries still shown as the list is filled, and drops them all for another folder (`LevelIdentity`);
-      - `SelectedEntries` and `Targets`, what an operation acts on;
+      - `EntriesInHand` (the item window's `RowsInHand` as entries, silent; Ctrl+Space's bookmarks and `McpTarget` too) and `Targets` (the same, with the refusal when empty), what an operation acts on;
     - `OpenEntry` (Enter: a folder here, a file through `OpenWithWindows`, AF-3.2);
     - `OpenInPreview` (Shift+Enter, and Ctrl+Enter, the bundle's main action: axPreview on a file, a new axFile window on a folder);
     - `GoUp`, `EntryRefused` and `UpLevel` (Backspace; Right and Left, the item window's Into and Up a level, AF-D12: a folder or drive opened, up one level, the edge earcon on a file or at This PC);

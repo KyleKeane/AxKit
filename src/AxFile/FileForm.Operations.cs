@@ -338,7 +338,7 @@ public sealed partial class FileForm
             return;
         }
 
-        var what = targets.Count == 1 ? targets[0].Name : $"{targets.Count} items";
+        var what = FileOperations.What([.. targets.Select(target => target.Name)]);
         var sources = targets.Select(target => target.Path).ToList();
         ResetCompletion();
         ShowNotice(new Notice("Move to folder", $"{what} will move into the folder typed: the field starts in the folder shown; a name typed is a folder here, made new when there is none. Alt with Down and Up completes the folder from what is typed, Alt with Right goes into a completed folder and Alt with Left goes back a level.",
@@ -506,7 +506,7 @@ public sealed partial class FileForm
 
         var next = NameAfter(targets);
         var one = targets.Count == 1 ? targets[0] : null;
-        var what = one?.Name ?? $"{targets.Count} items";
+        var what = FileOperations.What([.. targets.Select(target => target.Name)]);
         var paths = targets.Select(target => target.Path).ToList();
         var anyFolder = targets.Any(target => target.IsFolder);
         _weighing = what;
@@ -702,7 +702,7 @@ public sealed partial class FileForm
             return;
         }
 
-        Announce((cut ? "Cut " : "Copied ") + (targets.Count == 1 ? targets[0].Name : $"{targets.Count} items"), true);
+        Announce((cut ? "Cut " : "Copied ") + FileOperations.What([.. targets.Select(target => target.Name)]), true);
     }
 
     /// <summary>
@@ -770,7 +770,7 @@ public sealed partial class FileForm
         {
             var destinations = await Task.Run(() => FileOperations.Destinations(paths, folder, reserved));
             var first = Path.GetFileName(destinations[0]);
-            var what = paths.Count == 1 ? first : $"{paths.Count} items";
+            var what = FileOperations.What([.. destinations.Select(destination => Path.GetFileName(destination))]);
             var said = $"Pasted {what}" + (stillMoving > 0 ? $", {stillMoving} already pasting" : string.Empty);
             var busy = new List<string>(destinations);
             if (move)

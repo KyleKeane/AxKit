@@ -103,7 +103,7 @@ public sealed record Operation(OperationKind Kind, IReadOnlyList<string> Before,
     public string? Result => Kind == OperationKind.Delete ? null : Path.GetFileName(MadeFolder ?? After[0]);
 
     /// <summary>"notes.md" or "3 items".</summary>
-    public string What => Paths.Count == 1 ? Path.GetFileName(Paths[0]) : $"{Paths.Count} items";
+    public string What => FileOperations.What([.. Paths.Select(path => Path.GetFileName(path))]);
 
     /// <summary>The announcement once the undo is done; an undo that removes what the operation made is said through <see cref="RemovedText"/>, from the look in the bin.</summary>
     public string DoneText => Kind switch

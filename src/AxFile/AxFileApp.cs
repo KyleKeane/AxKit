@@ -38,7 +38,8 @@ public static class AxFileApp
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
             {
-                Log.Error("The working directory could not be moved off the user's folders", ex);
+                // The exception's type alone, never a path (AF-8.2).
+                Log.Error($"The working directory could not be moved off the user's folders ({ex.GetType().Name})");
             }
 
             var settings = FileSettings.Load(FileSettings.DefaultPath, out var settingsError);

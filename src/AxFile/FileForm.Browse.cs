@@ -370,18 +370,13 @@ public sealed partial class FileForm
     // own; nothing else is said. On a line after the entries (an empty folder's, the not-shown line) the keys are
     // refused with that line (NothingToSelect, said by the item window).
 
-    /// <summary>The selected entries among those shown, in the list's order; none when nothing is selected.</summary>
-    private List<Entry> SelectedEntries() => Selection.Count == 0 ? [] : [.. RowsInHand().Select(row => (Entry)row.Tag!)];
+    /// <summary>The entries in hand (AF-3.7): the item window's <see cref="ItemForm.RowsInHand"/> as entries, the selected entries in the list's order, or the current entry alone when none is selected; empty, and nothing said, on a line that is no entry.</summary>
+    private List<Entry> EntriesInHand() => [.. RowsInHand().Select(row => row.Tag).OfType<Entry>()];
 
-    /// <summary>What an operation acts on (AF-3.7): the selected entries, or the current entry alone when none is selected; empty, and said, when there is no entry.</summary>
+    /// <summary>What an operation acts on (AF-3.7): the entries in hand (<see cref="EntriesInHand"/>); empty, and said, when there is no entry.</summary>
     private List<Entry> Targets()
     {
-        var targets = SelectedEntries();
-        if (targets.Count == 0 && CurrentEntry() is { } entry)
-        {
-            targets.Add(entry);
-        }
-
+        var targets = EntriesInHand();
         if (targets.Count == 0)
         {
             SayNoEntry();

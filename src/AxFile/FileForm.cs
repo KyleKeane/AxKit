@@ -505,12 +505,8 @@ public sealed partial class FileForm : ItemForm
     /// </summary>
     protected override AxKit.Core.Mcp.RunTarget McpTarget()
     {
-        var entries = SelectedEntries();
-        var selected = entries.Select(entry => entry.Name).ToList();
-        if (entries.Count == 0 && CurrentEntry() is { } entry)
-        {
-            entries.Add(entry);
-        }
+        var entries = EntriesInHand();
+        List<string> selected = Selection.Count > 0 ? [.. entries.Select(entry => entry.Name)] : [];
 
         var folder = RealFolder is { } real ? PathName.Of(real) : "This PC";
         var names = AxKit.Core.Mcp.McpRun.Names([.. entries.Select(entry => entry.Name)]);

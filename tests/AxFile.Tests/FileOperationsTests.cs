@@ -37,6 +37,18 @@ public sealed class FileOperationsTests : IDisposable
         Assert.Null(FileOperations.CheckName(name));
     }
 
+    /// <summary>What Move to folder, Delete, Cut, Copy, Paste and an operation's line name the entries by (AF-4, AF-9.2): the one name, or the count.</summary>
+    [Fact]
+    public void Commands_on_entries_name_one_by_its_name_and_more_by_their_count()
+    {
+        Assert.Equal("notes.md", FileOperations.What(["notes.md"]));
+        Assert.Equal("Local Disk (C:)", FileOperations.What(["Local Disk (C:)"]));
+        Assert.Equal("3 items", FileOperations.What(["a", "b", "c"]));
+        Assert.Equal("0 items", FileOperations.What([]));
+        Assert.Equal("2 items", new Operation(OperationKind.Delete, [@"C:\x\a.txt", @"C:\x\b"], []).What);
+        Assert.Equal("a.txt", new Operation(OperationKind.Delete, [@"C:\x\a.txt"], []).What);
+    }
+
     [Fact]
     public void A_new_folder_is_made_and_a_taken_name_is_an_error()
     {

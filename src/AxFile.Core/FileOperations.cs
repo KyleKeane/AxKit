@@ -251,6 +251,13 @@ public static class FileOperations
         var some => $"Deleted {what}, {deleted - some} of them for good: " + (deleted - some == 1 ? "it did not go to the Recycle Bin" : "they did not go to the Recycle Bin"),
     };
 
+    /// <summary>
+    /// What a command on entries names them by, in its sentences and its line in the window's history (AF-4, AF-9.2):
+    /// the one name, "notes.md", or the count, "3 items". The names are the entries' as they are said (a drive's
+    /// "Local Disk (C:)"), or the file names of the paths.
+    /// </summary>
+    public static string What(IReadOnlyList<string> names) => names.Count == 1 ? names[0] : $"{names.Count} items";
+
     /// <summary>The first of these entries that is not there any more, or null (AF-4.3): asked before the delete's question, off the UI thread.</summary>
     public static string? FirstGone(IReadOnlyList<string> paths) => paths.FirstOrDefault(path => !File.Exists(path) && !Directory.Exists(path));
 

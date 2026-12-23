@@ -74,7 +74,8 @@ public static class MediaFolder
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Log.Error("A folder could not be read for the queue", ex);
+            // The exception's type alone: its message names the folder, and the log holds no names of files (AM-7.2).
+            Log.Error($"A folder could not be read for the queue ({ex.GetType().Name})");
             return [];
         }
     }

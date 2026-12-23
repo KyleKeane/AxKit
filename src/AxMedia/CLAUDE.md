@@ -31,7 +31,8 @@ dotnet build AxKit.sln
   - the player:
     - the engine made on first use with the video area's handle, `PlayCurrent`;
     - the events (`OnStarted`, `OnEnded`, `OnFailed`, `MoveOn`, `StopPlayback`);
-    - the transport keys, the speed, Go to time, F7 (what is playing), the clock;
+    - the transport keys, the speed, Go to time, F7 (what is playing), the clock; `PlayingPlayer`, the one guard of F7, the seeks and Go to time (the player while a file plays or is paused, else refused, "Nothing playing"; the moves in the queue keep their own, since they go on from the queue's index after End of queue); the sentences from `AxMedia.Core/PlayerSaid`;
+    - `PlayOnOrStop`, after the file playing was removed: the next file left, or stopped;
     - `UpdateTitle` with `TitleNow`, `UpdateStatusBar` with `StatusState` and `PlaceNow`, `FitVideo`.
 - `AxMediaKeys`: the window's keys (SPEC.md AM-5.2; bundle AX-8), the one place a key is changed; `All` feeds the collision test and the F1 text names the same keys. Faster and Slower are Ctrl+U and Ctrl+Shift+U (AM-D8). Alt+Up and Alt+Down move a file in the queue, the item window's moves of every list (AM-3.7: `OrderRefused` and `WriteOrder` in `MediaForm.cs`, the queue's order the user's in the order added, `PlayQueue.Reorder`); Ctrl+Shift+Up and Ctrl+Shift+Down go between sections, the bundle's paragraph keys taken on purpose as in every navigator (`KeyTests`' `Overrides`); Ctrl+Shift+Period and Ctrl+Shift+Comma are system-wide keys (bundle AX-8.11) and no window's.
 - `HelpText`: the F1 text and the embedded guide; About is the bundle's.

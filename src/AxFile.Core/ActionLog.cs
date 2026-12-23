@@ -94,9 +94,6 @@ public sealed class ActionLog
         _clock = clock;
     }
 
-    /// <summary>"1 item", "5 items": a count in a line.</summary>
-    public static string Items(int count) => count == 1 ? "1 item" : $"{count} items";
-
     /// <summary>Every entry, in time order.</summary>
     public IReadOnlyList<ActionEntry> Entries => _entries;
 

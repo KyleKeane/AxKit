@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: axFile and axMedia log a failed folder read by its type, never its path, held by a check; their repeated sentences and guards are each written once, and four unused members of axFile's core are gone.
 - For developers: axTemplate's tests of the shared pieces now sit with the bundle's tests, and the new-template form, the rename of a file and the Help menu are each written once.
 - For developers: axProcess's sentences of ending a process and of starting or stopping a service are in its Core with tests, and axMCP's specification lists every sentence it says.
 - For developers: axJSON's spoken sentences and its link-reading limits are in AxJSON.Core and tested there, and axDown's and axJSON's key tables are made from their commands.

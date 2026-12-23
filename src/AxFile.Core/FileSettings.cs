@@ -102,19 +102,6 @@ public sealed class FileSettings : WindowSettings
     /// <summary>The favorites as a set to ask of each row of a folder (AF-3.9: the word in the row), each by its <see cref="FavoriteKey"/>, in any case: one look per row, never the disk.</summary>
     public HashSet<string> FavoriteKeys() => new(Favorites.Select(FavoriteKey), StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Adds the folder or file to the favorites, or removes it when it is one; true when it was added.</summary>
-    public bool ToggleFavorite(string path)
-    {
-        if (IsFavorite(path))
-        {
-            Favorites.RemoveAll(f => SamePath(f, path));
-            return false;
-        }
-
-        Favorites.Add(path);
-        return true;
-    }
-
     /// <summary>
     /// Ctrl+Space on the selected entries (AF-3.9, the maintainer's ask of 2026-12-19): the favorites after it, from
     /// <paramref name="favorites"/> and the selected entries' <paramref name="paths"/> in the order shown. Those that are
@@ -135,11 +122,11 @@ public sealed class FileSettings : WindowSettings
 
         if (adding.Count > 0)
         {
-            return new FavoritesChange([.. favorites, .. adding], Added: true, adding.Count, adding[0]);
+            return new FavoritesChange([.. favorites, .. adding], Added: true, adding.Count);
         }
 
         var removed = favorites.Where(favorite => paths.Any(path => SamePath(favorite, path))).ToList();
-        return new FavoritesChange([.. favorites.Where(favorite => !removed.Contains(favorite))], Added: false, removed.Count, null);
+        return new FavoritesChange([.. favorites.Where(favorite => !removed.Contains(favorite))], Added: false, removed.Count);
     }
 
     /// <summary>What a change of the bookmarks says (AF-3.9): "Added to Bookmarks" and "Removed from Bookmarks" for one, "Added 3 to Bookmarks" and "Removed 3 from Bookmarks" for more.</summary>
@@ -151,10 +138,6 @@ public sealed class FileSettings : WindowSettings
             (false, true) => "Removed from Bookmarks",
             (false, false) => $"Removed {count} from Bookmarks",
         };
-
-    /// <summary>Removes the folder or file from the bookmarks; false when it was not one.</summary>
-    public bool RemoveFavorite(string path) =>
-        Favorites.RemoveAll(f => SamePath(f, path)) > 0;
 
     /// <summary>A bookmark's line in Ctrl+B's list and its name there (AF-9.1): its name alone, "Music", "notes.txt" (F8 says the full path); a drive's or a share's root by its path. Made from the path alone, never the disk.</summary>
     public static string BookmarkLine(string path)
@@ -210,5 +193,5 @@ public enum StartPlace
     AddressField,
 }
 
-/// <summary>What Ctrl+Space on the selected entries makes of the bookmarks (<see cref="FileSettings.ToggleMany"/>): the bookmarks after it, whether entries were added or taken out, how many, and the first added, null after a removal.</summary>
-public sealed record FavoritesChange(List<string> Favorites, bool Added, int Count, string? FirstAdded);
+/// <summary>What Ctrl+Space on the selected entries makes of the bookmarks (<see cref="FileSettings.ToggleMany"/>): the bookmarks after it, whether entries were added or taken out, and how many.</summary>
+public sealed record FavoritesChange(List<string> Favorites, bool Added, int Count);

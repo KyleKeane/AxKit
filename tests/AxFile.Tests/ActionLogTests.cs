@@ -203,7 +203,5 @@ public sealed class ActionLogTests
         var delete = new Operation(OperationKind.Delete, [In("a"), In("b")], []);
         Assert.Equal(Folder, delete.ResultFolder);
         Assert.Null(delete.Result);
-        Assert.Equal("1 item", ActionLog.Items(1));
-        Assert.Equal("5 items", ActionLog.Items(5));
     }
 }

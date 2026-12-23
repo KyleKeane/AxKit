@@ -47,8 +47,10 @@ public sealed partial class MediaForm
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or System.Runtime.InteropServices.COMException)
         {
-            Log.Error("The file could not be played", ex);
-            Announce($"Cannot play {name}: {ex.Message}", true);
+            // The exception's type and Windows' reason (MediaPlayer's message, made from the HRESULT alone), never
+            // the exception whole: the log holds no names of files (AM-7.2).
+            Log.Error($"The file could not be played ({ex.GetType().Name}: {ex.Message})");
+            Announce(PlayerSaid.CannotPlay(name, ex.Message), true);
             MoveOn();
             return;
         }
@@ -66,12 +68,12 @@ public sealed partial class MediaForm
         FillList();
         if (_prompted)
         {
-            Announce($"Playing {_queue.PlayingName}", true);
+            Announce(PlayerSaid.Playing(_queue.PlayingName), true);
         }
         else if (_settings.SayEachFile)
         {
             // The one unprompted announcement (G5): the next file of the queue the user set playing.
-            Announce($"Playing {_queue.PlayingName}", false);
+            Announce(PlayerSaid.Playing(_queue.PlayingName), false);
         }
     }
 
@@ -81,7 +83,7 @@ public sealed partial class MediaForm
     private void OnFailed(string reason)
     {
         Log.Error($"The player failed: {reason}");
-        Announce($"Cannot play {_queue.PlayingName}: {reason}", true);
+        Announce(PlayerSaid.CannotPlay(_queue.PlayingName, reason), true);
         MoveOn();
     }
 
@@ -150,9 +152,8 @@ public sealed partial class MediaForm
     /// <summary>Ctrl+Right and Ctrl+Left: <paramref name="seconds"/> forward or back, the position reached said (the file's end at most, AM-4.3).</summary>
     private void Seek(int seconds)
     {
-        if (_player is not { State: PlayerState.Playing or PlayerState.Paused } player)
+        if (PlayingPlayer() is not { } player)
         {
-            Refuse("Nothing playing");
             return;
         }
 
@@ -164,9 +165,11 @@ public sealed partial class MediaForm
     /// <summary>Ctrl+Shift+Right and Ctrl+Shift+Left: the next or the previous file of the queue; "First file" and "End of queue" at the ends.</summary>
     private void MoveInQueue(int direction)
     {
+        // Not the guard of a file playing (PlayingPlayer): after End of queue, or while a file opens, the queue's
+        // index still names a file, and the moves go on from it.
         if (_queue.Playing < 0 || _player is null)
         {
-            Refuse("Nothing playing");
+            Refuse(PlayerSaid.NothingPlaying);
             return;
         }
 
@@ -198,7 +201,7 @@ public sealed partial class MediaForm
         catch (InvalidOperationException ex)
         {
             // The engine could not be made (AM-4.2): a notice, not a crash.
-            Log.Error("The media player could not be created", ex);
+            Log.Error($"The media player could not be created ({ex.GetType().Name}: {ex.Message})");
             Fail(ex.Message);
             return;
         }
@@ -217,9 +220,8 @@ public sealed partial class MediaForm
     /// <summary>Play → Go to time… (F12): a time in a notice, "12:40" when it is done.</summary>
     private void GoToTime()
     {
-        if (_player is not { State: PlayerState.Playing or PlayerState.Paused })
+        if (PlayingPlayer() is null)
         {
-            Refuse("Nothing playing");
             return;
         }
 
@@ -238,15 +240,22 @@ public sealed partial class MediaForm
     /// <summary>F7: what plays, where it is and how fast; "Nothing playing" otherwise.</summary>
     private void SayWhatIsPlaying()
     {
-        var state = _player?.State;
-        if (_player is null || state is not (PlayerState.Playing or PlayerState.Paused))
+        if (PlayingPlayer() is { } player)
         {
-            Refuse("Nothing playing");
-            return;
+            Announce(PlayerSaid.WhatIsPlaying(player.State, _queue.PlayingName, player.Position, player.Duration, Speed), true);
+        }
+    }
+
+    /// <summary>The player while a file plays or is paused; null, and refused with "Nothing playing", otherwise (the guard of F7, the seeks and Go to time, as <see cref="CurrentFile"/> is a file's).</summary>
+    private MediaPlayer? PlayingPlayer()
+    {
+        if (_player is { State: PlayerState.Playing or PlayerState.Paused } player)
+        {
+            return player;
         }
 
-        var word = state == PlayerState.Playing ? "Playing" : "Paused";
-        Announce($"{word} {_queue.PlayingName}, {MediaFiles.FormatTime(_player.Position)} of {MediaFiles.FormatTime(_player.Duration)}, {MediaFiles.SpeedText(Speed).ToLowerInvariant()}", true);
+        Refuse(PlayerSaid.NothingPlaying);
+        return null;
     }
 
     /// <summary>The title (AM-2.3): "<name>, axMedia, <full path>" while a file plays or is paused, "axMedia" otherwise; the Window menu names the window by it.</summary>
@@ -277,13 +286,7 @@ public sealed partial class MediaForm
                 return string.Empty;
             }
 
-            var word = player.State switch
-            {
-                PlayerState.Playing => "Playing",
-                PlayerState.Paused => "Paused",
-                _ => "Opening",
-            };
-            return $"{word} {_queue.PlayingName} {MediaFiles.FormatTime(player.Position)} / {MediaFiles.FormatTime(player.Duration)}";
+            return PlayerSaid.StatusState(player.State, _queue.PlayingName, player.Position, player.Duration);
         }
     }
 

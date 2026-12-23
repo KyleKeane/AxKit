@@ -200,7 +200,8 @@ public sealed partial class FileForm
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                Log.Error("A folder could not be read for the queue", ex);
+                // The exception's type alone: its message names the folder, and the log holds no names of files (AF-8.2).
+                Log.Error($"A folder could not be read for the queue ({ex.GetType().Name})");
             }
         }
 

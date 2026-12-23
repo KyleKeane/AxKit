@@ -197,16 +197,9 @@ public sealed partial class FileForm
     /// </summary>
     private void ToggleBookmark()
     {
-        if (Selection.Count > 0)
+        if (Targets() is { Count: > 0 } entries)
         {
-            if (SelectedEntries() is { Count: > 0 } entries)
-            {
-                ChangeBookmarks([.. entries.Select(entry => entry.Path)]);
-            }
-        }
-        else if (TryEntry(out var entry))
-        {
-            ChangeBookmarks([entry.Path]);
+            ChangeBookmarks([.. entries.Select(entry => entry.Path)]);
         }
     }
 

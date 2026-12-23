@@ -339,7 +339,7 @@ public sealed partial class MediaForm : ItemForm
         var added = _addedAtStart;
         _addedAtStart = 0;
         // Posted, so that it follows what NVDA reads of the window as the focus arrives.
-        BeginInvoke(() => Announce($"Added {added}", true));
+        BeginInvoke(() => Announce(PlayerSaid.Added(added), true));
     }
 
     /// <summary>The file in hand, for Recently closed (AX-9.4); chosen there, it plays with its folder again.</summary>
@@ -499,7 +499,7 @@ public sealed partial class MediaForm : ItemForm
 
             _queue.Add(expanded);
             FillList();
-            Announce($"Added {expanded.Count}", true);
+            Announce(PlayerSaid.Added(expanded.Count), true);
         });
     }
 
@@ -601,14 +601,7 @@ public sealed partial class MediaForm : ItemForm
             Selection.Clear();
             if (playingGoes)
             {
-                if (_queue.PlayingPath is not null)
-                {
-                    PlayCurrent(prompted: false);
-                }
-                else
-                {
-                    StopPlayback();
-                }
+                PlayOnOrStop();
             }
 
             FillList();
@@ -626,18 +619,24 @@ public sealed partial class MediaForm : ItemForm
 
         if (wasPlaying)
         {
-            if (_queue.PlayingPath is not null)
-            {
-                PlayCurrent(prompted: false);
-            }
-            else
-            {
-                StopPlayback();
-            }
+            PlayOnOrStop();
         }
 
         FillList();
         Announce($"Removed {removed}", true);
+    }
+
+    /// <summary>The file playing was taken out: the next file left plays, or playing stops at the end of the queue.</summary>
+    private void PlayOnOrStop()
+    {
+        if (_queue.PlayingPath is not null)
+        {
+            PlayCurrent(prompted: false);
+        }
+        else
+        {
+            StopPlayback();
+        }
     }
 
     /// <summary>Queue → Clear queue: the files gone and the player stopped; "Queue cleared".</summary>
@@ -662,7 +661,7 @@ public sealed partial class MediaForm : ItemForm
         var text = _queue.Information(index);
         if (index == _queue.Playing && _player is { State: PlayerState.Playing or PlayerState.Paused } player)
         {
-            text += $", {(player.State == PlayerState.Playing ? "playing" : "paused")}, {MediaFiles.FormatTime(player.Position)} of {MediaFiles.FormatTime(player.Duration)}";
+            text += PlayerSaid.InformationOfPlaying(player.State, player.Position, player.Duration);
         }
 
         if (Selection.Count > 0)
