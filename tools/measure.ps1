@@ -60,6 +60,15 @@ function Get-JsonLine($Output) {
 
 # ---- the form of the file (-Check, and before an append) ----
 
+# A measurement's time as the file writes it. PowerShell 7 (GitHub's build) reads a text like 2026-12-22T10:00:00Z out
+# of JSON as a date, Windows PowerShell 5.1 as the text itself: the date is written back as that text, so that the
+# check and the page read the same on both.
+function Get-TimeText($value) {
+    if ($value -is [datetime]) { return $value.ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ', [Globalization.CultureInfo]::InvariantCulture) }
+    if ($value -is [DateTimeOffset]) { return $value.UtcDateTime.ToString('yyyy-MM-ddTHH:mm:ssZ', [Globalization.CultureInfo]::InvariantCulture) }
+    return "$value"
+}
+
 function Get-Problems {
     $problems = New-Object System.Collections.Generic.List[string]
     if (-not (Test-Path -LiteralPath $path)) { $problems.Add("There is no file $path."); return , $problems }
@@ -74,9 +83,10 @@ function Get-Problems {
         $number++
         $name = "Measurement $number"
         if ($one.id -ne $number) { $problems.Add("$name has the id $($one.id): the ids go 1, 2, 3 ... in the order written.") }
-        if ("$($one.at)" -notmatch '^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$') { $problems.Add("$name has no time written like 2026-12-22T10:00:00Z.") }
-        elseif ($before -and [string]::CompareOrdinal("$($one.at)", $before) -lt 0) { $problems.Add("$name is dated before the one above it: a measurement is only appended.") }
-        else { $before = "$($one.at)" }
+        $at = Get-TimeText $one.at
+        if ($at -notmatch '^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$') { $problems.Add("$name has no time written like 2026-12-22T10:00:00Z.") }
+        elseif ($before -and [string]::CompareOrdinal($at, $before) -lt 0) { $problems.Add("$name is dated before the one above it: a measurement is only appended.") }
+        else { $before = $at }
         if (-not $one.commit) { $problems.Add("$name names no commit.") }
         if ($one.srcChanged -isnot [bool]) { $problems.Add("$name does not say true or false in srcChanged.") }
         if ($null -eq $one.processorLoadPercent -or $one.processorLoadPercent -lt 0 -or $one.processorLoadPercent -gt 100) { $problems.Add("$name has no processor load from 0 to 100.") }
@@ -250,7 +260,7 @@ $list = @(([IO.File]::ReadAllText($path, [Text.Encoding]::UTF8) | ConvertFrom-Js
 if ($list.Count -eq 0) { Write-Host 'No measurement yet: .\tools\measure.ps1 -Write takes the first.'; exit 0 }
 $newest = $list[$list.Count - 1]
 $newLeaves = Get-Leaves $newest
-Write-Host "Measurement $($newest.id), $($newest.at), commit $($newest.commit), processor load $($newest.processorLoadPercent)%."
+Write-Host "Measurement $($newest.id), $(Get-TimeText $newest.at), commit $($newest.commit), processor load $($newest.processorLoadPercent)%."
 if ($list.Count -eq 1) {
     Write-Host 'The first: nothing to compare with.'
     foreach ($key in (Sort-Ordinal @($newLeaves.Keys))) { if ($key -like 'counts.*') { Write-Host "  $key = $($newLeaves[$key])" } }
@@ -258,7 +268,7 @@ if ($list.Count -eq 1) {
 }
 $before = $list[$list.Count - 2]
 $oldLeaves = Get-Leaves $before
-Write-Host "Against measurement $($before.id), $($before.at), commit $($before.commit), processor load $($before.processorLoadPercent)%."
+Write-Host "Against measurement $($before.id), $(Get-TimeText $before.at), commit $($before.commit), processor load $($before.processorLoadPercent)%."
 $changes = 0
 foreach ($key in (Sort-Ordinal @(@($newLeaves.Keys) + @($oldLeaves.Keys) | Select-Object -Unique))) {
     $was = if ($oldLeaves.ContainsKey($key)) { $oldLeaves[$key] } else { 'new' }
