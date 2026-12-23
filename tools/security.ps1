@@ -121,6 +121,8 @@ $lines.Add('never edit it by hand. `tests/AxKit.Tests/SecurityRecordTests` holds
 $lines.Add('holder there, every rule with its comment at the place that holds it, every comment in its rule''s own first words,')
 $lines.Add('and the record''s places the files its comments are in.')
 $lines.Add('A change to a line under such a comment is a change of the highest class (`docs/axKit/working-process.md`).')
+$lines.Add('The level above this page, by concern (what could happen, what was decided about it and why, with the rules that')
+$lines.Add('protect against it), is `docs/axKit/security-concerns.md`.')
 $lines.Add('')
 $lines.Add((Format-Line $data.about))
 $lines.Add('')

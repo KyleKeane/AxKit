@@ -28,6 +28,8 @@ here that claims more than the code holds is a fault of the highest class (`docs
   axFile's own programs and axChatLocal's server program start without a question.
 - Every security rule built on this model, with its reason, its cost, whether it may be turned back and what holds
   it, is in the security record, `docs/axKit/security.md`.
+- The same by concern (what could happen, what was decided about it and why, what is allowed knowingly, what raises
+  a confirmation and what remains after each protection) is `docs/axKit/security-concerns.md`.
 
 ## The pieces
 

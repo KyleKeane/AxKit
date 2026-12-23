@@ -151,6 +151,7 @@
       "others": [
         { "kind": "script", "name": "tools/pages.ps1", "when": "push", "what": "the quick checks, each page's own script with -Check" },
         { "kind": "script", "name": "tools/apps-page.ps1", "when": "push", "what": "apps.md against Dispatch.Apps" },
+        { "kind": "script", "name": "tools/security-concerns.ps1", "when": "push", "what": "the page of the security concerns, each with its decision, its reason and the rules that protect against it, and each such rule's sentence once, is current" },
         { "kind": "script", "name": "tools/guide-menus.ps1", "when": "push", "what": "the guides' Menus sections" },
         { "kind": "script", "name": "tools/doc-menus.ps1", "when": "push", "what": "every menu path a document names is one the windows have" },
         { "kind": "script", "name": "tools/computer-tasks.ps1", "when": "push", "what": "the page of the tasks a person does on a computer is current, and the tasks' file holds to itself" },

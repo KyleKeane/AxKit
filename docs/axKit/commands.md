@@ -196,6 +196,12 @@ and the pages it wrote are committed.
 - `tools/security.ps1` writes `docs/axKit/security.md` from `docs/axKit/security.json` and the `// Security rule SR-n:`
   comments in `src`: every security rule, an index by the rules of `rules.json` and each rule in full with the files
   and members that hold it; `SecurityRecordTests` holds the file and the comments to each other.
+- `tools/security-concerns.ps1` writes `docs/axKit/security-concerns.md` from `docs/axKit/security-concerns.json` and
+  the rules of `docs/axKit/security.json`: what could happen to the user through axKit, grouped by what was decided
+  (allowed knowingly, said, a confirmation, refused, outside the threat model, open): first every concern in one
+  line, then each with its reason, its cost, what remains, how a lasting yes is taken back and the ids of its rules,
+  then the ids by who, then every rule named, once, with its sentence; `SecurityConcernsTests` holds the file to the
+  record and to the code.
 - `tools/computer-tasks.ps1` writes `docs/why/tasks.md` from `docs/axKit/computer-tasks.json`: the tasks a person does
   on a computer, by category, each with how far axKit reaches it; `-Check` says whether the page is current and the
   file holds to itself; `ComputerTasksTests` holds the rest of the file.

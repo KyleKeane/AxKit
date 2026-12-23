@@ -75,7 +75,7 @@ $root = Split-Path -Parent $here
 # whether it is current. workflows.ps1 writes the key map and the families page as well, so a write run leaves those
 # two to it and writes each once; -Check runs every script of the list, those two among them. data-flows writes a
 # page in each app's documents folder, which apps-page lists, so apps-page waits for the pages to be written.
-$pages = 'outside-calls', 'data-flows', 'workflows', 'apps-page', 'cases', 'key-map', 'families', 'sounds-page', 'graph-check', 'guide-menus', 'data-flow', 'data-map', 'security', 'computer-tasks', 'benchmark', 'api-page', 'taxonomy'
+$pages = 'outside-calls', 'data-flows', 'workflows', 'apps-page', 'cases', 'key-map', 'families', 'sounds-page', 'graph-check', 'guide-menus', 'data-flow', 'data-map', 'security', 'security-concerns', 'computer-tasks', 'benchmark', 'api-page', 'taxonomy'
 $writtenByWorkflows = 'key-map', 'families'
 
 # The scripts that print their page and write none: in both modes they run with -Check, which holds the page's
@@ -98,6 +98,7 @@ $writtenFiles = [ordered]@{
     'data-flow' = @('docs/axChatLocal/data-flow.md')
     'data-map' = @('docs/axKit/data-map.md')
     'security' = @('docs/axKit/security.md')
+    'security-concerns' = @('docs/axKit/security-concerns.md')
     'computer-tasks' = @('docs/why/tasks.md')
     'benchmark' = @('docs/why/benchmark.json', 'docs/why/benchmark.md')
     'api-page' = @('docs/axKit/api.md')
