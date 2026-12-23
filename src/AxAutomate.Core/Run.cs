@@ -31,7 +31,7 @@ public sealed class Run(string exe, string temp, bool hosted = false)
     private List<string> _lastHeard = [];
 
     private readonly List<string> _allowed = [];
-    private readonly string _home = Path.Combine(temp, "home");
+    private readonly string _home = Path.Combine(temp, ScriptLines.HomeFolder);
     private Window? _current;
     private bool _found;
     private Broker? _broker;
@@ -169,23 +169,23 @@ public sealed class Run(string exe, string temp, bool hosted = false)
         var rest = space < 0 ? string.Empty : line[(space + 1)..];
         switch (verb)
         {
+            // The engine's own hold, at the write itself and with the folder the run was really given: hosted, a step
+            // whose path leaves that folder fails and writes nothing, whatever read the workflow before the run. The
+            // path is the one ScriptLines.Written reads from the line, which the three steps below write at.
+            // Security rule SR-68: A step of a workflow run from axAutomate's window never writes outside its run's folder.
+            case "mkdir" or "file" or "silence" when hosted && ScriptLines.Inside(temp, ScriptLines.Written(line)!) is null:
+                return (false, "this step writes outside the run's folder: " + ScriptLines.Written(line));
             case "mkdir":
-                Directory.CreateDirectory(Path.Combine(temp, rest)); // Data written, workflow-runs: a step's file in the run's temporary folder.
+                Directory.CreateDirectory(Path.Combine(temp, ScriptLines.Written(line)!)); // Data written, workflow-runs: a step's file in the run's temporary folder.
                 return (true, null);
             case "file":
-                // The path ends at the first space, or, in quotes, at the closing quote: axTask's items are named
-                // after their titles ("Fix the tap.json").
-                var quoted = rest.StartsWith('"') && rest.IndexOf('"', 1) > 0;
-                var at = quoted ? rest.IndexOf('"', 1) + 1 : rest.IndexOf(' ');
-                var name = quoted ? rest[1..(at - 1)] : at < 0 ? rest : rest[..at];
-                var content = at < 0 || at >= rest.Length ? string.Empty : rest[(at + 1)..];
-                var path = Path.Combine(temp, name);
+                var path = Path.Combine(temp, ScriptLines.Written(line)!);
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!); // Data written, workflow-runs: a step's file in the run's temporary folder.
-                File.WriteAllText(path, content.Replace("\\n", "\r\n"), new UTF8Encoding(false)); // Data written, workflow-runs: a step's file in the run's temporary folder.
+                File.WriteAllText(path, ScriptLines.FileParts(rest).Text.Replace("\\n", "\r\n"), new UTF8Encoding(false)); // Data written, workflow-runs: a step's file in the run's temporary folder.
                 return (true, null);
             case "silence":
                 var parts = rest.Split(' ', 2);
-                WriteSilence(Path.Combine(temp, parts[0]), Number(parts.Length > 1 ? parts[1] : string.Empty, line));
+                WriteSilence(Path.Combine(temp, ScriptLines.Written(line)!), Number(parts.Length > 1 ? parts[1] : string.Empty, line));
                 return (true, null);
             case "run":
                 return RunCommand(rest);
@@ -1037,7 +1037,11 @@ public sealed class Run(string exe, string temp, bool hosted = false)
         return (process.ExitCode == 0, $"exit {process.ExitCode}: {text[..Math.Min(text.Length, 300)]}");
     }
 
-    /// <summary>A silent 8 kHz mono 16-bit WAV file.</summary>
+    /// <summary>
+    /// A silent 8 kHz mono 16-bit WAV file, made over whatever file is at the path. In a run from axAutomate's window
+    /// the path is inside the run's own folder, which the hold in <see cref="StepOf"/> keeps before this is reached
+    /// (security rule SR-68): no file outside that folder is ever written over by it.
+    /// </summary>
     private static void WriteSilence(string path, int milliseconds)
     {
         var samples = (int)(8000L * milliseconds / 1000);

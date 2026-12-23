@@ -112,7 +112,7 @@ public static class ScriptRunner
                 }
 
                 // {temp}, and \uXXXX escapes, which a script may use for a character it cannot type (· + > ").
-                var line = ScriptLines.Filled(script.Text, temp);
+                var line = ScriptLines.Played(script.Text, temp);
                 (bool Ok, string? Detail) result;
                 run.LineNumber = script.Number;
                 try

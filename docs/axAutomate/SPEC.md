@@ -109,6 +109,14 @@ keys in place of its words on a line:
   step names no key; a command with no key runs by its menu item. It fails when no key of the command acts where
   the focus is, when a notice shows, and for a name that finds no one command. In a workflow file it is
   `{"do": "do", "command": "Find"}`; it runs from the window as from the command line.
+- AU-3.3.4 A step is played by the keys its operation takes and by no other (`ScriptLines.Takes`, one entry an
+  operation, the keys in the order the engine reads them on a line): the values are written into the step's line in
+  that order, whatever their order in the file, and a step that holds any other key makes the workflow unrunnable
+  with the step and the key said, "step 3 has a value its step does not take: to", from the window and from the
+  command line alike. The row's sentence (AU-4.2) is made of that line, its `\uXXXX` escapes filled as the engine
+  fills them, so a row never says one value while the run plays another; `{temp}` stays as written, since only the
+  run knows its folder. (Before 2026-12-23 every key of a step was joined into its line in the file's order, while
+  the row and the check of AU-6b.8 read one value by its name.)
 
 ### 3.4 Placeholders
 
@@ -206,7 +214,9 @@ keys in place of its words on a line:
   folder, one after another, each with fresh windows and a fresh `{temp}` under `%TEMP%\axkit-automate`. The folders
   inside it are not run (AU-D9). Session, Refresh is on F5, as in the other item apps (AU-D8). "Running 03-waits;
   Escape stops it" (a folder: "Running 6 workflows; Escape stops the run") is said once the run starts: after the
-  files are read, and, for a workflow with a `run` step, after the notice of AU-D11 is answered with Run; a Cancel
+  files are read, and, for a workflow the notice of AU-D11 asks about (a `run` step, settings written or opened, a
+  program a start line names, a file a started window is told to write outside the run's folder, a live run),
+  after that notice is answered with Run; a Cancel
   says "Not run" alone (taken by the assistant on 2026-11-11, for the user to confirm: a line said before the
   notice would tell of a run that might never start).
 - AU-6b.2 The run is on a thread of its own: the window stays usable, the arrows move and nothing is said while
@@ -229,8 +239,14 @@ keys in place of its words on a line:
   details say "Cannot run: ..."; Actions, Run is unavailable on it (in the command palette too), and Stop the run
   when nothing runs. A step whose number is not one (`wait 2s`, `use first`, a `silence` without its length, a
   `wait` of a workflow file without its milliseconds) makes the workflow unrunnable with the step said, as an unknown
-  operation does, and so does a `refuse commands` step that joins several quoted lines of the palette, which could
-  never fail (docs/axKit/automation.md, "Scripts"), and a workflow that opens a sensitive app (AU-6b.10); whether a workflow can run is read
+  operation does, and so does a step that holds a value its operation does not take (AU-3.3.4), "step 3 has a value
+  its step does not take: to": in the window, a step of a workflow file with a key that is not its operation's, and
+  also a script's line with words after an operation that takes none (`close the window`), since the window reads
+  a script into steps (`ScriptLines.Untaken`, which `CannotRun` asks with and without `confined`); the command line
+  refuses the workflow file the same way (`ScriptLines.Prepare`) and plays a script's lines as they are, unread; so
+  do a `refuse commands` step that joins several quoted lines of the
+  palette, which could never fail (docs/axKit/automation.md, "Scripts"), and a workflow that opens a sensitive app
+  (AU-6b.10); whether a workflow can run is read
   from what the window holds, and every file a run reads is read on the run's thread.
 - AU-6b.7 The run's windows never get the right to take the foreground: the window that runs is the user's
   foreground app, and what a run's window hands to the shell (Explorer, a browser, Open with) lands on the user's own
@@ -245,9 +261,43 @@ keys in place of its words on a line:
   with settings of their own, and its `file`, `mkdir` and `silence` steps write in the run's `{temp}` folder alone: a
   path that resolves outside it (a full path elsewhere, one from the drive's root, `..` out of it, after `{temp}` and
   `\uXXXX` are filled in) makes the workflow unrunnable before anything runs, "step 3 writes outside the run's folder:
-  ..\x.md" (`ScriptLines.CannotRun` with `confined`). A `run` step's command line is not confined: it runs through
+  ..\x.md" (`ScriptLines.CannotRun` with `confined`). So does a path that holds a colon after the drive's
+  (`ScriptLines.Inside`): such a colon names a stream of a file or the type of one, and Windows reads a folder's
+  name that ends so as the folder itself (`home::$INDEX_ALLOCATION\AxKit\consent.json` is the file under `home`,
+  tried on 2026-12-23), so the path would be in a folder that its text is not under, and the judgements here
+  compare text. The path judged is the one the run plays: it is read from the
+  step's line as the engine reads it once the line is filled (`ScriptLines.Written`, which the engine's own steps
+  read too: an escape that makes a space ends a `file` step's path there), never from a value by its name; a
+  workflow file's step is played by the values its operation takes and no other, in the operation's order (AU-3.3),
+  and the row's sentence is made of that same line (AU-4.2). A leading `{temp}\` on such a step's path is read as
+  nothing before the line is filled (`ScriptLines.Played`, the check's and the run's alike, the command line's
+  too): the path is joined to the run's folder anyway, and filled in, a run's folder with a space in its name (a
+  user's name with one) would end a `file` or `silence` step's path at that space, so that the check passed and the
+  run failed naming a cut path. Every separator written after that `{temp}` goes with it (`{temp}\\b.md` is
+  `b.md`): a second one left behind would begin a path at the drive's root, which the window's run refuses and the
+  command line's run would write. A backslash that begins a `\uXXXX` escape is the escape's and stays
+  (`{temp}\\u0041b.md` is `Ab.md`): taken for a separator, it would leave the escape's letters and digits as the
+  file's name while the row's sentence says the character (AU-3.3.4); and where such an escape stands right
+  after `{temp}`, with no separator between (`{temp}Ab.md`), nothing is taken away: the line is filled as it
+  stands, the folder's name joined to the character, as the row says it, and the window refuses it. Where what is left is rooted all the same
+  once filled (a drive's letter, `{temp}\D:\b.md`, or a separator that such an escape makes, `{temp}\\u005cb.md`),
+  the line is filled as it stands, so that taking `{temp}` away never turns a path under the run's folder into one
+  elsewhere. The engine holds the same at the write itself, with the
+  folder the run was really given: in a run from the window a step whose path leaves that folder fails, "this step
+  writes outside the run's folder: ...", and writes nothing, so that a silent sound file is never made over a file
+  outside it (`Run.StepOf`). No check here sees a junction or a link made inside the run's folder by a `run` step's
+  command or by a window of the run: a path through one is in the run's folder as text and somewhere else on the
+  disk, and a step writes through it. The settings of the run's windows are in the run's folder as well, in its `home` folder,
+  and a window of the run reads its settings and its agreements there as it starts: a step that writes under that
+  home is not refused, since the repository's own scripts prepare their windows so, and is asked for first
+  (AU-D11); so is a `start` or `launch` line that opens a window on that home, or that names the program its
+  window starts (AU-D11, AU-6b.9). One write of a run is no step's: a window started with axChatCloud's
+  `--record <path>` makes that file new as it opens, over what is there, with no key pressed and no question
+  asked, so the hold on the steps never sees it. It is not refused (the repository's script 37 of axChatCloud
+  records into its run's folder); a record path outside the run's folder is asked for first, by its path
+  (AU-D11). A `run` step's command line is not confined: it runs through
   Windows' `cmd.exe` by its full path (SR-45), in the run's folder but on the user's own desktop, with the user's files
-  and rights, so it is asked for first (AU-D11). These two are guards against slips, not a sandbox: a workflow
+  and rights, so it is asked for first (AU-D11). These are guards against slips, not a sandbox: a workflow
   still drives axKit's own windows, and those windows reach what the user can (`start down` on one of the user's
   files followed by keys that change and save it, axFile's operations, a command typed into axTerminal's field), none
   of which is confined or asked about. A workflow is a program: run only workflows you wrote or trust, as the guide
@@ -263,8 +313,13 @@ keys in place of its words on a line:
   Code in the run's folder, never the real program."; the run fails at that step. Under the same guard a window of
   the run refuses Install it now and the update, its check included (bundle AX-2.9, AX-3.1,
   `ProgramInstall.RefusedInRun`), and the run fails at that step too. A command that a `run` step or axTerminal runs
-  is not held by the guard. A workflow that needs Claude Code signed in says so in its `# Needs:` line and starts it
-  as a user would (docs/axKit/automation.md, "The guard"). The user guide and the F1 text say it in one sentence: a
+  is not held by the guard. The guard takes any program in the run's folder for the stand-in
+  (`ClaudeCodeProgram.IsStandIn`), and a workflow's own `file` step writes there: a window started with `--claude`
+  runs what the workflow wrote, as the repository's scripts make their stand-ins, so from the window such a start
+  line is asked for first (AU-D11). A workflow that needs Claude Code signed in says so in its `# Needs:` line and starts it
+  as a user would (docs/axKit/automation.md, "The guard"); from the window the `# Needs:` line of a workflow lifts
+  the guard for its run (`AutomateForm.Run.cs`, `PlayOptions.Live`), and such a run is asked for first as well
+  (AU-D11). The user guide and the F1 text say it in one sentence: a
   workflow whose `# Needs:` line names none of the three is played under the guard.
 - AU-6b.10 **No step of a workflow reaches a sensitive app's window** (the maintainer's rule: "Until the launcher is
   built, no workflow opens a sensitive app's door"; road-to-6.md section 4, "Workflows and the sensitive apps"). A run
@@ -376,8 +431,17 @@ keys in place of its words on a line:
   and a run's record beside them would be a second thing to keep (the assistant, 2026-11-11). The command line's
   record of the repository's own scripts, `docs/axKit/workflow-record.json` (`tools/AxAutomate --record`,
   `docs/axKit/user-workflows.md` WF-6), is not the window's.
-- AU-D11 From the window, a workflow with a `run` step plays only after a notice has named its command lines: "This
-  workflow runs commands on your computer: git init. Run it?" (for a folder, "These workflows run ... Run them?"),
+- AU-D11 From the window, a workflow with a `run` step, with a step that writes the settings its windows start
+  with, with a `start` or `launch` line that names the program its window starts or opens a window on those
+  settings, with a start line that tells its window to write a file outside the run's folder, or whose `# Needs:`
+  line makes its run live, plays only after a notice has named them. The notice is
+  titled "Run this workflow?" (for a folder, "Run these workflows?"; `RunSentences.QuestionTitle`; until 2026-12-23
+  "Run commands", which was not true of a question about settings alone), and its text holds one thing a line,
+  axKit's own summary first ("The order", below). For
+  a `run` step it names its command lines: "This workflow runs 1 command on your computer.", "The command, in the
+  workflow's own text, on the next line, 8 characters long:", the line "git init", then "Run it?" (for a folder,
+  "These workflows run 2 commands on your computer.", "The 2 commands, in the workflows' own text, on the next 2
+  lines, of 8 and 10 characters:", the two lines, "Run them?"),
   with Run and Cancel, Cancel the default, so that Enter and Escape both decline; Cancel says "Not run" and nothing of
   the run starts (taken by the assistant at review, 2026-11-11, for the user to confirm). The commands act on the
   user's own desktop and files, which the run's own desktop does not cover; the notice is a guard against a slip,
@@ -385,7 +449,110 @@ keys in place of its words on a line:
   the question is asked once per run, on the run's thread after the files are read, so it names what will really run:
   each command line once, its `\uXXXX` escapes filled in as the engine fills them ("echo one > out.txt") and `{temp}`
   named as "the run's folder", which only the run knows (the assistant, 2026-11-11, for the user to confirm).
-  To reverse: drop `CommandsAllowed` in `AutomateForm.Run.cs`.
+  The same notice is asked for a step that writes the settings the run's windows start with (the maintainer's
+  decision of 2026-12-23: "a workflow can do anything, but it must be detected and the user must be informed before
+  they run it"): a `file`, `mkdir` or `silence` step whose path is under the home of the run's windows, the `home`
+  folder of the run's folder, in any spelling (another case, `{temp}\home`, `x\..\home`, an escape; the path is read
+  and resolved as the engine reads it, `ScriptLines.SettingsWritten`). A window of the run reads its settings and
+  its agreements there as it starts, so such a step could settle beforehand what a window would ask (an agreement
+  written as already given), or name a program the window starts, with no `run` step in the workflow. The notice
+  names each thing written once, by its path under that home and never by its text: "This workflow writes settings
+  its windows start with, in 1 place.", "The place written, in the workflow's own text, on the next line, 18
+  characters long:", the line "AxKit\consent.json", then why: "Such settings can settle beforehand what a window would ask, or name a
+  program the window starts. What a window of the run asks, it asks on the run's desktop, where you do not hear it
+  and the workflow's keys answer it.", and "Run it?". The why does not say that a window would otherwise ask the
+  user: no window of a run asks him anything (a third reading, 2026-12-23; until then "Such settings can answer a
+  window's question in your place", which read as if it would). With `run` steps as well, the first line goes on
+  "It writes settings its windows start with, in 1 place." and the commands' list stands before the places'; for
+  a folder, "These workflows write settings their windows start with, in ...", "Run them?". A line under an
+  `iffound` is named whether or not what it waits for ever comes: naming more is the safe side.
+  - **A window started with a program, or on the settings** (a second reading, 2026-12-23). A window of the run
+    starts the program its own start line names (`--claude <program>`, axChatCloud's option), and the run's guard
+    over Claude Code takes any program in the run's folder for the stand-in (AU-6b.9), where a `file` step writes
+    unasked: a workflow could write a batch file and have a window run it, with no `run` step. And a window opened
+    on the home of the run's windows writes there with its own keys. So the notice also names each `start` or
+    `launch` line, as it will play and after any `iffound`, that holds `--claude` (any spelling of case, in quotes
+    or not, whatever program it names: in a live run any program starts), or one of whose words names that home or
+    a path under it (a word that holds the run's folder and whose place cannot be read, since it leaves the run's
+    folder, where the next workflow's home may be, or holds a colon after the drive's, is taken for one;
+    `ScriptLines.Started`): "It starts a window with a program the workflow chooses, or on the settings its windows
+    start with, in 1 start line.", "The start line, in the workflow's own text, on the next line, 74 characters
+    long:", the line "start chatcloud the run's folder\proj --claude the run's folder\claude.cmd", then "Such a window runs that program on
+    your computer, or can change those settings.". A window on a file of the run's folder beside the home is not
+    named: 237 of the 305 scripts of `tests/scripts` start one (`start down {temp}\a.md`), and a question asked of
+    nearly every workflow is answered unheard. The options that name a program are `ScriptLines.ProgramOptions`.
+    The words of a line are read as Windows splits them, with two exceptions that the code does not follow, both
+    of a quote that Windows keeps as a character of the word (`ScriptLines.SplitUncertain`). After a backslash,
+    every word after it may then be cut elsewhere (a path with a space, read here as its first part). And of two
+    quotes side by side inside a quoted word Windows keeps one, while the code drops both, so that a segment
+    reads as two dots here and as a name for the window (a fourth reading, 2026-12-23:
+    `"{temp}\home\AxKit\."".\..\consent.json"` is a file beside the home here and the file under it for the
+    window). Any other quote reads the same both ways. A start line with a backslash before a quote, or with two
+    quotes together, is therefore not judged by its words: when it names the run's folder at all, it is named.
+    The one such line of `tests/scripts`, axTemplate's `start template --new ""`, names neither the run's folder
+    nor an option and raises no question (the test holds every such line of the scripts to that).
+  - **A file a started window is told to write** (a third reading, 2026-12-23). A window of axChatCloud started
+    with `--record <path>` makes that file new as it opens, over what is there, and an index beside it
+    (`<path>.chunks.txt`), with no key and no question (bundle `AxKit.Core/Pty/StreamRecorder`): a workflow
+    could empty a file of the user's with a start line, which the hold on the steps never sees. So the notice names
+    each such path that is not a full path in the run's folder (`ScriptLines.StartWrites`): a full path elsewhere,
+    one that leaves the run's folder or holds a colon after the drive's, and a path that is not full, which the
+    window reads from the folder it was started in, never the run's. "It starts a window told to write 1 file
+    outside the run's folder.", "The file a started window writes, in the workflow's own text, on the next line,
+    16 characters long:", the line "C:\work\notes.md", then "A window told so makes the file, and an index beside it, new as it opens,
+    over what is there.". A record path in the run's folder needs no line; one under the home of the run's
+    windows is a start line on the settings, above. A start line with a backslash before a quote, or with two
+    quotes together, that holds the option is named by all its arguments. The options that name a written file are
+    `ScriptLines.WrittenFileOptions`. axChatCloud is not changed.
+  - **Every option of the apps is judged.** `WorkflowSettingsQuestionTests` reads every text written like an
+    option (`"--name"`) in the C# sources of `src` and holds a table that says of each whether it names a program
+    the window starts by itself, a file the window writes by itself, neither, or is another program's; the first
+    two kinds must be the two lists above. A new option of any app fails the test until it is judged.
+  - **A live run.** A workflow whose `# Needs:` line names Claude Code signed in, the network or GitHub is played
+    without the run's guard (AU-6b.9): its windows start the real Claude Code, or any program a start line names,
+    and do not refuse Install it now, the update or its check. The notice says so, whatever else the workflow
+    holds: in its first line "It is a live run." ("This workflow is a live run." when nothing stands before it; for
+    a folder, "They include 2 live runs."), and after the lists "A live run is asked for by a Needs line: its
+    windows may start the real Claude Code, not only the stand-in, and may install a program or an update.".
+  - **The order** (the same third reading). The first line is axKit's own and holds one sentence for every kind
+    present, with its count, and the live run: "This workflow runs 1 command on your computer. It writes settings
+    its windows start with, in 1 place. It starts a window with a program the workflow chooses, or on the settings
+    its windows start with, in 1 start line. It starts a window told to write 1 file outside the run's folder. It
+    is a live run.". No text of a workflow's stands before it: until then each kind's sentence stood before its
+    own list, and one very long command pushed the later kinds and the live line far down. Then the lists, in
+    that order, each after its own line, each of the last three followed by why it matters; then what a live run
+    is; then "Run it?".
+  - **A name is the workflow's own text, and is shown as such** (the second reading). Each name stands on a line of
+    its own, and the line before a list says how many lines of it follow, so that a name written like a sentence
+    of axKit's ("x. Run it? Press Tab") is counted among the workflow's; nothing in a name is unseen or unheard, a
+    line break made by an escape included, which is written as its code (bundle
+    `AxKit.Core/DisplayText.VisibleCommand`, security rule SR-114); a written place's name longer than 120
+    characters is cut there, "... (cut here; 311 characters in all)" (`RunSentences.NameLength`). A command, a
+    start line and a written file's path are never cut: they are what would run or be written. The line before a
+    list also says how many characters each line has as it is shown, a cut name's own "cut here" words included,
+    so that the next line is not counted through a text that wraps: "The command, in the workflow's own text, on
+    the next line, 8 characters long:", and for several, "The 3 commands, in the workflows' own text, on the next
+    3 lines, of 5005, 8 and 205 characters:". Every line's length is said, the short ones too: the notice wraps at
+    the window's width, which no number in the code knows, and behaviour holds no threshold (the maintainer's
+    standing rule; a fourth reading, 2026-12-23: until then the length was said only above 120 characters).
+  - **No question does not mean no program, and a window's own question is not the user's.** The notice is asked
+    when the workflows that will run hold one of the five, and never otherwise; its words are
+    `RunSentences.Question`. It reads the lines for what they say plainly. A workflow drives axKit's windows, and
+    a window can start a program with no line that says so: a command typed into axTerminal's field (or handed to
+    it with `--command`) and sent with Enter, a file opened from axFile, a path typed into a window's own field
+    (AU-6b.8). A window of a run asks its own questions on the run's desktop, where the workflow's keys answer
+    them and the user never hears them: axMCP opened on a folder with its `.mcp.json`, an axTask list's action, a
+    workflow run inside the run. The start lines of such windows are not named. The guide and the F1 text say
+    both in these words.
+  - **What is tested, and where.** `WorkflowSettingsQuestionTests` holds the words and their order, what raises
+    the question and what does not, that every `ScriptRunner.Play` of the window's own code stands behind the
+    question's answer, that the one notice has Cancel as its default, and the wait on the answer without a window
+    (`QuestionWait.Answered`: only an answer of Run is true; a stop asked or a window closed while the notice
+    waits is a Cancel). Held by the window script `tests/scripts/axAutomate/02-run.txt` alone: that Enter and
+    Escape reach Cancel in the notice itself, that "Not run" is then said and nothing of the run starts, and that
+    Run starts it.
+  The command line asks nothing: its scripts prepare the home of their windows, and their stand-ins, this way.
+  To reverse: drop the question in `AutomateForm.Run.cs` (`RunSentences.Question`, `CommandsAllowed`).
 
 ## 7. Later
 

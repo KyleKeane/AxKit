@@ -19,8 +19,18 @@ public sealed record StepRow(string Number, string Block, WorkflowStep Step, int
 /// </summary>
 public static class StepText
 {
+    /// <summary>
+    /// A step's sentence, made of what the run plays: the step's line (<see cref="ScriptLines.Line"/>: the values its
+    /// operation takes, in the operation's order), the <c>\uXXXX</c> escapes filled as the engine fills them
+    /// (<c>{temp}</c> stays as written, since only the run knows its folder), read again as a line is read; the path
+    /// of a step that writes is the one the engine reads from that line (<see cref="ScriptLines.Written"/>). So a row
+    /// never says one value while the run plays another.
+    /// </summary>
     public static string Sentence(WorkflowStep step)
     {
+        var line = ScriptLines.Filled(ScriptLines.Line(step), "{temp}");
+        var written = ScriptLines.Written(line) ?? string.Empty;
+        step = ScriptReader.Step(line, step.Line);
         var text = step.Value("text");
         return step.Do switch
         {
@@ -41,9 +51,9 @@ public static class StepText
             "run" => "Run " + step.Value("command"),
             "wait" => "Wait " + Seconds(step.Value("ms")),
             "hold" => $"Hold the window still for {step.Value("ms")} milliseconds, {step.Value("after")} milliseconds after the next keys begin",
-            "mkdir" => "Make the folder " + step.Value("path"),
-            "file" => "Make the file " + step.Value("path"),
-            "silence" => $"Make a silent sound {step.Value("path")}, {Seconds(step.Value("ms"))}",
+            "mkdir" => "Make the folder " + written,
+            "file" => "Make the file " + written,
+            "silence" => $"Make a silent sound {written}, {Seconds(step.Value("ms"))}",
             "said" => "Print what was said",
             "spoken" => "Print what NVDA spoke",
             "text" or "list" or "commands" or "state" or "focus" => "Print the " + step.Do,

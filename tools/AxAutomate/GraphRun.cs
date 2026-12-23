@@ -106,7 +106,7 @@ internal static class GraphRun
         {
             foreach (var setup in found.Setup)
             {
-                var (ok, detail) = run.Step(ScriptLines.Filled(setup, temp));
+                var (ok, detail) = run.Step(ScriptLines.Played(setup, temp));
                 if (!ok)
                 {
                     notes.Add($"{found.App}: the setup step {setup} failed: {detail}");

@@ -1248,7 +1248,7 @@ Each rule in full, with its reason, its cost and its places in the code, is in `
 - SR-65, under SC-41: axTask never opens a link between items that is not relative or that leads off this computer.
 - SR-66, under SC-40, SC-41: Only in a folder on a drive of this computer does axTask start a shell, Claude Code, or a list action's program or command.
 - SR-67, under SC-5, SC-44: A workflow of axAutomate that names a sensitive app cannot run, and no step of a run reaches a sensitive app's window.
-- SR-68, under SC-44: A step of a workflow run from axAutomate's window never writes outside its run's folder.
+- SR-68, under SC-44: A step of a workflow run from axAutomate's window never writes outside its run's folder, by its file, mkdir and silence steps as their paths read; and a run step's command, a step's write under the home of the run's windows, a start line that holds --claude or names that home by {temp}, as its words read, a record path that is not a full path in the run's folder, and a live run are named in a question first, Cancel the default. What the workflow's keys make a window do, a window's own question answered among it, is not asked about, and a link or junction inside the run's folder is not seen.
 - SR-69, under SC-33, SC-34, SC-63, SC-82: In a test run that is not live, axKit starts no real Claude Code, runs no installer and checks for no update.
 - SR-70, under SC-31, SC-49: axPass hands the master password only to KeePassXC's tool from its install folder, or to one signed by KeePassXC's publisher.
 - SR-71, under SC-45: A viewer never opens a file that would run when opened: a program, a script, a shortcut or an installer.

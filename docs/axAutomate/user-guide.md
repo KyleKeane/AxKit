@@ -55,13 +55,66 @@ Shift+Up select as you move (a folder is not selected, and says so), Ctrl+A sele
 The selection stays after the run; Escape gives it up. The axKit windows of a run open on a desktop of their own: they never come to the front, never take your
 keyboard and play no sound, so you can go on working, in axAutomate or anywhere else. Each workflow gets fresh
 windows with settings of their own, never yours, and its steps that make files and folders make them in a folder of
-the run's own: a workflow with such a step that writes anywhere else cannot run from the window.
+the run's own: a workflow with such a step that writes anywhere else cannot run from the window. A step's row says
+what the run will play: in a workflow file a step is played by the values its kind of step takes, and one that holds
+any other value cannot run, "This workflow cannot run: step 3 has a value its step does not take: to".
 
 A workflow's `run` steps are different: their command lines run through Windows' command prompt on your own
-computer, with your files, as if you typed them. So before a run with one, a notice names them: "This workflow runs
-commands on your computer: git init. Run it?". Cancel is the default, so Enter and Escape both decline and you hear
-"Not run"; Alt+R, or Tab to Run and Enter, runs it, and only then is "Running ..." said. The command lines are named
-as they will run, with the run's own folder called "the run's folder".
+computer, with your files, as if you typed them. So before a run with one, a notice titled "Run this workflow?" names
+them, each on a line of its own: "This workflow runs 1 command on your computer.", then "The command, in the
+workflow's own text, on the next line, 8 characters long:", then the line "git init", then "Run it?". Cancel is the default, so Enter
+and Escape both decline and you hear "Not run"; Alt+R, or Tab to Run and Enter, runs it, and only then is
+"Running ..." said. The command lines are named as they will run, with the run's own folder called "the run's
+folder".
+
+The same notice comes for a workflow that writes the settings its windows start with. The windows of a run keep
+their settings, and what they were told yes to, in a folder named home inside the run's own folder. A step that
+makes a file there prepares a window before it opens: it can settle beforehand what the window would ask, or name a
+program the window then starts. So the notice names each such file, by its place under that folder and never by what
+is in it: "This workflow writes settings its windows start with, in 1 place.", "The place written, in the workflow's
+own text, on the next line, 18 characters long:", the line "AxKit\consent.json", then "Such settings can settle beforehand what a window
+would ask, or name a program the window starts. What a window of the run asks, it asks on the run's desktop, where
+you do not hear it and the workflow's keys answer it." and "Run it?". Many of axKit's own checks prepare their
+windows this way, so you will meet it when you run them; Cancel is the default here too.
+
+It comes as well for a workflow that starts a window with a program of its own choosing, or on those settings. A
+step can start axChatCloud's window with `--claude` and a program, and the window runs that program; in a run the
+program may be one the workflow itself wrote into the run's folder a step earlier. And a window opened on a file
+under the home folder can change it with its own keys. The notice names each such step as it will play: "It starts a
+window with a program the workflow chooses, or on the settings its windows start with, in 1 start line.", "The start
+line, in the workflow's own text, on the next line, 52 characters long:", the step's line, then "Such a window runs that program on your
+computer, or can change those settings.". axKit's own checks of axChatCloud start it with a stand-in this way, so you
+will meet it there.
+
+And it comes for a workflow that starts a window told to write a file outside the run's folder. axChatCloud's
+window, started with `--record` and a path, makes that file new as it opens, over what is there, with no key pressed
+and no question. The notice names each such path: "It starts a window told to write 1 file outside the run's
+folder.", "The file a started window writes, in the workflow's own text, on the next line, 16 characters long:", the
+path, then "A
+window told so makes the file, and an index beside it, new as it opens, over what is there.". A recording kept in
+the run's own folder is not asked about.
+
+A workflow whose `# Needs:` line makes it a live run (below) is asked about too: "It is a live run.", and before
+"Run it?", "A live run is asked for by a Needs line: its windows may start the real Claude Code, not only the
+stand-in, and may install a program or an update.".
+
+The notice's first line is axKit's own and says everything the notice is about, with how many of each: for
+example "This workflow runs 2 commands on your computer. It writes settings its windows start with, in 1 place. It
+is a live run.". Only then come the lists, so a very long command never stands before what you need to know.
+
+What the notice names in its lists is the workflow's own text, not axKit's. Each name is on one line, and the line
+before says how many such lines follow, so a name written to sound like part of the question is still counted as the
+workflow's. That line also says how many characters each of them has, so that you know where the workflow's text
+ends even when a long line wraps: "The command, in the workflow's own text, on the next line, 412 characters long:",
+or for several, "The 3 commands, in the workflow's own text, on the next 3 lines, of 412, 8 and 35 characters:". A
+character that would not be seen or
+heard, a line break among them, is written as its code, such as ‹U+000A›, and a very long name of a file is cut,
+with its length said.
+
+No notice does not mean that no program runs: a workflow presses keys in windows, and a window can start a program
+with no step that says so. And a window of a run asks its own questions on the run's desktop, where the workflow's
+keys answer them and you never hear them: axMCP opened on a folder with its `.mcp.json`, an axTask list's action, a
+workflow run inside the run.
 
 A workflow cannot use a sensitive app: axClip, axPass or axChatLocal, the apps whose windows hold your clipboard's
 history, your passwords or a private conversation. A workflow whose steps start one, or whose commands name one,

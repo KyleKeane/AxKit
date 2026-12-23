@@ -35,7 +35,7 @@ a small folder of its own.
 
 ## 5. Running (AU-4.4, AU-4.5, AU-5.3)
 
-`tests/scripts/axAutomate/02-run.txt` runs steps 1 to 4 and 6 to 7 on small folders of its own, inside the runner's own
+`tests/scripts/axAutomate/02-run.txt` runs steps 1 to 4 and 6 to 7b on small folders of its own, inside the runner's own
 desktop; the window's run starts a further desktop of its own there, which works (checked 2026-11-11).
 
 1. In a folder of workflows, Ctrl+R: "Running N workflows; Escape stops the run". Nothing is said while steps pass; a
@@ -58,10 +58,34 @@ desktop; the window's run starts a further desktop of its own there, which works
    desktop, step 6); Alt+F4 on axAutomate during a run closes the window, and Task
    Manager shows the run's AxKit.exe processes gone within half a minute (checked by a scratch script 2026-11-11); no
    window of a run takes the focus from you, even one that opens a page or Explorer (none is handed the foreground).
-6. In a folder whose workflow has a `run` step (`run echo one`), go into it, Ctrl+R: the notice "This workflow runs
-   commands on your computer: echo one. Run it?", and nothing about running before it; Cancel the default: Enter says
+6. In a folder whose workflow has a `run` step (`run echo one`), go into it, Ctrl+R: the notice titled "Run this
+   workflow?" ("Run these workflows?" at a folder's level), its text "This workflow runs 1 command on your computer.",
+   then "The command, in the workflow's own text, on the next line, 8 characters long:", then the line "echo one", then "Run it?", each
+   on a line of its own, and nothing about running before it; Cancel the default: Enter says
    "Not run" alone and the row has no outcome. Ctrl+R again, Alt+R: "Running 07-commands; Escape stops it", and the run
    ends "... passed". A step `run echo a \u003e {temp}\b.txt` is named "echo a > the run's folder\b.txt".
 7. A workflow whose `file` step names `..\x.md` or a full path: its details say "Cannot run: step N writes outside the
    run's folder: ..."; Ctrl+R says "This workflow cannot run: ..." and nothing is written.
+7a. A workflow with no `run` step whose `file` step writes under `home\` (`file home\AxKit\axDown.json {}`), go into
+   it, Ctrl+R: the notice "Run this workflow?", its lines "This workflow writes settings its windows start with, in 1
+   place.", "The place written, in the workflow's own text, on the next line, 17 characters long:", "AxKit\axDown.json", "Such settings
+   can settle beforehand what a window would ask, or name a program the window starts. What a window of the run
+   asks, it asks on the run's desktop, where you do not hear it and the workflow's keys answer it.", "Run it?", the
+   file named by its
+   place and nothing of its text; Cancel the default: Enter says "Not run" alone. Ctrl+R again, Tab to Run, Space:
+   "Running 09-settings; Escape stops it", and the run ends "... passed".
+7b. A workflow with no `run` step whose start line names a program (`file claude.cmd @echo off`, then `start chatcloud
+   --claude {temp}\claude.cmd`), go into it, Ctrl+R: the notice "Run this workflow?", its lines "This workflow starts
+   a window with a program the workflow chooses, or on the settings its windows start with, in 1 start line.", "The
+   start line, in the workflow's own text, on the next line, 52 characters long:", "start chatcloud --claude the run's
+   folder\claude.cmd", "Such a window runs that
+   program on your computer, or can change those settings.", "Run it?"; Enter says "Not run" alone. A workflow whose
+   `# Needs:` line names Claude Code signed in says "It is a live run." in the first line and adds, before "Run
+   it?", "A live run is asked for by a Needs line: its windows may start the real Claude Code, not only the
+   stand-in, and may install a program or an update." (by ear, with a workflow of your own: the script cannot run
+   live). By ear as well, with a workflow of your own that holds a `run` step with a very long command, a `file`
+   step under `home\` and a start line with `--record` and a path outside the run's folder: the first line names
+   all three kinds with their counts before any of the workflow's text, the line before each list says how many
+   characters its line has ("... on the next line, N characters long:"), and the record's path is named after
+   "The file a started window writes, in the workflow's own text, on the next line, N characters long:".
 8. After a run, on the failed workflow's row, F8: the notice "Report of 02-fails", its text first "02-fails failed at step 2.", then the lines played ("ok  1: ...", "FAIL 2: ...  -> ...") and the timeline; Down reads line by line, Ctrl+F finds a word in it, Escape closes it and the focus is back on the row. Inside a passed workflow, F8: its report, ending with the timeline. On a workflow not run yet: "No report yet: Ctrl+R runs the workflow". The Actions menu holds "The last run's report" with F8, and Run with Ctrl+R.

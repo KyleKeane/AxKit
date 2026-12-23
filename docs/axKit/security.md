@@ -98,7 +98,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - SR-65: axTask never opens a link between items that is not relative or that leads off this computer.
 - SR-66: Only in a folder on a drive of this computer does axTask start a shell, Claude Code, or a list action's program or command.
 - SR-67: A workflow of axAutomate that names a sensitive app cannot run, and no step of a run reaches a sensitive app's window.
-- SR-68: A step of a workflow run from axAutomate's window never writes outside its run's folder.
+- SR-68: A step of a workflow run from axAutomate's window never writes outside its run's folder, by its file, mkdir and silence steps as their paths read; and a run step's command, a step's write under the home of the run's windows, a start line that holds --claude or names that home by {temp}, as its words read, a record path that is not a full path in the run's folder, and a live run are named in a question first, Cancel the default. What the workflow's keys make a window do, a window's own question answered among it, is not asked about, and a link or junction inside the run's folder is not seen.
 - SR-69: In a test run that is not live, axKit starts no real Claude Code, runs no installer and checks for no update.
 - SR-70: axPass hands the master password only to KeePassXC's tool from its install folder, or to one signed by KeePassXC's publisher.
 - SR-71: A viewer never opens a file that would run when opened: a program, a script, a shortcut or an installer.
@@ -788,20 +788,20 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 
 ### SR-68
 
-- Rule: A step of a workflow run from axAutomate's window never writes outside its run's folder.
+- Rule: A step of a workflow run from axAutomate's window never writes outside its run's folder, by its file, mkdir and silence steps as their paths read; and a run step's command, a step's write under the home of the run's windows, a start line that holds --claude or names that home by {temp}, as its words read, a record path that is not a full path in the run's folder, and a live run are named in a question first, Cancel the default. What the workflow's keys make a window do, a window's own question answered among it, is not asked about, and a link or junction inside the run's folder is not seen.
 - Under: trust
-- Why: A workflow from elsewhere could otherwise write over the user's files or settings (docs/axAutomate/SPEC.md AU-6b.8).
-- Cost: A workflow's files stay in its run's folder.
+- Why: A workflow from elsewhere could otherwise write over the user's files or settings, or the settings and agreements the run's own windows start with (docs/axAutomate/SPEC.md AU-6b.8, AU-D11).
+- Cost: A workflow's files stay in its run's folder, and a workflow that runs a command, writes its windows' settings, starts a window with a program or a record file it names, or is live asks once before each run.
 - Turn back: The maintainer's to decide. A workflow could write anywhere the user can.
-- Held by: SensitiveStepsTests.The_window_runs_every_workflow_hosted_and_confined
-- Where: src/AxAutomate.Core/ScriptLines.cs, ScriptLines.Outside
+- Held by: SensitiveStepsTests.The_window_runs_every_workflow_hosted_and_confined, WorkflowConfinementTests, WorkflowSettingsQuestionTests
+- Where: src/AxAutomate.Core/Run.cs, Run.StepOf; src/AxAutomate.Core/ScriptLines.cs, ScriptLines.Inside; src/AxAutomate.Core/ScriptLines.cs, ScriptLines.Outside; src/AxAutomate.Core/ScriptLines.cs, ScriptLines.SettingsWritten; src/AxAutomate.Core/ScriptLines.cs, ScriptLines.Started; src/AxAutomate.Core/ScriptLines.cs, ScriptLines.StartWrites; src/AxAutomate.Core/ScriptLines.cs, ScriptLines.Untaken; src/AxAutomate/AutomateForm.Run.cs, AutomateForm.RunJobs
 
 ### SR-69
 
 - Rule: In a test run that is not live, axKit starts no real Claude Code, runs no installer and checks for no update.
 - Under: trust
 - Why: A test run drives windows on its own desktop; a real Claude Code or an installer started there would act on the user's account and the network while nobody listens (src/AxKit.Core/notes/safety.md).
-- Cost: None the user meets.
+- Cost: None the user meets. The guard lets a program in the run's folder start in Claude Code's place, the stand-in of the tests, which is why a start line that names a program is asked about before a run from axAutomate's window (SR-68).
 - Turn back: The maintainer's to decide. A test could install programs or talk to Anthropic unwatched.
 - Held by: ClaudeCodeGuardTests, InstallGuardTests, ProgramInstallTests.ARunThatIsNotLiveRunsNoInstaller
 - Where: src/AxKit.Core/ClaudeCodeProgram.cs, ClaudeCodeProgram.LineFor; src/AxKit.Core/ProgramInstall.cs, ProgramInstall.RefusedInRun

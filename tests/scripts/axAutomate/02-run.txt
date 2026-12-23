@@ -16,6 +16,9 @@ mkdir cmds
 # run: \u005c makes the backslash of \u003e, and \u007b the brace of {temp}.
 file cmds\07-commands.txt # A workflow with a command of its own.\n\nrun echo one \u005cu003e \u007btemp}\one.txt
 file cmds\08-outside.txt # A workflow that writes outside its run's folder.\n\nfile ..\x.md Some text\nclose
+file cmds\09-settings.txt # A workflow that writes a settings file its windows start with.\n\nfile home\AxKit\axDown.json {}
+# Its start line names a program in the inner run's folder, which its own file step wrote; the brace is escaped as above.
+file cmds\10-program.txt # A workflow that starts a window with a program of its own.\n\nfile claude.cmd @echo off\nstart chatcloud --claude \u007btemp}\claude.cmd
 
 # Goal: Run every workflow of a folder
 # 5.1 Ctrl+R at the folder's level runs every workflow of the folder, one after another; nothing is said for a step that
@@ -89,15 +92,16 @@ expect said This workflow cannot run: step 2 has otherwise steps
 close
 
 # Check: A workflow that runs commands names them first, and Cancel is the default
-# 5.6 A workflow with a run step names its command lines first, as they will run; nothing of running is said before
-# the answer; Cancel is the default and says "Not run" alone, and Run runs it.
+# 5.6 A workflow with a run step names its command lines first, as they will run, each on a line of its own (the two
+# escapes in the expectation are a line's end in the notice's text); nothing of running is said before the answer;
+# Cancel is the default and says "Not run" alone, and Run runs it.
 start automate {temp}\cmds
 expect focus 07-commands, workflow, 1 step
 keys right
 expect said ! 07-commands, 1 step
 keys ctrl+r
-expect state "notice":"Run commands"
-expect state This workflow runs commands on your computer: echo one > the run's folder\one.txt. Run it?
+expect state "notice":"Run this workflow?"
+expect state This workflow runs 1 command on your computer.\u000d\u000aThe command, in the workflow's own text, on the next line, 35 characters long:\u000d\u000aecho one > the run's folder\one.txt\u000d\u000aRun it?
 expect quiet 500
 # The question comes from the run's own thread and holds its keys for a second (bundle AX-6.4).
 wait 1100
@@ -108,7 +112,7 @@ expect quiet 500
 # Goal: Run a workflow that runs commands
 # Ctrl+Enter, the main action, is Run's second key (AX-8.10, AU-4.4, 2026-11-26).
 keys ctrl+enter
-expect state "notice":"Run commands"
+expect state "notice":"Run this workflow?"
 # The question comes from the run's own thread and holds its keys for a second (bundle AX-6.4).
 wait 1100
 keys tab
@@ -125,4 +129,49 @@ keys tab
 expect list Cannot run: step 1 writes outside the run's folder: ..\x.md
 keys escape right ctrl+r
 expect said This workflow cannot run: step 1 writes outside the run's folder
+
+# Check: A workflow that writes the settings its windows start with names them first, and Cancel is the default
+# 5.7a A workflow with no run step whose file step writes under the home of its run's windows asks first, naming the
+# file by its path under that home, never its text; Cancel is the default and says "Not run" alone, and Run runs it.
+keys left down
+expect focus 09-settings, workflow, 1 step
+keys right
+expect said ! 09-settings, 1 step
+keys ctrl+r
+expect state "notice":"Run this workflow?"
+expect state This workflow writes settings its windows start with, in 1 place.\u000d\u000aThe place written, in the workflow's own text, on the next line, 17 characters long:\u000d\u000aAxKit\axDown.json\u000d\u000aSuch settings can settle beforehand what a window would ask, or name a program the window starts. What a window of the run asks, it asks on the run's desktop, where you do not hear it and the workflow's keys answer it.\u000d\u000aRun it?
+expect quiet 500
+# The question comes from the run's own thread and holds its keys for a second (bundle AX-6.4).
+wait 1100
+keys enter
+expect state "notice":null
+expect said Not run
+expect quiet 500
+keys ctrl+r
+expect state "notice":"Run this workflow?"
+# The question comes from the run's own thread and holds its keys for a second (bundle AX-6.4).
+wait 1100
+keys tab
+expect focus Run
+keys space
+expect said ! Running 09-settings; Escape stops it
+expect said 09-settings passed, 1 step
+
+# Check: A workflow that starts a window with a program of its own names the step first, and Cancel is the default
+# 5.7b A workflow with no run step whose start line names the program its window starts (a file of the run's folder,
+# which its own file step wrote) asks first, naming the line as it will play; Cancel is the default, and nothing of
+# the workflow runs.
+keys left down
+expect focus 10-program, workflow, 2 steps
+keys right
+expect said ! 10-program, 2 steps
+keys ctrl+r
+expect state "notice":"Run this workflow?"
+expect state This workflow starts a window with a program the workflow chooses, or on the settings its windows start with, in 1 start line.\u000d\u000aThe start line, in the workflow's own text, on the next line, 52 characters long:\u000d\u000astart chatcloud --claude the run's folder\claude.cmd\u000d\u000aSuch a window runs that program on your computer, or can change those settings.\u000d\u000aRun it?
+expect quiet 500
+# The question comes from the run's own thread and holds its keys for a second (bundle AX-6.4).
+wait 1100
+keys enter
+expect state "notice":null
+expect said Not run
 close

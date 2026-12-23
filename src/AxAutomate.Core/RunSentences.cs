@@ -62,6 +62,143 @@ public static class RunSentences
     public static (string Said, RunOutcome Outcome) CannotRun(Workflow workflow, string refusal) =>
         ($"{workflow.Title} cannot run: {refusal}", new RunOutcome("cannot run", string.Empty, refusal));
 
+    /// <summary>The title of the notice that asks <see cref="Question"/>: the question itself, whatever the text names.</summary>
+    public static string QuestionTitle(bool one) => one ? "Run this workflow?" : "Run these workflows?";
+
+    /// <summary>
+    /// The most of a written place's name that <see cref="Question"/> shows: a longer one is cut there, with its
+    /// length said. A command, a start line and a file a started window writes are never cut. The line before a
+    /// list says the length of every line shown, whatever it is: this number is no threshold of that.
+    /// </summary>
+    public const int NameLength = 120;
+
+    /// <summary>
+    /// The question before a run from the window (AU-D11), or null when the workflows hold nothing to ask about.
+    /// <paramref name="workflows"/>: the lines of each workflow that will run; <paramref name="one"/>: a single
+    /// workflow, not a folder's; <paramref name="live"/>: how many of them are live runs (their <c># Needs:</c>
+    /// line, <see cref="ScriptReader.IsLive"/>), which are played without the run's guard over Claude Code.
+    /// <para>
+    /// The first line is axKit's own and names every kind of thing the question holds, with its count, and the live
+    /// runs, before any text a workflow wrote: however long a command is, what the question is about is heard
+    /// first. Then each kind's list, in the same order, one thing a line: the <c>run</c> steps' command lines as
+    /// they will run (<see cref="ScriptLines.Commands"/>); what the steps write under the home of the run's windows
+    /// (<see cref="ScriptLines.SettingsWritten"/>), by path and never by text; the <c>start</c> and <c>launch</c>
+    /// lines that name a program for their window to start or open a window on that home
+    /// (<see cref="ScriptLines.Started"/>); the files a started window is told to write outside the run's folder
+    /// (<see cref="ScriptLines.StartWrites"/>); each of the last three with why it matters after it. Then what a
+    /// live run is, and "Run it?" ("Run them?" for a folder).
+    /// </para>
+    /// <code>
+    /// This workflow runs 1 command on your computer. It writes settings its windows start with, in 1 place.
+    /// The command, in the workflow's own text, on the next line, 8 characters long:
+    /// git init
+    /// The place written, in the workflow's own text, on the next line, 18 characters long:
+    /// AxKit\consent.json
+    /// Such settings can settle beforehand what a window would ask, or name a program the window starts. What a window of the run asks, it asks on the run's desktop, where you do not hear it and the workflow's keys answer it.
+    /// Run it?
+    /// </code>
+    /// Every name is the workflow's own text, and is treated as such: the line before a list says how many lines of
+    /// it follow, so that a name written like one of axKit's sentences is counted among the workflow's, and how
+    /// many characters each has as it is shown, whatever its length (the notice wraps at the window's width, which
+    /// no number here knows), so that the next line is never counted through a text that wraps: "on the next line,
+    /// 8 characters long:", "on the next 3 lines, of 5005, 8 and 205 characters:"; each name stands on one line
+    /// with nothing in it unseen or unheard
+    /// (<see cref="AxKit.Core.DisplayText.VisibleCommand"/>, which writes a line break made by an escape as its
+    /// code); a place's name longer than <see cref="NameLength"/> is cut, with its length said. A command, a start
+    /// line and a written file's path are never cut: they are what would run or be written.
+    /// </summary>
+    public static string? Question(IReadOnlyList<IReadOnlyList<ScriptLine>> workflows, bool one, int live = 0)
+    {
+        var commands = Shown(workflows.SelectMany(ScriptLines.Commands), StringComparer.Ordinal);
+        var settings = Shown(workflows.SelectMany(ScriptLines.SettingsWritten), StringComparer.OrdinalIgnoreCase);
+        var starts = Shown(workflows.SelectMany(ScriptLines.Started), StringComparer.Ordinal);
+        var writes = Shown(workflows.SelectMany(ScriptLines.StartWrites), StringComparer.OrdinalIgnoreCase);
+        if (commands.Count == 0 && settings.Count == 0 && starts.Count == 0 && writes.Count == 0 && live == 0)
+        {
+            return null;
+        }
+
+        var its = one ? "its" : "their";
+        var summary = new List<string>();
+        if (commands.Count > 0)
+        {
+            summary.Add($"{Who()} {(one ? "runs" : "run")} {StepText.Count(commands.Count, "command")} on your computer.");
+        }
+
+        if (settings.Count > 0)
+        {
+            summary.Add($"{Who()} {(one ? "writes" : "write")} settings {its} windows start with, in {StepText.Count(settings.Count, "place")}.");
+        }
+
+        if (starts.Count > 0)
+        {
+            summary.Add($"{Who()} {(one ? "starts" : "start")} a window with a program {(one ? "the" : "a")} workflow chooses, or on the settings {its} windows start with, in {StepText.Count(starts.Count, "start line")}.");
+        }
+
+        if (writes.Count > 0)
+        {
+            summary.Add($"{Who()} {(one ? "starts" : "start")} a window told to write {StepText.Count(writes.Count, "file")} outside the run's folder.");
+        }
+
+        if (live > 0)
+        {
+            summary.Add(one ? $"{Who()} is a live run." : $"{Who()} include {StepText.Count(live, "live run")}.");
+        }
+
+        var lines = new List<string> { string.Join(' ', summary) };
+        List(commands, "command", "commands", cut: false, why: null);
+        List(settings, "place written", "places written", cut: true, why: "Such settings can settle beforehand what a window would ask, or name a program the window starts. What a window of the run asks, it asks on the run's desktop, where you do not hear it and the workflow's keys answer it.");
+        List(starts, "start line", "start lines", cut: false, why: "Such a window runs that program on your computer, or can change those settings.");
+        List(writes, "file a started window writes", "files a started window writes", cut: false, why: "A window told so makes the file, and an index beside it, new as it opens, over what is there.");
+        if (live > 0)
+        {
+            lines.Add("A live run is asked for by a Needs line: its windows may start the real Claude Code, not only the stand-in, and may install a program or an update.");
+        }
+
+        lines.Add(one ? "Run it?" : "Run them?");
+        return string.Join("\r\n", lines);
+
+        // The first sentence names the workflow, the later ones go on from it.
+        string Who() => summary.Count == 0 ? (one ? "This workflow" : "These workflows") : one ? "It" : "They";
+
+        // One kind's list: the line that says how many lines of the workflow's text follow and how long each is as
+        // it is shown, with no threshold; the names; why the kind matters.
+        void List(List<string> names, string name, string plural, bool cut, string? why)
+        {
+            if (names.Count == 0)
+            {
+                return;
+            }
+
+            var own = one ? "the workflow's own text" : "the workflows' own text";
+            var shown = cut ? [.. names.Select(CutName)] : names;
+            lines.Add(shown.Count == 1
+                ? $"The {name}, in {own}, on the next line, {StepText.Count(shown[0].Length, "character")} long:"
+                : $"The {shown.Count} {plural}, in {own}, on the next {shown.Count} lines, of {string.Join(", ", shown.Take(shown.Count - 1).Select(line => line.Length))} and {shown[^1].Length} characters:");
+            lines.AddRange(shown);
+            if (why is not null)
+            {
+                lines.Add(why);
+            }
+        }
+    }
+
+    /// <summary>What a workflow wrote, as the question shows it: each once, on one line, nothing in it unseen, none empty.</summary>
+    private static List<string> Shown(IEnumerable<string> names, StringComparer same) =>
+        [.. names.Select(AxKit.Core.DisplayText.VisibleCommand).Where(name => name.Length > 0).Distinct(same)];
+
+    /// <summary>A place's name, cut at <see cref="NameLength"/> with its length said, never through a character written as a pair.</summary>
+    private static string CutName(string name)
+    {
+        if (name.Length <= NameLength)
+        {
+            return name;
+        }
+
+        var kept = char.IsHighSurrogate(name[NameLength - 1]) ? NameLength - 1 : NameLength;
+        return $"{name[..kept]}... (cut here; {name.Length} characters in all)";
+    }
+
     /// <summary>
     /// The line after a folder's run: how many passed of how many, and the rest by kind, "Run finished: 3 of 5
     /// workflows passed, 1 failed, 1 could not run". A stopped run names the workflow it stopped in, when one was

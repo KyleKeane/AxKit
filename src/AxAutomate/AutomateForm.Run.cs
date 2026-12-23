@@ -9,8 +9,10 @@ namespace AxAutomate;
 /// level every workflow of that folder one after another, through the engine of <c>AxAutomate.Core</c>
 /// (<see cref="ScriptRunner"/>), on a thread of its own and on a desktop of the run's own, so that the run never takes
 /// the user's keyboard; the run's windows are this very program file, started with the run's secret and folder alone
-/// (security rule SR-35). A file step must stay in the run's folder (AU-6b.8), and a workflow with a run step plays only after a
-/// notice has named its command lines and the user chose Run (AU-D11). Escape stops the run after its current step. Nothing is said for a step that passes; a failing step is said
+/// (security rule SR-35). A file step must stay in the run's folder (AU-6b.8), and a workflow with a run step, with a step
+/// that writes the settings its windows start with, with a start line that names a program, opens those settings or
+/// tells its window to write a file outside the run's folder, or that is a live run, plays only after a notice has
+/// named them and the user chose Run (AU-D11). Escape stops the run after its current step. Nothing is said for a step that passes; a failing step is said
 /// as it ends, and one line at each workflow's end; the rows then carry the outcome. Every file the run reads (the
 /// folder, the workflows, a script's lines) is read on the run's thread, never on the window's (bundle rule 3).
 /// </summary>
@@ -206,9 +208,17 @@ public sealed partial class AutomateForm
                 Post(() => Announce("No workflows in this folder to run", false));
             }
 
-            // AU-D11: the commands of the run steps act on the user's own desktop and files, so they are named first.
-            var commands = jobs.Where(job => job.Refusal is null).SelectMany(job => ScriptLines.Commands(job.Lines)).Distinct().ToList();
-            if (commands.Count > 0 && !CommandsAllowed(commands, workflowPath is not null))
+            // AU-D11: the commands of the run steps act on the user's own desktop and files; a step that writes the
+            // settings the run's windows start with can settle beforehand what a window would ask; a start line
+            // can name the program its window starts, open a window on those settings, or tell its window to write
+            // a file outside the run's folder; and a live run is played without the guard over Claude Code. All are
+            // named first, and nothing of the run starts unless the user chose Run.
+            // Security rule SR-68: A step of a workflow run from axAutomate's window never writes outside its run's folder.
+            var question = RunSentences.Question(
+                [.. jobs.Where(job => job.Refusal is null).Select(job => job.Lines)],
+                workflowPath is not null,
+                live: jobs.Count(job => job.Refusal is null && ScriptReader.IsLive(job.Workflow.Needs)));
+            if (question is not null && !CommandsAllowed(question, workflowPath is not null))
             {
                 cancelled = true;
                 return;
@@ -308,24 +318,19 @@ public sealed partial class AutomateForm
     }
 
     /// <summary>
-    /// AU-D11, on the run's thread: the notice that names the run steps' command lines, "This workflow runs commands on
-    /// your computer: git init. Run it?", with Run and Cancel, Cancel the default (Enter and Escape both decline);
-    /// true when the user chose Run. A window closed, or Escape's stop asked, while it waits is a Cancel.
+    /// AU-D11, on the run's thread: the notice titled "Run this workflow?" ("Run these workflows?" for a folder,
+    /// <see cref="RunSentences.QuestionTitle"/>) whose text names the run steps' command lines, the settings the steps
+    /// write for the run's windows, the start lines that name a program or open those settings, the files a started
+    /// window is told to write, and a live run
+    /// (<see cref="RunSentences.Question"/>), with Run and Cancel, Cancel the default (Enter and Escape both decline);
+    /// true when the user chose Run. A window closed, or Escape's stop asked, while it waits is a Cancel
+    /// (<see cref="QuestionWait.Answered"/>).
     /// </summary>
-    private bool CommandsAllowed(IReadOnlyList<string> commands, bool one)
+    private bool CommandsAllowed(string text, bool one)
     {
         var answer = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        var text = $"{(one ? "This workflow runs" : "These workflows run")} commands on your computer: {string.Join("; ", commands)}. Run {(one ? "it" : "them")}?";
-        Post(() => ShowNotice(Notice.Ask("Run commands", text, "&Run", () => answer.TrySetResult(true), cancelled: () => answer.TrySetResult(false), cancelIsDefault: true)));
-        while (!answer.Task.Wait(250))
-        {
-            if (_stopAsked || IsDisposed)
-            {
-                return false;
-            }
-        }
-
-        return answer.Task.Result;
+        Post(() => ShowNotice(Notice.Ask(RunSentences.QuestionTitle(one), text, "&Run", () => answer.TrySetResult(true), cancelled: () => answer.TrySetResult(false), cancelIsDefault: true)));
+        return QuestionWait.Answered(answer.Task, () => _stopAsked || IsDisposed);
     }
 
     /// <summary>The workflow in hand as the run read it again, on the window's thread: its rows shown, if it is still the one in hand.</summary>
