@@ -29,6 +29,9 @@ public sealed partial class ChatForm : ConversationForm
 
     private const string StillConnectedWords = "Still connected as before";
 
+    /// <summary>The words when a list the user opened is left with Escape: Session, Models, a model's actions and Open a conversation.</summary>
+    private const string CancelledWords = "Cancelled";
+
     /// <summary>
     /// The one wording of every refusal while a reply is coming (an opening, a connection, a page, a new conversation):
     /// it is refused, and the stop key, from the key table, stops the reply first. A message is never refused so: it
@@ -308,7 +311,7 @@ public sealed partial class ChatForm : ConversationForm
 
     /// <summary>Numbers and fixed words only (CH-7.4): never an address, a key, a message or a reply.</summary>
     protected override IEnumerable<string> DiagnosticsLines =>
-        [$"Connection: {(_connection is null ? "none" : _connection.Started ? "the server axChatLocal started" : "this computer or the local network")}, exchanges {_transcript.ExchangeCount}, {(Replying ? "replying" : "idle")}, the server axChatLocal starts {(_server is null ? "not running" : "running")}, {_settings.Connections.Count} connections saved"];
+        [$"Connection: {(_connection is null ? "none" : _connection.Started ? "the server axChatLocal started" : "this computer or the local network")}, exchanges {_transcript.ExchangeCount}, {(Replying ? "replying" : "idle")}, the server axChatLocal starts {(_running is null ? "not running" : "running")}, {_settings.Connections.Count} connections saved"];
 
     protected override void SaveCommand() => SaveConversation();
 
@@ -348,9 +351,11 @@ public sealed partial class ChatForm : ConversationForm
         _closing.Cancel();
         _run?.Cancel();
         EventDoor.Working(false);
-        // CH-10.1: the server axChatLocal started ends with its window, and every model process with it.
-        _server?.Dispose();
-        _server = null;
+        // CH-10.1: the server axChatLocal started ends with its window, and every model process with it; its record goes,
+        // the key in it with it (a started connection keeps its own copy until the window is gone). Not ServerGone:
+        // nothing of the window's title or status line is changed while it closes.
+        _running?.Process.Dispose();
+        _running = null;
         base.OnFormClosing(e);
     }
 
@@ -633,7 +638,7 @@ public sealed partial class ChatForm : ConversationForm
             _waitingOffer = () =>
             {
                 // The server axChatLocal started may have ended meanwhile: then its models are no offer.
-                if (!connection.Started || _server is not null)
+                if (!connection.Started || _running is not null)
                 {
                     Offer(connection, models, preferred, takeKept, origin, after);
                 }
@@ -646,7 +651,7 @@ public sealed partial class ChatForm : ConversationForm
         // CH-2.2: several models, offered in the field's place with the remembered or the dialect's own selected.
         Input.Visible = false;
         // Comes of the server's answer, also at the window's start with no command of the user's (CH-1.3): arrived.
-        Area.ShowList("Choose the model", [.. offered.Select(ModelChoice.Shown)], start, null, focus: true, hold: true, byItself: true,
+        Area.ShowList(ModelChoice.ListName, [.. offered.Select(ModelChoice.Shown)], start, null, focus: true, hold: true, byItself: true,
             (index, _) =>
             {
                 CloseArea();
@@ -737,7 +742,7 @@ public sealed partial class ChatForm : ConversationForm
         var model = ModelChoice.Shown(connection.Model);
         _transcript.AddSystemLine($"Connected to {connection.Dialect.Name} at {connection.Address.Authority}, model {model}");
         // CH-6.1, root rule 11: the words are AiCaution's, never written afresh.
-        _transcript.AddCaution(CautionWho(connection));
+        _transcript.AddCaution(ModelChoice.CautionWho(connection.Model));
         SetTitle(new Opened(model));
         UpdateStatus();
         // The chimes are Options, Sounds, Chimes (CH-8.1), asked before each of them as axChatCloud asks.
@@ -1223,7 +1228,7 @@ public sealed partial class ChatForm : ConversationForm
         {
             _transcript.AddSystemLine($"New conversation with {connection.Dialect.Name}, model {ModelChoice.Shown(connection.Model)}");
             // CH-6.1: the new conversation, and its saved text, carry the caution as the first one did.
-            _transcript.AddCaution(CautionWho(connection));
+            _transcript.AddCaution(ModelChoice.CautionWho(connection.Model));
         }
 
         UpdateStatus();
@@ -1247,13 +1252,6 @@ public sealed partial class ChatForm : ConversationForm
         _heldWith = null;
         _keptAs = (string.Empty, string.Empty, string.Empty);
         return back;
-    }
-
-    /// <summary>Who the caution names (CH-6.1): the model as said, or the server's model when none is named.</summary>
-    private static string CautionWho(Connection connection)
-    {
-        var model = ModelChoice.Shown(connection.Model);
-        return model == "none" ? "the server's model" : model;
     }
 
     /// <summary>The message field with the line quoted into it, on a line of its own: what <see cref="QuoteLine"/> puts there, and what the question a run through axKit Tools asks names.</summary>

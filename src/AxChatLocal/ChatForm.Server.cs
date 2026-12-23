@@ -25,21 +25,26 @@ public sealed partial class ChatForm
 
     private const string ServerName = "llama.cpp's server";
 
+    /// <summary>
+    /// The server axChatLocal started, while it runs (CH-10.1): its process; <paramref name="Connection"/>, the title of
+    /// the saved connection it was started for; the program, the model folder and the context size it was started with,
+    /// what Session, Safety and Block the server's traffic name, whatever has become of its connection since (changed,
+    /// replaced or deleted); and <paramref name="Key"/>, the key of its start, in this window's memory alone, for a
+    /// connection to it again. Set once, at its start; let go, the key with it, by <see cref="ServerGone"/> while the
+    /// window lives and by the window's close (OnFormClosing). The connection made to it holds the key too
+    /// (<c>Connection.Key</c>), until <see cref="ServerGone"/> drops it or the window is gone.
+    /// </summary>
+    private sealed record RunningServer(ServerProcess Process, string Connection, string Program, string Folder, int ContextSize, string Key)
+    {
+        /// <summary>Never the key nor the title in a text of the record (a record's own ToString names every member).</summary>
+        public override string ToString() => nameof(RunningServer);
+    }
+
     /// <summary>The server axChatLocal started, while it runs; null otherwise.</summary>
-    private ServerProcess? _server;
+    private RunningServer? _running;
 
     /// <summary>A start is on its way: a second one is refused until it is done.</summary>
     private bool _serverStarting;
-
-    /// <summary>The title of the saved connection the running server was started for; null while none runs.</summary>
-    private string? _serverConnection;
-
-    /// <summary>
-    /// The program, the model folder and the context size the running server was started with, null while none runs:
-    /// what Session, Safety and Block the server's traffic name, whatever has become of its connection since (changed,
-    /// replaced or deleted).
-    /// </summary>
-    private (string Program, string Folder, int ContextSize)? _serverStartedWith;
 
     /// <summary>
     /// Session, Start the server (CH-10.1): the saved connection used last when it is llama.cpp's, else the first
@@ -89,12 +94,12 @@ public sealed partial class ChatForm
             return;
         }
 
-        if (_server is { HasExited: false } running)
+        if (_running is { Process.HasExited: false } running)
         {
-            if (!string.Equals(_serverConnection, kept.Name, StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(running.Connection, kept.Name, StringComparison.OrdinalIgnoreCase))
             {
                 // One server at a time; the page that asked comes back with the reason, as a start that failed brings it.
-                var why = $"{ServerName} runs for the connection {_serverConnection}: Session, Stop the server first";
+                var why = $"{ServerName} runs for the connection {running.Connection}: Session, Stop the server first";
                 if (fromPage)
                 {
                     ShowSavedPage(kept.Name, why);
@@ -107,7 +112,7 @@ public sealed partial class ChatForm
                 return;
             }
 
-            if (fromPage && _serverStartedWith is { } startedWith && Connections.StartedDifferently(kept, startedWith.Program, startedWith.Folder, startedWith.ContextSize))
+            if (fromPage && Connections.StartedDifferently(kept, running.Program, running.Folder, running.ContextSize))
             {
                 // A page saved another program, model folder or context size under the running server's title: the server is not the one
                 // the page asked for, and connecting to it would say nothing of that.
@@ -135,6 +140,10 @@ public sealed partial class ChatForm
         Announce(EventKind.Busy, $"Starting {ServerName} for {title}", false);
         Do(async () =>
         {
+            // The server's record from its start, and whether both checks of the start passed (CH-10.1), so that a start
+            // that throws before they did lets its server go: its key never goes to a server that was not checked.
+            RunningServer? record = null;
+            var checksPassed = false;
             try
             {
                 var started = await Task.Run(() => Launch(program, folder, chatModel, contextSize, modelsMax));
@@ -153,14 +162,13 @@ public sealed partial class ChatForm
                 }
 
                 var server = started.Server!;
-                _server = server;
-                _serverConnection = title;
-                _serverStartedWith = (program, folder, contextSize);
+                record = new RunningServer(server, title, program, folder, contextSize, started.Key!);
+                _running = record;
                 WatchServer(server);
                 var clock = Stopwatch.StartNew();
                 var address = LlamaServer.Address(server.Port);
                 var ready = await WaitForServer(server, address);
-                if (IsDisposed || !ReferenceEquals(_server, server))
+                if (IsDisposed || !ReferenceEquals(_running?.Process, server))
                 {
                     return;
                 }
@@ -178,7 +186,7 @@ public sealed partial class ChatForm
                 Log.Info($"axChatLocal: the server axChatLocal started answered in {clock.ElapsedMilliseconds} ms");
                 // CH-10.1: its port listens on this computer alone, by Windows' own table, before its key goes to it.
                 var hereAlone = await Task.Run(() => ServerProcess.HereAlone(ServerProcess.ListenersNow(), server.Port));
-                if (IsDisposed || !ReferenceEquals(_server, server))
+                if (IsDisposed || !ReferenceEquals(_running?.Process, server))
                 {
                     return;
                 }
@@ -197,7 +205,7 @@ public sealed partial class ChatForm
 
                 // A request without the key is refused, so that no other account of this computer reaches the server.
                 var open = await Task.Run(() => ChatRun.ModelsAsync(Http, address, null, _closing.Token));
-                if (IsDisposed || !ReferenceEquals(_server, server))
+                if (IsDisposed || !ReferenceEquals(_running?.Process, server))
                 {
                     return;
                 }
@@ -208,8 +216,30 @@ public sealed partial class ChatForm
                     return;
                 }
 
+                checksPassed = true;
                 // CH-10.6: while no rule holds the program (known absent, not "not known"), one sentence after the start's words.
-                ConnectToServer(server, chatModel, started.Key, started.NoRule ? ". " + FirewallRule.NoRuleAtStartWords(Path.GetFileName(program)) : string.Empty);
+                ConnectToServer(record, chatModel, started.NoRule ? ". " + FirewallRule.NoRuleAtStartWords(Path.GetFileName(program)) : string.Empty);
+            }
+            catch (Exception)
+            {
+                // A start that threw before both checks passed: its server stopped first, then let go, the key with it, never
+                // sent; the log in fixed words (CH-7.4). Its end, a stop asked, is said by no one (WatchServer). The first
+                // exception is the one that goes on, even when letting go throws too.
+                if (record is not null && !checksPassed && ReferenceEquals(_running, record))
+                {
+                    record.Process.Stop();
+                    Log.Info("axChatLocal: the server was stopped at its start: the start failed before its checks passed");
+                    try
+                    {
+                        ServerGone();
+                    }
+                    catch (Exception gone)
+                    {
+                        Log.Error("axChatLocal: letting the server go after a failed start threw " + gone.GetType().Name);
+                    }
+                }
+
+                throw;
             }
             finally
             {
@@ -221,10 +251,9 @@ public sealed partial class ChatForm
     /// <summary>A server that failed a check of its start stopped, and that said, written into the conversation and logged in fixed words (CH-7.4).</summary>
     private void StopAtStart(ServerProcess server, string words, string logWords, string saved)
     {
-        _server = null;
-        _serverConnection = null;
-        _serverStartedWith = null;
+        // Stopped first, then let go, as Stop the server does: a let-go that threw never leaves a server running unrecorded.
         server.Stop();
+        ServerGone();
         Log.Info("axChatLocal: the server was stopped at its start: " + logWords);
         _transcript.AddSystemLine(words);
         UpdateStatus();
@@ -588,28 +617,20 @@ public sealed partial class ChatForm
     }
 
     /// <summary>The end of the server watched: when it ends by itself, it is said (CH-10.1), and a connection to it is gone.</summary>
-    private void WatchServer(ServerProcess server) =>
+    private void WatchServer(ServerProcess server)
+    {
         Do(async () =>
         {
             var code = await server.Ended;
             // Asked before the dispose, which stops what is left and so counts as a stop asked.
             var stopAsked = server.StopAsked;
             server.Dispose();
-            if (IsDisposed || !ReferenceEquals(_server, server))
+            if (IsDisposed || !ReferenceEquals(_running?.Process, server))
             {
                 return;
             }
 
-            _server = null;
-            _serverConnection = null;
-            _serverStartedWith = null;
-            if (_connection is { Started: true })
-            {
-                _connection = null;
-                SetTitle(null);
-                UpdateStatus();
-            }
-
+            ServerGone();
             if (stopAsked)
             {
                 return;
@@ -619,6 +640,7 @@ public sealed partial class ChatForm
             Log.Info($"axChatLocal: the server axChatLocal started ended by itself, code {code}");
             Announce(EventKind.ProgramEnded, WayOn($"{ServerName} ended by itself, {ServerProcess.EndWords(code)}. Session, Start the server starts it again"), true);
         });
+    }
 
     /// <summary>
     /// Session, Safety (F7; CH-10.6), said on demand, each fact read as it is asked, off the window's thread: whether
@@ -629,7 +651,7 @@ public sealed partial class ChatForm
     /// </summary>
     private void SaySafety()
     {
-        var server = _server is { HasExited: false } running ? running : null;
+        var server = _running is { Process.HasExited: false } running ? running.Process : null;
         var program = ServerProgramNow;
         Do(async () =>
         {
@@ -654,7 +676,7 @@ public sealed partial class ChatForm
     /// last when it is llama.cpp's, else of the first llama.cpp one; empty for none (<see cref="Connections.ProgramNamed"/>).
     /// </summary>
     private string ServerProgramNow =>
-        Connections.ProgramNamed(_server is { HasExited: false } ? _serverStartedWith?.Program : null, _settings.Connections, _settings.LastConnection);
+        Connections.ProgramNamed(_running is { Process.HasExited: false } running ? running.Program : null, _settings.Connections, _settings.LastConnection);
 
     /// <summary>
     /// Session, Block the server's traffic (CH-10.6): the Windows Firewall rule offered for the server program of
@@ -804,34 +826,28 @@ public sealed partial class ChatForm
 
     /// <summary>
     /// The connection to the server axChatLocal started (CH-10.1): its models asked with its key, the kept or the preset's
-    /// chat model taken when it lists it, else offered as Go offers them; the connection is its saved connection's.
-    /// Without <paramref name="key"/>, a server started before is connected to again with the key of its start. A
-    /// failure brings the saved connection's page back with it. <paramref name="after"/> follows the connection's words
-    /// in the same announcement (the start's sentence about the firewall rule, CH-10.6).
+    /// chat model taken when it lists it, else offered as Go offers them; the connection is its saved connection's,
+    /// with the key of the server's start, which a server started before is connected to again with. A failure brings
+    /// the saved connection's page back with it. <paramref name="after"/> follows the connection's words in the same
+    /// announcement (the start's sentence about the firewall rule, CH-10.6).
     /// </summary>
-    private void ConnectToServer(ServerProcess server, string? preferred, string? key = null, string after = "")
+    private void ConnectToServer(RunningServer running, string? preferred, string after = "")
     {
-        key ??= _lastServerKey;
-        if (key is null)
-        {
-            Announce(EventKind.Failed, "The server's key is not known: Session, Stop the server, then Start the server", true);
-            return;
-        }
-
+        var server = running.Process;
+        var key = running.Key;
+        var saved = running.Connection;
         var address = LlamaServer.Address(server.Port);
-        _lastServerKey = key;
         // Each start of the server is an origin of its own: a waiting offer of an older Go or start goes.
         var origin = BeginOffers(server);
         Do(async () =>
         {
             var answer = await Task.Run(() => ChatRun.ModelsAsync(Http, address, key, _closing.Token));
-            if (IsDisposed || !ReferenceEquals(_server, server))
+            if (IsDisposed || !ReferenceEquals(_running?.Process, server))
             {
                 return;
             }
 
             Log.Info($"axChatLocal: the model list of the server axChatLocal started answered {answer.Status}, {answer.Models?.Count ?? 0} models");
-            var saved = _serverConnection ?? string.Empty;
             if (answer.Failure is { } failure)
             {
                 ShowSavedPage(saved, failure);
@@ -843,13 +859,28 @@ public sealed partial class ChatForm
         });
     }
 
-    /// <summary>The key of the server axChatLocal started last, in memory alone, for a connection to it again.</summary>
-    private string? _lastServerKey;
+    /// <summary>
+    /// The running server let go (CH-10.1), its key with it, and a connection to it gone: the one way while the window
+    /// lives, from Session, Stop the server (<see cref="StopServer"/>), a failed check of its start
+    /// (<see cref="StopAtStart"/>), a start that threw before its checks passed (<see cref="StartServer"/>) and its end by
+    /// itself (<see cref="WatchServer"/>). The process itself is stopped or disposed by the caller; the window's close lets
+    /// the record go with the window (OnFormClosing), without this method.
+    /// </summary>
+    private void ServerGone()
+    {
+        _running = null;
+        if (_connection is { Started: true })
+        {
+            _connection = null;
+            SetTitle(null);
+            UpdateStatus();
+        }
+    }
 
     /// <summary>Session, Stop the server (CH-10.1): the server and its model processes ended at once; a connection to it is gone.</summary>
     private void StopServer()
     {
-        if (_server is not { HasExited: false } server)
+        if (_running is not { Process.HasExited: false } running)
         {
             Refuse("No server started by axChatLocal is running");
             return;
@@ -857,17 +888,8 @@ public sealed partial class ChatForm
 
         _run?.Cancel();
         // Stopped at once; its watch disposes it once it has ended (WatchServer).
-        server.Stop();
-        _server = null;
-        _serverConnection = null;
-        _serverStartedWith = null;
-        if (_connection is { Started: true })
-        {
-            _connection = null;
-            SetTitle(null);
-            UpdateStatus();
-        }
-
+        running.Process.Stop();
+        ServerGone();
         Log.Info("axChatLocal: the server axChatLocal started was stopped");
         Announce(EventKind.Done, ServerName + " is stopped", true);
     }
@@ -916,7 +938,7 @@ public sealed partial class ChatForm
             return;
         }
 
-        Announce(EventKind.Busy, "Asking the server for its models", false);
+        Announce(EventKind.Busy, ModelChoice.AskingWords, false);
         Do(async () =>
         {
             var answer = await Task.Run(() => RouterRun.ListAsync(Http, connection.Address, connection.Key, _closing.Token));
@@ -956,7 +978,7 @@ public sealed partial class ChatForm
                 () =>
                 {
                     CloseArea();
-                    Announce(EventKind.Cancelled, "Cancelled", true);
+                    Announce(EventKind.Cancelled, CancelledWords, true);
                 });
         });
     }
@@ -988,7 +1010,7 @@ public sealed partial class ChatForm
             () =>
             {
                 CloseArea();
-                Announce(EventKind.Cancelled, "Cancelled", true);
+                Announce(EventKind.Cancelled, CancelledWords, true);
             });
     }
 

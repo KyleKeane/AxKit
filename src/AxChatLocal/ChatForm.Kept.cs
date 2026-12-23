@@ -321,7 +321,7 @@ public sealed partial class ChatForm
             () =>
             {
                 CloseKeptList();
-                Announce(EventKind.Cancelled, "Cancelled", true);
+                Announce(EventKind.Cancelled, CancelledWords, true);
             });
     }
 
@@ -515,7 +515,7 @@ public sealed partial class ChatForm
         var model = ModelChoice.Shown(kept.Model);
         var heldOn = kept.Connection.Length > 0 ? kept.Connection : "a connection its file does not name";
         _transcript.AddSystemLine($"The conversation of {when}, held on {heldOn}, model {model}");
-        _transcript.AddCaution(model == "none" ? "the server's model" : model);
+        _transcript.AddCaution(ModelChoice.CautionWho(kept.Model));
         _transcript.Restore(_conversation.Turns, "the model");
         var exchanges = _conversation.Turns.Count / 2;
         var opened = $"Opened the conversation of {when}, {exchanges} {(exchanges == 1 ? "exchange" : "exchanges")}";
@@ -529,7 +529,7 @@ public sealed partial class ChatForm
         }
 
         _transcript.AddSystemLine($"It goes on with {connection.Dialect.Name} at {HostOf(connection)}, model {ModelChoice.Shown(connection.Model)}");
-        _transcript.AddCaution(CautionWho(connection));
+        _transcript.AddCaution(ModelChoice.CautionWho(connection.Model));
         Announce(EventKind.Done, $"{opened}; it goes on with {HostOf(connection)}, model {ModelChoice.Shown(connection.Model)}{keeping}{back}", true);
     }
 

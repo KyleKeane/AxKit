@@ -10,7 +10,11 @@ namespace AxChatLocal.Tests;
 /// asks the rules first, refuses in a test run or for a path that is not the server before the start, and says what the
 /// rules say afterwards; the notice's first answer is Add the rule now, held by time; the question after an install
 /// comes by itself, only when the rule is not known to be there, and both its answers end on the page; a start reads
-/// the rules with its other checks. What Add refuses is tested by behaviour, in FirewallRuleTests.
+/// the rules with its other checks. What Add refuses is tested by behaviour, in FirewallRuleTests. The server a start
+/// made is one record in the window (CH-10.1), its key with it, set once and let go by <c>ServerGone</c> or the
+/// window's close; a start that throws before both its checks passed lets it go and stops the server, so that its key
+/// never goes to a server that was not checked; no string field of the window named like a key keeps one beside it (a
+/// started connection's <c>Connection.Key</c> is the connection's own copy, dropped with it).
 /// </summary>
 [Trait("Holds", "trust")]
 [Trait("Holds", "tools-door")]
@@ -172,9 +176,66 @@ public sealed class FirewallAddSourceTests
         Assert.True(At(launch, "LlamaServer.ProgramProblem(program)") < At(launch, "var noRule = FirewallRule.BlocksNow(program) == false;"),
             "known absent alone, not \"not known\"; read off the window's thread with the start's checks");
         Assert.Contains("key, null, noRule)", launch, StringComparison.Ordinal);
-        Assert.Contains("ConnectToServer(server, chatModel, started.Key, started.NoRule ? \". \" + FirewallRule.NoRuleAtStartWords(Path.GetFileName(program)) : string.Empty);", server, StringComparison.Ordinal);
+        Assert.Contains("ConnectToServer(record, chatModel, started.NoRule ? \". \" + FirewallRule.NoRuleAtStartWords(Path.GetFileName(program)) : string.Empty);", server, StringComparison.Ordinal);
         var window = Source("src/AxChatLocal/ChatForm.cs");
         Assert.Contains("Announce(EventKind.Ready, $\"Connected to {connection.Dialect.Name}, model {model}{after}\", true);", window, StringComparison.Ordinal);
         Assert.Contains("Connect(connection with { Model = offered[index] }, after);", window, StringComparison.Ordinal);
+    }
+
+    /// <summary>Every source file of the window, one after the other.</summary>
+    private static string WindowSources()
+    {
+        var folder = Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxChatLocal");
+        return string.Join("\n", Directory.GetFiles(folder, "*.cs", SearchOption.TopDirectoryOnly)
+            .Order(StringComparer.Ordinal)
+            .Select(file => File.ReadAllText(file).ReplaceLineEndings("\n")));
+    }
+
+    [Fact]
+    public void The_running_server_is_set_at_its_start_and_let_go_by_ServerGone_or_the_close_alone()
+    {
+        var sets = System.Text.RegularExpressions.Regex.Matches(WindowSources(), @"\b_running\s*=(?!=)[^;]*;").Select(match => match.Value).ToList();
+        Assert.Equal(["_running = null;", "_running = null;", "_running = record;"], sets.Order(StringComparer.Ordinal).ToList());
+
+        var server = Source("src/AxChatLocal/ChatForm.Server.cs");
+        Assert.Contains("_running = null;", Member(server, "private void ServerGone()"), StringComparison.Ordinal);
+        Assert.Contains("_running = null;", Member(Source("src/AxChatLocal/ChatForm.cs"), "protected override void OnFormClosing(FormClosingEventArgs e)"), StringComparison.Ordinal);
+        foreach (var place in new[] { "private void StopServer()", "private void StopAtStart(ServerProcess server, string words, string logWords, string saved)", "private void WatchServer(ServerProcess server)" })
+        {
+            Assert.Contains("ServerGone();", Member(server, place), StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void A_start_that_throws_before_its_checks_passed_lets_the_server_go_and_stops_it()
+    {
+        // CH-10.1: the two checks before the key goes to the server. An exception on the way leaves no live server in
+        // the record, which a second start for the same title would connect to with the key.
+        var start = Member(Source("src/AxChatLocal/ChatForm.Server.cs"), "private void StartServer(string saved, bool fromPage = false)");
+        Assert.True(At(start, "var checksPassed = false;") < At(start, "_running = record;"));
+        Assert.True(At(start, "if (!ChatKeys.Refused(open.Status))") < At(start, "checksPassed = true;"), "passed only after the second check");
+        Assert.True(At(start, "checksPassed = true;") < At(start, "ConnectToServer(record, chatModel,"), "passed before the key goes");
+        var caught = start[At(start, "catch (Exception)")..At(start, "finally")];
+        // The two calls inside the if's own block, the process stopped first, then let go, then the first exception on.
+        const string Guard = "if (record is not null && !checksPassed && ReferenceEquals(_running, record))\n                {\n";
+        var block = caught[(At(caught, Guard) + Guard.Length)..At(caught, "\n                }\n\n                throw;")];
+        Assert.True(At(block, "record.Process.Stop();") < At(block, "ServerGone();"), "stopped first, as Stop the server does");
+        Assert.Contains("axChatLocal: the server was stopped at its start: the start failed before its checks passed", block, StringComparison.Ordinal);
+        Assert.Contains("catch (Exception gone)", block, StringComparison.Ordinal);
+        Assert.DoesNotContain("throw", block, StringComparison.Ordinal);
+        // StopAtStart in the same order.
+        var stopAtStart = Member(Source("src/AxChatLocal/ChatForm.Server.cs"), "private void StopAtStart(ServerProcess server, string words, string logWords, string saved)");
+        Assert.True(At(stopAtStart, "server.Stop();") < At(stopAtStart, "ServerGone();"));
+    }
+
+    [Fact]
+    public void The_key_of_the_server_is_held_in_its_record_and_in_no_string_field_of_the_window_named_like_a_key()
+    {
+        var server = Source("src/AxChatLocal/ChatForm.Server.cs");
+        Assert.Contains("private sealed record RunningServer(ServerProcess Process, string Connection, string Program, string Folder, int ContextSize, string Key)", server, StringComparison.Ordinal);
+        // A record's own text names every member: this one names none, never the key.
+        Assert.Contains("public override string ToString() => nameof(RunningServer);", server, StringComparison.Ordinal);
+        var keyFields = System.Text.RegularExpressions.Regex.Matches(WindowSources(), @"private\s+(readonly\s+)?string\??\s+_\w*[Kk]ey\b").Select(match => match.Value).ToList();
+        Assert.True(keyFields.Count == 0, "No string field of the window named like a key keeps the server's key beside its record: " + string.Join(", ", keyFields));
     }
 }

@@ -143,6 +143,9 @@ public static class Connections
     public static string? SystemPromptProblem(string prompt) =>
         prompt.Length > MaxSystemPromptLength ? $"The system prompt is too long: {MaxSystemPromptLength} characters at most" : null;
 
+    /// <summary>The words when no saved connection has the title <paramref name="name"/> (CH-1.3, CH-2.1).</summary>
+    public static string NoneTitled(string name) => $"No connection is titled {name}";
+
     /// <summary>The kept connection of that name (any case), or null.</summary>
     public static KeptConnection? Find(IReadOnlyList<KeptConnection> kept, string name) =>
         kept.FirstOrDefault(connection => string.Equals(connection.Name, name.Trim(), StringComparison.OrdinalIgnoreCase));

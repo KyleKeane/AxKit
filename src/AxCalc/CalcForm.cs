@@ -128,10 +128,8 @@ public sealed class CalcForm : ConversationForm
     /// <summary>The status bar (AC-2.3): the last answer on the left; the angle unit and the variables on the right.</summary>
     protected override void UpdateStatus()
     {
-        var variables = _calculator.Variables.Count;
-        SetStatus(
-            _calculator.Answer is { } answer ? "Answer " + NumberText.Format(answer) : "No answer yet",
-            $"{(_calculator.Degrees ? "Degrees" : "Radians")}, {(variables == 0 ? "no variables" : variables == 1 ? "1 variable" : $"{variables} variables")}");
+        var (left, right) = CalcWords.Status(_calculator.Answer, _calculator.Degrees, _calculator.Variables.Count);
+        SetStatus(left, right);
     }
 
     // ---- what the window base asks for ----
@@ -197,15 +195,25 @@ public sealed class CalcForm : ConversationForm
     private double? CurrentValue() =>
         Transcript.Focused && EntryOf(Transcript.CaretLineText()) is { } entry ? entry.Value : _calculator.Answer;
 
-    private void SayLastAnswer() =>
-        Announce(_calculator.Answer is { } answer ? "Answer " + NumberText.Format(answer) : "No answer yet", true);
+    /// <summary>The value a command acts on (<see cref="CurrentValue"/>), or null with <see cref="CalcWords.NoAnswer"/> refused: the one start of the commands on an answer.</summary>
+    private double? ValueOrRefusal()
+    {
+        if (CurrentValue() is { } value)
+        {
+            return value;
+        }
+
+        Refuse(CalcWords.NoAnswer);
+        return null;
+    }
+
+    private void SayLastAnswer() => Announce(CalcWords.LastAnswer(_calculator.Answer), true);
 
     /// <summary>Ctrl+I (AC-4.1): the answer in hexadecimal, binary and octal.</summary>
     private void SayBases()
     {
-        if (CurrentValue() is not { } value)
+        if (ValueOrRefusal() is not { } value)
         {
-            Refuse("No answer yet");
             return;
         }
 
@@ -214,9 +222,8 @@ public sealed class CalcForm : ConversationForm
 
     private void CopyAnswer()
     {
-        if (CurrentValue() is not { } value)
+        if (ValueOrRefusal() is not { } value)
         {
-            Refuse("No answer yet");
             return;
         }
 
@@ -226,9 +233,8 @@ public sealed class CalcForm : ConversationForm
     /// <summary>Calculator → Copy answer in (AC-4.2): "0xFF", "0b11111111", "0o377"; why not, for an answer with no other bases.</summary>
     private void CopyCode(int radix)
     {
-        if (CurrentValue() is not { } value)
+        if (ValueOrRefusal() is not { } value)
         {
-            Refuse("No answer yet");
             return;
         }
 
@@ -260,7 +266,7 @@ public sealed class CalcForm : ConversationForm
         // The field as FieldWithChosenLine says it, the one place for it and for the question a run through axKit Tools asks.
         if (FieldWithChosenLine(0, 0, line) is not { } expression)
         {
-            Announce(_entries.Count == 0 ? "History, empty" : "No answer on this line", true);
+            Announce(_entries.Count == 0 ? CalcWords.HistoryEmpty : "No answer on this line", true);
             return;
         }
 
@@ -273,7 +279,7 @@ public sealed class CalcForm : ConversationForm
     {
         if (_entries.Count == 0)
         {
-            Announce("History, empty", true);
+            Announce(CalcWords.HistoryEmpty, true);
             return;
         }
 
@@ -294,7 +300,7 @@ public sealed class CalcForm : ConversationForm
     {
         if (_entries.Count == 0)
         {
-            Announce("History, empty", true);
+            Announce(CalcWords.HistoryEmpty, true);
             return;
         }
 
@@ -367,7 +373,7 @@ public sealed class CalcForm : ConversationForm
         ChangeSettings<CalcSettings>(s => s.Degrees = degrees);
         UpdateAngles();
         UpdateStatus();
-        Announce(degrees ? "Degrees" : "Radians", true);
+        Announce(CalcWords.Angle(degrees), true);
     }
 
     private void UpdateAngles() => _angles.Check(_calculator.Degrees);

@@ -476,6 +476,27 @@ public sealed class ConnectionsTests : IDisposable
     }
 
     [Fact]
+    public void A_title_no_connection_has_is_said_with_the_title()
+    {
+        Assert.EndsWith(" Lab at home", Connections.NoneTitled("Lab at home"), StringComparison.Ordinal);
+        Assert.NotEqual(Connections.NoneTitled("A"), Connections.NoneTitled("B"));
+    }
+
+    [Fact]
+    public void The_window_types_none_of_the_sentences_that_stand_beside_their_Core_class()
+    {
+        // Each stands once, in Connections or ModelChoice, and the window calls it: typed again in the window, two
+        // copies could part. The caution's rule is ModelChoice.CautionWho's alone.
+        string[] typedAgain = ["\"No connection is titled", "\"Asking the server for its models\"", "\"Choose the model\"", "\"the server's model\"", "== \"none\""];
+        var root = SourceTexts.RepositoryRoot();
+        var found = Directory.GetFiles(Path.Combine(root, "src", "AxChatLocal"), "*.cs")
+            .SelectMany(file => typedAgain.Where(words => File.ReadAllText(file).Contains(words, StringComparison.Ordinal)).Select(words => $"{Path.GetFileName(file)}: {words}"))
+            .ToList();
+
+        Assert.Empty(found);
+    }
+
+    [Fact]
     public void A_models_max_of_0_which_the_router_reads_as_no_limit_is_1()
     {
         var path = Path.Combine(_temp.Path, "axChatLocal.json");

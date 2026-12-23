@@ -55,7 +55,7 @@ public sealed partial class ChatForm
     {
         if (Connections.Find(_settings.Connections, name) is not { } kept)
         {
-            Refuse($"No connection is titled {name}");
+            Refuse(Connections.NoneTitled(name));
             return;
         }
 
@@ -144,7 +144,7 @@ public sealed partial class ChatForm
                 }
                 else
                 {
-                    Refuse($"No connection is titled {saved[index].Name}");
+                    Refuse(Connections.NoneTitled(saved[index].Name));
                 }
             },
             () =>
@@ -452,7 +452,7 @@ public sealed partial class ChatForm
     {
         if (Connections.Find(_settings.Connections, changed.Name) is not { } saved)
         {
-            Refuse($"No connection is titled {changed.Name}");
+            Refuse(Connections.NoneTitled(changed.Name));
             return;
         }
 
@@ -470,7 +470,7 @@ public sealed partial class ChatForm
         }
 
         var differs = Connections.ReachesDifferently(before, after);
-        var serverRuns = _server is { HasExited: false } && string.Equals(_serverConnection, before.Name, StringComparison.OrdinalIgnoreCase);
+        var serverRuns = _running is { Process.HasExited: false } running && string.Equals(running.Connection, before.Name, StringComparison.OrdinalIgnoreCase);
         var note = differs && serverRuns ? "; the server runs as it was started until its next start"
             : differs && inUse ? "; the connection in use stays as it was until you connect again"
             : inUse && !string.Equals(before.SystemPrompt, after.SystemPrompt, StringComparison.Ordinal) ? "; its system prompt goes from the next message"
@@ -493,7 +493,7 @@ public sealed partial class ChatForm
                 return;
             }
 
-            AskKind($"No connection is titled {name}");
+            AskKind(Connections.NoneTitled(name));
             return;
         }
 
@@ -561,7 +561,7 @@ public sealed partial class ChatForm
     {
         if (Connections.Find(_settings.Connections, name) is not { } gone)
         {
-            Refuse($"No connection is titled {name}");
+            Refuse(Connections.NoneTitled(name));
             return;
         }
 
@@ -598,7 +598,7 @@ public sealed partial class ChatForm
             return;
         }
 
-        Announce(EventKind.Busy, "Asking the server for its models", false);
+        Announce(EventKind.Busy, ModelChoice.AskingWords, false);
         Do(async () =>
         {
             var answer = await Task.Run(() => ChatRun.ModelsAsync(Http, connection.Address, connection.Key, _closing.Token));
@@ -637,7 +637,7 @@ public sealed partial class ChatForm
 
             var start = Math.Max(0, models.ToList().IndexOf(connection.Model));
             Input.Visible = false;
-            Area.ShowList("Choose the model", [.. models.Select(ModelChoice.Shown)], start, null, focus: true, hold: true, byItself: false,
+            Area.ShowList(ModelChoice.ListName, [.. models.Select(ModelChoice.Shown)], start, null, focus: true, hold: true, byItself: false,
                 (index, _) =>
                 {
                     CloseArea();
@@ -681,7 +681,7 @@ public sealed partial class ChatForm
         _conversation.Model = model;
         KeepConnection(_connection);
         _transcript.AddSystemLine($"The model is now {shown}, from the next message");
-        _transcript.AddCaution(CautionWho(_connection));
+        _transcript.AddCaution(ModelChoice.CautionWho(model));
         SetTitle(new Opened(shown));
         UpdateStatus();
         Announce(EventKind.Done, $"The model is now {shown}, from the next message", true);

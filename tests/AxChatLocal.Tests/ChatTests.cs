@@ -89,6 +89,17 @@ public sealed class ChatTests : IDisposable
     public void A_models_id_is_said_by_its_files_name(string id, string shown) => Assert.Equal(shown, ModelChoice.Shown(id));
 
     [Fact]
+    public void The_caution_names_the_model_as_said_or_the_servers_model_for_none()
+    {
+        // One rule for every caution, the kept conversation's among them (CH-6.1).
+        Assert.Equal("llama-3", ModelChoice.CautionWho("/models/llama-3.gguf"));
+        Assert.Equal(ModelChoice.ServersModel, ModelChoice.CautionWho(""));
+        Assert.Equal(ModelChoice.ServersModel, ModelChoice.CautionWho(null));
+        Assert.Equal(ModelChoice.ServersModel, ModelChoice.CautionWho(" "));
+        Assert.Equal(ModelChoice.NoModel, ModelChoice.Shown(null));
+    }
+
+    [Fact]
     public void The_presets_speak_openai_chat_and_llama_cpp_is_at_its_default_port()
     {
         Assert.Equal(["llama.cpp server", "OpenAI-compatible server"], Dialects.Presets.Select(dialect => dialect.Name));

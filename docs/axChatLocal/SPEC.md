@@ -767,7 +767,9 @@ Non-goals:
   Windows does not give its table, the server is stopped as well, "llama.cpp's server was stopped: Windows did not
   let axChatLocal read whether its port listens on this computer alone"), and a
   request without the key is refused ("llama.cpp's server was stopped before its key was sent: it did not refuse a
-  request without the key"). Then axChatLocal connects to it as Go connects, with its key, over plain http on 127.0.0.1,
+  request without the key"). A start that fails for any other reason before both checks passed (an error on the way)
+  stops the server and lets its key go, never sent to it, and the user meets the window's error notice, as for any
+  command that failed. Then axChatLocal connects to it as Go connects, with its key, over plain http on 127.0.0.1,
   and keeps the chat model with the saved connection it started for (CH-2.4). The start is an `Outside call, program,
   llama-server` (`outside-calls.md`).
 - CH-10.1a **Install llama.cpp now** (the maintainer's ask of 2026-12-04, that a user without llama.cpp is offered

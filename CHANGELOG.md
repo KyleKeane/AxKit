@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- axChatLocal: a server whose start fails before its two checks passed is stopped and let go with its key, where before it could be left running.
+- For developers: axChatLocal keeps the server it started, with its key, in one record that is let go in one place, and axChatLocal's and axCalc's repeated sentences each stand once beside their core, tested.
 - For developers: axChatCloud reads less of Claude Code's session file, its speech code no longer joins wrapped rows that the stream never sends, and Claude Code's option words and mode names each stand once.
 - For developers: axPass takes the switches of Windows' session that lock its database from the one list axKit Tools uses, and the test of New database checks that axKit Tools are closed after its notice.
 - For developers: axTerminal's words for a command's end, its status bar and What is running are made and tested in its core, its built-in shells stand in one table, and Git Bash, KeePassXC and NVDA are looked for under Program Files as Windows itself names the folders.

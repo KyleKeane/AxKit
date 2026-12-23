@@ -14,6 +14,7 @@ Everything of axCalc that needs no window. Unit tested in `tests/AxCalc.Tests`. 
 - `NumberText` (AC-3.7, AC-4): `Format` (plain digits for a whole number under 10^15, 15 significant digits otherwise, `-0` as `0`), `Bases` (the spoken line with hexadecimal and binary in groups of four) and `Code` (`0xFF`, `0b…`, `0o…` for the clipboard).
 - `CalcEntry` (AC-5.1): one history line, the expression, the answer's text and value, and the variable's name for an assignment; `Label` is the line's text.
 - `CalcTranscript` (AC-2.1; `CalcTranscriptTests`): the history's lines for the bundle's conversation window, on `AxKit.Core`'s `LineStore` without a console: `AddAnswer` and `Load` (an answer is a plain line), `RemoveOldestAnswer` (with the bookmark in front of it), `ClearAnswers` (answers and bookmarks; the app's system lines stay), `AddSystemLine` ("System: …" at the end), `Answers`. It holds lines alone; which entry a line is stays the window's.
+- `CalcWords` (AC-2.3, AC-4, AC-5; `CalcWordsTests`): the sentences the window says in more than one place, each once: `NoAnswer`, `HistoryEmpty`, `LastAnswer`, `Angle` and the status bar's two parts (`Status`, the variables counted by `MenuText.Count`, `NoVariables` for none). The window calls them and never types them again.
 - `CalcSettings` (AC-9.1): the settings file with the angle unit, Keep history, the history (500 at most) and the variables; `Keep` takes the window's state, or nothing of it with Keep history off; `Sanitize` drops entries and variables a hand-edited file got wrong.
 
 ## Gotchas
