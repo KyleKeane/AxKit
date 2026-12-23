@@ -30,17 +30,7 @@ app: `docs/axKit/plan.md`) and follow the same pattern without changes to the bu
 - **G6 Local first.** Every standalone app has its full utility with the network off. An access layer has the utility
   of its program: axPass's work on the disk, axTerminal's is the commands typed, and axChatCloud's needs
   Claude Code's service, so axChatCloud is the one app that needs the network. axKit's own code makes network requests in
-  four places, two of them over HTTPS to GitHub: the updater (AX-3), the update check, a setting that can be off, and the
-  download the user chooses; and the report sender (AX-12, docs/axKit/reports.md), only when the user sends a report
-  (F4), the report saved on the computer first and encrypted there for the maintainer's key before it goes (AX-12.3a)
-  (axTask is local only, docs/axKit/reports.md RP-7); a third: axChatLocal (docs/axChatLocal/SPEC.md
-  CH-7), to the chat server whose address the user typed, on Go and on each message, which with a server on the same
-  computer keeps its full utility with the network off; and a fourth: axChatLocal's download of the model
-  (docs/axChatLocal/SPEC.md CH-10.4a), one file pinned by its length and SHA-256, over HTTPS from Hugging Face
-  (huggingface.co, and by its redirects hf.co and the names under either) alone, only when the user presses Download
-  the model on its page and says yes; the model can as well be put into the folder by hand, so nothing of axChatLocal
-  needs the network after it. A network failure is never more than a missing update or a report that
-  waits for the next. An access layer reaches the network only
+  four places and nowhere else, which AX-11.11 lists, first to fourth, each with its conditions. An access layer reaches the network only
   through the program it runs (AX-11.11), axChatLocal aside, whose program is a server it talks to over HTTP. Any AI help in the other apps is one shared, optional service (B-15), never
   a dependency of a feature that works without it.
 - **G7 Three steps, four at most.** No goal takes more than four actions, and ideally none more than three (the
@@ -67,7 +57,7 @@ allow it, see B-9).
 
 ## 3. The apps
 
-The apps are named ax and a word, the ax in lower case and the word as it is written: axChatCloud, axDown, axJSON, axTerminal, axFile, axMedia, axPreview, axStart, axProcess, axTask, axPass, axCalc, axClip (the user's rule, 2026-10-23). A screen reader then says the name as ax and a word it knows, and an acronym keeps its capitals. Nothing depends on the case: the Start menu, the command palette, axStart and the console commands (`axchatcloud`) find a name typed in any case, and the code that tells the apps apart by name (a window's title, the Recently closed list, the hand-over) ignores case, so an entry saved under the old spelling still opens. The code keeps the C# spelling of its projects, folders and classes (`src/AxChatCloud`, `AxChatCloudApp`), which no screen reader speaks; `Dispatch.App` holds both, `Name` and `Project`.
+The apps are named ax and a word, the ax in lower case and the word as it is written, as axChatCloud and axJSON are (the user's rule, 2026-10-23); every app's name is in `docs/axKit/apps.md`, written from `Dispatch.Apps`, and each has its entry below (`InventoryTests` holds the entries to `Dispatch.Apps` both ways). A screen reader then says the name as ax and a word it knows, and an acronym keeps its capitals. Nothing depends on the case: the Start menu, the command palette, axStart and the console commands (`axchatcloud`) find a name typed in any case, and the code that tells the apps apart by name (a window's title, the Recently closed list, the hand-over) ignores case, so an entry saved under the old spelling still opens. The code keeps the C# spelling of its projects, folders and classes (`src/AxChatCloud`, `AxChatCloudApp`), which no screen reader speaks; `Dispatch.App` holds both, `Name` and `Project`.
 
 - **axChatCloud**: `AxKit.exe chatcloud [<folder>] [options]` (`AxKit.exe claude`,
   its former verb, still works, AX-1.1a), Start entry `axKit axChatCloud`, Open with axKit on folders, command
@@ -134,11 +124,12 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 - **axAutomate**: `AxKit.exe automate [<folder>]`, Start entry `axKit axAutomate`, command `axAutomate`: the workflows that drive axKit's windows, the automated checks of every app first, read step by step in the item apps' window (`docs/axAutomate/SPEC.md`).
 - **axTemplate**: `AxKit.exe template [--launcher | --hidden]`, Start entry `axKit axTemplate`, command `axTemplate`: the user's templates, each an item of the item format in one folder, with a browser on the item apps' window and a launcher behind a hotkey (Ctrl+Shift+Right bracket unless the user chose another), a background process as axClip's, that takes the selection of the program in front with it and puts a template into that program, with two more hotkeys that start from the selected text or word (Ctrl+Shift+Left bracket and Backslash: replace it at once, a new template of it) (`docs/axTemplate/SPEC.md`). The one app with two windows, each of a bundle type (TP-D8).
 - **axChatLocal** (an access layer, AX-11, for language model servers): `AxKit.exe chatlocal`, Start entry `axKit axChatLocal`, command `axChatLocal`: a conversation with a language model over a chat API, llama.cpp's server on this computer first or any OpenAI-compatible server, in the bundle's conversation window; the reply arrives as it is written and is spoken a sentence at a time, stopped with Ctrl+I, and every reply is labelled as the model's (AX-11.12). The third and the fourth of the places where axKit's own code makes network requests: to the address the user gave and nowhere else, and the download of one pinned model file from Hugging Face when the user presses Download the model and says yes (AX-11.11). Specification `docs/axChatLocal/SPEC.md`, guide `docs/axChatLocal/user-guide.md`, test plan `docs/axChatLocal/nvda-test-plan.md`.
+
 ## 4. Functional requirements
 
 ### AX-1 Launch and dispatch
 
-- AX-1.1 The first argument may be a verb naming an app: `chatcloud`, `down`, `json`, `git`, `terminal`, `file`, `media`, `preview`, `start`, `process`, `task`, `pass`, `calc`, `clip`, `mcpclient`, `help`, `automate`, `template`, `chatlocal` (the one list is `Dispatch.Apps`), or a verb an app had before (AX-1.1a): `claude` starts axChatCloud as `chatcloud` does, `describe` starts axHelp. The rest of the arguments go to that app
+- AX-1.1 The first argument may be a verb naming an app, as `chatcloud` and `down` are (every app's verb is in `docs/axKit/apps.md`, written from `Dispatch.Apps`, the one list, and in the app's entry of section 3), or a verb an app had before (AX-1.1a): `claude` starts axChatCloud as `chatcloud` does, `describe` starts axHelp. The rest of the arguments go to that app
   unchanged, so `AxKit.exe chatcloud C:\src --record x.vt` and `AxKit.exe claude C:\src --record x.vt` are what `AxClaude.exe C:\src --record x.vt` was.
 - AX-1.1a **The names an app had before**. One table,
   `Dispatch.Former`, holds each verb and name an app had before and the app it now is: `describe` and axDescribe are
@@ -235,30 +226,22 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   `*\shell\AxKit`, each with `MUIVerb`, an empty `SubCommands` and the apps as verbs under its `shell` subkey, running
   `AxKit.exe <verb> "%1"`, `%V` on the background). An app that opens only some file types says so with `AppliesTo`
   (`System.FileExtension:=".json"`), so the registry shows an app only where it belongs and no app checks the path
-  it is given. The table is held once, in `install.ps1`'s `$apps`, one block per app; an app that is also a program
-  for its file types, under Windows' own Open with and in Settings, Default apps (where the user, never the
-  installer, makes it the default, B-9), says so in the same block:
+  it is given. The table is held once, in `Dispatch.Apps`: each app's `Opens`, or its `Explorer` where the submenu
+  offers it on less, and its `Types`; an app that is also a program for its file types, under Windows' own Open with
+  and in Settings, Default apps (where the user, never the installer, makes it the default, B-9), says so in the same
+  entry (`OpenWith`, `TypeName`, its ProgID, which `install.ps1` makes, `AxKit.<name>`). `install.ps1` reads it through `AxKit.exe apps`
+  (AX-1.4) into its `$apps` and writes the keys from it. One row, as `Dispatch.Apps` gives it:
 
   | App | Folders, and a folder's background | Files | Program for (Open with, Default apps) |
   | --- | --- | --- | --- |
-  | axChatCloud | yes | | |
-  | axDown | | every file | `.md`, `.markdown`, `.txt` (`AxKit.AxDown`) |
-  | axJSON | | `.json` | `.json` (`AxKit.AxJSON`) |
-  | axTerminal | yes | | |
-  | axFile | yes | every file (its folder, the file selected) | |
-  | axMedia | | the sound and video kinds (`MediaFiles.Extensions`, listed again in the block) | the same kinds (`AxKit.AxMedia`) |
-  | axPreview | | every file | every file (`*`, `AxKit.axPreview`) |
-  | axStart | | | |
-  | axProcess | | | |
-  | axTask | folders | | |
-  | axPass | | `.kdbx` | `.kdbx` (`AxKit.AxPass`) |
-  | axCalc | | | |
-  | axClip | | | |
+  | axJSON | | `.json` | `.json` (`AxKit.axJSON`) |
+
+  Every app's row is its entry of `Dispatch.Apps`; `docs/axKit/apps.md` says of each app what it opens.
 
   Windows' Open with lists one program per program file, under the name of the last ProgID registered for it
-  (with one program file, axPreview alone is offered for `.md`, `.txt` and `.json`). So each app of the last column
-  has a hard link of `AxKit.exe` under its own name in the installation folder (`axDown.exe`, `axJSON.exe`,
-  `axPreview.exe`, `axMedia.exe`, `axPass.exe`), made again on every install, and its ProgID runs
+  (with one program file, axPreview alone is offered for `.md`, `.txt` and `.json`). So each app with `OpenWith`
+  types has a hard link of `AxKit.exe` under its own name in the installation folder, as `axDown.exe` and `axJSON.exe` are,
+  made again on every install, and its ProgID runs
   `<app>.exe <verb> "%1"`. Started under any name but `AxKit.exe`, the program starts the `AxKit.exe` beside it with
   the same arguments, lets it take the foreground and ends, so every window runs as `AxKit.exe` (`Program.cs`). A
   link still running at an update is renamed aside as `<app>.old.<time>.exe`, as the program file is (AX-2.8). A
@@ -268,8 +251,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 
   On Windows 11 the submenu is in the full menu (Shift+F10, or Show more options), as every program's own entries
   are. The installer removes the entry of its own each app had up to 2.13.0 (`Open in axClaude` and the like).
-- AX-2.4 Console commands: `axKit.cmd` and one `<app>.cmd` per app (`axChatCloud.cmd`, with `axClaude.cmd` for the command before, AX-1.1a, `axDown.cmd`, `axJSON.cmd`,
-  `axTerminal.cmd`, `axFile.cmd`, `axMedia.cmd`, `axPreview.cmd`, `axStart.cmd`, `axProcess.cmd`, `axTask.cmd`, `axPass.cmd`, `axCalc.cmd`, `axClip.cmd`) in `%USERPROFILE%\.local\bin`, one line each, passing their arguments to `AxKit.exe`
+- AX-2.4 Console commands: `axKit.cmd` and one `<name>.cmd` per app of `Dispatch.Apps` (`axDown.cmd`; every app is in `docs/axKit/apps.md`), with one for each former command that is kept (`axClaude.cmd` beside `axChatCloud.cmd`, AX-1.1a) in `%USERPROFILE%\.local\bin`, one line each, passing their arguments to `AxKit.exe`
   and `AxKit.exe <verb>`. They work from cmd and from PowerShell.
 - AX-2.5 Settings, Apps lists one entry, `axKit`, with the version, the publisher and an Uninstall that runs
   `install.cmd -Uninstall`.
@@ -692,30 +674,16 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 
 ### AX-6 Shared pieces
 
-- AX-6.1 `AxKit.Core` (pure, unit tested): `Dispatch` (with `Apps`, the name and verb of each app), `BundleInfo`, `AppPaths`, `Theme` (the theme file, `docs/axKit/theme.md`), `Ai` (AI help: the settings, the request to Claude Code in print mode, the answer, the prompts; `docs/axKit/ai-help.md`), `SettingsFile`, `WindowSettings` (what every window's settings hold, AX-6.5), `ConsoleSettings` (what the two console windows' settings hold besides: the console size, the recent folders, the sounds and signals, the transcript options; axChatCloud's and axTerminal's classes derive from it under the JSON names they had), `TextMatch` (a typed text against a name, AX-10.3) and `Accents` (the European letters taken apart and stripped without the globalization data: the executable runs with invariant globalization, where `string.Normalize` does nothing, and the test projects run the same way so that such a dependence fails in a test and not in the program),
-  `Log` (per-app file name), `Updates/` (`UpdateCheck`, the release check, and `Updater`, the download and the
-  hand-over to `install.ps1`; neither needs a window), `Audio/WaveTone` (the sounds as WAV bytes), `TextUnits` (the
-  logical line and the paragraph of a text, for the line, paragraph and new line keys, AX-8.19) and `NoWrapView` (the
-  view of a text without word wrap, one character at a time, AX-8.9), `WindowPlacement`, `EmbeddedText` (the embedded guides),
-  `NaturalOrder` and `MediaFiles` (File Explorer's order of names, and the sound and video kinds with the time and
-  speed rules; shared by axFile and axMedia), `Palette` (the command palette's lines and search, AX-10), `MenuText` (a menu item's or a button's text as spoken: no mnemonic marker, no trailing dots; the palette, the notices' key line and the menu choices that announce themselves), `MarkdownOutline` (the headings, links, lists, block quotes and tables of a Markdown text, with next and previous from a caret position; axDown SPEC §9), `AxKitWindows` (the window lists of the Window menu from the windows the system names, AX-9), `RecentlyClosed` (the bundle's list of closed files and folders, AX-9.4), `RecentPaths` (what every settings class does to its recent list: the newest first, once, ten at most, cleaned after loading; AX-9.5), `PathName` (the name of a path for a title or a label: the last part, or a drive's root itself), `BundleAbout` (the About sections and the embedded axKit guide, AX-9.9), and the console-to-transcript pieces that axChatCloud and axTerminal share (docs/axTerminal/SPEC.md §5): `Pty/` (`PtyHost`, the ConPTY host, and `StreamRecorder`), `Vt/` (`VtParser`, `Screen`, `Wcwidth`) and `Transcript/` (`Line` and `LineKind`, `LineStore`, the base of each app's model: the lines the screen writes to, the decoder, the parser and the screen itself, the bookmarks and the cap, `TranscriptMirror` and `Utterance`), tested in `tests/AxKit.Tests`, the mirror also in `tests/AxChatCloud.Tests` against the recordings of Claude Code's stream.
-- AX-6.2 `AxKit.Forms` (WinForms, checked with NVDA; the pure parts, `AppMessage`'s text form, `BundleKeys.Text` and
-  `TextJump`, have unit tests in `tests/AxKit.Tests`): `OverlayPanel` (the notices in the
-  window, with the `Notice` record callers pass), `ControlArea` and `ListKeys` (a question's answers as a list or a
-  field in the message field's place, with the number and page keys of every such list), `Sounds` (wave-out devices kept
-  open for the life of the process; `Notice` for every window, `Edge`, one short low note, for a key that moves nothing; internal, played through `EventDoor` alone), `EventDoor` (the door, `docs/axKit/events.md` EV-5: a window or a control never plays a sound itself, it raises the kind of event that happened, one of the closed list `AxKit.Core/Events/EventKind`, and the kind's sound comes from the one table `EventPresenter`, so that the same kind sounds the same in every window; `EventKindTests` holds the kinds and the table to `docs/axKit/families.json`, `EventDoorTests` holds that no other file plays a sound, and the compiler refuses an app that names `Sounds`), `EditKeys.Page` (Page Up and Page Down in an edit control), `EditKeys.Move`
-  and `EditKeys.NewLine` (the line, paragraph and new line keys, AX-8.19), `EditKeys.KeepView` (the view without word
-  wrap, AX-8.9), `EditKeys` (the KeyDown handler that gives an edit control all of them), `Announcer` (the UI Automation notification, AX-7.1), `TextJump` (a window's key pairs for the kinds of element in a text and the jump itself on an edit control, used by every notice text and by axDown's editor, AX-7.2), `StatusLayout`, the font
-  handling (text size and the font picker), `BundleKeys` (AX-8), `CommandPalette` (the menu bar read into the
-  palette's entries, AX-10), `WindowAccessibleObject` (the window's client area as its UI Automation rectangle, so
-  that NVDA+End, or NVDA+Shift+End in NVDA's laptop layout, finds the status bar), `WindowMenu` (the Window menu every window has, AX-9.1), `RecentMenu` (the "Open recent …" submenus, AX-9.5), `AppMessage` (the hand-over from a starting process to the open window of an app that keeps one window, one `WM_COPYDATA` message with a verb and paths, found through the Window menu's window list; axMedia and axPreview, docs/axMedia/SPEC.md AM-1.3; `SendTo` a window the caller found, axStart's hidden one, docs/axStart/SPEC.md AS-1.2), `TranscriptView` with `TranscriptKeys` and `QuickKey` (the read-only transcript of a console with its single-key navigation, the keys handed in by the window from its table; shared by axChatCloud and axTerminal, docs/axTerminal/SPEC.md §5),
-  and the text editor shell: `TextEditorForm` (the window every text editor app is: the file, the menus, find, go to
-  line, the status bar, the notices, the fonts, the update flow), `EditorApp` (what differs between the editor apps, as data: name, verb, settings file, file types, F1 text,
-  guide, the `TextJump` pairs of its outline, its resources pages and its commands on the text; `ReadOnly` and
-  `Refuse` make the shell a viewer, axPreview, docs/axPreview/SPEC.md AP-D4: no commands in Actions, no Save and
-  no history, Reload and Edit in the editor in the Session menu, `l` for the line, the hand-over of a file received),
-  `EditorKeys` (the shell's keys, the same in every editor window, and `Viewer`, the read-only set) and `EditorHost`
-  (the entry point every editor app's `Run` is one call into); `AppHost` (every app's entry point, AX-1.7); `AxKitForm`, the window base (AX-6.5); and `ConsoleForm`, the window of a console app on it, which axChatCloud's and axTerminal's windows derive from: the transcript view, the field, the control area, the status bar pair, the pty bridge, the paced writes with one pump, the recording, the export, find, the signals and the music, with the hooks for what is the program's (docs/axTerminal/SPEC.md AT-2).
+- AX-6.1 `AxKit.Core` is the pure code every app may use and no window needs (net10.0, no WinForms, unit tested in
+  `tests/AxKit.Tests`), each piece with its bullet in `src/AxKit.Core/CLAUDE.md` and its notes in `src/AxKit.Core/notes`,
+  which `NotesTests` holds to the sources.
+- AX-6.2 `AxKit.Forms` is the WinForms code every app uses (checked with NVDA, its pure parts unit tested in
+  `tests/AxKit.Tests`): the window base `AxKitForm` (AX-6.5), the kinds of window every app is on (the text editor
+  shell `TextEditorForm`, the conversation window `ConversationForm` with the console window `ConsoleForm` over it,
+  the item window `ItemForm` and the hotkey window `HotkeyForm`, `docs/axKit/framework.md`) and the shared controls;
+  which app is on which window type is `docs/axKit/components.json`, which `ComponentsTests` holds to the code, what
+  each type gives an app `tools/components.ps1 -Members <type>` prints from the code, and each piece has its bullet in
+  `src/AxKit.Forms/CLAUDE.md` and its notes in `src/AxKit.Forms/notes`.
 - AX-6.3 A piece moves into a shared project only when a second app needs it, in a commit of its own, with the
   accessibility review; it moves unchanged where possible (B-3).
 - AX-6.4 The notices and the question area are the bundle's one way of asking the user something, so that every
@@ -1087,8 +1055,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   `OnNoticeClosed` is called and that control gets the focus back if it is still there and visible (the Actions
   list of axFile, an item's fields, a transcript), and `FocusTarget` otherwise (an answered question's list, the
   message field behind a question). No window decides where the focus goes after a notice. The
-  settings each window needs are an abstract class in `AxKit.Core`, `WindowSettings` (font, update check, place;
-  `Save`), which every app's settings class derives from while its file keeps its own shape. The base is one class
+  settings each window needs are an abstract class in `AxKit.Core`, `WindowSettings` (the text font and the
+  window's place, and `Change`, one change of the file, AX-5.7; the update check at start is the bundle's,
+  `BundleSettings`, AX-3.1), which every app's settings class derives from while its file keeps its own shape. The base is one class
   in partial files, one per section (the hooks and the menus, the notices, find, the fonts, the updates, the palette).
 
 ### AX-8 Keys
@@ -1111,7 +1080,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   line, Ctrl+Shift+Up and Ctrl+Shift+Down the start of the previous and next paragraph, Ctrl+Page Up and Ctrl+Page
   Down the start and the end of the paragraph, Alt+Enter a new line after the paragraph and Alt+Shift+Enter one at
   the end of the field (AX-8.19); F4 a report to axKit's maintainer (docs/axKit/reports.md RP-2.1); F9 the status bar said by axKit itself, in a notice too (`BundleKeys.SayStatus`, AX-7.10); F7 read in full what you are on, in a notice its text (`BundleKeys.ReadInFull`, AX-8.18 rule 5); Ctrl+Space edit mode or navigation mode in an editable text of several lines (`BundleKeys.ToggleMode`, AX-8.13); Ctrl+Enter the main action of where the focus is (`BundleKeys.MainAction`, AX-8.10 rule 3); Shift+F1 a question to Claude about this window, Windows' own key for help about the thing in front (`docs/axKit/ai-help.md` AH-6), and Ctrl+Slash a further key of the same command (`BundleKeys.AskClaudeAlso`, AX-8.15); Ctrl+Period the context menu where the focus is, as Shift+F10 and the Applications key open it (`BundleKeys.ContextMenu`, AX-8.15); Alt+F4 exit; Alt and F10 the menu. Everything else is window-specific.
-- AX-8.3 Window-specific keys are defined once per window, in one table (`AxChatCloudKeys`, `AxDownKeys`, `AxJSONKeys`, `AxTerminalKeys`, `AxFileKeys`, `AxMediaKeys`, `AxPreviewKeys`, `AxStartKeys`, `AxProcessKeys`, `AxTaskKeys`, `AxPassKeys`, `AxCalcKeys`, `AxClipKeys`), as constants
+- AX-8.3 Window-specific keys are defined once per window, in one table (`<Project>Keys` in the app's window project, `AxDownKeys` and `AxChatCloudKeys`; one for every app of `Dispatch.Apps`, which `InventoryTests` and `KeyTests` hold), as constants
   with names that say what the key does. Changing a key is a change to that one line: the menu item and the key
   handler read the table, and the F1 text's list of every key is made from the window's commands (AX-7.2a). Single-letter quick keys
   (axChatCloud's `h`, `i`, `o`) are in the table too. The text editor shell's keys (`AxKit.Forms/EditorKeys`: Ctrl+N new,
@@ -2275,8 +2244,8 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
 
 - AX-11.1 **Two kinds of app.** A **standalone app** needs only Windows and works with the network off. An **access
   layer** shows what another program does and passes the user's commands to it; that program does the work, under
-  its maker's terms (axChatCloud for Claude Code and through it Anthropic's service, axTerminal for the user's shells, axPass for KeePassXC, axMCP for MCP servers, axHelp for
-  Claude Code through axChatCloud). Which app is which is written once, in `Dispatch.Apps`: `App.AccessLayerFor`, the
+  its maker's terms (axChatCloud for Claude Code and through it Anthropic's service, axPass for KeePassXC; every
+  access layer with its program is in `docs/axKit/apps.md`). Which app is which is written once, in `Dispatch.Apps`: `App.AccessLayerFor`, the
   program's name ("Claude Code", "your shell", "KeePassXC"), empty for a standalone app; `docs/axKit/apps.md`
   lists the two kinds apart, written from it, and no other list of them is kept by hand. A new app that starts or
   talks to a program axKit does not include is an access layer.
@@ -2450,31 +2419,41 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   computer, never over the network. The program's network use is its own, as from a terminal: Claude Code talks to
   Anthropic's service and checks for its own updates; a shell's commands reach what they reach; KeePassXC's tool has no network feature. axKit does not see, record or change that
   traffic; it reads what the program prints and passes on what the user types. axKit's own code makes network requests
-  in four places (AX-12; axTask is local only, docs/axKit/reports.md RP-7). The fourth is axChatLocal's download of the model (docs/axChatLocal/SPEC.md CH-10.4a): one pinned file over
-  HTTPS from huggingface.co and the Hugging Face hosts its redirects name (hf.co and the names under either), every
-  other host refused, only when the user presses Download the model and says yes to its question, through
-  `AxKitHttp`'s download client, which follows no redirect by itself, keeps no cookie, sends no credentials, uses no
-  proxy and reads no environment variable; the file is kept only when it matches the pinned length and SHA-256. The third is axChatLocal (docs/axChatLocal/SPEC.md CH-7), an access layer over language model servers
-  whose one program is llama.cpp's server, started at the user's command (CH-10; beside it Windows PowerShell with
-  administrator rights for the one command of its firewall rule, only at the user's Add the rule now, Windows asking
-  the user first as its own settings have it, never in a window of a test run, CH-10.6): to the chat server whose address
-  the user typed on a connection's page, on this computer or the local network alone, and to no other,
-  nothing before the user's Connect or the opening of a saved connection and nothing while the window is idle: on
-  connecting one `GET <address>/v1/models`, and for each
-  message the user sends one `POST <address>/v1/chat/completions` with the conversation of that window, the reply
-  read as it comes; only to an address of this computer or the local network (the ranges of CH-7.2,
-  a name only while every address it resolves to is in them, asked again as each connection is made; every other
-  address refused before anything is sent), over plain http to this computer's loopback alone and https to every
-  other server (plain http to the network refused the same way), a certificate by Windows' own verdict, with
-  no proxy, no redirect followed (`AxKitHttp.ForChat`, one client a window), the user's key sent only there as
-  `Authorization: Bearer` and kept with DPAPI for the Windows account alone (CH-7.3). The other two, over HTTPS to
-  GitHub: the updater (AX-3), the update check and the download the
-  user chooses, which the updater takes only from this repository's release address; and the report sender
-  (docs/axKit/reports.md RP-6), which posts a report the user sends, encrypted on the user's computer for the
-  maintainer's key (AX-12.3a), as an issue of the private reports repository, only on the user's Send, and so
-  contacts two addresses of GitHub: first the block list's file in the public repository `KyleKeane/AxKit-blocklist`
-  (`raw.githubusercontent.com`; a read without a token that sends nothing of the user's but the request, at most
-  once a day), then the API that takes the sealed report (`api.github.com`); nothing else in the code makes a network request or
+  in four places, and this is the one list of them (G6 and B-15 cite it; axTask is local only, docs/axKit/reports.md
+  RP-7):
+  - The first, over HTTPS to GitHub: the updater (AX-3), the update check, a setting that can be off, and the
+    download the user chooses, which the updater takes only from this repository's release address.
+  - The second, over HTTPS to GitHub: the report sender (AX-12, docs/axKit/reports.md RP-6), which posts a report the
+    user sends (F4), saved on the user's computer first and encrypted there for the maintainer's key before it goes
+    (AX-12.3a), as an issue of the private reports repository, only on the user's Send, and so contacts two
+    addresses of GitHub: first the block list's file in the public repository `KyleKeane/AxKit-blocklist`
+    (`raw.githubusercontent.com`; a read without a token that sends nothing of the user's but the request, at most
+    once a day), then the API that takes the sealed report (`api.github.com`). For these two a network failure is
+    never more than a missing update or a report that waits for the next.
+  - The third: axChatLocal (docs/axChatLocal/SPEC.md CH-7), an access layer over language model servers
+    whose one program is llama.cpp's server, started at the user's command (CH-10; beside it Windows PowerShell with
+    administrator rights for the one command of its firewall rule, only at the user's Add the rule now, Windows asking
+    the user first as its own settings have it, never in a window of a test run, CH-10.6): to the chat server whose
+    address the user typed on a connection's page, on this computer or the local network alone, and to no other,
+    nothing before the user's Connect or the opening of a saved connection and nothing while the window is idle: on
+    connecting one `GET <address>/v1/models`, and for each
+    message the user sends one `POST <address>/v1/chat/completions` with the conversation of that window, the reply
+    read as it comes; only to an address of this computer or the local network (the ranges of CH-7.2,
+    a name only while every address it resolves to is in them, asked again as each connection is made; every other
+    address refused before anything is sent), over plain http to this computer's loopback alone and https to every
+    other server (plain http to the network refused the same way), a certificate by Windows' own verdict, with
+    no proxy, no redirect followed (`AxKitHttp.ForChat`, one client a window), the user's key sent only there as
+    `Authorization: Bearer` and kept with DPAPI for the Windows account alone (CH-7.3). With a server on the same
+    computer it keeps its full utility with the network off.
+  - The fourth: axChatLocal's download of the model (docs/axChatLocal/SPEC.md CH-10.4a): one file pinned by its
+    length and SHA-256, over HTTPS from huggingface.co and the Hugging Face hosts its redirects name (hf.co and the
+    names under either), every other host refused, only when the user presses Download the model on its page and
+    says yes to its question, through `AxKitHttp`'s download client, which follows no redirect by itself, keeps no
+    cookie, sends no credentials, uses no proxy and reads no environment variable; the file is kept only when it
+    matches the pinned length and SHA-256. The model can as well be put into the folder by hand, so nothing of
+    axChatLocal needs the network after it.
+
+  Nothing else in the code makes a network request or
   listens for one, and the remaining addresses in the code are the Help menus' links, opened in the browser, and the
   installers' (AX-2.9: winget from its own source, Anthropic's installer script). `PRIVACY.md`, `README.md`,
   `docs/axKit/README.md` and `SECURITY.md` say this in these terms, and a change here changes them in the same commit;
@@ -2730,7 +2709,7 @@ The design is `docs/axKit/reports.md` (RP-n); this section fixes what the bundle
 - AX-13.2 **The entries.** The Store allows eight `<Application>` entries per package and no hidden one (its package
   validation refuses a package that declares more than 8, and `AppListEntry="none"` needs a
   waiver the account has not), so the package has eight entries, the apps marked `StoreEntry` in `Dispatch.Apps`
-  (axChatCloud, axDown, axFile, axTerminal, axTask, axStart, axClip, axHelp; the maintainer's choice, changed there and
+  (`docs/axKit/apps.md` says of each app whether it has one; the maintainer's choice, changed in `Dispatch.Apps` and
   nowhere else; `DispatchTests` keeps the count), all running `AxKit.exe`, named as AX-2.2's Start menu entries
   (`axKit axChatCloud, access layer for Claude Code`), each with its own images, so that Windows search finds them as
   it finds the GitHub install's. The axChatCloud entry comes first, has the id `AxKit` and no parameters, so that it starts axChatCloud as
@@ -2749,8 +2728,7 @@ The design is `docs/axKit/reports.md` (RP-n); this section fixes what the bundle
   task's own parameters, which Windows lists under Settings, Apps, Startup; an app with `AtSignIn` and no entry has
   no startup task in the package: the Store's copy starts it from another window (its Start with Windows item says so,
   `HotkeyForm`), the GitHub install from the Run key, and `DispatchTests` fails on one, so that such an app
-  is added on purpose. The apps without an entry (axJSON, axMedia, axPreview, axProcess, axPass, axCalc, axMCP,
-  axAutomate) are reached by their command, by a file of their
+  is added on purpose. The apps without an entry (axJSON and axCalc among them, `docs/axKit/apps.md`) are reached by their command, by a file of their
   kind, by the axKit menu's Apps and Access layers in any window, by their keys, and from axFile; axStart lists the Start menu's programs and so
   knows the eight.
   `AxKit.Core/PackageIdentity` tells whether the process runs from the package (`GetCurrentPackageFullName`) and which
@@ -2811,19 +2789,17 @@ The design is `docs/axKit/reports.md` (RP-n); this section fixes what the bundle
   start more (`AxKit.Core/StartupTaskState`): anything but a DWORD of 2 (no key, no value, a value of another type, a
   read that fails) is off, and such an app is started by nothing of axKit's, as before, so that an app the user turned
   off there is never started. An app Windows did start again ends the second start by itself, as every second start
-  of a background app with `--hidden` (AX-1.9). A second start with `--hidden` that finds the app's mutex held and no
-  window of its own program file that answers (the old version's process still ending, or another copy of axKit, a
-  development build or the GitHub install, holding the same mutex, which carries no package or version in its name)
-  waits up to ten seconds for the mutex to be let go and then is the copy, else ends (AX-1.9): it no longer ends at
-  once, which left nobody holding the keys once that other process ended. The logs say which road brought an app
+  of a background app with `--hidden` (AX-1.9). A second start with `--hidden` can find the app's mutex held and no
+  window of its own program file that answers: the old version's process still ending, or another copy of axKit, a
+  development build or the GitHub install, holding the same mutex, which carries no package or version in its name.
+  Such a start waits for the mutex as AX-1.9 says: a start that ended at once left nobody holding the keys once that
+  other process ended. The logs say which road brought an app
   back after an update, or why none did, one line at each: the old process's "Registered to start again after an
   update" (or "Not registered to start again after an update: <code>") in the app's log; `axKit.log`'s "First start
   after the install" or "First start after an update: background apps to start hidden: <verbs>"
   (`Program.StartBackgroundApps`), written by the first app opened; and in the app's own log its "<app> <version>
-  starting ... arguments: --hidden" line, then, when another copy held its place, "<app>: a hidden start found
-  another copy holding its place and waited <n> ms for it to end; this start is the copy now and registers its keys"
-  or "<app>: a hidden start waited 10 seconds for the copy holding its place to end; it did not, so this start ends
-  without its keys". None of the new lines names a path; the start line names the program file, as every start line
+  starting ... arguments: --hidden" line, then, when another copy held its place, one of AX-1.9's two lines on the
+  wait. None of the new lines names a path; the start line names the program file, as every start line
   does (AX-1.7).
 - AX-13.5 **AppData and the programs axKit starts.** A packaged desktop app's new files under AppData Local and Roaming
   land in the package's private folder (`%LOCALAPPDATA%\Packages\axKit.axKit_<hash>\LocalCache`), its writes under HKCU
@@ -3188,7 +3164,7 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
     types), `ThemeTests` (the switch); one window script of each type expects it at its start.
 - AX-7.12 **Your own sounds** (the user's ask, 2026-11-15):
   a WAV file in `%APPDATA%\AxKit\sounds` named as one of axKit's sounds (`edge.wav`, `notice.wav`, `working-music.wav`;
-  the 53 names are `AxKit.Core/Audio/CustomSounds.Names`) plays in place of the built-in one, from the next start of a
+  every name is in `AxKit.Core/Audio/CustomSounds.Names`, one for each window's whole opening among them) plays in place of the built-in one, from the next start of a
   window, since every sound is made once as the first one plays; taking the file away brings the built-in one back.
   Options, Open the sounds folder makes the folder when it is missing, writes `sound names.txt` there with every
   name and what it is, and shows the folder in axFile. A file of any common shape is taken (PCM of 8, 16, 24 or 32
@@ -3260,39 +3236,15 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
 ```
 src/AxKit/            executable (net10.0-windows): Program (crash handling, version, log start, dispatch), icons
 src/AxKit.Core/       class library (net10.0), no WinForms, unit tested
-src/AxKit.Forms/      class library (net10.0-windows), WinForms pieces the apps use, among them the text editor shell
-                     (TextEditorForm, EditorApp, EditorKeys, EditorHost)
-src/AxChatCloud/     class library (net10.0-windows): AxChatCloudApp, MainForm, ... (axChatCloud's window)
-src/AxChatCloud.Core/ class library (net10.0): Streaming (StreamModel, StreamHost, StreamAsking), Transcript (the texts and the questions), Record (the session file's reader), Pty/ClaudeLauncher, Privacy/GitExclude, AppSettings, StartupOptions (axChatCloud's pure code)
-src/AxDown/          class library (net10.0-windows): AxDownApp (its EditorApp), AxDownKeys, HelpText; the window is
-                     the shell's, and its pure code (TextDocument, EditorSettings, MarkdownOutline) is AxKit.Core's
-src/AxJSON/          class library (net10.0-windows): AxJSONApp (its EditorApp), AxJSONKeys, HelpText (axJSON's app side)
-src/AxJSON.Core/     class library (net10.0): JsonScanner, JsonParser, JsonOutline, JsonFormat (axJSON's pure code)
-src/AxTerminal/      class library (net10.0-windows): AxTerminalApp, TerminalForm, AxTerminalKeys, HelpText (axTerminal's window)
-src/AxTerminal.Core/ class library (net10.0): ShellLauncher, TerminalModel, TerminalSettings, … (axTerminal's pure code)
-src/AxFile/          class library (net10.0-windows): AxFileApp, FileForm, AxFileKeys, HelpText (axFile's window)
-src/AxFile.Core/     class library (net10.0): FolderListing, FileOperations, Archives, FileSettings, … (axFile's pure code)
-src/AxMedia/         class library (net10.0-windows): AxMediaApp, MediaForm, AxMediaKeys, HelpText (axMedia's window)
-src/AxMedia.Core/    class library (net10.0): MediaPlayer, PlayQueue, MediaFolder, MediaSettings (axMedia's pure code
-                     and its one seam to Windows' media stack); MediaFiles and NaturalOrder are AxKit.Core's
-src/AxPreview/       class library (net10.0-windows): AxPreviewApp (its EditorApp, read-only), AxPreviewKeys, HelpText;
-                     the window is the shell's
-src/AxPreview.Core/  class library (net10.0): TextSniff (whether a file reads as text; axPreview's pure code)
-src/AxStart/         class library (net10.0-windows): AxStartApp, StartForm, AppsFolder, AxStartKeys, HelpText
-                     (axStart's window on HotkeyForm, and the shell's Applications folder)
-src/AxStart.Core/    class library (net10.0): ProgramEntry, ProgramMatch, StartSettings (axStart's pure code)
-src/AxProcess/       class library (net10.0-windows): AxProcessApp, ProcessForm, AxProcessKeys, HelpText (axProcess's window)
-src/AxProcess.Core/  class library (net10.0): ProcessTable, ServiceManager, StartupList, SystemInfo, ProcessSettings (axProcess's pure code)
-src/AxTask/          class library (net10.0-windows): AxTaskApp, TaskForm, AxTaskKeys, HelpText (axTask's window)
-src/AxTask.Core/     class library (net10.0): ItemFolder, Changes, Links, TaskRules, SmartList, TaskSettings (axTask's pure code)
-src/AxPass/          class library (net10.0-windows): AxPassApp, PassForm, AxPassKeys, HelpText (axPass's window)
-src/AxPass.Core/     class library (net10.0): KeePassCli, PassTree, EntryFields, PassSettings (axPass's pure code)
-src/AxCalc/          class library (net10.0-windows): AxCalcApp, CalcForm, AxCalcKeys, HelpText (axCalc's window)
-src/AxCalc.Core/     class library (net10.0): Calculator, NumberText, CalcEntry, CalcSettings (axCalc's pure code)
-src/AxClip/          class library (net10.0-windows): AxClipApp, ClipForm, AxClipKeys, HelpText (axClip's window, on HotkeyForm)
-src/AxClip.Core/     class library (net10.0): ClipHistory, ClipEntry, ClipPolicy, ClipSettings (axClip's pure code)
-tests/AxKit.Tests, tests/AxChatCloud.Tests, tests/AxJSON.Tests, tests/AxTerminal.Tests, tests/AxFile.Tests, tests/AxMedia.Tests, tests/AxPreview.Tests, tests/AxStart.Tests, tests/AxProcess.Tests, tests/AxTask.Tests, tests/AxPass.Tests, tests/AxCalc.Tests, tests/AxClip.Tests, tests/AxMCP.Tests, tests/AxHelp.Tests, tests/AxAutomate.Tests
+src/AxKit.Forms/      class library (net10.0-windows), WinForms pieces the apps use: the window base, the kinds of
+                     window and the shared controls (AX-6.2)
+src/<Project>/        class library (net10.0-windows) for each app: <Project>App, its window, <Project>Keys, HelpText
+src/<Project>.Core/   class library (net10.0) for each app: its pure code (axDown has none: its pure code is AxKit.Core's)
+tests/AxKit.Tests     the shared projects' tests and the bundle's own checks of the sources
+tests/<Project>.Tests for each app with a .Core project
 ```
+
+Every app's folders, by its project name, are in `docs/axKit/apps.md`, written from `Dispatch.Apps`.
 
 References point one way: `AxKit` references every app; an app's window project references its own `.Core`,
 `AxKit.Core` and `AxKit.Forms`; an app's `.Core` references `AxKit.Core` and never `AxKit.Forms`; the shared projects
@@ -3463,7 +3415,7 @@ dialogs) is .NET's, shipped inside the executable, and every project is marked a
   repositories and a shell on the user's machine, and they stay useful on a plane or behind a firewall: every
   standalone app works entirely offline, the access layers work offline except for what their programs reach on the
   user's command (AX-11.11), every network request of axKit's own can be turned off without loss of any app's utility,
-  and the update check is the only call a window makes on its own (G6). AI-based editing and feedback are not built
+  and the update check is the only call a window makes on its own (G6; the four places are AX-11.11's). AI-based editing and feedback are not built
   into any one app: they are a shared service every app can call from inside its
   window to get things done there, written once and optional, so that the apps stay plain and complete without it.
   The service's design (how it reaches Claude, what it may change in a window, and that it keeps no database of the

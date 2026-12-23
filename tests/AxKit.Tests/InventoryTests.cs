@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using AxKit.Core;
 
 namespace AxKit.Tests;
@@ -61,8 +62,8 @@ public sealed class InventoryTests
             Expect(name, Text("docs/axKit/apps.md").Contains($"### {shown}", StringComparison.Ordinal), "docs/axKit/apps.md, the generated list of the apps (run tools/apps-page.ps1)");
             Expect(name, Text("README.md").Contains($"**{app.Title}**", StringComparison.Ordinal), "README.md, by its title (AX-11.2)");
             Expect(name, Text("docs/axKit/README.md").Contains($"**{app.Title}**", StringComparison.Ordinal), "docs/axKit/README.md, by its title (AX-11.2)");
-            Expect(name, Text("docs/axKit/SPEC.md").Contains($"**{shown}**", StringComparison.Ordinal), "docs/axKit/SPEC.md section 3");
-            Expect(name, Text("docs/axKit/SPEC.md").Contains($"`{app.Verb}`", StringComparison.Ordinal), "docs/axKit/SPEC.md AX-1.1's verb");
+            Expect(name, SpecEntries(Text("docs/axKit/SPEC.md")).Contains(shown), "docs/axKit/SPEC.md section 3, its entry");
+            Expect(name, Regex.IsMatch(SpecAppsSection(Text("docs/axKit/SPEC.md")), $"`AxKit\\.exe {Regex.Escape(app.Verb)}[ `]"), "docs/axKit/SPEC.md section 3, its verb in its entry");
             Expect(name, Text(".github/ISSUE_TEMPLATE/bug.yml").Contains($"- {shown}", StringComparison.Ordinal), "the bug form's choices");
             Expect(name, Text(".github/ISSUE_TEMPLATE/idea.yml").Contains($"- {shown}", StringComparison.Ordinal), "the idea form's choices");
             Expect(name, Text("CHANGELOG.md").Contains($"{shown}:", StringComparison.Ordinal), "a CHANGELOG.md bullet");
@@ -70,6 +71,39 @@ public sealed class InventoryTests
 
         Assert.True(missing.Count == 0, "Missing: " + string.Join("; ", missing));
     }
+
+    /// <summary>
+    /// Section 3 of the bundle SPEC keeps no entry of an app that left the bundle: every entry is an app of
+    /// <see cref="Dispatch.Apps"/>, and every verb an entry starts (<c>AxKit.exe &lt;verb&gt;</c>) is an app's or a
+    /// former one's (<see cref="Dispatch.Former"/>, AX-1.1a). With <see cref="Every_app_has_its_places"/> the entries
+    /// and the apps are held both ways. The SPEC's other places that listed every app (AX-1.1's verbs among them, which
+    /// kept <c>git</c> after that app left, the audit of 2026-12-23) now point to docs/axKit/apps.md, and this does not
+    /// read them.
+    /// </summary>
+    [Fact]
+    public void The_SPEC_entries_name_only_apps_of_the_bundle()
+    {
+        var spec = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "docs", "axKit", "SPEC.md"));
+        var names = Dispatch.Apps.Select(app => app.Name).ToHashSet(StringComparer.Ordinal);
+        var strangers = SpecEntries(spec).Where(entry => !names.Contains(entry)).ToList();
+        Assert.True(strangers.Count == 0, "docs/axKit/SPEC.md section 3 has an entry for an app Dispatch.Apps does not have: " + string.Join(", ", strangers));
+        var verbs = Dispatch.Apps.Select(app => app.Verb).Concat(Dispatch.Former.Select(former => former.Verb)).ToHashSet(StringComparer.Ordinal);
+        var unknown = Regex.Matches(SpecAppsSection(spec), @"`AxKit\.exe ([a-z]+)").Select(match => match.Groups[1].Value).Where(verb => !verbs.Contains(verb)).ToList();
+        Assert.True(unknown.Count == 0, "docs/axKit/SPEC.md section 3 starts a verb neither Dispatch.Apps nor Dispatch.Former has: " + string.Join(", ", unknown));
+    }
+
+    /// <summary>Section 3 of the bundle SPEC, "The apps", from its heading to the next section's.</summary>
+    private static string SpecAppsSection(string spec)
+    {
+        var start = spec.IndexOf("\n## 3. ", StringComparison.Ordinal);
+        var end = start < 0 ? -1 : spec.IndexOf("\n## 4. ", start, StringComparison.Ordinal);
+        Assert.True(start >= 0 && end > start, "docs/axKit/SPEC.md has no section 3 followed by a section 4.");
+        return spec[start..end];
+    }
+
+    /// <summary>The names of section 3's entries, one bullet an app: "- **axDown**: ..." or "- **axMCP** (an access layer ...".</summary>
+    private static IReadOnlySet<string> SpecEntries(string spec) =>
+        Regex.Matches(SpecAppsSection(spec), @"(?m)^- \*\*(ax\w+)").Select(match => match.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>
     /// An app's Start menu entry has one name, <see cref="App.StartMenuName"/>, which axStart leaves out of its

@@ -149,7 +149,8 @@ script writes, and what it says of the base holds for every type.
   app should come back on what it had open, and the matching argument in `Updater.StartInstalled`, the window's `RestartArguments()`; the header
   comment's list of commands.
 - `.github/ISSUE_TEMPLATE/bug.yml` and `idea.yml`: the app among the choices; `src/AxKit/AxKit.csproj`: the
-  `<Description>`; `docs/axKit/SPEC.md`: the verb in AX-1.1 and the taskbar id in AX-1.6 **(script)**.
+  `<Description>`; `docs/axKit/SPEC.md`: the taskbar id in AX-1.6 **(script)**; the verb needs no line there (AX-1.1 points at
+  `docs/axKit/apps.md`, written from `Dispatch.Apps`).
 - The text places **(script, as drafts to rewrite in real words)**: `README.md` (the repository's page) and
   `docs/axKit/README.md` (the zip's guide), the app in the list; `docs/axKit/SPEC.md` section 3, the app's entry;
   `docs/axKit/apps.md`, written again from `Dispatch.Apps` by `tools/apps-page.ps1` (the root `CLAUDE.md` names no app:

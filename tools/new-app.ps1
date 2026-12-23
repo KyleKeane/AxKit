@@ -14,8 +14,8 @@
       tests\scripts\<Name>\01-start.txt for tools\AxAutomate;
     - the app's line in Dispatch.Apps with its verb constant and its usage line (src\AxKit.Core\Dispatch.cs), its line
       in Program.cs's table, its guide's line in AxKit.Core.csproj (ai-help.md AH-7.2), the KeyTests entries, the app order DispatchTests expects, the solution's three projects,
-      the icon (tools\make-icon.ps1), AxKit.csproj's description, the issue forms' choices, the verb and the taskbar
-      id in docs\axKit\SPEC.md AX-1.1 and AX-1.6;
+      the icon (tools\make-icon.ps1), AxKit.csproj's description, the issue forms' choices, the taskbar
+      id in docs\axKit\SPEC.md AX-1.6;
     - drafts, to be rewritten in real words, of the app's line in README.md, docs\axKit\README.md, docs\axKit\SPEC.md
       section 3, docs\axKit\apps.md (written again by tools\apps-page.ps1) and CHANGELOG.md.
   What reads Dispatch.Apps needs nothing: the installer (AxKit.exe apps), run.ps1, make-icon.ps1, the project
@@ -731,8 +731,7 @@ foreach ($form in '.github\ISSUE_TEMPLATE\bug.yml', '.github\ISSUE_TEMPLATE\idea
 
 Edit-TextFile 'docs\axKit\SPEC.md' {
     param($text, $nl)
-    # The new verb after the last of the list, whatever follows the list in the sentence.
-    $text = [regex]::Replace($text, '(- AX-1\.1 The first argument may be a verb naming an app: (?:`[a-z0-9]+`, )*`[a-z0-9]+`)', "`$1, ``$Verb``")
+    # The verb needs no line here: AX-1.1 points at docs\axKit\apps.md, written from Dispatch.Apps. The taskbar id:
     $text = [regex]::Replace($text, '(`AxKit\.Ax\w+`)\), so the', "`$1, ``AxKit.$Project``), so the")
     # Section 3: a draft entry after the last app's.
     $section = $text.IndexOf("$nl## 4. ")
