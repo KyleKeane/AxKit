@@ -372,7 +372,7 @@ public static class HelpText
 New-TextFile "src\$Project\CLAUDE.md" @'
 # {{Name}}, the window
 
-The WinForms side of {{Name}}: one list and the bundle's notices, on the window base. The pure code is `src/{{Project}}.Core`, with its own `CLAUDE.md`. The spec is `docs/{{Name}}/SPEC.md` ("SPEC.md" below); the guide `docs/{{Name}}/user-guide.md` is embedded by `{{Project}}.csproj` for Help, User guide; the manual test plan is `docs/{{Name}}/nvda-test-plan.md`. The bundle rules are in the root `CLAUDE.md`.
+The WinForms side of {{Name}}: one level of lines on the bundle's navigator, `AxKit.Forms/ItemForm`. The pure code is `src/{{Project}}.Core`, with its own `CLAUDE.md`. The spec is `docs/{{Name}}/SPEC.md` ("SPEC.md" below); the guide `docs/{{Name}}/user-guide.md` is embedded by `{{Project}}.csproj` for Help, User guide; the manual test plan is `docs/{{Name}}/nvda-test-plan.md`. The bundle rules are in the root `CLAUDE.md`.
 
 ## Commands
 
@@ -384,7 +384,7 @@ The WinForms side of {{Name}}: one list and the bundle's notices, on the window 
 ## Where things are
 
 - `{{Project}}App`: the entry point `Run` that axKit's `Program` calls (bundle AX-1.7), one call into `AxKit.Forms/AppHost.Run`.
-- `{{Short}}Form`: the window (SPEC.md {{P}}-2) on the bundle's window base (`AxKit.Forms/AxKitForm`); its commands are `Add` and `AddKey` calls (docs/axKit/app-kit.md AK-2).
+- `{{Short}}Form`: the window (SPEC.md {{P}}-2) on the bundle's navigator (`AxKit.Forms/ItemForm`, docs/axKit/framework.md; `.\tools\components.ps1 -Members navigator` says what it gives); its commands are menu items and keys of one command list (docs/axKit/app-kit.md AK-2).
 - `{{Project}}Keys`: the window's keys (bundle AX-8), the one place a key is changed; `All` feeds the collision test and the F1 text names the same keys.
 - `HelpText`: the F1 text and the embedded guide; About is the bundle's.
 
@@ -570,7 +570,7 @@ Every key is bundle-wide (AX-8) or window-specific, in `{{Project}}Keys`. None o
 
 ## 5. Architecture
 
-The window is `src/{{Project}}` on `AxKit.Forms/AxKitForm`; the pure code is `src/{{Project}}.Core`, tested in
+The window is `src/{{Project}}` on the bundle's navigator, `AxKit.Forms/ItemForm`; the pure code is `src/{{Project}}.Core`, tested in
 `tests/{{Project}}.Tests`.
 
 ## 6. Decisions

@@ -28,8 +28,6 @@ public class AxKitToolsWordsTests
     /// <summary>The quotations that keep the words, by file and the text around them, each with its reason.</summary>
     private static readonly (string File, string Text, string Reason)[] Quotations =
     [
-        ("docs/axKit/mcp.md", "axKit menu → AI tools →", "MC-2, the first design, not built as written and kept as it was written"),
-        ("docs/axKit/mcp.md", "unchecked in the AI tools submenu", "MC-2, the first design, kept as it was written"),
         ("docs/axKit/mcp.md", "Let AI tools read and open axKit", "the name of a retired switch, quoted"),
         ("docs/axKit/mcp.md", "Let AI tools run commands", "the name of a retired switch, quoted"),
         ("docs/axKit/mcp.md", "an AI tool may draft", "the maintainer's request, in his words"),

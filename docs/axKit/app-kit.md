@@ -1,23 +1,18 @@
-# The app kit: a new app as a description
+# The app kit: one command list per window, one place for an app
 
 The kit is as much reusable, composable infrastructure as possible, so that a future app is light and is made through
 easy processes that never touch the shared code unless the app brings a new control or interaction (the user's
 request of 2026-10-24). Requirements AK-n.m.
 
-## 1. What an app is, without the kit and with it
+## 1. An app
 
-Without the kit a key would be written five times: a constant in the window's key table, its entry in `All`, a menu
-item, a `case` in `ProcessWindowKey`, and a line in the F1 text; and a new app would be added in seventeen places
-across the repository. With the kit:
+What an app is, a window type filled in with its data, its commands, its keys and its talk with the program under it,
+is `framework.md` (section 1 and FW-6); the steps of a new app are `adding-an-app.md`. This page holds what the kit adds: one
+command list per window (section 2) and one place for an app (section 4).
 
-- AK-1.1 **An app is**: its Core (pure logic, tested), one description file `AxThingApp.cs` (its name, its archetype,
-  its commands, its views or editor kind), its window only where it has behaviour no archetype has, and its documents
-  (spec, guide, test plan). Nothing in `AxKit.Core` or `AxKit.Forms` changes for it unless it brings a control or an
-  interaction no app has yet.
-- AK-1.2 **Registered once**: its line in `Dispatch.Apps` (name, verb, project, group, what it opens, Show in) and a
-  `tools/new-app.ps1` run, which writes the folders, the empty documents, the description, and the few text places that
-  must stay text (the READMEs, the root notes, the issue forms, the changelog). Everything else reads `Dispatch.Apps`
-  (AK-4).
+- AK-1.2 **Registered once**: its line in `Dispatch.Apps` and a `tools/new-app.ps1` run, which writes the folders, a
+  first window on a window type, the documents as stubs and the places that must stay text or code (AK-4.2).
+  Everything else reads `Dispatch.Apps` (AK-4.1).
 
 ## 2. Commands: one list per window
 
@@ -44,11 +39,15 @@ across the repository. With the kit:
   holds, ending in Exit), Actions (A, what the app does, the same wherever the focus is), Navigation (N, the moves and
   the finds), Context (C, what acts on the focus, `ContextBarMenu`, opened by Shift+F10, AX-9.11), Options (O, the
   app's own settings, then Text, General and Developer), Window (W), axKit (K) and Help (H); an item goes in one of
-  them by what it does, and an empty one of Actions, Navigation and Context holds one item that says so; the key handling (`RunCommand`, one
-  loop over the commands in scope order, the window's own keys first, then the focused control's); the F1 text (the
-  bundle's section, the app's commands from their help, a short hand-written paragraph for the controls' own keys);
-  the command palette (it already reads the menus). Menu, key, F1, palette and MCP cannot disagree, since there is one
-  list. The key test (bundle AX-8.12) reads the same list: each key press is said with the command the list would run for it where the focus is, and for a key a control handles itself the window may say what it does (`KeyTestOwn`).
+  them by what it does, and an empty one of Actions, Navigation and Context holds one item that says so; the key
+  handling (the window's own keys first, `ProcessWindowKey`, a rename box's or a state's; then `RunCommandKey`, which
+  runs the first command of the list, in the order the window added them, whose key it is and whose `When` holds;
+  then the focused control's); the F1 text (the bundle's section, the app's commands from their help, a short
+  hand-written paragraph for the controls' own keys); the command palette (it already reads the menus). Menu, key, F1,
+  palette and axKit Tools read the one list, so a command made once is in each of them. Not yet in every case: a key
+  with no menu item that does what a menu item does is a row of its own in the command inventory beside the menu's
+  row, a twin whose contract (AK-2.7) can differ from it; bringing the twins to one command is open work of phase 3,
+  layer a (`plan.md`, the API's doors). The key test (bundle AX-8.12) reads the same list: each key press is said with the command the list would run for it where the focus is, and for a key a control handles itself the window may say what it does (`KeyTestOwn`).
 - AK-2.4 Tests from the data: every command's key is in the F1 text; no key equals a bundle key; every command states
   its mark, and the act commands and items that start a program or reach past the window are pinned
   (`tests/AxKit.Tests/CommandMarkTests`, `mcp.md` MC-D7); no menu item with a click is made without a mark (the same
@@ -172,35 +171,28 @@ across the repository. With the kit:
   under a name of its own, reflection) is not seen by it. Not built, phase 3's (layer a): the command line of
   `AxKit.exe`, the doors that call the API by its name, and the check that the doors stay in parity.
 
-## 3. Archetypes
+## 3. Window types
 
-- AK-3.1 The windows keep their archetype bases. Not built: a list window, **`ListWindow`** (shapes of
-  axProcess, axMedia, axCalc and most of axFile: one list with views, an optional details pane, an optional field, Tab
-  between them, find in the list or the details, the default bodies of the base's hooks); the navigator of
-  `docs/axKit/framework.md` takes its place, where views are levels of the navigator.
-- AK-3.2 The others stay: `TextEditorForm` with `EditorApp` (axDown, one record of it, is the model of the kit), `ConsoleForm`,
-  `ItemForm`, `HotkeyForm`. Each takes commands as AK-2 does.
-- AK-3.3 Kept as overrides, never flattened: the behaviours tuned under NVDA (a window's keys before the control's, the
-  list that must not ding, axFile's own Tab, an announcement on the focused control, axMedia showing without
+The window types, and which app is on which, are `framework.md` section 4 and `components.json`; each type takes its
+commands as AK-2 says.
+
+- AK-3.3 Kept as overrides of a window type, never flattened: the behaviours tuned under NVDA (a window's keys before
+  the control's, the list that must not ding, axFile's own Tab, an announcement on the focused control, axMedia showing without
   activation, menus filled as they open).
 
 ## 4. One place for an app
 
-- AK-4.1 Read from `Dispatch.Apps` (extended with the description, the icon's letters and colour, the file types, Open
-  with): `run.ps1` (no hand-kept verb list), `install.ps1` (through an `AxKit.exe apps` listing), `make-icon.ps1`, the
-  project references (an MSBuild glob), `Program.cs` (one table), `KeyTests` (one entry per app).
-- AK-4.2 Kept as text, checked by `InventoryTests`: the READMEs, the root notes, the issue forms, the changelog, the
-  specs' lists (which point to `Dispatch.Apps` rather than repeat it, at the user's word).
-- AK-4.3 `Dispatch.Apps` carries the description, the icon's letters and colour, File Explorer's entries
-  (`Explorer`, `Types`) and Open with (`OpenWith`, `TypeName`). Read from it:
-  `Program.cs` (one table, verb to `Run`, the taskbar id from the project name); `install.ps1` through `AxKit.exe
-  apps`, which prints the list as JSON (AX-1.4), since the installer runs from the zip without the source, with the
-  listing kept as `apps.json` for an uninstall that cannot run the program; `run.ps1` and `make-icon.ps1` off
-  `Dispatch.cs` itself through `tools/apps.ps1`, since they run before a build; the project references of `AxKit` and
-  `AxKit.Tests`, by a glob over `src`. `tools/new-app.ps1` writes the rest of a new app's places: the folders and a
-  first window (one list on `AxKitForm`), the documents as stubs, the run and AxAutomate scripts, the icon, the
-  `Dispatch.Apps` entry with its verb and usage, the line in `Program.cs`, the `KeyTests` and `DispatchTests`
-  entries, the solution, the issue forms, AX-1.1 and AX-1.6, and drafts of the README, map, spec and changelog lines;
-  it prints what stays by hand (`adding-an-app.md` marks each place). Still a copy: `KeyTests`' two entries per app,
-  which reference the window's classes and so are code, not data; install.ps1's `$background` table and run.ps1's
-  restart of the background apps; the prose of the documents.
+- AK-4.1 **Read from `Dispatch.Apps`**, which carries each app's name, verb, project, group, what it opens, Show in,
+  the description, the icon's letters and colour, File Explorer's entries (`Explorer`, `Types`) and Open with
+  (`OpenWith`, `TypeName`): `install.ps1` through `AxKit.exe apps`, which prints the list as JSON (AX-1.4), since the
+  installer runs from the zip without the source, with the listing kept as `apps.json` for an uninstall that cannot
+  run the program; `run.ps1` (no hand-kept verb list) and `make-icon.ps1` off `Dispatch.cs` itself through
+  `tools/apps.ps1`, since they run before a build; the project references of `AxKit` and `AxKit.Tests`, by an MSBuild
+  glob over `src`; the taskbar id, from the project name; the Window menu and the other lists of the windows.
+- AK-4.2 **Kept as text or code, each held to `Dispatch.Apps` by a test**: the READMEs, the issue forms, the
+  changelog and the specs' lists (which point to `Dispatch.Apps` rather than repeat it, at the user's word), checked
+  by `InventoryTests`; `Program.cs`'s table of the apps' entry points, verb to `Run` (`InventoryTests`); and
+  `KeyTests`' two entries per app, its window's key table and its F1 text, which reference the window's classes and
+  so are code, not data (`KeyTests.The_tables_name_exactly_the_apps`). `tools/new-app.ps1` writes these for a new app,
+  with the `Dispatch.Apps` entry and the rest `adding-an-app.md` marks **(script)**, and prints what stays by hand.
+  Still copies with no test: install.ps1's `$background` table and run.ps1's restart of the background apps.

@@ -147,7 +147,7 @@ edited in the form. A user who does not want a part sent leaves the box unchecke
   is never in a report. Neither is a recording (Options, Developer, Record raw stream): a report carries none, and a
   recording that a user sends some other way is read by no one, the assistant included (the maintainer's decision of
   2026-12-14); it is for the user's own look at what the program wrote. The focus line names the control and its place only. axPass's, axClip's and axChatLocal's windows
-  (the sensitive apps, `Dispatch.App.Holds` with its `Report` words, docs/axKit/mcp.md section 5, MC-4.6; whatever
+  (the sensitive apps, `Dispatch.App.Holds` with its `Report` words, docs/axKit/mcp.md section 7, MC-4.6; whatever
   the window's door to axKit Tools) and the console windows,
   axChatCloud and axTerminal, whose spoken replies and output are the user's conversation (a spoken reply of
   Claude's in the ring would go into a report), put only their commands and notices in the ring, not their

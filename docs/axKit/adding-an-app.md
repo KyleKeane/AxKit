@@ -52,11 +52,16 @@ The script writes the project, `ThingSettings`, a first pure class (`ThingLines`
 
 ## 4. The window (`src/AxThing/`)
 
-Before anything is written, print what the window's type gives an app: `.\tools\components.ps1 -Members <type>`
-(`navigator`, `conversation`, `editor`, `hotkey`, and `base` for what is under all of them). The page is read from
-the code: what the app must write, what it may write in place of a default, and what it may use, one sentence each.
+Every app is on one of the bundle's window types, never a window of its own (`docs/axKit/framework.md`,
+`docs/axKit/components.json`). Choose the type first, then print what it gives an app before anything is written:
+`.\tools\components.ps1 -Members <type>` (`navigator`, `conversation`, `editor`, `hotkey`, and `base` for what is
+under all of them). The page is read from the code: what the app must write, what it may write in place of a
+default, and what it may use, one sentence each.
 
-The script writes a window of the new kind below on `AxKitForm`, as small as axCalc's: `AxThingApp` (with or without a path, by what the app opens), `ThingForm` with one list, the menus of the bundle's frame and find in the list, an empty `AxThingKeys`, `HelpText` and the notes. An editor or a console app replaces it as this section says.
+The script writes a window on the navigator, `AxKit.Forms/ItemForm`: `AxThingApp` (with or without a path, by what
+the app opens), `ThingForm` with one level of lines that nothing changes yet, the menus of the bundle's frame and find
+in the list, an empty `AxThingKeys`, `HelpText`, the notes and the window's line in `docs/axKit/components.json`.
+axAutomate's `AutomateForm` is a window grown from it. An app of another type replaces it as this section says.
 
 A text editor app, one more file type, has no window of its own: it is an `EditorApp` record (name, verb, settings
 file, file filter, F1 text, guide, the `TextJump` pairs of its outline, its resources pages, its commands on the text)
@@ -66,7 +71,8 @@ Its own code is the outline and the commands (pure, in its Core, tested), its ke
 `AxKit.Forms/ConsoleForm`, as axChatCloud and axTerminal do: its settings class from `AxKit.Core/ConsoleSettings`, its model
 from `AxKit.Core/Transcript/LineStore`, and the window fills in the console hooks (`Working`, `OnTranscriptChanged`,
 `UpdateStatus`, `OnProcessExited`, `ProcessConsoleKey`; for the field `SendField`, `SendFieldName`, `EscapeGuardText` and `WithLine`; for the session `ClosingQuestion`, `RestartQuestion`, `RestartNow`, `FolderPickerText`, `SetFolder` and `StartInFolder`) besides
-the base's. The rest of this section is for a window of a new kind.
+the base's. A hotkey app derives from `AxKit.Forms/HotkeyForm`. The rest of this section is for the navigator the
+script writes, and what it says of the base holds for every type.
 
 - `AxThing.csproj` (net10.0-windows, WinForms), referencing `AxThing.Core`, `AxKit.Core` and `AxKit.Forms`, embedding
   the guide as `UserGuide.md`.
@@ -74,19 +80,15 @@ the base's. The rest of this section is for a window of a new kind.
   name, its usage text and a function from the remaining arguments to the window (`AppHost.OnePath` reads one file
   or folder and reports anything else); the host owns the log, the crash handling, `--help` and `--version`.
   `AxFileApp` is the example.
-- `ThingForm`: the window, derived from `AxKit.Forms/AxKitForm` (AX-6.5), which already holds the notice flow with
-  its focus rule, `Announce`, the fonts, the window's place, the settings saving and the settings-not-read notice,
-  the Window, axKit and Help menus with the update flow, find in a text box, a list or a transcript, the folder picker, `Do` for a
-  command's task, the hand-over from a starting process, the diagnostics and the common keys. Pass the app's name,
-  its settings (a class derived from `AxKit.Core/WindowSettings`), the settings path and the settings error to the
-  base; add `Overlay` to the controls first; fill in the hooks (`Shortcuts`, `HideForNotice`, `ShowAfterNotice`,
-  `FocusTarget`, `ApplyFont`, `ProcessWindowKey`, and the optional ones `RestartArguments` (the app's verb and `PathInHand` by default), `UpdateRestartText`,
-  `NoticeChime`, `OnNoticeOpened`, `OnNoticeClosed`, `UpdateNoted`, `DiagnosticsLines`, `AnnounceSource`,
-  `SaveCommand`, `TakeHandOver`, `SettingsNotRead`, `Fail`, `CopyDiagnostics`). Use the other
-  shared pieces, never a copy: `ControlArea` for a field or a list in the input's place, `EditKeys` for an edit
-  control's page and paragraph keys, `StatusLayout` for two status labels, `Notice` records for every question and
-  text of the window's own, `CreateExitItem` for the end of the first menu, `ChooseFolder` for the folder picker.
-  `GitForm` is the smallest example.
+- `ThingForm`: the window, derived from `AxKit.Forms/ItemForm`, which holds the navigator, the detail pane, the moves,
+  the selection and the shared keys, over the window base `AxKitForm` (AX-6.5) with the notices, `Announce`, the
+  fonts, the window's place, the settings and the update flow. Pass the app's name, its settings (a class derived from
+  `AxKit.Core/WindowSettings`), the settings path and the settings error to the base; write what `components.ps1
+  -Members navigator` lists under "An app must write" and, of the rest, what the app does otherwise than the default;
+  end the constructor with `PlaceControls(menu)`, after the menus and the app's own commands. Use the other shared
+  pieces, never a copy: `ControlArea` for a field or a list in the input's place, `EditKeys` for an edit control's
+  page and paragraph keys, `StatusLayout` for two status labels, `Notice` records for every question and text of the
+  window's own, `CreateExitItem` for the end of the first menu, `ChooseFolder` for the folder picker.
 - The menu bar ends with the bundle's menus around the app's Options, `CreateWindowMenu(), options, CreateAxKitMenu(), help` with `help` from `CreateHelpMenu(...)`, all from the base (AX-9.1); Help places the
   window's Check for updates and Update to items and the bundle's About submenu (AX-9.9); Help holds the app's own
   items only; the window's title ends in ` - AxThing`,
@@ -161,6 +163,6 @@ the base's. The rest of this section is for a window of a new kind.
   folders, the three documents, the notes, the key table, the icon, the issue forms, the pages, the map, the spec,
   the program's line, the executable's description, the changelog) and fails until the new app has them all
   (axStart was missing from nine of them on 2026-10-23).
-- Build to a scratch folder, run every test project (`.\test.ps1`), run the `accessibility-review` skill on the window, probe the
-  window off screen (see `src/AxDown/CLAUDE.md`), publish without installing and check the zip, then install and run
-  the app's NVDA test plan before the release.
+- Build to a scratch folder, run every test project (`.\test.ps1`), run the `accessibility-review` skill on the window,
+  play its window script on a desktop of its own (`docs/axKit/automation.md`), publish without installing and check the
+  zip, then install and run the app's NVDA test plan before the release.
