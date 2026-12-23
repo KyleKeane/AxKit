@@ -14,6 +14,12 @@ public sealed record TextDocument(string Text, Encoding Encoding, bool ByteOrder
     /// <summary>AD-3.7: the EDIT control stops being usable long before this.</summary>
     public const long MaxBytes = 32L * 1024 * 1024;
 
+    /// <summary>A size in whole megabytes, as the limits are told: "32 MB".</summary>
+    public static string Megabytes(long bytes) => $"{bytes / (1024 * 1024)} MB";
+
+    /// <summary>The sentence for a file over <see cref="MaxBytes"/>, exact and without an app's name: "name is 33,554,433 bytes, over the 32 MB a window can open."</summary>
+    public static string TooLarge(string name, long length) => $"{name} is {length:N0} bytes, over the {Megabytes(MaxBytes)} a window can open.";
+
     // Constructed to know their marks (GetPreamble); GetBytes never writes a mark, ToBytes adds it when the file had one.
     private static readonly Encoding Utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: true);
     private static readonly Encoding StrictUtf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
@@ -40,7 +46,7 @@ public sealed record TextDocument(string Text, Encoding Encoding, bool ByteOrder
         {
             // Exact and without an app's name: the reader is every editor's, and a size in whole megabytes would say
             // a file one byte over is 32 MB.
-            throw new InvalidOperationException($"{Path.GetFileName(path)} is {length:N0} bytes, over the {MaxBytes / (1024 * 1024)} MB a window can open.");
+            throw new InvalidOperationException(TooLarge(Path.GetFileName(path), length));
         }
 
         var document = FromBytes(File.ReadAllBytes(path));

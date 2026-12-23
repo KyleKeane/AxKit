@@ -121,6 +121,9 @@ public static class PictureText
         }
     }
 
+    /// <summary>The sentence on every picture page that says where its details are and how to open it.</summary>
+    private const string Details = "Its details are in the Details list below: Tab or F6 moves there. Ctrl+E opens the picture in the program Windows has for it.";
+
     /// <summary>
     /// The page shown at once (AP-7.2, 4): what the picture is and that its text is being read, with the finished page
     /// to follow (<see cref="Rendered.Later"/>).
@@ -131,7 +134,7 @@ public static class PictureText
         return Rendered.Of(
         [
             $"{name} is a picture ({Extension(path)}). Reading its text with Windows' own reader...",
-            "Its details are in the Details list below: Tab or F6 moves there. Ctrl+E opens the picture in the program Windows has for it.",
+            Details,
         ], "Picture", [], WayOut.Windows) with
         {
             Later = async cancellation =>
@@ -146,7 +149,7 @@ public static class PictureText
     public static Rendered Finished(string path, IReadOnlyList<string>? lines, string? problem)
     {
         var name = Path.GetFileName(path);
-        const string details = "Its details are in the Details list below: Tab or F6 moves there. Ctrl+E opens the picture in the program Windows has for it.";
+        const string details = Details;
         if (problem is not null)
         {
             return Rendered.Of([$"The text of {name} could not be read: {problem}", details], "Picture", [], WayOut.Windows) with { Said = "Text not read: " + problem };
@@ -163,5 +166,6 @@ public static class PictureText
         return Rendered.Of(text, "Picture", [$"Text lines: {lines.Count}"], WayOut.Windows) with { Said = "Text read: " + count };
     }
 
-    private static string Extension(string path) => Path.GetExtension(path).TrimStart('.').ToUpperInvariant();
+    /// <summary>The file's extension in capitals, without the dot: "PNG".</summary>
+    public static string Extension(string path) => Path.GetExtension(path).TrimStart('.').ToUpperInvariant();
 }

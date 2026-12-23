@@ -353,7 +353,8 @@ details' lines, AP-6), and the shell's read-only mode adds the Details list unde
   settings are the editors' (`EditorSettingsTests` in `tests/AxKit.Tests`); `RenderersTests` (the
   table's choice for each kind, and each renderer over files made in a temporary folder: a .docx, a .pptx and an .odt
   written as their XML in a zip, a zip, a binary with strings in it, an empty file) and `FileDetailsTests` (the File
-  group of a temporary file, and that the Windows group of a text file holds at least its size and type).
+  group of a temporary file, and that the list has its groups in order and the Windows group repeats nothing of the
+  File group: no line there is named Name, Size, Type, Modified, Created, Accessed or Folder).
 - `docs/axPreview/nvda-test-plan.md`: opening from axFile (Shift+Enter and Item → Preview, with and without a window
   open), from File Explorer (Open with axKit, and as the default for a kind) and the Start menu; the reading keys and the jumps on the tutorial file; `l`, Go to line, find; a
   binary file; a changed-on-disk reload; Ctrl+E into the editor; two viewer windows.
@@ -372,7 +373,7 @@ details' lines, AP-6), and the shell's read-only mode adds the Details list unde
 
 - Built: AP-1 to AP-7, the editor shell's read-only mode (AP-D4) with the two panes and the renderers, a picture's
   text through Windows' reader and Read the clipboard's picture among them (AP-7.2 item 4, AP-D11); tested in
-  `TextSniffTests`, `RenderersTests`, `FileDetailsTests` and `PictureTextTests`, and by the script
-  `tests/scripts/axPreview/04-details-and-kinds.txt`.
+  `TextSniffTests`, `RenderersTests`, `FileDetailsTests` and `PictureTextTests`, and by the scripts
+  in `tests/scripts/axPreview`.
 - Heard under NVDA by `docs/axPreview/nvda-test-plan.md` and `nvda-pass.ps1 axPreview`; the record by step is
   `docs/axKit/nvda-test-record.md`, and what is owed a hearing is what `tools\owed.ps1` prints.

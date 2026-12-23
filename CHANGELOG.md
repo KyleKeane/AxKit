@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: axPreview's limits and repeated sentences stand once in its code, and axDown's specification and guide say the update check is the bundle's setting.
 - For developers: the pages script lists its parts for its test, the outside-calls page takes the apps from Dispatch.Apps and shares how it names a place with the security page, and the key map no longer calls the settled key families a draft.
 - For developers: the tasks a person does at a computer are held as a hierarchy of goals, and a page says every way axKit reaches each goal and the lowest rung of help that tells its steps (docs/why/goals.md).
 - For developers: the window checks are played from a snapshot of a commit, so work goes on in the checkout while they run, and a recorded pass is of the commit it names.

@@ -15,7 +15,8 @@ public static class TextSniff
     /// <summary>The editors' limit (<see cref="TextDocument.MaxBytes"/>), in the viewer's own words.</summary>
     public const long MaxBytes = TextDocument.MaxBytes;
 
-    private const int Sample = 8192;
+    /// <summary>The first bytes read to choose a renderer and to sniff text: eight kilobytes.</summary>
+    public const int Head = 8192;
 
     /// <summary>The kinds the editors open, text whatever their bytes say: axDown's and axJSON's, from the apps listing.</summary>
     public static readonly IReadOnlySet<string> TextExtensions = new HashSet<string>(Dispatch.EditorExtensions, StringComparer.OrdinalIgnoreCase);
@@ -47,7 +48,7 @@ public static class TextSniff
             return true;
         }
 
-        var sample = bytes[..Math.Min(bytes.Length, Sample)];
+        var sample = bytes[..Math.Min(bytes.Length, Head)];
         var control = 0;
         foreach (var b in sample)
         {
@@ -81,8 +82,8 @@ public static class TextSniff
                 return null;
             }
 
-            var bytes = ReadHead(stream, Sample);
-            return IsText(bytes, path) ? new Refusal("Too large", $"{name} is {stream.Length:N0} bytes, over the {MaxBytes / (1024 * 1024)} MB a window can open.") : null;
+            var bytes = ReadHead(stream, Head);
+            return IsText(bytes, path) ? new Refusal("Too large", TextDocument.TooLarge(name, stream.Length)) : null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

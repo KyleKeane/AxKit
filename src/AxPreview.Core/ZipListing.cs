@@ -52,7 +52,7 @@ public static class ZipListing
     }
 
     /// <summary>An entry's path with forward slashes, as the format has them; Windows PowerShell 5.1 writes backslashes.</summary>
-    private static string Name(ZipArchiveEntry entry) => entry.FullName.Replace('\\', '/');
+    public static string Name(ZipArchiveEntry entry) => entry.FullName.Replace('\\', '/');
 
     /// <summary>A folder entry: a name ending in a slash and nothing in it.</summary>
     private static bool IsFolder(ZipArchiveEntry entry) => Name(entry).EndsWith('/') && entry.Length == 0;

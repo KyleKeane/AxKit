@@ -2,8 +2,9 @@ namespace AxKit.Core;
 
 /// <summary>
 /// Everything an editor window remembers between runs (docs/axDown/SPEC.md AD-8), in <c>%APPDATA%\AxKit\axDown.json</c>
-/// (or the app's own file) through the bundle's <see cref="SettingsFile"/>: the font, the update check and the
-/// window's place from <see cref="WindowSettings"/>, plus the recent files. Word wrap is the bundle's, in the theme
+/// (or the app's own file) through the bundle's <see cref="SettingsFile"/>: the font and the window's place from
+/// <see cref="WindowSettings"/>, plus the recent files. The update check is the bundle's, in <c>bundle.json</c>
+/// (<see cref="BundleSettings"/>); an older file's <c>checkForUpdates</c> is read once by <see cref="BundleSettings.FromApps"/>. Word wrap is the bundle's, in the theme
 /// file's display settings (docs/axKit/theme.md TH-6); a <c>wordWrap</c> key left in the file is ignored.
 /// A missing or unreadable file falls back to the defaults.
 /// </summary>

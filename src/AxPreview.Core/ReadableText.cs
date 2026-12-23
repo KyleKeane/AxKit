@@ -1,4 +1,5 @@
 using System.Text;
+using AxKit.Core;
 
 namespace AxPreview.Core;
 
@@ -43,7 +44,7 @@ public static class ReadableText
             lines.AddRange(runs);
             if (length > MaxBytes)
             {
-                lines.Add($"Shown from the first {MaxBytes / (1024 * 1024)} MB.");
+                lines.Add($"Shown from the first {TextDocument.Megabytes(MaxBytes)}.");
             }
         }
 
@@ -55,7 +56,7 @@ public static class ReadableText
         };
         if (length > MaxBytes)
         {
-            contents.Add($"Read: the first {MaxBytes / (1024 * 1024)} MB");
+            contents.Add($"Read: the first {TextDocument.Megabytes(MaxBytes)}");
         }
 
         return Rendered.Of(lines, "Readable text", contents, WayOut.Windows);

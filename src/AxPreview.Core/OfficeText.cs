@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using AxKit.Core;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
@@ -73,9 +74,7 @@ public static class OfficeText
 
     /// <summary>A part by its name, a backslash taken as a slash: zips written by Windows PowerShell 5.1 name them so (seen in the window's script, 2026-10-24).</summary>
     private static XDocument? Part(ZipArchive zip, string name, Counts counts) =>
-        zip.Entries.FirstOrDefault(entry => EntryName(entry) == name) is { } entry ? Load(entry, counts) : null;
-
-    private static string EntryName(ZipArchiveEntry entry) => entry.FullName.Replace('\\', '/');
+        zip.Entries.FirstOrDefault(entry => ZipListing.Name(entry) == name) is { } entry ? Load(entry, counts) : null;
 
     /// <summary>One XML part, its unpacked bytes counted against the document's budget.</summary>
     private static XDocument Load(ZipArchiveEntry entry, Counts counts)
@@ -95,7 +94,7 @@ public static class OfficeText
             // Security rule SR-78: axPreview stops a document whose parts together unpack past its limit.
             if (counts.Unpacked > MaxUnpacked)
             {
-                throw new InvalidDataException($"it unpacks to more than {MaxUnpacked / (1024 * 1024)} MB");
+                throw new InvalidDataException($"it unpacks to more than {TextDocument.Megabytes(MaxUnpacked)}");
             }
 
             return read;
@@ -220,7 +219,7 @@ public static class OfficeText
     {
         var lines = new List<string>();
         var slides = zip.Entries
-            .Select(entry => (entry, match: Regex.Match(EntryName(entry), @"^ppt/slides/slide(\d+)\.xml$")))
+            .Select(entry => (entry, match: Regex.Match(ZipListing.Name(entry), @"^ppt/slides/slide(\d+)\.xml$")))
             .Where(slide => slide.match.Success)
             .OrderBy(slide => int.Parse(slide.match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture))
             .Select(slide => slide.entry);

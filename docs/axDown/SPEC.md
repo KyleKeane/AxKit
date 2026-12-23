@@ -339,7 +339,7 @@ its name (the file's) and the first line.
 ### AD-8 Settings
 
 `%APPDATA%\AxKit\axDown.json` through the bundle's `SettingsFile` (AX-5): `fontFamily` (null = system), `fontSize`
-(0 = system), `fontBold`, `checkForUpdates` (true), `recentFiles` (the last ten files opened or saved under a name, newest first, AD-4.1), `window` (placement). A plain class,
+(0 = system), `fontBold`, `recentFiles` (the last ten files opened or saved under a name, newest first, AD-4.1), `window` (placement). The update check is not here: it is the bundle's, `checkForUpdates` in `bundle.json` (AD-4.3); an older `axDown.json`'s `checkForUpdates` is read once. A plain class,
 `EditorSettings`, in `AxKit.Core` (shared with axJSON, each editor app with its own file), with the sanity checks after loading as `AppSettings` has.
 Word wrap is not here: it is the bundle's, `display.wordWrap` in the theme file (`docs/axKit/theme.md` TH-6); a `wordWrap` key left from an earlier version is ignored.
 

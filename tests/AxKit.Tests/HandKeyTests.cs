@@ -50,7 +50,7 @@ public sealed partial class HandKeyTests
         ["src/AxKit.Forms/TextEditorForm.Viewer.cs"] = 1,
         ["src/AxKit.Forms/TextEditorForm.cs"] = 4,
         ["src/AxPass/HelpText.cs"] = 1,
-        ["src/AxPreview.Core/PictureText.cs"] = 2,
+        ["src/AxPreview.Core/PictureText.cs"] = 1,
         ["src/AxPreview.Core/Renderers.cs"] = 1,
         ["src/AxPreview/HelpText.cs"] = 5,
         ["src/AxProcess/HelpText.cs"] = 3,

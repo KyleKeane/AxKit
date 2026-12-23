@@ -97,7 +97,7 @@ Each menu with its commands and their keys, as the window lists them:
 
 ## Settings
 
-Everything you change is saved in `%APPDATA%\AxKit\axDown.json`: the font, the text size, the recent files, the window's place and size, and whether axDown checks for updates when it starts. Word wrap is in the theme file instead, the same for every editor of axKit.
+Everything you change is saved in `%APPDATA%\AxKit\axDown.json`: the font, the text size, the recent files, and the window's place and size. Whether axKit checks for updates when it starts is one setting for every app, kept in `%APPDATA%\AxKit\bundle.json`, and Word wrap is in the theme file instead, the same for every editor of axKit.
 
 ## Updates
 

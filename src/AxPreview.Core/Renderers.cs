@@ -47,9 +47,6 @@ public sealed record Renderer(string Kind, IReadOnlySet<string> Extensions, Func
 /// </summary>
 public static class Renderers
 {
-    /// <summary>The first bytes read to choose a renderer, as many as the text rule looks at.</summary>
-    private const int Head = 8192;
-
     /// <summary>The picture kinds, whose text Windows' reader finds (<see cref="PictureText"/>, AP-7.2 item 4); before the renderers, which read it as they are made.</summary>
     public static readonly IReadOnlyList<string> PictureExtensions = [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff", ".webp", ".heic", ".ico"];
 
@@ -69,7 +66,7 @@ public static class Renderers
     /// <summary>The renderer that takes the file: the first of <see cref="All"/>, by its extension or its first bytes.</summary>
     public static Renderer For(string path)
     {
-        var head = TextSniff.ReadHead(path, Head);
+        var head = TextSniff.ReadHead(path, TextSniff.Head);
         return All.First(renderer => renderer.Takes(path, head));
     }
 
@@ -120,7 +117,7 @@ public static class Renderers
     private static Rendered RenderMedia(string path)
     {
         var name = Path.GetFileName(path);
-        var extension = Path.GetExtension(path).TrimStart('.').ToUpperInvariant();
+        var extension = PictureText.Extension(path);
         var sound = MediaFiles.SoundExtensions.Contains(Path.GetExtension(path));
         var video = MediaFiles.VideoExtensions.Contains(Path.GetExtension(path));
         if (!sound && !video)
