@@ -18,9 +18,9 @@ The steps change your own templates' folder: use a template made for the test, a
 
 ## 3. The fields (TP-8.3, TP-2.2, TP-2.3)
 
-1. Enter on Thanks: "Fields of Thanks, list", "Title, text, Thanks". Down: "Text, long text, empty".
-2. Enter on Text: a field of several lines. Type `Thank you, {clipboard}.{caret}`, Ctrl+Enter: the pane again, "Text, long text, Thank you, {clipboard}.{caret}".
-3. Down: "axDown, check, not done", then the other apps' checks; Space: "done". Enter on one: the form, the focus in the list of apps on that app, "axDown, not checked"; Space: "checked"; Shift+Tab: "Uncheck all, button"; Space: "None checked"; Shift+Tab: "Check all, button"; Space: "All 5 checked"; Escape.
+1. Enter on Thanks: the form of all its fields, "Fields of Thanks, form", the focus on "Type the title, edit". Tab: "Type Text; Enter makes a new line", a field of several lines. Type `Thank you, {clipboard}.{caret}`, Ctrl+Enter: "Saved", and the form closes.
+2. Tab: the pane, "Title, text, Thanks". Down: "Text, long text, Thank you, {clipboard}.{caret}". Enter: the form again, the focus in the Text. Ctrl+Up: "Type the title"; Ctrl+Up again: the edge sound, the focus still there. Ctrl+Down twice: "Check the ones that apply". Ctrl+Space: "Navigation mode"; A: "axJSON, not checked"; Space: "checked"; 1: "Type the title"; Down, Enter: "Edit mode", the focus in the Text.
+3. Ctrl+Down, Shift+Tab: "Uncheck all, button"; Space: "None checked"; Shift+Tab: "Check all, button"; Space: "All 8 checked". Escape: the form closes with nothing saved, the pane on Text. Down: "axDown, check, not done"; Down: "axJSON, check, not done"; Space: "axJSON, check, done".
 4. Escape: the list, on Thanks. Ctrl+Enter: "Copied"; pasting in axDown gives `Thank you, .`
 
 ## 4. Rename, delete, undo (TP-8.4)
@@ -28,7 +28,7 @@ The steps change your own templates' folder: use a template made for the test, a
 1. F2, type `Thank you note`, Enter: "Renamed Thank you note", the list on it.
 2. Delete: the notice "Archive Thank you note?" with "It moves to the Archive folder beside your templates, where axFile finds it; Ctrl+Z brings it back while this window is open." Enter: "Archived Thank you note"; the file is in the Archive folder.
 3. Ctrl+Z: "Undone: Archived Thank you note", the list on it. Ctrl+Z again: "Undone: Renamed Thank you note", the list on Thanks, its Text as it was.
-4. Tab, Enter on Title, type `Greeting`, Enter: "Renamed Greeting"; Escape: the list on Greeting.
+4. Tab: the pane, "Title, text, Thanks". Enter: the form, "Fields of Thanks, form", the focus on "Type the title". Ctrl+A, type `Greeting`, Ctrl+Enter: "Saved", and the form closes; the file is renamed with it. Escape: the list on Greeting.
 
 ## 5. Several at once, and reading again (TP-8.2, TP-8.5)
 

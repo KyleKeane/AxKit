@@ -1,13 +1,13 @@
 using AxKit.Core;
-using AxTemplate.Core;
 
-namespace AxTemplate.Tests;
+namespace AxKit.Tests;
 
 /// <summary>
-/// axTemplate's pure code (docs/axTemplate/SPEC.md): the templates' folder as a list of the item format (TP-2), the
-/// finding (TP-3.2), the Left keys after a paste (TP-2.3), and the settings file (TP-7.2).
+/// <see cref="TemplateStore"/> (docs/axTemplate/SPEC.md TP-2): the templates' folder as a list of the item format, its
+/// configuration with a check for every app with a field, the files after a change without the disk, the Left keys
+/// after a paste (TP-2.3) and the caret's mark (TP-D10).
 /// </summary>
-public sealed class TemplateTests : IDisposable
+public sealed class TemplateStoreTests : IDisposable
 {
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "axTemplate-tests-" + TempFolder.Run + Guid.NewGuid().ToString("N"));
 
@@ -257,57 +257,6 @@ public sealed class TemplateTests : IDisposable
         Assert.Empty(TemplateStore.After(two, made, undone: true));
     }
 
-    // ---- finding (TP-3.2) ----
-
-    [Fact]
-    public void Every_word_must_be_found_in_the_name_or_the_text_and_names_come_first()
-    {
-        var templates = new[]
-        {
-            T("Introduction", "Dear colleague, the sprint starts"),
-            T("Sprint notes", "What we did"),
-            T("Thanks for the report", "Thank you, we will look at the sprint board"),
-        };
-
-        Assert.Equal(["Sprint notes", "Introduction", "Thanks for the report"], TemplateMatch.Find(templates, "sprint", []).Select(t => t.Title));
-        Assert.Equal(["Thanks for the report"], TemplateMatch.Find(templates, "REPORT thanks", []).Select(t => t.Title));
-        Assert.Equal(["Thanks for the report"], TemplateMatch.Find(templates, "report board", []).Select(t => t.Title));
-        Assert.Empty(TemplateMatch.Find(templates, "sprint missing", []));
-    }
-
-    [Fact]
-    public void Names_starting_with_the_first_word_come_before_names_with_it_elsewhere()
-    {
-        var templates = new[]
-        {
-            T("Weekly report"),
-            T("Reply to a report"),
-            T("Report template"),
-            T("Reporting guide"),
-            T("Sprint", "a report of the sprint"),
-        };
-
-        Assert.Equal(["Report template", "Reporting guide", "Weekly report", "Reply to a report", "Sprint"], TemplateMatch.Find(templates, "report", []).Select(t => t.Title));
-        Assert.Equal(["Café menu", "Le Café", "Decafe"], TemplateMatch.Find([T("Decafe"), T("Le Café"), T("Café menu")], "CAFE", []).Select(t => t.Title));
-    }
-
-    [Fact]
-    public void An_empty_field_lists_all_with_the_ones_used_last_first()
-    {
-        var templates = new[] { T("Alpha"), T("Beta"), T("Gamma") };
-        Assert.Equal(["Gamma", "Alpha", "Beta"], TemplateMatch.Find(templates, " ", ["gamma", "Gone"]).Select(t => t.Title));
-        Assert.Equal(["Beta", "Gamma", "Alpha"], TemplateMatch.Used(["Gamma", "beta", "Alpha"], "Beta"));
-        Assert.Equal(2, TemplateMatch.Used(["a", "b", "c"], "d", keep: 2).Count);
-    }
-
-    [Fact]
-    public void What_is_said_of_a_match_and_of_none()
-    {
-        Assert.Equal("Alpha, 1 of 3", TemplateMatch.Spoken(T("Alpha"), 0, 3));
-        Assert.Equal("No template matches sprint", TemplateMatch.Nothing(" sprint ", 4));
-        Assert.Equal("No templates yet: Ctrl+B opens the browser, where one is made", TemplateMatch.Nothing("x", 0));
-    }
-
     // ---- the caret after a paste (TP-2.3) ----
 
     [Theory]
@@ -316,54 +265,11 @@ public sealed class TemplateTests : IDisposable
     [InlineData("{caret}two\r\nlines", 9)]
     // One Left passes a whole character as a person counts them: an emoji of two units, a letter with its accent after it, a family joined of several.
     [InlineData("{caret}a\U0001F600b", 3)]
-    [InlineData("{caret}é!", 2)]
+    [InlineData("{caret}é!", 2)]
     [InlineData("{caret}\U0001F468‍\U0001F469‍\U0001F467", 1)]
     public void The_left_keys_are_the_characters_after_the_caret_with_a_line_ending_as_one(string template, int keys)
     {
         Assert.Equal(keys, TemplateStore.LeftKeys(TextTemplate.Expand(template, string.Empty, string.Empty)));
-    }
-
-    // ---- the settings (TP-7.2) ----
-
-    [Fact]
-    public void A_missing_settings_file_gives_the_defaults()
-    {
-        var settings = TemplateSettings.Load(Path.Combine(_folder, "axTemplate.json"), out var error);
-        Assert.Null(error);
-        Assert.Equal("Ctrl+Shift+Right bracket", settings.HotkeyText);
-        Assert.Empty(settings.RecentTemplates);
-        Assert.Equal(600, settings.GiveBackMs);
-    }
-
-    /// <summary>TP-4.3, TP-D6: the wait before the clipboard comes back is one of the menu's choices; another number is the default again.</summary>
-    [Fact]
-    public void The_clipboard_wait_is_one_of_its_choices()
-    {
-        Directory.CreateDirectory(_folder);
-        var path = Path.Combine(_folder, "axTemplate.json");
-        File.WriteAllText(path, """{ "giveBackMs": 2000 }""");
-        Assert.Equal(2000, TemplateSettings.Load(path, out _).GiveBackMs);
-        File.WriteAllText(path, """{ "giveBackMs": 5 }""");
-        Assert.Equal(600, TemplateSettings.Load(path, out _).GiveBackMs);
-        Assert.Equal(["0.3 seconds", "0.6 seconds", "1 second", "2 seconds", "4 seconds"], TemplateSettings.GiveBackChoices.Select(TemplateSettings.SaidWait));
-    }
-
-    /// <summary>
-    /// TP-1.3, TP-D11: the launcher's former defaults, Apostrophe and Semicolon (axHelp's two keys since 2026-12-20), are
-    /// taken over to Right bracket, so that axTemplate never asks for axHelp's keys whichever starts first; a chosen key
-    /// is kept.
-    /// </summary>
-    [Theory]
-    [InlineData("Ctrl+Shift+Apostrophe")]
-    [InlineData("Ctrl+Shift+Semicolon")]
-    public void The_former_defaults_now_axHelps_are_taken_over_and_a_chosen_key_is_kept(string former)
-    {
-        Directory.CreateDirectory(_folder);
-        var path = Path.Combine(_folder, "axTemplate.json");
-        File.WriteAllText(path, "{ \"hotkey\": \"" + former + "\" }");
-        Assert.Equal("Ctrl+Shift+Right bracket", TemplateSettings.Load(path, out _).HotkeyText);
-        File.WriteAllText(path, """{ "hotkey": "Ctrl+Alt+Shift+T" }""");
-        Assert.Equal("Ctrl+Alt+Shift+T", TemplateSettings.Load(path, out _).HotkeyText);
     }
 
     /// <summary>TP-2.3, TP-D10: the text pasted with the caret's mark in its place, found and deleted after the paste.</summary>

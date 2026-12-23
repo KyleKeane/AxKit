@@ -98,8 +98,7 @@ public sealed class LauncherForm : HotkeyForm
         options.DropDownItems.Add(GiveBackMenu());
         options.DropDownItems.Add(CreateDeveloperMenu());
 
-        var help = CreateHelpMenu(HelpText.UserGuide, "axTemplate &resources",
-            [("The &marks of a template", "https://github.com/KyleKeane/AxKit/blob/main/docs/axTemplate/user-guide.md")]);
+        var help = CreateHelpMenu(HelpText.UserGuide, HelpText.ResourcesLabel, HelpText.Resources);
 
         PlaceMenuBar(_menu, session, new ToolStripMenuItem(), new ToolStripMenuItem(), context, options, help);
         MainMenuStrip = _menu;

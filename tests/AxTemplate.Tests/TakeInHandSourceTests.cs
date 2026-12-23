@@ -16,22 +16,13 @@ public sealed class TakeInHandSourceTests
     private static string FormsSource(string file) =>
         File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", file)).ReplaceLineEndings("\n");
 
-    /// <summary>The body of the member that starts with <paramref name="start"/>, to its closing brace at four spaces.</summary>
-    private static string Member(string source, string start)
-    {
-        var at = source.IndexOf(start, StringComparison.Ordinal);
-        Assert.True(at >= 0, start);
-        var body = source[at..];
-        return body[..body.IndexOf("\n    }\n", StringComparison.Ordinal)];
-    }
-
     /// <summary>What a member that takes the text in hand, or starts the take, never names: a key sent to the program or a write of the clipboard.</summary>
     private static readonly string[] NeverWhileTaking = ["KeySender", "TakeSelectionAsync", "SendCtrlC", "LeaveOnClipboard", "PrivateClipboard.Copy", "Clipboard.Set"];
 
     [Fact]
     public void Taking_the_text_in_hand_sends_no_key_and_writes_no_clipboard()
     {
-        var take = Member(Source("LauncherForm.cs"), "private async Task<Taken?> TakeInHandAsync(TextInHand.Taking taking)");
+        var take = SourceTexts.MemberOfText(Source("LauncherForm.cs"), "private async Task<Taken?> TakeInHandAsync(TextInHand.Taking taking)");
         foreach (var never in NeverWhileTaking)
         {
             Assert.DoesNotContain(never, take, StringComparison.Ordinal);
@@ -58,7 +49,7 @@ public sealed class TakeInHandSourceTests
     {
         var source = FormsSource("SelectionInFront.cs");
         Assert.Contains("public static string? Of(nint window) => InHand(window, TextInHand.Taking.SelectionAlone)?.Text;", source, StringComparison.Ordinal);
-        var take = Member(source, "public static (string Text, FocusedText.Place Where)? InHand(nint window, TextInHand.Taking taking, int waitMs = ReadMs)");
+        var take = SourceTexts.MemberOfText(source, "public static (string Text, FocusedText.Place Where)? InHand(nint window, TextInHand.Taking taking, int waitMs = ReadMs)");
         var consoleRefused = take.IndexOf("WindowInFront.LineBreaksOf(window) == LineBreaks.EachLineRuns", StringComparison.Ordinal);
         var sensitiveRefused = take.IndexOf("SensitiveOrUntold(window)", StringComparison.Ordinal);
         var read = take.IndexOf("FocusedText.InHand", StringComparison.Ordinal);
@@ -80,7 +71,7 @@ public sealed class TakeInHandSourceTests
     [Fact]
     public void A_password_field_is_told_before_any_text_is_read_and_nothing_is_selected_while_taking()
     {
-        var inHand = Member(FormsSource("FocusedText.cs"), "public static (string Text, Place Where)? InHand(TextInHand.Taking taking)");
+        var inHand = SourceTexts.MemberOfText(FormsSource("FocusedText.cs"), "public static (string Text, Place Where)? InHand(TextInHand.Taking taking)");
         var password = inHand.IndexOf("GetCurrentPropertyValue(IsPasswordPropertyId) is not false", StringComparison.Ordinal);
         Assert.True(password > 0);
         Assert.True(password < inHand.IndexOf("GetText(", StringComparison.Ordinal));
@@ -97,14 +88,14 @@ public sealed class TakeInHandSourceTests
     public void The_search_takes_the_selection_alone_through_the_same_take()
     {
         var source = Source("LauncherForm.cs");
-        Assert.Contains("Do(SearchAsync);", Member(source, "protected override bool OnHotkey()"), StringComparison.Ordinal);
-        var search = Member(source, "private async Task SearchAsync()");
+        Assert.Contains("Do(SearchAsync);", SourceTexts.MemberOfText(source, "protected override bool OnHotkey()"), StringComparison.Ordinal);
+        var search = SourceTexts.MemberOfText(source, "private async Task SearchAsync()");
         Assert.Contains("TakeInHandAsync(TextInHand.Taking.SelectionAlone)", search, StringComparison.Ordinal);
         Assert.DoesNotContain("SelectionOrWord", search, StringComparison.Ordinal);
 
         // The key and the search send no key and write no clipboard either, before the take or after it, and a press
         // while a read runs is passed over (the reader's findings of 2026-12-20).
-        var key = Member(source, "protected override bool OnHotkey()");
+        var key = SourceTexts.MemberOfText(source, "protected override bool OnHotkey()");
         foreach (var never in NeverWhileTaking)
         {
             Assert.DoesNotContain(never, key, StringComparison.Ordinal);
@@ -112,11 +103,11 @@ public sealed class TakeInHandSourceTests
         }
 
         Assert.True(key.IndexOf("if (_searching)", StringComparison.Ordinal) is var passed and >= 0 && passed < key.IndexOf("Do(SearchAsync);", StringComparison.Ordinal));
-        var hidden = Member(source, "protected override void OnVisibleChanged(EventArgs e)");
+        var hidden = SourceTexts.MemberOfText(source, "protected override void OnVisibleChanged(EventArgs e)");
         Assert.Contains("_taken = null;", hidden, StringComparison.Ordinal);
         Assert.Contains("SearchField.Clear();", hidden, StringComparison.Ordinal);
 
-        var inHand = Member(FormsSource("FocusedText.cs"), "public static (string Text, Place Where)? InHand(TextInHand.Taking taking)");
+        var inHand = SourceTexts.MemberOfText(FormsSource("FocusedText.cs"), "public static (string Text, Place Where)? InHand(TextInHand.Taking taking)");
         var decided = inHand.IndexOf("TextInHand.LooksForWord(taking, selected)", StringComparison.Ordinal);
         Assert.True(decided > 0);
         Assert.True(decided < inHand.IndexOf("TextInHand.WordAt(", StringComparison.Ordinal));
@@ -126,7 +117,7 @@ public sealed class TakeInHandSourceTests
     [Fact]
     public void Replace_at_once_pastes_only_after_the_window_and_the_place_are_checked()
     {
-        var replace = Member(Source("LauncherForm.cs"), "private async Task ReplaceAsync(Taken taken)");
+        var replace = SourceTexts.MemberOfText(Source("LauncherForm.cs"), "private async Task ReplaceAsync(Taken taken)");
         var paste = replace.IndexOf("await PasteAsync(", StringComparison.Ordinal);
         Assert.True(paste > 0);
         Assert.True(replace.IndexOf("GetForegroundWindow() != taken.Target", StringComparison.Ordinal) is var front && front > 0 && front < paste);
@@ -144,8 +135,8 @@ public sealed class TakeInHandSourceTests
     public void Replace_at_once_replaces_or_fails_with_its_sound_and_its_words_and_never_shows_the_launcher()
     {
         var source = Source("LauncherForm.cs");
-        var replace = Member(source, "private async Task ReplaceAsync(Taken taken)");
-        var key = Member(source, "private async Task ReplaceAtOnceAsync()");
+        var replace = SourceTexts.MemberOfText(source, "private async Task ReplaceAsync(Taken taken)");
+        var key = SourceTexts.MemberOfText(source, "private async Task ReplaceAtOnceAsync()");
         foreach (var never in new[] { "ShowFor(", "ShowWindowInFront", "NotPutIn(", "Announce(", "ShowNotice(" })
         {
             Assert.DoesNotContain(never, replace, StringComparison.Ordinal);
@@ -159,13 +150,13 @@ public sealed class TakeInHandSourceTests
 
         // Each way out names its sentence, a constant of the launcher's, never a text of the user's.
         Assert.All(returns, i => Assert.Matches("^NothingReplaced\\(\"[a-z, ]+\", [A-Z][A-Za-z]+\\);$", lines[i - 1]));
-        var failed = Member(source, "private void NothingReplaced(string outcome, string words)");
+        var failed = SourceTexts.MemberOfText(source, "private void NothingReplaced(string outcome, string words)");
         var sound = failed.IndexOf("EventDoor.Raise(EventKind.NothingFound, EventSound.Edge);", StringComparison.Ordinal);
         var said = failed.IndexOf("EventDoor.SayOrNotify(EventKind.NothingFound, this, words);", StringComparison.Ordinal);
         Assert.True(sound > 0 && said > sound, "the sound of nothing found first, then the words through the door");
         Assert.DoesNotContain("Announce(", failed, StringComparison.Ordinal);
 
-        var request = Member(source, "private async Task TakeRequestAsync(string kind, string words)");
+        var request = SourceTexts.MemberOfText(source, "private async Task TakeRequestAsync(string kind, string words)");
         var branch = request[request.IndexOf("if (kind == AxTemplateApp.ReplaceRequest)", StringComparison.Ordinal)..];
         branch = branch[..branch.IndexOf("return;", StringComparison.Ordinal)];
         Assert.Contains("await ReplaceAsync(taken);", branch, StringComparison.Ordinal);

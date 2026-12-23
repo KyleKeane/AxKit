@@ -127,8 +127,7 @@ public sealed class BrowserForm : ItemForm
         options.DropDownItems.Add(CreateGeneralMenu());
         options.DropDownItems.Add(CreateDeveloperMenu());
 
-        var help = CreateHelpMenu(HelpText.UserGuide, "axTemplate &resources",
-            [("The &marks of a template", "https://github.com/KyleKeane/AxKit/blob/main/docs/axTemplate/user-guide.md")]);
+        var help = CreateHelpMenu(HelpText.UserGuide, HelpText.ResourcesLabel, HelpText.Resources);
 
         PlaceMenuBar(_menu, session, actions, new ToolStripMenuItem(), CreateContextMenu(_listMenu, _templateMenu, _fieldMenu), options, help);
         PlaceControls(_menu);
@@ -323,18 +322,8 @@ public sealed class BrowserForm : ItemForm
     /// smaller naming dialog"): the template's form, empty, the item window's own; Add makes the template with
     /// everything typed in it, a name another template has refused in the form.
     /// </summary>
-    protected override void NewItem()
-    {
-        var fresh = FlatItem.New(string.Empty, _config);
-        var shown = ItemView.Document(ItemView.Of(fresh, _config));
-        OpenItemForm(new ItemFormSource("the new template", shown, (changed, _) => AddTemplate(fresh, shown, changed))
-        {
-            Title = "New template",
-            Button = "&Add",
-            Refuse = changed => TemplateStore.NameRefused(changed.Title, Names()) is { } why ? (ItemDocument.TitleField, why) : null,
-            Note = "The template shows in the launcher once it is added. The marks {caret}, {selection} and {clipboard} in the Text work as the guide says.",
-        }, null);
-    }
+    protected override void NewItem() =>
+        OpenItemForm(NewTemplateForm(string.Empty, "&Add", "The template shows in the launcher once it is added. The marks {caret}, {selection} and {clipboard} in the Text work as the guide says."), null);
 
     /// <summary>
     /// TP-4.11: the form Ctrl+N opens, with <paramref name="text"/>, the launcher's text in hand, as its Text and the
@@ -343,19 +332,30 @@ public sealed class BrowserForm : ItemForm
     /// which this window stays on the new template. Escape goes back and adds nothing. Opened as the window loads,
     /// before it is first shown (<see cref="OnLoad"/>).
     /// </summary>
-    private void OpenQuickForm(string text)
+    private void OpenQuickForm(string text) =>
+        OpenItemForm(NewTemplateForm(text, "Add and &go back",
+            $"Its Text is what you had selected, or the word at the caret. Add and go back adds it and goes back to where you were; Add and stay in Templates, {BundleKeys.Text(Keys.Alt | Keys.S)}, adds it and stays here; Escape goes back and adds nothing.",
+            stayButton: "Add and &stay in Templates"), null);
+
+    /// <summary>
+    /// The form of a new template, for Ctrl+N and for the launcher's New template (TP-8.4, TP-4.11): titled "New
+    /// template", over an empty template, its Text <paramref name="text"/> when there is one; a name another template
+    /// has is refused in the form; <paramref name="button"/> adds and closes the form, and <paramref name="stayButton"/>,
+    /// when given, adds and keeps this window on the new template (<see cref="OnNoticeClosed"/>).
+    /// </summary>
+    private ItemFormSource NewTemplateForm(string text, string button, string note, string? stayButton = null)
     {
         var fresh = FlatItem.New(string.Empty, _config);
         var shown = ItemView.Document(ItemView.Of(fresh, _config));
-        // The empty document stays what the change is worked out from, so that the text in hand is written as typed.
+        // The empty document stays what the change is worked out from, so that a text in hand is written as typed.
         // With no text in hand the Text is empty and nothing more is said (the maintainer's decision of 2026-12-20: the
         // words of no text taken went everywhere).
-        var filled = text.Length > 0 && ItemChange.Set(shown, ItemChange.Key(TemplateStore.TextField), JsonValue.Create(text)).Item is { } withText ? withText : shown;
-        OpenItemForm(new ItemFormSource("the new template", filled, (changed, _) => AddTemplate(fresh, shown, changed))
+        var start = text.Length > 0 && ItemChange.Set(shown, ItemChange.Key(TemplateStore.TextField), JsonValue.Create(text)).Item is { } withText ? withText : shown;
+        return new ItemFormSource("the new template", start, (changed, _) => AddTemplate(fresh, shown, changed))
         {
             Title = "New template",
-            Button = "Add and &go back",
-            Also = ("Add and &stay in Templates", (changed, _) =>
+            Button = button,
+            Also = stayButton is null ? null : (stayButton, (changed, _) =>
             {
                 _stay = true;
                 // Its words wait until the focus is in the list (OnNoticeClosed), so that NVDA's reading of the list
@@ -363,8 +363,8 @@ public sealed class BrowserForm : ItemForm
                 _saidAfterStay = AddTemplate(fresh, shown, changed, sayNow: false);
             }),
             Refuse = changed => TemplateStore.NameRefused(changed.Title, Names()) is { } why ? (ItemDocument.TitleField, why) : null,
-            Note = $"Its Text is what you had selected, or the word at the caret. Add and go back adds it and goes back to where you were; Add and stay in Templates, {BundleKeys.Text(Keys.Alt | Keys.S)}, adds it and stays here; Escape goes back and adds nothing.",
-        }, null);
+            Note = note,
+        };
     }
 
     /// <summary>
@@ -448,18 +448,24 @@ public sealed class BrowserForm : ItemForm
         }
 
         var parts = new List<FileChange> { FileChange.Write(file.Path, text, renamed.ToText()) };
-        var to = ItemFiles.FreePath(_folder, ItemFiles.FileStem(name), ".json", own: file.Path);
-        // A change of capitals alone keeps the file: Windows holds both names for the same one.
-        if (!string.Equals(to, file.Path, StringComparison.OrdinalIgnoreCase))
+        var (to, move) = FileForName(file, name);
+        if (move is not null)
         {
-            parts.Add(FileChange.Move(file.Path, to));
-        }
-        else
-        {
-            to = file.Path;
+            parts.Add(move);
         }
 
         Commit(new Step(parts, "Renamed " + name), to);
+    }
+
+    /// <summary>
+    /// The file of a template renamed to <paramref name="name"/> (F2, the pane's Title, the form's save): a free path
+    /// of that name in the folder, its own file counted free, and the move to it; a change of capitals alone keeps the
+    /// file and needs no move, since Windows holds both names for the same one.
+    /// </summary>
+    private (string To, FileChange? Move) FileForName(TemplateFile file, string name)
+    {
+        var to = ItemFiles.FreePath(_folder, ItemFiles.FileStem(name), ".json", own: file.Path);
+        return string.Equals(to, file.Path, StringComparison.OrdinalIgnoreCase) ? (file.Path, null) : (to, FileChange.Move(file.Path, to));
     }
 
     /// <summary>
@@ -630,19 +636,11 @@ public sealed class BrowserForm : ItemForm
 
         var name = changed.Title.Trim().Length > 0 ? changed.Title.Trim() : file.Title;
         var parts = new List<FileChange> { FileChange.Write(file.Path, file.Text, ItemView.Changed(file.Item!, shown, changed, _config).ToText()) };
-        var to = file.Path;
-        if (name != file.Title)
+        // The file is moved only for a changed name: a file whose name is not its Title's keeps it while the Title stays.
+        var (to, move) = name == file.Title ? (file.Path, null) : FileForName(file, name);
+        if (move is not null)
         {
-            to = ItemFiles.FreePath(_folder, ItemFiles.FileStem(name), ".json", own: file.Path);
-            // A change of capitals alone keeps the file: Windows holds both names for the same one.
-            if (!string.Equals(to, file.Path, StringComparison.OrdinalIgnoreCase))
-            {
-                parts.Add(FileChange.Move(file.Path, to));
-            }
-            else
-            {
-                to = file.Path;
-            }
+            parts.Add(move);
         }
 
         Commit(new Step(parts, said), to);

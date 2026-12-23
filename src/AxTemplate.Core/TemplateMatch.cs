@@ -66,13 +66,6 @@ public static class TemplateMatch
         return words.Count == 0 ? [] : [.. templates.Where(template => StartsWords(WordsOf(template.Title), words))];
     }
 
-    /// <summary>
-    /// The one template Replace at once puts in (TP-4.10): <see cref="Fitting"/>'s when it gives exactly one; null when
-    /// it gives none or several, where nothing is replaced and the sound of nothing found plays.
-    /// </summary>
-    public static Template? Best(IReadOnlyList<Template> templates, string text) =>
-        Fitting(templates, text) is [var one] ? one : null;
-
     /// <summary>The words of a name or a text: the runs of letters and digits, every other character between them.</summary>
     private static List<string> WordsOf(string text)
     {

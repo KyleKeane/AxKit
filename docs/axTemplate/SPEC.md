@@ -99,7 +99,7 @@ answer to a key.
     dropped and never written back (`RetiredSearchWithTextMember`). A key the user chose stays, and one turned off
     stays off. axHelp moves its own the same way at its own load (docs/axHelp/SPEC.md HE-4.2), so no two background
     apps ask for one key, whichever starts first (`KeyTests`, the files of before the keys of 2026-12-20;
-    `TextInHandTests`; `TemplateTests`).
+    `TemplateSettingsTests`).
 - TP-1.4 **The three keys are on for everyone after an installation and after an update** (the maintainer's word of
   2026-11-23: "you should automentically enable the axtemplate global hotkey for all users on installation and
   update"), with nothing for the user to start first: they are the launcher's, which runs as this point says.
@@ -589,7 +589,7 @@ Built: everything sections 4 to 6 describe. The store, the finding and the setti
 `LauncherForm`, behind Ctrl+Shift+Right bracket, which takes the selection with it (TP-4.9), with its two other keys
 of TP-4.10 and TP-4.11 (the text in hand is
 `TextInHand` and `FocusedText.InHand`, its check before a paste `FocusedText.SelectAndCheck`, the sensitive window
-`AxKit.Core/SensitiveWindow`, the one template meant `TemplateMatch.Fitting` and `Best`, the keys `TemplateSettings` and the hotkey
+`AxKit.Core/SensitiveWindow`, the one template meant `TemplateMatch.Fitting`, the keys `TemplateSettings` and the hotkey
 window's `ExtraHotkeys`; the form of a new template from the text is `BrowserForm` with a `QuickAdd`). The template goes on the clipboard marked against histories
 (`AxKit.Forms/PrivateClipboard`), and the clipboard's text of before is given back only when nothing else was
 copied since (`PasteTarget.GivesBack`); the keys go through `AxKit.Forms/KeySender`. The editors' Insert template

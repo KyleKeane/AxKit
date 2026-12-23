@@ -54,6 +54,13 @@ public static class HelpText
           Options, Hotkeys changes any of the three keys, or turns one of these two off.
         """ + BundleHelp.NoticesSection("axTemplate", "the list");
 
+    /// <summary>The Help menu's submenu of axTemplate's pages in the browser, the same in both windows (<c>AxKitForm.CreateHelpMenu</c>).</summary>
+    public const string ResourcesLabel = "axTemplate &resources";
+
+    /// <summary>The pages of <see cref="ResourcesLabel"/>, each with its label.</summary>
+    public static readonly (string Label, string Url)[] Resources =
+        [("The &marks of a template", "https://github.com/KyleKeane/AxKit/blob/main/docs/axTemplate/user-guide.md")];
+
     /// <summary>docs/axTemplate/user-guide.md, embedded by AxTemplate.csproj.</summary>
     public static string UserGuide() => EmbeddedText.Read(Assembly.GetExecutingAssembly(), "UserGuide.md", "docs/axTemplate/user-guide.md");
 }
