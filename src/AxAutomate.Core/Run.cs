@@ -59,6 +59,26 @@ public sealed class Run(string exe, string temp, bool hosted = false)
     /// </summary>
     public bool RealClaude { get; init; }
 
+    /// <summary>The longest a wait step sleeps in one piece: a stop asked is heard within it (AU-6b.4).</summary>
+    internal const int WaitPieceMs = 100;
+
+    /// <summary>Whether the run was asked to stop (the <c>stop</c> of <see cref="ScriptRunner.Play"/>); a wait asks it between its pieces.</summary>
+    public Func<bool>? Stop { get; set; }
+
+    /// <summary>Sleeps <paramref name="ms"/> in pieces of <see cref="WaitPieceMs"/> through <paramref name="sleep"/>, asking <paramref name="stop"/> before each; ends at once when it says true. Returns the milliseconds slept.</summary>
+    public static int Wait(int ms, Func<bool>? stop, Action<int> sleep)
+    {
+        var slept = 0;
+        while (slept < ms && stop?.Invoke() != true)
+        {
+            var piece = Math.Min(WaitPieceMs, ms - slept);
+            sleep(piece);
+            slept += piece;
+        }
+
+        return slept;
+    }
+
     /// <summary>The run's folder as the guard over Claude Code names it; null for a live run.</summary>
     private string? StandInFolder => RealClaude ? null : temp;
 
@@ -228,7 +248,7 @@ public sealed class Run(string exe, string temp, bool hosted = false)
                 _allowed.Add(rest.StartsWith("error ", StringComparison.Ordinal) ? rest[6..] : rest);
                 return (true, null);
             case "wait":
-                Thread.Sleep(Number(rest, line));
+                Wait(Number(rest, line), Stop, Thread.Sleep);
                 return (true, null);
             case "said":
                 return (true, string.Join(" | ", Current.TakeAll().Select(e => e.Spoken)));

@@ -231,7 +231,8 @@ keys in place of its words on a line:
   failed step's row with "failed"; the detail pane gives "Last run: ..." with what the runner saw, on the workflow
   and on the failed step. The outcomes are the window's, kept until it closes.
 - AU-6b.4 Escape during a run stops it after the step going on ("Stopping after the current step"); outside a run,
-  Escape keeps its item-app meaning. Closing the window during a run stops it the same way: the process waits up to
+  Escape keeps its item-app meaning. A wait step sleeps in pieces of 100 ms and asks the stop between them, so a stop
+  ends it at once; the run then ends before the next line. Closing the window during a run stops it the same way: the process waits up to
   15 s for the run to close its windows, then ends the processes the run started (a step that waits up to 60 s, a
   window that hangs), and ends; it never stays on without a window (checked 2026-11-11: gone within 35 s of closing
   during a 40 s wait). The run's thread never ends the process: anything a step throws fails that workflow.

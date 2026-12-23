@@ -84,7 +84,7 @@ public static class ScriptRunner
             return new ScriptResult(false, log.ToString(), refused, [], false);
         }
 
-        var run = new Run(exe, temp, hosted) { RealClaude = options?.Live ?? false };
+        var run = new Run(exe, temp, hosted) { RealClaude = options?.Live ?? false, Stop = stop };
         begun?.Invoke(run);
         try
         {
