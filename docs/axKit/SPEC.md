@@ -206,8 +206,15 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     program. Then this process takes the mutex and starts as the app. If the mutex is still held after three seconds
     (the copy runs another program file, or would not end), a message box says "axClip could not be ended, so it was
     not started again. Sign out of Windows and in again, or end its AxKit.exe in Task Manager, then start axClip."
-  - Nothing is asked by a start with `--hidden` (the sign-in's: nobody asked for anything) or inside a test run;
-    such a start ends, and the log says that the copy did not answer.
+  - Nothing is asked by a start with `--hidden` (the sign-in's: nobody asked for anything) or inside a test run.
+    A start inside a test run without `--hidden` ends, and the log says that the copy did not answer. A start with
+    `--hidden` waits instead for the mutex to be let go, up to ten seconds (`BackgroundStart.LetGoWait`, with why:
+    the copy that holds it may be ending, AX-13.4c), and takes it (`BackgroundStart.TakeWhenLetGo`; a holder that
+    ended without letting go counts as let go): then it is the copy and registers its keys, the mutex always taken
+    before any key, so that no two processes of one app hold keys. If the time passes it ends, holding no key. The
+    log says which: "axStart: a hidden start found another copy holding its place and waited <n> ms for it to end;
+    this start is the copy now and registers its keys", or "axStart: a hidden start waited 10 seconds for the copy
+    holding its place to end; it did not, so this start ends without its keys".
   - What the ended copy had only in memory is lost: axClip's history, which is never kept on disk.
   - The limits: a copy whose command line does not carry the verb is not ended and the second message box comes: a
     process the Store's package started from an entry without parameters (AX-1.8), and an axHelp started as
@@ -2785,8 +2792,20 @@ The design is `docs/axKit/reports.md` (RP-n); this section fixes what the bundle
   start more (`AxKit.Core/StartupTaskState`): anything but a DWORD of 2 (no key, no value, a value of another type, a
   read that fails) is off, and such an app is started by nothing of axKit's, as before, so that an app the user turned
   off there is never started. An app Windows did start again ends the second start by itself, as every second start
-  of a background app with `--hidden` (AX-1.9). At the first start after the install or an update, `axKit.log` says
-  which verbs it starts (`Program.StartBackgroundApps`), and each app's own log says when it started.
+  of a background app with `--hidden` (AX-1.9). A second start with `--hidden` that finds the app's mutex held and no
+  window of its own program file that answers (the old version's process still ending, or another copy of axKit, a
+  development build or the GitHub install, holding the same mutex, which carries no package or version in its name)
+  waits up to ten seconds for the mutex to be let go and then is the copy, else ends (AX-1.9): it no longer ends at
+  once, which left nobody holding the keys once that other process ended. The logs say which road brought an app
+  back after an update, or why none did, one line at each: the old process's "Registered to start again after an
+  update" (or "Not registered to start again after an update: <code>") in the app's log; `axKit.log`'s "First start
+  after the install" or "First start after an update: background apps to start hidden: <verbs>"
+  (`Program.StartBackgroundApps`), written by the first app opened; and in the app's own log its "<app> <version>
+  starting ... arguments: --hidden" line, then, when another copy held its place, "<app>: a hidden start found
+  another copy holding its place and waited <n> ms for it to end; this start is the copy now and registers its keys"
+  or "<app>: a hidden start waited 10 seconds for the copy holding its place to end; it did not, so this start ends
+  without its keys". None of the new lines names a path; the start line names the program file, as every start line
+  does (AX-1.7).
 - AX-13.5 **AppData and the programs axKit starts.** A packaged desktop app's new files under AppData Local and Roaming
   land in the package's private folder (`%LOCALAPPDATA%\Packages\axKit.axKit_<hash>\LocalCache`), its writes under HKCU
   in a private hive, and its package folder is read-only. So axKit's own files of AX-5 go with the

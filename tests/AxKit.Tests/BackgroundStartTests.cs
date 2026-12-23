@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using AxKit.Core;
 
 namespace AxKit.Tests;
@@ -16,14 +17,130 @@ public sealed class BackgroundStartTests
         Assert.Equal(SecondStart.Ask, BackgroundStart.Decide(windowFound: false, answered: false, hidden: false, testRun: false));
     }
 
-    [Theory]
-    [InlineData(true, true)]
-    [InlineData(true, false)]
-    [InlineData(false, false)]
-    public void A_start_at_sign_in_and_a_start_in_a_test_run_never_ask(bool windowFound, bool answered)
+    [Fact]
+    public void A_start_in_a_test_run_that_the_user_could_have_made_never_asks_and_ends()
     {
-        Assert.Equal(SecondStart.End, BackgroundStart.Decide(windowFound, answered, hidden: true, testRun: false));
-        Assert.Equal(SecondStart.End, BackgroundStart.Decide(windowFound, answered, hidden: false, testRun: true));
+        Assert.Equal(SecondStart.End, BackgroundStart.Decide(windowFound: true, answered: true, hidden: false, testRun: true));
+        Assert.Equal(SecondStart.End, BackgroundStart.Decide(windowFound: true, answered: false, hidden: false, testRun: true));
+        Assert.Equal(SecondStart.End, BackgroundStart.Decide(windowFound: false, answered: false, hidden: false, testRun: true));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_hidden_start_ends_when_the_copy_answered_and_waits_for_the_mutex_when_it_did_not(bool testRun)
+    {
+        Assert.Equal(SecondStart.End, BackgroundStart.Decide(windowFound: true, answered: true, hidden: true, testRun: testRun));
+        // AX-13.4c: the old version still ending after an update, or another copy of axKit, holds the mutex without a window that answers.
+        Assert.Equal(SecondStart.Wait, BackgroundStart.Decide(windowFound: true, answered: false, hidden: true, testRun: testRun));
+        Assert.Equal(SecondStart.Wait, BackgroundStart.Decide(windowFound: false, answered: false, hidden: true, testRun: testRun));
+    }
+
+    [Fact]
+    public void A_mutex_nobody_holds_is_taken_at_once()
+    {
+        using var mutex = new Mutex(initiallyOwned: false, OwnName());
+        Assert.True(BackgroundStart.TakeWhenLetGo(mutex, TimeSpan.Zero));
+        mutex.ReleaseMutex();
+    }
+
+    [Fact]
+    public void A_mutex_let_go_within_the_wait_is_taken()
+    {
+        var name = OwnName();
+        using var holding = new ManualResetEventSlim();
+        // The holder lets go after a moment by itself, as an old copy that is ending.
+        var holder = new Thread(() =>
+        {
+            using var held = new Mutex(initiallyOwned: true, name);
+            holding.Set();
+            Thread.Sleep(300);
+            held.ReleaseMutex();
+        });
+        holder.Start();
+        holding.Wait();
+
+        using var mutex = new Mutex(initiallyOwned: false, name);
+        var clock = Stopwatch.StartNew();
+        Assert.True(BackgroundStart.TakeWhenLetGo(mutex, TimeSpan.FromSeconds(10)));
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(10));
+        mutex.ReleaseMutex();
+        holder.Join();
+    }
+
+    [Fact]
+    public void A_mutex_whose_holder_ended_without_letting_go_is_taken()
+    {
+        // The mutex really is abandoned: a bare wait on it throws (and takes it, so a second one is made for the wait under test).
+        using (var probe = AbandonedMutex())
+        {
+            Assert.Throws<AbandonedMutexException>(() => probe.WaitOne(0));
+            probe.ReleaseMutex();
+        }
+
+        using var mutex = AbandonedMutex();
+        Assert.True(BackgroundStart.TakeWhenLetGo(mutex, TimeSpan.FromSeconds(10)));
+        mutex.ReleaseMutex();
+    }
+
+    /// <summary>
+    /// A handle on a mutex of the test's own whose holder's thread made it, owning it, and ended without letting go, as
+    /// a process Windows ends for an update. The holder makes it first (a request to own a named mutex that exists
+    /// already is ignored), and the handle is opened while the holder still lives, so that the mutex outlasts it.
+    /// </summary>
+    private static Mutex AbandonedMutex()
+    {
+        var name = OwnName();
+        var created = false;
+        using var holding = new ManualResetEventSlim();
+        using var opened = new ManualResetEventSlim();
+        var holder = new Thread(() =>
+        {
+            var held = new Mutex(initiallyOwned: true, name, out created);
+            holding.Set();
+            opened.Wait();
+            // The handle closed and never let go: the ownership stays the thread's until it ends, and then is abandoned.
+            held.Dispose();
+        });
+        holder.Start();
+        holding.Wait();
+        Assert.True(created);
+        var mutex = new Mutex(initiallyOwned: false, name);
+        opened.Set();
+        holder.Join();
+        return mutex;
+    }
+
+    [Fact]
+    public void A_mutex_held_past_the_wait_is_not_taken_and_the_wait_ends_at_its_bound()
+    {
+        var name = OwnName();
+        using var holding = new ManualResetEventSlim();
+        using var letGo = new ManualResetEventSlim();
+        var holder = new Thread(() =>
+        {
+            using var held = new Mutex(initiallyOwned: true, name);
+            holding.Set();
+            letGo.Wait();
+            held.ReleaseMutex();
+        });
+        holder.Start();
+        holding.Wait();
+
+        using var mutex = new Mutex(initiallyOwned: false, name);
+        var clock = Stopwatch.StartNew();
+        Assert.False(BackgroundStart.TakeWhenLetGo(mutex, TimeSpan.FromMilliseconds(300)));
+        Assert.True(clock.Elapsed >= TimeSpan.FromMilliseconds(250));
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(5));
+        letGo.Set();
+        holder.Join();
+    }
+
+    [Fact]
+    public void The_wait_is_bounded()
+    {
+        Assert.True(BackgroundStart.LetGoWait > TimeSpan.Zero);
+        Assert.True(BackgroundStart.LetGoWait <= TimeSpan.FromSeconds(30));
     }
 
     [Fact]
@@ -48,4 +165,7 @@ public sealed class BackgroundStartTests
         Assert.EndsWith("?", BackgroundStart.Question("axClip"));
         Assert.StartsWith("axHelp could not be ended", BackgroundStart.NotEnded("axHelp"));
     }
+
+    /// <summary>A mutex of the test's own, never an app's: a test run takes no app's place.</summary>
+    private static string OwnName() => $@"Local\AxKit.Tests.BackgroundStart.{Guid.NewGuid():N}";
 }

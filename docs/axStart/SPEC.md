@@ -72,7 +72,10 @@ taskbar. It works entirely offline (bundle G6).
 - AS-1.2 **One axStart.** A start while axStart runs hands over to the running one, which shows its window, and ends
   (the bundle's `AppMessage`, `docs/axMedia/SPEC.md` AM-1.3, with a new verb `show`); with `--hidden` it ends without
   showing anything. A running axStart that does not answer is asked about: "axStart is running but does not answer.
-  End it and start again?", No the default (bundle AX-1.9).
+  End it and start again?", No the default (bundle AX-1.9). A start with `--hidden` asks nothing: when the running one
+  does not answer (after an update, the old version still ending, or another copy of axKit holding the same place),
+  it waits up to ten seconds for that one to end and is then axStart, its keys registered, else it ends without them;
+  the log says which (bundle AX-1.9, AX-13.4c).
 - AS-1.3 **Start with Windows** (Options → General, a setting, on by default): the value `axKit axStart` under the
   user's Run key (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`), `"<installed AxKit.exe>" start --hidden`,
   written or removed when the setting flips and checked at each start; only the installed program writes it, naming

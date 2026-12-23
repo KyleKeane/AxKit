@@ -158,7 +158,8 @@ public static class AppHost
     /// it; this process then ends (false), unless the first copy did not answer and the user, asked in a message box
     /// whose default is No, has it ended: then every process of this very program file started with
     /// <paramref name="verb"/> is ended, and this process is the copy (true). The decision and the words are
-    /// <see cref="BackgroundStart"/>'s. With --hidden and in a test run nothing is asked.
+    /// <see cref="BackgroundStart"/>'s. With --hidden and in a test run nothing is asked; a start with --hidden whose
+    /// copy did not answer waits for the mutex to be let go and is the copy when it is (<see cref="TakeWhenLetGo"/>).
     /// </summary>
     /// <param name="handOver">Given the first copy's window: hands over what this start wants (or only asks whether it answers) and returns whether it answered.</param>
     public static bool OneCopy(string name, string app, string verb, string title, bool hidden, Func<nint, bool> handOver)
@@ -177,7 +178,13 @@ public static class AppHost
         }
 
         var answered = running != 0 && handOver(running);
-        if (BackgroundStart.Decide(running != 0, answered, hidden, AutomationEnvironment.Home is not null) == SecondStart.End)
+        var decision = BackgroundStart.Decide(running != 0, answered, hidden, AutomationEnvironment.Home is not null);
+        if (decision == SecondStart.Wait)
+        {
+            return TakeWhenLetGo(name, app);
+        }
+
+        if (decision == SecondStart.End)
         {
             if (!answered)
             {
@@ -208,6 +215,28 @@ public static class AppHost
         }
 
         MessageBox.Show(BackgroundStart.NotEnded(name), name, MessageBoxButtons.OK, MessageBoxIcon.Error);
+        return false;
+    }
+
+    /// <summary>
+    /// A start with --hidden whose copy did not answer (AX-1.9, AX-13.4c): waits for the app's mutex to be let go, up to
+    /// <see cref="BackgroundStart.LetGoWait"/>, and is the copy when it was (true); else it ends (false), holding no key
+    /// either way until this returns. The log says which, so that a log after an update tells the road. Hidden, so
+    /// no opening is played.
+    /// </summary>
+    private static bool TakeWhenLetGo(string name, string app)
+    {
+        var mutex = new Mutex(initiallyOwned: false, AppPaths.OneAtATime(app));
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        if (BackgroundStart.TakeWhenLetGo(mutex, BackgroundStart.LetGoWait))
+        {
+            _one = mutex;
+            Log.Info($"{name}: a hidden start found another copy holding its place and waited {clock.ElapsedMilliseconds} ms for it to end; this start is the copy now and registers its keys");
+            return true;
+        }
+
+        mutex.Dispose();
+        Log.Info($"{name}: a hidden start waited {BackgroundStart.LetGoWait.TotalSeconds:0} seconds for the copy holding its place to end; it did not, so this start ends without its keys");
         return false;
     }
 
