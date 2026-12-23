@@ -296,6 +296,7 @@ public static class Consent
     /// </summary>
     public static IReadOnlyList<ConsentRecord> Read(string file)
     {
+        // Security rule SR-118: A consent file that is missing or does not read means nothing was agreed.
         var list = SettingsFile.Load<ConsentList>(file, out var error);
         var agreed = Records(list.Items, out var notRead);
         if (error is null && notRead > 0)

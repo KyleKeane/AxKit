@@ -39,6 +39,7 @@ Besides, axTerminal writes what every app writes: app-settings, bundle-settings,
 - How: in a ConPTY pseudo console (PtyHost), as a terminal runs it, with axTerminal's prompt marks handed in on the command line for the two PowerShells (`-EncodedCommand`) and through the environment for Command Prompt and Git Bash; a custom shell and a shell of the user's own get none.
 - What it reaches: whatever the commands the user types reach, with the user's rights.
 - When: as an axTerminal window starts its shell, the one the user chose; the shell then runs what the user types.
+- Guarded by: SR-17, SR-20, SR-45 and SR-73 (docs/axKit/security.md).
 
 Besides, axTerminal reaches what every app reaches: GitHub (network), Claude Code (program), Installers (program), Windows (program), axKit (program), axKit Tools (pipe) and Test automation (pipe).
 

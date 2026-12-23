@@ -201,6 +201,7 @@ public sealed partial class PassForm : ItemForm
         // The condition only looks: it is asked whenever the keys are listed, for F1, the palette and the key test,
         // so it never asks SelectedEntry, which says "Select an entry first" aloud.
         AddKey(KeyKind.Acts, new Command("Copy password", BundleKeys.MainAction, CopyPassword) { When = () => NotRenaming() && _password is not null && SelectedRow() is { Tag: PassNode { IsGroup: false } }, Mark = CommandMark.Act });
+        // Security rule SR-108: A command whose question could not show what it would send is never offered to axKit Tools.
         // Never for axKit Tools: the entry's address goes to the browser, and the question names the entry, not the
         // address.
         CommandPalette.ForOneRow(CommandPalette.NeverForAxKitTools(Add(_entryMenu, new Command("Open U&RL", AxPassKeys.OpenUrl, OpenEntryUrl) { When = NotRenaming, Mark = CommandMark.Act }), WithheldReason.NotShownWhole));

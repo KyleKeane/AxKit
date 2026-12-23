@@ -721,6 +721,7 @@ public sealed class OverlayPanel : Panel
     /// <summary>The text field's current text.</summary>
     public string InputText => _input.Text;
 
+    // Security rule SR-120: A password typed into a notice's hidden field goes with the notice.
     /// <summary>
     /// A password typed into a notice's hidden field goes with the notice, whichever way it closed, Cancel and Escape
     /// included: the notice's action has read it by then, and the field would otherwise hold it until the next
@@ -937,6 +938,7 @@ public sealed class OverlayPanel : Panel
         }
         else
         {
+            // Security rule SR-120: A password typed into a notice's hidden field goes with the notice.
             // A notice without the field must not see what was last typed in it (a Find text, a password).
             _input.Text = string.Empty;
             _input.UseSystemPasswordChar = false;

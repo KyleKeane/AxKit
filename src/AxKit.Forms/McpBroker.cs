@@ -30,6 +30,7 @@ public static class McpBroker
     /// <summary>How long a run may take to answer (MC-7.1): the window's thread, then what it says, then its state.</summary>
     private const int RunAnswerMs = 25_000;
 
+    // Security rule SR-119: Input from outside is bounded where it could take the stack or grow without end.
     /// <summary>
     /// The longest answer of a window that is read: eight times the longest text a window gives
     /// (<see cref="McpChannel.MaxText"/>), which holds that text with every character of it escaped. A longer line
@@ -366,6 +367,7 @@ public static class McpBroker
             return new McpResult(refusal!, true);
         }
 
+        // Security rule SR-105: axkit_open opens only an app whose door to axKit Tools is open.
         // MC-6.5: only an app the user lets axKit Tools read is opened through them (a sensitive one never, above).
         if (McpAccess.Of(arguments[0]) == ToolsAccess.None)
         {
@@ -411,6 +413,7 @@ public static class McpBroker
             start.ArgumentList.Add(argument);
         }
 
+        // Security rule SR-105: axkit_open opens only an app whose door to axKit Tools is open.
         // The app's door asked again just before the start: a door closed since the first read, which a window's
         // refusal above may be, is honoured, in the door's own refusal.
         if (McpAccess.Of(arguments[0]) == ToolsAccess.None)

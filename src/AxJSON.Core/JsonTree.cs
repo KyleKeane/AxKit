@@ -50,6 +50,7 @@ public sealed record JsonTree(JsonNode? Root, JsonProblem? Problem, IReadOnlyLis
 /// </summary>
 public static class JsonParser
 {
+    // Security rule SR-119: Input from outside is bounded where it could take the stack or grow without end.
     /// <summary>
     /// How deep objects and arrays may nest: deeper, the document is "not valid", so that a file
     /// of nested brackets is refused rather than ending the process, which no exception handler can catch when the

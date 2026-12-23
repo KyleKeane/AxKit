@@ -77,6 +77,7 @@ public sealed partial class AutomateForm : ItemForm
         var partMenu = new ToolStripMenuItem("&Part");
         partMenu.DropDownItems.Add(Item("&Read in full", ReadAll, ItemKeys.ReadAll, CommandMark.Read));
 
+        // Security rule SR-108: A command whose question could not show what it would send is never offered to axKit Tools.
         // Never for axKit Tools: a run plays the workflow's steps, a run step's command line on the user's own desktop
         // among them, and a question can name the workflow but not every step it plays.
         _runItem = CommandPalette.NeverForAxKitTools(Add(_actionsMenu, new Command("R&un", AxAutomateKeys.Run, RunCommand) { When = NotRenaming, Mark = CommandMark.Act }), WithheldReason.NotShownWhole);

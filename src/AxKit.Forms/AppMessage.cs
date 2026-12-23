@@ -140,6 +140,7 @@ public static class AppMessage
 
         if (TakesFocus(verb))
         {
+            // Security rule SR-116: Every right to the foreground axKit hands on goes to one process by its id.
             // The window brings itself to the front once it has applied the paths; this process, started by the
             // user's own command, passes its right to do so on to the window's process.
             GetWindowThreadProcessId(target, out var processId);

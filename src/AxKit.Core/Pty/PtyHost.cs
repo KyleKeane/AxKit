@@ -86,6 +86,7 @@ public sealed class PtyHost : IDisposable
                 throw Native.Error("UpdateProcThreadAttribute");
             }
 
+            // Security rule SR-17: No program is started in a run through axKit Tools the user was not asked about.
             // A run through axKit Tools the user was not asked about starts no program (ToolDoor); thrown as a refused start.
             ToolDoor.StartProgram();
             var startup = new Native.STARTUPINFOEX { lpAttributeList = attributeList };

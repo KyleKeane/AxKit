@@ -10,6 +10,7 @@ namespace AxKit.Core;
 /// </summary>
 public static partial class Redaction
 {
+    // Security rule SR-119: Input from outside is bounded where it could take the stack or grow without end.
     // Without backtracking: a long run of letters and dots would otherwise take time growing with its square.
     [GeneratedRegex(@"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", RegexOptions.NonBacktracking)]
     private static partial Regex EmailRegex();

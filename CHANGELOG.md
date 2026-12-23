@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: sixteen decisions the code already held are rules of the security record now (SR-105 to SR-120), each with its reason, a comment at every place that holds it and, for eleven of them, a test seen failing with the guarded line taken out; the five without a test say so; every data flow names the rules that guard it.
 - For developers: a test holds, for every app, that each command of the command inventory is found by its name as axKit Tools would name it: 1883 commands, 1751 by the label alone, 132 with their menu's path, none left unfound; Find next and Find previous are counted as keys that act, since they open the Find notice while nothing was searched.
 - For developers: the check of the planted faults holds every fault to the files as they are at each commit, so that a fault whose text was edited away is found at the commit and not an hour into a release, and it ends with the count of checks seen failing (275 checks: 253 proved by a run, 3 by hand, 19 not yet); a refusal in a window script that only fits a sentence with holes is listed apart, and the one that had outlived its question is replaced by a read of the window.
 - axMCP: the agreement shown before a server starts is read whole; before, the list behind it was announced at the same moment and cut the reading short. The same holds for any app on the item window that asks something as a list is gone into.

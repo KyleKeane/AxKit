@@ -44,6 +44,7 @@ public abstract partial class ConsoleForm
     /// </summary>
     protected bool StartProcess(PtyOptions options, string program, string logged)
     {
+        // Security rule SR-17: No program is started in a run through axKit Tools the user was not asked about.
         // A run through axKit Tools the user was not asked about starts no program; the door says why, in place of the notice (ToolDoor).
         if (ToolDoor.Check(Door.StartProgram) is not null)
         {

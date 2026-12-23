@@ -308,6 +308,7 @@ internal static class Native
         Send([Key(alt, up: false)]);
         try
         {
+            // Security rule SR-116: Every right to the foreground axKit hands on goes to one process by its id.
             AllowSetForegroundWindow(processId);
             SetForegroundWindow(window);
             Thread.Sleep(50);

@@ -16,7 +16,8 @@ namespace AxKit.Tests;
 /// there a target that lists that app by its name, also beside every app, so that the app's page shows what its own
 /// code reaches; an app listed by name writes or reaches it in its own folders or a shared folder does; every app is
 /// listed only where a shared folder writes or reaches it. And the file holds the script: the same keys, apps of
-/// Dispatch.Apps, a when for each. tools/data-flows.ps1 writes the pages from the same files.
+/// Dispatch.Apps, a when for each, and the rules of docs/axKit/security.json that guard each flow, at least one, by
+/// ids the record has. tools/data-flows.ps1 writes the pages from the same files.
 /// </para>
 /// </summary>
 [Trait("Holds", "user-privacy")]
@@ -34,10 +35,19 @@ public sealed class DataFlowsTests
     /// <summary>A target of the script's table $targets, by its key and kind, as the script writes each on a line of its own.</summary>
     private static readonly Regex ScriptTarget = new(@"@\{ Key = '([^']+)'; Kind = '(\w+)'", RegexOptions.CultureInvariant);
 
-    /// <summary>A target of docs/axKit/data-flows.json: its key of the script's table, the apps that reach it, and when.</summary>
-    private sealed record Target(string Key, IReadOnlyList<string> Apps, string When);
+    /// <summary>A target of docs/axKit/data-flows.json: its key of the script's table, the apps that reach it, when, and the ids of the security rules that guard it.</summary>
+    private sealed record Target(string Key, IReadOnlyList<string> Apps, string When, IReadOnlyList<string> Guards);
 
     private static List<Target> ReadTargets() => ParseTargets(File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "docs", "axKit", "data-flows.json")));
+
+    /// <summary>The ids of the rules of docs/axKit/security.json, which a target's guards name.</summary>
+    private static HashSet<string> RuleIds()
+    {
+        using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "docs", "axKit", "security.json")));
+        return document.RootElement.GetProperty("rules").EnumerateArray()
+            .Select(rule => rule.TryGetProperty("id", out var id) ? id.GetString() ?? string.Empty : string.Empty)
+            .ToHashSet(StringComparer.Ordinal);
+    }
 
     private static List<Target> ParseTargets(string text)
     {
@@ -50,7 +60,10 @@ public sealed class DataFlowsTests
                 ? appsValue.EnumerateArray().Select(app => app.GetString() ?? string.Empty).ToList()
                 : [];
             var when = target.TryGetProperty("when", out var whenValue) && whenValue.ValueKind == JsonValueKind.String ? whenValue.GetString() ?? string.Empty : string.Empty;
-            targets.Add(new Target(key, apps, when));
+            var guards = target.TryGetProperty("guards", out var guardsValue) && guardsValue.ValueKind == JsonValueKind.Array
+                ? guardsValue.EnumerateArray().Select(guard => guard.GetString() ?? string.Empty).ToList()
+                : [];
+            targets.Add(new Target(key, apps, when, guards));
         }
 
         return targets;
@@ -90,31 +103,31 @@ public sealed class DataFlowsTests
     }
 
     [Fact]
-    public void The_file_holds_the_scripts_targets_each_with_its_apps_and_when()
+    public void The_file_holds_the_scripts_targets_each_with_its_apps_when_and_guards()
     {
         var script = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "tools", "outside-calls.ps1"));
 
-        var problems = FileProblems(ReadTargets(), ScriptKeys(script), AppNames());
+        var problems = FileProblems(ReadTargets(), ScriptKeys(script), AppNames(), RuleIds());
 
         Assert.True(problems.Count == 0, "docs/axKit/data-flows.json does not hold:\n" + string.Join("\n", problems));
         Assert.Contains("GitHub", ScriptKeys(script));
     }
 
     [Fact]
-    public void A_file_with_a_missing_target_another_key_an_unknown_app_or_no_when_is_found()
+    public void A_file_with_a_missing_target_another_key_an_unknown_app_no_when_or_no_known_guard_is_found()
     {
         const string text = """
             {
               "targets": [
-                { "key": "GitHub", "apps": ["every app"], "when": "w" },
-                { "key": "GitHub", "apps": ["axDown"], "when": "w" },
-                { "key": "Somewhere else", "apps": ["axNothing"], "when": "" },
-                { "key": "Git", "apps": [], "when": "w" }
+                { "key": "GitHub", "apps": ["every app"], "when": "w", "guards": ["SR-1"] },
+                { "key": "GitHub", "apps": ["axDown"], "when": "w", "guards": ["SR-1"] },
+                { "key": "Somewhere else", "apps": ["axNothing"], "when": "", "guards": ["SR-1", "SR-999"] },
+                { "key": "Git", "apps": [], "when": "w", "guards": [] }
               ]
             }
             """;
 
-        var problems = FileProblems(ParseTargets(text), ["GitHub", "Git", "Shells"], AppNames());
+        var problems = FileProblems(ParseTargets(text), ["GitHub", "Git", "Shells"], AppNames(), new HashSet<string>(["SR-1"], StringComparer.Ordinal));
 
         Assert.Equal(
             [
@@ -122,7 +135,9 @@ public sealed class DataFlowsTests
                 "Somewhere else: no target of the table $targets in tools/outside-calls.ps1",
                 "Somewhere else: 'axNothing' is no app of Dispatch.Apps and not 'every app'",
                 "Somewhere else: no when",
+                "Somewhere else: guards 'SR-999', which is no rule of docs/axKit/security.json",
                 "Git: no apps",
+                "Git: no guards: name the rules of docs/axKit/security.json that guard it",
                 "Shells: a target of tools/outside-calls.ps1 that docs/axKit/data-flows.json does not have",
             ],
             problems);
@@ -361,8 +376,8 @@ public sealed class DataFlowsTests
         return problems;
     }
 
-    /// <summary>The problems of the file against the script's keys: one target a key, every key of the script there and no other, apps of Dispatch.Apps, a when.</summary>
-    private static List<string> FileProblems(IReadOnlyList<Target> targets, IReadOnlyList<string> scriptKeys, IReadOnlySet<string> appNames)
+    /// <summary>The problems of the file against the script's keys: one target a key, every key of the script there and no other, apps of Dispatch.Apps, a when, and at least one guard, each a rule of docs/axKit/security.json.</summary>
+    private static List<string> FileProblems(IReadOnlyList<Target> targets, IReadOnlyList<string> scriptKeys, IReadOnlySet<string> appNames, IReadOnlySet<string> ruleIds)
     {
         var problems = new List<string>();
         var keys = new HashSet<string>(StringComparer.Ordinal);
@@ -388,6 +403,12 @@ public sealed class DataFlowsTests
             if (target.When.Trim().Length == 0)
             {
                 problems.Add($"{target.Key}: no when");
+            }
+
+            problems.AddRange(target.Guards.Where(guard => !ruleIds.Contains(guard)).Select(guard => $"{target.Key}: guards '{guard}', which is no rule of docs/axKit/security.json"));
+            if (target.Guards.Count == 0)
+            {
+                problems.Add($"{target.Key}: no guards: name the rules of docs/axKit/security.json that guard it");
             }
         }
 

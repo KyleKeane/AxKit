@@ -98,6 +98,7 @@ public static class ProcessRun
     /// </summary>
     internal static async Task<ProcessResult> RunAsync(ProcessStartInfo start, IReadOnlyList<string> input, CancellationToken timeLimit, CancellationToken cancellation, Action<Process>? started, int? most = null)
     {
+        // Security rule SR-17: No program is started in a run through axKit Tools the user was not asked about.
         // A run through axKit Tools the user was not asked about starts no program (ToolDoor); thrown as a refused start.
         ToolDoor.StartProgram();
         start.UseShellExecute = false;

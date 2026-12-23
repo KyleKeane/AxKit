@@ -35,6 +35,7 @@ public static class McpTools
     public static bool AsksFirst(string verb, string? path) =>
         Dispatch.OfVerb(verb) is not { } app || app.RunsAProgram || !string.IsNullOrWhiteSpace(path);
 
+    // Security rule SR-114: What a program puts before the user to decide on.
     /// <summary>
     /// Where the app would open, for the question and its answer (MC-6.5a): " on C:\work\lists", empty for no path.
     /// The path is a client's word, shown with its hidden and reordering characters made visible
@@ -269,6 +270,7 @@ public static class McpTools
         return schema;
     }
 
+    // Security rule SR-105: axkit_open opens only an app whose door to axKit Tools is open.
     /// <summary>
     /// The command line <c>axkit_open</c> starts (MC-6.5), or the reason it does not: the app by its verb; the path, when
     /// given, fully qualified, on this computer, existing, and of a kind the app opens; the arguments as a list, never

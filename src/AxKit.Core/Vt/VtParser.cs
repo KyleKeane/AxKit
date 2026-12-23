@@ -10,6 +10,7 @@ public sealed class VtParser(Screen screen)
 {
     private enum State { Ground, Escape, Csi, Osc, OscEscape, String, StringEscape }
 
+    // Security rule SR-119: Input from outside is bounded where it could take the stack or grow without end.
     /// <summary>
     /// The longest an OSC string, a DCS-like string, a CSI's parameters or an escape's intermediates may run: past
     /// it the sequence is dropped and what follows is text again, so that an unterminated sequence in

@@ -18,8 +18,10 @@ app does; an app with nothing of its own says so. axChatLocal's own page, docs\a
 by tools\data-flow.ps1 from its own file and is not written here; the bundle's page points to it. Every page ends
 with the same lists as a picture for sighted readers, a Mermaid flowchart as text, which GitHub draws.
 
-The script holds the file to the script's table (the same keys) and to the apps (names of Dispatch.Apps or every
-app). What the code must hold to the files (a write in an app's own folders names a place that lists the app or every
+Each target names the rules of docs\axKit\security.json that guard it (guards), which the pages give beside it.
+
+The script holds the file to the script's table (the same keys), to the apps (names of Dispatch.Apps or every
+app) and to the security record (at least one guard a target, each an id of docs\axKit\security.json). What the code must hold to the files (a write in an app's own folders names a place that lists the app or every
 app, an outside call there a target that lists the app by name, and an app is listed only where it writes or reaches
 it) is tests\AxKit.Tests\DataFlowsTests.cs.
 
@@ -45,6 +47,8 @@ $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 $map = [IO.File]::ReadAllText((Join-Path $root 'docs\axKit\data-map.json'), [Text.Encoding]::UTF8) | ConvertFrom-Json
 $flows = [IO.File]::ReadAllText((Join-Path $root 'docs\axKit\data-flows.json'), [Text.Encoding]::UTF8) | ConvertFrom-Json
+$security = [IO.File]::ReadAllText((Join-Path $root 'docs\axKit\security.json'), [Text.Encoding]::UTF8) | ConvertFrom-Json
+$ruleIds = @($security.rules | ForEach-Object { $_.id })
 $appList = @(Get-AxKitApps $root)
 $everyApp = 'every app'
 # The app whose page another script writes (tools\data-flow.ps1), from its own file.
@@ -72,6 +76,10 @@ foreach ($target in $flows.targets) {
     if (-not $scriptByKey.ContainsKey($target.key)) { $problems.Add("'$($target.key)' is no target of the table `$targets in tools\outside-calls.ps1.") }
     foreach ($app in @($target.apps)) {
         if ($app -ne $everyApp -and $appNames -cnotcontains $app) { $problems.Add("'$($target.key)' names '$app', which is no app of Dispatch.Apps and not 'every app'.") }
+    }
+    if (@($target.guards).Count -eq 0) { $problems.Add("'$($target.key)' has no guards: name the rules of docs\axKit\security.json that guard it.") }
+    foreach ($guard in @($target.guards)) {
+        if ($ruleIds -cnotcontains $guard) { $problems.Add("'$($target.key)' is guarded by '$guard', which is no rule of docs\axKit\security.json.") }
     }
 }
 foreach ($target in $scriptTargets) {
@@ -187,6 +195,7 @@ function Get-AppPage($app) {
                 if ($text) { $out.Add("- ${label}: $text") }
             }
             $out.Add("- When: $($target.when)")
+            $out.Add("- Guarded by: $(Join-Names @($target.guards)) (docs/axKit/security.md).")
             $others = @(@($target.apps) | Where-Object { $_ -cne $name })
             if ($others.Count -gt 0) { $out.Add("- Also reached by: $(Join-Names $others).") }
             $out.Add('')
@@ -282,10 +291,12 @@ foreach ($place in $map.places) {
 $lines.Add('')
 $lines.Add('## Each target and its apps')
 $lines.Add('')
-$lines.Add('| Target | Kind | Apps | When |')
-$lines.Add('| --- | --- | --- | --- |')
+$lines.Add('The rules that guard each flow are those of `docs/axKit/security.json`, each with its reason in `docs/axKit/security.md`.')
+$lines.Add('')
+$lines.Add('| Target | Kind | Apps | When | Guarded by |')
+$lines.Add('| --- | --- | --- | --- | --- |')
 foreach ($target in $flows.targets) {
-    $lines.Add("| $($target.key) | $($scriptByKey[$target.key].Kind) | $(Format-Cell (@($target.apps) -join ', ')) | $(Format-Cell $target.when) |")
+    $lines.Add("| $($target.key) | $($scriptByKey[$target.key].Kind) | $(Format-Cell (@($target.apps) -join ', ')) | $(Format-Cell $target.when) | $(Format-Cell (@($target.guards) -join ', ')) |")
 }
 
 # The bundle's picture: every app as one box, each app that is listed by its name as a box of its own, and an arrow

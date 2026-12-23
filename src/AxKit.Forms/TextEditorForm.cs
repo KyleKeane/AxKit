@@ -427,6 +427,7 @@ public sealed partial class TextEditorForm : AxKitForm
         }) { ShortcutKeyDisplayString = "Ctrl+C" }, CommandMark.Act));
         if (!_app.ReadOnly)
         {
+            // Security rule SR-108: A command whose question could not show what it would send is never offered to axKit Tools.
             // Never for axKit Tools: what it puts into the text is the clipboard's, which any program may have set and
             // which a question asked inside a tool's call cannot read.
             items.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Paste", null, (_, _) =>

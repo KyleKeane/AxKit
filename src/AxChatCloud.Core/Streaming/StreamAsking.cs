@@ -701,6 +701,7 @@ public sealed class StreamAsking
         // The fourth answer: Claude Code's own lasting yes, or the window's yes for the session, which makes the
         // question extra sensitive (the maintainer's decision of 2026-12-18): its title starts with those words and
         // its text says, after the caution, that it needs extra care, every time it is read.
+        // Security rule SR-41: Running is never where a question about an AI's command starts.
         List<QuestionOption> options =
         [
             new QuestionOption(RefuseKey, "No"),

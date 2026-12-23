@@ -940,6 +940,7 @@ public abstract partial class AxKitForm : Form
         help.DropDownItems.Add(_updateItem);
         var about = new ToolStripMenuItem("&About");
         about.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Version", null, (_, _) => ShowNotice(Notice.Plain(BundleAbout.VersionTitle, BundleAbout.Version(LatestReleaseState)).ByUser())), CommandMark.Read));
+        // Security rule SR-107: Every question about a run through axKit Tools.
         // The list of agreements holds folder, repository and file paths: never for axKit Tools, neither the item nor
         // the notice's text.
         about.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Licence", null, (_, _) => ShowNotice((Notice.Plain(BundleAbout.LicenceTitle, BundleAbout.LicenceWithAgreements(Consent.Read(AppPaths.ConsentFile), AgreementWords)) with { NotForAxKitTools = true }).ByUser())), CommandMark.Read), WithheldReason.Agreements));
@@ -2157,6 +2158,7 @@ public abstract partial class AxKitForm : Form
     /// </summary>
     protected void KeepRecent<T>(Action<T> change) where T : WindowSettings
     {
+        // Security rule SR-21: No setting is changed through axKit Tools.
         if (!ToolDoor.SettingsClosed)
         {
             ChangeSettings(change);

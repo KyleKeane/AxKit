@@ -1123,6 +1123,7 @@ public sealed class Screen
         row.Dirty = true;
     }
 
+    // Security rule SR-119: Input from outside is bounded where it could take the stack or grow without end.
     /// <summary>The most characters one cell holds: its base character and the combining ones on it.</summary>
     private const int MaxCellLength = 16;
 

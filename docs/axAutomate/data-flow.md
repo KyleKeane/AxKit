@@ -37,6 +37,7 @@ Besides, axAutomate writes what every app writes: app-settings, bundle-settings,
 - How: a new process of this program file (or the installed `AxKit.exe` after an update) with the app's verb and path; a test run's variables go only to a window of the run (security rule SR-35).
 - What it reaches: nothing new: the same program.
 - When: a new window at the user's command (the axKit menu, the Window menu, axFile's Open with axKit apps and access layers) or at an AI assistant's axkit_open; the restart after an update; the background apps at the first start of the Store's copy; in axAutomate, the windows and the server of axKit Tools of a workflow's run, on the run's own desktop.
+- Guarded by: SR-5, SR-6, SR-29, SR-105 and SR-116 (docs/axKit/security.md).
 - Also reached by: every app.
 
 ### Workflow commands
@@ -46,6 +47,7 @@ Besides, axAutomate writes what every app writes: app-settings, bundle-settings,
 - How: `cmd.exe /d /s /c "<command line>"` without a window, in the run's own folder, both outputs read, waited for up to 60 seconds and ended with its process tree after that.
 - What it reaches: whatever the command reaches, with the user's rights; the workflows of `tests/scripts` make and read files in the run's folder.
 - When: only in a workflow's run step, when the user runs a workflow in axAutomate (F5) or with tools/AxAutomate.
+- Guarded by: SR-67, SR-68 and SR-108 (docs/axKit/security.md).
 
 ### Test automation
 
@@ -54,6 +56,7 @@ Besides, axAutomate writes what every app writes: app-settings, bundle-settings,
 - How: a named pipe this Windows account alone may open; the run's secret and folder are handed to the run's windows alone in their own environment, and go from it to the window's memory at its start (security rule SR-35).
 - What it reaches: nothing on the network.
 - When: only in an automated run (axAutomate's F5 or tools/AxAutomate), never in normal use: each window of the run opens its pipe, and axAutomate connects to it.
+- Guarded by: SR-30 and SR-35 (docs/axKit/security.md).
 - Also reached by: every app.
 
 Besides, axAutomate reaches what every app reaches: GitHub (network), Claude Code (program), Installers (program), Windows (program) and axKit Tools (pipe).

@@ -111,6 +111,7 @@ public sealed class StreamHost : IDisposable
             start.Environment[name] = value;
         }
 
+        // Security rule SR-17: No program is started in a run through axKit Tools the user was not asked about.
         // A run through axKit Tools the user was not asked about starts no program (ToolDoor); thrown as a refused start.
         ToolDoor.StartProgram();
         // Outside call, program, Claude Code: starts the user's Claude Code without a window as one process that

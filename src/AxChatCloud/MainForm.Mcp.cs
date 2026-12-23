@@ -18,6 +18,7 @@ internal sealed partial class MainForm
     /// </summary>
     protected override bool ShowOfferedRequest(OfferedRequest request)
     {
+        // Security rule SR-109: axChatCloud keeps at most three requests of AI assistants to run a command waiting for the user.
         if (_offers.Count + (_offerShown is null ? 0 : 1) + (RequestWaits ? 1 : 0) >= McpRun.MaxWaiting)
         {
             return false;

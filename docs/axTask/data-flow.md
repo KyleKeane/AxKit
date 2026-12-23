@@ -47,6 +47,7 @@ Besides, axTask writes what every app writes: app-settings, bundle-settings, rec
 - How: without a window, run to its end under a time limit, in a job that ends with the axTask window. The program is fixed in the file and found on the search path or by its full path, never in the list's own folder and never off this computer; what the selected item holds reaches it only as single arguments or as its input, never as a command line. Asked about before its first run on this computer and after every change of the action, with the program and every argument written out; Cancel is the default answer.
 - What it reaches: whatever the program does, with the user's rights; axKit does not know it, and the question says so. axTask's own code makes no network request.
 - When: only when the user runs an action of a list, asked about before its first run on this computer and after every change of the action, Cancel the default answer (TK-7a).
+- Guarded by: SR-46, SR-62, SR-63, SR-64 and SR-66 (docs/axKit/security.md).
 
 Besides, axTask reaches what every app reaches: GitHub (network), Claude Code (program), Installers (program), Windows (program), axKit (program), axKit Tools (pipe) and Test automation (pipe).
 

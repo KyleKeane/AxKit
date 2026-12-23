@@ -29,6 +29,7 @@ Besides, axStart writes what every app writes: app-settings, bundle-settings, re
 - How: started through the shell with the selected entries' paths as arguments (axFile), or as the Start menu starts it, as administrator when the user asks (axStart).
 - What it reaches: whatever the program does, with the user's rights.
 - When: only the program the user picks: in axFile one the user added to Open with, on the selected entries; in axStart the one the user chooses to start.
+- Guarded by: SR-17, SR-45 and SR-47 (docs/axKit/security.md).
 - Also reached by: axFile.
 
 Besides, axStart reaches what every app reaches: GitHub (network), Claude Code (program), Installers (program), Windows (program), axKit (program), axKit Tools (pipe) and Test automation (pipe).

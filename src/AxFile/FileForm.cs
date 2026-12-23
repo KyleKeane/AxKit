@@ -130,6 +130,7 @@ public sealed partial class FileForm : ItemForm
         Add(actions, new Command("New text &file", AxFileKeys.NewFile, NewFile) { Mark = CommandMark.Act });
         Add(actions, new Command("New &Markdown file", Keys.None, () => NewFile(".md")) { Mark = CommandMark.Act });
         Add(actions, new Command("New &JSON file", Keys.None, () => NewFile(".json")) { Mark = CommandMark.Act });
+        // Security rule SR-108: A command whose question could not show what it would send is never offered to axKit Tools.
         // Never for axKit Tools: what it pastes is the clipboard's list of files, cut or copied, which any program may
         // have set and which a question asked inside a tool's call cannot read (the clipboard's door), so no question
         // could show it.

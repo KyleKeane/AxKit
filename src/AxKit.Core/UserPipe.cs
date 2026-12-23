@@ -51,6 +51,7 @@ public static class UserPipe
     /// <summary>As above, for the owner <paramref name="owner"/>: the tests' seam, since a pipe of another account cannot be staged; the label's is <see cref="Trusted"/>.</summary>
     public static NamedPipeClientStream? Connect(string name, PipeDirection direction, int timeoutMs, SecurityIdentifier owner)
     {
+        // Security rule SR-30: Every pipe of axKit's is open to this Windows account alone.
         // Outside call, pipe, axKit Tools, Test automation: the one place a
         // pipe of axKit's own is connected to, on this computer and never over the network; which pipe and why is
         // said at each call of Connect, in its own comment. Identification: the server may learn who connected, and may not act as them.

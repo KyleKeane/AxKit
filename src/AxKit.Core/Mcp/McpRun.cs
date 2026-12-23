@@ -267,6 +267,7 @@ public static class McpRun
     /// <summary>The longest text a run carries for the field a command asks for (MC-7.9): a field of one line.</summary>
     public const int TextLimit = 1000;
 
+    // Security rule SR-112: The text of a run through axKit Tools is one line of at most 1000 characters.
     /// <summary>
     /// MC-7.9: why a run's text is refused before anything runs, or null: a field a command asks for takes one line of
     /// at most <see cref="TextLimit"/> characters. Null for no text.
@@ -538,6 +539,7 @@ public static class McpRun
     private static string Sends(string? payload, bool whole) =>
         payload is null ? string.Empty : $" It sends: {(whole ? payload : ShownText(payload))}.";
 
+    // Security rule SR-109: axChatCloud keeps at most three requests of AI assistants to run a command waiting for the user.
     /// <summary>How many offers one window holds for the user at a time; more are refused, so that no client buries the user in questions.</summary>
     public const int MaxWaiting = 3;
 

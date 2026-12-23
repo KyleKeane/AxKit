@@ -323,25 +323,27 @@ Reaches, listed by its name (and what every app reaches):
 
 ## Each target and its apps
 
-| Target | Kind | Apps | When |
-| --- | --- | --- | --- |
-| GitHub | network | every app | the update check as a window starts, while Options, Check for updates at start is on, and at Help, Check for updates; the release's zip and its signature only when the user chooses Update; a report and the block list only when the user sends a report (F4, then Send or Ctrl+Enter), the unsent ones with it and when Your reports opens, never at a window's start. |
-| Chat servers | network | axChatLocal | only when the user presses Connect on a connection's page, opens a saved connection, chooses a command of the Session menu that asks the server, or sends a message; nothing while the window is idle but the watch of a load the user asked for (CH-7.1). |
-| Hugging Face | network | axChatLocal | only when the user presses Download the model on the page of llama.cpp and says yes to its question, asked every time (CH-10.4a). |
-| Claude Code | program | every app, axChatCloud | at the user's question to AI help (Shift+F1) in a window that offers it, every window but axChatLocal's; at Add axKit to Claude Code (axKit menu, axKit Tools); in axChatCloud as a session starts, for its check of the sign-in and at the user's Sign in; axHelp's conversation is an axChatCloud window. |
-| Shells | program | axTerminal | as an axTerminal window starts its shell, the one the user chose; the shell then runs what the user types. |
-| KeePassXC | program | axPass | one process per command on the database the user opened, the master password the user typed on its input. |
-| llama-server | program | axChatLocal | only at Session, Start the server, or at the opening of the kept connection "llama.cpp server, started by axChatLocal"; its --help right before each start (CH-10). |
-| Windows Firewall | program | axChatLocal | only when the user chooses Add the rule now, Windows asking for administrator rights as its settings have it; never unasked and never in a test run (CH-10.6). |
-| MCP servers | program | axMCP | only when the user starts a server in axMCP, after the user's consent for that server (AX-11.4). |
-| Installers | program | every app | only when the user chooses Install it now in the notice of a missing program: Claude Code for AI help in any window and for axChatCloud, KeePassXC for axPass, PowerShell 7 or Git for Git Bash for axTerminal, llama.cpp for axChatLocal (AX-2.9). |
-| Windows | program | every app, axFile, axPreview, axProcess | at the user's command: a link opened in the browser, Show in File Explorer, Windows' Open with, the Store's page or Windows' Startup apps page in the Store's copy, the installer script of an update the user chose; in axFile, a file opened, Properties and the Windows menu; in axPreview, Open with Windows default and the text of a picture; in axProcess, a service the user starts. |
-| User programs | program | axFile, axStart | only the program the user picks: in axFile one the user added to Open with, on the selected entries; in axStart the one the user chooses to start. |
-| List actions | program | axTask | only when the user runs an action of a list, asked about before its first run on this computer and after every change of the action, Cancel the default answer (TK-7a). |
-| axKit | program | every app, axAutomate | a new window at the user's command (the axKit menu, the Window menu, axFile's Open with axKit apps and access layers) or at an AI assistant's axkit_open; the restart after an update; the background apps at the first start of the Store's copy; in axAutomate, the windows and the server of axKit Tools of a workflow's run, on the run's own desktop. |
-| axKit Tools | pipe | every app | only while the user has opened axKit Tools to the app (axKit menu, axKit Tools): the window's pipe answers the server an AI assistant started; a sensitive app's window only after the user opened that window in it. |
-| Workflow commands | program | axAutomate | only in a workflow's run step, when the user runs a workflow in axAutomate (F5) or with tools/AxAutomate. |
-| Test automation | pipe | every app, axAutomate | only in an automated run (axAutomate's F5 or tools/AxAutomate), never in normal use: each window of the run opens its pipe, and axAutomate connects to it. |
+The rules that guard each flow are those of `docs/axKit/security.json`, each with its reason in `docs/axKit/security.md`.
+
+| Target | Kind | Apps | When | Guarded by |
+| --- | --- | --- | --- | --- |
+| GitHub | network | every app | the update check as a window starts, while Options, Check for updates at start is on, and at Help, Check for updates; the release's zip and its signature only when the user chooses Update; a report and the block list only when the user sends a report (F4, then Send or Ctrl+Enter), the unsent ones with it and when Your reports opens, never at a window's start. | SR-18, SR-49, SR-50, SR-51, SR-97, SR-100, SR-101 |
+| Chat servers | network | axChatLocal | only when the user presses Connect on a connection's page, opens a saved connection, chooses a command of the Session menu that asks the server, or sends a message; nothing while the window is idle but the watch of a load the user asked for (CH-7.1). | SR-97, SR-98, SR-99 |
+| Hugging Face | network | axChatLocal | only when the user presses Download the model on the page of llama.cpp and says yes to its question, asked every time (CH-10.4a). | SR-52, SR-97 |
+| Claude Code | program | every app, axChatCloud | at the user's question to AI help (Shift+F1) in a window that offers it, every window but axChatLocal's; at Add axKit to Claude Code (axKit menu, axKit Tools); in axChatCloud as a session starts, for its check of the sign-in and at the user's Sign in; axHelp's conversation is an axChatCloud window. | SR-17, SR-22, SR-42, SR-43, SR-45, SR-46, SR-54, SR-59, SR-60, SR-61, SR-103 |
+| Shells | program | axTerminal | as an axTerminal window starts its shell, the one the user chose; the shell then runs what the user types. | SR-17, SR-20, SR-45, SR-73 |
+| KeePassXC | program | axPass | one process per command on the database the user opened, the master password the user typed on its input. | SR-70, SR-72, SR-82 |
+| llama-server | program | axChatLocal | only at Session, Start the server, or at the opening of the kept connection "llama.cpp server, started by axChatLocal"; its --help right before each start (CH-10). | SR-17, SR-45 |
+| Windows Firewall | program | axChatLocal | only when the user chooses Add the rule now, Windows asking for administrator rights as its settings have it; never unasked and never in a test run (CH-10.6). | SR-79 |
+| MCP servers | program | axMCP | only when the user starts a server in axMCP, after the user's consent for that server (AX-11.4). | SR-20, SR-47, SR-80, SR-113 |
+| Installers | program | every app | only when the user chooses Install it now in the notice of a missing program: Claude Code for AI help in any window and for axChatCloud, KeePassXC for axPass, PowerShell 7 or Git for Git Bash for axTerminal, llama.cpp for axChatLocal (AX-2.9). | SR-17, SR-48, SR-69 |
+| Windows | program | every app, axFile, axPreview, axProcess | at the user's command: a link opened in the browser, Show in File Explorer, Windows' Open with, the Store's page or Windows' Startup apps page in the Store's copy, the installer script of an update the user chose; in axFile, a file opened, Properties and the Windows menu; in axPreview, Open with Windows default and the text of a picture; in axProcess, a service the user starts. | SR-5, SR-17, SR-23, SR-71 |
+| User programs | program | axFile, axStart | only the program the user picks: in axFile one the user added to Open with, on the selected entries; in axStart the one the user chooses to start. | SR-17, SR-45, SR-47 |
+| List actions | program | axTask | only when the user runs an action of a list, asked about before its first run on this computer and after every change of the action, Cancel the default answer (TK-7a). | SR-46, SR-62, SR-63, SR-64, SR-66 |
+| axKit | program | every app, axAutomate | a new window at the user's command (the axKit menu, the Window menu, axFile's Open with axKit apps and access layers) or at an AI assistant's axkit_open; the restart after an update; the background apps at the first start of the Store's copy; in axAutomate, the windows and the server of axKit Tools of a workflow's run, on the run's own desktop. | SR-5, SR-6, SR-29, SR-105, SR-116 |
+| axKit Tools | pipe | every app | only while the user has opened axKit Tools to the app (axKit menu, axKit Tools): the window's pipe answers the server an AI assistant started; a sensitive app's window only after the user opened that window in it. | SR-1, SR-3, SR-7, SR-30, SR-31, SR-106, SR-110, SR-111 |
+| Workflow commands | program | axAutomate | only in a workflow's run step, when the user runs a workflow in axAutomate (F5) or with tools/AxAutomate. | SR-67, SR-68, SR-108 |
+| Test automation | pipe | every app, axAutomate | only in an automated run (axAutomate's F5 or tools/AxAutomate), never in normal use: each window of the run opens its pipe, and axAutomate connects to it. | SR-30, SR-35 |
 
 ## The same as a picture
 

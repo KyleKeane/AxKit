@@ -74,6 +74,7 @@ public sealed class McpClient : IDisposable
             ["capabilities"] = new JsonObject(),
             ["clientInfo"] = new JsonObject { ["name"] = "axMCP", ["version"] = clientVersion },
         }, cancellation).ConfigureAwait(false);
+        // Security rule SR-113: axMCP answers a server's own request that it is not supported.
         Notify("notifications/initialized", null);
         var capabilities = result["capabilities"] as JsonObject;
         var info = result["serverInfo"] as JsonObject;
@@ -208,6 +209,7 @@ public sealed class McpClient : IDisposable
             }
 
             completion.TrySetCanceled(cancellation);
+            // Security rule SR-113: axMCP answers a server's own request that it is not supported.
             Notify("notifications/cancelled", new JsonObject { ["requestId"] = id, ["reason"] = "axMCP stopped waiting" });
         });
         return await completion.Task.ConfigureAwait(false);
@@ -313,6 +315,7 @@ public sealed class McpClient : IDisposable
                 return;
             }
 
+            // Security rule SR-113: axMCP answers a server's own request that it is not supported.
             // A request from the server: nothing of these is offered (SPEC.md MP-7).
             _log($"<- request {method}, answered: not supported");
             Write(new JsonObject

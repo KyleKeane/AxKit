@@ -589,6 +589,7 @@ public sealed partial class TaskForm
         }
 
         var mark = ListActions.MarkText(folder, action);
+        // Security rule SR-62: An action of an axTask list that runs a program is asked about before its first run and again after any change to it.
         // Read on the window's thread, as for a program (StartRun): the question below is the first result of the
         // user's key, which a read on the pool would take from it.
         if (!forToolCaller && ListActions.Accepted(AppPaths.ConsentFile, mark))

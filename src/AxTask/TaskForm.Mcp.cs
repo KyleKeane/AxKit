@@ -34,6 +34,7 @@ public sealed partial class TaskForm
     /// </summary>
     protected override IEnumerable<string> PlacesHeld => [.. base.PlacesHeld, TopFolder, _settings.TopFolder, .. _search?.Back.Project is { } from ? [from] : Array.Empty<string>(), .. (_projects ?? []).Select(project => project.Path)];
 
+    // Security rule SR-36: axKit Tools' typed tools over axTask's lists add an item only while axTask's control is on.
     /// <summary>
     /// The lists the tools reach: the user's own top folder, never a project shown as the top, and the projects found
     /// so far; never a list in axKit's own folders (MC-7.0a), which the tools do not find. <paramref name="axKits"/> is

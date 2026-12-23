@@ -113,6 +113,7 @@ public static class GitExclude
 
         if (File.Exists(dotGit) && File.ReadAllText(dotGit).Trim() is var text && text.StartsWith("gitdir:", StringComparison.Ordinal))
         {
+            // Security rule SR-115: axChatCloud's git exclude follows a .git file only to a folder on a drive of this computer.
             // A .git file in a downloaded project can name any folder, a share included; only one on this
             // computer is read or written, so that nothing makes Windows authenticate to someone else's server.
             var full = Resolve(folder, text["gitdir:".Length..]);
@@ -129,6 +130,7 @@ public static class GitExclude
                 return full;
             }
 
+            // Security rule SR-115: axChatCloud's git exclude follows a .git file only to a folder on a drive of this computer.
             var common = Resolve(full, File.ReadAllText(commonDir));
             return LocalPaths.IsLocal(common) ? common : null;
         }

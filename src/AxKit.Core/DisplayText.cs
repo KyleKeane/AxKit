@@ -14,6 +14,7 @@ namespace AxKit.Core;
 /// </summary>
 public static class DisplayText
 {
+    // Security rule SR-114: What a program puts before the user to decide on.
     public static string Visible(string text) => Written(text, command: false);
 
     /// <summary>

@@ -160,6 +160,7 @@ public sealed class StartForm : HotkeyForm
         }
 
         Log.Info("Add a task's key: axTask's form started");
+        // Security rule SR-116: Every right to the foreground axKit hands on goes to one process by its id.
         AllowSetForegroundWindow(started.Id);
     }
 

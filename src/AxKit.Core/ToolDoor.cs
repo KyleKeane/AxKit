@@ -221,6 +221,7 @@ public static class ToolDoor
             return null;
         }
 
+        // Security rule SR-105: axkit_open opens only an app whose door to axKit Tools is open.
         if (Mcp.McpAccess.Of(verb) == Mcp.ToolsAccess.None)
         {
             return Refused(Mcp.McpRun.Closed(verb));

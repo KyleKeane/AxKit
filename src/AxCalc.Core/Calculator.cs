@@ -142,6 +142,7 @@ public sealed partial class Calculator
     /// <summary>One expression, read left to right; each method is a level of the grammar above.</summary>
     private sealed class Parser(string text, Calculator calculator)
     {
+        // Security rule SR-119: Input from outside is bounded where it could take the stack or grow without end.
         /// <summary>
         /// How deep parentheses, signs and powers may nest: every level passes through
         /// <see cref="Unary"/>, which counts; deeper is "nested too deeply", never a stack overflow, which would end the

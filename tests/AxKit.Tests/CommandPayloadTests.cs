@@ -639,11 +639,202 @@ public class CommandPayloadTests
         Assert.Contains("name = _form.ReadingForTools(list).Name", channel, StringComparison.Ordinal);
         Assert.Contains("name = _form.ReadingForTools(focused).Name", channel, StringComparison.Ordinal);
         Assert.DoesNotContain("name = list.AccessibleName", channel, StringComparison.Ordinal);
-        var field = mcp[mcp.IndexOf("internal object McpFocusField(", StringComparison.Ordinal)..];
-        Assert.True(field.IndexOf("if (WithholdsFromAxKitTools)", StringComparison.Ordinal) < field.IndexOf("form.Reach(", StringComparison.Ordinal));
+        Assert.True(Before(Body(mcp, "internal object McpFocusField("), FieldWithheld, "form.Reach("));
         // The message field and the command field give their names alone: not the window's text for the tools.
         Assert.Contains("!ReferenceEquals(McpMainText(box), box)", mcp, StringComparison.Ordinal);
     }
+
+    /// <summary>
+    /// Security rule SR-106: a notice or a question withheld from axKit Tools keeps the window's text from them in four
+    /// branches, the value of <c>ReadingForTools</c>, the list answer, the text answer and the field tool, each pinned in the source with
+    /// what it returns and before what it guards (<see cref="WithholdingProblems"/>); the planted test below shows each
+    /// branch's absence found.
+    /// </summary>
+    [Fact]
+    public void A_withheld_notice_keeps_the_value_the_list_and_the_text_from_the_tools()
+    {
+        Assert.Empty(WithholdingProblems(Source("src/AxKit.Forms/AxKitForm.Mcp.cs"), Source("src/AxKit.Forms/McpChannel.cs")));
+    }
+
+    [Fact]
+    public void A_withholding_branch_taken_out_is_found()
+    {
+        var mcp = Source("src/AxKit.Forms/AxKitForm.Mcp.cs");
+        var channel = Source("src/AxKit.Forms/McpChannel.cs");
+        Assert.Equal(["the definition of WithholdsFromAxKitTools"], WithholdingProblems(mcp.Replace(WithholdsDefinition, string.Empty, StringComparison.Ordinal), channel));
+        Assert.Equal(["ReadingForTools gives no value while withheld"], WithholdingProblems(mcp.Replace(ValueWithheld, string.Empty, StringComparison.Ordinal), channel));
+        Assert.Equal(["List answers no list while withheld"], WithholdingProblems(mcp, channel.Replace(ListWithheld, string.Empty, StringComparison.Ordinal)));
+        Assert.Equal(["Text answers no text while withheld"], WithholdingProblems(mcp, channel.Replace(TextWithheld, string.Empty, StringComparison.Ordinal)));
+        Assert.Equal(["McpFocusField reaches no field while withheld"], WithholdingProblems(mcp.Replace(FieldWithheld, string.Empty, StringComparison.Ordinal), channel));
+    }
+
+    private const string FieldWithheld = "        if (WithholdsFromAxKitTools)\n        {\n            return new { error = McpChannel.WithheldWords };\n        }\n";
+
+    private const string WithholdsDefinition = "internal bool WithholdsFromAxKitTools => NoticeOpen && Overlay.Shown is { NotForAxKitTools: true } || WithheldRequestShown;";
+    private const string ValueWithheld = "        if (WithholdsFromAxKitTools)\n        {\n            return (control.AccessibleName, null);\n        }\n";
+    private const string ListWithheld = "        if (_form.WithholdsFromAxKitTools && !ReferenceEquals(list, _form.WithheldRequestList))\n        {\n            return new { error = WithheldWords };\n        }\n";
+    private const string TextWithheld = "        if (_form.WithholdsFromAxKitTools)\n        {\n            return new { error = WithheldWords };\n        }\n";
+
+    /// <summary>The branches of SR-106 missing from the two sources, or out of place: each must stand in its method before the line it guards.</summary>
+    private static List<string> WithholdingProblems(string mcp, string channel)
+    {
+        var problems = new List<string>();
+        if (!mcp.Contains(WithholdsDefinition, StringComparison.Ordinal))
+        {
+            problems.Add("the definition of WithholdsFromAxKitTools");
+        }
+
+        if (!Before(Body(mcp, "internal (string? Name, string? Value) ReadingForTools(Control control)"), ValueWithheld, "return (control.AccessibleName, WindowReading.ValueOf(control));"))
+        {
+            problems.Add("ReadingForTools gives no value while withheld");
+        }
+
+        if (!Before(Body(channel, "private object List()"), ListWithheld, "return new { name = _form.ReadingForTools(list).Name"))
+        {
+            problems.Add("List answers no list while withheld");
+        }
+
+        if (!Before(Body(channel, "private object Text()"), TextWithheld, "_form.McpMainText(focused)"))
+        {
+            problems.Add("Text answers no text while withheld");
+        }
+
+        if (!Before(Body(mcp, "internal object McpFocusField("), FieldWithheld, "form.Reach("))
+        {
+            problems.Add("McpFocusField reaches no field while withheld");
+        }
+
+        return problems;
+    }
+
+    /// <summary>The body of the method whose signature is <paramref name="signature"/>, to its closing brace at four spaces; empty when there is none.</summary>
+    private static string Body(string source, string signature)
+    {
+        var start = source.IndexOf(signature, StringComparison.Ordinal);
+        if (start < 0)
+        {
+            return string.Empty;
+        }
+
+        var end = source.IndexOf("\n    }\n", start, StringComparison.Ordinal);
+        return end < 0 ? source[start..] : source[start..end];
+    }
+
+    /// <summary>Whether <paramref name="guard"/> stands in <paramref name="body"/> and before <paramref name="guarded"/>, which stands there too.</summary>
+    private static bool Before(string body, string guard, string guarded)
+    {
+        var at = body.IndexOf(guard, StringComparison.Ordinal);
+        var then = body.IndexOf(guarded, StringComparison.Ordinal);
+        return at >= 0 && then > at;
+    }
+
+    /// <summary>
+    /// Security rule SR-109: axChatCloud's override counts the requests that wait, the one shown and the one behind the
+    /// message, against <c>McpRun.MaxWaiting</c> and answers false before it adds one, so that the base asks in a notice.
+    /// </summary>
+    [Fact]
+    public void AxChatCloud_keeps_at_most_MaxWaiting_requests_waiting()
+    {
+        Assert.Empty(OfferLimitProblems(Source("src/AxChatCloud/MainForm.Mcp.cs")));
+        Assert.Equal(3, McpRun.MaxWaiting);
+    }
+
+    [Fact]
+    public void The_limit_of_waiting_requests_taken_out_is_found()
+    {
+        var source = Source("src/AxChatCloud/MainForm.Mcp.cs");
+        Assert.Equal(["ShowOfferedRequest refuses past McpRun.MaxWaiting before it adds the request"], OfferLimitProblems(source.Replace(OfferLimit, string.Empty, StringComparison.Ordinal)));
+    }
+
+    private const string OfferLimit = "        if (_offers.Count + (_offerShown is null ? 0 : 1) + (RequestWaits ? 1 : 0) >= McpRun.MaxWaiting)\n        {\n            return false;\n        }\n";
+
+    /// <summary>
+    /// Security rule SR-110, its second branch: a window its user put away answers nothing, the broker's hello included,
+    /// refused in <c>AnswerTo</c> before any verb is answered. Each check is shown failing on the line taken out in memory.
+    /// </summary>
+    [Fact]
+    public void A_window_put_away_answers_the_tools_nothing()
+    {
+        var channel = Source("src/AxKit.Forms/McpChannel.cs");
+        Assert.True(PutAwayRefused(channel));
+        Assert.False(PutAwayRefused(channel.Replace("if (_form.PutAway)", "if (false)", StringComparison.Ordinal)));
+    }
+
+    private static bool PutAwayRefused(string channel) =>
+        Before(Body(channel, "private string AnswerTo(string verb, string argument)"), "if (_form.PutAway)\n            {\n", "return verb switch")
+        && Body(channel, "private string AnswerTo(string verb, string argument)").Contains("return JsonSerializer.Serialize(new { error = \"This window is hidden: its user put it away", StringComparison.Ordinal);
+
+    /// <summary>
+    /// Security rule SR-112, the parts no behaviour test reaches: a run's text is never typed into a notice's hidden
+    /// field (refused with <c>McpRun.TextHidden</c> before the notice is filled), and <c>axkit_window_field</c> moves the
+    /// focus and selects, never typing, checking or pressing: neither <c>McpFocusField</c> nor <c>FormControls.Reach</c>
+    /// sets a text, a check or clicks. Each check is shown failing on a planted line in memory.
+    /// </summary>
+    [Fact]
+    public void A_runs_text_skips_a_hidden_field_and_the_field_tool_never_types()
+    {
+        var mcp = Source("src/AxKit.Forms/AxKitForm.Mcp.cs");
+        var controls = Source("src/AxKit.Forms/FormControls.cs");
+        Assert.True(HiddenFieldSkipped(mcp));
+        Assert.False(HiddenFieldSkipped(mcp.Replace("if (input.Hidden)", "if (false)", StringComparison.Ordinal)));
+        Assert.Empty(FieldToolTypes(mcp, controls));
+        Assert.Equal(["FormControls.Reach sets '.Text ='"], FieldToolTypes(mcp, controls.Replace("found.Control.Select();", "found.Control.Select();\n        found.Control.Text = wanted;", StringComparison.Ordinal)));
+        Assert.Equal(["McpFocusField sets '.PerformClick('"], FieldToolTypes(mcp.Replace("form.Reach(field, selectContents);", "form.Reach(field, selectContents);\n        AcceptButton?.PerformClick();", StringComparison.Ordinal), controls));
+    }
+
+    private static bool HiddenFieldSkipped(string mcp)
+    {
+        var hidden = mcp.IndexOf("if (input.Hidden)\n            {\n                noted(McpRun.TextHidden);\n                return;\n            }", StringComparison.Ordinal);
+        return hidden >= 0 && mcp.IndexOf("Overlay.Fill(text)", hidden, StringComparison.Ordinal) > hidden;
+    }
+
+    private static List<string> FieldToolTypes(string mcp, string controls)
+    {
+        string[] acts = [".Text =", ".Checked =", "SetItemChecked(", ".PerformClick(", "SendKeys", ".Fill("];
+        var problems = new List<string>();
+        foreach (var (name, body) in new[] { ("McpFocusField", Body(mcp, "internal object McpFocusField(")), ("FormControls.Reach", Body(controls, "public string? Reach(string wanted, bool selectContents)")) })
+        {
+            if (body.Length == 0)
+            {
+                problems.Add(name + " not found");
+                continue;
+            }
+
+            problems.AddRange(acts.Where(act => body.Contains(act, StringComparison.Ordinal)).Select(act => $"{name} sets '{act}'"));
+        }
+
+        return problems;
+    }
+
+    /// <summary>
+    /// Security rule SR-119, the two bounds no behaviour test reaches: the broker reads a window's answer to
+    /// <c>MaxAnswer</c>, eight times a window's longest text, and the redaction's e-mail pattern runs without
+    /// backtracking. Each check is shown failing on the bound taken out in memory.
+    /// </summary>
+    [Fact]
+    public void The_brokers_answer_and_the_email_pattern_are_bounded()
+    {
+        var broker = Source("src/AxKit.Forms/McpBroker.cs");
+        var redaction = Source("src/AxKit.Core/Redaction.cs");
+        Assert.True(AnswerBounded(broker));
+        Assert.False(AnswerBounded(broker.Replace("UserPipe.ReadLine(reader, MaxAnswer)", "reader.ReadLine()", StringComparison.Ordinal)));
+        Assert.True(PatternBounded(redaction));
+        Assert.False(PatternBounded(redaction.Replace(", RegexOptions.NonBacktracking)]", ")]", StringComparison.Ordinal)));
+    }
+
+    private static bool AnswerBounded(string broker) =>
+        broker.Contains("private const int MaxAnswer = 8 * McpChannel.MaxText;", StringComparison.Ordinal)
+        && broker.Contains("UserPipe.ReadLine(reader, MaxAnswer)", StringComparison.Ordinal)
+        && !broker.Contains("reader.ReadLine()", StringComparison.Ordinal);
+
+    private static bool PatternBounded(string redaction) =>
+        redaction.Contains("[GeneratedRegex(@\"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\", RegexOptions.NonBacktracking)]", StringComparison.Ordinal);
+
+    /// <summary>What of SR-109 is missing from axChatCloud's <c>ShowOfferedRequest</c>.</summary>
+    private static List<string> OfferLimitProblems(string source) =>
+        Before(Body(source, "protected override bool ShowOfferedRequest(OfferedRequest request)"), OfferLimit, "_offers.Add(request);")
+            ? []
+            : ["ShowOfferedRequest refuses past McpRun.MaxWaiting before it adds the request"];
 
     /// <summary>
     /// A request a window holds to ask later (axTerminal's screen view, docs/axTerminal/SPEC.md AT-9.11) keeps

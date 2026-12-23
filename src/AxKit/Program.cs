@@ -186,6 +186,7 @@ internal static class Program
         using var started = System.Diagnostics.Process.Start(start);
         if (started is not null)
         {
+            // Security rule SR-116: Every right to the foreground axKit hands on goes to one process by its id.
             // The right to the foreground for that process alone, not for any program of the user's that asks
             // in the same moment (as ASFW_ANY would give it).
             AllowSetForegroundWindow(started.Id);
@@ -312,6 +313,7 @@ internal static class Program
     /// </summary>
     private static void DeleteOldProgramFiles()
     {
+        // Security rule SR-117: At its start the program deletes old program files an update left behind only in the installation folder.
         if (!string.Equals(Path.GetFullPath(AppContext.BaseDirectory).TrimEnd('\\'), Path.GetFullPath(AppPaths.InstallFolder).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
         {
             return;

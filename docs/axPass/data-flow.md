@@ -37,6 +37,7 @@ Besides, axPass writes what every app writes: app-settings, bundle-settings, rec
 - How: one process per command with the database's path, the master password on its standard input, both outputs read under a time limit.
 - What it reaches: nothing on the network: the tool has no network feature; it reads and writes the database file.
 - When: one process per command on the database the user opened, the master password the user typed on its input.
+- Guarded by: SR-70, SR-72 and SR-82 (docs/axKit/security.md).
 
 Besides, axPass reaches what every app reaches: GitHub (network), Claude Code (program), Installers (program), Windows (program), axKit (program), axKit Tools (pipe) and Test automation (pipe).
 

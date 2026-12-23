@@ -175,7 +175,7 @@
       "cost": "An assistant's command that starts a program asks the user first.",
       "turnBack": "The maintainer's to decide. It would let a program start others through axKit unasked.",
       "heldBy": [ "ToolDoorTests.Each_door_refuses_only_in_a_run_the_user_was_not_asked_about", "ToolDoorTests.The_throwing_doors_throw_what_their_callers_already_expect" ],
-      "places": [ "src/AxKit.Core/ToolDoor.cs" ],
+      "places": [ "src/AxChatCloud.Core/Streaming/StreamHost.cs", "src/AxKit.Core/ProcessRun.cs", "src/AxKit.Core/Pty/PtyHost.cs", "src/AxKit.Core/ToolDoor.cs", "src/AxKit.Forms/ConsoleForm.Process.cs" ],
       "where": [ "tools/outside-calls.ps1" ]
     },
     {
@@ -217,7 +217,7 @@
       "cost": "An assistant cannot change any option, even with the user's yes to the command; the user changes it himself.",
       "turnBack": "The maintainer's to decide. A program could change through a yes what later runs unasked.",
       "heldBy": [ "ToolDoorTests.Settings_are_refused_in_every_run_through_the_tools", "ToolDoorTests.A_settings_change_in_a_run_through_the_tools_writes_the_window_place_alone", "SettingsChangeTests" ],
-      "places": [ "src/AxKit.Core/ToolDoor.cs" ]
+      "places": [ "src/AxKit.Core/ToolDoor.cs", "src/AxKit.Forms/AxKitForm.cs" ]
     },
     {
       "id": "SR-22",
@@ -307,7 +307,7 @@
       "cost": "An assistant that runs sandboxed (at Low integrity or in an AppContainer) or under another Windows account cannot use axKit Tools.",
       "turnBack": "The maintainer's to decide. Other accounts and sandboxed programs could talk to axKit's windows.",
       "heldBy": [ "UserPipeTests.A_pipe_is_given_only_when_the_owner_asked_for_owns_it", "UserPipeTests.A_pipe_a_Low_integrity_process_of_this_user_made_is_not_given", "UserPipeTests.A_pipe_is_given_only_at_Medium_integrity_or_above", "UserPipeTests.Every_client_of_a_pipe_connects_through_the_one_place", "AutomationChannelTests.The_pipe_keeps_one_instance_for_the_window_s_life", "UserPipeTests.A_pipe_is_open_to_this_account_alone_and_denied_to_the_network", "UserPipeTests.Every_pipe_is_served_with_the_one_access_list_and_connected_to_at_identification" ],
-      "places": [ "src/AxKit.Core/UserPipe.cs (2)" ]
+      "places": [ "src/AxKit.Core/UserPipe.cs (3)" ]
     },
     {
       "id": "SR-31",
@@ -367,7 +367,7 @@
       "cost": "An assistant cannot change or delete a task through the typed tools; it asks the user or runs a window command, which asks.",
       "turnBack": "The maintainer's to decide. A program could change or remove the user's tasks unseen.",
       "heldBy": [ "TaskToolsTests", "AxKitPlaceWindowTests.An_axTask_window_holds_its_folders_and_its_typed_tools_find_no_list_in_axKits_folders", "tests/scripts/mcp/04-task-items.txt" ],
-      "places": [ "src/AxKit.Core/Mcp/McpTools.cs" ]
+      "places": [ "src/AxKit.Core/Mcp/McpTools.cs", "src/AxTask/TaskForm.Mcp.cs" ]
     },
     {
       "id": "SR-37",
@@ -417,7 +417,7 @@
       "cost": "The user moves down to the yes before he presses Enter.",
       "turnBack": "The maintainer's to decide; rule 11 (2026-11-13) and his decision of 2026-11-27 (docs/axKit/SPEC.md AX-6.4: every question to start on its confirming answer, no exception for an AI's request) disagree, and the code follows rule 11 today.",
       "heldBy": [ "McpTests.The_question_as_a_list_is_an_offer_that_starts_on_the_explanation", "StreamAskingTests" ],
-      "places": [ "src/AxKit.Core/Mcp/McpRun.cs" ]
+      "places": [ "src/AxChatCloud.Core/Streaming/StreamAsking.cs", "src/AxKit.Core/Mcp/McpRun.cs" ]
     },
     {
       "id": "SR-42",
@@ -587,7 +587,7 @@
       "cost": "A question at an action's first run and after every change to it.",
       "turnBack": "The maintainer's to decide. Opening a list from elsewhere could run its programs. The Cancel default follows rule 11; his decision of 2026-11-27 (docs/axKit/SPEC.md AX-6.4), not built, that every question start on its confirming answer would change it.",
       "heldBy": [ "ListActionsTests", "RefusingDefaultTests.A_list_actions_run_question_answers_cancel_to_Enter_and_Escape" ],
-      "places": [ "src/AxTask.Core/ListActions.cs", "src/AxTask/TaskForm.Actions.cs" ]
+      "places": [ "src/AxTask.Core/ListActions.cs", "src/AxTask/TaskForm.Actions.cs (2)" ]
     },
     {
       "id": "SR-63",
@@ -1010,6 +1010,166 @@
       "turnBack": "The maintainer's to decide. A password could become a template or be read aloud, and a lookup could run a command in another window.",
       "heldBy": [ "TakeInHandSourceTests", "SensitiveWindowTests", "StartSelectionSourceTests", "LaunchSequenceSourceTests" ],
       "places": [ "src/AxKit.Forms/LaunchSelection.cs (2)", "src/AxKit.Forms/SelectionInFront.cs", "src/AxTemplate/LauncherForm.cs" ]
+    },
+    {
+      "id": "SR-105",
+      "under": "tools-door",
+      "rule": "axkit_open opens only an app whose door to axKit Tools is open, its door read again just before the broker starts it, and only on a full path on a drive of this computer that goes through no link, exists and is of a kind the app opens, handed over as a list of arguments and never as a command line.",
+      "why": "The code's own rule, written in docs/axKit/mcp.md MC-6.5: a program could otherwise open an app the user keeps closed to axKit Tools, hand an app a path through a junction or a symbolic link that leads to a network share (which asking whether the path exists would already reach), or give a line a shell would read. The door is read again just before the broker's own start, since a window's refusal on a door closed meanwhile would otherwise read as not started (McpBroker.Open).",
+      "cost": "An assistant opens only the apps whose door the user opened, on a full local path with no link on the way; a file behind a junction or on a share is opened by the user.",
+      "turnBack": "The maintainer's to decide; no decision of his stands behind it, it is the code's own. A program could open an app kept closed, or reach a share through a link.",
+      "heldBy": [ "McpTests.Open_refuses_with_a_reason", "McpTests.Open_reads_the_path_as_Windows_does_before_it_checks_it", "McpTests.A_junction_on_the_way_is_found_with_either_separator", "McpTests.The_broker_asks_the_apps_door_again_just_before_it_starts_the_app", "ToolDoorTests.Every_open_of_a_path_in_a_tool_run_asks_the_judgement" ],
+      "places": [ "src/AxKit.Core/Mcp/McpTools.cs", "src/AxKit.Core/ToolDoor.cs", "src/AxKit.Forms/McpBroker.cs (2)" ]
+    },
+    {
+      "id": "SR-106",
+      "under": "tools-door",
+      "rule": "What axKit Tools read of a window goes through one rule: while a notice or question withheld from them is open, a control gives its name without its value, the text and list answers give nothing and axkit_window_field reaches no field; the list of a question about a tool's own run gives its name alone; and a text field that is not the window's text for the tools gives its name, never its text.",
+      "why": "The code's own rule (docs/axKit/mcp.md MC-6.5, MC-7.3a): a notice withheld from axKit Tools holds what is the user's alone (the agreements of Licence, what a command would send), and the message field and a console window's command field hold what the user is typing, which a program must not read before it is sent.",
+      "cost": "An assistant cannot read a withheld notice, the message being typed or a console's command line; it reads their names.",
+      "turnBack": "The maintainer's to decide; the rule is the code's own. A program would read what the user types and what is withheld from it.",
+      "heldBy": [ "CommandPayloadTests.State_list_text_and_field_read_through_one_rule", "CommandPayloadTests.A_withheld_notice_keeps_the_value_the_list_and_the_text_from_the_tools" ],
+      "places": [ "src/AxKit.Forms/AxKitForm.Mcp.cs", "src/AxKit.Forms/McpChannel.cs (2)" ]
+    },
+    {
+      "id": "SR-107",
+      "under": "tools-door",
+      "rule": "Every question about a run through axKit Tools, its explanation, axkit_open's question and the Licence notice with its list of agreements are withheld from axKit Tools: a program reads their title or name alone, never their text.",
+      "why": "The code's own rule (docs/axKit/mcp.md MC-7.3a): the question about a tool's own run shows the user what the command would send, and the program that asked knows what it asked; readable, it would let the program follow the user's answer and learn what the window holds. The Licence notice lists the folder, repository and file paths the user agreed to (docs/axKit/SPEC.md AX-11.5a).",
+      "cost": "An assistant learns what became of its request from the run's answer alone.",
+      "turnBack": "The maintainer's to decide; the rule is the code's own. A program could read what its question shows the user, and the paths of his agreements.",
+      "heldBy": [ "BundleAboutTests.The_list_of_agreements_is_shown_only_withheld_from_axKit_Tools", "CommandPayloadTests.Every_question_about_a_tools_run_is_withheld_from_the_tools", "CommandPayloadTests.The_question_with_a_payload_is_the_users_alone" ],
+      "places": [ "src/AxKit.Forms/AxKitForm.Mcp.cs (3)", "src/AxKit.Forms/AxKitForm.cs" ]
+    },
+    {
+      "id": "SR-108",
+      "under": "tools-door",
+      "rule": "A command whose question could not show what it would send is never offered to axKit Tools: Paste in axFile and the text editors, the launcher's two Put in commands in axTemplate, Run in axAutomate and Open URL in axPass.",
+      "why": "The code's own rule (docs/axKit/mcp.md MC-7.3a): a yes means something only when the question shows what goes. The clipboard's text or files (which any program may set, and which a question inside a tool's call cannot read, SR-19), a template filled after the window hid, every step of a workflow and an entry's address cannot be shown whole before they act.",
+      "cost": "An assistant cannot paste, put a template in, run a workflow or open an entry's address; the user does it himself.",
+      "turnBack": "The maintainer's to decide; the rule is the code's own. A yes would allow what the user never saw.",
+      "heldBy": [ "CommandPayloadTests.Every_act_command_declares_its_payload_is_never_for_the_tools_or_is_named" ],
+      "places": [ "src/AxAutomate/AutomateForm.cs", "src/AxFile/FileForm.cs", "src/AxKit.Forms/TextEditorForm.cs", "src/AxPass/PassForm.cs", "src/AxTemplate/LauncherForm.cs (2)" ]
+    },
+    {
+      "id": "SR-109",
+      "under": "tools-door",
+      "rule": "axChatCloud keeps at most three requests of AI assistants to run a command waiting for the user; a fourth is asked in a notice over the window instead of joining the line.",
+      "why": "The code's own rule (docs/axKit/mcp.md MC-7.3; McpRun.MaxWaiting): a client that asks again and again would otherwise bury the user under a line of questions in the control area.",
+      "cost": "A fourth request in axChatCloud comes as a notice over the conversation, not as a question in the control area.",
+      "turnBack": "The maintainer's to decide; the rule is the code's own. A program could fill the control area's line with questions.",
+      "heldBy": [ "CommandPayloadTests.AxChatCloud_keeps_at_most_MaxWaiting_requests_waiting" ],
+      "places": [ "src/AxChatCloud/MainForm.Mcp.cs", "src/AxKit.Core/Mcp/McpRun.cs" ]
+    },
+    {
+      "id": "SR-110",
+      "under": "tools-door",
+      "rule": "A window that is not shown, or that its user put away, answers axKit Tools nothing, the broker's hello included.",
+      "why": "The code's own rule (docs/axKit/mcp.md MC-6.2): a hotkey window running in the background (axStart, axHelp, axTemplate's launcher) or a window put away is seen and heard by nobody, so the question Open axTask or a drafted report opened in it would wait unseen, and a read would take what the user cannot check.",
+      "cost": "axKit Tools do not reach a background window until the user shows it.",
+      "turnBack": "The maintainer's to decide; the rule is the code's own. Questions and reads would happen where nobody sees them.",
+      "heldBy": [ "CommandPayloadTests.A_window_put_away_answers_the_tools_nothing", "McpTests.A_window_nobody_sees_and_a_question_that_waits_stand_in_the_way_of_axKit_Tools" ],
+      "places": [ "src/AxKit.Forms/McpChannel.cs (3)" ]
+    },
+    {
+      "id": "SR-111",
+      "under": "tools-door",
+      "rule": "The door of axKit Tools is read at every request before anything of the window is read or done, and again at the user's yes to a program's command before it runs.",
+      "why": "The code's own rule (docs/axKit/mcp.md MC-6.1, MC-7.3): the user may close a door at any moment, a sensitive window's most of all (SR-4); a door read once and kept would let requests through after it closed, and the user may turn the app's control off while a question waits.",
+      "cost": "None the user hears; each request reads the door afresh.",
+      "turnBack": "The maintainer's to decide; the rule is the code's own. A door closed by the user would go on letting requests through.",
+      "heldBy": [ "WindowTitleTests.A_call_reads_the_door_in_one_place_and_the_title_is_set_before_its_hop", "CommandPayloadTests.The_yes_reads_the_door_first_and_compares_last" ],
+      "places": [ "src/AxKit.Forms/AxKitForm.Mcp.cs", "src/AxKit.Forms/McpChannel.cs" ]
+    },
+    {
+      "id": "SR-112",
+      "under": "tools-door",
+      "rule": "The text of a run through axKit Tools is one line of at most 1000 characters, typed only into a field the run's own click opened, never into a field that hides what is typed; axkit_window_field moves the focus to a field and never types, checks or presses anything.",
+      "why": "The code's own rule (docs/axKit/mcp.md MC-7.9, MC-7.10): a field another moment opened, or one that came by itself, asks the user something the yes to the command did not cover; a password's answer is the user's alone (SR-81); and a field a command asks for takes one line, where a longer text could hide what goes.",
+      "cost": "An assistant's text fills only the field its own command opened; it cannot type a password or fill in a form.",
+      "turnBack": "The maintainer's to decide; the rule is the code's own. A program could answer the user's questions or type into a password field.",
+      "heldBy": [ "CommandPayloadTests.A_runs_text_skips_a_hidden_field_and_the_field_tool_never_types", "McpTests.A_run_with_a_text_names_the_text_and_refuses_what_one_line_cannot_take", "NoticeHoldTests.Only_the_notice_the_runs_click_showed_is_filled" ],
+      "places": [ "src/AxKit.Core/Mcp/McpRun.cs", "src/AxKit.Forms/AxKitForm.Mcp.cs (2)" ]
+    },
+    {
+      "id": "SR-113",
+      "under": "tools-door",
+      "rule": "axMCP answers a server's own request that it is not supported, on its reader's thread, tells a server that a request was cancelled, and tells it that it is initialized, without asking the send door: none carries a text of the user's or of an assistant's, the cancelled request asked the door before it went, and the initialized notice follows the initialize request, which asked the door.",
+      "why": "Judged harmless by the reader of commit 615188d6 and written down as a decision, so that a later change to these three writes is judged again: axMCP offers a server nothing of its own requests (docs/axMCP/SPEC.md MP-7), and the three messages are fixed words with the server's own method name, the id of a request that passed the send door (SR-20), or nothing but the protocol's name after the initialize request, which passed it.",
+      "cost": "A server under a run through axKit Tools the user was not asked about still gets these three fixed messages.",
+      "turnBack": "The maintainer's to decide. Asking the door there would leave a server waiting for an answer that never comes.",
+      "heldBy": [],
+      "places": [ "src/AxMCP.Core/McpClient.cs (3)" ]
+    },
+    {
+      "id": "SR-114",
+      "under": "trust",
+      "rule": "What a program puts before the user to decide on (a question's name and text, a command it asks to run, a path for the user's yes) shows its hidden and reordering characters written out, so that nothing stands in it unseen and unheard.",
+      "why": "The code's own rule, written in docs/axKit/SPEC.md AX-6.4 (Nothing unseen in what is asked; No hidden character in a command, ever): a right-to-left override or a zero-width character can make a name look like another, and the eye and braille must see what NVDA reads before the user says yes. SR-6 and SR-8 depend on it.",
+      "cost": "A name with such a character shows it written out by its code, U+202E between marks.",
+      "turnBack": "The maintainer's to decide; the rule is the code's own. A question could show the user one thing and do another.",
+      "heldBy": [ "DisplayTextTests", "McpTests.A_path_shown_for_the_users_yes_shows_its_hidden_characters", "StreamAskingTests.Hidden_characters_of_what_Claude_asks_are_written_out_and_never_cut_the_text" ],
+      "places": [ "src/AxKit.Core/DisplayText.cs", "src/AxKit.Core/Mcp/McpTools.cs" ]
+    },
+    {
+      "id": "SR-115",
+      "under": "trust",
+      "rule": "axChatCloud's git exclude follows a .git file only to a folder on a drive of this computer, the common folder of a linked worktree as well; a share or a mapped drive is never read or written.",
+      "why": "The code's own rule (GitExclude; docs/axChatCloud/SPEC.md D34): a .git file in a downloaded project can name any folder, a share included, and reading or writing there would make Windows authenticate to someone else's server with the user's account.",
+      "cost": "A project whose repository lies on a share or a mapped drive gets no exclude lines.",
+      "turnBack": "The maintainer's to decide; the rule is the code's own. Opening a project could hand the user's sign-in to a stranger's server.",
+      "heldBy": [],
+      "places": [ "src/AxChatCloud.Core/Privacy/GitExclude.cs (2)" ]
+    },
+    {
+      "id": "SR-116",
+      "under": "trust",
+      "rule": "Every right to the foreground axKit hands on goes to one process by its id (a process it just started, the window a request is handed to, a window of a workflow's run), never to whatever process asks next.",
+      "why": "The code's own rule (Program.StartedAsOpenWithLink): Windows lets the process in front hand on its right to take the front, and the right for any process (ASFW_ANY) would let a program that asks in the same moment put a window of its own over what the user was doing.",
+      "cost": "None the user hears.",
+      "turnBack": "The maintainer's to decide; the rule is the code's own. A program running beside axKit could take the front.",
+      "heldBy": [],
+      "places": [ "src/AxAutomate.Core/Native.cs", "src/AxAutomate.Core/Run.cs (2)", "src/AxKit.Forms/AppMessage.cs", "src/AxKit/Program.cs", "src/AxStart/StartForm.cs" ]
+    },
+    {
+      "id": "SR-117",
+      "under": "trust",
+      "rule": "At its start the program deletes old program files an update left behind only in the installation folder and only by the names the installer gives them (AxKit.old*.exe and an Open with link's name with .old. in it).",
+      "why": "The code's own rule (docs/axKit/SPEC.md AX-2.8): an update in place renames the running program file, which the next start deletes; an AxKit.exe run from a folder of downloads would otherwise delete another program's setup.old.exe.",
+      "cost": "A copy of axKit run outside the installation folder leaves old files where it runs.",
+      "turnBack": "The maintainer's to decide; the rule is the code's own. axKit could delete other programs' files.",
+      "heldBy": [],
+      "places": [ "src/AxKit/Program.cs" ]
+    },
+    {
+      "id": "SR-118",
+      "under": "trust",
+      "rule": "A consent file that is missing or does not read means nothing was agreed, and an agreement in it that does not read is asked again while its other agreements count.",
+      "why": "The code's own rule (docs/axKit/SPEC.md AX-11.4 to AX-11.8, AX-5.6): a yes that cannot be read is asked again rather than taken as given, so that a damaged or replaced file never stands for the user's word.",
+      "cost": "A damaged consent file asks its agreements again.",
+      "turnBack": "The maintainer's to decide; the rule is the code's own. A damaged file could stand for a yes the user never gave.",
+      "heldBy": [ "ConsentTests.A_damaged_file_means_nothing_was_agreed", "ConsentTests.An_agreement_that_does_not_read_costs_itself_alone" ],
+      "places": [ "src/AxKit.Core/Consent.cs" ]
+    },
+    {
+      "id": "SR-119",
+      "under": "trust",
+      "rule": "Input from outside is bounded where it could take the stack or grow without end: axCalc nests at most 200 deep, a JSON document 512, a terminal's escape sequence runs to 4096 characters with 64 parameters and 16 intermediates, a terminal cell holds 16 characters, a window's answer to the broker is read to eight times a window's longest text, and the redaction's e-mail pattern runs without backtracking.",
+      "why": "The code's own rule: a stack overflow ends the process past every handler, unsaved work with it, and a sequence or a pattern that grows without end makes a window hang; a file, a program's output or a pasted text comes from anywhere (docs/axJSON/SPEC.md AJ-2.2; docs/axKit/mcp.md MC-6.3).",
+      "cost": "A document nested past the limit is refused as not valid and an expression as nested too deeply; an escape sequence past its limit is dropped and what follows shown as text.",
+      "turnBack": "The maintainer's to decide; the rule is the code's own. A crafted file or output could end a window and lose its work.",
+      "heldBy": [ "CalculatorTests.Deep_nesting_is_refused", "CommandPayloadTests.The_brokers_answer_and_the_email_pattern_are_bounded", "JsonFormatTests.Nesting_past_the_limit_is_refused_and_does_not_end_the_process", "VtScreenTests.An_unterminated_osc_does_not_hide_what_follows", "VtScreenTests.A_cell_takes_a_few_combining_characters_and_no_more" ],
+      "places": [ "src/AxCalc.Core/Calculator.cs", "src/AxJSON.Core/JsonTree.cs", "src/AxKit.Core/Redaction.cs", "src/AxKit.Core/Vt/Screen.cs", "src/AxKit.Core/Vt/VtParser.cs", "src/AxKit.Forms/McpBroker.cs" ]
+    },
+    {
+      "id": "SR-120",
+      "under": "secrets",
+      "rule": "A password typed into a notice's hidden field goes with the notice, whichever way it closed, and a notice without a field never holds what was typed into the last one.",
+      "why": "The code's own rule (OverlayPanel): the notice's field is one control every notice of the window shares; a password left in it would stay in memory until the next notice and could stand in that notice's field.",
+      "cost": "None the user hears.",
+      "turnBack": "The maintainer's to decide; the rule is the code's own. A password could outlive its notice.",
+      "heldBy": [],
+      "places": [ "src/AxKit.Forms/OverlayPanel.cs (2)" ]
     }
   ]
 }

@@ -1286,6 +1286,7 @@ public sealed class Run(string exe, string temp, bool hosted = false)
     /// </summary>
     private void BringToFront(Window window)
     {
+        // Security rule SR-116: Every right to the foreground axKit hands on goes to one process by its id.
         // Hosted, this process is the user's foreground app (the F5 just pressed): the right to take the foreground
         // is never handed to the run's windows there, since what they hand to the shell (Explorer, a browser, Open
         // with) lands on the user's own desktop and could take the focus from them. The activation on the run's desktop
@@ -1361,6 +1362,7 @@ public sealed class Run(string exe, string temp, bool hosted = false)
                     switch (Front.At(look))
                     {
                         case FrontMove.Ask:
+                            // Security rule SR-116: Every right to the foreground axKit hands on goes to one process by its id.
                             Native.AllowSetForegroundWindow(_current.ProcessId);
                             _current.Send("activate");
                             break;

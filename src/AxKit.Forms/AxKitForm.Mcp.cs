@@ -345,6 +345,7 @@ public abstract partial class AxKitForm
             return;
         }
 
+        // Security rule SR-112: The text of a run through axKit Tools is one line of at most 1000 characters.
         // No run starts while a notice is open (the gate's Notice): the one the click showed, and no other, is filled.
         if (NoticeOpen && Notice.ShownForRun(Overlay.Shown, _runNotice) is { Input: { } input })
         {
@@ -620,6 +621,7 @@ public abstract partial class AxKitForm
     /// </summary>
     internal bool WithholdsFromAxKitTools => NoticeOpen && Overlay.Shown is { NotForAxKitTools: true } || WithheldRequestShown;
 
+    // Security rule SR-106: What axKit Tools read of a window goes through one rule.
     /// <summary>
     /// What of <paramref name="control"/> axKit Tools may read: its name and its value as NVDA reads them, or null for
     /// what is withheld (MC-6.5). The one rule <c>axkit_window_text</c>, <c>_state</c>, <c>_list</c> and
@@ -859,6 +861,7 @@ public abstract partial class AxKitForm
         // comparison and the run, so that nothing can change in between.
         void Yes() => Do(async () =>
         {
+            // Security rule SR-111: The door of axKit Tools is read at every request before anything of the window is read or done.
             // The user may have turned the app's control off while the question waited; the title says the door
             // as it was read, before anything runs.
             var door = await Task.Run(() => ToolsDoor);
@@ -936,6 +939,7 @@ public abstract partial class AxKitForm
             // Never what it would send: the recent actions go to AI help and the fuller report, and the payload may be
             // the user's own typing (a passphrase meant for Send without recording).
             Recorded = McpRun.QuestionRecorded(Sensitive, client, label, menu, opens, AppName, sends: payload is not null, toolName),
+            // Security rule SR-107: Every question about a run through axKit Tools.
             // Every question about a tool's own run is the user's alone (MC-7.3a): the list, its text and its
             // explanation show the user what it would send, and the program that asked, which knows what it asked, reads the list
             // by its name without what it sends and nothing else of it.
@@ -970,6 +974,7 @@ public abstract partial class AxKitForm
         {
             Kind = EventKind.AiAsksToRun,
             Recorded = title,
+            // Security rule SR-107: Every question about a run through axKit Tools.
             // The question about a tool's own run is the user's alone (MC-7.3a): its text, which shows what it
             // would send, is never for axKit Tools to read.
             NotForAxKitTools = true,
@@ -1360,6 +1365,7 @@ public abstract partial class AxKitForm
             }),
         ])
         {
+            // Security rule SR-107: Every question about a run through axKit Tools.
             // A question about the tool's own request is the user's alone: the tool knows what it asked, and reads
             // its title alone.
             NotForAxKitTools = true,
@@ -1407,6 +1413,7 @@ public abstract partial class AxKitForm
     /// <summary>The form the notice shown is (AX-8.10), or null.</summary>
     private FormControls? OpenForm() => NoticeOpen ? Overlay.Shown?.Custom as FormControls : null;
 
+    // Security rule SR-112: The text of a run through axKit Tools is one line of at most 1000 characters.
     /// <summary>
     /// <c>axkit_window_field</c> (MC-7.10), on the window's thread: the focus put on one field of the form the window
     /// shows, by its key, number or name, its text selected when asked, after the words that say who moved it; never

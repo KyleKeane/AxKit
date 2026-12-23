@@ -294,6 +294,7 @@ internal sealed class McpChannel
     /// <summary>The answer to one request: the window's own door asked, a window that is not shown refused, then the request's own answer; never an exception.</summary>
     private string AnswerTo(string verb, string argument)
     {
+        // Security rule SR-111: The door of axKit Tools is read at every request before anything of the window is read or done.
         if (Door() == ToolsAccess.None)
         {
             // Security rule SR-34: What a window said while its door was closed is never handed to a program later.
@@ -318,6 +319,7 @@ internal sealed class McpChannel
             }
 
             _recording = true;
+            // Security rule SR-110: A window that is not shown, or that its user put away, answers axKit Tools nothing.
             if (_form.PutAway)
             {
                 // A window put away (hidden by its close, running on) is not an open window to axKit Tools: the broker's
@@ -325,6 +327,7 @@ internal sealed class McpChannel
                 return JsonSerializer.Serialize(new { error = "This window is hidden: its user put it away and brings it back. Nothing was read or done." }, Plain);
             }
 
+            // Security rule SR-110: A window that is not shown, or that its user put away, answers axKit Tools nothing.
             // A window that is not shown (a hotkey window running in the background: axStart, axHelp, axTemplate's
             // launcher) is no open window to axKit Tools either (MC-6.2): the "Open axTask?" question or a drafted
             // report opened in it would wait where nobody sees or hears them. Asked on the window's thread at the
@@ -417,6 +420,7 @@ internal sealed class McpChannel
             return JsonSerializer.Serialize(new { error = closed }, Plain);
         }
 
+        // Security rule SR-110: A window that is not shown, or that its user put away, answers axKit Tools nothing.
         // A hotkey window hidden since the pipe asked is read no more.
         if (!_form.Visible)
         {
@@ -470,6 +474,7 @@ internal sealed class McpChannel
             return new { error = "The window shows no list." };
         }
 
+        // Security rule SR-106: What axKit Tools read of a window goes through one rule.
         // The one rule of what a tool may read (AxKitForm.ReadingForTools): a question that shows what a command would
         // send is named without it; behind a notice withheld from the tools, no list is read.
         if (_form.WithholdsFromAxKitTools && !ReferenceEquals(list, _form.WithheldRequestList))
@@ -487,6 +492,7 @@ internal sealed class McpChannel
     /// </summary>
     private object Text()
     {
+        // Security rule SR-106: What axKit Tools read of a window goes through one rule.
         // A notice withheld from axKit Tools (About, Licence) is open: the window's text is the notice's or behind it.
         if (_form.WithholdsFromAxKitTools)
         {
