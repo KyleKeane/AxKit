@@ -271,6 +271,24 @@ public class ClaudeCodeStreamTests
     }
 
     [Fact]
+    public void The_option_words_and_mode_names_are_Claude_Codes_own_as_the_window_has_always_sent_them()
+    {
+        // The one place of Claude Code's option words and permission mode names (root rule 12): New session's presets,
+        // the default arguments, the restart line, the mode key and a plan's yes all name these constants, so the
+        // lines they make are the ones the window made when it typed the words by hand.
+        Assert.Equal("--continue", ClaudeCodeStream.ContinueOption);
+        Assert.Equal("--resume", ClaudeCodeStream.ResumeOption);
+        Assert.Equal("--permission-mode", ClaudeCodeStream.PermissionModeOption);
+        Assert.Equal("default", ClaudeCodeStream.ManualMode);
+        Assert.Equal("acceptEdits", ClaudeCodeStream.AcceptEditsMode);
+        Assert.Equal("plan", ClaudeCodeStream.PlanMode);
+        Assert.Equal("auto", ClaudeCodeStream.AutoMode);
+        Assert.Equal("bypassPermissions", ClaudeCodeStream.BypassPermissionsMode);
+        Assert.True(ClaudeCodeStream.AllowsNothingByItself("default") && ClaudeCodeStream.AllowsNothingByItself("plan"));
+        Assert.False(ClaudeCodeStream.AllowsNothingByItself("acceptEdits") || ClaudeCodeStream.AllowsNothingByItself("auto"));
+    }
+
+    [Fact]
     public void A_tool_result_says_whether_it_failed_and_a_worker_line_says_so()
     {
         var refused = ClaudeCodeStream.Read("""{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"t1","is_error":true,"content":"no"}]},"parent_tool_use_id":null}""");

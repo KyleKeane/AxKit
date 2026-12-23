@@ -76,8 +76,8 @@ internal sealed partial class MainForm
     /// <summary>
     /// Claude again in another folder (Open folder, Open recent folder; the console window's SwitchFolder, which
     /// checks the folder, sets it and says "Folder name" first), with a system line. Another folder is another
-    /// conversation (FR-8.3): the window is cleared, and what Claude prints there, a replay with its blocks when
-    /// the folder has one, arrives as at the first start of the app.
+    /// conversation (FR-8.3): the window is cleared, and the folder's conversation, when there is one, is read from
+    /// its session file and shown as at the first start of the app (stream-mode.md SM-8.2).
     /// </summary>
     protected override void StartInFolder(string folder) =>
         Relaunch($"Project folder changed to {folder}", clearConversation: true);

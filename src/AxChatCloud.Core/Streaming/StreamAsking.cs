@@ -83,7 +83,7 @@ public sealed class StreamAsking
     public const string HookNoReason = "The hook gave no reason.";
 
     /// <summary>The permission modes a suggestion may set for the session and be offered (Claude Code's own names): those that ask no less than the manual mode does for anything but edits; any other mode is not offered.</summary>
-    private static readonly string[] ModesOffered = ["acceptEdits", "default", "plan"];
+    private static readonly string[] ModesOffered = [ClaudeCodeStream.AcceptEditsMode, ClaudeCodeStream.ManualMode, ClaudeCodeStream.PlanMode];
 
     /// <summary>The answer that refuses with the user's own words, which go back to Claude with the refusal (SM-7.4; measured 2026-11-26: Claude reads them).</summary>
     public const string RefuseWhyLabel = "No, and tell " + Who + " why";
@@ -102,10 +102,6 @@ public sealed class StreamAsking
     public const string KeepPlanningLabel = "No, keep planning, and tell " + Who + " what to change";
     public const string PlanManualLabel = "Yes, and manually approve edits";
     public const string PlanAutoLabel = "Yes, and use auto mode";
-
-    /// <summary>The permission modes a yes to a plan goes on in, by Claude Code's own names (measured: the answer's mode is the mode in force after it).</summary>
-    public const string ManualMode = "default";
-    public const string AutoMode = "auto";
 
     /// <summary>The user's words after <see cref="RefuseWhyLabel"/> or <see cref="KeepPlanningLabel"/>, kept from the answer that sent them for the line that stays in the conversation; null before.</summary>
     public string? ToldWhy { get; private set; }
@@ -584,10 +580,11 @@ public sealed class StreamAsking
                 return null;
             case PlanManualKey:
                 _planApproved = PlanManualKey;
-                return ClaudeCodeStream.AllowWithMode(_ask.Input, ManualMode);
+                // The yes goes on in the mode named, by Claude Code's own name (measured: the answer's mode is the mode in force after it).
+                return ClaudeCodeStream.AllowWithMode(_ask.Input, ClaudeCodeStream.ManualMode);
             case PlanAutoKey:
                 _planApproved = PlanAutoKey;
-                return ClaudeCodeStream.AllowWithMode(_ask.Input, AutoMode);
+                return ClaudeCodeStream.AllowWithMode(_ask.Input, ClaudeCodeStream.AutoMode);
             default:
                 return null;
         }

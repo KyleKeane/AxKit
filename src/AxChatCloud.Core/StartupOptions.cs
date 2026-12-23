@@ -1,3 +1,5 @@
+using AxChatCloud.Core.Streaming;
+
 namespace AxChatCloud.Core;
 
 /// <summary>
@@ -62,7 +64,7 @@ public sealed record StartupOptions(
         if (messageSent)
         {
             arguments.Add("--");
-            arguments.Add("--continue");
+            arguments.Add(ClaudeCodeStream.ContinueOption);
         }
 
         return arguments;

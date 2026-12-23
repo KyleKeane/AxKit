@@ -18,7 +18,7 @@ public sealed class RecordTailTests
 
         var read = RecordTail.ReadAll(path, ClaudeCodeTranscript.Parse);
         Assert.Equal(new[] { "a1", "a2", "a3" }, read.Entries.Select(e => e.Id));
-        Assert.Equal(new[] { RecordKind.Prompt, RecordKind.ReplyText, RecordKind.TurnEnd }, read.Entries.Select(e => e.Kind));
+        Assert.Equal(new[] { RecordKind.Prompt, RecordKind.ReplyText, RecordKind.Other }, read.Entries.Select(e => e.Kind));
         Assert.Equal("Red, green and blue.", read.Entries[1].Text);
         Assert.Equal((4, 1, 0, 0, 0, 1), (read.Read, read.Skipped, read.NotJson, read.TooLong, read.Unknown, read.Repeated));
         Assert.Equal(5, read.Lines);
@@ -150,7 +150,7 @@ public sealed class RecordTailTests
         var path = Path.Combine(Fixtures.Folder(), "records", "plain-turn.jsonl");
         var entries = RecordTail.ReadAll(path, ClaudeCodeTranscript.Parse).Entries;
         Assert.Equal(
-            new[] { RecordKind.Prompt, RecordKind.ReplyText, RecordKind.Other, RecordKind.TurnEnd, RecordKind.Note, RecordKind.Note, RecordKind.Note },
+            new[] { RecordKind.Prompt, RecordKind.ReplyText, RecordKind.Other, RecordKind.Other, RecordKind.Other, RecordKind.Other, RecordKind.Other },
             entries.Select(e => e.Kind));
         Assert.Equal("Name three colours of a rainbow.", entries[0].Text);
 

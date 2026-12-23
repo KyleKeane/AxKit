@@ -1152,24 +1152,25 @@ hand-back for the record alone, with no turn behind it (`queueTranscriptOnly`).
   over to its LF and counted. Entries come in file order, an entry whose `uuid` was already read dropped. The reading
   runs off the window's thread (`SessionHandover.Read`, `RecordTail`).
 - SM-14.4 **What is read.** Each line's top-level `type` is found first, skipping every other value untouched. Only
-  these types are read further; every other type is skipped unread and counted, never copied, logged or shown:
+  these types are read further; every other type is skipped unread and counted, never copied, logged or shown. Of
+  the types read, an entry becomes one of the six kinds the window shows (SM-8.2, SM-8.5) or Other, of which only
+  the id is kept (and, for an agent's entry, that it is one):
 
   | `type` | Read as | From these fields only |
   | :-- | :-- | :-- |
-  | `user`, content a string, not `isMeta`, not `isCompactSummary`, not starting with `<` | Prompt | `uuid`, `promptId`, `message.content`, `promptSource` (`typed`, `queued`, `system`), `queueTranscriptOnly`, `timestamp`, `isSidechain` |
-  | `user` with `isCompactSummary` | CompactSummary | `uuid` |
-  | `user` with `isMeta`, or content starting with `<command-name>`, `<local-command-`, `<bash-`, `<task-notification>`, `<agent-message` | Note (a command, a shell line, a notification; `promptSource` `system` makes it a Prompt Claude Code started itself, unless `queueTranscriptOnly` marks it as written for the record alone) | `uuid`, `promptId`, `promptSource`, `queueTranscriptOnly` |
-  | `user`, content an array with a `tool_result` block | ToolResult | `uuid`, `promptId`, the block's `tool_use_id`, `is_error` |
-  | `user`, content an array with a `text` block starting `[Request interrupted` | Interrupt | `uuid`, `promptId` |
-  | `assistant`, content block `text` | ReplyText | `uuid`, `message.id`, the block's `text`, `isAbortedMidStream`, `timestamp` |
-  | `assistant`, content block `tool_use` | ToolCall | `uuid`, `message.id`, the block's `id` and `name` |
-  | `assistant`, content block `thinking` | Thinking | `uuid` |
-  | `system`, `subtype` `turn_duration` | TurnEnd | `uuid`, `durationMs` |
+  | `user`, content a string, not `isMeta`, not `isCompactSummary`, not `queueTranscriptOnly`, not starting with `<` | Prompt | `uuid`, `message.content`, `promptSource` (`typed`, `queued`, `system`), `isSidechain` |
+  | `user` with `isCompactSummary`, `isMeta` or `queueTranscriptOnly`, or content starting with `<` (a command, a shell line, a notification, a tag of Claude Code's) | Other (what Claude Code wrote in the user's place, a turn it started itself among them) | `uuid` |
+  | `user`, content an array with a `tool_result` block | ToolResult | `uuid`, the block's `tool_use_id`, `is_error` |
+  | `user`, content an array with a `text` block starting `[Request interrupted` | Interrupt | `uuid` |
+  | `assistant`, content block `text` | ReplyText | `uuid`, the block's `text` |
+  | `assistant`, content block `tool_use` | ToolCall | `uuid`, the block's `id` and `name` |
+  | `assistant`, any other content block (`thinking` among them) | Other | `uuid` |
   | `system`, `subtype` `compact_boundary` | CompactBoundary | `uuid` |
-  | `system`, any other subtype | Other | `uuid` |
-  | `queue-operation` | Enqueued, Dequeued, Removed by `operation` | `content` of an enqueue |
+  | `system`, any other subtype (`turn_duration` among them) | Other | `uuid` |
+  | `queue-operation` | Other | whether `operation` is there (SM-14.6) |
 
-  A tool's input, a tool's result text, `cwd`, `gitBranch`, usage and every field not named here are never read.
+  A tool's input, a tool's result text, the queue's texts, `promptId`, `message.id`, `timestamp`,
+  `isAbortedMidStream`, `durationMs`, `cwd`, `gitBranch`, usage and every field not named here are never read.
   Entries with `isSidechain` true are counted and passed on as Other. What the file holds that is never read out or
   copied: `session-owner` entries and the `credential_org` attachment (account and organisation identifiers), the
   `session_context` attachment (the user's e-mail address), `api-request-blob`, `api-request-shape`, `api-request` and
@@ -1196,24 +1197,22 @@ hand-back for the record alone, with no turn behind it (`queueTranscriptOnly`).
 - SM-14.8 **The entry record.**
 
   ```csharp
-  public enum RecordKind { Prompt, Note, CompactSummary, ToolResult, Interrupt, ReplyText, ToolCall, Thinking, TurnEnd, CompactBoundary, Enqueued, Dequeued, Removed, Other }
+  public enum RecordKind { Prompt, ToolResult, Interrupt, ReplyText, ToolCall, CompactBoundary, Other }
 
   public enum PromptOrigin { None, Typed, Queued, SelfStarted }
 
   /// One entry of the session file, reduced to what axChatCloud uses (SM-14.4). Text is held in memory only.
   public sealed record RecordEntry(
       RecordKind Kind, string Id,
-      string? TurnKey = null,          // promptId
-      string? MessageId = null,        // message.id of an assistant entry
-      string? Text = null,             // a Prompt's text, a ReplyText's source, an Enqueued's content
+      string? Text = null,             // a Prompt's text, a ReplyText's source
       string? ToolName = null, string? ToolUseId = null, bool IsError = false,
-      bool Cut = false,                // isAbortedMidStream
       PromptOrigin Origin = PromptOrigin.None,
-      DateTime? Time = null, long DurationMs = 0, bool Sidechain = false);
+      bool Sidechain = false);
   ```
 
-  A line `{"message":{"id":"msg_01Czpdnv","role":"assistant","content":[{"type":"text","text":"# Result\n\nok"}],"stop_reason":"end_turn"},"type":"assistant","uuid":"b8142ecf-...","timestamp":"2026-11-16T00:13:04.933Z"}`
-  (shortened) is read as `new RecordEntry(RecordKind.ReplyText, "b8142ecf-...", MessageId: "msg_01Czpdnv", Text: "# Result\n\nok", Time: 2026-11-16T00:13:04.933Z)`.
+  The readers are `StreamModel.ShowOlder` and `ConversationChoice.FirstWordsOf`; a kind or a field is added here only
+  with the code that reads it. A line `{"message":{"id":"msg_01Czpdnv","role":"assistant","content":[{"type":"text","text":"# Result\n\nok"}],"stop_reason":"end_turn"},"type":"assistant","uuid":"b8142ecf-...","timestamp":"2026-11-16T00:13:04.933Z"}`
+  (shortened) is read as `new RecordEntry(RecordKind.ReplyText, "b8142ecf-...", Text: "# Result\n\nok")`.
   `{"type":"session-owner","accountUuid":"...","organizationUuid":"...","sessionId":"..."}` is skipped at its `type`:
   `Parse` returns null and counts one skipped line.
 - SM-14.9 **The places test.** `ClaudeCodePlacesTests` fails when a word of Claude Code's session file or stream

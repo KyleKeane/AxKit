@@ -12,10 +12,10 @@ internal sealed partial class MainForm
     // ---- Claude's process (FR-1): what is Claude's around the console window's StopProcess ----
 
     /// <summary>Claude Code's arguments: the chosen ones, or the default (FR-9.1).</summary>
-    private IReadOnlyList<string> ClaudeArgs => _claudeArgs ?? ["--continue"];
+    private IReadOnlyList<string> ClaudeArgs => _claudeArgs ?? [ClaudeCodeStream.ContinueOption];
 
     /// <summary>
-    /// Claude → Force Claude to restart (Ctrl+Shift+R, FR-1.8): the same folder and arguments; the conversation
+    /// Claude Code → Force Claude to restart (Ctrl+Shift+R, FR-1.8): the same folder and arguments; the conversation
     /// stays. A running Claude is stopped only after the Force Claude to restart? notice; a stopped one starts at
     /// once. The steps are the console window's (<see cref="ConsoleForm.RestartProgram"/>): the question first
     /// while there is one, "Restarting", then <see cref="RestartNow"/>.

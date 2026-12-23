@@ -1,20 +1,15 @@
 namespace AxChatCloud.Core.Record;
 
 /// <summary>
-/// What an entry of an agent program's record is, reduced to what axChatCloud uses (docs/axChatCloud/stream-mode.md
-/// SM-14.8). Neutral: a program's own reader (for Claude Code, <c>ClaudeCodeTranscript</c>) maps its
-/// file to these kinds, and everything after it reads only them.
+/// What an entry of an agent program's record is, reduced to the six kinds axChatCloud shows of an older conversation
+/// (docs/axChatCloud/stream-mode.md SM-14.8; <c>StreamModel.ShowOlder</c>, <c>ConversationChoice.FirstWordsOf</c>).
+/// Neutral: a program's own reader (for Claude Code, <c>ClaudeCodeTranscript</c>) maps its file to these kinds, every
+/// other entry to Other, and everything after it reads only them.
 /// </summary>
 public enum RecordKind
 {
-    /// <summary>A message that opens a turn: typed, queued, or one the program started by itself; with its text when the user wrote it.</summary>
+    /// <summary>A message the user wrote that opens a turn, typed or queued, with its text; or one with text the program started by itself.</summary>
     Prompt,
-
-    /// <summary>A command, a shell line or a notification the program wrote in the user's place: no prompt, no text.</summary>
-    Note,
-
-    /// <summary>The program's own summary of the conversation after a compaction: never a prompt, no text.</summary>
-    CompactSummary,
 
     /// <summary>A tool's result: the call it answers and whether it failed, never its text.</summary>
     ToolResult,
@@ -28,25 +23,14 @@ public enum RecordKind
     /// <summary>One tool call: its id and the tool's name, never its input.</summary>
     ToolCall,
 
-    /// <summary>A thinking block: nothing of it is read.</summary>
-    Thinking,
-
-    /// <summary>The turn ended, with its duration.</summary>
-    TurnEnd,
-
     /// <summary>A compaction began a new part of the record.</summary>
     CompactBoundary,
 
-    /// <summary>A message the user sent while a turn ran was put in the queue, with its text.</summary>
-    Enqueued,
-
-    /// <summary>A queued message was taken up.</summary>
-    Dequeued,
-
-    /// <summary>A queued message was taken out of the queue unsent.</summary>
-    Removed,
-
-    /// <summary>An entry of a kind read whose block, subtype or operation is not known, or an agent's own entry.</summary>
+    /// <summary>
+    /// Any other entry of a kind read: what the program wrote in the user's place (a command, a shell line, a
+    /// notification, a compaction's summary, a turn it started itself), thinking, a turn's end, the queue, a block,
+    /// subtype or operation not known, or an agent's own entry. Nothing of it is shown.
+    /// </summary>
     Other,
 }
 
@@ -95,10 +79,7 @@ public enum RecordLine
 /// </summary>
 public sealed record RecordEntry(
     RecordKind Kind, string Id,
-    string? TurnKey = null,          // promptId
-    string? MessageId = null,        // message.id of an assistant entry
-    string? Text = null,             // a Prompt's text, a ReplyText's source, an Enqueued's content
+    string? Text = null,             // a Prompt's text, a ReplyText's source
     string? ToolName = null, string? ToolUseId = null, bool IsError = false,
-    bool Cut = false,                // isAbortedMidStream
     PromptOrigin Origin = PromptOrigin.None,
-    DateTime? Time = null, long DurationMs = 0, bool Sidechain = false);
+    bool Sidechain = false);

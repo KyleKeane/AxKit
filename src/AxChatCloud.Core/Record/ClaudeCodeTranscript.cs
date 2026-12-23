@@ -43,12 +43,10 @@ public static partial class ClaudeCodeTranscript
 
     private const string TypeField = "type";
     private const string UuidField = "uuid";
-    private const string PromptIdField = "promptId";
     private const string PromptSourceField = "promptSource";
     private const string IsMetaField = "isMeta";
     private const string IsCompactSummaryField = "isCompactSummary";
     private const string IsSidechainField = "isSidechain";
-    private const string IsAbortedField = "isAbortedMidStream";
 
     /// <summary>
     /// A user entry written for the conversation's record alone, with no turn behind it: the note Claude Code keeps
@@ -56,18 +54,18 @@ public static partial class ClaudeCodeTranscript
     /// section 14, its opening; measured 159 after the note's end mark, with the source <c>system</c>).
     /// </summary>
     private const string QueueOnlyField = "queueTranscriptOnly";
-    private const string TimestampField = "timestamp";
     private const string SubtypeField = "subtype";
-    private const string DurationField = "durationMs";
+
+    /// <summary>A queue operation's operation: only whether it is there is looked at (SM-14.6), never its value.</summary>
     private const string OperationField = "operation";
     private const string MessageField = "message";
 
-    /// <summary>The message's content (a string or an array of blocks), and the text of an enqueue.</summary>
+    /// <summary>The message's content (a string or an array of blocks).</summary>
     private const string ContentField = "content";
 
-    // ---- The fields of the message and of a content block ----
+    // ---- The fields of a content block ----
 
-    /// <summary>The message's id (<c>msg_…</c>) and a tool call's id (<c>toolu_…</c>).</summary>
+    /// <summary>A tool call's id (<c>toolu_…</c>).</summary>
     private const string IdField = "id";
     private const string TextField = "text";
     private const string NameField = "name";
@@ -78,7 +76,6 @@ public static partial class ClaudeCodeTranscript
 
     private const string TextBlock = "text";
     private const string ToolUseBlock = "tool_use";
-    private const string ThinkingBlock = "thinking";
     private const string ToolResultBlock = "tool_result";
 
     private const string TypedSource = "typed";
@@ -87,34 +84,20 @@ public static partial class ClaudeCodeTranscript
     /// <summary>A prompt Claude Code wrote itself: the hand-back of a background task or agent (stream-mode.md section 14).</summary>
     private const string SystemSource = "system";
 
-    private const string TurnDurationSubtype = "turn_duration";
     private const string CompactBoundarySubtype = "compact_boundary";
-
-    private const string EnqueueOperation = "enqueue";
-    private const string DequeueOperation = "dequeue";
-    private const string RemoveOperation = "remove";
 
     // ---- How a user entry's text starts when Claude Code wrote it in the user's place ----
 
-    /// <summary>A slash command Claude Code handled itself (<c>/exit</c>, <c>/compact</c>).</summary>
-    private const string CommandTag = "<command-name>";
-
-    /// <summary>A command's caveat and its output, <c>&lt;local-command-caveat&gt;</c> and <c>&lt;local-command-stdout&gt;</c>.</summary>
-    private const string LocalCommandTag = "<local-command-";
-
-    /// <summary>A <c>!</c> shell line and its output, <c>&lt;bash-input&gt;</c>, <c>&lt;bash-stdout&gt;</c>, <c>&lt;bash-stderr&gt;</c>.</summary>
-    private const string ShellTag = "<bash-";
-
-    private const string TaskNotificationTag = "<task-notification>";
-    private const string AgentMessageTag = "<agent-message";
-
-    /// <summary>A text that starts with a tag none of the above names: Claude Code's own, read as Other.</summary>
+    /// <summary>
+    /// A text that starts with a tag is Claude Code's own and read as Other: a slash command it handled itself
+    /// (<c>&lt;command-name&gt;</c>), a command's caveat and output (<c>&lt;local-command-</c>), a <c>!</c> shell line
+    /// and its output (<c>&lt;bash-</c>), a notification (<c>&lt;task-notification&gt;</c>), an agent's message
+    /// (<c>&lt;agent-message</c>), and any tag to come.
+    /// </summary>
     private const string AnyTag = "<";
 
     /// <summary><c>[Request interrupted by user]</c>, and <c>… for tool use]</c> after a tool was cut.</summary>
     private const string InterruptStart = "[Request interrupted";
-
-    private static readonly string[] NoteTags = [CommandTag, LocalCommandTag, ShellTag, TaskNotificationTag, AgentMessageTag];
 
     /// <summary>Where a string value was not found.</summary>
     private const int Absent = -1;
@@ -285,7 +268,6 @@ public static partial class ClaudeCodeTranscript
         None,
         Text,
         ToolUse,
-        Thinking,
         ToolResult,
         Other,
     }
@@ -293,42 +275,26 @@ public static partial class ClaudeCodeTranscript
     private enum Subtype
     {
         None,
-        TurnDuration,
         CompactBoundary,
-        Other,
-    }
-
-    private enum Operation
-    {
-        None,
-        Enqueue,
-        Dequeue,
-        Remove,
         Other,
     }
 
     /// <summary>
     /// What the second look found in a line of a type read: where the strings it may need start (their offsets in the
-    /// line, <see cref="Absent"/> when missing), and the flags, numbers and enum-like values, compared in place.
+    /// line, <see cref="Absent"/> when missing), and the flags and enum-like values, compared in place.
     /// </summary>
     private sealed class Found
     {
         public int Uuid = Absent;
-        public int PromptId = Absent;
-        public int Timestamp = Absent;
-        public int QueueContent = Absent;
         public PromptOrigin Origin;
         public bool IsMeta;
         public bool IsCompactSummary;
         public bool IsSidechain;
-        public bool IsAborted;
         public bool QueueOnly;
         public Subtype Subtype;
-        public Operation Operation;
-        public long DurationMs;
+        public bool HasOperation;
 
         public bool HasMessage;
-        public int MessageId = Absent;
         public ContentShape Content;
         public int ContentText = Absent;
 
@@ -389,18 +355,6 @@ public static partial class ClaudeCodeTranscript
             {
                 found.Uuid = StringStart(ref reader);
             }
-            else if (reader.ValueTextEquals(PromptIdField))
-            {
-                found.PromptId = StringStart(ref reader);
-            }
-            else if (reader.ValueTextEquals(TimestampField))
-            {
-                found.Timestamp = StringStart(ref reader);
-            }
-            else if (reader.ValueTextEquals(ContentField))
-            {
-                found.QueueContent = StringStart(ref reader);
-            }
             else if (reader.ValueTextEquals(PromptSourceField))
             {
                 found.Origin = OriginOf(ref reader);
@@ -417,10 +371,6 @@ public static partial class ClaudeCodeTranscript
             {
                 found.IsSidechain = IsTrue(ref reader);
             }
-            else if (reader.ValueTextEquals(IsAbortedField))
-            {
-                found.IsAborted = IsTrue(ref reader);
-            }
             else if (reader.ValueTextEquals(QueueOnlyField))
             {
                 found.QueueOnly = IsTrue(ref reader);
@@ -431,11 +381,7 @@ public static partial class ClaudeCodeTranscript
             }
             else if (reader.ValueTextEquals(OperationField))
             {
-                found.Operation = OperationOf(ref reader);
-            }
-            else if (reader.ValueTextEquals(DurationField))
-            {
-                found.DurationMs = NumberOf(ref reader);
+                found.HasOperation = IsString(ref reader);
             }
             else if (reader.ValueTextEquals(MessageField))
             {
@@ -450,7 +396,7 @@ public static partial class ClaudeCodeTranscript
         return found;
     }
 
-    /// <summary>The message object: its id and its content; its model, usage, stop reason and the rest are skipped.</summary>
+    /// <summary>The message object: its content; its id, model, usage, stop reason and the rest are skipped.</summary>
     private static void LookAtMessage(ref Utf8JsonReader reader, ReadOnlySpan<byte> line, Found found)
     {
         reader.Read();
@@ -463,11 +409,7 @@ public static partial class ClaudeCodeTranscript
         found.HasMessage = true;
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
-            if (reader.ValueTextEquals(IdField))
-            {
-                found.MessageId = StringStart(ref reader);
-            }
-            else if (reader.ValueTextEquals(ContentField))
+            if (reader.ValueTextEquals(ContentField))
             {
                 LookAtContent(ref reader, line, found);
             }
@@ -574,13 +516,13 @@ public static partial class ClaudeCodeTranscript
     }
 
     /// <summary>
-    /// A user entry (SM-14.4): an agent's entry is Other; then a compaction's summary; an entry Claude Code marks as
-    /// its own (<c>isMeta</c>) is a Note; an array of blocks is a tool's result, an interrupt or Other; a text is a
-    /// Note when it starts with one of Claude Code's tags, an interrupt, Other when it starts with another tag, and
-    /// otherwise the user's prompt with its text. A Note whose source is <c>system</c> opened a turn Claude Code
-    /// started itself: it is a Prompt of that origin, without text. Not an entry written for the record alone
-    /// (<c>queueTranscriptOnly</c>): it names the source <c>system</c> too and has no turn behind it, so it is a
-    /// Note whatever else it says, and never a Prompt: a turn opened for it would have nothing to close it.
+    /// A user entry (SM-14.4): an agent's entry is Other; then a compaction's summary is Other; an entry Claude Code
+    /// marks as its own (<c>isMeta</c>) or wrote for the record alone (<c>queueTranscriptOnly</c>) is Other; an array
+    /// of blocks is a tool's result, an interrupt or Other; a text is an interrupt, Other when it starts with a tag
+    /// (<see cref="AnyTag"/>: Claude Code's commands, shell lines and notifications, or any other), and otherwise the
+    /// user's prompt with its text and its origin. Whatever Claude Code wrote in the user's place is Other, since no line is made of it: a
+    /// turn Claude Code started itself opens with such a note, and an entry written for the record alone has no turn
+    /// behind it at all.
     /// </summary>
     private static RecordEntry UserEntry(ReadOnlySpan<byte> line, long offset, Found found, out RecordLine what)
     {
@@ -597,42 +539,24 @@ public static partial class ClaudeCodeTranscript
             return new(RecordKind.Other, id);
         }
 
-        if (found.IsCompactSummary)
+        if (found.IsCompactSummary || found.QueueOnly || found.IsMeta)
         {
-            return new(RecordKind.CompactSummary, id);
-        }
-
-        if (found.QueueOnly)
-        {
-            return new(RecordKind.Note, id, StringOrNull(line, found.PromptId), Origin: found.Origin);
-        }
-
-        if (found.IsMeta)
-        {
-            return Note(id, StringOrNull(line, found.PromptId), found.Origin);
+            return new(RecordKind.Other, id);
         }
 
         if (found.Content == ContentShape.Blocks)
         {
             return found.ToolResult
-                ? new(RecordKind.ToolResult, id, StringOrNull(line, found.PromptId), ToolUseId: StringOrNull(line, found.ToolUseId), IsError: found.IsError)
+                ? new(RecordKind.ToolResult, id, ToolUseId: StringOrNull(line, found.ToolUseId), IsError: found.IsError)
                 : found.InterruptText
-                    ? new(RecordKind.Interrupt, id, StringOrNull(line, found.PromptId))
+                    ? new(RecordKind.Interrupt, id)
                     : new(RecordKind.Other, id);
-        }
-
-        foreach (var tag in NoteTags)
-        {
-            if (StartsWithAt(line, found.ContentText, tag))
-            {
-                return Note(id, StringOrNull(line, found.PromptId), found.Origin);
-            }
         }
 
         if (StartsWithAt(line, found.ContentText, InterruptStart))
         {
             // Measured as a text block; the same words as a plain text are taken the same way.
-            return new(RecordKind.Interrupt, id, StringOrNull(line, found.PromptId));
+            return new(RecordKind.Interrupt, id);
         }
 
         if (StartsWithAt(line, found.ContentText, AnyTag))
@@ -640,19 +564,13 @@ public static partial class ClaudeCodeTranscript
             return new(RecordKind.Other, id);
         }
 
-        return new(RecordKind.Prompt, id, StringOrNull(line, found.PromptId), Text: StringAt(line, found.ContentText),
-            Origin: found.Origin, Time: TimeAt(line, found.Timestamp));
+        return new(RecordKind.Prompt, id, Text: StringAt(line, found.ContentText), Origin: found.Origin);
     }
 
-    private static RecordEntry Note(string id, string? turn, PromptOrigin origin) =>
-        origin == PromptOrigin.SelfStarted
-            ? new(RecordKind.Prompt, id, turn, Origin: PromptOrigin.SelfStarted)
-            : new(RecordKind.Note, id, turn, Origin: origin);
-
     /// <summary>
-    /// An assistant entry: one content block (stream-mode.md section 14), read by its first block: a text with its source, the message's
-    /// id, whether it was cut (<c>isAbortedMidStream</c>) and its time; a tool call with its id and the tool's name; a
-    /// thinking block with nothing; any other block as Other. The stop reason is not kept: the cut is the flag's.
+    /// An assistant entry: one content block (stream-mode.md section 14), read by its first block: a text with its
+    /// source; a tool call with its id and the tool's name; a thinking block or any other block as Other. The
+    /// message's id, its time, its stop reason and whether it was cut are not read.
     /// </summary>
     private static RecordEntry AssistantEntry(ReadOnlySpan<byte> line, long offset, Found found, out RecordLine what)
     {
@@ -668,19 +586,16 @@ public static partial class ClaudeCodeTranscript
             return new(RecordKind.Other, id);
         }
 
-        var message = StringOrNull(line, found.MessageId);
         return found.FirstBlock switch
         {
-            BlockType.Text => new(RecordKind.ReplyText, id, MessageId: message, Text: StringOrNull(line, found.FirstText) ?? "",
-                Cut: found.IsAborted, Time: TimeAt(line, found.Timestamp)),
-            BlockType.ToolUse => new(RecordKind.ToolCall, id, MessageId: message, ToolName: StringOrNull(line, found.FirstName),
+            BlockType.Text => new(RecordKind.ReplyText, id, Text: StringOrNull(line, found.FirstText) ?? ""),
+            BlockType.ToolUse => new(RecordKind.ToolCall, id, ToolName: StringOrNull(line, found.FirstName),
                 ToolUseId: StringOrNull(line, found.FirstId)),
-            BlockType.Thinking => new(RecordKind.Thinking, id),
             _ => new(RecordKind.Other, id),
         };
     }
 
-    /// <summary>A system entry: the turn's end with its duration, a compaction's boundary, or Other (the Stop hook's summary, a local command's output).</summary>
+    /// <summary>A system entry: a compaction's boundary, or Other (the turn's end, the Stop hook's summary, a local command's output).</summary>
     private static RecordEntry SystemEntry(ReadOnlySpan<byte> line, long offset, Found found, out RecordLine what)
     {
         var id = IdOf(line, offset, found, out what);
@@ -689,33 +604,18 @@ public static partial class ClaudeCodeTranscript
             return new(RecordKind.Other, id, Sidechain: true);
         }
 
-        return found.Subtype switch
-        {
-            Subtype.TurnDuration => new(RecordKind.TurnEnd, id, DurationMs: found.DurationMs),
-            Subtype.CompactBoundary => new(RecordKind.CompactBoundary, id),
-            _ => new(RecordKind.Other, id),
-        };
+        return found.Subtype == Subtype.CompactBoundary ? new(RecordKind.CompactBoundary, id) : new(RecordKind.Other, id);
     }
 
-    /// <summary>A queue operation: a message put in the queue, with its text, taken up, or taken out. It has no uuid: its id is always the local one.</summary>
+    /// <summary>
+    /// A queue operation: Other, its text never read. It has no uuid: its id is the local one. One without an
+    /// operation lacked what the table needs and is counted (SM-14.6).
+    /// </summary>
     private static RecordEntry QueueEntry(ReadOnlySpan<byte> line, long offset, Found found, out RecordLine what)
     {
-        what = RecordLine.Read;
+        what = found.HasOperation ? RecordLine.Read : RecordLine.Unknown;
         var id = found.Uuid == Absent ? LocalId(offset) : StringAt(line, found.Uuid);
-        switch (found.Operation)
-        {
-            case Operation.Enqueue:
-                return new(RecordKind.Enqueued, id, Text: StringOrNull(line, found.QueueContent));
-            case Operation.Dequeue:
-                return new(RecordKind.Dequeued, id);
-            case Operation.Remove:
-                return new(RecordKind.Removed, id);
-            case Operation.None:
-                what = RecordLine.Unknown;
-                return new(RecordKind.Other, id);
-            default:
-                return new(RecordKind.Other, id);
-        }
+        return new(RecordKind.Other, id);
     }
 
     /// <summary>The entry's uuid, or its local id when it has none, which the reader counts (SM-14.5, SM-14.6).</summary>
@@ -753,16 +653,13 @@ public static partial class ClaudeCodeTranscript
         return reader.TokenType == JsonTokenType.True;
     }
 
-    private static long NumberOf(ref Utf8JsonReader reader)
+    /// <summary>Whether the property's value is a string; the value is passed over unread.</summary>
+    private static bool IsString(ref Utf8JsonReader reader)
     {
         reader.Read();
-        if (reader.TokenType != JsonTokenType.Number)
-        {
-            reader.Skip();
-            return 0;
-        }
-
-        return reader.TryGetInt64(out var whole) ? whole : reader.TryGetDouble(out var real) ? (long)real : 0;
+        var isString = reader.TokenType == JsonTokenType.String;
+        reader.Skip();
+        return isString;
     }
 
     private static PromptOrigin OriginOf(ref Utf8JsonReader reader)
@@ -781,23 +678,10 @@ public static partial class ClaudeCodeTranscript
     {
         reader.Read();
         var subtype = reader.TokenType != JsonTokenType.String ? Subtype.None
-            : reader.ValueTextEquals(TurnDurationSubtype) ? Subtype.TurnDuration
             : reader.ValueTextEquals(CompactBoundarySubtype) ? Subtype.CompactBoundary
             : Subtype.Other;
         reader.Skip();
         return subtype;
-    }
-
-    private static Operation OperationOf(ref Utf8JsonReader reader)
-    {
-        reader.Read();
-        var operation = reader.TokenType != JsonTokenType.String ? Operation.None
-            : reader.ValueTextEquals(EnqueueOperation) ? Operation.Enqueue
-            : reader.ValueTextEquals(DequeueOperation) ? Operation.Dequeue
-            : reader.ValueTextEquals(RemoveOperation) ? Operation.Remove
-            : Operation.Other;
-        reader.Skip();
-        return operation;
     }
 
     private static BlockType BlockTypeOf(ref Utf8JsonReader reader)
@@ -806,7 +690,6 @@ public static partial class ClaudeCodeTranscript
         var type = reader.TokenType != JsonTokenType.String ? BlockType.Other
             : reader.ValueTextEquals(TextBlock) ? BlockType.Text
             : reader.ValueTextEquals(ToolUseBlock) ? BlockType.ToolUse
-            : reader.ValueTextEquals(ThinkingBlock) ? BlockType.Thinking
             : reader.ValueTextEquals(ToolResultBlock) ? BlockType.ToolResult
             : BlockType.Other;
         reader.Skip();
@@ -822,19 +705,6 @@ public static partial class ClaudeCodeTranscript
     }
 
     private static string? StringOrNull(ReadOnlySpan<byte> line, int start) => start == Absent ? null : StringAt(line, start);
-
-    /// <summary>An ISO 8601 time (<c>2026-11-16T00:13:01.942Z</c>) in UTC, or null; for showing, never for order.</summary>
-    private static DateTime? TimeAt(ReadOnlySpan<byte> line, int start)
-    {
-        if (start == Absent)
-        {
-            return null;
-        }
-
-        var reader = new Utf8JsonReader(line[start..]);
-        reader.Read();
-        return reader.TokenType == JsonTokenType.String && reader.TryGetDateTimeOffset(out var time) ? time.UtcDateTime : null;
-    }
 
     /// <summary>
     /// Whether the string value at the offset starts with the ASCII prefix, read off its bytes as written with JSON's

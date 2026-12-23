@@ -19,7 +19,7 @@ public sealed class ClaudeCodeTranscriptTests
     private static readonly IReadOnlyDictionary<string, string> NoEnvironment = new Dictionary<string, string>();
 
     [Fact]
-    public void A_typed_prompt_a_reply_and_the_turn_end_are_read_in_file_order()
+    public void A_typed_prompt_and_a_reply_are_read_in_file_order_and_the_rest_is_Other()
     {
         var parsed = ParseFile("plain-turn.jsonl");
         Assert.Equal(18, parsed.Count);
@@ -27,21 +27,16 @@ public sealed class ClaudeCodeTranscriptTests
 
         var entries = Entries("plain-turn.jsonl");
         Assert.Equal(
-            new[] { RecordKind.Prompt, RecordKind.ReplyText, RecordKind.Other, RecordKind.TurnEnd, RecordKind.Note, RecordKind.Note, RecordKind.Note },
+            new[] { RecordKind.Prompt, RecordKind.ReplyText, RecordKind.Other, RecordKind.Other, RecordKind.Other, RecordKind.Other, RecordKind.Other },
             entries.Select(e => e.Kind));
         Assert.Equal(
-            new RecordEntry(RecordKind.Prompt, "10000000-0000-4000-8000-000000000001", TurnKey: "10000000-0000-4000-8000-0000000000b1",
-                Text: "Name three colours of a rainbow.", Origin: PromptOrigin.Typed, Time: new DateTime(2026, 11, 16, 0, 13, 1, 942, DateTimeKind.Utc)),
+            new RecordEntry(RecordKind.Prompt, "10000000-0000-4000-8000-000000000001", Text: "Name three colours of a rainbow.", Origin: PromptOrigin.Typed),
             entries[0]);
-        Assert.Equal(DateTimeKind.Utc, entries[0].Time!.Value.Kind);
-        Assert.Equal(
-            new RecordEntry(RecordKind.ReplyText, "10000000-0000-4000-8000-000000000003", MessageId: "msg_01PlainTurnColours",
-                Text: "# Colours\n\nRed, **green** and blue.", Time: new DateTime(2026, 11, 16, 0, 13, 4, 933, DateTimeKind.Utc)),
-            entries[1]);
+        Assert.Equal(new RecordEntry(RecordKind.ReplyText, "10000000-0000-4000-8000-000000000003", Text: "# Colours\n\nRed, **green** and blue."), entries[1]);
 
-        // The Stop hook's summary is a system entry of another subtype: its id and nothing else.
+        // The Stop hook's summary and the turn's end are system entries shown as nothing: their ids and nothing else.
         Assert.Equal(new RecordEntry(RecordKind.Other, "10000000-0000-4000-8000-000000000004"), entries[2]);
-        Assert.Equal(new RecordEntry(RecordKind.TurnEnd, "10000000-0000-4000-8000-000000000005", DurationMs: 2345), entries[3]);
+        Assert.Equal(new RecordEntry(RecordKind.Other, "10000000-0000-4000-8000-000000000005"), entries[3]);
         Assert.All(parsed.Where(p => p.Entry is not null), p => Assert.Equal(RecordLine.Read, p.What));
     }
 
@@ -52,28 +47,21 @@ public sealed class ClaudeCodeTranscriptTests
         Assert.Equal(
             new[]
             {
-                RecordKind.Prompt, RecordKind.Thinking, RecordKind.ReplyText, RecordKind.ToolCall, RecordKind.ToolResult,
-                RecordKind.ToolCall, RecordKind.ToolResult, RecordKind.ReplyText, RecordKind.TurnEnd,
+                RecordKind.Prompt, RecordKind.Other, RecordKind.ReplyText, RecordKind.ToolCall, RecordKind.ToolResult,
+                RecordKind.ToolCall, RecordKind.ToolResult, RecordKind.ReplyText, RecordKind.Other,
             },
             entries.Select(e => e.Kind));
 
-        // Nothing of a thinking block is read; the text and the call of one response share its message id.
-        Assert.Equal(new RecordEntry(RecordKind.Thinking, "20000000-0000-4000-8000-000000000003"), entries[1]);
+        // Nothing of a thinking block is read; a text has its source, a call its id and the tool's name.
+        Assert.Equal(new RecordEntry(RecordKind.Other, "20000000-0000-4000-8000-000000000003"), entries[1]);
+        Assert.Equal(new RecordEntry(RecordKind.ReplyText, "20000000-0000-4000-8000-000000000004", Text: "Starting now."), entries[2]);
         Assert.Equal(
-            new RecordEntry(RecordKind.ReplyText, "20000000-0000-4000-8000-000000000004", MessageId: "msg_02FirstResponse",
-                Text: "Starting now.", Time: new DateTime(2026, 11, 16, 1, 0, 1, 1, DateTimeKind.Utc)),
-            entries[2]);
-        Assert.Equal(
-            new RecordEntry(RecordKind.ToolCall, "20000000-0000-4000-8000-000000000005", MessageId: "msg_02FirstResponse",
-                ToolName: "Bash", ToolUseId: "toolu_02ListFiles"),
+            new RecordEntry(RecordKind.ToolCall, "20000000-0000-4000-8000-000000000005", ToolName: "Bash", ToolUseId: "toolu_02ListFiles"),
             entries[3]);
         Assert.Equal(
-            new RecordEntry(RecordKind.ToolCall, "20000000-0000-4000-8000-000000000007", MessageId: "msg_02SecondResponse",
-                ToolName: "Read", ToolUseId: "toolu_02ReadNotes"),
+            new RecordEntry(RecordKind.ToolCall, "20000000-0000-4000-8000-000000000007", ToolName: "Read", ToolUseId: "toolu_02ReadNotes"),
             entries[5]);
         Assert.Equal("finished", entries[7].Text);
-        Assert.Equal("msg_02ThirdResponse", entries[7].MessageId);
-        Assert.Equal(4012, entries[8].DurationMs);
     }
 
     [Fact]
@@ -83,10 +71,8 @@ public sealed class ClaudeCodeTranscriptTests
         Assert.Equal(
             new[]
             {
-                new RecordEntry(RecordKind.ToolResult, "20000000-0000-4000-8000-000000000006", TurnKey: "20000000-0000-4000-8000-0000000000b1",
-                    ToolUseId: "toolu_02ListFiles"),
-                new RecordEntry(RecordKind.ToolResult, "20000000-0000-4000-8000-000000000008", TurnKey: "20000000-0000-4000-8000-0000000000b1",
-                    ToolUseId: "toolu_02ReadNotes", IsError: true),
+                new RecordEntry(RecordKind.ToolResult, "20000000-0000-4000-8000-000000000006", ToolUseId: "toolu_02ListFiles"),
+                new RecordEntry(RecordKind.ToolResult, "20000000-0000-4000-8000-000000000008", ToolUseId: "toolu_02ReadNotes", IsError: true),
             },
             results);
 
@@ -131,21 +117,20 @@ public sealed class ClaudeCodeTranscriptTests
     {
         var inOrder = Parse("""{"type":"assistant","uuid":"u1","timestamp":"2026-11-16T00:13:04.933Z","isAbortedMidStream":true,"message":{"id":"msg_1","content":[{"type":"text","text":"ok"}],"stop_reason":null}}""");
         var reordered = Parse("""{"message":{"stop_reason":null,"content":[{"text":"ok","type":"text"}],"id":"msg_1"},"isAbortedMidStream":true,"timestamp":"2026-11-16T00:13:04.933Z","uuid":"u1","type":"assistant"}""");
-        Assert.Equal(new RecordEntry(RecordKind.ReplyText, "u1", MessageId: "msg_1", Text: "ok", Cut: true, Time: new DateTime(2026, 11, 16, 0, 13, 4, 933, DateTimeKind.Utc)), inOrder);
+        Assert.Equal(new RecordEntry(RecordKind.ReplyText, "u1", Text: "ok"), inOrder);
         Assert.Equal(inOrder, reordered);
 
         Assert.Equal(
-            Parse("""{"type":"user","uuid":"u2","promptId":"p","isMeta":true,"promptSource":"system","message":{"content":"<task-notification>x</task-notification>"}}"""),
-            Parse("""{"message":{"content":"<task-notification>x</task-notification>"},"promptSource":"system","isMeta":true,"promptId":"p","uuid":"u2","type":"user"}"""));
+            Parse("""{"type":"user","uuid":"u2","promptId":"p","promptSource":"typed","message":{"content":"[Request interrupted by user]"}}"""),
+            Parse("""{"message":{"content":"[Request interrupted by user]"},"promptSource":"typed","promptId":"p","uuid":"u2","type":"user"}"""));
         Assert.Equal(
-            Parse("""{"type":"queue-operation","operation":"enqueue","content":"later"}"""),
-            Parse("""{"content":"later","operation":"enqueue","type":"queue-operation"}"""));
+            Parse("""{"type":"user","uuid":"u3","promptSource":"queued","message":{"content":"later"}}"""),
+            Parse("""{"message":{"content":"later"},"promptSource":"queued","uuid":"u3","type":"user"}"""));
 
         // The fixture's prompt with its type last, and JSON's escapes in its text undone.
         var prompt = Entries("odd-lines.jsonl").Single(e => e.Id == "50000000-0000-4000-8000-000000000001");
         Assert.Equal(
-            new RecordEntry(RecordKind.Prompt, "50000000-0000-4000-8000-000000000001", TurnKey: "50000000-0000-4000-8000-0000000000b1",
-                Text: "Café au lait,\nplease.", Origin: PromptOrigin.Typed, Time: new DateTime(2026, 11, 16, 4, 0, 0, DateTimeKind.Utc)),
+            new RecordEntry(RecordKind.Prompt, "50000000-0000-4000-8000-000000000001", Text: "Café au lait,\nplease.", Origin: PromptOrigin.Typed),
             prompt);
     }
 
@@ -181,8 +166,7 @@ public sealed class ClaudeCodeTranscriptTests
     {
         var line = ParseFile("odd-lines.jsonl").Single(p => p.Entry?.Text == "A prompt without its id.");
         Assert.Equal(
-            new RecordEntry(RecordKind.Prompt, "@" + line.Offset, TurnKey: "50000000-0000-4000-8000-0000000000b2",
-                Text: "A prompt without its id.", Origin: PromptOrigin.Typed),
+            new RecordEntry(RecordKind.Prompt, "@" + line.Offset, Text: "A prompt without its id.", Origin: PromptOrigin.Typed),
             line.Entry);
         Assert.True(line.Offset > 0);
 
@@ -190,8 +174,9 @@ public sealed class ClaudeCodeTranscriptTests
         Assert.Equal(RecordLine.Unknown, line.What);
 
         // A queue operation never has a uuid: its local id is no fault.
-        var queue = ParseFile("queued.jsonl").Where(p => p.Entry?.Kind is RecordKind.Enqueued or RecordKind.Dequeued or RecordKind.Removed).ToList();
+        var queue = ParseFile("queued.jsonl").Where(p => p.Text.Contains("\"queue-operation\"", StringComparison.Ordinal)).ToList();
         Assert.Equal(6, queue.Count);
+        Assert.All(queue, p => Assert.Equal(new RecordEntry(RecordKind.Other, "@" + p.Offset), p.Entry));
         Assert.All(queue, p =>
         {
             Assert.Equal("@" + p.Offset, p.Entry!.Id);
@@ -236,41 +221,38 @@ public sealed class ClaudeCodeTranscriptTests
         Assert.Equal(new RecordEntry(RecordKind.Other, "50000000-0000-4000-8000-000000000007", Sidechain: true),
             odd.Single(p => p.Entry?.Id == "50000000-0000-4000-8000-000000000007").Entry);
 
-        // A duration written as a decimal is still the duration.
-        Assert.Equal(new RecordEntry(RecordKind.TurnEnd, "50000000-0000-4000-8000-000000000018", DurationMs: 1234),
+        // A turn's end is Other, its duration not read.
+        Assert.Equal(new RecordEntry(RecordKind.Other, "50000000-0000-4000-8000-000000000018"),
             odd.Single(p => p.Entry?.Id == "50000000-0000-4000-8000-000000000018").Entry);
+
+        // A queue operation without its operation lacked what the table needs: Other, and counted (SM-14.6).
+        Assert.Equal(new RecordEntry(RecordKind.Other, "@0"), ClaudeCodeTranscript.Parse(Encoding.UTF8.GetBytes("""{"type":"queue-operation","content":"x"}"""), 0, out var noOperation));
+        Assert.Equal(RecordLine.Unknown, noOperation);
 
         // Types that are not read, also a type that is no string and a line with no type: skipped.
         Assert.Equal(3, odd.Count(p => p.What == RecordLine.Skipped));
     }
 
     [Fact]
-    public void Queue_operations_are_read_with_the_enqueued_text()
+    public void Queue_operations_are_Other_and_their_text_is_never_read()
     {
         var entries = Entries("queued.jsonl");
-        var queue = entries.Where(e => e.Kind is RecordKind.Enqueued or RecordKind.Dequeued or RecordKind.Removed).ToList();
-        Assert.Equal(
-            new[] { RecordKind.Enqueued, RecordKind.Dequeued, RecordKind.Enqueued, RecordKind.Removed, RecordKind.Enqueued, RecordKind.Dequeued },
-            queue.Select(e => e.Kind));
-        Assert.Equal(
-            new[] { "Then say the date.", null, "Never mind.", null, "<task-notification>A background task finished.</task-notification>", null },
-            queue.Select(e => e.Text));
+        var queue = ParseFile("queued.jsonl").Where(p => p.Text.Contains("\"queue-operation\"", StringComparison.Ordinal)).Select(p => p.Entry!).ToList();
+        Assert.All(queue, e => Assert.Equal(new RecordEntry(RecordKind.Other, e.Id), e));
 
         // The queued message is taken up as a prompt of its own origin, with the text that was queued.
         var queued = entries.Single(e => e.Kind == RecordKind.Prompt && e.Origin == PromptOrigin.Queued);
         Assert.Equal(
-            new RecordEntry(RecordKind.Prompt, "40000000-0000-4000-8000-000000000004", TurnKey: "40000000-0000-4000-8000-0000000000b2",
-                Text: "Then say the date.", Origin: PromptOrigin.Queued, Time: new DateTime(2026, 11, 16, 3, 0, 3, 300, DateTimeKind.Utc)),
+            new RecordEntry(RecordKind.Prompt, "40000000-0000-4000-8000-000000000004", Text: "Then say the date.", Origin: PromptOrigin.Queued),
             queued);
-        Assert.Equal(queue[0].Text, queued.Text);
 
         // In file order: the enqueue comes before the reply it was sent during.
-        Assert.Equal(new[] { RecordKind.Prompt, RecordKind.Enqueued, RecordKind.ReplyText, RecordKind.TurnEnd, RecordKind.Dequeued, RecordKind.Prompt },
+        Assert.Equal(new[] { RecordKind.Prompt, RecordKind.Other, RecordKind.ReplyText, RecordKind.Other, RecordKind.Other, RecordKind.Prompt },
             entries.Take(6).Select(e => e.Kind));
     }
 
     [Fact]
-    public void An_interrupt_and_a_cut_reply_are_told()
+    public void An_interrupt_is_told_and_a_cut_reply_is_its_text()
     {
         var entries = Entries("interrupt.jsonl");
         Assert.Equal(
@@ -280,19 +262,12 @@ public sealed class ClaudeCodeTranscriptTests
                 RecordKind.ToolResult, RecordKind.Interrupt,
             },
             entries.Select(e => e.Kind));
+        Assert.Equal(new RecordEntry(RecordKind.ReplyText, "30000000-0000-4000-8000-000000000002", Text: "The sea is wide and"), entries[1]);
+        Assert.Equal(new RecordEntry(RecordKind.Interrupt, "30000000-0000-4000-8000-000000000003"), entries[2]);
         Assert.Equal(
-            new RecordEntry(RecordKind.ReplyText, "30000000-0000-4000-8000-000000000002", MessageId: "msg_03CutPoem",
-                Text: "The sea is wide and", Cut: true, Time: new DateTime(2026, 11, 16, 2, 0, 2, DateTimeKind.Utc)),
-            entries[1]);
-        Assert.Equal(new RecordEntry(RecordKind.Interrupt, "30000000-0000-4000-8000-000000000003", TurnKey: "30000000-0000-4000-8000-0000000000b1"), entries[2]);
-        Assert.Equal(
-            new RecordEntry(RecordKind.ToolResult, "30000000-0000-4000-8000-000000000006", TurnKey: "30000000-0000-4000-8000-0000000000b2",
-                ToolUseId: "toolu_03Slow", IsError: true),
+            new RecordEntry(RecordKind.ToolResult, "30000000-0000-4000-8000-000000000006", ToolUseId: "toolu_03Slow", IsError: true),
             entries[5]);
-        Assert.Equal(new RecordEntry(RecordKind.Interrupt, "30000000-0000-4000-8000-000000000007", TurnKey: "30000000-0000-4000-8000-0000000000b2"), entries[6]);
-
-        // A reply that was not cut says so.
-        Assert.False(Entries("plain-turn.jsonl")[1].Cut);
+        Assert.Equal(new RecordEntry(RecordKind.Interrupt, "30000000-0000-4000-8000-000000000007"), entries[6]);
 
         // The interrupt's words as a plain text are taken the same way.
         Assert.Equal(RecordKind.Interrupt, Parse("""{"type":"user","uuid":"u","message":{"content":"[Request interrupted by user]"}}""")?.Kind);
@@ -305,49 +280,51 @@ public sealed class ClaudeCodeTranscriptTests
         RecordEntry ById(string id) => odd.Single(e => e.Id == id);
 
         // /compact: the command written with escaped tags, the boundary, the summary, the command's output.
-        Assert.Equal(new RecordEntry(RecordKind.Note, "50000000-0000-4000-8000-000000000008", TurnKey: "50000000-0000-4000-8000-0000000000b3"),
-            ById("50000000-0000-4000-8000-000000000008"));
+        Assert.Equal(new RecordEntry(RecordKind.Other, "50000000-0000-4000-8000-000000000008"), ById("50000000-0000-4000-8000-000000000008"));
         Assert.Equal(new RecordEntry(RecordKind.CompactBoundary, "50000000-0000-4000-8000-000000000009"), ById("50000000-0000-4000-8000-000000000009"));
-        Assert.Equal(new RecordEntry(RecordKind.CompactSummary, "50000000-0000-4000-8000-000000000010"), ById("50000000-0000-4000-8000-000000000010"));
-        Assert.Equal(RecordKind.Note, ById("50000000-0000-4000-8000-000000000011").Kind);
+        Assert.Equal(new RecordEntry(RecordKind.Other, "50000000-0000-4000-8000-000000000010"), ById("50000000-0000-4000-8000-000000000010"));
+        Assert.Equal(new RecordEntry(RecordKind.Other, "50000000-0000-4000-8000-000000000011"), ById("50000000-0000-4000-8000-000000000011"));
 
         // A shell line and its output, and an agent's message.
-        Assert.Equal(new RecordEntry(RecordKind.Note, "50000000-0000-4000-8000-000000000012", TurnKey: "50000000-0000-4000-8000-0000000000b4"),
-            ById("50000000-0000-4000-8000-000000000012"));
-        Assert.Equal(RecordKind.Note, ById("50000000-0000-4000-8000-000000000013").Kind);
-        Assert.Equal(RecordKind.Note, ById("50000000-0000-4000-8000-000000000014").Kind);
+        foreach (var id in new[] { "50000000-0000-4000-8000-000000000012", "50000000-0000-4000-8000-000000000013", "50000000-0000-4000-8000-000000000014" })
+        {
+            Assert.Equal(new RecordEntry(RecordKind.Other, id), ById(id));
+        }
 
         // /exit: the caveat Claude Code marks as its own, the command, its output.
-        var exit = Entries("plain-turn.jsonl").Where(e => e.Kind == RecordKind.Note).ToList();
         Assert.Equal(
             new[]
             {
-                new RecordEntry(RecordKind.Note, "10000000-0000-4000-8000-000000000006", TurnKey: "10000000-0000-4000-8000-0000000000b2"),
-                new RecordEntry(RecordKind.Note, "10000000-0000-4000-8000-000000000007", TurnKey: "10000000-0000-4000-8000-0000000000b2"),
-                new RecordEntry(RecordKind.Note, "10000000-0000-4000-8000-000000000008", TurnKey: "10000000-0000-4000-8000-0000000000b2"),
+                new RecordEntry(RecordKind.Other, "10000000-0000-4000-8000-000000000006"),
+                new RecordEntry(RecordKind.Other, "10000000-0000-4000-8000-000000000007"),
+                new RecordEntry(RecordKind.Other, "10000000-0000-4000-8000-000000000008"),
             },
-            exit);
+            Entries("plain-turn.jsonl").Skip(4));
+
+        // An entry Claude Code marks as its own, or wrote for the record alone, is Other even with a plain text.
+        Assert.Equal(new RecordEntry(RecordKind.Other, "m"),
+            Parse("""{"type":"user","uuid":"m","isMeta":true,"promptSource":"typed","message":{"content":"A plain text of its own."}}"""));
+        Assert.Equal(new RecordEntry(RecordKind.Other, "q"),
+            Parse("""{"type":"user","uuid":"q","queueTranscriptOnly":true,"promptSource":"system","message":{"content":"A background task finished."}}"""));
 
         // The only prompts of that file are the two the user typed.
         Assert.Equal(2, odd.Count(e => e.Kind == RecordKind.Prompt));
     }
 
     [Fact]
-    public void A_notification_prompt_is_one_Claude_Code_started_itself()
+    public void A_notification_Claude_Code_wrote_is_Other_and_a_plain_text_of_its_own_a_prompt_of_its_origin()
     {
         var entries = Entries("queued.jsonl");
 
-        // The entry Claude Code marks as its own, of source system, opens its turn: a prompt without a text.
-        Assert.Equal(
-            new RecordEntry(RecordKind.Prompt, "40000000-0000-4000-8000-000000000007", TurnKey: "40000000-0000-4000-8000-0000000000b3",
-                Origin: PromptOrigin.SelfStarted),
+        // The entry Claude Code marks as its own, of source system, opens its turn: nothing of it is shown.
+        Assert.Equal(new RecordEntry(RecordKind.Other, "40000000-0000-4000-8000-000000000007"),
             entries.Single(e => e.Id == "40000000-0000-4000-8000-000000000007"));
 
-        // The copy of the notification kept for the conversation is a note.
-        Assert.Equal(new RecordEntry(RecordKind.Note, "40000000-0000-4000-8000-000000000008", TurnKey: "40000000-0000-4000-8000-0000000000b3"),
+        // The copy of the notification kept for the conversation alone is Other too.
+        Assert.Equal(new RecordEntry(RecordKind.Other, "40000000-0000-4000-8000-000000000008"),
             entries.Single(e => e.Id == "40000000-0000-4000-8000-000000000008"));
 
-        // A plain text of source system is the same kind of prompt, and keeps its text.
+        // A plain text of source system is a prompt of that origin and keeps its text, which the readers pass over by it.
         Assert.Equal(
             new RecordEntry(RecordKind.Prompt, "u", Text: "Continue the task.", Origin: PromptOrigin.SelfStarted),
             Parse("""{"type":"user","uuid":"u","promptSource":"system","message":{"content":"Continue the task."}}"""));

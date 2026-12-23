@@ -121,11 +121,11 @@ internal sealed partial class MainForm
 
         if (_heldLines.Count > 0)
         {
-            // FR-7.4a: a line holding one of the user's silent words stays in the conversation, unspoken, whole: its
-            // row and the rows its wrapping joined to it.
+            // FR-7.4a: a line holding one of the user's silent words stays in the conversation, unspoken. The stream
+            // wraps no row (FR-3.2a), so no line joins its previous.
             foreach (var line in SpeechFilter.Spoken(_heldLines, _settings.SilentWords))
             {
-                Utterance.Append(text, Arrivals.SpokenText(line), line.JoinedToPrevious);
+                Utterance.Append(text, Arrivals.SpokenText(line), false);
             }
         }
 

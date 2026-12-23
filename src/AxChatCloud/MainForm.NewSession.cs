@@ -1,4 +1,5 @@
 using AxChatCloud.Core.Pty;
+using AxChatCloud.Core.Streaming;
 using AxKit.Core;
 using AxKit.Forms;
 
@@ -9,17 +10,17 @@ internal sealed partial class MainForm
     // ---- New session (FR-8.6) ----
 
     /// <summary>The recommended ways to start Claude, in the order of the notice; Custom comes after them.</summary>
-    private static readonly SessionPreset ContinuePreset = new("Continue the last conversation", ["--continue"]);
+    private static readonly SessionPreset ContinuePreset = new("Continue the last conversation", [ClaudeCodeStream.ContinueOption]);
 
-    private static readonly SessionPreset ResumePreset = new("Choose a conversation to resume", ["--resume"]);
+    private static readonly SessionPreset ResumePreset = new("Choose a conversation to resume", [ClaudeCodeStream.ResumeOption]);
 
     private static readonly SessionPreset[] SessionPresets =
     [
         new("New conversation", []),
         ContinuePreset,
         ResumePreset,
-        new("New conversation in plan mode", ["--permission-mode", "plan"]),
-        new("New conversation, edits accepted without asking", ["--permission-mode", "acceptEdits"]),
+        new("New conversation in plan mode", [ClaudeCodeStream.PermissionModeOption, ClaudeCodeStream.PlanMode]),
+        new("New conversation, edits accepted without asking", [ClaudeCodeStream.PermissionModeOption, ClaudeCodeStream.AcceptEditsMode]),
     ];
 
     /// <summary>
@@ -93,8 +94,8 @@ internal sealed partial class MainForm
         _claudeArgs = controls.SelectedPreset == ContinuePreset ? null : [.. arguments];
         var with = arguments.Count > 0 ? " with " + ClaudeLauncher.JoinArguments(arguments) : " with no extra arguments";
         Announce($"New session in {PathName.Of(folder)}", false);
-        // A new session is a new conversation (or a resumed one): the window is cleared first, and what Claude prints
-        // then, a replay with its blocks included, arrives as at the first start of the app.
+        // A new session is a new conversation (or a resumed one): the window is cleared first, and a resumed
+        // conversation is read from its session file and shown as at the first start of the app (stream-mode.md SM-8.2).
         Relaunch($"New session in {folder}{with}", clearConversation: true);
     }
 }

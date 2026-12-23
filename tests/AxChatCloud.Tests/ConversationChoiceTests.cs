@@ -63,10 +63,10 @@ public class ConversationChoiceTests
         [
             Prompt("A background task finished.", PromptOrigin.SelfStarted),
             new RecordEntry(RecordKind.Prompt, "a", Text: "an agent's", Sidechain: true),
-            new RecordEntry(RecordKind.Note, "n"),
+            new RecordEntry(RecordKind.Other, "n"),
             Prompt("mine"),
         ]));
-        Assert.Null(ConversationChoice.FirstWordsOf([new RecordEntry(RecordKind.Note, "n"), Prompt("   ")]));
+        Assert.Null(ConversationChoice.FirstWordsOf([new RecordEntry(RecordKind.Other, "n"), Prompt("   ")]));
         // A hidden character is written out, never put into the list as it came.
         Assert.DoesNotContain('\u0007', ConversationChoice.FirstWordsOf([Prompt("bell\u0007 here")])!);
     }

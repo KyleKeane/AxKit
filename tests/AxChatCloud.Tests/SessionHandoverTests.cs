@@ -192,7 +192,7 @@ public class SessionHandoverTests
         [
             new RecordEntry(RecordKind.Prompt, "a", Text: "Before.", Origin: PromptOrigin.Typed),
             new RecordEntry(RecordKind.CompactBoundary, "b"),
-            new RecordEntry(RecordKind.CompactSummary, "c"),
+            new RecordEntry(RecordKind.Other, "c"),
             new RecordEntry(RecordKind.ReplyText, "d", Text: "From the worker.", Sidechain: true),
             new RecordEntry(RecordKind.ToolCall, "e", ToolName: ClaudeCodeStream.QuestionTool, ToolUseId: "q"),
             new RecordEntry(RecordKind.ReplyText, "f", Text: "After."),
@@ -242,7 +242,7 @@ public class SessionHandoverTests
         model.Changed += () => changed++;
 
         Assert.Equal(0, model.ShowOlder([]));
-        Assert.Equal(0, model.ShowOlder([new RecordEntry(RecordKind.Thinking, "a"), new RecordEntry(RecordKind.Prompt, "b", Origin: PromptOrigin.SelfStarted)]));
+        Assert.Equal(0, model.ShowOlder([new RecordEntry(RecordKind.Other, "a"), new RecordEntry(RecordKind.Prompt, "b", Origin: PromptOrigin.SelfStarted)]));
         Assert.Empty(model.Lines);
         Assert.Equal(0, changed);
     }

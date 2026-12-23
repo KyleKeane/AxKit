@@ -208,8 +208,8 @@ public sealed class Arrivals
                 // A line already spoken in this exchange is not spoken again.
                 if (_spokenInExchange.Add(line.Text))
                 {
-                    // The lines join as one utterance (Utterance).
-                    Utterance.Append(_text, SpokenText(line), line.JoinedToPrevious);
+                    // The lines join as one utterance (Utterance); the stream wraps no row, so none joins its previous.
+                    Utterance.Append(_text, SpokenText(line), false);
                     _spokenNow.Add(line);
                 }
             }

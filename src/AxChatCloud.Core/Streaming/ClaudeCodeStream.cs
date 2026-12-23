@@ -470,6 +470,13 @@ public static class ClaudeCodeStream
     public const string ModelOption = "--model";
 
     /// <summary>
+    /// The option that starts a run in a permission mode, followed by the mode's name (<see cref="PlanMode"/>,
+    /// <see cref="AcceptEditsMode"/>): the window names it only in New session's presets, the user's own choice, and
+    /// never in <see cref="StartArguments"/>.
+    /// </summary>
+    public const string PermissionModeOption = "--permission-mode";
+
+    /// <summary>
     /// The value of <see cref="PermissionToolOption"/> by which Claude Code asks its questions on the stream itself, as
     /// control requests (<see cref="StreamKind.Asked"/>), and takes their answers on its input
     /// (<see cref="AnswerLine"/>): the value the Agent SDK gives it, documented for the SDK alone and measured for the
@@ -772,7 +779,7 @@ public static class ClaudeCodeStream
     ];
 
     /// <summary>The modes that allow nothing by themselves: manual (Claude Code's <c>default</c>) and plan.</summary>
-    private static readonly string[] ModesAllowingNothing = ["default", PlanMode];
+    private static readonly string[] ModesAllowingNothing = [ManualMode, PlanMode];
 
     /// <summary>Whether a mode allows nothing by itself (<see cref="ModesAllowingNothing"/>); any other mode, auto and bypass permissions among them, allows more.</summary>
     public static bool AllowsNothingByItself(string mode) => ModesAllowingNothing.Contains(mode, StringComparer.Ordinal);
@@ -1675,22 +1682,31 @@ public static class ClaudeCodeStream
     public static string? ModeWords(string mode) => mode switch
     {
         "" => null,
-        "default" => "manual mode on",
+        ManualMode => "manual mode on",
         AcceptEditsMode => "accept edits on",
-        "plan" => "plan mode on",
-        "auto" => "auto mode on",
-        "bypassPermissions" => "bypass permissions on",
+        PlanMode => "plan mode on",
+        AutoMode => "auto mode on",
+        BypassPermissionsMode => "bypass permissions on",
         _ => mode + " mode on",
     };
+
+    /// <summary>Claude Code's name of the manual mode, which asks before each tool call that needs the user's word.</summary>
+    public const string ManualMode = "default";
 
     /// <summary>Claude Code's name of the mode in which it allows the edits of files without asking (measured: what it suggests for a Write or an Edit in the folder).</summary>
     public const string AcceptEditsMode = "acceptEdits";
 
-    /// <summary>The permission modes every Claude Code has, in the order the interactive program's Shift+Tab goes through them.</summary>
-    private static readonly string[] ModesOfEveryRun = ["default", "acceptEdits", PlanMode];
-
     /// <summary>Claude Code's name of plan mode, which a typed /plan sets over the stream (axChatCloud FR-16.7).</summary>
     public const string PlanMode = "plan";
+
+    /// <summary>Claude Code's name of auto mode, which a yes to a plan may set (SM-7.7).</summary>
+    public const string AutoMode = "auto";
+
+    /// <summary>Claude Code's name of the mode that asks nothing; the window never asks for it (<see cref="NextMode"/>).</summary>
+    public const string BypassPermissionsMode = "bypassPermissions";
+
+    /// <summary>The permission modes every Claude Code has, in the order the interactive program's Shift+Tab goes through them.</summary>
+    private static readonly string[] ModesOfEveryRun = [ManualMode, AcceptEditsMode, PlanMode];
 
     /// <summary>
     /// The mode after <paramref name="current"/> for a window's mode key (docs/axChatCloud/stream-mode.md SM-5.4), each

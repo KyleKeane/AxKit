@@ -44,17 +44,24 @@ What every layer shares:
   not need becomes a string (`Parse`).
 - What guards it: the recordings under `tests/fixtures/streams`, replayed through the model (`StreamModelTests`), and
   the entries under `tests/fixtures/records`; `ClaudeCodeStreamTests`, `ClaudeCodeTranscriptTests`,
-  `ClaudeCodeTextsTests`, which fails on a watched text outside its table, and `ClaudeCodePlacesTests`, which fails
-  when a field name of the stream or the session file stands in a string outside its place; the check scripts in
+  `ClaudeCodeTextsTests`, which fails on a watched text outside its table (the F1 text names Claude's labels for the
+  user and is allowed by name), and `ClaudeCodePlacesTests`, which fails when a field name of the stream or the
+  session file stands in a string outside its place, and when an option word (`--continue`, `--resume`,
+  `--permission-mode`) or a permission mode's name stands outside `ClaudeCodeStream`, whose constants New session's
+  presets, the default arguments and the restart line name; the check scripts in
   `tests/scripts/axChatCloud` on the stand-in (`AxAutomate standin --stream`). The check for a new Claude Code is the
   probe (`tools/ClaudeProbe stream`, run by `tools\upstream.ps1 -Verify claude`), and a behaviour the model must
   follow is recorded first (`--record`).
-- Still outside the tables: the session presets of the window, which name command line options. They are few and sit
-  next to the commands that send them. The F1 text names Claude's labels for the user and is allowed by name in the
-  test.
-- Neutral, with no word of Claude Code's: `StreamModel`, `StreamHost`, `RecordEntry` and `RecordTail`. A second agent program supplies places of its own for its stream and its record, mapped to the same
-  records, or nothing where it has none; the neutral pieces move to a shared project on that second use, unchanged,
-  one for each commit (rule 4).
+- Neutral, with no word of Claude Code's: `StreamHost`, `RecordEntry` and `RecordTail`. A second agent program
+  supplies places of its own for its stream and its record, mapped to the same records, or nothing where it has none;
+  the neutral pieces move to a shared project on that second use, unchanged, one for each commit (rule 4).
+- Not neutral yet: `StreamModel` reads the records `ClaudeCodeStream` makes and names its statics (the notes it acts
+  on, `ModeWords`, `QuestionTool`, `Interrupted`, `BlockedReason`, `AsksToSignIn` in its code; `Read`, `UserLine` and
+  `NewMessageId` in its documentation), the line labels and the other texts
+  of `ClaudeCodeTexts` and `ClaudeCodeMarkdown.Plain`, and writes "Reply from Claude" in its output markers;
+  `StreamAsking.Who` is "Claude". For a second agent the model takes the reply's name and the line labels as
+  parameters, as axChatLocal's `ChatTranscript` takes its reply's name, and the statics move behind its place: work for
+  the day that agent is built.
 
 ## axPass: KeePassXC's command-line tool
 

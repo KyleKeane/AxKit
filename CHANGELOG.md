@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: axChatCloud reads less of Claude Code's session file, its speech code no longer joins wrapped rows that the stream never sends, and Claude Code's option words and mode names each stand once.
 - For developers: axPass takes the switches of Windows' session that lock its database from the one list axKit Tools uses, and the test of New database checks that axKit Tools are closed after its notice.
 - For developers: axTerminal's words for a command's end, its status bar and What is running are made and tested in its core, its built-in shells stand in one table, and Git Bash, KeePassXC and NVDA are looked for under Program Files as Windows itself names the folders.
 - For developers: axClip reads the clipboard in one plain way, through the bundle's own check for a private copy, the names of the clipboard's private marks stand once, and the paste decision is tested.
