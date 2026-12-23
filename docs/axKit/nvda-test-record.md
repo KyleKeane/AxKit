@@ -6,6 +6,24 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
+## 2026-12-22, 18:04 to 20:38: every app in four parts, the pass that closes phase 1, by the assistant with NVDA listening (`main` 60963c6f)
+
+`.\nvda-pass.ps1 -Only 'axTask\35-held-enter-opens-a-form.txt'` first, then `-Part 1 -Of 4` to `-Part 4 -Of 4`, each
+part on the build of the first, behind the spoken countdown each time, the maintainer away at his word (his answer in
+a form and his message that he is away for eight hours), the computer, NVDA and voice of the passes of this day,
+Windows 11 Pro, the capture add-on of the repository. Nothing built, tested or was written beside a part, and no
+builder ran. 344 scripts, each played once: 343 passed, one failed and passed when played again alone. Goals: 418 of
+418 in the first part (83 scripts, 42 minutes), 787 of 787 in the second (88 scripts, 41 minutes), 623 of 623 in the
+third (86 scripts, 24 minutes), 354 of 356 in the fourth (87 scripts, 43 minutes).
+
+| What | Result |
+|---|---|
+| `axTask\35-held-enter-opens-a-form.txt`, failed in the two passes before | Passed, 5 goals, alone and again in the third part: with NVDA a key pressed while Enter is still held closes nothing, and once Enter is up Escape closes the form at once. The mend is c3480e8e (a key's release that NVDA may have sent again is waited for, never longer than a timed hold lasts). |
+| The window scripts of every app with real keys (297 scripts) | Passed, every one, the scripts of the day's work among them: `axCalc\09` and `axChatCloud\124` (Left and Right move through no items of a list, the ends of a question's answers sound), `axFile\22` (no bell as the window opens on a bookmark), `axChatCloud\121` (the question beside the reader). |
+| The 47 NVDA-only scripts | 46 passed. `axTemplate-background-words.txt` failed at line 39 and passed, 3 goals, when played again alone two minutes later on the same build. |
+| `axTemplate-background-words.txt`, line 39: the second notification of Windows, "No matching template" | Not spoken within 15 s in the fourth part; the first notification of the same script, "No text taken", was spoken 3.4 seconds before the second key. In the play that passed the keys fell at the same times to within 40 ms and the notification was spoken about 5 seconds after its key. The window that would say whether axTemplate raised the notification is no window of the run (it is started hidden), so the record does not hold it: the cause is not known. On the list as a measurement to add (the hidden launcher's own record read by the script), nothing mended by guess. |
+| The command inventory | Said stale by the first and the fourth part: `Options, General, Go to a question as it arrives while I read the conversation` (axChatCloud) and the same of axTerminal are not in `window-commands.json`. No fault of the windows: the item came with the question beside the reader (009c67fc, 7f909894), and the inventory is written again on the hidden desktop with the next window run of every app. |
+
 ## 2026-12-22, 11:48: twelve scripts over the day's work, the lists that draw their own rows first (`main` c2c8d147)
 
 `.\nvda-pass.ps1 -Only` with twelve scripts, by the assistant with NVDA listening (the computer, NVDA and voice of
