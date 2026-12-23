@@ -242,14 +242,20 @@ reads.
   sub-item in axTask, blocks in axAutomate); and the reach of the API he asked for: every action a key performs
   as a named command, reading and writing at the caret by units of text, direct queries of the data an app holds,
   events a program can listen for, with parity between a script, an AI and the user's own doors as the goal (the
-  measurement of 2026-12-23 counts what is missing). **The levels of a program's access** (his answers of
-  2026-12-23): three, each by what of the user's changes. Read: nothing changes; the program sees what the window
+  measurement of 2026-12-23 counts what is missing). **A program's four permissions** (his answers of
+  2026-12-23): Read, Control, Automate and Agency, four separate permissions of a window and no ladder: each is
+  turned on and off by itself and none holds another, so a window can have Control without Read or Agency without
+  Read. Each is named by what of the user's it reaches. Read: nothing changes; the program sees what the window
   shows. Control: what the window holds changes, and the user is not moved: his caret, row and focus stay, since a
   program reads and writes by a place of its own. Automate: the user is moved, his caret, row or focus, and so
-  what NVDA says next (root rule 1 is the reason for this boundary). A request above the level set for the window
-  raises the attention alert, with what is asked explained in its read-only Markdown element and four answers:
-  deny once, deny for this session, allow once, allow for this session, as the permission questions of
-  axChatCloud have them; the level is set ahead for a window in the same place as today's two switches.
+  what NVDA says next (root rule 1 is the reason for this boundary). Agency: the window acts outside itself for
+  the program: it deletes, sends or starts a program (today's question before each such act is the state with
+  Agency off). A request for a permission that is off raises the attention alert, with what is asked explained in
+  its read-only Markdown element and four answers: deny once, deny for this session, allow once, allow for this
+  session, as the permission questions of axChatCloud have them. The four are set ahead for a window under the
+  menu name of today, axKit Tools, as four switches where two are now. No key is held back for a time: an alert
+  lands on its list and an answer is sent by Enter pressed twice; a notice or a form that arrives by itself
+  lands on its read-only Markdown element (his answer of the same day).
 - **c. Starting and global keys.** One small background process holds every key that works in any program and is
   the one Startup entry; axStart, axClip, axHelp and axTemplate's launcher come up from it. The launch sequence of
   phase 2 is its contract and that sequence's scripts, unchanged, its proof. The time of every start is measured
