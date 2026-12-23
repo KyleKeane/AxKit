@@ -328,9 +328,51 @@ public static class McpRun
     /// <summary>MC-7.9: the text of a run whole, on one line, its hidden characters made visible (<see cref="DisplayText"/>): what the explanation and the question's text show, so that every character that would be typed can be read first (bundle AX-11.12).</summary>
     public static string WholeText(string text) => DisplayText.Visible(text.ReplaceLineEndings(" ").Trim());
 
+    // Security rule SR-121: The headings of the explanation of a program's request, and of its question's text, are axKit's own.
+    /// <summary>
+    /// A text that is not axKit's own as the question's text and its explanation put it at the start of a line (who
+    /// asks, the command's name, the run's text, what it sends, what it would act on, each selected thing): the
+    /// explanation is read by heading (<see cref="MarkdownOutline"/>, a notice's heading keys), and its headings are
+    /// axKit's own. A line that would read there as a heading, or as the start of a code block or of a comment,
+    /// either of which would take the headings after it away (<see cref="MarkdownBlocks"/>'s own judgement of each),
+    /// has its first character written as its code, "‹U+0023› Notes" for "# Notes", as a character that is not seen
+    /// is written (<see cref="DisplayText"/>): every character is still read, and the line is a line of words. A line
+    /// of only "=" or only "-" is written so only where a line with words stands directly above it in the text given,
+    /// where it would underline that line into a heading: the second and later of the selected things, which are
+    /// given here as one text, and a later line of a text of several. The first line is put under a blank line or at
+    /// the text's start by every caller, where it underlines nothing, so "---" alone is as it was. Any other line is
+    /// as it was too, so that a name, a path or a command is heard unchanged. Not in <see cref="WholeText"/>, which
+    /// also gives a text inside a sentence (a name, a title, what is said of a run), where it starts no line and
+    /// nothing is to be changed, and which what a command sends does not pass.
+    /// </summary>
+    public static string OnItsOwnLine(string text)
+    {
+        var lines = text.Split('\n');
+        for (var i = 0; i < lines.Length; i++)
+        {
+            lines[i] = StartsNoBlock(lines[i], underWords: i > 0 && !string.IsNullOrWhiteSpace(lines[i - 1]));
+        }
+
+        return string.Join('\n', lines);
+    }
+
+    /// <summary>
+    /// One line as <see cref="OnItsOwnLine"/> gives it, a "\r" at its end not read, as the reader drops it;
+    /// <paramref name="underWords"/>: the line above it in the same text has words, so that a line of "=" or "-"
+    /// would underline it.
+    /// </summary>
+    private static string StartsNoBlock(string line, bool underWords)
+    {
+        var words = line.TrimStart(' ', '\t');
+        var read = words.TrimEnd('\r');
+        var starts = MarkdownBlocks.HeadingLevel(read) > 0 || (underWords && MarkdownBlocks.SetextLevel(read) > 0)
+            || MarkdownBlocks.FenceRun(read).Length > 0 || read.StartsWith("<!--", StringComparison.Ordinal);
+        return starts ? $"{line[..^words.Length]}‹U+{(int)words[0]:X4}›{words[1..]}" : line;
+    }
+
     /// <summary>
     /// A field's text as the question for a tool's run says what will be sent (MC-7.3a), the line count first every
-    /// time: "an empty line" when the field is empty, "1 line: git status", "2 lines, line 1: git status; line 2:
+    /// time: <see cref="EmptyLine"/> when the field is empty, "1 line: git status", "2 lines, line 1: git status; line 2:
     /// exit", an empty line of several "line 2 empty",
     /// without a colon; every hidden character made visible (<see cref="DisplayText"/>), nothing trimmed, so that what
     /// is heard is what goes. Inside a line of several, a semicolon followed by " line " is written as its code, so
@@ -358,8 +400,13 @@ public static class McpRun
     /// <summary>What separates the lines of several in <see cref="SentText"/>'s words, before the next line's number.</summary>
     private const string LineBreakWords = "; line ";
 
-    /// <summary>What an empty field sends, as the question says it: a bare Enter, which a program may take as the answer to whatever it shows.</summary>
-    public const string EmptyLine = "an empty line";
+    /// <summary>
+    /// What an empty field sends, as the question says it: Enter alone, and what a program under the window does with
+    /// it, which runs what stands on its line or answers what it asks there. The words say both, so that a yes to
+    /// "an empty line" is never a yes to nothing; no text reads as them, since a line that holds them says "1 line: "
+    /// first.
+    /// </summary>
+    public const string EmptyLine = "an empty line, Enter alone, which runs or answers whatever the program's line holds now";
 
     /// <summary>
     /// What a run through axKit Tools is refused with when no axKit window is in front to say it (MC-7.5a): a change the user
@@ -468,16 +515,29 @@ public static class McpRun
     /// selection will make it, null when the window has no field to take it. <paramref name="clipboardLeftEmpty"/>:
     /// the template names the clipboard, whose place stays empty, since a run through axKit Tools reads no clipboard
     /// there, asked or not, so that the field holds what the question showed; said before the field's text, so that the
-    /// list's name, which cuts a long payload, keeps it.
+    /// list's name, which cuts a long payload, keeps it. Where the field stays empty (a template that is the
+    /// clipboard's place alone, into an empty field) the order is the other: the empty line's words
+    /// (<see cref="EmptyLine"/>) first, which say what the next Enter does and which the name's cut must leave whole,
+    /// then the clipboard's, of which the name keeps the beginning and the explanation all.
     /// </summary>
-    public static RunPayload PutTemplateInField(string? field, bool clipboardLeftEmpty) => field is null
-        ? RunPayload.Of(NoFieldForTemplate)
-        : new RunPayload($"nothing yet; it puts the template into the field{(clipboardLeftEmpty ? TemplateClipboardLeftEmpty : string.Empty)}, which then holds what your next Enter sends: {SentText(field).Words}", field);
+    public static RunPayload PutTemplateInField(string? field, bool clipboardLeftEmpty)
+    {
+        if (field is null)
+        {
+            return RunPayload.Of(NoFieldForTemplate);
+        }
+
+        var clipboard = clipboardLeftEmpty ? TemplateClipboardLeftEmpty : string.Empty;
+        var words = field.Length == 0
+            ? $"nothing yet; it puts the template into the field, which then holds what your next Enter sends: {EmptyLine}{clipboard}"
+            : $"nothing yet; it puts the template into the field{clipboard}, which then holds what your next Enter sends: {SentText(field).Words}";
+        return new RunPayload(words, field);
+    }
 
     /// <summary>What a template put into the field says when the window has no field to take it now.</summary>
     public const string NoFieldForTemplate = "nothing: no field to put a template into now";
 
-    /// <summary>What a template that names the clipboard adds to its payload's words, right after "the field" (<see cref="PutTemplateInField"/>).</summary>
+    /// <summary>What a template that names the clipboard adds to its payload's words, right after "the field", or after the empty line's words when the field stays empty (<see cref="PutTemplateInField"/>).</summary>
     public const string TemplateClipboardLeftEmpty = " (the clipboard's place left empty: axKit Tools read no clipboard)";
 
     /// <summary>
@@ -654,11 +714,12 @@ public static class McpRun
         var who = Speaker(client);
         var shown = TargetWhole(target, names, folder);
         var reach = opens ? OpensReach : $"It acts outside this window{ActsInside}: it may delete, move, send, open or start a program, or end something, exactly as when you run it yourself.";
-        return $"# Read this first\n\n{AiCaution.RunAsked(who)} {AiCaution.Request} {AiCaution.RunWhy(who)}\n\n"
+        // Every line that starts with a text not axKit's own starts no heading (OnItsOwnLine; the target's lines in TargetWhole).
+        return $"# Read this first\n\n{OnItsOwnLine($"{AiCaution.RunAsked(who)} {AiCaution.Request} {AiCaution.RunWhy(who)}")}\n\n"
             + $"# How far it reaches\n\n{reach} It is this window's own menu command and does only what that menu item does; it is not a shell command.\n\n"
-            + $"# The command\n\n{CommandNames.Plain(label)}{(menu.Length > 0 ? $", in the menu {menu}" : string.Empty)}.\n\n"
-            + (text is null ? string.Empty : $"# The text it is run with\n\n{WholeText(text)}\n\nIt is typed into the field the command asks for, and the field's main button pressed, as you would.\n\n")
-            + (payload is null ? string.Empty : $"# What it sends\n\n{payload}\n\nThis is what the window holds now; Yes runs it only while this is still the same.\n\n")
+            + $"# The command\n\n{OnItsOwnLine($"{CommandNames.Plain(label)}{(menu.Length > 0 ? $", in the menu {menu}" : string.Empty)}.")}\n\n"
+            + (text is null ? string.Empty : $"# The text it is run with\n\n{OnItsOwnLine(WholeText(text))}\n\nIt is typed into the field the command asks for, and the field's main button pressed, as you would.\n\n")
+            + (payload is null ? string.Empty : $"# What it sends\n\n{OnItsOwnLine(payload)}\n\nThis is what the window holds now; Yes runs it only while this is still the same.\n\n")
             + $"# What it would act on\n\n{(shown.Length > 0 ? shown : "Nothing in particular: the window names no selection.")}\n\n"
             + "# What your answers do\n\n"
             + "Yes, run it runs the command once, now, and not at all if what is selected has changed meanwhile.\n\n"
@@ -750,12 +811,14 @@ public static class McpRun
     /// A target as the question gives it whole (the explanation, and the notice where the words were cut): the words
     /// whole, on one line, their hidden characters made visible; then the selected things (<paramref name="names"/>),
     /// each whole, one a line, under "The 3 selected, one a line:"; then the folder by its full path
-    /// (<paramref name="folder"/>), "In the folder C:\work\files".
+    /// (<paramref name="folder"/>), "In the folder C:\work\files". The words and each selected thing start a line, and
+    /// start no heading there; the selected things go through <see cref="OnItsOwnLine"/> as one text, so that none
+    /// underlines the one above it.
     /// </summary>
     public static string TargetWhole(string target, IReadOnlyList<string>? names = null, string folder = "")
     {
-        var whole = WholeText(target);
-        var selected = names is { Count: > 0 } ? $"\n\nThe {names.Count} selected, one a line:\n\n{string.Join("\n", names.Select(WholeText))}" : string.Empty;
+        var whole = OnItsOwnLine(WholeText(target));
+        var selected = names is { Count: > 0 } ? $"\n\nThe {names.Count} selected, one a line:\n\n{OnItsOwnLine(string.Join("\n", names.Select(WholeText)))}" : string.Empty;
         var where = folder.Length > 0 ? $"\n\nIn the folder {WholeText(folder)}" : string.Empty;
         return whole + selected + where;
     }
@@ -772,13 +835,14 @@ public static class McpRun
         var place = menu.Length > 0 ? $" ({menu})" : string.Empty;
         var shownTarget = ShownTarget(target, names);
         var on = target.Trim().Length > 0 ? $" on {shownTarget}" : string.Empty;
-        var whole = text is not null && WholeText(text).Length > TargetShownLength ? $"The whole text it is run with:\n\n{WholeText(text)}\n\n" : string.Empty;
+        var whole = text is not null && WholeText(text).Length > TargetShownLength ? $"The whole text it is run with:\n\n{OnItsOwnLine(WholeText(text))}\n\n" : string.Empty;
         var wholeTarget = shownTarget != WholeText(target) ? $"What it would act on, whole:\n\n{TargetWhole(target, names, folder)}\n\n" : string.Empty;
         var asks = opens
             ? $"{Speaker(client)} asks to open with {Named(label, text)}{place}{on}, in this {app} window. {OpensReach}"
             : $"{Speaker(client)} asks to run {Named(label, text)}{place}{on} in this window. It acts outside the window{ActsInside}: it may delete, move, send, open or start a program, or end something, as when you run it yourself.";
-        return $"{asks} {AiCaution.Request}\n\n"
-            + (payload is null ? string.Empty : $"It sends:\n\n{payload}\n\n")
+        // The notice is read by heading too, and has none: who asks starts its first line (OnItsOwnLine).
+        return $"{OnItsOwnLine($"{asks} {AiCaution.Request}")}\n\n"
+            + (payload is null ? string.Empty : $"It sends:\n\n{OnItsOwnLine(payload)}\n\n")
             + whole
             + wholeTarget
             + "Yes, run it runs it once, now, and not at all if what is selected has changed meanwhile. No, do not run it, does not.";

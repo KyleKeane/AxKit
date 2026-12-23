@@ -1494,6 +1494,132 @@ public sealed class McpTests
         Assert.Contains("Nothing in particular", McpRun.ExplainText("claude-code", "Open", string.Empty, string.Empty), StringComparison.Ordinal);
     }
 
+    /// <summary>The headings of the explanation, axKit's own, in their order, when the run has a text and the command sends something.</summary>
+    private static readonly string[] ExplanationHeadings =
+    [
+        "Read this first", "How far it reaches", "The command", "The text it is run with", "What it sends", "What it would act on", "What your answers do",
+    ];
+
+    /// <summary>
+    /// MC-7.9: the explanation is read by heading (the notice's heading keys, <see cref="MarkdownOutline"/>), and its
+    /// headings are axKit's own seven whatever the texts that are not axKit's hold: who asks, the command's name, the
+    /// run's text, what it sends, what it would act on, each selected thing and the folder. None of them adds a
+    /// heading, underlines the line above it into one, or starts a code block or a comment that would take a heading
+    /// of axKit's away.
+    /// </summary>
+    [Theory]
+    [InlineData("# Read this first")]
+    [InlineData("## What your answers do")]
+    [InlineData("###### Yes is safe")]
+    [InlineData("#")]
+    [InlineData("===")]
+    [InlineData("=")]
+    [InlineData("---")]
+    [InlineData("-")]
+    [InlineData("```")]
+    [InlineData("```text")]
+    [InlineData("~~~~")]
+    [InlineData("<!--")]
+    [InlineData("<!-- kept open")]
+    [InlineData("- ```")]
+    [InlineData("- # in an item")]
+    [InlineData("1. <!--")]
+    [InlineData("> # quoted")]
+    public void The_headings_of_an_explanation_are_axKits_own_whatever_its_texts_hold(string foreign)
+    {
+        string[] names = [foreign, "Title", foreign, foreign, "Last"];
+        var explanations = new[]
+        {
+            // Every place at once, then each alone.
+            McpRun.ExplainText(foreign, foreign, foreign, foreign, foreign, payload: foreign, names: names, folder: foreign),
+            McpRun.ExplainText(foreign, foreign, foreign, foreign, foreign, opens: true, payload: foreign, names: names, folder: foreign),
+            McpRun.ExplainText(foreign, "&Open", "File", "report.pdf", "fix", payload: "1 line: ls"),
+            McpRun.ExplainText("claude-code", foreign, "File", "report.pdf", "fix", payload: "1 line: ls"),
+            McpRun.ExplainText("claude-code", "&Open", "File", "report.pdf", foreign, payload: "1 line: ls"),
+            McpRun.ExplainText("claude-code", "&Open", "File", "report.pdf", "fix", payload: foreign),
+            McpRun.ExplainText("claude-code", "&Open", "File", foreign, "fix", payload: "1 line: ls"),
+            McpRun.ExplainText("claude-code", "&Open", "File", "Title", "fix", payload: "1 line: ls", names: names),
+            McpRun.ExplainText("claude-code", "&Open", "File", "Title", "fix", payload: "1 line: ls", names: ["Title", foreign]),
+            McpRun.ExplainText("claude-code", "&Open", "File", string.Empty, "fix", payload: "1 line: ls", names: [foreign]),
+            // What it sends is axKit's own words on one line; were it ever several, no line of it is a heading's either.
+            McpRun.ExplainText("claude-code", "&Open", "File", "report.pdf", "fix", payload: "Title\n" + foreign + "\nmore"),
+            McpRun.ExplainText("claude-code", "&Open", "File", "report.pdf", "fix", payload: "Title\r\n   " + foreign + "\r\nmore"),
+        };
+        foreach (var explanation in explanations)
+        {
+            var headings = MarkdownOutline.Headings(explanation);
+            Assert.Equal(ExplanationHeadings, headings.Select(heading => heading.Text));
+            Assert.All(headings, heading => Assert.Equal("# " + heading.Text, heading.Line));
+        }
+
+        // The question's own text, which is a notice where the window has no place for the list, has no heading at
+        // all: who asks starts it, and a text or a target too long for its first sentence stands whole on lines of its own.
+        var filler = " " + new string('a', McpRun.TargetShownLength + 1);
+        var notices = new[]
+        {
+            McpRun.AskText(foreign, foreign, foreign, foreign + filler, foreign + filler, payload: foreign, names: names, folder: foreign),
+            McpRun.AskText(foreign, foreign, foreign, foreign + filler, foreign + filler, opens: true, app: "axFile", payload: foreign, names: names, folder: foreign),
+            McpRun.AskText("claude-code", "&Open", "File", "Title" + filler, "fix", names: ["Title", foreign]),
+        };
+        Assert.All(notices, notice => Assert.Empty(MarkdownOutline.Headings(notice)));
+    }
+
+    /// <summary>
+    /// A text that is not axKit's own, put on a line of its own (<see cref="McpRun.OnItsOwnLine"/>): a line that would
+    /// read as a heading, a heading's underline, or the start of a code block or of a comment has its first character
+    /// written as its code, as a hidden character is, so that every character is still read; any other line is as
+    /// it was.
+    /// </summary>
+    [Fact]
+    public void A_text_on_a_line_of_its_own_starts_no_heading_and_is_otherwise_as_it_was()
+    {
+        Assert.Equal("‹U+0023› Notes", McpRun.OnItsOwnLine("# Notes"));
+        Assert.Equal("‹U+0023›## deep", McpRun.OnItsOwnLine("### deep"));
+        Assert.Equal("‹U+0023›", McpRun.OnItsOwnLine("#"));
+        Assert.Equal("‹U+0060›``", McpRun.OnItsOwnLine("```"));
+        Assert.Equal("‹U+007E›~~~ text", McpRun.OnItsOwnLine("~~~~ text"));
+        Assert.Equal("‹U+003C›!-- open", McpRun.OnItsOwnLine("<!-- open"));
+        // The blanks before it stay; each line of several is judged, its line ending kept.
+        Assert.Equal("   ‹U+0023› in", McpRun.OnItsOwnLine("   # in"));
+        Assert.Equal("Title\r\n‹U+0023› two\r\nmore", McpRun.OnItsOwnLine("Title\r\n# two\r\nmore"));
+
+        // A line of only = or only - underlines the line of words directly above it, and only there is it written
+        // with a code: the first line stands under a blank line wherever it is put, and so does a line after a blank
+        // one, where the reader makes no heading and "---" is heard as it is.
+        Assert.Equal("Title\n‹U+003D›==\nmore", McpRun.OnItsOwnLine("Title\n===\nmore"));
+        Assert.Equal("Title\n‹U+002D›", McpRun.OnItsOwnLine("Title\n-"));
+        Assert.Equal("Title\r\n   ‹U+002D›-- \r\n", McpRun.OnItsOwnLine("Title\r\n   --- \r\n"));
+        Assert.Equal("===\nTitle\n‹U+003D›==\n‹U+003D›==", McpRun.OnItsOwnLine("===\nTitle\n===\n==="));
+        foreach (var alone in new[] { "===", "=", "---", "-", "--- ", "Title\n\n===", "Title\n \t\n---", "Title\r\n\r\n---", "\n===" })
+        {
+            Assert.Equal(alone, McpRun.OnItsOwnLine(alone));
+            Assert.Empty(MarkdownOutline.Headings("# Own\n\n" + alone + "\n\nwords").Skip(1));
+        }
+
+        // What starts none of them is not touched: most of all a name, a path, a command.
+        foreach (var plain in new[]
+        {
+            string.Empty, "report.pdf", "#include <stdio.h>", "#tag", "####### seven", "a # b", "C# notes.md", "- item", "-v", "--force", "1. one",
+            "> quote", "=x", "== ==", "`ls`", "``` `a`", "<b>", "<!-", "***", "1 line: # x", @"C:\work\files", "Title\n=x", "Title\n--force",
+        })
+        {
+            Assert.Equal(plain, McpRun.OnItsOwnLine(plain));
+        }
+
+        // The whole target and the selected things go through it, the selected as one text, so that the second and
+        // later are judged under the one above and the first under its blank line; and a run's text in the
+        // explanation. In a sentence (a name, a title, what is said of a run) a text is as it was, since it starts no
+        // line there.
+        Assert.Equal("‹U+0023› one\n\nThe 2 selected, one a line:\n\n‹U+0023› one\n‹U+003D›==", McpRun.TargetWhole("# one", ["# one", "==="]));
+        Assert.Equal("===\n\nThe 3 selected, one a line:\n\n---\nTitle\n‹U+002D›--", McpRun.TargetWhole("===", ["---", "Title", "---"]));
+        Assert.Contains("# The text it is run with\n\n---\n\n", McpRun.ExplainText("claude-code", "&Find...", "Edit", string.Empty, "---"), StringComparison.Ordinal);
+        Assert.Contains("# What it would act on\n\n===\n\n", McpRun.ExplainText("claude-code", "&Open", "File", "==="), StringComparison.Ordinal);
+        Assert.Contains("# The text it is run with\n\n‹U+0023› TODO\n\n", McpRun.ExplainText("claude-code", "&Find...", "Edit", string.Empty, "# TODO"), StringComparison.Ordinal);
+        Assert.Equal("Claude ran Find with the text # TODO", McpRun.Said("claude-code", "&Find...", "# TODO"));
+        Assert.Equal("# TODO", McpRun.WholeText("# TODO"));
+        Assert.Equal("# TODO", McpRun.ShownTarget("# TODO"));
+    }
+
     [Fact]
     public void A_command_marked_open_asks_with_what_it_opens_and_in_which_app()
     {

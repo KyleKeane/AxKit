@@ -161,7 +161,7 @@
       "decision": "refused",
       "why": "A yes means something only for what the question showed. So what would be sent is compared again at the yes, the selection must still be the one the question named, the door is read again, hidden and reordering characters are written out, and a command whose question could not show what goes is never offered to a tool at all.",
       "decidedBy": "the design, docs/axKit/mcp.md MC-7.3a; docs/axKit/SPEC.md AX-6.4",
-      "rules": [ "SR-8", "SR-9", "SR-108", "SR-111", "SR-114" ],
+      "rules": [ "SR-8", "SR-9", "SR-108", "SR-111", "SR-114", "SR-121" ],
       "confirmation": null,
       "cost": "When the field or the selection changes while a question waits, the run is refused and the assistant asks again. An assistant cannot paste, put a template in, run a workflow or open an entry's address.",
       "remains": "The question shows what goes, whole. Whether the user reads it before he answers is his own.",

@@ -690,7 +690,7 @@ Open: not decided or not yet built, 3 concerns. It is not decided, or decided an
 - Cost: When the field or the selection changes while a question waits, the run is refused and the assistant asks again. An assistant cannot paste, put a template in, run a workflow or open an entry's address.
 - Remains: The question shows what goes, whole. Whether the user reads it before he answers is his own.
 - Stated in: docs/axKit/mcp.md MC-7.3, MC-7.3a; docs/axKit/SPEC.md AX-6.4
-- Rules: SR-8, SR-9, SR-108, SR-111, SR-114
+- Rules: SR-8, SR-9, SR-108, SR-111, SR-114, SR-121
 
 ### A question a program raised is answered by a key meant for something else, or the program asks again and again until a yes slips out (SC-12)
 
@@ -1301,3 +1301,4 @@ Each rule in full, with its reason, its cost and its places in the code, is in `
 - SR-118, under SC-29, SC-64, SC-88: A consent file that is missing or does not read means nothing was agreed, and an agreement in it that does not read is asked again while its other agreements count.
 - SR-119, under SC-46, SC-47: Input from outside is bounded where it could take the stack or grow without end: axCalc nests at most 200 deep, a JSON document 512, a terminal's escape sequence runs to 4096 characters with 64 parameters and 16 intermediates, a terminal cell holds 16 characters, a window's answer to the broker is read to eight times a window's longest text, and the redaction's e-mail pattern runs without backtracking.
 - SR-120, under SC-49: A password typed into a notice's hidden field goes with the notice, whichever way it closed, and a notice without a field never holds what was typed into the last one.
+- SR-121, under SC-11: The headings of the explanation of a program's request, and of its question's text, are axKit's own: a line that starts with a text not axKit's own starts no heading, no heading's underline, no code block and no comment.

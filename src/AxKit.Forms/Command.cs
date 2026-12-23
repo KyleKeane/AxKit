@@ -46,7 +46,7 @@ public sealed record Command(string Label, Keys Key, Action Run)
 
     /// <summary>
     /// What the command carries when it runs, for the question a run through axKit Tools asks (docs/axKit/mcp.md MC-7.3a): the
-    /// exact text a field sends ("an empty line" for none), the key sent, a tool with its arguments, in words and raw
+    /// exact text a field sends (for none, the empty line's words, which say what Enter alone does: <c>McpRun.EmptyLine</c>), the key sent, a tool with its arguments, in words and raw
     /// beside them (<see cref="AxKit.Core.Mcp.RunPayload"/>, made by <c>McpRun</c>'s payload words); read at the
     /// moment of asking and again at the Yes. Declared by every act command that sends text or a key to a program
     /// (<c>CommandPayloadTests</c>); null for a command whose question names all it acts on (its target).

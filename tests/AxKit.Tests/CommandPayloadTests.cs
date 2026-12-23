@@ -21,7 +21,7 @@ public class CommandPayloadTests
     [Fact]
     public void A_fields_text_is_said_as_it_would_go()
     {
-        Assert.Equal("an empty line", McpRun.SentText(string.Empty).Words);
+        Assert.Equal("an empty line, Enter alone, which runs or answers whatever the program's line holds now", McpRun.SentText(string.Empty).Words);
         Assert.Equal(McpRun.EmptyLine, McpRun.SentText(string.Empty).Words);
         // The line count first, every time.
         Assert.Equal("1 line: git status", McpRun.SentText("git status").Words);
@@ -111,6 +111,49 @@ public class CommandPayloadTests
         // Without a payload the question is as before.
         Assert.DoesNotContain("It sends", McpRun.AskName("claude", "Clear transcript", "Session", string.Empty), StringComparison.Ordinal);
         Assert.DoesNotContain("What it sends", McpRun.ExplainText("claude", "Clear transcript", "Session", string.Empty), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// MC-7.3a: an empty field sends Enter alone, which a program under the window takes as running or answering
+    /// whatever its line holds, so the question says that in its own words, whole in its name (read at every arrival),
+    /// its text and its explanation, and for a line or a template that leaves the field empty too.
+    /// </summary>
+    [Fact]
+    public void The_question_for_an_empty_line_says_what_Enter_alone_does()
+    {
+        var empty = McpRun.SentText(string.Empty);
+        Assert.Equal(string.Empty, empty.Raw);
+        foreach (var part in new[] { "an empty line", "Enter alone", "runs or answers", "the program's line holds now" })
+        {
+            Assert.Contains(part, empty.Words, StringComparison.Ordinal);
+        }
+
+        // A send's name holds the words whole, before the caution: alone they are shorter than the name's cut.
+        Assert.True(empty.Words.Length <= McpRun.TargetShownLength);
+        var name = McpRun.AskName("claude", "Send without recording", "Shell", string.Empty, payload: empty.Words);
+        Assert.Contains(" It sends: an empty line, Enter alone, which runs or answers whatever the program's line holds now. Asked by Claude, an AI", name, StringComparison.Ordinal);
+        Assert.Contains($"It sends:\n\n{McpRun.EmptyLine}\n\n", McpRun.AskText("claude", "Send without recording", "Shell", string.Empty, payload: empty.Words), StringComparison.Ordinal);
+        Assert.Contains($"# What it sends\n\n{McpRun.EmptyLine}\n\n", McpRun.ExplainText("claude", "Send without recording", "Shell", string.Empty, payload: empty.Words), StringComparison.Ordinal);
+
+        // No text reads as it: a line that holds the same words says its count of lines first.
+        Assert.StartsWith("1 line: ", McpRun.SentText(McpRun.EmptyLine).Words, StringComparison.Ordinal);
+        // The field left empty by what is put into it: the next Enter is said the same, and the name, which cuts what
+        // it sends at its first 200 characters, has the empty line's words whole in each.
+        var line = McpRun.PutInField(string.Empty).Words;
+        var template = McpRun.PutTemplateInField(string.Empty, clipboardLeftEmpty: false).Words;
+        Assert.EndsWith("what your next Enter sends: " + McpRun.EmptyLine, line, StringComparison.Ordinal);
+        Assert.EndsWith("what your next Enter sends: " + McpRun.EmptyLine, template, StringComparison.Ordinal);
+        Assert.Contains(McpRun.EmptyLine, McpRun.ShownText(line), StringComparison.Ordinal);
+        Assert.Contains(McpRun.EmptyLine, McpRun.ShownText(template), StringComparison.Ordinal);
+
+        // A template that is the clipboard's place alone leaves the field empty: the empty line's words come first
+        // there, whole in the name; of the clipboard's words the name has the beginning, the explanation all.
+        var clipboardAlone = McpRun.PutTemplateInField(string.Empty, clipboardLeftEmpty: true).Words;
+        Assert.Equal("nothing yet; it puts the template into the field, which then holds what your next Enter sends: " + McpRun.EmptyLine + McpRun.TemplateClipboardLeftEmpty, clipboardAlone);
+        Assert.True(clipboardAlone.Length > McpRun.TargetShownLength);
+        Assert.Contains(McpRun.EmptyLine + " (the clipboard's", McpRun.ShownText(clipboardAlone), StringComparison.Ordinal);
+        Assert.EndsWith(McpRun.MoreFollows, McpRun.ShownText(clipboardAlone), StringComparison.Ordinal);
+        Assert.Contains($"# What it sends\n\n{clipboardAlone}\n\n", McpRun.ExplainText("claude", "Greeting", "Actions, Insert template", string.Empty, payload: clipboardAlone), StringComparison.Ordinal);
     }
 
     [Fact]

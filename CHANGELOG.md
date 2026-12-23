@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- axKit: the question for an AI assistant's send of an empty line says that Enter alone runs or answers whatever the program's line holds now.
+- axKit: in the explanation of an AI assistant's request and in its question's text, no text that is not axKit's own can start a heading; such a line's first character is written as its code.
 - axChatLocal: a server whose start fails before its two checks passed is stopped and let go with its key, where before it could be left running.
 - For developers: axChatLocal keeps the server it started, with its key, in one record that is let go in one place, and axChatLocal's and axCalc's repeated sentences each stand once beside their core, tested.
 - For developers: axChatCloud reads less of Claude Code's session file, its speech code no longer joins wrapped rows that the stream never sends, and Claude Code's option words and mode names each stand once.

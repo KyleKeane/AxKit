@@ -961,7 +961,9 @@ when he works himself: every door below passes his own work unchanged, and the t
   when the question is asked. A text always says its count of lines first, so that no text can read like another:
   "1 line: git status", "2 lines, line 1: git status; line 2: exit", an empty line of several "line 2 empty", and a
   line's own "; line " written with its semicolon spelled out, so that it never reads as the break before the next
-  line; "an empty line" when the field is empty. It is: the field's exact text for
+  line; when the field is empty, "an empty line, Enter alone, which runs or answers whatever the program's line
+  holds now" (`McpRun.EmptyLine`), since a program under the window takes Enter alone as the running of what stands
+  on its line or as the answer to what it asks there. It is: the field's exact text for
   axChatCloud's Send message, axTerminal's Send without recording and axChatLocal's Send the message; the key for
   axTerminal's Interrupt, Send Escape and Send key items; for axChatCloud's Interrupt and Next permission mode the
   request that goes over Claude Code's stream, the next mode named in Claude Code's words ("a request that moves
@@ -983,8 +985,10 @@ when he works himself: every door below passes his own work unchanged, and the t
   `TextTemplate.Into`, the payload and the insert asking the field the same, `TemplateFieldNow`); a run through axKit
   Tools there, asked or not, reads no clipboard, so a template's place for the clipboard stays empty and the words say
   so right after "the field", before its text, so that a name cut short keeps them: "(the clipboard's place left
-  empty: axKit Tools read no clipboard)"; and it puts in the text the question showed, the template's file not read
-  again. For axCalc's Answer, the field's exact text, as a message sent. For the Undo of axTask, axPass and axFile,
+  empty: axKit Tools read no clipboard)"; where the field stays empty (a template that is the clipboard's place
+  alone, into an empty field), the empty line's words come first and the clipboard's after them, so that the name
+  cut short has whole what the next Enter does and the explanation has both; and it puts in the text the question
+  showed, the template's file not read again. For axCalc's Answer, the field's exact text, as a message sent. For the Undo of axTask, axPass and axFile,
   "nothing; it takes back:" and the step's own words (axFile's: the newest operation's, "Renamed notes.md to
   todo.md"), as "Undone:" would say them ("nothing: there is no step to take back" without one; `McpRun.TakesBack`),
   compared at the Yes. For axMCP's Change... on an argument, "nothing to the server
@@ -1096,7 +1100,15 @@ when he works himself: every door below passes his own work unchanged, and the t
   The user hears "Claude ran Find with the text budget" (`McpRun.Said`), and an act command's question names the
   text, its explanation under a heading of its own (`McpRun.AskName`, `ExplainText`). The explanation shows the
   text whole, every character that would be typed, its hidden characters made visible (`McpRun.WholeText`,
-  bundle AX-11.12: never only the first 200 characters of up to 1000, the end unseen); the list's name,
+  bundle AX-11.12: never only the first 200 characters of up to 1000, the end unseen). The explanation is read by
+  heading, and its headings are axKit's own: a line of it, or of the question's text, that starts with a text that
+  is not axKit's own (who asks, the command's name, the run's text, what it sends, what it would act on and each
+  selected thing) and would read as a heading, or as the start of a code block or of a comment, has its first
+  character written as its code, "‹U+0023› Notes" for "# Notes", as a hidden character is. A line of only `=` or
+  only `-` is written so only where a line with words stands directly above it in the same block, where it would
+  underline that line into a heading: the second and later of the selected things, and a later line of a text of
+  several lines; under a blank line, where every other such text stands, it is as it was, so that Find with the text
+  "---" is shown and heard as "---". Every other line is as it was (`McpRun.OnItsOwnLine`). The list's name,
   the title and the words of a run show its first 200 characters and then ", and more" (`McpRun.ShownText`), and
   the question's own text, which is all the user reads where the question is a notice, gives a text longer than
   that whole in a paragraph of its own ("The whole text it is run with:"). What a run fills is whatever
