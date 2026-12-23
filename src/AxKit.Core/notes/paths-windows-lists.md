@@ -64,7 +64,7 @@
   the answering keys of a question or a notice that arrived by itself, and the one place its rule is written. `Start`
   (the clock's now, and how long; one second, `DefaultMs`, unless said) only ever moves the end later, `Holding` asks;
   there is no way to end a hold early, and `KeyHoldTests` fails on a new public member, since this hold is the one
-  thing between a doubled Enter and a yes the user never heard once every question starts on its confirming answer.
+  thing between a doubled Enter and a yes the user never heard once every question starts on its confirming answer (but the update notice, which starts on Later, AX-3.1, the maintainer's decision of 2026-12-22, and a form of a first start, which never starts on yes, `docs/axKit/plan.md`, phase 2, 11).
   The question area's and the notices' use of it is `AxKit.Forms`' (`notes/console.md`, "The hold"): one hold for each
   control of the area, nothing inherited, with the two rules beside it (a repeat never answers, a held key is heard).
   Its summary's rules 3 and 4: the hold counts again from when the focus

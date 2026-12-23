@@ -148,7 +148,8 @@ letter), and a `long.md` with headings and lines longer than the window.
 2. With an older build installed (set `<Version>` in `src/AxKit/AxKit.csproj` below the latest release, `.\publish.ps1`,
    set it back), open a file: the notice "Update to axKit <newest>" opens by itself with four buttons. Escape (Later):
    the Help menu has "Update to axKit <newest>..." below Check for updates, and Check for updates asks GitHub again and opens
-   the notice once more. Enter (I accept all terms, install and restart): the notice "Updating to axKit <newest>" with a progress bar that
+   the notice once more; Enter there closes it as Later does ("Enter or Escape: Later." ends its text). Tab to I accept
+   all terms, install and restart and press it: the notice "Updating to axKit <newest>" with a progress bar that
    NVDA reports by its progress bar settings; "Downloaded. Installing" at about 80 percent, then "Installed.
    Restarting"; axDown closes and comes back on the same file (or empty, as it was), Help, About, Version naming the newest
    version. Again with the older build: Escape during the download says "Update cancelled" and keeps the version;

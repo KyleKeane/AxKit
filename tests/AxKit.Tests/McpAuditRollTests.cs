@@ -183,7 +183,10 @@ public sealed class McpAuditRollTests
         holder.Start();
         holder.Join();
 
-        McpAudit.Append(path, Invented, waitMilliseconds: 100);
+        // Windows marks the mutex abandoned when the holder's thread has ended, which can be a moment after Join returns
+        // on a loaded computer (GitHub's build of 0506231a found no line after 100 ms): the wait here is long, and a
+        // mutex that is abandoned is taken at once, so the test is as quick as before where it passes.
+        McpAudit.Append(path, Invented, waitMilliseconds: 10000);
         left?.Dispose();
 
         Assert.Equal(Invented + Environment.NewLine, File.ReadAllText(path));

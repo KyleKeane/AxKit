@@ -124,7 +124,7 @@ internal sealed class UpdateFlow
 
         if (newer && (manual || !_form.NoticeOpen))
         {
-            // At startup the notice opens by itself: Enter updates, Escape keeps this version.
+            // At startup the notice opens by itself: Enter and Escape both keep this version (Later); an install is a button of its own.
             ShowUpdateNotice(release!, chime: !manual);
         }
         else if (newer)
@@ -235,9 +235,10 @@ internal sealed class UpdateFlow
 
     /// <summary>
     /// The release notes with I accept all terms, install and restart (or close), Open release page and Later. The
-    /// notice always arrives by itself, after the answer of a request came, and holds its keys for a moment: Enter is
-    /// its install. <paramref name="chime"/> when the check at startup found it; after the user's own check it comes
-    /// without the chime.
+    /// notice always arrives by itself, after the answer of a request came, and holds its keys for a moment. Later is
+    /// the answer of Enter and of Escape, so that one Enter never installs (the maintainer's decision of 2026-12-22,
+    /// "Yes, start on the other answer"; <c>RefusingDefaultTests</c>); an install is chosen by its own button or its letter with Alt.
+    /// <paramref name="chime"/> when the check at startup found it; after the user's own check it comes without the chime.
     /// </summary>
     private void ShowUpdateNotice(ReleaseInfo release, bool chime = false)
     {
@@ -260,10 +261,10 @@ internal sealed class UpdateFlow
             "Later keeps this version; the Help menu offers the update again.";
         _form.ShowNotice(new Notice($"Update to axKit {version}", text,
         [
-            new OverlayChoice("I &accept all terms, install and restart", () => AcceptAndInstall(release, restart: true), IsDefault: true),
+            new OverlayChoice("I &accept all terms, install and restart", () => AcceptAndInstall(release, restart: true)),
             new OverlayChoice("I accept all terms, install and &close", () => AcceptAndInstall(release, restart: false)),
             ReleasePageChoice(release),
-            new OverlayChoice("&Later", IsCancel: true),
+            new OverlayChoice("&Later", IsDefault: true, IsCancel: true),
         ])
         {
             Silent = !chime,

@@ -530,7 +530,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: answers
 - Why: An Enter meant for the message being typed, or a doubled Enter on the question before, would otherwise answer a new question the user has not heard, approving a file or a command unheard (docs/axKit/SPEC.md AX-6.4).
 - Cost: A question that arrives by itself ignores keys for about a second.
-- Turn back: The maintainer's to decide. Without the hold a stray Enter answers a question nobody heard; his decision of 2026-11-27 (docs/axKit/SPEC.md AX-6.4), not built yet, that every question start on its confirming answer would make the hold the one guard left.
+- Turn back: The maintainer's to decide. Without the hold a stray Enter answers a question nobody heard; his decision of 2026-11-27 (docs/axKit/SPEC.md AX-6.4), not built yet, that every question start on its confirming answer (but the update notice, which starts on Later, AX-3.1, the maintainer's decision of 2026-12-22, and a form of a first start, which never starts on yes, docs/axKit/plan.md, phase 2, 11) would make the hold the one guard left.
 - Held by: KeyHoldTests, NoticeHoldTests, ControlAreaHoldTests, OverlayPanelHoldTests, HeldEnterTests
 - Where: src/AxKit.Core/KeyHold.cs, KeyHold.Start
 
@@ -560,7 +560,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: ai-caution
 - Why: An Enter pressed by accident on the first answer must run nothing (docs/axKit/SPEC.md AX-11.12, rule 11: running is never the default answer or where a list starts).
 - Cost: The user moves down to the yes before he presses Enter.
-- Turn back: The maintainer's to decide; rule 11 (2026-11-13) and his decision of 2026-11-27 (docs/axKit/SPEC.md AX-6.4: every question to start on its confirming answer, no exception for an AI's request) disagree, and the code follows rule 11 today.
+- Turn back: The maintainer's to decide; rule 11 (2026-11-13) and his decision of 2026-11-27 (docs/axKit/SPEC.md AX-6.4: every question to start on its confirming answer, no exception for an AI's request; but the update notice, which starts on Later, AX-3.1, the maintainer's decision of 2026-12-22, and a form of a first start, which never starts on yes, docs/axKit/plan.md, phase 2, 11) disagree, and the code follows rule 11 today.
 - Held by: McpTests.The_question_as_a_list_is_an_offer_that_starts_on_the_explanation, StreamAskingTests
 - Where: src/AxChatCloud.Core/Streaming/StreamAsking.cs, StreamAsking.Permission; src/AxKit.Core/Mcp/McpRun.cs, McpRun.Answers
 
@@ -690,7 +690,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: trust
 - Why: Claude Code started this way does not ask before it works in a folder, and a folder from elsewhere can hold files Claude Code obeys (docs/axChatCloud/stream-mode.md SM-7).
 - Cost: One question per new folder.
-- Turn back: The maintainer's to decide. Claude Code would work in any folder the window is pointed at. The no default follows rule 11; his decision of 2026-11-27 (docs/axKit/SPEC.md AX-6.4), not built, that every question start on its confirming answer would change it.
+- Turn back: The maintainer's to decide. Claude Code would work in any folder the window is pointed at. The no default follows rule 11; his decision of 2026-11-27 (docs/axKit/SPEC.md AX-6.4), not built, that every question start on its confirming answer (but the update notice, which starts on Later, AX-3.1, the maintainer's decision of 2026-12-22, and a form of a first start, which never starts on yes, docs/axKit/plan.md, phase 2, 11) would change it.
 - Held by: FolderTrustTests, RefusingDefaultTests.The_folders_trust_question_answers_no_to_Enter_and_Escape
 - Where: src/AxChatCloud/MainForm.Stream.cs, MainForm.AskStreamTrust; src/AxChatCloud/MainForm.Stream.cs, MainForm.StartStream
 
@@ -720,7 +720,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: trust
 - Why: A folder's settings, skills, agents and commands can make Claude Code start programs; the user should know before a conversation starts there (docs/axKit/ai-help.md AH-7.8).
 - Cost: A question when such a file is new or changed.
-- Turn back: The maintainer's to decide. A folder's files would steer Claude Code unseen. The Cancel default follows rule 11; his decision of 2026-11-27 (docs/axKit/SPEC.md AX-6.4), not built, that every question start on its confirming answer would change it.
+- Turn back: The maintainer's to decide. A folder's files would steer Claude Code unseen. The Cancel default follows rule 11; his decision of 2026-11-27 (docs/axKit/SPEC.md AX-6.4), not built, that every question start on its confirming answer (but the update notice, which starts on Later, AX-3.1, the maintainer's decision of 2026-12-22, and a form of a first start, which never starts on yes, docs/axKit/plan.md, phase 2, 11) would change it.
 - Held by: AiFolderCheckTests, RefusingDefaultTests.The_working_folders_files_question_answers_cancel_to_Enter_and_Escape
 - Where: src/AxHelp/HelpForm.cs, HelpForm.OpenConversation; src/AxHelp/HelpForm.cs, HelpForm.StartConversationHidden
 
@@ -730,7 +730,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Under: trust
 - Why: A list's file can come from anywhere (a shared folder, a clone, an AI that wrote it) and names a program to run on the selected item (SECURITY.md; docs/axTask/forms-framework.md section 7).
 - Cost: A question at an action's first run and after every change to it.
-- Turn back: The maintainer's to decide. Opening a list from elsewhere could run its programs. The Cancel default follows rule 11; his decision of 2026-11-27 (docs/axKit/SPEC.md AX-6.4), not built, that every question start on its confirming answer would change it.
+- Turn back: The maintainer's to decide. Opening a list from elsewhere could run its programs. The Cancel default follows rule 11; his decision of 2026-11-27 (docs/axKit/SPEC.md AX-6.4), not built, that every question start on its confirming answer (but the update notice, which starts on Later, AX-3.1, the maintainer's decision of 2026-12-22, and a form of a first start, which never starts on yes, docs/axKit/plan.md, phase 2, 11) would change it.
 - Held by: ListActionsTests, RefusingDefaultTests.A_list_actions_run_question_answers_cancel_to_Enter_and_Escape
 - Where: src/AxTask.Core/ListActions.cs, ListActions.Accepted; src/AxTask/TaskForm.Actions.cs, TaskForm.StartRun; src/AxTask/TaskForm.Actions.cs, TaskForm.StartTerminal
 

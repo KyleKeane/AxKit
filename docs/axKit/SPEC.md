@@ -361,8 +361,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   the menu item then shows unchecked, and Check for updates by hand still asks. A `checkForUpdates` that did not read
   stays in the file (AX-5.3), so this lasts until the user turns the switch on or mends the file; bundle.json's error
   is said in no window. A `checkForUpdates` that read is the user's own, whatever other value of the file did not read. The notice has
-  four buttons: I accept all terms, install and restart (Enter), I accept all terms, install and close, Open release page, Later
-  (Escape). A development build (Debug, as `run.ps1` makes it) does not ask at startup, since its version is whatever
+  four buttons: I accept all terms, install and restart, I accept all terms, install and close, Open release page, Later
+  (Enter and Escape). It starts on Later, so that one Enter never installs (the maintainer's decision of 2026-12-22,
+  "Yes, start on the other answer"; `docs/axKit/plan.md`, phase 2, 11); an install is chosen by its own button or its letter with Alt (`RefusingDefaultTests`). A development build (Debug, as `run.ps1` makes it) does not ask at startup, since its version is whatever
   the working tree said when it was last built; Check for updates still asks. Every window's Help menu ends with Check for updates (axKit <version>), always, naming the version in use
   and asking GitHub again every time (a check whose first try fails because GitHub's name is not found or no
   connection is made asks once more two seconds later before it says "GitHub could not be reached", since right after
@@ -995,7 +996,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
       `ControlAreaKeyMessageTests`; the hold and the rules above are unchanged by it.
     Every question of axKit is to become a list that starts on its confirming answer
     (the maintainer's decision of 2026-11-27, "Enter is always go forward, Escape is go back", no exception for an
-    AI's request). These rules are then the one thing between a doubled, held or typed-ahead Enter and a yes the
+    AI's request), but the update notice, which starts on Later (AX-3.1, the maintainer's decision of 2026-12-22),
+    and a form of a first start, which never starts on yes (`docs/axKit/plan.md`, phase 2, 11). These rules are then the one thing between a doubled, held or typed-ahead Enter and a yes the
     user never heard, so a change to them is a change to that protection, and a new way for a question to appear
     goes through the question area or a notice and nowhere else: a question built on them has rules 4 and 5
     without writing them. A notice the window opens for the user's own command, which is that command's first
@@ -2394,8 +2396,8 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   question to sign in, before anything is run (docs/axChatCloud/stream-mode.md SM-6.2).
 - AX-11.7 **Updates.** The update notice (AX-3.1) says first: "A reminder: installing means you accept axKit
   <version>'s licence and NOTICE.md, linked in the notes below". Its first
-  two buttons read **I accept all terms, install and restart** (Enter) and **I accept all terms, install and close**;
-  Open release page and Later stay. The acceptance is kept in `consent.json` with the version and the date. Every
+  two buttons read **I accept all terms, install and restart** and **I accept all terms, install and close**;
+  Open release page and Later stay, and Later is Enter's answer (AX-3.1, the decision of 2026-12-22). The acceptance is kept in `consent.json` with the version and the date. Every
   release's notes carry the same sentence with the links to that tag's `LICENSE` and `NOTICE.md` (`release.yml`,
   before the code signing policy line), so the update notice shows them too.
 - AX-11.8 **About.** About, Version lists the apps in the two kinds ("Standalone apps, which need only Windows: axFile,

@@ -6,8 +6,8 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// The questions of trust answer no to Enter and Escape (bundle rule 11, docs/axKit/SPEC.md AX-6.4): the folder's
-/// trust before Claude Code works there (security rule SR-54), axHelp's files of the working folder (SR-61), and the
-/// run of a list's action (SR-62). Each question is made inside a window's member, so its answers are read off the
+/// trust before Claude Code works there (security rule SR-54), axHelp's files of the working folder (SR-61), the
+/// run of a list's action (SR-62), and the update notice, whose Enter is Later (AX-3.1). Each question is made inside a window's member, so its answers are read off the
 /// member's source: the one default is the refusing answer, which Escape takes too, and no answer that goes on is a
 /// default. <c>Notice.Ask</c>'s own answers are run, since the folder's question is made with it.
 /// </summary>
@@ -192,6 +192,86 @@ public sealed class RefusingDefaultTests
         Assert.False(add.IsDefault, "MC-6.1: Turn on and add to Claude Code is the default again; the default never does the larger thing.");
         Assert.Contains(answers, answer => answer.Label == "Turn on &only" && answer.IsDefault);
         Assert.Contains(answers, answer => answer.Label == "&Turn on" && answer.IsDefault);
+    }
+
+    /// <summary>
+    /// The update notice (AX-3.1): Later is the answer of Enter and of Escape, and it carries no action, so that Enter at
+    /// once downloads, installs and restarts nothing (the maintainer's decision of 2026-12-22, "Yes, start on the other
+    /// answer"). Its order and its install answers stay.
+    /// </summary>
+    [Fact]
+    public void The_update_notices_default_is_Later_which_installs_nothing()
+    {
+        var notice = Member("src/AxKit.Forms/UpdateFlow.cs", "private void ShowUpdateNotice(ReleaseInfo release");
+        var answers = AnswersOf(notice);
+        var problems = DefaultProblems(answers, "&Later");
+        Assert.True(problems.Count == 0, "AX-3.1: the update notice starts on Later, Enter's answer and Escape's: " + string.Join("; ", problems));
+        Assert.Equal(new[] { "I &accept all terms, install and restart", "I accept all terms, install and &close", "&Later" }, answers.Select(answer => answer.Label).ToArray());
+
+        // Later's arguments are its label, IsDefault and IsCancel, and nothing else: no action, so it only closes the notice.
+        var later = Regex.Match(notice, @"new OverlayChoice\(\s*""&Later""");
+        Assert.True(later.Success, "AX-3.1: the update notice has no answer Later.");
+        var open = later.Index + "new OverlayChoice".Length;
+        Assert.Equal("\"&Later\", IsDefault: true, IsCancel: true", Regex.Replace(WholeArguments(notice, open), @"\s+", " ").Trim());
+    }
+
+    /// <summary>
+    /// No answer anywhere in the update flow that starts the download or the install is a default: the default of any
+    /// notice of the flow never installs, whatever notice is made later.
+    /// </summary>
+    [Fact]
+    public void No_answer_of_the_update_flow_that_installs_is_a_default()
+    {
+        var flow = Regex.Replace(File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "UpdateFlow.cs")).ReplaceLineEndings("\n"), @"//[^\n]*", string.Empty);
+        var installing = 0;
+        foreach (Match made in Regex.Matches(flow, @"new OverlayChoice\("))
+        {
+            var open = made.Index + made.Length - 1;
+            var whole = WholeArguments(flow, open);
+            if (!whole.Contains("AcceptAndInstall(", StringComparison.Ordinal) && !whole.Contains("InstallUpdate(", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            installing++;
+            Assert.False(Regex.IsMatch(OwnArguments(flow, open), @"\bIsDefault:\s*true\b"), "AX-3.1: an answer that installs is a default, so that Enter installs: " + whole);
+        }
+
+        Assert.True(installing >= 2, "AX-3.1: the update flow's install answers are no longer made with new OverlayChoice; read them here anew.");
+    }
+
+    /// <summary>A call's arguments whole, from just after <paramref name="open"/>, the opening bracket, to its closing one.</summary>
+    private static string WholeArguments(string text, int open)
+    {
+        var depth = 0;
+        for (var i = open; i < text.Length; i++)
+        {
+            if (text[i] == '"')
+            {
+                i++;
+                while (i < text.Length && text[i] != '"')
+                {
+                    i += text[i] == '\\' ? 2 : 1;
+                }
+
+                continue;
+            }
+
+            if (text[i] is '(' or '{' or '[')
+            {
+                depth++;
+            }
+            else if (text[i] is ')' or '}' or ']')
+            {
+                depth--;
+                if (depth == 0)
+                {
+                    return text[(open + 1)..i];
+                }
+            }
+        }
+
+        throw new InvalidOperationException("A call without its closing bracket.");
     }
 
     [Fact]

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axKit: the update notice now starts on Later, so pressing Enter once never installs; choose an install button to update.
 - axKit: after an update, a background app started hidden waits a few seconds for its old copy to end instead of giving up, so its hotkey comes back.
 - For developers: the commands are written down as a contract (`docs/axKit/api.json`, the page `api.md`, AK-2.7): for every command of the command inventory what it takes, what it gives back as data and the doors it is reached through; a test holds every command to one line of it, and another holds who may call the window's click, a command's run and the palette's run. In the windows this is data alone: a setting the window checks itself says that it is a choice, and a command that moves the caret says so; nothing a window does or says has changed.
 - For developers: sixteen decisions the code already held are rules of the security record now (SR-105 to SR-120), each with its reason, a comment at every place that holds it and, for eleven of them, a test seen failing with the guarded line taken out; the five without a test say so; every data flow names the rules that guard it.
