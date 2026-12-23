@@ -6,7 +6,8 @@ namespace AxKit.Tests;
 /// <summary>
 /// The security record (docs/axKit/road-to-6.1.md stage 2 point 3): docs/axKit/security.json names each security rule
 /// built today with its reason, its cost, whether it may be turned back and what holds it, and every place in src that
-/// holds one carries a comment on the line above, <c>// Security rule SR-n: &lt;the rule's first words&gt;.</c> This
+/// holds one carries a comment on the line above, <c>// Security rule SR-n: &lt;the rule's first words&gt;.</c> A holder's class
+/// name that two test classes carry (<c>TestIndex.Shared</c>) is refused. This
 /// class holds the file to the code both ways: every entry whole, its ids SR-1, SR-2, ... in order past the ids of rules
 /// that went (its member retired, each with its reason, none used again), its rule one of
 /// docs/axKit/rules.json, its holders there (a test class with a test in it, a test method that is a test and not
@@ -78,8 +79,8 @@ public sealed class SecurityRecordTests
     /// <summary>A comment that names a rule: its file, its line from 1, the id it names and the words after the id.</summary>
     private sealed record Comment(string File, int Line, string Id, string Words);
 
-    /// <summary>What the test sources hold: every name a holder may be (a class with a test in it, a test method not skipped), and the classes of the slow set.</summary>
-    private sealed record TestIndex(HashSet<string> Holders, HashSet<string> Slow);
+    /// <summary>What the test sources hold: every name a holder may be (a class with a test in it, a test method not skipped), the classes of the slow set, and Shared, the class names that two test projects, or two files of one project that are not a partial class, carry: heldBy may not name one.</summary>
+    private sealed record TestIndex(HashSet<string> Holders, HashSet<string> Slow, HashSet<string> Shared);
 
     private static string Root => SourceTexts.RepositoryRoot();
 
@@ -145,8 +146,12 @@ public sealed class SecurityRecordTests
     {
         var holders = new HashSet<string>(StringComparer.Ordinal);
         var slow = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var (_, lines) in sources)
+        var partial = new HashSet<string>(StringComparer.Ordinal);
+        var filesOf = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        var projectsOf = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        foreach (var (file, lines) in sources)
         {
+            var project = ProjectOf(file);
             // The methods are named after the outermost class: a class nested in it (a stand-in, a record of data) is a
             // name of its own and leaves the methods after it to the outer class.
             string? current = null;
@@ -173,6 +178,11 @@ public sealed class SecurityRecordTests
                     {
                         current = declared.Groups["name"].Value;
                         currentIndent = indent;
+                        if (Regex.IsMatch(code, @"\bpartial\b"))
+                        {
+                            partial.Add(project + "|" + current);
+                        }
+
                         if (attributes.Any(attribute => attribute.Replace(" ", string.Empty, StringComparison.Ordinal).Contains("[Trait(\"Speed\",\"Slow\")]", StringComparison.Ordinal)))
                         {
                             slow.Add(current);
@@ -186,6 +196,18 @@ public sealed class SecurityRecordTests
                     {
                         holders.Add(current + "." + method.Groups["name"].Value);
                         holders.Add(current);
+                        if (!filesOf.TryGetValue(current, out var files))
+                        {
+                            filesOf[current] = files = new HashSet<string>(StringComparer.Ordinal);
+                        }
+
+                        files.Add(file);
+                        if (!projectsOf.TryGetValue(current, out var projects))
+                        {
+                            projectsOf[current] = projects = new HashSet<string>(StringComparer.Ordinal);
+                        }
+
+                        projects.Add(project);
                     }
                 }
 
@@ -193,7 +215,22 @@ public sealed class SecurityRecordTests
             }
         }
 
-        return new TestIndex(holders, slow);
+        // A name that two test projects carry, or that two files of one project carry unless the class is partial there
+        // (a partial class is one class in several files), is no holder: deleting either class would leave the bare name there.
+        var shared = filesOf
+            .Where(pair => projectsOf[pair.Key].Count > 1
+                || (pair.Value.Count > 1 && !partial.Contains(projectsOf[pair.Key].Single() + "|" + pair.Key)))
+            .Select(pair => pair.Key)
+            .ToHashSet(StringComparer.Ordinal);
+        return new TestIndex(holders, slow, shared);
+    }
+
+    /// <summary>The test project a source file is in: the part of its path after the folder tests.</summary>
+    private static string ProjectOf(string file)
+    {
+        var parts = file.Replace('\\', '/').Split('/');
+        var at = Array.IndexOf(parts, "tests");
+        return at >= 0 && at + 1 < parts.Length ? parts[at + 1] : file;
     }
 
     /// <summary>Whether a holder of heldBy is there: a window script under tests/scripts, a row of the guard, or a test's name.</summary>
@@ -222,7 +259,8 @@ public sealed class SecurityRecordTests
     /// <summary>
     /// The problems of the file itself: an entry with a member missing or empty, an id twice, out of its form, retired
     /// or out of its place in the sequence (which counts past the retired ids), an under that is no rule of
-    /// docs/axKit/rules.json, a holder or a file of where that is not there, a heldNote that is not the one its holders
+    /// docs/axKit/rules.json, a holder or a file of where that is not there, a holder whose class name is in
+    /// <see cref="TestIndex.Shared"/> (two test classes carry it), a heldNote that is not the one its holders
     /// call for, an empty heldBy outside <see cref="NoTestYet"/>; a retired id out of its form, twice or without its reason.
     /// </summary>
     private static List<string> FileProblems(IReadOnlyList<Entry> entries, IReadOnlyList<Retired> retired, IReadOnlySet<string> ruleIds, TestIndex tests, Func<string, bool> fileExists, Func<string, bool> guardHas)
@@ -289,6 +327,10 @@ public sealed class SecurityRecordTests
                 if (!HolderIsThere(holder, tests, fileExists, guardHas))
                 {
                     problems.Add($"{name}: heldBy '{holder}', which is no test class with a test in it, no test method with [Fact] or [Theory] and no Skip, no window script under tests/scripts and no row of the guard");
+                }
+                else if (!holder.Contains('/') && !GuardRow.IsMatch(holder) && tests.Shared.Contains(holder.Split('.')[0]))
+                {
+                    problems.Add($"{name}: heldBy '{holder}', and two test classes carry that name: name the class of the rule alone, and give the other another name");
                 }
             }
 
@@ -648,6 +690,37 @@ public sealed class SecurityRecordTests
                 "SR-2: retired twice",
                 "SR-5: retired without its why: say why the rule went and where it is written",
                 "X-1: retired, and not of the form SR-<number>",
+            ],
+            problems.Where(problem => !problem.Contains("in NoTestYet", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void A_holder_whose_class_name_two_files_of_tests_carry_is_found_and_a_partial_class_is_not()
+    {
+        const string text = """
+            {
+              "rules": [
+                { "id": "SR-1", "under": "trust", "rule": "r", "why": "w", "cost": "c", "turnBack": "t", "heldBy": [ "TwiceTests", "TwiceTests.Known_method", "PartialTests", "AcrossTests" ], "places": [] }
+              ]
+            }
+            """;
+        string[] one = ["public sealed class TwiceTests", "{", "    [Fact]", "    public void Known_method()", "}", "public sealed partial class PartialTests", "{", "    [Fact]", "    public void Part_a()", "}", "public sealed partial class AcrossTests", "{", "    [Fact]", "    public void Across_a()", "}"];
+        string[] other = ["public sealed class TwiceTests", "{", "    [Fact]", "    public void Other_method()", "}", "public sealed partial class PartialTests", "{", "    [Fact]", "    public void Part_b()", "}"];
+        string[] third = ["public sealed class AcrossTests", "{", "    [Fact]", "    public void Across_b()", "}"];
+
+        var problems = FileProblems(
+            ParseEntries(text),
+            ParseRetired(text),
+            new HashSet<string>(["trust"], StringComparer.Ordinal),
+            IndexTests([("tests/ProjA/One.cs", one), ("tests/ProjA/Other.cs", other), ("tests/ProjB/Third.cs", third)]),
+            _ => false,
+            _ => false);
+
+        Assert.Equal(
+            [
+                "SR-1: heldBy 'TwiceTests', and two test classes carry that name: name the class of the rule alone, and give the other another name",
+                "SR-1: heldBy 'TwiceTests.Known_method', and two test classes carry that name: name the class of the rule alone, and give the other another name",
+                "SR-1: heldBy 'AcrossTests', and two test classes carry that name: name the class of the rule alone, and give the other another name",
             ],
             problems.Where(problem => !problem.Contains("in NoTestYet", StringComparison.Ordinal)));
     }

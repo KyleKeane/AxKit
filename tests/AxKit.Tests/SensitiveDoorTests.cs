@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using AxKit.Core;
 
 namespace AxKit.Tests;
 
@@ -180,8 +181,14 @@ public sealed partial class SensitiveDoorTests
         Assert.True(close < body.IndexOf("Hide();", StringComparison.Ordinal), "the door closes before the window hides");
         Assert.Single(Regex.Matches(hotkey, @"(?<![A-Za-z])Hide\(\);"));
 
-        // The three sensitive apps' own code never hides their window.
-        foreach (var app in new[] { "AxClip", "AxPass", "AxChatLocal" })
+        // The sensitive apps' own code never hides their window.
+        var apps = Dispatch.Apps.Where(app => app.Sensitive).Select(app => app.Project).ToList();
+        foreach (var typed in new[] { "AxClip", "AxPass", "AxChatLocal" })
+        {
+            Assert.Contains(typed, apps);
+        }
+
+        foreach (var app in apps)
         {
             foreach (var file in Directory.GetFiles(Path.Combine(root, "src", app), "*.cs", SearchOption.AllDirectories).Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)))
             {

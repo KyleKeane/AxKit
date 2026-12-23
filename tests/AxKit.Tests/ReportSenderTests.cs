@@ -345,4 +345,34 @@ public sealed class ReportSenderTests : IDisposable
         // ReporterToken.Token itself is the build's: null in a build without the file, the token on a computer where
         // tools/reporter-token.ps1 wrote it; neither is asserted, since the tests run on both.
     }
+
+    /// <summary>
+    /// publish.ps1 runs tools/reporter-token.ps1 before the build, so the script cannot call ReporterToken: its mixing
+    /// key and its loop are a second copy, and the two files must say the same. The key is never put into a message.
+    /// </summary>
+    [Fact]
+    public void The_token_script_mixes_with_the_key_and_the_loop_of_ReporterToken()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var code = File.ReadAllText(Path.Combine(root, "src", "AxKit.Core", "Reports", "ReporterToken.cs"));
+        var script = File.ReadAllText(Path.Combine(root, "tools", "reporter-token.ps1"));
+        const string where = "src/AxKit.Core/Reports/ReporterToken.cs and tools/reporter-token.ps1";
+
+        var codeKey = System.Text.RegularExpressions.Regex.Match(code, "Key = Encoding\\.ASCII\\.GetBytes\\(\"(?<key>[^\"]+)\"\\)");
+        var scriptKey = System.Text.RegularExpressions.Regex.Match(script, "\\$key = \\[System\\.Text\\.Encoding\\]::ASCII\\.GetBytes\\('(?<key>[^']+)'\\)");
+        Assert.True(codeKey.Success && scriptKey.Success, "the mixing key is not found in " + where);
+        Assert.True(codeKey.Groups["key"].Value == scriptKey.Groups["key"].Value, "the mixing key of " + where + " differs");
+
+        var codeLoop = System.Text.RegularExpressions.Regex.Match(code, @"mixed\[i\] = \(byte\)\(bytes\[i\] \^ Key\[i % Key\.Length\]\);");
+        var scriptLoop = System.Text.RegularExpressions.Regex.Match(script, @"\$mixed\[\$i\] = \$bytes\[\$i\] -bxor \$key\[\$i % \$key\.Length\] \}");
+        Assert.True(codeLoop.Success && scriptLoop.Success, "the mixing loop is not found in " + where);
+
+        // The same input bytes: the token trimmed and read as UTF-8 in both.
+        Assert.True(code.Contains("Encoding.UTF8.GetBytes(token.Trim())", StringComparison.Ordinal), "the token's bytes are not read as UTF-8 and trimmed in " + where);
+        Assert.True(script.Contains("[System.Text.Encoding]::UTF8.GetBytes($Token.Trim())", StringComparison.Ordinal), "the token's bytes are not read as UTF-8 and trimmed in " + where);
+
+        // The same output: base64 in both.
+        Assert.True(code.Contains("Convert.ToBase64String(Mix(", StringComparison.Ordinal), "the token is not written as base64 in " + where);
+        Assert.True(script.Contains("[Convert]::ToBase64String($mixed)", StringComparison.Ordinal), "the token is not written as base64 in " + where);
+    }
 }

@@ -2441,7 +2441,7 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   comma in it included (`AxKitWindowsTests`); a closed item's title follows the same rule (`RecentlyClosedTests`); `Consent` records, reads, withdraws and takes a damaged file as nothing
   agreed, holds an agreement with a mark to that mark and keeps the newest agreements to its bound (`ConsentTests`);
   each kind of AX-11.5a: an agreement written is found by a second reader, a withdrawn one is not, and an old file's
-  member neither trusts nor is written again (`FolderTrustTests`, `ActionKeysTests`,
+  member neither trusts nor is written again (`TrustedFoldersOfOldSettingsTests`, `ActionKeysTests`,
   `AiFolderCheckTests`); every program Install it now offers has its
   consent target with an address (`ConsentTests`).
 - AX-11.11 **How an access layer meets the network.** An access layer starts its program as a child

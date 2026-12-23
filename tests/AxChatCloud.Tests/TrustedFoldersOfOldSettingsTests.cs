@@ -8,7 +8,7 @@ namespace AxChatCloud.Tests;
 /// the trust is an agreement in the bundle's consent file (<see cref="FolderTrust"/>, tested in AxKit.Tests), and an
 /// older settings file's list trusts nothing.
 /// </summary>
-public sealed class FolderTrustTests
+public sealed class TrustedFoldersOfOldSettingsTests
 {
     /// <summary>
     /// An axClaude.json with an older list of trusted folders: the list trusts nothing, its other values are read as

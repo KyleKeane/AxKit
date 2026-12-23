@@ -1,3 +1,4 @@
+using AxKit.Core;
 using AxKit.TestShared;
 
 namespace AxKit.Tests;
@@ -50,7 +51,13 @@ public sealed class SensitiveCallSiteTests
     public void No_sensitive_app_records_its_announcements_or_writes_the_record_itself()
     {
         var root = SourceTexts.RepositoryRoot();
-        foreach (var folder in new[] { "AxPass", "AxClip", "AxChatLocal" })
+        var folders = Dispatch.Apps.Where(app => app.Sensitive).Select(app => app.Project).ToList();
+        foreach (var typed in new[] { "AxPass", "AxClip", "AxChatLocal" })
+        {
+            Assert.Contains(typed, folders);
+        }
+
+        foreach (var folder in folders)
         {
             foreach (var path in Directory.GetFiles(Path.Combine(root, "src", folder), "*.cs", SearchOption.AllDirectories))
             {
