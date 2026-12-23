@@ -58,6 +58,12 @@ public static class ProgramMatch
     public const string NoMatch = "No matching programs";
 
     /// <summary>
+    /// The list's one line before the first read of the programs has come back (AS-3.2), in place of <see cref="NoMatch"/>,
+    /// and what a command on a match says then.
+    /// </summary>
+    public const string Reading = "Reading the programs";
+
+    /// <summary>
     /// The words searched from the text selected in the program in front, as the search field's key brings the window up
     /// with it (SPEC.md AS-4.5, the maintainer's decision of 2026-12-21): the line of the launch sequence that every app
     /// starts with (<see cref="LaunchText.From"/>, as axTask's Add a task makes its title): the first line that holds

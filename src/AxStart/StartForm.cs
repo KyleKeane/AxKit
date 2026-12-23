@@ -269,8 +269,8 @@ public sealed class StartForm : HotkeyForm
 
     protected override string SpokenMatch(int index) => ProgramMatch.Spoken(_matches[index], index, _matches.Count);
 
-    protected override string NothingSaid => Matches.Items.Count > 0 ? Matches.Items[0].ToString() ?? string.Empty : "No programs";
-
+    /// <summary>The line with no match (AS-3.2): the list's one line then, made in <see cref="Fill"/>, and what a command on a match says with none; <see cref="ProgramMatch.Reading"/> before the first read has come back.</summary>
+    protected override string NothingSaid => _programs.Count == 0 ? ProgramMatch.Reading : ProgramMatch.NoMatch;
 
     protected override void Refill() => Fill(null);
 
@@ -279,7 +279,7 @@ public sealed class StartForm : HotkeyForm
     {
         _matches = ProgramMatch.Find(_programs, SearchField.Text, _settings.Starts);
         var index = keep is null ? 0 : Math.Max(0, _matches.ToList().FindIndex(entry => entry.Name == keep));
-        ShowMatches(_matches.Select(entry => entry.Name).ToList(), _programs.Count == 0 ? "Reading the programs" : ProgramMatch.NoMatch, $"Programs, {_matches.Count}", index);
+        ShowMatches(_matches.Select(entry => entry.Name).ToList(), NothingSaid, $"Programs, {_matches.Count}", index);
         _countLabel.Text = $"{_programs.Count} programs";
     }
 
@@ -398,6 +398,6 @@ public sealed class StartForm : HotkeyForm
         Announce(entry.Information, true);
     }
 
-    /// <summary>What a command on a match says with none: the list's one line, "No matching programs".</summary>
+    /// <summary>What a command on a match says with none: the list's one line, <see cref="NothingSaid"/>.</summary>
     private void SayFirstOrNothing() => Announce(NothingSaid, true);
 }

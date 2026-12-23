@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: axStart's line said with no match comes from one place, a sentence that could never be said is gone, and the notes are held to the fields, files and members they name.
 - axKit: the security concerns are one document (docs/axKit/security-concerns.md, written from security-concerns.json): what could happen through axKit, what is allowed knowingly, what raises a confirmation and how a lasting yes is taken back, what is refused and what still passes, and what is not defended, each with its reason, its cost and the rules that protect against it.
 - For developers: axFile and axMedia log a failed folder read by its type, never its path, held by a check; their repeated sentences and guards are each written once, and four unused members of axFile's core are gone.
 - For developers: axTemplate's tests of the shared pieces now sit with the bundle's tests, and the new-template form, the rename of a file and the Help menu are each written once.

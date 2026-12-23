@@ -111,12 +111,18 @@ public sealed class StartSelectionSourceTests
         Assert.Single(Regex.Matches(source, @"_keepTextHidden = true;"));
     }
 
-    /// <summary>AS-3.2, AS-4.5 (the maintainer's decision of 2026-12-21): the list's line of no match is the constant alone, never made from the field's text.</summary>
+    /// <summary>
+    /// AS-3.2, AS-4.5 (the maintainer's decision of 2026-12-21): the list's line of no match is the constant alone, never
+    /// made from the field's text, and one property gives it, to the list and to a command on a match with none alike.
+    /// </summary>
     [Fact]
     public void Nothing_matching_says_the_sentence_alone()
     {
-        var fill = Member(Source(), "private void Fill(string? keep)");
-        Assert.Contains("ProgramMatch.NoMatch,", fill, StringComparison.Ordinal);
+        var form = Source();
+        Assert.Contains("protected override string NothingSaid => _programs.Count == 0 ? ProgramMatch.Reading : ProgramMatch.NoMatch;", form, StringComparison.Ordinal);
+        Assert.Contains("ShowMatches(_matches.Select(entry => entry.Name).ToList(), NothingSaid,", Member(form, "private void Fill(string? keep)"), StringComparison.Ordinal);
+        Assert.Contains("private void SayFirstOrNothing() => Announce(NothingSaid, true);", form, StringComparison.Ordinal);
+        Assert.All(Sources(), source => Assert.DoesNotContain("\"Reading the programs\"", source.Text, StringComparison.Ordinal));
         Assert.All(Sources(), source => Assert.DoesNotContain("NoMatch(", source.Text, StringComparison.Ordinal));
 
         // A taken selection is said as typed text is, by the same path: no setting is changed to steer the speech.

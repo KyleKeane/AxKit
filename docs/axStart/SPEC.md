@@ -325,21 +325,24 @@ bar's eight menus has the bar in two rows or more, all eight menus on it (bundle
 ## 6. Architecture
 
 ```
-src/AxStart.Core/    class library (net10.0): ProgramEntry (display name, parsing name, kind, target, from what the
-                     shell gives), ProgramMatch (the matching and the order of AS-2.2, the words searched from a
-                     selection of AS-4.5), StartSettings; references
+src/AxStart.Core/    class library (net10.0): ProgramEntry (display name, parsing name, kind, target, app verb, from
+                     what the shell gives or from an app of axKit), ProgramMatch (the matching and the order of AS-2.2,
+                     the list's lines of no match and of the first read, the words searched from a selection of
+                     AS-4.5), StartSettings; references
                      AxKit.Core (whose Hotkey is a key as text and back with the rule of AS-4.2, and whose SignInStart
                      is the Run key's value)
 src/AxStart/         class library (net10.0-windows): AxStartApp (Run, Usage, the one-instance hand-over), StartForm
                      (the window, on AxKit.Forms' HotkeyForm, which holds the hotkey, the hiding and the foreground:
-                     the field with its KeyDown hook, the list, the menus, the keys), AppsFolder (the shell's
+                     the field, the list, the menus, and the keys as commands of one list), AppsFolder (the shell's
                      Applications folder read through IShellItem and IEnumShellItems, and the start through the
                      shell), AxStartKeys, HelpText; references AxStart.Core, AxKit.Core, AxKit.Forms
 tests/AxStart.Tests/ ProgramMatchTests (the order, the words, accents, the kinds, the words from a selection),
                      StartSettingsTests (the settings, the two keys of AS-4.4), StartSelectionSourceTests (AS-4.5's
-                     take read from the window's source);
+                     take read from the window's source), AddTaskKeyTests (Add a task that did not start, heard
+                     from behind, read from the window's source);
                      the hotkey's text both ways and its refusals are tests/AxKit.Tests' HotkeyTests
-docs/axStart/        this spec, user-guide.md (embedded), nvda-test-plan.md
+docs/axStart/        this spec, user-guide.md (embedded), nvda-test-plan.md, data-flow.md (written by
+                     tools/data-flows.ps1)
 ```
 
 `AxKit.Forms/AppMessage` has the verb `show` and `SendTo`, a hand-over to a window the caller found: axStart's is
@@ -379,7 +382,8 @@ axStart before it changes anything, starts it hidden afterwards, and its removal
 ## 8. Testing
 
 - `tests/AxStart.Tests`: the matching and its order over a fixed list of names (starts, word starts, words in any
-  order, accents, the start counts, an empty text), the hotkey text both ways and the refused keys, the settings.
+  order, accents, the start counts, an empty text), the settings and the two keys of AS-4.4; the hotkey text both ways
+  and the refused keys are `tests/AxKit.Tests/HotkeyTests`.
 - `docs/axStart/nvda-test-plan.md`: the hotkey from axChatCloud, File Explorer and the desktop; typing, Up and Down with
   the caret kept, Backspace, the edge; Enter on a desktop program and a Store app; Ctrl+Shift+Enter; Escape with text and
   the focus given back; Alt+Tab away; Hotkey… with a free key and a taken one; a program installed while axStart

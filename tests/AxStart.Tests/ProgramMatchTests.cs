@@ -77,6 +77,15 @@ public sealed class ProgramMatchTests
         Assert.DoesNotContain("{", ProgramMatch.NoMatch, StringComparison.Ordinal);
     }
 
+    /// <summary>AS-3.2: before the first read has come back the list's one line is a sentence of its own, not the line of no match.</summary>
+    [Fact]
+    public void Before_the_first_read_the_line_says_the_programs_are_being_read()
+    {
+        Assert.NotEqual(ProgramMatch.NoMatch, ProgramMatch.Reading);
+        Assert.StartsWith("Reading", ProgramMatch.Reading, StringComparison.Ordinal);
+        Assert.DoesNotContain("{", ProgramMatch.Reading, StringComparison.Ordinal);
+    }
+
     /// <summary>
     /// AS-4.5: the selection taken becomes the words searched, the launch sequence's one line of it (LaunchText, the same
     /// for every app that starts with the selection); nothing taken leaves the field empty.

@@ -23,7 +23,7 @@ public enum ProgramKind
 /// </summary>
 public sealed record ProgramEntry(string Name, string ParsingName, ProgramKind Kind, string? Target, string? AppVerb = null)
 {
-    /// <summary>One of axKit's own apps (AS-2.1): the app's name as Dispatch has it, started by its verb; no target, no parsing name.</summary>
+    /// <summary>One of axKit's own apps (AS-2.1, AS-D8): the app's name as Dispatch has it, started by its verb, which stands as its parsing name too; no target.</summary>
     public static ProgramEntry AxKit(string name, string verb) => new(name, verb, ProgramKind.AxKit, null, verb);
 
     /// <summary>
@@ -54,7 +54,7 @@ public sealed record ProgramEntry(string Name, string ParsingName, ProgramKind K
         return new ProgramEntry(name, parsingName, ProgramKind.Other, null);
     }
 
-    /// <summary>Ctrl+I (AS-3.3): "Notepad++, desktop program, C:\…\notepad++.exe", "Calculator, Store app", "Chrome, program".</summary>
+    /// <summary>What Information, F8, says (AS-3.3): "Notepad++, desktop program, C:\…\notepad++.exe", "Calculator, Store app", "Chrome, program".</summary>
     public string Information => Kind switch
     {
         ProgramKind.Desktop => $"{Name}, desktop program, {Target}",
