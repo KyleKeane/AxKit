@@ -6,7 +6,9 @@ interfaces that can support as many programs as can be mapped into them, so that
 easy to tweak if something goes wrong; and his leave to try to force the other apps into the shared framework,
 consolidated as far as possible, so that the user remembers only the simplest set of heuristics. So where an app's own design and the
 simplest shared shape differ, this document takes the shared shape (section 9). Requirements are numbered FW-n.m;
-which app is on which type, and each component, is the data of `docs/axKit/components.json`.
+which app is on which type is `Dispatch.Apps` (`src/AxKit.Core/Dispatch.cs`, each app's `Window`), and each
+component, each window type and each app's note the data of `docs/axKit/components.json`; `tools/components.ps1`
+prints them as one page.
 
 ## 1. Summary
 
@@ -17,7 +19,7 @@ which app is on which type, and each component, is the data of `docs/axKit/compo
   window, the editor, the navigator, the hotkey window. A fifth, the graph, comes much later and is not started.
 - **An app adds only** its data (what the rows or the text are, how they are read and written), its commands on
   them, its keys, and its message passing with the program under it.
-- **Every app is on a type** (`components.json`): axMedia, axProcess and axFile are navigators, and axCalc
+- **Every app is on a type** (`Dispatch.Apps`, printed by `tools/components.ps1`): axMedia, axProcess and axFile are navigators, and axCalc
   is a conversation window. The work left is to move the rest of axFile's commands onto the navigator's own, to
   make every list of items the one selectable list, and to lift what two apps of one type still do each in their
   own code into the type; the misfits of each key family under the rules of bundle SPEC AX-8.18 are the key
@@ -58,15 +60,10 @@ which app is on which type, and each component, is the data of `docs/axKit/compo
   arrives in a component from outside it (something opened, Tab between panes, back from a notice), the component
   raises its kind and the kind's sound plays (the family Openings, AX-7.11). Moving inside it is silent. No window
   raises these. A new component cannot exist without declaring its entry event.
-
-| Component | Class | Entry event | Its sound |
-|---|---|---|---|
-| List | `AxKitList` | list entered | the mark, four beeps down |
-| Text to read | read-only text | text entered | the mark, one low tone |
-| Field | `AxKitTextBox` | field entered | the mark, one tone |
-| Choice in the field's place | `ControlArea` | list or field entered, by what it holds | as those |
-| Form | `FormControls` | form entered, once for the form, not per control | the mark, beeps and tones |
-| Notice | `OverlayPanel` | the entry event of what holds its focus | as that |
+- Each component's class, its entry events and its sound in plain words are on the page `tools/components.ps1`
+  prints (`.\tools\components.ps1`), from `components.json` and `docs/axKit/families.json`: the choice in the
+  field's place raises a list's or a field's entry by what it holds, a form one entry for the form and none per
+  control, and the notice none of its own, the entry being that of what holds its focus.
 
 ## 4. The window types
 
@@ -225,26 +222,9 @@ which app is on which type, and each component, is the data of `docs/axKit/compo
 
 ## 5. Every app, mapped
 
-| App | Type | The type in full | What stays the app's own |
-|---|---|---|---|
-| axChatCloud | conversation | conversation | Claude Code's adapters, its questions, background work, put away |
-| axTerminal | conversation | conversation | the shell's adapter, shells of one's own, the command history |
-| axChatLocal | conversation | conversation | the local chat server's protocols, the model's download |
-| axDown | editor | editor | Markdown's jumps and keys |
-| axJSON | editor | editor | JSON's outline, Format, its options of a place |
-| axPreview | editor, read-only | editor, read-only | the renderers, the file's details |
-| axTask | navigator | navigator | lists as folders, tasks, smart lists, actions, projects |
-| axPass | navigator | navigator | KeePassXC's tool, the lock, the clipboard's clearing |
-| axMCP | navigator | navigator | the servers, calling a tool |
-| axAutomate | navigator | navigator | the workflows, running them |
-| axFile | navigator | navigator, the address field above the list, no second pane | file operations and their undo, the shell, the clipboard, zip, bookmarks, drives |
-| axProcess | navigator | navigator, three levels, no second pane | reading processes, services and startup; ending and changing them |
-| axMedia | navigator | navigator, one level, no second pane: a queue and its controls | the player, the hand-over of files, the video |
-| axCalc | conversation | conversation | the evaluator, variables, bases |
-| axStart | hotkey | hotkey | finding programs, starting them |
-| axClip | hotkey | hotkey | the clipboard's history |
-| axHelp | hotkey, a text; its conversation an axChatCloud window | the same: the conversation is the conversation window already | the conversation with Claude about axKit, the screenshot |
-| axTemplate | navigator for its browser, hotkey for its launcher: two windows, each a start of its own (docs/axTemplate/SPEC.md TP-D8) | the same | the templates' folder as a list of the item format, the finding, the paste into the program in front |
+Each app's type is the one `Dispatch.Apps` gives its window, and what its window holds beyond the type and what stays
+the app's own is its note in `components.json`; `tools/components.ps1` prints both as the table of its section "The
+apps" (`.\tools\components.ps1`). No list of the apps is kept here.
 
 ## 6. What an app may hold
 
@@ -301,16 +281,19 @@ which app is on which type, and each component, is the data of `docs/axKit/compo
 
 ## 7. Held by tests
 
-- FW-7.1 `ComponentsTests`: every window class of an app derives from a type class (FW-6.1); no app has a window
-  of its own on the bare window base, and a new app's window derives from a type.
+- FW-7.1 `ComponentsTests`: every app is on the type `Dispatch.Apps` gives it; every window class of an app derives
+  from a type class (FW-6.1); no app has a window of its own on the bare window base, and a new app's window derives
+  from a type; a second window class that `components.json` does not name fails (AX-7.2, one window).
 - FW-7.2 `ListTests`: every list is the list. `ComponentsTests`, since 2026-12-19: no app builds a control of
-  Windows Forms itself, derives a class from one or puts one into its window; the six places that stood that day are
-  named in the test, each to go with the component library (`plan.md`), and a seventh fails.
-- FW-7.3 A components file, `docs/axKit/components.json`, names each component with its class, its entry event and
+  Windows Forms itself, derives a class from one or puts one into its window; the places that stood that day are
+  named in `components.json` ("built by hand", each with why), each to go with the component library (`plan.md`),
+  and a place it does not name fails.
+- FW-7.3 A components file, `docs/axKit/components.json`, names each component with its class, its entry events and
   its keys by family, and each window type with its panes; a script prints a page from it
-  (`tools/components.ps1`); a test holds the sources to it. The same script says which apps replace each member of a
+  (`tools/components.ps1`), each sound in the words of `families.json`; a test holds the sources to it. The same script says which apps replace each member of a
   type (`-Overrides`) and measures the code's shape (`-Shape`), both read from the sources.
-- FW-7.4 `EventDoorTests`: no window raises an entry event; a component does.
+- FW-7.4 `ComponentsTests`: no window raises an entry event; a component does (the four kinds named only where
+  they are defined, in the components and in the one place of the window base that plays them).
 - FW-7.5 `LaunchSequenceSourceTests`: every app of the launch sequence (FW-6.5, its one list in the test) takes
   through `LaunchSelection` and makes its line by `LaunchText`; no other file reads the selection or the text in
   hand another way, axTemplate's launcher included (its Put in's own reads for `{selection}`, TP-4.2, named with
@@ -351,7 +334,8 @@ Each removed something an app had.
    axChatCloud window titled "axHelp" (his ask of 2026-11-10: a seamless conversation, just like axChatCloud's), so
    the conversation is the conversation window whole, and axHelp's own window is one text to read, a component
    (FW-3.2).
-9. **The second pane of the navigator** in three kinds (fields, text, log), no more.
+9. **The second pane of the navigator** in three kinds (fields, text, log), no more. (Superseded: the log kind
+   went with axFile's Favorites list on 2026-12-20, so two kinds stand, FW-4.7 point 2.)
 10. **Enter on a row** keeps the app's own opening (a form in axTask, the file in axFile, the text in axGIT, the
     details in axProcess, play in axMedia): the one key in which apps of the type differ.
 

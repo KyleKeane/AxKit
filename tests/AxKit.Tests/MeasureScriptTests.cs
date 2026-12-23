@@ -6,9 +6,10 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// <c>tools/measure.ps1</c>, run by Windows PowerShell on copies of <c>docs/axKit/measurements.json</c> in temporary
-/// folders, never the real file: the real file holds its own form, a file that does not is refused with the line to
-/// correct, the newest measurement is printed against the one before with a line for each number that changed, and an
-/// appended measurement leaves what stood above it byte for byte as it was.
+/// folders, never the real file: a file that does not hold its form, or holds no measurement, is refused with the line
+/// to correct, the newest measurement is printed against the one before with a line for each number that changed, and
+/// an appended measurement leaves what stood above it byte for byte as it was. That the real file holds is
+/// tools\pages.ps1's quick check (measure.ps1 -Check), at every push and first in GitHub's build.
 /// </summary>
 [Trait("Speed", "Slow")]
 [Trait("Holds", "shared-tool")]
@@ -38,14 +39,6 @@ public sealed class MeasureScriptTests
         "{\n  \"format\": \"" + format + "\",\n  \"about\": \"" + About + "\",\n  \"measurements\": [\n    " + string.Join(",\n    ", measurements) + "\n  ]\n}\n";
 
     [Fact]
-    public void The_real_file_holds_its_form_and_has_a_first_measurement()
-    {
-        var result = Measure(RealFile(), "-Check");
-        Assert.Equal(0, result.ExitCode);
-        Assert.DoesNotContain("none taken yet", result.Output, StringComparison.Ordinal);
-    }
-
-    [Fact]
     public void A_file_that_does_not_hold_is_refused_with_a_line_for_each_fault()
     {
         using var folder = new TempFolder("measure-check");
@@ -62,6 +55,13 @@ public sealed class MeasureScriptTests
 
         var noCommit = folder.File("d.json", File_("axkit-measurements 1", One(1, "2026-12-22T10:00:00Z", 1, commit: "")));
         Assert.Contains("Measurement 1 names no commit", Measure(noCommit, "-Check").Output, StringComparison.Ordinal);
+
+        // The first measurement is phase 3's baseline (docs/axKit/framework.md FW-7.6): a list with none is refused by
+        // -Check, while -Write still takes the first into it.
+        var empty = folder.File("e.json", "{\n  \"format\": \"axkit-measurements 1\",\n  \"about\": \"" + About + "\",\n  \"measurements\": [\n  ]\n}\n");
+        var none = Measure(empty, "-Check");
+        Assert.Equal(1, none.ExitCode);
+        Assert.Contains("The list holds no measurement", none.Output, StringComparison.Ordinal);
     }
 
     [Fact]

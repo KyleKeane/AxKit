@@ -7,9 +7,10 @@ namespace AxKit.Tests;
 /// <summary>
 /// The page of the standing tools (<c>tools/toolbox.ps1</c>), run by Windows PowerShell: the page a builder is started
 /// with sets the repository's tools out in the order of a builder's work, each with its sentence and one example
-/// line, ends with the tools that are not a builder's and why, and stays under 120 lines; every script of the
-/// repository says its group, its users and an example in its own header (.ROLE), and -Check fails, in a folder of the
-/// test's own, on a script without one, a coordinator's tool without its Why and an example that names another script.
+/// line, ends with the tools that are not a builder's and why, and stays under 120 lines; and -Check fails, in a folder
+/// of the test's own, on a script without its .ROLE, a coordinator's tool without its Why, an example that names
+/// another script and an example of the group find that fails when run. That the repository's own scripts pass -Check
+/// is tools\pages.ps1's quick check, at every push and first in GitHub's build, and not repeated here.
 /// </summary>
 [Trait("Speed", "Slow")]
 [Trait("Holds", "shared-tool")]
@@ -77,15 +78,6 @@ public sealed class ToolboxScriptTests
     }
 
     [Fact]
-    public void Every_script_of_the_repository_says_its_role_so_the_check_passes()
-    {
-        var result = Run(SourceTexts.RepositoryRoot(), "-Check");
-
-        Assert.True(result.ExitCode == 0, result.Printed);
-        Assert.Contains("each with its synopsis and its role", result.Printed, StringComparison.Ordinal);
-    }
-
-    [Fact]
     public void The_check_fails_on_a_script_without_its_role_a_coordinators_tool_without_why_and_an_example_of_another_script()
     {
         using var root = new TempFolder("toolbox-script");
@@ -96,10 +88,14 @@ public sealed class ToolboxScriptTests
         root.File("tools/mine.ps1", "<#\n.SYNOPSIS\nA coordinator's tool.\n\n.ROLE\n  Group: coordinator\n  For: coordinator\n  Example: .\\tools\\mine.ps1\n#>\nexit 0\n");
         root.File("tools/other.ps1", "<#\n.SYNOPSIS\nA tool whose example is another's.\n\n.ROLE\n  Group: find\n  For: builder, nobody\n  Example: .\\tools\\plain.ps1 -Check\n#>\nexit 0\n");
         root.File("tools/wrong.ps1", "<#\n.SYNOPSIS\nA builder's tool in the coordinator's group.\n\n.ROLE\n  Group: release\n  For: builder\n  Why: no reason\n  Example: .\\tools\\wrong.ps1 (\n#>\nexit 0\n");
+        root.File("tools/broken.ps1", "<#\n.SYNOPSIS\nA tool to find with whose example fails.\n\n.ROLE\n  Group: find\n  For: builder\n  Example: .\\tools\\broken.ps1 -Members nothing\n#>\nparam([string]$Members)\nWrite-Host \"No window type '$Members'.\"\nexit 1\n");
+        root.File("tools/fine.ps1", "<#\n.SYNOPSIS\nA tool to find with whose example runs.\n\n.ROLE\n  Group: find\n  For: builder\n  Example: .\\tools\\fine.ps1 'a word'\n#>\nparam([string]$Word)\nWrite-Host $Word\nexit 0\n");
 
         var result = Run(root.Path, "-Check");
 
         Assert.Equal(1, result.ExitCode);
+        Assert.Contains("tools\\broken.ps1: its Example ends with 1 when run as written: No window type 'nothing'.", result.Printed, StringComparison.Ordinal);
+        Assert.DoesNotContain("tools\\fine.ps1:", result.Printed, StringComparison.Ordinal);
         Assert.Contains("tools\\plain.ps1: no .ROLE in its header", result.Printed, StringComparison.Ordinal);
         Assert.Contains("tools\\mine.ps1: a tool of the coordinator's group says Why", result.Printed, StringComparison.Ordinal);
         Assert.Contains("tools\\other.ps1: its .ROLE names the user 'nobody'", result.Printed, StringComparison.Ordinal);

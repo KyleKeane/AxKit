@@ -7,11 +7,13 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// The framework's file against the sources (docs/axKit/framework.md FW-6.1, FW-7.1, FW-7.3): every app of the bundle
-/// is in docs/axKit/components.json once; an app's window is the class the file names and derives from its type's
-/// class; only the apps the file says are still to move have a window of their own on the bare window base, so a new
-/// window of an app's own fails here; and what the file names (kinds of event, families of keys) exists.
+/// is in docs/axKit/components.json once, on the window type <c>Dispatch.Apps</c> gives it; an app's window is the
+/// class the file names and derives from its type's class, so a window of an app's own on the bare window base fails
+/// here, and so does a second window class the file does not name (AX-7.2: an app has one window); and what the file
+/// names (kinds of event, families of keys) exists.
 /// </summary>
 [Trait("Holds", "modularity")]
+[Trait("Holds", "one-window")]
 public sealed class ComponentsTests
 {
     /// <summary>
@@ -20,7 +22,7 @@ public sealed class ComponentsTests
     /// browser, docs/axTemplate/SPEC.md TP-D8 and TP-8.1, the maintainer's answer): the file names it, so that a
     /// second window class is still never there by accident.
     /// </summary>
-    private sealed record AppRow(string App, string Window, string Type, string ToBe, string SecondWindow, string SecondType);
+    private sealed record AppRow(string App, string Window, string Type, string SecondWindow, string SecondType);
 
     private static JsonDocument File() =>
         JsonDocument.Parse(System.IO.File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "docs", "axKit", "components.json")));
@@ -28,7 +30,7 @@ public sealed class ComponentsTests
     private static List<AppRow> Apps(JsonDocument document) =>
         [.. document.RootElement.GetProperty("apps").EnumerateArray().Select(app => new AppRow(
             app.GetProperty("app").GetString()!, app.GetProperty("window").GetString()!,
-            app.GetProperty("type").GetString()!, app.GetProperty("to be").GetString()!,
+            app.GetProperty("type").GetString()!,
             app.TryGetProperty("second window", out var second) ? second.GetString()! : string.Empty,
             app.TryGetProperty("second type", out var secondType) ? secondType.GetString()! : string.Empty))];
 
@@ -117,10 +119,15 @@ public sealed class ComponentsTests
                 continue;
             }
 
-            string[] wanted = row.Type.Length == 0 ? ["AxKitForm"] : types[row.Type];
+            if (!types.TryGetValue(row.Type, out var wanted))
+            {
+                problems.Add($"{row.App}: the file gives it the type '{row.Type}', which is no window type of the file.");
+                continue;
+            }
+
             if (!wanted.Contains(derivesFrom))
             {
-                problems.Add($"{row.App}: {row.Window} derives from {derivesFrom}; the file says {(row.Type.Length == 0 ? "a window of its own, on AxKitForm" : $"the type {row.Type}, {string.Join(" or ", wanted)}")}.");
+                problems.Add($"{row.App}: {row.Window} derives from {derivesFrom}; the file says the type {row.Type}, {string.Join(" or ", wanted)}.");
             }
 
             // A second window the file names: a class of the app's, on its own type's class, never on the bare base.
@@ -146,16 +153,18 @@ public sealed class ComponentsTests
     }
 
     /// <summary>
-    /// FW-7.1: no app has a window of its own, on the bare window base. A new app's window derives from a type; a name
-    /// here is a decision to take with the maintainer, not a line to add.
+    /// FW-7.1: no app has a window of its own, on the bare window base. Every app of the file, a new one too, is on a
+    /// window type of the file (and so of <c>Dispatch.Apps</c>, above), and the class its window derives from is that
+    /// type's (above): a window on <c>AxKitForm</c> alone is never one of them.
     /// </summary>
     [Fact]
     public void No_app_has_a_window_of_its_own()
     {
         using var document = File();
-        var owed = Apps(document).Where(app => app.Type.Length == 0).Select(app => app.App).Order(StringComparer.Ordinal).ToList();
-        Assert.Empty(owed);
-        Assert.All(Apps(document), app => Assert.True(app.ToBe.Length > 0, $"{app.App} does not say which type it is to be."));
+        var types = TypeClasses(document);
+        var off = Apps(document).Where(app => !types.ContainsKey(app.Type)).Select(app => $"{app.App} ({(app.Type.Length == 0 ? "no type" : app.Type)})").ToList();
+        Assert.True(off.Count == 0, "An app is on no window type of the file: " + string.Join(", ", off));
+        Assert.DoesNotContain("AxKitForm", types.Values.SelectMany(classes => classes));
     }
 
     /// <summary>
@@ -313,9 +322,13 @@ public sealed class ComponentsTests
         foreach (var component in document.RootElement.GetProperty("components").EnumerateArray())
         {
             var id = component.GetProperty("id").GetString();
-            var entry = component.GetProperty("entry event").GetString()!;
-            Assert.True(EventPresenter.Of(entry) is not null, $"The component '{id}' names the kind of event '{entry}', which EventKind does not have.");
-            Assert.True(EventPresenter.SoundsOf(EventPresenter.Of(entry)!.Value).Count == 1, $"The component '{id}': its entry event '{entry}' has no one sound.");
+            var entries = component.GetProperty("entry events").EnumerateArray().Select(kind => kind.GetString()!).ToList();
+            Assert.True(entries.Count > 0, $"The component '{id}' names no entry event (FW-3.8).");
+            foreach (var entry in entries)
+            {
+                Assert.True(EventPresenter.Of(entry) is not null, $"The component '{id}' names the kind of event '{entry}', which EventKind does not have.");
+                Assert.True(EventPresenter.SoundsOf(EventPresenter.Of(entry)!.Value).Count == 1, $"The component '{id}': its entry event '{entry}' has no one sound.");
+            }
             foreach (var family in component.GetProperty("keys").EnumerateArray().Select(key => key.GetString()))
             {
                 Assert.True(families.Contains(family), $"The component '{id}' names the family of keys '{family}', which docs/axKit/key-families.json does not have.");

@@ -8,13 +8,14 @@ The source is docs\axKit\components.json (docs\axKit\framework.md FW-7.3; the ma
 document to the key mappings that holds a collection of ui interface components so that read-only text, editable
 text, selectable list, and forms are all becoming canonical components that are used to compose anything further").
 The page is for reading, printed to the output stream: each component with what it is, what is built into it, what
-it says and its sound when the focus enters it; each type of window with its panes; each app with its type today and
-the type it is to be.
+it says and its sound when the focus enters it, in the plain words docs\axKit\families.json gives that sound (rule 13);
+each type of window with its panes; each app with its type, the one Dispatch.Apps gives its window, and its note.
 
 The script also holds the file to itself, in both ways it runs: every pane of a window type and every type an app
-names is one the file defines; every class it names is in the file it names. What the sources must hold beyond that
-(an app's window derives from its type's class, every app of the bundle is listed once) is
-tests\AxKit.Tests\ComponentsTests.cs.
+names is one the file defines, and every app names one; every class it names is in the file it names; every
+component names an entry event, each a kind of families.json with one sound in plain words. What the sources must
+hold beyond that (an app's type is the one of Dispatch.Apps, its window derives from its type's class, every app of
+the bundle is listed once) is tests\AxKit.Tests\ComponentsTests.cs.
 
 -Members <type> prints what one window type gives an app, read from the sources of its class (base for the window
 base under every type; conversation, editor, navigator, hotkey): what an app must write, what it may write in place
@@ -63,7 +64,7 @@ build.yml. The script stays ASCII.
 .ROLE
   Group: find
   For: builder, coordinator
-  Example: .\tools\components.ps1 -Members ItemForm
+  Example: .\tools\components.ps1 -Members navigator
 #>
 [CmdletBinding()]
 param([switch]$Check, [string]$Members = '', [string]$Overrides = '', [switch]$Shape, [switch]$Json)
@@ -96,11 +97,27 @@ foreach ($type in $data.'window types') {
 }
 
 foreach ($app in $data.apps) {
-    foreach ($named in @($app.type, $app.'to be')) {
-        if ($named -and ($typeIds -notcontains $named)) { $problems.Add("$($app.app) names the type '$named', which is no window type of the file.") }
-    }
+    if (-not $app.type) { $problems.Add("$($app.app) names no window type: every app is on one (FW-7.1), the type Dispatch.Apps gives its window.") }
+    elseif ($typeIds -notcontains $app.type) { $problems.Add("$($app.app) names the type '$($app.type)', which is no window type of the file.") }
+    $second = $app.PSObject.Properties['second type']
+    if ($second -and $second.Value -and ($typeIds -notcontains $second.Value)) { $problems.Add("$($app.app) names the second type '$($second.Value)', which is no window type of the file.") }
+}
 
-    if (-not $app.'to be') { $problems.Add("$($app.app) does not say which type it is to be.") }
+# Each component's sound, in the plain words of docs\axKit\families.json (rule 13: the one description of the kinds
+# and their sounds): the kind of each entry event, its sound, and that sound's words.
+$familiesPath = Join-Path $root 'docs\axKit\families.json'
+$families = [IO.File]::ReadAllText($familiesPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
+$soundsOfKind = @{}
+foreach ($family in @($families.events)) { foreach ($kind in @($family.members)) { if ($kind.id) { $soundsOfKind["$($kind.id)"] = @($kind.sounds | Where-Object { $_ }) } } }
+$plainOfSound = @{}
+foreach ($family in @($families.sounds)) { foreach ($sound in @($family.members)) { if ($sound.id -and $sound.plain) { $plainOfSound["$($sound.id)"] = "$($sound.plain)" } } }
+foreach ($component in $data.components) {
+    $kinds = @($component.'entry events' | Where-Object { $_ })
+    if ($kinds.Count -eq 0) { $problems.Add("The component '$($component.id)' names no entry event (FW-3.8: a component cannot exist without one).") }
+    foreach ($kind in $kinds) {
+        if (-not $soundsOfKind.ContainsKey($kind)) { $problems.Add("The component '$($component.id)' names the entry event '$kind', which is no kind of docs/axKit/families.json.") }
+        elseif ($soundsOfKind[$kind].Count -ne 1 -or -not $plainOfSound.ContainsKey("$($soundsOfKind[$kind][0])")) { $problems.Add("The component '$($component.id)': its entry event '$kind' has no one sound with plain words in docs/axKit/families.json.") }
+    }
 }
 
 if ($problems.Count -gt 0) {
@@ -591,13 +608,6 @@ if ($Members) {
     exit 0
 }
 
-$soundOf = @{
-    'list-entered'  = 'three quick beeps up, then four quick beeps going down'
-    'text-entered'  = 'three quick beeps up, then one low long tone'
-    'field-entered' = 'three quick beeps up, then one long tone'
-    'form-entered'  = 'three quick beeps up, then beeps and tones together'
-}
-
 $lines = New-Object System.Collections.Generic.List[string]
 $lines.Add('# The components and the window types')
 $lines.Add('')
@@ -613,7 +623,10 @@ foreach ($component in $data.components) {
     $lines.Add("- What: $($component.what)")
     $lines.Add("- Built into it: $($component.'built in')")
     if ($component.selection) { $lines.Add("- Selecting: $($component.selection)") }
-    $lines.Add("- Its sound: $($soundOf[$component.'entry event']) (the kind of event ``$($component.'entry event')``, SPEC AX-7.11). It plays whenever the focus enters it from outside; moving inside it is silent. Then: $($component.says)")
+    $kinds = @($component.'entry events')
+    $heard = @($kinds | ForEach-Object { "the kind of event ``$_``: $($plainOfSound["$($soundsOfKind[$_][0])"])" })
+    $soundText = if ($kinds.Count -eq 1) { $heard[0] } else { "by what holds the focus in it, " + ($heard -join ' Or ') }
+    $lines.Add("- Its sound (SPEC AX-7.11), $soundText It plays whenever the focus enters it from outside; moving inside it is silent. Then: $($component.says)")
     $lines.Add("- Its keys, by family (``docs/axKit/key-groups.md``): $($component.keys -join ', ').")
     $lines.Add("- The code: ``$($component.class)``, ``$($component.file)``.")
     $lines.Add("- Its host: $(if ($component.host) { $component.host } else { 'none named' }), the app whose window scripts check the piece itself.")
@@ -630,7 +643,6 @@ foreach ($type in $data.'window types') {
             if ($_.type -eq $type.id) { $_.app }
             elseif ($second -and $second.Value -eq $type.id) { "$($_.app) (its second window)" }
         })
-    $coming = @($data.apps | Where-Object { $_.type -ne $type.id -and $_.'to be' -eq $type.id } | ForEach-Object { $_.app })
     $lines.Add('')
     $lines.Add("### $($type.title)")
     $lines.Add('')
@@ -638,7 +650,6 @@ foreach ($type in $data.'window types') {
     $lines.Add("- Made of: $($made -join '; ').")
     $lines.Add("- Moving: $($type.moving)")
     $lines.Add('- Apps on it: ' + $(if ($here.Count -gt 0) { ($here -join ', ') + '.' } else { 'none yet.' }))
-    if ($coming.Count -gt 0) { $lines.Add("- To move onto it: $($coming -join ', ').") }
     $lines.Add("- The code: ``$($type.class)``, ``$($type.file)``.")
     $lines.Add("- Its host: $(if ($type.host) { $type.host } else { 'none named' }), the app whose window scripts check the type itself.")
     # A type whose window stands over a program has a second class, which adds the program to the first.
@@ -646,22 +657,21 @@ foreach ($type in $data.'window types') {
     if ($programClass) { $lines.Add("- Over a program in a console: ``$programClass``, which derives from it.") }
 }
 
-$owed = @($data.apps | Where-Object { -not $_.type })
 $lines.Add('')
 $lines.Add('## The apps')
 $lines.Add('')
-$lines.Add("$($data.apps.Count) apps: $($data.apps.Count - $owed.Count) on a type, $($owed.Count) with a window of their own still to move.")
+$lines.Add("$($data.apps.Count) apps, each on a window type: the type is the one ``Dispatch.Apps`` gives the app's window (``src/AxKit.Core/Dispatch.cs``, its ``Window``), held to the file by ``ComponentsTests``. The note says what the app's window holds beyond its type and what stays the app's own.")
 $lines.Add('')
-$lines.Add('| App | Type today | To be | Note |')
-$lines.Add('|---|---|---|---|')
+$lines.Add('| App | Type | Note |')
+$lines.Add('|---|---|---|')
 foreach ($app in $data.apps) {
-    $today = if ($app.type) { $app.type } else { 'a window of its own' }
+    $typeText = $app.type
     $secondType = $app.PSObject.Properties['second type']
-    if ($secondType -and $secondType.Value) { $today = "$today, and $($secondType.Value) for its second window" }
-    $lines.Add("| $($app.app) | $today | $($app.'to be') | $($app.note) |")
+    if ($secondType -and $secondType.Value) { $typeText = "$typeText, and $($secondType.Value) for its second window" }
+    $lines.Add("| $($app.app) | $typeText | $($app.note) |")
 }
 
-$summary = "$($data.components.Count) components, $($data.'window types'.Count) window types, $($data.apps.Count) apps, $($owed.Count) still to move"
+$summary = "$($data.components.Count) components, $($data.'window types'.Count) window types, $($data.apps.Count) apps"
 if ($Check) {
     Write-Host "docs/axKit/components.json holds: $summary; $reachable members an app can reach, each with its summary."
     exit 0

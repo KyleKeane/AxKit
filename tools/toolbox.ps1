@@ -42,8 +42,12 @@ its forms and its examples. That is the page to read before using a tool for the
 
 -Check prints no page. It fails, with a line for each, when a script has no .SYNOPSIS or no .ROLE, a group or a user
 off the lists, a tool of the coordinator's group without its Why, a builder's tool outside the builder's groups, or
-an example that does not parse or does not name the script by its own path (.\tools\<name>.ps1); and when the
-builder's page is 120 lines or more. tools\pages.ps1 runs it among the quick checks. Nothing is written to disk. The script stays ASCII.
+an example that does not parse or does not name the script by its own path (.\tools\<name>.ps1); when the
+builder's page is 120 lines or more; and when an example of the group find, which only reads and prints, ends with
+a code other than 0 when run as written from the repository's top (each such example run once, all at the same time,
+by the PowerShell that runs the check; one that has not ended in five minutes is a fault too), so that the line a
+builder is given runs. An example whose script starts a build of dotnet, itself or through a script it names, is not
+run, since a build beside the other quick checks or a test run takes the same folders; the last line names those. tools\pages.ps1 runs it among the quick checks. Nothing is written to disk. The script stays ASCII.
 
 .EXAMPLE
   .\tools\toolbox.ps1                 every tool, one line each
@@ -160,6 +164,31 @@ function Get-RoleFaults($tool) {
     return $faults
 }
 
+# Whether a script starts a build of dotnet, itself or through a script of the repository it calls with & (as
+# & (Join-Path $PSScriptRoot 'coverage.ps1') or & .\tools\coverage.ps1): its code is what follows its header, its
+# comment lines left out, and a line that starts dotnet, or calls it with &, is a start.
+$buildsCache = @{}
+function Test-Builds([string]$path) {
+    $name = [IO.Path]::GetFileName($path).ToLowerInvariant()
+    if ($buildsCache.ContainsKey($name)) { return $buildsCache[$name] }
+    $buildsCache[$name] = $false
+    $file = @((Join-Path $root $name), (Join-Path $PSScriptRoot $name)) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+    if (-not $file) { return $false }
+    $text = [IO.File]::ReadAllText($file)
+    $close = $text.IndexOf('#>')
+    $code = if ($close -ge 0) { $text.Substring($close + 2) } else { $text }
+    $code = (@($code -split '\r?\n') | Where-Object { $_ -notmatch '^\s*#' }) -join "`n"
+    $builds = [regex]::IsMatch($code, '(?m)^\s*(&\s*)?dotnet\s|&\s*dotnet\b')
+    if (-not $builds) {
+        foreach ($named in [regex]::Matches($code, '&\s*\(?\s*(Join-Path\b[^\r\n]*?|[^\s''"]*[\\/])[''"]?(?<n>[\w-]+\.ps1)\b')) {
+            $other = $named.Groups['n'].Value
+            if ($other.ToLowerInvariant() -ne $name -and (Test-Builds $other)) { $builds = $true; break }
+        }
+    }
+    $buildsCache[$name] = $builds
+    return $builds
+}
+
 # The page of one reader, by group in the order of the work.
 function Get-Page([string]$who) {
     $lines = New-Object System.Collections.Generic.List[string]
@@ -204,9 +233,47 @@ if ($Check) {
         $builderLines = (Get-Page 'builder').Count
         if ($builderLines -ge 120) { $faults += "The builder's page is $builderLines lines, and it stays under 120: give fewer tools For: builder, or shorter examples." }
     }
+    # The examples of the group find only read and print: each is run once, as written from the repository's top, all
+    # at the same time, so that the line a builder is given runs (an example that named a class where the script takes
+    # an id once ended with 1). One whose role does not hold is not run: its fault is said above. Nor is one whose
+    # script builds, itself or through a script it starts (coverage.ps1 builds the runner, and inventory.ps1 starts
+    # coverage.ps1): a build beside the quick checks' others, or beside a test run, takes the same folders.
+    $find = @($tools | Where-Object { $_.Role.Group -eq 'find' -and @(Get-RoleFaults $_).Count -eq 0 })
+    $runnable = @($find | Where-Object { -not (Test-Builds $_.Path) })
+    $building = @($find | Where-Object { Test-Builds $_.Path } | ForEach-Object { $_.Path })
+    $shell = [Diagnostics.Process]::GetCurrentProcess().MainModule.FileName
+    $running = @()
+    foreach ($tool in $runnable) {
+        $start = New-Object Diagnostics.ProcessStartInfo
+        $start.FileName = $shell
+        $start.Arguments = '-NoProfile -ExecutionPolicy Bypass -Command "' + ($tool.Role.Example -replace '"', '\"') + '; exit $LASTEXITCODE"'
+        $start.WorkingDirectory = $root
+        $start.UseShellExecute = $false
+        $start.CreateNoWindow = $true
+        $start.RedirectStandardOutput = $true
+        $start.RedirectStandardError = $true
+        $process = [Diagnostics.Process]::Start($start)
+        # Both streams are read as the process writes them, so that neither fills and holds it.
+        $running += [pscustomobject]@{ Tool = $tool; Process = $process; Out = $process.StandardOutput.ReadToEndAsync(); Err = $process.StandardError.ReadToEndAsync() }
+    }
+    foreach ($one in $running) {
+        $where = $one.Tool.Path
+        if (-not $one.Process.WaitForExit(300000)) {
+            try { $one.Process.Kill() } catch { }
+            $faults += "${where}: its Example had not ended after five minutes when run as written: $($one.Tool.Role.Example)"
+            continue
+        }
+        $one.Process.WaitForExit()
+        if ($one.Process.ExitCode -ne 0) {
+            $printed = @(("$($one.Out.Result)`n$($one.Err.Result)" -split '\r?\n') | Where-Object { $_.Trim() })
+            $last = if ($printed.Count -gt 0) { $printed[$printed.Count - 1].Trim() } else { 'nothing printed' }
+            $faults += "${where}: its Example ends with $($one.Process.ExitCode) when run as written: $last"
+        }
+    }
     foreach ($fault in $faults) { Write-Host $fault }
     if ($faults.Count -gt 0) { exit 1 }
-    Write-Host "The pages of the tools can be printed: $($tools.Count) scripts, each with its synopsis and its role."
+    $notRun = if ($building.Count -gt 0) { "; not run, since the script builds: $($building -join ', ')" } else { '' }
+    Write-Host "The pages of the tools can be printed: $($tools.Count) scripts, each with its synopsis and its role; $($runnable.Count) examples of the group find run as written$notRun."
     exit 0
 }
 

@@ -23,7 +23,8 @@ beside the numbers and nothing is refused by it. A measurement of a tree with a 
 Without -Write the script prints the newest measurement against the one before it, a line for each number that changed
 (a number that is no more is "gone"); with one measurement only, the newest alone. -Check prints no page: it exits with
 1 and a line for each thing to correct when the file does not hold its form (the format, the ids one after another, the
-times not going back, each section as the about says), and otherwise says the count in one line. -File names another
+times not going back, each section as the about says) or holds no measurement (the first is the baseline; -Write still
+takes it into an empty list), and otherwise says the count in one line. -File names another
 file (a copy, for the tests). Nothing else is written. The script stays ASCII.
 
 .EXAMPLE
@@ -230,8 +231,14 @@ if ($Check) {
     }
     $held = [IO.File]::ReadAllText($path, [Text.Encoding]::UTF8) | ConvertFrom-Json
     $count = @($held.measurements).Count
-    $newest = if ($count -gt 0) { "the newest is $($count) at commit $(@($held.measurements)[$count - 1].commit)" } else { 'none taken yet' }
-    Write-Host "docs/axKit/measurements.json holds: $count measurement(s), $newest."
+    # The first measurement is the baseline every layer is judged against (docs/axKit/framework.md FW-7.6): a list
+    # without one does not hold. Only -Check refuses it, so that -Write still takes the first.
+    if ($count -eq 0) {
+        Write-Host 'measure: The list holds no measurement: .\tools\measure.ps1 -Write takes the first, the baseline each layer is judged against.'
+        Write-Host "$path does not hold: 1 line(s) above to correct."
+        exit 1
+    }
+    Write-Host "docs/axKit/measurements.json holds: $count measurement(s), the newest is $($count) at commit $(@($held.measurements)[$count - 1].commit)."
     exit 0
 }
 
