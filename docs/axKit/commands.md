@@ -535,6 +535,14 @@ made up for the occasion.
   `coverage.ps1` and `planted-faults.json` (shape, newApp, counts), and with `-StartTimes` from `start-time.ps1 -Json`
   twice (warm, then from a new folder), which is slow and wants nothing else building; `-Check` holds the file's form.
   Only appended, never rewritten.
+- `tools/first-start.ps1 [<apps>] [-Exe <AxKit.exe>] [-Passes 1|2] [-Quiet <s>] [-Limit <s>]`: every form a first
+  start shows by itself, counted (docs/axKit/plan.md, phase 2, 11). Starts each app (all of `Dispatch.Apps` by
+  default) on a fresh profile under `%TEMP%\axkit-work\first-start\<verb>` on a desktop of its own, with a test run's
+  variables (no sound, no hotkey, no real Claude Code), reads each notice or question through the automation channel
+  (title, text, answers in order, the one it starts on, its kind) and answers it with the first answer that agrees to
+  nothing, never a yes (`tools/first-start-rows.ps1`, `FirstStartScriptTests`); the second pass starts again on the
+  profiles the first left. Prints the forms and the count by app and kind, and writes
+  `%TEMP%\axkit-work\first-start-<stamp>.json`; nothing is kept in the repository.
 - `tools/native.ps1 <program> <arguments>`: a program's error output as plain lines and its own exit code, last, as
   `exit <code>`; Windows PowerShell 5.1 turns a program's error output under `2>&1` into errors and reports exit 1
   although the program succeeded.
