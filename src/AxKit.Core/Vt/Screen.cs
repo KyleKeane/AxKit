@@ -151,14 +151,11 @@ public sealed class Screen
     public bool KeepsAlternateApart { get; set; }
 
     /// <summary>
-    /// Whether a program's colour questions are answered (AT-9.10, <see cref="QueryAnswers"/>) while it holds the
-    /// alternate screen: on in axTerminal's model, so that Windows' edit takes keys at once instead of waiting about
-    /// four seconds; off by default. On the main screen a question is never answered, since a shell's own line editor
-    /// would take the answer as typed text.
+    /// The answer to a program's colour question (AT-9.10, <see cref="QueryAnswers"/>), to be written to its input as
+    /// it is: raised only while the program holds the alternate screen, so that Windows' edit takes keys at once
+    /// instead of waiting about four seconds. On the main screen a question is never answered, since a shell's own
+    /// line editor would take the answer as typed text.
     /// </summary>
-    public bool AnswersQueries { get; set; }
-
-    /// <summary>The answer to a program's question, to be written to its input as it is (<see cref="AnswersQueries"/>).</summary>
     public event Action<string>? Answer;
 
     /// <summary>
@@ -201,7 +198,6 @@ public sealed class Screen
     /// <summary>The cursor was shown again (<c>ESC[?25h</c>): the frame is complete.</summary>
     public event Action? FrameEnd;
     public event Action? Bell;
-    public event Action<string>? TitleChanged;
 
     /// <summary>
     /// The cursor was put in the top left corner (<c>ESC[H</c>): a program repainting everything from the top.
@@ -224,9 +220,6 @@ public sealed class Screen
 
     /// <summary>OSC 9;9: the shell's current directory, as Windows Terminal's shell integration reports it, without quotes.</summary>
     public event Action<string>? DirectoryChanged;
-
-    /// <summary>The whole screen was erased (<c>ESC[2J</c>, <c>ESC[3J</c>) since the last frame ended.</summary>
-    public bool ClearedSinceFrameEnd { get; private set; }
 
     /// <summary>The line of a row of the main screen (the alternate one's rows have none).</summary>
     public Line? LineAt(int row) => _main[row].Line;
@@ -428,7 +421,6 @@ public sealed class Screen
             if (parameters[0] == '?' && final == 'h' && values.Contains(25))
             {
                 FrameEnd?.Invoke();
-                ClearedSinceFrameEnd = false;
                 AlternateChangedSinceFrameEnd = false;
             }
 
@@ -522,11 +514,7 @@ public sealed class Screen
         var separator = content.IndexOf(';');
         var code = separator < 0 ? content : content[..separator];
         var payload = separator < 0 ? string.Empty : content[(separator + 1)..];
-        if (code is "0" or "2")
-        {
-            TitleChanged?.Invoke(payload);
-        }
-        else if (code == "133" && payload.Length > 0)
+        if (code == "133" && payload.Length > 0)
         {
             // A shell integration mark (docs/axTerminal/SPEC.md AT-1.3): the letter, then what follows its semicolon.
             Mark?.Invoke(payload[0], payload.Length > 2 && payload[1] == ';' ? payload[2..] : null);
@@ -536,7 +524,7 @@ public sealed class Screen
             // The shell's current directory (Windows Terminal's convention); PowerShell's snippet quotes it.
             DirectoryChanged?.Invoke(payload[2..].Trim().Trim('"'));
         }
-        else if (AnswersQueries && Alternate)
+        else if (Alternate)
         {
             // AT-9.10: a full-screen program's colour questions (OSC 4, 10, 11), answered as a terminal does.
             foreach (var answer in QueryAnswers.To(content))
@@ -641,7 +629,6 @@ public sealed class Screen
         _top = 0;
         _bottom = Rows - 1;
         MoveCursor(0, 0);
-        ClearedSinceFrameEnd = true;
     }
 
     /// <summary>
@@ -876,7 +863,6 @@ public sealed class Screen
                     row.Clear(0, Columns, _background);
                 }
 
-                ClearedSinceFrameEnd = true;
                 break;
         }
     }

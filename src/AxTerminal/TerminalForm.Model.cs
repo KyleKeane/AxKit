@@ -30,9 +30,6 @@ internal sealed partial class TerminalForm
         }
     }
 
-    private const string ReadyWord = "Ready";
-    private const string DoneWord = "Done";
-
     /// <summary>"Ready", "Done" or "Failed", waiting for the frame that ends it; then said with what is held as one announcement.</summary>
     private string? _finished;
 
@@ -67,8 +64,6 @@ internal sealed partial class TerminalForm
         _heldOutput.Append(speech);
         if (!_outputHold.Enabled)
         {
-            _outputHold.Tick -= OnOutputHold;
-            _outputHold.Tick += OnOutputHold;
             _outputHold.Start();
         }
     }
@@ -104,17 +99,13 @@ internal sealed partial class TerminalForm
         _finished = null;
         var speech = _heldOutput.Length > 0 ? _heldOutput.ToString() : null;
         _heldOutput.Clear();
-        var said = word == DoneWord && !_settings.AnnounceDone ? null : word;
-        if (speech is not null || said is not null)
+        if (TerminalWords.WithFinished(word, speech, _settings.AnnounceDone) is { } said)
         {
-            Announce(speech is null ? said!
-                : said is null ? speech
-                : said == ReadyWord ? $"{speech.TrimEnd('.', ' ')}. {said}"
-                : $"{said}. {speech}", false);
+            Announce(said, false);
         }
 
         // The sound at once; the text may wait a moment to be joined to another (AX-7.3), so the ping can come first.
-        if (word == ReadyWord)
+        if (word == TerminalWords.Ready)
         {
             if (_settings.SoundOnBell)
             {
@@ -130,7 +121,7 @@ internal sealed partial class TerminalForm
     /// <summary>The first prompt of a run (AT-5.1): "Ready" with its ping, after the banner's last line.</summary>
     private void OnReady()
     {
-        _finished = ReadyWord;
+        _finished = TerminalWords.Ready;
         StartFinishedLate();
         UpdateStatus();
     }
@@ -142,7 +133,7 @@ internal sealed partial class TerminalForm
         // The end of a command is reported while its output is still being read, before the frame that makes its last
         // line final: the word waits for that frame's speech (OnTranscriptChanged), half a second at most, and is
         // said with it as one announcement, the word first (SayWithFinished).
-        _finished = code is null or 0 ? DoneWord : code == ShellTexts.ErrorWithoutCode ? "Failed" : $"Failed, exit code {code}";
+        _finished = TerminalWords.Finished(code);
         StartFinishedLate();
     }
 
@@ -150,8 +141,6 @@ internal sealed partial class TerminalForm
     {
         if (!_finishedLate.Enabled)
         {
-            _finishedLate.Tick -= OnFinishedLate;
-            _finishedLate.Tick += OnFinishedLate;
             _finishedLate.Start();
         }
     }
@@ -165,7 +154,7 @@ internal sealed partial class TerminalForm
     /// </summary>
     private void CheckForQuestion()
     {
-        if (!_settings.AnnounceQuestions || !ProcessRunning || !_model.Running || ScreenShown || Environment.TickCount64 - LastOutputTick < AsksQuietMs)
+        if (!_settings.AnnounceQuestions || !CommandRunning || ScreenShown || Environment.TickCount64 - LastOutputTick < AsksQuietMs)
         {
             return;
         }
@@ -190,32 +179,12 @@ internal sealed partial class TerminalForm
     /// tools back while it stands; a shell without marks never says that a command runs, and so never holds them.
     /// </summary>
     protected override bool ProgramAsks =>
-        ProcessRunning && _model.Running && !ScreenShown && _model.CursorRowText?.TrimEnd() is { } row && ShellTexts.EndsLikeQuestion(row);
+        CommandRunning && !ScreenShown && _model.CursorRowText?.TrimEnd() is { } row && ShellTexts.EndsLikeQuestion(row);
 
     /// <summary>F7 (AT-2.3, AT-D8): the state, the command and how long it runs, and the prompt, from anywhere.</summary>
-    private void SayWhatIsRunning()
-    {
-        string text;
-        if (!ProcessRunning)
-        {
-            text = "Shell ended";
-        }
-        else if (_model.Running)
-        {
-            var seconds = _model.RunningSince is { } since ? (int)(DateTime.Now - since).TotalSeconds : 0;
-            text = $"Running: {_model.RunningCommand}, {seconds} seconds";
-        }
-        else if (!_model.HasMarks)
-        {
-            text = "No marks from this shell";
-        }
-        else
-        {
-            text = _model.Prompt is null ? "Starting" : $"Idle, {ShellName}";
-        }
-
-        Announce(_model.Prompt is { } prompt ? $"{text}, {prompt}" : $"{text}, {CurrentDirectory}", true);
-    }
+    private void SayWhatIsRunning() =>
+        Announce(TerminalWords.WhatIsRunning(ProcessRunning, _model.HasMarks, _model.Running, _model.RunningCommand, _model.RunningSince, DateTime.Now,
+            _model.Prompt, ShellName, CurrentDirectory), true);
 
     /// <summary>Session → Say current folder (F8, AT-D9): the full path of the shell's directory, or of the start folder while the shell gives no marks.</summary>
     private void SayFolder() => Announce(CurrentDirectory, true);

@@ -256,8 +256,7 @@ public sealed class TerminalModel : LineStore
         // AT-9.1: axTerminal's window shows a full-screen program's page (its screen view), so the alternate screen
         // is kept apart from the main one and never reaches the transcript.
         screen.KeepsAlternateApart = true;
-        // AT-9.10: a full-screen program's colour questions answered, so that it need not wait for them.
-        screen.AnswersQueries = true;
+        // AT-9.10: a full-screen program's colour questions, answered by the screen, go on to the window.
         screen.Answer += text => Answer?.Invoke(text);
         screen.Mark += OnMark;
         screen.DirectoryChanged += OnDirectory;

@@ -8,23 +8,11 @@ internal sealed partial class TerminalForm
 {
     // ---- New session and Switch shell (AT-1.6), folders (AT-1.5) ----
 
-    /// <summary>The shells of the New session notice, in its order; Custom comes after them. The argument is the settings' word for the shell.</summary>
-    private static readonly SessionPreset[] ShellPresets =
-    [
-        new(ShellLauncher.Describe(ShellKind.PowerShell7), [ShellLauncher.Key(ShellKind.PowerShell7)]),
-        new(ShellLauncher.Describe(ShellKind.WindowsPowerShell), [ShellLauncher.Key(ShellKind.WindowsPowerShell)]),
-        new(ShellLauncher.Describe(ShellKind.CommandPrompt), [ShellLauncher.Key(ShellKind.CommandPrompt)]),
-        new(ShellLauncher.Describe(ShellKind.GitBash), [ShellLauncher.Key(ShellKind.GitBash)]),
-    ];
+    /// <summary>The shells of the New session notice, in the launcher's order (<see cref="ShellLauncher.BuiltIn"/>); Custom comes after them. The argument is the settings' word for the shell.</summary>
+    private static readonly SessionPreset[] ShellPresets = [.. ShellLauncher.BuiltIn.Select(shell => new SessionPreset(shell.Name, [shell.Key]))];
 
-    /// <summary>The Switch shell submenu's shells, each with its letter; Custom… follows them and opens the notice.</summary>
-    private static readonly (ShellKind Kind, string Text)[] ShellChoices =
-    [
-        (ShellKind.PowerShell7, "PowerShell &7"),
-        (ShellKind.WindowsPowerShell, "&Windows PowerShell"),
-        (ShellKind.CommandPrompt, "&Command Prompt"),
-        (ShellKind.GitBash, "&Git Bash"),
-    ];
+    /// <summary>The Switch shell submenu's shells, each with its letter, in the launcher's order; Custom… follows them and opens the notice.</summary>
+    private static readonly (ShellKind Kind, string Text)[] ShellChoices = [.. ShellLauncher.BuiltIn.Select(shell => (shell.Kind, shell.MenuText))];
 
     /// <summary>The preset word of a user's shell in the New session notice: its arguments are this word and the shell's name.</summary>
     private const string UserShellPreset = "user";
@@ -49,9 +37,9 @@ internal sealed partial class TerminalForm
             : _shell == ShellKind.Custom ? presets.Length
             : Array.FindIndex(presets, p => p.Arguments[0] == ShellLauncher.Key(_shell));
         var text = "Choose the shell and the folder. Starting ends the current shell and starts a new session in the folder.";
-        if (ProcessRunning && _model.Running)
+        if (CommandRunning)
         {
-            text = $"{_model.RunningCommand} is still running. A new session ends it.\n" + text;
+            text = $"{StillRunning()} A new session ends it.\n" + text;
         }
 
         var controls = new SessionControls(CurrentDirectory, presets, selected < 0 ? presets.Length : selected, _customShell ?? string.Empty,
@@ -114,11 +102,11 @@ internal sealed partial class TerminalForm
     private void SwitchShell(ShellKind kind, UserShell? user)
     {
         var name = user?.Name ?? ShellLauncher.Describe(kind);
-        if (ProcessRunning && _model.Running)
+        if (CommandRunning)
         {
             // Not ByUser (AX-6.4): its default ends the running command, and an install may lie before it (InstallShell).
             ShowNotice(Notice.Ask("Switch the shell?",
-                $"{_model.RunningCommand} is still running. Switching ends it and starts {name} in the same folder. The transcript stays in the window.",
+                $"{StillRunning()} Switching ends it and starts {name} in the same folder. The transcript stays in the window.",
                 "&Switch now", () => ForceSwitch(kind, user), "&Keep it running"));
             return;
         }
@@ -130,7 +118,7 @@ internal sealed partial class TerminalForm
     {
         _shell = kind;
         _userShell = user;
-        _folder = Directory.Exists(CurrentDirectory) ? CurrentDirectory : _folder;
+        FollowShellFolder();
         Announce(ShellName, false);
         Relaunch($"Switched to {ShellName} in {_folder}", clearTranscript: false);
     }
@@ -225,11 +213,11 @@ internal sealed partial class TerminalForm
         }
 
         var fallback = ShellLauncher.DefaultKind();
-        if (ProcessRunning && _model.Running)
+        if (CommandRunning)
         {
             // Held by time all the same (Notice.ByUser, AX-6.4): its default ends the running command.
             ShowNotice(Notice.Ask("Remove the shell?",
-                $"{_model.RunningCommand} is still running in {shell.Name}. Removing the shell ends it and starts {ShellLauncher.Describe(fallback)} in the same folder. The transcript stays in the window.",
+                $"{StillRunning(shell.Name)} Removing the shell ends it and starts {ShellLauncher.Describe(fallback)} in the same folder. The transcript stays in the window.",
                 "&Remove now", () => RemoveShellInUse(shell, fallback), "&Keep it").ByUser());
             return;
         }

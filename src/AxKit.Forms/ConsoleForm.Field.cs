@@ -125,10 +125,16 @@ public abstract partial class ConsoleForm
         }
 
         var (field, said) = Taken(number, count, text);
-        Input.Text = field;
-        Input.Select(Input.TextLength, 0);
+        SetFieldText(field);
         Announce(said, true);
         GoTo(BottomControl);
+    }
+
+    /// <summary>The field's text replaced, the caret after its last character: a line taken, a command recalled or handed over, ready to edit or send.</summary>
+    protected void SetFieldText(string text)
+    {
+        Input.Text = text;
+        Input.Select(Input.TextLength, 0);
     }
 
     /// <summary>

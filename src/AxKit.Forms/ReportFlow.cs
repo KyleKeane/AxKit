@@ -317,9 +317,10 @@ internal sealed class ReportFlow
 
         if (string.IsNullOrWhiteSpace(version))
         {
-            foreach (var folder in new[] { Environment.SpecialFolder.ProgramFilesX86, Environment.SpecialFolder.ProgramFiles })
+            // Program Files (x86) first, as it was always looked for; both folders asked of Windows (SystemPrograms).
+            foreach (var folder in SystemPrograms.ProgramFilesFolders("NVDA").Reverse())
             {
-                var exe = Path.Combine(Environment.GetFolderPath(folder), "NVDA", "nvda.exe");
+                var exe = Path.Combine(folder, "nvda.exe");
                 if (File.Exists(exe))
                 {
                     try

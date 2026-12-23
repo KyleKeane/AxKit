@@ -122,6 +122,36 @@ public sealed class ShellLauncherTests
         }
     }
 
+    /// <summary>
+    /// Git Bash is looked for under Program Files as Windows names it (SystemPrograms.ProgramFilesFolders), then in the
+    /// user's Programs folder (AT-1.2): never under a folder the ProgramFiles variable names, which the program that
+    /// started axKit sets.
+    /// </summary>
+    [Fact]
+    public void Git_bash_is_looked_for_under_program_files_as_windows_names_it()
+    {
+        var folders = ShellLauncher.GitBashFolders();
+        var programFiles = SystemPrograms.ProgramFilesFolders("Git", "bin");
+        Assert.Equal(programFiles, folders.Take(programFiles.Count));
+        Assert.Equal(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Git", "bin"), folders[^1]);
+
+        var planted = Path.Combine(Path.GetTempPath(), "axkit-test-programfiles-" + TempFolder.Run + Guid.NewGuid().ToString("N"));
+        var before = Environment.GetEnvironmentVariable("ProgramFiles");
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(planted, "Git", "bin"));
+            File.WriteAllText(Path.Combine(planted, "Git", "bin", "bash.exe"), "not bash");
+            Environment.SetEnvironmentVariable("ProgramFiles", planted);
+            Assert.DoesNotContain(ShellLauncher.GitBashFolders(), folder => folder.StartsWith(planted, StringComparison.OrdinalIgnoreCase));
+            Assert.False(ShellLauncher.Find(ShellKind.GitBash) is { } bash && bash.StartsWith(planted, StringComparison.OrdinalIgnoreCase));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("ProgramFiles", before);
+            Directory.Delete(planted, recursive: true);
+        }
+    }
+
     [Fact]
     public void Custom_is_the_line_as_typed()
     {
@@ -147,5 +177,42 @@ public sealed class ShellLauncherTests
         Assert.Equal("> ", ShellLauncher.ContinuationPrompt(ShellKind.GitBash));
         Assert.Equal("More? ", ShellLauncher.ContinuationPrompt(ShellKind.CommandPrompt));
         Assert.Null(ShellLauncher.ContinuationPrompt(ShellKind.Custom));
+        Assert.True(ShellLauncher.IsKey("custom"));
+        Assert.False(ShellLauncher.IsKey("fish"));
+        Assert.False(ShellLauncher.IsKey(null));
+    }
+
+    /// <summary>
+    /// The built-in shells stand in one table, in the order of the menus: every kind but Custom once, the names, words
+    /// and menu mnemonics each once, and what the other places say of a shell read from its row.
+    /// </summary>
+    [Fact]
+    public void The_built_in_shells_are_one_table()
+    {
+        var table = ShellLauncher.BuiltIn;
+        Assert.Equal([ShellKind.PowerShell7, ShellKind.WindowsPowerShell, ShellKind.CommandPrompt, ShellKind.GitBash], table.Select(shell => shell.Kind));
+        Assert.Equal(table.Count, table.Select(shell => shell.Key).Distinct().Count());
+        Assert.Equal(table.Count, table.Select(shell => shell.Name).Distinct().Count());
+        Assert.Equal(table.Count, table.Select(shell => ShellMenuLabels.Mnemonic(shell.MenuText)).OfType<char>().Distinct().Count());
+        Assert.Null(ShellLauncher.BuiltInOf(ShellKind.Custom));
+        Assert.Equal(ShellLauncher.CustomName, ShellLauncher.Describe(ShellKind.Custom));
+        Assert.Equal(ShellLauncher.CustomKey, ShellLauncher.Key(ShellKind.Custom));
+        foreach (var shell in table)
+        {
+            Assert.Equal(shell.Name, ShellLauncher.Describe(shell.Kind));
+            Assert.Equal(shell.Key, ShellLauncher.Key(shell.Kind));
+            Assert.Equal(shell.Kind, ShellLauncher.Parse(shell.Key));
+            Assert.True(ShellLauncher.IsKey(shell.Key));
+            Assert.Equal(shell.ContinuationPrompt, ShellLauncher.ContinuationPrompt(shell.Kind));
+            Assert.Equal(shell.ExtraEnterAfterBlock, ShellTexts.EndsBlockOnEmptyLine(shell.Kind));
+            Assert.Equal(shell.Name, MenuText.Plain(shell.MenuText));
+        }
+
+        // PowerShell's console host ends a block only on an empty line; the others need no extra Enter, a custom shell none.
+        Assert.True(ShellTexts.EndsBlockOnEmptyLine(ShellKind.PowerShell7));
+        Assert.True(ShellTexts.EndsBlockOnEmptyLine(ShellKind.WindowsPowerShell));
+        Assert.False(ShellTexts.EndsBlockOnEmptyLine(ShellKind.CommandPrompt));
+        Assert.False(ShellTexts.EndsBlockOnEmptyLine(ShellKind.GitBash));
+        Assert.False(ShellTexts.EndsBlockOnEmptyLine(ShellKind.Custom));
     }
 }

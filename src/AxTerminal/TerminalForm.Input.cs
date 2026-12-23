@@ -52,8 +52,7 @@ internal sealed partial class TerminalForm
             return;
         }
 
-        Input.Text = command.Replace("\n", "\r\n");
-        Input.Select(Input.TextLength, 0);
+        SetFieldText(command.Replace("\n", "\r\n"));
         EventDoor.Raise(EventKind.Recalled);
         Announce(command.Length == 0 ? "blank" : command.Replace("\n", " "), true);
     }
@@ -189,8 +188,7 @@ internal sealed partial class TerminalForm
             CloseArea();
             if (index >= 0 && index < items.Count)
             {
-                Input.Text = items[index];
-                Input.Select(Input.TextLength, 0);
+                SetFieldText(items[index]);
             }
 
             Input.Focus();

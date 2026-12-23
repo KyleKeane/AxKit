@@ -591,8 +591,8 @@ colours of 24 bits; it takes no keys until its colour questions are answered or 
     AT-9.9, and empty the lines the rows had). axTerminal
     sees no process of the program's own, so the mark is its end; the shell's own end closes the view as well.
   - **The colour questions answered.** While a program holds the alternate screen, its colour questions are answered
-    at once in the console layer, `AxKit.Core/Vt/QueryAnswers` raised by `Screen` (on in axTerminal's model alone,
-    `AnswersQueries`; axChatCloud's Claude Code is told nothing new), and the window writes each answer to the shell's
+    at once in the console layer, `AxKit.Core/Vt/QueryAnswers` raised by `Screen` (only while the alternate screen is
+    in force, which axTerminal's model alone keeps apart; axChatCloud's Claude Code is told nothing new), and the window writes each answer to the shell's
     input as it is: OSC 4 with a colour's number and `?` (the palette; edit asks the sixteen), OSC 10 `?` (the text)
     and OSC 11 `?` (the background), in xterm's form `ESC ] 4 ; n ; rgb:rrrr/gggg/bbbb BEL`, the colours of a plain
     black background and light text: Windows' console palette (Campbell) with its black plain black, the text light

@@ -186,17 +186,12 @@ public sealed class ScreenAlternateTests
         Assert.Empty(ScreenPage.Read(screen)!.Marked);
     }
 
-    /// <summary>AT-9.10: the colour questions are answered only where the screen answers them and while the alternate screen is in use.</summary>
+    /// <summary>AT-9.10: the colour questions are answered only while the alternate screen is in use.</summary>
     [Fact]
-    public void A_colour_question_is_answered_on_the_alternate_screen_only_and_only_when_asked_for()
+    public void A_colour_question_is_answered_on_the_alternate_screen_only()
     {
         var answers = new List<string>();
-        var quiet = new Screen(20, 4, new Store()) { KeepsAlternateApart = true };
-        quiet.Answer += answers.Add;
-        new VtParser(quiet).Feed($"{Esc}[?1049h{Esc}]11;?\a");
-        Assert.Empty(answers);
-
-        var screen = new Screen(20, 4, new Store()) { KeepsAlternateApart = true, AnswersQueries = true };
+        var screen = new Screen(20, 4, new Store()) { KeepsAlternateApart = true };
         screen.Answer += answers.Add;
         var parser = new VtParser(screen);
         parser.Feed($"{Esc}]11;?\a");

@@ -14,6 +14,16 @@ public enum ShellKind
 }
 
 /// <summary>
+/// One built-in shell's facts (<see cref="ShellLauncher.BuiltIn"/>): its kind, the name the menus, the system lines and
+/// F7 say, the settings file's word (SPEC.md AT-8.1), the Switch shell item's text with its mnemonic, what it prints at
+/// the start of a continuation row (AT-3.2), whether a command of several lines needs one more Enter to run (AT-3.1:
+/// PowerShell's console host, without PSReadLine while a screen reader is on, ends a block only on an empty line), and
+/// how a handed command's parts are quoted for it (AT-1.5a; null for a shell without a rule).
+/// </summary>
+public sealed record BuiltInShell(ShellKind Kind, string Name, string Key, string MenuText, string ContinuationPrompt, bool ExtraEnterAfterBlock,
+    Func<IReadOnlyList<string>, (string? Line, string? Refused)>? Quote);
+
+/// <summary>
 /// Finds the shells and builds the command line and the environment the window starts one with (SPEC.md AT-1.2,
 /// AT-1.3, AT-D2, AT-D7): PowerShell gets a snippet after its profile that wraps the user's prompt in the integration
 /// marks (OSC 133 A, B and D with the exit code, OSC 9;9 with the directory, the Windows Terminal convention) and
@@ -96,44 +106,43 @@ public static class ShellLauncher
     /// <summary>A prompt text with the session's secret in its marks.</summary>
     public static string WithNonce(string text, string nonce) => text.Replace(NonceToken, nonce, StringComparison.Ordinal);
 
+    /// <summary>
+    /// The built-in shells, one row each, in the order of the menus and the New session notice (SPEC.md AT-1.2,
+    /// AT-1.6): the one place of each shell's facts. Describe, Key, Parse, ContinuationPrompt, the settings' check,
+    /// <see cref="ShellTexts.EndsBlockOnEmptyLine"/>, <see cref="HandedCommand.Line"/> and the window's two lists read
+    /// it; Custom is no row of it.
+    /// </summary>
+    public static IReadOnlyList<BuiltInShell> BuiltIn { get; } =
+    [
+        new(ShellKind.PowerShell7, "PowerShell 7", "pwsh", "PowerShell &7", ">> ", ExtraEnterAfterBlock: true, ShellQuote.PowerShell),
+        new(ShellKind.WindowsPowerShell, "Windows PowerShell", "powershell", "&Windows PowerShell", ">> ", ExtraEnterAfterBlock: true, ShellQuote.PowerShell),
+        new(ShellKind.CommandPrompt, "Command Prompt", "cmd", "&Command Prompt", "More? ", ExtraEnterAfterBlock: false, ShellQuote.Cmd),
+        new(ShellKind.GitBash, "Git Bash", "bash", "&Git Bash", "> ", ExtraEnterAfterBlock: false, Quote: null),
+    ];
+
+    /// <summary>What the menus and the system lines call the custom shell, which is no row of <see cref="BuiltIn"/>.</summary>
+    public const string CustomName = "Custom shell";
+
+    /// <summary>The settings file's word for the custom shell.</summary>
+    public const string CustomKey = "custom";
+
+    /// <summary>The row of a built-in shell; null for Custom.</summary>
+    public static BuiltInShell? BuiltInOf(ShellKind kind) => BuiltIn.FirstOrDefault(shell => shell.Kind == kind);
+
     /// <summary>What the menus and the system lines call each shell.</summary>
-    public static string Describe(ShellKind kind) => kind switch
-    {
-        ShellKind.PowerShell7 => "PowerShell 7",
-        ShellKind.WindowsPowerShell => "Windows PowerShell",
-        ShellKind.CommandPrompt => "Command Prompt",
-        ShellKind.GitBash => "Git Bash",
-        _ => "Custom shell",
-    };
+    public static string Describe(ShellKind kind) => BuiltInOf(kind)?.Name ?? CustomName;
 
     /// <summary>What a shell prints at the start of a continuation row of a multi-line command (AT-3.2), for the model to hide with the prompt; null for a custom shell, whose rows are all kept.</summary>
-    public static string? ContinuationPrompt(ShellKind kind) => kind switch
-    {
-        ShellKind.PowerShell7 or ShellKind.WindowsPowerShell => ">> ",
-        ShellKind.CommandPrompt => "More? ",
-        ShellKind.GitBash => "> ",
-        _ => null,
-    };
+    public static string? ContinuationPrompt(ShellKind kind) => BuiltInOf(kind)?.ContinuationPrompt;
 
     /// <summary>The settings file's word for a shell (SPEC.md AT-8.1) and back; an unknown word is the default.</summary>
-    public static string Key(ShellKind kind) => kind switch
-    {
-        ShellKind.PowerShell7 => "pwsh",
-        ShellKind.WindowsPowerShell => "powershell",
-        ShellKind.CommandPrompt => "cmd",
-        ShellKind.GitBash => "bash",
-        _ => "custom",
-    };
+    public static string Key(ShellKind kind) => BuiltInOf(kind)?.Key ?? CustomKey;
 
-    public static ShellKind Parse(string? key) => key switch
-    {
-        "pwsh" => ShellKind.PowerShell7,
-        "powershell" => ShellKind.WindowsPowerShell,
-        "cmd" => ShellKind.CommandPrompt,
-        "bash" => ShellKind.GitBash,
-        "custom" => ShellKind.Custom,
-        _ => DefaultKind(),
-    };
+    public static ShellKind Parse(string? key) =>
+        key == CustomKey ? ShellKind.Custom : BuiltIn.FirstOrDefault(shell => shell.Key == key)?.Kind ?? DefaultKind();
+
+    /// <summary>Whether a word is the settings file's word for a shell, the custom one's included (SPEC.md AT-8.1).</summary>
+    public static bool IsKey(string? key) => key == CustomKey || BuiltIn.Any(shell => shell.Key == key);
 
     /// <summary>PowerShell 7 when it is installed, otherwise Windows PowerShell (SPEC.md AT-1.2).</summary>
     public static ShellKind DefaultKind() => Find(ShellKind.PowerShell7) is not null ? ShellKind.PowerShell7 : ShellKind.WindowsPowerShell;
@@ -167,13 +176,15 @@ public static class ShellLauncher
     /// <summary>
     /// Git for Windows' own bash, <c>Git\bin\bash.exe</c>: under Program Files, Program Files (x86) or the user's
     /// Programs folder, or next to the git.exe on the PATH (<c>Git\cmd</c>, <c>Git\bin</c> or <c>Git\mingw64\bin</c>).
-    /// Never a bash.exe on the PATH itself: in System32 that is WSL's launcher.
+    /// Never a bash.exe on the PATH itself: in System32 that is WSL's launcher. Program Files is asked of Windows
+    /// (<see cref="SystemPrograms.ProgramFilesFolders"/>), not of the environment, which the program that started
+    /// axKit sets.
     /// </summary>
     private static string? FindGitBash()
     {
-        foreach (var root in new[] { Environment.GetEnvironmentVariable("ProgramFiles"), Environment.GetEnvironmentVariable("ProgramFiles(x86)"), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs") })
+        foreach (var folder in GitBashFolders())
         {
-            if (!string.IsNullOrEmpty(root) && Existing(Path.Combine(root, "Git", "bin", "bash.exe")) is { } bash)
+            if (Existing(Path.Combine(folder, "bash.exe")) is { } bash)
             {
                 return bash;
             }
@@ -186,6 +197,23 @@ public static class ShellLauncher
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// The folders Git for Windows' <c>bin</c> is looked for in, in order: <c>Git\bin</c> under Program Files and
+    /// Program Files (x86), then under the user's Programs folder (AT-1.2); a folder Windows does not name is left
+    /// out, never made relative to the current directory.
+    /// </summary>
+    public static IReadOnlyList<string> GitBashFolders()
+    {
+        var folders = SystemPrograms.ProgramFilesFolders("Git", "bin").ToList();
+        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        if (local.Length > 0)
+        {
+            folders.Add(Path.Combine(local, "Programs", "Git", "bin"));
+        }
+
+        return folders;
     }
 
     /// <summary>

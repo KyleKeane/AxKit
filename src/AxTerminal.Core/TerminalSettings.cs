@@ -139,7 +139,7 @@ public sealed class TerminalSettings : ConsoleSettings
             UserShellName = null;
         }
 
-        if (Shell is not null && Shell is not ("pwsh" or "powershell" or "cmd" or "bash" or "custom"))
+        if (Shell is not null && !ShellLauncher.IsKey(Shell))
         {
             Shell = null;
         }

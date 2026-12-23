@@ -56,9 +56,10 @@ public static class ShellTexts
 
     /// <summary>
     /// Whether a command of several lines needs one more Enter to run: PowerShell's console host, which runs without
-    /// PSReadLine while a screen reader is on, ends a block only on an empty line (AT-3.1).
+    /// PSReadLine while a screen reader is on, ends a block only on an empty line (AT-3.1). The launcher's table of
+    /// the built-in shells holds it (<see cref="BuiltInShell.ExtraEnterAfterBlock"/>); a custom shell never gets one.
     /// </summary>
-    public static bool EndsBlockOnEmptyLine(ShellKind kind) => kind is ShellKind.PowerShell7 or ShellKind.WindowsPowerShell;
+    public static bool EndsBlockOnEmptyLine(ShellKind kind) => ShellLauncher.BuiltInOf(kind)?.ExtraEnterAfterBlock ?? false;
 
     /// <summary>The exit code the PowerShell prompt text gives for an error of PowerShell's own, which has no code: said as "Failed" alone (AT-5.1).</summary>
     public const int ErrorWithoutCode = -1;

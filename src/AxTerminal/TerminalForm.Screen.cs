@@ -51,9 +51,13 @@ internal sealed partial class TerminalForm
         // AT-9.10: a full-screen program's colour questions, answered by the model, go to the shell's input as they are.
         _model.Answer += answer => Write(answer);
         _heldRequestTimer.Tick += (_, _) => ShowHeldRequest();
+        // The window's four timers go with it: the held request's, the question's look, the output's hold and the end's word.
         Disposed += (_, _) =>
         {
             _heldRequestTimer.Dispose();
+            _asks.Dispose();
+            _outputHold.Dispose();
+            _finishedLate.Dispose();
             // A request still held is dropped with the window: it was never asked, and nothing of it ran.
             if (_heldRequest is not null)
             {

@@ -11,7 +11,7 @@ Shared by the conversation windows (docs/axTerminal/SPEC.md §5, AT-D6); the got
 - `Vt/VtParser`: byte stream to print, control, CSI and OSC, written into the `Screen` it is given. `Vt/Wcwidth`.
 - `Vt/Screen`: cells, cursor, scroll region; rows carry their transcript `Line`, found again by identity with `RowOf`
   and made ahead of text with `EnsureLine`; `PullRowText` at a frame's end; `DetachRows` commits every row's line and
-  blanks the rows; events for the frame end, the bell, the title, the cursor homed, the screen erased or reset.
+  blanks the rows; events for the frame end, the bell, the cursor homed, the screen erased or reset.
   The alternate screen (`?1049`, `?1047`, `?47`; docs/axTerminal/SPEC.md AT-9.8) is a second set
   of rows with no lines: `Alternate`, `AlternateChangedSinceFrameEnd` (only with `KeepsAlternateApart`, which axTerminal's model turns on for its screen view, AT-9.9, and off by default, so that a full-screen program is never hidden where nothing shows the page); while it is in use nothing reaches the
   store and the homed and erased events stay quiet, and every public member that names a row (`CursorRow`,
@@ -21,7 +21,7 @@ Shared by the conversation windows (docs/axTerminal/SPEC.md §5, AT-D6); the got
   row (measured 2026-11-25 on three Claude fixtures: the same allocation per frame, eight bytes more per row made
   by a scroll, and the time within the noise). An erase takes the background in force. AT-9.10:
   `LeaveAlternate` is the switch back as `?1049l` makes it, for a model that knows the program ended on the
-  alternate screen (axTerminal's, at the shell's own mark); with `AnswersQueries` on (axTerminal's model alone) an
+  alternate screen (axTerminal's, at the shell's own mark); an
   OSC colour question on the alternate screen raises `Answer` with each of `QueryAnswers`' answers, which the window
   writes to the program's input; never on the main screen, where a shell's line editor would take it as typed text.
 - `Vt/QueryAnswers` (AT-9.10): the answers to OSC 4 (`n;?`), OSC 10 and OSC 11 questions, a plain black background

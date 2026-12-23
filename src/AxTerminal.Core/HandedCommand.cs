@@ -55,15 +55,15 @@ public static class HandedCommand
 
     /// <summary>
     /// The command line for the shell the window starts, or why there is none: a part the shell's rule cannot make
-    /// plain, or a shell without a rule (Git Bash, a custom shell and a shell of the user's own have none).
+    /// plain, or a shell without a rule (Git Bash, a custom shell and a shell of the user's own have none). The rule is
+    /// the shell's row of the launcher's table (<see cref="BuiltInShell.Quote"/>), called by the shell and never by a
+    /// file name.
     /// </summary>
-    public static (string? Line, string? Refused) Line(ShellKind kind, IReadOnlyList<string> command) => kind switch
-    {
-        ShellKind.PowerShell7 => ShellQuote.CommandLine("pwsh.exe", command),
-        ShellKind.WindowsPowerShell => ShellQuote.CommandLine("powershell.exe", command),
-        ShellKind.CommandPrompt => ShellQuote.CommandLine("cmd.exe", command),
-        _ => (null, $"axKit has no quoting rule for {ShellLauncher.Describe(kind)}"),
-    };
+    public static (string? Line, string? Refused) Line(ShellKind kind, IReadOnlyList<string> command) =>
+        ShellLauncher.BuiltInOf(kind)?.Quote is { } quote ? quote(command) : (null, NoRule(kind));
+
+    /// <summary>The one sentence for a shell without a quoting rule: "axKit has no quoting rule for Git Bash".</summary>
+    public static string NoRule(ShellKind kind) => $"axKit has no quoting rule for {ShellLauncher.Describe(kind)}";
 
     /// <summary>
     /// What becomes of the handed line when the window's shell changes (AT-1.5a): each shell quotes by its own rule,

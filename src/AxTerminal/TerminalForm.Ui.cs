@@ -165,11 +165,7 @@ internal sealed partial class TerminalForm
     {
         // AT-9.3: while a program holds the screen, which way the keys go.
         var state = ScreenShown ? ScreenModeWords
-            : !ProcessRunning ? "Shell ended"
-            : !_model.HasMarks ? string.Empty
-            : _model.Running ? $"Running: {_model.RunningCommand}"
-            : _model.Prompt is null ? "Starting"
-            : "Idle";
+            : TerminalWords.State(ProcessRunning, _model.HasMarks, _model.Running, _model.RunningCommand, hasPrompt: _model.Prompt is not null);
         SetStatus(state, _model.Prompt ?? CurrentDirectory);
     }
 }

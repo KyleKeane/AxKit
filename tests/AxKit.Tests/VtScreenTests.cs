@@ -124,7 +124,6 @@ public sealed class VtScreenTests
         parser.Feed("\u001bc");
         Assert.Equal("kept", seen);
         Assert.Equal("kept", line.Text);
-        Assert.True(screen.ClearedSinceFrameEnd);
     }
 
     [Fact]

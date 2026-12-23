@@ -66,38 +66,26 @@ public static class ShellQuote
     private static readonly char[] CmdRefused = ['%', '!', '"', '^', '&', '|', '<', '>'];
 
     /// <summary>
-    /// The command line for the shell whose program is <paramref name="shell"/> (its path or its name:
-    /// <c>powershell.exe</c>, <c>pwsh.exe</c>, <c>cmd.exe</c>), or why there is none: a shell without a rule, no
-    /// element at all, or an element the shell's rule cannot make plain. A control character, a line break included,
-    /// is refused for every shell: a line break would send what stands before it.
+    /// What every shell refuses, checked before its own rule: no element at all, or a control character in one, a line
+    /// break included, which would send what stands before it. Null when the elements may go on to the shell's rule.
     /// </summary>
-    public static (string? Line, string? Refused) CommandLine(string shell, IReadOnlyList<string> elements)
+    private static string? RefusedByEvery(IReadOnlyList<string> elements)
     {
         if (elements.Count == 0 || elements[0].Trim().Length == 0)
         {
-            return (null, "there is no program to name");
+            return "there is no program to name";
         }
 
-        foreach (var element in elements)
-        {
-            if (element.Any(char.IsControl))
-            {
-                return (null, "a part of the command holds a line break or another control character");
-            }
-        }
-
-        return Path.GetFileNameWithoutExtension(shell.Trim()).ToLowerInvariant() switch
-        {
-            "powershell" or "pwsh" => PowerShell(elements),
-            "cmd" => Cmd(elements),
-            var name => (null, $"axKit has no quoting rule for the shell {(name.Length == 0 ? "of this window" : name)}"),
-        };
+        return elements.Any(element => element.Any(char.IsControl))
+            ? "a part of the command holds a line break or another control character"
+            : null;
     }
 
     /// <summary>
-    /// PowerShell: an element of plain characters stands as it is, any other in single quotes with every single
-    /// quote in it doubled, where nothing is expanded or acted on. A program that needs quotes is called with the
-    /// call operator, since a quoted text alone would only be written out.
+    /// The command line for Windows PowerShell and PowerShell 7, or why there is none (<see cref="RefusedByEvery"/>,
+    /// then the rule below): an element of plain characters stands as it is, any other in single quotes with every
+    /// single quote in it doubled, where nothing is expanded or acted on. A program that needs quotes is called with
+    /// the call operator, since a quoted text alone would only be written out.
     ///
     /// The single quotes are PowerShell's own reading of the line; what it then hands to the program is another
     /// step, and Windows PowerShell 5.1 (and PowerShell 7 before 7.3, or set to its older way) does that step
@@ -107,8 +95,13 @@ public static class ShellQuote
     /// three on whole, so no one line is right for both, and an element of one of these three kinds is refused
     /// for both, as cmd.exe's are, with the reason.
     /// </summary>
-    private static (string? Line, string? Refused) PowerShell(IReadOnlyList<string> elements)
+    public static (string? Line, string? Refused) PowerShell(IReadOnlyList<string> elements)
     {
+        if (RefusedByEvery(elements) is { } refused)
+        {
+            return (null, refused);
+        }
+
         // A bare name PowerShell reads as its own before any program (tried by a real run: "sc query" ran
         // Set-Content, and "& 'sc'" did too, the call operator looks for an alias first; "exit" ends the shell):
         // refused, with the program's own name to write.
@@ -170,11 +163,17 @@ public static class ShellQuote
     }
 
     /// <summary>
-    /// cmd.exe: an element with a character cmd.exe would act on is refused; one with a space or a separator goes in
-    /// double quotes, the backslashes before the closing quote doubled so that the program reads them as written.
+    /// The command line for cmd.exe, or why there is none (<see cref="RefusedByEvery"/>, then the rule below): an
+    /// element with a character cmd.exe would act on is refused; one with a space or a separator goes in double quotes,
+    /// the backslashes before the closing quote doubled so that the program reads them as written.
     /// </summary>
-    private static (string? Line, string? Refused) Cmd(IReadOnlyList<string> elements)
+    public static (string? Line, string? Refused) Cmd(IReadOnlyList<string> elements)
     {
+        if (RefusedByEvery(elements) is { } refused)
+        {
+            return (null, refused);
+        }
+
         var parts = new List<string>();
         foreach (var element in elements)
         {

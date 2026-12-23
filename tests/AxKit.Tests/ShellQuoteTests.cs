@@ -4,13 +4,14 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// A command line for a shell made of elements that each stay one element (docs/axTask/forms-framework.md AF-4.5):
-/// the rule of each shell, and no line at all where a shell has no rule or its rule cannot hold an element.
+/// the rule of each shell, and no line at all where its rule cannot hold an element (a shell without a rule is
+/// axTerminal's HandedCommand's to say).
 /// </summary>
 public sealed class ShellQuoteTests
 {
     private static string PowerShell(params string[] elements)
     {
-        var (line, refused) = ShellQuote.CommandLine(SystemPrograms.PowerShell, elements);
+        var (line, refused) = ShellQuote.PowerShell(elements);
         Assert.Null(refused);
         return line!;
     }
@@ -62,25 +63,22 @@ public sealed class ShellQuoteTests
     [Fact]
     public void A_program_PowerShell_would_read_as_its_own_and_the_stop_parsing_mark_are_refused()
     {
-        foreach (var shell in new[] { SystemPrograms.PowerShell, Pwsh })
+        foreach (var program in new[] { "sc", "curl", "where", "SORT", "exit", "Return", "more", "mkdir", "Help", "C:" })
         {
-            foreach (var program in new[] { "sc", "curl", "where", "SORT", "exit", "Return", "more", "mkdir", "Help", "C:" })
-            {
-                var (line, refused) = ShellQuote.CommandLine(shell, [program, "query"]);
-                Assert.Null(line);
-                Assert.Contains($"write the program's file name, as {program}.exe", refused, StringComparison.Ordinal);
-            }
-
-            var (stopLine, stopRefused) = ShellQuote.CommandLine(shell, ["gh", "--%", "x"]);
-            Assert.Null(stopLine);
-            Assert.Contains("--%", stopRefused, StringComparison.Ordinal);
+            var (line, refused) = ShellQuote.PowerShell([program, "query"]);
+            Assert.Null(line);
+            Assert.Contains($"write the program's file name, as {program}.exe", refused, StringComparison.Ordinal);
         }
+
+        var (stopLine, stopRefused) = ShellQuote.PowerShell(["gh", "--%", "x"]);
+        Assert.Null(stopLine);
+        Assert.Contains("--%", stopRefused, StringComparison.Ordinal);
 
         Assert.Equal("sc.exe query", PowerShell("sc.exe", "query"));
         Assert.Equal(@"C:\Windows\System32\where.exe git", PowerShell(@"C:\Windows\System32\where.exe", "git"));
         Assert.Equal("Write-Output 'two words'", PowerShell("Write-Output", "two words"));
         // The Command Prompt has no such names: sc there is the program.
-        Assert.Equal("sc query", ShellQuote.CommandLine(SystemPrograms.Cmd, ["sc", "query"]).Line);
+        Assert.Equal("sc query", ShellQuote.Cmd(["sc", "query"]).Line);
     }
 
     /// <summary>A test of Windows PowerShell itself, said as skipped where it is not installed, never passed in silence.</summary>
@@ -117,16 +115,10 @@ public sealed class ShellQuoteTests
         Assert.True(unknown.Count == 0, "Functions Windows PowerShell 5.1 defines by itself that ShellQuote does not know: " + string.Join(", ", unknown));
         foreach (var name in functions.Where(name => name.IndexOfAny(['\\', '/', '.']) < 0))
         {
-            var (line, refused) = ShellQuote.CommandLine(SystemPrograms.PowerShell, [name, "x"]);
+            var (line, refused) = ShellQuote.PowerShell([name, "x"]);
             Assert.Null(line);
             Assert.Contains("write the program's file name", refused, StringComparison.Ordinal);
         }
-    }
-
-    [Fact]
-    public void PowerShell_7_has_the_same_rule()
-    {
-        Assert.Equal("gh 'two words'", ShellQuote.CommandLine(Pwsh, ["gh", "two words"]).Line);
     }
 
     private const string Pwsh = @"C:\Program Files\PowerShell\7\pwsh.exe";
@@ -145,12 +137,9 @@ public sealed class ShellQuoteTests
     [InlineData(@"C:\My Folder\", "a backslash at its end")]
     public void An_element_PowerShell_does_not_hand_to_a_program_whole_is_refused(string element, string reason)
     {
-        foreach (var shell in new[] { SystemPrograms.PowerShell, Pwsh })
-        {
-            var (line, refused) = ShellQuote.CommandLine(shell, ["gh", element, "next"]);
-            Assert.Null(line);
-            Assert.Contains(reason, refused);
-        }
+        var (line, refused) = ShellQuote.PowerShell(["gh", element, "next"]);
+        Assert.Null(line);
+        Assert.Contains(reason, refused);
 
         // A backslash at the end of an element without a space is handed on as it is.
         Assert.Equal(@"gh C:\Folder\ next", PowerShell("gh", @"C:\Folder\", "next"));
@@ -171,7 +160,7 @@ public sealed class ShellQuoteTests
     {
         using var temp = new TempFolder("axkit-quote");
         var echo = temp.File("echo.ps1", "[Console]::OutputEncoding = [Text.Encoding]::UTF8\r\nforeach ($a in $args) { [Console]::Out.WriteLine('<' + $a + '>') }\r\n");
-        var (line, refused) = ShellQuote.CommandLine(shell, [SystemPrograms.PowerShell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", echo, .. Hard]);
+        var (line, refused) = ShellQuote.PowerShell([SystemPrograms.PowerShell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", echo, .. Hard]);
         Assert.Null(refused);
         // With a byte order mark, which is how Windows PowerShell knows a script is UTF-8.
         var script = Path.Combine(temp.Path, "line.ps1");
@@ -211,26 +200,29 @@ public sealed class ShellQuoteTests
     [Fact]
     public void The_Command_Prompt_quotes_spaces_and_refuses_what_it_would_act_on()
     {
-        Assert.Equal("gh issue view 15", ShellQuote.CommandLine(SystemPrograms.Cmd, ["gh", "issue", "view", "15"]).Line);
-        Assert.Equal("gh \"two words\" \"a;b\" \"\"", ShellQuote.CommandLine(SystemPrograms.Cmd, ["gh", "two words", "a;b", ""]).Line);
+        Assert.Equal("gh issue view 15", ShellQuote.Cmd(["gh", "issue", "view", "15"]).Line);
+        Assert.Equal("gh \"two words\" \"a;b\" \"\"", ShellQuote.Cmd(["gh", "two words", "a;b", ""]).Line);
         // A backslash before the closing quote is doubled, so that the program reads the folder and not a quote.
-        Assert.Equal("dir \"C:\\My files\\\\\"", ShellQuote.CommandLine(SystemPrograms.Cmd, ["dir", @"C:\My files\"]).Line);
+        Assert.Equal("dir \"C:\\My files\\\\\"", ShellQuote.Cmd(["dir", @"C:\My files\"]).Line);
 
         foreach (var acted in new[] { "50%", "now!", "say \"hi\"", "a^b", "a&b", "a|b", "a<b", "a>b" })
         {
-            var (line, refused) = ShellQuote.CommandLine(SystemPrograms.Cmd, ["gh", acted]);
+            var (line, refused) = ShellQuote.Cmd(["gh", acted]);
             Assert.Null(line);
             Assert.Contains("which the Command Prompt acts on", refused, StringComparison.Ordinal);
         }
     }
 
+    /// <summary>The check every shell makes before its own rule: a line break or no program gives no line, in PowerShell and the Command Prompt alike.</summary>
     [Fact]
-    public void A_line_break_a_shell_without_a_rule_and_no_program_give_no_line()
+    public void A_line_break_and_no_program_give_no_line_in_every_shell()
     {
-        Assert.Equal("a part of the command holds a line break or another control character", ShellQuote.CommandLine(SystemPrograms.PowerShell, ["gh", "one\ntwo"]).Refused);
-        Assert.Equal("a part of the command holds a line break or another control character", ShellQuote.CommandLine(SystemPrograms.Cmd, ["gh", "a\tb"]).Refused);
-        Assert.Equal("axKit has no quoting rule for the shell bash", ShellQuote.CommandLine(@"C:\Program Files\Git\bin\bash.exe", ["gh"]).Refused);
-        Assert.Equal("there is no program to name", ShellQuote.CommandLine(SystemPrograms.PowerShell, []).Refused);
-        Assert.Equal("there is no program to name", ShellQuote.CommandLine(SystemPrograms.PowerShell, [" ", "x"]).Refused);
+        foreach (var rule in new Func<IReadOnlyList<string>, (string? Line, string? Refused)>[] { ShellQuote.PowerShell, ShellQuote.Cmd })
+        {
+            Assert.Equal("a part of the command holds a line break or another control character", rule(["gh", "one\ntwo"]).Refused);
+            Assert.Equal("a part of the command holds a line break or another control character", rule(["gh", "a\tb"]).Refused);
+            Assert.Equal("there is no program to name", rule([]).Refused);
+            Assert.Equal("there is no program to name", rule([" ", "x"]).Refused);
+        }
     }
 }

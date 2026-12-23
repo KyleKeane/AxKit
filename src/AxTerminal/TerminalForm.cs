@@ -96,8 +96,7 @@ internal sealed partial class TerminalForm : ConsoleForm
         var (line, refused) = HandedCommand.Line(_shell, handed);
         if (line is not null)
         {
-            Input.Text = line;
-            Input.Select(Input.TextLength, 0);
+            SetFieldText(line);
             _handed = handed;
             _handedLine = line;
             Input.AccessibleName = HandedCommand.FieldName;
@@ -154,8 +153,7 @@ internal sealed partial class TerminalForm : ConsoleForm
         {
             // The line first, so that the field's name stays the caution as its text changes.
             _handedLine = line;
-            Input.Text = line;
-            Input.Select(Input.TextLength, 0);
+            SetFieldText(line);
             said = HandedCommand.SaidAgain(ShellName);
         }
         else
@@ -192,9 +190,11 @@ internal sealed partial class TerminalForm : ConsoleForm
         _model.Ready += OnReady;
         _model.CommandFinished += OnCommandFinished;
         _asks.Tick += (_, _) => CheckForQuestion();
+        _outputHold.Tick += OnOutputHold;
+        _finishedLate.Tick += OnFinishedLate;
         BuildMenus();
         SetUpScreen();
-        SetStatus("Starting", CurrentDirectory);
+        SetStatus(TerminalWords.Starting, CurrentDirectory);
         UpdateTitle();
         ApplyTextFont();
         RestoreWindow();
@@ -220,7 +220,7 @@ internal sealed partial class TerminalForm : ConsoleForm
     /// </summary>
     protected override ConsoleQuestion? ClosingQuestion()
     {
-        if (!ProcessRunning || !_model.Running)
+        if (!CommandRunning)
         {
             return null;
         }
@@ -229,8 +229,18 @@ internal sealed partial class TerminalForm : ConsoleForm
             ? "Closing the window ends the shell and the command with it, and the updated axTerminal starts again."
             : "Closing the window ends the shell and the command with it.";
         // The buttons are the console window's: Close anyway, and Keep running.
-        return new ConsoleQuestion("A command is still running", $"{_model.RunningCommand} is still running. {consequence}", "&Keep running");
+        return new ConsoleQuestion("A command is still running", $"{StillRunning()} {consequence}", "&Keep running");
     }
+
+    /// <summary>The shell runs and a command runs in it, as its marks say: a shell without marks never has one.</summary>
+    private bool CommandRunning => ProcessRunning && _model.Running;
+
+    /// <summary>The first sentence of every question that would end the running command: "dir is still running.", or with the shell named, "dir is still running in name.".</summary>
+    private string StillRunning(string? shell = null) =>
+        shell is null ? $"{_model.RunningCommand} is still running." : $"{_model.RunningCommand} is still running in {shell}.";
+
+    /// <summary>The start folder follows the shell's own directory, as long as that still exists: a restart or a switch starts where the shell stood.</summary>
+    private void FollowShellFolder() => _folder = Directory.Exists(CurrentDirectory) ? CurrentDirectory : _folder;
 
     // ---- what the window base and the console window ask for (bundle AX-6.5) ----
 

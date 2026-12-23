@@ -87,15 +87,15 @@ internal sealed partial class TerminalForm
     /// the question first while there is one, "Restarting", then <see cref="RestartNow"/>.
     /// </summary>
     protected override ConsoleQuestion? RestartQuestion() =>
-        ProcessRunning && _model.Running
+        CommandRunning
             ? new ConsoleQuestion("Restart the shell?",
-                $"{_model.RunningCommand} is still running. Restarting ends it and starts the shell again in the same folder. The transcript stays in the window.",
+                $"{StillRunning()} Restarting ends it and starts the shell again in the same folder. The transcript stays in the window.",
                 "&Keep it running")
             : null;
 
     protected override void RestartNow()
     {
-        _folder = Directory.Exists(CurrentDirectory) ? CurrentDirectory : _folder;
+        FollowShellFolder();
         Relaunch("Restarting the shell", clearTranscript: false);
     }
 
@@ -107,7 +107,7 @@ internal sealed partial class TerminalForm
     private void Relaunch(string systemLine, bool clearTranscript)
     {
         // A command still running is ended at once (AT-1.6): the user chose the restart or the new session knowing it.
-        StopProcess(terminateAtOnce: ProcessRunning && _model.Running);
+        StopProcess(terminateAtOnce: CommandRunning);
         // The next shell draws on a fresh screen either way: the old one's cells and hidden rows are the old shell's,
         // and a new shell assumes a blank terminal: kept, they would show the old rows' tails after the new shell's
         // shorter ones.

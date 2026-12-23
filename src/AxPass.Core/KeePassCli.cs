@@ -70,9 +70,9 @@ public static class KeePassCli
     /// <summary>The same with the signature check given, for the tests.</summary>
     public static string? Find(string? setPath, Func<string, bool> trusted)
     {
-        foreach (var folder in new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86 })
+        foreach (var folder in SystemPrograms.ProgramFilesFolders("KeePassXC"))
         {
-            var path = Path.Combine(Environment.GetFolderPath(folder), "KeePassXC", ExeName);
+            var path = Path.Combine(folder, ExeName);
             if (File.Exists(path))
             {
                 return path;
