@@ -217,9 +217,9 @@ reads.
   for every door; and a check of parity fails when a command can be reached through one door and not another
   without a reason from the closed list. Read a second time in full, since it is trust. The sitting on the menus and the framework's work on menus are one job: every window's
   menus gone through with him, axFile first as the model, and axTask's long context menu gathered into submenus
-  one level deep. With it: the one key that switches axKit Tools on and off for the window, with a level (read,
-  control, automate) and a duration he chooses, and its five confirmations, read a second time in full since it is
-  trust; the source files that still type key names by hand, until the list of `HandKeyTests` is empty; the keys
+  one level deep. With it: a program's four permissions in the gate (written under b below; they take the place
+  of the one key with a level and a duration that was planned here, and what becomes of that key's five
+  confirmations is settled with them), read a second time in full since it is trust; the source files that still type key names by hand, until the list of `HandKeyTests` is empty; the keys
   of the conversation window in one shared table. The component is the furniture: the menu bar, the Context menu,
   the palette, the status bar, F1.
 - **b. Notices and forms.** Second, because every later layer asks him through them. Notices stay standard forms
@@ -237,6 +237,12 @@ reads.
   form is tied to its label, and with no tie the form's main element. The attention alert of axChatCloud is built
   from it, and a form's elements are data the API reads. Its keys are settled from the key table at the layer's
   sitting. Item: "one read-only Markdown element for the text of every form, notice and attention alert".
+  The rule the inventory of forms holds every question to (his words of the same day): a question whose whole
+  answer is one choice out of a fixed set is an attention alert, and a form is only for what holds more (a text
+  to type, several values); each question that is one choice and is no alert today is named and moved. And no
+  key that takes a selection refuses silently: where the window in front is a password field, a console or a
+  sensitive window, the receiving app shows a notice that warns, explains the danger and lets him decide, the
+  same for every such key (it changes security rule SR-104, so it is specified first and read a second time).
   With layer a, to be weighed there and built no earlier (his thought of the same day): the keys of Markdown
   editing as the keys of structure in every window that has a hierarchy (a heading or group and indenting to a
   sub-item in axTask, blocks in axAutomate); and the reach of the API he asked for: every action a key performs
@@ -248,9 +254,28 @@ reads.
   Read. Each is named by what of the user's it reaches. Read: nothing changes; the program sees what the window
   shows. Control: what the window holds changes, and the user is not moved: his caret, row and focus stay, since a
   program reads and writes by a place of its own. Automate: the user is moved, his caret, row or focus, and so
-  what NVDA says next (root rule 1 is the reason for this boundary). Agency: the window acts outside itself for
-  the program: it deletes, sends or starts a program (today's question before each such act is the state with
-  Agency off). A request for a permission that is off raises the attention alert, with what is asked explained in
+  what NVDA says next (root rule 1 is the reason for this boundary). Agency, a principle he asked to be held as
+  canon (his words of 2026-12-23): "agency is when a program can take an action that has consequences that cannot
+  be undone or action that has direct consequences on another program". So a command needs Agency when what it
+  does cannot be undone (a delete, a send, and a clearing inside the window that no undo brings back, such as
+  Clear transcript and Clear queue), or when it reaches another program or another window: starting a program,
+  and opening a window of any kind, since a new window is a new session. What a window does by its design inside
+  itself is never Agency: opening a folder in axFile's own list is that window's work, under the permissions of
+  that window and session. To give Agency is to give what a person at the keyboard can do (his words: "full
+  human level agency"); today's question before each such act is the state with Agency off. Every request of
+  the API names the one window it is for, and that window holds its own boundaries (his words of the same day:
+  "each window will need to honor its permission boundaries"): no request is for all windows. A window is a
+  session (his answer of the same day): it ends when the window closes, when its process ends, and at the
+  Session menu's new session or restart; it does not end when the window hides or is minimized, and a window
+  opened from another inherits nothing of the first one's session. The sensitive apps (axClip, axPass,
+  axChatLocal) never take axKit's default permissions: each has the same form, and there anything can be allowed
+  for the session or for all sessions only by his own act in that app, each time behind a warning that says the
+  dangers and a checkbox that acknowledges them, a button alone not being enough (this widens his decision of
+  2026-12-02; specified first and read a second time). His thought on such a form, to be weighed when the
+  inventory of forms says which questions are of this kind: a startling sound at its arrival, and its button says
+  what is missing ("you must check the box above to proceed"); he does not like the added steps and sees no
+  other way yet. A request for a permission that is off raises the attention alert (built in layer b, after the
+  element; layer a closes with the four permissions in the gate and no alert), with what is asked explained in
   its read-only Markdown element and four answers: deny once, deny for this session, allow once, allow for this
   session, as the permission questions of axChatCloud have them. The four are set ahead in one kind of form
   reached from three places, each inheriting from the one before (his answer of the same day): Permissions in the
