@@ -229,6 +229,20 @@ reads.
   Enter never closes it); the choice list in a field's place, which is to play the edge sound and say its ends;
   what the question's two Enters left. The components are the notice with its progress, the form of fixed steps
   (AX-7), the field (one line, several, a path with its levels, a secret) and the choice in the field's place.
+  **First in this layer, before the inventory of forms and the consent flow** (his design of 2026-12-23, after an
+  offer came up while he typed and he did not notice it): the read-only Markdown element, one component for the
+  text of every form, notice and attention alert. It is a control in the Tab order; a key that would type makes
+  the refusal sound and the whole text is read; the arrows read by line at once and the heading jumps are
+  axDown's; a control of a form says the element it is tied to when it takes the focus, as a control of an HTML
+  form is tied to its label, and with no tie the form's main element. The attention alert of axChatCloud is built
+  from it, and a form's elements are data the API reads. Its keys are settled from the key table at the layer's
+  sitting. Item: "one read-only Markdown element for the text of every form, notice and attention alert".
+  With layer a, to be weighed there and built no earlier (his thought of the same day): the keys of Markdown
+  editing as the keys of structure in every window that has a hierarchy (a heading or group and indenting to a
+  sub-item in axTask, blocks in axAutomate); and the reach of the API he asked for: every action a key performs
+  as a named command, reading and writing at the caret by units of text, direct queries of the data an app holds,
+  events a program can listen for, with parity between a script, an AI and the user's own doors as the goal (the
+  measurement of 2026-12-23 counts what is missing).
 - **c. Starting and global keys.** One small background process holds every key that works in any program and is
   the one Startup entry; axStart, axClip, axHelp and axTemplate's launcher come up from it. The launch sequence of
   phase 2 is its contract and that sequence's scripts, unchanged, its proof. The time of every start is measured
