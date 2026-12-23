@@ -48,11 +48,11 @@ foreach ($name in 'GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR'
     [Environment]::SetEnvironmentVariable($name, $null)
 }
 
-# The siblings sit beside the main checkout. From a worktree (the cleanup run works in one under the scratchpad), the
-# common git directory names that checkout; without git's answer, the folder above this script's repository is used.
-$common = (& git -C $PSScriptRoot rev-parse --path-format=absolute --git-common-dir 2>$null | Select-Object -First 1)
-$checkout = if ($common) { Split-Path $common -Parent } else { Split-Path $PSScriptRoot -Parent }
-$parent = Split-Path $checkout -Parent
+# The siblings sit beside the main checkout, found as every script finds them (tools\siblings.ps1: from a worktree, the
+# common git directory names that checkout), and only after the variables above are gone, which would answer for the
+# repository whose hook runs. The memory's folders are tools\work-folders.ps1's.
+. (Join-Path $PSScriptRoot 'siblings.ps1')
+. (Join-Path $PSScriptRoot 'work-folders.ps1')
 $script:failed = $false
 
 function Invoke-Git {
@@ -65,7 +65,7 @@ function Invoke-Git {
 function Sync-Sibling {
     param([string]$Name, [bool]$CommitLists)
 
-    $path = Join-Path $parent $Name
+    $path = Get-BesideFolder $Name
     if (-not (Test-Path -LiteralPath (Join-Path $path '.git'))) {
         Write-Host "${Name}: not beside this repository, skipped."
         return
@@ -161,7 +161,7 @@ function Sync-Sibling {
 
 # The done items of the priorities list move into the Archive before the lists are committed (tools\item.ps1 archive;
 # the maintainer's ask of 2026-11-23: what is done is no longer in the list). Not with -Status, which changes nothing.
-$prioritiesList = Join-Path $parent 'axkit-management\priorities'
+$prioritiesList = Join-Path (Get-BesideFolder 'axkit-management') 'priorities'
 if (-not $Status -and (Test-Path -LiteralPath $prioritiesList)) {
     & (Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) 'item.ps1') archive
 }
@@ -170,8 +170,6 @@ if (-not $Status -and (Test-Path -LiteralPath $prioritiesList)) {
 # decision, 2026-12-16; tools\work-folders.ps1 says how), so that the copy goes to GitHub with them at every push and
 # a new computer has it with its clone. Not with -Status, which changes nothing.
 if (-not $Status) {
-    . (Join-Path $PSScriptRoot 'siblings.ps1')
-    . (Join-Path $PSScriptRoot 'work-folders.ps1')
     Write-Host (Copy-Memory)
 }
 

@@ -406,19 +406,6 @@ if ($Form -eq 'from') {
     exit 0
 }
 
-# The file name a title gives: AxKit.Core ItemFiles.FileStem, in this script's words.
-function Get-FileStem([string]$of) {
-    $invalid = [IO.Path]::GetInvalidFileNameChars()
-    $chars = $of.Trim().ToCharArray() | ForEach-Object { if ($invalid -contains $_ -or [char]::IsControl($_)) { ' ' } else { $_ } }
-    $stem = ((-join $chars) -split ' ' | Where-Object { $_ }) -join ' '
-    $stem = $stem.TrimEnd('.', ' ')
-    if ($stem.Length -gt 120) { $stem = $stem.Substring(0, 120).TrimEnd('.', ' ') }
-    $devices = @('CON', 'PRN', 'AUX', 'NUL') + (1..9 | ForEach-Object { "COM$_"; "LPT$_" })
-    if ($devices -contains $stem.Split('.')[0].TrimEnd()) { $stem = '_' + $stem }
-    if ($stem.Length -eq 0) { return 'Untitled' }
-    return $stem
-}
-
 # The done items archive moved out of the list: the list's own folder under the top folder's Archive.
 function Get-ArchivedItems {
     $archived = Join-Path (Join-Path (Split-Path $Lists -Parent) 'Archive') (Split-Path $Lists -Leaf)
@@ -440,10 +427,7 @@ function Get-NamedItem([string]$words, [bool]$openOnly = $false, [bool]$archiveT
         if ($archivedFound.Count -gt 0) { Refuse "'$words' names a done item in the Archive ($($archivedFound[0].Title)): set -Field Outcome alone reaches it there." }
     }
     if ($found.Count -eq 0) { Refuse ("no$(if ($openOnly) { ' open' }) item's title holds '$words'." + (Get-NearestTitles $pool $words)) }
-    if ($found.Count -gt 1) {
-        $titles = ($found | Select-Object -First 6 | ForEach-Object { '    ' + $_.Title }) -join "`n"
-        Refuse "'$words' names $($found.Count) items; use more of the title:`n$titles"
-    }
+    if ($found.Count -gt 1) { Refuse (Get-SeveralRefusal $found $words) }
     return $found[0]
 }
 
@@ -623,10 +607,7 @@ function Get-LinkValue($fieldOfList, [string]$given, [string]$fromFile, [string]
     $pool = @(Get-ListItems $Lists)
     $found = @(Find-ListItems $pool $words)
     if ($found.Count -eq 0) { Refuse ("${spelled}: no item's title holds '$words'." + (Get-NearestTitles $pool $words)) }
-    if ($found.Count -gt 1) {
-        $titles = ($found | Select-Object -First 6 | ForEach-Object { '    ' + $_.Title }) -join "`n"
-        Refuse "${spelled}: '$words' names $($found.Count) items; use more of the title:`n$titles"
-    }
+    if ($found.Count -gt 1) { Refuse ("${spelled}: " + (Get-SeveralRefusal $found $words)) }
     $target = $found[0]
     if ($spelled -ieq $fieldWaits) {
         if ($target.File -ieq $fromFile) { Refuse "${spelled}: an item does not wait on itself." }
@@ -693,15 +674,6 @@ function Get-DaysLeft([int]$days) {
 
 $invariantCulture = [Globalization.CultureInfo]::InvariantCulture
 $weekDays = @('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday')
-
-# A value as a text: a text itself, a number as written (AxKit.Core FieldTypes.PlainText, in this script's words).
-function Get-PlainValue($held) {
-    if ($null -eq $held) { return '' }
-    if ($held -is [string]) { return $held }
-    if ($held -is [bool]) { return "$held".ToLowerInvariant() }
-    if ($held -is [System.IConvertible]) { return ([System.IConvertible]$held).ToString($invariantCulture) }
-    return "$held"
-}
 
 # A number of hours as a value holds it, a number or a text; $null for anything else.
 function Get-HoursValue($held) {
@@ -951,22 +923,6 @@ function Get-QueryWords([string]$part) {
     return , $found.ToArray()
 }
 
-# The levels a key names (AxKit.Core ItemChange.Levels): Details.Link gives Details and Link, v1..2 gives v1.2; $null for
-# a key with an empty level.
-function Get-QueryLevels([string]$key) {
-    $levels = New-Object System.Collections.Generic.List[string]
-    $level = New-Object System.Text.StringBuilder
-    for ($i = 0; $i -lt $key.Length; $i++) {
-        if ($key[$i] -cne [char]'.') { [void]$level.Append($key[$i]); continue }
-        if ($i + 1 -lt $key.Length -and $key[$i + 1] -ceq [char]'.') { [void]$level.Append('.'); $i++; continue }
-        $levels.Add($level.ToString())
-        [void]$level.Clear()
-    }
-    $levels.Add($level.ToString())
-    if ($levels.Count -gt 1 -and @($levels | Where-Object { $_.Length -eq 0 }).Count -gt 0) { return $null }
-    return , $levels.ToArray()
-}
-
 # The fields a query names (AxKit.Core ListConfig's reading of "item fields"): the Title, then each field of the list's
 # configuration that is an object with a title, neither Title nor schema nor a second of its title; no type is text.
 function Get-QueryFields($config) {
@@ -1144,7 +1100,7 @@ function Read-QueryCondition($partWords, [int]$start, $fields, [datetime]$day0) 
     for ($at = $start + 1; $at -lt $partWords.Count; $at++) {
         if (-not (Test-QueryComparisonWord $partWords[$at])) { continue }
         if ($firstComparison -lt 0) { $firstComparison = $at }
-        $levels = Get-QueryLevels (@($partWords[$start..($at - 1)]) -join ' ')
+        $levels = Get-KeyLevels (@($partWords[$start..($at - 1)]) -join ' ')
         if ($null -eq $levels) { continue }
         $fieldOf = @($fields | Where-Object { Test-QuerySame ((Get-QueryWords $_.Title) -join ' ') $levels[0] }) | Select-Object -First 1
         if ($null -eq $fieldOf) { continue }
@@ -1152,7 +1108,7 @@ function Read-QueryCondition($partWords, [int]$start, $fields, [datetime]$day0) 
     }
     if ($firstComparison -ge 0) {
         $key = @($partWords[$start..($firstComparison - 1)]) -join ' '
-        $levels = Get-QueryLevels $key
+        $levels = Get-KeyLevels $key
         if ($null -ne $levels) { Stop-Query (Get-QueryNoField $levels[0] $fields) }
         Stop-Query "${key}: A key is a field's title, with a full stop before each level below it; a full stop in a title is written twice."
     }
@@ -1234,17 +1190,6 @@ function Read-Query([string]$line, $fields, [datetime]$day0) {
     return $parsed
 }
 
-# A value as a text (AxKit.Core FieldTypes.PlainText): a text itself, true and false, a number as written, nothing as
-# empty, a list or an object as its JSON.
-function Get-QueryPlain($held) {
-    if ($null -eq $held) { return '' }
-    if ($held -is [string]) { return $held }
-    if ($held -is [bool]) { return "$held".ToLowerInvariant() }
-    if ($held -is [pscustomobject] -or $held -is [array]) { return (ConvertTo-Json -InputObject $held -Compress -Depth 20) }
-    if ($held -is [System.IConvertible]) { return ([System.IConvertible]$held).ToString($invariantCulture) }
-    return "$held"
-}
-
 # The value a field or a level below it reads: the item's value, or the type's empty value where the file holds none.
 function Get-QueryValueOf($fieldOf, $below, $document) {
     $member = $document.PSObject.Properties[$fieldOf.Title]
@@ -1278,7 +1223,7 @@ function Get-QueryMoment([string]$typeName, $held) {
 
 function Test-QueryHolds($condition, $document) {
     $node = Get-QueryValueOf $condition.Field $condition.Levels $document
-    $plain = Get-QueryPlain $node
+    $plain = Get-PlainValue $node
     $typeName = if (@($condition.Levels).Count -gt 0) { 'text' } else { $condition.Field.Type }
     if ($condition.Comparison -eq 'IsEmpty') { return $plain.Trim().Length -eq 0 }
     if ($condition.Comparison -eq 'IsNotEmpty') { return $plain.Trim().Length -gt 0 }
@@ -1307,7 +1252,7 @@ function Test-QueryHolds($condition, $document) {
 # What an item is ordered by for a field: Missing for an empty value or one not of the type; a Number, or Words.
 function Get-QuerySortKey($fieldOf, $document) {
     $node = Get-QueryValueOf $fieldOf @() $document
-    $plain = (Get-QueryPlain $node).Trim()
+    $plain = (Get-PlainValue $node).Trim()
     if ($fieldOf.Type -ceq 'check') { return [pscustomobject]@{ Missing = $false; Number = $(if ($node -is [bool] -and $node) { 1.0 } else { 0.0 }); Words = $null } }
     if ($fieldOf.Type -ceq 'choice') {
         if ($plain.Length -eq 0) { return [pscustomobject]@{ Missing = $true; Number = 0.0; Words = $null } }
@@ -1400,7 +1345,7 @@ function Get-QueryLine($parsed, $one) {
     foreach ($orderKey in $parsed.Order) { $shownFields += [pscustomobject]@{ Key = $orderKey.Field.Title.Replace('.', '..'); Field = $orderKey.Field; Levels = @() } }
     foreach ($shownField in $shownFields) {
         if ((Test-QuerySame $shownField.Field.Title 'Title') -or (@($shownField.Levels).Count -eq 0 -and $shownField.Field.Type -ceq 'longtext') -or -not $said.Add($shownField.Key)) { continue }
-        $plain = (Get-QueryPlain (Get-QueryValueOf $shownField.Field $shownField.Levels $one.Document)).Replace("`r`n", ' ').Replace("`r", ' ').Replace("`n", ' ').Trim()
+        $plain = (Get-PlainValue (Get-QueryValueOf $shownField.Field $shownField.Levels $one.Document)).Replace("`r`n", ' ').Replace("`r", ' ').Replace("`n", ' ').Trim()
         $parts += "$($shownField.Key) $(if ($plain.Length -eq 0) { 'empty' } else { $plain })"
     }
     return "$($parts -join ', '): $($one.Shown)"
@@ -2033,10 +1978,7 @@ if ($Form -eq 'answered') {
     $open = @(Get-OpenAsks $Lists)
     $found = @(Find-ListItems $open $Ask.Trim())
     if ($found.Count -eq 0) { Refuse ("no open ask's sentence holds '$($Ask.Trim())'." + (Get-NearestTitles $open $Ask.Trim())) }
-    if ($found.Count -gt 1) {
-        $sentences = ($found | Select-Object -First 6 | ForEach-Object { '    ' + $_.Title }) -join "`n"
-        Refuse "'$($Ask.Trim())' names $($found.Count) open asks; use more of the sentence:`n$sentences"
-    }
+    if ($found.Count -gt 1) { Refuse (Get-SeveralRefusal $found $Ask.Trim() 'open asks' 'sentence') }
 
     # A list for a project's work: the ask's item follows its asks. While others stay open, its Next step is the
     # oldest one's; when none does, -Next gives the new one, or a step of the maintainer's is emptied. Checked before
@@ -2098,22 +2040,6 @@ if ($Form -eq 'note') {
     Save-ListItem $item.File (Set-ItemValue $item.Document 'Notes' $noted $listConfig)
     Write-Host "Priorities list, note of $today in front of the Notes: $($item.Title)"
     exit 0
-}
-
-# The levels a key names, the field's title first: Details.Link gives Details and Link, v1..2 gives v1.2; $null for
-# a key with an empty level (AxKit.Core ItemChange.Levels, in this script's words).
-function Get-KeyLevels([string]$key) {
-    $levels = New-Object System.Collections.Generic.List[string]
-    $level = New-Object System.Text.StringBuilder
-    for ($i = 0; $i -lt $key.Length; $i++) {
-        if ($key[$i] -ne '.') { [void]$level.Append($key[$i]); continue }
-        if ($i + 1 -lt $key.Length -and $key[$i + 1] -eq '.') { [void]$level.Append('.'); $i++; continue }
-        $levels.Add($level.ToString())
-        [void]$level.Clear()
-    }
-    $levels.Add($level.ToString())
-    if ($levels.Count -gt 1 -and @($levels | Where-Object { $_.Length -eq 0 }).Count -gt 0) { return $null }
-    return , $levels.ToArray()
 }
 
 # The item's document with one value set by its key (the set form), and the words of the line it prints.

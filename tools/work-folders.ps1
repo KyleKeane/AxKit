@@ -14,9 +14,12 @@
   Get-OutputsFolder  %TEMP%\axkit-work: the outputs of runs, scratch builds and helper scripts. Nothing there is
                      kept; it is made again by tools\new-computer.ps1 and may be emptied at any time.
 
+  Get-TranscriptFolder [<path>]  the folder Claude Code keeps for a folder it was started in (the main checkout by
+                     default), under the account's .claude\projects, named after the path: the transcripts of its
+                     sessions, and the memory. tools\usage.ps1 reads the transcripts there.
   Get-MemoryFolder   the assistant's memory on this computer: the notes Claude Code keeps for this checkout about how
-                     the maintainer wants things done, under the account's .claude folder, in a folder named after
-                     the checkout's path. Claude Code reads and writes it there and nowhere else.
+                     the maintainer wants things done, the folder memory in the checkout's Get-TranscriptFolder.
+                     Claude Code reads and writes it there and nowhere else.
   Get-MemoryCopyFolder  the folder ".memory" of the management repository: the copy of that memory (the
                      maintainer's decision, 2026-12-16: copied, "in a simple way", as part of the development
                      flow). Copy-Memory makes the copy the same as the memory, and tools\sync-repos.ps1 calls it
@@ -38,12 +41,14 @@ function Get-NotesFolder { return (Join-Path (Get-BesideFolder 'axkit-management
 
 function Get-OutputsFolder { return (Join-Path ([IO.Path]::GetTempPath()) 'axkit-work') }
 
-function Get-MemoryFolder {
+function Get-TranscriptFolder([string]$Path = (Get-CheckoutFolder)) {
     # Claude Code names a project's folder after the path it was started in, every character that is not a letter or
     # a digit written as a hyphen.
-    $project = (Get-CheckoutFolder) -replace '[^A-Za-z0-9]', '-'
-    return (Join-Path (Join-Path (Join-Path $env:USERPROFILE '.claude\projects') $project) 'memory')
+    $project = $Path -replace '[^A-Za-z0-9]', '-'
+    return (Join-Path (Join-Path $env:USERPROFILE '.claude\projects') $project)
 }
+
+function Get-MemoryFolder { return (Join-Path (Get-TranscriptFolder) 'memory') }
 
 function Get-MemoryCopyFolder { return (Join-Path (Get-BesideFolder 'axkit-management') '.memory') }
 

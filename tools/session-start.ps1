@@ -5,31 +5,41 @@
   starting with what was checked and ending with "ok" or with what to do.
 
 .DESCRIPTION
-  Seven lines, in this order, each by the script that owns it; none of them is changed or copied here:
+  The checks, in the order their lines are printed, each by the script that owns it where one does; none of those
+  scripts is changed or copied here:
 
-    1. git fetch origin, then how many commits main lacks of origin/main (and the branch in hand, when it is another);
-       and how GitHub's build of origin/main's newest commit ended (gh), since a push that git took can still fail there;
-       and, in one line, the worktrees whose branch holds commits main lacks: how many, how many of them the record of
-       brings says tools\bring.ps1 brought (they may be removed: the maintainer's step, by a named list), how many were
-       made before that record began, and by name only those made since and not brought, the only ones that make the
-       line ask (tools\bring-record.ps1 reads the record; every name is in %TEMP%\axkit-work\worktrees.txt).
-    2. tools\sync-repos.ps1 -Status: the management lists and the reports clone, fetched and compared, nothing
-       committed, pulled or pushed.
-    3. tools\reports-check.ps1: the reports on GitHub against the items of the priorities list (CLAUDE.md rule 9).
-    4. tools\outside-check.ps1: no item from an outside report worked on without the maintainer's signed approval.
-    5. tools\upstream.ps1: the outside programs' versions against the ones the checks last passed with (rule 12).
-    6. tools\health.ps1 -Summary: what rose or fell in the pushes' health numbers since the last release; not ok when
-       a rule or a security rule lost its test.
-    7. tools\release-steps.ps1 -Summary: for the newest release of the record, once its tag is made, the steps of
-       its checklist done after the tag (the Store) and not recorded; ok when none is owed.
-  The first check gives five lines: the code, the worktrees, GitHub's build, main's protection on GitHub (no force
-  push, no deletion, admins included; asked with gh api, read only) and whether Claude Code's settings run the guard
-  tools\hooks\claude-guard.ps1 (the hard blocks, docs/axKit/working-process.md section 3). Then the computer's
-  setup, one line (tools\new-computer.ps1 -Check: the programs, the sign-in of gh, git's identity and hooks, the
-  repositories beside this one, NVDA's add-on, the folders of the work). A sixth follows them:
-  the asks of the maintainer still open (tools\item.ps1 asks -Summary, docs/axKit/working-process.md section 4); and a
-  seventh, the target dates of the priorities list's open items, not ok while one is past its date or late on the
-  timeline, expected after it by the estimates of the work before it (tools\item.ps1 list -Field Due -Summary).
+    - code: git fetch origin, then how many commits main lacks of origin/main (and the branch in hand, when it is
+      another).
+    - worktrees: in one line, the worktrees whose branch holds commits main lacks: how many, how many of them the record
+      of brings says tools\bring.ps1 brought (they may be removed: the maintainer's step, by a named list), how many
+      were made before that record began, and by name only those made since and not brought, the only ones that make
+      the line ask (tools\bring-record.ps1 reads the record; every name is in %TEMP%\axkit-work\worktrees.txt).
+    - build: how GitHub's build of origin/main's newest commit ended (gh), since a push that git took can still fail
+      there.
+    - main's protection on GitHub: no force push, no deletion, admins included (asked with gh api, read only).
+    - guard: whether Claude Code's settings run tools\hooks\claude-guard.ps1 (the hard blocks,
+      docs/axKit/working-process.md section 3), and whether its table reads.
+    - computer: tools\new-computer.ps1 -Check: the programs, the sign-in of gh, git's identity and hooks, the
+      repositories beside this one, NVDA's add-on, the folders of the work.
+    - The one-line checks of the priorities list, rows of the table $listChecks: the asks of the maintainer still open
+      (tools\item.ps1 asks -Summary, docs/axKit/working-process.md section 4); the target dates of the open items, not
+      ok while one is past its date or late on the timeline, expected after it by the estimates of the work before it
+      (tools\item.ps1 list -Field Due -Summary); the items without a component (tools\item.ps1 components -Check).
+    - tools\sync-repos.ps1 -Status: the management lists and the reports clone, fetched and compared, nothing
+      committed, pulled or pushed; a line for each.
+    - reports: tools\reports-check.ps1: the reports on GitHub against the items of the priorities list (CLAUDE.md
+      rule 9).
+    - outside reports: tools\outside-check.ps1: no item from an outside report worked on without the maintainer's
+      signed approval.
+    - outside programs: tools\upstream.ps1: the outside programs' versions against the ones the checks last passed
+      with (rule 12).
+    - The one-line checks of the repository, rows of the table $closingChecks: tools\health.ps1 -Summary, what rose or
+      fell in the pushes' health numbers since the last release, not ok when a rule or a security rule lost its test;
+      tools\release-steps.ps1 -Summary, for the newest release of the record, once its tag is made, the steps of its
+      checklist done after the tag (the Store) and not recorded, ok when none is owed.
+
+  A one-line check is a row of a table run by one function: the script's own line as it is, ok when the script ends
+  with 0; a new check of that kind is a new row.
 
   It commits nothing and pushes nothing, here or beside; what it changes is what a fetch changes, the remote-tracking
   branches of this repository and of the two beside it. Run twice, it says the same twice. Without the network it says
@@ -91,7 +101,39 @@ function Get-Plural([int]$count, [string]$one, [string]$many) {
     return "$count $many"
 }
 
-# ---- 1. the code: fetch, then main against origin/main ----
+# The checks whose answer is one line of their own script, printed as it is. A row: Run, the script with its options;
+# Starts, the beginning of its line ('^' and the line's first words and colon, which the lines below say too); Last,
+# the last line that starts so in place of the first; Lists, a script that reads the priorities list, whose absence is
+# passed over; Named, the command as a line names it.
+$listChecks = @(
+    [pscustomobject]@{ Run = { Invoke-Check 'item.ps1' @('asks', '-Summary') }; Starts = '^asks of the maintainer: '; Last = $false; Lists = $true; Named = 'tools\item.ps1 asks' },
+    [pscustomobject]@{ Run = { Invoke-Check 'item.ps1' @('list', '-Field', 'Due', '-Summary') }; Starts = '^target dates: '; Last = $false; Lists = $true; Named = 'tools\item.ps1 list -Field Due' },
+    [pscustomobject]@{ Run = { Invoke-Check 'item.ps1' @('components', '-Check') }; Starts = '^components: '; Last = $true; Lists = $true; Named = 'tools\item.ps1 components -Check' }
+)
+$closingChecks = @(
+    [pscustomobject]@{ Run = { Invoke-Check 'health.ps1' @('-Summary') }; Starts = '^health: '; Last = $false; Lists = $false; Named = 'tools\health.ps1 -Summary' },
+    [pscustomobject]@{ Run = { Invoke-Check 'release-steps.ps1' @('-Summary') }; Starts = '^release steps: '; Last = $false; Lists = $false; Named = 'tools\release-steps.ps1 -Summary' }
+)
+
+# Runs one row: its line as it is, ok when the script ends with 0 and asked when it ends otherwise; without the line,
+# the lists' absence passed over (a row with Lists), or else the script said not to have run to its end, its lines under.
+function Write-OneLineCheck($check) {
+    $result = & $check.Run
+    $words = $check.Starts.TrimStart('^').TrimEnd(' ').TrimEnd(':')
+    $matching = @($result.Lines | Where-Object { $_ -match $check.Starts })
+    $found = @(if ($check.Last) { $matching | Select-Object -Last 1 } else { $matching | Select-Object -First 1 })
+    if ($result.Code -eq 0 -and $found.Count -eq 1) {
+        Write-Host (Format-Line $found[0])
+    } elseif ($found.Count -eq 1) {
+        Write-Asked (Format-Line $found[0]) @()
+    } elseif ($check.Lists -and (($result.Lines -join ' ') -match 'the priorities list is not beside this repository')) {
+        Write-Host "${words}: the lists are not beside this repository: passed over."
+    } else {
+        Write-Asked "${words}: $($check.Named) did not run to its end: run it by itself" $result.Lines
+    }
+}
+
+# ---- the code: fetch, then main against origin/main ----
 
 $branch = "$(& git -C $root rev-parse --abbrev-ref HEAD 2>$null)".Trim()
 # Outside call, program, git: fetches origin, the one network contact of this check.
@@ -124,7 +166,7 @@ if (-not $hasMain -or -not $hasOrigin) {
     }
 }
 
-# ---- 1a. the worktrees: work finished on a branch beside and never brought into main ----
+# ---- the worktrees: work finished on a branch beside and never brought into main ----
 # Work that lands on a branch in a worktree beside this one and is never brought would be believed undone, and its
 # items would be built a second time. But a bring (tools\bring.ps1) stages a builder's work with cherry-pick -n, so git
 # never sees a brought worktree's commits on main: one line a worktree named 84 finished builders at every start
@@ -146,7 +188,7 @@ if ($hasMain) {
     }
 }
 
-# ---- 1b. the build: what GitHub made of origin/main's newest commit ----
+# ---- the build: what GitHub made of origin/main's newest commit ----
 # A push is not done when git takes it: the build on GitHub runs the page checks under another PowerShell and the
 # tests on another computer. Were nothing to look, a build that fails there would go unseen while the pushes go on.
 # So the session looks.
@@ -175,7 +217,7 @@ if ($hasOrigin) {
     }
 }
 
-# ---- 1c. main's protection on GitHub ----
+# ---- main's protection on GitHub ----
 # The hard blocks (docs/axKit/working-process.md section 3): a force push to main or its deletion is refused by GitHub
 # itself, for admins too, so that no session's mistake can rewrite what was released. Classic branch protection is
 # read first; a main without it is asked for the rules of a ruleset that apply to it. Reading the protection takes the
@@ -228,7 +270,7 @@ if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
     }
 }
 
-# ---- 1d. the guard in Claude Code's settings ----
+# ---- the guard in Claude Code's settings ----
 # tools\hooks\claude-guard.ps1 refuses what an agent never does (G1 to G12, tools\hooks\claude-guard.json); it holds only
 # while .claude\settings.json runs it before every tool call, failing closed. The maintainer installs that file; until
 # he has, this line says so every session (GuardTests holds the entry's shape either way). A table that does not read
@@ -265,7 +307,7 @@ if ($installed) {
     Write-Asked 'guard: NOT installed: the hook''s entry is missing from .claude/settings.json (the maintainer puts it back from git: the file is tracked, and tools\hooks\claude-guard-settings.json holds the entry)' @()
 }
 
-# ---- 1d. the computer's setup ----
+# ---- the computer's setup ----
 # tools\new-computer.ps1 -Check: the programs, gh's sign-in, git's identity and hooks, the repositories beside this
 # one, NVDA's add-on and the folders of the work. A computer set up by half says so here, at every session, and not at
 # the first release (the maintainer, 2026-12-16: easy to move to a new computer).
@@ -279,54 +321,20 @@ if ($computer.Code -eq 0) {
     Write-Asked "${said}: run tools\new-computer.ps1" @($computer.Lines | Where-Object { $_ -notmatch ': ok$' -and $_ -notmatch '^computer: ' -and $_ -notmatch 'passed over\.$' })
 }
 
-# ---- 1e. the asks of the maintainer ----
-# A step only the maintainer takes (a command, a decision, a hearing) is written in the asks list beside the priorities
-# (tools\item.ps1 ask) and stays open until it is confirmed (answered), so that a request made while he was away is
-# never lost in a scrolled reply (his ask of 2026-12-03). The line is tools\item.ps1's own (asks -Summary), as it is.
+# ---- the one-line checks of the priorities list ----
+# The asks of the maintainer: a step only he takes (a command, a decision, a hearing) is written in the asks list beside
+# the priorities (tools\item.ps1 ask) and stays open until it is confirmed (answered), so that a request made while he
+# was away is never lost in a scrolled reply (his ask of 2026-12-03).
+# The target dates: an item may carry a date it is meant to be done by, its Due (the maintainer, 2026-12-02: "help flag
+# up things that are time sensitive and request an update"): every dated open item with its days, not ok while one is
+# past its date or late on the timeline (docs/axTask/SPEC.md TK-4.13: the open items laid end to end by their
+# estimates; tools\item.ps1 timeline).
+# The components: every item, open or archived, with no Component or one not on the list (docs/axKit/plan.md, phase 2,
+# lock 7). Each line is tools\item.ps1's own, as it is.
 
-$asksCheck = Invoke-Check 'item.ps1' @('asks', '-Summary')
-$asksLine = @($asksCheck.Lines | Where-Object { $_ -match '^asks of the maintainer: ' } | Select-Object -First 1)
-if ($asksCheck.Code -eq 0 -and $asksLine.Count -eq 1) {
-    Write-Host (Format-Line $asksLine[0])
-} elseif ($asksLine.Count -eq 1) {
-    Write-Asked (Format-Line $asksLine[0]) @()
-} elseif (($asksCheck.Lines -join ' ') -match 'the priorities list is not beside this repository') {
-    Write-Host 'asks of the maintainer: the lists are not beside this repository: passed over.'
-} else {
-    Write-Asked 'asks of the maintainer: tools\item.ps1 asks did not run to its end: run it by itself' $asksCheck.Lines
-}
+foreach ($check in $listChecks) { Write-OneLineCheck $check }
 
-# ---- 1f. the target dates ----
-# An item of the priorities list may carry a date it is meant to be done by, its Due (the maintainer, 2026-12-02: "help
-# flag up things that are time sensitive and request an update"). The line is tools\item.ps1's own (list -Field Due
-# -Summary), as it is: every dated open item with its days, and not ok while one is past its date or late on the
-# timeline (docs/axTask/SPEC.md TK-4.13: the open items laid end to end by their estimates; tools\item.ps1 timeline).
-
-$datesCheck = Invoke-Check 'item.ps1' @('list', '-Field', 'Due', '-Summary')
-$datesLine = @($datesCheck.Lines | Where-Object { $_ -match '^target dates: ' } | Select-Object -First 1)
-if ($datesCheck.Code -eq 0 -and $datesLine.Count -eq 1) {
-    Write-Host (Format-Line $datesLine[0])
-} elseif ($datesLine.Count -eq 1) {
-    Write-Asked (Format-Line $datesLine[0]) @()
-} elseif (($datesCheck.Lines -join ' ') -match 'the priorities list is not beside this repository') {
-    Write-Host 'target dates: the lists are not beside this repository: passed over.'
-} else {
-    Write-Asked 'target dates: tools\item.ps1 list -Field Due did not run to its end: run it by itself' $datesCheck.Lines
-}
-
-$componentsCheck = Invoke-Check 'item.ps1' @('components', '-Check')
-$componentsLine = @($componentsCheck.Lines | Where-Object { $_ -match '^components: ' } | Select-Object -Last 1)
-if ($componentsCheck.Code -eq 0 -and $componentsLine.Count -eq 1) {
-    Write-Host (Format-Line $componentsLine[0])
-} elseif ($componentsLine.Count -eq 1) {
-    Write-Asked (Format-Line $componentsLine[0]) @()
-} elseif (($componentsCheck.Lines -join ' ') -match 'the priorities list is not beside this repository') {
-    Write-Host 'components: the lists are not beside this repository: passed over.'
-} else {
-    Write-Asked 'components: tools\item.ps1 components -Check did not run to its end: run it by itself' $componentsCheck.Lines
-}
-
-# ---- 2. the repositories beside this one, as they stand ----
+# ---- the repositories beside this one, as they stand ----
 
 $sync = Invoke-Check 'sync-repos.ps1' @('-Status')
 $named = 0
@@ -351,7 +359,7 @@ if ($named -eq 0) {
     Write-Asked 'lists: tools\sync-repos.ps1 -Status said nothing of the repositories beside this one: run it by itself' $sync.Lines
 }
 
-# ---- 3. the reports against the priorities list ----
+# ---- the reports against the priorities list ----
 # The two phrases looked for below, "the priorities list is not where it was looked for" and "GitHub could not be
 # asked", are tools\reports-check.ps1's own words for its exit code 2, to the letter (were other words looked for, a
 # clone without the lists would be told that the check "did not run to its end"). A change to them there is made here
@@ -380,7 +388,7 @@ if ($reports.Code -eq 0) {
     Write-Asked 'reports: tools\reports-check.ps1 did not run to its end: run it by itself' @()
 }
 
-# ---- 3b. the outside reports: nothing from outside worked on without the maintainer's signed approval ----
+# ---- the outside reports: nothing from outside worked on without the maintainer's signed approval ----
 
 $outside = Invoke-Check 'outside-check.ps1' @()
 if ($outside.Code -eq 0) {
@@ -391,7 +399,7 @@ if ($outside.Code -eq 0) {
     Write-Asked 'outside reports: an item from outside has no valid approval of yours: nothing is done on it; move it to the outside reports list or ask for the approval' $outside.Lines
 }
 
-# ---- 4. the outside programs ----
+# ---- the outside programs ----
 
 $upstream = Invoke-Check 'upstream.ps1' @()
 $changed = @($upstream.Lines | Where-Object { $_ -match '^Changed: ' } | Select-Object -First 1)
@@ -404,35 +412,16 @@ if ($upstream.Code -eq 0) {
     Write-Asked 'outside programs: tools\upstream.ps1 did not run to its end: run it by itself' @($upstream.Lines | Select-Object -Last 3)
 }
 
-# ---- 5. the health of the repository over time ----
-# tools\health.ps1 -Summary: what rose or fell since the last release in the numbers the pushes write down (owed
-# hearings, rules held by nothing, the security rules without a test, the size of things); not ok only when a rule or a
-# security rule lost its holder. The line is its own, as it is.
+# ---- the one-line checks of the repository ----
+# The health of the repository over time (tools\health.ps1 -Summary): what rose or fell since the last release in the
+# numbers the pushes write down (owed hearings, rules held by nothing, the security rules without a test, the size of
+# things); not ok only when a rule or a security rule lost its holder.
+# The steps of the newest release done after its tag (tools\release-steps.ps1 -Summary): for the newest release of
+# docs/axKit/release-record.json, once its tag is made, the steps of its checklist done by hand after the tag (the
+# Store) and not recorded; not ok while one is owed (the maintainer, 2026-12-19: release work documented and enforced
+# with a checklist). Each line is its script's own, as it is.
 
-$health = Invoke-Check 'health.ps1' @('-Summary')
-$healthLine = @($health.Lines | Where-Object { $_ -match '^health: ' } | Select-Object -First 1)
-if ($health.Code -eq 0 -and $healthLine.Count -eq 1) {
-    Write-Host (Format-Line $healthLine[0])
-} elseif ($healthLine.Count -eq 1) {
-    Write-Asked (Format-Line $healthLine[0]) @()
-} else {
-    Write-Asked 'health: tools\health.ps1 -Summary did not run to its end: run it by itself' $health.Lines
-}
-
-# ---- 6. the steps of the newest release done after its tag ----
-# tools\release-steps.ps1 -Summary: for the newest release of docs/axKit/release-record.json, once its tag is made, the
-# steps of its checklist done by hand after the tag (the Store) and not recorded; not ok while one is owed (the
-# maintainer, 2026-12-19: release work documented and enforced with a checklist). The line is its own, as it is.
-
-$releaseSteps = Invoke-Check 'release-steps.ps1' @('-Summary')
-$releaseLine = @($releaseSteps.Lines | Where-Object { $_ -match '^release steps: ' } | Select-Object -First 1)
-if ($releaseSteps.Code -eq 0 -and $releaseLine.Count -eq 1) {
-    Write-Host (Format-Line $releaseLine[0])
-} elseif ($releaseLine.Count -eq 1) {
-    Write-Asked (Format-Line $releaseLine[0]) @()
-} else {
-    Write-Asked 'release steps: tools\release-steps.ps1 -Summary did not run to its end: run it by itself' $releaseSteps.Lines
-}
+foreach ($check in $closingChecks) { Write-OneLineCheck $check }
 
 if ($script:asked) { exit 1 }
 exit 0

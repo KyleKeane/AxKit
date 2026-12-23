@@ -14,7 +14,8 @@ internal static class RunLock
     private const string Name = "AxKit.AxAutomate.WindowRun";
 
     /// <summary>
-    /// How many test runs go on at once on the computer; test.ps1's <c>$testRuns</c> is the same number, and
+    /// How many test runs go on at once on the computer; tools\test-slot.ps1's <c>$testRuns</c> (read in by test.ps1
+    /// and tools\planted-faults.ps1) is the same number, and
     /// <c>FrontTests</c> holds the two equal. Measured on 2026-12-20 on the development computer (19.5 GB, 8 logical
     /// processors), <c>test.ps1 AxKit</c> in copies of one worktree, beside the other builders' own work: alone 123 s,
     /// 13.7 GB free at the least; two at once 300 to 320 s each, 11.4 GB free, every test passing, and with a window run

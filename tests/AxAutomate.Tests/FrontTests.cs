@@ -161,14 +161,27 @@ public sealed class FrontTests
         var windowLock = System.Text.RegularExpressions.Regex.Match(runLock, "private const string Name = \"([^\"]+)\";");
         Assert.True(windowLock.Success, "The window runs' lock was not found in tools/AxAutomate/RunLock.cs");
 
+        // The count and the wait stand once, in tools/test-slot.ps1, which test.ps1 and tools/planted-faults.ps1 read in.
+        var slotFile = File.ReadAllText(Path.Combine(root, "tools", "test-slot.ps1"));
+        Assert.Contains($"$testRuns = {count.Groups[1].Value}\r\n", slotFile.ReplaceLineEndings("\r\n"), StringComparison.Ordinal);
+        Assert.Contains("function Wait-AnyLock(", slotFile, StringComparison.Ordinal);
+        Assert.Contains("AbandonedMutexException", slotFile, StringComparison.Ordinal);
+
         var script = File.ReadAllText(Path.Combine(root, "test.ps1"));
-        Assert.Contains($"$testRuns = {count.Groups[1].Value}\r\n", script.ReplaceLineEndings("\r\n"), StringComparison.Ordinal);
+        var loaded = script.IndexOf(". (Join-Path $root 'tools\\test-slot.ps1')", StringComparison.Ordinal);
+        Assert.True(loaded >= 0, "test.ps1 does not read in tools/test-slot.ps1");
+        Assert.DoesNotContain("$testRuns = ", script, StringComparison.Ordinal);
+        Assert.DoesNotContain("function Wait-AnyLock", script, StringComparison.Ordinal);
         var slots = script.IndexOf($"System.Threading.Mutex($false, ('{slot.Groups[1].Value}' + $_))", StringComparison.Ordinal);
-        Assert.True(slots >= 0, $"test.ps1 does not name the slots as RunLock.cs does, {slot.Groups[1].Value}<n>");
+        Assert.True(slots > loaded, $"test.ps1 does not name the slots as RunLock.cs does, {slot.Groups[1].Value}<n>, after reading in their count");
         var checkout = script.IndexOf($"System.Threading.Mutex($false, ('{slot.Groups[1].Value}Checkout.' + $checkoutMark))", StringComparison.Ordinal);
         Assert.True(checkout >= 0, "test.ps1 does not take the checkout's own lock");
         Assert.DoesNotContain(windowLock.Groups[1].Value, script, StringComparison.Ordinal);
-        Assert.Contains("AbandonedMutexException", script, StringComparison.Ordinal);
+
+        var planted = File.ReadAllText(Path.Combine(root, "tools", "planted-faults.ps1"));
+        Assert.Contains(". (Join-Path $root 'tools\\test-slot.ps1')", planted, StringComparison.Ordinal);
+        Assert.Contains($"@(1..$testRuns | ForEach-Object {{ New-Object System.Threading.Mutex($false, ('{slot.Groups[1].Value}' + $_)) }})", planted, StringComparison.Ordinal);
+        Assert.DoesNotContain("function Wait-", planted, StringComparison.Ordinal);
 
         var taken = script.IndexOf("$slot = Wait-AnyLock $slots", StringComparison.Ordinal);
         Assert.True(taken > checkout && taken > slots, "test.ps1 does not wait for a slot after making its locks");

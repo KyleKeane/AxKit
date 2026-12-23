@@ -9,7 +9,8 @@ This is the tally; it prices nothing and judges nothing.
 
 With no -Transcript the session is the newest transcript of this project's folder under the profile's
 .claude\projects (the folder is named from the repository's path, each character that is no letter or digit a
-hyphen; for a worktree of the repository, the folder of the main checkout is looked for when its own has none).
+hyphen; for a worktree of the repository, the folder of the main checkout is looked for when its own has none:
+tools\work-folders.ps1, Get-TranscriptFolder).
 -Transcript <file> is one session's transcript file; -Transcript <folder> is a folder of transcripts, of which the
 newest is the session. A session's subagents are the transcripts of the folder named like the file beside it, under
 subagents.
@@ -39,18 +40,14 @@ param([string]$Since = '', [string]$Transcript = '')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'ordinal.ps1')
+. (Join-Path $PSScriptRoot 'siblings.ps1')
+. (Join-Path $PSScriptRoot 'work-folders.ps1')
 $redact = Join-Path $PSScriptRoot 'redact.ps1'
 $out = New-Object System.Collections.Generic.List[string]
 
 function Stop-Usage([int]$Code) {
     $out | & $redact
     exit $Code
-}
-
-# The transcript folder of a path: the profile's .claude\projects, then the path with each character that is no letter or digit a hyphen.
-function Get-ProjectFolder([string]$Path) {
-    $named = [regex]::Replace($Path, '[^A-Za-z0-9]', '-')
-    return Join-Path (Join-Path (Join-Path $env:USERPROFILE '.claude') 'projects') $named
 }
 
 $cut = ''
@@ -77,9 +74,9 @@ if ($Transcript) {
     }
 }
 else {
-    $folder = Get-ProjectFolder $root
-    $marker = $root.IndexOf('\.claude\worktrees\', [StringComparison]::OrdinalIgnoreCase)
-    if (-not (Test-Path -LiteralPath $folder) -and $marker -gt 0) { $folder = Get-ProjectFolder $root.Substring(0, $marker) }
+    # This repository's own folder, and for a worktree without one the main checkout's (tools\work-folders.ps1).
+    $folder = Get-TranscriptFolder $root
+    if (-not (Test-Path -LiteralPath $folder)) { $folder = Get-TranscriptFolder }
     if (Test-Path -LiteralPath $folder -PathType Container) {
         $main = Get-ChildItem -LiteralPath $folder -Filter '*.jsonl' -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1
     }

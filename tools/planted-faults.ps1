@@ -183,6 +183,7 @@ if ($Check) {
 # ---- the run ----
 . (Join-Path $root 'tools\own-desktop.ps1')
 . (Join-Path $root 'tools\run-folder.ps1')
+. (Join-Path $root 'tools\test-slot.ps1')
 $started = Get-Date
 # -Holder takes several words, each a holder's (a list through powershell.exe -File comes as one text with commas).
 $words = @($Holder | ForEach-Object { "$_" -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
@@ -453,30 +454,21 @@ Invoke-Git @('-c', 'user.name=planted-faults', '-c', 'user.email=planted-faults'
 Write-Host "Copied $copied files."
 
 # One of the computer's test-run slots, as test.ps1 takes it, for the whole run: it starts test runs one after the
-# other, and a third run beside two others only slows them all (tools\AxAutomate\RunLock.cs).
-function Wait-Slot([System.Threading.Mutex[]]$Locks, [TimeSpan]$Limit) {
-    # The index of the lock taken, or -1 when none was free within the limit; a lock left by a run that was ended
-    # (abandoned) is this run's.
-    try {
-        $at = [System.Threading.WaitHandle]::WaitAny($Locks, $Limit)
-        if ($at -eq [System.Threading.WaitHandle]::WaitTimeout) { return -1 }
-        return $at
-    } catch {
-        $abandoned = if ($_.Exception -is [System.Threading.AbandonedMutexException]) { $_.Exception } else { $_.Exception.InnerException }
-        if ($abandoned -is [System.Threading.AbandonedMutexException]) { return $abandoned.MutexIndex }
-        throw
-    }
-}
-$slots = [System.Threading.Mutex[]]@(1..2 | ForEach-Object { New-Object System.Threading.Mutex($false, ('AxKit.TestRun.' + $_)) })
+# other, and a third run beside two others only slows them all (tools\AxAutomate\RunLock.cs). The count and the wait
+# are tools\test-slot.ps1's (read in with the other helpers above), test.ps1's too. Started from within a test run
+# (this script's own tests, under test.ps1), the run's slot is held already: a second would wait on itself while two
+# runs go on, so none is made or taken.
+$slots = @()
 $slot = -1
-# Started from within a test run (this script's own tests, under test.ps1), the run's slot is held already: a second
-# would wait on itself while two runs go on.
 $withinTestRun = [bool]$env:AXKIT_TEST_RUN
+if (-not $withinTestRun) {
+    $slots = [System.Threading.Mutex[]]@(1..$testRuns | ForEach-Object { New-Object System.Threading.Mutex($false, ('AxKit.TestRun.' + $_)) })
+}
 try {
-    if (-not $withinTestRun) { $slot = Wait-Slot $slots ([TimeSpan]::Zero) }
+    if (-not $withinTestRun) { $slot = Wait-AnyLock $slots ([TimeSpan]::Zero) }
     if (-not $withinTestRun -and $slot -lt 0) {
-        Write-Host 'Waiting for a test run on this computer to end: two test runs go on at once.'
-        $slot = Wait-Slot $slots ([TimeSpan]::FromMinutes(180))
+        Write-Host "Waiting for a test run on this computer to end: $testRuns test runs go on at once."
+        $slot = Wait-AnyLock $slots ([TimeSpan]::FromMinutes(180))
         if ($slot -lt 0) { Write-Host 'Not run: no test run on this computer ended within 180 minutes.'; exit 1 }
     }
 

@@ -13,7 +13,13 @@
   Get-ListItems <folder> gives every item of the list: its Title, its File and its Document (the file's JSON as
   read). A file that does not read, or that is no item (it names no "schema"), is passed over; list.json is the
   list's own. Find-ListItems <items> <words> gives the items whose title holds the words, without regard to case;
-  when exactly one title is the words and nothing more, that item alone. The caller refuses none and several.
+  when exactly one title is the words and nothing more, that item alone. The caller refuses none and several;
+  Get-SeveralRefusal <found> <words> [<noun>] [<part>] gives the words of the refusal of several (an empty text for
+  one or none), the same in each script that names an item by words.
+
+  Get-FileStem <title> gives the file name a title gives (AxKit.Core ItemFiles.FileStem). Get-KeyLevels <key> gives
+  the levels a key names (Details.Link: Details and Link; AxKit.Core ItemChange.Levels). Get-PlainValue <value>
+  gives a value as a text (AxKit.Core FieldTypes.PlainText): a list or an object as its JSON.
 
   Get-ItemValue <document> <name> gives a value by its name, without regard to case; $null when the item holds
   none. Set-ItemValue <document> <name> <value> [<config>] gives the document with the value set: a name the item
@@ -93,6 +99,56 @@ function Get-NearestTitles($Items, [string]$Words, [int]$Count = 3) {
     $nearest = @($scored | Sort-Object -Property @{ Expression = 'Shared'; Descending = $true }, Title | Select-Object -First $Count | ForEach-Object { $_.Title })
     if ($nearest.Count -eq 0) { return '' }
     return ' The nearest titles: ' + ($nearest -join '; ') + '.'
+}
+
+# The refusal of words that name several items: their count and the first six titles; an empty text when they name
+# one or none. $Noun and $Part say what the list holds and which of its words name one ("open asks", "sentence").
+function Get-SeveralRefusal($Found, [string]$Words, [string]$Noun = 'items', [string]$Part = 'title') {
+    $all = @($Found)
+    if ($all.Count -le 1) { return '' }
+    $titles = ($all | Select-Object -First 6 | ForEach-Object { '    ' + $_.Title }) -join "`n"
+    return "'$Words' names $($all.Count) $Noun; use more of the ${Part}:`n$titles"
+}
+
+# The file name a title gives: AxKit.Core ItemFiles.FileStem, in this script's words. A device name of Windows (CON,
+# COM1 and the rest) is written with an underscore in front.
+function Get-FileStem([string]$Of) {
+    $invalid = [IO.Path]::GetInvalidFileNameChars()
+    $chars = $Of.Trim().ToCharArray() | ForEach-Object { if ($invalid -contains $_ -or [char]::IsControl($_)) { ' ' } else { $_ } }
+    $stem = ((-join $chars) -split ' ' | Where-Object { $_ }) -join ' '
+    $stem = $stem.TrimEnd('.', ' ')
+    if ($stem.Length -gt 120) { $stem = $stem.Substring(0, 120).TrimEnd('.', ' ') }
+    $devices = @('CON', 'PRN', 'AUX', 'NUL') + (1..9 | ForEach-Object { "COM$_"; "LPT$_" })
+    if ($devices -contains $stem.Split('.')[0].TrimEnd()) { $stem = '_' + $stem }
+    if ($stem.Length -eq 0) { return 'Untitled' }
+    return $stem
+}
+
+# The levels a key names, the field's title first (AxKit.Core ItemChange.Levels, in this script's words): Details.Link
+# gives Details and Link, v1..2 gives v1.2; $null for a key with an empty level.
+function Get-KeyLevels([string]$Key) {
+    $levels = New-Object System.Collections.Generic.List[string]
+    $level = New-Object System.Text.StringBuilder
+    for ($i = 0; $i -lt $Key.Length; $i++) {
+        if ($Key[$i] -cne [char]'.') { [void]$level.Append($Key[$i]); continue }
+        if ($i + 1 -lt $Key.Length -and $Key[$i + 1] -ceq [char]'.') { [void]$level.Append('.'); $i++; continue }
+        $levels.Add($level.ToString())
+        [void]$level.Clear()
+    }
+    $levels.Add($level.ToString())
+    if ($levels.Count -gt 1 -and @($levels | Where-Object { $_.Length -eq 0 }).Count -gt 0) { return $null }
+    return , $levels.ToArray()
+}
+
+# A value as a text (AxKit.Core FieldTypes.PlainText, in this script's words): a text itself, true and false, a number
+# as written, nothing as empty, a list or an object as its JSON.
+function Get-PlainValue($Held) {
+    if ($null -eq $Held) { return '' }
+    if ($Held -is [string]) { return $Held }
+    if ($Held -is [bool]) { return "$Held".ToLowerInvariant() }
+    if ($Held -is [pscustomobject] -or $Held -is [array]) { return (ConvertTo-Json -InputObject $Held -Compress -Depth 20) }
+    if ($Held -is [System.IConvertible]) { return ([System.IConvertible]$Held).ToString([Globalization.CultureInfo]::InvariantCulture) }
+    return "$Held"
 }
 
 function Get-ItemValue($Document, [string]$Name) {

@@ -146,16 +146,6 @@ function Get-Field($document, [string]$named) {
     return [string](Get-ItemValue $document $named)
 }
 
-function Get-FileStem([string]$of) {
-    $invalid = [IO.Path]::GetInvalidFileNameChars()
-    $chars = $of.Trim().ToCharArray() | ForEach-Object { if ($invalid -contains $_ -or [char]::IsControl($_)) { ' ' } else { $_ } }
-    $stem = ((-join $chars) -split ' ' | Where-Object { $_ }) -join ' '
-    $stem = $stem.TrimEnd('.', ' ')
-    if ($stem.Length -gt 120) { $stem = $stem.Substring(0, 120).TrimEnd('.', ' ') }
-    if ($stem.Length -eq 0) { return 'Untitled' }
-    return $stem
-}
-
 $entries = @(Get-ListItems $outside)
 
 if ($Form -eq 'new') {

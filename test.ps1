@@ -132,23 +132,12 @@ function Get-TestFolderCount {
 #   obj.
 # - One of the computer's $testRuns test-run slots, waited for together: a counted lock (a semaphore) would keep the
 #   count of a run that was ended, so the count is that many mutexes, each of which Windows gives back, abandoned, when
-#   its holder dies. The number is RunLock.TestRuns, with its measured reason there.
+#   its holder dies. The number and the wait (Wait-AnyLock) are tools\test-slot.ps1's, which tools\planted-faults.ps1
+#   reads too; the number is RunLock.TestRuns, with its measured reason there.
 # - Not the window runs' lock: a window run on the hidden desktop goes on beside the tests (measured 2026-12-20,
 #   RunLock.cs); a pass with NVDA takes every slot, so that no test run goes on beside it.
 # A run that waits says so in one line.
-$testRuns = 2
-function Wait-AnyLock([System.Threading.Mutex[]]$locks, [TimeSpan]$limit) {
-    # The index of the lock taken, or -1 when none was free within the limit.
-    try {
-        $at = [System.Threading.WaitHandle]::WaitAny($locks, $limit)
-        if ($at -eq [System.Threading.WaitHandle]::WaitTimeout) { return -1 }
-        return $at
-    } catch {
-        $abandoned = if ($_.Exception -is [System.Threading.AbandonedMutexException]) { $_.Exception } else { $_.Exception.InnerException }
-        if ($abandoned -is [System.Threading.AbandonedMutexException]) { return $abandoned.MutexIndex }
-        throw
-    }
-}
+. (Join-Path $root 'tools\test-slot.ps1')
 $checkoutMark = -join ([System.Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($root.ToUpperInvariant())) | Select-Object -First 6 | ForEach-Object { $_.ToString('x2') })
 $checkoutLock = New-Object System.Threading.Mutex($false, ('AxKit.TestRun.Checkout.' + $checkoutMark))
 $slots = @(1..$testRuns | ForEach-Object { New-Object System.Threading.Mutex($false, ('AxKit.TestRun.' + $_)) })
