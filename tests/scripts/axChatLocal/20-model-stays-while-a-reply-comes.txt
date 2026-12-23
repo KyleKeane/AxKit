@@ -1,0 +1,37 @@
+# Workflow: Hear axChatLocal keep the model while a reply is coming
+# axChatLocal, docs/axChatLocal/SPEC.md CH-2.5 and CH-2.4a; its nvda-test-plan.md section 4a, item 7: while a reply is
+# coming, Session, Choose the model is refused with the stop key's words; and a reply that begins after Choose the
+# model was pressed, before the server's list arrives, gets no list over it: the refusal says which model stays.
+# tests/nvda-scripts/axChatLocal-model-stays-while-a-reply-comes.txt hears the same with NVDA. The stand-in plays a
+# reply of eight seconds and answers the model list five seconds late.
+# Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
+# Chat stand-in: 39948
+file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"name": "Late lines", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39948/late-models/reply-lines"}], "lastConnection": "Late lines"}
+
+start chatlocal
+expect said Opening Late lines
+expect said Connected to llama.cpp server
+
+# Check: Choose the model is refused while a reply is coming
+wait 1100
+type Write a heading, a list of three facts about lighthouses and a closing sentence.
+keys enter
+expect said ♪ Responding
+expect said Lighthouses are towers or structures
+do Choose the model...
+expect said ♪ Edge
+expect said A reply is still coming: Ctrl+I stops it first
+keys ctrl+i
+expect said ! Stopped
+
+# Check: A reply that begins while the model list is on its way keeps the model, and says which
+do Choose the model...
+expect said Asking the server for its models
+expect focus "name":"Message"
+type And one more fact?
+keys enter
+expect said ♪ Responding
+expect said A reply is still coming: Ctrl+I stops it first; the model stays
+expect focus "name":"Message"
+keys ctrl+i
+expect said ! Stopped

@@ -43,3 +43,17 @@ wait 1200
 keys escape
 expect state "notice":null
 expect focus Message to Claude
+
+# Check: Enter held down two seconds says Nothing to send with one sound, and once more after it is let go
+# The key held as a keyboard holds it (held resent: every repeat a key-down that NVDA passes on unmarked in a text, so
+# with NVDA listening this is the real held key of the maintainer's hearing of 2026-12-15): the repeats are taken with
+# no sound, and a quarter second after the key is let go the cut words are said again.
+wait 1100
+said
+held resent 100 20 enter
+expect said ♪ Edge
+expect said Nothing to send
+refuse said ♪ Edge
+wait 400
+expect said Nothing to send
+refuse said ♪ Edge

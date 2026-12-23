@@ -1,0 +1,64 @@
+# Workflow: Change the word said before a question, and hear it at the next question, over Claude Code's stream
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# axChatCloud with the bundle's Options, Word said before a question (docs/axKit/SPEC.md AX-6.4, the maintainer's
+# wishes of 2026-12-15 and 2026-12-20; docs/axChatCloud/SPEC.md D33): a word saved there is said, alone, before the next
+# question in place of "Attention", and before the one after it; a word of more than 100 characters is saved cut and
+# said so, "Saved, cut to 100 characters". tests/nvda-scripts/axChatCloud-word-before-a-question.txt hears the same
+# with NVDA. The recording is script 44's, written by hand: two Edit calls of one reply, each asked; the settings are
+# that script's, Go to them at once on (interruptForQuestions), so that each question is heard with the word alone.
+file home\AxKit\axChatCloud.json {"interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"replySpeech":"all"}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file twice.jsonl {"k":"meta","claudeCode":"2.1.327"}\n{"t":0,"k":"in","what":"message","text":"go"}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"go"}}}\n{"t":30,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"tool_use","id":"call-1","name":"Edit","input":{"file_path":"notes.txt"}},{"type":"tool_use","id":"call-2","name":"Edit","input":{"file_path":"notes.txt"}}]}}}\n{"t":40,"k":"ask","tool":"Edit","call":"call-1","input":{"file_path":"notes.txt"}}\n{"t":40,"k":"answer","behavior":"allow"}\n{"t":50,"k":"ask","tool":"Edit","call":"call-2","input":{"file_path":"notes.txt"}}\n{"t":50,"k":"answer","behavior":"deny"}\n{"t":60,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"one of two"}]}}}\n{"t":70,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":2}}\n{"t":80,"k":"in","what":"closed"}\n{"t":80,"k":"exit","code":0}
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0twice.jsonl" %*
+start claude {temp}\st --claude {temp}\claude.cmd
+# The folder's question comes first (stream-mode.md SM-7.1): Enter is no, so the yes is its own button.
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 1100
+
+# Goal: Save a word of your own to be said before a question
+menu Word said before a question
+expect state "notice":"Word said before a question"
+expect focus "name":"Type the word said before a question, or leave it empty"
+keys ctrl+a
+type Listen
+wait 1100
+keys enter
+expect said Saved
+wait 1100
+
+# Check: The word saved is said alone before the next question, in place of Attention
+type Change the notes
+keys enter
+expect said Sent
+expect said ! Listen
+refuse said ! Attention
+refuse said ! Listen. Permission request
+expect said → Permission request: Extra sensitive: Claude asks to use Edit: notes.txt.
+expect focus 1. No, Edit notes.txt
+wait 1500
+keys down down
+expect focus 3. Yes, once
+keys ctrl+enter
+expect said Sent: 3, Yes, once
+
+# Check: And before the question after it
+expect said ! Listen
+expect focus 1. No, Edit notes.txt
+wait 3200
+keys ctrl+enter
+expect said Sent: 1, No
+expect said Done. claude: one of two
+
+# Goal: Save a word of more than 100 characters, and hear that it was cut
+menu Word said before a question
+expect focus "name":"Type the word said before a question, or leave it empty"
+keys ctrl+a
+type Listen to the question that has just arrived, read every word of it, and answer it only once you know what it asks of you here
+wait 1100
+keys enter
+expect said Saved, cut to 100 characters

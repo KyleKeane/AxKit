@@ -1,0 +1,58 @@
+# Workflow: Hear the word of your own said before a question, and a word too long cut, with NVDA listening
+# Class: refinement
+# Needs: tools/AxAutomate's stand-in of Claude Code's stream (AXKIT_STANDIN); no Claude Code, no network and no model. Run only with --nvda, the user away.
+# NVDA tier (docs/axKit/automation.md, tier 3): the bundle's Options, Word said before a question (docs/axKit/SPEC.md
+# AX-6.4; docs/axChatCloud/SPEC.md D33): a word saved there is heard alone before the next question in place of
+# "Attention", then the question; a word of more than 100 characters is saved cut, and "Saved, cut to 100 characters" is
+# heard. The recording is script 44's, two Edit calls of one reply, each asked, with Go to them at once on. The words were
+# found on the run's own desktop by tests/scripts/axChatCloud/125-stream-word-before-a-question.txt.
+file home\AxKit\axChatCloud.json {"interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"replySpeech":"all"}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file twice.jsonl {"k":"meta","claudeCode":"2.1.327"}\n{"t":0,"k":"in","what":"message","text":"go"}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"go"}}}\n{"t":30,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"tool_use","id":"call-1","name":"Edit","input":{"file_path":"notes.txt"}},{"type":"tool_use","id":"call-2","name":"Edit","input":{"file_path":"notes.txt"}}]}}}\n{"t":40,"k":"ask","tool":"Edit","call":"call-1","input":{"file_path":"notes.txt"}}\n{"t":40,"k":"answer","behavior":"allow"}\n{"t":50,"k":"ask","tool":"Edit","call":"call-2","input":{"file_path":"notes.txt"}}\n{"t":50,"k":"answer","behavior":"deny"}\n{"t":60,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"one of two"}]}}}\n{"t":70,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":2}}\n{"t":80,"k":"in","what":"closed"}\n{"t":80,"k":"exit","code":0}
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0twice.jsonl" %*
+start claude {temp}\st --claude {temp}\claude.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 1100
+
+menu Word said before a question
+expect focus "name":"Type the word said before a question, or leave it empty"
+keys ctrl+a
+type Listen
+wait 1100
+keys enter
+expect spoken Saved
+wait 1100
+
+# Check: Hear the word saved alone before the next question, then the question
+type Change the notes
+keys enter
+expect said Sent
+expect spoken Listen
+# Two utterances: the word is said alone, then NVDA reads the question's list by its name.
+expect spoken Permission request: Extra sensitive: Claude asks to use Edit: notes.txt
+refuse spoken Attention
+wait 1500
+keys down down
+expect focus 3. Yes, once
+keys ctrl+enter
+expect said Sent: 3, Yes, once
+expect spoken Listen
+expect focus 1. No, Edit notes.txt
+wait 3200
+keys ctrl+enter
+expect said Sent: 1, No
+expect said Done. claude: one of two
+
+# Check: Hear a word of more than 100 characters saved cut, and said so
+menu Word said before a question
+expect focus "name":"Type the word said before a question, or leave it empty"
+keys ctrl+a
+type Listen to the question that has just arrived, read every word of it, and answer it only once you know what it asks of you here
+wait 1100
+keys enter
+expect spoken Saved, cut to 100 characters

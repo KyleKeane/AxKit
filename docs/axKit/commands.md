@@ -403,7 +403,10 @@ made up for the occasion.
   refuses (a kind off the list, a `(heard by ...)` script that is not there); `-Find` must hold in exactly one
   entry, or the several are listed and nothing is written. Without a command it prints the page, as before.
   `-Line <n>` names an entry by its line in `owed.json` (alone or with `-Find`, for `change` and `done`); when several
-  entries hold the words, each is listed with its line number and its first 100 characters.
+  entries hold the words, each is listed with its line number and its first 100 characters. `change ... -Append
+  <words>` adds words at an entry's end, before its `(heard by ...)`, in place of `-Words` (a reason written onto a
+  long entry). On the page an entry heard by a script leaves only while git says the script has not changed since
+  its pass with NVDA (a commit after the pass, or a change not committed, keeps it until a pass at or after it).
 - `tools/scripts-with.ps1 <words> [-Key <key>] [-App <app>]`: the window scripts (`tests/scripts`) that hold a
   sentence, a goal or a key press, each line as `<app>/<script>:<line>: <text>  [in Goal: <title>]`; `-Key` finds the
   `keys` lines that press that key whole, without regard to case; given both, a line must satisfy both. In place of a

@@ -18,7 +18,9 @@ into one page, printed to the output stream, so that what is owed never rests on
                              situation) or "window: " (a window check on the hidden desktop). A hearing that a
                              script reaches ends with "(heard by tests/scripts/<app>/<name>.txt)": it leaves the
                              page by itself when docs\axKit\workflow-record.json holds a pass of that script with
-                             NVDA listening.
+                             NVDA listening, of each of its goals and checks, and git says the script has not
+                             changed since (a commit after the pass, or a change not committed, keeps it on the page
+                             until a pass at or after the change; so does a pass at a commit git does not know).
   docs\axKit\nvda-test-record.md   every section whose heading starts with "Owed:". The page names the heading and
                              points there; the steps stay in the record.
 
@@ -34,6 +36,8 @@ was), refusing what the check above refuses:
 
   add -Type <hearing|live|window> -Words <the sentence owed>
   change -Find <words of the entry> -Words <the new sentence> [-Type <kind>]   (the kind stays when -Type is left out)
+  change -Find <words of the entry> -Append <words>                            (the words added to the entry's end,
+                                                                               before its "(heard by ...)" if it has one)
   done -Find <words of the entry>                                              (the entry is taken out)
 
 -Find must hold in exactly one entry (without regard to case), or the several are listed, each with its line number and
@@ -56,6 +60,7 @@ param(
     [ValidateSet('', 'add', 'change', 'done')][string]$Command = '',
     [string]$Type = '',
     [string]$Words = '',
+    [string]$Append = '',
     [string]$Find = '',
     [int]$Line = 0,
     [switch]$Check,
@@ -101,9 +106,20 @@ if ($Command) {
         $entryKind = $Type
         if (-not $entryKind -and $at -ge 0) { $entryKind = ($sentences[$at] -split ':')[0] }
         if ($writeKinds -cnotcontains $entryKind) { Write-Host "owed: -Type must be hearing, live or window, the kinds owed.json starts an entry with."; exit 1 }
-        if (-not $Words.Trim()) { Write-Host "owed: $Command needs -Words, the sentence owed."; exit 1 }
+        $given = $Words
+        if ($Append.Trim()) {
+            # -Append: the entry's own words with the words added at their end, before a "(heard by ...)" that ends them.
+            if ($Command -ne 'change' -or $Words.Trim()) { Write-Host 'owed: -Append goes with change alone, in place of -Words.'; exit 1 }
+            $own = $sentences[$at].Substring($sentences[$at].IndexOf(':') + 1).Trim()
+            $tail = ''
+            if ($own -match '^(.*\S)(\s*\(heard by tests/[^)\s]+\))$') { $own = $Matches[1]; $tail = $Matches[2] }
+            # A space between, but before a comma, a semicolon or a full stop.
+            $joint = if ($Append.Trim() -match '^[,;.]') { '' } else { ' ' }
+            $given = $own + $joint + $Append.Trim() + $tail
+        }
+        if (-not $given.Trim()) { Write-Host "owed: $Command needs -Words, the sentence owed."; exit 1 }
         # Words that already start with the entry's kind are not given it a second time.
-        $sentenceWords = $Words.Trim()
+        $sentenceWords = $given.Trim()
         if ($sentenceWords.StartsWith("${entryKind}: ", [StringComparison]::Ordinal)) { $sentenceWords = $sentenceWords.Substring($entryKind.Length + 2).Trim() }
         if (-not $sentenceWords) { Write-Host "owed: $Command needs -Words, the sentence owed."; exit 1 }
         $entryText = "${entryKind}: $sentenceWords"
@@ -164,6 +180,52 @@ $problems = @()
 $heard = New-Object System.Collections.Generic.List[string]
 $record = [IO.File]::ReadAllText((Join-Path $root 'docs\axKit\workflow-record.json')) | ConvertFrom-Json
 
+# The scripts changed after a commit, asked of git once for each commit: for each file of tests the newest commit
+# after it that changed the file. $null for a commit git does not know (a shallow clone, a commit of another history).
+$changedAfter = @{}
+# The scripts changed in the working tree and not committed, asked of git once; empty where the folder is no
+# repository of git.
+$uncommitted = $null
+$isRepository = Test-Path -LiteralPath (Join-Path $root '.git')
+
+# Why a script's pass with NVDA no longer counts, or '' when it does: the script changed in a commit after one of its
+# goals' last passes, or changed and is not committed, or a pass names a commit git does not know (no change can be
+# ruled out then, so the entry stays). A commit recorded over work not yet committed ("<sha>+") counts as that commit,
+# as tools\window-passes.ps1 reads it: a change committed after it is after the pass.
+function Get-ChangeAfterPass([string]$scriptPath, [string[]]$commits) {
+    if (-not $isRepository) { return '' }
+    foreach ($commit in @($commits | Select-Object -Unique)) {
+        $sha = $commit.TrimEnd('+')
+        if (-not $changedAfter.ContainsKey($sha)) {
+            $known = $null
+            if ($sha -match '^[0-9a-fA-F]{4,40}$') {
+                # --quiet: nothing on the error stream, which Windows PowerShell would turn into an error under Stop.
+                git -C $root rev-parse --verify --quiet "$sha^{commit}" | Out-Null
+                if ($LASTEXITCODE -eq 0) {
+                    $known = @{}
+                    $newest = ''
+                    foreach ($text in @(git -C $root log --format=commit:%h --name-only "$sha..HEAD" -- tests/scripts tests/nvda-scripts)) {
+                        if ($text -match '^commit:(\S+)$') { $newest = $Matches[1]; continue }
+                        if ($text -and -not $known.ContainsKey($text)) { $known[$text] = $newest }
+                    }
+                }
+            }
+            $changedAfter[$sha] = $known
+        }
+        $after = $changedAfter[$sha]
+        if ($null -eq $after) { return "its pass at $commit is a commit git does not know here" }
+        if ($after.ContainsKey($scriptPath)) { return "it changed at $($after[$scriptPath]), after its pass at $commit" }
+    }
+    if ($null -eq $script:uncommitted) {
+        $script:uncommitted = @{}
+        foreach ($text in @(git -C $root status --porcelain -- tests/scripts tests/nvda-scripts)) {
+            if ($text.Length -gt 3) { $script:uncommitted[$text.Substring(3).Trim('"')] = $true }
+        }
+    }
+    if ($script:uncommitted.ContainsKey($scriptPath)) { return 'it changed after its pass and is not committed' }
+    return ''
+}
+
 # The NVDA test record's own Owed sections: named, with the place, never copied.
 foreach ($recordLine in $recordLines) {
     if ($recordLine -match '^##+ Owed: (.+?)\s*$') {
@@ -183,7 +245,8 @@ foreach ($entry in @($owedFile.owed)) {
     # A hearing that names the script which says the sentence, "... (heard by tests/scripts/<app>/<name>.txt)",
     # leaves the page by itself once the workflow record holds a pass of every goal of that script with NVDA
     # listening: in such a pass every expected sentence must also be spoken by NVDA. Nobody reads a pass's report
-    # for it. The script is written with the entry, so any pass of it with NVDA is one after the entry.
+    # for it. A pass counts only when the script has not changed since it (Get-ChangeAfterPass): a script mended
+    # after its pass, a sentence or a step of it, was not heard as it is now.
     if ($kind -eq 'hearing' -and $what -match '^(.*\S)\s*\(heard by (tests/[^)\s]+)\)$') {
         $what = $Matches[1]
         $script = $Matches[2]
@@ -199,10 +262,15 @@ foreach ($entry in @($owedFile.owed)) {
         $titles = @(Get-Content -LiteralPath (Join-Path $root $script) -Encoding UTF8 | Where-Object { $_ -match '^# (Goal|Check): (.+?)\s*$' } | ForEach-Object { ($_ -replace '^# (Goal|Check): ', '').Trim() })
         $missing = @($titles | Where-Object { $title = $_; -not ($goals | Where-Object { $_.goal -eq $title }) })
         if ($goals.Count -gt 0 -and $unheard.Count -eq 0 -and $missing.Count -eq 0) {
-            $heard.Add("- $(Sentence $what) Heard: ``$script`` passed with NVDA at $($goals[0].tiers.nvda.last.commit).")
-            continue
+            $change = Get-ChangeAfterPass $script @($goals | ForEach-Object { "$($_.tiers.nvda.last.commit)" })
+            if (-not $change) {
+                $heard.Add("- $(Sentence $what) Heard: ``$script`` passed with NVDA at $($goals[0].tiers.nvda.last.commit).")
+                continue
+            }
+            $what = "$what (leaves when ``$script`` has passed with NVDA again: $change)"
+        } else {
+            $what = "$what (leaves when ``$script`` has passed with NVDA)"
         }
-        $what = "$what (leaves when ``$script`` has passed with NVDA)"
     }
     $entries[$kind].Add("- $(Sentence $what)")
 }

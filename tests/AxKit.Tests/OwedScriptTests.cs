@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using AxKit.Core;
 using AxKit.TestShared;
 
 namespace AxKit.Tests;
@@ -5,7 +7,8 @@ namespace AxKit.Tests;
 /// <summary>
 /// <c>tools/owed.ps1</c> add, change and done, on a small <c>owed.json</c> of the test's own: one entry is written as
 /// text with every other byte kept, and what the file's check refuses (a kind off the list, a script that is not
-/// there, words that hold in none or in several entries) is refused first.
+/// there, words that hold in none or in several entries) is refused first. And the page, in a git repository of the
+/// test's own: a hearing heard by a script leaves only while the script has not changed since its pass with NVDA.
 /// </summary>
 [Trait("Speed", "Slow")]
 [Trait("Holds", "assistant")]
@@ -86,6 +89,29 @@ public sealed class OwedScriptTests
     }
 
     [Fact]
+    public void Change_with_append_adds_words_at_the_end_before_a_heard_by_and_goes_with_change_alone()
+    {
+        using var repository = Repository();
+        repository.File("tests/scripts/axX/01-said.txt", "# Workflow: Say it\n");
+        Assert.Equal(0, TrackingScriptRun.Run(repository, "owed.ps1", "change", "-Find", "first", "-Words", "the first sentence (heard by tests/scripts/axX/01-said.txt)").ExitCode);
+
+        var heard = TrackingScriptRun.Run(repository, "owed.ps1", "change", "-Find", "first", "-Append", ", said twice");
+        Assert.Equal(0, heard.ExitCode);
+        var plain = TrackingScriptRun.Run(repository, "owed.ps1", "change", "-Find", "second", "-Append", "(no script can hear it: a real program)");
+        Assert.Equal(0, plain.ExitCode);
+        Assert.Equal(Head + "    \"hearing: the first sentence, said twice (heard by tests/scripts/axX/01-said.txt)\",\r\n"
+            + "    \"live: the second sentence (no script can hear it: a real program)\"\r\n" + Tail, TrackingScriptRun.Text(repository, "docs/axKit/owed.json"));
+
+        var before = TrackingScriptRun.Text(repository, "docs/axKit/owed.json");
+        var withWords = TrackingScriptRun.Run(repository, "owed.ps1", "change", "-Find", "second", "-Words", "a sentence", "-Append", "more");
+        Assert.Equal(1, withWords.ExitCode);
+        Assert.Contains("owed: -Append goes with change alone, in place of -Words.", withWords.Printed, StringComparison.Ordinal);
+        var added = TrackingScriptRun.Run(repository, "owed.ps1", "add", "-Type", "live", "-Append", "more");
+        Assert.Equal(1, added.ExitCode);
+        Assert.Equal(before, TrackingScriptRun.Text(repository, "docs/axKit/owed.json"));
+    }
+
+    [Fact]
     public void Done_takes_out_the_one_entry_and_refuses_words_that_hold_in_none_or_in_several()
     {
         using var repository = Repository();
@@ -112,5 +138,79 @@ public sealed class OwedScriptTests
         Assert.Equal(0, result.ExitCode);
         Assert.Contains("owed: taken out, done hearing: the first sentence, said \"so\" (1 entries).", result.Printed, StringComparison.Ordinal);
         Assert.Equal(Head + "    \"live: the second, by its line\"\r\n" + Tail, TrackingScriptRun.Text(repository, "docs/axKit/owed.json"));
+    }
+
+    private const string HeardScript = "tests/nvda-scripts/axX-said.txt";
+
+    private static ProcessResult Git(TempFolder repository, params string[] arguments)
+    {
+        var start = new ProcessStartInfo("git");
+        foreach (var argument in new[] { "-C", repository.Path }.Concat(arguments))
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+        Assert.False(result.TimedOut, $"git {string.Join(' ', arguments)} did not end");
+        return result;
+    }
+
+    private static void Commit(TempFolder repository, string message)
+    {
+        Assert.Equal(0, Git(repository, "add", "-A").ExitCode);
+        Assert.Equal(0, Git(repository, "commit", "-q", "-m", message).ExitCode);
+    }
+
+    /// <summary>The workflow record with the script's one check passed with NVDA at the commit given.</summary>
+    private static void RecordPass(TempFolder repository, string commit) =>
+        repository.File("docs/axKit/workflow-record.json", "{\"goals\": [{\"workflow\": \"Hear it\", \"goal\": \"Hear the sentence\", \"script\": \""
+            + HeardScript + "\", \"tiers\": {\"nvda\": {\"last\": {\"result\": \"passed\", \"version\": \"6.0.0\", \"commit\": \"" + commit
+            + "\", \"date\": \"2026-12-22\"}}}}]}\n");
+
+    [Fact]
+    public void A_heard_entry_leaves_only_while_its_script_has_not_changed_since_its_pass_with_NVDA()
+    {
+        using var repository = TrackingScriptRun.Repository("owed-leave", "owed.ps1");
+        Assert.Equal(0, Git(repository, "init", "-q").ExitCode);
+        Git(repository, "config", "user.name", "test");
+        Git(repository, "config", "user.email", "test");
+        Git(repository, "config", "core.autocrlf", "false");
+        repository.File("docs/axKit/cases.json", "{\"rows\": []}\n");
+        repository.File("docs/axKit/nvda-test-record.md", "# The NVDA test record\n");
+        repository.File("docs/axKit/owed.json", Head + "    \"hearing: the sentence said (heard by " + HeardScript + ")\"\r\n" + Tail);
+        repository.File(HeardScript, "# Workflow: Hear it\n# Class: refinement\n\n# Check: Hear the sentence\nexpect spoken said\n");
+        RecordPass(repository, "0");
+        Commit(repository, "The script");
+        var first = Git(repository, "rev-parse", "--short", "HEAD").Printed.Trim();
+
+        // A pass at the script's commit, recorded in a commit of the record alone: heard.
+        RecordPass(repository, first);
+        Commit(repository, "The pass recorded");
+        var heard = TrackingScriptRun.Run(repository, "owed.ps1");
+        Assert.True(heard.ExitCode == 0, heard.Printed + heard.Error);
+        Assert.Contains($"- the sentence said. Heard: `{HeardScript}` passed with NVDA at {first}.", heard.Printed, StringComparison.Ordinal);
+
+        // The script changed and not committed: the pass no longer counts.
+        repository.File(HeardScript, "# Workflow: Hear it\n# Class: refinement\n\n# Check: Hear the sentence\nexpect spoken said, and more\n");
+        var unsaved = TrackingScriptRun.Run(repository, "owed.ps1");
+        Assert.Contains($"- the sentence said (leaves when `{HeardScript}` has passed with NVDA again: it changed after its pass and is not committed).", unsaved.Printed, StringComparison.Ordinal);
+        Assert.DoesNotContain("Heard:", unsaved.Printed, StringComparison.Ordinal);
+
+        // Committed after the pass: still owed, with the commit that changed it.
+        Commit(repository, "The script mended");
+        var mended = Git(repository, "rev-parse", "--short", "HEAD").Printed.Trim();
+        var after = TrackingScriptRun.Run(repository, "owed.ps1");
+        Assert.Contains($"- the sentence said (leaves when `{HeardScript}` has passed with NVDA again: it changed at {mended}, after its pass at {first}).", after.Printed, StringComparison.Ordinal);
+        Assert.DoesNotContain("Heard:", after.Printed, StringComparison.Ordinal);
+
+        // A pass at the change: heard again.
+        RecordPass(repository, mended);
+        var again = TrackingScriptRun.Run(repository, "owed.ps1");
+        Assert.Contains($"- the sentence said. Heard: `{HeardScript}` passed with NVDA at {mended}.", again.Printed, StringComparison.Ordinal);
+
+        // A pass at a commit git does not know rules out no change: the entry stays.
+        RecordPass(repository, "abcdef1");
+        var unknown = TrackingScriptRun.Run(repository, "owed.ps1");
+        Assert.Contains($"- the sentence said (leaves when `{HeardScript}` has passed with NVDA again: its pass at abcdef1 is a commit git does not know here).", unknown.Printed, StringComparison.Ordinal);
     }
 }

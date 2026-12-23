@@ -1171,7 +1171,7 @@ the vocabulary's "shift+alt+". Held by `tests/AxKit.Tests` (`MarkdownMoveTests`,
 2. By ear (docs/axDown/nvda-test-plan.md section 10a, step 5a): what NVDA reads of a selection a line move keeps,
    and that no heading sound follows a move onto a heading.
 
-## Owed: axChatLocal takes no connection while a reply is coming (batch C4d, 2026-11-30)
+## 2026-11-30, batch C4d, heard since by a script: axChatLocal takes no connection while a reply is coming (`tests/scripts/axChatLocal/03-stop.txt` passed with NVDA at `main` 8d9f3d1d)
 
 What the second look at batch C4c (9c4700b6) found, fixed (`docs/axChatLocal/SPEC.md` CH-2.4a, CH-5.2, CH-5.3): a Go or
 a server start that answers while a reply is coming is not taken and asks nothing, "A reply is still coming: Ctrl+I
@@ -1180,10 +1180,11 @@ written again on opening keeps its last-write time; the shortening's Send it ref
 puts the message back, and its question says "the conversation without the oldest exchange"; Ctrl+N refused while an
 opening is read. Held by `tests/AxChatLocal.Tests` (`KeptFourthLookTests`); played on the hidden desktop, without NVDA, on
 2026-11-30: `tests/scripts/axChatLocal` whole (03 with the connection refused while a reply comes, the stand-in's model
-list five seconds late). Still owed:
+list five seconds late). Owed until 2026-12-22:
 
 1. With NVDA listening (`.\nvda-pass.ps1 axChatLocal`): script 03's last check; whether the refusal is heard over the
-   reply's speech (docs/axChatLocal/nvda-test-plan.md section 4a, step 5).
+   reply's speech (docs/axChatLocal/nvda-test-plan.md section 4a, step 5). Heard by a script: 03 passed with NVDA at
+   8d9f3d1d, every expected sentence spoken by NVDA (`docs/axKit/workflow-record.json`).
 
 ## Owed: axChatLocal never adds a reply to a conversation opened while it came, and offers what fits the whole context (batch C4c, 2026-11-30)
 
@@ -1348,79 +1349,6 @@ stand-in of a chat server. No NVDA pass has heard axChatLocal yet. Still owed:
    the first connection is the right length (section 7 of the spec, questions 1 and 5); the sounds of a reply
    arriving and of Done, axClaude's for now (question 6).
 
-## Owed: axGIT opens a repository only when it knows every setting of its own (the one look at the prune, 2026-11-30)
-
-The one look at the prune (`docs/axGIT/SPEC.md` AG-1.6b, AG-1.6d): the prune's table of program keys turned around
-into a list of the settings known to be harmless (`GitTrust.Known`). A repository with any other setting of its own
-is held by the window with no list read, and the notice "Repository not opened" says "axGIT does not open this
-repository: its settings hold <names> that axGIT does not know. Repository hooks shows them; you can use the
-repository in axTerminal."; every command says the same; the status bar says "Status not read"; Repository hooks
-shows the settings with their values, and Open in axTerminal types a hook alone. Held by `GitSessionTests`,
-`GitTrustTests` and `GitRepositoryHooksTests` against git; played on the hidden desktop, without NVDA, on 2026-11-30:
-every script of `tests/scripts/axGIT`, the changed `08-settings-and-servers` and `09-repository-hooks` among them.
-Still owed:
-
-1. With NVDA listening (`.\nvda-pass.ps1 axGIT`): script 09; whether the notice is heard whole after "Trusted",
-   with a long list of names, and whether the refusal on F5 or an arrow into a list is the right length to hear each
-   time.
-2. With NVDA listening: in Repository hooks, a setting's part ("Setting include.path, which axGIT does not know",
-   its value, its file) and Ctrl+T on it, "<name> is a setting: axGIT types no command for it".
-3. By ear, on the maintainer's own repositories: which of them are not opened now, and whether a setting they hold
-   belongs on the list (each a decision of his: a new entry needs its reason in `GitTrust.Known`).
-
-## Owed: axGIT fetches only from a server and opens no repository on another computer (the one look at the allow-list, 2026-11-30)
-
-The one look at the allow-list (`docs/axGIT/SPEC.md` AG-1.5, AG-1.5b, AG-1.6b, AG-1.6f, AG-5.4c): `GIT_CONFIG` taken
-out of every run; a repository on another computer, or whose git folder, common folder or settings file is there, is
-not opened ("axGIT does not open a repository on another computer: its files can change between axGIT's check and
-git's command. Use it in axTerminal."), with no question for one on a share; no command with a git older than 2.44;
-`core.symlinks` known only as false, the hooks of the settings and `user.name`, `user.email` off the list; a fetch and
-a pull from a folder or a share refused ("Fetch not started", "axGIT fetches only from a server: fetch from a folder
-in axTerminal. Nothing was fetched."). Held by `GitSessionTests`, `GitTrustTests`, `GitRunnerTests` and
-`GitRunnerProcessTests`; played on the hidden desktop, without NVDA, on 2026-11-30: every script of
-`tests/scripts/axGIT`, the changed `03-changes`, `04-log-branches` and `08-settings-and-servers` among them. The
-script 04 no longer fetches or pulls (its remote is a folder): its checks of "Fetched", "Pulled", a second pull, a
-pull asked while a fetch runs and a failed fetch moved to the test plan's 4.4 and 4.5, by ear with a server. Still
-owed:
-
-1. With NVDA listening (`.\nvda-pass.ps1 axGIT`): script 04, the two refusals of a fetch and a pull from a folder
-   heard whole.
-2. By ear with a remote on a server (`docs/axGIT/nvda-test-plan.md` 4.4, 4.5): Fetched, Pulled, Already up to date,
-   Working for a pull asked during a fetch, and Fetch failed with the network off.
-3. By ear: a repository opened through a share (test plan 6.8): no question, the notice "Repository not opened"
-   with the words above.
-4. By ear, on the maintainer's own repositories: any that sets `user.name` or `user.email` in its own settings, or a
-   hook of the settings, is not opened now; move the name to the global settings (`git config --global`), or say
-   whether the list should take them back.
-
-## Owed: axGIT asks git, runs no hook or program of the repository's, and shows them (the prune of 2026-11-30)
-
-The maintainer's decision of 2026-11-30 (`docs/axGIT/SPEC.md` AG-1.6 to AG-1.6e): axGIT no longer reads git's files
-itself; it asks one short question before git runs in a repository ("Run git in this repository? …"), and every git
-process after it runs no hook and none of the programs the repository's settings name, as git lists them; a changing
-command says once what it did not run; Repository hooks (Ctrl+K) shows them, saves them as text, and Open in
-axTerminal (Ctrl+T) hands one to axTerminal typed and not sent, after one question. Held by unit tests against git
-(`GitSessionTests`, `GitTrustTests`, `GitRepositoryHooksTests`); played on the hidden desktop, without NVDA, on
-2026-11-30: every script of `tests/scripts/axGIT`, the new `07-the-question` and `09-repository-hooks` among them. The
-owed hearings of the trust notices of the review's fourth to eleventh passes went with those notices. Still owed,
-`docs/axGIT/nvda-test-plan.md` sections 1, 6 and 7, and 9:
-
-1. With NVDA listening (`.\nvda-pass.ps1 axGIT`): scripts 01, 07, 09 and 10; whether the question, with the folder
-   first, is heard whole and is the right length at each new repository, and whether "Trusted" and the Changes list
-   follow it once each and in that order.
-2. With NVDA listening: "Committed <hash>. axGIT did not run the pre-commit hook; Repository hooks shows it." heard
-   whole, and whether the sentence is the right length after every first changing command of a repository with hooks.
-3. With NVDA listening: Repository hooks in the details, a long hook's text read line by line, and the question of
-   Open in axTerminal read whole before its buttons.
-4. By ear: Open in axTerminal's Open, an axTerminal window whose field says "Command, put here by another program and
-   not sent…" with `git hook run pre-commit` (a program's `sh.exe -c …` went with the one look at the prune: a
-   setting has no command now).
-5. Live, with a git of 2.54 or later (not installed here): that `hook.<event>.enabled=false` turns off every hook of the
-   event, a hook of the settings among them.
-6. Carried from the fourth pass: "Push not started: This remote is a folder; push to it in a terminal. Nothing was
-   sent." and "Pull not started", each read at once on Ctrl+P and Ctrl+L; and a live push to a remote on a server
-   (section 4.4), which no script reaches.
-
 ## Owed: a dialog ends the user's key (the sixth review of 2026-11-27)
 
 The sixth review of that day, repaired on 2026-11-28 (`docs/axKit/SPEC.md` AX-6.4; `docs/axKit/mcp.md` MC-7.9): a
@@ -1486,16 +1414,7 @@ trusted from that notice, an address in no form axGIT reads, a push into a folde
 
 1. With NVDA listening (`.\nvda-pass.ps1 axGIT axPass axMCP`): those checks; above all the notice "Fetch not
    started" with Show its settings, and that the trust notice it brings back is read whole.
-2. By the maintainer's ear and judgement: whether refusing Fetch, Pull and Push in a repository that is not trusted
-   (D1) is right for him, or too strict for a repository with one harmless setting of his own; whether refusing a
-   push in a repository set up for Git LFS (D7) should rather send the files after asking about the LFS server; a
-   failed command whose sentence now stands first in the trust notice (axGIT test plan section 8).
-3. With git and real servers: a repository of his own with Git LFS (a switch leaves pointer files; `git lfs pull` in
-   a terminal fetches them; Ctrl+P is refused); an https remote with a user in its address (`user@host`), which is
-   read; an address of his own with a token in it, which is read when the token is letters, digits, dot, hyphen,
-   underscore or tilde alone; a remote on a port of its own, said in the reminder.
-4. axGIT on a folder whose `.git` file or include lies on a share: "Not opened", at once, with no wait on the
-   network.
+2. to 4. axGIT's, taken out: axGIT left the bundle on 2026-12-18, and git keeps them.
 5. axPass, which no script can time or reach: Session, New database from an unlocked window, then Ctrl+Z: "Nothing
    to undo"; Unlock pressed twice while KeePassXC's tool is slow: no "Not unlocked" notice, and the database opens.
 6. axTerminal with a command handed over whose program is `sc`, `curl` or `where`: no line, and the reason says to
@@ -1577,14 +1496,7 @@ started outlives a server that ended by itself). Still owed:
    Recycle Bin for the bin by its name); how axGIT feels with the check made again after every command (four
    more git runs, at once, before the lists are read, and more in a repository with repositories inside;
    "Working: checking…" on the status bar).
-3. With git and a real server: in a repository that is not trusted, a fetch from a server that needs a sign-in
-   fails in git's own words, since no credential helper runs, and works once the repository is trusted; a fetch
-   and a push in an ordinary repository of the maintainer's own go to the same server as before (the remote is on
-   the command line now); a repository that uses Git LFS and is not trusted, with a setting axGIT does not know,
-   shows its LFS files as changed, as the notice says; a repository of his own with a setting outside the table
-   is asked about once (which setting it was is worth a line to the assistant: it may belong in the table).
-4. axGIT with a proxy the repository itself names (`git config http.proxy …` in a trusted repository): the
-   reminder asks about the proxy's server, and the line is "Connecting through the proxy …".
+3. and 4. axGIT's, taken out: axGIT left the bundle on 2026-12-18, and git keeps them.
 5. axPass, which no script can time: the master password of one database typed, then Ctrl+O and another database
    chosen while "Unlocking" is still being answered: the second database's unlock notice stays, and the first
    database is not opened; Windows+L pressed right after Enter on the master password: on return the database is
@@ -1623,10 +1535,7 @@ handed command written again when the shell is switched). Still owed:
 4. axPass and the clipboard, which the hidden desktop shares with the user and so does not check: Ctrl+C on an
    entry and Ctrl+L at once after it leave nothing on the clipboard; Generate pressed and the window locked at
    once leaves the unlock field empty.
-5. With git and a real server: a push to a remote whose push address is on another server than its fetch address
-   asks for that server (the tests ask git itself, with addresses that reach nothing); a fetch and a pull in a
-   repository with a submodule do not reach the submodule's server; a commit signed through an agent that keeps
-   git's output open ends as "Committed" at the timeout, and a status read that way is said as a failure.
+5. axGIT's, taken out: axGIT left the bundle on 2026-12-18, and git keeps it.
 6. axMCP with a real server (`npx` of a server that ignores its closed input, or one that is slow to answer): Stop
    says "Stopped" at once and the window takes keys during the two seconds; closing the window leaves no process
    of the server behind (Task Manager, or axProcess); Enter on a resource while a tool's call runs says "A call is

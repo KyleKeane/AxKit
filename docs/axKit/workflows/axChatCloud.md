@@ -377,6 +377,26 @@ Starts with: Open axChatCloud with the folder st.
     You hear the sound Edge.
     You hear: 1. No, Bash ping -n 2, and more.
 
+## Change the word said before a question, and hear it at the next question, over Claude Code's stream
+
+Starts with: Open axChatCloud with the folder st.
+
+### Save a word of your own to be said before a question
+
+1. Choose Word said before a question in the Options menu.
+2. Press Ctrl+A.
+3. Type "Listen".
+4. Press Enter.
+    You hear: Saved.
+
+### Save a word of more than 100 characters, and hear that it was cut
+
+1. Choose Word said before a question in the Options menu.
+2. Press Ctrl+A.
+3. Type "Listen to the question that has just arrived, read every word of it, and answer it only once you know what it asks of you here".
+4. Press Enter.
+    You hear: Saved, cut to 100 characters.
+
 ## Follow a turn of Claude Code's stream
 
 Starts with: Open axChatCloud with the folder st.
