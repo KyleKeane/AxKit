@@ -54,7 +54,7 @@ public sealed partial class HandKeyTests
         ["src/AxPreview.Core/Renderers.cs"] = 1,
         ["src/AxPreview/HelpText.cs"] = 5,
         ["src/AxProcess/HelpText.cs"] = 3,
-        ["src/AxProcess/ProcessForm.cs"] = 2,
+        ["src/AxProcess.Core/ProcessEnd.cs"] = 2,
         ["src/AxStart/HelpText.cs"] = 1,
         ["src/AxTask.Core/ListActions.cs"] = 5,
         ["src/AxTask/HelpText.cs"] = 2,

@@ -188,8 +188,8 @@ public sealed class MCPForm : ItemForm
             var rows = new List<ItemRow>();
             if (running is null || running.ExitCode is not null)
             {
-                var label = _server.Kind != ServerKind.Stdio ? $"{_server.KindText} servers are not started by this version"
-                    : running is null ? "Not running: Enter starts it"
+                // Only a stdio server is gone into: EntryRefused keeps every other kind on the servers (MP-1.4).
+                var label = running is null ? "Not running: Enter starts it"
                     : $"Stopped (exit code {running.ExitCode}): Enter starts it again";
                 rows.Add(new ItemRow(true, "start", label, label, StartTag));
             }
@@ -510,7 +510,7 @@ public sealed class MCPForm : ItemForm
     }
 
     /// <summary>
-    /// Delete (MP-1.5, MP-1.5a): what it acts on is the item window's answer (<see cref="ItemForm.RowsInHand"/>,
+    /// Delete (MP-1.3, MP-1.5a): what it acts on is the item window's answer (<see cref="ItemForm.RowsInHand"/>,
     /// bundle AX-8.16): the selected servers whenever any is selected, one alone too and wherever the row you are
     /// on is; the row you are on when none is.
     /// </summary>
@@ -643,12 +643,6 @@ public sealed class MCPForm : ItemForm
     {
         if (RunningOf(server) is { ExitCode: null })
         {
-            return;
-        }
-
-        if (server.Kind != ServerKind.Stdio)
-        {
-            Announce(NotStarted(server), true);
             return;
         }
 

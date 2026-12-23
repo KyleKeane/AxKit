@@ -11,7 +11,8 @@ namespace AxProcess;
 /// item window (<see cref="ItemForm"/>; docs/axKit/framework.md FW-4.6): the top level, "This computer", holds three
 /// lists, Processes, Services and Startup, and Right or Enter goes into one, Left or Backspace back. The window
 /// starts inside Processes. It has no second pane: Enter on a row shows its details as a notice with what can be
-/// done to it. Every read runs on a background task (AX-7.5) and nothing refreshes by itself (PR-D2). The list, its
+/// done to it. Every read that can take time runs on a background task (AX-7.5; three short ones stay on the key's
+/// thread, the window's note, rule 2) and nothing refreshes by itself (PR-D2). The list, its
 /// selection, find, the Context menu and a navigator's keys are the item window's; this class holds the three reads
 /// and the commands on their rows.
 /// </summary>
@@ -138,13 +139,6 @@ public sealed class ProcessForm : ItemForm
 
         PlaceControls(_menu);
         Fill(select: null);
-    }
-
-    private enum ServiceAction
-    {
-        Start,
-        Stop,
-        Restart,
     }
 
     /// <summary>The selection's two items of a row's menu; the keys are the item window's commands.</summary>
@@ -538,11 +532,13 @@ public sealed class ProcessForm : ItemForm
     {
         if (row.Id == Environment.ProcessId)
         {
-            Announce("That is this window: close it with Alt+F4", true);
+            Announce(ProcessEnd.ThisWindow, true);
             return;
         }
 
-        // PR-3.3: a tree that holds this window is not ended, and that is said in place of the question.
+        // PR-3.3: a tree that holds this window is not ended, and that is said in place of the question. The walk of
+        // the parents stays on the key's thread (the note's rule 2): its answer is the refusal or the question, the
+        // first result of the user's own command.
         if (tree && ProcessEnd.StartedBy(Environment.ProcessId, row.Id, SystemInfo.ParentOf, SystemInfo.StartedOf))
         {
             Announce(ProcessEnd.HoldsThisWindow(row.Name), true);
@@ -553,8 +549,8 @@ public sealed class ProcessForm : ItemForm
         // Held by time all the same (Notice.ByUser, AX-6.4): its default ends the process.
         ShowNotice(Notice.Ask(title, "Anything unsaved in it is lost.", tree ? "End process &tree" : "&End process", () => Do(async () =>
         {
-            var (_, said) = await Task.Run(() => Kill(row, tree));
-            Announce(said, true);
+            var result = await Task.Run(() => Kill(row, tree));
+            Announce(ProcessEnd.Said(row.Name, result), true);
             await RefreshAsync(announce: false);
         })).ByUser());
     }
@@ -568,7 +564,7 @@ public sealed class ProcessForm : ItemForm
     {
         if (rows.Any(row => row.Id == Environment.ProcessId))
         {
-            Announce("This window is among the selected: deselect it first, or close it with Alt+F4", true);
+            Announce(ProcessEnd.ThisWindowAmongSelected, true);
             return;
         }
 
@@ -576,24 +572,24 @@ public sealed class ProcessForm : ItemForm
         // Held by time all the same (Notice.ByUser, AX-6.4): its default ends the processes.
         ShowNotice(Notice.Ask($"End {rows.Count} processes?", $"Anything unsaved in them is lost.\n{names}", "&End processes", () => Do(async () =>
         {
-            var results = await Task.Run(() => rows.Select(row => Kill(row, tree: false)).ToList());
-            var ended = results.Count(result => result.Ended);
-            var failed = results.Where(result => !result.Ended).Select(result => result.Said).ToList();
-            Announce(failed.Count == 0 ? $"Ended {ended} processes" : $"Ended {ended} of {rows.Count} processes. {string.Join(". ", failed)}", true);
+            var results = await Task.Run(() => rows.Select(row => (row.Name, Result: Kill(row, tree: false))).ToList());
+            var ended = results.Count(one => one.Result.Ended);
+            var failed = results.Where(one => !one.Result.Ended).Select(one => ProcessEnd.Said(one.Name, one.Result)).ToList();
+            Announce(ProcessEnd.SaidOfSeveral(ended, rows.Count, failed), true);
             Selection.Clear();
             await RefreshAsync(announce: false);
         })).ByUser());
     }
 
-    /// <summary>The end itself, off the UI thread: whether it ended, and what to say about it. The ID must still be the same program's, since Windows reuses IDs.</summary>
-    private static (bool Ended, string Said) Kill(ProcessRow row, bool tree)
+    /// <summary>The end itself, off the UI thread: what it came to, whose sentence is <see cref="ProcessEnd.Said"/>. The ID must still be the same program's, since Windows reuses IDs.</summary>
+    private static EndResult Kill(ProcessRow row, bool tree)
     {
         try
         {
             using var process = Process.GetProcessById(row.Id);
             if (!process.ProcessName.Equals(row.Name, StringComparison.OrdinalIgnoreCase))
             {
-                return (false, $"{row.Name} has already ended");
+                return new EndResult(EndOutcome.AlreadyEnded);
             }
 
             try
@@ -604,34 +600,34 @@ public sealed class ProcessForm : ItemForm
             {
                 // Windows' end of a tree refuses one that holds the process asking (it came to hold it since the
                 // question): nothing was ended, and it is not said to have ended already.
-                return (false, ProcessEnd.HoldsThisWindow(row.Name));
+                return new EndResult(EndOutcome.HoldsThisWindow);
             }
             catch (AggregateException ex)
             {
                 // Some of the tree could not be ended (a process of another user's, a protected one).
                 Log.Info($"Ended {row.Name} ({row.Id}) with its tree, but for {ex.InnerExceptions.Count}");
-                return (false, ProcessEnd.NotAllEnded(row.Name, [.. ex.InnerExceptions.Select(inner => inner.Message)]));
+                return new EndResult(EndOutcome.NotAllEnded, [.. ex.InnerExceptions.Select(inner => inner.Message)]);
             }
 
             process.WaitForExit(5000);
             Log.Info($"Ended {row.Name} ({row.Id}){(tree ? " with its tree" : string.Empty)}");
-            return (true, $"Ended {row.Name}");
+            return new EndResult(EndOutcome.Ended);
         }
         catch (ArgumentException)
         {
-            return (false, $"{row.Name} has already ended");
+            return new EndResult(EndOutcome.AlreadyEnded);
         }
         catch (InvalidOperationException)
         {
-            return (false, $"{row.Name} has already ended");
+            return new EndResult(EndOutcome.AlreadyEnded);
         }
         catch (Win32Exception ex) when (ex.NativeErrorCode == 5)
         {
-            return (false, $"Could not end {row.Name}: access is denied. It may need administrator rights");
+            return new EndResult(EndOutcome.Denied);
         }
         catch (Win32Exception ex)
         {
-            return (false, $"Could not end {row.Name}: {ex.Message}");
+            return new EndResult(EndOutcome.Failed, [ex.Message]);
         }
     }
 
@@ -641,7 +637,7 @@ public sealed class ProcessForm : ItemForm
     /// <summary>
     /// The program file of a process or a startup program in axFile. A details notice gives the row its details
     /// are of, not the row under the arrow keys, which a refresh or a key pressed while the details were read could
-    /// have moved.
+    /// have moved. The path and its check are short reads on the key's thread (the note's rule 2).
     /// </summary>
     private void ShowProgramOf(object? of)
     {
@@ -686,12 +682,28 @@ public sealed class ProcessForm : ItemForm
         CopyText(row.Label, "Copied");
     }
 
-    /// <summary>F7 (PR-2.5): the processes of the last read, or counted now, the memory now, the processor of the last read.</summary>
+    /// <summary>
+    /// F7 (PR-2.5): the processes of the last read, or counted now, the memory now, the processor of the last read.
+    /// On the key's thread, as the note's rule 2 says: a count of the processes and one call for the memory, said at
+    /// once; the count is made only before the first read of Processes is in.
+    /// </summary>
     private void SaySummary()
     {
-        var count = _loaded[(int)View.Processes] ? _processes.Count : Process.GetProcesses().Length;
+        var count = _loaded[(int)View.Processes] ? _processes.Count : CountProcesses();
         var (total, available) = SystemInfo.Memory();
         Announce(ProcessTable.Summary(count, total, available, _processor), true);
+    }
+
+    /// <summary>How many processes run now; each Process object Windows gave for the count is let go at once.</summary>
+    private static int CountProcesses()
+    {
+        var processes = Process.GetProcesses();
+        foreach (var process in processes)
+        {
+            process.Dispose();
+        }
+
+        return processes.Length;
     }
 
     // ---- services (PR-4) ----
@@ -728,8 +740,7 @@ public sealed class ProcessForm : ItemForm
     /// <summary>Start, Stop, Restart (PR-4.3) on a background task, with the wait for the new state, then a new read.</summary>
     private void ControlService(ServiceRow row, ServiceAction action) => Do(async () =>
     {
-        var verb = action switch { ServiceAction.Start => "start", ServiceAction.Stop => "stop", _ => "restart" };
-        var (ran, result) = await RunWork(action switch { ServiceAction.Start => "Starting ", ServiceAction.Stop => "Stopping ", _ => "Restarting " } + row.DisplayName + "…", () => action switch
+        var (ran, result) = await RunWork(ServiceChange.Working(action, row.DisplayName), () => action switch
         {
             ServiceAction.Start => ServiceManager.Start(row.Name),
             ServiceAction.Stop => ServiceManager.Stop(row.Name),
@@ -740,14 +751,8 @@ public sealed class ProcessForm : ItemForm
             return;
         }
 
-        Log.Info($"Service {row.Name} {verb}: {(result.Done ? "done" : result.Denied ? "denied" : result.TimedOut ? "timed out" : result.Error)}");
-        Announce(result switch
-        {
-            { Done: true } => action switch { ServiceAction.Start => "Started ", ServiceAction.Stop => "Stopped ", _ => "Restarted " } + row.DisplayName,
-            { TimedOut: true } => $"{row.DisplayName} is still {(action == ServiceAction.Stop ? "stopping" : "starting")}",
-            { Denied: true } => $"Could not {verb} {row.DisplayName}: access is denied. Services need administrator rights to start and stop",
-            _ => $"Could not {verb} {row.DisplayName}: {result.Error}",
-        }, true);
+        Log.Info($"Service {row.Name} {ServiceChange.Verb(action)}: {(result.Done ? "done" : result.Denied ? "denied" : result.TimedOut ? "timed out" : result.Error)}");
+        Announce(ServiceChange.Said(action, row.DisplayName, result), true);
         await RefreshAsync(announce: false);
     });
 

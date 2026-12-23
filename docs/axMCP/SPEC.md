@@ -79,6 +79,8 @@ with Enter; a prompt is filled and fetched like a tool.
   Ctrl+Z takes it back (MC-7.0, 2026-12-16); the user's own Ctrl+N is as it was. Kept in `axMCP.json`
   (MP-8). A name already in the list is refused with the notice kept open. On any other level Ctrl+N says "Servers
   are added at the top level"; Ctrl+Shift+N says that Ctrl+N adds one.
+- MP-1.4 A server whose kind is not `stdio` is listed and never started in this version; Right or Enter says "http
+  servers need a network connection of axKit's own, which this version does not make" (MP-D2).
 - MP-1.5a **Several of Your servers** (bundle AX-8.16). Space selects one of Your servers, with the
   bundle's other selection keys; a server of Claude Code's, a heading and what a server offers are not selected,
   since Delete removes Your servers alone: Space on a server of Claude Code's is refused, the refused sound and "A
@@ -91,8 +93,6 @@ with Enter; a prompt is filled and fetched like a tool.
   servers?", with "The servers leave axMCP's list; nothing is uninstalled." and their names; Remove stops each
   that runs and takes it off the list: "Removed 3 servers". One Ctrl+Z puts all of them back where they stood
   ("Undone: removed 3 servers"). Start, Stop and Rename stay on the server you are on.
-- MP-1.4 A server whose kind is not `stdio` is listed and never started in this version; Right or Enter says "http
-  servers need a network connection of axKit's own, which this version does not make" (MP-D2).
 - MP-1.6 **Filter and sort** (the navigator's, bundle AX-8.17): Options → Filter… shows only the servers, tools, prompts or resources of the level whose name contains a text, a section staying while a row under it passes; Options → Sort by ▸ puts them by name or back in their own order. Ctrl+Delete in the list clears the filter.
 
 ### MP-2 Starting and stopping
@@ -231,7 +231,10 @@ starts it"; "Calling <tool>"; "Fetching <prompt>"; "Reading <resource>"; "<argum
 call is running; it is given 60 seconds"; "No result yet"; "No answer from <server> in 60 s"; "<kind> servers need a
 network connection of axKit's own, which this version does not make"; "Not connected to <server>" (Not now in the
 consent notice); "Servers are added at the top level"; "Servers are added with Ctrl+N at the top level"; "Added
-<name>", "Renamed to <name>", "Removed <name>", "Undone: …", "Nothing to undo"; "Only Your servers are removed here; a
+<name>", "Renamed to <name>", "Removed <name>", "Undone: …", "Nothing to undo"; in the form Add server, with the
+focus in its field, "Type a name", "There is a server named <name> already", "Type the program and its arguments" and
+"There is no folder <folder>"; "Nothing to change here" (an argument changed with no running server under it);
+"Nothing to remove here" (Delete on a row that is not a server); "Only Your servers are removed here; a
 server of Claude Code's goes with claude mcp remove"; "A server of Claude Code's is renamed with claude mcp remove and
 claude mcp add"; "Names here are the server's"; "Select a server first", "Select a tool first: Right into a server,
 then into Tools", "Select a tool or a prompt first", "Select a resource first"; "No description" or the description

@@ -8,10 +8,11 @@ namespace AxProcess;
 /// (F1, the palette, find, Ctrl+S, text size) are <c>AxKit.Forms.BundleKeys</c>. The window is a navigator
 /// (docs/axKit/framework.md FW-4.6): Right, Left, Backspace, Enter, Delete, the selection keys and the Context menu's
 /// keys are the item window's (<c>AxKit.Forms.ItemKeys</c>, <c>SelectionKeys</c>), named in <see cref="All"/> by what
-/// they do here; they act in the list. Tab and Shift+Tab are the bundle's focus keys and come back to the list. Three
-/// of a navigator's keys are axProcess's own: F5 reads again off the UI thread, F7 (the bundle's read in full) is the
-/// summary; and four it has no use for are no keys of the window (F2, Ctrl+Z, Ctrl+N, Ctrl+Shift+N;
-/// <c>ProcessForm.KeysWithoutUse</c>).
+/// they do here; they act in the list. Tab and Shift+Tab are the bundle's focus keys and come back to the list. Two
+/// keys take axProcess's own meaning: F5 reads again off the UI thread, F7 (the bundle's read in full) is the
+/// summary; Ctrl+Enter, the bundle's main action, is a second key of End process on a process (in
+/// <c>ProcessForm</c>); and four of a navigator's keys it has no use for are no keys of the window (F2, Ctrl+Z,
+/// Ctrl+N, Ctrl+Shift+N; <c>ProcessForm.KeysWithoutUse</c>).
 /// </summary>
 public static class AxProcessKeys
 {

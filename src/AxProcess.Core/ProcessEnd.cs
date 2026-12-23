@@ -1,13 +1,66 @@
 namespace AxProcess.Core;
 
+/// <summary>What an end of a process came to (SPEC.md PR-3.3).</summary>
+public enum EndOutcome
+{
+    /// <summary>Ended, with its tree when the tree was asked for.</summary>
+    Ended,
+
+    /// <summary>Gone before the end, or its ID is another program's now.</summary>
+    AlreadyEnded,
+
+    /// <summary>Windows' own end of a tree refused it, since the tree holds this window: nothing was ended.</summary>
+    HoldsThisWindow,
+
+    /// <summary>Windows could not end every process of the tree; <see cref="EndResult.Reasons"/> are its reasons.</summary>
+    NotAllEnded,
+
+    /// <summary>Windows refused the end: access is denied.</summary>
+    Denied,
+
+    /// <summary>Another failure, with Windows' message as the one reason.</summary>
+    Failed,
+}
+
+/// <summary>The outcome of an end, with Windows' reasons for <see cref="EndOutcome.NotAllEnded"/> and its message for <see cref="EndOutcome.Failed"/>.</summary>
+public sealed record EndResult(EndOutcome Outcome, IReadOnlyList<string>? Reasons = null)
+{
+    public bool Ended => Outcome == EndOutcome.Ended;
+}
+
 /// <summary>
-/// The decisions and the words of ending a process with the processes it started (SPEC.md PR-3.3), pure: whether the
-/// tree asked for holds this window itself, which Windows' own end of a tree refuses, and what is said when not every
-/// process of a tree could be ended, so that the first is never said as "has already ended" of a process that is
-/// running, and the second is never an error nobody catches.
+/// The decisions and the words of ending a process (SPEC.md PR-3.3, PR-3.3a), pure: whether the tree asked for holds
+/// this window itself, which Windows' own end of a tree refuses, the one sentence of each outcome, and the sentence
+/// of several ended at once. A tree that holds this window is never said as "has already ended" of a process that is
+/// running, and one not wholly ended is never an error nobody catches. The end itself is the window's, on a
+/// background task.
 /// </summary>
 public static class ProcessEnd
 {
+    /// <summary>End process on axProcess's own process: refused in the question's place (PR-3.3).</summary>
+    public const string ThisWindow = "That is this window: close it with Alt+F4";
+
+    /// <summary>Several selected with axProcess's own process among them: nothing is asked (PR-3.3a).</summary>
+    public const string ThisWindowAmongSelected = "This window is among the selected: deselect it first, or close it with Alt+F4";
+
+    /// <summary>The one sentence said after an end of the process <paramref name="name"/> (PR-3.3).</summary>
+    public static string Said(string name, EndResult result) => result.Outcome switch
+    {
+        EndOutcome.Ended => $"Ended {name}",
+        EndOutcome.AlreadyEnded => $"{name} has already ended",
+        EndOutcome.HoldsThisWindow => HoldsThisWindow(name),
+        EndOutcome.NotAllEnded => NotAllEnded(name, result.Reasons ?? []),
+        EndOutcome.Denied => $"Could not end {name}: access is denied. It may need administrator rights",
+        _ => $"Could not end {name}: {result.Reasons?.FirstOrDefault()}",
+    };
+
+    /// <summary>
+    /// The one sentence after several processes were ended (PR-3.3a): "Ended 3 processes", or "Ended 2 of 3
+    /// processes." followed by the sentence of each that could not be ended.
+    /// </summary>
+    public static string SaidOfSeveral(int ended, int asked, IReadOnlyList<string> notEnded) =>
+        notEnded.Count == 0 ? $"Ended {ended} processes" : $"Ended {ended} of {asked} processes. {string.Join(". ", notEnded)}";
+
     /// <summary>
     /// Whether <paramref name="process"/> was started by <paramref name="ancestor"/>, itself or through the
     /// processes between: its parent, that one's parent and so on, each asked of <paramref name="parentOf"/>

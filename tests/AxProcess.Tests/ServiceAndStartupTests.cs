@@ -32,6 +32,33 @@ public sealed class ServiceAndStartupTests
     [InlineData(0u, false, ServiceStart.Boot)]
     public void Start_types_come_from_the_configuration(uint code, bool delayed, ServiceStart start) => Assert.Equal(start, ServiceRow.StartOf(code, delayed));
 
+    /// <summary>Start, Stop and Restart (PR-4.3): the words while each runs, and the one sentence of each result.</summary>
+    [Fact]
+    public void Every_result_of_a_start_or_a_stop_has_its_one_sentence()
+    {
+        var done = new ServiceResult(true, false, false, null);
+        var waiting = new ServiceResult(false, true, false, null);
+        var denied = new ServiceResult(false, false, true, null);
+        var failed = new ServiceResult(false, false, false, "The service is disabled.");
+
+        Assert.Equal("Starting Print Spooler…", ServiceChange.Working(ServiceAction.Start, "Print Spooler"));
+        Assert.Equal("Stopping Print Spooler…", ServiceChange.Working(ServiceAction.Stop, "Print Spooler"));
+        Assert.Equal("Restarting Print Spooler…", ServiceChange.Working(ServiceAction.Restart, "Print Spooler"));
+
+        Assert.Equal("Started Print Spooler", ServiceChange.Said(ServiceAction.Start, "Print Spooler", done));
+        Assert.Equal("Stopped Print Spooler", ServiceChange.Said(ServiceAction.Stop, "Print Spooler", done));
+        Assert.Equal("Restarted Print Spooler", ServiceChange.Said(ServiceAction.Restart, "Print Spooler", done));
+
+        // A wait that ran out: a stop is still stopping; a start, and a restart past its stop, still starting.
+        Assert.Equal("Print Spooler is still starting", ServiceChange.Said(ServiceAction.Start, "Print Spooler", waiting));
+        Assert.Equal("Print Spooler is still stopping", ServiceChange.Said(ServiceAction.Stop, "Print Spooler", waiting));
+        Assert.Equal("Print Spooler is still starting", ServiceChange.Said(ServiceAction.Restart, "Print Spooler", waiting));
+
+        Assert.Equal("Could not stop Print Spooler: access is denied. Services need administrator rights to start and stop", ServiceChange.Said(ServiceAction.Stop, "Print Spooler", denied));
+        Assert.Equal("Could not restart Print Spooler: The service is disabled.", ServiceChange.Said(ServiceAction.Restart, "Print Spooler", failed));
+        Assert.Equal("Could not start Print Spooler: The service is disabled.", ServiceChange.Said(ServiceAction.Start, "Print Spooler", failed));
+    }
+
     [Fact]
     public void The_services_of_this_computer_can_be_listed()
     {

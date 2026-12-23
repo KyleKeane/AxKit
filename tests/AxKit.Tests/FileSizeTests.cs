@@ -18,6 +18,11 @@ public class FileSizeTests
     [InlineData(1024L * 1024 * 1024 - 1, "1 GB")]
     [InlineData(1024L * 1024 * 1024, "1 GB")]
     [InlineData(1023 * 1024, "1023 KB")]
+    // The examples of a process's memory in axProcess's SPEC PR-3.1.
+    [InlineData(900L * 1024, "900 KB")]
+    [InlineData(350L * 1024 * 1024, "350 MB")]
+    [InlineData(367420211L, "350.4 MB")]
+    [InlineData(1288490189L, "1.2 GB")]
     public void Sizes_read_as_people_say_them(long bytes, string expected)
     {
         Assert.Equal(expected, FileSize.Text(bytes));

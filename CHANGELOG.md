@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: axProcess's sentences of ending a process and of starting or stopping a service are in its Core with tests, and axMCP's specification lists every sentence it says.
 - For developers: axJSON's spoken sentences and its link-reading limits are in AxJSON.Core and tested there, and axDown's and axJSON's key tables are made from their commands.
 - For developers: axPreview's limits and repeated sentences stand once in its code, and axDown's specification and guide say the update check is the bundle's setting.
 - For developers: the pages script lists its parts for its test, the outside-calls page takes the apps from Dispatch.Apps and shares how it names a place with the security page, and the key map no longer calls the settled key families a draft.
