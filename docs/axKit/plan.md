@@ -107,13 +107,30 @@ first step that is still changing would each make that proof worth less.
 
 1. **Every command is in the catalogue and can be run by its name**, held by tests for every app: the four findings
    of the catalogue's reading are mended (the item "everything the user can do in a window is a command").
+   With it, **the API as a contract** (his decision of 2026-12-22: "the api would be the actual interface and the mcp
+   would be the llm style wrapper with context around the api ... the menu just runs the api call and the mcp just
+   runs the api call and hotkeys just run the api ... i would want parity across all of these"; "do the full api
+   layer and lock at the window for the api"): the catalogue is the API. Phase 2 writes it down as data, for every
+   command its name, what it takes (a path, a text, a choice, nothing) and what it gives back as data beside what it
+   says, where it may run and why it is withheld from a door when it is. The lock stays in the window, under the
+   API, never in a wrapper: an app's door closed by default, the withheld commands, each run heard and logged, the
+   same whatever door the call came through. The doors themselves, each a thin caller, the command line and the
+   check of parity are phase 3's first layer.
+   1a. **The security record's rules as data** (his decision of 2026-12-22: the record is split): every rule of
+   axKit Tools and the flows of the data written down with their reasons, as the guide the API, the framework and
+   the local axHelp are built against. The proof, each rule tied to code and tests both ways with a violation
+   flagged, stays in phase 5.
 2. **The scripts say whole sentences.** An expectation that holds only the start of an announcement is written
    whole, unless what follows changes with the computer, the day or the run (a path, a date, a count). The reading
    of 2026-12-21: in ten folders every cut one ends before such a part and is no fault; three whole texts the page
    writer read as cut now read whole; about thirty in the other folders are read next.
 3. **Every check has been seen to fail**: a planted fault for every check, and no refusal in a window script that
    can pass by never matching. This was last in the split of 2026-12-19 and is pulled here by rule 2: a lock nobody
-   has seen fail is no lock, and phase 3 leans on every one of them.
+   has seen fail is no lock, and phase 3 leans on every one of them. The whole run of the planted faults stays a
+   step recorded once before each release (his decision of 2026-12-22).
+   3a. **The window checks played from a snapshot of the commit** (his decision of 2026-12-22), so that the
+   checkout stays free while they run; read a second time in full, since the record of the passes is what a
+   release depends on.
 4. **The checks heard with NVDA in two named classes**, workflows and refinements of the keys and the speech, each
    script saying its class, `nvda-pass.ps1` running one class when asked, and nothing a script can hear left on
    the list for his ear.
@@ -123,12 +140,16 @@ first step that is still changing would each make that proof worth less.
    for every app, cold and warm. Each is measured again after the layer that changes it.
 7. **Every item names its component**, the closed ones too, so that the work of phase 3 can be listed by component
    and the past shows what each component has cost. The query of phase 1 comes first, since it is how the list is
-   then read.
+   then read. His six answers of 2026-12-22 took the proposal as it stood: 24 names, one for each item, "app-logic"
+   and "outside-adapters" each one name, a closed item of a retired app named by the code that holds its work
+   today, an umbrella item named window-base, the four kinds of development work apart, "item-window" kept.
 8. **The inventory**: every app's workflows and goals read and counted, and the tasks a person does on a computer
    as a hierarchy of goals, each with every way to reach it, held as data. Its rules and its questions are
    `inventory.md`. It counts every control of every window against the candidates for components (question 47a),
-   and its result is the list of decisions for phase 3. It is the last of the locks and the one that waits for
-   him: he brings the IT report before it starts, and nothing else of the phase waits on it.
+   and its result is the list of decisions for phase 3. It is the last of the locks. His word of 2026-12-22: the IT
+   report is in hand, and the merged collection is to become a taxonomy of activities, goals and tasks, "extremely
+   detailed and comprehensive so that we can know the full benchmark of what the software can achieve"; only the
+   hierarchy is public, in axKit's own words, never the report's.
 
 *The beginnings.*
 
@@ -136,8 +157,10 @@ first step that is still changing would each make that proof worth less.
    the app's field, selected, so that typing replaces it, then the opening sound. axStart is the first (built
    2026-12-21: what is taken is announced exactly as typed text is, and nothing found says "No matching programs"
    for both). The sequence becomes one piece of shared code, and each app whose first field can take a selection
-   joins it, the list of those apps one question to him. Each such app gets two window scripts, started with a
-   selection and started with none, and one script with NVDA.
+   joins it, axHelp among them (his answer of 2026-12-22: "all apps in and out of axkit should just act on the
+   selection, people need to be aware of their actions ... let us now make all decisions under the assumption that
+   axhelp is secure and local; and we will design for where it will be when 6 is fully complete"). Each such app
+   gets two window scripts, started with a selection and started with none, and one script with NVDA.
 10. **The global hotkey that was gone after an update from the Microsoft Store**: the cause found and the
     registration mended here, since it is a fault of the same beginning. Its lasting answer is the one background
     process of phase 3, layer c.
@@ -150,10 +173,12 @@ first step that is still changing would each make that proof worth less.
     different things, no form starts on yes, and no agreement already given is asked again or taken as given for
     more. It was the polish of the last release in the split of 2026-12-19 and is pulled here by rule 3: on a
     fresh profile these forms come before everything else, and the form component of phase 3 is then written from
-    the flow as settled, its first proved use.
+    the flow as settled, its first proved use. Decided ahead of the sitting, 2026-12-22: the update notice starts
+    on its other answer, so that one Enter never installs.
 
-*From him.* The IT report; the apps that take a selection; the sitting on the consent forms; one hearing of the
-launch sequence and one of a first start.
+*From him.* The sitting on the consent forms; one hearing of the launch sequence and one of a first start. (The IT
+report, the apps that take a selection, the components' questions, the snapshot, the planted faults' step and the
+security record's split he answered on 2026-12-22.)
 
 *It ends* with the window scripts of every app recorded once on the code as locked, which is the baseline phase 3
 is measured against, the pass with NVDA of every app once, and the counts written down: goals, commands, scripts,
@@ -185,7 +210,12 @@ reads.
 *The layers, and why in this order.*
 
 - **a. Commands, menus and keys.** First, because it is what he touches most and because its data, the catalogue,
-  is locked in phase 2. The sitting on the menus and the framework's work on menus are one job: every window's
+  is locked in phase 2. **The API's doors** (his decision of 2026-12-22, phase 2's lock 1): a menu item, a key, the
+  palette, a tool of axKit Tools and a command line of `AxKit.exe` each become a thin caller of the same call, with
+  no code of their own beside it; axKit Tools is the wrapper for a language model, with the context a model needs,
+  and the command line the plain door for a person or a script; the lock is the window's, under the API, the same
+  for every door; and a check of parity fails when a command can be reached through one door and not another
+  without a reason from the closed list. Read a second time in full, since it is trust. The sitting on the menus and the framework's work on menus are one job: every window's
   menus gone through with him, axFile first as the model, and axTask's long context menu gathered into submenus
   one level deep. With it: the one key that switches axKit Tools on and off for the window, with a level (read,
   control, automate) and a duration he chooses, and its five confirmations, read a second time in full since it is
