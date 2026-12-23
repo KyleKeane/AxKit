@@ -268,6 +268,12 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   the smallest change that breaks the rule, as data planted in a copy of the repository, the failure the holder must
   then show, and its proof (run, by hand, or not yet with the reason). `tools\planted-faults.ps1` plants and runs them
   at a release; its `-Check`, in the quick checks, holds the record to the map both ways.
+- `measurements.json`: the measurements phase 3 of the framework is judged by (`framework.md` FW-7.6), one dated
+  measurement a line, only ever appended, each with its commit and the processors' load: the shape of the code, what a
+  new app of each window type writes itself, the counts of scripts, goals, checks and commands, and the starts of
+  every app. Written by `tools\measure.ps1 -Write` (`-StartTimes` for the starts), never by hand; `tools\measure.ps1`
+  prints the newest against the one before, and its `-Check`, in the quick checks, holds the file's form.
+  `MeasureScriptTests` holds the script.
 - The priorities list of the private management repository (`..\axkit-management\priorities`) is the one place for
   open work (root `CLAUDE.md`, rule 9); the asks list beside it (`..\axkit-management\asks`) for the steps only the
   maintainer takes, each tied to its item (`working-process.md` section 4).

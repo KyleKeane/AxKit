@@ -34,6 +34,13 @@ largest files, each window type with its class, files, lines, the members an app
 lists (those no app replaces, those every app on the type replaces), and each app with its type, its chain of classes
 from its window class up to Form and how many members it replaces.
 
+-Json prints the same measurement as one line of JSON in place of the page (tools\measure.ps1 reads it; the pages stay
+as they are): projects (name, files, lines), types (id, classes, files, lines, the members an app must write and may
+replace, those no app replaces, those every app on the type replaces, the apps on it), apps (type, depth of the
+longest chain, members replaced, lines of the app's window project) and newApp (for each window type, the members a new
+app must write: asked by the window base and by the type itself, and the smallest app on the type with its window's
+lines).
+
 Both are read with regular expressions over the sources, not a parser. What they cannot see: an override in a class
 nested in another class is counted for the nested class, found by the indent of its closing brace, so an oddly
 indented file is misread; two members of one name
@@ -59,7 +66,7 @@ build.yml. The script stays ASCII.
   Example: .\tools\components.ps1 -Members ItemForm
 #>
 [CmdletBinding()]
-param([switch]$Check, [string]$Members = '', [string]$Overrides = '', [switch]$Shape)
+param([switch]$Check, [string]$Members = '', [string]$Overrides = '', [switch]$Shape, [switch]$Json)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
@@ -401,6 +408,85 @@ function Get-ShapePage {
     return , $page
 }
 
+# The shape as data (-Json): the numbers of -Shape, and what a new app of each type must write itself.
+function Get-ShapeData {
+    Read-Sources
+    $projects = @($sourceFiles | Group-Object Project | ForEach-Object {
+            [pscustomobject]@{ name = $_.Name; files = $_.Count; lines = [int]($_.Group | Measure-Object Lines -Sum).Sum }
+        })
+    $projects = @(Sort-Ordinal $projects { $_.name })
+    $replacedBy = @{}
+    $types = New-Object System.Collections.Generic.List[object]
+    $newApp = New-Object System.Collections.Generic.List[object]
+    $windowLines = @{}
+    foreach ($app in $data.apps) {
+        $folder = 'Ax' + $app.app.Substring(2)
+        $windowLines[$app.app] = [int](@($sourceFiles | Where-Object { $_.Project -ieq $folder }) | Measure-Object Lines -Sum).Sum
+    }
+    $baseMust = @(Get-ClassMembers $bases[0].Classes[0] $bases[0].File | Where-Object { $_.Kind -eq 'must write' })
+    foreach ($entry in $bases) {
+        $all = @(Get-ReplaceableMembers $entry)
+        $files = @($entry.Classes | ForEach-Object { Get-ClassFiles $_ $entry.File })
+        $fileLines = 0
+        foreach ($one in $files) { $fileLines += $linesOfPath[$one.FullName] }
+        $onType = @($data.apps | Where-Object {
+                $second = $_.PSObject.Properties['second type']
+                $entry.Id -eq 'base' -or $_.type -eq $entry.Id -or ($second -and $second.Value -eq $entry.Id)
+            } | ForEach-Object { $_.app })
+        $none = @($all | Where-Object { $_.Replacers.Count -eq 0 } | ForEach-Object { $_.Name })
+        $everyOne = @($all | Where-Object {
+                $apps = @($_.Replacers | ForEach-Object { $_.App })
+                $onType.Count -gt 0 -and @($onType | Where-Object { $apps -notcontains $_ }).Count -eq 0
+            } | ForEach-Object { $_.Name })
+        $must = @($all | Where-Object { $_.Kind -eq 'must write' } | ForEach-Object { $_.Name })
+        $may = @($all | Where-Object { $_.Kind -eq 'may write' } | ForEach-Object { $_.Name })
+        $types.Add([pscustomobject]@{
+                id = $entry.Id; classes = @($entry.Classes); files = $files.Count; lines = $fileLines
+                mustWrite = $must; mayReplace = $may; replacedByNoApp = $none; replacedByEveryApp = $everyOne; apps = $onType
+            })
+        foreach ($one in $all) {
+            foreach ($by in $one.Replacers) {
+                if (-not $replacedBy.ContainsKey($by.App)) { $replacedBy[$by.App] = @{} }
+                $replacedBy[$by.App]["$($entry.Id)/$($one.Class).$($one.Name)"] = $true
+            }
+        }
+        if ($entry.Id -eq 'base') { continue }
+        # What a new app of the type writes: what the window base asks for that the type's classes have not written,
+        # and what the type's own classes ask for that the class over them has not written.
+        $written = @($entry.Classes | ForEach-Object { Get-ClassMembers $_ $entry.File } | Where-Object { $_.Kind -eq 'written here' } | ForEach-Object { $_.Name })
+        $fromBase = @($baseMust | Where-Object { $written -notcontains $_.Name } | ForEach-Object { $_.Name })
+        $fromType = @($all | Where-Object { $_.Kind -eq 'must write' -and -not $_.WrittenByOver } | ForEach-Object { $_.Name })
+        $smallest = $null
+        foreach ($name in $onType) {
+            if ($null -eq $smallest -or $windowLines[$name] -lt $windowLines[$smallest]) { $smallest = $name }
+        }
+        $newApp.Add([pscustomobject]@{
+                type = $entry.Id; askedByWindowBase = @(Sort-Ordinal $fromBase); askedByType = @(Sort-Ordinal $fromType)
+                smallestApp = $smallest; smallestAppWindowLines = $(if ($smallest) { $windowLines[$smallest] } else { $null })
+            })
+    }
+    $appRows = New-Object System.Collections.Generic.List[object]
+    foreach ($app in $data.apps) {
+        $folder = 'Ax' + $app.app.Substring(2)
+        $classes = @($projectClasses.Keys | Where-Object { $_ -ieq $folder } | ForEach-Object { $projectClasses[$_].Keys })
+        $windows = @($classes | Where-Object { Test-Derives $_ 'AxKitForm' })
+        $leaves = @($windows | Where-Object { $mine = $_; @($windows | Where-Object { $classBase[$_] -eq $mine }).Count -eq 0 })
+        $depth = 0
+        foreach ($leaf in $leaves) {
+            $steps = @((Get-Chain $leaf) -split ' > ').Count - 1
+            if ($steps -gt $depth) { $depth = $steps }
+        }
+        $second = $app.PSObject.Properties['second type']
+        $appRows.Add([pscustomobject]@{
+                app = $app.app; type = $(if ($app.type) { $app.type } else { 'none' })
+                secondType = $(if ($second -and $second.Value) { $second.Value } else { $null })
+                chainDepth = $depth; membersReplaced = $(if ($replacedBy.ContainsKey($app.app)) { $replacedBy[$app.app].Count } else { 0 })
+                windowLines = $windowLines[$app.app]
+            })
+    }
+    return [pscustomobject]@{ projects = $projects; types = $types.ToArray(); apps = $appRows.ToArray(); newApp = $newApp.ToArray() }
+}
+
 # Every member an app can reach says what it is in a summary: the page of -Members is made of those sentences.
 $reachable = 0
 if ($Check) {
@@ -425,6 +511,8 @@ if ($Check) {
     }
     try { $null = Get-ShapePage }
     catch { $problems.Add("-Shape cannot be made: $($_.Exception.Message)") }
+    try { $null = Get-ShapeData }
+    catch { $problems.Add("-Json cannot be made: $($_.Exception.Message)") }
     if ($problems.Count -gt 0) {
         $problems | ForEach-Object { Write-Host "components: $_" }
         Write-Host "The pages of -Overrides and -Shape cannot all be made: $($problems.Count) line(s) above to correct."
@@ -439,6 +527,11 @@ if ($Overrides) {
         exit 1
     }
     Write-Output $overridesPage
+    exit 0
+}
+
+if ($Json) {
+    Write-Output (ConvertTo-Json -InputObject (Get-ShapeData) -Depth 6 -Compress)
     exit 0
 }
 

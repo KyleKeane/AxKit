@@ -28,7 +28,10 @@
   methods and the assemblies loaded (from the line), and how many files of the program's folder the process had
   mapped (the assemblies of axKit's own it loaded). -Hidden starts each app with --hidden, as Windows starts the
   background apps (axStart, axClip, axHelp); their line has a dash for loaded and shown. The processors' load is printed before and
-  after, since a build beside the run spoils its numbers. Exit code 0, 1 when a start had no line, 2 when the build
+  after, since a build beside the run spoils its numbers. -Json leaves the table and the stages out and ends the output
+  with one line of JSON (times, fresh, hidden, the load before and after, and for each app the first start, the median,
+  the stage the first lost most at and by how many ms; null where there is none), which tools\measure.ps1 reads.
+  Exit code 0, 1 when a start had no line, 2 when the build
   failed. The script stays ASCII and plays no sound.
 
 .EXAMPLE
@@ -50,6 +53,7 @@ param(
     [switch]$Fresh,
     [switch]$Stages,
     [switch]$Hidden,
+    [switch]$Json,
     [int]$Limit = 30
 )
 
@@ -376,28 +380,46 @@ finally {
 $loadAfter = Get-Load
 
 # The table.
-Write-Host ''
-Write-Host ('{0,-13} {1,8} {2,8}  {3}' -f 'App', 'First', 'Median', 'The first lost most at')
+if (-not $Json) {
+    Write-Host ''
+    Write-Host ('{0,-13} {1,8} {2,8}  {3}' -f 'App', 'First', 'Median', 'The first lost most at')
+}
+$jsonApps = New-Object System.Collections.Generic.List[object]
 foreach ($one in $chosen) {
     $runs = @($results | Where-Object { $_.App -eq $one.Name })
-    if ($runs.Count -eq 0) { Write-Host ('{0,-13} {1,8}' -f $one.Name, 'none'); continue }
+    if ($runs.Count -eq 0) {
+        if (-not $Json) { Write-Host ('{0,-13} {1,8}' -f $one.Name, 'none') }
+        $jsonApps.Add([pscustomobject]@{ app = $one.Name; first = $null; median = $null; lostMostStage = $null; lostMostMs = $null })
+        continue
+    }
     $first = $runs | Where-Object { $_.Start -eq 1 } | Select-Object -First 1
     $others = @($runs | Where-Object { $_.Start -ne 1 })
     $firstIdle = if ($first) { $first.Marks['idle'] } else { $null }
     $median = Get-Median @($others | ForEach-Object { $_.Marks['idle'] } | Where-Object { $null -ne $_ })
     $worst = ''
+    $worstStage = $null
+    $worstGap = $null
     if ($first -and $others.Count -gt 0) {
         $gap = -1e9
         foreach ($stage in $stageNames) {
             $own = $first.Spans[$stage]
             $usual = Get-Median @($others | ForEach-Object { $_.Spans[$stage] } | Where-Object { $null -ne $_ })
-            if ($null -ne $own -and $null -ne $usual -and ($own - $usual) -gt $gap) { $gap = $own - $usual; $worst = "$stage (+$([Math]::Round($gap)) ms)" }
+            if ($null -ne $own -and $null -ne $usual -and ($own - $usual) -gt $gap) { $gap = $own - $usual; $worst = "$stage (+$([Math]::Round($gap)) ms)"; $worstStage = $stage; $worstGap = [Math]::Round($gap) }
         }
     }
-    Write-Host ('{0,-13} {1,8} {2,8}  {3}' -f $one.Name, $(if ($null -ne $firstIdle) { [Math]::Round($firstIdle) } else { '-' }), $(if ($null -ne $median) { [Math]::Round($median) } else { '-' }), $worst)
+    if (-not $Json) {
+        Write-Host ('{0,-13} {1,8} {2,8}  {3}' -f $one.Name, $(if ($null -ne $firstIdle) { [Math]::Round($firstIdle) } else { '-' }), $(if ($null -ne $median) { [Math]::Round($median) } else { '-' }), $worst)
+    }
+    $jsonApps.Add([pscustomobject]@{
+            app = $one.Name
+            first = $(if ($null -ne $firstIdle) { [Math]::Round($firstIdle) } else { $null })
+            median = $(if ($null -ne $median) { [Math]::Round($median) } else { $null })
+            lostMostStage = $worstStage
+            lostMostMs = $worstGap
+        })
 }
 
-if ($Stages) {
+if ($Stages -and -not $Json) {
     Write-Host ''
     Write-Host ('Each stage''s own ms: ' + ($stageNames -join ', ') + '; then the compiler''s ms and methods, the assemblies loaded, and the files of the program''s folder mapped')
     foreach ($run in $results) {
@@ -410,5 +432,10 @@ if ($Stages) {
 Write-Host ''
 Write-Host "Processor load after: $loadAfter%"
 Remove-Item -LiteralPath $home_ -Recurse -Force -ErrorAction SilentlyContinue
+if ($Json) {
+    # One line, the last of the output: the table is left out, and tools\measure.ps1 reads it.
+    $report = [pscustomobject]@{ times = $Times; fresh = [bool]$Fresh; hidden = [bool]$Hidden; loadBefore = $loadBefore; loadAfter = $loadAfter; apps = $jsonApps.ToArray() }
+    Write-Output (ConvertTo-Json -InputObject $report -Depth 4 -Compress)
+}
 if ($missing) { exit 1 }
 exit 0

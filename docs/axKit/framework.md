@@ -300,6 +300,15 @@ which app is on which type, and each component, is the data of `docs/axKit/compo
   hand another way (axTemplate's launcher named with its reason); the sequence refuses a shown window, a test run and
   a window of its own process, takes every failure for no selection and logs no text. `LaunchTextTests` holds the
   line's limits.
+- FW-7.6 `MeasureScriptTests`: `docs/axKit/measurements.json` is phase 3's baseline: dated measurements of the shape
+  of the code, what a new app of each window type must write itself, the counts of scripts, goals, checks and
+  commands, and where the time of a start goes (the first start cold and the median warm, per app), each with its
+  commit and the processors' load, taken by `tools/measure.ps1 -Write` and only ever appended; `tools/measure.ps1`
+  prints the newest against the one before. The first measurement (commit 9d4de250) is what each layer is judged
+  against. The layer of menus and keys, the layer of notices and forms and the layer of the windows are measured again
+  in `shape` and `newApp` (how far two apps of one type differ, what a new app writes); the layer of starting and the
+  settings store in `starts` (`-StartTimes`, at a quiet time); every layer in `counts`, since a layer's change is also
+  how fast a change is checked.
 
 ## 9. Decisions
 

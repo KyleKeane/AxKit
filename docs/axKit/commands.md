@@ -168,6 +168,8 @@ and the pages it wrote are committed.
 - `tools/doc-menus.ps1 -Check` reads every menu path the documents name ("Alt+K, Apps", "the Window menu's Open windows") and fails on one the windows do not have, the names from the command inventory and the window base's code.
 - `tools/guide-menus.ps1` writes the Menus section of each app's user guide, between its two marker lines, from `window-commands.json`: every menu with its commands and keys, so that no guide lists them by hand.
 - `tools/apps.ps1` is the reader of `Dispatch.Apps` the other scripts share.
+- `tools/components.ps1 -Json` prints the measured shape (`-Shape`) as one line of JSON for `tools/measure.ps1`, with
+  what a new app of each window type must write itself.
 - `tools/components.ps1` prints the page of `components.json`: the window types, their components and which app is
   on which; `-Check` holds the file to itself, and every member of a window type that an app can reach to a summary.
   `-Members <type>` (`base`, `conversation`, `editor`, `navigator`, `hotkey`) prints what that type gives an app, read
@@ -520,7 +522,14 @@ made up for the occasion.
   ends what it started by id, and prints per app the first start, the median of the others to the first idle and the
   stage where the first lost most; `-Stages` adds each start's time per stage, the compiler's time and the assemblies
   loaded; `-Hidden` starts the background apps as Windows does. It prints the processors' load before
-  and after: a build beside it spoils the numbers.
+  and after: a build beside it spoils the numbers. `-Json` leaves the table out and ends with one line of JSON
+  (the first start, the median and the stage the first lost most at, per app), which `tools/measure.ps1` reads.
+- `tools/measure.ps1 [-Write [-StartTimes]] [-Check]`: the measurements phase 3 is judged by, as dated data in
+  `docs/axKit/measurements.json` (`framework.md` FW-7.6). Without a switch it prints the newest measurement against the
+  one before, a line for each number that changed; `-Write` appends one taken now, from `components.ps1 -Json`,
+  `coverage.ps1` and `planted-faults.json` (shape, newApp, counts), and with `-StartTimes` from `start-time.ps1 -Json`
+  twice (warm, then from a new folder), which is slow and wants nothing else building; `-Check` holds the file's form.
+  Only appended, never rewritten.
 - `tools/native.ps1 <program> <arguments>`: a program's error output as plain lines and its own exit code, last, as
   `exit <code>`; Windows PowerShell 5.1 turns a program's error output under `2>&1` into errors and reports exit 1
   although the program succeeded.
