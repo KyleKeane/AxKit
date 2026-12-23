@@ -21,7 +21,7 @@ public sealed class PagesScriptTests
     private static readonly string[] CheckOrder =
     [
         "outside-calls", "data-flows", "workflows", "apps-page", "cases", "key-map", "families", "sounds-page", "graph-check",
-        "guide-menus", "data-flow", "data-map", "security", "computer-tasks", "benchmark", "owed", "components", "map", "process", "rules", "toolbox",
+        "guide-menus", "data-flow", "data-map", "security", "computer-tasks", "benchmark", "api-page", "owed", "components", "map", "process", "rules", "toolbox",
         "touches", "measure", "inventory", "doc-menus", "upstream", "script-lint", "packages", "planted-faults",
     ];
 
@@ -146,10 +146,10 @@ public sealed class PagesScriptTests
 
         Assert.Equal(1, result.ExitCode);
         var lines = Lines(result);
-        // Thirteen pages are written in a write run (workflows writes the key map and the families page itself); the
-        // apps page waits for the twelve others, the menu paths for all thirteen.
-        Assert.Contains("apps-page: 12 pages written before it", lines);
-        Assert.Contains("doc-menus: 13 pages written before it", lines);
+        // Fourteen pages are written in a write run (workflows writes the key map and the families page itself); the
+        // apps page waits for the thirteen others, the menu paths for all fourteen.
+        Assert.Contains("apps-page: 13 pages written before it", lines);
+        Assert.Contains("doc-menus: 14 pages written before it", lines);
         Assert.Contains(@"tools\touches.ps1 -Check failed.", lines);
         Assert.DoesNotContain("Every page is written.", lines);
         Assert.False(File.Exists(Path.Combine(folder.Path, "ran", "key-map")), "the key map is workflows.ps1's to write");
