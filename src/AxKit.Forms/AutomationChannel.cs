@@ -67,7 +67,6 @@ internal sealed class AutomationChannel : IMessageFilter
     private AutomationChannel(AxKitForm form)
     {
         _form = form;
-        _formForList = form;
         Announcer.Raised += (text, interrupt) =>
         {
             Record(new { kind = "say", text, interrupt });
@@ -124,7 +123,7 @@ internal sealed class AutomationChannel : IMessageFilter
     /// </summary>
     private object Last()
     {
-        var list = Control.FromChildHandle(GetFocus()) as ListBox ?? WindowReading.FirstVisibleList(_formForList);
+        var list = Control.FromChildHandle(GetFocus()) as ListBox ?? WindowReading.FirstVisibleList(_form);
         var selected = list is { SelectedIndex: >= 0 } && list.SelectedIndex < list.Items.Count ? list.Items[list.SelectedIndex]?.ToString() : null;
         lock (_gate)
         {
@@ -617,12 +616,10 @@ internal sealed class AutomationChannel : IMessageFilter
     }
 
     /// <summary>The focused list's items, or the list named, with the selected index: a question's answers, axFile's entries, axProcess's views.</summary>
-    private static AxKitForm? _formForList;
-
-    private static object List()
+    private object List()
     {
         // The focused list, or else the window's first visible list (a window shown without activation has no focus).
-        if ((Control.FromChildHandle(GetFocus()) as ListBox ?? WindowReading.FirstVisibleList(_formForList)) is not ListBox list)
+        if ((Control.FromChildHandle(GetFocus()) as ListBox ?? WindowReading.FirstVisibleList(_form)) is not ListBox list)
         {
             return new { error = "no list" };
         }

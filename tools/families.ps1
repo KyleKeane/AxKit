@@ -26,6 +26,11 @@ from, a new menu or a new family of keys shows as a line to correct and not as a
     for the sounds that last) is a kind of the file. Which files raise a kind is read from the code itself and never
     written in the file (lists kept there by hand would break the build whenever a new file was not named; the
     maintainer: "building systems that stop hand maintanence");
+  - every kind is raised somewhere or is marked as not raised (docs\axKit\events.md EV-6.4): a kind that no file
+    under src names (EventKind.X, outside the enumeration and the presenter's table: a raise, its words said with
+    the kind, a notice's kind) has "raised": "not-yet" (no place gives its moment this kind yet) or "never" (upkeep,
+    EV-5.6), and a kind so marked is named by no file. The marks are the list of what is still to give its kind;
+    tools\families.ps1 set -Kind <id> -Raised '' takes one out when its place raises it;
   - every top menu of docs\axKit\window-commands.json is a family of functions and the other way round;
   - every family of docs\axKit\key-families.json is in "keys" and the other way round.
 
@@ -129,11 +134,20 @@ $doorCalls = @{
 }
 # Each raise found: the file, the kind's id, and the sound when the raise names one (a kind with two sounds), else ''.
 $raises = New-Object System.Collections.Generic.List[object]
+# kind id -> true for every kind a file under src names (EV-6.4): the enumeration and the presenter's table, which
+# name the kinds to define them, are not read for it.
+$namedKinds = @{}
+$enumerationPath = Join-Path $root 'src\AxKit.Core\Events\EventKind.cs'
+$presenterPath = Join-Path $root 'src\AxKit.Core\Events\EventPresenter.cs'
 $sourceRoot = Join-Path $root 'src'
 foreach ($source in Get-ChildItem -Path $sourceRoot -Recurse -Filter *.cs) {
-    if ($source.FullName -match '\\(bin|obj)\\' -or $source.FullName -eq $soundsPath -or $source.FullName -eq $doorPath) { continue }
+    if ($source.FullName -match '\\(bin|obj)\\' -or $source.FullName -eq $enumerationPath -or $source.FullName -eq $presenterPath) { continue }
     # A comment that names a raise is no raise: each line is cut at its comment first.
     $code = (@([IO.File]::ReadAllLines($source.FullName) | ForEach-Object { ($_ -split '//')[0] })) -join "`n"
+    foreach ($match in [regex]::Matches($code, '\bEventKind\.(\w+)')) {
+        $namedKinds[[regex]::Replace($match.Groups[1].Value, '(?<!^)([A-Z])', '-$1').ToLowerInvariant()] = $true
+    }
+    if ($source.FullName -eq $soundsPath -or $source.FullName -eq $doorPath) { continue }
     $relative = 'src/' + $source.FullName.Substring($sourceRoot.Length + 1).Replace('\', '/')
     foreach ($match in [regex]::Matches($code, '\bEventDoor\.Raise\(\s*EventKind\.(\w+)\s*(?:,\s*EventSound\.(\w+))?')) {
         $kindId = [regex]::Replace($match.Groups[1].Value, '(?<!^)([A-Z])', '-$1').ToLowerInvariant()
@@ -182,6 +196,23 @@ foreach ($raise in $raises) {
     }
     if (-not $callers.ContainsKey($played)) { $callers[$played] = New-Object System.Collections.Generic.List[string] }
     if (-not $callers[$played].Contains($raise.File)) { $callers[$played].Add($raise.File) }
+}
+
+# --- EV-6.4: every kind is named in src, or marked as not raised, never both.
+foreach ($family in $file.events) {
+    foreach ($member in $family.members) {
+        $mark = ''
+        if ($member.PSObject.Properties.Name -contains 'raised') { $mark = [string]$member.raised }
+        if ($mark -and $mark -cne 'not-yet' -and $mark -cne 'never') {
+            $problems.Add("events: '$($member.id)' has ""raised"": ""$mark""; the marks are ""not-yet"" and ""never"".")
+            continue
+        }
+        if ($namedKinds.ContainsKey($member.id) -and $mark) {
+            $problems.Add("events: '$($member.id)' is named under src and marked ""raised"": ""$mark"": take the mark out (tools\families.ps1 set -Kind $($member.id) -Raised '').")
+        } elseif (-not $namedKinds.ContainsKey($member.id) -and -not $mark) {
+            $problems.Add("events: '$($member.id)' is named by no file under src: raise it where it happens, or mark it ""raised"": ""not-yet"" (tools\families.ps1 set -Kind $($member.id) -Raised not-yet).")
+        }
+    }
 }
 
 # --- The functions against the inventory: the top menus, and the commands that are a key alone.
@@ -322,6 +353,9 @@ foreach ($family in $file.events) {
         $p.Add("  - Said: $($member.words)")
         if ($member.PSObject.Properties.Name -contains 'apps') { $p.Add("  - In: $($member.apps)") }
         if ($member.PSObject.Properties.Name -contains 'note') { $p.Add("  - Note: $($member.note)") }
+        if ($member.PSObject.Properties.Name -contains 'raised') {
+            if ($member.raised -ceq 'never') { $p.Add('  - Raised: never, on purpose.') } else { $p.Add('  - Raised: not yet; no place of the code gives its moment this kind.') }
+        }
     }
 }
 $p.Add('')

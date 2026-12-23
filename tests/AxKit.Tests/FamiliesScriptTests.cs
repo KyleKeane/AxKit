@@ -121,4 +121,79 @@ public sealed class FamiliesScriptTests
         var none = TrackingScriptRun.Run(repository, "families.ps1", "set", "-Kind", "nowhere", "-Words", "x");
         Assert.Contains("families: 'nowhere' is no kind of events in the file.", none.Printed, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void Set_marks_a_kind_as_not_raised_last_in_its_entry_takes_the_mark_out_and_refuses_a_mark_of_its_own()
+    {
+        using var repository = Repository();
+
+        var marked = TrackingScriptRun.Run(repository, "families.ps1", "set", "-Kind", "done", "-Raised", "not-yet");
+        Assert.Equal(0, marked.ExitCode);
+        Assert.Equal(Document(Edge, Nothing, Done.Replace("\"All.\"\r\n", "\"All.\",\r\n          \"raised\": \"not-yet\"\r\n", StringComparison.Ordinal)),
+            TrackingScriptRun.Text(repository, "docs/axKit/families.json"));
+
+        var refused = TrackingScriptRun.Run(repository, "families.ps1", "set", "-Kind", "done", "-Raised", "someday");
+        Assert.Equal(1, refused.ExitCode);
+        Assert.Contains("families: -Raised is not-yet, never, or '' to take the mark out; 'someday' is none of them.", refused.Printed, StringComparison.Ordinal);
+
+        var taken = TrackingScriptRun.Run(repository, "families.ps1", "set", "-Kind", "done", "-Raised", "");
+        Assert.Equal(0, taken.ExitCode);
+        Assert.Equal(Document(Edge, Nothing, Done), TrackingScriptRun.Text(repository, "docs/axKit/families.json"));
+    }
+
+    /// <summary>The smallest file the check reads whole: one action, one sound, three kinds, the last marked never raised.</summary>
+    private const string Checked =
+        "{\r\n  \"actions\": [{ \"id\": \"hands\", \"members\": [{ \"id\": \"key\" }] }],\r\n"
+        + "  \"sounds\": [{ \"id\": \"ticks\", \"members\": [{ \"id\": \"Edge\" }] }],\r\n"
+        + "  \"events\": [{ \"id\": \"result\", \"members\": [\r\n"
+        + "    { \"id\": \"edge\", \"starts\": [\"key\"], \"sounds\": [\"Edge\"] },\r\n"
+        + "    { \"id\": \"done\", \"starts\": [\"key\"], \"sounds\": [] },\r\n"
+        + "    { \"id\": \"upkeep\", \"starts\": [\"key\"], \"sounds\": [], \"raised\": \"never\" }\r\n"
+        + "  ] }],\r\n  \"functions\": [],\r\n  \"marks\": [],\r\n  \"keys\": []\r\n}\r\n";
+
+    private static TempFolder CheckedRepository(string form)
+    {
+        var repository = TrackingScriptRun.Repository("families-check", "families.ps1", "families-write.ps1", "ordinal.ps1");
+        repository.File("docs/axKit/families.json", Checked);
+        repository.File("docs/axKit/key-families.json", "{ \"families\": [] }\r\n");
+        repository.File("docs/axKit/window-commands.json", "{ \"apps\": [] }\r\n");
+        repository.File("src/AxKit.Forms/Sounds.cs", "internal static class Sounds\r\n{\r\n    public static void Edge() => Play();\r\n}\r\n");
+        // The presenter's table names every kind to give it its sound: it is no place that raises one.
+        repository.File("src/AxKit.Core/Events/EventPresenter.cs", "EventKind.Done => [],\r\nEventKind.Upkeep => [],\r\n");
+        repository.File("src/AxX/Form.cs", form);
+        return repository;
+    }
+
+    /// <summary>EV-6.4: every kind is named by a file under src (a raise, or its words said with the kind) or marked as not raised, never both.</summary>
+    [Fact]
+    public void The_check_holds_every_kind_named_in_src_or_marked_as_not_raised_and_never_both()
+    {
+        const string notNamed = "is named by no file under src";
+        const string namedAndMarked = "is named under src and marked";
+
+        using (var holds = CheckedRepository("EventDoor.Raise(EventKind.Edge);\r\nAnnounce(EventKind.Done, \"Done\", true);\r\n"))
+        {
+            var result = TrackingScriptRun.Run(holds, "families.ps1", "-Check");
+            Assert.DoesNotContain(notNamed, result.Printed, StringComparison.Ordinal);
+            Assert.DoesNotContain(namedAndMarked, result.Printed, StringComparison.Ordinal);
+            // The file holds, and the check goes on to the page, which this folder does not have.
+            Assert.Contains("docs/axKit/families.md is not what families.json and the code give", result.Printed, StringComparison.Ordinal);
+        }
+
+        // A comment that names a kind is no raise, and neither is the presenter's table.
+        using (var unnamed = CheckedRepository("EventDoor.Raise(EventKind.Edge); // EventKind.Done\r\n"))
+        {
+            var result = TrackingScriptRun.Run(unnamed, "families.ps1", "-Check");
+            Assert.Equal(1, result.ExitCode);
+            Assert.Contains("events: 'done' is named by no file under src: raise it where it happens, or mark it \"raised\": \"not-yet\"", result.Printed, StringComparison.Ordinal);
+            Assert.DoesNotContain("'upkeep' " + notNamed, result.Printed, StringComparison.Ordinal);
+        }
+
+        using (var both = CheckedRepository("EventDoor.Raise(EventKind.Edge);\r\nAnnounce(EventKind.Done, \"Done\", true);\r\nAnnounce(EventKind.Upkeep, \"x\", true);\r\n"))
+        {
+            var result = TrackingScriptRun.Run(both, "families.ps1", "-Check");
+            Assert.Equal(1, result.ExitCode);
+            Assert.Contains("events: 'upkeep' is named under src and marked \"raised\": \"never\": take the mark out", result.Printed, StringComparison.Ordinal);
+        }
+    }
 }

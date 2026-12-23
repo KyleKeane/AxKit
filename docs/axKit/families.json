@@ -110,7 +110,8 @@
           "starts": ["typing"],
           "sounds": [],
           "words": "None from axKit: NVDA echoes what you type.",
-          "apps": "Every field."
+          "apps": "Every field.",
+          "raised": "not-yet"
         },
         {
           "id": "landed",
@@ -343,7 +344,8 @@
           "starts": ["key", "menu", "palette", "script"],
           "sounds": [],
           "words": "The question, read as the notice opens; the answers are a list or buttons.",
-          "apps": "Every window."
+          "apps": "Every window.",
+          "raised": "not-yet"
         },
         {
           "id": "opened",
@@ -352,7 +354,8 @@
           "sounds": [],
           "words": "NVDA reads what opened. 'Started Notepad', 'Opening x' for an outside program.",
           "apps": "Every window.",
-          "note": "The focus arriving in a list, a text, a field or a form has a kind of its own since 2026-11-22, raised by the component itself: form-entered, list-entered, field-entered, text-entered. This kind is what is left: another window, an outside program."
+          "note": "The focus arriving in a list, a text, a field or a form has a kind of its own since 2026-11-22, raised by the component itself: form-entered, list-entered, field-entered, text-entered. This kind is what is left: another window, an outside program.",
+          "raised": "not-yet"
         },
         {
           "id": "form-entered",
@@ -490,7 +493,8 @@
           "starts": ["program", "timer"],
           "sounds": [],
           "words": "None. F8 says the status when you ask.",
-          "apps": "Every window with a status bar."
+          "apps": "Every window with a status bar.",
+          "raised": "not-yet"
         },
         {
           "id": "clipboard-entry",
@@ -498,7 +502,8 @@
           "starts": ["system"],
           "sounds": [],
           "words": "None; the list is refilled with your place kept.",
-          "apps": "axClip."
+          "apps": "axClip.",
+          "raised": "not-yet"
         },
         {
           "id": "changed-on-disk",
@@ -506,7 +511,8 @@
           "starts": ["system"],
           "sounds": [],
           "words": "'Reloaded, notes.md changed on disk', or 'notes.md changed on disk; Save will ask'. axFile refills silently.",
-          "apps": "axDown, axJSON, axPreview, axFile; the item windows find it at a save."
+          "apps": "axDown, axJSON, axPreview, axFile; the item windows find it at a save.",
+          "raised": "not-yet"
         },
         {
           "id": "handed-over",
@@ -514,7 +520,8 @@
           "starts": ["other-window"],
           "sounds": [],
           "words": "'Playing song.mp3', 'Text added to your message from another window, not sent', or NVDA reads the file that opened.",
-          "apps": "axPreview, axMedia, axChatCloud, the hotkey apps."
+          "apps": "axPreview, axMedia, axChatCloud, the hotkey apps.",
+          "raised": "not-yet"
         }
       ]
     },
@@ -570,7 +577,8 @@
           "sounds": [],
           "words": "'Claude goes on by itself'.",
           "apps": "axChatCloud.",
-          "note": "Words only, by a switch of Claude Code, Announcements; the working music has started just before them."
+          "note": "Words only, by a switch of Claude Code, Announcements; the working music has started just before them.",
+          "raised": "not-yet"
         },
         {
           "id": "turn-done",
@@ -587,7 +595,8 @@
           "starts": ["program"],
           "sounds": [],
           "words": "'Playing song.mp3', when Say each file as it starts is on.",
-          "apps": "axMedia."
+          "apps": "axMedia.",
+          "raised": "not-yet"
         },
         {
           "id": "program-ended",
@@ -664,7 +673,8 @@
           "starts": ["program"],
           "sounds": [],
           "words": "'Question closed'.",
-          "apps": "axChatCloud."
+          "apps": "axChatCloud.",
+          "raised": "not-yet"
         },
         {
           "id": "ai-asks-to-run",
@@ -692,7 +702,8 @@
           "sounds": [],
           "words": "The notice's own text.",
           "apps": "Every window.",
-          "note": "No sound, although you may have moved on to something else: these notices are not marked as coming by themselves."
+          "note": "No sound, although you may have moved on to something else: these notices are not marked as coming by themselves.",
+          "raised": "not-yet"
         },
         {
           "id": "called-from-behind",
@@ -756,7 +767,8 @@
           "sounds": [],
           "words": "The result: 'Pasted 3 items', 'Pushed', 'Git is installed', 'Sent, report 12', 'Text read: 40'. A failure is 'Failed: the reason' or an error notice.",
           "apps": "axFile, axPass, axMCP, axAutomate, axPreview, the updater, the report sender.",
-          "note": "No sound for the end of any work outside axChatCloud."
+          "note": "No sound for the end of any work outside axChatCloud.",
+          "raised": "not-yet"
         },
         {
           "id": "ai-ran",
@@ -778,7 +790,8 @@
           "starts": ["timer", "system"],
           "sounds": [],
           "words": "'Locked', then the unlock question.",
-          "apps": "axPass."
+          "apps": "axPass.",
+          "raised": "not-yet"
         },
         {
           "id": "upkeep",
@@ -786,7 +799,8 @@
           "starts": ["timer", "system", "job"],
           "sounds": [],
           "words": "None, on purpose.",
-          "apps": "Every window."
+          "apps": "Every window.",
+          "raised": "never"
         }
       ]
     },
@@ -840,7 +854,8 @@
           "starts": ["job"],
           "sounds": [],
           "words": "The note, said when the window comes to the front, or a line of the conversation in axChatCloud and axTerminal.",
-          "apps": "Every window."
+          "apps": "Every window.",
+          "raised": "not-yet"
         }
       ]
     }

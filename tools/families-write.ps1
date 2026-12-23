@@ -7,19 +7,21 @@
   families.json is written for people and held to the code by EventKindTests and by tools\families.ps1 -Check. An entry of
   "events" is a member of a family with these fields, in this order: id, when, starts (ids of "actions"), sounds (ids of
   "sounds", none for a silent kind), words, apps, note, heardWhen (for each sound, when it is heard; every sound of a
-  kind that has two, and none the kind does not have). The file is changed as text: every byte outside the entry stays.
+  kind that has two, and none the kind does not have), raised ("not-yet" or "never" for a kind no file under src names,
+  docs\axKit\events.md EV-6.4; absent for a kind that is raised). The file is changed as text: every byte outside the
+  entry stays.
 
     add -Kind <id> -Family <family id> -When <text> -Starts <a,b> -Words <text> -Apps <text> [-Sounds <A,B>] [-Note <text>]
-        [-HeardWhen "Sound=when;;Sound=when"] [-After <kind id>]
+        [-HeardWhen "Sound=when;;Sound=when"] [-Raised not-yet|never] [-After <kind id>]
         the new entry goes after -After (a kind of the file; its family is the new kind's), or at the end of -Family.
         The enumeration of the kinds follows the file's order, so -After is the place of the new kind in EventKind too.
-    set -Kind <id> [-When ..] [-Starts ..] [-Sounds ..] [-Words ..] [-Apps ..] [-Note ..] [-HeardWhen ..]
-        each field given replaces that field of the entry; a field left out stays; -Note "" or -HeardWhen "" takes the
-        field out. A field the entry lacks is put where its order says.
+    set -Kind <id> [-When ..] [-Starts ..] [-Sounds ..] [-Words ..] [-Apps ..] [-Note ..] [-HeardWhen ..] [-Raised ..]
+        each field given replaces that field of the entry; a field left out stays; -Note "", -HeardWhen "" or
+        -Raised "" takes the field out. A field the entry lacks is put where its order says.
 
   Refused, with the file's own words: an id that is not small letters, digits and hyphens, or is already a kind (add), or
   is none (set); a family that is none; an action in -Starts or a sound in -Sounds that the file lacks; a heardWhen that
-  does not match the sounds. What is printed names, never edits, the lines of the code the change needs: EventKind.cs (the
+  does not match the sounds; a -Raised other than not-yet, never or "". What is printed names, never edits, the lines of the code the change needs: EventKind.cs (the
   enumeration name, after which kind) and EventPresenter.cs (the table's row, the sounds), and the pages to write again.
   -Repository is the repository's folder, in place of this one (the tests). The script stays ASCII.
 
@@ -45,6 +47,7 @@ param(
     [string]$Apps = '',
     [string]$Note = '',
     [string[]]$HeardWhen = @(),
+    [string]$Raised = '',
     [string]$Repository = ''
 )
 
@@ -87,7 +90,7 @@ for ($i = $file.Open + 1; $i -lt $endOfEvents; $i++) {
     }
 }
 
-$order = @('id', 'when', 'starts', 'sounds', 'words', 'apps', 'note', 'heardWhen')
+$order = @('id', 'when', 'starts', 'sounds', 'words', 'apps', 'note', 'heardWhen', 'raised')
 
 function Get-Rank([string]$Field) {
     $at = [array]::IndexOf($order, $Field)
@@ -153,6 +156,7 @@ if ($given.ContainsKey('HeardWhen')) {
     foreach ($property in $old.heardWhen.PSObject.Properties) { $heard[$property.Name] = $property.Value }
 }
 
+if ($Raised -and $Raised -cne 'not-yet' -and $Raised -cne 'never') { Stop-With "-Raised is not-yet, never, or '' to take the mark out; '$Raised' is none of them." }
 foreach ($start in $finalStarts) { if ($actionIds -cnotcontains $start) { Stop-With "'$Kind' is started by '$start', which is no action of the file." } }
 foreach ($sound in $finalSounds) { if ($soundIds -cnotcontains $sound) { Stop-With "'$Kind' has the sound '$sound', which is no sound of the file." } }
 foreach ($name in $heard.Keys) { if ($finalSounds -cnotcontains $name) { Stop-With "'$Kind': 'heardWhen' names a sound that is not one of the kind's ($name)." } }
@@ -180,6 +184,7 @@ if ($Command -eq 'add') {
     $fields = @(@('id', $Kind), @('when', $values.when), @('starts', $values.starts), @('sounds', $values.sounds), @('words', $values.words), @('apps', $values.apps))
     if ("$($values.note)".Trim()) { $fields += , @('note', $values.note) }
     if ($heard.Count -gt 0) { $fields += , @('heardWhen', $heard) }
+    if ($Raised) { $fields += , @('raised', $Raised) }
     $block = @('        {')
     for ($n = 0; $n -lt $fields.Count; $n++) {
         $fieldLines = @(Get-FieldLines $fields[$n][0] $fields[$n][1])
@@ -213,7 +218,8 @@ if ($Command -eq 'add') {
     if ($given.ContainsKey('Apps')) { $changes['apps'] = $Apps }
     if ($given.ContainsKey('Note')) { if ($Note) { $changes['note'] = $Note } else { $changes['note'] = $null } }
     if ($given.ContainsKey('HeardWhen')) { if ($heard.Count -gt 0) { $changes['heardWhen'] = $heard } else { $changes['heardWhen'] = $null } }
-    if ($changes.Count -eq 0) { Stop-With 'set needs a field to change: -When, -Starts, -Sounds, -Words, -Apps, -Note or -HeardWhen.' }
+    if ($given.ContainsKey('Raised')) { if ($Raised) { $changes['raised'] = $Raised } else { $changes['raised'] = $null } }
+    if ($changes.Count -eq 0) { Stop-With 'set needs a field to change: -When, -Starts, -Sounds, -Words, -Apps, -Note, -HeardWhen or -Raised.' }
     foreach ($name in $changes.Keys) {
         $at = -1
         for ($n = 0; $n -lt $model.Count; $n++) { if ($model[$n].Name -ceq $name) { $at = $n } }

@@ -4,9 +4,9 @@ namespace AxKit.Tests;
 /// One doc comment for one member (a member put in under another member's summary would leave the summary describing
 /// the wrong member, and its own standing below with none). A doc comment block is a run of lines that start with
 /// three slashes. This test reads every C# file under src and fails on a block that opens more than one summary, and
-/// on a block that follows another with only blank lines between them; both are two comments on one member. The
-/// lines are read as text, as the other source tests read them: lint, which a raw string holding such lines would
-/// mislead.
+/// on a block that follows another with only blank lines and plain comments (two slashes) between them; both are two
+/// comments on one member, the first left above a section's comment once its member moved. The lines are read as
+/// text, as the other source tests read them: lint, which a raw string holding such lines would mislead.
 /// </summary>
 [Trait("Holds", "plain-code")]
 public sealed class DocCommentTests
@@ -24,7 +24,7 @@ public sealed class DocCommentTests
         // The first line of the block being read, or -1 between blocks.
         var start = -1;
         var summaries = 0;
-        // A block has ended and only blank lines have come since.
+        // A block has ended and only blank lines and plain comments have come since.
         var afterBlock = false;
         for (var i = 0; i <= lines.Length; i++)
         {
@@ -36,7 +36,7 @@ public sealed class DocCommentTests
                 {
                     if (afterBlock)
                     {
-                        problems.Add($"{file}:{i + 1}: a doc comment follows another with only blank lines between them: two comments on one member");
+                        problems.Add($"{file}:{i + 1}: a doc comment follows another with only blank lines or plain comments between them: two comments on one member");
                     }
 
                     start = i;
@@ -59,7 +59,8 @@ public sealed class DocCommentTests
                 afterBlock = true;
             }
 
-            if (line.Length > 0)
+            // A plain comment is no member: a doc comment above it still has its member to come.
+            if (line.Length > 0 && !line.StartsWith("//", StringComparison.Ordinal))
             {
                 afterBlock = false;
             }
@@ -105,7 +106,11 @@ public sealed class DocCommentTests
         Assert.Equal("a.cs:3: 2 summaries in one doc comment: each member has its own", string.Join("\n", Problems("a.cs", twoSummaries)));
 
         const string twoBlocks = "    /// <summary>The first.</summary>\n\n\n    /// <summary>The second.</summary>\n    void M() { }\n";
-        Assert.Equal("a.cs:4: a doc comment follows another with only blank lines between them: two comments on one member", string.Join("\n", Problems("a.cs", twoBlocks)));
+        Assert.Equal("a.cs:4: a doc comment follows another with only blank lines or plain comments between them: two comments on one member", string.Join("\n", Problems("a.cs", twoBlocks)));
+
+        // A section's plain comment between them hides nothing: the first summary has no member of its own.
+        const string overSection = "    /// <summary>The first.</summary>\n    // ---- a section ----\n\n    /// <summary>The second.</summary>\n    void M() { }\n";
+        Assert.Equal("a.cs:4: a doc comment follows another with only blank lines or plain comments between them: two comments on one member", string.Join("\n", Problems("a.cs", overSection)));
 
         // A block the file ends in is read to its end.
         Assert.Equal("a.cs:1: 2 summaries in one doc comment: each member has its own", string.Join("\n", Problems("a.cs", "/// <summary>One.</summary> <summary>Two.</summary>")));

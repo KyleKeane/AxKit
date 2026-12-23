@@ -292,7 +292,6 @@ public static class EventDoor
         set => Sounds.Muted = value;
     }
 
-    /// <summary>The sound by its name: each goes to the method of <see cref="Sounds"/> of the same name.</summary>
     // ---- turns (AX-7.11): which sounds came of one and the same key press or arrival ----
 
     /// <summary>The turn of the window's thread now: one for each message it takes off its queue (a key, a timer's tick, a posted call).</summary>
@@ -334,6 +333,7 @@ public static class EventDoor
     /// </summary>
     public static bool SoundedIn(long turn) => _momentTurn == turn;
 
+    /// <summary>The sound by its name: each goes to the method of <see cref="Sounds"/> of the same name.</summary>
     private static void Play(EventSound sound)
     {
         if (sound is not (EventSound.Click or EventSound.Tool or EventSound.FormOpen or EventSound.ListOpen or EventSound.FieldOpen or EventSound.TextOpen))

@@ -105,6 +105,7 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Heard: no sound.
   - Said: None from axKit: NVDA echoes what you type.
   - In: Every field.
+  - Raised: not yet; no place of the code gives its moment this kind.
 - `landed`: The key or command moved you, and there is something there.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: no sound.
@@ -251,12 +252,14 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Heard: no sound.
   - Said: The question, read as the notice opens; the answers are a list or buttons.
   - In: Every window.
+  - Raised: not yet; no place of the code gives its moment this kind.
 - `opened`: Something opened at your command: a help text, the palette, a field or a form in the window, another axKit window, an outside program.
   - Started by: `key`, `menu`, `palette`, `hotkey`, `ai-tool`, `script`.
   - Heard: no sound.
   - Said: NVDA reads what opened. 'Started Notepad', 'Opening x' for an outside program.
   - In: Every window.
   - Note: The focus arriving in a list, a text, a field or a form has a kind of its own since 2026-11-22, raised by the component itself: form-entered, list-entered, field-entered, text-entered. This kind is what is left: another window, an outside program.
+  - Raised: not yet; no place of the code gives its moment this kind.
 - `form-entered`: The focus entered a form from outside it: several things asked for one action, Tab between them (SPEC AX-7.11). Once for the form; moving between its controls is silent.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: sound `FormOpen`.
@@ -337,21 +340,25 @@ Something came in that you did not ask for at that moment: a line from the progr
   - Heard: no sound.
   - Said: None. F8 says the status when you ask.
   - In: Every window with a status bar.
+  - Raised: not yet; no place of the code gives its moment this kind.
 - `clipboard-entry`: Something was copied in any program while axClip keeps the history.
   - Started by: `system`.
   - Heard: no sound.
   - Said: None; the list is refilled with your place kept.
   - In: axClip.
+  - Raised: not yet; no place of the code gives its moment this kind.
 - `changed-on-disk`: Another program changed the file or the folder the window shows. axKit looks when the window comes to the front.
   - Started by: `system`.
   - Heard: no sound.
   - Said: 'Reloaded, notes.md changed on disk', or 'notes.md changed on disk; Save will ask'. axFile refills silently.
   - In: axDown, axJSON, axPreview, axFile; the item windows find it at a save.
+  - Raised: not yet; no place of the code gives its moment this kind.
 - `handed-over`: Another axKit window handed something to this one: a file to open, files to play, text for the message.
   - Started by: `other-window`.
   - Heard: no sound.
   - Said: 'Playing song.mp3', 'Text added to your message from another window, not sent', or NVDA reads the file that opened.
   - In: axPreview, axMedia, axChatCloud, the hotkey apps.
+  - Raised: not yet; no place of the code gives its moment this kind.
 
 ### Where the program stands
 
@@ -379,6 +386,7 @@ The steps of a turn with the program underneath: it is ready, it began to answer
   - Said: 'Claude goes on by itself'.
   - In: axChatCloud.
   - Note: Words only, by a switch of Claude Code, Announcements; the working music has started just before them.
+  - Raised: not yet; no place of the code gives its moment this kind.
 - `turn-done`: The turn is over: Claude finished, a shell command finished, a program that an action of an axTask list ran ended without an error, the last file of axMedia's queue ended.
   - Started by: `program`.
   - Heard: sound `Done`.
@@ -390,6 +398,7 @@ The steps of a turn with the program underneath: it is ready, it began to answer
   - Heard: no sound.
   - Said: 'Playing song.mp3', when Say each file as it starts is on.
   - In: axMedia.
+  - Raised: not yet; no place of the code gives its moment this kind.
 - `program-ended`: The program underneath ended or crashed.
   - Started by: `program`.
   - Heard: no sound.
@@ -412,6 +421,7 @@ Something wants an answer or your attention, and you did not start it at that mo
   - Heard: no sound.
   - Said: 'Question closed'.
   - In: axChatCloud.
+  - Raised: not yet; no place of the code gives its moment this kind.
 - `ai-asks-to-run`: An AI assistant asks to run a command of this window that acts outside the window.
   - Started by: `ai-tool`.
   - Heard: sound `Offer`.
@@ -430,6 +440,7 @@ Something wants an answer or your attention, and you did not start it at that mo
   - Said: The notice's own text.
   - In: Every window.
   - Note: No sound, although you may have moved on to something else: these notices are not marked as coming by themselves.
+  - Raised: not yet; no place of the code gives its moment this kind.
 - `called-from-behind`: The program is done or asks while its window is not in front.
   - Started by: `program`.
   - Heard: sound `Alert`.
@@ -462,6 +473,7 @@ Work that runs while you do something else, and what is done on your behalf with
   - Said: The result: 'Pasted 3 items', 'Pushed', 'Git is installed', 'Sent, report 12', 'Text read: 40'. A failure is 'Failed: the reason' or an error notice.
   - In: axFile, axPass, axMCP, axAutomate, axPreview, the updater, the report sender.
   - Note: No sound for the end of any work outside axChatCloud.
+  - Raised: not yet; no place of the code gives its moment this kind.
 - `ai-ran`: An AI assistant ran a command of this window or added a task.
   - Started by: `ai-tool`.
   - Heard: sound `Notice`.
@@ -473,11 +485,13 @@ Work that runs while you do something else, and what is done on your behalf with
   - Heard: no sound.
   - Said: 'Locked', then the unlock question.
   - In: axPass.
+  - Raised: not yet; no place of the code gives its moment this kind.
 - `upkeep`: axKit did something small for you without a word: a list refilled, the theme repainted, a copied password cleared from the clipboard after 30 seconds, an entry's details read.
   - Started by: `timer`, `system`, `job`.
   - Heard: no sound.
   - Said: None, on purpose.
   - In: Every window.
+  - Raised: never, on purpose.
 
 ### The window itself
 
@@ -500,6 +514,7 @@ A window opening, coming back, or changing how its keys work.
   - Heard: no sound.
   - Said: The note, said when the window comes to the front, or a line of the conversation in axChatCloud and axTerminal.
   - In: Every window.
+  - Raised: not yet; no place of the code gives its moment this kind.
 
 ## 4. The sounds
 

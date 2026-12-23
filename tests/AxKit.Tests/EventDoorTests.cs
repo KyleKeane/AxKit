@@ -22,6 +22,10 @@ public sealed partial class EventDoorTests
     [GeneratedRegex(@"\bSounds\.(\w+)")]
     private static partial Regex SoundsMember();
 
+    /// <summary>The calls of Windows that make a sound: none of them stands anywhere under src but in <c>Sounds</c>.</summary>
+    [GeneratedRegex(@"\b(?:PlaySound\w*|waveOut\w*|SystemSounds|Console\.Beep)\b")]
+    private static partial Regex WindowsSoundCall();
+
     /// <summary>A raise, from its name to the bracket that closes it; a raise is written on one line.</summary>
     [GeneratedRegex(@"\bEventDoor\.Raise\(([^()]*)\)")]
     private static partial Regex RaiseCall();
@@ -82,6 +86,43 @@ public sealed partial class EventDoorTests
         Assert.True(offenders.Count == 0,
             "A sound played outside the door (docs/axKit/events.md EV-5.1). Raise the kind of event that happened, EventDoor.Raise(EventKind.<kind>), and let the table give it its sound: "
             + string.Join("; ", offenders));
+    }
+
+    /// <summary>
+    /// Rule 13 held against the Windows calls as well as against the class's name: a declaration of PlaySound or of a
+    /// waveOut function, SystemSounds or Console.Beep anywhere under src but in <c>Sounds</c> would play a sound past
+    /// the door, and the test above, which reads only the name <c>Sounds</c>, would not see it.
+    /// </summary>
+    [Fact]
+    public void A_sound_of_Windows_is_called_in_Sounds_alone()
+    {
+        var offenders = new List<string>();
+        var found = 0;
+        foreach (var (relative, code) in Sources())
+        {
+            var sounds = relative.Equals(SoundsFile, StringComparison.OrdinalIgnoreCase);
+            for (var i = 0; i < code.Count; i++)
+            {
+                if (!WindowsSoundCall().IsMatch(code[i]))
+                {
+                    continue;
+                }
+
+                if (sounds)
+                {
+                    found++;
+                }
+                else
+                {
+                    offenders.Add($"{relative}:{i + 1}: {code[i].Trim()}");
+                }
+            }
+        }
+
+        Assert.True(offenders.Count == 0,
+            "A sound of Windows called outside Sounds (rule 13, docs/axKit/events.md EV-5.1). Raise the kind of event that happened, EventDoor.Raise(EventKind.<kind>), and let the table give it its sound: "
+            + string.Join("; ", offenders));
+        Assert.True(found > 0, "Sounds calls none of the Windows sound functions: the pattern this test reads the sources with no longer fits the code.");
     }
 
     [Fact]

@@ -225,10 +225,12 @@ Tools, `axkit_window_said`) still has them, marked "Not spoken: ".
 No place plays a sound; it names what happened, and each kind sounds as its place sounded before the door, at the
 same moment, by the same switch.
 
-- **The kinds in code** (EV-3.2): `AxKit.Core/Events/EventKind`, 66 values in the order and the six classes of
+- **The kinds in code** (EV-3.2): `AxKit.Core/Events/EventKind`, in the order and the six classes of
   `families.json`; a kind's id in the file is its name in small letters with hyphens (`EventPresenter.Id`). The sounds
-  by name are `EventSound`, the 41 of the file. `EventKindTests` holds both lists to the file, both ways.
-- **The presenter's table** (EV-5.2): `EventPresenter.SoundsOf(kind)`: none for 25 kinds, one sound for 37
+  by name are `EventSound`, those of the file. `EventKindTests` holds both lists to the file, both ways. How many
+  kinds and sounds there are, and how many kinds have a sound, is counted on `families.md`, which `tools/families.ps1`
+  writes from the file; this page types no count.
+- **The presenter's table** (EV-5.2): `EventPresenter.SoundsOf(kind)`: no sound for some kinds, one for most
   (question-read-again among them, reply-while-typing, axChatCloud's two bells of 2026-12-21 for a piece of Claude's
   reply that arrives while a message is typed, its SPEC.md FR-7.3c, the wooden bonk of a key with no command, the maintainer's choice by ear of
   2026-12-19 beside the edge sound; the selection's three of the same day, row-selected, row-deselected and
@@ -264,11 +266,16 @@ same moment, by the same switch.
   kinds; the door sends each sound to the method of its own name.
 - **Held to the inventory** (EV-6.4): `tools/families.ps1` fails when a file raises a kind that `families.json`
   does not have; which files raise each kind it reads from the code itself, never from a list kept by hand in the
-  file, which misses a file and breaks a build.
+  file, which misses a file and breaks a build. It fails too on a kind that no file under `src` names (a raise, its
+  words said with the kind, a notice's kind; the enumeration and the presenter's table not counted) unless the
+  file marks it `"raised": "not-yet"`, or `"never"` for `upkeep` (EV-5.6), and on a kind so marked that a file
+  names: the marks are the list of the kinds still to give their places, and `families.md` says "Raised: not yet"
+  under each. A mark is written and taken out with `tools/families.ps1 set -Kind <id> -Raised <mark>`.
 
 ### Left for the later steps, on purpose
 
-- **The kinds of the places that say said**, place by place, as each app is next worked on.
+- **The kinds of the places that say said**, place by place, as each app is next worked on; the kinds no place
+  names yet are those `families.json` marks `"raised": "not-yet"` (EV-6.4).
 - **The switches** (EV-5.2). Whether an event is raised at all (the chimes' switch, the ticks' switch, the sound on
   headings, a window that is not in front) is still decided where it happens;
   the table has no switch column. Events whose raise a switch or a place skips (the chime of a notice with the chime

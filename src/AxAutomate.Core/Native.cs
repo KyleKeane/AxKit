@@ -8,9 +8,6 @@ namespace AxAutomate.Core;
 
 internal static class Native
 {
-    [DllImport("winmm.dll", CharSet = CharSet.Unicode)]
-    public static extern bool PlaySoundW(string? sound, nint module, uint flags);
-
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     public struct STARTUPINFO
     {

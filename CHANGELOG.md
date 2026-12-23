@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: three new checks hold that no sound of Windows is called outside the one sounds file, that no tracked file keeps a line a merge left, and that every kind of event is either raised in the code or marked as not yet raised.
 - For developers: axStart's line said with no match comes from one place, a sentence that could never be said is gone, and the notes are held to the fields, files and members they name.
 - axKit: the security concerns are one document (docs/axKit/security-concerns.md, written from security-concerns.json): what could happen through axKit, what is allowed knowingly, what raises a confirmation and how a lasting yes is taken back, what is refused and what still passes, and what is not defended, each with its reason, its cost and the rules that protect against it.
 - For developers: axFile and axMedia log a failed folder read by its type, never its path, held by a check; their repeated sentences and guards are each written once, and four unused members of axFile's core are gone.
