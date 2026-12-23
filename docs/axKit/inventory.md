@@ -15,7 +15,8 @@ lightly at the close of every release, for the apps whose windows changed since 
    a correction of a name or a statement, and an item on the priorities list. What it finds missing becomes an
    item, weighed like any other; it is not built inside the inventory.
 2. **Counted before and after.** For the app in hand: scripts, goals, checks, tests, commands, keys, settings,
-   documents. A number that rose says why, one line for each thing that came.
+   documents (`tools\inventory.ps1 -App <app>` prints them, each with its source). A number that rose says why, one
+   line for each thing that came.
 3. **An addition names what it replaces, or the need of daily use it serves** (`plan.md`, the rule for what is
    essential). "It might be useful" is no reason.
 4. **Answered from a page, not from memory.** Each question below names the tool or the data that answers it. A
@@ -137,7 +138,7 @@ lightly at the close of every release, for the apps whose windows changed since 
     shared (root rule 4)? Read from: `tools\components.ps1 -Shape` and `-Overrides`.
 47a. For every control of the app's window: which component of the framework is it (`components.json`), what does
     the app add to it that the component should give, and which way of working does the app need that no
-    component gives (a row moved, a Markdown view)? The answer is a table for the app, and together the tables
+    component gives (a row moved, a Markdown view)? Read from: `tools\inventory.ps1 -App <app>` (`-All`), which prints the table. The answer is a table for the app, and together the tables
     are the list of decisions for the component library of 6.5 (`plan.md`, "The component library").
 48. Which code has no caller: a type, a method, a setting, a menu item never shown?
 49. Where are there two ways of doing one thing (SPEC B-10)?

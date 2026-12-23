@@ -231,7 +231,8 @@
         { "kind": "care", "name": "CLAUDE.md", "when": "work", "what": "no check can hold this: it is a direction" },
         { "kind": "script", "name": "tools/toolbox.ps1", "when": "push", "what": "every script says in its own header what it is for, so the page of the standing tools is printed from the scripts and has a line for each" },
         { "kind": "script", "name": "tools/measure.ps1", "when": "push", "what": "the measurements phase 3 is judged by are kept as dated data that is only appended, and its -Check holds the file's form, so that a layer is measured against the one before it" },
-        { "kind": "script", "name": "tools/touches.ps1", "when": "push", "what": "the page of what a change touches and owes is joined from the pages that exist, and its -Check holds that it can be printed for every project folder under src" }
+        { "kind": "script", "name": "tools/touches.ps1", "when": "push", "what": "the page of what a change touches and owes is joined from the pages that exist, and its -Check holds that it can be printed for every project folder under src" },
+        { "kind": "script", "name": "tools/inventory.ps1", "when": "push", "what": "the inventory page of every app (its counts and its window's controls against the components) can be made, so the list of decisions for the component library is read from code" }
       ]
     }
   ]

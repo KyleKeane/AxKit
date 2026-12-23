@@ -22,7 +22,7 @@ public sealed class PagesScriptTests
     [
         "outside-calls", "data-flows", "workflows", "apps-page", "cases", "key-map", "families", "sounds-page", "graph-check",
         "guide-menus", "data-flow", "data-map", "security", "computer-tasks", "benchmark", "owed", "components", "map", "process", "rules", "toolbox",
-        "touches", "measure", "doc-menus", "upstream", "script-lint", "packages", "planted-faults",
+        "touches", "measure", "inventory", "doc-menus", "upstream", "script-lint", "packages", "planted-faults",
     ];
 
     /// <summary>

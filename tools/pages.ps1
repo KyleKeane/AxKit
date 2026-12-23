@@ -8,7 +8,7 @@
   A change to a script, a command, a key or a document often makes several pages stale at once (the workflow pages,
   the apps page, the families page, a guide's Menus section). Each page's own script writes it; this runs them all, so
   that one command brings every page up to date before a commit. The scripts that print their page and write none
-  (owed, components, map, process, rules, toolbox, touches, measure) run with -Check in both modes, and so does doc-menus. Each script prints its own line. Exit
+  (owed, components, map, process, rules, toolbox, touches, measure, inventory) run with -Check in both modes, and so does doc-menus. Each script prints its own line. Exit
   code 0 when every script ran, 1 when one failed.
 
   -Check writes nothing. It is the one list of the quick checks: tools\push-check.ps1 runs it at every push and
@@ -74,7 +74,7 @@ $writtenByWorkflows = 'key-map', 'families'
 # The scripts that print their page and write none: in both modes they run with -Check, which holds the page's
 # sources (the owed entries, components.json, the workflow graph, the development procedure process.json, the rules
 # and what holds them, rules.json, the scripts' own headers for the page of the standing tools).
-$printed = 'owed', 'components', 'map', 'process', 'rules', 'toolbox', 'touches', 'measure'
+$printed = 'owed', 'components', 'map', 'process', 'rules', 'toolbox', 'touches', 'measure', 'inventory'
 
 # The files each page script writes whole (the header says what -Written does with them): by the script's name, each
 # path from the repository's top, "*" any name within one folder.
