@@ -436,6 +436,14 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   a sound is shaped like a short syllable of the word spoken after it, so that it primes the ear for the word, and
   still says its meaning when no word follows. The items "axKit: a sound design release in 7" and
   "axKit: a grammar of sound" hold it.
+- **Sound that says something waits, and a soundscape** (the maintainer's wish of 2026-12-23). Nearer: while a
+  question or an alert waits for him, the background sound changes, as it does for a reply coming in and for
+  builders at work, so that he hears that something waits with no word spoken; it goes with the mend of the
+  attention alert, and the sound is chosen by his ear. Far: a sound pack as a place (his example: a forest, with
+  alerts as wolves), and every event of the closed list (`docs/axKit/events.md`) sent out of axKit as OSC or JSON
+  to a spatial sound engine a friend of his builds. It waits for the one framework by which events leave the
+  program; a sending off the computer is a network contact of root rule 8, off until he turns it on. Nothing is
+  designed yet. Item: "axKit: background music that changes while something waits for him".
 - **An access layer over a workflow discovery program** (asked 2026-12-20, aiming at 7.0): a program in which an
   agent finds out how a task is done on the computer and writes it down as a workflow; the first such program is
   being built by the maintainer's student. axKit runs it as it runs every outside program (root rule 12: its launcher,
