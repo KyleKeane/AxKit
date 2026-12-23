@@ -77,4 +77,64 @@ public sealed class ProcessEndTests
             "Ended 1 of 3 processes. notepad has already ended. Could not end lsass: access is denied. It may need administrator rights",
             ProcessEnd.SaidOfSeveral(1, 3, [ProcessEnd.Said("notepad", new EndResult(EndOutcome.AlreadyEnded)), ProcessEnd.Said("lsass", new EndResult(EndOutcome.Denied))]));
     }
+
+    /// <summary>The closed table of screen readers' names, with and without ".exe" and in any case; a near name is not a match (PR-3.3).</summary>
+    [Theory]
+    [InlineData("nvda", true)]
+    [InlineData("nvda.exe", true)]
+    [InlineData("NVDA", true)]
+    [InlineData("jfw", true)]
+    [InlineData("JFW.EXE", true)]
+    [InlineData("Narrator", true)]
+    [InlineData("narrator.exe", true)]
+    [InlineData("NARRATOR", true)]
+    [InlineData("nvda_helper", false)]
+    [InlineData("nvdaControllerClient", false)]
+    [InlineData("notepad", false)]
+    [InlineData("", false)]
+    public void A_screen_readers_process_name_is_known_by_the_table(string name, bool expected)
+    {
+        Assert.Equal(expected, ProcessEnd.IsScreenReader(name));
+    }
+
+    /// <summary>The question for a screen reader's process has its sentence first; any other is unchanged (PR-3.3).</summary>
+    [Fact]
+    public void The_question_for_a_screen_reader_says_so_first()
+    {
+        Assert.Equal("This is the screen reader: speech stops when it ends. Anything unsaved in it is lost.", ProcessEnd.QuestionText(true));
+        Assert.Equal("Anything unsaved in it is lost.", ProcessEnd.QuestionText(false));
+        Assert.StartsWith(ProcessEnd.ScreenReaderSentence, ProcessEnd.QuestionText(true));
+    }
+
+    /// <summary>The question for several has the screen reader's sentence first only when one is selected; otherwise it is as it was (PR-3.3a).</summary>
+    [Fact]
+    public void The_question_for_several_says_so_first_when_one_is_a_screen_reader()
+    {
+        var plain = new[] { new ProcessRow(4, "notepad", 0, null), new ProcessRow(5, "calc", 0, null) };
+        Assert.Equal("Anything unsaved in them is lost.\nnotepad (process 4), calc (process 5)", ProcessEnd.QuestionTextOfSeveral(plain));
+        var with = new[] { plain[0], new ProcessRow(6, "NVDA.exe", 0, null) };
+        Assert.Equal(
+            "One of these is the screen reader: speech stops when it ends. Anything unsaved in them is lost.\nnotepad (process 4), NVDA.exe (process 6)",
+            ProcessEnd.QuestionTextOfSeveral(with));
+    }
+
+    /// <summary>A tree holds a screen reader when it is the root or started by it, however far down; another tree does not (PR-3.3).</summary>
+    [Fact]
+    public void A_tree_that_holds_a_screen_reader_is_known()
+    {
+        var noon = new DateTime(2026, 12, 23, 12, 0, 0);
+        DateTime? Started(int id) => noon.AddMinutes(id);
+        // 1 started 2, which started 3 (nvda); 9 is nobody's.
+        var parents = new Dictionary<int, int> { [2] = 1, [3] = 2 };
+        int? Parent(int id) => parents.TryGetValue(id, out var parent) ? parent : null;
+        var shell = new ProcessRow(1, "cmd", 0, null);
+        var middle = new ProcessRow(2, "tool", 0, null);
+        var reader = new ProcessRow(3, "nvda", 0, null);
+        var stranger = new ProcessRow(9, "notepad", 0, null);
+        ProcessRow[] all = [shell, middle, reader, stranger];
+        Assert.True(ProcessEnd.TreeHoldsScreenReader(shell, all, Parent, Started));
+        Assert.True(ProcessEnd.TreeHoldsScreenReader(reader, all, Parent, Started));
+        Assert.False(ProcessEnd.TreeHoldsScreenReader(stranger, all, Parent, Started));
+        Assert.False(ProcessEnd.TreeHoldsScreenReader(reader with { Name = "notepad" }, [shell, middle, reader with { Name = "notepad" }, stranger], Parent, Started) );
+    }
 }

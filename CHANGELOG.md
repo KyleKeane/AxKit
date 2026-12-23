@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axProcess: End process, End process tree and the question for several selected processes now say first, when the process is the screen reader (NVDA, JAWS or Narrator), when its tree holds one, or when the selection holds one, that speech stops when it ends.
 - axAutomate: a workflow run from the window asks first, Cancel the default, when it would write the settings or agreements its own windows start with, start a window with a program it names, or have a started window write a file outside the run's folder (axChatCloud's --record); the row you hear and the line the run plays are now one text, so a step cannot say one path and write another; the question says first, in one line, everything it is about and how many of each, then lists the workflow's own text, each list after a line that says how many characters every line has; the guide says that a window of a run asks its own questions where you do not hear them and the workflow's keys answer them.
 - For developers: the window base drops two unused AI forwarders, keeps visible to apps only what an app can use, and waits for menu keys in one place.
 - For developers: a test run's console recordings go to the run's own folder, and every path under axKit's AppData folders is built in one place, held by a test.

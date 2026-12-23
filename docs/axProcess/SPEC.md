@@ -96,7 +96,10 @@ off and on again there as Task Manager does it (PR-5.4). Nothing refreshes by it
 - PR-3.2 Sort by ▸ Memory (the default), Processor, Name (Options; the choice is kept, PR-7.1; the navigator's Sort by, bundle AX-8.17, with these three orders, which are of the processes: services and startup programs stay by name whatever is chosen; Options → Filter… is the navigator's too, in all three lists). Memory and processor
   sort the largest first; ties go by name.
 - PR-3.3 Delete, or Context → End process, asks "End <name> (process <id>)? Anything unsaved in it is lost." with End
-  process and Cancel; End runs `Process.Kill` on a background task, says "Ended <name>" and reads the list again. End
+  process and Cancel. When the process is a screen reader's (a closed table in `ProcessEnd`: nvda, jfw, Narrator; compared
+  without case and without ".exe", so "nvda_helper" is none), or, for End process tree, the tree holds one, the text
+  begins with one more sentence: "This is the screen reader: speech stops when it ends." Nothing else of the question
+  changes, and Cancel stays where the answers start. End runs `Process.Kill` on a background task, says "Ended <name>" and reads the list again. End
   process tree (Context → End process tree) ends its child processes too, with the question "End <name> and the
   processes it started?". A process that is already gone says "<name> has already ended"; one Windows refuses says
   "Could not end <name>: access is denied. It may need administrator rights". axProcess's own process is refused:
@@ -116,7 +119,9 @@ off and on again there as Task Manager does it (PR-5.4). Nothing refreshes by it
 - PR-3.3a **Several processes** (AX-8.16). With processes selected, Delete acts on the selected ones,
   wherever the row you are on is (one selected process too, never the row you are on in its place):
   one selected is asked about as in PR-3.3; with two or more Delete asks once, "End 3
-  processes?", with "Anything unsaved in them is lost." and each by its name and process ID; End processes ends each
+  processes?", with "Anything unsaved in them is lost." and each by its name and process ID (when one of them is a
+  screen reader's, by the table of PR-3.3, the text begins with one more sentence, "One of these is the screen reader:
+  speech stops when it ends."; otherwise it is unchanged; this question ends each process alone, never its tree); End processes ends each
   on a background task and says one sentence, "Ended 3 processes", or "Ended 2 of 3 processes." with the sentence of
   each that could not be ended; the selection is given up and the list read again. With this window among the
   selected nothing is asked: "This window is among the selected: deselect it first, or close it with Alt+F4". End

@@ -547,7 +547,12 @@ public sealed class ProcessForm : ItemForm
 
         var title = tree ? $"End {row.Name} and the processes it started?" : $"End {row.Name} (process {row.Id})?";
         // Held by time all the same (Notice.ByUser, AX-6.4): its default ends the process.
-        ShowNotice(Notice.Ask(title, "Anything unsaved in it is lost.", tree ? "End process &tree" : "&End process", () => Do(async () =>
+        // PR-3.3: a screen reader's process, or a tree that holds one, says so first. Only the screen readers' own
+        // processes have their parents walked, on the key's thread like the walk above.
+        var screenReader = tree
+            ? ProcessEnd.TreeHoldsScreenReader(row, _processes, SystemInfo.ParentOf, SystemInfo.StartedOf)
+            : ProcessEnd.IsScreenReader(row.Name);
+        ShowNotice(Notice.Ask(title, ProcessEnd.QuestionText(screenReader), tree ? "End process &tree" : "&End process", () => Do(async () =>
         {
             var result = await Task.Run(() => Kill(row, tree));
             Announce(ProcessEnd.Said(row.Name, result), true);
@@ -568,9 +573,8 @@ public sealed class ProcessForm : ItemForm
             return;
         }
 
-        var names = string.Join(", ", rows.Select(row => $"{row.Name} (process {row.Id})"));
         // Held by time all the same (Notice.ByUser, AX-6.4): its default ends the processes.
-        ShowNotice(Notice.Ask($"End {rows.Count} processes?", $"Anything unsaved in them is lost.\n{names}", "&End processes", () => Do(async () =>
+        ShowNotice(Notice.Ask($"End {rows.Count} processes?", ProcessEnd.QuestionTextOfSeveral(rows), "&End processes", () => Do(async () =>
         {
             var results = await Task.Run(() => rows.Select(row => (row.Name, Result: Kill(row, tree: false))).ToList());
             var ended = results.Count(one => one.Result.Ended);

@@ -28,6 +28,7 @@ Run with NVDA before a release, after `.\run.ps1 -App process`. Start Notepad fi
 6. Delete on a system process (System, or svchost): the question, then Enter: "Could not end …: access is denied. It may need administrator rights".
 7. Find axProcess's own item (Ctrl+F, `AxKit`; the one whose ID is this window's), Delete: "That is this window: close it with Alt+F4" if it is this process, otherwise the question (another axKit window).
 8. Ctrl+C: "Copied"; paste in axDown: the line.
+9. Down to nvda, Delete: the question begins "This is the screen reader: speech stops when it ends." before "Anything unsaved in it is lost."; Escape (never End process).
 
 ## 3. Services (PR-4)
 
@@ -72,3 +73,4 @@ The runner's script for 1 is `tests/scripts/axProcess/06-select-several.txt`, on
 2. axProcess started from axTerminal: on the terminal's shell in Processes, Context, End process tree: "<name> started this window, so ending it with the processes it started would end axProcess too. End process ends <name> alone", and no question.
 3. Enter on a process, then in the details Show program in axFile: axFile opens on that process's program.
 4. Two files of one name in your Startup folder, `sync.lnk` and `sync.bat`: Alt+3 lists "sync.bat, enabled, your Startup folder" and "sync.lnk, enabled, your Startup folder"; with one of them removed the other reads "sync" again.
+5. Space on nvda and on a second process, Delete: the question begins "One of these is the screen reader: speech stops when it ends." before "Anything unsaved in them is lost."; Escape (never End process).

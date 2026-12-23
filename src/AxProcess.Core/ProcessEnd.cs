@@ -43,6 +43,44 @@ public static class ProcessEnd
     /// <summary>Several selected with axProcess's own process among them: nothing is asked (PR-3.3a).</summary>
     public const string ThisWindowAmongSelected = "This window is among the selected: deselect it first, or close it with Alt+F4";
 
+    /// <summary>The first sentence of the question for a screen reader's process, or for a tree that holds one (PR-3.3): its end leaves the user without speech in the question's own window.</summary>
+    public const string ScreenReaderSentence = "This is the screen reader: speech stops when it ends.";
+
+    /// <summary>The process names of screen readers, compared without case and without ".exe": NVDA, JAWS, Narrator (PR-3.3).</summary>
+    public static readonly IReadOnlyList<string> ScreenReaderNames = ["nvda", "jfw", "Narrator"];
+
+    /// <summary>Whether <paramref name="name"/> is a screen reader's process name: one of <see cref="ScreenReaderNames"/>, without case and without ".exe"; a near name ("nvda_helper") is not.</summary>
+    public static bool IsScreenReader(string name)
+    {
+        var bare = name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? name[..^4] : name;
+        return ScreenReaderNames.Any(each => string.Equals(each, bare, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// Whether the tree of <paramref name="root"/> holds a screen reader's process: the root itself, or a process of
+    /// <paramref name="all"/> that <see cref="StartedBy"/> the root. Only the screen readers' processes are walked.
+    /// </summary>
+    public static bool TreeHoldsScreenReader(ProcessRow root, IEnumerable<ProcessRow> all, Func<int, int?> parentOf, Func<int, DateTime?> startedOf) =>
+        IsScreenReader(root.Name) || all.Any(each => IsScreenReader(each.Name) && StartedBy(each.Id, root.Id, parentOf, startedOf));
+
+    /// <summary>The text of the question of End process (PR-3.3): the screen reader's sentence first when <paramref name="screenReader"/>, then "Anything unsaved in it is lost."</summary>
+    public static string QuestionText(bool screenReader) =>
+        screenReader ? $"{ScreenReaderSentence} {AnythingUnsaved}" : AnythingUnsaved;
+
+    /// <summary>The first sentence of the question for several selected processes when one is a screen reader's (PR-3.3a).</summary>
+    public const string ScreenReaderAmongSentence = "One of these is the screen reader: speech stops when it ends.";
+
+    /// <summary>The text of the question of End processes (PR-3.3a): the sentence first when one of <paramref name="rows"/> is a screen reader's, then the loss and each process by name and ID on a line of its own after it.</summary>
+    public static string QuestionTextOfSeveral(IReadOnlyList<ProcessRow> rows)
+    {
+        var names = string.Join(", ", rows.Select(row => $"{row.Name} (process {row.Id})"));
+        var text = $"Anything unsaved in them is lost.\n{names}";
+        return rows.Any(row => IsScreenReader(row.Name)) ? $"{ScreenReaderAmongSentence} {text}" : text;
+    }
+
+    /// <summary>The loss every question of ending one process names.</summary>
+    public const string AnythingUnsaved = "Anything unsaved in it is lost.";
+
     /// <summary>The one sentence said after an end of the process <paramref name="name"/> (PR-3.3).</summary>
     public static string Said(string name, EndResult result) => result.Outcome switch
     {
