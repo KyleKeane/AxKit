@@ -242,7 +242,14 @@ reads.
   sub-item in axTask, blocks in axAutomate); and the reach of the API he asked for: every action a key performs
   as a named command, reading and writing at the caret by units of text, direct queries of the data an app holds,
   events a program can listen for, with parity between a script, an AI and the user's own doors as the goal (the
-  measurement of 2026-12-23 counts what is missing).
+  measurement of 2026-12-23 counts what is missing). **The levels of a program's access** (his answers of
+  2026-12-23): three, each by what of the user's changes. Read: nothing changes; the program sees what the window
+  shows. Control: what the window holds changes, and the user is not moved: his caret, row and focus stay, since a
+  program reads and writes by a place of its own. Automate: the user is moved, his caret, row or focus, and so
+  what NVDA says next (root rule 1 is the reason for this boundary). A request above the level set for the window
+  raises the attention alert, with what is asked explained in its read-only Markdown element and four answers:
+  deny once, deny for this session, allow once, allow for this session, as the permission questions of
+  axChatCloud have them; the level is set ahead for a window in the same place as today's two switches.
 - **c. Starting and global keys.** One small background process holds every key that works in any program and is
   the one Startup entry; axStart, axClip, axHelp and axTemplate's launcher come up from it. The launch sequence of
   phase 2 is its contract and that sequence's scripts, unchanged, its proof. The time of every start is measured
