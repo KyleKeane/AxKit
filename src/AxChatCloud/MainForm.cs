@@ -253,14 +253,26 @@ internal sealed partial class MainForm : ConsoleForm
     }
 
     /// <summary>
+    /// Said when text arrives in the message field from another window, a "message" or a "selection" hand-over: any
+    /// program of the user's can send one, and text that appears in the field without a word could be sent with the next
+    /// Enter unread.
+    /// </summary>
+    internal const string TextAdded = "Text added to your message from another window, not sent";
+
+    /// <summary>
     /// A start's "message" (FR-9.2; axHelp's screenshot into its conversation, docs/axHelp/SPEC.md HE-3): the text
     /// added to the message field on a line of its own, not sent, the caret at its end and the window in front, so
-    /// that the user types the question after it and presses Enter.
+    /// that the user types the question after it and presses Enter. A "selection" (FR-9.2a; axHelp's hotkey with the
+    /// text selected in another program, docs/axHelp/SPEC.md HE-2.10): added the same way and selected whole, so that
+    /// typing replaces it; nothing is sent but by the user's own Enter.
     /// </summary>
     /// <remarks>
     /// "show" (FR-9.6) brings the window up as it is, the focus in the message field; "end" asks a window that hides
     /// on closing to close, which it does at once only with nothing to lose (<see cref="EndRequested"/>): axHelp's
-    /// hotkey and axHelp's Quit. The window base has checked that the sender is this very program file.
+    /// hotkey and axHelp's Quit. The window base has checked only that the sender names a window of its own and, in a
+    /// test run, that the sending window is of the run (<see cref="AppMessage.SenderRefusal"/>); which program file sent it is
+    /// not asked (bundle AX-11.13), so any program of the user's can hand a "message" or a "selection": each is said,
+    /// "Text added to your message from another window, not sent", and goes no further than the field without his Enter.
     /// </remarks>
     protected override Action? TakeHandOver(HandOver message) => message.Verb switch
     {
@@ -272,7 +284,18 @@ internal sealed partial class MainForm : ConsoleForm
             BringUp();
             // Said, since any program of the user's can send it: text that appears in
             // the field without a word could be sent with the next Enter unread.
-            Announce("Text added to your message from another window, not sent", true);
+            Announce(TextAdded, true);
+        },
+        // The text selected in another program (axHelp's hotkey, docs/axHelp/SPEC.md HE-2.10): added as a "message" is,
+        // and selected whole, so that typing replaces it; one Enter of the user's alone sends it, and the same words say so.
+        AppMessage.Selection when message.Paths.Count == 1 => () =>
+        {
+            _keeperLeft = false;
+            var start = Input.Text.Length == 0 ? 0 : Input.Text.TrimEnd().Length + 2;
+            Input.Text = Input.Text.Length == 0 ? message.Paths[0] : Input.Text.TrimEnd() + "\r\n" + message.Paths[0];
+            Input.Select(start, Input.Text.Length - start);
+            BringUp();
+            Announce(TextAdded, true);
         },
         AppMessage.Show => () =>
         {

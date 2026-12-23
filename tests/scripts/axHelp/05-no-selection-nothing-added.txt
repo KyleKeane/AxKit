@@ -1,0 +1,62 @@
+# Workflow: Bring up axHelp's conversation with nothing selected in the program in front
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code; no Claude Code, no network and no model.
+# axHelp, docs/axHelp/nvda-test-plan.md section 7, step 5 (SPEC.md HE-2.10; bundle AX-8.11a, the launch sequence of
+# docs/axKit/framework.md FW-6.5): with nothing selected, or a selection of blanks alone, the conversation's hotkey
+# brings up the conversation as it always did: nothing added to its message field, the words typed there kept, and no
+# "Text added" said. In a test run the key takes nothing; a second start's --selection with blanks, a test run's door,
+# is the key with a selection that comes out empty, and Open the conversation is the key with nothing selected. The
+# conversation is started first over the stand-in, as in 04-the-selection-in-the-message. The hotkeys are keys nobody
+# uses.
+file home\AxKit\axHelp.json {"hotkey": "Ctrl+Alt+Shift+F9", "screenshotHotkey": "Ctrl+Alt+Shift+F11", "model": "haiku"}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+run mkdir "home\Documents\axKit\Claude"
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream turn %*
+
+start claude "{temp}\home\Documents\axKit\Claude" --title axHelp --hide-on-close --hidden --claude {temp}\claude.cmd
+expect state "visible":false
+wait 4000
+start help
+menu Open the conversation
+use 1
+expect state "visible":true
+expect focus Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+expect focus "name":"Message to Claude"
+wait 1100
+type kept words
+said
+close
+expect state "visible":false
+
+# Goal: Bring up the conversation with nothing selected
+# Nothing added: the words typed before are there as they were, and the field says nothing was handed over.
+use 2
+menu Open the conversation
+use 1
+expect state "visible":true
+expect focus "name":"Message to Claude","role":"Text","value":"kept words"
+expect said Unsent message in the field
+refuse said Text added to your message from another window, not sent
+
+# Check: A selection of blanks alone adds nothing
+said
+close
+expect state "visible":false
+use 2
+launch help --selection "   "
+use 1
+expect state "visible":true
+expect focus "name":"Message to Claude","role":"Text","value":"kept words"
+refuse said Text added to your message from another window, not sent
+keys ctrl+a delete
+
+# Goal: Close the conversation and quit axHelp
+# With nothing typed and Claude idle, the conversation closes at once; then axHelp quits.
+menu End Claude and close this window
+expect closed
+use 2
+menu Quit axHelp
+expect closed

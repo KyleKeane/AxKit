@@ -282,11 +282,31 @@ public sealed class HelpTests : IDisposable
     public void A_start_that_waits_looks_again_with_the_yes_and_the_window_as_they_came()
     {
         var source = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxHelp", "HelpForm.cs")).ReplaceLineEndings("\n");
-        var open = source[source.IndexOf("private void OpenConversation(string? message, StartAnyway? yes = null, bool? shownBefore = null)", StringComparison.Ordinal)..];
+        var open = source[source.IndexOf("private void OpenConversation(string? message, StartAnyway? yes = null, bool? shownBefore = null, bool selected = false)", StringComparison.Ordinal)..];
         open = open[..open.IndexOf("\n    }\n", StringComparison.Ordinal)];
         Assert.Contains("var shown = shownBefore ?? Visible;", open, StringComparison.Ordinal);
         var wait = open[open.IndexOf("if (step == ConversationStep.Wait)", StringComparison.Ordinal)..];
         wait = wait[..wait.IndexOf("return;", StringComparison.Ordinal)];
-        Assert.Contains("After(300, () => OpenConversation(message, yes, shown));", wait, StringComparison.Ordinal);
+        // The key's selection (HE-2.10) waits with them, so that it still goes in the message field unsent.
+        Assert.Contains("After(300, () => OpenConversation(message, yes, shown, selected));", wait, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// HE-2.10: the conversation's hotkey pressed in the conversation itself takes nothing: the launch sequence refuses a
+    /// window of axHelp's own process alone, and the conversation is axChatCloud's, so the hotkey asks first whether the
+    /// window in front is the conversation; text selected there, his own draft among it, never comes back into the field.
+    /// </summary>
+    [Fact]
+    public void The_hotkey_takes_nothing_from_the_conversation_itself()
+    {
+        var source = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxHelp", "HelpForm.cs")).ReplaceLineEndings("\n");
+        var hotkey = source[source.IndexOf("protected override bool OnHotkey()", StringComparison.Ordinal)..];
+        hotkey = hotkey[..hotkey.IndexOf("\n    }\n", StringComparison.Ordinal)];
+        var asked = hotkey.IndexOf("if (GetForegroundWindow() is var front && front != 0 && front == FindConversation())", StringComparison.Ordinal);
+        var take = hotkey.IndexOf("TakeSelectionThen(", StringComparison.Ordinal);
+        Assert.True(asked > 0 && take > asked, "the conversation in front is asked about before the take");
+        var inFront = hotkey[asked..take];
+        Assert.Contains("OpenConversation(null);", inFront, StringComparison.Ordinal);
+        Assert.Contains("return true;", inFront, StringComparison.Ordinal);
     }
 }

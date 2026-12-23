@@ -666,6 +666,104 @@ public abstract class HotkeyForm : AxKitForm
     /// </summary>
     protected virtual bool OnHotkey() => false;
 
+    // ---- the launch sequence (docs/axKit/framework.md FW-6.5) ----
+
+    /// <summary>Whether the hotkey is reading the selection of the program in front now (<see cref="TakeSelectionThen"/>): a press of it meanwhile is passed over.</summary>
+    private bool _taking;
+
+    /// <summary>Whether the showing under way brings a selection taken, which <see cref="ShowWindowInFront(bool)"/> selects whole in the field once the app's <see cref="PrepareShowing"/> has run.</summary>
+    private bool _selectTaken;
+
+    /// <summary>
+    /// The launch sequence of a hotkey window with a search field, the one call of the app's <see cref="OnHotkey"/>
+    /// (axStart's search, AS-4.5; axClip's, docs/axClip/SPEC.md CP-2.6): the selection of the program in front taken
+    /// before the window takes the front (<see cref="TakeSelectionThen"/>), then the window shown with it in its field,
+    /// selected whole, after its opening (<see cref="ShowTaken"/>), made the app's own line by <paramref name="line"/>
+    /// when given. False, the base's own showing, with nothing to take from; a read that ends after a showing or a close
+    /// shows nothing, since a showing that came meanwhile keeps what it holds.
+    /// </summary>
+    protected bool ShowWithSelection(Func<string?, string>? line = null) =>
+        TakeSelectionThen(selection =>
+        {
+            if (!Visible)
+            {
+                ShowTaken(line is null ? selection : line(selection));
+            }
+        });
+
+    /// <summary>
+    /// The taking of the launch sequence for a hotkey (<see cref="LaunchSelection"/>): the window in front as the key was
+    /// pressed (<see cref="LaunchSelection.FrontToTakeFrom"/>: none while this window shows, in a test run or with a window
+    /// of this process in front), its selection read off the window's thread through the one take, at most
+    /// <see cref="SelectionInFront.ReadMs"/>, then <paramref name="taken"/> with the line, empty for none. False with
+    /// nothing to take from, and nothing read; true when the read started, or a press came while one runs and was passed
+    /// over. Only a hotkey's press calls it: never a second start's hand-over, a menu command or axKit Tools, so that no
+    /// start by a program takes another program's selection (<c>LaunchSequenceSourceTests</c>).
+    /// </summary>
+    protected bool TakeSelectionThen(Action<string> taken)
+    {
+        if (_taking)
+        {
+            // A second press while the first one's read has not ended: one read, one showing.
+            Log.Info("The hotkey pressed while its read ran: passed over");
+            return true;
+        }
+
+        var front = LaunchSelection.FrontToTakeFrom(Visible);
+        if (front == 0)
+        {
+            return false;
+        }
+
+        Do(async () =>
+        {
+            _taking = true;
+            string selection;
+            try
+            {
+                selection = await LaunchSelection.TakeAsync(front);
+            }
+            finally
+            {
+                _taking = false;
+            }
+
+            // A quit or an update's close during the read does nothing.
+            if (!IsDisposed)
+            {
+                taken(selection);
+            }
+        });
+        return true;
+    }
+
+    /// <summary>
+    /// The window shown with <paramref name="words"/> in its field (FW-6.5), selected whole so that typing replaces them,
+    /// the matches made from them at once and said as typed text is, by the same path (the first match after the pause,
+    /// or the app's own words for none, as the setting says; the maintainer's decision of 2026-12-21). With no words,
+    /// the window's own showing, the field empty.
+    /// </summary>
+    protected void ShowTaken(string words)
+    {
+        if (words.Length == 0)
+        {
+            ShowWindowInFront();
+            return;
+        }
+
+        _selectTaken = true;
+        // Emptied first: the field of a window shown already may hold text, and the same words put in again would be no
+        // change of the text, so the first match, said as the text changes, would not be.
+        SearchField.Clear();
+        ShowWindowInFront(words, said: null);
+        if (_selectTaken)
+        {
+            // The window had the focus already, so no showing came through PrepareShowing: the text selected here.
+            _selectTaken = false;
+            SearchField.SelectAll();
+        }
+    }
+
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
         // AS-1.4: Alt+F4 and Close all windows hide the window; Quit, the update's own close (AX-3.2) and Windows' own
@@ -757,6 +855,13 @@ public abstract class HotkeyForm : AxKitForm
         // process's own windows, after a start that failed or a hide Windows answered with one of them, are not it).
         var before = _front.Remember();
         PrepareShowing(Screen.FromHandle(before).WorkingArea, keepText);
+        if (_selectTaken)
+        {
+            // FW-6.5: a selection taken is in the field, selected whole before the window shows, so that the focus arrives on it so.
+            _selectTaken = false;
+            SearchField.SelectAll();
+        }
+
         Log.Info("Shown");
         var fromHidden = !Visible;
         var activations = _activations;

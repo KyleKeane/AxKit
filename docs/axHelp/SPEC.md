@@ -243,6 +243,33 @@ agreement (AX-11.4) asked the first time.
   already running is brought up without a check. Pure part tested in `HelpTests` and
   `tests/AxKit.Tests/AiFolderCheckTests`; the notice itself is owed a window check and a hearing with NVDA (no
   script starts the conversation without a live Claude Code).
+- HE-2.10 **The conversation's hotkey takes the selection** (the maintainer's word of 2026-12-22: "all apps in and out
+  of axkit should just act on the selection, people need to be aware of their actions ... let us now make all
+  decisions under the assumption that axhelp is secure and local"; bundle AX-8.11a, the launch sequence of
+  docs/axKit/framework.md FW-6.5). The hotkey, pressed in another program, reads the text selected there before
+  anything of axKit takes the front (UI Automation alone: no key is sent, the clipboard is not read for it, nothing is
+  taken from a console, a password field or a sensitive window of axKit's, security record SR-104; a program that does
+  not answer within 1.5 seconds gives nothing), makes it one line of at most 200 characters, and brings up the
+  conversation with that line added to its message field on a line of its own, **selected whole**, so that typing
+  replaces it, and **never sent**: one Enter of the user's alone sends it, as any message. The line travels to the
+  conversation's window by the road that already carries text between the two processes, the hand-over of
+  `AxKit.Forms/AppMessage` (one `WM_COPYDATA` message to that window, the verb "selection"), never the clipboard, a
+  file or a command line (a start's command line is visible to every program of the account): a conversation not yet
+  open is started hidden without it (as the start ahead of HE-2.7 is), and the line waits for its window, as a press
+  does (HE-2.1), and is handed over once it is there, which brings the window up with the line already in its field, so
+  that it never shows without it and nothing lands under the user's typing. One line waits at a time: a press while it
+  waits replaces it and hands nothing itself, so that the field gets one text. A hand-over the window does not take is
+  tried once more; refused again, the window is brought up as a press brings it ("show"), without the line, and a
+  start that ends without a window is said the same way: the failure's sound and "axChatCloud did not start" from
+  behind (HE-2.1a), never the line's words. The conversation says it as it says every text
+  handed to its field, "Text added to your message from another window, not sent" (axChatCloud FR-9.2a), after NVDA
+  has read the field with its selected text. Until axHelp is local (`docs/axKit/local-help.md`), what is sent goes to
+  Anthropic through Claude Code, as everything typed there: that is why the line is selected and said, and never
+  sent by itself. Nothing selected, a window of axHelp's own in front, the conversation itself in front (whose own
+  text, a draft selected in its field among it, would come back doubled), or a test run: the conversation as before,
+  with nothing added. A start by a program (a second start, axKit Tools) never takes a selection; the commands Open
+  the conversation take none either. In a test run alone, a second start's `--selection <words>` hands the words as
+  the hotkey would (`tests/scripts/axHelp/04-the-selection-in-the-message.txt`).
 
 ### HE-3 Screenshots and pictures
 

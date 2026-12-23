@@ -49,37 +49,45 @@ public sealed class StartSelectionSourceTests
             }
         }
 
-        // The read is the launch sequence's alone (its failure is no selection there, LaunchSequenceSourceTests).
+        // The read is the launch sequence's alone, the hotkey window's one call (its failure is no selection there,
+        // LaunchSequenceSourceTests): no take of axStart's own.
         Assert.Equal(0, sources.Sum(source => Regex.Matches(source.Text, @"SelectionInFront\.Of\(").Count));
-        Assert.Equal(1, sources.Sum(source => Regex.Matches(source.Text, @"LaunchSelection\.TakeAsync\(").Count));
-        var take = Member(Source(), "private async Task ShowWithSelectionAsync(nint front)");
-        Assert.Contains("selection = await LaunchSelection.TakeAsync(front);", take, StringComparison.Ordinal);
+        Assert.Equal(0, sources.Sum(source => Regex.Matches(source.Text, @"LaunchSelection\.").Count(match => !IsInComment(source.Text, match.Index))));
+        Assert.Contains("protected override bool OnHotkey() => ShowWithSelection(ProgramMatch.SearchFrom);", Source(), StringComparison.Ordinal);
+        Assert.Contains("selection = await LaunchSelection.TakeAsync(front);", Member(Hotkey(), "protected bool TakeSelectionThen(Action<string> taken)"), StringComparison.Ordinal);
     }
 
     /// <summary>A read that ends after the window was shown meanwhile, or closed by Quit or an update, shows nothing and leaves the field as the user left it.</summary>
     [Fact]
     public void A_read_that_ends_after_the_window_showed_or_closed_shows_nothing()
     {
-        var take = Member(Source(), "private async Task ShowWithSelectionAsync(nint front)");
+        var take = Member(Hotkey(), "protected bool TakeSelectionThen(Action<string> taken)");
         var after = take[take.IndexOf("finally", StringComparison.Ordinal)..];
-        var stop = after.IndexOf("if (IsDisposed || Visible)", StringComparison.Ordinal);
-        var shown = after.IndexOf("ShowTaken(selection);", StringComparison.Ordinal);
-        Assert.True(stop > 0 && shown > stop);
-        Assert.Equal("return;", after[stop..].Split('\n').Select(line => line.Trim()).Where(line => line.Length > 0 && line != "{").ElementAt(1));
+        var stop = after.IndexOf("if (!IsDisposed)", StringComparison.Ordinal);
+        var given = after.IndexOf("taken(selection);", StringComparison.Ordinal);
+        Assert.True(stop > 0 && given > stop);
+        var show = Hotkey()[Hotkey().IndexOf("protected bool ShowWithSelection(", StringComparison.Ordinal)..];
+        var visible = show.IndexOf("if (!Visible)", StringComparison.Ordinal);
+        Assert.True(visible > 0 && show.IndexOf("ShowTaken(", visible, StringComparison.Ordinal) > visible);
     }
 
     [Fact]
     public void Nothing_is_taken_in_a_test_run_while_the_window_shows_or_from_axStart_itself()
     {
-        var source = Source();
-        var key = Member(source, "protected override bool OnHotkey()");
+        var key = Member(Hotkey(), "protected bool TakeSelectionThen(Action<string> taken)");
         var passed = key.IndexOf("if (_taking)", StringComparison.Ordinal);
         // The window's own visibility handed to the sequence's choice of the window, which refuses a shown window.
         var chosen = key.IndexOf("LaunchSelection.FrontToTakeFrom(Visible)", StringComparison.Ordinal);
-        var read = key.IndexOf("Do(() => ShowWithSelectionAsync(front));", StringComparison.Ordinal);
+        var read = key.IndexOf("Do(async () =>", StringComparison.Ordinal);
         Assert.True(passed >= 0 && chosen > passed && read > chosen);
-        Assert.DoesNotContain("GetForegroundWindow", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("GetForegroundWindow", Source(), StringComparison.Ordinal);
     }
+
+    /// <summary>The hotkey window's source, where the launch sequence's one call is (docs/axKit/framework.md FW-6.5).</summary>
+    private static string Hotkey() => File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "HotkeyForm.cs")).ReplaceLineEndings("\n");
+
+    /// <summary>Whether the place <paramref name="index"/> of <paramref name="text"/> is in a comment line.</summary>
+    private static bool IsInComment(string text, int index) => text[(text.LastIndexOf('\n', index) + 1)..index].TrimStart().StartsWith("//", StringComparison.Ordinal);
 
     /// <summary>
     /// AS-4.5: a selection taken is not kept in the hidden window: every hide empties the field, but a start's, which
@@ -112,7 +120,7 @@ public sealed class StartSelectionSourceTests
         Assert.All(Sources(), source => Assert.DoesNotContain("NoMatch(", source.Text, StringComparison.Ordinal));
 
         // A taken selection is said as typed text is, by the same path: no setting is changed to steer the speech.
-        Assert.Contains("ShowWindowInFront(words, said: null);", Member(Source(), "private void ShowTaken(string? selection)"), StringComparison.Ordinal);
+        Assert.Contains("ShowWindowInFront(words, said: null);", Member(Hotkey(), "protected void ShowTaken(string words)"), StringComparison.Ordinal);
         Assert.DoesNotContain("SayFirstMatch =", Source(), StringComparison.Ordinal);
     }
 

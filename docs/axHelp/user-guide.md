@@ -35,6 +35,13 @@ installed. What it costs: Claude Code starts at every sign-in and may contact An
 and for its own updates (your words and files go only with a message you send), and it stays in memory from
 sign-in on.
 
+When text is selected in the program you press Ctrl+Shift+Semicolon in, the conversation comes up with that text in
+its message field, on a line of its own, selected, and says "Text added to your message from another window, not
+sent". Nothing is sent until you press Enter: type your question to replace the text, or press End and type after it
+to ask about it. Enter sends it to Claude, through Anthropic, as anything you type there. Only the first line is
+taken, at most 200 characters. Nothing is taken from a password field, a console or a private axKit window, and the
+clipboard is not read for it.
+
 The first time, axChatCloud's reminder says what goes to Anthropic, and Claude Code asks whether to trust its folder:
 answer yes. Claude Code must be installed and logged in.
 

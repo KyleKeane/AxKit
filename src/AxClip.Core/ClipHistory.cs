@@ -92,6 +92,9 @@ public sealed class ClipHistory
             .Select(found => found.Item)];
     }
 
+    /// <summary>The words the hotkey's search starts with from the text selected in the program in front (CP-2.6): the bundle's launch sequence's line (docs/axKit/framework.md FW-6.5), at most 200 characters of its first line.</summary>
+    public static string SearchFrom(string? selection) => LaunchText.From(selection);
+
     /// <summary>"git status, 2 of 12" (CP-2.4).</summary>
     public static string Spoken(ClipEntry entry, int index, int count) => $"{entry.Label}, {index + 1} of {count}";
 

@@ -1,0 +1,70 @@
+# Workflow: Bring up axHelp's conversation with the text selected in another program
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code; no Claude Code, no network and no model.
+# axHelp, docs/axHelp/nvda-test-plan.md section 7 (SPEC.md HE-2.10; bundle AX-8.11a, the launch sequence of
+# docs/axKit/framework.md FW-6.5; axChatCloud FR-9.2a): the conversation's hotkey, pressed in another program, takes
+# the text selected there and brings up the conversation with it in its message field, on a line of its own, selected
+# whole, so that typing replaces it, said as every text handed over is, and never sent. A system-wide key cannot be
+# pressed on the hidden desktop, and in a test run the key takes nothing, since UI Automation from there would read the
+# user's own window: a second start's --selection, a test run's door alone, hands the words to the running axHelp as
+# the key hands what it took. The taking itself is the NVDA plan's. The conversation is started first as axHelp would
+# start it, over the stand-in that plays a recording of Claude Code's stream (as tests/scripts/axChatCloud/90), so that
+# axHelp hands it over by the window message, the one road the words take. The hotkeys are keys nobody uses.
+file home\AxKit\axHelp.json {"hotkey": "Ctrl+Alt+Shift+F9", "screenshotHotkey": "Ctrl+Alt+Shift+F11", "model": "haiku"}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+run mkdir "home\Documents\axKit\Claude"
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream turn %*
+
+# The conversation, hidden, as axHelp starts it; brought up once to answer the folder's question, then hidden again.
+start claude "{temp}\home\Documents\axKit\Claude" --title axHelp --hide-on-close --hidden --claude {temp}\claude.cmd
+expect state "visible":false
+wait 4000
+start help
+menu Open the conversation
+use 1
+expect state "visible":true
+expect focus Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+expect focus "name":"Message to Claude"
+said
+close
+expect state "visible":false
+
+# Goal: Bring up the conversation with the selected text
+# The words in the message field, selected whole, said as a text handed over; nothing sent.
+use 2
+launch help --selection "what does this error mean"
+use 1
+expect state "visible":true
+expect focus "name":"Message to Claude","role":"Text","value":"what does this error mean"
+expect said Text added to your message from another window, not sent
+refuse said Responding
+expect state Claude: ready
+# Check: Typing replaces the words taken
+# They are selected whole, so the first letter typed replaces them.
+type explain
+expect focus "name":"Message to Claude","role":"Text","value":"explain"
+
+# Check: Words already in the field stay, the selected text on a line of its own after them
+close
+expect state "visible":false
+use 2
+launch help --selection "second words"
+use 1
+expect state "visible":true
+# The focus's value is the caret's line: the selection ends on the second line, the words typed are on the first.
+expect focus "name":"Message to Claude","role":"Text","value":"second words"
+expect said Text added to your message from another window, not sent
+keys ctrl+home
+expect focus "name":"Message to Claude","role":"Text","value":"explain"
+keys ctrl+a delete
+
+# Goal: Close the conversation and quit axHelp
+# With nothing typed and Claude idle, the conversation closes at once; then axHelp quits.
+menu End Claude and close this window
+expect closed
+use 2
+menu Quit axHelp
+expect closed

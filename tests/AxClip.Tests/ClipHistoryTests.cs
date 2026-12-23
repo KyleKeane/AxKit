@@ -2,11 +2,25 @@ using AxClip.Core;
 
 namespace AxClip.Tests;
 
-/// <summary>The history (docs/axClip/SPEC.md CP-2.3, CP-2.5, CP-3), what a copy is kept for (CP-3.1) and the settings (CP-6.1).</summary>
+/// <summary>The history (docs/axClip/SPEC.md CP-2.3, CP-2.5, CP-3), the key's selection as the search (CP-2.6), what a copy is kept for (CP-3.1) and the settings (CP-6.1).</summary>
 [Trait("Holds", "secrets")]
 public sealed class ClipHistoryTests
 {
     private static readonly DateTime Now = new(2026, 10, 23, 14, 0, 0, DateTimeKind.Local);
+
+    [Fact]
+    public void A_selection_is_searched_by_the_launch_sequences_line()
+    {
+        // CP-2.6: the key's selection becomes the search field's one line, as axStart's does (AS-4.5).
+        Assert.Equal("green pear", ClipHistory.SearchFrom("  green\tpear \r\nsecond line"));
+        Assert.Equal(string.Empty, ClipHistory.SearchFrom(null));
+        Assert.Equal(string.Empty, ClipHistory.SearchFrom(" \r\n\t "));
+        Assert.Equal(new string('x', AxKit.Core.LaunchText.Longest), ClipHistory.SearchFrom(new string('x', 5000)));
+        foreach (var selection in new[] { "a\nb", "\U0000202Ecalc\U0000200B", "a\U0000200Db" })
+        {
+            Assert.Equal(AxKit.Core.LaunchText.From(selection), ClipHistory.SearchFrom(selection));
+        }
+    }
 
     [Fact]
     public void A_copy_is_the_newest_and_a_copy_again_moves_it_to_the_top()

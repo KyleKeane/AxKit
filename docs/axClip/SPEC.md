@@ -70,6 +70,20 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   by a screen; each says "<label>, <n> of <count>"; at an end the edge sound plays and the item is said again (AS-3.3).
 - CP-2.5 An item's label is its first line that has text, the spaces in it run together, cut at 120 characters with
   "…", followed by ", <n> lines" when the text has more than one line.
+- CP-2.6 The hotkey, pressed in another program, starts the search with the text selected there (the maintainer's
+  word of 2026-12-22, "all apps in and out of axkit should just act on the selection"; bundle AX-8.11a, the launch
+  sequence of docs/axKit/framework.md FW-6.5): the selection is read before the window takes the front (UI Automation
+  alone: no key is sent, the clipboard is not read for it, nothing is taken from a console, a password field or a
+  sensitive window of axKit's, security record SR-104; a program that does not answer within 1.5 seconds gives
+  nothing), made one line of at most 200 characters (`ClipHistory.SearchFrom`), and put in the field selected whole,
+  so that typing replaces it; the list is narrowed by it at once and said as typed words are (CP-2.3: the first match
+  after the pause, or "Nothing in the clipboard history matches <text>"). Backspace, the field's own key, clears the
+  selected words and shows the whole history again; text just copied is often still selected in its program, so
+  axClip then opens on that one item (his ear owed: `tools/owed.ps1`). Nothing selected, a window of axClip's own
+  in front, or a press while the window shows: the window as before, the field empty. The field is emptied as the
+  window hides, so that no selection stays in the hidden window. A start by a program (a second start, axKit Tools)
+  never takes a selection. In a test run alone, a second start's `--search-key <words>` brings the words as the key
+  would (`tests/scripts/axClip/06-the-selection-searched.txt`).
 
 ### CP-3 What is kept
 

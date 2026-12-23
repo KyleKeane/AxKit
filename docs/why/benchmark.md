@@ -551,10 +551,10 @@ For each app, how many of its workflows have no goal on any task's path.
 - axCalc: 5 of 5 workflows.
 - axChatCloud: 55 of 55 workflows.
 - axChatLocal: 17 of 17 workflows.
-- axClip: 4 of 4 workflows.
+- axClip: 6 of 6 workflows.
 - axDown: 23 of 26 workflows.
 - axFile: 17 of 19 workflows.
-- axHelp: 2 of 2 workflows.
+- axHelp: 4 of 4 workflows.
 - axJSON: 6 of 6 workflows.
 - axKit Tools: 16 of 16 workflows.
 - axMCP: 4 of 4 workflows.
@@ -564,5 +564,5 @@ For each app, how many of its workflows have no goal on any task's path.
 - axProcess: 7 of 7 workflows.
 - axStart: 9 of 9 workflows.
 - axTask: 33 of 33 workflows.
-- axTemplate: 5 of 5 workflows.
+- axTemplate: 7 of 7 workflows.
 - axTerminal: 15 of 16 workflows.

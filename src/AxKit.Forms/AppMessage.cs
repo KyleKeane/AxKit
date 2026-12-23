@@ -37,6 +37,14 @@ public static class AppMessage
     /// <summary>axChatCloud: the one line after the verb put into the message field, not sent, and the window in front (axHelp's conversation, docs/axHelp/SPEC.md HE-2).</summary>
     public const string Message = "message";
 
+    /// <summary>
+    /// axChatCloud: the one line after the verb, the text selected in another program, put into the message field on a
+    /// line of its own and selected whole, so that typing replaces it, not sent, and the window in front (axHelp's
+    /// conversation's hotkey, the bundle's launch sequence, docs/axHelp/SPEC.md HE-2.10). Never a command line: a start's
+    /// command line is visible to every program of the account.
+    /// </summary>
+    public const string Selection = "selection";
+
     /// <summary>axChatCloud's window that hides on closing: closed for good, Claude ended, without a question (axHelp's Quit ends its conversation, docs/axHelp/SPEC.md HE-1.3); no paths, and the window does not come to the front.</summary>
     public const string End = "end";
 

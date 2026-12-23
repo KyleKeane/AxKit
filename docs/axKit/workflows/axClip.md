@@ -105,3 +105,28 @@ Starts with: Open axClip again, hidden.
 
 1. Press Escape.
 2. Open axClip again.
+
+## Search the clipboard history for the text selected in another program
+
+Starts with: Open axClip.
+
+### Bring up axClip with the selected text
+
+1. Open axClip again with --search-key "axkitsel green".
+    You hear: axkitsel green pear, 1 of 1.
+
+### Quit axClip
+
+1. Choose Quit axClip in the Session menu.
+
+## Bring up axClip with nothing selected in the program in front
+
+Starts with: Open axClip.
+
+### Bring up axClip with nothing taken
+
+1. Open axClip again.
+
+### Quit axClip
+
+1. Choose Quit axClip in the Session menu.

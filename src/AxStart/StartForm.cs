@@ -25,12 +25,6 @@ public sealed class StartForm : HotkeyForm
     private IReadOnlyList<ProgramEntry> _matches = [];
     private bool _reading;
 
-    /// <summary>Whether the search field's key is reading the selection of the program in front now (AS-4.5): a press of the key meanwhile is passed over.</summary>
-    private bool _taking;
-
-    /// <summary>Whether the showing under way brings a selection taken, which <see cref="PrepareShowing"/> selects whole in the field (AS-4.5).</summary>
-    private bool _selectTaken;
-
     /// <summary>Whether the hide under way is a start's, after which a start that fails shows the field as it was; every other hide empties it (<see cref="OnVisibleChanged"/>).</summary>
     private bool _keepTextHidden;
 
@@ -183,95 +177,23 @@ public sealed class StartForm : HotkeyForm
     protected override Action? TakeHandOver(HandOver message) =>
         !AxStartApp.Requests || message.Verb != AppMessage.Show ? base.TakeHandOver(message)
         : message.Paths is [AxStartApp.AddTaskRequest or AxStartApp.AutomationRequest] ? () => PressedByRequest(message.Paths[0])
-        : message.Paths is [AxStartApp.SearchKeyRequest, var words] ? () => ShowTaken(words)
+        : message.Paths is [AxStartApp.SearchKeyRequest, var words] ? () => ShowTaken(ProgramMatch.SearchFrom(words))
         : base.TakeHandOver(message);
 
     /// <summary>
     /// The search field's key (AS-4.5, the maintainer's decision of 2026-12-21), pressed while the window is not in
     /// front: the text selected in the program in front is read first, before this window takes the front, and the
-    /// window comes up with it in its field, selected whole, the matches made from it (<see cref="ShowWithSelectionAsync"/>).
-    /// With nothing to take from (<see cref="LaunchSelection.FrontToTakeFrom"/>: none while the window shows, in a test
-    /// run or with a window of this process in front), the base's own showing, as before. The base hides the window
-    /// itself when the key is pressed in it.
+    /// window comes up with it in its field, selected whole, the matches made from it: the bundle's launch sequence, the
+    /// hotkey window's one call (<see cref="HotkeyForm.ShowWithSelection"/> over <see cref="LaunchSelection.TakeAsync"/>:
+    /// UI Automation alone, no key sent, the clipboard never touched, nothing from a console, a sensitive or untold window
+    /// of axKit's or a password field, the read given up after <see cref="SelectionInFront.ReadMs"/>). The words are
+    /// axStart's by <see cref="ProgramMatch.SearchFrom"/>, said as typed text is: after the pause the first match, or "No
+    /// matching programs". With nothing to take from (<see cref="LaunchSelection.FrontToTakeFrom"/>: none while the
+    /// window shows, in a test run or with a window of this process in front), the base's own showing, as before. The
+    /// base hides the window itself when the key is pressed in it. Nothing of the words is handed to a program started,
+    /// and the text is never logged.
     /// </summary>
-    protected override bool OnHotkey()
-    {
-        if (_taking)
-        {
-            // A second press while the first one's read has not ended: one read, one showing (as axTemplate's search).
-            Log.Info("The hotkey pressed while its read ran: passed over");
-            return true;
-        }
-
-        var front = LaunchSelection.FrontToTakeFrom(Visible);
-        if (front == 0)
-        {
-            return false;
-        }
-
-        Do(() => ShowWithSelectionAsync(front));
-        return true;
-    }
-
-    /// <summary>
-    /// The selection of <paramref name="front"/> read off the UI thread through the launch sequence's take
-    /// (<see cref="LaunchSelection.TakeAsync"/> over <see cref="SelectionInFront.Of"/>: UI Automation alone, no key
-    /// sent, the clipboard never touched, nothing from a console, a sensitive or untold window of axKit's or a password
-    /// field, the read given up after <see cref="SelectionInFront.ReadMs"/>, the time axTask's Add a task waits too),
-    /// then the window shown with it. Any failure is no selection: the window comes up as without one. The text is
-    /// never logged.
-    /// </summary>
-    private async Task ShowWithSelectionAsync(nint front)
-    {
-        _taking = true;
-        string selection;
-        try
-        {
-            selection = await LaunchSelection.TakeAsync(front);
-        }
-        finally
-        {
-            _taking = false;
-        }
-
-        // A quit or an update's close during the read shows nothing; a showing that came meanwhile (a second start's)
-        // keeps what it holds, what the user typed there included: the selection is for a window that comes up from hidden.
-        if (IsDisposed || Visible)
-        {
-            return;
-        }
-
-        ShowTaken(selection);
-    }
-
-    /// <summary>
-    /// The window shown with <paramref name="selection"/> as the words searched (AS-4.5, <see cref="ProgramMatch.SearchFrom"/>):
-    /// in the field, selected whole, so that typing replaces it, and the matches made from it at once; said as typed text
-    /// is, by the same path (the maintainer's decision of 2026-12-21): after the pause the first match, or "No matching
-    /// programs", as Say the first match while typing says. With no words, the window's own showing, the field empty.
-    /// Nothing of it is handed to a program started.
-    /// </summary>
-    private void ShowTaken(string? selection)
-    {
-        var words = ProgramMatch.SearchFrom(selection);
-        if (words.Length == 0)
-        {
-            ShowWindowInFront();
-            return;
-        }
-
-        _selectTaken = true;
-        // Emptied first: the field of a window shown already may hold text, and the same words put
-        // in again would be no change of the text, so the first match, said as the text changes, would not be.
-        SearchField.Clear();
-        ShowWindowInFront(words, said: null);
-        if (_selectTaken)
-        {
-            // The window had the focus already, so no showing came through PrepareShowing: the text selected here.
-            _selectTaken = false;
-            SearchField.SelectAll();
-        }
-    }
+    protected override bool OnHotkey() => ShowWithSelection(ProgramMatch.SearchFrom);
 
     /// <summary>A start's request of a test run (<see cref="AxStartApp.Requests"/>): the key it names, as if pressed.</summary>
     private void PressedByRequest(string request)
@@ -292,13 +214,6 @@ public sealed class StartForm : HotkeyForm
         if (!NoticeOpen && !keepText)
         {
             SearchField.Clear();
-        }
-
-        // AS-4.5: a selection taken is in the field, selected whole before the window shows, so that the focus arrives on it so.
-        if (_selectTaken)
-        {
-            _selectTaken = false;
-            SearchField.SelectAll();
         }
 
         var width = Math.Max(MinimumSize.Width, area.Width / 4);
@@ -342,7 +257,7 @@ public sealed class StartForm : HotkeyForm
         {
             // A test run's first start with the search key's words (AS-4.5): posted, as the base's own showing is; once.
             _wordsAtStart = null;
-            BeginInvoke(() => ShowTaken(words));
+            BeginInvoke(() => ShowTaken(ProgramMatch.SearchFrom(words)));
         }
     }
 

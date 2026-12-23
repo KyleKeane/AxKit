@@ -245,7 +245,7 @@ answer to a key.
   after; the search takes the selection alone, never the word (`TextInHand.Taking`: his answer "Merge, selection
   only", since a search that took the word would nearly always open filtered by the last word typed and put the
   template in in its place). The three keys take it the same way, through UI Automation alone
-  (`LauncherForm.TakeInHandAsync`, `FocusedText.InHand`; security record SR-104): no key is sent to the program,
+  (`LauncherForm.TakeInHandAsync`, over the bundle's one take since 2026-12-22, `AxKit.Forms/LaunchSelection.TakeInHandAsync` and `SelectionInFront.InHand`, the launch sequence of docs/axKit/framework.md FW-6.5 and bundle AX-8.11a, which keeps the text whole with its place for this launcher; `FocusedText.InHand`; security record SR-104): no key is sent to the program,
   nothing in it is selected, and the clipboard is only noted, for `{clipboard}`, never written.
   - The selected text; with an empty selection, for Replace at once and New template, the word at the caret: the field's text read up to 64 characters
     back and forward from the caret, the word found in it (`TextInHand.WordAt`: letters, digits, the marks joined to

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axKit: the key of axStart, axClip, axTemplate and axHelp that works in any program now takes the text selected in the program in front, and the app opens with it in its field, selected; axHelp puts it in the message field and sends nothing. No copy key is sent and the clipboard is not read; a password field, a console and a sensitive window of axKit give nothing.
 - For developers: a check reads every window script and names an expectation of speech that is cut short of the sentence the program says; two scripts say the whole sentence now.
 - axKit: the update notice now starts on Later, so pressing Enter once never installs; choose an install button to update.
 - axKit: after an update, a background app started hidden waits a few seconds for its old copy to end instead of giving up, so its hotkey comes back.

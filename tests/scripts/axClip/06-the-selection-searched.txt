@@ -1,0 +1,59 @@
+# Workflow: Search the clipboard history for the text selected in another program
+# axClip's hotkey, pressed in another program, reads the text selected there and comes up with it in its search
+# field, selected whole, the items narrowed by it at once (SPEC CP-2.6; bundle AX-8.11a, the launch sequence of
+# docs/axKit/framework.md FW-6.5; docs/axClip/nvda-test-plan.md section 1, step 6). A system-wide key cannot be
+# pressed on the hidden desktop, and in a test run the key takes nothing, since UI Automation from there would read
+# the user's own window: a second start's --search-key, a test run's door alone, brings the words as the key would.
+# The taking itself is the NVDA plan's. The words are said as typed words are: the first match after the pause, or
+# "Nothing in the clipboard history matches". The hotkey is one nobody uses, as in 01-basics.
+#
+# The test desktop shares the clipboard with the user's session: as 04-several-words does, the script copies texts of
+# its own, and every step filters on them, so that nothing the user copies is ever said here.
+file home\AxKit\axClip.json {"hotkey": "Ctrl+Alt+Shift+F9", "sayFirstMatch": true}
+file copy.ps1 # Copies its arguments, one line each, and reads the clipboard back: clip.exe gives up silently when another program holds the clipboard open (the NVDA pass, 2026-11-15).\n$v = $args -join "`r`n"\nfor ($i = 0; $i -lt 20; $i++) { try { Set-Clipboard -Value $v; if ((Get-Clipboard -Raw) -eq $v) { exit 0 } } catch { }; Start-Sleep -Milliseconds 100 }\nexit 1
+
+start clip
+expect focus Search the clipboard
+run powershell -NoProfile -ExecutionPolicy Bypass -File copy.ps1 "axkitsel red apple"
+wait 500
+run powershell -NoProfile -ExecutionPolicy Bypass -File copy.ps1 "axkitsel green pear"
+wait 500
+keys escape
+expect state "visible":false
+
+# Goal: Bring up axClip with the selected text
+launch clip --search-key "axkitsel green"
+expect state "visible":true
+expect focus "name":"Search the clipboard","role":"Text","value":"axkitsel green"
+expect said axkitsel green pear, 1 of 1
+# Check: Typing replaces the words taken
+# They are selected whole, so the first letter typed replaces them, and typing says the first match as ever.
+type axkitsel red
+expect focus "name":"Search the clipboard","role":"Text","value":"axkitsel red"
+expect said axkitsel red apple, 1 of 1
+
+# Check: Words no item holds say so, as typed words do
+keys escape
+expect state "visible":false
+launch clip --search-key "axkitsel plum"
+expect focus "name":"Search the clipboard","role":"Text","value":"axkitsel plum"
+expect said Nothing in the clipboard history matches axkitsel plum
+
+# Check: A long selection is cut at the launch sequence's longest line
+# Every app that starts with the selection takes at most 200 characters of its first line (FW-6.5).
+keys escape
+expect state "visible":false
+launch clip --search-key abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij
+expect focus "name":"Search the clipboard","role":"Text","value":"abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij"
+
+# Check: The next showing has the field empty again
+# The field is emptied as the window hides, so that no selection stays in the hidden window (CP-2.6).
+keys escape
+expect state "visible":false
+launch clip
+expect state "visible":true
+expect focus "name":"Search the clipboard","role":"Text","value":""
+
+# Goal: Quit axClip
+menu Quit axClip
+expect closed

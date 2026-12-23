@@ -648,49 +648,37 @@ public sealed class LauncherForm : HotkeyForm
     /// of axHelp's screenshot, <see cref="SensitiveWindow.AppOf"/>), from a field that says it is a password, or from
     /// one that gives no text: no copy key in its place (TP-D11: in axPass it is Copy password, in axFile it copies
     /// files, in a terminal not on the console list it ends the running command, and it costs the user's clipboard).
-    /// Null when a window of this process is in front: the keys take the text of another program. The log says how
-    /// long the read took, in milliseconds, and never the text (TP-7.3).
+    /// Null when a window of this process is in front: the keys take the text of another program; with no window in
+    /// front, or in a test run, the empty take (nothing read). The take is the bundle's launch sequence's
+    /// (<see cref="LaunchSelection.TakeInHandAsync"/> over <see cref="SelectionInFront.InHand"/>, the same refusals for
+    /// every app, SR-104), waited for as long as the program takes, with no bound of axKit's on the read (TP-4.9); its log
+    /// says how long the read took, in milliseconds, and never the text (TP-7.3).
     /// </summary>
     private async Task<Taken?> TakeInHandAsync(TextInHand.Taking taking)
     {
-        var target = GetForegroundWindow();
-        GetWindowThreadProcessId(target, out var owner);
-        if (owner == (uint)Environment.ProcessId)
+        var target = LaunchSelection.FrontToTakeFrom(shown: false);
+        if (target == 0)
         {
-            Log.Info("A key that takes the text in hand, pressed in axTemplate itself: nothing taken");
-            return null;
+            // The sequence refused the window in front: one of this process (null, as before), or none at all or a test
+            // run (the empty take, as before: the search shows plainly, New template opens its form empty).
+            var front = GetForegroundWindow();
+            GetWindowThreadProcessId(front, out var owner);
+            if (front != 0 && owner == (uint)Environment.ProcessId)
+            {
+                Log.Info("A key that takes the text in hand, pressed in axTemplate itself: nothing taken");
+                return null;
+            }
+
+            Log.Info("A key that takes the text in hand, with no window in front or in a test run: nothing taken");
+            var (noted, notedPrivate) = NoteClipboard();
+            return new Taken(null, front, noted, notedPrivate);
         }
 
-        var clock = System.Diagnostics.Stopwatch.StartNew();
         var (before, beforePrivate) = NoteClipboard();
-        var nothing = new Taken(null, target, before, beforePrivate);
-        if (target == 0 || WindowInFront.LineBreaksOf(target) == LineBreaks.EachLineRuns || SensitiveOrUntold(target))
-        {
-            // TP-7.3: that nothing was taken, never where or why.
-            Log.Info(TextInHand.TakeLine(taken: false, clock.ElapsedMilliseconds));
-            return nothing;
-        }
-
-        // TP-7.3: whether a text was taken, never the text.
-        if (await Task.Run(() => FocusedText.InHand(taking)) is { Text.Length: > 0 } read)
-        {
-            Log.Info(TextInHand.TakeLine(taken: true, clock.ElapsedMilliseconds));
-            return new Taken(TextInHand.From(read.Text), target, before, beforePrivate, read.Where);
-        }
-
-        Log.Info(TextInHand.TakeLine(taken: false, clock.ElapsedMilliseconds));
-        return nothing;
+        return await LaunchSelection.TakeInHandAsync(target, taking) is { } read
+            ? new Taken(TextInHand.From(read.Text), target, before, beforePrivate, read.Where)
+            : new Taken(null, target, before, beforePrivate);
     }
-
-    // Security rule SR-104: The keys that take the text in hand, axTemplate's three and axTask's Add a task, send no key and take nothing from a password field or a sensitive app's window.
-    /// <summary>
-    /// Whether <paramref name="window"/> is a window of axKit's whose app is sensitive or cannot be told (bundle
-    /// AX-11.13), judged as axHelp's screenshot judges the window in front (HE-3.1a: <c>WindowOwner.InPicture</c> reads it,
-    /// <see cref="SensitiveWindow.AppOf"/> decides); another program's window is not judged here (a password field there is
-    /// told by UI Automation's IsPassword, <see cref="FocusedText.InHand"/>).
-    /// </summary>
-    private static bool SensitiveOrUntold(nint window) =>
-        WindowOwner.InPicture(window, allOnView: false).Front is { } front && SensitiveWindow.AppOf(front) is var (sensitive, told) && (sensitive is not null || !told);
 
     /// <summary>
     /// The launcher brought up with a text in hand: by the search with a selection taken (TP-4.9), and again when the one

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using AxHelp.Core;
 using AxKit.Core;
 
@@ -86,8 +87,9 @@ public sealed class FailuresFromBehindTests
     public void A_conversation_that_did_not_start_is_a_failure_heard_from_behind_in_fixed_words()
     {
         var source = Source();
-        var open = Member(source, "private void OpenConversation(string? message, StartAnyway? yes = null, bool? shownBefore = null)");
-        var start = open.IndexOf("StartConversation(folder, message);", StringComparison.Ordinal);
+        var open = Member(source, "private void OpenConversation(string? message, StartAnyway? yes = null, bool? shownBefore = null, bool selected = false)");
+        // The key's selection (HE-2.10) is never on the command line: the window starts hidden and the hand-over brings it up.
+        var start = open.IndexOf("StartConversation(folder, selected ? null : message, hidden: selected);", StringComparison.Ordinal);
         Assert.True(start > 0);
         var failed = open[start..];
         failed = failed[failed.IndexOf("if (_conversation is null)", StringComparison.Ordinal)..];
@@ -104,5 +106,54 @@ public sealed class FailuresFromBehindTests
 
         // The sentence names the app that did not start by its own name.
         Assert.StartsWith(Dispatch.Of(Dispatch.AxChatCloud).Name + " ", Conversation.NotStarted, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// HE-2.10: a conversation started hidden for the key's selection never stays hidden without a word. A hand-over its
+    /// window did not take is tried once more; refused again, the window is brought up by the plain "show" a press hands
+    /// over, and a conversation whose process ended before its window came is a start that did not happen: both are the
+    /// failure's sound and <see cref="Conversation.NotStarted"/> through the door, as a failed start is, never the
+    /// selection's words.
+    /// </summary>
+    [Fact]
+    public void A_selection_the_hidden_conversation_did_not_take_is_a_failure_heard_from_behind()
+    {
+        var source = Source();
+        var hand = Member(source, "private void HandSelectionWhenOpen(bool again = false)");
+        var taken = hand.IndexOf("AppMessage.SendTo(open, ConversationTitle, AppMessage.Selection, [selection])", StringComparison.Ordinal);
+        var retried = hand.IndexOf("After(300, () => HandSelectionWhenOpen(again: true));", StringComparison.Ordinal);
+        var shown = hand.IndexOf("AppMessage.SendTo(open, ConversationTitle, AppMessage.Show, [])", StringComparison.Ordinal);
+        Assert.True(taken > 0 && retried > taken && shown > retried, "the hand-over, once more, then the plain show");
+        var failures = Regex.Matches(hand, @"SayNotHandedOver\(\);").Select(match => match.Index).ToList();
+        Assert.Equal(2, failures.Count);
+        Assert.True(failures[0] > shown, "the window brought up, then the failure said");
+        Assert.True(failures[1] > hand.IndexOf("if (ConversationProcessRuns)", StringComparison.Ordinal), "a process ended without its window is a failure said");
+
+        var said = Member(source, "private void SayNotHandedOver()");
+        var sound = said.IndexOf("EventDoor.Raise(EventKind.Failed);", StringComparison.Ordinal);
+        var words = said.IndexOf($"EventDoor.SayOrNotify(EventKind.Failed, this, {nameof(Conversation)}.{nameof(Conversation.NotStarted)});", StringComparison.Ordinal);
+        Assert.True(sound > 0 && words > sound, "the failure's sound, then the fixed sentence through the door");
+        Assert.DoesNotContain("selection", said, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// HE-2.10: one selection waits for a conversation started hidden. A later press while it waits replaces it and hands
+    /// nothing itself, so that the field gets one text, selected whole, and an Enter never sends two.
+    /// </summary>
+    [Fact]
+    public void A_later_press_replaces_the_selection_that_waits_and_hands_nothing_itself()
+    {
+        var source = Source();
+        var open = Member(source, "private void OpenConversation(string? message, StartAnyway? yes = null, bool? shownBefore = null, bool selected = false)");
+        var waits = open.IndexOf("if (_pendingSelection is not null)", StringComparison.Ordinal);
+        Assert.True(waits > 0 && waits < open.IndexOf("FindConversation()", StringComparison.Ordinal), "the waiting selection is asked about before any hand-over");
+        var branch = open[waits..];
+        branch = branch[..branch.IndexOf("return;", StringComparison.Ordinal)];
+        Assert.Contains("_pendingSelection = message;", branch, StringComparison.Ordinal);
+        Assert.DoesNotContain("AppMessage.", branch, StringComparison.Ordinal);
+        Assert.Contains("_pendingSelection = message;", open[open.IndexOf("StartConversation(folder", StringComparison.Ordinal)..], StringComparison.Ordinal);
+
+        var hand = Member(source, "private void HandSelectionWhenOpen(bool again = false)");
+        Assert.Contains("_pendingSelection is not { } selection", hand, StringComparison.Ordinal);
     }
 }

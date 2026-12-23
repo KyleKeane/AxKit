@@ -37,31 +37,35 @@ public sealed class TakeInHandSourceTests
             Assert.DoesNotContain(never, take, StringComparison.Ordinal);
         }
 
-        // A console, a sensitive app's window or one of axKit's whose app cannot be told: nothing read at all.
-        var refused = take.IndexOf("SensitiveOrUntold(target)", StringComparison.Ordinal);
-        Assert.True(refused > 0);
-        Assert.True(refused < take.IndexOf("FocusedText.InHand", StringComparison.Ordinal));
-        Assert.Contains("SensitiveWindow.AppOf(front)", Member(Source("LauncherForm.cs"), "private static bool SensitiveOrUntold("), StringComparison.Ordinal);
+        // The take is the launch sequence's, with its refusals (a console, a sensitive app's window or one of axKit's
+        // whose app cannot be told: nothing read at all; FW-6.5): a window of this process in front is no take at all,
+        // and nothing is read past LaunchSelection.
+        var front = take.IndexOf("LaunchSelection.FrontToTakeFrom(shown: false)", StringComparison.Ordinal);
+        var read = take.IndexOf("LaunchSelection.TakeInHandAsync(target, taking)", StringComparison.Ordinal);
+        Assert.True(front > 0 && read > front);
+        Assert.DoesNotContain("FocusedText.InHand", take, StringComparison.Ordinal);
+        Assert.DoesNotContain("SensitiveOrUntold", Source("LauncherForm.cs"), StringComparison.Ordinal);
     }
 
     /// <summary>
-    /// SR-104 for axTask's Add a task (docs/axTask/SPEC.md TK-10.2): the shared selection take refuses a console and a
-    /// sensitive or untold window of axKit's before it reads anything, sends no key, writes no clipboard, and takes
-    /// every failure of its read for no selection.
+    /// SR-104 for every app of the launch sequence (axTask's Add a task, docs/axTask/SPEC.md TK-10.2, and the launcher's
+    /// own three keys among them): the shared take refuses a console and a sensitive or untold window of axKit's before
+    /// it reads anything, sends no key, writes no clipboard, and takes every failure of its read for no selection; the
+    /// selection alone is its plain form.
     /// </summary>
     [Fact]
     public void The_selection_of_the_program_in_front_is_refused_before_it_is_read_and_a_failure_is_no_selection()
     {
         var source = FormsSource("SelectionInFront.cs");
-        var take = Member(source, "public static string? Of(nint window)");
+        Assert.Contains("public static string? Of(nint window) => InHand(window, TextInHand.Taking.SelectionAlone)?.Text;", source, StringComparison.Ordinal);
+        var take = Member(source, "public static (string Text, FocusedText.Place Where)? InHand(nint window, TextInHand.Taking taking, int waitMs = ReadMs)");
         var consoleRefused = take.IndexOf("WindowInFront.LineBreaksOf(window) == LineBreaks.EachLineRuns", StringComparison.Ordinal);
         var sensitiveRefused = take.IndexOf("SensitiveOrUntold(window)", StringComparison.Ordinal);
         var read = take.IndexOf("FocusedText.InHand", StringComparison.Ordinal);
         Assert.True(consoleRefused > 0 && sensitiveRefused > 0 && read > 0);
         Assert.True(consoleRefused < read && sensitiveRefused < read);
         Assert.Contains("SensitiveWindow.AppOf(front)", source[source.IndexOf("private static bool SensitiveOrUntold(", StringComparison.Ordinal)..], StringComparison.Ordinal);
-        Assert.Contains("TextInHand.Taking.SelectionAlone", take, StringComparison.Ordinal);
-        Assert.DoesNotContain("SelectionOrWord", take, StringComparison.Ordinal);
+        Assert.Contains("FocusedText.InHand(taking)", take, StringComparison.Ordinal);
         foreach (var never in NeverWhileTaking)
         {
             Assert.DoesNotContain(never, take, StringComparison.Ordinal);

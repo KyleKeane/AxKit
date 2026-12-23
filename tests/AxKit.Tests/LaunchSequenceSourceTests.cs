@@ -7,36 +7,52 @@ namespace AxKit.Tests;
 /// The launch sequence (docs/axKit/framework.md FW-6.5; security record SR-104), read from the sources, since no test can
 /// press a system-wide key nor take another program's selection: every app that starts with the selection of the program
 /// in front goes through <c>AxKit.Forms/LaunchSelection</c> (the window in front noted, the one take read, the line made
-/// by <c>LaunchText</c>) and puts the line in its first field through its one function; no app reads the selection
-/// another way; the sequence refuses a shown window, a test run and a window of its own process, takes every failure for
-/// no selection, and logs no text. axTemplate's launcher alone keeps a take of its own, named here with its reason.
+/// by <c>LaunchText</c>), a hotkey window by its one call (<c>HotkeyForm.ShowWithSelection</c> or, for axHelp, whose field
+/// is its conversation's, <c>HotkeyForm.TakeSelectionThen</c>), and puts the line in its first field selected whole; no
+/// app reads the selection another way, axTemplate's launcher included; the take is reached from a hotkey's press alone,
+/// never a second start's hand-over, so that nothing a program starts (axKit Tools among them) takes another program's
+/// selection; the sequence refuses a shown window, a test run and a window of its own process, takes every failure for
+/// no selection, and logs no text.
 /// </summary>
 [Trait("Holds", "user-privacy")]
 public sealed class LaunchSequenceSourceTests
 {
     /// <summary>
     /// The apps of the launch sequence, the one list: each with the file whose start takes the selection, the calls of the
-    /// sequence it makes there, the file of its one function that makes the line its own, and that function's call of
-    /// <c>LaunchText.From</c>. A new app joins here and in its specification in the same change.
+    /// sequence it makes there, and, where the app makes the line its own by one function, that function's file and its
+    /// call of <c>LaunchText.From</c> (axHelp's line is the take's own; axTemplate keeps the text whole with its place). A
+    /// new app joins here and in its specification in the same change.
     /// </summary>
-    private static readonly (string App, string Start, string[] Calls, string Cleaning, string CleaningCall)[] Apps =
+    private static readonly (string App, string Start, string[] Calls, string? Cleaning, string? CleaningCall)[] Apps =
     [
-        ("axStart", "src/AxStart/StartForm.cs", ["LaunchSelection.FrontToTakeFrom(Visible)", "LaunchSelection.TakeAsync(front)", "ProgramMatch.SearchFrom(selection)"],
+        ("axStart", "src/AxStart/StartForm.cs", ["protected override bool OnHotkey() => ShowWithSelection(ProgramMatch.SearchFrom);"],
             "src/AxStart.Core/ProgramMatch.cs", "public static string SearchFrom(string? selection) => LaunchText.From(selection);"),
+        ("axClip", "src/AxClip/ClipForm.cs", ["protected override bool OnHotkey() => ShowWithSelection(ClipHistory.SearchFrom);"],
+            "src/AxClip.Core/ClipHistory.cs", "public static string SearchFrom(string? selection) => LaunchText.From(selection);"),
+        ("axHelp", "src/AxHelp/HelpForm.cs", ["TakeSelectionThen(selection => OpenConversation(selection.Length > 0 ? selection : null, selected: selection.Length > 0))"],
+            null, null),
         ("axTask", "src/AxTask/AxTaskApp.cs", ["LaunchSelection.FrontToTakeFrom(shown: false)", "LaunchSelection.Take(back)"],
             "src/AxTask.Core/QuickTask.cs", "public static string TitleFrom(string? selection) => LaunchText.From(selection, ItemFiles.MaxStem);"),
+        ("axTemplate", "src/AxTemplate/LauncherForm.cs", ["LaunchSelection.FrontToTakeFrom(shown: false)", "LaunchSelection.TakeInHandAsync(target, taking)"],
+            null, null),
     ];
 
+    /// <summary>The hotkey window, whose one call is the sequence for the apps on it.</summary>
+    private const string Hotkey = "src/AxKit.Forms/HotkeyForm.cs";
+
     /// <summary>
-    /// The one place that reads another program's text in hand its own way, and why: axTemplate's launcher, whose search
-    /// keeps the text's place in its field for Put in to replace it there after its one check, and whose Replace at once
-    /// and New template take the word at the caret too (docs/axTemplate/SPEC.md TP-4.9 to TP-4.11, SR-104).
+    /// The one file beside the take that reads another program's selection, and why: axTemplate's launcher, whose Put
+    /// in reads the selection again for a template's <c>{selection}</c> as Enter is pressed, and whose Ctrl+Enter sends the
+    /// copy key for it (docs/axTemplate/SPEC.md TP-4.2): what Put in types, not what a start takes.
     /// </summary>
-    private const string OwnTake = "src/AxTemplate/LauncherForm.cs";
+    private const string PutInReads = "src/AxTemplate/LauncherForm.cs";
 
     private static string Root => SourceTexts.RepositoryRoot();
 
     private static string Read(string file) => File.ReadAllText(Path.Combine(Root, file.Replace('/', Path.DirectorySeparatorChar))).ReplaceLineEndings("\n");
+
+    /// <summary>A file's text with its comment lines taken out.</summary>
+    private static string Code(string file) => string.Join("\n", Read(file).Split('\n').Where(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal)));
 
     /// <summary>Every C# file of src by its path from the root, bin and obj left out, with its text, comment lines taken out.</summary>
     private static List<(string File, string Code)> Sources()
@@ -45,8 +61,17 @@ public sealed class LaunchSequenceSourceTests
         return Directory.EnumerateFiles(Path.Combine(Root, "src"), "*.cs", SearchOption.AllDirectories)
             .Select(path => Path.GetRelativePath(Root, path).Replace(separator, '/'))
             .Where(file => !file.Contains("/obj/", StringComparison.Ordinal) && !file.Contains("/bin/", StringComparison.Ordinal))
-            .Select(file => (file, string.Join("\n", Read(file).Split('\n').Where(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal)))))
+            .Select(file => (file, Code(file)))
             .ToList();
+    }
+
+    /// <summary>The text of the member that starts at <paramref name="signature"/> in a file's code without comments, up to the next member of the class or the file's end.</summary>
+    private static string MemberRun(string code, string signature)
+    {
+        var at = code.IndexOf(signature, StringComparison.Ordinal);
+        Assert.True(at >= 0, signature);
+        var next = Regex.Match(code[(at + signature.Length)..], @"\n    (public|protected|private|internal)\b");
+        return next.Success ? code.Substring(at, signature.Length + next.Index) : code[at..];
     }
 
     [Fact]
@@ -60,22 +85,39 @@ public sealed class LaunchSequenceSourceTests
                 Assert.True(text.Contains(call, StringComparison.Ordinal), $"{app}: {start} does not call {call}");
             }
 
-            Assert.True(Read(cleaning).Contains(cleaningCall, StringComparison.Ordinal), $"{app}: {cleaning} does not make its line by LaunchText.From");
+            if (cleaning is not null)
+            {
+                Assert.True(Read(cleaning).Contains(cleaningCall!, StringComparison.Ordinal), $"{app}: {cleaning} does not make its line by LaunchText.From");
+            }
         }
 
         // Each app's first field comes up with the line selected whole, so that typing replaces it. axTask: the form in
         // its Title, selected exactly when a title was taken (TK-10.2).
         Assert.Contains("ItemDocument.TitleField, selectContents: quick.Title.Length > 0);", Read("src/AxTask/TaskForm.QuickAdd.cs"), StringComparison.Ordinal);
 
-        // axStart: the words marked to be selected before the window shows, and selected whole as it shows (PrepareShowing)
-        // or at once when it had the focus already (AS-4.5).
-        var taken = SourceTexts.Member("src/AxStart/StartForm.cs", "private void ShowTaken(string? selection)");
+        // A hotkey window (axStart, axClip): the words marked to be selected before the window shows, and selected whole
+        // as it shows (after the app's PrepareShowing) or at once when it had the focus already.
+        var taken = SourceTexts.Member(Hotkey, "protected void ShowTaken(string words)");
         var marked = taken.IndexOf("_selectTaken = true;", StringComparison.Ordinal);
         var shown = taken.IndexOf("ShowWindowInFront(words, said: null);", StringComparison.Ordinal);
         Assert.True(marked > 0 && shown > marked && taken.IndexOf("SearchField.SelectAll();", shown, StringComparison.Ordinal) > shown);
-        var showing = SourceTexts.Member("src/AxStart/StartForm.cs", "protected override void PrepareShowing(Rectangle area, bool keepText)");
+        var showing = SourceTexts.Member(Hotkey, "protected void ShowWindowInFront(bool keepText = false)");
+        var prepared = showing.IndexOf("PrepareShowing(", StringComparison.Ordinal);
         var asked = showing.IndexOf("if (_selectTaken)", StringComparison.Ordinal);
-        Assert.True(asked > 0 && showing.IndexOf("SearchField.SelectAll();", asked, StringComparison.Ordinal) > asked);
+        Assert.True(prepared > 0 && asked > prepared && showing.IndexOf("SearchField.SelectAll();", asked, StringComparison.Ordinal) > asked);
+        Assert.True(asked < showing.IndexOf("Show();", StringComparison.Ordinal));
+
+        // axHelp: the conversation's field takes it selected whole, by the hand-over that carries text between the two
+        // processes, never a command line: a selection is never the start's --message.
+        var selection = Read("src/AxChatCloud/MainForm.cs");
+        var handed = selection.IndexOf("AppMessage.Selection when message.Paths.Count == 1", StringComparison.Ordinal);
+        Assert.True(handed > 0 && selection.IndexOf("Input.Select(start, Input.Text.Length - start);", handed, StringComparison.Ordinal) > handed);
+        Assert.True(selection.IndexOf("Announce(TextAdded, true);", handed, StringComparison.Ordinal) > handed);
+        var help = Read("src/AxHelp/HelpForm.cs");
+        // A conversation not open starts hidden and comes up by that hand-over, never shown without the text.
+        Assert.Contains("StartConversation(folder, selected ? null : message, hidden: selected);", help, StringComparison.Ordinal);
+        Assert.Contains("selected ? AppMessage.Selection : AppMessage.Message", help, StringComparison.Ordinal);
+        Assert.Contains("AppMessage.SendTo(open, ConversationTitle, AppMessage.Selection, [selection])", help, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -84,29 +126,79 @@ public sealed class LaunchSequenceSourceTests
         var starts = Apps.Select(app => app.Start).ToHashSet(StringComparer.Ordinal);
         foreach (var (file, code) in Sources())
         {
-            if (file == "src/AxKit.Forms/LaunchSelection.cs")
+            if (file is "src/AxKit.Forms/LaunchSelection.cs" or "src/AxKit.Forms/SelectionInFront.cs")
             {
                 continue;
             }
 
-            if (Regex.IsMatch(code, @"LaunchSelection\.(Take|TakeAsync|FrontToTakeFrom)\("))
+            if (Regex.IsMatch(code, @"LaunchSelection\.(Take|TakeAsync|TakeInHandAsync|FrontToTakeFrom)\(") || Regex.IsMatch(code, @"\b(ShowWithSelection|TakeSelectionThen)\("))
             {
-                Assert.True(starts.Contains(file), $"{file} uses the launch sequence and is not in its list: add the app to Apps and to its specification");
+                Assert.True(file == Hotkey || starts.Contains(file), $"{file} uses the launch sequence and is not in its list: add the app to Apps and to its specification");
             }
 
-            // The one take is the sequence's alone.
-            Assert.False(Regex.IsMatch(code, @"SelectionInFront\.Of\("), $"{file} reads the selection past the launch sequence");
-            if (file is "src/AxKit.Forms/SelectionInFront.cs" or "src/AxKit.Forms/FocusedText.cs" or OwnTake)
+            // The one take is the sequence's alone, axTemplate's launcher included.
+            Assert.False(Regex.IsMatch(code, @"SelectionInFront\.(Of|InHand)\("), $"{file} reads the selection past the launch sequence");
+            if (file == "src/AxKit.Forms/FocusedText.cs")
+            {
+                continue;
+            }
+
+            Assert.False(code.Contains("FocusedText.InHand(", StringComparison.Ordinal), $"{file} takes the text in hand past the launch sequence");
+            if (file == PutInReads)
             {
                 continue;
             }
 
             // No other reader of another program's text in hand, and no copy key to take it.
-            foreach (var never in new[] { "FocusedText.InHand(", "FocusedText.SelectedText", "KeySender.SendCtrlC(" })
+            foreach (var never in new[] { "FocusedText.SelectedText", "KeySender.SendCtrlC(" })
             {
                 Assert.False(code.Contains(never, StringComparison.Ordinal), $"{file} takes the text in hand another way: {never}");
             }
         }
+    }
+
+    /// <summary>
+    /// The 2026-12-22 brief's rule: no start by a program takes another program's selection. A hotkey window's take is in
+    /// its hotkey's press alone (<c>OnHotkey</c>; axTemplate's three keys, <c>SearchAsync</c>, <c>ReplaceAtOnceAsync</c> and
+    /// <c>NewTemplateAsync</c>, which the hotkeys alone start), and no second start's hand-over (what axKit Tools'
+    /// axkit_open and every program's start reach) reaches it; a test run's door hands words over in place of a take.
+    /// </summary>
+    [Fact]
+    public void The_take_is_reached_by_a_hotkey_press_alone_never_by_a_start()
+    {
+        foreach (var file in new[] { "src/AxStart/StartForm.cs", "src/AxClip/ClipForm.cs", "src/AxHelp/HelpForm.cs" })
+        {
+            var code = Code(file);
+            var calls = Regex.Matches(code, @"\b(ShowWithSelection|TakeSelectionThen)\(").ToList();
+            Assert.Single(calls);
+            var onHotkey = code.IndexOf("protected override bool OnHotkey()", StringComparison.Ordinal);
+            Assert.True(onHotkey >= 0 && calls[0].Index > onHotkey && calls[0].Index < onHotkey + MemberRun(code, "protected override bool OnHotkey()").Length, $"{file}: the take is not in OnHotkey");
+            Assert.DoesNotContain("LaunchSelection", MemberRun(code, "protected override Action? TakeHandOver(HandOver message)"), StringComparison.Ordinal);
+            // The app reaches the sequence by that one call alone, never by LaunchSelection itself from another member.
+            Assert.False(code.Contains("LaunchSelection.", StringComparison.Ordinal), $"{file}: LaunchSelection used past the hotkey window's one call");
+        }
+
+        var hotkey = Code(Hotkey);
+        // OnHotkey, where the take is, is called once, in the branch of the main hotkey's WM_HOTKEY: a press alone.
+        var onHotkeyCalls = Regex.Matches(hotkey, @"\bOnHotkey\(\)").Select(match => match.Index)
+            .Where(at => !hotkey[..at].EndsWith("protected virtual bool ", StringComparison.Ordinal)).ToList();
+        Assert.Single(onHotkeyCalls);
+        var branch = hotkey.IndexOf("if (m.Msg == WM_HOTKEY && m.WParam == HotkeyId)", StringComparison.Ordinal);
+        Assert.True(branch > 0 && onHotkeyCalls[0] > branch && onHotkeyCalls[0] < hotkey.IndexOf("return;", branch, StringComparison.Ordinal), "OnHotkey is called outside the main hotkey's branch");
+        Assert.DoesNotContain("TakeSelectionThen", MemberRun(hotkey, "protected override Action? TakeHandOver(HandOver message)"), StringComparison.Ordinal);
+        Assert.DoesNotContain("ShowWithSelection", MemberRun(hotkey, "protected override Action? TakeHandOver(HandOver message)"), StringComparison.Ordinal);
+
+        var launcher = Code("src/AxTemplate/LauncherForm.cs");
+        var takes = Regex.Matches(launcher, @"TakeInHandAsync\(TextInHand\.Taking\.\w+\)").Select(match => match.Index).ToList();
+        Assert.Equal(3, takes.Count);
+        foreach (var member in new[] { "private async Task SearchAsync()", "private async Task ReplaceAtOnceAsync()", "private async Task NewTemplateAsync()" })
+        {
+            var at = launcher.IndexOf(member, StringComparison.Ordinal);
+            Assert.Contains(takes, take => take > at && take < at + MemberRun(launcher, member).Length);
+        }
+
+        var handOver = launcher[launcher.IndexOf("private async Task TakeRequestAsync(string kind, string words)", StringComparison.Ordinal)..];
+        Assert.DoesNotContain("TakeInHandAsync", handOver[..handOver.IndexOf("\n    }\n", StringComparison.Ordinal)], StringComparison.Ordinal);
     }
 
     [Fact]
@@ -117,32 +209,42 @@ public sealed class LaunchSequenceSourceTests
         var asked = front.IndexOf("User32.GetForegroundWindow()", StringComparison.Ordinal);
         Assert.True(refused > 0 && asked > refused);
         Assert.Contains("return owner == (uint)Environment.ProcessId ? 0 : front;", front, StringComparison.Ordinal);
+        Assert.Contains("var front = LaunchSelection.FrontToTakeFrom(Visible);", SourceTexts.Member(Hotkey, "protected bool TakeSelectionThen(Action<string> taken)"), StringComparison.Ordinal);
     }
 
     [Fact]
     public void The_read_is_the_one_take_any_failure_is_no_selection_and_the_line_is_made_at_once()
     {
-        foreach (var (signature, read) in new[]
+        foreach (var (signature, read, none) in new[]
         {
-            ("public static async Task<string> TakeAsync(nint front)", "return LaunchText.From(await Task.Run(() => SelectionInFront.Of(front)));"),
-            ("public static string Take(nint front)", "return LaunchText.From(SelectionInFront.Of(front));"),
+            ("public static async Task<string> TakeAsync(nint front)", "return LaunchText.From(await Task.Run(() => SelectionInFront.Of(front)));", "return string.Empty;"),
+            ("public static string Take(nint front)", "return LaunchText.From(SelectionInFront.Of(front));", "return string.Empty;"),
+            ("public static async Task<(string Text, FocusedText.Place Where)?> TakeInHandAsync(nint front, TextInHand.Taking taking)", "return await Task.Run(() => SelectionInFront.InHand(front, taking, Timeout.Infinite));", "return null;"),
         })
         {
             var take = SourceTexts.Member("src/AxKit.Forms/LaunchSelection.cs", signature);
-            var none = take.IndexOf("if (front == 0)", StringComparison.Ordinal);
+            var empty = take.IndexOf("if (front == 0)", StringComparison.Ordinal);
             var at = take.IndexOf(read, StringComparison.Ordinal);
             var caught = take.IndexOf("catch (Exception ex)", StringComparison.Ordinal);
-            Assert.True(none > 0 && at > none && caught > at, signature);
-            Assert.Contains("return string.Empty;", take[caught..], StringComparison.Ordinal);
+            Assert.True(empty > 0 && at > empty && caught > at, signature);
+            Assert.Contains(none, take[caught..], StringComparison.Ordinal);
         }
     }
 
-    /// <summary>The sequence's log says that a read failed, by the exception's kind alone: every log call of the file is fixed words.</summary>
+    /// <summary>The sequence's log says that a read failed, by the exception's kind alone: every log call of its files is fixed words, and no app's log line holds the selection.</summary>
     [Fact]
     public void The_sequence_logs_no_text()
     {
         var calls = Regex.Matches(Read("src/AxKit.Forms/LaunchSelection.cs"), @"\bLog\.\w+\([^;]*;").Select(match => match.Value).ToList();
         Assert.NotEmpty(calls);
         Assert.All(calls, call => Assert.Matches(@"^Log\.Info\(""[^""]*""( \+ ex\.GetType\(\)\.Name)?\);$", call));
+
+        foreach (var file in new[] { Hotkey, "src/AxStart/StartForm.cs", "src/AxClip/ClipForm.cs", "src/AxHelp/HelpForm.cs", "src/AxTemplate/LauncherForm.cs" })
+        {
+            foreach (Match call in Regex.Matches(Read(file), @"\bLog\.\w+\([^;]*;"))
+            {
+                Assert.False(Regex.IsMatch(call.Value, @"[{+]\s*(selection|words|message|taken|read|inHand)\b"), $"{file}: a log line may hold the selection: {call.Value}");
+            }
+        }
     }
 }

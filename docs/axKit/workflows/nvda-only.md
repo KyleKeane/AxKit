@@ -254,6 +254,21 @@ You hear: Connected to llama.cpp server.
 6. Press End.
     You hear: Done.
 
+## Hear axClip come up with the selected text as its search, with NVDA
+
+Starts with: Open axDown with the file notes.md. Open axClip again, hidden.
+
+### Hear axClip come up with the selected text in its field
+
+1. Open axClip again with --search-key "axkitsel green".
+2. Go to the window that opened.
+    NVDA says: Search the clipboard edit selected axkitsel green.
+    NVDA says: axkitsel green pear, 1 of 1.
+
+### Quit axClip
+
+1. Choose the menu item Quit axClip.
+
 ## Come back to the right place after a Windows dialog
 
 Starts with: Open axDown with the file notes.md.
@@ -326,6 +341,24 @@ Starts with: Open axChatLocal. Open axHelp again, hidden. Go back to the first w
 
 1. Press Ctrl+Alt+Shift+F9.
     NVDA says: No screenshot: a sensitive app's window is in the picture.
+
+## Hear axHelp's conversation come up with the selected text in its message field, with NVDA
+
+Starts with: Open axChatCloud with the folder home\Documents\axKit\Claude, titled axHelp, hiding when it is closed, hidden. Open axHelp. Go back to the first window. Close the window.
+
+### Hear the conversation come up with the selected text in its message field
+
+1. Go to the axHelp window.
+2. Open axHelp again with --selection "what does this error mean".
+3. Go back to the first window.
+    NVDA says: Message to Claude edit selected what does this error mean.
+    NVDA says: Text added to your message from another window, not sent.
+
+### Close the conversation and quit axHelp
+
+1. Choose End Claude and close this window in the Session menu.
+2. Go to the axHelp window.
+3. Choose Quit axHelp in the Session menu.
 
 ## Hear that Claude's working folder could not be made, from another program, with NVDA
 
@@ -533,6 +566,21 @@ Starts with: Open axDown with the file notes.md.
 11. Type "regards".
 12. Press Ctrl+Alt+Shift+F3.
 13. Type "!".
+
+## Hear axTemplate's launcher come up with the selected text as its search, with NVDA
+
+Starts with: Open axDown with the file notes.md. Open axTemplate again, hidden.
+
+### Hear the launcher come up with the selected text in its field
+
+1. Open axTemplate's launcher again with --search thanks.
+2. Go to the window that opened.
+    NVDA says: Search templates edit selected thanks.
+    NVDA says: Thanks, 1 of 1.
+
+### Quit the launcher
+
+1. Choose the menu item Quit axTemplate.
 
 ## Hear the caution of a command another program put into the command field
 

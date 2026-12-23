@@ -64,3 +64,37 @@ Starts with: Open axHelp. Go to the window that opened.
 2. Close the window.
 3. Open axHelp again with the file blocks.png.
     You hear: Text added to your message from another window, not sent.
+
+## Bring up axHelp's conversation with the text selected in another program
+
+Starts with: Open axChatCloud with the folder home\Documents\axKit\Claude, titled axHelp, hiding when it is closed, hidden. Open axHelp. Go back to the first window. Close the window.
+
+### Bring up the conversation with the selected text
+
+1. Go to the axHelp window.
+2. Open axHelp again with --selection "what does this error mean".
+3. Go back to the first window.
+    You hear: Text added to your message from another window, not sent.
+
+### Close the conversation and quit axHelp
+
+1. Choose End Claude and close this window in the Session menu.
+2. Go to the axHelp window.
+3. Choose Quit axHelp in the Session menu.
+
+## Bring up axHelp's conversation with nothing selected in the program in front
+
+Starts with: Open axChatCloud with the folder home\Documents\axKit\Claude, titled axHelp, hiding when it is closed, hidden. Open axHelp. Go back to the first window. Close the window.
+
+### Bring up the conversation with nothing selected
+
+1. Go to the axHelp window.
+2. Choose Open the conversation in the Actions menu (key: Enter).
+3. Go back to the first window.
+    You hear: Unsent message in the field.
+
+### Close the conversation and quit axHelp
+
+1. Choose End Claude and close this window in the Session menu.
+2. Go to the axHelp window.
+3. Choose Quit axHelp in the Session menu.

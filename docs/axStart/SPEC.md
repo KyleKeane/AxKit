@@ -390,8 +390,8 @@ axStart before it changes anything, starts it hidden afterwards, and its removal
   second start's, the words in the field, selected whole, the first match or "No matching programs" said, typing
   replacing them, a long text cut at the sequence's 200 characters, and the next showing empty again.
 - `tests/AxStart.Tests/StartSelectionSourceTests`: the key takes through the launch sequence's
-  `LaunchSelection.TakeAsync` alone (in every source of the window), the window chosen by its `FrontToTakeFrom` with
-  the window's visibility; a read that ends after a showing or a close shows nothing; no match is the sentence alone;
+  `LaunchSelection.TakeAsync` alone, in the hotkey window's `ShowWithSelection` (`AxKit.Forms/HotkeyForm`), the window
+  chosen by its `FrontToTakeFrom` with the window's visibility; a read that ends after a showing or a close shows nothing; no match is the sentence alone;
   and no log call names the text. The sequence's own refusals (a test run, a shown window, axStart's own process) and
   its failures are `tests/AxKit.Tests/LaunchSequenceSourceTests`'.
 

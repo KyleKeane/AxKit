@@ -275,13 +275,29 @@ which app is on which type, and each component, is the data of `docs/axKit/compo
   replaces it; then the app's opening and words exactly as when started with nothing. With nothing selected, or a
   line that comes out empty, the start is the start with nothing. The text is never in a log, a window title or a
   notification. The first three steps are `AxKit.Forms/LaunchSelection` (`FrontToTakeFrom`, `TakeAsync` for a
-  window that is made already, `Take` for a start before its window); the rest is the app's. The apps: axStart's
-  search field (docs/axStart/SPEC.md AS-4.5) and axTask's Add a task (docs/axTask/SPEC.md TK-10.2). Not on it, each
-  for its reason: axTemplate's launcher keeps its own take, since its search keeps the text's place for Put in to
-  replace it there (docs/axTemplate/SPEC.md TP-4.9); axClip is sensitive and takes nothing; axHelp's first field is
-  axChatCloud's message, in another process, and a text put there goes to Anthropic at one key, a cost of privacy
-  that waits for the maintainer's word; the other apps have no key of the bundle that starts them over another
-  program.
+  window that is made already, `Take` for a start before its window, `TakeInHandAsync` for axTemplate's text whole
+  with its place); on the hotkey window the whole sequence is one call of the app's `OnHotkey`,
+  `HotkeyForm.ShowWithSelection(<the app's one function>)` (the take, then the window shown with the line in its
+  search field, selected whole, after its opening), or `HotkeyForm.TakeSelectionThen` for an app whose field is
+  elsewhere (axHelp). The take is a hotkey's press alone: never a second start's hand-over, a menu command or a start
+  by axKit Tools, so that no program that starts an app gets another program's selection by it. The apps (the
+  maintainer's word of 2026-12-22, "all apps in and out of axkit should just act on the selection, people need to be
+  aware of their actions", every decision made as if axHelp were already local and secure): axStart's search field
+  (docs/axStart/SPEC.md AS-4.5), axClip's search over its history (docs/axClip/SPEC.md CP-2.6), axHelp's
+  conversation's message field (docs/axHelp/SPEC.md HE-2.10: the line goes to axChatCloud's window by the hand-over
+  that already carries text between the two processes, a "selection" of `AxKit.Forms/AppMessage`, never a command
+  line, which every program of the account can read; selected whole there, said as any text handed over is, "Text
+  added to your message from another window, not sent", and sent only by the user's own Enter), axTask's Add a task
+  (docs/axTask/SPEC.md TK-10.2) and axTemplate's launcher (docs/axTemplate/SPEC.md TP-4.9: its three keys take
+  through the same take and refusals, and keep the text whole with its place, so that Put in and Replace at once
+  replace it there as before). The other apps have no key of the bundle that starts them over another program, and
+  join when one is made.
+- FW-6.5a **The contract of phase 3, layer c** (docs/axKit/plan.md, phase 3, "Starting and global keys"): the one
+  background process that is to hold every key that works in any program starts each app by this sequence, unchanged:
+  its steps above, its refusals (SR-104), the take at a key's press alone, and the scripts of each app started with a
+  selection and with none (the test run's door hands words in place of a take: axStart's and axClip's
+  `--search-key`, axHelp's `--selection`, axTask's `--quick-add --selection`, axTemplate's `--search`), passing
+  unchanged, are its proof.
 
 ## 7. Held by tests
 
@@ -297,9 +313,10 @@ which app is on which type, and each component, is the data of `docs/axKit/compo
 - FW-7.4 `EventDoorTests`: no window raises an entry event; a component does.
 - FW-7.5 `LaunchSequenceSourceTests`: every app of the launch sequence (FW-6.5, its one list in the test) takes
   through `LaunchSelection` and makes its line by `LaunchText`; no other file reads the selection or the text in
-  hand another way (axTemplate's launcher named with its reason); the sequence refuses a shown window, a test run and
-  a window of its own process, takes every failure for no selection and logs no text. `LaunchTextTests` holds the
-  line's limits.
+  hand another way, axTemplate's launcher included (its Put in's own reads for `{selection}`, TP-4.2, named with
+  their reason); the take is reached by a hotkey's press alone, never a hand-over; the sequence refuses a shown
+  window, a test run and a window of its own process, takes every failure for no selection and logs no text.
+  `LaunchTextTests` holds the line's limits.
 - FW-7.6 `MeasureScriptTests`: `docs/axKit/measurements.json` is phase 3's baseline: dated measurements of the shape
   of the code, what a new app of each window type must write itself, the counts of scripts, goals, checks and
   commands, and where the time of a start goes (the first start cold and the median warm, per app), each with its

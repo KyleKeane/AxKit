@@ -126,6 +126,28 @@ what the foreground and NVDA do on the real desktop is by ear.
 9. With the setting on, in a folder Claude Code has not been trusted for (`workingFolder` in `ai-help.json` set to a
    new folder), start axHelp hidden: nothing is said. Ctrl+Shift+Semicolon: the trust question is asked now, with its chime and its list.
 
+The steps above press the hotkey with nothing selected in the program in front (press End there first).
+
+## 7. The selection into the message field (HE-2.10, the launch sequence, 2026-12-22)
+
+The automated part is `tests/scripts/axHelp/04-the-selection-in-the-message.txt` and
+`05-no-selection-nothing-added.txt` (a test run's `--selection` in place of a take); what is heard once the words are in
+the field is `tests/nvda-scripts/axHelp-selection-in-the-message.txt`. The taking itself is by ear:
+
+1. In axDown select a word, Ctrl+Shift+Semicolon: the conversation comes up, NVDA reads "Message to Claude, edit,
+   selected <word>", then "Text added to your message from another window, not sent". Nothing is sent: the transcript
+   has no new line. Type a letter: it replaces the word. Ctrl+A, Delete.
+2. Select two lines in axDown, Ctrl+Shift+Semicolon: the field holds the first line alone, selected.
+3. With a few words already typed in the message field, hide the conversation, select a word in axDown and press the
+   hotkey: the words are kept, the selected word is on a line of its own after them, selected.
+4. Quit axHelp, start it again (the conversation not open), select a word in axDown, Ctrl+Shift+Semicolon: the
+   conversation starts out of sight and comes up already holding the word, selected (it never shows with the field
+   empty); Task Manager's command line of `AxKit.exe chatcloud` holds no `--message` and not the word.
+5. Nothing selected in axDown, Ctrl+Shift+Semicolon: the conversation as in section 6, nothing added and "Text added"
+   not said. In a password field, or a console, with text selected: nothing added.
+6. In the conversation itself, type a few words, Shift+Home to select them, Ctrl+Shift+Semicolon: nothing is added and
+   "Text added" is not said; the words are there once, as typed.
+
 ## The menu bar and Context (bundle AX-9.1, AX-9.11, 2026-11-11)
 
 1. Alt, then Right along the bar: Session, Actions, Navigation, Context, Options, Window, axKit, Help; Alt, A: Open the conversation first.

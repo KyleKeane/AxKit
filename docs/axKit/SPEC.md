@@ -1382,6 +1382,21 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   over to the new one as it is read, by each app's own load before it registers a key (`HotkeySettings.RetiredDefaults`,
   `HelpSettings.RetiredScreenshotHotkeys` for the screenshot, `TemplateSettings.RetiredNewTemplateHotkey` for New
   template), so that no two background apps ask for one key after the update, whichever starts first (`KeyTests`).
+- AX-8.11a **A system-wide key starts its app with the selection** (the maintainer's words of 2026-12-21: "if a user
+  wants to do something they can always type over the selection when an app opens with the selection of the
+  prebious app placed. this could unify the launch code into some modular chunks like launch app by name grab
+  selection if it exists, when app is launched put content in field and select it, then play noise for app and
+  event"; and of 2026-12-22: "all apps in and out of axkit should just act on the selection, people need to be aware
+  of their actions ... let us now make all decisions under the assumption that axhelp is secure and local"). Every
+  app that a key of the table above starts over another program, and whose first field takes a text that does
+  nothing by itself, starts with the text selected in that program in that field, selected whole, so that typing
+  replaces it, by one launch sequence (docs/axKit/framework.md FW-6.5): axStart's search field (AS-4.5), axClip's
+  search (CP-2.6), axHelp's conversation's message field (HE-2.10, sent only by the user's own Enter), axTask's Add a
+  task through axStart's key (TK-10.2) and axTemplate's three keys (TP-4.9 to TP-4.11). What is taken is said as
+  typed text is, and nothing found as each app says it for typed words. The take is UI Automation alone, with the
+  refusals of security record SR-104 (no key sent, the clipboard untouched, nothing from a console, a password field
+  or a sensitive window of axKit's), and only a key's press takes: a start by a program, axKit Tools among them,
+  never does. The text is never in a log, a title, a notification or a command line.
 - AX-8.12 **The key test: whether a key reaches the window, and what it does there** (the user's decision,
   2026-11-15: a keyboard can make a function key another key, which then never reaches the window). Every window
   has **Help, Diagnostics, Test a key**, in the menu and the command palette, with no key of its own; it is not

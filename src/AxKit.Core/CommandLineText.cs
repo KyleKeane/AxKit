@@ -2,7 +2,8 @@ namespace AxKit.Core;
 
 /// <summary>
 /// A command line as the log may hold it (security rule SR-95): the arguments joined by spaces, with the value of
-/// <c>--message</c>, a text that may be a stranger's words, replaced by its length. The log's last lines go into every
+/// <c>--message</c>, a text that may be a stranger's words, and of <c>--selection</c> and <c>--search-key</c>, words
+/// in place of a selection (the launch sequence's test-run doors), replaced by its length. The log's last lines go into every
 /// F4 report and Copy diagnostics.
 /// </summary>
 public static class CommandLineText
@@ -16,6 +17,12 @@ public static class CommandLineText
             if (args[i] == "--message" && i + 1 < args.Count)
             {
                 parts.Add($"<message, {args[++i].Length} characters>");
+            }
+            else if (args[i] is "--selection" or "--search-key" && i + 1 < args.Count)
+            {
+                // The launch sequence's test-run doors (axHelp's, axClip's) carry words in place of a selection;
+                // refused outside a test run, a start typed by hand still reaches the start line.
+                parts.Add($"<words, {args[++i].Length} characters>");
             }
             else if (args[i] == "--command")
             {

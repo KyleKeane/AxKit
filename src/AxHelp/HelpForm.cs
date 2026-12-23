@@ -47,6 +47,13 @@ public sealed class HelpForm : HotkeyForm
     /// </summary>
     private System.Diagnostics.Process? _conversation;
 
+    /// <summary>
+    /// HE-2.10: the selection that waits for a conversation started hidden for it, handed over once its window exists
+    /// (<see cref="HandSelectionWhenOpen"/>); a later press replaces it, so that the field gets one text. Null when none
+    /// waits. Kept in memory alone, never logged.
+    /// </summary>
+    private string? _pendingSelection;
+
     /// <summary>Whether the process axHelp started for the conversation still runs.</summary>
     private bool ConversationProcessRuns
     {
@@ -298,19 +305,46 @@ public sealed class HelpForm : HotkeyForm
         StartConversation(folder, null, hidden: true);
     }
 
-    /// <summary>The conversation's hotkey (HE-2.1): the conversation, never this window.</summary>
+    /// <summary>
+    /// The conversation's hotkey (HE-2.1, HE-2.10): the conversation, never this window, with the text selected in the
+    /// program in front, through the bundle's launch sequence (<see cref="HotkeyForm.TakeSelectionThen"/>: read before
+    /// anything of axKit takes the front, UI Automation alone, no key sent, the clipboard never read for it, nothing from a
+    /// console, a password field or a sensitive window of axKit's, SR-104), put into its message field selected whole
+    /// (<see cref="OpenConversation"/> with <c>selected</c>), sent only by the user's own Enter. Nothing to take from (a
+    /// window of axHelp's own in front, a test run): the conversation as before. The conversation itself in front takes
+    /// nothing either: the sequence refuses a window of this process alone, and the conversation is axChatCloud's, whose
+    /// own text, a draft selected in its field among it, would come back into the field doubled.
+    /// </summary>
     protected override bool OnHotkey()
     {
-        OpenConversation(null);
+        if (GetForegroundWindow() is var front && front != 0 && front == FindConversation())
+        {
+            Log.Info("The hotkey pressed in the conversation: nothing taken");
+            OpenConversation(null);
+            return true;
+        }
+
+        if (!TakeSelectionThen(selection => OpenConversation(selection.Length > 0 ? selection : null, selected: selection.Length > 0)))
+        {
+            OpenConversation(null);
+        }
+
         return true;
     }
 
     /// <summary>The screenshot's hotkey (HE-3.1, HE-4.1): the window in front, at this moment, into the conversation; said by this window's text, never in Options.</summary>
     protected override IReadOnlyList<ExtraHotkey> ExtraHotkeys => [new(null, () => TakeScreenshot(GetForegroundWindow()))];
 
-    /// <summary>A second start (HE-1.2): "show" shows this window; "open" with a picture puts it into the conversation.</summary>
+    /// <summary>
+    /// A second start (HE-1.2): "show" shows this window; "open" with a picture puts it into the conversation. In a test
+    /// run alone, "show" with <see cref="AxHelpApp.SelectionRequest"/> and its words is the hotkey with them as the
+    /// selection taken (HE-2.10), the window scripts' door: a test run's hotkey takes nothing.
+    /// </summary>
     protected override Action? TakeHandOver(HandOver message) =>
-        message.Verb == AppMessage.Open && message.Paths.Count == 1 ? () => PutPicture(message.Paths[0]) : base.TakeHandOver(message);
+        message.Verb == AppMessage.Open && message.Paths.Count == 1 ? () => PutPicture(message.Paths[0])
+        : AxHelpApp.Requests && message.Verb == AppMessage.Show && message.Paths is [AxHelpApp.SelectionRequest, var words] && LaunchText.From(words) is var line
+            ? () => OpenConversation(line.Length > 0 ? line : null, selected: line.Length > 0)
+        : base.TakeHandOver(message);
 
     private void FillText() =>
         _text.Text = HelpText.Window(_settings.Key.ToString(), _settings.ScreenshotKey.ToString(), ExtraHotkeyRegistered(0) || !IsHandleCreated,
@@ -337,13 +371,30 @@ public sealed class HelpForm : HotkeyForm
     /// (<see cref="AiFolderCheck.SkipsCheck"/>). <paramref name="shownBefore"/> is whether this window was in sight
     /// before the first question, which Start anyway hands on: the window is in sight then only for the question, so a
     /// second question's Cancel puts it back out of sight as the first one's would have. Null: as it is now.
+    /// <paramref name="selected"/>: the message is the text selected in another program (HE-2.10), handed over as a
+    /// "selection", which the conversation selects whole in its field, and never put on a command line, which every
+    /// program of the account can read: a conversation not yet open is started hidden without it, and the text waits for
+    /// its window and goes by the hand-over, which brings the window up.
     /// </summary>
-    private void OpenConversation(string? message, StartAnyway? yes = null, bool? shownBefore = null)
+    private void OpenConversation(string? message, StartAnyway? yes = null, bool? shownBefore = null, bool selected = false)
     {
         var shown = shownBefore ?? Visible;
         if (Visible)
         {
             HideWindow(giveBack: false);
+        }
+
+        if (_pendingSelection is not null)
+        {
+            // HE-2.10: a conversation started hidden for a selection comes up by that one hand-over. A later press replaces
+            // what it will hand, and hands nothing itself, so that the field gets one text, selected whole.
+            if (selected && message is not null)
+            {
+                _pendingSelection = message;
+                Log.Info("A later selection replaces the one that waits for the conversation");
+            }
+
+            return;
         }
 
         var open = FindConversation();
@@ -355,7 +406,7 @@ public sealed class HelpForm : HotkeyForm
             Log.Info("The conversation brought up");
             var handed = message is null
                 ? AppMessage.SendTo(open, ConversationTitle, AppMessage.Show, [])
-                : AppMessage.SendTo(open, ConversationTitle, AppMessage.Message, [message]);
+                : AppMessage.SendTo(open, ConversationTitle, selected ? AppMessage.Selection : AppMessage.Message, [message]);
             if (!handed)
             {
                 WindowMenu.Activate(open);
@@ -370,7 +421,7 @@ public sealed class HelpForm : HotkeyForm
             // anyway still being written: wait for that one, never a second conversation or a second question. Nothing
             // is read or written while waiting; the user's Start anyway and whether this window was in sight before it
             // go on with the next look, as they came.
-            After(300, () => OpenConversation(message, yes, shown));
+            After(300, () => OpenConversation(message, yes, shown, selected));
             return;
         }
 
@@ -384,11 +435,14 @@ public sealed class HelpForm : HotkeyForm
         if (AiFolderCheck.NotAccepted(folder, AppPaths.ConsentFile, WorkingFolderFiles.Obeyed) is { Count: > 0 } files
             && !AiFolderCheck.SkipsCheck(yes, folder, AiFolderCheck.Mark(files)))
         {
-            AskAboutFiles(folder, files, message, shown);
+            AskAboutFiles(folder, files, message, shown, selected);
             return;
         }
 
-        StartConversation(folder, message);
+        // HE-2.10: a selection never goes on the command line; it waits for the window and goes by the hand-over. The
+        // window starts hidden (axChatCloud's --hidden, as the start ahead's) and the hand-over brings it up with the
+        // text in its field, so that it never shows without it and nothing lands under the user's typing.
+        StartConversation(folder, selected ? null : message, hidden: selected);
         if (_conversation is null)
         {
             // HE-2.1a (bundle AX-7.3e, the maintainer's decision of 2026-12-21): the key is pressed in another program,
@@ -401,9 +455,81 @@ public sealed class HelpForm : HotkeyForm
         else
         {
             Log.Info("The conversation started");
+            if (selected && message is not null)
+            {
+                _pendingSelection = message;
+                After(300, () => HandSelectionWhenOpen());
+            }
         }
 
         Do(GiveForegroundBackLaterAsync);
+    }
+
+    /// <summary>
+    /// HE-2.10: the selection for a conversation just started hidden, handed over as a "selection" once its window
+    /// exists, however long that takes while its process runs, as a press meanwhile waits for it; never a second start.
+    /// The hand-over brings the window up (axChatCloud FR-9.6, as a "message" does), with what was raised while it was
+    /// hidden (a notice, the folder's question) shown as on its arrival. The text is the one that waits,
+    /// <c>_pendingSelection</c>, which a later press replaces. A hand-over the window did not take is tried once more
+    /// (<paramref name="again"/>); refused again, the window is brought up by the plain "show" a press hands over, so that
+    /// nothing waits in a hidden window, and the failure is said (<see cref="SayNotHandedOver"/>); a process that ended
+    /// without a window is a start that did not happen, said the same way. The text is lost then, and named nowhere.
+    /// </summary>
+    private void HandSelectionWhenOpen(bool again = false)
+    {
+        if (IsDisposed || _pendingSelection is not { } selection)
+        {
+            return;
+        }
+
+        var open = FindConversation();
+        if (open != 0)
+        {
+            if (AppMessage.SendTo(open, ConversationTitle, AppMessage.Selection, [selection]))
+            {
+                _pendingSelection = null;
+                Log.Info("The selection handed to the conversation just started");
+                return;
+            }
+
+            if (!again)
+            {
+                Log.Info("The conversation just started did not take the selection: tried once more");
+                After(300, () => HandSelectionWhenOpen(again: true));
+                return;
+            }
+
+            _pendingSelection = null;
+            Log.Info("The conversation just started did not take the selection again: brought up without it");
+            if (!AppMessage.SendTo(open, ConversationTitle, AppMessage.Show, []))
+            {
+                WindowMenu.Activate(open);
+            }
+
+            SayNotHandedOver();
+            return;
+        }
+
+        if (ConversationProcessRuns)
+        {
+            After(300, () => HandSelectionWhenOpen(again));
+            return;
+        }
+
+        _pendingSelection = null;
+        Log.Info("The selection was not handed over: the conversation ended before its window came");
+        SayNotHandedOver();
+    }
+
+    /// <summary>
+    /// HE-2.10, HE-2.1a: the conversation started hidden for the key's selection did not come up with it: the failure's
+    /// sound, then the fixed sentence of a start that did not happen through the door, a Windows notification from the
+    /// hidden window, as a failed start is heard (bundle AX-7.3e). Never the selection's words.
+    /// </summary>
+    private void SayNotHandedOver()
+    {
+        EventDoor.Raise(EventKind.Failed);
+        EventDoor.SayOrNotify(EventKind.Failed, this, Conversation.NotStarted);
     }
 
     /// <summary>
@@ -412,7 +538,7 @@ public sealed class HelpForm : HotkeyForm
     /// folder leaves the notice open; Start anyway remembers the files as they were named, one agreement, and starts; Cancel, the
     /// answer to Enter and Escape, starts nothing, and the window goes back out of sight when it was.
     /// </summary>
-    private void AskAboutFiles(string folder, IReadOnlyList<ObeyedFile> files, string? message, bool shown)
+    private void AskAboutFiles(string folder, IReadOnlyList<ObeyedFile> files, string? message, bool shown, bool selected)
     {
         // What changed since the user's last yes, for the notice's words alone.
         var since = AiFolderCheck.Compare(folder, AppPaths.ConsentFile, AppPaths.AiFolderFilesFile, files);
@@ -441,7 +567,7 @@ public sealed class HelpForm : HotkeyForm
 
                 if (!IsDisposed)
                 {
-                    OpenConversation(message, new StartAnyway(folder, AiFolderCheck.Mark(files), written), shown);
+                    OpenConversation(message, new StartAnyway(folder, AiFolderCheck.Mark(files), written), shown, selected);
                 }
             })),
             new OverlayChoice("&Cancel", () =>

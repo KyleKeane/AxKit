@@ -1,0 +1,47 @@
+# Workflow: Hear axHelp's conversation come up with the selected text in its message field, with NVDA
+# Class: workflow
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code; no Claude Code, no network and no model.
+# NVDA tier (docs/axKit/automation.md, tier 3): what NVDA says as the conversation comes up with the selected text
+# added to its message field, selected whole (SPEC HE-2.10; axChatCloud FR-9.2a; docs/axHelp/nvda-test-plan.md
+# section 7): the field with its text, selected, then "Text added to your message from another window, not sent", and
+# nothing sent. In a test run the key takes nothing from another program, so a second start's --selection, a test
+# run's door alone, hands the words over as the key would; the taking from a program is the plan's, by ear. The
+# conversation is started first over the stand-in (as tests/scripts/axHelp/04-the-selection-in-the-message.txt). Run
+# only with --nvda, at the user's word, with the user away: the windows come to the front. The hotkeys are keys nobody
+# uses.
+file home\AxKit\axHelp.json {"hotkey": "Ctrl+Alt+Shift+F9", "screenshotHotkey": "Ctrl+Alt+Shift+F11", "model": "haiku"}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+run mkdir "home\Documents\axKit\Claude"
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream turn %*
+start claude "{temp}\home\Documents\axKit\Claude" --title axHelp --hide-on-close --hidden --claude {temp}\claude.cmd
+wait 4000
+start help
+menu Open the conversation
+use 1
+expect focus Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect spoken Ready
+close
+
+# Goal: Hear the conversation come up with the selected text in its message field
+use 2
+launch help --selection "what does this error mean"
+use 1
+expect focus "name":"Message to Claude","role":"Text","value":"what does this error mean"
+expect spoken Message to Claude edit selected what does this error mean
+expect spoken Text added to your message from another window, not sent
+
+# Check: Typing replaces the words, and nothing was sent
+type explain
+expect focus "name":"Message to Claude","role":"Text","value":"explain"
+expect state Claude: ready
+keys ctrl+a delete
+
+# Goal: Close the conversation and quit axHelp
+menu End Claude and close this window
+expect closed
+use 2
+menu Quit axHelp
+expect closed

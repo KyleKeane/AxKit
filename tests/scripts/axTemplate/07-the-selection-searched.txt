@@ -1,0 +1,50 @@
+# Workflow: Search templates for the text selected in another program
+# axTemplate's launcher, the search key with a selection (TP-4.9; bundle AX-8.11a, the launch sequence of
+# docs/axKit/framework.md FW-6.5; docs/axTemplate/nvda-test-plan.md): the launcher comes up with the selection in its
+# field, selected whole, the matches made from it at once. A system-wide key cannot be pressed on the hidden desktop,
+# and in a test run the key takes nothing, since UI Automation from there would read the user's own window: a second
+# start's --search, a test run's door alone, hands the words over as the key hands over what it took. The taking
+# itself is the NVDA plan's. The three hotkeys are ones nobody uses.
+file home\AxKit\axTemplate.json {"hotkey": "Ctrl+Alt+Shift+F7", "replaceAtOnceHotkey": "Ctrl+Alt+Shift+F3", "newTemplateHotkey": "Ctrl+Alt+Shift+F5", "sayFirstMatch": true}
+file home\Documents\axKit\Templates\Greeting.json {"schema": "list.json", "Title": "Greeting", "Text": "Dear {clipboard}, the sprint starts {caret}"}
+file home\Documents\axKit\Templates\Thanks.json {"schema": "list.json", "Title": "Thanks", "Text": "Thank you very much"}
+
+# Goal: Bring up the launcher with the selected text
+start template --launcher --search thanks
+expect state "visible":true
+expect focus "name":"Search templates","role":"Text","value":"thanks"
+# Said as typed words are: the first match after the pause (TP-3.3).
+expect said Thanks, 1 of 1
+refuse said lines taken
+# Check: Typing replaces the words taken
+# They are selected whole, so the first letter typed replaces them.
+type greet
+expect focus "name":"Search templates","role":"Text","value":"greet"
+expect said Greeting, 1 of 1
+
+# Check: Words nothing matches say so, as typed words do
+keys escape
+expect state "visible":false
+launch template --launcher --search zzqqxx
+expect focus "name":"Search templates","role":"Text","value":"zzqqxx"
+expect said No template matches zzqqxx
+
+# Check: Backspace clears the words taken
+# Selected whole, one Backspace empties the field and every template is there again.
+keys backspace
+expect focus "name":"Search templates","role":"Text","value":""
+keys down
+expect said Thanks, 2 of 2
+
+# Check: The next showing has the field empty again
+# What a key took goes as the launcher hides (TP-4.9).
+keys escape
+expect state "visible":false
+launch template --launcher
+expect state "visible":true
+expect focus "name":"Search templates","role":"Text","value":""
+
+# Goal: Quit the launcher
+# Quit axTemplate, the one close that ends the launcher.
+menu Quit axTemplate
+expect closed

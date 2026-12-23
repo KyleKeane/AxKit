@@ -145,6 +145,7 @@
     "hearing: axFile's bookmarks, the maintainer's decision: whether the order by name and the submenu with Bookmarks... first are right for him (docs/axFile/SPEC.md AF-3.9, AF-D18) (no script can hear it: his decision)",
     "hearing: the refusals of the list windows, the maintainer's decision: whether the refused sound before the words is wanted on Space, where it was the edge sound alone in axMCP and axAutomate (SPEC AX-7.3c) (no script can hear it: his decision)",
     "hearing: axPreview's Ctrl+E when the editor does not start, \"axDown did not start\" (docs/axKit/item-apps.md IA-2.3b) (no script can hear it: no run can make axDown fail to start)",
-    "hearing: axChatCloud: whether the explanation's 'What answer 4 covers: ...' of Claude Code's own lasting yes is too long, by the maintainer's ear (no script can hear it: his judgement)"
+    "hearing: axChatCloud: whether the explanation's 'What answer 4 covers: ...' of Claude Code's own lasting yes is too long, by the maintainer's ear (no script can hear it: his judgement)",
+    "hearing: axClip: opening axClip right after a copy opens it filtered to the text still selected in that program (CP-2.6); whether that is right for axClip is the maintainer's to say."
   ]
 }

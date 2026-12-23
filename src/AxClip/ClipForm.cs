@@ -144,6 +144,35 @@ public sealed class ClipForm : HotkeyForm
         }
     }
 
+    /// <summary>
+    /// The hotkey pressed while the window is not in front (CP-2.6, the maintainer's word of 2026-12-22): the bundle's
+    /// launch sequence, the hotkey window's one call (<see cref="HotkeyForm.ShowWithSelection"/>): the text selected in
+    /// the program in front read first (UI Automation alone, no key sent, the clipboard never read for it, nothing from a
+    /// console, a password field or a sensitive window of axKit's, SR-104), then the window with it in the search field,
+    /// selected whole, the items made from it and said as typed words are. Nothing to take from: the plain showing.
+    /// </summary>
+    protected override bool OnHotkey() => ShowWithSelection(ClipHistory.SearchFrom);
+
+    /// <summary>
+    /// A second start's "show" (CP-1.1): in a test run alone, with <see cref="AxClipApp.SearchKeyRequest"/> and its
+    /// words, the hotkey with them as the selection taken (CP-2.6), the window scripts' door; otherwise the window's own
+    /// showing.
+    /// </summary>
+    protected override Action? TakeHandOver(HandOver message) =>
+        AxClipApp.Requests && message.Verb == AppMessage.Show && message.Paths is [AxClipApp.SearchKeyRequest, var words]
+            ? () => ShowTaken(ClipHistory.SearchFrom(words))
+            : base.TakeHandOver(message);
+
+    /// <summary>CP-2.6: the field emptied as the window hides, so that a selection taken (or anything typed) is not kept in the hidden window until the next showing; nothing is heard of it.</summary>
+    protected override void OnVisibleChanged(EventArgs e)
+    {
+        base.OnVisibleChanged(e);
+        if (!Visible && !IsDisposed && !Disposing && SearchField.TextLength > 0)
+        {
+            SearchField.Clear();
+        }
+    }
+
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);

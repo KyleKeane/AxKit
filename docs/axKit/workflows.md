@@ -367,6 +367,12 @@ Steps and keys: `docs/axKit/workflows/axClip.md` (in Claude's working folder: `w
 4. **Bring up axClip after it started with Windows**
     - Bring up axClip for the first time after it started with Windows
     - Hide axClip and bring it up again
+5. **Search the clipboard history for the text selected in another program**
+    - Bring up axClip with the selected text
+    - Quit axClip
+6. **Bring up axClip with nothing selected in the program in front**
+    - Bring up axClip with nothing taken
+    - Quit axClip
 
 ## axDown
 
@@ -633,6 +639,12 @@ Steps and keys: `docs/axKit/workflows/axHelp.md` (in Claude's working folder: `w
     - Hide the conversation
     - Bring the same conversation back
     - Hand a picture to the hidden conversation
+3. **Bring up axHelp's conversation with the text selected in another program**
+    - Bring up the conversation with the selected text
+    - Close the conversation and quit axHelp
+4. **Bring up axHelp's conversation with nothing selected in the program in front**
+    - Bring up the conversation with nothing selected
+    - Close the conversation and quit axHelp
 
 ## axJSON
 
@@ -1099,6 +1111,12 @@ Steps and keys: `docs/axKit/workflows/axTemplate.md` (in Claude's working folder
 5. **Bring up axTemplate's launcher after it started with Windows**
     - Bring up the launcher for the first time after it started with Windows
     - Hide the launcher and bring it up again
+6. **Search templates for the text selected in another program**
+    - Bring up the launcher with the selected text
+    - Quit the launcher
+7. **Bring up the launcher with nothing selected in the program in front**
+    - Bring up the launcher with nothing taken
+    - Quit the launcher
 
 ## axTerminal
 
@@ -1260,43 +1278,52 @@ Steps and keys: `docs/axKit/workflows/nvda-only.md` (in Claude's working folder:
 12. **Hear a message queued while the model writes and taken, with NVDA listening**
 13. **Hear axChatLocal connect, a reply and Done, with NVDA listening**
 14. **Hear a reply stopped and a long reply's reading ended by a key, with NVDA listening**
-15. **Come back to the right place after a Windows dialog**
-16. **Hear axDown's notices and palette with NVDA**
-17. **Hear the path once at each arrival in the address field**
+15. **Hear axClip come up with the selected text as its search, with NVDA**
+    - Hear axClip come up with the selected text in its field
+    - Quit axClip
+16. **Come back to the right place after a Windows dialog**
+17. **Hear axDown's notices and palette with NVDA**
+18. **Hear the path once at each arrival in the address field**
     - Arrive in the address field by Alt+D from the list
-18. **Find a name backwards with Shift and a letter**
+19. **Find a name backwards with Shift and a letter**
     - Go back to the name before with Shift and its letter
-19. **Move through a typed path by level with Alt and the arrows**
+20. **Move through a typed path by level with Alt and the arrows**
     - Complete a path with Alt and Down, Alt let go
-20. **Hear why axHelp took no screenshot, from another program, with NVDA**
+21. **Hear why axHelp took no screenshot, from another program, with NVDA**
     - Hear that the screenshot could not be taken
-21. **Hear why axHelp took no screenshot of a sensitive app's window, with NVDA**
+22. **Hear why axHelp took no screenshot of a sensitive app's window, with NVDA**
     - Hear that axHelp takes no picture of a sensitive app's window
-22. **Hear that Claude's working folder could not be made, from another program, with NVDA**
+23. **Hear axHelp's conversation come up with the selected text in its message field, with NVDA**
+    - Hear the conversation come up with the selected text in its message field
+    - Close the conversation and quit axHelp
+24. **Hear that Claude's working folder could not be made, from another program, with NVDA**
     - Hear that the working folder could not be made, from the screenshot key
     - Hear that the working folder could not be made, from the conversation's key
-23. **Hear axStart come up after it started with Windows, with NVDA**
+25. **Hear axStart come up after it started with Windows, with NVDA**
     - Hear axStart come up the first time after it started with Windows
     - Hide axStart and hear it come up again
-24. **Hear axStart come up with the selected text as its words searched, with NVDA**
+26. **Hear axStart come up with the selected text as its words searched, with NVDA**
     - Hear axStart come up with the selected text in its field
-25. **Add a task from another program with axStart's key, with NVDA**
+27. **Add a task from another program with axStart's key, with NVDA**
     - Add a task from another program and go back to it
     - Add a task, fill in its details, and leave them with Escape
-26. **Hear Add a task come up with the selected text as its title, with NVDA**
+28. **Hear Add a task come up with the selected text as its title, with NVDA**
     - Hear Add a task come up with the selected text as its title
-27. **Hear what another program changed in a list as you come back to axTask**
+29. **Hear what another program changed in a list as you come back to axTask**
     - Hear the items another program added
-28. **Put a template into a field of a form**
+30. **Put a template into a field of a form**
     - Choose a template from a form field's menu
-29. **Hear why Replace at once put nothing in, from another program, with NVDA**
+31. **Hear why Replace at once put nothing in, from another program, with NVDA**
     - Hear that no text was taken
     - Hear that no template matches the word
-30. **Put a template into another window from axTemplate's launcher, with NVDA**
+32. **Put a template into another window from axTemplate's launcher, with NVDA**
     - Put a template in where the caret was
     - Put a template in around what is selected
     - Search for templates with the selected text
     - Replace a word at once
     - Make a new template of the selected text
-31. **Hear the caution of a command another program put into the command field**
+33. **Hear axTemplate's launcher come up with the selected text as its search, with NVDA**
+    - Hear the launcher come up with the selected text in its field
+    - Quit the launcher
+34. **Hear the caution of a command another program put into the command field**
     - Hear that another program put the command there, before the command, and again on coming back to the field

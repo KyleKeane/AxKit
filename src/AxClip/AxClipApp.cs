@@ -23,15 +23,34 @@ public static class AxClipApp
           --help, --version this text, or the version
         """;
 
+    /// <summary>
+    /// The window scripts' door to the hotkey with a selection taken (CP-2.6), as axStart's (AS-4.5): followed by words,
+    /// a second start hands them to the running axClip, which comes up with them as the text selected in the program in
+    /// front, in its field, selected whole. Nothing is read from any program: in a test run the hotkey takes nothing,
+    /// since UI Automation from the hidden desktop would read the user's own window. Taken only in a test run
+    /// (<see cref="Requests"/>); any other start refuses it as an unknown argument.
+    /// </summary>
+    public const string SearchKeyRequest = "--search-key";
+
+    /// <summary>Whether <see cref="SearchKeyRequest"/> is taken: in a test run alone (<see cref="AutomationEnvironment.Requested"/>), as axStart's doors are.</summary>
+    public static bool Requests => AutomationEnvironment.Requested;
+
     public static void Run(string[] args) =>
         AppHost.Run(Name, "axClip", Usage, args, arguments =>
         {
             var hidden = false;
-            foreach (var argument in arguments)
+            string? words = null;
+            for (var i = 0; i < arguments.Length; i++)
             {
+                var argument = arguments[i];
                 if (argument == "--hidden")
                 {
                     hidden = true;
+                }
+                else if (Requests && argument == SearchKeyRequest && words is null && i + 1 < arguments.Length)
+                {
+                    // CP-2.6 in a test run: the hotkey with these words as the selection taken, for a running axClip.
+                    words = arguments[++i];
                 }
                 else
                 {
@@ -41,9 +60,11 @@ public static class AxClipApp
             }
 
             // One axClip; the running one shows its field, unless this start only wanted it running. A running one
-            // that does not answer is asked about (bundle AX-1.9).
+            // that does not answer is asked about (bundle AX-1.9). A test run's words go with the "show".
             if (!AppHost.OneCopy(Name, "AxClip", Dispatch.AxClip, Name, hidden,
-                running => hidden ? AppMessage.Answers(running) : AppMessage.SendTo(running, Name, AppMessage.Show, [])))
+                running => words is not null ? AppMessage.SendTo(running, Name, AppMessage.Show, [SearchKeyRequest, words])
+                    : hidden ? AppMessage.Answers(running)
+                    : AppMessage.SendTo(running, Name, AppMessage.Show, [])))
             {
                 return null;
             }

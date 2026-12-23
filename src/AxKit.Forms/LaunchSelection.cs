@@ -5,13 +5,16 @@ namespace AxKit.Forms;
 /// <summary>
 /// The launch sequence's taking of the selection (docs/axKit/framework.md FW-6.5; the maintainer's words of
 /// 2026-12-21, "launch app by name grab selection if it exists, when app is launched put content in field and select
-/// it, then play noise for app and event"), the same for every app that starts with it, axStart's search field's key
-/// (docs/axStart/SPEC.md AS-4.5) and axTask's Add a task (docs/axTask/SPEC.md TK-10.2): the window that had the front
-/// noted before anything of axKit takes it (<see cref="FrontToTakeFrom"/>), its selection read through the one take
-/// (<see cref="SelectionInFront.Of"/>, SR-104) off the window's thread, any failure no selection, and made the one line
-/// every app starts with (<see cref="LaunchText.From"/>). What follows is the app's: its window shown, the text put in
-/// its first field by its one function and selected whole, its opening as with nothing taken. Moved from axStart's
-/// window on its second use. The text is never logged.
+/// it, then play noise for app and event"), the same for every app that starts with it: axStart's search field's key
+/// (docs/axStart/SPEC.md AS-4.5), axClip's hotkey (docs/axClip/SPEC.md CP-2.6), axHelp's conversation's hotkey
+/// (docs/axHelp/SPEC.md HE-2.10), axTask's Add a task (docs/axTask/SPEC.md TK-10.2) and axTemplate's three keys
+/// (docs/axTemplate/SPEC.md TP-4.9): the window that had the front noted before anything of axKit takes it
+/// (<see cref="FrontToTakeFrom"/>), its selection read through the one take (<see cref="SelectionInFront"/>, SR-104) off
+/// the window's thread, any failure no selection, and made the one line every app starts with
+/// (<see cref="LaunchText.From"/>; axTemplate alone keeps the text whole with its place, <see cref="TakeInHandAsync"/>).
+/// What follows is the window type's: a hotkey window's one call, <see cref="HotkeyForm.ShowWithSelection"/>, shows the
+/// window with the line in its field selected whole after its opening; axHelp hands it to its conversation's field.
+/// Moved from axStart's window on its second use. The text is never logged.
 /// </summary>
 public static class LaunchSelection
 {
@@ -54,6 +57,35 @@ public static class LaunchSelection
             // Every failure of the read is no selection, and the app still comes up. The kind alone is logged.
             Log.Info("The selection could not be read: " + ex.GetType().Name);
             return string.Empty;
+        }
+    }
+
+    /// <summary>
+    /// The text in hand of <paramref name="front"/> whole, with its place in its field, for axTemplate's launcher, which
+    /// pastes a template over it in that place after its one check (docs/axTemplate/SPEC.md TP-4.9, TP-4.10): the same
+    /// take and refusals as <see cref="TakeAsync"/>, read on a thread of the pool, as <paramref name="taking"/> says (the
+    /// selection alone for its search, the selection or the word at the caret for Replace at once and New template), with
+    /// no bound of axKit's on the read, as the launcher's keys had before the take was shared (TP-4.9); null for none, for
+    /// 0, and for any failure of the read. The line is the app's to make: its text keeps its lines, which the launcher
+    /// says.
+    /// </summary>
+    public static async Task<(string Text, FocusedText.Place Where)?> TakeInHandAsync(nint front, TextInHand.Taking taking)
+    {
+        if (front == 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            // Security rule SR-104: The keys that take the text in hand.
+            return await Task.Run(() => SelectionInFront.InHand(front, taking, Timeout.Infinite));
+        }
+        catch (Exception ex)
+        {
+            // Every failure of the read is no text in hand. The kind alone is logged.
+            Log.Info("The selection could not be read: " + ex.GetType().Name);
+            return null;
         }
     }
 

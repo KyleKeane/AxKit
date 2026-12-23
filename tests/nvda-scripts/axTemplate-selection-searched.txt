@@ -1,0 +1,34 @@
+# Workflow: Hear axTemplate's launcher come up with the selected text as its search, with NVDA
+# Class: workflow
+# NVDA tier (docs/axKit/automation.md, tier 3): what NVDA says as the launcher comes up from hidden with words in its
+# field, selected whole (SPEC TP-4.9; bundle AX-8.11a, the launch sequence): the field with its text, then after the
+# pause the first match, as for typed words, unchanged since the launcher's take became the bundle's one take. In a
+# test run the key takes nothing from another program, so a second start's --search, a test run's door alone, brings
+# the words as the key would; the taking from a program is the plan's, by ear. Run only with --nvda, at the user's
+# word, with the user away: the windows come to the front. The window in front before is axDown on a file of the run's
+# own; the three hotkeys are ones nobody uses.
+file home\AxKit\axTemplate.json {"hotkey": "Ctrl+Alt+Shift+F7", "replaceAtOnceHotkey": "Ctrl+Alt+Shift+F3", "newTemplateHotkey": "Ctrl+Alt+Shift+F5", "sayFirstMatch": true}
+file home\Documents\axKit\Templates\Greeting.json {"schema": "list.json", "Title": "Greeting", "Text": "Dear {clipboard}, the sprint starts {caret}"}
+file home\Documents\axKit\Templates\Thanks.json {"schema": "list.json", "Title": "Thanks", "Text": "Thank you very much"}
+file notes.md thanks
+start down {temp}\notes.md
+expect spoken notes.md
+# A hidden start, as at sign-in; the wait lets it take its mutex and its keys.
+launch template --hidden
+wait 3000
+
+# Goal: Hear the launcher come up with the selected text in its field
+launch template --launcher --search thanks
+adopt
+expect focus "name":"Search templates","role":"Text","value":"thanks"
+expect spoken Search templates edit selected thanks
+# After the pause the first match, as for typed words.
+expect spoken Thanks, 1 of 1
+
+# Check: Typing replaces the words
+type greet
+expect focus "name":"Search templates","role":"Text","value":"greet"
+
+# Goal: Quit the launcher
+menu Quit axTemplate
+expect closed

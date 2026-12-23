@@ -6,9 +6,10 @@ Run with NVDA before a release, after `.\run.ps1 -App clip`, with axDown open on
 
 1. Start axClip: "axClip (axKit Tools: none) window", then "Search the clipboard, edit". Escape: axClip hides and NVDA reads the window you were in; typing goes there.
 2. In axDown, copy three different lines (Ctrl+C on each). Nothing is spoken by axClip.
-3. Ctrl+Shift+Comma: "axClip (axKit Tools: none) window, Search the clipboard, edit". Down: the third line you copied, "…, 1 of 3". Ctrl+Shift+Comma again: axClip hides.
+3. Press End in axDown, so that nothing is selected there. Ctrl+Shift+Comma: "axClip (axKit Tools: none) window, Search the clipboard, edit". Down: the third line you copied, "…, 1 of 3". Ctrl+Shift+Comma again: axClip hides.
 4. Run `axClip` in a console while axClip runs: the running window comes to the front; no second axClip starts.
 5. Alt+F4 in axClip: it hides, it does not end; Ctrl+Shift+Comma brings it back with the items.
+6. The selection (CP-2.6, the launch sequence): in axDown select a word of the second line you copied, Ctrl+Shift+Comma: the field holds that word, selected ("Search the clipboard, edit, selected <word>"), and after the pause "<that line>, 1 of 1". Type a letter: it replaces the word. Escape, then Ctrl+Shift+Comma with nothing selected in axDown: the field is empty and every item is there. Select a word no item holds: after the pause "Nothing in the clipboard history matches <word>". A password field, or a console, with text selected: the field is empty. What is heard once the words are in the field is `tests/nvda-scripts/axClip-selection-searched.txt`.
 
 ## 2. The items (CP-2, CP-3)
 
