@@ -5,8 +5,8 @@ namespace AxJSON;
 
 /// <summary>
 /// axJSON's window-specific keys (SPEC.md AJ-2.2, AJ-2.3; bundle AX-8). A key is changed here and nowhere else: the
-/// menu items, the key handling and the F1 text read this table. The editor shell's keys (new, open, save as, go to
-/// line, word wrap, show in File Explorer) are <c>AxKit.Forms.EditorKeys</c>, the same in every editor window, and
+/// menu items, the key handling and the F1 text read this table. The editor shell's keys (new, open, save as, undo,
+/// redo, go to line, word wrap) are <c>AxKit.Forms.EditorKeys</c>, the same in every editor window, and
 /// <see cref="All"/> includes them; the bundle-wide keys are <c>AxKit.Forms.BundleKeys</c>. The letters follow axDown's
 /// where the concept exists in both (L a list and an array, I an item in both); the others are JSON's own (AJ-D5).
 /// </summary>
@@ -76,44 +76,50 @@ public static class AxJSONKeys
     public const Keys FirstSibling = Keys.Control | Keys.PageUp;
     public const Keys LastSibling = Keys.Control | Keys.PageDown;
 
-    /// <summary>Every key of the window with its name, the editor shell's first, for the collision test and the F1 text.</summary>
-    public static readonly IReadOnlyList<(string Name, Keys Key)> All =
-    [
-        ..EditorKeys.All,
-        ("Next key", NextKey),
-        ("Previous key", PreviousKey),
-        ("Next object", NextObject),
-        ("Previous object", PreviousObject),
-        ("Next array", NextArray),
-        ("Previous array", PreviousArray),
-        ("Next item", NextItem),
-        ("Previous item", PreviousItem),
-        ("Next error", NextError),
-        ("Previous error", PreviousError),
-        ("Format", Format),
-        ("Choose a value", ChooseValue),
-        ("Next value", NextValue),
-        ("Previous value", PreviousValue),
-        ("Add a member", AddMember),
-        ("Value up", ValueUp),
-        ("Value down", ValueDown),
-        ("Value first", ValueFirst),
-        ("Value last", ValueLast),
-        ("Value into the one before", ValueIn),
-        ("Value out of its parent", ValueOut),
-        ("Parent up", ParentUp),
-        ("Parent down", ParentDown),
-        ("Parent first", ParentFirst),
-        ("Parent last", ParentLast),
-        ("Parent into the one before", ParentIn),
-        ("Parent out of its own parent", ParentOut),
-        ("Previous sibling", PreviousSibling),
-        ("Next sibling", NextSibling),
-        ("Previous sibling of the parent", PreviousParentSibling),
-        ("Next sibling of the parent", NextParentSibling),
-        ("First sibling", FirstSibling),
-        ("Last sibling", LastSibling),
-    ];
+    /// <summary>
+    /// Every key of the window with its name, for the collision test, made from the window's own record
+    /// (<see cref="AxJSONApp.App"/>), so that no key of a command is left out: the editor shell's keys, then each pair
+    /// of the jumps ("Next key", "Previous key"), then every command with a key (Format, the options, the moves, the
+    /// places), named by its menu label without its mnemonic and its dots. A property, read when asked, so that the
+    /// record and this table never wait on each other's start.
+    /// </summary>
+    public static IReadOnlyList<(string Name, Keys Key)> All => [..EditorKeys.All, ..Named(AxJSONApp.App)];
+
+    /// <summary>
+    /// The keys of an editor app's record with their names: its jump pairs with their second keys, then its commands
+    /// with a key, by label. Written alike in <c>AxDownKeys</c>; its one place would be the shell's (<c>EditorKeys</c>).
+    /// </summary>
+    private static IEnumerable<(string Name, Keys Key)> Named(EditorApp app)
+    {
+        foreach (var jump in app.Jumps)
+        {
+            yield return ("Next " + jump.Name, jump.Next);
+            yield return ("Previous " + jump.Name, jump.Previous);
+            if (jump.NextAlso != Keys.None)
+            {
+                yield return ($"Next {jump.Name} (also, by the parent)", jump.NextAlso);
+            }
+
+            if (jump.PreviousAlso != Keys.None)
+            {
+                yield return ($"Previous {jump.Name} (also, by the parent)", jump.PreviousAlso);
+            }
+        }
+
+        IEnumerable<(string Label, Keys Key)> commands =
+        [
+            ..app.Commands.Select(command => (command.Label, command.Key)),
+            ..(app.Offers ?? []).Select(offer => (offer.Label, offer.Key)),
+            ..(app.Format ?? []).Select(change => (change.Label, change.Key)),
+            ..(app.Moves ?? []).Select(change => (change.Label, change.Key)),
+            ..(app.Places ?? []).Select(place => (place.Label, place.Key)),
+        ];
+        foreach (var (label, key) in commands.Where(command => command.Key != Keys.None))
+        {
+            // "&Choose a value..." is named "Choose a value".
+            yield return (label.Replace("&", string.Empty, StringComparison.Ordinal).TrimEnd('.'), key);
+        }
+    }
 
     /// <summary>The keys of AJ-2.2 as pairs, one per kind, with the outline's functions: the editor and every notice text take this list (bundle AX-7.2).</summary>
     public static readonly IReadOnlyList<TextJump> Jumps =

@@ -59,7 +59,7 @@ public sealed class JsonMoveTests
               "c": [1, 2]
             }
             """, result);
-        Assert.Equal("a moved after b, 2 of 3", edit.Said);
+        Assert.Equal(JsonWords.MovedPast("a", before: false, "b", 2, 3), edit.Said);
         Assert.False(edit.Edge);
         Assert.Equal(At(result, "\"a\""), edit.Caret);
     }
@@ -68,9 +68,9 @@ public sealed class JsonMoveTests
     public void At_the_first_place_nothing_moves_and_it_is_said()
     {
         var caret = At(Nested, "\"a\"");
-        Refused(JsonMove.Step(Nested, caret, -1, parent: false), caret, "a is the first in its object: nothing moved");
+        Refused(JsonMove.Step(Nested, caret, -1, parent: false), caret, JsonWords.AtEdge("a", last: false, inObject: true));
         var last = At(Nested, "\"c\"");
-        Refused(JsonMove.Step(Nested, last, 1, parent: false), last, "c is the last in its object: nothing moved");
+        Refused(JsonMove.Step(Nested, last, 1, parent: false), last, JsonWords.AtEdge("c", last: true, inObject: true));
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public sealed class JsonMoveTests
         const string text = "[1, 2, 3,]";
         var edit = JsonMove.Step(text, 7, -1, parent: false);
         Assert.Equal("[1, 3, 2,]", Apply(text, edit));
-        Assert.Equal("3 moved before 2, 2 of 3", edit.Said);
+        Assert.Equal(JsonWords.MovedPast("3", before: true, "2", 2, 3), edit.Said);
         Assert.Equal(4, edit.Caret);
     }
 
@@ -107,7 +107,7 @@ public sealed class JsonMoveTests
               "c": [1, 2]
             }
             """, result);
-        Assert.Equal("b moved before a, 1 of 3", edit.Said);
+        Assert.Equal(JsonWords.MovedPast("b", before: true, "a", 1, 3), edit.Said);
         Assert.Equal(At(result, "\"x\""), edit.Caret);
     }
 
@@ -117,12 +117,12 @@ public sealed class JsonMoveTests
         const string text = "[1, 2, 3]";
         var last = JsonMove.ToEdge(text, 1, toEnd: true, parent: false);
         Assert.Equal("[2, 3, 1]", Apply(text, last));
-        Assert.Equal("1 moved last, 3 of 3", last.Said);
+        Assert.Equal(JsonWords.MovedToEdge("1", last: true, 3, 3), last.Said);
         Assert.Equal(7, last.Caret);
         var first = JsonMove.ToEdge(text, 7, toEnd: false, parent: false);
         Assert.Equal("[3, 1, 2]", Apply(text, first));
-        Assert.Equal("3 moved first, 1 of 3", first.Said);
-        Refused(JsonMove.ToEdge(text, 1, toEnd: false, parent: false), 1, "1 is the first in its array: nothing moved");
+        Assert.Equal(JsonWords.MovedToEdge("3", last: false, 1, 3), first.Said);
+        Refused(JsonMove.ToEdge(text, 1, toEnd: false, parent: false), 1, JsonWords.AtEdge("1", last: false, inObject: false));
     }
 
     [Fact]
@@ -139,7 +139,7 @@ public sealed class JsonMoveTests
               }
             }
             """, result);
-        Assert.Equal("b moved last, 3 of 3", edit.Said);
+        Assert.Equal(JsonWords.MovedToEdge("b", last: true, 3, 3), edit.Said);
         Assert.Equal(At(result, "\"x\""), edit.Caret);
     }
 
@@ -159,7 +159,7 @@ public sealed class JsonMoveTests
               }
             }
             """, result);
-        Assert.Equal("c moved into b, 2 of 2", edit.Said);
+        Assert.Equal(JsonWords.MovedInto("c", "b", 2), edit.Said);
         Assert.Equal(At(result, "\"c\""), edit.Caret);
     }
 
@@ -185,7 +185,7 @@ public sealed class JsonMoveTests
               }
             }
             """, result);
-        Assert.Equal("item moved into box, 1 of 1", edit.Said);
+        Assert.Equal(JsonWords.MovedInto("item", "box", 1), edit.Said);
         Assert.Equal(At(result, "\"name\""), edit.Caret);
     }
 
@@ -204,11 +204,11 @@ public sealed class JsonMoveTests
         var into = JsonMove.Into(text, 9, parent: false);
         var inside = Apply(text, into);
         Assert.Equal("[[1, 2, 3]]", inside);
-        Assert.Equal("3 moved into the array before it, 3 of 3", into.Said);
+        Assert.Equal(JsonWords.MovedInto("3", JsonWords.ContainerBefore(isObject: false), 3), into.Said);
         Assert.Equal(8, into.Caret);
         var back = JsonMove.Out(inside, 8, parent: false);
         Assert.Equal(text, Apply(inside, back));
-        Assert.Equal("3 moved out of the array it was in, 2 of 2", back.Said);
+        Assert.Equal(JsonWords.MovedOut("3", JsonWords.ContainerWasIn(isObject: false), 2, 2), back.Said);
         Assert.Equal(9, back.Caret);
     }
 
@@ -225,7 +225,7 @@ public sealed class JsonMoveTests
               "c": [1, 2]
             }
             """, result);
-        Assert.Equal("x moved out of b, 3 of 4", edit.Said);
+        Assert.Equal(JsonWords.MovedOut("x", "b", 3, 4), edit.Said);
         Assert.Equal(At(result, "\"x\""), edit.Caret);
     }
 
@@ -251,23 +251,23 @@ public sealed class JsonMoveTests
               }
             }
             """, result);
-        Assert.Equal("inner moved out of outer, 2 of 2", edit.Said);
+        Assert.Equal(JsonWords.MovedOut("inner", "outer", 2, 2), edit.Said);
         Assert.Equal(At(result, "\"k\""), edit.Caret);
     }
 
     [Fact]
     public void Alt_Right_is_refused_with_words_where_the_value_before_cannot_hold_it()
     {
-        Refused(JsonMove.Into("[1, 2]", 1, parent: false), 1, "Nothing before 1 to go into: nothing moved");
-        Refused(JsonMove.Into("[1, 2]", 4, parent: false), 4, "The value before 2 is no object or array: nothing moved");
+        Refused(JsonMove.Into("[1, 2]", 1, parent: false), 1, JsonWords.NothingBefore("1"));
+        Refused(JsonMove.Into("[1, 2]", 4, parent: false), 4, JsonWords.BeforeIsNoContainer("2"));
         const string member = """{"list": [], "item": 1}""";
         var item = At(member, "\"item\"");
-        Refused(JsonMove.Into(member, item, parent: false), item, "The value before item is an array, and a member with a name cannot go into it: nothing moved");
+        Refused(JsonMove.Into(member, item, parent: false), item, JsonWords.BeforeIsArray("item"));
         const string element = """[{"a": 1}, 2]""";
-        Refused(JsonMove.Into(element, 11, parent: false), 11, "The value before 2 is an object, and a value without a name cannot go into it: nothing moved");
+        Refused(JsonMove.Into(element, 11, parent: false), 11, JsonWords.BeforeIsObject("2"));
         const string named = """{"o": {"k": 1}, "k": 2}""";
         var second = At(named, "\"k\"", skip: 1);
-        Refused(JsonMove.Into(named, second, parent: false), second, "o has a member named k already: nothing moved");
+        Refused(JsonMove.Into(named, second, parent: false), second, JsonWords.HasMemberAlready("o", "k"));
     }
 
     [Fact]
@@ -281,7 +281,7 @@ public sealed class JsonMoveTests
             }
             """;
         var caret = At(text, "\"k\"");
-        Refused(JsonMove.Into(text, caret, parent: false), caret, "A comment stands beside k: move it by hand. Nothing moved");
+        Refused(JsonMove.Into(text, caret, parent: false), caret, JsonWords.CommentBeside("k"));
         const string inTarget = """
             {
               "o": { /* none yet */ },
@@ -289,7 +289,7 @@ public sealed class JsonMoveTests
             }
             """;
         var k = At(inTarget, "\"k\"");
-        Refused(JsonMove.Into(inTarget, k, parent: false), k, "A comment stands beside k: move it by hand. Nothing moved");
+        Refused(JsonMove.Into(inTarget, k, parent: false), k, JsonWords.CommentBeside("k"));
         // A swap loses nothing: the comment stays at its place between the values.
         var swapped = Apply(text, JsonMove.Step(text, caret, -1, parent: false));
         Assert.Contains("\"k\": 2,\n  // about k\n  \"o\": {}", swapped.ReplaceLineEndings("\n"));
@@ -300,24 +300,24 @@ public sealed class JsonMoveTests
     {
         const string top = """{"a": 1}""";
         var a = At(top, "\"a\"");
-        Refused(JsonMove.Out(top, a, parent: false), a, "a is at the top level: nothing moved");
+        Refused(JsonMove.Out(top, a, parent: false), a, JsonWords.AtTopLevel("a"));
         const string named = """{"o": {"k": 1}, "k": 2}""";
         var inner = At(named, "\"k\"");
-        Refused(JsonMove.Out(named, inner, parent: false), inner, "The object around o has a member named k already: nothing moved");
+        Refused(JsonMove.Out(named, inner, parent: false), inner, JsonWords.AroundHasMemberAlready("o", "k"));
         const string list = """{"list": [1]}""";
-        Refused(JsonMove.Out(list, 10, parent: false), 10, "1 has no name, and the object around its parent takes only members with one: nothing moved");
+        Refused(JsonMove.Out(list, 10, parent: false), 10, JsonWords.NoNameForObject("1"));
         const string array = """[{"a": 1}]""";
-        Refused(JsonMove.Out(array, 2, parent: false), 2, "a has a name, and the array around its parent takes values without one: nothing moved");
+        Refused(JsonMove.Out(array, 2, parent: false), 2, JsonWords.NameForArray("a"));
     }
 
     [Fact]
     public void A_document_of_one_value_an_empty_one_and_one_that_is_not_JSON_say_why_nothing_moved()
     {
-        Refused(JsonMove.Step("42", 0, 1, parent: false), 0, "The caret is on the whole document: put it on a value inside. Nothing moved");
-        Refused(JsonMove.Into("{}", 1, parent: false), 1, "The caret is on the whole document: put it on a value inside. Nothing moved");
-        Refused(JsonMove.Step("""{"a": 1}""", 2, 1, parent: true), 2, "The value is at the top level: it has no parent to move. Nothing moved");
-        Refused(JsonMove.Out("  ", 0, parent: false), 0, "The document is empty: nothing moved");
-        Refused(JsonMove.ToEdge("""{"a": }""", 2, toEnd: true, parent: false), 2, "Not valid JSON: line 1, expected a value, found '}'. Nothing moved");
+        Refused(JsonMove.Step("42", 0, 1, parent: false), 0, JsonWords.WholeDocument);
+        Refused(JsonMove.Into("{}", 1, parent: false), 1, JsonWords.WholeDocument);
+        Refused(JsonMove.Step("""{"a": 1}""", 2, 1, parent: true), 2, JsonWords.NoParent);
+        Refused(JsonMove.Out("  ", 0, parent: false), 0, JsonWords.DocumentEmpty);
+        Refused(JsonMove.ToEdge("""{"a": }""", 2, toEnd: true, parent: false), 2, JsonWords.NotValidNothingMoved(1, "expected a value, found '}'"));
     }
 
     // ---- the value on the caret's line ----
@@ -356,7 +356,7 @@ public sealed class JsonMoveTests
         };
         var edit = JsonMove.Step(text, caret, 1, parent: false);
         var result = Apply(text, edit);
-        Assert.Equal("a moved after b, 2 of 2", edit.Said);
+        Assert.Equal(JsonWords.MovedPast("a", before: false, "b", 2, 2), edit.Said);
         Assert.Contains("\"b\": 2," + newline + "    \"a\": 1" + newline + "  }", result, StringComparison.Ordinal);
         var moved = At(result, "\"a\"");
         Assert.InRange(edit.Caret, moved, moved + "\"a\": 1".Length);
@@ -373,13 +373,13 @@ public sealed class JsonMoveTests
         var text = Lines("\n");
         var z = At(text, "\"z\"");
         var up = JsonMove.Step(text, LineStart(text, z), -1, parent: false);
-        Assert.Equal("z moved before settings, 1 of 2", up.Said);
+        Assert.Equal(JsonWords.MovedPast("z", before: true, "settings", 1, 2), up.Said);
         Assert.Equal(At(Apply(text, up), "\"z\""), up.Caret);
 
         // After the comma that closes settings' bracket line: settings.
         var close = At(text, "},");
         var down = JsonMove.Step(text, LineEnd(text, close), 1, parent: false);
-        Assert.Equal("settings moved after z, 2 of 2", down.Said);
+        Assert.Equal(JsonWords.MovedPast("settings", before: false, "z", 2, 2), down.Said);
         Assert.Equal("z: 0", JsonMove.NextSibling(text, LineStart(text, close))!.Spoken);
     }
 
@@ -387,7 +387,7 @@ public sealed class JsonMoveTests
     public void On_a_container_s_own_bracket_lines_blank_lines_and_comment_lines_the_container_is_the_unit()
     {
         var text = Lines("\n");
-        var whole = "The caret is on the whole document: put it on a value inside. Nothing moved";
+        var whole = JsonWords.WholeDocument;
         var afterBrace = LineEnd(text, 0);
         Refused(JsonMove.Step(text, afterBrace, 1, parent: false), afterBrace, whole);
         var blank = text.IndexOf("\n\n", StringComparison.Ordinal) + 1;
@@ -396,12 +396,12 @@ public sealed class JsonMoveTests
 
         // On the closing line of settings, at its start: settings.
         var close = LineStart(text, At(text, "},"));
-        Assert.Equal("settings moved after z, 2 of 2", JsonMove.Step(text, close, 1, parent: false).Said);
+        Assert.Equal(JsonWords.MovedPast("settings", before: false, "z", 2, 2), JsonMove.Step(text, close, 1, parent: false).Said);
 
         // A comment line inside an object: the object.
         const string commented = "{\n  \"o\": {\n    // about a\n    \"a\": 1\n  }\n}";
         var comment = At(commented, "// about") + 3;
-        Refused(JsonMove.Step(commented, comment, 1, parent: false), comment, "o is the last in its object: nothing moved");
+        Refused(JsonMove.Step(commented, comment, 1, parent: false), comment, JsonWords.AtEdge("o", last: true, inObject: true));
 
         // The jumps: from a comment line or a blank line, among the container's values; from its bracket lines, among its siblings.
         Assert.Equal("a: 1", JsonMove.NextSibling(commented, comment)!.Spoken);
@@ -413,9 +413,9 @@ public sealed class JsonMoveTests
     {
         const string text = "{\"c\": [1, 2], \"d\": 0}";
         var space = At(text, " 2");
-        Assert.Equal("2 is the last in its array: nothing moved", JsonMove.Step(text, space, 1, parent: false).Said);
+        Assert.Equal(JsonWords.AtEdge("2", last: true, inObject: false), JsonMove.Step(text, space, 1, parent: false).Said);
         var bracket = At(text, "[");
-        Assert.Equal("c moved after d, 2 of 2", JsonMove.Step(text, bracket, 1, parent: false).Said);
+        Assert.Equal(JsonWords.MovedPast("c", before: false, "d", 2, 2), JsonMove.Step(text, bracket, 1, parent: false).Said);
     }
 
     // ---- an identical neighbour, a bracket on the last value's line ----
@@ -428,11 +428,11 @@ public sealed class JsonMoveTests
         Assert.False(first.Edge);
         Assert.Equal(0, first.Length);
         Assert.Equal(string.Empty, first.Text);
-        Assert.Equal("1 moved after 1, 2 of 3", first.Said);
+        Assert.Equal(JsonWords.MovedPast("1", before: false, "1", 2, 3), first.Said);
         Assert.Equal(4, first.Caret);
         var second = JsonMove.Step(text, first.Caret, 1, parent: false);
         Assert.Equal("[1, 2, 1]", Apply(text, second));
-        Assert.Equal("1 moved after 2, 3 of 3", second.Said);
+        Assert.Equal(JsonWords.MovedPast("1", before: false, "2", 3, 3), second.Said);
     }
 
     [Fact]
@@ -441,7 +441,7 @@ public sealed class JsonMoveTests
         const string text = "[\n  [1,\n   2],\n  3\n]";
         var edit = JsonMove.Into(text, At(text, "3"), parent: false);
         Assert.Equal("[\n  [1,\n   2,\n   3]\n]", Apply(text, edit));
-        Assert.Equal("3 moved into the array before it, 3 of 3", edit.Said);
+        Assert.Equal(JsonWords.MovedInto("3", JsonWords.ContainerBefore(isObject: false), 3), edit.Said);
     }
 
     // ---- Ctrl with an arrow, Ctrl+Shift, Ctrl with Page ----

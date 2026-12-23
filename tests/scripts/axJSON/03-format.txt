@@ -19,7 +19,7 @@ expect focus {"name":"one-line.json","role":"Text","value":"  \u0022model\u0022:
 expect text     \u0022Bash\u0022,
 expect state , axJSON, *
 expect state \one-line.json","notice"
-# 3.1, Ctrl+Z and Ctrl+Y after the Format: at the end of this script, since it fails (see the report).
+# 3.1, Ctrl+Z and Ctrl+Y after the Format: at the end of this script, back on this window (use 1).
 
 # Goal: Format and repair a broken file
 # 3.2: broken.json: "Formatted, repaired: 1 trailing comma, 1 missing comma"; then Ctrl+E says "No next error".
@@ -66,8 +66,8 @@ keys ctrl+z
 expect said ! Nothing to undo
 
 # Goal: Undo and redo a format
-# 3.1: Ctrl+Z after the Format puts the one line back ("Undone"), one step (SPEC.md AJ-2.3). Fails: the Format is
-# recorded as two steps, the text removed and the text put in, so the first Ctrl+Z leaves an empty document (see the report).
+# 3.1: Ctrl+Z after the Format puts the one line back ("Undone"), one step (SPEC.md AJ-2.3): the shell records the
+# Format once, where the control alone would record two steps and leave an empty document after the first Ctrl+Z.
 use 1
 keys ctrl+z
 expect said ! Undone

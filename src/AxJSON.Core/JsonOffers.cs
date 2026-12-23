@@ -61,6 +61,34 @@ public static class JsonOffers
         return null;
     }
 
+    /// <summary>The longest file a link is followed to (AJ-5.4): a list's configuration is a few thousand characters.</summary>
+    public const long MaxLinkedFile = 1024 * 1024;
+
+    /// <summary>
+    /// The text of the file a document links to (AJ-5.4), the <c>readLinked</c> of <see cref="TableOf"/>: a file of
+    /// that name beside the document at <paramref name="path"/>, read only where <paramref name="isLocal"/> says the
+    /// folder is on a drive of this computer (so that the window never waits on a network), only when it is at most
+    /// <see cref="MaxLinkedFile"/>, and never anywhere else: the name is a plain file name by the time it comes here.
+    /// Null for a document not saved yet, a folder elsewhere, a file too large or missing, or one that cannot be read.
+    /// </summary>
+    public static string? ReadLinked(string? path, string name, Func<string, bool> isLocal)
+    {
+        if (path is null || Path.GetDirectoryName(path) is not { Length: > 0 } folder || !isLocal(folder))
+        {
+            return null;
+        }
+
+        try
+        {
+            var linked = new FileInfo(Path.Combine(folder, name));
+            return linked.Exists && linked.Length <= MaxLinkedFile ? File.ReadAllText(linked.FullName) : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or NotSupportedException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>The innermost value at the caret, counting a member's key as the member's; null for an empty document.</summary>
     public static JsonPlace? At(JsonNode? root, int caret)
     {
@@ -75,8 +103,7 @@ public static class JsonOffers
         while (node.IsContainer)
         {
             // The last child that holds the caret: after a value's last character still counts as that value.
-            var inside = node.Children.LastOrDefault(child => caret >= child.KeyStart && caret <= child.End);
-            if (inside is null)
+            if (JsonText.ChildAt(node, caret) is not { } inside)
             {
                 break;
             }
@@ -102,7 +129,8 @@ public static class JsonOffers
         }
 
         var now = member.Values.ToList().FindIndex(value => value == node.Value);
-        return (new JsonOffer($"{node.Key}: {member.What}", member.Values, Math.Max(0, now), chosen => Written(node, member, chosen, $"{node.Key}: {member.Values[chosen]}")), null);
+        var key = node.Key ?? string.Empty;
+        return (new JsonOffer(JsonWords.KeyAndValue(key, member.What), member.Values, Math.Max(0, now), chosen => Written(node, member, chosen, JsonWords.KeyAndValue(key, member.Values[chosen]))), null);
     }
 
     /// <summary>
@@ -123,12 +151,13 @@ public static class JsonOffers
         var values = member.Values;
         var now = values.ToList().FindIndex(value => value == node.Value);
         var next = now < 0 ? (direction > 0 ? 0 : values.Count - 1) : now + direction;
+        var key = node.Key ?? string.Empty;
         if (next < 0 || next >= values.Count)
         {
-            return (null, $"{node.Key}: {values[now]}, the {(direction > 0 ? "last" : "first")} of {values.Count}", true);
+            return (null, JsonWords.SteppedToEnd(key, values[now], last: direction > 0, values.Count), true);
         }
 
-        return (Written(node, member, next, $"{node.Key}: {values[next]}, {next + 1} of {values.Count}"), string.Empty, false);
+        return (Written(node, member, next, JsonWords.Stepped(key, values[next], next + 1, values.Count)), string.Empty, false);
     }
 
     /// <summary>One of a member's values written in place of the value that stands there, quoted as it needs, the caret on it.</summary>
@@ -151,17 +180,17 @@ public static class JsonOffers
         var node = place.Node;
         if (node.IsContainer || node.Key is null || place.Parent is not { Kind: TokenKind.OpenObject })
         {
-            return (null, null, "No list of values here: put the caret on a member that has one, such as type or does");
+            return (null, null, JsonWords.NoValuesHere);
         }
 
         if (table.KindAt(place.Path.Take(place.Path.Count - 1).ToList())?.Member(node.Key) is not { } member)
         {
-            return (null, null, $"{node.Key} is not a member axJSON has options for");
+            return (null, null, JsonWords.NotAnOptionsMember(node.Key));
         }
 
         if (member.Values.Count == 0)
         {
-            return (null, null, $"{node.Key} takes any value. {member.What}");
+            return (null, null, JsonWords.AnyValue(node.Key, member.What));
         }
 
         return (node, member, null);
@@ -187,7 +216,7 @@ public static class JsonOffers
         {
             if (place.Parent is not { Kind: TokenKind.OpenObject } parent)
             {
-                return (null, "No members to add here: put the caret in an object");
+                return (null, JsonWords.NoMembersHere);
             }
 
             holder = parent;
@@ -196,16 +225,16 @@ public static class JsonOffers
 
         if (table.KindAt(path) is not { } kind)
         {
-            return (null, "axJSON has no list of members for this object");
+            return (null, JsonWords.NoMembersForObject);
         }
 
         var lacking = kind.Members.Where(member => Member(holder, member.Name) is null).ToList();
         if (lacking.Count == 0)
         {
-            return (null, $"{kind.What} has every member it can have");
+            return (null, JsonWords.EveryMember(kind.What));
         }
 
-        return (new JsonOffer($"Add a member to {Lower(kind.What)}", lacking.Select(member => $"{member.Name}: {member.What}").ToList(), 0,
+        return (new JsonOffer(JsonWords.AddMemberTo(kind.What), lacking.Select(member => JsonWords.KeyAndValue(member.Name, member.What)).ToList(), 0,
             chosen => Added(text, holder, lacking[chosen])), null);
     }
 
@@ -216,20 +245,17 @@ public static class JsonOffers
     /// </summary>
     private static JsonEdit Added(string text, JsonNode holder, OptionMember member)
     {
-        // The text's own line ending; Windows' for a text with no line break at all, since the edit control holds
-        // those (such a text would otherwise get bare line feeds).
-        var newline = text.Contains('\n') && !text.Contains("\r\n", StringComparison.Ordinal) ? "\n" : "\r\n";
+        var newline = JsonText.NewLine(text);
         var close = holder.End - 1;
         var name = JsonScanner.Quote(member.Name);
         var written = $"{name}: {member.First}";
 
         // The edit, with the caret on the new member's value.
         JsonEdit Edit(int from, int length, string inserted) =>
-            new(from, length, inserted, from + inserted.IndexOf(written, StringComparison.Ordinal) + name.Length + 2, Said(member));
+            new(from, length, inserted, from + inserted.IndexOf(written, StringComparison.Ordinal) + name.Length + 2, JsonWords.Added(member.Name, member.What));
 
         // Where a comment stands before the closing brace nothing is guessed about it, and nothing is written.
-        JsonEdit Refused(int at) =>
-            new(at, 0, string.Empty, at, $"{member.Name} was not added: a comment stands before the object's closing brace. Add it by hand");
+        JsonEdit Refused(int at) => new(at, 0, string.Empty, at, JsonWords.NotAdded(member.Name));
 
         if (holder.Children.Count == 0)
         {
@@ -239,14 +265,14 @@ public static class JsonOffers
                 return Refused(holder.Start + 1);
             }
 
-            var indent = IndentOf(text, holder.Start);
+            var indent = JsonText.IndentOf(text, holder.Start);
             return Edit(holder.Start, holder.End - holder.Start, "{" + newline + indent + "  " + written + newline + indent + "}");
         }
 
         // From the last member's end to the closing brace: white space, and a trailing comma if the text has one.
         var last = holder.Children[^1];
         var between = text[last.End..close];
-        if (between.Trim() is not ("" or ","))
+        if (!JsonText.Plain(between))
         {
             return Refused(last.End);
         }
@@ -258,22 +284,7 @@ public static class JsonOffers
         }
 
         var lineIndent = between.Contains('\n') ? between[(between.LastIndexOf('\n') + 1)..] : string.Empty;
-        return Edit(last.End, close - last.End, "," + newline + IndentOf(text, last.KeyStart) + written + newline + lineIndent);
-    }
-
-    private static string Said(OptionMember member) => $"Added {member.Name}: {member.What}";
-
-    /// <summary>The white space a line starts with, for the line that holds a position.</summary>
-    private static string IndentOf(string text, int position)
-    {
-        var start = text.LastIndexOf('\n', Math.Max(0, position - 1)) + 1;
-        var end = start;
-        while (end < text.Length && text[end] is ' ' or '\t')
-        {
-            end++;
-        }
-
-        return text[start..end];
+        return Edit(last.End, close - last.End, "," + newline + JsonText.IndentOf(text, last.KeyStart) + written + newline + lineIndent);
     }
 
     private static (JsonTree Tree, OptionsTable? Table, string? Said) Read(string text, Func<string, string?> readLinked)
@@ -281,14 +292,12 @@ public static class JsonOffers
         var tree = JsonParser.Parse(text);
         if (tree.Problem is { } problem)
         {
-            return (tree, null, $"Not valid JSON: line {JsonOutline.Line(text, problem.Start)}, {problem.Message}");
+            return (tree, null, JsonText.NotValid(text, problem));
         }
 
         var table = TableOf(tree.Root, readLinked);
-        return (tree, table, table is null ? "axJSON has no options for this file: it has them for a list's configuration and for an item of a list" : null);
+        return (tree, table, table is null ? JsonWords.NoOptionsForFile : null);
     }
 
     private static JsonNode? Member(JsonNode holder, string name) => holder.Children.FirstOrDefault(child => child.Key == name);
-
-    private static string Lower(string what) => what.Length == 0 ? what : char.ToLowerInvariant(what[0]) + what[1..];
 }

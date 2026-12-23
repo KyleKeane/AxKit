@@ -1,5 +1,5 @@
 # Workflow: Use axJSON's axKit menu
-# axJSON, test plan section 4 (The axKit menu and About), driven from inside the window (docs/axJSON/nvda-test-plan.md).
+# axJSON, test plan section 4 (The axKit menu, the Window menu and About), driven from inside the window (docs/axJSON/nvda-test-plan.md).
 # About, with its Version, is the window base's, checked in its host, axDown (06-menus-and-help).
 # The run's own settings: no update check, whose network call logs an ERROR when GitHub cannot be reached.
 file settings.json {\n  "model": "opus"\n}
@@ -18,6 +18,6 @@ expect commands "axFile, axKit, Apps, Ctrl+F2"
 expect commands "axMedia, axKit, Apps, Ctrl+F8"
 expect commands "axPreview, axKit, Apps, Ctrl+F7"
 expect commands "axStart, axKit, Apps, Ctrl+F1"
-# 4.1 manual: Alt+W, N, J needs the menu bar's menu mode; the new axJSON window it starts is a process the runner
+# 4.1 manual: Alt+K, A, J needs the menu bar's menu mode; the new axJSON window it starts is a process the runner
 # does not reach.
-# 4.2 manual: Open windows by type is a submenu filled as it opens, which the palette leaves out.
+# 4.2 manual: Window, Open windows (Alt+W, O) lists the other axKit windows, and this run has none.

@@ -114,7 +114,7 @@ if ($Class.Count -gt 0) {
 # run's mark right after its beginning (AXKIT_TEST_RUN, tests\Shared\TempFolder.cs), and after the run none of this
 # run's may be left: a leak shows at once, and another run beside this one (the push check on a clean copy) is never
 # counted. TempFolderTests holds this table against the tests' sources.
-$testFolderPrefixes = @('axkit-test-', 'axAutomate-tests-', 'axkit-failedlogs-test-', 'axhelp-tests-', 'axclaude-nowhere-', 'axmcp-tests-', 'axmedia-settings-', 'axkit-startup-', 'axTemplate-tests-', 'axterminal-tests-')
+$testFolderPrefixes = @('axkit-test-', 'axAutomate-tests-', 'axkit-failedlogs-test-', 'axhelp-tests-', 'axclaude-nowhere-', 'axmcp-tests-', 'axmedia-settings-', 'axkit-startup-', 'axTemplate-tests-', 'axterminal-tests-', 'axjson-tests-')
 $testRun = 'r' + [Guid]::NewGuid().ToString('N').Substring(0, 8)
 $env:AXKIT_TEST_RUN = $testRun
 function Get-TestFolderCount {

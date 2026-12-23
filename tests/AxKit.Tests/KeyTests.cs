@@ -108,6 +108,23 @@ public sealed class KeyTests
     }
 
     /// <summary>
+    /// The editors' tables (axDown, axJSON) are made from the window's record of commands, so a key constant that no
+    /// command of the record has would be checked for no collision: every key the table names is in its All.
+    /// </summary>
+    [Theory]
+    [InlineData(typeof(AxDown.AxDownKeys))]
+    [InlineData(typeof(AxJSON.AxJSONKeys))]
+    public void Every_key_an_editor_table_names_is_in_its_All(Type table)
+    {
+        var all = (IReadOnlyList<(string Name, Keys Key)>)table.GetProperty("All")!.GetValue(null)!;
+        var missing = table.GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
+            .Where(field => field.IsLiteral && field.FieldType == typeof(Keys) && !all.Any(named => named.Key == (Keys)field.GetRawConstantValue()!))
+            .Select(field => field.Name)
+            .ToList();
+        Assert.True(missing.Count == 0, $"{table.Name}: no command of the window's record has " + string.Join(", ", missing));
+    }
+
+    /// <summary>
     /// No window key is a bundle key, but for the exceptions above, each by its window and spec line, and for the rule
     /// of AX-8.4a: a bundle key of <see cref="BundleKeys.OwnInLists"/> (the mode key) may be a window's toggle of a
     /// row's own in its lists, where it has no mode to toggle (axFile's favorite). The rule is by the kind of place,

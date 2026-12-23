@@ -51,7 +51,7 @@ public sealed class JsonOffersTests
     {
         var (offer, said) = JsonOffers.Values(Config, On(Config, "\"check\""), NoFile);
         Assert.Null(said);
-        Assert.Equal("type: What the field holds", offer!.Name);
+        Assert.Equal(JsonWords.KeyAndValue("type", "What the field holds"), offer!.Name);
         Assert.Equal(FieldTypes.All, offer.Lines);
         // The list starts on the value that stands there.
         Assert.Equal(FieldTypes.All.ToList().IndexOf("check"), offer.Selected);
@@ -59,7 +59,7 @@ public sealed class JsonOffersTests
         var edit = offer.Choose(FieldTypes.All.ToList().IndexOf("date"));
         var changed = Apply(Config, edit);
         Assert.Contains("{ \"title\": \"Done\", \"type\": \"date\", \"value\": false }", changed, StringComparison.Ordinal);
-        Assert.Equal("type: date", edit.Said);
+        Assert.Equal(JsonWords.KeyAndValue("type", "date"), edit.Said);
         Assert.Equal('"', changed[edit.Caret]);
         // Nothing else of the text changed.
         Assert.Equal(Config.Length - 1, changed.Length);
@@ -76,12 +76,12 @@ public sealed class JsonOffersTests
         var (edit, said, edge) = JsonOffers.Step(Config, onDoes, 1, NoFile);
         Assert.False(edge);
         Assert.Equal(string.Empty, said);
-        Assert.Equal("does: open, 3 of 5", edit!.Said);
+        Assert.Equal(JsonWords.Stepped("does", "open", 3, 5), edit!.Said);
         var opened = Apply(Config, edit);
         Assert.Contains("\"does\": \"open\",", opened, StringComparison.Ordinal);
         // The caret stays on the value, so the next press goes on from there.
-        Assert.Equal("does: run, 4 of 5", JsonOffers.Step(opened, edit.Caret, 1, NoFile).Edit!.Said);
-        Assert.Equal("does: move, 2 of 5", JsonOffers.Step(opened, edit.Caret, -1, NoFile).Edit!.Said);
+        Assert.Equal(JsonWords.Stepped("does", "run", 4, 5), JsonOffers.Step(opened, edit.Caret, 1, NoFile).Edit!.Said);
+        Assert.Equal(JsonWords.Stepped("does", "move", 2, 5), JsonOffers.Step(opened, edit.Caret, -1, NoFile).Edit!.Said);
 
         // At the ends: no change, the value with where it stands, and the edge.
         var first = Apply(Config, JsonOffers.Step(Config, onDoes, -1, NoFile).Edit!);
@@ -89,29 +89,29 @@ public sealed class JsonOffersTests
         var atFirst = JsonOffers.Step(first, onDoes, -1, NoFile);
         Assert.Null(atFirst.Edit);
         Assert.True(atFirst.Edge);
-        Assert.Equal("does: set, the first of 5", atFirst.Said);
+        Assert.Equal(JsonWords.SteppedToEnd("does", "set", last: false, 5), atFirst.Said);
         var terminal = first.Replace("\"does\": \"set\"", "\"does\": \"terminal\"", StringComparison.Ordinal);
-        Assert.Equal(("does: terminal, the last of 5", true), (JsonOffers.Step(terminal, onDoes, 1, NoFile).Said, JsonOffers.Step(terminal, onDoes, 1, NoFile).Edge));
+        Assert.Equal((JsonWords.SteppedToEnd("does", "terminal", last: true, 5), true), (JsonOffers.Step(terminal, onDoes, 1, NoFile).Said, JsonOffers.Step(terminal, onDoes, 1, NoFile).Edge));
 
         // A value that is none of the member's goes to the first, or from the other side to the last.
         var other = Config.Replace("\"does\": \"move\"", "\"does\": \"fly\"", StringComparison.Ordinal);
-        Assert.Equal("does: set, 1 of 5", JsonOffers.Step(other, onDoes, 1, NoFile).Edit!.Said);
-        Assert.Equal("does: terminal, 5 of 5", JsonOffers.Step(other, onDoes, -1, NoFile).Edit!.Said);
+        Assert.Equal(JsonWords.Stepped("does", "set", 1, 5), JsonOffers.Step(other, onDoes, 1, NoFile).Edit!.Said);
+        Assert.Equal(JsonWords.Stepped("does", "terminal", 5, 5), JsonOffers.Step(other, onDoes, -1, NoFile).Edit!.Said);
 
         // A check steps between the words, and a member without values says what it is, with no edge.
         var done = JsonOffers.Step(Item, On(Item, "false"), -1, Beside).Edit!;
         Assert.Contains("\"Done\": true,", Apply(Item, done), StringComparison.Ordinal);
-        Assert.Equal("Done: true, 1 of 2", done.Said);
+        Assert.Equal(JsonWords.Stepped("Done", "true", 1, 2), done.Said);
         var name = JsonOffers.Step(Config, On(Config, "\"Later\""), 1, NoFile);
         Assert.Null(name.Edit);
         Assert.False(name.Edge);
-        Assert.Equal("name takes any value. The action's name, as the menu shows it", name.Said);
+        Assert.Equal(JsonWords.AnyValue("name", "The action's name, as the menu shows it"), name.Said);
     }
 
     [Fact]
     public void The_caret_on_the_members_key_or_just_after_its_value_is_on_the_member()
     {
-        Assert.Equal("does: What the action does", JsonOffers.Values(Config, On(Config, "\"does\""), NoFile).Offer!.Name);
+        Assert.Equal(JsonWords.KeyAndValue("does", "What the action does"), JsonOffers.Values(Config, On(Config, "\"does\""), NoFile).Offer!.Name);
         var afterValue = Config.IndexOf("\"move\"", StringComparison.Ordinal) + "\"move\"".Length;
         var offer = JsonOffers.Values(Config, afterValue, NoFile).Offer!;
         Assert.Equal(["set", "move", "open", "run", "terminal"], offer.Lines);
@@ -121,13 +121,14 @@ public sealed class JsonOffersTests
     [Fact]
     public void A_place_without_a_list_of_values_says_so_and_offers_nothing()
     {
-        Assert.Equal("name takes any value. The action's name, as the menu shows it", JsonOffers.Values(Config, On(Config, "\"Later\""), NoFile).Said);
-        Assert.StartsWith("No list of values here", JsonOffers.Values(Config, On(Config, "\"actions\""), NoFile).Said);
-        Assert.StartsWith("No list of values here", JsonOffers.Values(Config, 0, NoFile).Said);
-        Assert.StartsWith("axJSON has no options for this file", JsonOffers.Values("{ \"model\": \"opus\" }", 5, NoFile).Said);
-        Assert.StartsWith("axJSON has no options for this file", JsonOffers.Values("{ \"format\": \"axkit-list 1\" }", 5, NoFile).Said);
-        Assert.StartsWith("Not valid JSON: line 1", JsonOffers.Values("{ \"format\": ", 5, NoFile).Said);
-        Assert.StartsWith("axJSON has no options for this file", JsonOffers.Members(string.Empty, 0, NoFile).Said);
+        Assert.Equal(JsonWords.AnyValue("name", "The action's name, as the menu shows it"), JsonOffers.Values(Config, On(Config, "\"Later\""), NoFile).Said);
+        Assert.Equal(JsonWords.NoValuesHere, JsonOffers.Values(Config, On(Config, "\"actions\""), NoFile).Said);
+        Assert.Equal(JsonWords.NoValuesHere, JsonOffers.Values(Config, 0, NoFile).Said);
+        Assert.Equal(JsonWords.NoOptionsForFile, JsonOffers.Values("{ \"model\": \"opus\" }", 5, NoFile).Said);
+        Assert.Equal(JsonWords.NoOptionsForFile, JsonOffers.Values("{ \"format\": \"axkit-list 1\" }", 5, NoFile).Said);
+        Assert.StartsWith(JsonWords.NotValid(1, string.Empty), JsonOffers.Values("{ \"format\": ", 5, NoFile).Said);
+        Assert.Equal(JsonWords.NoOptionsForFile, JsonOffers.Members(string.Empty, 0, NoFile).Said);
+        Assert.Equal(JsonWords.NoMembersHere, JsonOffers.Members(Config, On(Config, "\"High\""), NoFile).Said);
     }
 
     [Fact]
@@ -135,14 +136,14 @@ public sealed class JsonOffersTests
     {
         var (offer, said) = JsonOffers.Members(Config, On(Config, "\"Later\""), NoFile);
         Assert.Null(said);
-        Assert.Equal("Add a member to an action of the list", offer!.Name);
-        Assert.Equal("key: The key that runs it; without one it runs from the menu", offer.Lines[0]);
+        Assert.Equal(JsonWords.AddMemberTo("An action of the list"), offer!.Name);
+        Assert.Equal(JsonWords.KeyAndValue("key", "The key that runs it; without one it runs from the menu"), offer.Lines[0]);
         Assert.DoesNotContain(offer.Lines, line => line.StartsWith("name:", StringComparison.Ordinal) || line.StartsWith("does:", StringComparison.Ordinal) || line.StartsWith("to:", StringComparison.Ordinal));
 
         var edit = offer.Choose(0);
         var changed = Apply(Config, edit).ReplaceLineEndings("\n");
         Assert.Contains("      \"to\": \"../Later\",\n      \"key\": \"Ctrl+1\"\n    }", changed, StringComparison.Ordinal);
-        Assert.Equal("Added key: The key that runs it; without one it runs from the menu", edit.Said);
+        Assert.Equal(JsonWords.Added("key", "The key that runs it; without one it runs from the menu"), edit.Said);
         // The caret is on the new value, where the next command can list its values.
         Assert.Equal("\"Ctrl+1\"", Apply(Config, edit).Substring(edit.Caret, 8));
         Assert.Null(JsonParser.Parse(Apply(Config, edit)).Problem);
@@ -153,17 +154,17 @@ public sealed class JsonOffersTests
     {
         // The field's object, on one line.
         var (offer, _) = JsonOffers.Members(Config, On(Config, "\"Done\""), NoFile);
-        Assert.Equal(["options: The values to choose from, for the type choice"], offer!.Lines);
+        Assert.Equal([JsonWords.KeyAndValue("options", "The values to choose from, for the type choice")], offer!.Lines);
         Assert.Contains("{ \"title\": \"Done\", \"type\": \"check\", \"value\": false, \"options\": [] }", Apply(Config, offer.Choose(0)), StringComparison.Ordinal);
 
         const string empty = "{\n  \"format\": \"axkit-list 2\",\n  \"details\": {}\n}";
         var details = JsonOffers.Members(empty, empty.IndexOf("{}", StringComparison.Ordinal) + 1, NoFile).Offer!;
-        Assert.Equal(["Notes: Notes about the list", "Section: The section of the top level the list stands in"], details.Lines);
+        Assert.Equal([JsonWords.KeyAndValue("Notes", "Notes about the list"), JsonWords.KeyAndValue("Section", "The section of the top level the list stands in")], details.Lines);
         Assert.Equal("{\n  \"format\": \"axkit-list 2\",\n  \"details\": {\n    \"Section\": \"\"\n  }\n}", Apply(empty, details.Choose(1)));
 
         // The root, from a place in no member: what the configuration can still have.
         var root = JsonOffers.Members(empty, 1, NoFile).Offer!;
-        Assert.Equal("Add a member to the configuration of a list", root.Name);
+        Assert.Equal(JsonWords.AddMemberTo("The configuration of a list"), root.Name);
         Assert.Equal(2, root.Lines.Count);
         Assert.Null(JsonParser.Parse(Apply(empty, root.Choose(0))).Problem);
     }
@@ -178,7 +179,7 @@ public sealed class JsonOffersTests
         const string comment = "{\n  \"format\": \"axkit-list 2\" // the version\n}";
         var edit = JsonOffers.Members(comment, 1, NoFile).Offer!.Choose(0);
         Assert.Equal(comment, Apply(comment, edit));
-        Assert.StartsWith("details was not added: a comment stands before the object's closing brace", edit.Said);
+        Assert.Equal(JsonWords.NotAdded("details"), edit.Said);
     }
 
     /// <summary>
@@ -192,7 +193,7 @@ public sealed class JsonOffersTests
     {
         var edit = JsonOffers.Members(text, text.IndexOf("\"details\": {", StringComparison.Ordinal) + 12, NoFile).Offer!.Choose(0);
         Assert.Equal(text, Apply(text, edit));
-        Assert.StartsWith("Notes was not added: a comment stands before the object's closing brace", edit.Said);
+        Assert.Equal(JsonWords.NotAdded("Notes"), edit.Said);
         Assert.InRange(edit.Caret, 0, text.Length);
     }
 
@@ -219,7 +220,7 @@ public sealed class JsonOffersTests
     {
         var (offer, said) = JsonOffers.Values(Item, On(Item, "\"Normal\""), Beside);
         Assert.Null(said);
-        Assert.Equal("Priority: A choice of the list's options", offer!.Name);
+        Assert.Equal(JsonWords.KeyAndValue("Priority", "A choice of the list's options"), offer!.Name);
         Assert.Equal(["High", "Normal", "Low"], offer.Lines);
         Assert.Equal(1, offer.Selected);
         Assert.Contains("\"Priority\": \"High\"", Apply(Item, offer.Choose(0)), StringComparison.Ordinal);
@@ -230,10 +231,10 @@ public sealed class JsonOffersTests
         Assert.Contains("\"Done\": true,", Apply(Item, done.Choose(0)), StringComparison.Ordinal);
 
         // A value the list does not name (kept, AF-11.3) has no options; the link not found, none at all.
-        Assert.Equal("Sprint is not a member axJSON has options for", JsonOffers.Values(Item, On(Item, "\"old\""), Beside).Said);
-        Assert.StartsWith("axJSON has no options for this file", JsonOffers.Values(Item, On(Item, "\"Normal\""), NoFile).Said);
+        Assert.Equal(JsonWords.NotAnOptionsMember("Sprint"), JsonOffers.Values(Item, On(Item, "\"old\""), Beside).Said);
+        Assert.Equal(JsonWords.NoOptionsForFile, JsonOffers.Values(Item, On(Item, "\"Normal\""), NoFile).Said);
         // The item has every field of its list: nothing to add.
-        Assert.Equal("An item of a list has every member it can have", JsonOffers.Members(Item, 1, Beside).Said);
+        Assert.Equal(JsonWords.EveryMember("An item of a list"), JsonOffers.Members(Item, 1, Beside).Said);
     }
 
     [Fact]
@@ -249,10 +250,53 @@ public sealed class JsonOffersTests
         foreach (var link in new[] { @"..\\list.json", "sub/list.json", @"C:\\lists\\list.json", "" })
         {
             var text = $$"""{ "schema": "{{link}}", "Title": "x" }""";
-            Assert.StartsWith("axJSON has no options for this file", JsonOffers.Values(text, 5, Record).Said);
+            Assert.Equal(JsonWords.NoOptionsForFile, JsonOffers.Values(text, 5, Record).Said);
         }
 
         Assert.Empty(asked);
+    }
+
+    /// <summary>
+    /// AJ-5.4: the file a link names is read beside the document, only on a drive of this computer (the test of a
+    /// local path is given), only up to 1 MB, and a missing file or a document not saved yet gives nothing.
+    /// </summary>
+    [Fact]
+    public void A_linked_file_is_read_only_beside_the_document_on_a_local_drive_and_up_to_its_limit()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "axjson-tests-" + TempFolder.Run + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            var document = Path.Combine(folder, "item.json");
+            File.WriteAllText(Path.Combine(folder, "list.json"), Config);
+            var asked = new List<string>();
+            bool Local(string path)
+            {
+                asked.Add(path);
+                return true;
+            }
+
+            Assert.Equal(Config, JsonOffers.ReadLinked(document, "list.json", Local));
+            Assert.Equal([folder], asked);
+
+            // A folder the test says is not on a drive of this computer: nothing is read.
+            Assert.Null(JsonOffers.ReadLinked(document, "list.json", _ => false));
+
+            // A missing file, and a document not saved yet.
+            Assert.Null(JsonOffers.ReadLinked(document, "missing.json", Local));
+            Assert.Null(JsonOffers.ReadLinked(null, "list.json", Local));
+
+            // At the limit it is read; one byte over, not.
+            var big = Path.Combine(folder, "big.json");
+            File.WriteAllText(big, new string(' ', (int)JsonOffers.MaxLinkedFile));
+            Assert.NotNull(JsonOffers.ReadLinked(document, "big.json", Local));
+            File.AppendAllText(big, " ");
+            Assert.Null(JsonOffers.ReadLinked(document, "big.json", Local));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
     }
 
     [Fact]

@@ -82,7 +82,7 @@ The runner's script is `tests/scripts/axJSON/08-moves-and-jumps.txt`. On `settin
 7. In navigation mode (Ctrl+Space) the Ctrl keys go by value as above and every Alt key plays the edge sound with the refusal of navigation mode.
 8. Open a `.txt` file in axJSON: Ctrl+Down and Ctrl+Up go by line again, and NVDA reads each line.
 
-## 4. The Window menu and About
+## 4. The axKit menu, the Window menu and About
 
 1. Alt+K, A: Apps lists every standalone app and Alt+K, L every access layer; Alt+K, A, J starts a new axJSON window.
 2. Alt+W, O: Open windows lists the other axKit windows, most recent first. Alt+H, About, Version names every app.

@@ -145,19 +145,19 @@ public static class JsonMove
     /// </summary>
     public static JsonEdit Step(string text, int caret, int direction, bool parent)
     {
-        if (Locate(text, caret, parent) is not { } at)
+        if (Locate(text, caret, parent, out var refused) is not { } at)
         {
-            return Refusal(text, caret, parent);
+            return refused;
         }
 
         var to = at.Index + direction;
         if (to < 0 || to >= at.Container.Children.Count)
         {
-            return Nothing(caret, $"{Who(at)} is the {(direction < 0 ? "first" : "last")} in {Its(at.Container)}: nothing moved");
+            return Nothing(caret, JsonWords.AtEdge(Who(at), last: direction > 0, InObject(at.Container)));
         }
 
         var passed = at.Container.Children[to];
-        var said = $"{Who(at)} moved {(direction < 0 ? "before" : "after")} {Label(passed, at.Container)}, {to + 1} of {at.Container.Children.Count}";
+        var said = JsonWords.MovedPast(Who(at), before: direction < 0, Label(passed, at.Container), to + 1, at.Container.Children.Count);
         return Reorder(text, caret, at, to, said);
     }
 
@@ -167,19 +167,19 @@ public static class JsonMove
     /// </summary>
     public static JsonEdit ToEdge(string text, int caret, bool toEnd, bool parent)
     {
-        if (Locate(text, caret, parent) is not { } at)
+        if (Locate(text, caret, parent, out var refused) is not { } at)
         {
-            return Refusal(text, caret, parent);
+            return refused;
         }
 
         var count = at.Container.Children.Count;
         var to = toEnd ? count - 1 : 0;
         if (to == at.Index)
         {
-            return Nothing(caret, $"{Who(at)} is the {(toEnd ? "last" : "first")} in {Its(at.Container)}: nothing moved");
+            return Nothing(caret, JsonWords.AtEdge(Who(at), last: toEnd, InObject(at.Container)));
         }
 
-        return Reorder(text, caret, at, to, $"{Who(at)} moved {(toEnd ? "last" : "first")}, {to + 1} of {count}");
+        return Reorder(text, caret, at, to, JsonWords.MovedToEdge(Who(at), last: toEnd, to + 1, count));
     }
 
     /// <summary>
@@ -189,9 +189,9 @@ public static class JsonMove
     /// </summary>
     public static JsonEdit Into(string text, int caret, bool parent)
     {
-        if (Locate(text, caret, parent) is not { } at)
+        if (Locate(text, caret, parent, out var refused) is not { } at)
         {
-            return Refusal(text, caret, parent);
+            return refused;
         }
 
         var unit = at.Unit;
@@ -199,37 +199,35 @@ public static class JsonMove
         var who = Who(at);
         if (at.Index == 0)
         {
-            return Nothing(caret, $"Nothing before {who} to go into: nothing moved");
+            return Nothing(caret, JsonWords.NothingBefore(who));
         }
 
         var target = container.Children[at.Index - 1];
         if (!target.IsContainer)
         {
-            return Nothing(caret, $"The value before {who} is no object or array: nothing moved");
+            return Nothing(caret, JsonWords.BeforeIsNoContainer(who));
         }
 
         if (target.Kind != container.Kind)
         {
-            return Nothing(caret, container.Kind == TokenKind.OpenObject
-                ? $"The value before {who} is an array, and a member with a name cannot go into it: nothing moved"
-                : $"The value before {who} is an object, and a value without a name cannot go into it: nothing moved");
+            return Nothing(caret, InObject(container) ? JsonWords.BeforeIsArray(who) : JsonWords.BeforeIsObject(who));
         }
 
         if (unit.Key is { } key && target.Children.Any(child => child.Key == key))
         {
-            return Nothing(caret, $"{Label(target, container)} has a member named {key} already: nothing moved");
+            return Nothing(caret, JsonWords.HasMemberAlready(Label(target, container), key));
         }
 
         if (Removal(text, container, at.Index) is not { } removal || Comment(text, target) is not null)
         {
-            return Nothing(caret, $"A comment stands beside {who}: move it by hand. Nothing moved");
+            return Nothing(caret, JsonWords.CommentBeside(who));
         }
 
         // The value written as the target's last: on a line of its own indented as the target's last value, or two
         // spaces (the file's own step) deeper than the target's line when it is empty, or on the target's one line.
-        var newline = Newline(text);
-        var oldIndent = IndentOf(text, unit.KeyStart);
-        var step = IndentStep(oldIndent, IndentOf(text, container.Start));
+        var newline = JsonText.NewLine(text);
+        var oldIndent = JsonText.IndentOf(text, unit.KeyStart);
+        var step = IndentStep(oldIndent, JsonText.IndentOf(text, container.Start));
         var close = target.End - 1;
         int start;
         int length;
@@ -247,7 +245,7 @@ public static class JsonMove
             }
             else
             {
-                var targetIndent = IndentOf(text, target.KeyStart);
+                var targetIndent = JsonText.IndentOf(text, target.KeyStart);
                 (before, newIndent, after) = (open + newline + targetIndent + step, targetIndent + step, newline + targetIndent + shut);
             }
         }
@@ -263,7 +261,7 @@ public static class JsonMove
             else
             {
                 // The closing bracket where it stood: on a line of its own, or on the last value's line.
-                newIndent = IndentOf(text, last.KeyStart);
+                newIndent = JsonText.IndentOf(text, last.KeyStart);
                 var closing = between.Contains('\n') ? newline + between[(between.LastIndexOf('\n') + 1)..] : string.Empty;
                 (before, after) = ("," + newline + newIndent, closing);
             }
@@ -276,7 +274,7 @@ public static class JsonMove
         var result = Apply(text, [(start, length, inserted), removal]);
         var moved = start + before.Length;
         var count = target.Children.Count + 1;
-        return Diff(text, result, moved + offset, $"{who} moved into {IntoWords(target, container)}, {count} of {count}");
+        return Diff(text, result, moved + offset, JsonWords.MovedInto(who, IntoWords(target, container), count));
     }
 
     /// <summary>
@@ -286,9 +284,9 @@ public static class JsonMove
     /// </summary>
     public static JsonEdit Out(string text, int caret, bool parent)
     {
-        if (Locate(text, caret, parent) is not { } at)
+        if (Locate(text, caret, parent, out var refused) is not { } at)
         {
-            return Refusal(text, caret, parent);
+            return refused;
         }
 
         var unit = at.Unit;
@@ -296,40 +294,38 @@ public static class JsonMove
         var who = Who(at);
         if (at.Grand is not { } grand)
         {
-            return Nothing(caret, $"{who} is at the top level: nothing moved");
+            return Nothing(caret, JsonWords.AtTopLevel(who));
         }
 
         if (grand.Kind != container.Kind)
         {
-            return Nothing(caret, grand.Kind == TokenKind.OpenObject
-                ? $"{who} has no name, and the object around its parent takes only members with one: nothing moved"
-                : $"{who} has a name, and the array around its parent takes values without one: nothing moved");
+            return Nothing(caret, InObject(grand) ? JsonWords.NoNameForObject(who) : JsonWords.NameForArray(who));
         }
 
         if (unit.Key is { } key && grand.Children.Any(child => child.Key == key))
         {
-            return Nothing(caret, $"The object around {Label(container, grand)} has a member named {key} already: nothing moved");
+            return Nothing(caret, JsonWords.AroundHasMemberAlready(Label(container, grand), key));
         }
 
         var place = grand.Children.IndexOf(container);
         var afterParent = text[container.End..(place == grand.Children.Count - 1 ? grand.End - 1 : grand.Children[place + 1].KeyStart)];
-        if (Removal(text, container, at.Index) is not { } removal || !Plain(afterParent))
+        if (Removal(text, container, at.Index) is not { } removal || !JsonText.Plain(afterParent))
         {
-            return Nothing(caret, $"A comment stands beside {who}: move it by hand. Nothing moved");
+            return Nothing(caret, JsonWords.CommentBeside(who));
         }
 
         // Written just after the parent with the comma it needs, on a line of its own indented as the parent, or on
         // the parent's container's one line.
-        var oldIndent = IndentOf(text, unit.KeyStart);
+        var oldIndent = JsonText.IndentOf(text, unit.KeyStart);
         var oneLine = OneLine(text, grand);
-        var newIndent = oneLine ? oldIndent : IndentOf(text, container.KeyStart);
-        var before = oneLine ? ", " : "," + Newline(text) + newIndent;
+        var newIndent = oneLine ? oldIndent : JsonText.IndentOf(text, container.KeyStart);
+        var before = oneLine ? ", " : "," + JsonText.NewLine(text) + newIndent;
         var (written, offset) = Reindent(text[unit.KeyStart..unit.End], oldIndent, newIndent, caret - unit.KeyStart);
 
         // The removal is inside the parent, before the insertion: the moved value's place shifts by what it took out.
         var result = Apply(text, [removal, (container.End, 0, before + written)]);
         var moved = container.End - removal.Length + removal.Text.Length + before.Length;
-        return Diff(text, result, moved + offset, $"{who} moved out of {OutOfWords(container, grand)}, {place + 2} of {grand.Children.Count + 1}");
+        return Diff(text, result, moved + offset, JsonWords.MovedOut(who, OutOfWords(container, grand), place + 2, grand.Children.Count + 1));
     }
 
     // ---- what the moves share ----
@@ -337,10 +333,14 @@ public static class JsonMove
     /// <summary>The value a move acts on, the container that holds it, its place there, and the container around that (null at the top level).</summary>
     private sealed record Located(JsonNode Unit, JsonNode Container, int Index, JsonNode? Grand);
 
-    /// <summary>The unit at the caret, or its parent; null where the document is not JSON, is empty, or the value has no container.</summary>
-    private static Located? Locate(string text, int caret, bool parent)
+    /// <summary>
+    /// The unit at the caret, or its parent, from one reading of the text; null where the document is not JSON, is
+    /// empty, or the value has no container, with <paramref name="refused"/> the edit that says why (<see cref="Refusal"/>).
+    /// </summary>
+    private static Located? Locate(string text, int caret, bool parent, out JsonEdit refused)
     {
         var tree = JsonParser.Parse(text);
+        refused = Refusal(text, tree, caret, parent);
         if (tree.Problem is not null || tree.Root is not { } root)
         {
             return null;
@@ -358,23 +358,20 @@ public static class JsonMove
         return new Located(unit, container, container.Children.IndexOf(unit), level >= 2 ? chain[level - 2] : null);
     }
 
-    /// <summary>The sentence of a move <see cref="Locate"/> found nothing for.</summary>
-    private static JsonEdit Refusal(string text, int caret, bool parent)
+    /// <summary>The sentence of a move <see cref="Locate"/> finds nothing for, from the tree it read.</summary>
+    private static JsonEdit Refusal(string text, JsonTree tree, int caret, bool parent)
     {
-        var tree = JsonParser.Parse(text);
         if (tree.Problem is { } problem)
         {
-            return Nothing(caret, $"Not valid JSON: line {JsonOutline.Line(text, problem.Start)}, {problem.Message}. Nothing moved");
+            return Nothing(caret, JsonWords.NotValidNothingMoved(JsonOutline.Line(text, problem.Start), problem.Message));
         }
 
         if (tree.Root is null)
         {
-            return Nothing(caret, "The document is empty: nothing moved");
+            return Nothing(caret, JsonWords.DocumentEmpty);
         }
 
-        return Nothing(caret, parent
-            ? "The value is at the top level: it has no parent to move. Nothing moved"
-            : "The caret is on the whole document: put it on a value inside. Nothing moved");
+        return Nothing(caret, parent ? JsonWords.NoParent : JsonWords.WholeDocument);
     }
 
     /// <summary>
@@ -387,7 +384,7 @@ public static class JsonMove
         var chain = new List<JsonNode> { root };
         var node = root;
         while (node.IsContainer
-            && (node.Children.LastOrDefault(child => caret >= child.KeyStart && caret <= child.End) ?? OnLine(text, node, caret)) is { } inside)
+            && (JsonText.ChildAt(node, caret) ?? OnLine(text, node, caret)) is { } inside)
         {
             chain.Add(inside);
             node = inside;
@@ -460,7 +457,7 @@ public static class JsonMove
         var last = index == children.Count - 1;
         var gapBefore = text[(index == 0 ? container.Start + 1 : children[index - 1].End)..unit.KeyStart];
         var gapAfter = text[unit.End..(last ? container.End - 1 : children[index + 1].KeyStart)];
-        if (!Plain(gapBefore) || !Plain(gapAfter))
+        if (!JsonText.Plain(gapBefore) || !JsonText.Plain(gapAfter))
         {
             return null;
         }
@@ -486,11 +483,8 @@ public static class JsonMove
         }
 
         var after = text[children[^1].End..(container.End - 1)];
-        return Plain(after) ? null : after;
+        return JsonText.Plain(after) ? null : after;
     }
-
-    /// <summary>A separator of nothing but white space and at most its comma: no comment in it.</summary>
-    private static bool Plain(string between) => between.Trim() is "" or ",";
 
     /// <summary>The value's own later lines indented from <paramref name="from"/> to <paramref name="to"/>, and the caret's offset in it carried along.</summary>
     private static (string Text, int Offset) Reindent(string value, string from, string to, int offset)
@@ -570,39 +564,21 @@ public static class JsonMove
     private static string Label(JsonNode node, JsonNode container) =>
         container.Kind == TokenKind.OpenObject ? node.Key ?? string.Empty : JsonOutline.Preview(node);
 
-    private static string Its(JsonNode container) => container.Kind == TokenKind.OpenObject ? "its object" : "its array";
+    private static bool InObject(JsonNode container) => container.Kind == TokenKind.OpenObject;
 
     /// <summary>The container a value went into: a member by its name, an element as "the array before it".</summary>
     private static string IntoWords(JsonNode target, JsonNode container) =>
-        container.Kind == TokenKind.OpenObject ? target.Key ?? string.Empty : $"the {Kind(target)} before it";
+        InObject(container) ? target.Key ?? string.Empty : JsonWords.ContainerBefore(InObject(target));
 
     /// <summary>The parent a value came out of: a member by its name, an element as "the array it was in".</summary>
     private static string OutOfWords(JsonNode container, JsonNode grand) =>
-        grand.Kind == TokenKind.OpenObject ? container.Key ?? string.Empty : $"the {Kind(container)} it was in";
-
-    private static string Kind(JsonNode node) => node.Kind == TokenKind.OpenObject ? "object" : "array";
+        InObject(grand) ? container.Key ?? string.Empty : JsonWords.ContainerWasIn(InObject(container));
 
     private static bool OneLine(string text, JsonNode node) => !text.AsSpan(node.Start, node.End - node.Start).Contains('\n');
-
-    /// <summary>The text's own line ending; Windows' for a text with no line break, since the edit control holds those (as <see cref="JsonOffers"/>).</summary>
-    private static string Newline(string text) => text.Contains('\n') && !text.Contains("\r\n", StringComparison.Ordinal) ? "\n" : "\r\n";
 
     /// <summary>One step of indentation: what the value's line has beyond its container's line, or two spaces where that is nothing.</summary>
     private static string IndentStep(string valueIndent, string containerIndent) =>
         valueIndent.Length > containerIndent.Length && valueIndent.StartsWith(containerIndent, StringComparison.Ordinal)
             ? valueIndent[containerIndent.Length..]
             : "  ";
-
-    /// <summary>The white space a line starts with, for the line that holds a position.</summary>
-    private static string IndentOf(string text, int position)
-    {
-        var start = position == 0 ? 0 : text.LastIndexOf('\n', position - 1) + 1;
-        var end = start;
-        while (end < text.Length && text[end] is ' ' or '\t')
-        {
-            end++;
-        }
-
-        return text[start..end];
-    }
 }

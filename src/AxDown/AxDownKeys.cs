@@ -3,8 +3,8 @@ using AxKit.Forms;
 namespace AxDown;
 
 /// <summary>
-/// axDown's window-specific keys (SPEC.md AD-5; bundle AX-8). The editor shell's keys (new, open, save as, go to line,
-/// word wrap, show in File Explorer) are <c>AxKit.Forms.EditorKeys</c>, the same in every editor window; the Markdown
+/// axDown's window-specific keys (SPEC.md AD-5; bundle AX-8). The editor shell's keys (new, open, save as, undo, redo,
+/// go to line, word wrap) are <c>AxKit.Forms.EditorKeys</c>, the same in every editor window; the Markdown
 /// navigation keys of SPEC.md §9 are <c>AxKit.Forms.MarkdownKeys</c>, shared with axPreview; <see cref="All"/> includes
 /// both. The bundle-wide keys (F1, find, save, text size, the controls) are <c>AxKit.Forms.BundleKeys</c>. The collision
 /// test in <c>tests/AxKit.Tests</c> fails when a key here equals one of those.
@@ -32,25 +32,51 @@ public static class AxDownKeys
     public const Keys ListItemDeeper = Keys.Alt | Keys.Right;
     public const Keys ListItemShallower = Keys.Alt | Keys.Left;
 
-    /// <summary>Every key of the window with its name, the editor shell's first, for the collision test and the F1 text.</summary>
-    public static readonly IReadOnlyList<(string Name, Keys Key)> All =
-    [
-        ..EditorKeys.All,
-        ..MarkdownKeys.Named,
-        ("Bold", Bold),
-        ("Heading deeper", HeadingDeeper),
-        ("Heading shallower", HeadingShallower),
-        ("Line up", LineUp),
-        ("Line down", LineDown),
-        ("Section up", SectionUp),
-        ("Section down", SectionDown),
-        ("Line to the top of the section", LineToSectionTop),
-        ("Line to the bottom of the section", LineToSectionBottom),
-        ("Section first among its level", SectionFirst),
-        ("Section last among its level", SectionLast),
-        ("List item deeper", ListItemDeeper),
-        ("List item shallower", ListItemShallower),
-    ];
+    /// <summary>
+    /// Every key of the window with its name, for the collision test, made from the window's own record
+    /// (<see cref="AxDownApp.App"/>), so that no key of a command is left out: the editor shell's keys, then each pair
+    /// of the Markdown jumps with its second keys ("Next heading", "Next heading (also, by the parent)"), then every
+    /// command with a key (the format commands, the moves, the places of the heading section), named by its menu label
+    /// without its mnemonic and its dots: the names <c>MarkdownKeys.Named</c> gives axPreview. A property, read when
+    /// asked, so that the record and this table never wait on each other's start.
+    /// </summary>
+    public static IReadOnlyList<(string Name, Keys Key)> All => [..EditorKeys.All, ..Named(AxDownApp.App)];
+
+    /// <summary>
+    /// The keys of an editor app's record with their names: its jump pairs with their second keys, then its commands
+    /// with a key, by label. Written alike in <c>AxJSONKeys</c>; its one place would be the shell's (<c>EditorKeys</c>).
+    /// </summary>
+    private static IEnumerable<(string Name, Keys Key)> Named(EditorApp app)
+    {
+        foreach (var jump in app.Jumps)
+        {
+            yield return ("Next " + jump.Name, jump.Next);
+            yield return ("Previous " + jump.Name, jump.Previous);
+            if (jump.NextAlso != Keys.None)
+            {
+                yield return ($"Next {jump.Name} (also, by the parent)", jump.NextAlso);
+            }
+
+            if (jump.PreviousAlso != Keys.None)
+            {
+                yield return ($"Previous {jump.Name} (also, by the parent)", jump.PreviousAlso);
+            }
+        }
+
+        IEnumerable<(string Label, Keys Key)> commands =
+        [
+            ..app.Commands.Select(command => (command.Label, command.Key)),
+            ..(app.Offers ?? []).Select(offer => (offer.Label, offer.Key)),
+            ..(app.Format ?? []).Select(change => (change.Label, change.Key)),
+            ..(app.Moves ?? []).Select(change => (change.Label, change.Key)),
+            ..(app.Places ?? []).Select(place => (place.Label, place.Key)),
+        ];
+        foreach (var (label, key) in commands.Where(command => command.Key != Keys.None))
+        {
+            // "Line to the &top of the section" is named "Line to the top of the section".
+            yield return (label.Replace("&", string.Empty, StringComparison.Ordinal).TrimEnd('.'), key);
+        }
+    }
 
     /// <summary>The keys of SPEC.md §9 as pairs, one per kind, for the shell.</summary>
     public static IReadOnlyList<TextJump> Jumps => MarkdownKeys.Jumps;

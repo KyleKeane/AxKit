@@ -56,7 +56,8 @@ expect said ! No next object
 keys ctrl+shift+j
 expect said ! object with 4 keys
 expect state Line 1, Column 1 \u00B7
-# 2.2, Ctrl+Home then Ctrl+J on the whole file: at the end of this script, since it fails (see the report).
+# 2.2, Ctrl+Home then Ctrl+J from the first brace and Ctrl+Shift+J back: checked again at the end of this script,
+# after the other files (use 1).
 
 # Goal: Move through arrays and their items
 # 2.3: arrays and items.
@@ -125,8 +126,8 @@ expect focus settings.json
 
 # Goal: Go to the next and the previous error
 # 2.4: broken.json. Its two faults are the forgiving outline's repairs (SPEC.md AJ-2.2: a missing comma between members
-# and a trailing comma read as JSON; scenario 2), so Ctrl+E says "No next error" there; the plan's error on line 3 is
-# from before that rule. The error itself is checked on a value that is missing, the spec's other example.
+# and a trailing comma read as JSON; scenario 2), so Ctrl+E says "No next error" there, as the plan says. The error
+# itself is checked on a value that is missing, the plan's copy with a value left out.
 start json {temp}\broken.json
 expect focus broken.json
 keys ctrl+home ctrl+e

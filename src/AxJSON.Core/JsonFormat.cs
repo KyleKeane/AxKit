@@ -16,25 +16,25 @@ public static class JsonFormat
         var tree = JsonParser.Parse(text);
         if (tree.Problem is { } problem)
         {
-            return (text, $"Not valid JSON: line {JsonOutline.Line(text, problem.Start)}, {problem.Message}");
+            return (text, JsonText.NotValid(text, problem));
         }
 
         if (tree.Root is null)
         {
-            return (text, "Nothing to format");
+            return (text, JsonWords.NothingToFormat);
         }
 
-        var newLine = text.Contains("\r\n", StringComparison.Ordinal) || !text.Contains('\n') ? "\r\n" : "\n";
+        var newLine = JsonText.NewLine(text);
         var builder = new StringBuilder(text.Length + 64);
         Write(tree.Root, builder, 0, newLine);
         builder.Append(newLine);
         var formatted = builder.ToString();
         if (formatted == text)
         {
-            return (text, "Already formatted");
+            return (text, JsonWords.AlreadyFormatted);
         }
 
-        return (formatted, tree.Repairs.Count == 0 ? "Formatted" : "Formatted, repaired: " + Repairs(tree.Repairs));
+        return (formatted, tree.Repairs.Count == 0 ? JsonWords.Formatted : JsonWords.FormattedRepaired(Repairs(tree.Repairs)));
     }
 
     private static void Write(JsonNode node, StringBuilder builder, int depth, string newLine)
@@ -84,14 +84,5 @@ public static class JsonFormat
         string.Join(", ", Enum.GetValues<RepairKind>()
             .Select(kind => (Kind: kind, Count: repairs.Count(r => r == kind)))
             .Where(pair => pair.Count > 0)
-            .Select(pair => $"{pair.Count} {Name(pair.Kind)}{(pair.Count == 1 ? string.Empty : "s")}"));
-
-    private static string Name(RepairKind kind) => kind switch
-    {
-        RepairKind.Comment => "comment",
-        RepairKind.SingleQuotedString => "single-quoted string",
-        RepairKind.UnquotedKey => "unquoted key",
-        RepairKind.TrailingComma => "trailing comma",
-        _ => "missing comma",
-    };
+            .Select(pair => JsonWords.Repair(pair.Kind, pair.Count)));
 }

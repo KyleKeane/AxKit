@@ -10,7 +10,7 @@ public sealed class JsonFormatTests
     {
         var (text, message) = JsonFormat.Apply("{\"a\":1,\"b\":[true,{\"c\":\"x\"}],\"d\":{},\"e\":[]}");
         Assert.Equal("{\r\n  \"a\": 1,\r\n  \"b\": [\r\n    true,\r\n    {\r\n      \"c\": \"x\"\r\n    }\r\n  ],\r\n  \"d\": {},\r\n  \"e\": []\r\n}\r\n", text);
-        Assert.Equal("Formatted", message);
+        Assert.Equal(JsonWords.Formatted, message);
     }
 
     [Fact]
@@ -18,7 +18,10 @@ public sealed class JsonFormatTests
     {
         var (text, message) = JsonFormat.Apply("// comment\r\n{ model: 'it\\'s', \"list\": [1, 2,], \"x\": 1 \"y\": 2 }");
         Assert.Equal("{\r\n  \"model\": \"it's\",\r\n  \"list\": [\r\n    1,\r\n    2\r\n  ],\r\n  \"x\": 1,\r\n  \"y\": 2\r\n}\r\n", text);
-        Assert.Equal("Formatted, repaired: 1 comment, 1 single-quoted string, 1 unquoted key, 1 trailing comma, 1 missing comma", message);
+        // Each kind once, in the order the kinds are declared.
+        var repairs = string.Join(", ", Enum.GetValues<RepairKind>().Select(kind => JsonWords.Repair(kind, 1)));
+        Assert.Equal(JsonWords.FormattedRepaired(repairs), message);
+        Assert.Equal("2 trailing commas", JsonWords.Repair(RepairKind.TrailingComma, 2));
     }
 
     [Fact]
@@ -34,7 +37,7 @@ public sealed class JsonFormatTests
         const string broken = "{\r\n  \"a\": 1,\r\n  \"b\": \r\n}";
         var (text, message) = JsonFormat.Apply(broken);
         Assert.Equal(broken, text);
-        Assert.Equal("Not valid JSON: line 4, expected a value, found '}'", message);
+        Assert.Equal(JsonWords.NotValid(4, "expected a value, found '}'"), message);
     }
 
     [Fact]
@@ -42,8 +45,8 @@ public sealed class JsonFormatTests
     {
         var (text, message) = JsonFormat.Apply("{\n  \"a\": 1\n}\n");
         Assert.Equal("{\n  \"a\": 1\n}\n", text);
-        Assert.Equal("Already formatted", message);
-        Assert.Equal("Nothing to format", JsonFormat.Apply("  ").Message);
+        Assert.Equal(JsonWords.AlreadyFormatted, message);
+        Assert.Equal(JsonWords.NothingToFormat, JsonFormat.Apply("  ").Message);
     }
 
     /// <summary>A file of nested brackets is refused as too deep, never a stack overflow that ends axJSON with the edits.</summary>
@@ -53,8 +56,8 @@ public sealed class JsonFormatTests
         var deep = new string('[', 200_000) + new string(']', 200_000);
         var (text, message) = JsonFormat.Apply(deep);
         Assert.Equal(deep, text);
-        Assert.StartsWith("Not valid JSON", message);
+        Assert.StartsWith(JsonWords.NotValid(1, string.Empty), message);
         Assert.Contains("nested more than", message);
-        Assert.Equal("Formatted", JsonFormat.Apply(new string('[', 100) + new string(']', 100)).Message);
+        Assert.Equal(JsonWords.Formatted, JsonFormat.Apply(new string('[', 100) + new string(']', 100)).Message);
     }
 }
