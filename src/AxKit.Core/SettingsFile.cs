@@ -462,9 +462,10 @@ public static class SettingsFile
     /// Whether the file is there, was opened and holds no object a setting could be taken from ("{ not json", "[]"):
     /// the one case in which <see cref="Change{T}"/> refuses a file it could read. It answers and writes nothing, not
     /// even the copy beside the file; it reads under the file's mutex (a thread that holds it already takes it again).
-    /// False when the file is missing, could not be opened, or the mutex was not had. For AI help's snapshot alone
-    /// (<c>AiFolderCheck.Remember</c>), whose file decides nothing and is moved aside by
-    /// its own code; every settings file is still written by <see cref="Change{T}"/> alone.
+    /// False when the file is missing, could not be opened, or the mutex was not had. Two callers: AI help's snapshot
+    /// (<c>AiFolderCheck.Remember</c>), whose file decides nothing and is moved aside by its own code, and the doors of
+    /// axKit Tools (<c>McpAccess.Change</c>), which ask after a refused change which words to say: those of no object, or
+    /// those that say to try again; every settings file is still written by <see cref="Change{T}"/> alone.
     /// </summary>
     internal static bool HoldsNoObject<T>(string path) where T : class, new()
     {

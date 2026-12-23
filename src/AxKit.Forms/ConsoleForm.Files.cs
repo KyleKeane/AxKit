@@ -103,10 +103,10 @@ public abstract partial class ConsoleForm
         }
     }
 
-    /// <summary>%LOCALAPPDATA%\AxKit\recordings, made when first asked for.</summary>
+    /// <summary><see cref="AppPaths.RecordingsFolder"/>, %LOCALAPPDATA%\AxKit\recordings (a test run's own in a run), made when first asked for.</summary>
     private static string RecordingsFolder()
     {
-        var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AxKit", "recordings");
+        var folder = AppPaths.RecordingsFolder;
         // axKit's own folder in its local folder (ToolDoor.SkipsOwnFile).
         if (!ToolDoor.SkipsOwnFile(folder))
         {

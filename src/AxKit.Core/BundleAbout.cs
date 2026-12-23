@@ -20,7 +20,7 @@ public static class BundleAbout
         $"Access layers, which only show and pass on the work of a program you install, under its maker's terms: {string.Join(", ", Dispatch.Apps.Where(app => app.IsAccessLayer).Select(app => $"{app.Name} for {app.AccessLayerFor}"))}. About, Licence has the reminders and what you have agreed to.\n" +
         "The axKit guide below says what each app is.\n\n" +
         $"Latest release on GitHub: {latestRelease}\nReleases: {UpdateCheck.ReleasesPage}\n\n" +
-        $"Settings: {Path.GetDirectoryName(AppPaths.RecentlyClosedFile)}, one file per app ({string.Join(", ", Dispatch.Apps.Select(app => app.Name + ".json"))})\nLogs: {AppPaths.LogsFolder}";
+        $"Settings: {AppPaths.SettingsFolder}, one file per app ({string.Join(", ", Dispatch.Apps.Select(app => app.Name + ".json"))})\nLogs: {AppPaths.LogsFolder}";
 
     public const string LicenceTitle = "Licence";
 
@@ -39,7 +39,7 @@ public static class BundleAbout
             (counted.Count == 0
                 ? "Nothing yet."
                 : string.Join("\n", counted.Select(item => "- " + Consent.Line(item, item.Mark is { Length: > 0 } mark ? wordsForMark?.Invoke(mark) : null)))) +
-            $"\n\nDeleting consent.json in {Path.GetDirectoryName(AppPaths.ConsentFile)} forgets every agreement at once: each program's first connection, each update's terms, the reports, the folders and repositories you trusted, the actions of your lists and the files of Claude's working folder, so that each is asked again.\n";
+            $"\n\nDeleting consent.json in {AppPaths.SettingsFolder} forgets every agreement at once: each program's first connection, each update's terms, the reports, the folders and repositories you trusted, the actions of your lists and the files of Claude's working folder, so that each is asked again.\n";
     }
 
     public const string AttributionTitle = "Attribution";

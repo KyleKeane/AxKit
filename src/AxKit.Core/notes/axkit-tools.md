@@ -77,8 +77,9 @@
   answer and its words, Forget and the minute after a Deny; do not bring a per-client permission back here, since a
   program of this account can write to a window's pipe without the broker. `Change` throws
   `IOException` with `NotWritten` when nothing was written, so that no window says a change that was not written,
-  or with `NoObject` when the file is empty or holds no JSON object (`HoldsNoObject`, read after `SettingsFile.Change`
-  refused it; a file held by another program or unreadable stays `NotWritten`).
+  or with `NoObject` when the file is empty or holds no JSON object (`SettingsFile.HoldsNoObject`, asked after
+  `SettingsFile.Change` refused it, under the file's mutex; a file held by another program or unreadable, or a mutex
+  not had, stays `NotWritten`; `McpAccessChangeTests`).
 - `Mcp/McpPipeName` (MC-6.2): a window's pipe name after the user's prefix, the random digits, after
   "run", the run's mark and a dash in a test run (`AppPaths.RunMark`, which `OneAtATime` uses too); `SameKind`, the
   broker's filter, so that a run's broker never knocks on the user's windows. Tested in `McpPipeNameTests`.
@@ -181,7 +182,7 @@
   `PayloadRefusal` for a payload that changed before the yes; `QuestionRecorded`, what the recent actions keep of a
   question, without its payload in every window; `ProgramAsks` (the program's own question counts as the window
   asking); `HeardInFront` ("axTerminal, work: Bookmark this line, run by Claude"; a sensitive window by its app's
-  name alone, an entry by its menus and number, and who ran it as `SensitiveSpeakerInLine`, "axChatLocal: Session,
+  name alone, an entry by its menus and number, and who ran it as `SensitiveSpeaker` inside a sentence (`AiCaution.InLine`), "axChatLocal: Session,
   Saved connections, entry 1, run by an AI assistant"), `NotHeard`, `NotTaken` and
   `NoLongerHeard` (the window in front did not take the words, before a typed tool's change and inside a run),
   `ToolHeardLabel` and `FieldHeardLabel` (the words for a typed tool and a field's focus), `SaidMark` and

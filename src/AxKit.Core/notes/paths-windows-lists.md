@@ -1,6 +1,12 @@
 # AxKit.Core notes: Paths, windows and lists
 
 - `KeptFiles`: axHelp's screenshots keep the newest `PicturesKept` (20): `KeepNewest(folder, pattern, keep, accepts)` deletes the older ones directly in the folder, a failed delete skipped (HE-3.2); a shared writer for `DataMapTests`, its caller names the place (`screenshots`). The clipboard's pictures (AP-7.2 item 4, name `clipboard-yyyyMMdd-HHmmss.png` alone) live as long as the window that read them: `HoldPicture` opens the file for reading sharing reading alone, `ReleasePictures` closes the handles and deletes the files as the window closes (a failed delete: one log line of the kind of failure, never the path), `DeleteLeftPictures(folder)` at a window's start (on a task) deletes every such file, and a file a living window holds refuses by Windows' sharing rule and stays; `IsClipboardPicturePath` says whether a path is one. Every delete asks `ToolDoor.SkipsOwnFile` with the folder (a closed list in `ToolDoorTests`): in a run through axKit Tools the user was not asked about nothing is deleted, without a word. The clipboard's members carry their own `Data written, clipboard-picture:` comments.
+- `AppPaths`' two folders of AppData (the rest of `AppPaths` is in `notes/bundle.md`, which is at its size limit):
+  `SettingsFolder` and `LocalFolder`, each a test run's own in a run, and the members built on them, with
+  `RecordingsFolder` (a console window's recordings) and `StoreFirstStartFile` (`StoreFirstStart`'s marker) in the
+  local folder. The bundle's settings files are still written out in full from Windows' folder, since `CasesTests`
+  finds them by that form. `AppPathsSourceTests` refuses a path under axKit's folders of AppData built anywhere else in
+  `src`, which would be the user's own in a test run; `AppPathsTests` holds each path to the file it always was.
 - `LocalPaths` (AX-9.4, AX-9.5): whether a path is on a drive of this computer, where asking whether it
   exists answers at once, and `ExistsQuickly`, which asks of a local path only, since a share can take the network's
   timeout, which no menu may wait for. `AtStart` (AX-9.5a) is the path a window remembered, to

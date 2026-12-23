@@ -351,38 +351,8 @@ public static class McpAccess
     {
         if (!SettingsFile.Change<McpSettings>(file, settings => change(OnlyStandard(settings)))) // Data written, tools-settings: axKit Tools' switches.
         {
-            throw new IOException(HoldsNoObject(file) ? NoObject : NotWritten);
-        }
-    }
-
-    /// <summary>Whether <paramref name="file"/> is there, reads, and is empty or no JSON object: why a change was refused when it was not held or read-only.</summary>
-    private static bool HoldsNoObject(string file)
-    {
-        string text;
-        try
-        {
-            if (!File.Exists(file))
-            {
-                return false;
-            }
-
-            text = File.ReadAllText(file);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // Held or not readable: the plain words, which say to try again.
-            return false;
-        }
-
-        try
-        {
-            var reading = new System.Text.Json.JsonDocumentOptions { CommentHandling = System.Text.Json.JsonCommentHandling.Skip, AllowTrailingCommas = true };
-            using var document = System.Text.Json.JsonDocument.Parse(text, reading);
-            return document.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object;
-        }
-        catch (System.Text.Json.JsonException)
-        {
-            return true;
+            // Held, not readable or its mutex not had: the plain words, which say to try again.
+            throw new IOException(SettingsFile.HoldsNoObject<McpSettings>(file) ? NoObject : NotWritten);
         }
     }
 }

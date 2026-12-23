@@ -26,8 +26,7 @@ namespace AxKit.Core;
 public static class StoreFirstStart
 {
     /// <summary>The marker: its existence says the background apps were started once for this install; its text, the version the apps without a startup task were last started for.</summary>
-    public static string MarkerFile { get; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AxKit", "store-first-start.done");
+    public static string MarkerFile => AppPaths.StoreFirstStartFile;
 
     /// <summary>
     /// Whether this copy starts background apps by itself at all: only the Store's copy, never in a test run (whose

@@ -16,6 +16,41 @@ public sealed class AppPathsTests
         Assert.Equal(@"Local\AxKit.AxHelp", AppPaths.OneAtATime("AxHelp"));
     }
 
+    /// <summary>
+    /// AX-5.1: each of axKit's files and folders under AppData is the same file on the user's disk however its path is
+    /// written, outside a test run, where the tests themselves run: the settings in the roaming folder, what axKit keeps
+    /// for itself on this computer in the local one.
+    /// </summary>
+    [Fact]
+    public void Each_file_of_axKit_under_AppData_is_where_it_always_was()
+    {
+        var roaming = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AxKit");
+        var local = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AxKit");
+        Assert.Equal(roaming, AppPaths.SettingsFolder);
+        Assert.Equal(local, AppPaths.LocalFolder);
+        Assert.Equal(Path.Combine(roaming, "axDown.json"), AppPaths.SettingsFile("axDown"));
+        Assert.Equal(Path.Combine(roaming, "recently-closed.json"), AppPaths.RecentlyClosedFile);
+        Assert.Equal(Path.Combine(roaming, "consent.json"), AppPaths.ConsentFile);
+        Assert.Equal(Path.Combine(roaming, "ai-folder-files.json"), AppPaths.AiFolderFilesFile);
+        Assert.Equal(Path.Combine(roaming, "sounds"), AppPaths.SoundsFolder);
+        Assert.Equal(Path.Combine(roaming, "bundle.json"), AppPaths.BundleSettingsFile);
+        Assert.Equal(Path.Combine(roaming, "app-keys.json"), AppPaths.AppKeysFile);
+        Assert.Equal(Path.Combine(roaming, "theme.json"), AppPaths.ThemeFile);
+        Assert.Equal(Path.Combine(roaming, "ai-help.json"), AppPaths.AiHelpFile);
+        Assert.Equal(Path.Combine(roaming, "mcp.json"), AppPaths.McpFile);
+        Assert.Equal(Path.Combine(roaming, "reports"), AppPaths.ReportsFolder);
+        Assert.Equal(Path.Combine(roaming, "reports.json"), AppPaths.ReportsFile);
+        Assert.Equal(Path.Combine(local, "axChatLocal-keys"), AppPaths.ChatKeysFolder);
+        Assert.Equal(Path.Combine(local, "mcp-audit.log"), AppPaths.McpAuditFile);
+        Assert.Equal(Path.Combine(local, "logs"), AppPaths.LogsFolder);
+        Assert.Equal(Path.Combine(local, "logs", "events.log"), AppPaths.EventLogFile);
+        Assert.Equal(Path.Combine(local, "updates"), AppPaths.UpdatesFolder);
+        Assert.Equal(Path.Combine(local, "recordings"), AppPaths.RecordingsFolder);
+        Assert.Equal(Path.Combine(local, "store-first-start.done"), AppPaths.StoreFirstStartFile);
+        Assert.Equal(AppPaths.StoreFirstStartFile, StoreFirstStart.MarkerFile);
+        Assert.Equal(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "AxKit"), AppPaths.InstallFolder);
+    }
+
     /// <summary>AX-5.11: what the user writes is in axKit's folder in Documents, never under AppData, which the Store's copy loses with an uninstall.</summary>
     [Fact]
     public void What_the_user_writes_is_in_the_axKit_folder_of_Documents()

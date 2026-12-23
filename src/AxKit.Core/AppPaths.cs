@@ -7,8 +7,7 @@ namespace AxKit.Core;
 /// </summary>
 public static class AppPaths
 {
-    public static string SettingsFile(string app) =>
-        Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", app + ".json");
+    public static string SettingsFile(string app) => Path.Combine(SettingsFolder, app + ".json");
 
     /// <summary>The folder every settings file is in.</summary>
     public static string SettingsFolder { get; } =
@@ -182,8 +181,7 @@ public static class AppPaths
         Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "ai-folder-files.json");
 
     /// <summary>The user's own sounds (AX-7.12): a WAV file named as a sound plays in its place (<c>Audio/CustomSounds</c>).</summary>
-    public static string SoundsFolder { get; } =
-        Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "sounds");
+    public static string SoundsFolder { get; } = Path.Combine(SettingsFolder, "sounds");
 
     /// <summary>The settings of the whole bundle (AX-3.1): the update check at start, one switch for every app.</summary>
     public static string BundleSettingsFile { get; } =
@@ -209,12 +207,10 @@ public static class AppPaths
     /// axChatLocal's keys for its servers (docs/axChatLocal/SPEC.md CH-7.3): one file a connection, each kept with DPAPI for this
     /// Windows account (<see cref="UserSecret"/>), never in a settings file; never roamed, so under the local folder.
     /// </summary>
-    public static string ChatKeysFolder { get; } =
-        Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "axChatLocal-keys");
+    public static string ChatKeysFolder { get; } = Path.Combine(LocalFolder, "axChatLocal-keys");
 
     /// <summary>Every call through axKit Tools, one line each (MC-6.6).</summary>
-    public static string McpAuditFile { get; } =
-        Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "mcp-audit.log");
+    public static string McpAuditFile { get; } = Path.Combine(LocalFolder, "mcp-audit.log");
 
     /// <summary>
     /// The folder of the files axKit writes for Claude Code to read at its start (the files below): <c>AxKit</c> in the
@@ -244,22 +240,25 @@ public static class AppPaths
     public static string ClaudeNoHooksFile { get; } =
         Path.Combine(ClaudeCodeFilesFolder, "claude-no-hooks.json");
 
-    public static string LogsFolder { get; } =
-        Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "logs");
+    public static string LogsFolder { get; } = Path.Combine(LocalFolder, "logs");
 
     /// <summary>The log of events (docs/axKit/events.md section 9 point 5): times and kinds alone, written only while the bundle's switch is on (<see cref="Events.EventLogger"/>).</summary>
     public static string EventLogFile { get; } = Path.Combine(LogsFolder, "events.log");
 
     /// <summary>The user's reports as an axTask list (docs/axKit/reports.md RP-5.1): one item per report, sent or not.</summary>
-    public static string ReportsFolder { get; } =
-        Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "reports");
+    public static string ReportsFolder { get; } = Path.Combine(SettingsFolder, "reports");
 
     /// <summary>The reports' own settings (RP-6.3): the install's reporter id, and the blocklist last read.</summary>
     public static string ReportsFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "reports.json");
 
-    public static string UpdatesFolder { get; } =
-        Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "updates");
+    public static string UpdatesFolder { get; } = Path.Combine(LocalFolder, "updates");
+
+    /// <summary>The recordings of a console window's raw stream (axChatCloud's and axTerminal's Record), made when first asked for (<c>ConsoleForm</c>); a test run's own in a run.</summary>
+    public static string RecordingsFolder { get; } = Path.Combine(LocalFolder, "recordings");
+
+    /// <summary>The marker of the Store's copy's first start (<see cref="StoreFirstStart"/>, AX-13.4a): its existence says the background apps were started once for this install; its text, the version the apps without a startup task were last started for. Never read or written in a test run (<see cref="StoreFirstStart.Applies"/>).</summary>
+    public static string StoreFirstStartFile { get; } = Path.Combine(LocalFolder, "store-first-start.done");
 
     /// <summary>Where install.ps1 puts the bundle (AX-2.1), and the program file there, which an update starts again.</summary>
     public static string InstallFolder { get; } =

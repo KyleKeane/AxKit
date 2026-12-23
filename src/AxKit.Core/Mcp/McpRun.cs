@@ -374,23 +374,20 @@ public static class McpRun
     /// hands it to a tool that reads what it said, so a sensitive window (<paramref name="sensitive"/>, MC-4.6) is named
     /// by its app alone, its title left out, a command that is an entry of a list of the user's own things by its menus
     /// and its number (<see cref="RecentActions.LabelOrEntryNumber"/>, <paramref name="menus"/> the command's menu path),
-    /// and who ran it by <see cref="SensitiveSpeakerInLine"/>, never the name the tool gave itself, as the sensitive
+    /// and who ran it by <see cref="SensitiveSpeaker"/> inside a sentence (<see cref="AiCaution.InLine"/>), never the name the tool gave itself, as the sensitive
     /// window's own record holds it: "axPass: Lock, run by an AI assistant".
     /// </summary>
     public static string HeardInFront(string app, string title, string label, string menus, string client, bool sensitive)
     {
         if (sensitive)
         {
-            return $"{app}: {RecentActions.LabelOrEntryNumber(label, menus)}, run by {SensitiveSpeakerInLine}";
+            return $"{app}: {RecentActions.LabelOrEntryNumber(label, menus)}, run by {AiCaution.InLine(SensitiveSpeaker)}";
         }
 
         var first = title.Split(AxKitWindows.Separator)[0].Trim();
         var what = first.Length == 0 || string.Equals(first, app, StringComparison.Ordinal) ? string.Empty : AxKitWindows.Separator + DisplayText.Visible(first);
         return $"{app}{what}: {CommandNames.Plain(label)}, run by {AiCaution.InLine(Speaker(client))}";
     }
-
-    /// <summary><see cref="SensitiveSpeaker"/> inside a sentence, after "run by".</summary>
-    public const string SensitiveSpeakerInLine = "an AI assistant";
 
     /// <summary>
     /// What a change by a typed tool, a field's focus or a drafted report is named in the words of
