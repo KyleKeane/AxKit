@@ -1185,7 +1185,7 @@ Open: not decided or not yet built, 3 concerns. It is not decided, or decided an
 
 Each rule in full, with its reason, its cost and its places in the code, is in `docs/axKit/security.md`.
 
-- SR-1, under SC-1, SC-64, SC-80, SC-81: Every app's door to axKit Tools is closed until the user opens it: an app with no entry in the switches' file, an entry that does not read, and control without read all count as closed.
+- SR-1, under SC-1, SC-64, SC-80, SC-81: Every app's door to axKit Tools is closed until the user opens it: an app with no entry in the switches' file, an entry that does not read, and control without read all count as closed, and an entry that is no standard app's (a verb no app has, a verb an app had before, a sensitive app's) is taken out of the file by the first start that meets one and can write the file, so that one a start has met does not wait there for an app added later.
 - SR-2, under SC-1, SC-66, SC-76, SC-80: Every window's title says what axKit Tools may do there: none, read, or read and control.
 - SR-3, under SC-4, SC-66: A sensitive app (axPass, axClip, axChatLocal) is opened to axKit Tools only by the user's answer in its own window, held in that window's memory until it closes; no settings file, start option, variable or tool opens it.
 - SR-4, under SC-4, SC-51, SC-73: A sensitive window's open door closes when Windows locks, the user switches away or signs out, or a remote session ends, when the window hides, and in axPass when the database locks or another one is opened.

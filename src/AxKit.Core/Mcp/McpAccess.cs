@@ -127,10 +127,19 @@ public static class McpAccess
             return ToolsAccess.None;
         }
 
-        var entry = (settings.Apps ?? []).FirstOrDefault(pair => string.Equals(pair.Key, app.Verb, StringComparison.OrdinalIgnoreCase)).Value;
+        var entry = KeyOf(settings, app) is { } key ? settings.Apps[key] : null;
         // Security rule SR-1: Every app's door to axKit Tools is closed until the user opens it.
         return entry is not { Read: true } ? ToolsAccess.None : entry.Control ? ToolsAccess.ReadAndControl : ToolsAccess.Read;
     }
+
+    /// <summary>
+    /// The name of the one entry an app's door is read from: the first under its present verb, in any case, whether
+    /// it reads or not; null without one. A file that names an app twice in two spellings has one door all the same,
+    /// this entry's: <see cref="AccessIn"/> reads it and <see cref="OnlyStandard"/> keeps it alone, so that the one
+    /// read and the one written are never two.
+    /// </summary>
+    private static string? KeyOf(McpSettings settings, App app) =>
+        (settings.Apps ?? []).Keys.FirstOrDefault(key => string.Equals(key, app.Verb, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>A standard app's door, read from the file now; closed for a sensitive app (its window keeps its own).</summary>
     public static ToolsAccess Of(string appVerb) => AccessIn(Load(), appVerb);
@@ -187,20 +196,25 @@ public static class McpAccess
 
     /// <summary>
     /// The settings with every entry taken out that is not a standard app's of <see cref="Dispatch.Apps"/>: a sensitive
-    /// app's, which no file opens, and one of a verb no app has. Such an entry is dropped at the next write, not
-    /// before: until a switch is turned it stays in the file as it was written, and an app added later with that verb
-    /// would read it.
+    /// app's, which no file opens, and one of a verb no app has. Such an entry is dropped at every write, and by the
+    /// first start that meets one (<see cref="OnlyStandardAtStart(string)"/>), so that none waits in the file for an
+    /// app added later with that verb.
     /// An entry under a verb an app had before (<see cref="Dispatch.Former"/>, AX-1.1a: <c>claude</c>) is no standard
     /// app's either: a door is kept under the app's present verb alone, so such an entry is never read
-    /// (<see cref="AccessIn"/> reads <see cref="App.Verb"/>) and goes at the next write as any other (the door of a
-    /// renamed app reads closed until the user opens it again).
+    /// (<see cref="AccessIn"/> reads <see cref="App.Verb"/>) and goes at the next write or start as any other (the
+    /// door of a renamed app reads closed until the user opens it again).
+    /// Of a standard app named twice in two spellings (<c>CALC</c> and <c>calc</c>), the one entry its door is read
+    /// from stays (<see cref="KeyOf"/>) and every other goes, also when that one does not read and so is left out of
+    /// what is written: the app then has no entry and its door is closed, as it was read. So no write of this file
+    /// opens a door: what is written reads as what was read, or more closed.
     /// </summary>
     private static McpSettings OnlyStandard(McpSettings settings)
     {
         // "apps": null in a hand-written file is an empty list.
         settings.Apps ??= [];
+        var read = StandardApps.Select(app => KeyOf(settings, app)).OfType<string>().ToHashSet(StringComparer.Ordinal);
         // Security rule SR-3: A sensitive app (axPass, axClip, axChatLocal) is opened to axKit Tools only by the user's answer in its own window.
-        foreach (var key in settings.Apps.Keys.Where(key => !StandardApps.Any(app => string.Equals(app.Verb, key, StringComparison.OrdinalIgnoreCase))).ToList())
+        foreach (var key in settings.Apps.Keys.Where(key => !read.Contains(key)).ToList())
         {
             settings.Apps.Remove(key);
         }
@@ -213,6 +227,58 @@ public static class McpAccess
 
     /// <summary>Every standard app's door set and written in one write.</summary>
     public static void SetAll(ToolsAccess access) => Change(AppPaths.McpFile, settings => WithAll(settings, access));
+
+    /// <summary><see cref="OnlyStandardAtStart(string)"/> for the user's file: called once as a process starts (<c>Program.Start</c>), before anything reads a door.</summary>
+    public static bool OnlyStandardAtStart() => OnlyStandardAtStart(AppPaths.McpFile);
+
+    /// <summary>
+    /// The entries of <paramref name="file"/> that no door is read from taken out when a start first meets one
+    /// (<see cref="OnlyStandard"/>: a verb no app has, a verb an app had before, a sensitive app's, a standard app's
+    /// second spelling), so that none waits in the file for an app that gets the verb later. One write under the
+    /// file's own lock (<see cref="Change"/>) that turns no switch: none of these entries was ever read, so every door
+    /// is after it what it was before. A file with no such entry is not written at all, nor one that is missing or
+    /// does not read. True when the file was written. Nothing is thrown, since this runs before any app's own
+    /// handling of a failure: a write that fails is a line of the log (the reason is in the line
+    /// <see cref="SettingsFile.Change{T}"/> wrote before it) and leaves the file and every door as they were, and the
+    /// next start tries again; a file whose content the reader cannot take is a line with the failure's type, and
+    /// the start goes on. No line names an entry, which is a word of the file, or counts them, since the file is
+    /// read here before the lock is had.
+    /// </summary>
+    public static bool OnlyStandardAtStart(string file)
+    {
+        try
+        {
+            var read = Load(file);
+            var entries = read.Apps?.Count ?? 0;
+            if (OnlyStandard(read).Apps.Count == entries)
+            {
+                return false;
+            }
+
+            // Read again under the lock and written with nothing but OnlyStandard's taking out, which every change runs.
+            Change(file, _ => { });
+            Log.Info(TakenOutAtStart);
+            return true;
+        }
+        catch (IOException)
+        {
+            // Change's own: nothing was written. The line of SettingsFile.Change before this one says why.
+            Log.Error(NotTakenOutAtStart);
+            return false;
+        }
+        catch (Exception ex) when (ex is System.Text.Json.JsonException or ArgumentException or InvalidOperationException or NotSupportedException or UnauthorizedAccessException)
+        {
+            // What a file's content can raise in the reader (a member named twice, one of which does not read).
+            Log.Error($"axKit Tools: mcp.json could not be read at this start ({ex.GetType().Name}), so nothing was taken out of it or written; the start goes on.");
+            return false;
+        }
+    }
+
+    /// <summary>The log's line of a start that wrote the file without the entries no door is read from.</summary>
+    public const string TakenOutAtStart = "axKit Tools: mcp.json held one entry or more that no door is read from; this start wrote the file without them, and no door changed.";
+
+    /// <summary>The log's line of a start that met such entries and could not write the file.</summary>
+    public const string NotTakenOutAtStart = "axKit Tools: mcp.json holds one entry or more that no door is read from, and this start could not write the file without them (the line on mcp.json before this one says why); the file and every door are as they were, and the next start tries again.";
 
     /// <summary>A door's state in the three words the window's title uses: "none", "read", "read and control".</summary>
     public static string Words(ToolsAccess access) => access switch

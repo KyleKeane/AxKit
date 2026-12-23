@@ -69,6 +69,10 @@ internal static class Program
         AppPaths.TakeOverOldFolders();
         // What the user keeps, moved into Documents\axKit by the first start of a version that keeps it there (AX-5.11).
         AppPaths.TakeOverUserFolders();
+        // axKit Tools' switches (docs/axKit/mcp.md MC-6.1): an entry no door is read from is taken out of the file by
+        // the first start that meets one, before any window or the broker reads a door. A file without one is read
+        // and not written, and nothing is thrown here, where no app's handling of a failure runs yet.
+        AxKit.Core.Mcp.McpAccess.OnlyStandardAtStart();
         // The user's own app keys (AX-8.18 rule 6), read once before any window exists, so that every menu, F1 text
         // and key of this process has the same table; a refused entry is a line of axKit.log.
         AxKit.Forms.BundleKeys.LoadAppKeys();

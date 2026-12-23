@@ -30,7 +30,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 
 ### Under tools-door, 47 rule(s)
 
-- SR-1: Every app's door to axKit Tools is closed until the user opens it: an app with no entry in the switches' file, an entry that does not read, and control without read all count as closed.
+- SR-1: Every app's door to axKit Tools is closed until the user opens it: an app with no entry in the switches' file, an entry that does not read, and control without read all count as closed, and an entry that is no standard app's (a verb no app has, a verb an app had before, a sensitive app's) is taken out of the file by the first start that meets one and can write the file, so that one a start has met does not wait there for an app added later.
 - SR-2: Every window's title says what axKit Tools may do there: none, read, or read and control.
 - SR-3: A sensitive app (axPass, axClip, axChatLocal) is opened to axKit Tools only by the user's answer in its own window, held in that window's memory until it closes; no settings file, start option, variable or tool opens it.
 - SR-4: A sensitive window's open door closes when Windows locks, the user switches away or signs out, or a remote session ends, when the window hides, and in axPass when the database locks or another one is opened.
@@ -159,12 +159,12 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 
 ### SR-1
 
-- Rule: Every app's door to axKit Tools is closed until the user opens it: an app with no entry in the switches' file, an entry that does not read, and control without read all count as closed.
+- Rule: Every app's door to axKit Tools is closed until the user opens it: an app with no entry in the switches' file, an entry that does not read, and control without read all count as closed, and an entry that is no standard app's (a verb no app has, a verb an app had before, a sensitive app's) is taken out of the file by the first start that meets one and can write the file, so that one a start has met does not wait there for an app added later.
 - Under: tools-door
 - Why: A program running as the user (an AI assistant among them) finds axKit's windows through axKit Tools. Were a door open by default, or opened by a half-written file, such a program could read what any window shows the moment axKit is installed, without the user ever deciding it. The switches are the permission (docs/axKit/mcp.md MC-6.4, the maintainer's decision of 2026-12-02; per app since 2026-12-03): the maintainer, 2026-12-02: "the whole point is to let users automate things as they wish, but with informed consent".
 - Cost: An assistant can read or control nothing of axKit until the user turns the app's switch on in that app's axKit menu (axKit Tools can read, axKit Tools can control), or for all apps at once in the axKit menu.
 - Turn back: The maintainer's to decide. An open door by default would hand every window's content to any program of the account without a choice of the user's.
-- Held by: McpTests.The_file_holds_a_member_per_app_and_every_door_is_closed_without_one, McpTests.One_entry_that_does_not_read_costs_itself_alone, McpTests.Control_implies_read_both_ways, tests/scripts/mcp/01-read-and-pair.txt
+- Held by: McpTests.The_file_holds_a_member_per_app_and_every_door_is_closed_without_one, McpTests.One_entry_that_does_not_read_costs_itself_alone, McpTests.Control_implies_read_both_ways, McpTests.No_write_opens_the_door_of_an_app_the_file_names_twice, McpAccessStartTests, tests/scripts/mcp/01-read-and-pair.txt
 - Where: src/AxKit.Core/Mcp/McpAccess.cs, McpAccess.AccessIn
 
 ### SR-2
@@ -361,7 +361,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 
 - Rule: No setting is changed through axKit Tools, asked or not, but a window's place on the screen and the top folder of an axTask window that axkit_open started on a folder after the user's yes.
 - Under: tools-door
-- Why: Settings decide what axKit later runs and what it lets through (a shell's command line, a door's switch); a yes to a command is not a yes to change them. Settings are the user's alone (docs/axKit/mcp.md MC-7.0). axTask started on a folder makes it its top folder, which the user's yes to that open named (MC-D12).
+- Why: Settings decide what axKit later runs and what it lets through (a shell's command line, a door's switch); a yes to a command is not a yes to change them. Settings are the user's alone (docs/axKit/mcp.md MC-7.0). axTask started on a folder makes it its top folder, which the user's yes to that open named (MC-D12). A start an AI assistant's tool causes (the app axkit_open starts, the broker) makes the one write every start makes of the file of the switches, which only takes out entries no door is read from, always toward closed (MC-6.1).
 - Cost: An assistant cannot change any option, even with the user's yes to the command; the user changes it himself.
 - Turn back: The maintainer's to decide. A program could change through a yes what later runs unasked.
 - Held by: ToolDoorTests.Settings_are_refused_in_every_run_through_the_tools, ToolDoorTests.A_settings_change_in_a_run_through_the_tools_writes_the_window_place_alone, SettingsChangeTests

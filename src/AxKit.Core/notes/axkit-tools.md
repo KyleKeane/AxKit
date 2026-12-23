@@ -60,7 +60,17 @@
   `ControlTurned` are the two menu items' rule (control implies read: control on turns read on, read off turns control
   off); `With` and `WithAll` change the settings (a sensitive verb throws) and keep only standard apps' verbs, `Set`
   and `SetAll` write them through `Change`, which takes every entry of a sensitive app or of a verb no app has out at
-  every write (`OnlyStandard`), one `SettingsFile.Change` each (AX-5.7). `McpSettings.Apps` is read entry by entry
+  every write (`OnlyStandard`), one `SettingsFile.Change` each (AX-5.7). A standard app named twice in two spellings
+  has one door, its first entry's, read or not (`KeyOf`, which `AccessIn` reads and `OnlyStandard` keeps alone, the
+  other spellings taken out): the entry written is the entry read, so no write opens a door. `OnlyStandardAtStart`, called once by
+  `Program.Start` before anything reads a door, takes out what no door is read from when a start first meets it: the
+  file is read, and only when it holds an entry `OnlyStandard` takes out is it written, once, through `Change` with a
+  change that does nothing more, so no door changes and a file without such an entry is never written. It throws
+  nothing, since it runs before any app's handling of a failure: a failed write is the line `NotTakenOutAtStart`
+  after `SettingsFile.Change`'s own line with the reason, a file whose content the reader throws on (a member named
+  twice, one of which does not read: `ArgumentException` out of `SettingsFile.Load`) a line with the failure's type,
+  a write made the line `TakenOutAtStart`; no line names an entry or counts them (the file is read before the lock).
+  `McpSettings.Apps` is read entry by entry
   (`EachDoorAlone`, on the model of `Consent`'s `EachAgreementAlone`): an entry that
   does not read is null, costs itself alone and is left out at the next write; a value of `apps` that is no object
   fails the file's load; `StandardApps`; `Said` and `SaidForAll` the announcements; `Words` the three words of a

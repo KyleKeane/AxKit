@@ -1097,11 +1097,41 @@ public sealed class McpTests
         Assert.Equal(["down", "json", "task"], json.Select(member => member.Key).Order());
     }
 
+    [Theory]
+    // The first spelling does not read, so the door is closed: the write leaves that entry out and takes the app's
+    // other spellings with it.
+    [InlineData("""{"apps": {"CALC": true, "calc": {"read": true, "control": true}}}""", ToolsAccess.None)]
+    [InlineData("""{"apps": {"Calc": {"read": "yes"}, "CALC": {"read": true, "control": true}, "calc": {"read": true, "control": false}}}""", ToolsAccess.None)]
+    // The first spelling reads: it is the one kept.
+    [InlineData("""{"apps": {"CALC": {"read": true, "control": false}, "calc": {"read": true, "control": true}}}""", ToolsAccess.Read)]
+    [InlineData("""{"apps": {"calc": {"read": false, "control": true}, "CALC": {"read": true, "control": true}}}""", ToolsAccess.None)]
+    public void No_write_opens_the_door_of_an_app_the_file_names_twice(string text, ToolsAccess door)
+    {
+        // A standard app named twice in two spellings has one door, its first entry's (AccessIn). Turning another
+        // app's switch writes the file with that entry alone, so the door reads after the write as it read before.
+        using var temp = new TempFolder("axkit-tests");
+        var file = temp.File("mcp.json", text);
+        Assert.Equal(door, McpAccess.AccessIn(McpAccess.Load(file), Dispatch.AxCalc));
+
+        McpAccess.Change(file, all => McpAccess.With(all, Dispatch.AxDown, ToolsAccess.Read));
+
+        var written = McpAccess.Load(file);
+        Assert.Equal(door, McpAccess.AccessIn(written, Dispatch.AxCalc));
+        Assert.Equal(ToolsAccess.Read, McpAccess.AccessIn(written, Dispatch.AxDown));
+        Assert.Single(written.Apps.Keys, key => string.Equals(key, Dispatch.AxDown, StringComparison.OrdinalIgnoreCase));
+        Assert.InRange(written.Apps.Keys.Count(key => string.Equals(key, Dispatch.AxCalc, StringComparison.OrdinalIgnoreCase)), 0, 1);
+
+        // And for all apps at once: closed where it is asked, and still one entry an app.
+        McpAccess.Change(file, all => McpAccess.WithAll(all, ToolsAccess.None));
+        Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(McpAccess.Load(file), Dispatch.AxCalc));
+        Assert.Equal(McpAccess.StandardApps.Select(app => app.Verb).Order(), McpAccess.Load(file).Apps.Keys.Order());
+    }
+
     [Fact]
     public void An_entry_of_a_verb_no_app_has_is_dropped_at_the_next_write()
     {
-        // An entry of a verb no app has is dropped at the next write, not before: until a switch is turned it stays in
-        // the file, and an app added later with that verb would read it.
+        // An entry of a verb no app has is dropped at the next write; the first start that meets one takes it out
+        // before that (McpAccessStartTests).
         using var temp = new TempFolder("axkit-tests");
         var file = temp.File("mcp.json", """{"apps": {"later": {"read": true, "control": true}, "down": {"read": true, "control": false}}}""");
         Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(McpAccess.Load(file), "later"));
@@ -1115,8 +1145,8 @@ public sealed class McpTests
     /// <summary>
     /// The rename of axClaude to axChatCloud, on purpose: a door opened under the verb before, <c>claude</c>,
     /// is not carried over. The app's door reads closed, by its present verb and by the old one alike, until the user
-    /// opens it again; the old entry stays in the file until the next write, which drops it as any entry that is no
-    /// standard app's present verb; and nothing in McpAccess names the old verb.
+    /// opens it again; the old entry stays in the file until the next write or start, which drops it as any entry that
+    /// is no standard app's present verb; and nothing in McpAccess names the old verb.
     /// </summary>
     [Fact]
     public void A_door_kept_under_the_verb_before_a_rename_reads_closed_and_goes_at_the_next_write()

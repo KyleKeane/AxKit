@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axKit: an entry in axKit Tools' file that no door is read from (a verb no app has, a verb an app had before, a sensitive app's, a standard app's second spelling) is taken out by the first start that meets one, in one write that changes no door; no write of that file opens a door, also where it names an app twice; a file without such an entry is not written, and a file that cannot be read or written ends no start.
 - axKit: the question for an AI assistant's send of an empty line says that Enter alone runs or answers whatever the program's line holds now.
 - axKit: in the explanation of an AI assistant's request and in its question's text, no text that is not axKit's own can start a heading; such a line's first character is written as its code.
 - axChatLocal: a server whose start fails before its two checks passed is stopped and let go with its key, where before it could be left running.

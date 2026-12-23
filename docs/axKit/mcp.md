@@ -223,10 +223,31 @@ The doors, the pipes and the tools:
   turn the switch again." (`McpAccess.NoObject`; "every standard app's door", since a sensitive window's door is not
   in the file). One app's entry that does not
   read (a value of the wrong type) costs that entry alone: the others are used, and it is left out at the next write
-  (`EachDoorAlone`, as consent.json's agreements are read). Only standard apps' verbs are kept: an entry for a
-  sensitive app or for a verb no app has is left out at every write, and not before: until a switch is turned an
-  entry of a verb no app has stays in the file, and an app added later with that verb would read it. What another
-  window wrote meanwhile is kept (bundle AX-5.7).
+  (`EachDoorAlone`, as consent.json's agreements are read). A standard app the file names twice in two spellings
+  (`CALC` and `calc`) has one door, that of its first entry, whether that entry reads or not; a write keeps that
+  entry alone and takes the app's other spellings out, also when the first does not read and is itself left out, so
+  that no write of the file opens a door: what is written reads as what was read, or more closed. Only standard
+  apps' verbs are kept: an entry for a
+  sensitive app or for a verb no app has is left out at every write, and taken out by the first start that meets
+  one and can write the file, so that one a start has met does not wait there for an app added later with that
+  verb: every start of `AxKit.exe` that goes on to decide an app (a start for an Open with link, and `ask`, end
+  before it) reads the
+  file once, before any window or the broker reads a door, and when it holds an entry no door is read from (one of
+  these, or a standard app's second spelling) writes it once without
+  them, under the file's lock, as a change is written (`McpAccess.OnlyStandardAtStart`, called by `Program`). That
+  write turns no switch: such an entry was never read, so every door is what it was; it is a change of the file all
+  the same, so what the open windows said before it is not handed to a program (MC-6.4). The start of an older
+  axKit takes out the entry of an app only a newer version has, which is a verb no app has to it: always toward
+  closed, the newer version's door reads closed until the user opens it again, and the older start's line of the
+  log says that entries were taken out. A file without such an entry
+  is not written, nor one that is missing or holds no object (which is copied once to its `.bad` copy at that
+  start, as at any read, bundle AX-5.3). A start an AI assistant's tool causes (the app `axkit_open` starts, the
+  broker `AxKit.exe mcp`) makes the same one write, which only takes out entries no door is read from, always
+  toward closed. What the start did is one or more lines of the log,
+  none of which names an entry or counts them: that the file was written without such entries; or that it could not
+  be written, after the line that says why, the file and every door as they were and the next start to try again;
+  or that the file could not be read, with the failure's type (a member named twice, one of which does not read),
+  nothing written and the start going on. What another window wrote meanwhile is kept (bundle AX-5.7).
 - MC-6.2 **The windows' pipes**: every window serves its own pipe, `\\.\pipe\AxKit-mcp-<user SID>-<random>`, for the
   current user alone and refused over the network (the access list of SR-30). The broker finds them by listing the
   pipes with that prefix, so no file names them. A standard window serves its pipe from its first showing and
