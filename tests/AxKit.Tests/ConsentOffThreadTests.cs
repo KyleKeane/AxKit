@@ -292,7 +292,7 @@ public sealed partial class ConsentOffThreadTests
         // What comes after each write, in its order. The reminder: the agreement counts for the window first, the
         // write is handed to the pool, and the caller goes on in the user's own moment, never after an await.
         var consent = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitForm.Consent.cs")).ReplaceLineEndings("\n");
-        Assert.Matches(@"_agreed\.Add\(key \+ ""/"" \+ target\.Program\);\n\s*Do\(\(\) => Task\.Run\(\(\) => Consent\.Record\(AppPaths\.ConsentFile, key, target\.Program, BundleInfo\.Version, DateTime\.Now\)\)\);\n\s*go\(\);", consent);
+        Assert.Matches(@"_agreed\.Add\(key \+ ""/"" \+ target\.Program \+ ""/"" \+ target\.Mark\);\n\s*Do\(\(\) => Task\.Run\(\(\) => Consent\.Record\(AppPaths\.ConsentFile, key, target\.Program, BundleInfo\.Version, DateTime\.Now, target\.Mark\)\)\);\n\s*go\(\);", consent);
 
         // The reports: the sending waits for the write, a yes the file did not take is said before it, and a window
         // that is gone sends nothing.

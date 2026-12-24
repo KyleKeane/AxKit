@@ -532,12 +532,12 @@
     {
       "id": "SR-53",
       "under": "trust",
-      "rule": "Every yes the user gives inside an app is an agreement in axKit's consent file, read fresh at every use; and no settings or consent file is sealed.",
+      "rule": "Every yes the user gives inside an app is an agreement in axKit's consent file, read fresh at every use; a command line of the user's own is agreed to with the mark of the line as it is started, compared exactly, so another line, a capital or a space inside it included, asks; and no settings or consent file is sealed.",
       "why": "One place for every agreement lets the user see and withdraw them. A seal was built in 5.9.0 and removed by the maintainer's decision of 2026-12-02: a program that can write the file runs as the user, which axKit does not defend against (docs/axKit/SPEC.md AX-11.13), and the seal refused the user's own edits and backups. src/AxKit.Core/notes/safety.md: \"Do not bring a seal, a keyed mark or a refusal of a hand edit back\".",
       "cost": "A program running as the user could write an agreement; axKit does not pretend to stop it.",
       "turnBack": "Never for the seal: src/AxKit.Core/notes/safety.md. The consent file itself is the maintainer's to change.",
-      "heldBy": [ "ConsentTests", "McpTests.The_setting_is_plain_data_a_hand_edit_is_used_and_an_old_seal_and_clients_list_are_passed_over" ],
-      "places": [ "src/AxKit.Core/Consent.cs" ]
+      "heldBy": [ "ConsentTests", "ConsentOffThreadTests.A_window_writes_the_consent_file_off_its_own_thread_or_is_named_with_why", "McpTests.The_setting_is_plain_data_a_hand_edit_is_used_and_an_old_seal_and_clients_list_are_passed_over" ],
+      "places": [ "src/AxKit.Core/Consent.cs (2)", "src/AxKit.Forms/AxKitForm.Consent.cs" ]
     },
     {
       "id": "SR-54",

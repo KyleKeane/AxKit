@@ -211,9 +211,10 @@ gets its page shown in place of the transcript while it holds the screen, and no
   "<name> is a shell of your own, started with the command line <line>"; the recent actions keep it as "Before
   axTerminal connects to a shell of your own", without the line, which a report's fuller form and AI help would
   carry): another command line, under Custom or
-  under the same name, asks again (one that differs in letter case alone does not: agreements are compared without
-  regard to case), and so does every custom or user's shell agreed to in 5.9.0 or earlier, once, since that
-  agreement was for the name "Custom shell" alone. The system line of the start names the command line (AT-4.3).
+  under the same name, asks again, even one that differs only in a capital letter or a space inside it (the agreement keeps
+  the line's mark, the SHA-256 of the line as it is started, `ConsentTarget.Mark`, compared exactly); so does every
+  custom or user's shell agreed to in 5.9.0 or earlier, once, since that agreement was for the name "Custom shell"
+  alone, and every command line agreed to before the mark, once, after which it is kept with the mark. The system line of the start names the command line (AT-4.3).
   The command lines themselves are plain data in the settings file (AT-8.1a): this question is what stands before
   the first start of one.
 - AT-1.7 **The shell ends** (`exit` typed, a crash): the system line `The shell ended with code 0`, the announcement

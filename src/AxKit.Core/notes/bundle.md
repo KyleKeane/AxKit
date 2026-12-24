@@ -77,8 +77,8 @@
   `For` from an installed program's name, which throws for a name it does not know). Tested in `ConsentTests`.
   `BundleApp`, `AddToClaudeCodeAgreed`: agreements asked once for every window (AX-11.15; `FirstStartFormsTests`).
   The file is plain data (AX-5.6; `notes/safety.md`): an agreement it holds counts, whoever wrote it.
-  `CommandLineShell`, the target of axTerminal's custom shell and the user's shells, names
-  the command line, so that one line's agreement is not another's. `ConsentTarget.Name`
+  `CommandLineShell` (axTerminal's user's shells) names the line and marks it (`ConsentTarget.Mark`, its
+  SHA-256, compared exactly; target words stay loose). `ConsentTarget.Name`
   is what the notice's sentences call the program: `Program` itself unless the target is longer than a name
   (axMCP's `ServerConsent`, whose target holds the whole of what would run).
 - `FolderTrust` (docs/axChatCloud/stream-mode.md SM-7.1, CC-D5):

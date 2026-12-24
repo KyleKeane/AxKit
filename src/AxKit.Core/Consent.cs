@@ -13,7 +13,7 @@ public sealed record ConsentRecord(string App, string Target, string Version, Da
 {
     /// <summary>
     /// What exactly the yes was for, where the target's words cannot hold it: the working folder's files as one
-    /// SHA-256, an action's whole text as one. The agreement counts only while the thing
+    /// SHA-256, an action's whole text as one, a command line of the user's own as one. The agreement counts only while the thing
     /// still has this mark. Null for every other agreement, and then not written.
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -38,6 +38,14 @@ public sealed record ConsentTarget(string Program, string Work, string Terms, st
     /// into a report's fuller form and into AI help. Null keeps the title.
     /// </summary>
     public string? Recorded { get; init; }
+
+    /// <summary>
+    /// What tells the exact thing agreed to from any other, where <see cref="Program"/>, compared without regard to
+    /// capitals, cannot (AX-11.5): for a command line of the user's own, the SHA-256 of the line as it is started. It
+    /// goes with the agreement as its <see cref="ConsentRecord.Mark"/>, which <see cref="Consent.Given(string, string, string, string?)"/>
+    /// compares exactly. Null for every other target.
+    /// </summary>
+    public string? Mark { get; init; }
 
     /// <summary>The reminder's first sentence where the access layer's own does not fit (Add axKit to Claude Code, AX-11.15); null keeps the access layer's.</summary>
     public string? Opening { get; init; }
@@ -173,10 +181,14 @@ public sealed record ConsentTarget(string Program, string Work, string Terms, st
             _ => "https://www.microsoft.com/useterms",
         });
 
+    // Security rule SR-53: Every yes the user gives inside an app is an agreement in axKit's consent file.
     /// <summary>
     /// A shell started from a command line of the user's own (axTerminal's Custom shell and the user's shells, AT-1.6a):
     /// the consent's target is the name with the command line, so that agreeing to one command line
-    /// is not agreeing to another, and a command line put under an agreed name is asked about. No address for its terms.
+    /// is not agreeing to another, and a command line put under an agreed name is asked about. The target's words are
+    /// compared without regard to capitals, so the agreement carries the line's own mark, the SHA-256 of the line
+    /// as it is started (<see cref="Mark"/>): a line that differs in a capital or a space inside it asks, and one kept
+    /// before the mark asks once. No address for its terms.
     /// </summary>
     public static ConsentTarget CommandLineShell(string name, string commandLine) => new(
         $"{name}, command line {commandLine}",
@@ -185,6 +197,7 @@ public sealed record ConsentTarget(string Program, string Work, string Terms, st
         string.Empty)
     {
         Recorded = "a shell of your own",
+        Mark = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(commandLine))),
     };
 }
 
@@ -339,8 +352,9 @@ public static class Consent
 
     /// <summary>
     /// The most agreements with a mark the file keeps: beyond them the oldest with a mark goes, and what it was for is
-    /// asked about once more. An agreement without a mark (an access layer's first connection, an update's terms, the
-    /// reports, a folder for Claude Code) is never counted nor pushed out.
+    /// asked about once more (a shell of the user's own command line among them). An agreement without a mark (a
+    /// built-in program's first connection, an update's terms, the reports, a folder for Claude Code) is never counted
+    /// nor pushed out.
     /// </summary>
     public const int MaxItems = 1000;
 

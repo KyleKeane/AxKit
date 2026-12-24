@@ -59,7 +59,7 @@ public sealed class FolderTrustTests
         var root = SourceTexts.RepositoryRoot();
         var form = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitForm.Consent.cs"));
         Assert.Contains("Dispatch.ByName(AppName)?.ConsentApp ?? AppName", form, StringComparison.Ordinal);
-        Assert.Contains("Consent.Given(AppPaths.ConsentFile, key, target.Program)", form, StringComparison.Ordinal);
+        Assert.Contains("Consent.Given(AppPaths.ConsentFile, key, target.Program, target.Mark)", form, StringComparison.Ordinal);
         Assert.Contains("Consent.Record(AppPaths.ConsentFile, key, target.Program", form, StringComparison.Ordinal);
         var help = File.ReadAllText(Path.Combine(root, "src", "AxHelp", "HelpForm.cs"));
         Assert.Contains("Dispatch.Of(Dispatch.AxChatCloud).ConsentApp, ConsentTarget.ClaudeCode.Program", help, StringComparison.Ordinal);

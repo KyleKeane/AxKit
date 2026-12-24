@@ -1248,7 +1248,7 @@ Each rule in full, with its reason, its cost and its places in the code, is in `
 - SR-50, under SC-34, SC-35: The updater takes a file only from this repository's release address.
 - SR-51, under SC-35: The updater downloads an update afresh every time and keeps no earlier download.
 - SR-52, under SC-36: axChatLocal's model is downloaded only at the user's Download and yes, over HTTPS from Hugging Face's hosts alone, and kept only when its length and SHA-256 match the pin in the code.
-- SR-53, under SC-29, SC-65, SC-66: Every yes the user gives inside an app is an agreement in axKit's consent file, read fresh at every use; and no settings or consent file is sealed.
+- SR-53, under SC-29, SC-65, SC-66: Every yes the user gives inside an app is an agreement in axKit's consent file, read fresh at every use; a command line of the user's own is agreed to with the mark of the line as it is started, compared exactly, so another line, a capital or a space inside it included, asks; and no settings or consent file is sealed.
 - SR-54, under SC-23: axChatCloud asks whether a folder is trusted before Claude Code first works there, with Enter and Escape as no and the yes a button of its own, and the trust can be taken back.
 - SR-59, under SC-24: A question of AI help runs Claude Code with no server of the folder's .mcp.json and every hook off.
 - SR-60, under SC-24, SC-25: A question of AI help allows Claude Code's three read tools, Read, Glob and Grep, and names no other.

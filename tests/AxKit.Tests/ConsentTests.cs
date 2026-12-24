@@ -64,6 +64,49 @@ public sealed class ConsentTests
     }
 
     /// <summary>
+    /// AX-11.5, AT-1.6b: a command line of the user's own is agreed to as that line, character for character: another
+    /// letter case in an argument or an added space asks again; an agreement kept for it without the line's mark (as
+    /// before the mark) asks once and is then kept with it; it is taken back whatever its mark; a built-in shell's
+    /// agreement has no mark.
+    /// </summary>
+    [Fact]
+    public void A_command_line_of_the_users_own_is_agreed_to_as_that_exact_line()
+    {
+        using var temp = new AxKit.TestShared.TempFolder("axkit-consent");
+        var file = Path.Combine(temp.Path, "consent.json");
+        var agreed = ConsentTarget.CommandLineShell("Dev cmd", "cmd.exe /k title Work");
+        Assert.True(Consent.Record(file, "axTerminal", agreed.Program, "6.1.0", new DateTime(2026, 12, 22), agreed.Mark));
+
+        bool GivenFor(string line)
+        {
+            var target = ConsentTarget.CommandLineShell("Dev cmd", line);
+            return Consent.Given(file, "axTerminal", target.Program, target.Mark);
+        }
+
+        Assert.True(GivenFor("cmd.exe /k title Work"));
+        Assert.False(GivenFor("cmd.exe /k title WORK"));
+        Assert.False(GivenFor("CMD.EXE /k title Work"));
+        Assert.False(GivenFor("cmd.exe /k  title Work"));
+        Assert.False(GivenFor("cmd.exe /k title Work2"));
+
+        // An agreement kept before the mark: asked once, then kept with the mark, one record.
+        Assert.True(Consent.Record(file, "axTerminal", agreed.Program, "6.0.0", new DateTime(2026, 12, 20)));
+        Assert.False(GivenFor("cmd.exe /k title Work"));
+        Assert.True(Consent.Record(file, "axTerminal", agreed.Program, "6.1.0", new DateTime(2026, 12, 23), agreed.Mark));
+        Assert.Equal(agreed.Mark, Assert.Single(Consent.Read(file)).Mark);
+        Assert.True(GivenFor("cmd.exe /k title Work"));
+
+        // Taken back whatever its mark, so that the next start asks.
+        Assert.True(Consent.Withdraw(file, "axTerminal", agreed.Program));
+        Assert.False(GivenFor("cmd.exe /k title Work"));
+        Assert.Empty(Consent.Read(file));
+
+        // The built-in shells' agreements are as before: no mark.
+        Assert.Null(ConsentTarget.Shell("Windows PowerShell").Mark);
+        Assert.Null(ConsentTarget.ClaudeCode.Mark);
+    }
+
+    /// <summary>
     /// The file's own bound: the newest <see cref="Consent.MaxItems"/> agreements with a mark, the oldest going first;
     /// an agreement without a mark (a first connection, an update's terms, the reports, a folder for Claude Code) is
     /// never pushed out, older than all of them though it is.

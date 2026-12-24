@@ -2299,6 +2299,10 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   - axTerminal, each shell on its own: before it first starts PowerShell, Command Prompt, Git Bash or PowerShell 7,
     those that come with Windows included. A command line of the user's own (Custom, one of the user's shells) is
     agreed to as that command line (`ConsentTarget.CommandLineShell`, docs/axTerminal/SPEC.md AT-1.6b): the agreement for one command line is not one for another, and the question names the line.
+    The agreement keeps the line's mark, the SHA-256 of the line as it is started (`ConsentTarget.Mark`), compared
+    exactly: a line that differs from the one agreed to in a capital or a space inside it asks, and an agreement kept for it
+    before the mark asks once and is then kept with it. Every other agreement's target is compared without regard to
+    capitals, as before.
   - Where the program is found. The agreements for Git Bash and for PowerShell 7 name the
     program, not its path, and neither the question nor axTerminal's "Shell started" line says a path. So
     `git.exe` and `pwsh.exe` are looked for first in their install folders, which only an administrator can write
@@ -2594,7 +2598,7 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
     step, asked while it is not signed in, nothing kept by axKit. Stays.
   - axTerminal, each shell (AX-11.5, AT-1.6b): before a shell's first start, "Before axTerminal connects to <shell>",
     the box unchecked; a yes lets that shell start, a Not now leaves no shell; `consent.json`, app "axTerminal", per
-    shell and command line. Stays: each shell is its own program.
+    shell, and per command line with the line's mark. Stays: each shell is its own program.
   - axPass, KeePassXC (AX-11.5): before the first master password goes to KeePassXC and before New database; a yes
     lets the password go to KeePassXC's tool; `consent.json`, app "axPass". Stays: a sensitive app's own form.
   - axChatLocal, "A new connection" (CH-2.1): at a first start with nothing saved, the kind of connection, then its

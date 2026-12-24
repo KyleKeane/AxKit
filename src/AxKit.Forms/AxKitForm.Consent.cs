@@ -40,7 +40,8 @@ public abstract partial class AxKitForm
     protected internal bool HasConsent(ConsentTarget target, string title, string button, Action connect, Action notNow, string? app = null)
     {
         var key = app ?? ConsentApp;
-        if (_agreed.Contains(key + "/" + target.Program) || Consent.Given(AppPaths.ConsentFile, key, target.Program))
+        // Security rule SR-53: Every yes the user gives inside an app is an agreement in axKit's consent file.
+        if (_agreed.Contains(key + "/" + target.Program + "/" + target.Mark) || Consent.Given(AppPaths.ConsentFile, key, target.Program, target.Mark))
         {
             return true;
         }
@@ -73,8 +74,8 @@ public abstract partial class AxKitForm
                 // own moment, and the file is written off the window's thread (root rule 3): a file another window
                 // holds is waited for there, never here. A file that does not take it is logged by Consent.Record;
                 // then, and when the window is closed before the write is through, the user is asked again next time.
-                _agreed.Add(key + "/" + target.Program);
-                Do(() => Task.Run(() => Consent.Record(AppPaths.ConsentFile, key, target.Program, BundleInfo.Version, DateTime.Now)));
+                _agreed.Add(key + "/" + target.Program + "/" + target.Mark);
+                Do(() => Task.Run(() => Consent.Record(AppPaths.ConsentFile, key, target.Program, BundleInfo.Version, DateTime.Now, target.Mark)));
                 go();
             }, IsDefault: true),
             new OverlayChoice("&Not now", notNow, IsCancel: true),

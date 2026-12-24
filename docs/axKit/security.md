@@ -89,7 +89,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - SR-50: The updater takes a file only from this repository's release address.
 - SR-51: The updater downloads an update afresh every time and keeps no earlier download.
 - SR-52: axChatLocal's model is downloaded only at the user's Download and yes, over HTTPS from Hugging Face's hosts alone, and kept only when its length and SHA-256 match the pin in the code.
-- SR-53: Every yes the user gives inside an app is an agreement in axKit's consent file, read fresh at every use; and no settings or consent file is sealed.
+- SR-53: Every yes the user gives inside an app is an agreement in axKit's consent file, read fresh at every use; a command line of the user's own is agreed to with the mark of the line as it is started, compared exactly, so another line, a capital or a space inside it included, asks; and no settings or consent file is sealed.
 - SR-54: axChatCloud asks whether a folder is trusted before Claude Code first works there, with Enter and Escape as no and the yes a button of its own, and the trust can be taken back.
 - SR-59: A question of AI help runs Claude Code with no server of the folder's .mcp.json and every hook off.
 - SR-60: A question of AI help allows Claude Code's three read tools, Read, Glob and Grep, and names no other.
@@ -680,13 +680,13 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 
 ### SR-53
 
-- Rule: Every yes the user gives inside an app is an agreement in axKit's consent file, read fresh at every use; and no settings or consent file is sealed.
+- Rule: Every yes the user gives inside an app is an agreement in axKit's consent file, read fresh at every use; a command line of the user's own is agreed to with the mark of the line as it is started, compared exactly, so another line, a capital or a space inside it included, asks; and no settings or consent file is sealed.
 - Under: trust
 - Why: One place for every agreement lets the user see and withdraw them. A seal was built in 5.9.0 and removed by the maintainer's decision of 2026-12-02: a program that can write the file runs as the user, which axKit does not defend against (docs/axKit/SPEC.md AX-11.13), and the seal refused the user's own edits and backups. src/AxKit.Core/notes/safety.md: "Do not bring a seal, a keyed mark or a refusal of a hand edit back".
 - Cost: A program running as the user could write an agreement; axKit does not pretend to stop it.
 - Turn back: Never for the seal: src/AxKit.Core/notes/safety.md. The consent file itself is the maintainer's to change.
-- Held by: ConsentTests, McpTests.The_setting_is_plain_data_a_hand_edit_is_used_and_an_old_seal_and_clients_list_are_passed_over
-- Where: src/AxKit.Core/Consent.cs, Consent
+- Held by: ConsentTests, ConsentOffThreadTests.A_window_writes_the_consent_file_off_its_own_thread_or_is_named_with_why, McpTests.The_setting_is_plain_data_a_hand_edit_is_used_and_an_old_seal_and_clients_list_are_passed_over
+- Where: src/AxKit.Core/Consent.cs, Consent; src/AxKit.Core/Consent.cs, ConsentTarget.CommandLineShell; src/AxKit.Forms/AxKitForm.Consent.cs, AxKitForm.HasConsent
 
 ### SR-54
 
