@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: a table of capabilities (`docs/axKit/capabilities.md`, written by `tools/capabilities.ps1` from `capabilities.json` and the command inventory) sorts every command, every tool of axKit Tools, every kind of step of a workflow and every setting under the five permissions of a window. It is a proposal for the framework's first layer and is built into no window: nothing a program may do today changes by it.
 - axKit: a settings file that names a setting twice, capitals aside, is no longer read with one of its values or a failure; it is read as a file that cannot be read, so the defaults are used, a copy is kept, the words say which name is there twice, and nothing writes over it; axKit Tools' file that names an app twice in two spellings is such a file, so every door stays closed and a start takes nothing out of it; so is axStart's file that names a program in two spellings.
 - axKit: when an AI assistant asks to send an empty field, the question now says what really happens: nothing in axChatCloud, axChatLocal and axCalc, and Enter alone in axTerminal, which also covers a field holding only a tab; in axChatCloud, lines of a tool call shown in Claude Code's permission question no longer read as headings.
 - axKit: axPass, axClip or axChatLocal, opened to axKit Tools, is closed to them again when the computer goes to sleep, as when Windows locks.

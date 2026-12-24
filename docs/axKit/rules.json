@@ -73,6 +73,13 @@
       ]
     },
     {
+      "id": "capabilities", "kind": "security", "stated": "docs/axKit/capabilities.json; docs/axKit/plan.md, the framework's layer a; the maintainer, 2026-12-23",
+      "rule": "Every command of the command inventory, every tool of axKit Tools, every kind of step of a workflow and every setting is sorted under the five permissions of a window in one table, a proposal built into no window; a command with no row is by his hands only; and the table names every rule of the security record under the tools' door as kept, replaced in part or replaced, none dropped without the maintainer's word.",
+      "others": [
+        { "kind": "script", "name": "tools/capabilities.ps1", "when": "push", "what": "the pages of the capabilities are current, and docs/axKit/capabilities.json sorts every row of the command inventory once, names every rule of the security record under the tools' door, and keeps, app by app, the names that each of its rules and exceptions sorts into Read, Control or Automate" }
+      ]
+    },
+    {
       "id": "trust", "kind": "security", "stated": "docs/axKit/SPEC.md AX-3, AX-11; SECURITY.md",
       "rule": "axKit runs and installs only what the user chose and what is signed or pinned: updates signed with the release key, downloads pinned by length and SHA-256, a folder's or a repository's own settings and hooks never followed unasked.",
       "others": [
