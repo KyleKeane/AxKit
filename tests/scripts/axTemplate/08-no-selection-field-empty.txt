@@ -1,8 +1,8 @@
 # Workflow: Bring up the launcher with nothing selected in the program in front
 # axTemplate's launcher, the search key with no selection (TP-4.9; bundle AX-8.11a, the launch sequence of
 # docs/axKit/framework.md FW-6.5): with nothing selected, or nothing that may be taken, the launcher comes up as it
-# always did, its field empty, every template listed, nothing said beyond its own opening. In a test run the key takes
-# nothing at all, so a plain start and a second start with no words are the key with nothing taken. The three hotkeys
+# always did, its field empty, every template listed, nothing said beyond its own opening. A system-wide key cannot be
+# pressed on the hidden desktop, so a plain start and a second start with no words are the key with nothing taken. The three hotkeys
 # are ones nobody uses.
 file home\AxKit\axTemplate.json {"hotkey": "Ctrl+Alt+Shift+F7", "replaceAtOnceHotkey": "Ctrl+Alt+Shift+F3", "newTemplateHotkey": "Ctrl+Alt+Shift+F5", "sayFirstMatch": true}
 file home\Documents\axKit\Templates\Greeting.json {"schema": "list.json", "Title": "Greeting", "Text": "Dear {clipboard}, the sprint starts {caret}"}

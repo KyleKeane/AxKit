@@ -189,7 +189,7 @@ public sealed class StartForm : HotkeyForm
     /// of axKit's or a password field, the read given up after <see cref="SelectionInFront.ReadMs"/>). The words are
     /// axStart's by <see cref="ProgramMatch.SearchFrom"/>, said as typed text is: after the pause the first match, or "No
     /// matching programs". With nothing to take from (<see cref="LaunchSelection.FrontToTakeFrom"/>: none while the
-    /// window shows, in a test run or with a window of this process in front), the base's own showing, as before. The
+    /// window shows, with a window of this process in front, or in a test run with one of another program), the base's own showing, as before. The
     /// base hides the window itself when the key is pressed in it. Nothing of the words is handed to a program started,
     /// and the text is never logged.
     /// </summary>

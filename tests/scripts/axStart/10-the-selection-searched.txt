@@ -1,8 +1,8 @@
 # Workflow: Search programs for the text selected in another program
 # axStart's search field's key, pressed in another program, reads the text selected there and comes up with it in its
 # field as the words searched, selected whole, the matches made from it at once (AS-4.5; docs/axStart/nvda-test-plan.md
-# section 7). A system-wide key cannot be pressed on the hidden desktop, and in a test run the key takes nothing, since
-# UI Automation from there would read the user's own window: a start's --search-key, a test run's door alone, brings
+# section 7). A system-wide key cannot be pressed on the hidden desktop, and in a test run the key takes only from a
+# window of the run's own program: a start's --search-key, a test run's door alone, brings
 # the window up with its words as if the key had taken them. The taking itself is the NVDA plan's. The words put in
 # are said as typed words are (the maintainer's decision of 2026-12-21): the first match after the pause, or "No
 # matching programs". The hotkey is one nobody uses, unlike the other scripts'.

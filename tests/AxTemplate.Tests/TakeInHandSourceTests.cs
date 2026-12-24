@@ -4,7 +4,7 @@ namespace AxTemplate.Tests;
 /// The launcher's keys that take the text in hand (docs/axTemplate/SPEC.md TP-4.9, TP-D11; security record SR-104),
 /// read from the window's sources, since no test can press them: they send no key to the program and never write the
 /// clipboard while taking; nothing is read from a sensitive app's window, nor from a field that says it is a password,
-/// which is asked before any text; and a paste over the text in hand comes only after the one check of TP-4.10.
+/// which is asked before any text; nothing is read from a focus outside the window the take judged; and a paste over the text in hand comes only after the one check of TP-4.10.
 /// </summary>
 [Trait("Holds", "user-privacy")]
 public sealed class TakeInHandSourceTests
@@ -56,7 +56,7 @@ public sealed class TakeInHandSourceTests
         Assert.True(consoleRefused > 0 && sensitiveRefused > 0 && read > 0);
         Assert.True(consoleRefused < read && sensitiveRefused < read);
         Assert.Contains("SensitiveWindow.AppOf(front)", source[source.IndexOf("private static bool SensitiveOrUntold(", StringComparison.Ordinal)..], StringComparison.Ordinal);
-        Assert.Contains("FocusedText.InHand(taking)", take, StringComparison.Ordinal);
+        Assert.Contains("FocusedText.InHand(window, taking)", take, StringComparison.Ordinal);
         foreach (var never in NeverWhileTaking)
         {
             Assert.DoesNotContain(never, take, StringComparison.Ordinal);
@@ -71,7 +71,7 @@ public sealed class TakeInHandSourceTests
     [Fact]
     public void A_password_field_is_told_before_any_text_is_read_and_nothing_is_selected_while_taking()
     {
-        var inHand = SourceTexts.MemberOfText(FormsSource("FocusedText.cs"), "public static (string Text, Place Where)? InHand(TextInHand.Taking taking)");
+        var inHand = SourceTexts.MemberOfText(FormsSource("FocusedText.cs"), "public static (string Text, Place Where)? InHand(nint window, TextInHand.Taking taking)");
         var password = inHand.IndexOf("GetCurrentPropertyValue(IsPasswordPropertyId) is not false", StringComparison.Ordinal);
         Assert.True(password > 0);
         Assert.True(password < inHand.IndexOf("GetText(", StringComparison.Ordinal));
@@ -107,7 +107,7 @@ public sealed class TakeInHandSourceTests
         Assert.Contains("_taken = null;", hidden, StringComparison.Ordinal);
         Assert.Contains("SearchField.Clear();", hidden, StringComparison.Ordinal);
 
-        var inHand = SourceTexts.MemberOfText(FormsSource("FocusedText.cs"), "public static (string Text, Place Where)? InHand(TextInHand.Taking taking)");
+        var inHand = SourceTexts.MemberOfText(FormsSource("FocusedText.cs"), "public static (string Text, Place Where)? InHand(nint window, TextInHand.Taking taking)");
         var decided = inHand.IndexOf("TextInHand.LooksForWord(taking, selected)", StringComparison.Ordinal);
         Assert.True(decided > 0);
         Assert.True(decided < inHand.IndexOf("TextInHand.WordAt(", StringComparison.Ordinal));

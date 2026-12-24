@@ -1,8 +1,8 @@
 # Workflow: Bring up axClip with nothing selected in the program in front
 # axClip's hotkey with no selection (SPEC CP-2.6; bundle AX-8.11a, the launch sequence of docs/axKit/framework.md
 # FW-6.5): with nothing selected, or a selection of blanks alone, axClip comes up as it always did, its field empty and
-# every item listed. In a test run the key takes nothing at all, so a second start with no words is the key with
-# nothing taken, and --search-key with blanks, a test run's door, the key with a selection that comes out empty. The
+# every item listed. A system-wide key cannot be pressed on the hidden desktop, so a second start with no words is the key
+# with nothing taken, and --search-key with blanks, a test run's door, the key with a selection that comes out empty. The
 # test desktop shares the clipboard with the user's session, so the field alone is checked, never an item. The hotkey
 # is one nobody uses, as in 01-basics.
 file home\AxKit\axClip.json {"hotkey": "Ctrl+Alt+Shift+F9", "sayFirstMatch": true}

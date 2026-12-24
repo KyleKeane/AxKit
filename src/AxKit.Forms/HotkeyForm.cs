@@ -693,8 +693,8 @@ public abstract class HotkeyForm : AxKitForm
 
     /// <summary>
     /// The taking of the launch sequence for a hotkey (<see cref="LaunchSelection"/>): the window in front as the key was
-    /// pressed (<see cref="LaunchSelection.FrontToTakeFrom"/>: none while this window shows, in a test run or with a window
-    /// of this process in front), its selection read off the window's thread through the one take, at most
+    /// pressed (<see cref="LaunchSelection.FrontToTakeFrom"/>: none while this window shows, with a window of this
+    /// process in front, or in a test run with one that is not the run's own), its selection read off the window's thread through the one take, at most
     /// <see cref="SelectionInFront.ReadMs"/>, then <paramref name="taken"/> with the line, empty for none. False with
     /// nothing to take from, and nothing read; true when the read started, or a press came while one runs and was passed
     /// over. Only a hotkey's press calls it: never a second start's hand-over, a menu command or axKit Tools, so that no

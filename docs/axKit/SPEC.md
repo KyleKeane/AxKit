@@ -1371,8 +1371,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   task through axStart's key (TK-10.2) and axTemplate's three keys (TP-4.9 to TP-4.11). What is taken is said as
   typed text is, and nothing found as each app says it for typed words. The take is UI Automation alone, with the
   refusals of security record SR-104 (no key sent, the clipboard untouched, nothing from a console, a password field
-  or a sensitive window of axKit's), and only a key's press takes: a start by a program, axKit Tools among them,
-  never does. The text is never in a log, a title, a notification or a command line.
+   or a sensitive window of axKit's), and only a key's press takes: a start by a program, axKit Tools among them,
+  never does. The take reads only the window that was in front as the key was pressed, never a focus elsewhere, and
+  in a test run only a window of the run's own: its process carries the run's mark and runs the run's program file. The text is never in a log, a title, a notification or a command line.
 - AX-8.12 **The key test: whether a key reaches the window, and what it does there** (the user's decision,
   2026-11-15: a keyboard can make a function key another key, which then never reaches the window). Every window
   has **Help, Diagnostics, Test a key**, in the menu and the command palette, with no key of its own; it is not

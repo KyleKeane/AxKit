@@ -3,7 +3,7 @@
 # axHelp, docs/axHelp/nvda-test-plan.md section 7, step 5 (SPEC.md HE-2.10; bundle AX-8.11a, the launch sequence of
 # docs/axKit/framework.md FW-6.5): with nothing selected, or a selection of blanks alone, the conversation's hotkey
 # brings up the conversation as it always did: nothing added to its message field, the words typed there kept, and no
-# "Text added" said. In a test run the key takes nothing; a second start's --selection with blanks, a test run's door,
+# "Text added" said. A system-wide key cannot be pressed on the hidden desktop; a second start's --selection with blanks, a test run's door,
 # is the key with a selection that comes out empty, and Open the conversation is the key with nothing selected. The
 # conversation is started first over the stand-in, as in 04-the-selection-in-the-message. The hotkeys are keys nobody
 # uses.

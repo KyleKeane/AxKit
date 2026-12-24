@@ -439,7 +439,7 @@ and `axTask-add-a-task-with-the-selection.txt`. axStart runs; an axTask window m
 8. Tab in the first form to Due: "Type Due: a date such as ..."; type `friday`, Enter: the task's Due is
    that Friday. With a list that has no Due, the refusal "... has no Due field: empty Due, or choose another list",
    the focus in the Due box.
-9. The selection (TK-10.2, the launch sequence), the taking heard by the maintainer's own hand only: no script can take a selection, since a test run takes none from a program (the hidden desktop would read the user's own window) and the rule is not weakened for scripts; what is heard once the words are in the Title is `tests/nvda-scripts/axTask-add-a-task-with-the-selection.txt`, through the test run's door `--selection`. In
+9. The selection (TK-10.2, the launch sequence), the taking heard by the maintainer's own hand only: a test run takes only from a window of the run's own program, so the taking from another program is the maintainer's to hear; what is heard once the words are in the Title is `tests/nvda-scripts/axTask-add-a-task-with-the-selection.txt`, through the test run's door `--selection`. In
    Notepad select the words `Buy stamps today`, Ctrl+Shift+Period: the form opens and NVDA reads the Title with those
    words in it; type `Pay rent` (it replaces them), Enter: "Added to ..." and the task is `Pay rent`. Again with the words
    selected, Enter at once adds `Buy stamps today`. Select two lines: the Title is the first line. With nothing selected

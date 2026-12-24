@@ -2,8 +2,7 @@
 # axTemplate's launcher, the search key with a selection (TP-4.9; bundle AX-8.11a, the launch sequence of
 # docs/axKit/framework.md FW-6.5; docs/axTemplate/nvda-test-plan.md): the launcher comes up with the selection in its
 # field, selected whole, the matches made from it at once. A system-wide key cannot be pressed on the hidden desktop,
-# and in a test run the key takes nothing, since UI Automation from there would read the user's own window: a second
-# start's --search, a test run's door alone, hands the words over as the key hands over what it took. The taking
+# and in a test run the key takes only from a window of the run's own program: a second start's --search, a test run's door alone, hands the words over as the key hands over what it took. The taking
 # itself is the NVDA plan's. The three hotkeys are ones nobody uses.
 file home\AxKit\axTemplate.json {"hotkey": "Ctrl+Alt+Shift+F7", "replaceAtOnceHotkey": "Ctrl+Alt+Shift+F3", "newTemplateHotkey": "Ctrl+Alt+Shift+F5", "sayFirstMatch": true}
 file home\Documents\axKit\Templates\Greeting.json {"schema": "list.json", "Title": "Greeting", "Text": "Dear {clipboard}, the sprint starts {caret}"}

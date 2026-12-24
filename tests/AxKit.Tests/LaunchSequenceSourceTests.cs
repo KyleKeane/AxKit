@@ -11,8 +11,9 @@ namespace AxKit.Tests;
 /// is its conversation's, <c>HotkeyForm.TakeSelectionThen</c>), and puts the line in its first field selected whole; no
 /// app reads the selection another way, axTemplate's launcher included; the take is reached from a hotkey's press alone,
 /// never a second start's hand-over, so that nothing a program starts (axKit Tools among them) takes another program's
-/// selection; the sequence refuses a shown window, a test run and a window of its own process, takes every failure for
-/// no selection, and logs no text.
+/// selection; the sequence refuses a shown window, a window of its own process and, in a test run, a window of another
+/// program than the run's own, reads only from the window it judged, takes every failure for no selection, and logs no
+/// text.
 /// </summary>
 [Trait("Holds", "user-privacy")]
 public sealed class LaunchSequenceSourceTests
@@ -201,15 +202,75 @@ public sealed class LaunchSequenceSourceTests
         Assert.DoesNotContain("TakeInHandAsync", handOver[..handOver.IndexOf("\n    }\n", StringComparison.Ordinal)], StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// The window taken from is none while the app's window shows, none of this process, and in a test run none of another
+    /// program than the run's own (<c>LaunchSelection.Takes</c>, its rule tested in <c>LaunchSelectionTests</c>): the
+    /// program file of the window's process asked in a test run alone, and compared with this process's own.
+    /// </summary>
     [Fact]
-    public void The_window_taken_from_is_none_while_shown_in_a_test_run_or_of_this_process()
+    public void The_window_taken_from_is_none_while_shown_of_this_process_or_in_a_test_run_of_another_program()
     {
         var front = SourceTexts.Member("src/AxKit.Forms/LaunchSelection.cs", "public static nint FrontToTakeFrom(bool shown)");
-        var refused = front.IndexOf("if (shown || AutomationEnvironment.Requested)", StringComparison.Ordinal);
+        var refused = front.IndexOf("if (shown)", StringComparison.Ordinal);
         var asked = front.IndexOf("User32.GetForegroundWindow()", StringComparison.Ordinal);
         Assert.True(refused > 0 && asked > refused);
-        Assert.Contains("return owner == (uint)Environment.ProcessId ? 0 : front;", front, StringComparison.Ordinal);
+        Assert.Contains("var testRun = AutomationEnvironment.Requested;", front, StringComparison.Ordinal);
+        Assert.Contains("return Takes(owner == (uint)Environment.ProcessId, testRun, testRun && RunMembership.Reaches((int)owner), testRun ? ThisProgram.ImageOf(owner) : null, Environment.ProcessPath) ? front : 0;", front, StringComparison.Ordinal);
+        Assert.Contains("!ofThisProcess && (!testRun || (frontOfRun && ThisProgram.SameFile(frontProgram, thisProgram)));", Code("src/AxKit.Forms/LaunchSelection.cs"), StringComparison.Ordinal);
         Assert.Contains("var front = LaunchSelection.FrontToTakeFrom(Visible);", SourceTexts.Member(Hotkey, "protected bool TakeSelectionThen(Action<string> taken)"), StringComparison.Ordinal);
+
+        // Put in's window (TP-4.2) by the same rule: in a test run, none that is not the run's own.
+        var ofRun = SourceTexts.Member("src/AxKit.Forms/LaunchSelection.cs", "public static nint WindowOfRun(nint window)");
+        Assert.Contains("if (!AutomationEnvironment.Requested)", ofRun, StringComparison.Ordinal);
+        Assert.Contains("return Takes(owner == (uint)Environment.ProcessId, testRun: true, RunMembership.Reaches((int)owner), ThisProgram.ImageOf(owner), Environment.ProcessPath) ? window : 0;", ofRun, StringComparison.Ordinal);
+        Assert.Contains("var target = LaunchSelection.WindowOfRun(taken is not null ? taken.Target : ForegroundBefore);", Read("src/AxTemplate/LauncherForm.cs"), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// The take reads only from the window it judged: <c>SelectionInFront.InHand</c> hands its window to
+    /// <c>FocusedText.InHand</c>, and every read of FocusedText goes through the one place that asks UI Automation's focused
+    /// element, <c>FocusedIn</c>, which gives the element only when its top-level window is that window
+    /// (<c>FocusedText.InWindow</c>, tested in <c>LaunchSelectionTests</c>); the text in hand asks it before anything else.
+    /// </summary>
+    [Fact]
+    public void The_take_reads_only_from_the_window_it_judged()
+    {
+        Assert.Contains("FocusedText.InHand(window, taking)", SourceTexts.Member("src/AxKit.Forms/SelectionInFront.cs", "public static (string Text, FocusedText.Place Where)? InHand(nint window, TextInHand.Taking taking, int waitMs = ReadMs)"), StringComparison.Ordinal);
+
+        var focused = Code("src/AxKit.Forms/FocusedText.cs");
+        Assert.Single(Regex.Matches(focused, @"\.GetFocusedElement\(\)"));
+        var within = SourceTexts.MemberOfText(focused, "private static IUIAutomationElement? FocusedIn(IUIAutomation automation, nint window)");
+        Assert.Contains("automation.GetFocusedElement()", within, StringComparison.Ordinal);
+        // The element comes back on the line of the window's check alone, and every other way out is null.
+        var returns = within.Split('\n').Select(line => line.Trim()).Where(line => line.StartsWith("return ", StringComparison.Ordinal)).ToList();
+        Assert.Equal(new[] { "return null;", "return InWindow(GetAncestor(handle, RootAncestor), window) ? element : null;", "return null;" }, returns);
+        var body = within.TrimEnd().Split('\n').Select(line => line.Trim()).Where(line => line.Length > 0).ToList();
+        Assert.Equal(new[] { "return null;", "}" }, body.TakeLast(2));
+        // GetAncestor's GA_ROOT: the top-level window itself, never its owner (GA_ROOTOWNER, 3).
+        Assert.Contains("private const uint RootAncestor = 2;", focused, StringComparison.Ordinal);
+        Assert.Contains("return FocusedIn(automation, window)?.GetCurrentPattern(TextPatternId) as IUIAutomationTextPattern;", MemberRun(focused, "private static IUIAutomationTextPattern? Pattern(nint window)"), StringComparison.Ordinal);
+        Assert.Contains("public static bool InWindow(nint elementRoot, nint window) => window != 0 && elementRoot == window;", focused, StringComparison.Ordinal);
+
+        var inHand = MemberRun(focused, "public static (string Text, Place Where)? InHand(nint window, TextInHand.Taking taking)");
+        var judged = inHand.IndexOf("FocusedIn(automation, window)", StringComparison.Ordinal);
+        Assert.True(judged > 0 && judged < inHand.IndexOf("GetCurrentPropertyValue(", StringComparison.Ordinal) && judged < inHand.IndexOf("GetCurrentPattern(", StringComparison.Ordinal));
+
+        // Every other reader is given its window and reads through Pattern(window), never a focus of its own.
+        foreach (var reader in new[]
+        {
+            "public static bool Readable(nint window)", "public static string? SelectedText(nint window)",
+            "public static bool SelectAndCheck(Place place, string expected, nint window)", "public static int? MarksBeforeCaret(nint window, string mark)",
+            "public static bool SelectMarkBeforeCaret(nint window, string mark, int marksBefore, int maxMs)",
+        })
+        {
+            Assert.Contains("Pattern(window)", MemberRun(focused, reader), StringComparison.Ordinal);
+        }
+
+        // axTemplate's launcher gives every reader the window it pastes into, never the window in front at the call.
+        var calls = Regex.Matches(Code("src/AxTemplate/LauncherForm.cs"), @"FocusedText\.(Readable|SelectedText|SelectAndCheck|MarksBeforeCaret|SelectMarkBeforeCaret)\(([^;]*)\)").ToList();
+        Assert.Equal(5, calls.Count);
+        Assert.All(calls, call => Assert.Matches(@"^(target|where, inHand\.Whole, taken\.Target)\b", call.Groups[2].Value));
+        Assert.All(calls, call => Assert.DoesNotContain("GetForegroundWindow", call.Groups[2].Value, StringComparison.Ordinal));
     }
 
     [Fact]

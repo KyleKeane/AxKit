@@ -8,7 +8,8 @@ namespace AxKit.Forms;
 /// axTemplate's three keys; the maintainer, 2026-12-21: "Yes, the selection"), read through <see cref="FocusedText.InHand"/>:
 /// UI Automation alone, no key sent, nothing selected, the clipboard never touched (SR-104), with the same refusals for
 /// every app: nothing from a console, from a window of axKit's whose app is sensitive or cannot be told, from a field
-/// that says it is a password or one that gives no text. The selection alone, or for axTemplate's Replace at once and
+/// that says it is a password or one that gives no text; and only from the window judged: the focused element is read
+/// only when it is in that window (<see cref="FocusedText.InWindow"/>), so that a focus anywhere else gives nothing. The selection alone, or for axTemplate's Replace at once and
 /// New template the word at the caret when nothing is selected (<see cref="TextInHand.Taking"/>). The read is given up
 /// after <see cref="ReadMs"/> for a start (axStart, axClip, axHelp, axTask); axTemplate's keys wait for it with no bound
 /// of axKit's (<see cref="InHand"/>'s <c>waitMs</c>). Never logs the text.
@@ -26,8 +27,8 @@ public static class SelectionInFront
 
     /// <summary>
     /// The text in hand of <paramref name="window"/> as <paramref name="taking"/> says, whole as it was read, with its
-    /// place in its field (<see cref="FocusedText.Place"/>, for axTemplate's paste over it); null when nothing is in hand
-    /// or nothing may be taken. The read is given up after <paramref name="waitMs"/>, <see cref="ReadMs"/> for a start;
+    /// place in its field (<see cref="FocusedText.Place"/>, for axTemplate's paste over it); null when nothing is in hand,
+    /// nothing may be taken, or the focused element is not in <paramref name="window"/>. The read is given up after <paramref name="waitMs"/>, <see cref="ReadMs"/> for a start;
     /// axTemplate's keys pass <see cref="Timeout.Infinite"/>, UI Automation's own client timeouts their only bound, as
     /// they had before the take was shared (docs/axTemplate/SPEC.md TP-4.9). The log says whether a text was taken and how
     /// long the read took, never the text.
@@ -44,7 +45,8 @@ public static class SelectionInFront
         (string Text, FocusedText.Place Where)? text;
         try
         {
-            var read = Task.Run(() => FocusedText.InHand(taking));
+            // Security rule SR-104: The keys that take the text in hand.
+            var read = Task.Run(() => FocusedText.InHand(window, taking));
             text = read.Wait(waitMs) && read.Result is { Text.Length: > 0 } taken ? taken : null;
         }
         catch (Exception ex)

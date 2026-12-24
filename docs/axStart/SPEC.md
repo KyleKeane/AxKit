@@ -273,8 +273,8 @@ taskbar. It works entirely offline (bundle G6).
   - Only the key from hidden takes: pressed while the window shows, it takes nothing (with the focus in the window it
     hides it, AS-4.1); a press while the read runs is passed over; a read that ends after the window was shown
     meanwhile, or closed by Quit or an update, shows nothing, and a window shown keeps what was typed in it; nothing
-    is taken when a window of axStart's own process is in front, nor by a second start's showing, nor in a test run,
-    whose hidden desktop has nothing of the user's (as Add a task's). In a test run `--search-key <words>`
+    is taken when a window of axStart's own process is in front, nor by a second start's showing, nor in a test run
+    from a window that is not the run's own (as Add a task's). In a test run `--search-key <words>`
     (`AxStartApp.Requests`), as a second start's hand-over or as a first start, which runs hidden and comes up with
     them once its window is made, brings the window up with those words as if the key had taken them, the window
     scripts' door
@@ -396,7 +396,7 @@ axStart before it changes anything, starts it hidden afterwards, and its removal
 - `tests/AxStart.Tests/StartSelectionSourceTests`: the key takes through the launch sequence's
   `LaunchSelection.TakeAsync` alone, in the hotkey window's `ShowWithSelection` (`AxKit.Forms/HotkeyForm`), the window
   chosen by its `FrontToTakeFrom` with the window's visibility; a read that ends after a showing or a close shows nothing; no match is the sentence alone;
-  and no log call names the text. The sequence's own refusals (a test run, a shown window, axStart's own process) and
+  and no log call names the text. The sequence's own refusals (in a test run another program's window, a shown window, axStart's own process) and
   its failures are `tests/AxKit.Tests/LaunchSequenceSourceTests`'.
 
 ## 9. Open questions

@@ -2,8 +2,8 @@
 # axClip's hotkey, pressed in another program, reads the text selected there and comes up with it in its search
 # field, selected whole, the items narrowed by it at once (SPEC CP-2.6; bundle AX-8.11a, the launch sequence of
 # docs/axKit/framework.md FW-6.5; docs/axClip/nvda-test-plan.md section 1, step 6). A system-wide key cannot be
-# pressed on the hidden desktop, and in a test run the key takes nothing, since UI Automation from there would read
-# the user's own window: a second start's --search-key, a test run's door alone, brings the words as the key would.
+# pressed on the hidden desktop, and in a test run the key takes only from a window of the run's own program: a
+# second start's --search-key, a test run's door alone, brings the words as the key would.
 # The taking itself is the NVDA plan's. The words are said as typed words are: the first match after the pause, or
 # "Nothing in the clipboard history matches". The hotkey is one nobody uses, as in 01-basics.
 #

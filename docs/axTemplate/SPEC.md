@@ -66,7 +66,7 @@ answer to a key.
   with a selection it took (TP-4.9), and `--replace <words>` does what Replace at once does with them
   (TP-4.10); the words are the start's own, never a text taken from a program, and a running launcher gets them with
   the second start's "show". Taken from no program, they have no place there, so a template they name is never
-  pasted (the check of TP-4.10 fails: the sound of nothing found and "Not put in", and a hidden launcher stays hidden). The window scripts reach those two keys through this door;
+  pasted (the check of TP-4.10 fails: the sound of nothing found and "Not put in", and a hidden launcher stays hidden). The window scripts reach those two keys through this door; in a test run the three keys themselves take only from a window of the run's own (its process carries the run's mark and runs the run's program file: an axDown the run started, as `tests/nvda-scripts/axTemplate-put-in.txt` plays it with NVDA), never from any other window, and Put in reads and pastes into no other window either (TP-4.9);
   and `--new <words>` makes the window of TP-4.11 with the words as its Text, as a start of its own (the folder read
   before the window is made, as the launcher reads it; no launcher started with it; no program to go back to),
   since a script reaches a process through its first window alone and the launcher's process answers through the
@@ -246,7 +246,10 @@ answer to a key.
   only", since a search that took the word would nearly always open filtered by the last word typed and put the
   template in in its place). The three keys take it the same way, through UI Automation alone
   (`LauncherForm.TakeInHandAsync`, over the bundle's one take since 2026-12-22, `AxKit.Forms/LaunchSelection.TakeInHandAsync` and `SelectionInFront.InHand`, the launch sequence of docs/axKit/framework.md FW-6.5 and bundle AX-8.11a, which keeps the text whole with its place for this launcher; `FocusedText.InHand`; security record SR-104): no key is sent to the program,
-  nothing in it is selected, and the clipboard is only noted, for `{clipboard}`, never written.
+  nothing in it is selected, and the clipboard is only noted, for `{clipboard}`, never written. The text is read only
+  from the focused element of the window that was in front as the key was pressed, never from a focus elsewhere; in a
+  test run that window is taken only when its process carries the run's mark and runs the run's program file
+  (FW-6.5), and in a test run Put in (TP-4.2) reads and pastes into no other window (`LaunchSelection.WindowOfRun`).
   - The selected text; with an empty selection, for Replace at once and New template, the word at the caret: the field's text read up to 64 characters
     back and forward from the caret, the word found in it (`TextInHand.WordAt`: letters, digits, the marks joined to
     them and the underscore, with a hyphen or an apostrophe between two of them, "e-mail", "don't"), the caret's

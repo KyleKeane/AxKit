@@ -10,13 +10,18 @@ namespace AxKit.Core;
 /// it is no proof and no gate. It is not asked as one between axKit's own processes (an earlier security audit asked it
 /// at the hand-over and at the pipes of the relays axKit had then; the maintainer's decision of 2026-12-02 took those checks away), since a
 /// program of this account is outside what axKit defends against (bundle AX-11.13) and other accounts are kept out
-/// by the pipes' access list and owner (<see cref="UserPipe"/>).
+/// by the pipes' access list and owner (<see cref="UserPipe"/>). In a test run the launch sequence takes a selection
+/// only from a window whose process runs this program file (<see cref="SameFile"/>, AxKit.Forms/LaunchSelection), a
+/// limit on what a run reads, not a proof of who asks.
 /// </summary>
 public static class ThisProgram
 {
     /// <summary>Whether the process runs the same AxKit.exe as this one.</summary>
-    public static bool Runs(uint processId) =>
-        ImageOf(processId) is { } path && string.Equals(path, Environment.ProcessPath, StringComparison.OrdinalIgnoreCase);
+    public static bool Runs(uint processId) => SameFile(ImageOf(processId), Environment.ProcessPath);
+
+    /// <summary>Whether two full paths of program files name the same file: equal, ordinal, capitals aside; false when either is unknown or empty. Pure, tested.</summary>
+    public static bool SameFile(string? path, string? other) =>
+        !string.IsNullOrEmpty(path) && !string.IsNullOrEmpty(other) && string.Equals(path, other, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The program file a process runs, or null when it is gone or may not be asked.</summary>
     public static string? ImageOf(uint processId)

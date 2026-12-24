@@ -245,8 +245,10 @@ apps" (`.\tools\components.ps1`). No list of the apps is kept here.
   over another program, whose first field is for typing and where a text put there does nothing by itself, starts
   with the text selected in that program, in these steps, the same for each: the window in front noted before
   anything of axKit takes it; its selection read off the window's thread through the one take (`SelectionInFront`,
-  security record SR-104: UI Automation alone, no key sent, the clipboard untouched, nothing from a console, a
-  password field or a sensitive window of axKit's), any failure no selection; one line made of it
+  security record SR-104: UI Automation alone, from the focused element of that window alone, no key sent, the
+  clipboard untouched, nothing from a console, a password field or a sensitive window of axKit's; the window none of
+  the app's own process, and in a test run none but the run's own, whose process carries the run's mark and runs
+  the run's program file), any failure no selection; one line made of it
   (`AxKit.Core/LaunchText`: the first line that holds anything, white space one space, the other control and format
   characters taken out, a character still unseen written as list lines write it, then cut at a text element's
   boundary and never inside a written code, so that the line, codes counted, is at most 200 characters, and a second
@@ -298,7 +300,9 @@ apps" (`.\tools\components.ps1`). No list of the apps is kept here.
   through `LaunchSelection` and makes its line by `LaunchText`; no other file reads the selection or the text in
   hand another way, axTemplate's launcher included (its Put in's own reads for `{selection}`, TP-4.2, named with
   their reason); the take is reached by a hotkey's press alone, never a hand-over; the sequence refuses a shown
-  window, a test run and a window of its own process, takes every failure for no selection and logs no text.
+  window, a window of its own process and, in a test run, a window that is not the run's own, reads
+  only from the window it judged (`LaunchSelectionTests` holds both rules), takes every failure for no selection and
+  logs no text.
   `LaunchTextTests` holds the line's limits.
 - FW-7.6 `MeasureScriptTests`: `docs/axKit/measurements.json` is phase 3's baseline: dated measurements of the shape
   of the code, what a new app of each window type must write itself, the counts of scripts, goals, checks and

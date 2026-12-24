@@ -430,7 +430,8 @@ public sealed class LauncherForm : HotkeyForm
             return;
         }
 
-        var target = taken is not null ? taken.Target : ForegroundBefore;
+        // In a test run only a window of the run's own is read and pasted into (the take's own rule, SR-104).
+        var target = LaunchSelection.WindowOfRun(taken is not null ? taken.Target : ForegroundBefore);
         var lineBreaks = breaks ?? WindowInFront.LineBreaksOf(target);
         var preview = TextTemplate.Expand(text, string.Empty, before);
         if (breaks is null && lineBreaks == LineBreaks.EachLineRuns && TextTemplate.HasLines(preview))
@@ -480,7 +481,7 @@ public sealed class LauncherForm : HotkeyForm
         // {selection}, with no key sent.
         var selection = inHand is not null ? inHand.Text
             : takeSelection ? await TakeSelectionAsync()
-            : text.Contains(TextTemplate.SelectionMark, StringComparison.Ordinal) ? await Task.Run(FocusedText.SelectedText) ?? string.Empty
+            : text.Contains(TextTemplate.SelectionMark, StringComparison.Ordinal) ? await Task.Run(() => FocusedText.SelectedText(target)) ?? string.Empty
             : string.Empty;
         // TP-4.1 (the maintainer's decision of 2026-12-21, "Yes, the same sound"): the sound of success the moment the
         // paste key went out, as Replace at once's, never when nothing was pasted; no words (the program in front shows
@@ -519,9 +520,9 @@ public sealed class LauncherForm : HotkeyForm
 
         // TP-D10: where the field gives its text, the mark is pasted and found; elsewhere the Left keys place the caret.
         var marked = TemplateStore.WithCaretMark(made);
-        var findMark = marked is not null && await Task.Run(FocusedText.Readable);
+        var findMark = marked is not null && await Task.Run(() => FocusedText.Readable(target));
         // The marks the text holds before the caret already, counted before the paste: only one more is the pasted one.
-        var marksBefore = findMark ? await Task.Run(() => FocusedText.MarksBeforeCaret(TextTemplate.CaretMark)) : null;
+        var marksBefore = findMark ? await Task.Run(() => FocusedText.MarksBeforeCaret(target, TextTemplate.CaretMark)) : null;
         findMark = marksBefore is not null;
         uint sequence;
         try
@@ -562,7 +563,7 @@ public sealed class LauncherForm : HotkeyForm
         {
             // The mark's coming tells that the paste is in, however slow the program: then it is selected and
             // deleted, and the clipboard can go back at once.
-            var found = await Task.Run(() => FocusedText.SelectMarkBeforeCaret(TextTemplate.CaretMark, marksBefore ?? 0, MarkMs));
+            var found = await Task.Run(() => FocusedText.SelectMarkBeforeCaret(target, TextTemplate.CaretMark, marksBefore ?? 0, MarkMs));
             if (found && GetForegroundWindow() == target)
             {
                 KeySender.SendDelete();
@@ -614,7 +615,7 @@ public sealed class LauncherForm : HotkeyForm
             return false;
         }
 
-        var holds = await Task.Run(() => FocusedText.SelectAndCheck(where, inHand.Whole));
+        var holds = await Task.Run(() => FocusedText.SelectAndCheck(where, inHand.Whole, taken.Target));
         if (!holds)
         {
             Log.Info("Not put in: the text in hand did not read back in its place");
@@ -648,7 +649,8 @@ public sealed class LauncherForm : HotkeyForm
     /// one that gives no text: no copy key in its place (TP-D11: in axPass it is Copy password, in axFile it copies
     /// files, in a terminal not on the console list it ends the running command, and it costs the user's clipboard).
     /// Null when a window of this process is in front: the keys take the text of another program; with no window in
-    /// front, or in a test run, the empty take (nothing read). The take is the bundle's launch sequence's
+    /// front, or in a test run with a window in front that is not the run's own, the empty take (nothing
+    /// read); the text is read only from the focused element in the window in front. The take is the bundle's launch sequence's
     /// (<see cref="LaunchSelection.TakeInHandAsync"/> over <see cref="SelectionInFront.InHand"/>, the same refusals for
     /// every app, SR-104), waited for as long as the program takes, with no bound of axKit's on the read (TP-4.9); its log
     /// says how long the read took, in milliseconds, and never the text (TP-7.3).
@@ -658,8 +660,9 @@ public sealed class LauncherForm : HotkeyForm
         var target = LaunchSelection.FrontToTakeFrom(shown: false);
         if (target == 0)
         {
-            // The sequence refused the window in front: one of this process (null, as before), or none at all or a test
-            // run (the empty take, as before: the search shows plainly, New template opens its form empty).
+            // The sequence refused the window in front: one of this process (null), or none at all, or in a test run a
+            // window that is not the run's own (the empty take: the search shows plainly, New template
+            // opens its form empty).
             var front = GetForegroundWindow();
             GetWindowThreadProcessId(front, out var owner);
             if (front != 0 && owner == (uint)Environment.ProcessId)
@@ -668,7 +671,7 @@ public sealed class LauncherForm : HotkeyForm
                 return null;
             }
 
-            Log.Info("A key that takes the text in hand, with no window in front or in a test run: nothing taken");
+            Log.Info("A key that takes the text in hand, with no window in front or, in a test run, another program's: nothing taken");
             var (noted, notedPrivate) = NoteClipboard();
             return new Taken(null, front, noted, notedPrivate);
         }

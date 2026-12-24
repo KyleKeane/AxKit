@@ -10,8 +10,11 @@ namespace AxKit.Forms;
 /// After a paste the template's caret mark is searched for back from the caret, so the nearest one, the one just
 /// pasted, and selected; the caller then sends Delete, which leaves the caret in its place. A program that gives no
 /// text this way (a terminal, many older programs) is told by <see cref="Readable"/> before the paste, and gets the
-/// Left keys instead. Every call runs on a thread of the pool (UI Automation's client wants one without a window
-/// of its own, never the UI thread), and every failure is false, logged without the text.
+/// Left keys instead. Every call is given the window it reads for (the window the take judged, or the one a paste goes
+/// to) and reads the focused element only when that element is in it: its top-level window, found by the element's own
+/// window handle or its nearest ancestor's (<see cref="InWindow"/>), is that window; a focused element anywhere else is
+/// read as no field at all (SR-104). Every call runs on a thread of the pool (UI Automation's client wants one without a
+/// window of its own, never the UI thread), and every failure is false, logged without the text.
 /// </summary>
 public static class FocusedText
 {
@@ -19,18 +22,30 @@ public static class FocusedText
 
     /// <summary>UI Automation's <c>UIA_IsPasswordPropertyId</c>.</summary>
     private const int IsPasswordPropertyId = 30019;
+
+    /// <summary>UI Automation's <c>UIA_NativeWindowHandlePropertyId</c>: the window handle of an element that is a window, 0 for one that is not.</summary>
+    private const int NativeWindowHandlePropertyId = 30020;
+
+    /// <summary>GetAncestor's <c>GA_ROOT</c>: the top-level window a window is in.</summary>
+    private const uint RootAncestor = 2;
     private const int EndpointStart = 0;
     private const int EndpointEnd = 1;
 
     /// <summary>UI Automation's <c>TextUnit_Character</c>.</summary>
     private const int CharacterUnit = 0;
 
-    /// <summary>Whether the focused field gives its text and its caret: the mark can then be found after the paste.</summary>
-    public static bool Readable()
+    /// <summary>
+    /// Whether an element whose top-level window is <paramref name="elementRoot"/> is in <paramref name="window"/>, the
+    /// window judged: the same window, and never for none. Pure, tested.
+    /// </summary>
+    public static bool InWindow(nint elementRoot, nint window) => window != 0 && elementRoot == window;
+
+    /// <summary>Whether the focused field of <paramref name="window"/> gives its text and its caret: the mark can then be found after the paste.</summary>
+    public static bool Readable(nint window)
     {
         try
         {
-            var text = Pattern();
+            var text = Pattern(window);
             return text?.GetSelection()?.Length > 0;
         }
         catch (Exception ex) when (Failed(ex))
@@ -41,15 +56,15 @@ public static class FocusedText
     }
 
     /// <summary>
-    /// The text selected in the focused field, read without a key (TP-4.2; the maintainer, 2026-11-23: "{selection}
-    /// is not working as expected"): empty when nothing is selected, null when the field gives no text. No copy key
-    /// is sent, so a terminal's running command is never stopped by it.
+    /// The text selected in the focused field of <paramref name="window"/>, read without a key (TP-4.2; the maintainer,
+    /// 2026-11-23: "{selection} is not working as expected"): empty when nothing is selected, null when the field gives no
+    /// text or is not in that window. No copy key is sent, so a terminal's running command is never stopped by it.
     /// </summary>
-    public static string? SelectedText()
+    public static string? SelectedText(nint window)
     {
         try
         {
-            return Pattern()?.GetSelection() is { Length: > 0 } selection ? selection.GetElement(0).GetText(-1) ?? string.Empty : null;
+            return Pattern(window)?.GetSelection() is { Length: > 0 } selection ? selection.GetElement(0).GetText(-1) ?? string.Empty : null;
         }
         catch (Exception ex) when (Failed(ex))
         {
@@ -73,22 +88,30 @@ public static class FocusedText
     }
 
     /// <summary>
-    /// The text in hand of the launcher's three keys (TP-4.9), read through UI Automation alone, no key sent and nothing
-    /// selected: the selected text; with an empty selection, for a key that takes it
+    /// The text in hand of <paramref name="window"/>, the window the take judged (the launch sequence's, SR-104; TP-4.9),
+    /// read through UI Automation alone, no key sent and nothing selected, and only from the focused element when it is
+    /// in that window (<see cref="InWindow"/>), asked before anything else of it: the selected text; with an empty
+    /// selection, for a key that takes it
     /// (<see cref="TextInHand.LooksForWord"/>), the word the caret is in or directly after
     /// (<see cref="TextInHand.WordAt"/> on the text read back and forward from the caret), its range kept as the
     /// <see cref="Place"/>. Empty text when nothing is selected and the key takes the selection alone (the search), when
     /// the caret touches no word, or the word read back is not the one the characters counted reach (a program whose
-    /// characters are not the text's). Null when the field gives no text, when it says it is a password (IsPassword,
-    /// asked before any text is read), and on any failure: the caller then takes nothing, and the log says no more than
-    /// that.
+    /// characters are not the text's). Null when the focused element is not in <paramref name="window"/>, when the field
+    /// gives no text, when it says it is a password (IsPassword, asked before any text is read), and on any failure: the
+    /// caller then takes nothing, and the log says no more than that.
     /// </summary>
-    public static (string Text, Place Where)? InHand(TextInHand.Taking taking)
+    public static (string Text, Place Where)? InHand(nint window, TextInHand.Taking taking)
     {
         try
         {
             var automation = (IUIAutomation)new CUIAutomation();
-            if (automation.GetFocusedElement() is not { } element || element.GetCurrentPropertyValue(IsPasswordPropertyId) is not false)
+            if (FocusedIn(automation, window) is not { } element)
+            {
+                // The focus is in another window than the one judged: nothing of it is read.
+                return null;
+            }
+
+            if (element.GetCurrentPropertyValue(IsPasswordPropertyId) is not false)
             {
                 // A password field, or one that does not say it is none: nothing of it is read.
                 return null;
@@ -141,16 +164,17 @@ public static class FocusedText
 
     /// <summary>
     /// The one check before a text in hand is pasted over (TP-4.10, the second look's finding of 2026-12-19): its
-    /// <paramref name="place"/> selected, then the focused field's selection read again; true only when that reads
-    /// exactly <paramref name="expected"/>, the text as it was taken, blanks and all. False for a field that is gone,
-    /// changed or gives no text, and on any failure: the caller then pastes nothing.
+    /// <paramref name="place"/> selected, then the selection of the focused field of <paramref name="window"/>, the
+    /// window the text was taken from, read again; true only when that reads exactly <paramref name="expected"/>, the
+    /// text as it was taken, blanks and all. False for a field that is gone, changed, gives no text or is not in that
+    /// window, and on any failure: the caller then pastes nothing.
     /// </summary>
-    public static bool SelectAndCheck(Place place, string expected)
+    public static bool SelectAndCheck(Place place, string expected, nint window)
     {
         try
         {
             place.Select();
-            return Pattern()?.GetSelection() is { Length: > 0 } selection
+            return Pattern(window)?.GetSelection() is { Length: > 0 } selection
                 && string.Equals(selection.GetElement(0).GetText(-1), expected, StringComparison.Ordinal);
         }
         catch (Exception ex) when (Failed(ex))
@@ -172,13 +196,13 @@ public static class FocusedText
     /// How many times the mark stands before the caret now, asked before the paste key is sent (TP-D10): a document
     /// may hold <c>{caret}</c> already (a template's own text, open in an editor), and
     /// <see cref="SelectMarkBeforeCaret"/> takes a mark for the pasted one only when there are more than this.
-    /// Null when the field gives no text.
+    /// Null when the focused field of <paramref name="window"/>, the window the paste goes to, gives no text or is not in it.
     /// </summary>
-    public static int? MarksBeforeCaret(string mark)
+    public static int? MarksBeforeCaret(nint window, string mark)
     {
         try
         {
-            return Pattern() is { } text && text.GetSelection() is { Length: > 0 } selection
+            return Pattern(window) is { } text && text.GetSelection() is { Length: > 0 } selection
                 ? PasteTarget.MarksIn(BeforeCaret(text, selection).GetText(-1) ?? string.Empty, mark)
                 : null;
         }
@@ -194,15 +218,16 @@ public static class FocusedText
     /// <paramref name="maxMs"/>, so that a program that pastes slowly is waited for. A mark counts as the pasted one
     /// only when more of them stand before the caret than <paramref name="marksBefore"/>, the count taken before
     /// the paste: were the nearest mark taken whatever it was, then where the paste came late or not at all, a
-    /// <c>{caret}</c> the document held already would be selected and deleted. False when it never came.
+    /// <c>{caret}</c> the document held already would be selected and deleted. False when it never came. Read in the
+    /// focused field of <paramref name="window"/>, the window pasted into, alone.
     /// </summary>
-    public static bool SelectMarkBeforeCaret(string mark, int marksBefore, int maxMs)
+    public static bool SelectMarkBeforeCaret(nint window, string mark, int marksBefore, int maxMs)
     {
         for (var waited = 0; waited <= maxMs; waited += 50)
         {
             try
             {
-                if (Pattern() is { } text && text.GetSelection() is { Length: > 0 } selection)
+                if (Pattern(window) is { } text && text.GetSelection() is { Length: > 0 } selection)
                 {
                     var before = BeforeCaret(text, selection);
                     if (before.FindText(mark, true, false) is { } found && PasteTarget.MarksIn(before.GetText(-1) ?? string.Empty, mark) > marksBefore)
@@ -232,12 +257,40 @@ public static class FocusedText
         return before;
     }
 
-    private static IUIAutomationTextPattern? Pattern()
+    /// <summary>The text of the focused element of <paramref name="window"/>; null when it gives none or the focus is not in that window.</summary>
+    private static IUIAutomationTextPattern? Pattern(nint window)
     {
         var automation = (IUIAutomation)new CUIAutomation();
-        var element = automation.GetFocusedElement();
-        return element?.GetCurrentPattern(TextPatternId) as IUIAutomationTextPattern;
+        return FocusedIn(automation, window)?.GetCurrentPattern(TextPatternId) as IUIAutomationTextPattern;
     }
+
+    /// <summary>
+    /// UI Automation's focused element when it is in <paramref name="window"/>, else null: its top-level window, from its
+    /// own window handle or its nearest ancestor's in the raw view, is that window (<see cref="InWindow"/>). Only window
+    /// handles are read here, never a text.
+    /// </summary>
+    private static IUIAutomationElement? FocusedIn(IUIAutomation automation, nint window)
+    {
+        if (window == 0 || automation.GetFocusedElement() is not { } element)
+        {
+            return null;
+        }
+
+        var walker = automation.GetRawViewWalker();
+        for (var at = element; at is not null; at = walker.GetParentElement(at))
+        {
+            if (at.GetCurrentPropertyValue(NativeWindowHandlePropertyId) is int handle && handle != 0)
+            {
+                // Security rule SR-104: The keys that take the text in hand.
+                return InWindow(GetAncestor(handle, RootAncestor), window) ? element : null;
+            }
+        }
+
+        return null;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern nint GetAncestor(nint hWnd, uint flags);
 
     // The UI Automation client's interfaces, declared in vtable order (UIAutomationClient.h); a method this class
     // never calls holds its slot with no arguments.
@@ -263,7 +316,31 @@ public static class FocusedText
 
         void ElementFromPoint();
 
-        IUIAutomationElement GetFocusedElement();
+        IUIAutomationElement? GetFocusedElement();
+
+        void GetRootElementBuildCache();
+
+        void ElementFromHandleBuildCache();
+
+        void ElementFromPointBuildCache();
+
+        void GetFocusedElementBuildCache();
+
+        void CreateTreeWalker();
+
+        void GetControlViewWalker();
+
+        void GetContentViewWalker();
+
+        IUIAutomationTreeWalker GetRawViewWalker();
+    }
+
+    [ComImport]
+    [Guid("4042c624-389c-4afc-a630-9df854a541fc")]
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IUIAutomationTreeWalker
+    {
+        IUIAutomationElement? GetParentElement(IUIAutomationElement element);
     }
 
     [ComImport]

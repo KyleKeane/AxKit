@@ -4,8 +4,8 @@
 # docs/axKit/framework.md FW-6.5; axChatCloud FR-9.2a): the conversation's hotkey, pressed in another program, takes
 # the text selected there and brings up the conversation with it in its message field, on a line of its own, selected
 # whole, so that typing replaces it, said as every text handed over is, and never sent. A system-wide key cannot be
-# pressed on the hidden desktop, and in a test run the key takes nothing, since UI Automation from there would read the
-# user's own window: a second start's --selection, a test run's door alone, hands the words to the running axHelp as
+# pressed on the hidden desktop, and in a test run the key takes only from a window of the run's own program: a
+# second start's --selection, a test run's door alone, hands the words to the running axHelp as
 # the key hands what it took. The taking itself is the NVDA plan's. The conversation is started first as axHelp would
 # start it, over the stand-in that plays a recording of Claude Code's stream (as tests/scripts/axChatCloud/90), so that
 # axHelp hands it over by the window message, the one road the words take. The hotkeys are keys nobody uses.

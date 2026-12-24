@@ -1,8 +1,8 @@
 # Workflow: Add a task with the text selected in another program
 # axTask's Add a task from anywhere started with a selection (SPEC TK-10.2; the launch sequence, docs/axKit/framework.md
 # FW-6.5): the key, pressed in another program, reads the text selected there, and the form comes up with it as the
-# Title, selected whole, so that Enter adds it and typing replaces it. In a test run the start takes nothing from a
-# program, since UI Automation from the hidden desktop would read the user's own window: --quick-add --selection, a
+# Title, selected whole, so that Enter adds it and typing replaces it. In a test run the start takes only from a window
+# of the run's own program, and the key that starts it cannot be pressed on the hidden desktop: --quick-add --selection, a
 # test run's door alone, brings the form up with its words as if the key had taken them. The start with nothing selected
 # is 33-add-a-task-from-anywhere.txt; the taking itself is the NVDA plan's.
 file home\Documents\axKit\Tasks\Home\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false},{"title":"Due","type":"date","value":""}],"actions":[]}

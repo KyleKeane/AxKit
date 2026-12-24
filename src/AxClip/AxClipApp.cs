@@ -26,8 +26,8 @@ public static class AxClipApp
     /// <summary>
     /// The window scripts' door to the hotkey with a selection taken (CP-2.6), as axStart's (AS-4.5): followed by words,
     /// a second start hands them to the running axClip, which comes up with them as the text selected in the program in
-    /// front, in its field, selected whole. Nothing is read from any program: in a test run the hotkey takes nothing,
-    /// since UI Automation from the hidden desktop would read the user's own window. Taken only in a test run
+    /// front, in its field, selected whole. The door reads nothing from any program (a system-wide key
+    /// cannot be pressed on the hidden desktop, and in a test run the hotkey takes only from a window of the run's own program). Taken only in a test run
     /// (<see cref="Requests"/>); any other start refuses it as an unknown argument.
     /// </summary>
     public const string SearchKeyRequest = "--search-key";

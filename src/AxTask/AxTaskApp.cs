@@ -28,8 +28,8 @@ public static class AxTaskApp
     /// <summary>
     /// The window scripts' door to Add a task started with a selection (SPEC.md TK-10.2): after
     /// <see cref="Dispatch.TaskQuickAdd"/>, followed by words, the form comes up with them as the text selected in the
-    /// program in front. Nothing is read from any program: in a test run the start takes nothing, since UI Automation from
-    /// the hidden desktop would read the user's own window. Taken only in a test run
+    /// program in front. The door reads nothing from any program (in a test run the start takes only from a window of the
+    /// run's own program). Taken only in a test run
     /// (<see cref="AutomationEnvironment.Requested"/>), as axStart's <c>--search-key</c>; any other start refuses it.
     /// </summary>
     public const string SelectionRequest = "--selection";
@@ -39,8 +39,8 @@ public static class AxTaskApp
         {
             if (arguments is [Dispatch.TaskQuickAdd] || (AutomationEnvironment.Requested && arguments is [Dispatch.TaskQuickAdd, SelectionRequest, _]))
             {
-                // TK-10.1: the program in front as the key was pressed, which gets the front back as the form ends; none
-                // in a test run, whose hidden desktop has nothing of the user's to give it to.
+                // TK-10.1: the program in front as the key was pressed, which gets the front back as the form ends; in a
+                // test run only a window of the run's own program.
                 var back = LaunchSelection.FrontToTakeFrom(shown: false);
                 var quickSettings = TaskSettings.Load(TaskSettings.DefaultPath, out var quickError);
                 // TK-10.2: the selection of that program, taken before this window is made, by the launch sequence's

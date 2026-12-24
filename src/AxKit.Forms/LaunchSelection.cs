@@ -21,19 +21,50 @@ public static class LaunchSelection
     /// <summary>
     /// The window in front as the key was pressed, whose selection the start takes; 0 for none: while the app's window
     /// shows (<paramref name="shown"/>), so that a press then takes nothing of the app's own; when a window of this
-    /// process is in front; and in a test run, whose hidden desktop has nothing of the user's to give and whose UI
-    /// Automation would read the user's own window.
+    /// process is in front; and in a test run, a window that is not the run's own (<see cref="Takes"/>: its process
+    /// carries the run's mark, <see cref="RunMembership.Reaches(int)"/>, and runs the run's program file), so that a run
+    /// takes only from a window of its own processes. The read then takes only from the focused element in the window
+    /// given here (<see cref="FocusedText.InWindow"/>), so that a focus in any other window gives nothing.
     /// </summary>
     public static nint FrontToTakeFrom(bool shown)
     {
-        if (shown || AutomationEnvironment.Requested)
+        if (shown)
         {
             return 0;
         }
 
         var front = User32.GetForegroundWindow();
         User32.GetWindowThreadProcessId(front, out var owner);
-        return owner == (uint)Environment.ProcessId ? 0 : front;
+        var testRun = AutomationEnvironment.Requested;
+        // Security rule SR-104: The keys that take the text in hand.
+        return Takes(owner == (uint)Environment.ProcessId, testRun, testRun && RunMembership.Reaches((int)owner), testRun ? ThisProgram.ImageOf(owner) : null, Environment.ProcessPath) ? front : 0;
+    }
+
+    /// <summary>
+    /// Whether the window in front may be taken from: never one of this process (<paramref name="ofThisProcess"/>); in a
+    /// test run (<paramref name="testRun"/>) only one of the run's own: its process carries the run's mark
+    /// (<paramref name="frontOfRun"/>) and runs this very program file, the full paths <paramref name="frontProgram"/>
+    /// and <paramref name="thisProgram"/> the same (<see cref="ThisProgram.SameFile"/>), none when either is unknown.
+    /// Pure, tested.
+    /// </summary>
+    public static bool Takes(bool ofThisProcess, bool testRun, bool frontOfRun, string? frontProgram, string? thisProgram) =>
+        !ofThisProcess && (!testRun || (frontOfRun && ThisProgram.SameFile(frontProgram, thisProgram)));
+
+    /// <summary>
+    /// <paramref name="window"/> itself outside a test run; in a test run the window only when it is the run's own, by
+    /// the same rule as the take (<see cref="Takes"/>), else 0: the window axTemplate's Put in reads and pastes into
+    /// (docs/axTemplate/SPEC.md TP-4.2), so that in a test run Put in reads nothing of another program's window either.
+    /// </summary>
+    public static nint WindowOfRun(nint window)
+    {
+        if (!AutomationEnvironment.Requested)
+        {
+            return window;
+        }
+
+        User32.GetWindowThreadProcessId(window, out var owner);
+        // Security rule SR-104: The keys that take the text in hand.
+        return Takes(owner == (uint)Environment.ProcessId, testRun: true, RunMembership.Reaches((int)owner), ThisProgram.ImageOf(owner), Environment.ProcessPath) ? window : 0;
     }
 
     /// <summary>

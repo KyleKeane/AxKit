@@ -36,8 +36,8 @@ public static class AxStartApp
     /// <summary>
     /// The window scripts' door to the search field's key with a selection taken (AS-4.5): followed by words, what the
     /// key does with them as the text selected in the program in front, the window shown with them in its field,
-    /// selected whole. Nothing is read from any program: in a test run the key takes nothing, since UI Automation from
-    /// the hidden desktop would read the user's own window. Taken only in a test run (<see cref="Requests"/>).
+    /// selected whole. The door reads nothing from any program (a system-wide key cannot be pressed on
+    /// the hidden desktop, and in a test run the key takes only from a window of the run's own program). Taken only in a test run (<see cref="Requests"/>).
     /// </summary>
     public const string SearchKeyRequest = "--search-key";
 

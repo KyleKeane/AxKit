@@ -34,8 +34,8 @@ public static class AxHelpApp
     /// <summary>
     /// The window scripts' door to the conversation's hotkey with a selection taken (HE-2.10), as axStart's (AS-4.5):
     /// followed by words, a second start hands them to the running axHelp, which brings up its conversation with them in
-    /// its message field, selected whole, not sent. Nothing is read from any program: in a test run the hotkey takes
-    /// nothing, since UI Automation from the hidden desktop would read the user's own window. Taken only in a test run
+    /// its message field, selected whole, not sent. The door reads nothing from any program (a system-wide key
+    /// cannot be pressed on the hidden desktop, and in a test run the hotkey takes only from a window of the run's own program). Taken only in a test run
     /// (<see cref="Requests"/>); any other start refuses it as an unknown argument.
     /// </summary>
     public const string SelectionRequest = "--selection";
