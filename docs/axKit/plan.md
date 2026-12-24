@@ -216,7 +216,7 @@ They run from today through phase 4 and the encryption after it, in this order.
    unchanged and passing, hold that.
 7. **Phase 4, local AI**, and after it the encryption of the sensitive apps' stores. At its end he hears
    axChatLocal's one page set up a local model and axHelp answer locally and self-contained; after it, the stores
-   of axPass, axClip and axChatLocal are encrypted under a key that axPass unlocks.
+   of the protected apps (axPass, axClip and axHelp since 2026-12-24) are encrypted under a key that axPass unlocks.
 
 *What it is.* The component library (below), built as five layers in turn, and with each layer the part of the
 apps he uses put in order: rule 1.
@@ -249,7 +249,17 @@ reads.
   for every door; and a check of parity fails when a command can be reached through one door and not another
   without a reason from the closed list. Read a second time in full, since it is trust. The sitting on the menus and the framework's work on menus are one job: every window's
   menus gone through with him, axFile first as the model, and axTask's long context menu gathered into submenus
-  one level deep. With it: a program's five permissions and the switch for requests from outside in the gate, and
+  one level deep. **His sitting of 2026-12-24 settled it**: no fixed length, each long menu decided by ear; every
+  command has a menu item, the keys that only move or select gathered in a submenu "Move and select" at the end of
+  Navigation (so the selection pair leaves Context), with Find and Up one level added to the navigators; the order
+  within a menu is Enter's command, the main action, Windows' order where Windows has one, then the groups open,
+  read, change in place, clipboard, move and order, remove, hand to another app or to Windows, select; names are a
+  verb and its object in everyday words, Windows' words where it has them, without articles; a setting lives only
+  in Options or in a program's own menu; the settings of all of axKit in one submenu "All of axKit" at the end of
+  Options; F7 and F8 in Context when they read the row and in Actions when they read the window; the hotkey type
+  builds the bar, the status pair and Context for its four apps; axTerminal gains a Shell menu; the navigator
+  type names and makes the menu items of its shared commands; axFile's Context keeps its two axKit submenus and
+  gains Send to; axTask's Context on an item gathers Read, Edit and Move into submenus. With it: a program's five permissions and the switch for requests from outside in the gate, and
   that switch's one key (below, "The permissions, decided 2026-12-23"; they take the place of the one key with a
   level and a duration that was planned here, which falls away), after the table of capabilities and read a second
   time in full since it is trust; the source files that still type key names by hand, until the list of `HandKeyTests` is empty; the keys
@@ -293,7 +303,12 @@ reads.
   axHelp changes a setting through it, and it is read a second time in full. What must hold: every file stays
   where it is, an older file is still read, and no setting of his is lost or changed by the move. With it: the
   Permissions form in its three places and a sensitive app's own form (below, "The permissions, decided
-  2026-12-23"), the form being the store's first use of a value that inherits.
+  2026-12-23"), the form being the store's first use of a value that inherits. **Placeholder for the sitting**
+  (his words of 2026-12-24: "a big high level structural decision that has interface implications"): every
+  setting sorted into three scopes, this session, this app and all of axKit, and one Settings page shaped like the
+  Permissions form, in the same three places, the bundle's value the default, the app's a tweak over it and the
+  session's for one window until it closes. The menus sitting of the same day put the settings of all of axKit
+  into one submenu, "All of axKit", at the end of Options: the first step, which the page later takes over.
 - **e. The windows themselves.** The code consolidation and audit first, then the rest of the component library:
   the list, the text to read, the Markdown view, the details pane; every app a composition; the steps of the
   scripts typed and the workflows checked by composition; the words into tables; the tests pruned; a new
@@ -427,6 +442,18 @@ whether the Markdown view takes the editor's place in axDown or stands beside it
 progress are components or parts of others; the name of each component as he wants to hear it.
 
 ### The permissions, decided 2026-12-23
+
+**Reshaped on 2026-12-24, to be written here again.** In a sitting of that morning he took the five tiers apart:
+the permissions become independent, each switched on by itself, some with their own boxes for what goes ahead
+without asking (Ask; Read; Edit here, with Save without asking and Copy without asking; Move my focus; Send to my
+apps; Run commands, with Run without asking; Change switches; Answer the program's questions), heard under the
+heading "Programs may"; a few confirmations and a few things no program does cut across all of them; and
+profiles, named sets of permissions, are the increasing ladder, the top one called "Act as me". Edit here is held
+to the window's memory, its own Save and the clipboard; only axKit's own program files are guarded beyond the
+permissions; the protected apps are axPass, axClip and axHelp (axChatLocal leaves the list); a program's change to
+an item window waits in one inbox for his approval, except from his hands, axHelp and a workflow with its
+privileges. The text below is the decision of 2026-12-23 and stands only where the reshape leaves it; it is
+rewritten from the reshaped model before anything of layer a's gate is built.
 
 What a program may do in a window, and through which door. The maintainer gave his answers of the day in a
 sitting, and then, after the first draft had been read for security, decided it in 31 statements of his own; a
