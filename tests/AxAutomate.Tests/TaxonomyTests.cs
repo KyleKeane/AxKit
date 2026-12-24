@@ -1,4 +1,3 @@
-using System.Text.Json;
 using AxAutomate.Core;
 using AxKit.Core;
 
@@ -6,8 +5,7 @@ namespace AxAutomate.Tests;
 
 /// <summary>
 /// The tasks a person does at a computer as a hierarchy (<see cref="Taxonomy"/>, <c>docs/axKit/taxonomy.json</c>,
-/// <c>tools/taxonomy.ps1</c>): the repository's file holds (every task of <c>computer-tasks.json</c> and every goal of
-/// the window scripts placed once, ids unique and of their parent, each way, rung and reach from its closed list) and its
+/// <c>tools/taxonomy.ps1</c>): the repository's file holds (every goal of the window scripts placed once, ids unique and of their parent, each way, rung and reach from its closed list) and its
 /// page is current; and, on small files of their own, each fault the check names, the ways and the lowest rung computed
 /// from a goal's steps, and the links. That the page is current is also <c>tools/taxonomy.ps1 -Check</c>'s, in
 /// <c>tools/pages.ps1 -Check</c>.
@@ -32,26 +30,6 @@ public sealed class TaxonomyTests
             .Select(path => new ReferenceScript(path, File.ReadAllLines(Path.Combine(Root, path))))];
     }
 
-    private static List<(string Id, string Title)> RepositoryTasks() => [.. RepositoryReaches().Select(task => (task.Id, task.Title))];
-
-    private static List<(string Id, string Title, string Reach)> RepositoryReaches()
-    {
-        using var document = JsonDocument.Parse(Read("docs/axKit/computer-tasks.json"));
-        return [.. document.RootElement.GetProperty("tasks").EnumerateArray().Select(task =>
-            (task.GetProperty("id").GetString()!, task.GetProperty("title").GetString()!, task.GetProperty("axKit").GetProperty("reach").GetString()!))];
-    }
-
-    [Fact]
-    public void Every_task_is_as_far_reached_as_computer_tasks_json_says_of_the_tasks_it_holds()
-    {
-        var file = Taxonomy.Read(Read(Taxonomy.FilePath))!;
-        var reaches = RepositoryReaches();
-
-        Assert.Empty(Taxonomy.ReachDisagreements(file, [.. reaches.Select(task => (task.Id, task.Reach))]));
-        // Not by looking at nothing: the list says some tasks are reached in part.
-        Assert.Contains(reaches, task => task.Reach == "in part");
-    }
-
     [Fact]
     public void The_ids_and_the_workflows_placed_whole_hold_to_the_baseline()
     {
@@ -67,29 +45,17 @@ public sealed class TaxonomyTests
     }
 
     [Fact]
-    public void Every_link_of_the_page_to_the_benchmark_names_a_row_it_has()
-    {
-        var headings = File.ReadAllLines(Path.Combine(Root, "docs", "why", "benchmark.md"))
-            .Where(line => line.StartsWith("### ", StringComparison.Ordinal)).Select(line => Taxonomy.Slug(line[4..])).ToHashSet(StringComparer.Ordinal);
-        var links = System.Text.RegularExpressions.Regex.Matches(Read(Taxonomy.PagePath), @"\(benchmark\.md#([^)]+)\)").Select(match => match.Groups[1].Value).ToList();
-
-        Assert.True(links.Count >= 73, $"the page links {links.Count} rows of the benchmark.");
-        Assert.All(links, anchor => Assert.True(headings.Contains(anchor), $"benchmark.md has no heading for #{anchor}."));
-    }
-
-    [Fact]
-    public void The_file_places_every_computer_task_and_every_script_goal_once_with_ids_and_lists_that_hold()
+    public void The_file_places_every_script_goal_once_with_ids_and_lists_that_hold()
     {
         var file = Taxonomy.Read(Read(Taxonomy.FilePath));
         Assert.NotNull(file);
         var inventory = RepositoryInventory();
         var walked = Coverage.Walk(RepositoryScripts(), inventory);
-        var tasks = RepositoryTasks();
 
-        Assert.Empty(Taxonomy.Problems(file, walked, [.. tasks.Select(task => task.Id)], inventory));
+        Assert.Empty(Taxonomy.Problems(file, walked, inventory));
 
-        // Not by looking at nothing: the file places every task of the list and as many goals as the scripts have.
-        Assert.Equal(tasks.Count, Taxonomy.Tasks(file).Sum(task => task.ComputerTasks.Count));
+        // Not by looking at nothing: the file has tasks of every reach, and places as many goals as the scripts have.
+        Assert.All(Taxonomy.Reaches, reach => Assert.Contains(Taxonomy.Tasks(file), task => task.Reach == reach));
         var goals = walked.Sum(script => script.Sections.Count(section => section.Kind == SectionKind.Goal));
         Assert.True(goals > 800, $"the scripts have {goals} goals: the walk read too few.");
         Assert.Equal(goals, Taxonomy.WaysOf(walked).Count);
@@ -101,7 +67,7 @@ public sealed class TaxonomyTests
         var file = Taxonomy.Read(Read(Taxonomy.FilePath))!;
         var inventory = RepositoryInventory();
         var scripts = RepositoryScripts();
-        var page = Taxonomy.Page(file, Coverage.Walk(scripts, inventory), inventory, RepositoryTasks(), Reference.Pages(scripts, inventory));
+        var page = Taxonomy.Page(file, Coverage.Walk(scripts, inventory), inventory, Reference.Pages(scripts, inventory));
 
         Assert.Equal(page, Read(Taxonomy.PagePath).Replace("\r\n", "\n", StringComparison.Ordinal));
     }
@@ -280,7 +246,7 @@ public sealed class TaxonomyTests
     {
         var stated = Good.Replace("\"title\": \"Not yet\", \"reach\": \"not yet\"", "\"title\": \"Not yet\", \"reach\": \"stated\", \"spec\": \"SPEC X-1\"", StringComparison.Ordinal);
         Assert.Empty(ProblemsOf(stated));
-        var page = Taxonomy.Page(Taxonomy.Read(stated)!, Walked(), Inventory, [("T01", "Scanning the inbox"), ("A.1.1", "Extracting the actions")], Reference.Pages([Script], Inventory));
+        var page = Taxonomy.Page(Taxonomy.Read(stated)!, Walked(), Inventory, Reference.Pages([Script], Inventory));
         Assert.Contains("- Not yet: stated, as SPEC X-1 states it whole; no window script walks it yet.", page, StringComparison.Ordinal);
         Assert.Contains("Tasks: 3: reaches 1, stated 1, in part 1, not yet 0.", page, StringComparison.Ordinal);
     }
@@ -322,19 +288,17 @@ public sealed class TaxonomyTests
           "activities": [
             { "id": "documents", "title": "Read and write", "goals": [
               { "id": "documents.write", "title": "Write text", "tasks": [
-                { "id": "documents.write.find", "title": "Find", "reach": "reaches", "computerTasks": ["T01"], "scripts": [
+                { "id": "documents.write.find", "title": "Find", "reach": "reaches", "scripts": [
                   { "workflow": "Work in axDown", "goals": ["Move through the text", "Find a word", "Wrap the lines", "Rename it"] },
                   { "workflow": "Work in axDown", "goals": ["Jump by a letter", "Press an unknown name", "Only look"] } ] },
-                { "id": "documents.write.part", "title": "In part", "reach": "in part", "computerTasks": ["A.1.1"], "through": "documents.write.find" },
+                { "id": "documents.write.part", "title": "In part", "reach": "in part", "through": "documents.write.find" },
                 { "id": "documents.write.none", "title": "Not yet", "reach": "not yet" }
               ] } ] }
           ]
         }
         """;
 
-    private static readonly string[] TaskIds = ["T01", "A.1.1"];
-
-    private static IReadOnlyList<string> ProblemsOf(string json) => Taxonomy.Problems(Taxonomy.Read(json)!, Walked(), TaskIds, Inventory);
+    private static IReadOnlyList<string> ProblemsOf(string json) => Taxonomy.Problems(Taxonomy.Read(json)!, Walked(), Inventory);
 
     [Fact]
     public void A_file_that_holds_has_no_problem()
@@ -414,7 +378,7 @@ public sealed class TaxonomyTests
     {
         Assert.Contains("{ \"workflow\": \"Work in axDown\" }", Whole, StringComparison.Ordinal);
         var file = Taxonomy.Read(Whole)!;
-        Assert.Empty(Taxonomy.Problems(file, Walked(), TaskIds, Inventory));
+        Assert.Empty(Taxonomy.Problems(file, Walked(), Inventory));
         var counted = Baseline.Replace("\"whole\": []", "\"whole\": [{ \"workflow\": \"Work in axDown\", \"goals\": 7 }]", StringComparison.Ordinal);
         Assert.Empty(BaselineProblemsOf(Whole, counted));
 
@@ -430,15 +394,6 @@ public sealed class TaxonomyTests
     }
 
     [Fact]
-    public void A_task_whose_reach_differs_from_the_computer_task_it_holds_is_named()
-    {
-        var file = Taxonomy.Read(Good)!;
-        Assert.Empty(Taxonomy.ReachDisagreements(file, [("T01", "reaches"), ("A.1.1", "in part")]));
-        Assert.Contains(Taxonomy.ReachDisagreements(file, [("T01", "not yet"), ("A.1.1", "in part")]),
-            problem => problem.Contains("which computer-tasks.json says is 'not yet'", StringComparison.Ordinal));
-    }
-
-    [Fact]
     public void A_file_of_another_format_is_not_read()
     {
         Assert.Null(Taxonomy.Read(Good.Replace("axkit-taxonomy 1", "axkit-taxonomy 2", StringComparison.Ordinal)));
@@ -446,9 +401,6 @@ public sealed class TaxonomyTests
     }
 
     [Theory]
-    // A computer task placed twice, and one never.
-    [InlineData("\"computerTasks\": [\"A.1.1\"], \"through\"", "\"computerTasks\": [\"T01\"], \"through\"", "is placed 2 times")]
-    [InlineData("\"computerTasks\": [\"A.1.1\"], \"through\"", "\"computerTasks\": [\"A.1.2\"], \"through\"", "which is no task of computer-tasks.json")]
     // A goal of a script never placed, one placed twice, and one no script has.
     [InlineData("\"Jump by a letter\", ", "", "is placed under no task")]
     [InlineData("\"Jump by a letter\", ", "\"Find a word\", ", "is placed 2 times")]
@@ -474,7 +426,7 @@ public sealed class TaxonomyTests
     [InlineData("\"through\": \"documents.write.find\"", "\"through\": \"documents.write.find\", \"spec\": \"SPEC X-1\"", "more than one of goals of the scripts, a through and a spec")]
     // Stated: a spec alone, never without one, nor beside goals or a through.
     [InlineData("\"title\": \"Not yet\", \"reach\": \"not yet\"", "\"title\": \"Not yet\", \"reach\": \"stated\"", "is stated and has no spec")]
-    [InlineData("\"reach\": \"in part\", \"computerTasks\": [\"A.1.1\"], \"through\"", "\"reach\": \"stated\", \"spec\": \"SPEC X-1\", \"computerTasks\": [\"A.1.1\"], \"through\"", "is stated and has no spec, or has goals of the scripts or a through")]
+    [InlineData("\"reach\": \"in part\", \"through\"", "\"reach\": \"stated\", \"spec\": \"SPEC X-1\", \"through\"", "is stated and has no spec, or has goals of the scripts or a through")]
     // The ways not the code's closed list; a moment's rung not in the list; a rung the code needs missing; a rung's row no app has.
     [InlineData("{ \"id\": \"axhelp\", \"name\": \"N\", \"what\": \"W\" }", "{ \"id\": \"voice\", \"name\": \"N\", \"what\": \"W\" }", "the code computes")]
     [InlineData("\"rungs\": [\"menu\", \"palette\", \"ask-window\"]", "\"rungs\": [\"menu\", \"palette\", \"oracle\"]", "names the rung 'oracle'")]
@@ -492,11 +444,11 @@ public sealed class TaxonomyTests
     }
 
     [Fact]
-    public void The_page_counts_the_ways_and_the_rungs_and_links_each_goal_and_each_benchmark_row()
+    public void The_page_counts_the_ways_and_the_rungs_and_links_each_goal()
     {
         var walked = Walked();
         var pages = Reference.Pages([Script], Inventory);
-        var page = Taxonomy.Page(Taxonomy.Read(Good)!, walked, Inventory, [("T01", "Scanning the inbox"), ("A.1.1", "Extracting the actions")], pages);
+        var page = Taxonomy.Page(Taxonomy.Read(Good)!, walked, Inventory, pages);
 
         Assert.Contains("- Activities: 1. Goals: 1. Tasks: 3: reaches 1, stated 0, in part 1, not yet 1.", page, StringComparison.Ordinal);
         Assert.Contains("- Goals of the window scripts placed: 7.", page, StringComparison.Ordinal);
@@ -512,7 +464,7 @@ public sealed class TaxonomyTests
         // The palette's key and where it is, read from the inventory; the menu bar's key is Windows' own.
         Assert.Contains("3. The command palette: F1, the Help menu, in 1 of 1 apps.", page, StringComparison.Ordinal);
         Assert.Contains("2. The menu bar: Alt, Windows' own key, in every window.", page, StringComparison.Ordinal);
-        Assert.Contains("[T01, Scanning the inbox](benchmark.md#t01-scanning-the-inbox)", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("benchmark", page, StringComparison.Ordinal);
         Assert.Contains("[Find a word](../axKit/workflows/axDown.md#find-a-word)", page, StringComparison.Ordinal);
         Assert.Contains("- In part: in part, by the goals of \"Find\". 7 goals of the scripts.", page, StringComparison.Ordinal);
         Assert.Contains("- Not yet: not yet.", page, StringComparison.Ordinal);

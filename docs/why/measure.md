@@ -54,8 +54,8 @@ otherwise has to do alone: find out whether the job can be done.
 ## How far axKit meets each point
 
 1. **Tasks named.** Every workflow of every app is listed as a task in the user's words, with its goals under it:
-   [the workflows](../axKit/workflows.md). Above the workflows is a list from outside axKit: the computing
-   tasks of a working life, each marked as reached, reached in part, or not yet: [the tasks](tasks.md).
+   [the workflows](../axKit/workflows.md). Above the workflows is a hierarchy of the goals a person has at a
+   computer, each task marked as reached, stated, reached in part, or not yet: [the goals](goals.md).
 2. **Written paths.** The steps and keys of each goal are written from the same scripts that test them, so the
    page cannot differ from the program: [the workflow pages](../axKit/workflows.md).
 3. **The count.** Met in part. The actions of every goal are counted. The aim is no more than four. A check fails
@@ -75,9 +75,9 @@ otherwise has to do alone: find out whether the job can be done.
    passed twice: once without a screen reader, and once with the NVDA screen reader running and what it said
    recorded: [the automated checks](../axKit/automation.md).
 8. **The gaps.** The changes that still need a check by ear are kept as data in the project.
-   [The plan](../axKit/plan.md) says what is not built. [The tasks](tasks.md) says what is not reached.
+   [The plan](../axKit/plan.md) says what is not built. [The goals](goals.md) says what is not reached.
 
-axKit does not meet all of these points. Points 3 and 4 are met in part, and most of the outside list of tasks is
+axKit does not meet all of these points. Points 3 and 4 are met in part, and most of the tasks of the hierarchy are
 not reached. Each point that is met is held by something that can be run.
 
-Next: [The tasks: a working life as the measure](tasks.md), and [How axKit is built to this](approach.md).
+Next: [The goals: what a person does at a computer](goals.md), and [How axKit is built to this](approach.md).

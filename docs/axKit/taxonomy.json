@@ -1,12 +1,12 @@
 {
   "format": "axkit-taxonomy 1",
   "about": {
-    "file": "The tasks a person does at a computer as a hierarchy, in axKit's own words: activities, the domains of a working life at a computer; goals under each, an aim said as a person says it, a verb first and no key named (docs/axKit/user-workflows.md WF-3.4); tasks under a goal, one concrete thing done. Every task of computer-tasks.json and every goal of the window scripts of tests/scripts stands in it once. The ways to each goal and the lowest rung of help that reaches it are never written here: AxAutomate.Core's Taxonomy computes them from the goals' steps and the command inventory (docs/axKit/window-commands.json), and tools/taxonomy.ps1 writes the page docs/why/goals.md from them. TaxonomyTests holds the file.",
+    "file": "The tasks a person does at a computer as a hierarchy, in axKit's own words: activities, the domains of a working life at a computer; goals under each, an aim said as a person says it, a verb first and no key named (docs/axKit/user-workflows.md WF-3.4); tasks under a goal, one concrete thing done. Every goal of the window scripts of tests/scripts stands in it once. The ways to each goal and the lowest rung of help that reaches it are never written here: AxAutomate.Core's Taxonomy computes them from the goals' steps and the command inventory (docs/axKit/window-commands.json), and tools/taxonomy.ps1 writes the page docs/why/goals.md from them. TaxonomyTests holds the file.",
     "ways": "The closed list of the ways a goal is reached today, in the order the page names them; the code computes each and the test holds this list to the code's. id, the way's name in data; name, in words; what, when a goal counts as reached that way.",
     "rungs": "The closed list of the rungs of help, from the lowest: what a person can press or choose when stuck; the first three (keys, menu, palette) need no AI and are the ones the code gives a goal, the last two are AI help, counted apart. id; name; label and menu, the row of the command inventory the rung is (an empty menu matches the label in any menu, the keys with no menu item among them; an empty label is no row, Windows' own menu bar); what, what the rung gives. The page reads each rung's key and the apps that have it from the inventory, never from this file. Where an app has no row of the label, the row that holds the same key stands in its place.",
     "moments": "The closed list of the moments a person asks the system for help, each with the rungs that answer it today, from the lowest, in the order of the rungs list (the code holds it). id; question, the moment in a person's words; rungs, ids of the rungs list.",
     "namedSteps": "The steps of the window scripts that name what no row of the command inventory holds by design: a shell of the computer or a label that holds axKit's version, which the inventory leaves out on purpose, or an action of the script's own list, the user's data: app, the script's folder; step, as the script writes it; why, in words. The page names them apart from the commands the inventory does not list yet; each must be a step the walk leaves unmatched in its app (the code holds it).",
-    "activities": "id, a stable name in lower case; title. goals: id, the activity's id, a full stop and a name of its own; title, the aim in a person's words. tasks: id, the goal's id, a full stop and a name of its own; title; reach, how far axKit gets today, told by what shows it: reaches (a window script walks it), stated (a specification of an app states it whole and no window script walks it yet), in part (a window script walks part of it, a specification states part of it, or another task's goals reach part of it), not yet; computerTasks, the ids of computer-tasks.json the task holds, each placed once in the whole file; scripts, the goals of the window scripts placed here, each {workflow, goals}: workflow, the script's label, and goals, the titles of its goals as goal-counts.json names them, or no goals for every goal of that script; through, for a task reached in part by the goals of another task, that task's id; spec, for a task a specification states, whole or in part, and no window script walks, the section that states it. A task reached without goals of its own names its through; a stated task names its spec alone; a task reached in part names one of the three; a task not yet reached has none. An id is never renamed or reused: docs/axKit/taxonomy-baseline.json holds every id, and a merged task is retired there with the id that holds it now."
+    "activities": "id, a stable name in lower case; title. goals: id, the activity's id, a full stop and a name of its own; title, the aim in a person's words. tasks: id, the goal's id, a full stop and a name of its own; title; reach, how far axKit gets today, told by what shows it: reaches (a window script walks it), stated (a specification of an app states it whole and no window script walks it yet), in part (a window script walks part of it, a specification states part of it, or another task's goals reach part of it), not yet; scripts, the goals of the window scripts placed here, each {workflow, goals}: workflow, the script's label, and goals, the titles of its goals as goal-counts.json names them, or no goals for every goal of that script; through, for a task reached in part by the goals of another task, that task's id; spec, for a task a specification states, whole or in part, and no window script walks, the section that states it. A task reached without goals of its own names its through; a stated task names its spec alone; a task reached in part names one of the three; a task not yet reached has none. An id is never renamed or reused: docs/axKit/taxonomy-baseline.json holds every id, and a merged task is retired there with the id that holds it now."
   },
   "ways": [
     { "id": "navigation", "name": "Keyboard navigation alone", "what": "The goal needs only the keys every list and text has: the arrows, Home, End, the page keys, Tab, Enter, Escape, Space, Backspace, Delete and typing." },
@@ -91,16 +91,16 @@
         { "id": "files.find", "title": "Find a file I am looking for", "tasks": [
           { "id": "files.find.by-name", "title": "Find a file by its name or a part of it", "reach": "reaches", "scripts": [
             { "workflow": "Browse folders and files", "goals": ["Find a file by typing its name", "Find a file by part of its name", "Go to the next and the previous match", "Go back to the previous match", "Show only the entries whose names contain a word", "Clear the filter", "Sort the list by date, size or name"] }] },
-          { "id": "files.find.half-remembered", "title": "Find a file I remember only in part", "reach": "in part", "computerTasks": ["T07"], "through": "files.find.by-name" },
+          { "id": "files.find.half-remembered", "title": "Find a file I remember only in part", "reach": "in part", "through": "files.find.by-name" },
           { "id": "files.find.by-content", "title": "Find a file by what it is about", "reach": "not yet" }
         ] },
         { "id": "files.organise", "title": "Organise files into folders", "tasks": [
-          { "id": "files.organise.folders", "title": "Make, move, rename, compress and delete files and folders", "reach": "reaches", "computerTasks": ["B.2.1"], "scripts": [
+          { "id": "files.organise.folders", "title": "Make, move, rename, compress and delete files and folders", "reach": "reaches", "scripts": [
             { "workflow": "Copy, move, rename and delete files", "goals": ["Make a new folder", "Make a new text file", "Move selected files into a new folder", "Rename a folder", "Delete a folder to the Recycle Bin", "Compress a folder to a zip file", "Compress selected files into one zip file", "Extract a zip file here", "Undo a rename", "Undo a new folder", "Undo a move to a folder", "Undo a compress"] },
             { "workflow": "Move files to a folder you type" },
             { "workflow": "Take back a new text file" },
             { "workflow": "Hear why a folder a program runs in cannot be renamed" }] },
-          { "id": "files.organise.many", "title": "Select several files and act on them at once", "reach": "reaches", "computerTasks": ["B.2.2"], "scripts": [
+          { "id": "files.organise.many", "title": "Select several files and act on them at once", "reach": "reaches", "scripts": [
             { "workflow": "Browse folders and files", "goals": ["Select several entries", "Select all the entries", "Clear the selection", "Select a run of entries in a row", "Select every entry from here to the last"] },
             { "workflow": "Keep favorite folders and go back to recent operations", "goals": ["Select entries without an operation", "Select every entry from the marked one to here"] }] },
           { "id": "files.organise.undo", "title": "Go back over what I did to files, and undo it", "reach": "reaches", "scripts": [
@@ -123,13 +123,13 @@
             { "workflow": "Show the current file in another app" }] }
         ] },
         { "id": "files.cloud", "title": "Share and sync files kept online", "tasks": [
-          { "id": "files.cloud.find", "title": "Find a document on a shared site of many folders", "reach": "not yet", "computerTasks": ["T05"] },
-          { "id": "files.cloud.share", "title": "Choose who may open a file", "reach": "not yet", "computerTasks": ["B.1.1"] },
-          { "id": "files.cloud.sync", "title": "Know whether my files are in sync", "reach": "not yet", "computerTasks": ["B.1.2"] },
-          { "id": "files.cloud.versions", "title": "Bring back an earlier version of a file", "reach": "not yet", "computerTasks": ["B.1.3"] }
+          { "id": "files.cloud.find", "title": "Find a document on a shared site of many folders", "reach": "not yet" },
+          { "id": "files.cloud.share", "title": "Choose who may open a file", "reach": "not yet" },
+          { "id": "files.cloud.sync", "title": "Know whether my files are in sync", "reach": "not yet" },
+          { "id": "files.cloud.versions", "title": "Bring back an earlier version of a file", "reach": "not yet" }
         ] },
         { "id": "files.backup", "title": "Keep a backup of my files", "tasks": [
-          { "id": "files.backup.done", "title": "Know that a backup finished", "reach": "not yet", "computerTasks": ["B.2.3"] },
+          { "id": "files.backup.done", "title": "Know that a backup finished", "reach": "not yet" },
           { "id": "files.backup.restore", "title": "Bring a file back from a backup", "reach": "not yet" }
         ] }
       ]
@@ -194,9 +194,9 @@
         { "id": "documents.format", "title": "Give a document its structure and format", "tasks": [
           { "id": "documents.format.markdown", "title": "Make headings, bold and italic words, and lists", "reach": "reaches", "scripts": [
             { "workflow": "Give a line, a word and several lines their Markdown format, and take it away again" }] },
-          { "id": "documents.format.tables", "title": "Make a table a reader can follow", "reach": "in part", "computerTasks": ["C.1.3"], "scripts": [
+          { "id": "documents.format.tables", "title": "Make a table a reader can follow", "reach": "in part", "scripts": [
             { "workflow": "Put a template in at the caret: a link around the selected words, a table, and a template of your own", "goals": ["Put in a table and type into its first cell"] }] },
-          { "id": "documents.format.journal", "title": "Lay out a paper as a journal asks", "reach": "not yet", "computerTasks": ["C.1.1"] },
+          { "id": "documents.format.journal", "title": "Lay out a paper as a journal asks", "reach": "not yet" },
           { "id": "documents.format.print", "title": "Print a document", "reach": "not yet" },
           { "id": "documents.format.pdf", "title": "Save a document as a PDF", "reach": "not yet" }
         ] },
@@ -210,12 +210,12 @@
             { "workflow": "Read a file's details", "goals": ["Read the text in a picture", "Read the text of a picture on the clipboard"] }] },
           { "id": "documents.formats.other", "title": "Read what any other file holds", "reach": "reaches", "scripts": [
             { "workflow": "Read a file's details", "goals": ["Preview a sound file", "Read the text inside any other file"] }] },
-          { "id": "documents.formats.pdf", "title": "Read a paper laid out in two columns", "reach": "not yet", "computerTasks": ["T08"] },
+          { "id": "documents.formats.pdf", "title": "Read a paper laid out in two columns", "reach": "not yet" },
           { "id": "documents.formats.scan", "title": "Read a printed letter by scanning it", "reach": "not yet" }
         ] },
         { "id": "documents.compare", "title": "Follow the changes in a shared document", "tasks": [
-          { "id": "documents.compare.tracked", "title": "Compare two versions by their tracked changes", "reach": "not yet", "computerTasks": ["T06"] },
-          { "id": "documents.compare.coauthors", "title": "Follow what each co-author changed", "reach": "not yet", "computerTasks": ["C.1.2"] }
+          { "id": "documents.compare.tracked", "title": "Compare two versions by their tracked changes", "reach": "not yet" },
+          { "id": "documents.compare.coauthors", "title": "Follow what each co-author changed", "reach": "not yet" }
         ] },
         { "id": "documents.data", "title": "Edit structured data files", "tasks": [
           { "id": "documents.data.open", "title": "Open a data file", "reach": "reaches", "scripts": [
@@ -265,29 +265,29 @@
           { "id": "communication.social.post", "title": "Write a post and answer one", "reach": "not yet" }
         ] },
         { "id": "communication.mail", "title": "Find what needs me in my mail", "tasks": [
-          { "id": "communication.mail.urgent", "title": "Pick out the urgent messages of a full inbox", "reach": "not yet", "computerTasks": ["T01"] },
-          { "id": "communication.mail.actions", "title": "Gather what a long thread asks of me", "reach": "not yet", "computerTasks": ["A.1.1"] },
-          { "id": "communication.mail.search", "title": "Find an old message", "reach": "not yet", "computerTasks": ["A.1.4"] }
+          { "id": "communication.mail.urgent", "title": "Pick out the urgent messages of a full inbox", "reach": "not yet" },
+          { "id": "communication.mail.actions", "title": "Gather what a long thread asks of me", "reach": "not yet" },
+          { "id": "communication.mail.search", "title": "Find an old message", "reach": "not yet" }
         ] },
         { "id": "communication.write", "title": "Write, answer and file mail", "tasks": [
           { "id": "communication.write.send", "title": "Write and send a message", "reach": "not yet" },
           { "id": "communication.write.reply", "title": "Answer a message", "reach": "not yet" },
-          { "id": "communication.write.attachments", "title": "Open and save what a message brings", "reach": "not yet", "computerTasks": ["A.1.2"] },
-          { "id": "communication.write.rules", "title": "Sort incoming mail by rules", "reach": "not yet", "computerTasks": ["A.1.3"] },
+          { "id": "communication.write.attachments", "title": "Open and save what a message brings", "reach": "not yet" },
+          { "id": "communication.write.rules", "title": "Sort incoming mail by rules", "reach": "not yet" },
           { "id": "communication.write.contacts", "title": "Keep my contacts", "reach": "not yet" }
         ] },
         { "id": "communication.chat", "title": "Follow and join conversations in chat", "tasks": [
-          { "id": "communication.chat.threads", "title": "Follow a conversation with its replies", "reach": "not yet", "computerTasks": ["T02"] },
-          { "id": "communication.chat.channels", "title": "Keep up with many channels", "reach": "not yet", "computerTasks": ["A.2.1"] },
-          { "id": "communication.chat.react", "title": "React to a message", "reach": "not yet", "computerTasks": ["A.2.2"] },
-          { "id": "communication.chat.search", "title": "Find what a channel decided before", "reach": "not yet", "computerTasks": ["A.2.3"] },
+          { "id": "communication.chat.threads", "title": "Follow a conversation with its replies", "reach": "not yet" },
+          { "id": "communication.chat.channels", "title": "Keep up with many channels", "reach": "not yet" },
+          { "id": "communication.chat.react", "title": "React to a message", "reach": "not yet" },
+          { "id": "communication.chat.search", "title": "Find what a channel decided before", "reach": "not yet" },
           { "id": "communication.chat.send", "title": "Write in a channel", "reach": "not yet" }
         ] },
         { "id": "communication.meet", "title": "Take part in a video meeting", "tasks": [
-          { "id": "communication.meet.join", "title": "Join a meeting, and hear why it did not connect", "reach": "not yet", "computerTasks": ["A.3.1"] },
-          { "id": "communication.meet.shared-screen", "title": "Follow what a speaker shows on the screen", "reach": "not yet", "computerTasks": ["T03"] },
-          { "id": "communication.meet.breakouts", "title": "Run small groups in a meeting", "reach": "not yet", "computerTasks": ["A.3.2"] },
-          { "id": "communication.meet.record", "title": "Record a meeting, and know it is recording", "reach": "not yet", "computerTasks": ["A.3.3"] },
+          { "id": "communication.meet.join", "title": "Join a meeting, and hear why it did not connect", "reach": "not yet" },
+          { "id": "communication.meet.shared-screen", "title": "Follow what a speaker shows on the screen", "reach": "not yet" },
+          { "id": "communication.meet.breakouts", "title": "Run small groups in a meeting", "reach": "not yet" },
+          { "id": "communication.meet.record", "title": "Record a meeting, and know it is recording", "reach": "not yet" },
           { "id": "communication.meet.speak", "title": "Turn my microphone on and off, and ask to speak", "reach": "not yet" }
         ] }
       ]
@@ -315,9 +315,9 @@
           { "id": "web.pages.bookmark", "title": "Keep pages to come back to", "reach": "not yet" }
         ] },
         { "id": "web.forms", "title": "Get through the forms and checks of a site", "tasks": [
-          { "id": "web.forms.captcha", "title": "Prove I am a person to a site", "reach": "not yet", "computerTasks": ["I.2.1"] },
-          { "id": "web.forms.errors", "title": "Find which field of a form is wrong", "reach": "not yet", "computerTasks": ["I.2.2"] },
-          { "id": "web.forms.loading", "title": "Know whether a page is still loading", "reach": "not yet", "computerTasks": ["I.2.3"] }
+          { "id": "web.forms.captcha", "title": "Prove I am a person to a site", "reach": "not yet" },
+          { "id": "web.forms.errors", "title": "Find which field of a form is wrong", "reach": "not yet" },
+          { "id": "web.forms.loading", "title": "Know whether a page is still loading", "reach": "not yet" }
         ] },
         { "id": "web.services", "title": "Do my business online", "tasks": [
           { "id": "web.services.shop", "title": "Buy something", "reach": "not yet" },
@@ -381,9 +381,9 @@
             { "workflow": "Add project folders and search every list" }] }
         ] },
         { "id": "time.calendar", "title": "Find time and schedule it", "tasks": [
-          { "id": "time.calendar.free", "title": "Find a free time in my calendar", "reach": "not yet", "computerTasks": ["T20"] },
-          { "id": "time.calendar.travel", "title": "Fit meetings around a journey", "reach": "not yet", "computerTasks": ["E.1.1"] },
-          { "id": "time.calendar.recurring", "title": "Set up a meeting that comes back", "reach": "not yet", "computerTasks": ["E.1.2"] },
+          { "id": "time.calendar.free", "title": "Find a free time in my calendar", "reach": "not yet" },
+          { "id": "time.calendar.travel", "title": "Fit meetings around a journey", "reach": "not yet" },
+          { "id": "time.calendar.recurring", "title": "Set up a meeting that comes back", "reach": "not yet" },
           { "id": "time.calendar.add", "title": "Add an event to my calendar", "reach": "not yet" },
           { "id": "time.calendar.remind", "title": "Be reminded before an event", "reach": "not yet" }
         ] },
@@ -410,16 +410,16 @@
             { "workflow": "Query a list of axTask" }] }
         ] },
         { "id": "numbers.sheets", "title": "Work in a spreadsheet", "tasks": [
-          { "id": "numbers.sheets.patterns", "title": "See the patterns in a table of figures", "reach": "not yet", "computerTasks": ["T15"] },
-          { "id": "numbers.sheets.clean", "title": "Clean up the data of a table", "reach": "not yet", "computerTasks": ["G.1.1"] },
-          { "id": "numbers.sheets.pivot", "title": "Summarise a table by its groups", "reach": "not yet", "computerTasks": ["G.1.2"] },
-          { "id": "numbers.sheets.formatting", "title": "Know what the colours of a table mean", "reach": "not yet", "computerTasks": ["G.1.3"] },
+          { "id": "numbers.sheets.patterns", "title": "See the patterns in a table of figures", "reach": "not yet" },
+          { "id": "numbers.sheets.clean", "title": "Clean up the data of a table", "reach": "not yet" },
+          { "id": "numbers.sheets.pivot", "title": "Summarise a table by its groups", "reach": "not yet" },
+          { "id": "numbers.sheets.formatting", "title": "Know what the colours of a table mean", "reach": "not yet" },
           { "id": "numbers.sheets.enter", "title": "Enter and read figures in a spreadsheet", "reach": "not yet" }
         ] },
         { "id": "numbers.stats", "title": "Run statistics and read what they say", "tasks": [
-          { "id": "numbers.stats.plots", "title": "Understand a statistical plot", "reach": "not yet", "computerTasks": ["T16"] },
-          { "id": "numbers.stats.model", "title": "Set up a statistical model", "reach": "not yet", "computerTasks": ["G.2.1"] },
-          { "id": "numbers.stats.output", "title": "Read what a statistics program printed", "reach": "not yet", "computerTasks": ["G.2.2"] }
+          { "id": "numbers.stats.plots", "title": "Understand a statistical plot", "reach": "not yet" },
+          { "id": "numbers.stats.model", "title": "Set up a statistical model", "reach": "not yet" },
+          { "id": "numbers.stats.output", "title": "Read what a statistics program printed", "reach": "not yet" }
         ] }
       ]
     },
@@ -497,16 +497,16 @@
             { "workflow": "Use a full-screen program" }] }
         ] },
         { "id": "programming.code", "title": "Write and understand code", "tasks": [
-          { "id": "programming.code.navigate", "title": "Find my way around a program's code", "reach": "not yet", "computerTasks": ["G.3.1"] },
-          { "id": "programming.code.review", "title": "Review a change to code", "reach": "not yet", "computerTasks": ["G.3.2"] },
-          { "id": "programming.code.version", "title": "Keep versions of code", "reach": "in part", "computerTasks": ["G.3.3"], "through": "programming.shell.run" },
-          { "id": "programming.code.debug", "title": "Find why a program goes wrong", "reach": "not yet", "computerTasks": ["T17"] },
+          { "id": "programming.code.navigate", "title": "Find my way around a program's code", "reach": "not yet" },
+          { "id": "programming.code.review", "title": "Review a change to code", "reach": "not yet" },
+          { "id": "programming.code.version", "title": "Keep versions of code", "reach": "in part", "through": "programming.shell.run" },
+          { "id": "programming.code.debug", "title": "Find why a program goes wrong", "reach": "not yet" },
           { "id": "programming.code.edit", "title": "Edit code in an editor that knows its language", "reach": "not yet" }
         ] },
         { "id": "programming.notebooks", "title": "Work in notebooks of code", "tasks": [
-          { "id": "programming.notebooks.cells", "title": "Move from cell to cell", "reach": "not yet", "computerTasks": ["H.1.1"] },
-          { "id": "programming.notebooks.plots", "title": "Understand the plots a notebook draws", "reach": "not yet", "computerTasks": ["H.1.2"] },
-          { "id": "programming.notebooks.widgets", "title": "Use a notebook's controls", "reach": "not yet", "computerTasks": ["H.1.3"] }
+          { "id": "programming.notebooks.cells", "title": "Move from cell to cell", "reach": "not yet" },
+          { "id": "programming.notebooks.plots", "title": "Understand the plots a notebook draws", "reach": "not yet" },
+          { "id": "programming.notebooks.widgets", "title": "Use a notebook's controls", "reach": "not yet" }
         ] }
       ]
     },
@@ -718,7 +718,7 @@
           { "id": "system.settings.display", "title": "Change what the screen shows", "reach": "not yet" }
         ] },
         { "id": "system.notice", "title": "Notice what the screen shows without saying it", "tasks": [
-          { "id": "system.notice.dialog", "title": "Find and answer a dialog that appeared unannounced", "reach": "not yet", "computerTasks": ["T04"] }
+          { "id": "system.notice.dialog", "title": "Find and answer a dialog that appeared unannounced", "reach": "not yet" }
         ] }
       ]
     },
@@ -763,22 +763,22 @@
       "id": "teaching", "title": "Teach and assess",
       "goals": [
         { "id": "teaching.course", "title": "Run a course online", "tasks": [
-          { "id": "teaching.course.grades", "title": "Enter and look up grades in a course's grade book", "reach": "not yet", "computerTasks": ["T11"] },
-          { "id": "teaching.course.modules", "title": "Build the modules of a course", "reach": "not yet", "computerTasks": ["D.1.1"] },
-          { "id": "teaching.course.assignment", "title": "Set up an assignment", "reach": "not yet", "computerTasks": ["D.1.2"] },
-          { "id": "teaching.course.forums", "title": "Keep watch over a course's discussions", "reach": "not yet", "computerTasks": ["D.1.3"] }
+          { "id": "teaching.course.grades", "title": "Enter and look up grades in a course's grade book", "reach": "not yet" },
+          { "id": "teaching.course.modules", "title": "Build the modules of a course", "reach": "not yet" },
+          { "id": "teaching.course.assignment", "title": "Set up an assignment", "reach": "not yet" },
+          { "id": "teaching.course.forums", "title": "Keep watch over a course's discussions", "reach": "not yet" }
         ] },
         { "id": "teaching.assess", "title": "Assess students' work", "tasks": [
-          { "id": "teaching.assess.videos", "title": "Review the videos students hand in", "reach": "in part", "computerTasks": ["T12"], "through": "media.play.control" },
-          { "id": "teaching.assess.similarity", "title": "Review a report of matching text", "reach": "not yet", "computerTasks": ["T13"] },
-          { "id": "teaching.assess.questions", "title": "Write the questions of an exam", "reach": "not yet", "computerTasks": ["D.2.1"] },
-          { "id": "teaching.assess.final", "title": "Work out final grades", "reach": "not yet", "computerTasks": ["D.2.2"] },
-          { "id": "teaching.assess.voice", "title": "Give feedback by voice", "reach": "not yet", "computerTasks": ["D.2.3"] }
+          { "id": "teaching.assess.videos", "title": "Review the videos students hand in", "reach": "in part", "through": "media.play.control" },
+          { "id": "teaching.assess.similarity", "title": "Review a report of matching text", "reach": "not yet" },
+          { "id": "teaching.assess.questions", "title": "Write the questions of an exam", "reach": "not yet" },
+          { "id": "teaching.assess.final", "title": "Work out final grades", "reach": "not yet" },
+          { "id": "teaching.assess.voice", "title": "Give feedback by voice", "reach": "not yet" }
         ] },
         { "id": "teaching.slides", "title": "Make and read presentations", "tasks": [
           { "id": "teaching.slides.read", "title": "Read a presentation slide by slide", "reach": "reaches", "scripts": [
             { "workflow": "Read a PowerPoint presentation and an OpenDocument text", "goals": ["Read a PowerPoint presentation slide by slide"] }] },
-          { "id": "teaching.slides.make", "title": "Make a presentation every student can follow", "reach": "in part", "computerTasks": ["T14"], "through": "teaching.slides.read" }
+          { "id": "teaching.slides.make", "title": "Make a presentation every student can follow", "reach": "in part", "through": "teaching.slides.read" }
         ] }
       ]
     },
@@ -786,25 +786,25 @@
       "id": "research", "title": "Do research and write it up",
       "goals": [
         { "id": "research.papers", "title": "Read a paper with its figures and equations", "tasks": [
-          { "id": "research.papers.figures", "title": "Understand a figure or a chart", "reach": "not yet", "computerTasks": ["T09"] },
-          { "id": "research.papers.equations", "title": "Understand an equation", "reach": "not yet", "computerTasks": ["T10"] }
+          { "id": "research.papers.figures", "title": "Understand a figure or a chart", "reach": "not yet" },
+          { "id": "research.papers.equations", "title": "Understand an equation", "reach": "not yet" }
         ] },
         { "id": "research.literature", "title": "Search the literature", "tasks": [
-          { "id": "research.literature.search", "title": "Search a database of papers", "reach": "not yet", "computerTasks": ["I.1.1"] },
-          { "id": "research.literature.export", "title": "Take the citations I found with me", "reach": "not yet", "computerTasks": ["I.1.2"] }
+          { "id": "research.literature.search", "title": "Search a database of papers", "reach": "not yet" },
+          { "id": "research.literature.export", "title": "Take the citations I found with me", "reach": "not yet" }
         ] },
         { "id": "research.references", "title": "Keep my references", "tasks": [
-          { "id": "research.references.duplicates", "title": "Remove the references I have twice", "reach": "not yet", "computerTasks": ["C.2.1"] },
-          { "id": "research.references.annotate", "title": "Keep notes on a paper beside its reference", "reach": "not yet", "computerTasks": ["C.2.2"] }
+          { "id": "research.references.duplicates", "title": "Remove the references I have twice", "reach": "not yet" },
+          { "id": "research.references.annotate", "title": "Keep notes on a paper beside its reference", "reach": "not yet" }
         ] },
         { "id": "research.latex", "title": "Write in LaTeX", "tasks": [
-          { "id": "research.latex.errors", "title": "Understand why a document did not compile", "reach": "not yet", "computerTasks": ["C.3.1"] },
-          { "id": "research.latex.equations", "title": "Check an equation as it will be printed", "reach": "not yet", "computerTasks": ["C.3.2"] }
+          { "id": "research.latex.errors", "title": "Understand why a document did not compile", "reach": "not yet" },
+          { "id": "research.latex.equations", "title": "Check an equation as it will be printed", "reach": "not yet" }
         ] },
         { "id": "research.supervise", "title": "Supervise research students", "tasks": [
-          { "id": "research.supervise.progress", "title": "Follow how each student is getting on", "reach": "not yet", "computerTasks": ["F.1.1"] },
-          { "id": "research.supervise.chapter", "title": "Review a chapter of a thesis", "reach": "not yet", "computerTasks": ["F.1.2"] },
-          { "id": "research.supervise.letters", "title": "Write a letter of reference", "reach": "not yet", "computerTasks": ["F.1.3"] }
+          { "id": "research.supervise.progress", "title": "Follow how each student is getting on", "reach": "not yet" },
+          { "id": "research.supervise.chapter", "title": "Review a chapter of a thesis", "reach": "not yet" },
+          { "id": "research.supervise.letters", "title": "Write a letter of reference", "reach": "not yet" }
         ] }
       ]
     },
@@ -812,13 +812,13 @@
       "id": "admin", "title": "Handle forms and administration",
       "goals": [
         { "id": "admin.forms", "title": "Fill in long forms", "tasks": [
-          { "id": "admin.forms.portal", "title": "Fill in a long form of an employer's site", "reach": "not yet", "computerTasks": ["T19"] },
-          { "id": "admin.forms.leave", "title": "Ask for leave", "reach": "not yet", "computerTasks": ["E.2.1"] },
-          { "id": "admin.forms.ethics", "title": "Send in an application for ethical review", "reach": "not yet", "computerTasks": ["E.2.3"] }
+          { "id": "admin.forms.portal", "title": "Fill in a long form of an employer's site", "reach": "not yet" },
+          { "id": "admin.forms.leave", "title": "Ask for leave", "reach": "not yet" },
+          { "id": "admin.forms.ethics", "title": "Send in an application for ethical review", "reach": "not yet" }
         ] },
         { "id": "admin.money", "title": "Claim and keep track of money", "tasks": [
-          { "id": "admin.money.expenses", "title": "Claim expenses with pictures of the receipts", "reach": "not yet", "computerTasks": ["T18"] },
-          { "id": "admin.money.budget", "title": "Keep track of what is left of a budget", "reach": "not yet", "computerTasks": ["E.2.2"] }
+          { "id": "admin.money.expenses", "title": "Claim expenses with pictures of the receipts", "reach": "not yet" },
+          { "id": "admin.money.budget", "title": "Keep track of what is left of a budget", "reach": "not yet" }
         ] }
       ]
     },

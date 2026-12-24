@@ -108,7 +108,7 @@ app by hand after each change.
 1. axKit is a set of its own apps. It does not fix other people's software.
 2. Most of the tasks of a working life happen in other people's software: mail, meetings, shared documents, the
    systems of a workplace.
-3. For those tasks, [the list of tasks](tasks.md) shows how little is reached so far.
+3. For those tasks, [the goals](goals.md) show how little is reached so far.
 4. What axKit can do is test the standard in public: a set of everyday tools in which each task is meant to have
    a short, written, tested path by ear, with the places where it falls short shown.
 5. It is one person's tools, and far smaller than the software everyone has to use.

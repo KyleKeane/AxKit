@@ -25,10 +25,10 @@ The case for axKit, as a list of statements. Each section builds on the ones bef
 4. With current tools, a screen reader user therefore reaches each item in sequence and holds the layout in
    memory.
 5. Every extra step, every change that is not announced and every return to an earlier item adds time.
-6. A blind screen reader user listed the computing tasks of academic work and estimated the difference for each. Many are 30
-   to 100 times slower than by sight. Some cannot be done without help. These are estimates, not measurements.
+6. The cost is largest wherever the eye would have jumped: to a place on the screen, to the one value that stands
+   out, or to a change that nothing spoke. Some tasks cannot be done without help.
 
-[More on this](one-channel.md). [The tasks](tasks.md).
+[More on this](one-channel.md). [The goals](goals.md).
 
 ## 3. Small costs add up to exclusion
 

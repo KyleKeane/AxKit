@@ -2,16 +2,14 @@
 
 Written by `tools/taxonomy.ps1` from [`docs/axKit/taxonomy.json`](../axKit/taxonomy.json), the window scripts of `tests/scripts` and [the command inventory](../axKit/window-commands.json), never by hand.
 
-1. The tasks a person does at a computer stand here in three levels: an activity, the goals under it, and the tasks under a goal. Every task of [the list of computing tasks](tasks.md) and every goal of axKit's window scripts is placed once.
+1. The tasks a person does at a computer stand here in three levels: an activity, the goals under it, and the tasks under a goal. Every goal of axKit's window scripts is placed once.
 2. A task's reach is told by what shows it: reaches, a window script walks it; stated, a specification of an app states it whole and no window script walks it yet; in part, a window script walks part of it, a specification states part of it, or another task's goals reach part of it; not yet otherwise.
 3. The ways to a goal are counted from the steps of its window script and the command inventory, never written by hand. A goal of a script is one the automated checks play as its page writes it.
 4. The help ladder is the order in which a person can ask axKit for help, from the lowest rung. Each goal of a script is counted at the lowest rung that needs no AI and tells every step it needs: a step's rung is the keys of the window alone for a plain key or a key of the place, the menu bar for a command on it, the command palette for a key with no menu item, and the goal's rung the highest its steps need. AI help is counted apart.
-5. Where a task is on [the benchmark](benchmark.md), its line links to its row there, which counts its keys, what is heard and the time.
 
 ## The totals
 
 - Activities: 20. Goals: 112. Tasks: 300: reaches 105, stated 3, in part 12, not yet 180.
-- Tasks of the list of computing tasks placed: 73.
 - Goals of the window scripts placed: 893.
 - By way, of those goals: Keyboard navigation alone 198, A shortcut 488, A menu 442, The command palette 442, axHelp step by step 83.
 - On a workflow page, which AI help reads: 893. That is no way of its own: AI help is switched on by the user and needs Claude Code and the network today, and every answer of it carries the caution of the bundle's SPEC AX-11.12.
@@ -252,7 +250,6 @@ Each moment with the rungs that answer it today, from the lowest.
 - Find a file I remember only in part: in part, by the goals of "Find a file by its name or a part of it". 7 goals of the scripts.
   - Ways: Keyboard navigation alone 1, A shortcut 4, A menu 2, The command palette 2, axHelp step by step 0.
   - Lowest rung: The keys of the window alone 1, The menu bar 2, The command palette 4.
-  - On the benchmark: [T07, Finding a half-remembered document](benchmark.md#t07-finding-a-half-remembered-document).
 - Find a file by what it is about: not yet.
 
 ### Organise files into folders
@@ -260,7 +257,6 @@ Each moment with the rungs that answer it today, from the lowest.
 - Make, move, rename, compress and delete files and folders: reaches. 19 goals of the scripts.
   - Ways: Keyboard navigation alone 1, A shortcut 8, A menu 13, The command palette 13, axHelp step by step 1.
   - Lowest rung: The keys of the window alone 1, The menu bar 13, The command palette 5.
-  - On the benchmark: [B.2.1, Organising research materials into folders](benchmark.md#b21-organising-research-materials-into-folders).
   - Its goals:
     - [Make a new folder](../axKit/workflows/axFile.md#make-a-new-folder)
     - [Make a new text file](../axKit/workflows/axFile.md#make-a-new-text-file)
@@ -284,7 +280,6 @@ Each moment with the rungs that answer it today, from the lowest.
 - Select several files and act on them at once: reaches. 7 goals of the scripts.
   - Ways: Keyboard navigation alone 3, A shortcut 3, A menu 3, The command palette 3, axHelp step by step 0.
   - Lowest rung: The keys of the window alone 3, The menu bar 3, The command palette 1.
-  - On the benchmark: [B.2.2, Acting on many files at once](benchmark.md#b22-acting-on-many-files-at-once).
   - Its goals:
     - [Select several entries](../axKit/workflows/axFile.md#select-several-entries)
     - [Select all the entries](../axKit/workflows/axFile.md#select-all-the-entries)
@@ -352,18 +347,13 @@ Each moment with the rungs that answer it today, from the lowest.
 ### Share and sync files kept online
 
 - Find a document on a shared site of many folders: not yet.
-  - On the benchmark: [T05, Finding a document many folders down a SharePoint site](benchmark.md#t05-finding-a-document-many-folders-down-a-sharepoint-site).
 - Choose who may open a file: not yet.
-  - On the benchmark: [B.1.1, Setting who a file is shared with](benchmark.md#b11-setting-who-a-file-is-shared-with).
 - Know whether my files are in sync: not yet.
-  - On the benchmark: [B.1.2, Knowing whether files are in sync](benchmark.md#b12-knowing-whether-files-are-in-sync).
 - Bring back an earlier version of a file: not yet.
-  - On the benchmark: [B.1.3, Restoring an earlier version](benchmark.md#b13-restoring-an-earlier-version).
 
 ### Keep a backup of my files
 
 - Know that a backup finished: not yet.
-  - On the benchmark: [B.2.3, Knowing that a backup finished](benchmark.md#b23-knowing-that-a-backup-finished).
 - Bring a file back from a backup: not yet.
 
 ## Read and write documents
@@ -524,11 +514,9 @@ Each moment with the rungs that answer it today, from the lowest.
 - Make a table a reader can follow: in part. 1 goal of the scripts.
   - Ways: Keyboard navigation alone 0, A shortcut 0, A menu 0, The command palette 0, axHelp step by step 0.
   - Lowest rung: The menu bar 1.
-  - On the benchmark: [C.1.3, Making accessible tables](benchmark.md#c13-making-accessible-tables).
   - Its goals:
     - [Put in a table and type into its first cell](../axKit/workflows/axDown.md#put-in-a-table-and-type-into-its-first-cell)
 - Lay out a paper as a journal asks: not yet.
-  - On the benchmark: [C.1.1, Formatting a paper for a journal](benchmark.md#c11-formatting-a-paper-for-a-journal).
 - Print a document: not yet.
 - Save a document as a PDF: not yet.
 
@@ -558,15 +546,12 @@ Each moment with the rungs that answer it today, from the lowest.
     - [Preview a sound file](../axKit/workflows/axPreview.md#preview-a-sound-file)
     - [Read the text inside any other file](../axKit/workflows/axPreview.md#read-the-text-inside-any-other-file)
 - Read a paper laid out in two columns: not yet.
-  - On the benchmark: [T08, Reading two-column papers in PDF](benchmark.md#t08-reading-two-column-papers-in-pdf).
 - Read a printed letter by scanning it: not yet.
 
 ### Follow the changes in a shared document
 
 - Compare two versions by their tracked changes: not yet.
-  - On the benchmark: [T06, Comparing two versions of a document by its tracked changes](benchmark.md#t06-comparing-two-versions-of-a-document-by-its-tracked-changes).
 - Follow what each co-author changed: not yet.
-  - On the benchmark: [C.1.2, Following the co-authors' changes](benchmark.md#c12-following-the-co-authors-changes).
 
 ### Edit structured data files
 
@@ -679,44 +664,31 @@ Each moment with the rungs that answer it today, from the lowest.
 ### Find what needs me in my mail
 
 - Pick out the urgent messages of a full inbox: not yet.
-  - On the benchmark: [T01, Scanning the inbox for urgent messages](benchmark.md#t01-scanning-the-inbox-for-urgent-messages).
 - Gather what a long thread asks of me: not yet.
-  - On the benchmark: [A.1.1, Extracting the action items of an e-mail thread](benchmark.md#a11-extracting-the-action-items-of-an-e-mail-thread).
 - Find an old message: not yet.
-  - On the benchmark: [A.1.4, Searching old e-mail](benchmark.md#a14-searching-old-e-mail).
 
 ### Write, answer and file mail
 
 - Write and send a message: not yet.
 - Answer a message: not yet.
 - Open and save what a message brings: not yet.
-  - On the benchmark: [A.1.2, Managing e-mail attachments](benchmark.md#a12-managing-e-mail-attachments).
 - Sort incoming mail by rules: not yet.
-  - On the benchmark: [A.1.3, Setting up e-mail rules and filters](benchmark.md#a13-setting-up-e-mail-rules-and-filters).
 - Keep my contacts: not yet.
 
 ### Follow and join conversations in chat
 
 - Follow a conversation with its replies: not yet.
-  - On the benchmark: [T02, Following the threads of a Teams channel](benchmark.md#t02-following-the-threads-of-a-teams-channel).
 - Keep up with many channels: not yet.
-  - On the benchmark: [A.2.1, Keeping up with many channels](benchmark.md#a21-keeping-up-with-many-channels).
 - React to a message: not yet.
-  - On the benchmark: [A.2.2, Reacting to a message](benchmark.md#a22-reacting-to-a-message).
 - Find what a channel decided before: not yet.
-  - On the benchmark: [A.2.3, Searching a channel's history](benchmark.md#a23-searching-a-channels-history).
 - Write in a channel: not yet.
 
 ### Take part in a video meeting
 
 - Join a meeting, and hear why it did not connect: not yet.
-  - On the benchmark: [A.3.1, Joining a meeting that fails to connect](benchmark.md#a31-joining-a-meeting-that-fails-to-connect).
 - Follow what a speaker shows on the screen: not yet.
-  - On the benchmark: [T03, Following a shared screen in a video meeting](benchmark.md#t03-following-a-shared-screen-in-a-video-meeting).
 - Run small groups in a meeting: not yet.
-  - On the benchmark: [A.3.2, Running a meeting's breakout rooms](benchmark.md#a32-running-a-meetings-breakout-rooms).
 - Record a meeting, and know it is recording: not yet.
-  - On the benchmark: [A.3.3, Recording a meeting](benchmark.md#a33-recording-a-meeting).
 - Turn my microphone on and off, and ask to speak: not yet.
 
 ## Use the web and find information
@@ -748,11 +720,8 @@ Each moment with the rungs that answer it today, from the lowest.
 ### Get through the forms and checks of a site
 
 - Prove I am a person to a site: not yet.
-  - On the benchmark: [I.2.1, Getting past a CAPTCHA](benchmark.md#i21-getting-past-a-captcha).
 - Find which field of a form is wrong: not yet.
-  - On the benchmark: [I.2.2, Finding the error in a form](benchmark.md#i22-finding-the-error-in-a-form).
 - Know whether a page is still loading: not yet.
-  - On the benchmark: [I.2.3, Knowing that a page is still loading](benchmark.md#i23-knowing-that-a-page-is-still-loading).
 
 ### Do my business online
 
@@ -923,11 +892,8 @@ Each moment with the rungs that answer it today, from the lowest.
 ### Find time and schedule it
 
 - Find a free time in my calendar: not yet.
-  - On the benchmark: [T20, Reading a calendar to find a time](benchmark.md#t20-reading-a-calendar-to-find-a-time).
 - Fit meetings around a journey: not yet.
-  - On the benchmark: [E.1.1, Fitting meetings around travel](benchmark.md#e11-fitting-meetings-around-travel).
 - Set up a meeting that comes back: not yet.
-  - On the benchmark: [E.1.2, Setting up a recurring meeting](benchmark.md#e12-setting-up-a-recurring-meeting).
 - Add an event to my calendar: not yet.
 - Be reminded before an event: not yet.
 
@@ -992,23 +958,16 @@ Each moment with the rungs that answer it today, from the lowest.
 ### Work in a spreadsheet
 
 - See the patterns in a table of figures: not yet.
-  - On the benchmark: [T15, Seeing patterns in spreadsheet data](benchmark.md#t15-seeing-patterns-in-spreadsheet-data).
 - Clean up the data of a table: not yet.
-  - On the benchmark: [G.1.1, Cleaning data](benchmark.md#g11-cleaning-data).
 - Summarise a table by its groups: not yet.
-  - On the benchmark: [G.1.2, Making a pivot table](benchmark.md#g12-making-a-pivot-table).
 - Know what the colours of a table mean: not yet.
-  - On the benchmark: [G.1.3, Reading conditional formatting](benchmark.md#g13-reading-conditional-formatting).
 - Enter and read figures in a spreadsheet: not yet.
 
 ### Run statistics and read what they say
 
 - Understand a statistical plot: not yet.
-  - On the benchmark: [T16, Reading the plots of statistical software](benchmark.md#t16-reading-the-plots-of-statistical-software).
 - Set up a statistical model: not yet.
-  - On the benchmark: [G.2.1, Specifying a statistical model](benchmark.md#g21-specifying-a-statistical-model).
 - Read what a statistics program printed: not yet.
-  - On the benchmark: [G.2.2, Interpreting statistical output](benchmark.md#g22-interpreting-statistical-output).
 
 ## Listen to and watch media
 
@@ -1180,25 +1139,18 @@ Each moment with the rungs that answer it today, from the lowest.
 ### Write and understand code
 
 - Find my way around a program's code: not yet.
-  - On the benchmark: [G.3.1, Finding one's way around code](benchmark.md#g31-finding-ones-way-around-code).
 - Review a change to code: not yet.
-  - On the benchmark: [G.3.2, Reviewing code changes](benchmark.md#g32-reviewing-code-changes).
 - Keep versions of code: in part, by the goals of "Run a command and read its output". 22 goals of the scripts.
   - Ways: Keyboard navigation alone 0, A shortcut 16, A menu 15, The command palette 15, axHelp step by step 4.
   - Lowest rung: The keys of the window alone 3, The menu bar 17, The command palette 1, a step the walk does not match to a row of the inventory 1.
-  - On the benchmark: [G.3.3, Using version control](benchmark.md#g33-using-version-control).
 - Find why a program goes wrong: not yet.
-  - On the benchmark: [T17, Debugging code in an IDE](benchmark.md#t17-debugging-code-in-an-ide).
 - Edit code in an editor that knows its language: not yet.
 
 ### Work in notebooks of code
 
 - Move from cell to cell: not yet.
-  - On the benchmark: [H.1.1, Moving between a notebook's cells](benchmark.md#h11-moving-between-a-notebooks-cells).
 - Understand the plots a notebook draws: not yet.
-  - On the benchmark: [H.1.2, Reading a notebook's plots](benchmark.md#h12-reading-a-notebooks-plots).
 - Use a notebook's controls: not yet.
-  - On the benchmark: [H.1.3, Using a notebook's interactive widgets](benchmark.md#h13-using-a-notebooks-interactive-widgets).
 
 ## Work with an AI assistant
 
@@ -1729,7 +1681,6 @@ Each moment with the rungs that answer it today, from the lowest.
 ### Notice what the screen shows without saying it
 
 - Find and answer a dialog that appeared unannounced: not yet.
-  - On the benchmark: [T04, Finding and answering a dialog that was not announced](benchmark.md#t04-finding-and-answering-a-dialog-that-was-not-announced).
 
 ## Keep passwords and private things safe
 
@@ -1823,28 +1774,19 @@ Each moment with the rungs that answer it today, from the lowest.
 ### Run a course online
 
 - Enter and look up grades in a course's grade book: not yet.
-  - On the benchmark: [T11, Working in the Blackboard Grade Center](benchmark.md#t11-working-in-the-blackboard-grade-center).
 - Build the modules of a course: not yet.
-  - On the benchmark: [D.1.1, Building a course's modules](benchmark.md#d11-building-a-courses-modules).
 - Set up an assignment: not yet.
-  - On the benchmark: [D.1.2, Setting up an assignment](benchmark.md#d12-setting-up-an-assignment).
 - Keep watch over a course's discussions: not yet.
-  - On the benchmark: [D.1.3, Keeping watch over discussion forums](benchmark.md#d13-keeping-watch-over-discussion-forums).
 
 ### Assess students' work
 
 - Review the videos students hand in: in part, by the goals of "Play, pause, seek and change the speed". 8 goals of the scripts.
   - Ways: Keyboard navigation alone 0, A shortcut 5, A menu 7, The command palette 7, axHelp step by step 3.
   - Lowest rung: The keys of the window alone 1, The menu bar 7.
-  - On the benchmark: [T12, Reviewing students' video submissions](benchmark.md#t12-reviewing-students-video-submissions).
 - Review a report of matching text: not yet.
-  - On the benchmark: [T13, Reviewing Turnitin similarity reports](benchmark.md#t13-reviewing-turnitin-similarity-reports).
 - Write the questions of an exam: not yet.
-  - On the benchmark: [D.2.1, Writing exam questions](benchmark.md#d21-writing-exam-questions).
 - Work out final grades: not yet.
-  - On the benchmark: [D.2.2, Working out the final grades](benchmark.md#d22-working-out-the-final-grades).
 - Give feedback by voice: not yet.
-  - On the benchmark: [D.2.3, Giving feedback by voice](benchmark.md#d23-giving-feedback-by-voice).
 
 ### Make and read presentations
 
@@ -1856,7 +1798,6 @@ Each moment with the rungs that answer it today, from the lowest.
 - Make a presentation every student can follow: in part, by the goals of "Read a presentation slide by slide". 1 goal of the scripts.
   - Ways: Keyboard navigation alone 0, A shortcut 1, A menu 1, The command palette 1, axHelp step by step 0.
   - Lowest rung: The menu bar 1.
-  - On the benchmark: [T14, Making accessible PowerPoint presentations](benchmark.md#t14-making-accessible-powerpoint-presentations).
 
 ## Do research and write it up
 
@@ -1865,39 +1806,28 @@ Each moment with the rungs that answer it today, from the lowest.
 ### Read a paper with its figures and equations
 
 - Understand a figure or a chart: not yet.
-  - On the benchmark: [T09, Understanding scientific figures and charts](benchmark.md#t09-understanding-scientific-figures-and-charts).
 - Understand an equation: not yet.
-  - On the benchmark: [T10, Understanding the equations in a paper](benchmark.md#t10-understanding-the-equations-in-a-paper).
 
 ### Search the literature
 
 - Search a database of papers: not yet.
-  - On the benchmark: [I.1.1, Searching the literature](benchmark.md#i11-searching-the-literature).
 - Take the citations I found with me: not yet.
-  - On the benchmark: [I.1.2, Exporting citations](benchmark.md#i12-exporting-citations).
 
 ### Keep my references
 
 - Remove the references I have twice: not yet.
-  - On the benchmark: [C.2.1, Removing duplicate references](benchmark.md#c21-removing-duplicate-references).
 - Keep notes on a paper beside its reference: not yet.
-  - On the benchmark: [C.2.2, Annotating a PDF in a reference manager](benchmark.md#c22-annotating-a-pdf-in-a-reference-manager).
 
 ### Write in LaTeX
 
 - Understand why a document did not compile: not yet.
-  - On the benchmark: [C.3.1, Understanding a LaTeX error](benchmark.md#c31-understanding-a-latex-error).
 - Check an equation as it will be printed: not yet.
-  - On the benchmark: [C.3.2, Checking an equation as it is typeset](benchmark.md#c32-checking-an-equation-as-it-is-typeset).
 
 ### Supervise research students
 
 - Follow how each student is getting on: not yet.
-  - On the benchmark: [F.1.1, Following students' progress](benchmark.md#f11-following-students-progress).
 - Review a chapter of a thesis: not yet.
-  - On the benchmark: [F.1.2, Reviewing a thesis chapter](benchmark.md#f12-reviewing-a-thesis-chapter).
 - Write a letter of reference: not yet.
-  - On the benchmark: [F.1.3, Writing letters of reference](benchmark.md#f13-writing-letters-of-reference).
 
 ## Handle forms and administration
 
@@ -1906,18 +1836,13 @@ Each moment with the rungs that answer it today, from the lowest.
 ### Fill in long forms
 
 - Fill in a long form of an employer's site: not yet.
-  - On the benchmark: [T19, Filling in long forms on an HR portal](benchmark.md#t19-filling-in-long-forms-on-an-hr-portal).
 - Ask for leave: not yet.
-  - On the benchmark: [E.2.1, Requesting leave](benchmark.md#e21-requesting-leave).
 - Send in an application for ethical review: not yet.
-  - On the benchmark: [E.2.3, Submitting an ethics application](benchmark.md#e23-submitting-an-ethics-application).
 
 ### Claim and keep track of money
 
 - Claim expenses with pictures of the receipts: not yet.
-  - On the benchmark: [T18, Making an expense claim with pictures of receipts](benchmark.md#t18-making-an-expense-claim-with-pictures-of-receipts).
 - Keep track of what is left of a budget: not yet.
-  - On the benchmark: [E.2.2, Keeping track of a grant's budget](benchmark.md#e22-keeping-track-of-a-grants-budget).
 
 ## Automate repeated work
 

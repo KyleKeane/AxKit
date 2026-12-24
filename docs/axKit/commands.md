@@ -202,11 +202,9 @@ and the pages it wrote are committed.
   line, then each with its reason, its cost, what remains, how a lasting yes is taken back and the ids of its rules,
   then the ids by who, then every rule named, once, with its sentence; `SecurityConcernsTests` holds the file to the
   record and to the code.
-- `tools/computer-tasks.ps1` writes `docs/why/tasks.md` from `docs/axKit/computer-tasks.json`: the tasks a person does
-  on a computer, by category, each with how far axKit reaches it; `-Check` says whether the page is current and the
-  file holds to itself; `ComputerTasksTests` holds the rest of the file.
 - `tools/benchmark.ps1 [-Check] [-Task <id>]` writes `docs/why/benchmark.json` and `docs/why/benchmark.md` from
-  `docs/axKit/benchmark.json`, the tasks, `goal-counts.json` and `workflow-record.json`: for each task a level and, where
+  `docs/axKit/benchmark.json`, the tasks of `taxonomy.json`, `goal-counts.json` and `workflow-record.json`: for each
+  task a level and, where
   axKit has a path, its keys, announcements, words and estimated time; `-Check` says whether both are current and the
   data holds, `-Task` prints one task's row and writes nothing; `BenchmarkTests` holds the rest.
 - `tools/taxonomy.ps1 [-Check]` writes `docs/why/goals.md` from `docs/axKit/taxonomy.json`, the window scripts and the
@@ -215,8 +213,8 @@ and the pages it wrote are committed.
   the lowest rung of the help ladder that needs no AI, all computed; `-Confirm`, never passed by `tools/pages.ps1`,
   also takes new ids into `docs/axKit/taxonomy-baseline.json` and confirms the goals' count of each workflow placed
   whole, after a person has looked; `-Check` says
-  whether the file holds (every computing task and every goal of the scripts placed once, each reach as
-  `computer-tasks.json` says, every id of the baseline kept) and the page is current; `TaxonomyTests` holds the code
+  whether the file holds (every goal of the scripts placed once, each reach borne out by the goals, every id of the
+  baseline kept) and the page is current; `TaxonomyTests` holds the code
   and the file.
 - `tools/map.ps1` prints the map of `workflow-graph.json` (`workflow-graph.md` WG-2.5): by app each waypoint and
   place, how it is reached and what can be done there. `-Check` says whether the map can be made from the graph.

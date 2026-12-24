@@ -5,13 +5,9 @@ project's own files.
 
 ## The two documents
 
-**An analysis of the computing tasks of academic work, by a blind screen reader user (2026).** It lists about
-seventy tasks in nine groups: communication, documents, writing, teaching, administration, supervision, data
-analysis, notebooks, and the web. For twenty it sets out how the task is done by sight, how it is done with a screen reader, an estimate of how much longer it takes, and what
-kind of help would close the difference. The estimates rest on published studies of blind and sighted users,
-surveys of screen reader users, research on visual and auditory processing, accessibility audits, and the
-experience of blind professionals. They are estimates. The document itself is private, so only the list of tasks made from it is published:
-[the tasks](tasks.md), from the data in `docs/axKit/computer-tasks.json`.
+**A private report on the computing tasks of a working life, by a blind screen reader user (2026).** Nothing of it
+is published. Only the hierarchy of [the goals](goals.md) a person has at a computer, written in axKit's own words,
+is public, from the data in `docs/axKit/taxonomy.json`.
 
 **A student's dissertation on testing accessibility with a software agent (2026).**
 It is used here with its author's permission. It supplies the framing of disability through the ICF, the review

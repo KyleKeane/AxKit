@@ -1,12 +1,12 @@
 {
   "format": "axkit-benchmark 1",
-  "about": "The benchmark: the tasks of docs/axKit/computer-tasks.json are the course, and a tool's result for each task is a level and, where a written path exists, its cost. This file holds what a person writes: the three numbers of the time estimate, the six levels, the rules of a run, axKit's path for each task it reaches in whole or in part (goals named by workflow and goal exactly as docs/axKit/goal-counts.json names them), the times by sight read from the tasks' own bySight sentences, and the runs of a person (none yet). The counts of each goal are never written here: tools/AxAutomate counts them from the window scripts into docs/axKit/goal-counts.json (keys, announcements, words beside the actions). A key: one press of a key or a chord is one, and a typed text one for each character; a command through the palette is F1, its name's characters and Enter. What docs/axKit/workflow-graph.md WG-3.3 does not count presses nothing: a wait, a step that prepares or looks, the steps after iffound, the free steps that open or take a window, and the example's text a goal types before its first command; a key held down is one press however long it repeats. An announcement: one string the goal's script expects to be said after its example (an expect said line), a sound left out. Words: the words of those strings, split at white space. docs/axKit/workflow-record.json keeps results and not what was said, so the words are a lower bound: they are what axKit's own window says, and a screen reader adds the kind of control, a position in a list, and the rest of a sentence a script expects only the start of. tools/benchmark.ps1 joins this file, the tasks, the counts and the record into docs/why/benchmark.json and docs/why/benchmark.md.",
+  "about": "The benchmark: the tasks of the hierarchy of goals, docs/axKit/taxonomy.json, are the course, and a tool's result for each task is a level and, where a written path exists, its cost. This file holds what a person writes: the three numbers of the time estimate, the six levels, the rules of a run, axKit's path for each task it has one for, a task the hierarchy says axKit reaches in whole or in part and a window script walks (named by its id in the hierarchy; goals named by workflow and goal exactly as docs/axKit/goal-counts.json names them; a task reached in part says in covers which part), and the runs of a person (none yet). The counts of each goal are never written here: tools/AxAutomate counts them from the window scripts into docs/axKit/goal-counts.json (keys, announcements, words beside the actions). A key: one press of a key or a chord is one, and a typed text one for each character; a command through the palette is F1, its name's characters and Enter. What docs/axKit/workflow-graph.md WG-3.3 does not count presses nothing: a wait, a step that prepares or looks, the steps after iffound, the free steps that open or take a window, and the example's text a goal types before its first command; a key held down is one press however long it repeats. An announcement: one string the goal's script expects to be said after its example (an expect said line), a sound left out. Words: the words of those strings, split at white space. docs/axKit/workflow-record.json keeps results and not what was said, so the words are a lower bound: they are what axKit's own window says, and a screen reader adds the kind of control, a position in a list, and the rest of a sentence a script expects only the start of. tools/benchmark.ps1 joins this file, the hierarchy, the counts and the record into docs/why/benchmark.json and docs/why/benchmark.md.",
   "formula": "seconds = keys x secondsPerKey + announcements x secondsToTakeIn + words x 60 / wordsPerMinute",
   "parametersConfirmed": true,
   "parameters": {
     "secondsPerKey": { "value": 0.28, "unit": "seconds for each key pressed", "source": "The keystroke-level model's time for one key press by an average typist (Card, Moran and Newell, 1980, doi:10.1145/358886.358895)." },
     "secondsToTakeIn": { "value": 1.35, "unit": "seconds for each announcement", "source": "The same model's time for the mental step before an action, added once for each announcement heard." },
-    "wordsPerMinute": { "value": 450, "unit": "words a minute", "source": "The lower end of the listening rate of an expert screen reader user, 450 to 550 words a minute, as the tasks' source gives it." }
+    "wordsPerMinute": { "value": 450, "unit": "words a minute", "source": "A listening rate of an expert screen reader user, confirmed by the maintainer." }
   },
   "levelsConfirmed": false,
   "levels": [
@@ -28,7 +28,7 @@
   ],
   "paths": [
     {
-      "task": "T07",
+      "task": "files.find.half-remembered",
       "covers": "Narrowing one folder's list to the names that contain a word the user remembers.",
       "goals": [
         { "workflow": "Browse folders and files", "goal": "Open a folder in axFile" },
@@ -36,7 +36,7 @@
       ]
     },
     {
-      "task": "T12",
+      "task": "teaching.assess.videos",
       "covers": "Listening to a submission: playing it, pausing it and moving through it. The goals play sound files; no goal plays a video.",
       "goals": [
         { "workflow": "Add files to the queue from another app", "goal": "Play a file with its folder around it" },
@@ -45,28 +45,28 @@
       ]
     },
     {
-      "task": "T14",
+      "task": "teaching.slides.make",
       "covers": "Checking what each slide of a presentation says.",
       "goals": [
         { "workflow": "Read a PowerPoint presentation and an OpenDocument text", "goal": "Read a PowerPoint presentation slide by slide" }
       ]
     },
     {
-      "task": "B.2.1",
+      "task": "files.organise.folders",
       "goals": [
         { "workflow": "Browse folders and files", "goal": "Open a folder in axFile" },
         { "workflow": "Copy, move, rename and delete files", "goal": "Move selected files into a new folder" }
       ]
     },
     {
-      "task": "B.2.2",
+      "task": "files.organise.many",
       "goals": [
         { "workflow": "Browse folders and files", "goal": "Open a folder in axFile" },
         { "workflow": "Copy, move, rename and delete files", "goal": "Compress selected files into one zip file" }
       ]
     },
     {
-      "task": "C.1.3",
+      "task": "documents.format.tables",
       "covers": "Putting a table with its header line into a Markdown file and moving to it to hear its rows and columns.",
       "goals": [
         { "workflow": "Open a text file in axDown","goal": "Open a file in axDown" },
@@ -75,19 +75,12 @@
       ]
     },
     {
-      "task": "G.3.3",
+      "task": "programming.code.version",
       "covers": "Running a command in a shell and reading its output by headings; the goal's command is not a Git command.",
       "goals": [
         { "workflow": "Run commands and read their output", "goal": "Run a command and read its output by headings" }
       ]
     }
-  ],
-  "bySightSeconds": [
-    { "task": "T01", "low": 5, "high": 15 },
-    { "task": "T04", "low": 2, "high": 5 },
-    { "task": "T05", "low": 30, "high": 30 },
-    { "task": "T07", "low": 30, "high": 60 },
-    { "task": "T09", "low": 5, "high": 15 }
   ],
   "personRuns": []
 }

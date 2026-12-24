@@ -10,12 +10,12 @@ namespace AxAutomate.Core;
 public sealed record TaxonomyPlacement(string Workflow, IReadOnlyList<string> Goals);
 
 /// <summary>
-/// One concrete thing done: its id, title, how far axKit gets (<see cref="Taxonomy.Reaches"/>), the ids of
-/// <c>computer-tasks.json</c> it holds, the goals of the window scripts placed under it, and for a task reached in part
-/// by another task's goals that task's id (empty for none), and for a task that a specification states, whole (stated)
-/// or in part, and no window script walks, the section that states it (empty for none).
+/// One concrete thing done: its id, title, how far axKit gets (<see cref="Taxonomy.Reaches"/>), the goals of the window
+/// scripts placed under it, and for a task reached in part by another task's goals that task's id (empty for none), and
+/// for a task that a specification states, whole (stated) or in part, and no window script walks, the section that
+/// states it (empty for none).
 /// </summary>
-public sealed record TaxonomyTask(string Id, string Title, string Reach, IReadOnlyList<string> ComputerTasks, IReadOnlyList<TaxonomyPlacement> Scripts, string Through, string Spec = "");
+public sealed record TaxonomyTask(string Id, string Title, string Reach, IReadOnlyList<TaxonomyPlacement> Scripts, string Through, string Spec = "");
 
 /// <summary>An aim in a person's words, with its tasks.</summary>
 public sealed record TaxonomyGoal(string Id, string Title, IReadOnlyList<TaxonomyTask> Tasks);
@@ -120,8 +120,7 @@ public static class Taxonomy
     /// <summary>
     /// The closed list of how far axKit gets with a task, told apart by what shows it: reaches, a window script walks it;
     /// stated, a specification states it whole and no window script walks it yet; in part, a window script walks part
-    /// of it, a specification states part of it, or another task's goals reach part of it; not yet. The first, the third
-    /// and the last are <c>computer-tasks.json</c>'s.
+    /// of it, a specification states part of it, or another task's goals reach part of it; not yet.
     /// </summary>
     public static readonly IReadOnlyList<string> Reaches = ["reaches", "stated", "in part", "not yet"];
 
@@ -182,7 +181,7 @@ public static class Taxonomy
                 [.. moments.EnumerateArray().Select(moment => new TaxonomyMoment(Text(moment, "id"), Text(moment, "question"), Texts(moment, "rungs")))],
                 [.. activities.EnumerateArray().Select(activity => new TaxonomyActivity(Text(activity, "id"), Text(activity, "title"),
                     [.. Items(activity, "goals").Select(goal => new TaxonomyGoal(Text(goal, "id"), Text(goal, "title"),
-                        [.. Items(goal, "tasks").Select(task => new TaxonomyTask(Text(task, "id"), Text(task, "title"), Text(task, "reach"), Texts(task, "computerTasks"),
+                        [.. Items(goal, "tasks").Select(task => new TaxonomyTask(Text(task, "id"), Text(task, "title"), Text(task, "reach"),
                             [.. Items(task, "scripts").Select(placed => new TaxonomyPlacement(Text(placed, "workflow"), Texts(placed, "goals")))], Text(task, "through"), Text(task, "spec")))]))]))],
                 [.. Items(root, "namedSteps").Select(named => new TaxonomyNamedStep(Text(named, "app"), Text(named, "step"), Text(named, "why")))]);
         }
@@ -201,11 +200,10 @@ public static class Taxonomy
     /// Why the file does not hold, one line each, none when it does: the ways not the closed list of the code; a rung or
     /// a moment without its id, name or words, twice, of a rung not in the list, or a rung whose row no app of the
     /// inventory has; an id not of its parent or twice; a title missing, or a goal's title that names a key; a reach not
-    /// of the closed list, or not what the task's goals say; a task of <paramref name="computerTasks"/> placed never or
-    /// twice, or an id that is none of them; a goal of the scripts placed never or twice, or a placement that names a
-    /// script or a goal no script has.
+    /// of the closed list, or not what the task's goals say; a goal of the scripts placed never or twice, or a placement
+    /// that names a script or a goal no script has.
     /// </summary>
-    public static IReadOnlyList<string> Problems(TaxonomyFile file, IReadOnlyList<CoveredScript> walked, IReadOnlyList<string> computerTasks, IReadOnlyList<InventoryApp> inventory)
+    public static IReadOnlyList<string> Problems(TaxonomyFile file, IReadOnlyList<CoveredScript> walked, IReadOnlyList<InventoryApp> inventory)
     {
         var problems = new List<string>();
         var ways = file.Ways.Select(way => way.Id).ToList();
@@ -280,7 +278,6 @@ public static class Taxonomy
         }
 
         problems.AddRange(HierarchyProblems(file));
-        problems.AddRange(ComputerTaskProblems(file, computerTasks));
         problems.AddRange(PlacementProblems(file, walked));
         problems.AddRange(NamedStepProblems(file, walked));
         return problems;
@@ -413,41 +410,6 @@ public static class Taxonomy
         }
     }
 
-    private static IEnumerable<string> ComputerTaskProblems(TaxonomyFile file, IReadOnlyList<string> computerTasks)
-    {
-        var known = new HashSet<string>(computerTasks, StringComparer.Ordinal);
-        var placed = new Dictionary<string, List<string>>(StringComparer.Ordinal);
-        foreach (var task in Tasks(file))
-        {
-            foreach (var id in task.ComputerTasks)
-            {
-                if (!known.Contains(id))
-                {
-                    yield return $"the task '{task.Id}' holds '{id}', which is no task of computer-tasks.json.";
-                }
-
-                if (!placed.TryGetValue(id, out var under))
-                {
-                    placed[id] = under = [];
-                }
-
-                under.Add(task.Id);
-            }
-        }
-
-        foreach (var id in computerTasks)
-        {
-            if (!placed.TryGetValue(id, out var under))
-            {
-                yield return $"the task '{id}' of computer-tasks.json is placed under no task.";
-            }
-            else if (under.Count > 1)
-            {
-                yield return $"the task '{id}' of computer-tasks.json is placed {under.Count} times: {string.Join(", ", under)}.";
-            }
-        }
-    }
-
     private static IEnumerable<string> PlacementProblems(TaxonomyFile file, IReadOnlyList<CoveredScript> walked)
     {
         var goals = ScriptGoals(walked);
@@ -520,18 +482,6 @@ public static class Taxonomy
     private static List<(string App, string Script, string Workflow, string Goal, CoveredSection Section)> ScriptGoals(IReadOnlyList<CoveredScript> walked) =>
         [.. walked.SelectMany(script => script.Sections.Where(section => section.Kind == SectionKind.Goal)
             .Select(section => (script.App, script.Path, script.Workflow, section.Title, section)))];
-
-    /// <summary>
-    /// Where a task's reach is not what <c>computer-tasks.json</c> says of a task it holds (its <c>axKit.reach</c>), one
-    /// line each; <paramref name="computerTasks"/> are the ids with their reach.
-    /// </summary>
-    public static IReadOnlyList<string> ReachDisagreements(TaxonomyFile file, IReadOnlyList<(string Id, string Reach)> computerTasks)
-    {
-        var reaches = computerTasks.GroupBy(task => task.Id, StringComparer.Ordinal).ToDictionary(group => group.Key, group => group.First().Reach, StringComparer.Ordinal);
-        return [.. Tasks(file).SelectMany(task => task.ComputerTasks
-            .Where(id => reaches.TryGetValue(id, out var reach) && reach != task.Reach)
-            .Select(id => $"the task '{task.Id}' is '{task.Reach}' and holds '{id}', which computer-tasks.json says is '{reaches[id]}': one of the two is wrong."))];
-    }
 
     // ---- the baseline ----
 
@@ -800,21 +750,18 @@ public static class Taxonomy
 
     /// <summary>
     /// The page, <c>docs/why/goals.md</c>, every line ended by a line feed: what it is; the totals (activities, goals,
-    /// tasks by reach, the computer tasks and the goals of the scripts placed, the goals by way and by lowest rung); the
+    /// tasks by reach, the goals of the scripts placed, the goals by way and by lowest rung); the
     /// ways; the rungs, each with its key and the apps that have it, read from the inventory; the moments of asking for
     /// help with their rungs; then one heading per activity, one per goal, and per task a line with its reach and under it
-    /// labelled lines: its goals of the scripts by way and by rung, its links to the benchmark's rows and to the goals'
-    /// workflow pages, one a line.
-    /// <paramref name="computerTasks"/> are the ids and titles of <c>computer-tasks.json</c>, which head the benchmark's
-    /// rows; <paramref name="pages"/> the workflow pages (<see cref="Reference.Pages"/>), whose headings the links name.
+    /// labelled lines: its goals of the scripts by way and by rung, and its links to the goals' workflow pages, one a
+    /// line. <paramref name="pages"/> are the workflow pages (<see cref="Reference.Pages"/>), whose headings the links name.
     /// </summary>
     public static string Page(TaxonomyFile file, IReadOnlyList<CoveredScript> walked, IReadOnlyList<InventoryApp> inventory,
-        IReadOnlyList<(string Id, string Title)> computerTasks, IReadOnlyList<ReferencePage> pages)
+        IReadOnlyList<ReferencePage> pages)
     {
         var placed = WaysOf(walked, file.NamedSteps);
         var ways = placed.GroupBy(goal => Key(goal.Workflow, goal.Goal), StringComparer.Ordinal).ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
         var anchors = Anchors(pages);
-        var taskTitles = computerTasks.ToDictionary(task => task.Id, task => task.Title, StringComparer.Ordinal);
         var tasks = Tasks(file).ToList();
         var byId = tasks.GroupBy(task => task.Id, StringComparer.Ordinal).ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
         var wayNames = file.Ways.ToDictionary(way => way.Id, way => way.Name, StringComparer.Ordinal);
@@ -826,16 +773,14 @@ public static class Taxonomy
             string.Empty,
             "Written by `tools/taxonomy.ps1` from [`docs/axKit/taxonomy.json`](../axKit/taxonomy.json), the window scripts of `tests/scripts` and [the command inventory](../axKit/window-commands.json), never by hand.",
             string.Empty,
-            "1. The tasks a person does at a computer stand here in three levels: an activity, the goals under it, and the tasks under a goal. Every task of [the list of computing tasks](tasks.md) and every goal of axKit's window scripts is placed once.",
+            "1. The tasks a person does at a computer stand here in three levels: an activity, the goals under it, and the tasks under a goal. Every goal of axKit's window scripts is placed once.",
             "2. A task's reach is told by what shows it: reaches, a window script walks it; stated, a specification of an app states it whole and no window script walks it yet; in part, a window script walks part of it, a specification states part of it, or another task's goals reach part of it; not yet otherwise.",
             "3. The ways to a goal are counted from the steps of its window script and the command inventory, never written by hand. A goal of a script is one the automated checks play as its page writes it.",
             "4. The help ladder is the order in which a person can ask axKit for help, from the lowest rung. Each goal of a script is counted at the lowest rung that needs no AI and tells every step it needs: a step's rung is the keys of the window alone for a plain key or a key of the place, the menu bar for a command on it, the command palette for a key with no menu item, and the goal's rung the highest its steps need. AI help is counted apart.",
-            "5. Where a task is on [the benchmark](benchmark.md), its line links to its row there, which counts its keys, what is heard and the time.",
             string.Empty,
             "## The totals",
             string.Empty,
             $"- Activities: {file.Activities.Count}. Goals: {file.Activities.Sum(activity => activity.Goals.Count)}. Tasks: {tasks.Count}: {ReachCounts(tasks)}.",
-            $"- Tasks of the list of computing tasks placed: {tasks.Sum(task => task.ComputerTasks.Count)}.",
             $"- Goals of the window scripts placed: {placed.Count}.",
             $"- By way, of those goals: {WayCounts(placed, wayNames)}.",
             $"- On a workflow page, which AI help reads: {placed.Count(goal => goal.OnPage)}. That is no way of its own: AI help is switched on by the user and needs Claude Code and the network today, and every answer of it carries the caution of the bundle's SPEC AX-11.12.",
@@ -909,7 +854,7 @@ public static class Taxonomy
                 lines.Add(string.Empty);
                 foreach (var task in goal.Tasks)
                 {
-                    lines.AddRange(TaskLines(task, byId, walked, ways, anchors, taskTitles, wayNames, rungNames));
+                    lines.AddRange(TaskLines(task, byId, walked, ways, anchors, wayNames, rungNames));
                 }
             }
         }
@@ -919,10 +864,10 @@ public static class Taxonomy
 
     /// <summary>
     /// A task's lines, short for speech: its title, reach and how many goals of the scripts, then a labelled line each
-    /// for the ways, the lowest rung and the benchmark's rows, and its goals one link a line.
+    /// for the ways and the lowest rung, and its goals one link a line.
     /// </summary>
     private static IEnumerable<string> TaskLines(TaxonomyTask task, IReadOnlyDictionary<string, TaxonomyTask> byId, IReadOnlyList<CoveredScript> walked,
-        IReadOnlyDictionary<string, GoalWays> ways, IReadOnlyDictionary<string, string> anchors, IReadOnlyDictionary<string, string> taskTitles,
+        IReadOnlyDictionary<string, GoalWays> ways, IReadOnlyDictionary<string, string> anchors,
         IReadOnlyDictionary<string, string> wayNames, IReadOnlyDictionary<string, string> rungNames)
     {
         var head = new StringBuilder($"- {task.Title}: {task.Reach}");
@@ -950,12 +895,6 @@ public static class Taxonomy
         {
             yield return $"  - Ways: {WayCounts(goals, wayNames)}.";
             yield return $"  - Lowest rung: {RungCounts(goals, rungNames)}.";
-        }
-
-        if (task.ComputerTasks.Count > 0)
-        {
-            yield return "  - On the benchmark: " + string.Join("; ", task.ComputerTasks.Select(id =>
-                taskTitles.TryGetValue(id, out var title) ? $"[{id}, {title}](benchmark.md#{Slug($"{id}: {title}")})" : id)) + ".";
         }
 
         if (own && goals.Count > 0)

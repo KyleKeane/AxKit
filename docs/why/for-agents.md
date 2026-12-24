@@ -32,10 +32,9 @@ judge software for people who use a screen reader; a person who prefers claims t
    Sources: Bigham and others (2007); Borodin and others (2010); Murphy and others (2008).
 3. A screen reader user often cannot tell whether a task is impossible or merely not yet solved. Source: Bigham,
    Lin and Savage (2017).
-4. In a blind screen reader user's analysis of about seventy computing tasks of academic work, reading straight through a text costs
-   a screen reader user little extra, while tasks that sight solves by jumping to a place, a pattern or a change
-   are estimated at tens to hundreds of times slower, and some are not possible without help. These are the
-   author's estimates, not controlled measurements. Data: [computer-tasks.json](../axKit/computer-tasks.json).
+4. The tasks a person does at a computer stand as a hierarchy of activities, goals and tasks, in axKit's own
+   words, each task with how far axKit reaches it today. Data: [taxonomy.json](../axKit/taxonomy.json); page:
+   [the goals](goals.md).
 5. About 95 percent of the top million home pages have machine-detectable WCAG failures. Source: WebAIM Million.
 6. Automated checkers detect a minority of real accessibility problems (14 to 38 percent in one benchmark) and
    can test at most about half of the WCAG criteria. Source: Vigo, Brown and Conway (2013).

@@ -847,8 +847,9 @@ only when without it something the maintainer uses daily is broken or unsafe, or
 
 - **The site that says why axKit was built** (the maintainer's ask of 2026-12-21): its pages are written,
   `docs/index.md` and `docs/why` (the rationale as numbered plain statements, the reasoning under it, the sources),
-  with the measure as data: the tasks a person does on a computer (`docs/axKit/computer-tasks.json`, its page
-  `docs/why/tasks.md`) and the benchmark over them (`docs/axKit/benchmark.json`, its page `docs/why/benchmark.md`).
+  with the measure as data: the goals a person has at a computer as a hierarchy of tasks (`docs/axKit/taxonomy.json`,
+  its page `docs/why/goals.md`; the list of tasks with their descriptions and estimates left the public repository
+  on 2026-12-24 at his word) and the benchmark over them (`docs/axKit/benchmark.json`, its page `docs/why/benchmark.md`).
   GitHub Pages is on since 2026-12-22 at his word (https://kylekeane.github.io/AxKit/), its first page says how to
   install, the Store first, and he confirmed the three numbers of the benchmark's estimate. Still to come: his own
   reading of the site; each "what axKit does about it" links to the component of the code that holds it, after the

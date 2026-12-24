@@ -59,7 +59,7 @@ Each step down holds more detail than the one before.
    - [Compliant is not the same as usable](why/compliance.md)
    - [The measure: what a tool should show before it says accessible](why/measure.md)
 3. The evidence and the practice:
-   - [The tasks: a working life as the measure](why/tasks.md)
+   - [The goals: what a person does at a computer, and how far axKit reaches each](why/goals.md)
    - [How axKit is built to this](why/approach.md)
    - [Sources](why/sources.md)
 4. Everything: the specifications, the workflows and the rules of the project are in this same folder, starting

@@ -69,8 +69,8 @@
 //                from the command inventory and docs/axKit/api.json, once the two agree (each problem named, exit 1).
 //                tools\api-page.ps1 runs it.
 //     --check    writes nothing: exit 0 when the page is current, 1 when it is not.
-//   --taxonomy   plays nothing (TaxonomyRun): holds docs/axKit/taxonomy.json to the goals of tests\scripts and the tasks
-//                of docs/axKit/computer-tasks.json, and writes docs/why/goals.md with every way to each goal and the
+//   --taxonomy   plays nothing (TaxonomyRun): holds docs/axKit/taxonomy.json to the goals of tests\scripts and the
+//                command inventory, and writes docs/why/goals.md with every way to each goal and the
 //                lowest rung of help that reaches it (AxAutomate.Core Taxonomy). tools\taxonomy.ps1 runs it.
 //     --check    writes nothing: exit 0 when the file holds and the page is current, 1 naming each fault.
 //     --confirm  besides the page, writes docs/axKit/taxonomy-baseline.json: new ids taken in, the goals' count of

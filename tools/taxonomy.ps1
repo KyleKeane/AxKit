@@ -6,19 +6,18 @@ the page is current (-Check).
 
 .DESCRIPTION
 The source is docs\axKit\taxonomy.json, kept by hand: the activities, the goals under each in a person's words, the
-tasks under a goal, each with how far axKit reaches it, the tasks of docs\axKit\computer-tasks.json it holds and the
-goals of the window scripts placed under it; the closed lists of the ways, of the rungs of help and of the moments a
+tasks under a goal, each with how far axKit reaches it and the goals of the window scripts placed under it; the closed lists of the ways, of the rungs of help and of the moments a
 person asks for help. What is computed is never in the file: each goal's ways (keyboard navigation alone, a shortcut,
 a menu, the command palette, axHelp) and the lowest rung of help that reaches it are read from the goal's steps in
 tests\scripts and from the command inventory, docs\axKit\window-commands.json, by the code every other page of the
 scripts uses (AxAutomate.Core's Taxonomy beside Coverage), run by the command line of the automated checks,
 "AxAutomate --taxonomy" (tools\AxAutomate\TaxonomyRun.cs), which plays nothing and needs no window.
 
-The run holds the file first: every task of computer-tasks.json and every goal of the window scripts placed once, the
+The run holds the file first: every goal of the window scripts placed once, the
 ids unique and of their parent, each way, rung and reach from its closed list, a reached task walked by a script, each
 rung a row of the inventory. A fault is named, one line each, and nothing is written. Then the page: for a person who
 reads by speech and for the web, one heading per activity and per goal, short labelled lines, relative links into
-docs\axKit\workflows and to the benchmark's rows (docs\why\benchmark.md), whose numbers it does not repeat.
+docs\axKit\workflows. The benchmark (tools\benchmark.ps1) reads the same file for its course.
 tests\AxAutomate.Tests\TaxonomyTests.cs holds the code and the file.
 
 The ids are held stable by docs\axKit\taxonomy-baseline.json, a list that only grows. Only -Confirm writes it: it

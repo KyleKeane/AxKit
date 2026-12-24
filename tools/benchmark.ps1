@@ -1,17 +1,18 @@
 <#
 .SYNOPSIS
-Writes docs\why\benchmark.json and docs\why\benchmark.md, the benchmark: for each task of docs\axKit\computer-tasks.json
-how far axKit gets (a level) and, where a path is written, its keys, announcements, words and estimated time; or
-checks that both are current (-Check), or prints one task's row (-Task <id>).
+Writes docs\why\benchmark.json and docs\why\benchmark.md, the benchmark: for each task of the hierarchy of goals
+(docs\axKit\taxonomy.json) how far axKit gets (a level) and, where a path is written, its keys, announcements, words
+and estimated time; or checks that both are current (-Check), or prints one task's row (-Task <id>).
 
 .DESCRIPTION
 The benchmark is run as a challenge for self-driving cars is run: a fixed course (the tasks), fixed rules of a run (the
 keyboard and a screen reader alone), and a result anyone can read. It joins four files and writes nothing by hand:
 
   docs\axKit\benchmark.json        what a person writes: the three numbers of the estimate, the six levels, the rules of
-                                   a run, axKit's path for each task it reaches in whole or in part (goals by workflow
-                                   and goal), the times by sight read from the tasks' sentences, the runs of a person
-  docs\axKit\computer-tasks.json   the tasks, their categories and how far axKit reaches each
+                                   a run, axKit's path for each task it has one for (goals by workflow and goal), the
+                                   runs of a person
+  docs\axKit\taxonomy.json         the hierarchy: activities, goals, and the tasks under them with how far axKit
+                                   reaches each
   docs\axKit\goal-counts.json      each goal's keys, announcements and words, counted from its window script by
                                    tools\AxAutomate (tools\graph-check.ps1 writes it)
   docs\axKit\workflow-record.json  each goal's last recorded result
@@ -19,12 +20,13 @@ keyboard and a screen reader alone), and a result anyone can read. It joins four
 The estimate is the data's formula: seconds = keys x secondsPerKey + announcements x secondsToTakeIn + words x 60 /
 wordsPerMinute; the numbers are read from benchmark.json and held nowhere else. The level a script may give: 0 for a
 task not reached yet; 1 for a task reached in part (with a path its counts are shown for the part); 2 for a task
-reached with no path; 3 for a path whose goals are all counted; 4 when every goal of the path also passed in every tier
-of its last recorded run. Level 5 is a person's run and never written by a script.
+reached or stated with no path; 3 for a path whose goals are all counted; 4 when every goal of the path also passed in
+every tier of its last recorded run. Level 5 is a person's run and never written by a script.
 
-The page is for a person who reads by speech and for the web: short labelled lines under one heading per task, no
-table of columns, relative links. The script also holds the data: a path's task is one of the tasks and is reached in
-whole or in part, every goal of a path is in goal-counts.json, the levels are the closed six, the numbers are positive.
+The page is for a person who reads by speech and for the web: short labelled lines under one heading per task reached
+in whole or in part, the tasks not reached yet one line each under their activity, no table of columns, relative links.
+The script also holds the data: a path's task is a task of the hierarchy, reached in whole or in part and not stated
+alone, every goal of a path is in goal-counts.json, the levels are the closed six, the numbers are positive.
 tests\AxKit.Tests\BenchmarkTests.cs holds the rest.
 
 -Check writes nothing and exits with 1 when either file is not what the data gives, or when the data does not hold;
@@ -32,9 +34,9 @@ then run the script without it and commit both. -Task prints the row of one task
 runs the script with the other pages, after tools\graph-check.ps1. The script stays ASCII.
 
 .EXAMPLE
-  .\tools\benchmark.ps1              write the table and the page
-  .\tools\benchmark.ps1 -Check       say whether both are current
-  .\tools\benchmark.ps1 -Task B.2.1  print one task's row
+  .\tools\benchmark.ps1                               write the table and the page
+  .\tools\benchmark.ps1 -Check                        say whether both are current
+  .\tools\benchmark.ps1 -Task files.organise.folders  print one task's row
 
 .ROLE
   Group: pages
@@ -53,7 +55,7 @@ function Read-Json([string]$relative) {
 }
 
 $bench = Read-Json 'docs\axKit\benchmark.json'
-$tasksData = Read-Json 'docs\axKit\computer-tasks.json'
+$taxonomy = Read-Json 'docs\axKit\taxonomy.json'
 $counts = Read-Json 'docs\axKit\goal-counts.json'
 $record = Read-Json 'docs\axKit\workflow-record.json'
 $tablePath = Join-Path $root 'docs\why\benchmark.json'
@@ -75,9 +77,20 @@ foreach ($goal in @($record.goals)) {
     if (-not $recorded.ContainsKey($key)) { $recorded[$key] = $goal }
 }
 
+# The tasks of the hierarchy, in its order, each with its activity.
 $problems = New-Object System.Collections.Generic.List[string]
+$tasks = New-Object System.Collections.Generic.List[object]
 $byId = New-Ordinal
-foreach ($item in @($tasksData.tasks)) { $byId[[string]$item.id] = $item }
+foreach ($activity in @($taxonomy.activities)) {
+    foreach ($goal in @($activity.goals)) {
+        foreach ($item in @($goal.tasks)) {
+            $id = [string]$item.id
+            $entry = [ordered]@{ id = $id; activity = [string]$activity.id; title = [string]$item.title; reach = [string]$item.reach; through = [string]$item.through; spec = [string]$item.spec }
+            $tasks.Add($entry)
+            if (-not $byId.ContainsKey($id)) { $byId[$id] = $entry }
+        }
+    }
+}
 
 # The three numbers, each positive.
 $numbers = @{}
@@ -99,29 +112,22 @@ foreach ($level in $levels) {
 $levelName = @{}
 foreach ($level in $levels) { $levelName[[int]$level.number] = [string]$level.name }
 
-# The paths: each task once, reached in whole or in part, every goal counted.
+# The paths: each task once, reached in whole or in part and walked by a script, every goal counted.
 $paths = New-Ordinal
 foreach ($path in @($bench.paths)) {
     $id = [string]$path.task
     if ($paths.ContainsKey($id)) { $problems.Add("'$id' has two paths."); continue }
     $paths[$id] = $path
-    if (-not $byId.ContainsKey($id)) { $problems.Add("the path of '$id' names no task of computer-tasks.json."); continue }
-    $reach = [string]$byId[$id].axKit.reach
+    if (-not $byId.ContainsKey($id)) { $problems.Add("the path of '$id' names no task of taxonomy.json."); continue }
+    $reach = [string]$byId[$id].reach
     if ($reach -ceq 'not yet') { $problems.Add("'$id' has a path and is not reached yet.") }
+    if ($reach -ceq 'stated') { $problems.Add("'$id' has a path and is stated: no window script walks it, so its path is not written as goals.") }
     if ($reach -ceq 'in part' -and -not ([string]$path.covers).Trim()) { $problems.Add("'$id' is reached in part and its path has no covers sentence.") }
     foreach ($goal in @($path.goals)) {
         if (-not $counted.ContainsKey((Get-GoalKey $goal.workflow $goal.goal))) {
             $problems.Add("the path of '$id' names the goal '$($goal.goal)' of '$($goal.workflow)', which goal-counts.json does not hold.")
         }
     }
-}
-
-$bySight = New-Ordinal
-foreach ($time in @($bench.bySightSeconds)) {
-    $id = [string]$time.task
-    if (-not $byId.ContainsKey($id)) { $problems.Add("bySightSeconds names '$id', no task of computer-tasks.json.") }
-    if ([double]$time.low -le 0 -or [double]$time.low -gt [double]$time.high) { $problems.Add("bySightSeconds of '$id' is not a low and a high above 0.") }
-    $bySight[$id] = $time
 }
 
 if ($problems.Count -gt 0) {
@@ -170,10 +176,10 @@ function Test-Passed([string]$key) {
 
 # One row of the table for each task: its level and, with a path, the path's counts and its estimate.
 $rows = New-Object System.Collections.Generic.List[object]
-foreach ($item in @($tasksData.tasks)) {
-    $id = [string]$item.id
-    $reach = [string]$item.axKit.reach
-    $row = [ordered]@{ id = $id; category = [string]$item.category; title = [string]$item.title; reach = $reach; level = 0 }
+foreach ($item in $tasks) {
+    $id = $item.id
+    $reach = $item.reach
+    $row = [ordered]@{ id = $id; activity = $item.activity; title = $item.title; reach = $reach; level = 0 }
     $goals = @()
     if ($paths.ContainsKey($id)) { $goals = @($paths[$id].goals | Where-Object { $_ }) }
     if ($goals.Count -gt 0) {
@@ -195,17 +201,10 @@ foreach ($item in @($tasksData.tasks)) {
         $row.allPassed = $allPassed
     }
     if ($reach -ceq 'in part') { $row.level = 1 }
-    elseif ($reach -ceq 'reaches') {
+    elseif ($reach -ceq 'reaches' -or $reach -ceq 'stated') {
         if ($goals.Count -eq 0) { $row.level = 2 }
         elseif ($row.allPassed) { $row.level = 4 }
         else { $row.level = 3 }
-    }
-    if ($bySight.ContainsKey($id)) {
-        $time = $bySight[$id]
-        $row.bySightSeconds = [ordered]@{ low = [double]$time.low; high = [double]$time.high }
-        if ($row.Contains('seconds')) {
-            $row.ratio = [ordered]@{ low = (Get-Rounded ($row.seconds / [double]$time.high) 2); high = (Get-Rounded ($row.seconds / [double]$time.low) 2) }
-        }
     }
     $rows.Add($row)
 }
@@ -214,7 +213,7 @@ foreach ($item in @($tasksData.tasks)) {
 function ConvertTo-RowLine($row) {
     $parts = New-Object System.Collections.Generic.List[string]
     $parts.Add('"id": ' + (ConvertTo-JsonText $row.id))
-    $parts.Add('"category": ' + (ConvertTo-JsonText $row.category))
+    $parts.Add('"activity": ' + (ConvertTo-JsonText $row.activity))
     $parts.Add('"title": ' + (ConvertTo-JsonText $row.title))
     $parts.Add('"level": ' + $row.level)
     if ($row.Contains('goals')) {
@@ -229,19 +228,13 @@ function ConvertTo-RowLine($row) {
         $parts.Add('"words": ' + $row.words)
         $parts.Add('"seconds": ' + (Format-Number $row.seconds '0.0'))
     }
-    if ($row.Contains('bySightSeconds')) {
-        $parts.Add('"bySightSeconds": {"low": ' + (Format-Number $row.bySightSeconds.low '0.##') + ', "high": ' + (Format-Number $row.bySightSeconds.high '0.##') + '}')
-        if ($row.Contains('ratio')) {
-            $parts.Add('"ratio": {"low": ' + (Format-Number $row.ratio.low '0.00') + ', "high": ' + (Format-Number $row.ratio.high '0.00') + '}')
-        }
-    }
     return '{' + ($parts -join ', ') + '}'
 }
 
 if ($Task) {
     $found = @($rows | Where-Object { $_.id -ceq $Task })
     if ($found.Count -eq 0) {
-        Write-Host "No task has the id '$Task' in docs/axKit/computer-tasks.json."
+        Write-Host "No task has the id '$Task' in docs/axKit/taxonomy.json."
         exit 1
     }
     Write-Host (ConvertTo-RowLine $found[0])
@@ -257,8 +250,8 @@ $score = @($levels | ForEach-Object {
 # The table.
 $json = New-Object System.Collections.Generic.List[string]
 $json.Add('{')
-$json.Add('  "format": "axkit-benchmark-table 1",')
-$json.Add('  "about": "Written by tools/benchmark.ps1 from docs/axKit/benchmark.json, docs/axKit/computer-tasks.json, docs/axKit/goal-counts.json and docs/axKit/workflow-record.json, never by hand. One row a task: its level and, where axKit has a path, the path''s goals, keys, announcements, words (a lower bound) and estimated seconds; where the task''s sentence by sight states a time, that time and the ratio of the estimate to it.",')
+$json.Add('  "format": "axkit-benchmark-table 2",')
+$json.Add('  "about": "Written by tools/benchmark.ps1 from docs/axKit/benchmark.json, docs/axKit/taxonomy.json, docs/axKit/goal-counts.json and docs/axKit/workflow-record.json, never by hand. One row a task of the hierarchy: its activity, its level and, where axKit has a path, the path''s goals, keys, announcements, words (a lower bound) and estimated seconds.",')
 $json.Add('  "formula": ' + (ConvertTo-JsonText ([string]$bench.formula)) + ',')
 $json.Add('  "parameters": {"secondsPerKey": ' + (Format-Number $numbers.secondsPerKey '0.###') + ', "secondsToTakeIn": ' + (Format-Number $numbers.secondsToTakeIn '0.###') + ', "wordsPerMinute": ' + (Format-Number $numbers.wordsPerMinute '0.###') + '},')
 $json.Add('  "parametersConfirmed": ' + ([string][bool]$bench.parametersConfirmed).ToLowerInvariant() + ',')
@@ -287,16 +280,14 @@ function Format-Seconds([double]$seconds) {
     return "about $(Format-Number $whole '0') seconds"
 }
 
-function Format-Span($time) {
-    if ([double]$time.low -eq [double]$time.high) { return "about $(Format-Number $time.low '0.##') seconds" }
-    return "$(Format-Number $time.low '0.##') to $(Format-Number $time.high '0.##') seconds"
-}
-
 function Get-Missing($row, $item) {
     switch ($row.level) {
-        0 { return 'No app of axKit does this task or a part of it yet.' }
-        1 { return [string]$item.axKit.how }
-        2 { return 'A path written as goals: the specification states the task, and no window script walks it.' }
+        1 {
+            if ($item.through) { return "The rest of the task: axKit reaches a part of it, through the goals of '$($byId[$item.through].title)'." }
+            if ($item.spec) { return "The rest of the task: $($item.spec) states a part of it." }
+            return 'The rest of the task: a window script walks a part of it.'
+        }
+        2 { return 'A path written as goals, and its counts.' }
         3 { return 'A pass of every goal on the path in its last recorded run (level 4), and a timed run by a person (level 5).' }
         default { return 'A timed run by a person (level 5).' }
     }
@@ -305,13 +296,13 @@ function Get-Missing($row, $item) {
 $lines = New-Object System.Collections.Generic.List[string]
 $lines.Add('# The benchmark: how far a tool gets, and what it costs')
 $lines.Add('')
-$lines.Add('Written by `tools/benchmark.ps1` from [`docs/axKit/benchmark.json`](../axKit/benchmark.json), [the tasks](../axKit/computer-tasks.json), [the counts of each goal](../axKit/goal-counts.json) and [the record of the window checks](../axKit/workflow-record.json), never by hand. The same rows for a program: [`benchmark.json`](benchmark.json).')
+$lines.Add('Written by `tools/benchmark.ps1` from [`docs/axKit/benchmark.json`](../axKit/benchmark.json), [the hierarchy of goals](../axKit/taxonomy.json), [the counts of each goal](../axKit/goal-counts.json) and [the record of the window checks](../axKit/workflow-record.json), never by hand. The same rows for a program: [`benchmark.json`](benchmark.json).')
 $lines.Add('')
-$lines.Add('1. The course is a fixed list of tasks: [a list of the computing tasks of academic work, by a blind screen reader user](tasks.md).')
+$lines.Add('1. The course is a fixed list of tasks: the tasks of [the goals a person has at a computer](goals.md), in axKit''s own words.')
 $lines.Add('2. A run is one tool doing one task with the keyboard and a screen reader alone.')
 $lines.Add('3. The result of a run is a level, from 0 (no path) to 5 (done by a person and timed). Where the path is written, its cost is counted: keys pressed, announcements heard, words heard, and a time estimated from those three.')
 $lines.Add('4. axKit is the first entrant. It is measured from its own window scripts, the [workflows](../axKit/workflows.md) that are run against its windows.')
-$lines.Add("5. Most rows say no path yet: axKit reaches $(@($rows | Where-Object { $_.level -ge 2 }).Count) of the $($rows.Count) tasks and $(@($rows | Where-Object { $_.level -eq 1 }).Count) in part.")
+$lines.Add("5. axKit reaches $(@($rows | Where-Object { $_.level -ge 2 }).Count) of the $($rows.Count) tasks and $(@($rows | Where-Object { $_.level -eq 1 }).Count) in part; $(@($rows | Where-Object { $_.Contains('goals') }).Count) have a path written as goals.")
 $lines.Add('')
 if ($bench.parametersConfirmed -and $bench.levelsConfirmed) {
     $lines.Add('The three numbers of the estimate and the six levels are confirmed by the maintainer.')
@@ -351,15 +342,16 @@ $personRuns = @($bench.personRuns | Where-Object { $_ }).Count
 $lines.Add('')
 $lines.Add("Runs by a person: $(if ($personRuns -eq 0) { 'none yet' } else { $personRuns }).")
 
-foreach ($category in @($tasksData.categories)) {
-    $ofCategory = @($rows | Where-Object { $_.category -ceq [string]$category.id })
-    $withPath = @($ofCategory | Where-Object { $_.Contains('goals') })
-    $withoutPath = @($ofCategory | Where-Object { -not $_.Contains('goals') })
+foreach ($activity in @($taxonomy.activities)) {
+    $ofActivity = @($rows | Where-Object { $_.activity -ceq [string]$activity.id })
+    $withPath = @($ofActivity | Where-Object { $_.Contains('goals') })
+    $reached = @($ofActivity | Where-Object { $_.level -ge 1 -and -not $_.Contains('goals') })
+    $notYet = @($ofActivity | Where-Object { $_.level -eq 0 })
     $lines.Add('')
-    $lines.Add("## $($category.id). $($category.title)")
+    $lines.Add("## $($activity.title)")
     $lines.Add('')
-    $lines.Add("$(Format-Count $ofCategory.Count 'task' 'tasks'), $($withPath.Count) with a path.")
-    foreach ($row in @($withPath) + @($withoutPath)) {
+    $lines.Add("$(Format-Count $ofActivity.Count 'task' 'tasks'): $($withPath.Count + $reached.Count) reached in whole or in part, $($withPath.Count) with a path.")
+    foreach ($row in @($withPath) + @($reached)) {
         $item = $byId[$row.id]
         $lines.Add('')
         $lines.Add("### $($row.id): $($row.title)")
@@ -375,21 +367,16 @@ foreach ($category in @($tasksData.categories)) {
             $lines.Add("- Keys pressed: $($row.keys).")
             $lines.Add("- Heard: $(Format-Count $row.announcements 'announcement' 'announcements'), $(Format-Count $row.words 'word' 'words') at the least.")
             $lines.Add("- Estimated time: $(Format-Seconds $row.seconds).")
-        } elseif ($row.level -eq 0) {
-            $lines.Add('- Path: none yet.')
         } else {
             $lines.Add('- Path: not written as goals yet.')
         }
-        if ($row.Contains('bySightSeconds')) {
-            $sight = "- By sight: $(Format-Span $row.bySightSeconds)."
-            if ($row.Contains('ratio')) {
-                $span = if ($row.ratio.low -eq $row.ratio.high) { Format-Number $row.ratio.low '0.00' } else { "$(Format-Number $row.ratio.low '0.00') to $(Format-Number $row.ratio.high '0.00')" }
-                $of = if ($row.Contains('part')) { 'for the part ' } else { '' }
-                $sight += " The estimate ${of}is $span times that."
-            }
-            $lines.Add($sight)
-        }
         $lines.Add("- What is missing: $(Get-Missing $row $item)")
+    }
+    if ($notYet.Count -gt 0) {
+        $lines.Add('')
+        $lines.Add("Not reached yet, level 0: $(Format-Count $notYet.Count 'task' 'tasks').")
+        $lines.Add('')
+        foreach ($row in $notYet) { $lines.Add("- $($row.id): $($row.title)") }
     }
 }
 
@@ -405,7 +392,7 @@ foreach ($goal in @($counts.goals)) {
     $workflowsByApp[$app][[string]$goal.workflow] = $true
 }
 $lines.Add('')
-$lines.Add('## What axKit does that the list does not ask for')
+$lines.Add('## Workflows on no path yet')
 $lines.Add('')
 $lines.Add('For each app, how many of its workflows have no goal on any task''s path.')
 $lines.Add('')

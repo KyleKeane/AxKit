@@ -5,10 +5,11 @@ using System.Text.RegularExpressions;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The benchmark (docs/axKit/benchmark.json, joined with the tasks, the goals' counts and the record into
-/// docs/why/benchmark.json and benchmark.md by tools/benchmark.ps1): every path names a task that axKit reaches in whole
-/// or in part and goals that docs/axKit/goal-counts.json holds, the levels are the closed six, the three numbers of the
-/// estimate are held by the data alone, and the table agrees with the data for one task computed here.
+/// The benchmark (docs/axKit/benchmark.json, joined with the hierarchy of goals, the goals' counts and the record into
+/// docs/why/benchmark.json and benchmark.md by tools/benchmark.ps1): every path names a task of the hierarchy that axKit
+/// reaches in whole or in part and goals that docs/axKit/goal-counts.json holds, the table has a row for every task of
+/// the hierarchy, the levels are the closed six, the three numbers of the estimate are held by the data alone, and the
+/// table agrees with the data for one task computed here.
 /// </summary>
 [Trait("Holds", "documents")]
 public sealed class BenchmarkTests
@@ -30,26 +31,36 @@ public sealed class BenchmarkTests
         return byGoal;
     }
 
+    /// <summary>The reach of every task of the hierarchy (docs/axKit/taxonomy.json), by its id.</summary>
+    private static Dictionary<string, string> Reaches()
+    {
+        using var taxonomy = Read("docs", "axKit", "taxonomy.json");
+        return taxonomy.RootElement.GetProperty("activities").EnumerateArray()
+            .SelectMany(activity => activity.GetProperty("goals").EnumerateArray())
+            .SelectMany(goal => goal.GetProperty("tasks").EnumerateArray())
+            .ToDictionary(task => Text(task, "id"), task => Text(task, "reach"), StringComparer.Ordinal);
+    }
+
     [Fact]
     public void Every_path_names_a_task_axKit_reaches_and_goals_that_are_counted()
     {
         using var bench = Read("docs", "axKit", "benchmark.json");
-        using var tasks = Read("docs", "axKit", "computer-tasks.json");
         using var counts = Read("docs", "axKit", "goal-counts.json");
-        var reach = tasks.RootElement.GetProperty("tasks").EnumerateArray().ToDictionary(task => Text(task, "id"), task => Text(task.GetProperty("axKit"), "reach"), StringComparer.Ordinal);
+        var reach = Reaches();
         var counted = Counted(counts.RootElement);
         var problems = new List<string>();
         var paths = bench.RootElement.GetProperty("paths").EnumerateArray().ToList();
+        Assert.NotEmpty(paths);
         foreach (var path in paths)
         {
             var id = Text(path, "task");
             if (!reach.TryGetValue(id, out var how))
             {
-                problems.Add($"{id}: no task of computer-tasks.json");
+                problems.Add($"{id}: no task of taxonomy.json");
             }
             else if (how is not ("reaches" or "in part"))
             {
-                problems.Add($"{id}: a path for a task axKit does not reach ({how})");
+                problems.Add($"{id}: a path for a task no window script walks ({how})");
             }
             else if (how == "in part" && Text(path, "covers").Trim().Length == 0)
             {
@@ -66,9 +77,10 @@ public sealed class BenchmarkTests
         }
 
         Assert.Empty(problems);
-        // Each task axKit reaches in whole or in part has its entry, with goals or left empty as a finding.
-        Assert.Equal(reach.Where(entry => entry.Value != "not yet").Select(entry => entry.Key).Order(StringComparer.Ordinal),
-            paths.Select(path => Text(path, "task")).Order(StringComparer.Ordinal));
+        // Each task once, and the table has a row for every task of the hierarchy, in its order.
+        Assert.Equal(paths.Count, paths.Select(path => Text(path, "task")).Distinct(StringComparer.Ordinal).Count());
+        using var table = Read("docs", "why", "benchmark.json");
+        Assert.Equal(reach.Keys, table.RootElement.GetProperty("tasks").EnumerateArray().Select(row => Text(row, "id")));
     }
 
     [Fact]
@@ -127,11 +139,11 @@ public sealed class BenchmarkTests
         Assert.Empty(problems);
     }
 
-    /// <summary>One task's row computed here from the data alone: T07, its path's counts and the formula.</summary>
+    /// <summary>One task's row computed here from the data alone: a task reached in part, its path's counts and the formula.</summary>
     [Fact]
     public void The_table_agrees_with_the_data_for_one_task_computed_here()
     {
-        const string Id = "T07";
+        const string Id = "files.find.half-remembered";
         using var bench = Read("docs", "axKit", "benchmark.json");
         using var counts = Read("docs", "axKit", "goal-counts.json");
         using var table = Read("docs", "why", "benchmark.json");
@@ -154,8 +166,6 @@ public sealed class BenchmarkTests
         Assert.Equal(announcements, row.GetProperty("announcements").GetInt32());
         Assert.Equal(words, row.GetProperty("words").GetInt32());
         Assert.Equal(seconds, row.GetProperty("seconds").GetDouble(), 3);
-        var sight = bench.RootElement.GetProperty("bySightSeconds").EnumerateArray().Single(entry => Text(entry, "task") == Id);
-        Assert.Equal(Math.Round(seconds / sight.GetProperty("high").GetDouble(), 2, MidpointRounding.AwayFromZero), row.GetProperty("ratio").GetProperty("low").GetDouble(), 3);
-        Assert.Equal(Math.Round(seconds / sight.GetProperty("low").GetDouble(), 2, MidpointRounding.AwayFromZero), row.GetProperty("ratio").GetProperty("high").GetDouble(), 3);
+        Assert.Equal("files", Text(row, "activity"));
     }
 }

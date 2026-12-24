@@ -11,8 +11,8 @@
 
 ## The cause is the presentation, not hearing
 
-- The cost is not caused by a lack of skill. Expert screen reader users listen at 450 to 550 words a minute,
-  by the figure of the task list's author.
+- The cost is not caused by a lack of skill. Expert screen reader users listen to synthetic speech at rates far
+  above those of ordinary speech.
 - The cost is not caused by hearing. Hearing separates sounds that arrive together: a listener can follow one
   voice among several. Hearing also locates sounds in space. Some blind people navigate by the echoes of their
   own clicks (see [the sources](sources.md)).
@@ -38,28 +38,17 @@ notice:
 - **Pictures.** A chart, a screen shared in a meeting, a scanned page or a photo of a receipt has nothing to speak
   when there is no text behind it.
 
-## Estimates of the difference
+## Where the difference is large
 
-1. A blind screen reader user listed the computing tasks of academic work: mail, meetings, documents, grading,
-   data, code and forms.
-2. For twenty of them the list says how the task is done by sight, how it is done with a screen reader, and an
-   estimate of the difference. Another fifty are listed more briefly. [The whole list is here](tasks.md).
-3. The numbers are estimates, drawn from published studies, user surveys, research on seeing and hearing, and
-   experience. They are not laboratory measurements. They are for expert users on both sides.
-4. Examples:
-   - Finding the urgent messages in an inbox of fifty: 40 to 100 times slower.
-   - Noticing and closing a dialog that opened without a word: 60 to 200 times slower, when it can be done at all.
-   - Finding a document in a deep shared site: 30 to 100 times slower.
-   - Reviewing the tracked changes in an edited document: 40 to 80 times slower.
-   - Following what is on a screen someone shares in a meeting: not possible without help.
-5. The estimates follow one pattern. Reading straight through a text costs a listener little more than it costs a
-   reader.
-6. The large differences occur wherever the eye would have jumped: to a place on the screen, to the one value that
+1. Reading straight through a text costs a listener little more than it costs a reader.
+2. The large differences occur wherever the eye would have jumped: to a place on the screen, to the one value that
    stands out, or to a change that nothing spoke.
+3. The tasks a person does at a computer, and how far axKit reaches each, are set out as
+   [the goals](goals.md).
 
 ## Consequences
 
-1. A task that takes sixty times as long is not available in practice, because no one has sixty times as many
+1. A task that takes many times as long is not available in practice, because no one has that many times as many
    hours.
 2. Such a task is skipped, passed to a sighted colleague, or left half done.
 3. Over a working life, this decides who can do which jobs.
