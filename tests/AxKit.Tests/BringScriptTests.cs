@@ -682,6 +682,108 @@ public sealed class BringScriptTests
         Assert.Contains("  Notes not measured: its constant NotesAtMost does not read in tests\\AxKit.Tests\\NotesTests.cs; the limit is NotesTests' own.", said.Output);
     }
 
+    /// <summary>
+    /// A bring taken back before its commit (2026-12-23: thirteen files restored by name and the record's entry cut by
+    /// hand): -Look names what would go and changes nothing; -TakeBack puts every file of the bring back as the last
+    /// commit has it, removes a file new in the bring, and takes the entry out of the record; a second take-back finds
+    /// no bring, and a commit made after a bring is never undone.
+    /// </summary>
+    [Fact]
+    public void A_bring_is_taken_back_whole_with_its_entry_and_never_after_a_commit()
+    {
+        using var repository = Repository(Tool("tracking-lines.ps1"), Tool("bring-record.ps1"));
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Write(worktree, "a.txt", "plain, and more\n");
+        Write(worktree, "n.txt", "new\n");
+        Assert.Equal(0, Bring(repository, worktree, "-Item", "a bring to take back").ExitCode);
+        Assert.NotEqual(string.Empty, Status(repository.Path));
+
+        var look = Bring(repository, worktree, "-TakeBack", "-Look");
+        Assert.True(look.ExitCode == 0, look.Output + look.Error);
+        Assert.Contains("Would take back: a.txt (put back as the last commit has it).", look.Output);
+        Assert.Contains("Would take back: n.txt (new in the bring: removed).", look.Output);
+        Assert.Equal("plain, and more\n", Text(repository.Path, "a.txt"));
+
+        var taken = Bring(repository, worktree, "-TakeBack");
+        Assert.True(taken.ExitCode == 0, taken.Output + taken.Error);
+        Assert.Equal(string.Empty, Status(repository.Path));
+        Assert.Equal("plain\n", Text(repository.Path, "a.txt"));
+        Assert.False(File.Exists(Path.Combine(repository.Path, "n.txt")));
+        var record = Path.Combine(repository.Path, ".git", "axkit-brought.json");
+        Assert.DoesNotContain(File.ReadAllLines(record), line => line.Contains("\"worktree\"", StringComparison.Ordinal));
+        Assert.Contains("Taken out of the record of brings: the bring of builder", taken.Output);
+
+        var again = Bring(repository, worktree, "-TakeBack");
+        Assert.Equal(2, again.ExitCode);
+        Assert.Contains("holds no bring of builder", again.Output);
+
+        // Brought again and committed: the take-back refuses, since the commit may hold the work.
+        Assert.Equal(0, Bring(repository, worktree).ExitCode);
+        Thread.Sleep(1100);
+        Assert.Equal(0, Git(repository.Path, "commit", "-q", "-m", "The work committed").ExitCode);
+        var late = Bring(repository, worktree, "-TakeBack");
+        Assert.Equal(1, late.ExitCode);
+        Assert.Contains("last commit was made after the bring", late.Output);
+        Assert.Equal("plain, and more\n", Text(repository.Path, "a.txt"));
+    }
+
+    /// <summary>
+    /// The builders' worktrees cleared (2026-12-22: 99 judged by hand): each judged by its lines against HEAD, never by
+    /// a count of commits; one whose every added line HEAD holds goes, clean or with changes not committed that HEAD
+    /// holds; one with a line HEAD lacks, committed or not, stays and is named with its label; nothing goes without
+    /// -Write, and the branches left are written as lines for the maintainer, never deleted.
+    /// </summary>
+    [Fact]
+    public void Clear_removes_the_worktrees_this_checkout_holds_line_by_line_and_writes_their_branches_for_the_maintainer()
+    {
+        using var repository = Repository(Tool("tracking-lines.ps1"), Tool("bring-record.ps1"));
+        Git(repository.Path, "branch", "-M", "main");
+        File.AppendAllText(Path.Combine(repository.Path, ".git", "info", "exclude"), ".claude/\n");
+        string Made(string name)
+        {
+            var path = Path.Combine(repository.Path, ".claude", "worktrees", name);
+            Assert.Equal(0, Git(repository.Path, "worktree", "add", "-q", "-b", "worktree-" + name, path).ExitCode);
+            return path;
+        }
+
+        var held = Made("held");
+        Commit(held, "Held work", ("h.txt", "held line\n"));
+        var lacking = Made("lacking");
+        Commit(lacking, "Work main lacks", ("l.txt", "only here\n"));
+        var dirty = Made("dirty");
+        Write(dirty, "a.txt", "plain\nnot committed\n");
+        var dirtyHeld = Made("dirtyheld");
+        Write(dirtyHeld, "u.txt", "on main too\n");
+        // Main holds the held work by its content, reworded around it, and the file not committed of the other.
+        Commit(repository.Path, "The held work by hand", ("h.txt", "a line of main\nheld line\n"), ("u.txt", "on main too\n"));
+        using var briefs = new TempFolder("bring-briefs");
+        briefs.File("brief-lacking-work.md", "The worktree lacking does the lacking work.\n");
+
+        var look = Bring(repository, "-Clear", "-BriefFolder", briefs.Path);
+
+        Assert.True(look.ExitCode == 0, look.Output + look.Error);
+        var lookLines = (look.Output ?? string.Empty).ReplaceLineEndings("\n").Split('\n');
+        Assert.Contains(lookLines, line => line.StartsWith("Would remove: held (changes h.txt)", StringComparison.Ordinal));
+        Assert.Contains(lookLines, line => line.StartsWith("Would remove: dirtyheld (changes u.txt)", StringComparison.Ordinal));
+        Assert.Contains("Kept: lacking (branch worktree-lacking; its brief: brief-lacking-work.md): 1 line(s) or file(s) this checkout lacks, in l.txt.", look.Output);
+        Assert.Contains("Kept: dirty (branch worktree-dirty; changes a.txt): 1 line(s) or file(s) this checkout lacks, in a.txt, changes not committed among them.", look.Output);
+        Assert.Contains("Nothing was removed", look.Output);
+        Assert.True(Directory.Exists(held) && Directory.Exists(dirtyHeld));
+
+        var branchFile = Path.Combine(briefs.Path, "branches.txt");
+        var cleared = Bring(repository, "-Clear", "-Write", "-BranchFile", branchFile, "-BriefFolder", briefs.Path);
+
+        Assert.True(cleared.ExitCode == 0, cleared.Output + cleared.Error);
+        Assert.False(Directory.Exists(held), cleared.Output);
+        Assert.False(Directory.Exists(dirtyHeld), cleared.Output);
+        Assert.True(Directory.Exists(lacking) && Directory.Exists(dirty));
+        Assert.Equal(["git branch -D worktree-dirtyheld", "git branch -D worktree-held"], File.ReadAllLines(branchFile).Order(StringComparer.Ordinal));
+        // The branches are the maintainer's: still there.
+        Assert.Equal(0, Git(repository.Path, "rev-parse", "--verify", "-q", "worktree-held").ExitCode);
+        Assert.Contains("Worktrees under .claude\\worktrees: 4 judged, removed 2, kept 2.", cleared.Output);
+    }
+
     /// <summary>The session's line about the worktrees, from tools/bring-record.ps1 in the made-up repository: the line, then True or False for whether it asks.</summary>
     private static string[] WorktreesLine(string repository, string listFile)
     {

@@ -6,8 +6,8 @@ namespace AxAutomate.Tests;
 /// A run of a snapshot brought into the checkout's workflow record (WorkflowRecord.Brought, docs/axKit/user-workflows.md
 /// WF-6.8), which release.ps1 trusts through tools/window-passes.ps1 -Check: a result the checkout recorded at a newer
 /// commit while the snapshot played stays, an older result never replaces a newer one, a pass still replaces an older
-/// pass, a goal the record lacks is put in, and a result over uncommitted work at the run's own commit gives way to the
-/// run's. The history is a stand-in: one line of commits, oldest first.
+/// pass, a goal the record lacks is put in, a tie of one commit and one day keeps a failure held, and a result over
+/// uncommitted work at the run's own commit gives way to the run's. The history is a stand-in: one line of commits, oldest first.
 /// </summary>
 [Trait("Holds", "workflows")]
 public sealed class RecordBroughtTests
@@ -57,6 +57,30 @@ public sealed class RecordBroughtTests
         var earlier = WorkflowRecord.Brought(later, Label, Goal, Script, WorkflowRecord.Desktop, Ran("passed", "b0000002", "2026-12-22"), After);
         Assert.Equal("failed", Tier(earlier).Last.Result);
         Assert.Equal("2026-12-23", Tier(earlier).Last.Date);
+    }
+
+    /// <summary>
+    /// A tie of one commit and one day (the record holds no time of day) is decided by the results: a failure the
+    /// checkout holds stays against a pass brought in, which still becomes the pass; otherwise the run brought in wins.
+    /// </summary>
+    [Fact]
+    public void A_tie_of_one_commit_and_one_day_keeps_a_failure_held_and_otherwise_takes_the_run()
+    {
+        var failed = Holding(Ran("failed", "b0000002"));
+        var passedOver = WorkflowRecord.Brought(failed, Label, Goal, Script, WorkflowRecord.Desktop, Ran("passed", "b0000002"), After);
+        Assert.Equal("failed", Tier(passedOver).Last.Result);
+        Assert.Equal("b0000002", Tier(passedOver).Passed!.Commit);
+
+        var notRun = WorkflowRecord.Brought(failed, Label, Goal, Script, WorkflowRecord.Desktop, Ran("not run", "b0000002"), After);
+        Assert.Equal("failed", Tier(notRun).Last.Result);
+
+        var passed = Holding(Ran("passed", "b0000002"));
+        var failedOver = WorkflowRecord.Brought(passed, Label, Goal, Script, WorkflowRecord.Desktop, Ran("failed", "b0000002"), After);
+        Assert.Equal("failed", Tier(failedOver).Last.Result);
+        Assert.Equal("passed", Tier(failedOver).Passed!.Result);
+
+        var againFailed = WorkflowRecord.Brought(failed, Label, Goal, Script, WorkflowRecord.Desktop, Ran("failed", "b0000002") with { Version = "6.0.1" }, After);
+        Assert.Equal("6.0.1", Tier(againFailed).Last.Version);
     }
 
     [Fact]

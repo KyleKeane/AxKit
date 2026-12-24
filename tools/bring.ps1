@@ -94,12 +94,37 @@
   After a bring the files are measured as staged here; for -Look, as they stand in the worktree. Neither changes the
   exit code.
 
+  -TakeBack takes the last bring of the worktree back out of this checkout, before it is committed (2026-12-23: a
+  bring taken back by hand, thirteen files restored by name and its entry cut out of the record by hand). The bring
+  is the record's last entry of that worktree; refused when the record has none, or when this checkout's last commit
+  was made after the bring (it may hold the work: a person's git revert). Every file the worktree's work changed from
+  the commit it stood on to the commit brought, and every generated page, that differs here from the last commit is
+  put back as that commit has it (a file new in the bring is removed); any other change here is left and named; git's
+  note of a pick goes; the entry goes from the record. With -Look it says the same and changes nothing.
+
+  -Clear judges every worktree under .claude\worktrees against this checkout's HEAD (the maintainer's words of
+  2026-12-22, and his answer of 2026-12-24: the tool removes the worktrees after its check, the branches stay his).
+  Never by git's count of commits ahead, which says nothing once a bring copied the content: for each file the
+  worktree changed since its common base with HEAD, committed or not (the generated pages aside), every line it added
+  (a line of the file as the worktree holds it that the base's file lacks) must be in HEAD's file, and a file it took
+  out must be gone from HEAD too. A worktree that holds anything HEAD lacks, changes not committed among them, is
+  kept and named with the count and the files; so is a locked one (a running agent's), the one the command runs in,
+  and one whose folder is gone. Each is labelled by its bring's -Item words in the record of brings, else the brief
+  of the folder of the briefs (..\axkit-management\.process, or -BriefFolder) that names it, else its first files.
+  Without -Write nothing is removed: each would-be removal is named. With -Write each held worktree goes with git
+  worktree remove (with --force where its changes not committed are all held, which git asks for then), and the
+  branches it leaves are written as one block of "git branch -D <name>" lines into a file (-BranchFile, else a new one
+  in %TEMP%\axkit-work), for the maintainer to run; no branch is deleted here (the guard's G6).
+
   Exit 0 when the work is brought (or nothing was to be), 1 when a commit holds a kept file, a conflict is not
-  settled or git refused, 2 on a usage error.
+  settled or git refused (-TakeBack: a commit after the bring; -Clear: a removal git refused), 2 on a usage error.
 
 .EXAMPLE
   .\tools\bring.ps1 agent-a4fdc329e77dc7c4f -Look
   .\tools\bring.ps1 agent-a4fdc329e77dc7c4f -Item 'the page of what a change touches'
+  .\tools\bring.ps1 agent-a4fdc329e77dc7c4f -TakeBack -Look
+  .\tools\bring.ps1 -Clear
+  .\tools\bring.ps1 -Clear -Write
 
 .ROLE
   Group: coordinator
@@ -109,9 +134,14 @@
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true, Position = 0)][string]$Worktree,
+    [Parameter(Position = 0)][string]$Worktree = '',
     [string]$Item = '',
-    [switch]$Look
+    [switch]$Look,
+    [switch]$TakeBack,
+    [switch]$Clear,
+    [switch]$Write,
+    [string]$BranchFile = '',
+    [string]$BriefFolder = ''
 )
 
 # From the first git call on, a line git writes as an error must not end the script (Windows PowerShell 5.1 turns
@@ -815,6 +845,207 @@ function Merge-Phrases($file) {
     }
 }
 
+# --- -Clear: the builders' worktrees under .claude\worktrees, each judged by its lines against this checkout, and
+# those this checkout holds removed (with -Write). The header says how.
+
+# A text's lines as a set: each line trimmed, blank lines left out.
+function Get-LineSet([byte[]]$bytes) {
+    $set = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
+    if ($null -ne $bytes) {
+        foreach ($one in (Split-TextLines $bytes).Lines) {
+            $trimmed = $one.Trim()
+            if ($trimmed) { [void]$set.Add($trimmed) }
+        }
+    }
+    return , $set
+}
+
+# The bytes of a file at a commit, or $null when the commit has no such file.
+function Get-BlobBytes([string]$folder, [string]$commit, [string]$path) {
+    & git -C $folder cat-file -e "${commit}:$path" 2>$null
+    if ($LASTEXITCODE -ne 0) { return $null }
+    $start = New-Object Diagnostics.ProcessStartInfo 'git'
+    $start.Arguments = '-C "' + $folder + '" cat-file blob "' + $commit + ':' + $path + '"'
+    $start.UseShellExecute = $false
+    $start.RedirectStandardOutput = $true
+    $start.CreateNoWindow = $true
+    $process = [Diagnostics.Process]::Start($start)
+    $memory = New-Object IO.MemoryStream
+    $process.StandardOutput.BaseStream.CopyTo($memory)
+    $process.WaitForExit()
+    if ($process.ExitCode -ne 0) { return $null }
+    return , $memory.ToArray()
+}
+
+# What a worktree holds that this checkout's HEAD lacks: for each file it changed since the common base, committed or
+# not (the generated pages aside, which a commit writes again), every line it added (a line of the file as it stands
+# in the worktree that the base's file lacks) that HEAD's file lacks, and a file it took out that HEAD still has. Never
+# git's count of commits ahead: a bring copies the content and leaves the builder's commits behind (2026-12-22).
+# Missing (the lines and files HEAD lacks, counted), Files (the paths that lack something), Dirty (it holds changes not
+# committed), Changed (the paths it changed).
+function Measure-WorktreeHeld([string]$folder, [string]$checkoutHead) {
+    $wtHeadHere = [string](@(& git -C $folder rev-parse HEAD 2>$null))[0]
+    $baseHere = [string](@(& git -C $root merge-base $checkoutHead $wtHeadHere 2>$null))[0]
+    $committedHere = @()
+    if ($baseHere) { $committedHere = @(& git -C $folder -c core.quotepath=false diff --name-only $baseHere $wtHeadHere | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ }) }
+    $uncommittedHere = @(Get-UncommittedPaths $folder)
+    $paths = @(@($committedHere) + @($uncommittedHere) | Select-Object -Unique)
+    $missing = 0
+    $files = New-Object System.Collections.Generic.List[string]
+    foreach ($path in @(Sort-Ordinal $paths)) {
+        if (Test-GeneratedPage $path) { continue }
+        $onDisk = Join-Path $folder ($path -replace '/', '\')
+        $mainBytes = Get-BlobBytes $root $checkoutHead $path
+        if (-not (Test-Path -LiteralPath $onDisk -PathType Leaf)) {
+            # Taken out in the worktree (or a folder): held when HEAD has no such file either.
+            if ((Test-Path -LiteralPath $onDisk -PathType Container) -or $null -eq $mainBytes) { continue }
+            $missing++
+            $files.Add($path)
+            continue
+        }
+        $wtBytes = [IO.File]::ReadAllBytes($onDisk)
+        if ($null -ne $mainBytes -and [Convert]::ToBase64String($wtBytes) -ceq [Convert]::ToBase64String($mainBytes)) { continue }
+        $baseBytes = $null
+        if ($baseHere) { $baseBytes = Get-BlobBytes $root $baseHere $path }
+        $baseSet = Get-LineSet $baseBytes
+        $mainSet = Get-LineSet $mainBytes
+        $lacking = 0
+        foreach ($line in (Get-LineSet $wtBytes)) {
+            if (-not $baseSet.Contains($line) -and -not $mainSet.Contains($line)) { $lacking++ }
+        }
+        if ($lacking -gt 0) {
+            $missing += $lacking
+            $files.Add($path)
+        }
+    }
+    return [pscustomobject]@{ Missing = $missing; Files = $files.ToArray(); Dirty = ($uncommittedHere.Count -gt 0); Changed = $paths }
+}
+
+# A worktree's label: the -Item words of its bring in the record of brings, else a brief in the folder of the briefs
+# that names the worktree, else the first files it changed.
+function Get-WorktreeLabel([string]$worktreeName, $record, [string[]]$changed) {
+    $brought = @($record | Where-Object { $_.Worktree -ieq $worktreeName -and $_.Item })
+    if ($brought.Count -gt 0) { return "brought as: $($brought[-1].Item)" }
+    if ($script:briefsFolder -and (Test-Path -LiteralPath $script:briefsFolder -PathType Container)) {
+        foreach ($brief in @(Get-ChildItem -LiteralPath $script:briefsFolder -Filter 'brief-*.md' -File)) {
+            if ([IO.File]::ReadAllText($brief.FullName).IndexOf($worktreeName, [StringComparison]::OrdinalIgnoreCase) -ge 0) { return "its brief: $($brief.Name)" }
+        }
+    }
+    $first = @($changed | Select-Object -First 3)
+    if ($first.Count -eq 0) { return 'no change of its own' }
+    $more = ''
+    if (@($changed).Count -gt 3) { $more = " and $(@($changed).Count - 3) more" }
+    return 'changes ' + ($first -join ', ') + $more
+}
+
+if ($Clear) {
+    if ($Worktree) { Stop-Bring 'Give -Clear alone: it judges every worktree under .claude\worktrees, never one named.' 2 }
+    $checkoutHead = [string](@(& git -C $root rev-parse HEAD 2>$null))[0]
+    if (-not $checkoutHead) { Stop-Bring 'Nothing cleared: this folder is no git repository.' 2 }
+    $checkoutKey = Format-FolderPath ([string](@(& git -C $root rev-parse --show-toplevel))[0])
+    $here = Format-FolderPath ((Get-Location).ProviderPath)
+    # The record of brings and the folder of the briefs, each only where its helpers are beside this script.
+    $record = @()
+    try {
+        if ((Test-Path -LiteralPath (Join-Path $PSScriptRoot 'tracking-lines.ps1')) -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'bring-record.ps1'))) {
+            . (Join-Path $PSScriptRoot 'tracking-lines.ps1')
+            . (Join-Path $PSScriptRoot 'bring-record.ps1')
+            $file = Get-BroughtFile $root
+            if ($file -and (Test-Path -LiteralPath $file)) {
+                $record = @(([IO.File]::ReadAllText($file) | ConvertFrom-Json).brought | Where-Object { $null -ne $_ } | ForEach-Object { [pscustomobject]@{ Worktree = [string]$_.worktree; Item = [string]$_.item } })
+            }
+        }
+    } catch { $record = @() }
+    $script:briefsFolder = ''
+    if ($BriefFolder) { $script:briefsFolder = $BriefFolder }
+    elseif (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'siblings.ps1')) {
+        try { . (Join-Path $PSScriptRoot 'siblings.ps1'); $script:briefsFolder = Join-Path (Get-BesideFolder 'axkit-management') '.process' } catch { $script:briefsFolder = '' }
+    }
+
+    # Every worktree git names under .claude\worktrees, with its branch and whether it is locked.
+    $trees = New-Object System.Collections.ArrayList
+    $current = $null
+    foreach ($text in @(& git -C $root worktree list --porcelain)) {
+        $lineText = [string]$text
+        if ($lineText.StartsWith('worktree ')) {
+            $current = [pscustomobject]@{ Path = ($lineText.Substring(9) -replace '/', '\'); Branch = ''; Locked = $false }
+            [void]$trees.Add($current)
+        } elseif ($null -ne $current -and $lineText.StartsWith('branch refs/heads/')) {
+            $current.Branch = $lineText.Substring('branch refs/heads/'.Length)
+        } elseif ($null -ne $current -and ($lineText -eq 'locked' -or $lineText.StartsWith('locked '))) {
+            $current.Locked = $true
+        }
+    }
+    $removable = New-Object System.Collections.ArrayList
+    $failed = 0
+    $judged = 0
+    foreach ($tree in $trees) {
+        $key = Format-FolderPath $tree.Path
+        if ($key -eq $checkoutKey -or $key -notmatch '/\.claude/worktrees/[^/]+$') { continue }
+        $treeName = Split-Path -Leaf $tree.Path
+        $judged++
+        $branchWords = if ($tree.Branch) { "branch $($tree.Branch)" } else { 'no branch' }
+        if (-not (Test-Path -LiteralPath $tree.Path -PathType Container)) {
+            Write-Host "Kept: $treeName ($branchWords): git names it and its folder is not there; git worktree prune lets git forget it."
+            continue
+        }
+        if ($tree.Locked) { Write-Host "Kept: $treeName ($branchWords): locked, a running agent's own."; continue }
+        if ($here -eq $key -or $here.StartsWith($key + '/')) { Write-Host "Kept: $treeName ($branchWords): this command runs in it."; continue }
+        $held = Measure-WorktreeHeld $tree.Path $checkoutHead
+        $label = Get-WorktreeLabel $treeName $record $held.Changed
+        if ($held.Missing -gt 0) {
+            $where = @($held.Files | Select-Object -First 3) -join ', '
+            if ($held.Files.Count -gt 3) { $where += " and $($held.Files.Count - 3) more" }
+            $notCommitted = ''
+            if ($held.Dirty) { $notCommitted = ', changes not committed among them' }
+            Write-Host "Kept: $treeName ($branchWords; $label): $($held.Missing) line(s) or file(s) this checkout lacks, in $where$notCommitted."
+            continue
+        }
+        [void]$removable.Add([pscustomobject]@{ Name = $treeName; Path = $tree.Path; Branch = $tree.Branch; Dirty = $held.Dirty; Label = $label })
+    }
+
+    $branches = New-Object System.Collections.Generic.List[string]
+    foreach ($tree in $removable) {
+        $how = 'clean'
+        if ($tree.Dirty) { $how = 'its changes not committed are all on this checkout' }
+        if (-not $Write) {
+            Write-Host "Would remove: $($tree.Name) ($($tree.Label)): this checkout holds every line of its work ($how)."
+            if ($tree.Branch) { $branches.Add($tree.Branch) }
+            continue
+        }
+        # A worktree whose changes not committed are all held is removed with --force, which git asks for then; a
+        # clean one without it.
+        if ($tree.Dirty) { $said = @(& git -C $root worktree remove --force $tree.Path 2>&1 | ForEach-Object { "$_" }) }
+        else { $said = @(& git -C $root worktree remove $tree.Path 2>&1 | ForEach-Object { "$_" }) }
+        if ($LASTEXITCODE -ne 0) {
+            $failed++
+            Write-Host "Not removed: $($tree.Name): git worktree remove said: $(@($said | Select-Object -First 2) -join ' ')"
+            continue
+        }
+        Write-Host "Removed: $($tree.Name) ($($tree.Label)): this checkout holds every line of its work ($how)."
+        if ($tree.Branch) { $branches.Add($tree.Branch) }
+    }
+
+    $lines = @($branches | ForEach-Object { "git branch -D $_" })
+    if ($lines.Count -gt 0 -and $Write) {
+        # The branches are the maintainer's to delete (the guard's G6; his answer of 2026-12-24): one block of lines in
+        # a file, never run here.
+        if (-not $BranchFile) { $BranchFile = Join-Path $env:TEMP ('axkit-work\branches-to-delete-' + (Get-Date).ToString('yyyyMMdd-HHmmss') + '.txt') }
+        [IO.Directory]::CreateDirectory((Split-Path -Parent $BranchFile)) | Out-Null
+        [IO.File]::WriteAllText($BranchFile, (($lines -join "`r`n") + "`r`n"), (New-Object Text.UTF8Encoding($false)))
+        Write-Host "The branches of the worktrees removed, $($lines.Count), for the maintainer to delete: one line each in $BranchFile (git branch -D <name>), never run here."
+    } elseif ($lines.Count -gt 0) {
+        Write-Host "The branches the maintainer would delete after -Write, $($lines.Count): $($branches -join ', ')."
+    }
+    $verb = if ($Write) { 'removed' } else { 'would remove' }
+    Write-Host "Worktrees under .claude\worktrees: $judged judged, $verb $($removable.Count - $failed), kept $($judged - $removable.Count)$(if ($failed -gt 0) { ", $failed not removed" })."
+    if (-not $Write -and $removable.Count -gt 0) { Write-Host 'Nothing was removed: run again with -Write to remove them.' }
+    if ($failed -gt 0) { exit 1 }
+    exit 0
+}
+
+if (-not $Worktree) { Stop-Bring 'Give the worktree: .\tools\bring.ps1 <worktree> [-Look | -TakeBack], or .\tools\bring.ps1 -Clear [-Write].' 2 }
+
 # --- The worktree named must be one of git's, and not this checkout.
 $checkoutTop = ''
 $line = @(& git -C $root rev-parse --show-toplevel)
@@ -837,6 +1068,74 @@ $entries = @()
 try { $entries = @(Read-KeptEntries (Join-Path $root 'tools\hooks\claude-guard.json')) }
 catch { Stop-Bring "Nothing brought: the guard's table tools\hooks\claude-guard.json cannot be read or holds no row with paths ($($_.Exception.Message))." 2 }
 if ($entries.Count -eq 0) { Stop-Bring "Nothing brought: the guard's table tools\hooks\claude-guard.json names no kept path." 2 }
+
+# --- -TakeBack: the last bring of this worktree taken back out of the checkout (the header says how).
+if ($TakeBack) {
+    $helpers = @('tracking-lines.ps1', 'bring-record.ps1')
+    foreach ($helper in $helpers) {
+        if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot $helper))) { Stop-Bring "Nothing taken back: tools\$helper is not beside this script, so the record of brings cannot be read." 2 }
+    }
+    foreach ($helper in $helpers) { . (Join-Path $PSScriptRoot $helper) }
+    $recordFile = Get-BroughtFile $root
+    $open = '^\s*"brought":\s*\[\s*$'
+    $recordText = $null
+    if ($recordFile -and (Test-Path -LiteralPath $recordFile)) { $recordText = Read-TrackingFile $recordFile $open }
+    if ($null -eq $recordText) { Stop-Bring "Nothing taken back: the record of brings holds no bring of $name." 2 }
+    $entryLines = @(Get-TrackingEntries $recordText | Where-Object { $_.Trim() })
+    $last = -1
+    $entry = $null
+    for ($at = 0; $at -lt $entryLines.Count; $at++) {
+        try { $one = ($entryLines[$at].Trim().TrimEnd(',')) | ConvertFrom-Json } catch { continue }
+        if ([string]$one.worktree -ieq $name) { $last = $at; $entry = $one }
+    }
+    if ($last -lt 0) { Stop-Bring "Nothing taken back: the record of brings holds no bring of $name." 2 }
+    $broughtAt = [DateTimeOffset]::Parse([string]$entry.time, [Globalization.CultureInfo]::InvariantCulture)
+    # A commit made after the bring may hold its work: never undone here (git revert is a person's step).
+    $headTime = [DateTimeOffset]::Parse([string](@(& git -C $root log -1 --format=%cI HEAD))[0], [Globalization.CultureInfo]::InvariantCulture)
+    if ($headTime -gt $broughtAt) { Stop-Bring "Nothing taken back: this checkout's last commit was made after the bring of $name ($([string]$entry.time)), and may hold its work; take that back by hand." 1 }
+    # The files of the bring: every file the worktree's work changed from the commit it stood on to the commit
+    # brought, and the generated pages the bring wrote again; each is put back as HEAD has it where the checkout
+    # changed it. Any other change of the checkout is left and named.
+    $ofBring = @(& git -C $wt -c core.quotepath=false diff --name-only ([string]$entry.stood) ([string]$entry.head) | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ })
+    if ($LASTEXITCODE -ne 0) { Stop-Bring "Nothing taken back: git cannot compare the commits of the bring of $name ($([string]$entry.stood) and $([string]$entry.head))." 1 }
+    $changedHere = @(@(& git -C $root -c core.quotepath=false diff --name-only HEAD) + @(& git -C $root -c core.quotepath=false ls-files --others --exclude-standard) | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ } | Select-Object -Unique)
+    $toTake = @($changedHere | Where-Object { $ofBring -contains $_ -or (Test-GeneratedPage $_) })
+    $leftHere = @($changedHere | Where-Object { $toTake -notcontains $_ })
+    if ($toTake.Count -eq 0) {
+        Write-Host "Nothing of the bring of $name differs from this checkout's last commit: nothing to take back."
+    }
+    foreach ($path in @(Sort-Ordinal $toTake)) {
+        $inHead = Get-BlobBytes $root 'HEAD' $path
+        if ($Look) {
+            if ($null -eq $inHead) { Write-Host "Would take back: $path (new in the bring: removed)." } else { Write-Host "Would take back: $path (put back as the last commit has it)." }
+            continue
+        }
+        & git -C $root reset -q -- ":(literal)$path" 2>$null | Out-Null
+        if ($null -eq $inHead) {
+            Remove-Item -LiteralPath (Join-Path $root ($path -replace '/', '\')) -Force -ErrorAction SilentlyContinue
+            Write-Host "Taken back: $path (new in the bring: removed)."
+        } else {
+            & git -C $root checkout -q HEAD -- ":(literal)$path"
+            if ($LASTEXITCODE -ne 0) { Write-Host "Not taken back: $path (git checkout said no)."; continue }
+            Write-Host "Taken back: $path (put back as the last commit has it)."
+        }
+    }
+    foreach ($path in @(Sort-Ordinal $leftHere)) { Write-Host "Left as it is: $path, changed here and no file of the bring." }
+    if ($Look) {
+        Write-Host "The record of brings would lose its entry of $name at $([string]$entry.head) ($([string]$entry.time)). Nothing was changed."
+        exit 0
+    }
+    # No note of a pick is left behind, and the record loses the entry of this bring.
+    $gitFolder = [string](@(& git -C $root rev-parse --absolute-git-dir))[0]
+    if ($gitFolder -and ((Test-Path -LiteralPath (Join-Path $gitFolder 'CHERRY_PICK_HEAD')) -or (Test-Path -LiteralPath (Join-Path $gitFolder 'sequencer')))) {
+        & git -C $root cherry-pick --quit
+    }
+    $kept = New-Object System.Collections.Generic.List[string]
+    for ($at = 0; $at -lt $entryLines.Count; $at++) { if ($at -ne $last) { $kept.Add($entryLines[$at]) } }
+    Save-TrackingFile $recordText ([string[]]$kept.ToArray())
+    Write-Host "Taken out of the record of brings: the bring of $name at $([string]$entry.head) ($([string]$entry.time))."
+    exit 0
+}
 
 # --- 1. The checkout is clean.
 if (-not $Look) {

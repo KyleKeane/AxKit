@@ -182,6 +182,38 @@ public sealed class PlantedFaultsScriptTests
         Assert.EndsWith("2 checks, 1 proved by a run, 0 by hand, 1 not yet", held.Printed.TrimEnd());
     }
 
+    /// <summary>
+    /// -Try plants one fault from a file in the record's form, which no record holds yet (the inventory of 2026-12-23: a
+    /// planted fault tried by hand each time): proved, it gives the entry back for the record; a holder that passes on
+    /// it is not proved; an entry whose holder the map does not give is refused before anything is copied; and the
+    /// record is neither read for it (its blind holder has no entry here) nor written.
+    /// </summary>
+    [Fact]
+    public void Try_plants_one_fault_from_a_file_gives_the_entry_back_when_proved_and_leaves_the_record_alone()
+    {
+        using var repository = Repository(BlindNotYet);
+        var record = File.ReadAllBytes(Path.Combine(repository.Path, RecordFile));
+        using var faults = new TempFolder("planted-faults-try");
+        var tried = faults.File("tried.json", """{ "rule": "procedure", "holder": "tools/check-reads.ps1", "fault": [{ "file": "data.txt", "find": "good", "put": "bad" }], "expect": "data.txt says bad" }""");
+        var blind = faults.File("blind.json", BlindEntry);
+        var stranger = faults.File("stranger.json", """{ "rule": "procedure", "holder": "tools/no-such-check.ps1", "fault": [{ "file": "data.txt", "find": "good", "put": "bad" }], "expect": "bad" }""");
+
+        var proved = Planted(repository, "-Try", tried);
+        var notProved = Planted(repository, "-Try", blind);
+        var refused = Planted(repository, "-Try", stranger);
+
+        Assert.True(proved.ExitCode == 0, proved.Printed + proved.Error);
+        Assert.Contains("proved: procedure / tools/check-reads.ps1: failed, saying 'data.txt says bad'", proved.Printed);
+        Assert.Contains("Tried and proved. The entry for docs\\axKit\\planted-faults.json, as it was tried: {\"rule\":\"procedure\",\"holder\":\"tools/check-reads.ps1\"", proved.Printed);
+        Assert.Equal(1, notProved.ExitCode);
+        Assert.Contains("NOT PROVED: procedure / tools/check-blind.ps1: it passed with the fault planted", notProved.Printed);
+        Assert.DoesNotContain("Tried and proved", notProved.Printed);
+        Assert.Equal(1, refused.ExitCode);
+        Assert.Contains("procedure / tools/no-such-check.ps1 names a holder that tools\\rules.ps1 -List does not give", refused.Printed);
+        Assert.DoesNotContain("Copying the repository", refused.Printed);
+        Assert.Equal(record, File.ReadAllBytes(Path.Combine(repository.Path, RecordFile)));
+    }
+
     [Fact]
     public void Check_holds_each_fault_to_the_repository_as_it_is_and_names_a_find_held_twice()
     {

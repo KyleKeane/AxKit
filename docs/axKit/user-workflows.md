@@ -371,9 +371,16 @@ working folder with rules for answering from them (WF-8).
   `AxAutomate --bring-record <file> [--into <file>]` brings it into the checkout's record (`WorkflowRecord.Brought`),
   never over the file whole, so that a run stopped later loses nothing brought before: for each goal and tier the run
   played, the record's last result stays when its commit comes after the run's in git's history (or is the same
-  commit with a later date; of two results of one commit and one day the later write wins), else the run's is the
+  commit with a later date; the record holds no time of day, so of two results of one commit and one day a failure
+  the record holds stays against a run that did not fail, since the same code failed once that day and a flaky
+  failure is never hidden by a pass brought after it, and otherwise the run's wins), else the run's is the
   last; the run's pass replaces the record's pass on the same rule. So work recorded in the checkout while the
-  snapshot played is kept, and an older result never replaces a newer one. A goal no script of the checkout has is
+  snapshot played is kept, and an older result never replaces a newer one. A limit accepted (the second reading of
+  the snapshot, 2026-12-22): a snapshot is reused when its `.axkit-snapshot` names the commit in full and its three
+  pages are the commit's; its `src` and `tools` are not compared with the commit, since nothing of the tooling writes
+  there, so a hand that changed a snapshot's code would be played under the commit's name. A snapshot's folder is
+  removed by a walk that stops at every junction or link inside it, removing the link and never what it points to
+  (`Remove-ScratchTree` in `tools/window-run.ps1`). A goal no script of the checkout has is
   left out, and the record is pruned as at every write (WF-6.2). When the record brought into is the checkout's own
   and the run's commit is not HEAD or a commit before it at the moment of the bring (another branch's, one the checkout left: `window-passes.ps1` would count such a pass
   as current for code the branch does not hold, and since 2026-12-22 counts none, "recorded at a commit this branch

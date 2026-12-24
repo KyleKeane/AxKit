@@ -11,7 +11,8 @@ words>."; the page names each such place by its file and its member (the type an
 above, never a line number, which moves with every edit above it), as tools\outside-calls.ps1 names a call.
 
 The page is for reading with a screen reader: first a short index, one line a rule, grouped under the rules of
-rules.json; then each rule in full, with its heldNote where its holders run only outside a plain test.ps1. What holds
+rules.json; then each rule in full, with its heldNote where its holders run only outside a plain test.ps1 and its
+checkSees where its check sees only some shapes of what the rule guards. What holds
 the file to the code (every entry whole, every holder there, every rule with its comment, every comment in its rule's
 words, the member places the files of its comments) is tests\AxKit.Tests\SecurityRecordTests.cs.
 
@@ -155,6 +156,8 @@ foreach ($entry in $entries) {
     if ($held.Count -eq 0) { $lines.Add('- Held by: nothing yet, reported') } else { $lines.Add("- Held by: $($held -join ', ')") }
     # Where the holders run only outside a plain test.ps1 (a window script, the slow set), the record says so.
     if ($entry.heldNote) { $lines.Add("- Holders run: $(Format-Line $entry.heldNote)") }
+    # Where the check sees only some shapes of what the rule guards, the record says which.
+    if ($entry.checkSees) { $lines.Add("- The check sees: $(Format-Line $entry.checkSees)") }
     $where = New-Object System.Collections.Generic.List[string]
     if ($places.ContainsKey($entry.id)) { foreach ($place in (Sort-Ordinal @($places[$entry.id]))) { $where.Add($place) } }
     foreach ($file in @($entry.where)) { if ($file) { $where.Add("$file, outside src") } }

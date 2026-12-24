@@ -249,8 +249,11 @@ public partial class PrivacyTests
         }
     }
 
-    /// <summary>GitHub's tokens: a classic personal token, an OAuth token (the gh tool's), a fine-grained personal token.</summary>
-    [GeneratedRegex(@"\b(ghp|gho)_[A-Za-z0-9]{20,}|\bgithub_pat_[A-Za-z0-9_]{20,}")]
+    /// <summary>
+    /// GitHub's tokens: a classic personal token (ghp), an OAuth token (gho, the gh tool's), a GitHub App's user token
+    /// (ghu), installation token (ghs) and refresh token (ghr), and a fine-grained personal token.
+    /// </summary>
+    [GeneratedRegex(@"\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|\bgithub_pat_[A-Za-z0-9_]{20,}")]
     private static partial Regex GitHubToken();
 
     /// <summary>The first line of a private key in PEM text, of any kind (RSA, EC, OPENSSH, none).</summary>

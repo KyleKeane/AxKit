@@ -399,6 +399,37 @@ public sealed class WindowSnapshotScriptTests(BuiltRunner runner)
         Assert.True(File.Exists(kept), "The folder a junction points to was emptied.");
     }
 
+    /// <summary>
+    /// A junction made inside an older snapshot's tree (the second reading of the snapshot, 2026-12-22, its third
+    /// limit): the snapshot goes with the next commit's run, the junction with it, and the folder it points to is left
+    /// whole, since the removal stops at every junction or link.
+    /// </summary>
+    [Fact]
+    public void A_junction_inside_an_older_snapshot_goes_with_it_and_what_it_points_to_is_left_whole()
+    {
+        using var repository = Repository();
+        using var temp = new TempFolder("window-snapshot-temp");
+        var first = Snapshot(repository.Path, temp.Path);
+        var target = Path.Combine(temp.Path, "pointed-to");
+        Directory.CreateDirectory(Path.Combine(target, "inner"));
+        var kept = Path.Combine(target, "inner", "keep.txt");
+        File.WriteAllText(kept, "never the scratch's\n");
+        var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"));
+        foreach (var argument in new[] { "/c", "mklink", "/J", Path.Combine(first, "src", "linked"), target })
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        Assert.Equal(0, ProcessRun.Run(start, [], ScriptLimit.ForOneStart).ExitCode);
+        Write(repository.Path, "a.txt", "the second commit\n");
+        Commit(repository.Path, "The second commit");
+
+        Snapshot(repository.Path, temp.Path);
+
+        Assert.False(Directory.Exists(first), "The snapshot of the older commit was left.");
+        Assert.True(File.Exists(kept), "The folder a junction inside the snapshot points to was emptied.");
+    }
+
     [Fact]
     public void A_record_a_stopped_run_left_in_the_snapshot_of_the_same_commit_is_named_and_kept_through_a_remake()
     {

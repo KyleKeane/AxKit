@@ -33,7 +33,7 @@ begin {
     $mail = '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
     # The privacy scan's two patterns, copied from tests\AxKit.Tests\PrivacyTests.cs (GitHubToken, PrivateKey) as
     # written there; ToFileScriptTests fails when the two differ.
-    $token = '\b(ghp|gho)_[A-Za-z0-9]{20,}|\bgithub_pat_[A-Za-z0-9_]{20,}'
+    $token = '\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|\bgithub_pat_[A-Za-z0-9_]{20,}'
     $keyStart = '-----BEGIN [A-Z ]*PRIVATE KEY-----'
     $keyEnd = '-----END [A-Z ]*PRIVATE KEY-----'
     # Whether the lines read are inside a key, after its first line and before its end.

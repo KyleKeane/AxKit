@@ -73,6 +73,9 @@ public sealed class ToFileScriptTests
         var classic = "gh" + "p_" + new string('A', 36);
         var oauth = "gh" + "o_" + new string('b', 36);
         var fine = "github" + "_pat_" + new string('C', 22) + "_" + new string('d', 59);
+        var installation = "gh" + "s_" + new string('E', 36);
+        var user = "gh" + "u_" + new string('f', 36);
+        var refresh = "gh" + "r_" + new string('G', 36);
         var begin = "-----BEGIN " + "OPENSSH PRIVATE KEY-----";
         var end = "-----END " + "OPENSSH PRIVATE KEY-----";
         var body = new string('Q', 40);
@@ -81,6 +84,7 @@ public sealed class ToFileScriptTests
             "classic " + classic + " here",
             "oauth=" + oauth,
             "fine " + fine,
+            "app " + installation + " " + user + " " + refresh,
             begin,
             body,
             body,
@@ -96,9 +100,9 @@ public sealed class ToFileScriptTests
 
         var kept = File.ReadAllText(output).ReplaceLineEndings("\n").TrimEnd('\n').Split('\n');
         Assert.Equal(
-            ["classic <token> here", "oauth=<token>", "fine <token>", "<private key>", "<private key>", "<private key>", "<private key>", "after the key", "one line <private key> then text", "exit 0"],
+            ["classic <token> here", "oauth=<token>", "fine <token>", "app <token> <token> <token>", "<private key>", "<private key>", "<private key>", "<private key>", "after the key", "one line <private key> then text", "exit 0"],
             kept);
-        foreach (var secret in new[] { classic, oauth, fine, body })
+        foreach (var secret in new[] { classic, oauth, fine, installation, user, refresh, body })
         {
             Assert.DoesNotContain(secret, string.Join("\n", kept), StringComparison.Ordinal);
         }

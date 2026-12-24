@@ -24,7 +24,11 @@
                                 the brief says "under <n> words", the report's length; where it has a section "The
                                 report ...", that the report takes that section's form; and the window scripts the
                                 brief names (tests\scripts\<app>\<script>.txt), which the builder may run beside its
-                                own, each once, by its file.
+                                own, each once, by its file. Under the first line, for the coordinator, one line
+                                "# Not in the repository: ..." for each name the brief gives that is not there: a
+                                path under src, tests, tools or docs, a test class (a word ending in Tests), a commit
+                                after the word "commit". A new one the brief asks for is one by right; a misspelt one
+                                is mended before the start. Nothing is refused for it.
     <name> -Reader <target>     the prompt of a second reader: read only, the brief and the diff, its findings by
                                 severity and one plain line at the end, whether the work may come to main. The
                                 target is a worktree (a folder's name under .claude\worktrees: its changes against
@@ -288,6 +292,50 @@ if ($pushed -ne $head) {
     exit 1
 }
 
+# The names the brief gives that this repository does not have (2026-12-23: briefs named a test class DocMenus, a
+# type for components.ps1 -Members and a base commit that were not there, and each cost a builder its time): a path
+# under src, tests, tools or docs that is no file or folder, a test class (a word ending in Tests) that no test source
+# declares, and a commit (after the word "commit") that git does not know. Each is said on a line of its own under the
+# first line, for the coordinator; a new file or class the brief asks for is one of them by right, and a misspelt one
+# is mended in the brief before the start. Nothing is refused.
+function Get-MissingNames([string]$text) {
+    $missing = New-Object System.Collections.Generic.List[string]
+    $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
+    foreach ($found in [regex]::Matches($text, '(?<![\w./\\-])(?:src|tests|tools|docs)[\\/](?>(?:[\w\\/-]|\.(?=[\w\\/-]))+)')) {
+        $path = $found.Value.TrimEnd('\', '/')
+        if (-not $seen.Add($path)) { continue }
+        # A pattern (tests\scripts\<app>, src/Ax*) names no one file.
+        if ($path.Contains('*') -or $path.Contains('<')) { continue }
+        if (-not (Test-Path -LiteralPath (Join-Path $root ($path -replace '/', '\')))) { $missing.Add("the path $path") }
+    }
+    $declared = $null
+    foreach ($found in [regex]::Matches($text, '\b[A-Z]\w*Tests\b')) {
+        $class = $found.Value
+        if (-not $seen.Add($class)) { continue }
+        if ($null -eq $declared) {
+            $declared = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
+            $testsFolder = Join-Path $root 'tests'
+            if (Test-Path -LiteralPath $testsFolder) {
+                foreach ($file in Get-ChildItem -LiteralPath $testsFolder -Recurse -Filter *.cs -File) {
+                    if ($file.FullName -match '\\(bin|obj)\\') { continue }
+                    foreach ($one in [regex]::Matches([IO.File]::ReadAllText($file.FullName), '\bclass\s+(\w+)')) { [void]$declared.Add($one.Groups[1].Value) }
+                }
+            }
+        }
+        # A project's name (AxKit.Tests) is a folder, not a class.
+        if ($text -match ('\b' + [regex]::Escape($class) + '\.csproj\b') -or $text -match ('\w\.' + [regex]::Escape($class) + '\b')) { continue }
+        if (-not $declared.Contains($class)) { $missing.Add("the test class $class") }
+    }
+    foreach ($found in [regex]::Matches($text, '(?i)\bcommits?\s+([0-9a-f]{7,40})\b')) {
+        $id = $found.Groups[1].Value
+        if (-not $seen.Add($id)) { continue }
+        [void](Invoke-Git @('rev-parse', '--verify', '--quiet', "$id^{commit}"))
+        if ($script:gitExit -ne 0) { $missing.Add("the commit $id") }
+    }
+    return $missing.ToArray()
+}
+$missingNames = @(Get-MissingNames $briefText)
+
 # The window scripts the brief names, each once, as a path from the repository's top.
 $namedScripts = @([regex]::Matches($briefText, 'tests[\\/]scripts[\\/][A-Za-z0-9]+[\\/][A-Za-z0-9._-]+\.txt') | ForEach-Object { $_.Value -replace '/', '\' } | Select-Object -Unique)
 $windowLine = 'Window scripts: run only the scripts you wrote or changed, each once, by its file, never a folder and never another app''s scripts: the coordinator runs the folders once, for everything brought together. Work that changes no window runs no script.'
@@ -306,8 +354,10 @@ if ($reportHeading.Success) {
     $reportLine = "Your one report, as your last message$length`: what you built, file by file; each decision the brief did not make; each command you ran with what it printed, in a line; the goals you added to window scripts or renamed; what you could not check; a section ""Looks wrong, not touched""; and the changelog line in a user's words."
 }
 
+$missingLines = @($missingNames | ForEach-Object { "# Not in the repository: $_ (new by the brief's own words, or mend the brief before the start)." })
 @(
     "# For the Agent tool: a builder on the model $model, in a worktree of its own, in the background; the prompt is everything below."
+) + $missingLines + @(
     ''
     'You are a builder for axKit, a bundle of accessible Windows apps for a blind developer who uses the NVDA screen reader (.NET 10, WinForms, no third-party packages). You work alone in the git worktree you were started in; the coordinator reads your report and your diff and brings the work to main.'
     ''
@@ -320,7 +370,7 @@ if ($reportHeading.Success) {
     'Run the test classes of what you changed, never whole projects: the commit step is the one full run. Two test runs go on at once on the computer, one in a checkout, and window runs take turns among themselves beside them, so a run can wait some minutes before it starts.'
     $windowLine
     'Do not commit: the coordinator brings your work as it stands in your worktree.'
-    'Before you change a sentence a window speaks, search tests\nvda-scripts for its words: a script there holds a spoken sentence word for word, and a change that leaves it unmended fails a pass with NVDA. Before your tests, run .\tools\touches.ps1 on each file you change: it names the test classes that read that file''s source, and those are run too.'
+    'Before you change a sentence a window speaks, search tests\nvda-scripts for its words: a script there holds a spoken sentence word for word, and a change that leaves it unmended fails a pass with NVDA. Before your tests, run .\tools\touches.ps1 on each file you change: it names the test classes that read that file''s source, and those are run too, the slow classes and the other projects'' classes it names among them, each by the .\test.ps1 -Class line it gives.'
     ''
     $reportLine
 )

@@ -15,9 +15,14 @@ test projects, tests\scripts, the apps' documents, and the priorities list besid
 A name is a path (a file or a folder, from the repository's top or from the current folder) or an app (axTask, task,
 AxTask). For a file of AxKit.Forms named after a window type (ItemForm.Mcp.cs is ItemForm) the apps reached are those
 on that type; for any other shared file (AxKit.Core, AxKit.Forms, AxKit) every app. The tests to run are the file's
-own test project and, for a shared file, the test project of each app reached whose tests name the file's type. The parts, in order, each only
-when it has a line: Belongs to, Security rules here, Data written here, Outside calls here, Tests to run, Window
-scripts owed, Documents, Open items that name it. Where the priorities list is not beside the repository, the last
+own test project and, for a shared file, the test project of each app reached whose tests name the file's type.
+Beside them, from every test project: the slow classes that hold a file (marked [Trait("Speed", "Slow")], which a
+plain test.ps1 leaves out, found by the file's name in their source or, for a file of src, its type), and the other
+classes that name a file by name in a project the tests above do not take (a ratchet list such as HandKeyTests', a
+script test of a tool), each project's with the test.ps1 -Class line that runs them. commit.ps1 does not run them (the
+maintainer's word of 2026-12-24): GitHub's build is their first run unless they are run here. The parts, in order, each only
+when it has a line: Belongs to, Security rules here, Data written here, Outside calls here, Tests to run, Slow classes
+that hold it, Classes that name it, Window scripts owed, Documents, Open items that name it. Where the priorities list is not beside the repository, the last
 part is left out.
 
 -Changed takes the files changed against origin/main, committed or not, and the untracked ones (bin, obj and the
@@ -271,6 +276,70 @@ function Read-OpenItems {
     $script:openItemsRead = $true
 }
 
+# Every test class of every test project, read once a run: its project ($classProject), whether it is of the slow set,
+# marked [Trait("Speed", "Slow")] ($classSlow), and an index of the files the test sources name ($namedBy): each name
+# of a file with its extension that a test source holds (a file's name, or a path with / or \, as a string or in
+# Path.Combine's parts), by the name and by the path with /, to the classes of that source file. A slow class is left
+# out of a plain test.ps1 run, so a change to a file only it holds reached GitHub's build untested (2026-12-22: tools\
+# pages.ps1 and PagesScriptTests); a class of another project that lists a file by name (a ratchet, HandKeyTests'
+# count of PictureText.cs, 2026-12-23) was not named by the type search of the file's own project.
+$allTestsRead = $false
+$classProject = @{}
+$classSlow = @{}
+$namedBy = @{}
+$leafCount = @{}
+function Read-AllTests {
+    if ($script:allTestsRead) { return }
+    $script:allTestsRead = $true
+    $testsFolder = Join-Path $root 'tests'
+    if (-not (Test-Path -LiteralPath $testsFolder)) { return }
+    # A name of a file: a word of letters, digits, /, \, - and inner full stops, taken whole (atomic, from its start:
+    # a pattern that backtracked took six seconds over the tests), that ends with one of the extensions.
+    $fileNamePattern = New-Object regex '(?<![\w./\\-])(?>(?:[\w/\\-]|\.(?=[\w/\\-]))+)(?<=\.(?:cs|ps1|json|md|txt|csproj|props|vt))', 'Compiled'
+    foreach ($projectFolder in Get-ChildItem -LiteralPath $testsFolder -Directory) {
+        foreach ($file in Get-ChildItem -LiteralPath $projectFolder.FullName -Recurse -Filter *.cs -File) {
+            if ($file.FullName -match '\\(bin|obj)\\') { continue }
+            $text = [IO.File]::ReadAllText($file.FullName)
+            # A class declared at a line's start, with its modifiers: one named inside a test's string (a planted
+            # source, "public sealed class KnownTests") is none.
+            $classes = @(foreach ($class in [regex]::Matches($text, '(?m)^[ \t]*(?:(?:public|internal|private|sealed|static|partial|abstract|file)[ \t]+)*class (\w+Tests)\b')) { $class.Groups[1].Value })
+            if ($classes.Count -eq 0) { continue }
+            foreach ($class in $classes) { if (-not $script:classProject.ContainsKey($class)) { $script:classProject[$class] = $projectFolder.Name } }
+            foreach ($slow in [regex]::Matches($text, '\[Trait\("Speed",\s*"Slow"\)\][^{;]*?\bclass (\w+Tests)\b')) { $script:classSlow[$slow.Groups[1].Value] = $true }
+            foreach ($name in $fileNamePattern.Matches($text)) {
+                $path = ($name.Value -replace '\\\\', '/') -replace '\\', '/'
+                foreach ($key in @($path, ($path -split '/')[-1])) {
+                    if (-not $script:namedBy.ContainsKey($key)) { $script:namedBy[$key] = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal) }
+                    foreach ($class in $classes) { [void]$script:namedBy[$key].Add($class) }
+                }
+            }
+        }
+    }
+    # How many files of the repository carry each name: a name two files carry (CLAUDE.md, SPEC.md) is looked up by its
+    # path alone.
+    $ErrorActionPreference = 'Continue'
+    foreach ($tracked in @(& git -C $root ls-files 2>$null)) {
+        $leaf = (([string]$tracked) -split '/')[-1]
+        $script:leafCount[$leaf] = 1 + [int]$script:leafCount[$leaf]
+    }
+}
+
+# The test classes whose sources name the file: by its name, or by its path with / when two files carry the name.
+function Get-ClassesNaming([string]$File) {
+    if (-not $script:allTestsRead) { Read-AllTests }
+    $path = $File.Replace('\', '/')
+    $leaf = $path.Substring($path.LastIndexOf('/') + 1)
+    $key = $leaf
+    if ([int]$leafCount[$leaf] -gt 1) { $key = $path }
+    if (-not $namedBy.ContainsKey($key)) { return @() }
+    return @($namedBy[$key])
+}
+
+# The line that runs some classes of one test project: test.ps1 takes the project's folder name without ".Tests".
+function Get-ClassRunLine([string]$Project, [string[]]$Classes) {
+    return ".\test.ps1 $($Project -replace '\.Tests$', '') -Class " + ((@(Sort-Ordinal $Classes)) -join ', ')
+}
+
 function Get-TestProjectOf([string]$Project) {
     if ($sharedProjects -contains $Project) { return 'AxKit.Tests' }
     return ($Project -replace '\.Core$', '') + '.Tests'
@@ -280,12 +349,15 @@ function Get-TestProjectOf([string]$Project) {
 function Get-Page($Sources, [string[]]$Files) {
     $belongs = [ordered]@{}; $rules = [ordered]@{}; $data = [ordered]@{}; $calls = [ordered]@{}
     $tests = [ordered]@{}; $scripts = [ordered]@{}; $docs = [ordered]@{}; $items = [ordered]@{}
+    $slowPart = [ordered]@{}; $namedPart = [ordered]@{}
     $reachedAll = @{}
     $testProjects = @{}
     $hits = @{}
     $words = @()
+    $byName = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
 
     foreach ($file in $Files) {
+        foreach ($class in @(Get-ClassesNaming $file)) { [void]$byName.Add($class) }
         $project = Get-ProjectOf $file
         $reached = @(Get-AppsReached $Sources $file)
         foreach ($app in $reached) { $reachedAll[$app.Name] = $app }
@@ -418,6 +490,31 @@ function Get-Page($Sources, [string[]]$Files) {
         Add-Line $tests $ready
     }
 
+    # 5a. The slow classes that hold the files (by name, or for a file of src by its type): a plain test.ps1 run leaves
+    # them out, so each is named with the line that runs it. 5b. The other classes that name a file by name, in a test
+    # project the run above does not take (a ratchet list of another project, a script test of a tool).
+    $slowOf = @{}
+    $namedOf = @{}
+    foreach ($class in @(@($hits.Keys) + @($byName))) {
+        if (-not $classProject.ContainsKey($class)) { continue }
+        $project = $classProject[$class]
+        if ($classSlow.ContainsKey($class)) {
+            if (-not $slowOf.ContainsKey($project)) { $slowOf[$project] = @() }
+            if ($slowOf[$project] -notcontains $class) { $slowOf[$project] += $class }
+        } elseif ($byName.Contains($class) -and -not $testProjects.ContainsKey($project)) {
+            if (-not $namedOf.ContainsKey($project)) { $namedOf[$project] = @() }
+            if ($namedOf[$project] -notcontains $class) { $namedOf[$project] += $class }
+        }
+    }
+    foreach ($project in Sort-Ordinal @($slowOf.Keys)) {
+        foreach ($class in Sort-Ordinal $slowOf[$project]) { Add-Line $slowPart "class $class ($project)" }
+        Add-Line $slowPart (Get-ClassRunLine $project $slowOf[$project])
+    }
+    foreach ($project in Sort-Ordinal @($namedOf.Keys)) {
+        foreach ($class in Sort-Ordinal $namedOf[$project]) { Add-Line $namedPart "class $class ($project)" }
+        Add-Line $namedPart (Get-ClassRunLine $project $namedOf[$project])
+    }
+
     # 6. Window scripts
     $apps = @($reachedAll.Values)
     if ($apps.Count -gt 6) { Add-Line $scripts 'a window pass of every app is owed: .\tools\window-passes.ps1 -Run' }
@@ -460,6 +557,8 @@ function Get-Page($Sources, [string[]]$Files) {
         [pscustomobject]@{ Title = 'Data written here'; Lines = @($data.Keys) },
         [pscustomobject]@{ Title = 'Outside calls here'; Lines = @($calls.Keys) },
         [pscustomobject]@{ Title = 'Tests to run'; Lines = @($tests.Keys) },
+        [pscustomobject]@{ Title = 'Slow classes that hold it (a plain test.ps1 leaves them out: run them)'; Lines = @($slowPart.Keys) },
+        [pscustomobject]@{ Title = 'Classes that name it, in a project not run above (a ratchet list, a script test: run them)'; Lines = @($namedPart.Keys) },
         [pscustomobject]@{ Title = 'Window scripts owed'; Lines = @($scripts.Keys) },
         [pscustomobject]@{ Title = 'Documents'; Lines = @($docs.Keys) },
         [pscustomobject]@{ Title = 'Open items that name it'; Lines = @($items.Keys) }

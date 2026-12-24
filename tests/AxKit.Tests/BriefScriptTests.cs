@@ -120,6 +120,36 @@ public sealed class BriefScriptTests
         Assert.Contains("Your one report, as your last message, under 300 words: what you built, file by file;", result.Printed, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// The names a brief gives that the repository lacks (2026-12-23: a test class DocMenus, a type, a base commit that
+    /// were not there) are said for the coordinator under the first line, one line each, before the prompt; a name that
+    /// is there is not, and nothing is refused.
+    /// </summary>
+    [Fact]
+    public void A_builders_prompt_names_for_the_coordinator_the_paths_classes_and_commits_the_brief_gives_that_are_not_there()
+    {
+        using var repository = Repository();
+        using var briefs = new TempFolder("brief-folder");
+        var head = Git(repository.Path, "rev-parse", "HEAD").Printed.Trim();
+        briefs.File("brief-names.md", $"# Brief: names\n\nModel: Opus.\n\nChange tools/brief.ps1 and tools\\no-such.ps1. Run DocMenusTests. The base is commit deadbee0, and commit {head[..8]} is there.\n");
+
+        var result = Run(repository, briefs, "names");
+
+        Assert.Equal(0, result.ExitCode);
+        var lines = result.Printed.ReplaceLineEndings("\n").Split('\n');
+        Assert.StartsWith("# For the Agent tool: a builder on the model opus", lines[0], StringComparison.Ordinal);
+        Assert.Equal(
+            [
+                "# Not in the repository: the path tools\\no-such.ps1 (new by the brief's own words, or mend the brief before the start).",
+                "# Not in the repository: the test class DocMenusTests (new by the brief's own words, or mend the brief before the start).",
+                "# Not in the repository: the commit deadbee0 (new by the brief's own words, or mend the brief before the start).",
+            ],
+            lines[1..4]);
+        Assert.Equal(string.Empty, lines[4]);
+        Assert.DoesNotContain("Not in the repository: the path tools/brief.ps1", result.Printed, StringComparison.Ordinal);
+        Assert.DoesNotContain("Not in the repository: the commit " + head[..8], result.Printed, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Built_removes_a_brief_only_when_its_git_holds_it_as_it_is_and_names_a_brought_worktree_free()
     {

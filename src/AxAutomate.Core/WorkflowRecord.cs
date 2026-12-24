@@ -26,12 +26,13 @@ public static class WorkflowRecord
     public const string Desktop = "desktop", Nvda = "nvda";
 
     private const string PassedResult = "passed";
+    private const string FailedResult = "failed";
 
     // The tiers a run enters, in the order a line writes them; a tier of another name that the file holds is read and
     // written after them, in name order, as the earlier run entered it.
     private static readonly string[] TierOrder = [Desktop, Nvda];
 
-    private static readonly HashSet<string> Results = new(StringComparer.Ordinal) { PassedResult, "failed", "not run" };
+    private static readonly HashSet<string> Results = new(StringComparer.Ordinal) { PassedResult, FailedResult, "not run" };
 
     private static readonly JsonSerializerOptions Text = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
@@ -175,12 +176,15 @@ public static class WorkflowRecord
     /// <summary>
     /// Whether a result the record holds stays against a run brought in (WF-6.8): its commit comes after the run's, or
     /// it is at the same commit, written the same, with a later date. The record holds dates without a time of day, so
-    /// of two results of one commit and one day the later write wins, the run brought in. A result at a commit with a
-    /// <c>+</c> is at no commit of the history: <paramref name="after"/> is asked of it as the command line gives it.
+    /// a tie of one commit and one day is decided by the results, never by which was written later: a failure held
+    /// stays against a run that did not fail (the same code failed once that day, and a flaky failure is never hidden
+    /// by a pass brought after it), and otherwise the run brought in wins. A result at a commit with a <c>+</c> is at
+    /// no commit of the history: <paramref name="after"/> is asked of it as the command line gives it.
     /// </summary>
     public static bool Keeps(RecordedRun held, RecordedRun run, Func<string, string, bool> after) =>
         after(held.Commit, run.Commit)
-        || (held.Commit == run.Commit && string.CompareOrdinal(held.Date, run.Date) > 0);
+        || (held.Commit == run.Commit && string.CompareOrdinal(held.Date, run.Date) > 0)
+        || (held.Commit == run.Commit && held.Date == run.Date && held.Result == FailedResult && run.Result != FailedResult);
 
     /// <summary>
     /// The record without the goals no script has any more (WF-6.2): an entry stays when its label and title are among

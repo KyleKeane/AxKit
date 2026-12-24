@@ -106,7 +106,7 @@ public class CommandPayloadTests
         Assert.Contains($"It sends:\n\n{payload}\n\n", text, StringComparison.Ordinal);
         Assert.Contains($"# What it sends\n\n{payload}\n\n", explain, StringComparison.Ordinal);
         // The name before the caution: the caution stays the last thing heard of it (AX-11.12).
-        Assert.True(name.IndexOf("It sends: ", StringComparison.Ordinal) < name.IndexOf(AxKit.Core.AiCaution.Asked(McpRun.Speaker("claude")), StringComparison.Ordinal));
+        Assert.True(Before(name, "It sends: ", AxKit.Core.AiCaution.Asked(McpRun.Speaker("claude"))));
 
         // Without a payload the question is as before.
         Assert.DoesNotContain("It sends", McpRun.AskName("claude", "Clear transcript", "Session", string.Empty), StringComparison.Ordinal);
@@ -368,9 +368,9 @@ public class CommandPayloadTests
         Assert.Contains("var holding = _form.HoldingAtDoor;", setup, StringComparison.Ordinal);
         // The count and the change counter are asked again at the answer, and the clearing comes before the door opens.
         var open = setup[setup.IndexOf("void Open(ToolsAccess access, bool clear)", StringComparison.Ordinal)..];
-        Assert.True(open.IndexOf("holding?.Count()", StringComparison.Ordinal) < open.IndexOf("holding!.Clear();", StringComparison.Ordinal));
-        Assert.True(open.IndexOf("holding.Changes() != changes", StringComparison.Ordinal) < open.IndexOf("holding!.Clear();", StringComparison.Ordinal));
-        Assert.True(open.IndexOf("holding!.Clear();", StringComparison.Ordinal) < open.IndexOf("_form.OpenSensitiveDoor(access);", StringComparison.Ordinal));
+        Assert.True(Before(open, "holding?.Count()", "holding!.Clear();"));
+        Assert.True(Before(open, "holding.Changes() != changes", "holding!.Clear();"));
+        Assert.True(Before(open, "holding!.Clear();", "_form.OpenSensitiveDoor(access);"));
         // One list, as every question is (Enter forward, Escape back, any letter reads it again), never buttons.
         Assert.Contains("_form.ShowDoorQuestion(McpAccess.DoorName(", setup, StringComparison.Ordinal);
         Assert.DoesNotContain("new Notice(\"Open this window to axKit Tools?\"", setup, StringComparison.Ordinal);
@@ -1048,12 +1048,12 @@ public class CommandPayloadTests
     {
         var mcp = Source("src/AxKit.Forms/AxKitForm.Mcp.cs");
         var run = mcp[mcp.IndexOf("internal (string? Error, string Label, bool Asked, int Ticket) McpRunCommand(", StringComparison.Ordinal)..];
-        Assert.True(run.IndexOf("var heardIn = mark == CommandMark.Read ? 0 : HeardIn();", StringComparison.Ordinal) < run.IndexOf("var ticket = ++_mcpRunTickets;", StringComparison.Ordinal));
+        Assert.True(Before(run, "var heardIn = mark == CommandMark.Read ? 0 : HeardIn();", "var ticket = ++_mcpRunTickets;"));
         Assert.Contains("return (McpRun.NotHeard, label, false, 0);", run, StringComparison.Ordinal);
         // Asked again inside the posted run, and said there before it runs; not run when the window in front did not
         // take the words.
-        Assert.True(run.IndexOf("!SaidWhereHeard(HeardIn(), label, menus, client)", StringComparison.Ordinal) < run.IndexOf("RunForMcp(client, ToolRunState.Unasked", StringComparison.Ordinal));
-        Assert.True(run.IndexOf("BeginInvoke(", StringComparison.Ordinal) < run.IndexOf("!SaidWhereHeard(HeardIn(), label, menus, client)", StringComparison.Ordinal));
+        Assert.True(Before(run, "!SaidWhereHeard(HeardIn(), label, menus, client)", "RunForMcp(client, ToolRunState.Unasked"));
+        Assert.True(Before(run, "BeginInvoke(", "!SaidWhereHeard(HeardIn(), label, menus, client)"));
         Assert.Contains("heardIn == 0 || heardIn > 0 && BundleWindows.ShowsDoor(heardIn) && AppMessage.SendTo(heardIn, AppName, AppMessage.Said, [McpRun.HeardInFront(AppName, Title, label, menus, client, Sensitive)]);", mcp, StringComparison.Ordinal);
         Assert.False(AxKit.Forms.AppMessage.TakesFocus(AxKit.Forms.AppMessage.Said));
         Assert.Contains("handOver.Verb == AppMessage.Said ? SayHandedOver(handOver) : TakeHandOver(handOver)", Source("src/AxKit.Forms/AxKitForm.cs"), StringComparison.Ordinal);
@@ -1173,7 +1173,7 @@ public class CommandPayloadTests
         Assert.Contains("actions.DropDownItems.Add(CreateInsertTemplateMenu([], InsertIntoTemplateField, TemplatePayload));", Source("src/AxKit.Forms/AxKitForm.cs"), StringComparison.Ordinal);
         Assert.Contains("private ToolStripMenuItem CreateTemplatesMenu(IReadOnlyList<EditorTemplate> own) => CreateInsertTemplateMenu(own, InsertTemplate);", Source("src/AxKit.Forms/TextEditorForm.Templates.cs"), StringComparison.Ordinal);
         var sent = Between(templates, "private void InsertSentNext(", "\n    }\n");
-        Assert.True(sent.IndexOf("InsertUserTemplate(template, insert);", StringComparison.Ordinal) < sent.IndexOf("insert(template.Title, template.Text);", StringComparison.Ordinal));
+        Assert.True(Before(sent, "InsertUserTemplate(template, insert);", "insert(template.Title, template.Text);"));
         Assert.Contains("if (ToolScope.State == ToolRunState.Outside)", sent, StringComparison.Ordinal);
         Assert.Contains("InsertInto(field, name, template, readClipboard: ToolScope.State == ToolRunState.Outside);", Between(templates, "private void InsertIntoTemplateField(", "\n    }\n"), StringComparison.Ordinal);
         // The payload and the insert make the field's text by the same method, the clipboard's place empty in the payload.
@@ -1306,7 +1306,7 @@ public class CommandPayloadTests
         var check = undo.IndexOf("if (!step.Undo())", StringComparison.Ordinal);
         Assert.True(check > 0, "the refused undo is checked");
         Assert.True(check < undo.IndexOf("_undo = null;", StringComparison.Ordinal), "the step is dropped only after its undo went through");
-        Assert.True(undo.IndexOf("_undo = null;", StringComparison.Ordinal) < undo.IndexOf("Announce(\"Undone: \"", StringComparison.Ordinal), "Undone is said only after");
+        Assert.True(Before(undo, "_undo = null;", "Announce(\"Undone: \""), "Undone is said only after");
     }
 
     /// <summary>
@@ -1410,6 +1410,6 @@ public class CommandPayloadTests
         var inFront = windows[windows.IndexOf("public static nint InFront()", StringComparison.Ordinal)..];
         inFront = inFront[..inFront.IndexOf("private static bool OnThisDesktop", StringComparison.Ordinal)];
         Assert.Contains("if (AppPaths.RunMark is null || OnThisDesktop(front))", inFront, StringComparison.Ordinal);
-        Assert.True(inFront.IndexOf("return front;", StringComparison.Ordinal) < inFront.IndexOf("Visible()", StringComparison.Ordinal));
+        Assert.True(Before(inFront, "return front;", "Visible()"));
     }
 }

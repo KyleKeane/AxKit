@@ -36,7 +36,9 @@
   the same commit) and made again otherwise; a snapshot of an older commit (an ancestor) is removed by the run that
   makes a newer one, unless a live run still uses it or it holds a record a stopped run never brought home (named,
   with the command that brings it, at every run of any commit). A junction or link of a snapshot's name is never
-  removed with -Recurse, which in Windows PowerShell 5.1 would empty what it points to. Its builds are reused only when they are marked built for that
+  removed with -Recurse, which in Windows PowerShell 5.1 would empty what it points to, and a tree is removed by a walk
+  that stops at every junction or link inside it (Remove-ScratchTree). A reused snapshot is judged by its marker and
+  its three pages alone, never its src and tools (a limit accepted, user-workflows.md WF-6.8). Its builds are reused only when they are marked built for that
   commit; a build that fails leaves no mark, so an older build is never played. Two runs that want the same snapshot
   take turns through its lock file beside it.
 
@@ -132,15 +134,42 @@ function Test-ReparsePoint([string]$Path) {
     return ($null -ne $item -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0)
 }
 
+# An entry and everything under it removed by a walk that stops at every junction or link: a link, to a folder or a
+# file, is removed itself (RemoveDirectory or DeleteFile on the link), never what it points to, and nothing under it is
+# walked. Remove-Item -Recurse in Windows PowerShell 5.1 goes through a junction inside the tree and empties its target
+# (the second reading of the snapshot, 2026-12-22). What cannot be removed (a file a program holds) is left quietly;
+# the callers look whether the folder is gone.
+function Remove-TreeStoppingAtLinks([IO.FileSystemInfo]$Entry) {
+    $isLink = ($Entry.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0
+    $isFolder = $Entry -is [IO.DirectoryInfo]
+    if ($isFolder -and -not $isLink) {
+        $children = @()
+        try { $children = @($Entry.GetFileSystemInfos()) } catch { $children = @() }
+        foreach ($child in $children) { Remove-TreeStoppingAtLinks $child }
+    }
+    try {
+        if ($isFolder) {
+            [IO.Directory]::Delete($Entry.FullName, $false)
+        } else {
+            # A read-only file is made writable first; a link's own attributes are left, since setting them could reach
+            # what it points to.
+            if (-not $isLink -and ($Entry.Attributes -band [IO.FileAttributes]::ReadOnly) -ne 0) { $Entry.Attributes = [IO.FileAttributes]::Normal }
+            [IO.File]::Delete($Entry.FullName)
+        }
+    } catch { }
+}
+
 # A folder of the scratch removed with what it holds; a junction or link of the name is left, named in one line, and
-# the answer is $false. Every removal with -Recurse here goes through it.
+# the answer is $false. Every removal of a tree here goes through it, and its walk stops at every junction or link
+# inside the tree (Remove-TreeStoppingAtLinks).
 function Remove-ScratchTree([string]$Path) {
     if (-not (Test-Path -LiteralPath $Path)) { return $true }
     if (Test-ReparsePoint $Path) {
         Write-Host "Left: $(Get-ShownPath $Path) is a junction or link, never removed with what it points to: remove the link itself by hand (rmdir), never with what it holds."
         return $false
     }
-    Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction SilentlyContinue
+    $item = Get-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
+    if ($null -ne $item) { Remove-TreeStoppingAtLinks $item }
     return $true
 }
 

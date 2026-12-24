@@ -44,12 +44,21 @@ its file, every file to append to or remove is there (a find held more than once
 the one the run replaces). Its last line is the count, "<n> checks, <r> proved by a run, <h> by hand, <y> not yet".
 tools\pages.ps1 runs it among the quick checks. The script stays ASCII.
 
+-Try <file> plants one fault that is in no record yet: the file holds one entry in the record's own form (rule,
+holder, expect, fault, and build, args or input where its kind needs them; proof is run when it says none), held to
+the map and to the repository as -Check holds an entry (its holder given for its rule, every find in its file), then
+planted in the copy and run as the whole run runs an entry, alone; the record itself is neither read for it nor
+written. When the holder fails as expected, the last line gives the entry as JSON for the record. It is the form for a
+fault tried by hand (the inventory of the errors of 2026-12-23: a planted fault tried by hand each time) and for a
+builder's new check, whose entry is handed over as that file, as data, since a builder changes no shared record.
+
 -Record <file> and -Copy are for this script's own tests (PlantedFaultsScriptTests): another record, and the run
 folder kept and named at the end.
 
 .EXAMPLE
   .\tools\planted-faults.ps1 -Check                    the record against the map of the rules
   .\tools\planted-faults.ps1 -Holder SecondWindowTests one holder's faults planted and run
+  .\tools\planted-faults.ps1 -Try $env:TEMP\axkit-work\fault-handkey.json   one fault from a file, tried alone
   .\tools\planted-faults.ps1                           every fault, at a release (most of an hour)
 
 .ROLE
@@ -58,7 +67,7 @@ folder kept and named at the end.
   Example: .\tools\planted-faults.ps1 -Holder SecondWindowTests
 #>
 [CmdletBinding()]
-param([switch]$Check, [string]$Rule = '', [string[]]$Holder = @(), [string]$Record = '', [switch]$Copy)
+param([switch]$Check, [string]$Rule = '', [string[]]$Holder = @(), [string]$Record = '', [switch]$Copy, [string]$Try = '')
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
@@ -67,6 +76,18 @@ $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
 $recordPath = if ($Record -ne '') { [IO.Path]::GetFullPath($Record) } else { Join-Path $root 'docs\axKit\planted-faults.json' }
 $data = [IO.File]::ReadAllText($recordPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
 $entries = @($data.entries)
+
+# -Try: one entry read from a file, in the record's own form, planted and run alone; the record is not read for it.
+$tryEntry = $null
+if ($Try -ne '') {
+    if ($Check) { Write-Host 'Give -Try alone: it plants one fault from a file, and -Check plants none.'; exit 2 }
+    if (-not (Test-Path -LiteralPath $Try -PathType Leaf)) { Write-Host "No file $Try with the entry to try."; exit 2 }
+    try { $tryEntry = [IO.File]::ReadAllText([IO.Path]::GetFullPath($Try), [Text.Encoding]::UTF8) | ConvertFrom-Json }
+    catch { Write-Host "The file $Try does not read as JSON: $($_.Exception.Message)"; exit 2 }
+    if ($null -ne $tryEntry.PSObject.Properties['entries']) { Write-Host "The file $Try holds a record: give one entry alone, { ""rule"", ""holder"", ""expect"", ""fault"" }."; exit 2 }
+    if ($null -eq $tryEntry.PSObject.Properties['proof']) { $tryEntry | Add-Member -NotePropertyName proof -NotePropertyValue 'run' }
+    $entries = @($tryEntry)
+}
 
 # An entry's changes: none when it has no fault (a row of the guard, a hook given its input).
 function Get-Changes($Entry) {
@@ -130,7 +151,7 @@ function Get-ChangeProblems([string]$Name, $Entry) {
 
 $problems = New-Object System.Collections.Generic.List[string]
 $notes = New-Object System.Collections.Generic.List[string]
-if (-not "$($data.about)".Trim()) { $problems.Add('The record has no about.') }
+if ($null -eq $tryEntry -and -not "$($data.about)".Trim()) { $problems.Add('The record has no about.') }
 $seen = @{}
 foreach ($entry in $entries) {
     $name = "$($entry.rule) / $($entry.holder)"
@@ -163,8 +184,10 @@ foreach ($entry in $entries) {
     }
 }
 foreach ($key in @(Sort-Ordinal @($pairs.Keys))) {
+    if ($null -ne $tryEntry) { break }
     if (-not $seen.ContainsKey($key)) { $problems.Add("$($key.Replace("`t", ' / ')) has no entry in the record: write its fault, or 'not yet' with the reason.") }
 }
+if ($null -ne $tryEntry -and "$($tryEntry.proof)" -ne 'run') { $problems.Add("The entry to try has the proof '$($tryEntry.proof)': an entry is tried only to be run.") }
 $notes | ForEach-Object { Write-Host $_ }
 if ($problems.Count -gt 0) {
     $problems | ForEach-Object { Write-Host $_ }
@@ -574,6 +597,11 @@ try {
 
 $minutes = [Math]::Round(((Get-Date) - $started).TotalMinutes, 1)
 Write-Host "Planted faults: $($chosen.Count) entries, $proved proved, $($notProved.Count) not proved, $skipped not run (by hand or not yet); $minutes minutes."
+if ($null -ne $tryEntry -and $notProved.Count -eq 0) {
+    # The entry as data, for the record: a builder hands it over in its report or a file, and the coordinator puts it
+    # into docs\axKit\planted-faults.json (one entry for a rule and a holder).
+    Write-Host "Tried and proved. The entry for docs\axKit\planted-faults.json, as it was tried: $($tryEntry | ConvertTo-Json -Depth 8 -Compress)"
+}
 if ($notProved.Count -gt 0) {
     Write-Host "Not proved: $($notProved -join '; '). A holder that does not fail on its fault holds nothing there: mend the holder, or mark the entry not yet with the reason."
     exit 1

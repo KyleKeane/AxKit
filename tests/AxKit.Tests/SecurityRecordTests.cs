@@ -73,8 +73,19 @@ public sealed class SecurityRecordTests
     /// <summary>A row of the assistant's guard, by its id.</summary>
     private static readonly Regex GuardRow = new(@"^G[0-9]+$", RegexOptions.CultureInvariant);
 
-    /// <summary>An entry of the file, each member as it was read; a member that is missing or not of its kind is null.</summary>
-    private sealed record Entry(string? Id, string? Under, string? Rule, string? Why, string? Cost, string? TurnBack, IReadOnlyList<string>? HeldBy, IReadOnlyList<string> Where, string? HeldNote = null, IReadOnlyList<string>? Places = null);
+    /// <summary>
+    /// An entry of the file, each member as it was read; a member that is missing or not of its kind is null, but
+    /// checkSees, which is an empty text when it is there and no text; Unknown, the members of the entry that are none of
+    /// <see cref="Members"/>.
+    /// </summary>
+    private sealed record Entry(string? Id, string? Under, string? Rule, string? Why, string? Cost, string? TurnBack, IReadOnlyList<string>? HeldBy, IReadOnlyList<string> Where, string? HeldNote = null, IReadOnlyList<string>? Places = null, string? CheckSees = null, IReadOnlyList<string>? Unknown = null);
+
+    /// <summary>
+    /// The members an entry may have. checkSees, optional, says that the check of the rule sees only some shapes of
+    /// what it guards, which shapes it sees and which it cannot (the reading of the security rules as data, 2026-12-22:
+    /// SR-20 and SR-71), so that the limit is written beside the rule and not in a reader's memory.
+    /// </summary>
+    private static readonly string[] Members = ["id", "under", "rule", "why", "cost", "turnBack", "heldBy", "heldNote", "where", "places", "checkSees"];
 
     /// <summary>A comment that names a rule: its file, its line from 1, the id it names and the words after the id.</summary>
     private sealed record Comment(string File, int Line, string Id, string Words);
@@ -116,7 +127,9 @@ public sealed class SecurityRecordTests
                 List(entry, "heldBy"),
                 List(entry, "where") ?? [],
                 Text(entry, "heldNote"),
-                List(entry, "places")));
+                List(entry, "places"),
+                entry.TryGetProperty("checkSees", out var sees) ? (sees.ValueKind == JsonValueKind.String ? sees.GetString() ?? string.Empty : string.Empty) : null,
+                entry.EnumerateObject().Select(member => member.Name).Where(name => !Members.Contains(name, StringComparer.Ordinal)).ToList()));
         }
 
         return entries;
@@ -348,6 +361,20 @@ public sealed class SecurityRecordTests
                 {
                     problems.Add($"{name}: where '{file}', which is no file of the repository");
                 }
+            }
+
+            if (entry.CheckSees is { } sees && sees.Trim().Length == 0)
+            {
+                problems.Add($"{name}: checkSees is empty or not a text: say which shapes its holders see and which they cannot, or take the member out");
+            }
+            else if (entry.CheckSees is not null && entry.HeldBy is { Count: 0 })
+            {
+                problems.Add($"{name}: checkSees, and heldBy is empty: the member says what a check sees, so name the check first");
+            }
+
+            foreach (var member in entry.Unknown ?? [])
+            {
+                problems.Add($"{name}: a member '{member}', which an entry does not have: the members are {string.Join(", ", Members)}");
             }
 
             if (entry.HeldBy is { Count: 0 } && !NoTestYet.ContainsKey(name))
@@ -653,6 +680,51 @@ public sealed class SecurityRecordTests
                 "SR-8: heldNote 'in the slow set: runs on GitHub and with test.ps1 -All', and a test of the quick set holds it: take the note out",
             ],
             problems.Where(problem => !problem.Contains("in NoTestYet", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void A_check_limit_that_is_empty_not_a_text_or_without_a_holder_and_a_member_an_entry_does_not_have_are_found()
+    {
+        const string text = """
+            {
+              "rules": [
+                { "id": "SR-1", "under": "trust", "rule": "r", "why": "w", "cost": "c", "turnBack": "t", "heldBy": [ "KnownTests" ], "places": [], "checkSees": "Sees one shape; another is not seen." },
+                { "id": "SR-2", "under": "trust", "rule": "r", "why": "w", "cost": "c", "turnBack": "t", "heldBy": [ "KnownTests" ], "places": [], "checkSees": " " },
+                { "id": "SR-3", "under": "trust", "rule": "r", "why": "w", "cost": "c", "turnBack": "t", "heldBy": [ "KnownTests" ], "places": [], "checkSees": [ "a list" ] },
+                { "id": "SR-4", "under": "trust", "rule": "r", "why": "w", "cost": "c", "turnBack": "t", "heldBy": [], "places": [], "checkSees": "Sees one shape." },
+                { "id": "SR-5", "under": "trust", "rule": "r", "why": "w", "cost": "c", "turnBack": "t", "heldBy": [ "KnownTests" ], "places": [], "checksees": "misspelled" }
+              ]
+            }
+            """;
+        string[] tests = ["public sealed class KnownTests", "{", "    [Fact]", "    public void Known_method()", "}"];
+
+        var problems = FileProblems(
+            ParseEntries(text),
+            ParseRetired(text),
+            new HashSet<string>(["trust"], StringComparer.Ordinal),
+            IndexTests([("tests/Planted.cs", tests)]),
+            _ => false,
+            _ => false);
+
+        Assert.Equal(
+            [
+                "SR-2: checkSees is empty or not a text: say which shapes its holders see and which they cannot, or take the member out",
+                "SR-3: checkSees is empty or not a text: say which shapes its holders see and which they cannot, or take the member out",
+                "SR-4: checkSees, and heldBy is empty: the member says what a check sees, so name the check first",
+                "SR-4: heldBy is empty: name what fails when the rule is broken, or, with no test yet, add the id to NoTestYet in SecurityRecordTests with the date it was reported",
+                $"SR-5: a member 'checksees', which an entry does not have: the members are {string.Join(", ", Members)}",
+            ],
+            problems.Where(problem => !problem.Contains("in NoTestYet", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void The_two_rules_whose_checks_see_some_shapes_say_so()
+    {
+        var entries = ReadEntries();
+        foreach (var id in new[] { "SR-20", "SR-71" })
+        {
+            Assert.False(string.IsNullOrWhiteSpace(entries.Single(entry => entry.Id == id).CheckSees), id + ": its check sees only some shapes, and checkSees does not say which");
+        }
     }
 
     [Fact]

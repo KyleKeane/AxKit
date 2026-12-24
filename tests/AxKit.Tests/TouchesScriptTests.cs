@@ -71,6 +71,25 @@ public sealed class TouchesScriptTests
         Assert.Contains(@".\tools\run-scripts.ps1 tests\scripts\axTemplate", page);
     }
 
+    /// <summary>
+    /// A file only a slow class holds is named with that class and the line that runs it (2026-12-22: a change to
+    /// tools/pages.ps1 failed PagesScriptTests on GitHub alone), and a file another project's ratchet lists by name is
+    /// named with that class (2026-12-23: PictureText.cs and HandKeyTests of AxKit.Tests, unrun by axPreview's tests).
+    /// </summary>
+    [Fact]
+    public void A_file_a_slow_class_or_another_projects_ratchet_holds_is_named_with_the_line_that_runs_it()
+    {
+        var tool = Page(@"tools\pages.ps1");
+        Assert.Contains("class PagesScriptTests (AxKit.Tests)", tool);
+        Assert.Contains(tool, line => line.StartsWith(@".\test.ps1 AxKit -Class ", StringComparison.Ordinal) && line.Contains("PagesScriptTests", StringComparison.Ordinal));
+
+        var picture = Page(@"src\AxPreview.Core\PictureText.cs");
+        Assert.Contains("class HandKeyTests (AxKit.Tests)", picture);
+        Assert.Contains(picture, line => line.StartsWith(@".\test.ps1 AxKit -Class ", StringComparison.Ordinal) && line.Contains("HandKeyTests", StringComparison.Ordinal));
+        // A class named only inside a test's string (a planted source) is no class to run.
+        Assert.DoesNotContain(picture, line => line.Contains("class KnownTests", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void A_name_that_is_no_path_and_no_app_is_refused_and_a_file_the_commit_takes_out_is_not()
     {
