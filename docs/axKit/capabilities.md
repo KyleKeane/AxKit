@@ -152,7 +152,7 @@ Allowed behind double consent, each named by itself in the second confirmation (
 
 ### A lasting permission: a permission, a switch of trust or an agreement that is stored and outlives the window. Every setting with the mark trust is one, and so is every command sorted by a rule that names such a setting. lasting-permission
 
-- Commands of the windows: 420, each marked in its line on its app's page; none under Admin in a sensitive app, where no step of a workflow does what is sorted there (D21).
+- Commands of the windows: 421, each marked in its line on its app's page; none under Admin in a sensitive app, where no step of a workflow does what is sorted there (D21).
 - The commands of the rule: A switch of axKit Tools, of AI help, or of what axChatCloud answers by itself. CR-5.
 - The commands of the rule: The permission mode of the program under the window. CR-6.
 - The commands of the rule: A file or a folder of settings, or another window, opened from the Options menu. CR-77.
@@ -207,12 +207,12 @@ Allowed behind double consent, each named by itself in the second confirmation (
 
 ## Counts
 
-- Commands: 2231 rows of the inventory in 18 apps. Sorted: 2170, of them 936 with an open question on their line. Not sorted, undecided: 61.
+- Commands: 2232 rows of the inventory in 18 apps. Sorted: 2171, of them 936 with an open question on their line. Not sorted, undecided: 61.
 - Read: 26 commands.
 - Control: 145 commands.
 - Automate: 528 commands, 13 of them asking each time.
 - Agency: 806 commands, 240 of them asking each time, 79 of them by his hands alone.
-- Admin: 665 commands, 3 of them by his hands alone.
+- Admin: 666 commands, 3 of them by his hands alone.
 - By his hands alone, whatever is on: 82 commands. Needing a second permission as well: 53 commands.
 - Tools of axKit Tools: 14. Kinds of step of a workflow: 50, of them 17 that axKit cannot state from the file or states only for some commands. Settings: 130, of them 88 with the mark trust, 79 on an app's closed list to read, 44 not read, 7 whose reading is undecided, 12 proposed to move down.
 - Undecided: 11 questions. Rules: 91. Exceptions: 10. Never: 9. Rules of the security record: 48.
@@ -221,7 +221,7 @@ Allowed behind double consent, each named by itself in the second confirmation (
 
 - axAutomate: 119 commands. Read 2, Control 15, Automate 31, Agency 39, Admin 30, undecided 2. Starts allowing requests from outside where he has set nothing.
 - axCalc: 93 commands. Read 0, Control 3, Automate 19, Agency 35, Admin 31, undecided 5. Starts allowing requests from outside where he has set nothing.
-- axChatCloud: 140 commands. Read 0, Control 1, Automate 21, Agency 49, Admin 66, undecided 3. Starts allowing requests from outside where he has set nothing.
+- axChatCloud: 141 commands. Read 0, Control 1, Automate 21, Agency 49, Admin 67, undecided 3. Starts allowing requests from outside where he has set nothing.
 - axChatLocal, a sensitive app: 112 commands. Read 1, Control 1, Automate 23, Agency 38, Admin 44, undecided 5. Starts every session refusing requests from outside; no Admin row, so his hands only lift the refusal.
 - axClip, a sensitive app: 85 commands. Read 2, Control 0, Automate 19, Agency 31, Admin 31, undecided 2. Starts every session refusing requests from outside; no Admin row, so his hands only lift the refusal.
 - axDown: 146 commands. Read 0, Control 28, Automate 47, Agency 39, Admin 30, undecided 2. Starts allowing requests from outside where he has set nothing.
@@ -245,7 +245,7 @@ Under each permission what it lets a program do, under Admin what no program doe
 - [The commands every app has](capabilities/every-app.md): 64 in each of the 18 apps.
 - [axAutomate](capabilities/axAutomate.md): 55 of its own.
 - [axCalc](capabilities/axCalc.md): 29 of its own.
-- [axChatCloud](capabilities/axChatCloud.md): 76 of its own.
+- [axChatCloud](capabilities/axChatCloud.md): 77 of its own.
 - [axChatLocal](capabilities/axChatLocal.md): 48 of its own.
 - [axClip](capabilities/axClip.md): 21 of its own.
 - [axDown](capabilities/axDown.md): 82 of its own.
@@ -714,7 +714,7 @@ A rule's when holds one list for each field it asks about, and a row passes when
 - Settings its commands change: SignalSettings.SoundOnBell, SignalSettings.WorkingMusic, SignalSettings.FlashTaskbar, SignalSettings.BackgroundAlert, ConsoleSettings.ClickOnNewLine, AppSettings.AnnounceBell, AppSettings.ReplySpeech, AppSettings.SpeakToolCalls, AppSettings.SpeakRepliesWhileReading, AppSettings.SilentWords, AppSettings.AnnounceReady, AppSettings.AnnounceSent, AppSettings.AnnounceResponding, AppSettings.AnnounceSelfStarted, AppSettings.AnnounceQuestionClosed, AppSettings.AnnounceClaudeNotices, AppSettings.AnnounceAllowedUnasked, AppSettings.SoundOnBackgroundWork, AppSettings.BackgroundPulse, AppSettings.BackgroundChordPauseSeconds, AppSettings.SayBackgroundWork, AppSettings.InterruptForQuestions, AppSettings.QuestionsWaitWhileTyping, ChatSettings.ReplySpeech, ChatSettings.AnnounceQueued, ChatSettings.AnnounceDone, PassSettings.LockMinutes, HotkeySettings.HotkeyText, HelpSettings.ScreenshotHotkeyText, StartSettings.AddTaskHotkeyText, StartSettings.AutomationHotkeyText, TemplateSettings.ReplaceHotkeyText, TemplateSettings.NewTemplateHotkeyText, TerminalSettings.OutputSpeech, TerminalSettings.AnnounceQuestions, TerminalSettings.AnnounceDone.
 - Why: A change of a setting is Admin at first; and these decide what he hears of an act, which key starts something, what is recorded or when a secret locks, so none is a candidate to move down. They are stored switches of trust. D6, D14.
 
-### A setting of trust, speech, sound, a program, a folder, a start at sign-in, the update check or what Read reaches, by its name, 173 commands, CR-9
+### A setting of trust, speech, sound, a program, a folder, a start at sign-in, the update check or what Read reaches, by its name, 174 commands, CR-9
 
 - When: withheld: setting; name: Actions, Faster | Actions, Normal speed | Actions, Slower | Actions, Undo | Claude Code, Forget this folder's trust | Context, Add to or remove from Bookmarks | Options, Add a program to Open with | Options, Add a project folder | Options, Check for updates at start | Options, Conversations, Keep conversations | Options, Conversations, Keep conversations for | Options, General, Go to a question as it arrives while I read the conversation | Options, General, Go to a question as it arrives while I read the terminal | Options, General, Keep recordings and exported conversations out of git | Options, General, Say the first match while typing | Options, General, Show files and folders starting with a period | Options, General, Show hidden files and folders | Options, General, Start with Windows | Options, Hotkey | Options, Keep a log of events | Options, Keep the conversation ready in the background | Options, KeePassXC's tool | Options, Pause recording | Options, Say each file as it starts | Options, Say why a command is refused | Options, Text, Entry sounds | Options, Text, Say new line | Options, Text, Sound on headings | Options, Text, Sound on opening a window | Options, Word said before a question | Session, Top folder.
 - Gives: Admin. Reach: permissions. No alert, and no program runs it: by his own hands. In a workflow, extremely dangerous: lasting-permission.

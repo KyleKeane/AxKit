@@ -787,7 +787,7 @@
        {"action": "escape", "command": "Deselect all", "to": "axTask.list|none", "kind": "list-entered", "said": ""},
        {"action": "f1", "command": "Command palette", "to": "axTask.fields|palette", "kind": "field-entered", "said": ""},
        {"action": "f3", "command": "Find next", "to": "axTask.fields|question", "kind": "field-entered", "said": ""},
-       {"action": "f4", "command": "Send a report", "to": "axTask.fields|form", "kind": "form-entered", "said": ""},
+       {"action": "f4", "command": "Send a report", "to": "axTask.fields|form", "kind": "form-entered", "said": "Report to axKit, form. A report goes to axKit's maintainer. It is encrypted on your computer and stored in a private repository on GitHub; only the maintainer's key can open it. Nothing in it names yo..."},
        {"action": "f5", "command": "Refresh", "to": "axTask.fields|none", "kind": "said", "said": "Refreshed: Lists, 4 lists"},
        {"action": "f6", "to": "axTask.list|none", "kind": "list-entered", "said": ""},
        {"action": "f7", "command": "Read in full", "to": "axTask.fields|none", "kind": "said", "said": "Your lists, heading level 1, 4 lists"},

@@ -7,7 +7,7 @@ Written by `tools/capabilities.ps1`, never by hand: a part of [the capabilities 
 which holds what stands before every row (the switch of requests, the class never, the rules of the security
 record), the decisions, what each word here means, the rules by their ids and the undecided questions.
 
-axChatCloud has 140 commands in the inventory: the 76 of its own below, and 64 that every app has alike, which stand once in [the commands every app has](every-app.md). Where he has set nothing, its windows start allowing requests from outside: a program's request raises the alert (D20).
+axChatCloud has 141 commands in the inventory: the 77 of its own below, and 64 that every app has alike, which stand once in [the commands every app has](every-app.md). Where he has set nothing, its windows start allowing requests from outside: a program's request raises the alert (D20).
 
 ## Read: what it lets a program do, 0 commands
 
@@ -57,7 +57,7 @@ None.
 - axTerminal, access layer for your shell, in the Session, Show current folder in menu. Reach: new-session, another-program. Asks each time: program-start. Open question: U-7. CR-58.
 - File Explorer, in the Session, Show current folder in menu. Reach: another-program. Asks each time: program-start. Open question: U-7. CR-50.
 
-## Admin: what no program does, 40 commands
+## Admin: what no program does, 41 commands
 
 A program that uses Admin runs the five commands of Admin and none of these: each is his own hands', where the command stands.
 
@@ -89,6 +89,7 @@ A program that uses Admin runs the five commands of Admin and none of these: eac
 - "Sent" and "Queued" after a message, in the Options, Announcements menu. Reach: permissions. No alert, and no program runs it: by his own hands. In a workflow, extremely dangerous: lasting-permission. CR-8.
 - Record raw stream, in the Options, Developer menu. Reach: permissions. No alert, and no program runs it: by his own hands. In a workflow, extremely dangerous: lasting-permission. CR-8.
 - Say the event sources, in the Options, Developer menu. Reach: permissions. No alert, and no program runs it: by his own hands. In a workflow, extremely dangerous: lasting-permission. CR-8.
+- Go to a question as it arrives while I read the conversation, in the Options, General menu. Reach: permissions. No alert, and no program runs it: by his own hands. In a workflow, extremely dangerous: lasting-permission. CR-9.
 - Keep recordings and exported conversations out of git, in the Options, General menu. Reach: permissions. No alert, and no program runs it: by his own hands. In a workflow, extremely dangerous: lasting-permission. CR-9.
 - Background music while Claude works, in the Options, Sounds menu. Reach: permissions. No alert, and no program runs it: by his own hands. In a workflow, extremely dangerous: lasting-permission. CR-8.
 - Chimes: ready, sent, replying, done, question, in the Options, Sounds menu. Reach: permissions. No alert, and no program runs it: by his own hands. In a workflow, extremely dangerous: lasting-permission. CR-8.

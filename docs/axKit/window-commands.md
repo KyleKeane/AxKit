@@ -216,6 +216,7 @@ every window" or under a heading that names the windows without it; under an app
 - "Sent" and "Queued" after a message. Menu: Options, Announcements. Key: none. Mark: change. Never run through axKit Tools.
 - Record raw stream. Menu: Options, Developer. Key: none. Mark: act. Never run through axKit Tools.
 - Say the event sources. Menu: Options, Developer. Key: none. Mark: read. Never run through axKit Tools.
+- Go to a question as it arrives while I read the conversation. Menu: Options, General. Key: none. Mark: change. Never run through axKit Tools.
 - Keep recordings and exported conversations out of git. Menu: Options, General. Key: none. Mark: act. Never run through axKit Tools.
 - Background music while Claude works. Menu: Options, Sounds. Key: Ctrl+M. Mark: change. Never run through axKit Tools.
 - Chimes: ready, sent, replying, done, question. Menu: Options, Sounds. Key: none. Mark: change. Never run through axKit Tools.
