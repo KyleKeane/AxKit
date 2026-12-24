@@ -214,7 +214,7 @@ Allowed behind double consent, each named by itself in the second confirmation (
 - Agency: 806 commands, 240 of them asking each time, 79 of them by his hands alone.
 - Admin: 666 commands, 3 of them by his hands alone.
 - By his hands alone, whatever is on: 82 commands. Needing a second permission as well: 53 commands.
-- Tools of axKit Tools: 14. Kinds of step of a workflow: 50, of them 17 that axKit cannot state from the file or states only for some commands. Settings: 130, of them 88 with the mark trust, 79 on an app's closed list to read, 44 not read, 7 whose reading is undecided, 12 proposed to move down.
+- Tools of axKit Tools: 14. Kinds of step of a workflow: 51, of them 17 that axKit cannot state from the file or states only for some commands. Settings: 130, of them 88 with the mark trust, 79 on an app's closed list to read, 44 not read, 7 whose reading is undecided, 12 proposed to move down.
 - Undecided: 11 questions. Rules: 91. Exceptions: 10. Never: 9. Rules of the security record: 48.
 
 ### By app
@@ -291,6 +291,7 @@ A step axKit cannot state from the file puts the workflow at the top level (D7).
 - launch: AxKit.exe with arguments, without waiting for a window: a start that hands over to an open window, or a background app started hidden. Agency. Cannot be stated from the file. Reach: new-session, another-program, outside-files. Asks each time: program-start, path. As start, a sensitive app that still refuses included; and the window it hands over to is known only at the run. D7, D3, D8, D17, D21.
 - adopt: The window an app itself opened becomes the current one. Read. Cannot be stated from the file. Reach: new-session. It changes nothing, and it decides which window every later step acts in: which window it takes is known only at the run. D7.
 - use: The n-th window the workflow started becomes the current one. Read. Stated from the file. Reach: in-window. It changes nothing; the window is one the workflow's own start step opened, by its number in the file. D7.
+- away: The current window left, as when another window comes in front of it, and come back to a moment later. Automate. Stated from the file. Reach: moves-him. It changes no content: the window loses the front and gets it again, which takes his focus out of it and brings it back, and a hotkey window hides as it is left. D7.
 - keys: Key presses into the current window. Agency. Cannot be stated from the file. Reach: moves-him, his-next-key, another-program, no-undo. In a workflow, extremely dangerous: lasting-permission, admin-on-another-window, lifting-the-refusal. A key does whatever the control with the focus does with it at that moment: axKit cannot state it from the file, so in a permissions form it may be any of the three. D7, D14, D16.
 - burst: Key presses posted all at once. Agency. Cannot be stated from the file. Reach: moves-him, his-next-key, another-program, no-undo. In a workflow, extremely dangerous: lasting-permission, admin-on-another-window, lifting-the-refusal. As keys. D7.
 - quick: Key presses at a person's pace. Agency. Cannot be stated from the file. Reach: moves-him, his-next-key, another-program, no-undo. In a workflow, extremely dangerous: lasting-permission, admin-on-another-window, lifting-the-refusal. As keys. D7.

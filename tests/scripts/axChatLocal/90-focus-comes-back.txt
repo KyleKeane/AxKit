@@ -1,0 +1,34 @@
+# Workflow: Come back to axChatLocal where you left it
+# Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
+# Chat stand-in: 39990
+# Bundle SPEC AX-7.15 (the maintainer's word of 2026-12-22): a window left and come back to has the focus on the same
+# control and at the same place in it. axChatLocal's main places, the message field and the conversation: the field
+# with its caret moved into the middle of words not sent, then the conversation with its caret on a line after a
+# reply; each time the window is left and come back to (the step away) and the focus and the caret are where they were.
+file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"name": "Short", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39990/models/reply-short"}], "lastConnection": "Short"}
+
+start chatlocal
+expect said Opening Short
+expect said Connected to llama.cpp server
+wait 1100
+
+# Check: The caret stays where it was in the message field
+type one two three
+keys ctrl+left
+away
+expect focus "name":"Message","role":"Text","value":"one two three"
+# The caret is where it was: a letter typed lands before the last word.
+type X
+expect focus "name":"Message","role":"Text","value":"one two Xthree"
+keys ctrl+a delete
+
+# Check: The caret stays on its line of the conversation
+type Name three colours of the rainbow in one short sentence.
+keys enter
+expect said Red, orange, and yellow are the primary colours of the rainbow. Done
+keys alt+2
+keys ctrl+home
+keys a
+expect said ai: Red, orange
+away
+expect focus "value":"ai: Red, orange, and yellow are the primary colours of the rainbow."

@@ -86,6 +86,7 @@ keys in place of its words on a line:
 | --- | --- | --- |
 | `start` | `app`, `path` (optional), `arguments` (optional) | Start axDown on notes.md |
 | `launch`, `adopt`, `use` | `app`, `path`; none; `window` | Launch ..., Adopt the new window, Use window 2 |
+| `away` | none | Go to another window and come back to this one |
 | `keys` | `keys` | Press F1 |
 | `type` | `text` | Type hello |
 | `menu` | `name` | Choose the menu item Close all windows |

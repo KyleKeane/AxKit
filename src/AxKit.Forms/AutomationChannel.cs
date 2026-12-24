@@ -370,6 +370,8 @@ internal sealed class AutomationChannel : IMessageFilter
             "choose" => Choose(argument),
             "close" => Close(),
             "activate" => Activate(),
+            // A script's away step (docs/axKit/automation.md section 2, SPEC AX-7.15): the window left, then `activate`.
+            "leave" => Leave(),
             // The workflow graph's crawl (docs/axKit/workflow-graph.md WG-1, WG-2): the window's places, the focus put on
             // one, and the kinds of event raised since the last ask.
             "places" => _form.PlacesListing(),
@@ -731,6 +733,8 @@ internal sealed class AutomationChannel : IMessageFilter
         SetActiveWindow(_form.Handle);
         _form.Activate();
         SetForegroundWindow(_form.Handle);
+        // Back from a script's away step: the other window goes only now, inactive, so that its end activates nothing.
+        EndOtherWindow();
         return new { ok = GetForegroundWindow() == _form.Handle, menu = MenuBarActive() };
     }
 
@@ -750,8 +754,61 @@ internal sealed class AutomationChannel : IMessageFilter
         return bar.Items.Cast<ToolStripItem>().Any(item => item.Selected || item.Pressed);
     }
 
+    /// <summary>
+    /// The window left, as when another window comes in front of it (a script's <c>away</c> step, docs/axKit/automation.md
+    /// section 2; bundle SPEC AX-7.15): another window, the channel's own, one pixel wide, with no text but its title,
+    /// is made on this thread and activated, so Windows sends this window its deactivation and takes the focus from its
+    /// control, as Alt+Tab away does; the runner's next <c>activate</c> brings this window back as a return to it does,
+    /// and only then is the other window destroyed (<see cref="EndOtherWindow"/>), so that its end activates nothing. On
+    /// the test desktop no other process's window can take the activation from this one (that desktop has no window in
+    /// front, and each window keeps its own focus), so the other window is this thread's own. The answer says whether
+    /// it was left: false for a window put away, which stays as it is (axChatCloud FR-9.6), or hidden.
+    /// </summary>
+    private object Leave()
+    {
+        if (_form.PutAway || !_form.Visible)
+        {
+            return new { ok = false };
+        }
+
+        _otherWindow ??= new NativeWindow();
+        if (_otherWindow.Handle == 0)
+        {
+            _otherWindow.CreateHandle(new CreateParams
+            {
+                Caption = "axKit test run, another window",
+                Style = unchecked((int)(WS_POPUP | WS_VISIBLE)),
+                ExStyle = WS_EX_TOOLWINDOW,
+                Width = 1,
+                Height = 1,
+            });
+        }
+
+        SetActiveWindow(_otherWindow.Handle);
+        return new { ok = GetActiveWindow() == _otherWindow.Handle };
+    }
+
+    /// <summary>The other window of a script's <c>away</c> step, while the window is left (<see cref="Leave"/>).</summary>
+    private NativeWindow? _otherWindow;
+
+    /// <summary>The other window of <see cref="Leave"/> destroyed, once this window has the activation back.</summary>
+    private void EndOtherWindow()
+    {
+        if (_otherWindow is { Handle: not 0 })
+        {
+            _otherWindow.DestroyHandle();
+        }
+    }
+
+    private const uint WS_POPUP = 0x80000000;
+    private const uint WS_VISIBLE = 0x10000000;
+    private const int WS_EX_TOOLWINDOW = 0x80;
+
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern nint SetActiveWindow(nint hWnd);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern nint GetActiveWindow();
 
     private object Close()
     {

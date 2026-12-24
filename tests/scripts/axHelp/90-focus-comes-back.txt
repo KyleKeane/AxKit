@@ -1,0 +1,24 @@
+# Workflow: Leave axHelp and bring it back
+# Bundle SPEC AX-7.15 (the maintainer's word of 2026-12-22): a window left and come back to has the focus on the same
+# control and at the same place in it, but a hotkey window, which hides when another program comes in front
+# (docs/axStart/SPEC.md AS-3.5), comes back by its key as a fresh showing. axHelp's main place, its window's text that
+# names the hotkeys: the caret moved off the first line, the window left (the step away), and then either hidden, to be
+# shown again by a second start, or come back to with the caret where it was. Nothing of the conversation is started.
+# The hotkeys are keys nobody uses.
+file home\AxKit\axHelp.json {"hotkey": "Ctrl+Alt+Shift+F9", "screenshotHotkey": "Ctrl+Alt+Shift+F11", "model": "haiku"}
+
+start help
+expect focus "name":"axHelp","role":"Text"
+expect state "title":"axHelp hotkeys"
+
+# Check: Left, the window hides; a second start shows it with the focus in its text
+keys down
+away
+expect state "visible":false
+launch help
+expect state "visible":true
+expect focus "name":"axHelp","role":"Text"
+
+# Check: Quit ends axHelp
+menu Quit axHelp
+expect closed

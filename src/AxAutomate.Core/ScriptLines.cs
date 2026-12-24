@@ -14,7 +14,7 @@ public static class ScriptLines
     /// <summary>The operations the engine knows (the header of <c>tools/AxAutomate/Program.cs</c>), as <see cref="ScriptReader"/> names them.</summary>
     public static readonly IReadOnlySet<string> Known = new HashSet<string>(StringComparer.Ordinal)
     {
-        "mkdir", "file", "silence", "run", "start", "launch", "adopt", "use", "keys", "burst", "quick", "walk", "held", "type", "template", "menu", "do", "close", "wait",
+        "mkdir", "file", "silence", "run", "start", "launch", "adopt", "use", "away", "keys", "burst", "quick", "walk", "held", "type", "template", "menu", "do", "close", "wait",
         "hold", "said", "text", "list", "commands", "state", "focus", "check commands", "allow error", "mcp start", "mcp call",
         "expect said", "expect focus", "expect state", "expect list", "expect text", "expect commands", "expect closed", "expect last",
         "expect quiet", "expect mcp", "refuse said", "refuse focus", "refuse state", "refuse list", "refuse text",
@@ -37,6 +37,7 @@ public static class ScriptLines
         ["launch"] = new(NvdaPath.WindowMade, NvdaPath.ReadsNothing),
         ["adopt"] = new(NvdaPath.WindowMade, NvdaPath.ReadsNothing),
         ["use"] = new(NvdaPath.WindowMade, NvdaPath.ReadsNothing),
+        ["away"] = new(NvdaPath.WindowLeft, NvdaPath.ReadsNothing),
         ["keys"] = new(NvdaPath.RealKey, NvdaPath.ReadsNothing),
         ["burst"] = new(NvdaPath.ChannelKeys, NvdaPath.ReadsNothing),
         ["quick"] = new(NvdaPath.RealKeyAtPace, NvdaPath.ReadsNothing),
@@ -101,6 +102,7 @@ public static class ScriptLines
         ["launch"] = ["app", "path", "arguments"],
         ["adopt"] = [],
         ["use"] = ["window"],
+        ["away"] = [],
         ["keys"] = ["keys"],
         ["burst"] = ["keys"],
         ["quick"] = ["ms", "keys"],

@@ -112,6 +112,9 @@
 //   adopt                     waits up to 15 s for an axKit window the app itself started (Ctrl+N, New window, Show
 //                             in) and makes it the current one; it is closed at the end like the others
 //   use <n>                   the n-th window started in the script (from 1) becomes the current one
+//   away                      the current window left, as when another window comes in front of it (the channel's
+//                             leave: a window of its own takes the activation), then 300 ms later activated again as a use
+//                             activates it; then expect focus says whether the focus came back where it was (AX-7.15)
 //   keys <key> ...            key presses: ctrl+shift+p, escape, down, enter, f1, alt+f4 ...
 //   burst <key> ...           the presses all posted at once, none handled before the next arrives, no settle between
 //                             them: a fast run of arrows (docs/axKit/SPEC.md AX-7.14)

@@ -1,0 +1,23 @@
+# Workflow: Come back to axProcess where you left it
+# Bundle SPEC AX-7.15 (the maintainer's word of 2026-12-22): a window left and come back to has the focus on the same
+# control and at the same place in it. axProcess's main place, the list of processes: a row of the script's own found
+# and selected (a copy of Windows' ping in the run's folder, under a name no other program has, asking this computer
+# itself for 120 echoes with its window hidden, as 01-start does), the window left and come back to (the step away), and
+# the same row selected. Nothing is ended here: the copy ends by itself after its two minutes.
+run copy /y %SystemRoot%\System32\PING.EXE axkitscript90.exe
+run powershell -NoProfile -Command "Start-Process '.\axkitscript90.exe' -ArgumentList '-n','120','127.0.0.1' -WindowStyle Hidden"
+
+start process
+expect said Processes,
+expect focus Processes,
+# The first read done: the status bar names the list once it is read (Reading... until then).
+expect state "status":["Processes,
+
+# Check: The list stays on its row
+keys ctrl+f
+expect state Find
+type axkitscript90
+keys enter
+expect focus "value":"axkitscript90,
+away
+expect focus "value":"axkitscript90,

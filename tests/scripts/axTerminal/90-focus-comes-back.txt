@@ -1,0 +1,30 @@
+# Workflow: Come back to axTerminal where you left it
+# Bundle SPEC AX-7.15 (the maintainer's word of 2026-12-22): a window left and come back to has the focus on the same
+# control and at the same place in it. The console window's host (docs/axKit/components.json, ConsoleForm over the
+# conversation window): the command field with its caret moved into the middle of a command not sent, then the
+# terminal's text with its caret on its first line; each time the window is left and come back to (the step away) and
+# the focus and the caret are where they were.
+mkdir myproject
+# The access layers' reminders agreed to already (AX-11.5): this script is about what comes after them.
+file home\AxKit\consent.json {"items":[{"app":"axTerminal","target":"Windows PowerShell","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"PowerShell 7","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Command Prompt","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Git Bash","version":"0","when":"2026-10-31T00:00:00"}]}
+start terminal {temp}\myproject
+expect focus Command
+expect said ♪ Ready
+
+# Check: The caret stays where it was in the command field
+type echo one two
+keys ctrl+left
+away
+expect focus "name":"Command","role":"Text","value":"echo one two"
+# The caret is where it was: a letter typed lands before the last word.
+type X
+expect focus "name":"Command","role":"Text","value":"echo one Xtwo"
+keys ctrl+a delete
+
+# Check: The caret stays on its line of the terminal
+do Terminal
+expect focus Terminal
+keys ctrl+home
+expect focus "name":"Terminal","role":"Text","value":"System: Shell started:
+away
+expect focus "name":"Terminal","role":"Text","value":"System: Shell started:

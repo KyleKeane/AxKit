@@ -1,0 +1,49 @@
+# Workflow: Come back to axTask where you left it
+# Bundle SPEC AX-7.15 (the maintainer's word of 2026-12-22): a window left and come back to has the focus on the same
+# control and at the same place in it. The item window's host (docs/axKit/components.json, ItemForm): the navigator on
+# the second item of a list, then the detail pane on a field below its first line; each time the window is left and
+# come back to (the step away) and the focus is on the same row.
+file tasks\Home\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false},{"title":"Due","type":"date","value":""}],"actions":[]}
+file "tasks\Home\Alpha task.json" {"schema":"list.json","Title":"Alpha task","Done":false}
+file "tasks\Home\Beta task.json" {"schema":"list.json","Title":"Beta task","Done":false}
+file "tasks\Home\Gamma task.json" {"schema":"list.json","Title":"Gamma task","Done":false}
+
+start task {temp}\tasks
+expect focus Your lists, heading level 1, 1 list
+keys down
+expect focus Home, list, 3 items
+keys right
+expect said ! Home, 3 items, Alpha task
+
+# Check: The navigator stays on its row
+keys down
+expect focus Beta task
+away
+expect focus Beta task
+expect state "title":"Home, axTask
+
+# Check: The detail pane stays on its line
+keys tab
+expect focus Title, text, Beta task
+keys down
+expect focus Done, check, not done
+away
+expect focus Done, check, not done
+# Escape goes back to the navigator, on the row it was left on.
+keys escape
+expect focus Beta task
+
+# Check: A form over the window keeps its control
+# The item's form (a notice holding a form, bundle AX-7.2), the focus on its second control: the form is still there
+# when the window is come back to, the focus on the same control.
+keys enter
+expect state "notice":"Fields of Beta task"
+expect focus "name":"Type the title","role":"Text","value":"Beta task"
+keys tab
+expect focus "name":"Done"
+away
+expect state "notice":"Fields of Beta task"
+expect focus "name":"Done"
+keys escape
+expect state "notice":null
+expect focus Beta task

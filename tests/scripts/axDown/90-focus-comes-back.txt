@@ -1,0 +1,55 @@
+# Workflow: Come back to axDown's text where you left it
+# Bundle SPEC AX-7.15 (the maintainer's word of 2026-12-22): a window left and come back to has the focus on the same
+# control and at the same place in it. The text editor shell's host (docs/axKit/components.json): the caret moved off
+# the first line and a line selected, the window left and come back to (the step away), and the caret, the selection
+# and the focus where they were; then the same from the choice in the field's place (Go to line).
+file places.txt First line.\nSecond line.\nThird line, the one the caret is left on.\nFourth line.\nFifth line.
+
+start down {temp}\places.txt
+expect focus places.txt
+
+# Check: The caret stays on its line and column in the text
+keys down down end left left left
+expect state Line 3, Column 39 ·
+expect focus {"name":"places.txt","role":"Text","value":"Third line, the one the caret is left on."}
+away
+expect focus {"name":"places.txt","role":"Text","value":"Third line, the one the caret is left on."}
+expect state Line 3, Column 39 ·
+# The window was left and activated again, as at Alt+Tab: its log holds a second activation (AxKitForm.OnActivated).
+run powershell -NoProfile -Command "if (@(Select-String -Path 'home\AxKit\logs\*.log' -Pattern '\] Activated$').Count -ge 2) { exit 0 } else { exit 1 }"
+# The caret is where it was: a letter typed lands there.
+type Q
+expect focus Third line, the one the caret is left Qon.
+keys ctrl+z
+
+# Check: A selection in the text stays selected
+keys home shift+end
+away
+expect focus Third line, the one the caret is left on.
+# Typing over a selection that stayed replaces the whole line.
+type Z
+expect focus {"name":"places.txt","role":"Text","value":"Z"}
+keys ctrl+z
+
+# Check: The focus stays in Go to line, with what was typed
+do Go to line
+expect focus Go to line
+type 4
+away
+expect focus Go to line
+expect focus "role":"Text","value":"4"
+keys enter
+expect focus Fourth line.
+
+# Check: The command palette keeps its field and what was typed in it
+# F1, the command palette (a notice, bundle AX-10.2): the palette is still there when the window is come back to, the
+# focus in its field with the words typed.
+keys f1
+expect state "notice":"Command palette"
+type word wrap
+away
+expect state "notice":"Command palette"
+expect focus "role":"Text","value":"word wrap"
+keys escape
+expect state "notice":null
+expect focus Fourth line.

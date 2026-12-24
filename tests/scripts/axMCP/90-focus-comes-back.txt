@@ -1,0 +1,25 @@
+# Workflow: Come back to axMCP where you left it
+# Bundle SPEC AX-7.15 (the maintainer's word of 2026-12-22): a window left and come back to has the focus on the same
+# control and at the same place in it. axMCP's main place, the navigator of servers: a server's row found by its name
+# (this computer may have servers of its own), then its details on a line below their first; each time the window is
+# left and come back to (the step away) and the focus is on the same row. No server is started.
+file home\AxKit\axMCP.json {"servers": [{"name": "fake", "commandLine": "powershell -NoProfile -ExecutionPolicy Bypass -File fake.ps1"}]}
+
+start mcpclient {temp}
+expect focus Servers
+
+# Check: The navigator stays on its server
+type fake
+expect focus fake, stdio, stopped
+away
+expect focus fake, stdio, stopped
+
+# Check: The details stay on their line
+keys tab
+expect focus Source: Your servers
+keys down
+expect focus Command: powershell -NoProfile -ExecutionPolicy Bypass -File fake.ps1
+away
+expect focus Command: powershell -NoProfile -ExecutionPolicy Bypass -File fake.ps1
+keys escape
+expect focus fake, stdio, stopped

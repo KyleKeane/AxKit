@@ -1,0 +1,21 @@
+# Workflow: Come back to axMedia's queue where you left it
+# Bundle SPEC AX-7.15 (the maintainer's word of 2026-12-22): a window left and come back to has the focus on the same
+# control and at the same place in it. axMedia's main place, the queue: the second file selected with nothing playing,
+# the window left and come back to (the step away), and the same file selected. Every sound is the runner's silence.
+mkdir ch
+silence ch\alpha.wav 30000
+silence ch\beta.wav 30000
+silence ch\gamma.wav 30000
+
+start media --add {temp}\ch
+expect said ! Added 3
+expect focus alpha.wav
+
+# Check: The queue stays on its file
+keys down
+expect focus beta.wav
+away
+expect focus beta.wav
+# The selection is there still: Down goes on from it.
+keys down
+expect focus gamma.wav

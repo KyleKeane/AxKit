@@ -262,6 +262,13 @@ including while the user works, because nothing takes the foreground.
     at start, checked"). The answer is `{"ok":true}`, or the error "no menu item <label> in <menus> now" (no such
     item, a disabled one, or a notice that holds the window).
   - `close`: closes the window as Alt+F4 does.
+  - `leave` (a script's `away`, below): the window left, as when another window comes in front of it: another window,
+    the channel's own (one pixel, titled "axKit test run, another window"), is made on the window's thread and
+    activated, so Windows sends the window its deactivation and takes the focus from its control, as Alt+Tab away
+    does; the next `activate` brings the window back as a return to it does, and only then destroys the other window,
+    inactive by then, so that its end activates nothing. The other window is the thread's own because on the run's
+    own desktop no other process's window takes the activation from a window: that desktop has no window in front,
+    and each window keeps its own focus. `{"ok":false}` for a window put away (axChatCloud FR-9.6) or hidden.
   - `problems`: what is wrong with the window's command list (app-kit AK-2.4): a key of its own the F1 text does not
     name, a command an earlier one shadows. Every app's first script runs it as `check commands`, after its start.
 - **axKit Tools**: the runner can be the MCP client itself (`mcp start`, `mcp call`, `expect mcp`, `refuse mcp`):
@@ -308,6 +315,17 @@ including while the user works, because nothing takes the foreground.
     the code's string. An expectation that names the run's folder or a path in it (a backslash first) passes; one no
     string matches is listed apart in `CutExpectationsTests` with why, never as passed, and its list of exceptions may
     only shrink (`AxAutomate.Core/CutExpectations`).
+  - `away` (bundle `SPEC.md` AX-7.15, a window left and come back to keeps its focus): the current window left through
+    the channel's `leave`, then 300 ms later (`Run.AwayMs`, the step's own moment) activated again by the very
+    activation of a `start`, `use` or `adopt` (`Run.BringToFront`). An input step, written alone on its line, with no
+    value. A script moves a row or the caret first, so that the place is not the default, then `away`, then `expect
+    focus` (and `expect state` for a caret's line and column) where it was. The step fails when the window could not
+    be left (a window put away). A hotkey window hides as it is left (docs/axStart/SPEC.md AS-3.5) and stays hidden:
+    its script expects `"visible":false` and shows it again by a second start, a fresh showing by that window's own
+    rule. With NVDA the window leaves the front the same way and is brought back as a `use` brings it (section 3).
+    The scripts named `90-focus-comes-back` use it, one in each app's folder (axChatCloud's are `126-focus-comes-back`
+    and `127-focus-comes-back-in-a-question`, the choice in the field's place); axDown's also reads in the window's log
+    that the window was activated a second time, so that the step is known to leave the window and not only to ask.
   - `launch <verb> --hidden` (`Window.LaunchesHidden`): a background app started hidden, as the sign-in, the installer
     and the build start it (axStart, axClip, axHelp, axTemplate's launcher). A plain `launch` waits for its process to
     end, which a hidden start never does, and a `start` waits for a pipe that a hidden window opens only at its first
@@ -518,7 +536,9 @@ Haiku. Every step a script cannot drive is a `#` line naming the plan step and w
   `04-details-and-kinds` (one test picture, for Ctrl+Shift+V) and axDown's `23-copy-and-cut` (a test sentence, for
   the line a copy and a cut say, SPEC.md AX-7.3d). The runner puts the user's text back after its last
   script ("The user's clipboard kept" above); a picture or files the user had there are not kept and stay replaced.
-- Coming back to a window with Alt+Tab (the files changed on disk); F5 is used instead where the app has it.
+- Alt+Tab itself, Windows' own switcher: the step `away` leaves a window and comes back to it through its channel,
+  which is what the window meets (its deactivation, then its activation), but not the switcher; F5 is used instead
+  where an app reads its files again (the files changed on disk).
 - What only NVDA shows, and sound and video quality: tier 3 and the user's ear.
 
 ### The stand-in of Claude Code
@@ -997,6 +1017,7 @@ desktop every key and character is posted through the window's channel and nothi
 | `launch` | a window started or made current, brought to the front, then a wait for NVDA's reading | nothing |
 | `adopt` | a window started or made current, brought to the front, then a wait for NVDA's reading | nothing |
 | `use` | a window started or made current, brought to the front, then a wait for NVDA's reading | nothing |
+| `away` | the window left through the channel, no key, then brought to the front again as a window made current is, and a wait for NVDA's reading | nothing |
 | `mcp start` | a request of axKit Tools, the runner its client | nothing |
 | `mcp call` | a request of axKit Tools, the runner its client | nothing |
 | `run` | nothing to a window | the command's exit code and output |
@@ -1052,6 +1073,9 @@ on":
   Alt+F4, which NVDA hears and reads. Matters for what NVDA says of menus, not for a list's row.
 - `start`, `launch`, `adopt`, `use`: the runner brings the window forward and waits for NVDA's reading, where a
   person switches with keys and may press on while NVDA reads. Matters little: a list's last word is measured later.
+- `away`: the window gives up the front through its channel, where a person presses Alt+Tab and NVDA reads the
+  window that comes up; nothing of the run comes up meanwhile, so NVDA reads whatever has the front for those 300 ms.
+  Matters little: what is checked is where the focus is when the window is back, which the return reads as a `use`.
 - `expect said` with NVDA: NVDA must have said the text within 5 s, not last. Matters: a row said and then passed
   by still passes; `expect last` is the check of the last word.
 - `refuse said` with NVDA: the window's record alone, never NVDA's speech. Matters where what NVDA must not say is

@@ -244,6 +244,8 @@ public sealed class Run(string exe, string temp, bool hosted = false)
                 return launched;
             case "adopt":
                 return Adopt();
+            case "away":
+                return Away();
             case "allow":
                 _allowed.Add(rest.StartsWith("error ", StringComparison.Ordinal) ? rest[6..] : rest);
                 return (true, null);
@@ -1343,6 +1345,34 @@ public sealed class Run(string exe, string temp, bool hosted = false)
             Speech.WaitForQuiet(1500);
         }
     }
+
+    /// <summary>
+    /// The step <c>away</c> (bundle SPEC AX-7.15; docs/axKit/automation.md section 2): the current window left, as when
+    /// another window comes in front of it (the channel's <c>leave</c>: a window of the channel's own is activated on
+    /// its thread, so the window gets its deactivation and its control loses the focus, as at Alt+Tab away), then, <see cref="AwayMs"/>
+    /// later, come back to as the user's switching to it would, by the one activation of a start, a use and an adopt
+    /// (<see cref="BringToFront"/>). A script then expects the focus where it was. The step fails when the window could
+    /// not be left (a window put away, or one from before the request); a window that hides as it is left (a hotkey
+    /// window, docs/axStart/SPEC.md AS-3.5) stays hidden, which the script expects with <c>expect state</c>.
+    /// </summary>
+    private (bool Ok, string? Detail) Away()
+    {
+        var window = Current;
+        var left = window.Send("leave");
+        if (!left.Contains("\"ok\":true", StringComparison.Ordinal))
+        {
+            return (false, "the window could not be left: " + left);
+        }
+
+        // What the leaving set going on the window's thread (a hotkey window's hide, a deactivation's own work) is
+        // handled before the return, as a person away for a moment gives it the time.
+        Thread.Sleep(AwayMs);
+        BringToFront(window);
+        return (true, $"left, and activated again {AwayMs} ms later");
+    }
+
+    /// <summary>How long the step <c>away</c> stays away: one fixed moment, the step's own, no measure of anything.</summary>
+    public const int AwayMs = 300;
 
     /// <summary>The NVDA tier: whether a window of any script of this process's run has been in front yet (<see cref="Front.StopsRun"/>).</summary>
     private static bool _everInFront;

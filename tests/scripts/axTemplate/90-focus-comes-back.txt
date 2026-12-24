@@ -1,0 +1,30 @@
+# Workflow: Come back to axTemplate's browser where you left it
+# Bundle SPEC AX-7.15 (the maintainer's word of 2026-12-22): a window left and come back to has the focus on the same
+# control and at the same place in it. axTemplate's main place, the browser's list of templates: the second template
+# selected, the window left and come back to (the step away), and the same template selected; then its details on a
+# line below their first. The launcher is a hotkey window, whose leaving is axStart's script of the same name. The
+# browser starts the launcher, whose three hotkeys here are ones nobody uses, so that the run never takes the user's.
+file home\AxKit\axTemplate.json {"hotkey": "Ctrl+Alt+Shift+F7", "replaceAtOnceHotkey": "Ctrl+Alt+Shift+F3", "newTemplateHotkey": "Ctrl+Alt+Shift+F5", "sayFirstMatch": false}
+file home\Documents\axKit\Templates\Alpha.json {"schema": "list.json", "Title": "Alpha", "Text": "The first text"}
+file home\Documents\axKit\Templates\Beta.json {"schema": "list.json", "Title": "Beta", "Text": "The second text"}
+file home\Documents\axKit\Templates\Gamma.json {"schema": "list.json", "Title": "Gamma", "Text": "The third text"}
+
+start template
+expect state "title":"Templates, axTemplate
+expect focus Alpha
+
+# Check: The list stays on its template
+keys down
+expect focus Beta
+away
+expect focus Beta
+
+# Check: The details stay on their line
+keys tab
+expect focus Beta
+keys down
+expect focus The second text
+away
+expect focus The second text
+keys escape
+expect focus Beta

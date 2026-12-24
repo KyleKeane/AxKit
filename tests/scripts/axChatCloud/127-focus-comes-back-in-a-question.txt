@@ -1,0 +1,35 @@
+# Workflow: Come back to a question of axChatCloud on the answer you left it on
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# Bundle SPEC AX-7.15 (the maintainer's word of 2026-12-22): a window left and come back to has the focus on the same
+# control and at the same place in it. The choice in the field's place (AxKit.Forms/ControlArea), here a permission
+# question: the answers moved off the first, the window left and come back to (the step away), the question still
+# there and the focus on the same answer, which the question then takes. The stand-in plays the recording of a Bash
+# call that was allowed (tests/fixtures/streams/tool.jsonl), as scripts 40 and 124 do.
+file home\AxKit\axChatCloud.json {}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream tool %*
+start claude {temp}\st --claude {temp}\claude.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 1100
+type Run the ping
+keys enter
+expect said Sent
+expect said → Permission request
+expect focus 1. No, Bash ping -n 2, and more
+
+# Check: The question stays on its answer
+keys down down
+expect focus 3. Yes, once
+away
+expect focus 3. Yes, once
+expect state Claude: waiting for your answer
+# The answer the focus is on is the one the question takes.
+wait 1100
+keys ctrl+enter
+expect said Sent: 3, Yes, once
+expect state Claude: ready

@@ -1,0 +1,34 @@
+# Workflow: Come back to axFile where you left it
+# Bundle SPEC AX-7.15 (the maintainer's word of 2026-12-22): a window left and come back to has the focus on the same
+# control and at the same place in it. axFile's main place, the folder's list: the third entry selected, the window
+# left and come back to (the step away), and the same entry selected; then the address field with its caret moved.
+mkdir nav
+file nav\apple.txt The apple file.
+file nav\banana.txt The banana file.
+file nav\cherry.txt The cherry file.
+file nav\date.txt The date file.
+
+start file {temp}\nav
+expect focus "name":"4 items"
+# A modifier key sent while the window still settles can lose its modifier (the channel); let it settle.
+wait 500
+expect focus apple.txt
+
+# Check: The list stays on its entry
+keys down down
+expect focus cherry.txt
+away
+expect focus cherry.txt
+# The selection is there still: Down goes on from it.
+keys down
+expect focus date.txt
+
+# Check: The address field keeps its caret
+keys tab
+expect focus "name":"Address: type a folder and press Enter"
+keys end left left
+away
+expect focus "name":"Address: type a folder and press Enter"
+# The caret is where it was: a letter typed lands before the last two.
+type Q
+expect focus nQav"

@@ -47,6 +47,7 @@ public static class StepText
             "launch" => "Launch " + step.Value("arguments"),
             "adopt" => "Take the window the app opened",
             "use" => "Use window " + step.Value("window"),
+            "away" => "Go to another window and come back to this one",
             "close" => "Close the window",
             "run" => "Run " + step.Value("command"),
             "wait" => "Wait " + Seconds(step.Value("ms")),

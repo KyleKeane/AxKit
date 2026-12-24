@@ -1,0 +1,23 @@
+# Workflow: Leave axClip and bring it back
+# Bundle SPEC AX-7.15 (the maintainer's word of 2026-12-22) and its one exception: a hotkey window hides when another
+# program comes in front and empties its field as it hides (docs/axStart/SPEC.md AS-3.5), so its return by its key is a
+# fresh showing in its field. axClip's main place, the search field over the history: words typed, the window left (the
+# step away), hidden then; a second start, the hotkey's stand-in, shows it again with the focus in the field and the
+# field empty. Nothing is copied: the test desktop shares the clipboard with the user's session. The hotkey is one
+# nobody uses.
+file home\AxKit\axClip.json {"hotkey": "Ctrl+Alt+Shift+F10", "sayFirstMatch": false}
+
+start clip
+expect focus Search the clipboard
+
+# Check: Left, the window hides; brought back, its field holds the focus and is empty
+type axkitclip ninety
+away
+expect state "visible":false
+launch clip
+expect state "visible":true
+expect focus "name":"Search the clipboard","role":"Text","value":""
+
+# Check: Quit ends axClip
+menu Quit axClip
+expect closed

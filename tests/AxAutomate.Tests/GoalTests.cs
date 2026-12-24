@@ -307,7 +307,7 @@ public sealed class GoalTests
     {
         string[] inputs =
         [
-            "do Find", "keys ctrl+f", "type apple", "menu Word wrap", "start down x", "launch help", "adopt", "use 1", "close",
+            "do Find", "keys ctrl+f", "type apple", "menu Word wrap", "start down x", "launch help", "adopt", "use 1", "away", "close",
             "mcp call axkit_windows", "mcp call axkit_window_run {\"window\":\"{window}\"}", "iffound keys enter", "iffound do Find",
             "iffound close", "  keys enter  ",
         ];

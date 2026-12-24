@@ -71,6 +71,32 @@ public sealed class NvdaPathTests
         Assert.Null(ScriptLines.BadNumber($"hold 20 {ScriptLines.MaxHoldMs}"));
     }
 
+    /// <summary>
+    /// The step away (bundle SPEC AX-7.15): the window left and come back to, read with no value, an input step (a
+    /// person goes to another window and back), worded for the rows, free in a goal's count as a window taken is, and
+    /// played by a workflow as by a script.
+    /// </summary>
+    [Fact]
+    public void An_away_step_is_read_with_no_value_and_is_an_input_step()
+    {
+        var step = ScriptReader.Step("away", 7);
+        Assert.Equal("away", step.Do);
+        Assert.Empty(step.Values);
+        Assert.Equal("away", ScriptLines.Line(step));
+        Assert.Equal("Go to another window and come back to this one", StepText.Sentence(step));
+        Assert.True(ScriptReader.IsInput("away"));
+        Assert.True(ScriptReader.IsInput("iffound away"));
+        Assert.False(ScriptReader.IsInput("awayx"));
+        Assert.Contains("away", ScriptLines.Known);
+        Assert.Empty(ScriptLines.Takes["away"]);
+        Assert.Equal(NvdaPath.WindowLeft, ScriptLines.WithNvda["away"].Send);
+        Assert.Null(ScriptLines.BadNumber("away"));
+        var workflow = ScriptReader.Parse(["# Workflow: W", "start down", "# Check: C", "keys down", "away", "expect focus x"], "w", @"C:\w.txt");
+        Assert.Null(ScriptLines.CannotRun(workflow, nvda: false));
+        var goal = Assert.Single(GoalCounts.Of("tests/scripts/axDown/90-x.txt", ["# Workflow: W", "start down", "# Goal: G", "keys down", "away", "expect focus x"], []));
+        Assert.Equal(1, goal.Actions);
+    }
+
     [Theory]
     [InlineData("hold")]
     [InlineData("hold 300")]

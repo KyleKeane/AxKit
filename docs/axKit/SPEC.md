@@ -3524,6 +3524,18 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
   quiet, must name that row and no other row of the list and must not have been cut off (`AxAutomate.Core/HeardLast`), and
   the step prints the timeline of the keys and of what NVDA logged (docs/axKit/automation.md section 3, "Fast keys and NVDA's last
   word"). What NVDA says after fast keys is owed a hearing until such a pass has run (docs/axKit/nvda-test-record.md).
+- AX-7.15 **A window left and come back to has its focus where it was** (the maintainer's word of 2026-12-22): a
+  window left (Alt+Tab away, another window brought in front of it, a hide) and come back to has the focus on the same
+  control and at the same place in it (the same row of a list, the same caret and selection of a text) as when it was
+  left, unless something the user did there or a question that arrived while it was away moved it on, and when that
+  control is gone or hidden by then the focus goes where it goes after a notice whose control is gone (the window's
+  `FocusTarget`, AX-6.5), with nothing said at the return but what the screen reader says of that control (no sound of
+  a row). A hotkey window hides when another program comes in front and empties its field as it hides
+  (docs/axStart/SPEC.md AS-3.5), so its return by its key is a fresh showing in its field, by that window's own rule.
+  Held by the window scripts `90-focus-comes-back.txt` of every app's folder (axChatCloud's `126-focus-comes-back.txt`
+  and `127-focus-comes-back-in-a-question.txt`),
+  each of which moves a row or the caret, leaves the window and comes back with the step `away`, and expects the focus
+  where it was (docs/axKit/automation.md section 2).
 
 ## 5. Architecture
 

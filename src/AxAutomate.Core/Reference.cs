@@ -351,7 +351,7 @@ public static class Reference
     }
 
     /// <summary>A step that opens, chooses or closes a window (section 3): what a workflow starts with.</summary>
-    private static bool IsWindowStep(WorkflowStep step) => step.Do is "start" or "launch" or "adopt" or "use" or "close";
+    private static bool IsWindowStep(WorkflowStep step) => step.Do is "start" or "launch" or "adopt" or "use" or "away" or "close";
 
     /// <summary>The window steps a workflow starts with, as sentences: "Open axDown with the file find.md."; empty for none.</summary>
     private static string Starts(IReadOnlyList<WorkflowStep> windowSteps, IReadOnlyList<string?> apps, IReadOnlyList<InventoryApp> inventory) =>

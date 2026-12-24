@@ -1,0 +1,53 @@
+# Workflow: Come back to axCalc where you left it
+# Bundle SPEC AX-7.15 (the maintainer's word of 2026-12-22): a window left and come back to has the focus on the same
+# control and at the same place in it. The conversation window's host without a program behind it
+# (docs/axKit/components.json, ConversationForm): the field with its caret moved into the middle of what it holds, then
+# the history text with its caret on an older answer's line; each time the window is left and come back to (the step
+# away) and the focus and the caret are where they were.
+file home\AxKit\axCalc.json {"keepHistory": false}
+
+start calc
+expect focus Expression
+type 1+1
+keys enter
+expect said ! 2
+type 2+2
+keys enter
+expect said ! 4
+type 3+3
+keys enter
+expect said ! 6
+
+# Check: The caret stays where it was in the field
+type 12+34
+keys left left
+away
+expect focus "name":"Expression","role":"Text","value":"12+34"
+# The caret is where it was: a digit typed lands before the last two.
+type 0
+expect focus "name":"Expression","role":"Text","value":"12+034"
+keys ctrl+delete
+expect said ! Cleared
+
+# Check: The caret stays on its line of the history
+keys tab
+expect focus "name":"History","role":"Text","value":"3+3 = 6"
+keys up
+expect focus "name":"History","role":"Text","value":"2+2 = 4"
+away
+expect focus "name":"History","role":"Text","value":"2+2 = 4"
+# The caret is on that line still: Enter puts its expression into the field.
+keys enter
+expect focus "name":"Expression","role":"Text","value":"2+2"
+
+# Check: A notice over the window keeps its field and what was typed in it
+# Find in the history (a notice holding a field, bundle AX-7.2): the notice is still there when the window is come
+# back to, the focus in its field with the words typed.
+keys ctrl+f
+expect state "notice":"Find"
+type 3+3
+away
+expect state "notice":"Find"
+expect focus "role":"Text","value":"3+3"
+keys escape
+expect state "notice":null

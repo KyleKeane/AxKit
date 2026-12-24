@@ -85,7 +85,7 @@ working folder with rules for answering from them (WF-8).
 - **Key text**: a key as a menu shows it: `Ctrl+Shift+S`, `Enter in the message field`.
 - **Step**: one line of a script. An **input step** is one the user would do at the keyboard: `do`, `keys`, `burst`
   (presses posted at once, a fast run of arrows), `quick` (presses at a person's pace, a set number of
-  milliseconds apart), `held` (one key held down, its repeats at a set pace), `type`, `menu`, the steps that open, choose and close windows (`start`, `launch`, `adopt`, `use`, `close`) and `mcp call`
+  milliseconds apart), `held` (one key held down, its repeats at a set pace), `type`, `menu`, the steps that open, choose, leave and close windows (`start`, `launch`, `adopt`, `use`, `away`, `close`) and `mcp call`
   (`ScriptReader.IsInput`). `hold` (the window's thread held still during the next key step, `automation.md`
   section 3) is none: a person does not do it.
 - **Command inventory**: the commands of every app's window as the windows listed them, kept in

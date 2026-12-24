@@ -71,8 +71,8 @@ public static class GoalCounts
     /// <summary>The keys that type, besides the letters and the digits.</summary>
     private static readonly HashSet<string> TypingKeys = new(StringComparer.Ordinal) { "enter", "tab", "space", "backspace", "delete" };
 
-    /// <summary>The words that cost nothing: an app's own key, a window coming up or taken, Claude's call.</summary>
-    private static readonly HashSet<string> FreeWords = new(StringComparer.Ordinal) { "start", "launch", "adopt", "use", "mcp" };
+    /// <summary>The words that cost nothing: an app's own key, a window coming up, taken or left and come back to, Claude's call.</summary>
+    private static readonly HashSet<string> FreeWords = new(StringComparer.Ordinal) { "start", "launch", "adopt", "use", "away", "mcp" };
 
     /// <summary>One step of a goal as the count sees it: what it is, its cost, its words, for a press its chord, and the keys it presses.</summary>
     private sealed record Act(ActKind Kind, int Cost, string Words, string Chord = "", int Keys = 1);

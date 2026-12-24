@@ -21,7 +21,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxStart` (the window), `src/AxStart.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxStart.Tests`.
 - Documents: `docs/axStart/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axStart/`, 10 scripts (their workflows are in `docs/axKit/workflows/axStart.md`).
+- Automated checks: `tests/scripts/axStart/`, 11 scripts (their workflows are in `docs/axKit/workflows/axStart.md`).
 - Run from the sources: `run.ps1 -App start`.
 
 ### axFile
@@ -33,7 +33,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxFile` (the window), `src/AxFile.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxFile.Tests`.
 - Documents: `docs/axFile/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axFile/`, 22 scripts (their workflows are in `docs/axKit/workflows/axFile.md`).
+- Automated checks: `tests/scripts/axFile/`, 23 scripts (their workflows are in `docs/axKit/workflows/axFile.md`).
 - Run from the sources: `run.ps1 -App file`.
 
 ### axClip
@@ -45,7 +45,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxClip` (the window), `src/AxClip.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxClip.Tests`.
 - Documents: `docs/axClip/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axClip/`, 7 scripts (their workflows are in `docs/axKit/workflows/axClip.md`).
+- Automated checks: `tests/scripts/axClip/`, 8 scripts (their workflows are in `docs/axKit/workflows/axClip.md`).
 - Run from the sources: `run.ps1 -App clip`.
 
 ### axTemplate
@@ -57,7 +57,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxTemplate` (the window), `src/AxTemplate.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxTemplate.Tests`.
 - Documents: `docs/axTemplate/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axTemplate/`, 8 scripts (their workflows are in `docs/axKit/workflows/axTemplate.md`).
+- Automated checks: `tests/scripts/axTemplate/`, 9 scripts (their workflows are in `docs/axKit/workflows/axTemplate.md`).
 - Run from the sources: `run.ps1 -App template`.
 
 ## Apps: documents and media
@@ -71,7 +71,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxDown` (the window; its pure code is in `src/AxKit.Core`); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxKit.Tests`.
 - Documents: `docs/axDown/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `tutorial.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axDown/`, 27 scripts (their workflows are in `docs/axKit/workflows/axDown.md`).
+- Automated checks: `tests/scripts/axDown/`, 28 scripts (their workflows are in `docs/axKit/workflows/axDown.md`).
 - Run from the sources: `run.ps1 -App down`.
 
 ### axJSON
@@ -83,7 +83,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxJSON` (the window), `src/AxJSON.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxJSON.Tests`.
 - Documents: `docs/axJSON/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axJSON/`, 7 scripts (their workflows are in `docs/axKit/workflows/axJSON.md`).
+- Automated checks: `tests/scripts/axJSON/`, 8 scripts (their workflows are in `docs/axKit/workflows/axJSON.md`).
 - Run from the sources: `run.ps1 -App json`.
 
 ### axPreview
@@ -95,7 +95,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxPreview` (the window), `src/AxPreview.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxPreview.Tests`.
 - Documents: `docs/axPreview/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axPreview/`, 8 scripts (their workflows are in `docs/axKit/workflows/axPreview.md`).
+- Automated checks: `tests/scripts/axPreview/`, 9 scripts (their workflows are in `docs/axKit/workflows/axPreview.md`).
 - Run from the sources: `run.ps1 -App preview`.
 
 ### axMedia
@@ -107,7 +107,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxMedia` (the window), `src/AxMedia.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxMedia.Tests`.
 - Documents: `docs/axMedia/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axMedia/`, 9 scripts (their workflows are in `docs/axKit/workflows/axMedia.md`).
+- Automated checks: `tests/scripts/axMedia/`, 10 scripts (their workflows are in `docs/axKit/workflows/axMedia.md`).
 - Run from the sources: `run.ps1 -App media`.
 
 ## Apps: tools
@@ -121,7 +121,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxTask` (the window), `src/AxTask.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxTask.Tests`.
 - Documents: `docs/axTask/` (`data-flow.md`, `forms-framework.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axTask/`, 40 scripts (their workflows are in `docs/axKit/workflows/axTask.md`).
+- Automated checks: `tests/scripts/axTask/`, 41 scripts (their workflows are in `docs/axKit/workflows/axTask.md`).
 - Run from the sources: `run.ps1 -App task`.
 
 ### axCalc
@@ -133,7 +133,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxCalc` (the window), `src/AxCalc.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxCalc.Tests`.
 - Documents: `docs/axCalc/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axCalc/`, 8 scripts (their workflows are in `docs/axKit/workflows/axCalc.md`).
+- Automated checks: `tests/scripts/axCalc/`, 9 scripts (their workflows are in `docs/axKit/workflows/axCalc.md`).
 - Run from the sources: `run.ps1 -App calc`.
 
 ### axProcess
@@ -145,7 +145,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxProcess` (the window), `src/AxProcess.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxProcess.Tests`.
 - Documents: `docs/axProcess/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axProcess/`, 7 scripts (their workflows are in `docs/axKit/workflows/axProcess.md`).
+- Automated checks: `tests/scripts/axProcess/`, 8 scripts (their workflows are in `docs/axKit/workflows/axProcess.md`).
 - Run from the sources: `run.ps1 -App process`.
 
 ### axAutomate
@@ -157,7 +157,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxAutomate` (the window), `src/AxAutomate.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxAutomate.Tests`.
 - Documents: `docs/axAutomate/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axAutomate/`, 7 scripts (their workflows are in `docs/axKit/workflows/axAutomate.md`).
+- Automated checks: `tests/scripts/axAutomate/`, 8 scripts (their workflows are in `docs/axKit/workflows/axAutomate.md`).
 - Run from the sources: `run.ps1 -App automate`.
 
 ## Access layers: programs
@@ -172,7 +172,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxTerminal` (the window), `src/AxTerminal.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxTerminal.Tests`.
 - Documents: `docs/axTerminal/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axTerminal/`, 18 scripts (their workflows are in `docs/axKit/workflows/axTerminal.md`).
+- Automated checks: `tests/scripts/axTerminal/`, 19 scripts (their workflows are in `docs/axKit/workflows/axTerminal.md`).
 - Run from the sources: `run.ps1 -App terminal`.
 
 ### axPass
@@ -185,7 +185,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxPass` (the window), `src/AxPass.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxPass.Tests`.
 - Documents: `docs/axPass/` (`data-flow.md`, `kdbx-notes.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axPass/`, 6 scripts (their workflows are in `docs/axKit/workflows/axPass.md`).
+- Automated checks: `tests/scripts/axPass/`, 7 scripts (their workflows are in `docs/axKit/workflows/axPass.md`).
 - Run from the sources: `run.ps1 -App pass`.
 
 ## Access layers: AI
@@ -200,7 +200,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxChatCloud` (the window), `src/AxChatCloud.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxChatCloud.Tests`.
 - Documents: `docs/axChatCloud/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `stream-mode.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axChatCloud/`, 69 scripts (their workflows are in `docs/axKit/workflows/axChatCloud.md`).
+- Automated checks: `tests/scripts/axChatCloud/`, 71 scripts (their workflows are in `docs/axKit/workflows/axChatCloud.md`).
 - Run from the sources: `run.ps1 -App chatcloud`.
 
 ### axChatLocal
@@ -213,7 +213,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxChatLocal` (the window), `src/AxChatLocal.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxChatLocal.Tests`.
 - Documents: `docs/axChatLocal/` (`data-flow.md`, `local-system.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axChatLocal/`, 19 scripts (their workflows are in `docs/axKit/workflows/axChatLocal.md`).
+- Automated checks: `tests/scripts/axChatLocal/`, 20 scripts (their workflows are in `docs/axKit/workflows/axChatLocal.md`).
 - Run from the sources: `run.ps1 -App chatlocal`.
 
 ## Access layers: utilities
@@ -228,7 +228,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxHelp` (the window), `src/AxHelp.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxHelp.Tests`.
 - Documents: `docs/axHelp/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axHelp/`, 5 scripts (their workflows are in `docs/axKit/workflows/axHelp.md`).
+- Automated checks: `tests/scripts/axHelp/`, 6 scripts (their workflows are in `docs/axKit/workflows/axHelp.md`).
 - Run from the sources: `run.ps1 -App help`.
 
 ### axMCP
@@ -241,5 +241,5 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxMCP` (the window), `src/AxMCP.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxMCP.Tests`.
 - Documents: `docs/axMCP/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axMCP/`, 6 scripts (their workflows are in `docs/axKit/workflows/axMCP.md`).
+- Automated checks: `tests/scripts/axMCP/`, 7 scripts (their workflows are in `docs/axKit/workflows/axMCP.md`).
 - Run from the sources: `run.ps1 -App mcpclient`.
