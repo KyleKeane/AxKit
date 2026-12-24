@@ -60,7 +60,7 @@ public static class PrivateClipboard
     /// <see cref="ClipboardFormats.History"/> or <see cref="ClipboardFormats.Cloud"/> with the value 0 (<see cref="FlagValue"/>, which gives
     /// 0 for a value that is there and cannot be read, and null without the format).
     /// </summary>
-    public static bool IsPrivate(bool excludingFormat, int? history, int? cloud) => excludingFormat || history == 0 || cloud == 0;
+    public static bool IsPrivate(bool excludingFormat, int? history, int? cloud) => ClipboardFormats.MarksPrivate(excludingFormat, history, cloud);
 
     /// <summary>
     /// Whether what the clipboard holds now was copied as private (a password from axPass or another password

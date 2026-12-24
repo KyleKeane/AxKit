@@ -16,4 +16,12 @@ public static class ClipboardFormats
 
     /// <summary>The format whose value 0 keeps a copy off the cloud clipboard.</summary>
     public const string Cloud = "CanUploadToCloudClipboard";
+
+    /// <summary>
+    /// The rule of a private copy, pure, given what the clipboard carries: one of <see cref="Excluding"/>, or
+    /// <see cref="History"/> or <see cref="Cloud"/> with the value 0 (null without the format; a value that is there and
+    /// cannot be read is given as 0, the value that keeps a copy out). <c>AxKit.Forms/PrivateClipboard</c> and the
+    /// window scripts' command line (<c>AxAutomate.Core/ClipboardText</c>) both read it here.
+    /// </summary>
+    public static bool MarksPrivate(bool excludingFormat, int? history, int? cloud) => excludingFormat || history == 0 || cloud == 0;
 }

@@ -120,7 +120,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - SR-118: A consent file that is missing or does not read means nothing was agreed, and an agreement in it that does not read is asked again while its other agreements count.
 - SR-119: Input from outside is bounded where it could take the stack or grow without end: axCalc nests at most 200 deep, a JSON document 512, a terminal's escape sequence runs to 4096 characters with 64 parameters and 16 intermediates, a terminal cell holds 16 characters, a window's answer to the broker is read to eight times a window's longest text, and the redaction's e-mail pattern runs without backtracking.
 
-### Under secrets, 12 rule(s)
+### Under secrets, 13 rule(s)
 
 - SR-81: A hidden field's text (a password) is never read out to a program: it is read as "protected", as NVDA reads it, and so is a password or user name field of an item through the typed tools.
 - SR-82: axPass's master password and a new password reach KeePassXC's tool only on its standard input, never on a command line.
@@ -134,6 +134,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - SR-90: axPass locks its database after the idle minutes the user chose in Options (Lock after): no key or mouse move anywhere in Windows.
 - SR-104: The keys that take the text in hand, axTemplate's three (Search, Replace at once, and New template from the selected text or word, under Options, Hotkeys in its launcher), axStart's Search programs, axClip's Hotkey, axHelp's Hotkey (the conversation's), and axTask's Add a task through axStart's Add a task, send no key, take nothing through the clipboard (axTemplate's keys note its text for a template's {clipboard} alone), and take nothing from a console, a password field or a sensitive app's window. Each takes through the one launch sequence (AxKit.Forms/LaunchSelection over AxKit.Forms/SelectionInFront, docs/axKit/framework.md FW-6.5), and only at its key's press, never at a start by a program. A text in hand is pasted over only after its window is in front again and its place, selected, reads back as it was taken. One other reader is left, a stated limit that no refusal of this rule covers: axTemplate's launcher's Put in (docs/axTemplate/SPEC.md TP-4.2), the user's own key in the launcher each time, reads the selection of the program in front again for a template's {selection} after the launcher hides, through UI Automation at Enter and by sending that program the copy key at Ctrl+Enter, and passes none of the refusals of TP-4.9: not a console's, a password field's nor a sensitive app's window's.
 - SR-120: A password typed into a notice's hidden field goes with the notice, whichever way it closed, and a notice without a field never holds what was typed into the last one.
+- SR-123: The window scripts' command line reads no text of a copy marked private, or of a clipboard it cannot open, never writes such a copy back, and takes off what is on the clipboard at the end when such a copy was there before or is there at the end.
 
 ### Under user-privacy, 6 rule(s)
 
@@ -1337,6 +1338,16 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Turn back: The maintainer's to decide. A window a program opened could take keys meant for another.
 - Held by: McpTests.An_app_is_started_only_while_the_user_pauses_whichever_window_is_in_front, McpTests.Whoever_starts_an_app_for_axkit_open_asks_the_users_hands_just_before, McpTests.A_windows_answer_that_the_user_is_working_is_final_and_the_broker_starts_nothing
 - Where: src/AxKit.Core/Mcp/McpTools.cs, McpTools.StartRefusal; src/AxKit.Forms/AxKitForm.Mcp.cs, AxKitForm.McpStartApp; src/AxKit.Forms/McpBroker.cs, McpBroker.Open
+
+### SR-123
+
+- Rule: The window scripts' command line reads no text of a copy marked private, or of a clipboard it cannot open, never writes such a copy back, and takes off what is on the clipboard at the end when such a copy was there before or is there at the end.
+- Under: secrets
+- Why: The command line keeps the clipboard's text over a run so that a script's copies do not replace the user's; a copy marked private is a password, which must not be read into the run's memory nor written back without its marks (docs/axKit/automation.md).
+- Cost: After a run that changed the clipboard while a private copy was on it, the clipboard is empty: the copy is not put back, and one line of the console says so.
+- Turn back: The maintainer's to decide. A password on the clipboard could be read by a run and put back as plain text.
+- Held by: ClipboardTextTests
+- Where: src/AxAutomate.Core/ClipboardText.cs, ClipboardText.Read; src/AxAutomate.Core/ClipboardText.cs, ClipboardText.StepOf
 
 ## Retired ids
 

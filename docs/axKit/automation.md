@@ -179,10 +179,17 @@ including while the user works, because nothing takes the foreground.
   clipboard's text before its first script and puts it back after its last, also when a script fails or the run stops
   on an error. A clipboard that held no text before the run has a script's text taken off it again, so that a test text is
   not what the user pastes next; a picture or files it held before cannot be kept, since a script's text replaced
-  them. Not covered: a runner that is killed, what the user copies during the run (the text of
-  before the run replaces it), Windows' own clipboard history and the user's running axClip, which both record the
-  test texts as they pass, and a workflow played in axAutomate's window, which goes through the engine and not this
-  command line.
+  them. A private copy, one that carries a password manager's marks (`AxKit.Core/ClipboardFormats`, the rule axClip
+  and axTemplate read), is never read and never put back, whether it is on the clipboard before the run or at its end;
+  a clipboard that could not be opened is taken as such a copy, as axTemplate takes one. When nothing changed the
+  clipboard during the run it is left as it is; otherwise, when it held a private copy before the run or holds one at
+  the end, what is on it at the end is taken off without being read, nothing is put back in its place, and one line of
+  the run's report says so. Not covered: a runner that is killed; what the user copies during the run, which the text
+  of before the run replaces, and which is emptied at the end when a private copy was there before the run or the
+  user's copy is itself private; a private copy of before the run, which is not put back once anything changed the
+  clipboard, so that the user copies it again; Windows' own clipboard history and the user's running axClip, which
+  both record the test texts as they pass; and a workflow played in axAutomate's window, which goes through the
+  engine and not this command line.
 - **Commands**:
   - `keys <keys>`: key presses as a user makes them, `ctrl+shift+p`, `escape`, `down`, posted to the focused
     control through the window's own message queue with the modifiers set for the window's thread, so that

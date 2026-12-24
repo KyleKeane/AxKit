@@ -194,7 +194,9 @@
 // section; the run's last lines add "Goals:" with the counts over all scripts. A script without one is one goal and
 // prints none of these section lines.
 // The clipboard's text is read before the first script and put back after the last (ClipboardText): the run's desktop
-// shares the clipboard with the user's. A clipboard without text is left as the run left it.
+// shares the clipboard with the user's. A clipboard without text has the text of the end taken off it. A private copy (a
+// password manager's marks), before the run or at its end, and a clipboard that could not be opened, are never read nor
+// put back: unless nothing changed the clipboard, what is on it at the end is taken off, and one line says so.
 // After the last step every window is closed, and the run fails when a window's process ended on its own or a log of
 // the run holds an ERROR line. Any other process of the run's AxKit.exe (by its full path) that descends from the
 // runner or has a window on the run's desktop, and started after the runner, is then ended with its tree, a line in the
@@ -457,7 +459,8 @@ internal static class Program
 
         // The run's desktop shares the clipboard with the user's, and some scripts write it (axClip's): its text is
         // read before the first script and put back after the last, whatever ends the run. No text there (empty, a
-        // picture, files): nothing is put back.
+        // picture, files), a private copy or a clipboard that could not be opened, whose text is not read: nothing is
+        // put back.
         var clipboardBefore = ClipboardText.Read();
 
         // The NVDA tier's spoken progress (PassProgress; the user's ask of 2026-11-18): how long each script took the

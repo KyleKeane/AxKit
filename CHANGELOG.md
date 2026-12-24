@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axAutomate: the window scripts' command line reads no text of a private copy on the clipboard (a password manager's marks), before a run or at its end, and never puts one back; a clipboard it cannot open counts as private; what is on the clipboard at the end is then taken off, and one line says so.
 - axTerminal: a shell of your own is asked about again when its command line differs from the one you agreed to in any way, a capital letter or a space inside it included; a command line agreed to before asks once more.
 - axAutomate: a wait step in a workflow now hears Escape (Stop the run) within a tenth of a second and ends at once, where it slept to its end before.
 - axKit: after your No to an AI assistant's request to open an app, or your Cancel of a report it drafted, the window asks nothing more of a program's for a minute, as after a No to a command, and axChatCloud drops the assistant's other requests that waited in line, with a line in the conversation that says so; an app is opened for an AI assistant only when you have pressed no key and moved no mouse for three seconds, and never by axKit Tools after a window refused it for that.

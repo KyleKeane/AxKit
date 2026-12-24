@@ -677,7 +677,7 @@
       "decision": "accepted",
       "why": "A copy is how a password gets from the database into a sign-in form: without it axPass would be of no use. The copy is marked private, so that Windows' clipboard history, the cloud clipboard and axClip keep none of it, and it is taken off the clipboard after 30 seconds, at a lock and at the close, unless something else was copied meanwhile or the clipboard could not be opened then.",
       "decidedBy": "the user, 2026-10-24, docs/axPass/SPEC.md PW-5.4",
-      "rules": [ "SR-83", "SR-84" ],
+      "rules": [ "SR-83", "SR-84", "SR-123" ],
       "confirmation": null,
       "cost": "The user pastes a copied password within 30 seconds or copies it again, and cannot paste it from Windows' clipboard history.",
       "remains": "In those 30 seconds any program of the account can read it, and longer where the clipboard could not be opened at the moment of the clearing. A copied user name is marked private and not cleared.",

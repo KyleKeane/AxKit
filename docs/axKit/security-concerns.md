@@ -196,7 +196,7 @@ Open: not decided or not yet built, 3 concerns. It is not decided, or decided an
 - Cost: The user pastes a copied password within 30 seconds or copies it again, and cannot paste it from Windows' clipboard history.
 - Remains: In those 30 seconds any program of the account can read it, and longer where the clipboard could not be opened at the moment of the clearing. A copied user name is marked private and not cleared.
 - Stated in: docs/axPass/SPEC.md PW-5.4; docs/axKit/threat-model.md axPass
-- Rules: SR-83, SR-84
+- Rules: SR-83, SR-84, SR-123
 
 ### A password copied from a program that does not mark it private is kept in axClip's history like any text (SC-53)
 
@@ -1314,3 +1314,4 @@ Each rule in full, with its reason, its cost and its places in the code, is in `
 - SR-120, under SC-49: A password typed into a notice's hidden field goes with the notice, whichever way it closed, and a notice without a field never holds what was typed into the last one.
 - SR-121, under SC-11: The headings of the explanation of a program's request, and of its question's text, are axKit's own: a line that starts with a text not axKit's own starts no heading, no heading's underline, no code block and no comment.
 - SR-122, under SC-12: An app is started for a program's request to open it only when the user has pressed no key and moved no mouse for three seconds, whichever window is in front; the window and the broker each ask just before starting, and a window's answer that the user is working is final.
+- SR-123, under SC-50: The window scripts' command line reads no text of a copy marked private, or of a clipboard it cannot open, never writes such a copy back, and takes off what is on the clipboard at the end when such a copy was there before or is there at the end.
