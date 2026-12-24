@@ -12,10 +12,10 @@ Written by `tools/taxonomy.ps1` from [`docs/axKit/taxonomy.json`](../axKit/taxon
 
 - Activities: 20. Goals: 112. Tasks: 300: reaches 105, stated 3, in part 12, not yet 180.
 - Tasks of the list of computing tasks placed: 73.
-- Goals of the window scripts placed: 897.
-- By way, of those goals: Keyboard navigation alone 198, A shortcut 488, A menu 446, The command palette 446, axHelp step by step 87.
-- On a workflow page, which AI help reads: 897. That is no way of its own: AI help is switched on by the user and needs Claude Code and the network today, and every answer of it carries the caution of the bundle's SPEC AX-11.12.
-- By the lowest rung of help that needs no AI: The keys of the window alone 286, The menu bar 496, The command palette 95, a step the walk does not match to a row of the inventory 20.
+- Goals of the window scripts placed: 893.
+- By way, of those goals: Keyboard navigation alone 198, A shortcut 488, A menu 442, The command palette 442, axHelp step by step 83.
+- On a workflow page, which AI help reads: 893. That is no way of its own: AI help is switched on by the user and needs Claude Code and the network today, and every answer of it carries the caution of the bundle's SPEC AX-11.12.
+- By the lowest rung of help that needs no AI: The keys of the window alone 286, The menu bar 492, The command palette 95, a step the walk does not match to a row of the inventory 20.
 - With a step the walk does not match to a row of the inventory: 20. A gap of the reading, not of the person: such a goal is given no way and no rung, AI help's included, and is named with its cause under "Goals with a step the walk does not match to a row of the inventory" below.
 - On no rung at all, without such a step: 0.
 
@@ -368,7 +368,7 @@ Each moment with the rungs that answer it today, from the lowest.
 
 ## Read and write documents
 
-12 goals, 40 tasks: reaches 22, stated 0, in part 1, not yet 17. Goals of the window scripts: 133.
+12 goals, 40 tasks: reaches 22, stated 0, in part 1, not yet 17. Goals of the window scripts: 131.
 
 ### Check and polish what I wrote
 
@@ -622,9 +622,9 @@ Each moment with the rungs that answer it today, from the lowest.
     - [Type a template into the field with a workflow step](../axKit/workflows/axCalc.md#type-a-template-into-the-field-with-a-workflow-step)
     - [Make the selected word a link and type its address](../axKit/workflows/axDown.md#make-the-selected-word-a-link-and-type-its-address)
     - [Put in a template of your own from the command palette, with the selected words carried into it](../axKit/workflows/axDown.md#put-in-a-template-of-your-own-from-the-command-palette-with-the-selected-words-carried-into-it)
-- Find a template and use it in any program: reaches. 13 goals of the scripts.
-  - Ways: Keyboard navigation alone 5, A shortcut 4, A menu 5, The command palette 5, axHelp step by step 2.
-  - Lowest rung: The keys of the window alone 7, The menu bar 5, The command palette 1.
+- Find a template and use it in any program: reaches. 11 goals of the scripts.
+  - Ways: Keyboard navigation alone 5, A shortcut 4, A menu 3, The command palette 3, axHelp step by step 0.
+  - Lowest rung: The keys of the window alone 7, The menu bar 3, The command palette 1.
   - Its goals:
     - [Move through the templates](../axKit/workflows/axTemplate.md#move-through-the-templates)
     - [Find a template by a word of its name or its text](../axKit/workflows/axTemplate.md#find-a-template-by-a-word-of-its-name-or-its-text)
@@ -636,9 +636,7 @@ Each moment with the rungs that answer it today, from the lowest.
     - [Bring up the launcher for the first time after it started with Windows](../axKit/workflows/axTemplate.md#bring-up-the-launcher-for-the-first-time-after-it-started-with-windows)
     - [Hide the launcher and bring it up again](../axKit/workflows/axTemplate.md#hide-the-launcher-and-bring-it-up-again)
     - [Bring up the launcher with the selected text](../axKit/workflows/axTemplate.md#bring-up-the-launcher-with-the-selected-text)
-    - [Quit the launcher](../axKit/workflows/axTemplate.md#quit-the-launcher)
     - [Bring up the launcher with nothing taken](../axKit/workflows/axTemplate.md#bring-up-the-launcher-with-nothing-taken)
-    - [Quit the launcher](../axKit/workflows/axTemplate.md#quit-the-launcher-1)
 - Make, rename and put away templates: reaches. 9 goals of the scripts.
   - Ways: Keyboard navigation alone 2, A shortcut 7, A menu 6, The command palette 6, axHelp step by step 0.
   - Lowest rung: The keys of the window alone 3, The menu bar 6.
@@ -1566,7 +1564,7 @@ Each moment with the rungs that answer it today, from the lowest.
 
 ## Run my computer
 
-14 goals, 24 tasks: reaches 9, stated 1, in part 1, not yet 13. Goals of the window scripts: 71.
+14 goals, 24 tasks: reaches 9, stated 1, in part 1, not yet 13. Goals of the window scripts: 69.
 
 ### Connect the computer to networks and devices
 
@@ -1694,9 +1692,9 @@ Each moment with the rungs that answer it today, from the lowest.
 
 ### Find and paste what I copied before
 
-- Go back through what I copied, and paste it: reaches. 16 goals of the scripts.
-  - Ways: Keyboard navigation alone 3, A shortcut 8, A menu 5, The command palette 5, axHelp step by step 2.
-  - Lowest rung: The keys of the window alone 6, The menu bar 5, The command palette 5.
+- Go back through what I copied, and paste it: reaches. 14 goals of the scripts.
+  - Ways: Keyboard navigation alone 3, A shortcut 8, A menu 3, The command palette 3, axHelp step by step 0.
+  - Lowest rung: The keys of the window alone 6, The menu bar 3, The command palette 5.
   - Its goals:
     - [Move through the copied items](../axKit/workflows/axClip.md#move-through-the-copied-items)
     - [Jump to the newest or oldest item, or by a page](../axKit/workflows/axClip.md#jump-to-the-newest-or-oldest-item-or-by-a-page)
@@ -1711,9 +1709,7 @@ Each moment with the rungs that answer it today, from the lowest.
     - [Bring up axClip for the first time after it started with Windows](../axKit/workflows/axClip.md#bring-up-axclip-for-the-first-time-after-it-started-with-windows)
     - [Hide axClip and bring it up again](../axKit/workflows/axClip.md#hide-axclip-and-bring-it-up-again)
     - [Bring up axClip with the selected text](../axKit/workflows/axClip.md#bring-up-axclip-with-the-selected-text)
-    - [Quit axClip](../axKit/workflows/axClip.md#quit-axclip)
     - [Bring up axClip with nothing taken](../axKit/workflows/axClip.md#bring-up-axclip-with-nothing-taken)
-    - [Quit axClip](../axKit/workflows/axClip.md#quit-axclip-1)
 
 ### Keep my programs up to date
 

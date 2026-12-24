@@ -369,10 +369,8 @@ Steps and keys: `docs/axKit/workflows/axClip.md` (in Claude's working folder: `w
     - Hide axClip and bring it up again
 5. **Search the clipboard history for the text selected in another program**
     - Bring up axClip with the selected text
-    - Quit axClip
 6. **Bring up axClip with nothing selected in the program in front**
     - Bring up axClip with nothing taken
-    - Quit axClip
 
 ## axDown
 
@@ -1113,10 +1111,8 @@ Steps and keys: `docs/axKit/workflows/axTemplate.md` (in Claude's working folder
     - Hide the launcher and bring it up again
 6. **Search templates for the text selected in another program**
     - Bring up the launcher with the selected text
-    - Quit the launcher
 7. **Bring up the launcher with nothing selected in the program in front**
     - Bring up the launcher with nothing taken
-    - Quit the launcher
 
 ## axTerminal
 

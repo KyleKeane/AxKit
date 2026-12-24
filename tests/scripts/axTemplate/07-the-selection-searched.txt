@@ -43,7 +43,7 @@ launch template --launcher
 expect state "visible":true
 expect focus "name":"Search templates","role":"Text","value":""
 
-# Goal: Quit the launcher
+# Check: Quit the launcher
 # Quit axTemplate, the one close that ends the launcher.
 menu Quit axTemplate
 expect closed

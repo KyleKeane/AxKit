@@ -167,10 +167,6 @@ Starts with: Open axTemplate again, hidden.
 1. Open axTemplate's launcher with --search thanks.
     You hear: Thanks, 1 of 1.
 
-### Quit the launcher
-
-1. Choose Quit axTemplate in the Session menu.
-
 ## Bring up the launcher with nothing selected in the program in front
 
 ### Bring up the launcher with nothing taken
@@ -178,7 +174,3 @@ Starts with: Open axTemplate again, hidden.
 1. Open axTemplate's launcher.
 2. Press Down.
     You hear: Thanks, 2 of 2.
-
-### Quit the launcher
-
-1. Choose Quit axTemplate in the Session menu.

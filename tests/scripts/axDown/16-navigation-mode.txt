@@ -94,6 +94,13 @@ expect said ♪ Edge
 expect said ! Navigation mode: press Ctrl+Space to edit
 refuse said Navigation mode: press Ctrl+Space to edit
 refuse state , axDown, *
+# The same key as the step sends it on, a held key of the run's own desktop meeting what NVDA gives a text.
+said
+held resent 100 6 backspace
+expect said ♪ Edge
+expect said ! Navigation mode: press Ctrl+Space to edit
+refuse said Navigation mode: press Ctrl+Space to edit
+refuse state , axDown, *
 
 # Check: The key test names the letters by what they do in this mode
 # The key test names the letters by what they do in this mode.
