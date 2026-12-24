@@ -134,7 +134,7 @@ Open: not decided or not yet built, 3 concerns. It is not decided, or decided an
 
 - A held or doubled Enter answers yes to a question that starts on its confirming answer (SC-75)
 - An app's door to axKit Tools, once opened, stays open until the user remembers to close it (SC-76)
-- A third level of an app's door, Automate, lets a program do everything the user can do in a window (SC-89)
+- The widest permissions of a window let a program do everything the user can do there (SC-89)
 
 ## Allowed knowingly: nothing is raised
 
@@ -666,7 +666,7 @@ Open: not decided or not yet built, 3 concerns. It is not decided, or decided an
 ### A program starts a sensitive app, or brings its window up at a moment of its choosing and asks the user to unlock it (SC-5)
 
 - Who: An AI program with axKit Tools alone; A workflow, a script or a file someone else gave the user
-- Why: Opening axPass or axClip is the first step to reading them, and a yes to a window command names a command and a file, not that a password window opens. Nothing is lost by refusing: the user opens these apps himself. So no tool opens one, no menu item that opens one is offered to a tool, no file of one is handed to Windows in a run through the tools, and a workflow that names one cannot run.
+- Why: Opening axPass or axClip is the first step to reading them, and a yes to a window command names a command and a file, not that a password window opens. Nothing is lost by refusing: the user opens these apps himself. So no tool opens one, no menu item that opens one is offered to a tool, no file of one is handed to Windows in a run through the tools, and a workflow that names one cannot run. Decided on 2026-12-24, not built (docs/axKit/SPEC.md AX-11.20, AX-11.25): the protected apps become axPass, axClip and axHelp, and starting one or handing it a file becomes a confirmation each time, its permissions off until the user opens its form.
 - Decided by: the design, docs/axKit/mcp.md MC-4.6; for a workflow, docs/axAutomate/SPEC.md AU-6b.10
 - Cost: An assistant or a workflow cannot start axPass, axClip or axChatLocal, nor open a password database with whatever program Windows has for it, even after the user's yes to the command.
 - Remains: A workflow can still cause a sensitive app to start: the reading before a run does not catch every way (a run step hands its text to cmd.exe, a key or a command in a standard window opens an app no line names), and what a program the workflow starts opens, by a run step's command line or a command typed into the run's axTerminal, is outside both holds. Such a window takes no step of the run and is read by none, but it is up, and by a run step on the user's own desktop. The command line's check runs hold neither. A program running as the user outside axKit Tools starts any app as he does: that is outside the threat model.
@@ -726,7 +726,7 @@ Open: not decided or not yet built, 3 concerns. It is not decided, or decided an
 ### A program reaches through axKit Tools a file that steers another program (Claude Code's instructions and settings, git's settings), or a refused place under another spelling, through a link or on a share (SC-14)
 
 - Who: An AI program with axKit Tools alone
-- Why: Written through axKit, these files would give an assistant standing instructions and tools the user never approved, or have git run its program at his next commit; and opening a share can hand over his sign-in. So a path is judged where it opens, in every run, a place that cannot be judged is refused, and a window that a run started judges its paths again before it opens anything.
+- Why: Written through axKit, these files would give an assistant standing instructions and tools the user never approved, or have git run its program at his next commit; and opening a share can hand over his sign-in. So a path is judged where it opens, in every run, a place that cannot be judged is refused, and a window that a run started judges its paths again before it opens anything. Decided on 2026-12-24, not built (docs/axKit/SPEC.md AX-11.22): only axKit's own program files stay guarded beyond the permissions, and the files of Claude Code and git become ordinary files under them, a loss nothing brings back being a confirmation; the refused places stay refused.
 - Decided by: the lock-down of 2026-12-03, docs/axKit/mcp.md MC-7.0, MC-7.0a
 - Cost: An assistant cannot open or change Claude Code's rule files, git's files, or a file on a share or by an unusual spelling: the user opens them himself.
 - Remains: An assistant with file tools of its own writes these files without axKit. axKit only does not become the way.
@@ -736,7 +736,7 @@ Open: not decided or not yet built, 3 concerns. It is not decided, or decided an
 ### A program answers through axKit Tools a question that another program asked the user, or types into a field it did not open (SC-15)
 
 - Who: An AI program with axKit Tools alone
-- Why: Claude Code's permission question is the user's consent to what Claude does: an assistant that answered it through axKit would grant itself what its own checks asked for. So no tool answers a question a window asks the user, a run's text goes only into the field its own command opened and never into one that hides what is typed, and the field tool moves the focus and types nothing.
+- Why: Claude Code's permission question is the user's consent to what Claude does: an assistant that answered it through axKit would grant itself what its own checks asked for. So no tool answers a question a window asks the user, a run's text goes only into the field its own command opened and never into one that hides what is typed, and the field tool moves the focus and types nothing. Decided on 2026-12-24, not built (docs/axKit/SPEC.md AX-11.18): a window with the permission Answer the program's questions, never axKit's default, lets a program answer what the program under it asks, a lasting answer being a confirmation.
 - Decided by: the lock-down of 2026-12-03, docs/axKit/mcp.md MC-7.0; the design, MC-7.9, MC-7.10
 - Cost: The user answers every question of Claude Code's himself. An assistant cannot fill in a form or type a password.
 - Remains: In axTerminal, whether a program under the window waits on a question is a guess from the cursor's row: after the user's yes to a send, that send can answer a question the guess missed.
@@ -1110,21 +1110,21 @@ Open: not decided or not yet built, 3 concerns. It is not decided, or decided an
 ### An app's door to axKit Tools, once opened, stays open until the user remembers to close it (SC-76)
 
 - Who: The user's own slip: a key pressed for something else, a mistake; An AI program with axKit Tools alone
-- Why: Today a standard app's read lasts until the user turns its switch off, and the title of the window is what says that it is on. The maintainer decided on 2026-12-20 that one key open the switch as a list, the level and the duration together, for a limited time or for this session, with no row for always and a new window starting on Off. Nothing of it is built.
-- Decided by: the maintainer, 2026-12-20, docs/axKit/mcp.md section 11 (decided, not built)
+- Why: Today a standard app's read lasts until the user turns its switch off, and the title of the window is what says that it is on. The maintainer decided on 2026-12-24, in place of his list of levels and durations of 2026-12-20, that each window hold eight permissions, each set for the session, for one app across its sessions or as axKit's default, the strongest (Run commands, Change switches, Answer the program's questions, and the boxes Run without asking and Write without asking) never as axKit's default, a protected app's for the session alone, and one key in every window turning Ask on and off. Nothing of it is built.
+- Decided by: the maintainer, 2026-12-24, docs/axKit/SPEC.md AX-11.18 (decided, not built)
 - Cost: Today: none but the words of the title.
 - Remains: Until it is built, a standard app's door opened once is open in every later window of that app, until the switch is turned off.
-- Stated in: docs/axKit/mcp.md MC-11.3, MC-11.5
+- Stated in: docs/axKit/SPEC.md AX-11.18, AX-11.28; docs/axKit/mcp.md MC-11.3, MC-11.5
 - Rules: SR-2
 
-### A third level of an app's door, Automate, lets a program do everything the user can do in a window (SC-89)
+### The widest permissions of a window let a program do everything the user can do there (SC-89)
 
 - Who: An AI program with axKit Tools alone; The user's own slip: a key pressed for something else, a mistake
-- Why: The maintainer wants the assistant to be able to do in a window everything he can, but only with his permission, for one window and for a controlled time. Decided: the level Automate beside Read and Control, in the one list that holds the level and the duration together, with what stays withheld short and each with its reason. Nothing of it is built, and what Automate opens is to be decided from the page of the withheld commands.
-- Decided by: the maintainer, 2026-12-20, docs/axKit/mcp.md section 11, MC-11.1, MC-11.4 (decided, not built)
-- Cost: Today: none, since the level is not there.
-- Remains: Until it is built, Control is the widest a door opens: what a tool may run today. Which of the withheld commands Automate will open is not decided.
-- Stated in: docs/axKit/mcp.md MC-11.1, MC-11.4, MC-11.6
+- Why: The maintainer wants the assistant to be able to do in a window everything he can, but only with his permission. Decided on 2026-12-24, in place of the level Automate of 2026-12-20: eight independent permissions and seven roles, the widest role, Delegate, carrying the caution of rule 11 and a warning with a checkbox, given only for the session or one app, with the five confirmations and the rules of what no program does holding in every role. Nothing of it is built, and which command needs which permission is the table of capabilities.
+- Decided by: the maintainer, 2026-12-20 and 2026-12-24, docs/axKit/SPEC.md AX-11.18, AX-11.28 (decided, not built)
+- Cost: Today: none, since the permissions are not there.
+- Remains: Until it is built, Control is the widest a door opens: what a tool may run today. Which command each permission opens is written in the table of capabilities before the gate is built.
+- Stated in: docs/axKit/SPEC.md AX-11.18, AX-11.20, AX-11.28; docs/axKit/mcp.md MC-11.1, MC-11.6, MC-12.2
 - Rules: SR-7, SR-10
 
 ## By who could bring it about

@@ -260,9 +260,14 @@ reads.
   Options; F7 and F8 in Context when they read the row and in Actions when they read the window; the hotkey type
   builds the bar, the status pair and Context for its four apps; axTerminal gains a Shell menu; the navigator
   type names and makes the menu items of its shared commands; axFile's Context keeps its two axKit submenus and
-  gains Send to; axTask's Context on an item gathers Read, Edit and Move into submenus. With it: a program's eight permissions and their boxes in the gate, Ask among them, and
-  Ask's one key (below, "The permissions, decided 2026-12-23 and reshaped 2026-12-24"; they take the place of the one key with a
-  level and a duration that was planned here, which falls away), after the table of capabilities and read a second
+  gains Send to; axTask's Context on an item gathers Read, Edit and Move into submenus; the console type's places
+  (Alt+1 to Alt+3) and its field's Send and guard move into the conversation window (`ConversationForm`), so that
+  axCalc gains the places and axChatLocal drops its own copy (his answer of 2026-12-24, D4). With it: a program's eight permissions and their boxes in the gate, Ask among them, and
+  Ask's one key, Alt+F1, which says "Programs may ask this window: on" or "Programs may ask this window: off" (his
+  answer of 2026-12-24; below, "The permissions, decided 2026-12-23 and reshaped 2026-12-24"; they take the place of the one key with a
+  level and a duration that was planned here, which falls away). Alt+F1 to Alt+F12, never Alt+F4 (Windows' Close),
+  are one family of toggles and cycles, the same in every axKit window and inside axKit's windows alone, never
+  system-wide; each key of it but Alt+F1 is given out when its setting comes, at layer d's sitting. All of it after the table of capabilities and read a second
   time in full since it is trust; the source files that still type key names by hand, until the list of `HandKeyTests` is empty; the keys
   of the conversation window in one shared table. The component is the furniture: the menu bar, the Context menu,
   the palette, the status bar, F1.
@@ -545,7 +550,7 @@ built ("What waits", at the end).
     starts every session with Ask off (S30).
 26. One key in every window, the same everywhere (a bundle key), turns Ask on and off in that window and says the
     new state: a person who is stuck can be told one key, after which axHelp can help through the alerts. The key is
-    chosen from the bundle's key table with the menus and keys of layer a (S29).
+    Alt+F1, and it says "Programs may ask this window: on" or "off" (S29; his answer of 2026-12-24, layer a above).
 27. A program turns Ask on only through Change switches, a confirmation each time, and never in a protected app
     (S26, S31, S36, S73). Ask has no boxes; it may be set in all three scopes.
 
@@ -696,7 +701,12 @@ built ("What waits", at the end).
 68. The permissions guard axKit's own program files and nothing else of that kind. Every other file, another
     program's settings and history among them, is an ordinary file under the permissions, with the third
     confirmation for a loss that nothing brings back. A guard of an outside program's own files inside its access
-    layer may come far later (S65).
+    layer may come far later (S65). The hooks and settings of git and of Claude Code are such ordinary files, and no
+    second confirmation covers them (his answer of 2026-12-24: "writing any file is just writing a file. but direct
+    influence over the window is managed by us in axkit... i do not want to have a list of protected files that we
+    manage. we can use something like gitignore in the future to let users do that for themselves"); a list of files
+    the user keeps for himself, in the shape of a `.gitignore`, comes later ("Far future, not to build yet", "Files
+    the user guards for himself").
 
 *No side door.*
 
@@ -810,8 +820,10 @@ Still open, waiting for his answer:
 
 - The order of an alert's four answers, and the key of the command that ends every answer given for a session,
   both at layer b's sitting.
-- The key of Ask and the sentence it says, and whether a protected app's window asks, with its warning and
-  checkbox, before that key turns Ask on.
+- Whether a protected app's window asks, with its warning and checkbox, before Alt+F1 turns Ask on.
+- How a window's title says its permissions, in place of today's "(axKit Tools: none)", "(axKit Tools: read)" and
+  "(axKit Tools: read and control)" (bundle SPEC.md AX-9.6).
+- Whether a permission may also be given for a limited time, beside the three scopes of statement 18.
 - The route by which a program fills a hidden field where nothing is lost, and any further exception of axHelp,
   each at his word.
 - The design of the inbox, at its own sitting before layer e.
@@ -1075,6 +1087,10 @@ title in the line. An idea comes back by a new item that points here.
 
 - **A window for things and their links** (2026-11-22, "much later"; `framework.md` FW-4.13): a viewer and editor
   of a graph of items, a window type of its own. Not designed and not started; no item.
+- **Files the user guards for himself** (2026-12-24, "we can use something like gitignore in the future to let users
+  do that for themselves"): a list the user keeps, in the shape of a `.gitignore`, of files no program may write
+  through axKit; axKit itself guards only its own program files (the permissions, statement 68). Not designed; no
+  item.
 - **axChatLocal: questions over the user's own records** (asked 2026-11-30): collections of documents in a folder
   that the local model answers from, an intake check of what comes in, a record of where each document came from,
   and a family of converters to plain text; designed in `docs/axChatLocal/local-system.md` and not built. No item.
