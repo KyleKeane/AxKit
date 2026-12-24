@@ -42,6 +42,9 @@ public sealed partial class TaskForm
     /// <summary>A list of the user's is shown: not the top, a smart list, the search or the Archive.</summary>
     private bool InAList() => !AtTop && _smart is null && !Gathered && !IsArchiveFolder(_folder);
 
+    /// <summary>A list's own setting (Options, New items at the top, Keep a history of changes) refused outside <see cref="InAList"/>.</summary>
+    private const string ListSettingRefusal = "Open a list of yours first: the setting is the list's own";
+
     /// <summary>Whether the list's items have a Due field (its configuration's, or the one a list without a file gets).</summary>
     private static bool ListHasDue(string folder) =>
         TaskRules.HasDue((ItemFolder.ReadConfig(folder).Config ?? ItemFolder.StarterConfig(folder)).ItemFields);

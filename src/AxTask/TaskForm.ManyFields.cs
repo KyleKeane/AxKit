@@ -50,16 +50,8 @@ public sealed partial class TaskForm
         }
 
         var top = TopOf(first.Path);
-        (string? Path, string? Refused) Link(string title)
-        {
-            var matches = ItemFolder.AllItems(top).Where(other => ItemFolder.NameOf(other).Equals(title, StringComparison.OrdinalIgnoreCase)).ToList();
-            return matches.Count switch
-            {
-                0 => (null, $"No item is called {title}"),
-                1 => (ItemFolder.LinkTo(first.Path, matches[0].Path), null),
-                _ => (null, $"{matches.Count} items are called {title}: rename one first"),
-            };
-        }
+        // Every item of the folder of lists counts, the selected ones too: a link set on several items is one value.
+        (string? Path, string? Refused) Link(string title) => ItemFolder.LinkByTitle(ItemFolder.AllItems(top), first.Path, title, leaveOut: null);
 
         var form = new FormControls();
         var made = new List<Control>();

@@ -357,24 +357,67 @@ public static class ItemFolder
 
     // FileStem and FreePath (IA-4.5) are AxKit.Core's ItemFiles.
 
-    /// <summary>Why a new list's name is refused; null when it is fine.</summary>
+    /// <summary>
+    /// Why a name is refused, the part a list's name and a smart list's name share (empty, a character a file's name
+    /// cannot hold, or a name taken in the folder); null when it is fine. A list's name, new or renamed, goes through
+    /// <see cref="RefusedNewListName"/>, which adds the Archive's own name.
+    /// </summary>
     public static string? RefusedListName(string folder, string name)
     {
         var trimmed = name.Trim();
         if (trimmed.Length == 0)
         {
-            return "Type the list's name";
+            return NoListName;
         }
 
         if (trimmed.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || trimmed.EndsWith('.') || trimmed.StartsWith('.'))
         {
-            return "A list's name cannot hold \\ / : * ? \" < > | or start or end in a full stop";
+            return ListNameCharacters;
         }
 
         return Directory.Exists(Path.Combine(folder, trimmed)) || File.Exists(Path.Combine(folder, trimmed))
-            ? $"There is a list called {trimmed} here already"
+            ? ListNameTaken(trimmed)
             : null;
     }
+
+    /// <summary>What an empty list's name is refused with.</summary>
+    public const string NoListName = "Type the list's name";
+
+    /// <summary>What a list's name holding a character a file's name cannot hold, or starting or ending in a full stop, is refused with.</summary>
+    public const string ListNameCharacters = "A list's name cannot hold \\ / : * ? \" < > | or start or end in a full stop";
+
+    /// <summary>What a list's name taken in its folder is refused with: "There is a list called Home here already".</summary>
+    public static string ListNameTaken(string name) => $"There is a list called {name} here already";
+
+    /// <summary>Why a list's name, a new list's or a list renamed, is refused (TK-D4): <see cref="RefusedListName"/>'s words, then the Archive's own name; null when it is fine.</summary>
+    public static string? RefusedNewListName(string folder, string typed) =>
+        RefusedListName(folder, typed) ?? (typed.Trim().Equals(ArchiveName, StringComparison.OrdinalIgnoreCase) ? ArchiveNameRefused : null);
+
+    /// <summary>What a list named Archive is refused with: the name is the archive's own.</summary>
+    public const string ArchiveNameRefused = "Archive is the archive's own name";
+
+    /// <summary>
+    /// A link typed as the other item's title (IA-D3): the item of <paramref name="items"/> whose name is the title,
+    /// case not minded, <paramref name="leaveOut"/> (a path) not counted, linked from <paramref name="from"/>; or why
+    /// there is none: no item called so, or several.
+    /// </summary>
+    public static (string? Link, string? Refused) LinkByTitle(IEnumerable<ItemFile> items, string from, string title, string? leaveOut)
+    {
+        var matches = items.Where(other => (leaveOut is null || !other.Path.Equals(leaveOut, StringComparison.OrdinalIgnoreCase))
+            && NameOf(other).Equals(title, StringComparison.OrdinalIgnoreCase)).ToList();
+        return matches.Count switch
+        {
+            0 => (null, NoItemCalled(title)),
+            1 => (LinkTo(from, matches[0].Path), null),
+            _ => (null, SeveralCalled(matches.Count, title)),
+        };
+    }
+
+    /// <summary>What a link to a title no item has is refused with: "No item is called Washer".</summary>
+    public static string NoItemCalled(string title) => $"No item is called {title}";
+
+    /// <summary>What a link to a title several items have is refused with: "2 items are called Washer: rename one first".</summary>
+    public static string SeveralCalled(int count, string title) => $"{count} items are called {title}: rename one first";
 
     /// <summary>What a list says of a JSON file in it that does not read as an item (TK-4.6): the row's words.</summary>
     public static string UnreadableRow(string path) => $"{Path.GetFileName(path)}, not readable as an item, Enter opens it in axJSON";

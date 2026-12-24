@@ -132,14 +132,6 @@ public sealed class TaskSettings : WindowSettings
         return ProjectFolders.FirstOrDefault(folder => folder.Equals(full, StringComparison.OrdinalIgnoreCase)) is { } there ? PathName.Of(there) + " is a project folder already" : null;
     }
 
-    /// <summary>The folder added as a full path without a trailing separator; the path added is returned.</summary>
-    public string AddProjectFolder(string typed)
-    {
-        var full = ProjectFolderOf(typed);
-        ProjectFolders.Add(full);
-        return full;
-    }
-
     /// <summary>The folder a typed or chosen project folder is kept as: full, without its last separator.</summary>
     public static string ProjectFolderOf(string typed) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(typed.Trim().Trim('"')));
 

@@ -180,8 +180,10 @@ A folder. Its configuration is `list.json` in it, never shown in the navigator:
 ## 5. Changing a field
 
 - **IA-5.1** Enter on a field opens a notice in the window (bundle rule 2) titled with the field, its value in an edit
-  field and selected (a date as 2026-10-30, a link as the other item's title). Enter keeps it, Escape leaves it as it
-  was. A value the type refuses ("30 Febuary") says why and the notice stays.
+  field and selected (a date as 2026-10-30). Enter keeps it, Escape leaves it as it
+  was. A value the type refuses ("30 Febuary") says why and the notice stays. A link has no notice of its own since
+  2026-12-23: in axTask it is changed in the item's form, by the other item's title (docs/axTask/SPEC.md, the form
+  of an item's fields).
 - **IA-5.2** A check changes with Space or Enter, at once: "Done: done".
 - **IA-5.3** Which fields an item has is not changed in the detail pane (since 2026-11-21): they are the list's
   configuration's in axTask (IA-4.3), KeePass's in axPass, the server's schema in axMCP. Ctrl+N, F2 and Delete

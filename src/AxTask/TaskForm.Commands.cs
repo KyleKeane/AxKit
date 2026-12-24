@@ -14,7 +14,7 @@ namespace AxTask;
 /// </summary>
 public sealed partial class TaskForm
 {
-    /// <summary>The steps Ctrl+Z takes back, twenty at most.</summary>
+    /// <summary>The steps Ctrl+Z takes back, every one until the window closes (<see cref="StepHistory.NoCap"/>, the maintainer's decision of 2026-12-16).</summary>
     private readonly StepHistory _undo = new(StepHistory.NoCap);
 
     // ---- the navigator's commands ----
@@ -53,7 +53,8 @@ public sealed partial class TaskForm
     // ---- the navigator's commands ----
 
     /// <summary>
-    /// Ctrl+Enter (TK-4.4; Space selects): a task done or not done; the edge sound on a list or a plain item. With
+    /// Ctrl+Enter (TK-4.4; Space selects): a task done or not done; the edge sound on a row that is no item, and
+    /// "Not a task" refused on an item of a plain list. With
     /// items selected (TK-4.7): all of their tasks done while any is not, not done when every one is, one step for
     /// Ctrl+Z, and what was passed over counted in the words.
     /// </summary>
@@ -290,7 +291,7 @@ public sealed partial class TaskForm
         var section = NewListSection();
         AskText("New list", InSection(section), "Name:", "Type the list's name", string.Empty, "&Make",
             name => MakeList(folder, name.Trim(), ListTemplates.NewList(section, ListTemplates.Simple), "Made " + name.Trim()),
-            typed => RefusedListName(folder, typed), byUser: true);
+            typed => ItemFolder.RefusedNewListName(folder, typed), byUser: true);
     }
 
     /// <summary>
@@ -321,7 +322,7 @@ public sealed partial class TaskForm
             Title = "New list from a template",
             Button = "&Make",
             Text = $"{InSection(section)} Type the list's name, then Tab and choose its template. {BundleKeys.Text(BundleKeys.MainAction)} or the Make button makes the list, which {BundleKeys.Text(ItemKeys.Undo)} takes back; its settings are in its details after. Escape leaves, and nothing is made.",
-            Refuse = form => RefusedListName(folder, ListTemplates.FromForm(form).Name) is { } refused ? (ListTemplates.NameField, refused) : null,
+            Refuse = form => ItemFolder.RefusedNewListName(folder, ListTemplates.FromForm(form).Name) is { } refused ? (ListTemplates.NameField, refused) : null,
         };
         OpenItemForm(source, null);
     }
@@ -350,10 +351,6 @@ public sealed partial class TaskForm
 
     /// <summary>Where a new list goes, said first in its question: "In Your lists." or "In the section Jobs.".</summary>
     private static string InSection(string section) => section.Length == 0 ? "In Your lists." : $"In the section {section}.";
-
-    /// <summary>Why a new list's name is refused (TK-D4); null when it is fine.</summary>
-    private static string? RefusedListName(string folder, string typed) =>
-        ItemFolder.RefusedListName(folder, typed) ?? (typed.Trim().Equals(ItemFolder.ArchiveName, StringComparison.OrdinalIgnoreCase) ? "Archive is the archive's own name" : null);
 
     /// <summary>Why no list is made here: in the search's level (TK-7b.4), or on a project's row or section (TK-7b.3); null where lists are made.</summary>
     private string? RefusedNewList() => Gathered ? "Lists are made among the sections: Left first"
@@ -463,8 +460,7 @@ public sealed partial class TaskForm
             return null;
         }
 
-        return ItemFolder.RefusedListName(Path.GetDirectoryName(row.Key)!, name)
-            ?? (name.Equals(ItemFolder.ArchiveName, StringComparison.OrdinalIgnoreCase) ? "Archive is the archive's own name" : null);
+        return ItemFolder.RefusedNewListName(Path.GetDirectoryName(row.Key)!, name);
     }
 
     protected override void RenameTo(ItemRow row, string name)
@@ -662,8 +658,7 @@ public sealed partial class TaskForm
         var chosen = form.AddList("Choose the list", choices, 0);
         var name = form.AddText("Type the new list's name, when you chose A new list");
         bool IsNew() => chosen.SelectedIndex == choices.Count - 1;
-        string? NameRefused() => ItemFolder.RefusedListName(top, name.Text)
-            ?? (name.Text.Trim().Equals(ItemFolder.ArchiveName, StringComparison.OrdinalIgnoreCase) ? "Archive is the archive's own name" : null);
+        string? NameRefused() => ItemFolder.RefusedNewListName(top, name.Text);
         ShowForm("Move " + what,
             $"Now in {string.Join(", ", from.Select(folder => ItemFolder.ListName(top, folder)))}. Up and Down choose the list; Enter or {BundleKeys.Text(BundleKeys.MainAction)} moves {(items.Count == 1 ? "the item" : "the " + what)} there, as one step that {BundleKeys.Text(ItemKeys.Undo)} takes back. For a list that does not exist yet, choose A new list, the last one, then Tab and type its name: it gets the same fields. Escape leaves, and nothing is moved.",
             form, "&Move",
@@ -725,9 +720,13 @@ public sealed partial class TaskForm
             done ? $"{name} is a checklist: every item has Done" : $"{name} is a plain list: Done is hidden, and kept in the items that have it"), SelectedKey());
     }
 
-    // ---- the detail pane's link (IA-D3) ----
+    // ---- Enter on a field of a row without a form ----
 
-    /// <summary>A link: the other item's title typed, found among every item under the top folder.</summary>
+    /// <summary>
+    /// Enter on a field of a row without a form (<see cref="FormOf"/> gives null): the two refusals before the field's
+    /// own notice. An item's link is typed in its form's Link field (TK-4.0a), the one way a link is typed; the
+    /// details of a list hold no link.
+    /// </summary>
     protected override bool ChangeSpecial(ItemRow row, int index, ItemField field)
     {
         // An item whose configuration is not there or does not read is not changed (AF-13.4): said before any
@@ -737,43 +736,14 @@ public sealed partial class TaskForm
             return true;
         }
 
-        if (field.Type != FieldTypes.Link || ShownDetail.Source is not FileSource source)
-        {
-            return false;
-        }
-
-        if (row.Tag is FoundItem)
+        if (field.Type == FieldTypes.Link && ShownDetail.Source is FileSource && row.Tag is FoundItem)
         {
             // A link is looked for among the items of its own folder of lists (TK-7b.4).
             Refuse("Open it where it lives first: Shift+Tab, then Enter");
             return true;
         }
 
-        var from = source.Path;
-        var current = FieldTypes.TextOf(field.Value) is { Length: > 0 } link && ItemFolder.Resolve(from, link) is { } linkedPath && ItemFolder.ReadItem(linkedPath) is { } linked ? ItemFolder.NameOf(linked) : string.Empty;
-        ItemFile? target = null;
-        AskText("Change " + field.Title, "The title of the item to link to, in any list. Empty for none.", "Title:", "Title", current, "&Link",
-            _ => SetValue(index, field, JsonValue.Create(target is null ? string.Empty : ItemFolder.LinkTo(from, target.Path))),
-            typed =>
-            {
-                var title = typed.Trim();
-                if (title.Length == 0)
-                {
-                    target = null;
-                    return null;
-                }
-
-                var matches = ItemFolder.AllItems(TopFolder).Where(item => !item.Path.Equals(from, StringComparison.OrdinalIgnoreCase)
-                    && ItemFolder.NameOf(item).Equals(title, StringComparison.OrdinalIgnoreCase)).ToList();
-                target = matches.FirstOrDefault();
-                return matches.Count switch
-                {
-                    0 => $"No item is called {title}",
-                    1 => null,
-                    _ => $"{matches.Count} items are called {title}: rename one first",
-                };
-            }, required: false, byUser: true);
-        return true;
+        return false;
     }
 
     // ---- everywhere ----

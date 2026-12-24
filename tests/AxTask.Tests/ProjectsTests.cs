@@ -110,7 +110,9 @@ public sealed class ProjectsTests : IDisposable
         Assert.NotNull(settings.RefusedProjectFolder("projects"));
         Assert.NotNull(settings.RefusedProjectFolder(Path.Combine(_temp.Path, "missing")));
         Assert.Null(settings.RefusedProjectFolder(Root + "\\"));
-        Assert.Equal(Root, settings.AddProjectFolder("\"" + Root + "\\\""));
+        var added = TaskSettings.ProjectFolderOf("\"" + Root + "\\\"");
+        Assert.Equal(Root, added);
+        settings.ProjectFolders.Add(added);
         Assert.Equal("projects is a project folder already", settings.RefusedProjectFolder(Root.ToUpperInvariant()));
 
         var path = Path.Combine(_temp.Path, "axTask.json");

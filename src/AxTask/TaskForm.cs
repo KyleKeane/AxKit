@@ -182,7 +182,7 @@ public sealed partial class TaskForm : ItemForm
         options.DropDownItems.Add(keepHistory);
         CommandPalette.RefreshedOnOpening(options, () =>
         {
-            var inList = !AtTop && _smart is null && !Gathered && !IsArchiveFolder(_folder);
+            var inList = InAList();
             var config = inList ? ItemFolder.ReadConfig(_folder).Config : null;
             newAtTop.Enabled = inList;
             newAtTop.Checked = inList && ListOrder.NewAtTop(config);

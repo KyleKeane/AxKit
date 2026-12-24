@@ -562,7 +562,7 @@ public sealed partial class NoticeHoldTests : IDisposable
         [Path.Combine("src", "AxProcess", "ProcessForm.cs")] = (6, "a service's and a startup program's details (Close the default), Remove's two questions of the startup programs (Cancel the default); a process's details are read first, and hold; End process? and End several processes? (held)"),
         [Path.Combine("src", "AxTask", "TaskForm.cs")] = (2, "the kept fields and the fields of a list's items, read from a line of the detail pane"),
         [Path.Combine("src", "AxTask", "TaskForm.Actions.cs")] = (2, "Run it? and Put it into axTerminal? (Cancel the default); an action's form holds: its button goes on to the action, which may run, open, move or write at once"),
-        [Path.Combine("src", "AxTask", "TaskForm.Commands.cs")] = (6, "New item, New list, New smart list, a link's title: their fields; Move a list and Move items: their forms"),
+        [Path.Combine("src", "AxTask", "TaskForm.Commands.cs")] = (5, "New item, New list, New smart list: their fields; Move a list and Move items: their forms"),
         [Path.Combine("src", "AxTask", "TaskForm.Conversion.cs")] = (1, "Enter on a list of the earlier format: Convert it?"),
         [Path.Combine("src", "AxTask", "TaskForm.Approvals.cs")] = (3, "Approve or Decline this report and Options, Approval passphrase: their passphrase fields (the passphrase typed again follows a button, and holds)"),
         [Path.Combine("src", "AxTask", "TaskForm.ManyFields.cs")] = (2, "Set fields and Clear fields: their forms"),

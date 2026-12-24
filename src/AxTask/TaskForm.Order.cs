@@ -14,8 +14,7 @@ namespace AxTask;
 public sealed partial class TaskForm
 {
     /// <summary>Whether the moves act here: in the navigator of a list of the user's, in its own order.</summary>
-    private bool InOrderedList() =>
-        !AtTop && _smart is null && !Gathered && !IsArchiveFolder(_folder) && NotRenaming();
+    private bool InOrderedList() => InAList() && NotRenaming();
 
     /// <summary>The Item menu's four moves: the item window's commands, which hold the keys; the items only show them.</summary>
     private void AddOrderCommands(ToolStripMenuItem item)
@@ -86,9 +85,9 @@ public sealed partial class TaskForm
     /// <summary>Options, New items at the top (TK-4.10): where a new item of the list shown lands, written into its configuration.</summary>
     private void ToggleNewItemsAtTop()
     {
-        if (AtTop || _smart is not null || Gathered || IsArchiveFolder(_folder))
+        if (!InAList())
         {
-            Refuse("Open a list of yours first: the setting is the list's own");
+            Refuse(ListSettingRefusal);
             return;
         }
 

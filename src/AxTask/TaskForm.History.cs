@@ -48,9 +48,9 @@ public sealed partial class TaskForm
     /// <summary>Options → Keep a history of changes in this list: the list's own switch, one step for Ctrl+Z.</summary>
     private void ToggleKeepHistory()
     {
-        if (AtTop || _smart is not null || Gathered || IsArchiveFolder(_folder))
+        if (!InAList())
         {
-            Refuse("Open a list of yours first: the setting is the list's own");
+            Refuse(ListSettingRefusal);
             return;
         }
 

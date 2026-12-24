@@ -209,9 +209,39 @@ public sealed class FolderTests : IDisposable
         Assert.Equal(Path.Combine(home, "Fix the tap - 2.json"), ItemFiles.FreePath(home, "Fix the tap", ".json"));
         var own = Path.Combine(home, "Fix the tap.json");
         Assert.Equal(own, ItemFiles.FreePath(home, "Fix the tap", ".json", own));
-        Assert.Equal("There is a list called home here already", ItemFolder.RefusedListName(_top.Path, "home"));
-        Assert.NotNull(ItemFolder.RefusedListName(_top.Path, "a/b"));
+        Assert.Equal(ItemFolder.ListNameTaken("home"), ItemFolder.RefusedListName(_top.Path, "home"));
+        Assert.Equal(ItemFolder.ListNameCharacters, ItemFolder.RefusedListName(_top.Path, "a/b"));
         Assert.Null(ItemFolder.RefusedListName(_top.Path, "Garden"));
+    }
+
+    /// <summary>A list's name, new or renamed, is refused where RefusedListName refuses it, and as the Archive's own name where no Archive is there yet.</summary>
+    [Fact]
+    public void A_list_is_never_named_Archive()
+    {
+        var work = Path.Combine(_top.Path, "Work");
+        Assert.Equal(ItemFolder.ArchiveNameRefused, ItemFolder.RefusedNewListName(work, " archive "));
+        Assert.Equal(ItemFolder.ListNameTaken("home"), ItemFolder.RefusedNewListName(_top.Path, "home"));
+        Assert.Equal(ItemFolder.NoListName, ItemFolder.RefusedNewListName(_top.Path, "  "));
+        Assert.Equal(ItemFolder.ListNameCharacters, ItemFolder.RefusedNewListName(_top.Path, ".hidden list"));
+        Assert.Null(ItemFolder.RefusedNewListName(_top.Path, "Garden"));
+        // The smart list's check is RefusedListName alone: a smart list may be called Archive where no Archive is.
+        Assert.Null(ItemFolder.RefusedListName(work, "Archive"));
+    }
+
+    /// <summary>A link typed as the other item's title (IA-D3): none, one, several, and the item left out.</summary>
+    [Fact]
+    public void A_link_is_found_by_the_other_items_title()
+    {
+        var from = Path.Combine(_top.Path, "Home", "Fix the tap.json");
+        var report = Path.Combine(_top.Path, "Work", "Report.json");
+        var items = ItemFolder.AllItems(_top.Path);
+        Assert.Equal((null, ItemFolder.NoItemCalled("Nothing like it")), ItemFolder.LinkByTitle(items, from, "Nothing like it", leaveOut: from));
+        Assert.Equal((ItemFolder.LinkTo(from, report), null), ItemFolder.LinkByTitle(items, from, "report", leaveOut: from));
+        // The item itself is not counted when it is left out, and is when nothing is.
+        Assert.Equal((null, ItemFolder.NoItemCalled("Fix the tap")), ItemFolder.LinkByTitle(items, from, "Fix the tap", leaveOut: from));
+        Assert.Equal((ItemFolder.LinkTo(from, from), null), ItemFolder.LinkByTitle(items, from, "Fix the tap", leaveOut: null));
+        Item("Home", "Report", done: false, due: null);
+        Assert.Equal((null, ItemFolder.SeveralCalled(2, "Report")), ItemFolder.LinkByTitle(ItemFolder.AllItems(_top.Path), from, "Report", leaveOut: from));
     }
 
     [Fact]

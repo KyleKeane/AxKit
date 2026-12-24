@@ -26,18 +26,9 @@ public sealed partial class TaskForm
 
         var top = TopOf(item.Path);
 
-        // A link is typed as the other item's title, looked for among the items of the item's own folder of lists.
-        (string? Path, string? Refused) Link(string title)
-        {
-            var matches = ItemFolder.AllItems(top).Where(other => !other.Path.Equals(item.Path, StringComparison.OrdinalIgnoreCase)
-                && ItemFolder.NameOf(other).Equals(title, StringComparison.OrdinalIgnoreCase)).ToList();
-            return matches.Count switch
-            {
-                0 => (null, $"No item is called {title}"),
-                1 => (ItemFolder.LinkTo(item.Path, matches[0].Path), null),
-                _ => (null, $"{matches.Count} items are called {title}: rename one first"),
-            };
-        }
+        // A link is typed as the other item's title, looked for among the items of the item's own folder of lists, the
+        // item itself left out.
+        (string? Path, string? Refused) Link(string title) => ItemFolder.LinkByTitle(ItemFolder.AllItems(top), item.Path, title, leaveOut: item.Path);
 
         return new ItemFormSource(ItemFolder.NameOf(item), item.Document, (changed, said) => SaveItemForm(item, changed, said))
         {

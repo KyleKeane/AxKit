@@ -105,7 +105,7 @@ public sealed partial class TaskForm
     }
 
     /// <summary>
-    /// Options → Project folders → Add a project folder… (TK-7b.1): a typed path, or, with the field left empty, the
+    /// Options → Add a project folder… (TK-7b.1): a typed path, or, with the field left empty, the
     /// Windows folder picker; then the user's own top level on the folder's new section, "Added Projects in Work,
     /// looking for lists".
     /// </summary>
@@ -195,7 +195,7 @@ public sealed partial class TaskForm
         After(500, () => Announce(text, true));
     }
 
-    /// <summary>Options → Project folders → Remove a project folder ▸ one folder (TK-7b.1): "Removed Projects"; its section goes from the top level.</summary>
+    /// <summary>Options → Remove a project folder ▸ one folder (TK-7b.1): "Removed Projects"; its section goes from the top level.</summary>
     private void RemoveProjectFolder(string folder)
     {
         if (!KeepProjectFolders([.. _settings.ProjectFolders.Where(path => !path.Equals(folder, StringComparison.OrdinalIgnoreCase))]))
