@@ -59,7 +59,7 @@ You hear: Start Claude Code in this folder?
 4. Press Alt+2 (Conversation; Navigation menu).
 5. Choose Send message in the Actions menu (key: Enter in the message field).
     You hear: Sent.
-    NVDA says: Attention. Permission request. Tab goes to it.
+    You hear the sound Notice.
 6. Press Tab.
     NVDA says: Claude asks to use Bash: ping -n 2 127.0.0.1. Asked by Claude, an AI: read the explanation before you allow it.
     NVDA says: No.

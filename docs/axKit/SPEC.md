@@ -710,7 +710,11 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     Options, General, Go to a question as it arrives while I read the conversation (the view's own name in each window;
     `goToQuestionsWhileReading`, off in a new install) moves the focus to it as before (`QuestionOpening.StaysWithReader`).
     The words are said again each time the window becomes the active one while the list still shows unvisited
-    (`UnvisitedQuestion`). A request (what a program or an AI assistant asks, shown by a request's road and so marked,
+    (`UnvisitedQuestion`). axChatCloud hears such a list by its sound alone while its chimes are on, at its arrival
+    and again at each return to the window while it waits unvisited, and its list has no name, nor the line over it a
+    text, until the focus arrives there (the maintainer's decision of 2026-12-23, after a question spoken over and over
+    while he read; `AxKitForm.BesideReaderSoundAlone`, `ControlArea.NamedWithFocus`; axChatCloud SPEC.md D33,
+    Arrival); axTerminal and axChatLocal keep the words. A request (what a program or an AI assistant asks, shown by a request's road and so marked,
     never a list of the window's own that a run through axKit Tools opened) is never emptied unanswered: while one
     shows, every command that would put a list or a field of the window's own in its place, and Enter on a line, is
     refused with "Answer the question first. Tab goes to it" (`QuestionOpening.AnswerFirst`), by one guard,
@@ -3128,7 +3132,10 @@ The design is `docs/axKit/reports.md` (RP-n); this section fixes what the bundle
 
 These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app specifications refer to them by number.
 
-- AX-7.1 Every control has an `AccessibleName`; every action works from the keyboard; menu items have mnemonics and
+- AX-7.1 Every control has an `AccessibleName` (one exception, by the maintainer's decision of 2026-12-23:
+  axChatCloud's control area names its list or field only while the focus is in it, the name given as the focus
+  arrives and before the screen reader reads it, `ControlArea.NamedWithFocus`, so that a question waiting beside the
+  reader holds nothing to be read again by itself; axChatCloud SPEC.md D33, Arrival); every action works from the keyboard; menu items have mnemonics and
   shortcuts. Native Win32 controls (EDIT, menus, status bar, `ListBox`) are used because NVDA reads them reliably;
   no WPF, no web view, no owner-drawn controls.
 - AX-7.1a **The title names what is open, then the app, then the path** (the maintainer's word of 2026-11-26): every

@@ -369,7 +369,9 @@ The doors, the pipes and the tools:
   open windows that serve a pipe: an id, the app, the title), and for one window by its id `axkit_window_state` (title,
   status bar, the notice shown and its text, the focused control and its value, a secret field as "protected", and
   `messageWaits`, below),
-  `axkit_window_list` (the focused list's items, or the window's first list), `axkit_window_text` (the window's
+  `axkit_window_list` (the focused list's items, or the window's first list; in axChatCloud the list of a question
+  in the message field's place has an empty name while the focus is elsewhere, as the screen reader reads it then,
+  `ControlArea.NamedWithFocus`, axChatCloud SPEC.md D33, Arrival), `axkit_window_text` (the window's
   main text, at most 1 MB: the focused text, or the window's first visible text of several lines when the focus is in
   none; in a console window, axChatCloud's and axTerminal's, its view, the conversation or the terminal, wherever the
   focus is, with the text field the focus is in named beside it, its name and caret line and never its text, so that the

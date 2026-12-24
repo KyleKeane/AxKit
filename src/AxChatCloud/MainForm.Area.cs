@@ -48,8 +48,15 @@ internal sealed partial class MainForm
     /// <see cref="QuestionOpening.Words"/>, the user's word read from the bundle's file at each question, so that a
     /// change in another window holds at the next one.
     /// </summary>
-    private void SayOpeningWords(AskType kind, bool named, bool cuts, bool arrived) =>
+    private bool SayOpeningWords(AskType kind, bool named, bool cuts, bool arrived) =>
         RequestWord(QuestionOpening.EventOf(kind), kind, named, cuts, arrived, QuestionShown && _model.SelfStartedTurn);
+
+    /// <summary>
+    /// What arrives beside the reader is heard by its sound alone, and again by its sound at each return to the window
+    /// while it waits unvisited; the focus reads it once (D33, Arrival; the maintainer's decision of 2026-12-23). Only
+    /// while the chimes are on: with them off there would be nothing at all, and the words are said as before.
+    /// </summary>
+    protected override bool BesideReaderSoundAlone => _settings.SoundOnBell;
 
     /// <summary>The moment before a question takes the focus from the conversation without the interrupting kind (D33).</summary>
     private const int QuestionFocusMs = 1000;
@@ -164,10 +171,11 @@ internal sealed partial class MainForm
     /// before the focus, and NVDA reads the question when the focus reaches it (a focus change alone does not cut
     /// NVDA off). What arrived by itself while the conversation is the window's active control, with the user's switch
     /// Go to a question as it arrives while I read the conversation off (the base's <see cref="ConversationForm.QuestionStaysWithReader"/>;
-    /// the maintainer, 2026-12-22), is shown at once and takes no focus, whatever Go to them at once says: the opening
-    /// words with its kind and the focus key are said once (<see cref="ConversationForm.SayBesideReader"/>,
-    /// "Attention. Permission request. Tab goes to it"), and he goes to it with Tab or the bundle's focus keys, where its
-    /// hold counts again (<see cref="ControlArea"/>).
+    /// the maintainer, 2026-12-22), is shown at once and takes no focus, whatever Go to them at once says: its sound alone
+    /// with the chimes on (<see cref="BesideReaderSoundAlone"/>; the list unnamed until the focus arrives,
+    /// <see cref="ControlArea.NamedWithFocus"/>; the maintainer, 2026-12-23), else the opening words with its kind and
+    /// the focus key, once (<see cref="ConversationForm.SayBesideReader"/>, "Attention. Permission request. Tab goes to
+    /// it"), and he goes to it with Tab or the bundle's focus keys, where its hold counts again (<see cref="ControlArea"/>).
     /// </summary>
     private void ShowInArea(string signature, string text, bool unprompted, AskType kind, bool named, bool byItself, bool atUsersCommand, Action<bool> show, Action? chime = null, bool atKey = false)
     {
@@ -207,7 +215,10 @@ internal sealed partial class MainForm
         // An AI assistant's request has a chime of its own, so that it is told from a question of Claude's, and no signal:
         // its chime plays wherever the window is, since what asks to act must be known at once anywhere (under the
         // notice's rule, an offer in the background with the alert on would make no sound at all).
-        if (AreaChime.Plays(unprompted, _settings.SoundOnBell, _settings.BackgroundAlert, ContainsFocus, offer: chime is not null))
+        // Beside the reader its sound is all that is heard of its arrival (BesideReaderSoundAlone), so it plays even
+        // within three seconds of the user's own act (AreaChime's besideReader).
+        var sounds = AreaChime.Plays(unprompted, besideReader: stays, _settings.SoundOnBell, _settings.BackgroundAlert, ContainsFocus, offer: chime is not null);
+        if (sounds)
         {
             if (chime is not null)
             {
@@ -227,16 +238,33 @@ internal sealed partial class MainForm
         // them and says the question; the question itself, raised 300 ms after the focus, would be heard twice, by
         // the announcement and by the list. They interrupt when what NVDA is reading is to be cut off, and are said
         // after it otherwise: the user's word is heard at every question (the maintainer, 2026-12-15).
+        var openingSaid = false;
         if (!NoticeOpen && focus)
         {
-            SayOpeningWords(kind, named, interrupt || cut, arrived);
+            openingSaid = SayOpeningWords(kind, named, interrupt || cut, arrived);
         }
         else if (stays)
         {
-            // No focus reads the question: the opening words with its kind, then the key that goes to it, once, as the
-            // request's own kind; interrupting as the opening words would.
+            // No focus reads the question: with the chimes on its sound alone, raised above (BesideReaderSoundAlone, the
+            // maintainer's decision of 2026-12-23), and the question read once, when the focus reaches it; with them
+            // off, the opening words with its kind, then the key that goes to it, once, as the request's own kind;
+            // interrupting as the opening words would.
             SayBesideReader(QuestionOpening.EventOf(kind), kind, QuestionShown && _model.SelfStartedTurn, interrupt || cut);
         }
+
+        // The measurement of 2026-12-24 (a question spoken over and over while he reads): each showing, what set it
+        // off and what it does about the focus, what played and what was said; by kind alone, never the question.
+        // What played: the chime above, or the louder alert the signal plays in its place in the background (FR-7.3;
+        // ShowWaiting's Signal), or nothing. What was said: the opening words as RequestWord says it said them; the
+        // words beside the reader only where the window does not hear it by its sound alone; the opening words of the
+        // delayed move are logged by that move.
+        var replaces = Area.Current is not null;
+        Log.Info(QuestionWait.LogStart + "shown in the area, "
+            + (atKey ? "at the user's key" : !arrived ? "after the user's answer or command" : "arrived by itself")
+            + (replaces ? ", in place of the one shown" : string.Empty)
+            + (focus ? ", with the focus" : stays ? ", beside the reader" : ", without the focus")
+            + (sounds ? ", its chime" : chime is null && !atKey && _settings.BackgroundAlert && !ContainsFocus ? ", the louder alert by the signal" : ", no sound")
+            + (openingSaid ? ", the opening words said" : stays && !BesideReaderSoundAlone ? ", the words beside the reader said" : ", no words"));
 
         // Whatever is shown here holds its answering keys for a moment, the user's doing or not (KeyHold, the one
         // rule): unprompted decides the chime and the focus above, never the hold.
@@ -260,6 +288,7 @@ internal sealed partial class MainForm
                     // The opening words go just before the focus, and the focus says the question, once: interrupting
                     // when there is reply speech to cut off (FR-7.4b), after what NVDA is reading otherwise.
                     SayOpeningWords(kind, named, cut, arrived);
+                    Log.Info(QuestionWait.LogStart + "the focus moved to the question a moment after it was shown");
                     current.Focus();
                 }
             });
@@ -291,8 +320,16 @@ internal sealed partial class MainForm
     /// that waits behind the message, while Claude asks nothing (the base's <see cref="ConversationForm.ShowWaitingRequest"/>,
     /// bundle mcp.md MC-7.3b).
     /// </summary>
-    private void ReadQuestionAgain()
+    private void ReadQuestionAgain() => ReadQuestionAgain(typed: false);
+
+    /// <summary>
+    /// <see cref="ReadQuestionAgain()"/>, by what set it off: <paramref name="typed"/>, a character typed in the list;
+    /// else the read-again command (its key, its menu item, or a run through axKit Tools). The log says which (the
+    /// measurement of 2026-12-24), by kind alone.
+    /// </summary>
+    private void ReadQuestionAgain(bool typed)
     {
+        Log.Info(QuestionWait.LogStart + "read again, " + (typed ? "a character typed in the list" : "the read-again command"));
         if (ShowWaitingQuestion(QuestionShowing.AtKey))
         {
             return;
@@ -317,12 +354,12 @@ internal sealed partial class MainForm
     /// A key in the list of Claude's question that answers nothing: a character typed in it but Space (the maintainer's
     /// decisions of 2026-12-19). The sound of the kind <see cref="EventKind.QuestionReadAgain"/> at once, the wooden bonk of a key with no command by
     /// his choice ("bonk noises to interrupt me from thinking i am typing"), and the question read again
-    /// (<see cref="ReadQuestionAgain"/>).
+    /// (<see cref="ReadQuestionAgain()"/>).
     /// </summary>
     private void QuestionKeyAnswersNothing()
     {
         EventDoor.Raise(EventKind.QuestionReadAgain);
-        ReadQuestionAgain();
+        ReadQuestionAgain(typed: true);
     }
 
     /// <summary>
@@ -472,7 +509,7 @@ internal sealed partial class MainForm
     /// (<see cref="Question.Heading"/>), and the question's lines while they stay
     /// short, so that a long plan is not read out whole. The first line of a question Claude asks is the AI caution
     /// (AiCaution; root CLAUDE.md rule 11), heard with the question every time, so the limit never leaves it out. With no
-    /// <paramref name="limit"/>, the whole question, which the read again key speaks (<see cref="ReadQuestionAgain"/>).
+    /// <paramref name="limit"/>, the whole question, which the read again key speaks (<see cref="ReadQuestionAgain()"/>).
     /// </summary>
     private static string QuestionName(Question question, int limit = 1000)
     {
@@ -524,7 +561,7 @@ internal sealed partial class MainForm
         {
             SendEscape();
             Announce("Cancelled", false);
-        }, question.ClaudeAsks ? QuestionKeyAnswersNothing : ReadQuestionAgain, atKey);
+        }, question.ClaudeAsks ? QuestionKeyAnswersNothing : () => ReadQuestionAgain(typed: true), atKey);
     }
 
     /// <summary>A question's name or text with the instruction after it as its last sentence; the name alone when there is none (a list of the window's own).</summary>
@@ -609,7 +646,7 @@ internal sealed partial class MainForm
         // Always as a question the user did not cause: the three seconds after the user's own act are for a question that
         // shows under his fingers, and one that only waits has nothing but its sound and its sentence (the coordinator's
         // decision of 2026-12-19).
-        if (AreaChime.Plays(unprompted: true, _settings.SoundOnBell, _settings.BackgroundAlert, ContainsFocus, offer: false))
+        if (AreaChime.Plays(unprompted: true, besideReader: false, _settings.SoundOnBell, _settings.BackgroundAlert, ContainsFocus, offer: false))
         {
             // The sound of a question shown, raised by its kind through the one place (ShowInArea).
             RequestSound(EventKind.ProgramAsks);

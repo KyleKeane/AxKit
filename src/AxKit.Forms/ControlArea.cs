@@ -10,6 +10,7 @@ namespace AxKit.Forms;
 /// does whenever the focus comes back from the conversation. Enter chooses (in a question that arrived by itself the
 /// second Enter, or Shift+Enter or Ctrl+Enter: the last part below) and Escape goes back; Tab and Shift+Tab
 /// move to the conversation, as from the message field (MainForm). A line over the control shows the name on screen.
+/// In axChatCloud the name and that line are given only while the focus is in the control (<see cref="NamedWithFocus"/>).
 ///
 /// The keys that answer (docs/axKit/SPEC.md AX-6.4; <see cref="AxKit.Core.KeyHold"/>, where the hold's rule is
 /// written once). In a list these are Enter, Escape, Space and everything typed (a letter, a digit, a punctuation
@@ -175,7 +176,7 @@ public sealed class ControlArea : Panel
         // The area's own classes of them, which only note whether a key is a repeat (NoteKey).
         ListBox list = ticked is null ? new AreaList(this) : new AreaCheckedList(this);
         list.IntegralHeight = false;
-        list.AccessibleName = name;
+        // Its name, the question, is given by Place (NamedWithFocus).
         list.Dock = DockStyle.Fill;
         // AX-7.11, framework FW-3.8: the focus arrived in the answers: a list entered. Its field is the text box,
         // which says so itself. A question a program asks has its own sound first, and this one then stays silent.
@@ -360,7 +361,8 @@ public sealed class ControlArea : Panel
     {
         // As a list's name: nothing unseen in what the user is asked (DisplayText).
         name = AxKit.Core.DisplayText.VisibleLine(name);
-        var field = new AreaField(this) { AccessibleName = name, Dock = DockStyle.Top };
+        // Its name is given by Place (NamedWithFocus).
+        var field = new AreaField(this) { Dock = DockStyle.Top };
         field.KeyDown += (_, e) =>
         {
             var answering = Answering(e);
@@ -454,11 +456,65 @@ public sealed class ControlArea : Panel
     /// </summary>
     private void FocusArrived(Control control)
     {
-        if (_arrived && !_returning && ReferenceEquals(Current, control))
+        if (!ReferenceEquals(Current, control))
+        {
+            return;
+        }
+
+        // The name before the screen reader asks for it: its question about the focus is answered on this thread,
+        // after this message (NamedWithFocus).
+        if (NamedWithFocus)
+        {
+            GiveName(control, given: true);
+            // The measurement of 2026-12-24 (axChatCloud alone, a question spoken over and over): each arrival of the
+            // focus is where the screen reader reads the control's name, the question; by kind alone, never the name.
+            AxKit.Core.Log.Info($"Control area: the focus arrived in the {KindOf(control)}, the screen reader reads its name"
+                + (_returning ? " (back from a notice)" : string.Empty));
+        }
+
+        if (_arrived && !_returning)
         {
             _hold.Start(_clock());
         }
     }
+
+    /// <summary>
+    /// The focus left <paramref name="control"/>: when it is the control shown and <see cref="NamedWithFocus"/>, its
+    /// name and the line over it are taken back, so that nothing is left there for the screen reader to read again.
+    /// </summary>
+    private void FocusLeft(Control control)
+    {
+        if (NamedWithFocus && ReferenceEquals(Current, control))
+        {
+            GiveName(control, given: false);
+        }
+    }
+
+    /// <summary>
+    /// Whether the control shown has its name, and the line over it its text, only while the focus is in it
+    /// (axChatCloud SPEC.md D33, Arrival; the maintainer's decision of 2026-12-23: a question that arrives while he reads
+    /// the conversation makes its sound alone and is read once, when the focus reaches it). A list beside the reader
+    /// holds nothing then that the screen reader could read again by itself, by the list's name or the line's text (its
+    /// tooltip, the mouse); the name is given as the focus arrives (<see cref="FocusArrived"/>), before the screen
+    /// reader asks for it, and taken back as the focus leaves (<see cref="FocusLeft"/>). Off in every other window,
+    /// where both are given as the control is shown, as before; the window sets it once, before any control shows.
+    /// </summary>
+    [System.ComponentModel.DefaultValue(false)]
+    public bool NamedWithFocus { get; set; }
+
+    /// <summary>The name of the control shown, the question: given to it and to the line over it (<see cref="GiveName"/>).</summary>
+    private string _shownName = string.Empty;
+
+    /// <summary><paramref name="control"/>'s name and the line over it: the name of the control shown, or nothing.</summary>
+    private void GiveName(Control control, bool given)
+    {
+        var name = given ? _shownName : string.Empty;
+        control.AccessibleName = name;
+        _name.Text = name;
+    }
+
+    /// <summary>What the log calls a control of the area: a list or a field.</summary>
+    private static string KindOf(Control control) => control is ListBox ? "list" : "field";
 
     /// <summary>Inside <see cref="FocusReturned"/>: the focus that arrives now is the user's own way back to a control they heard.</summary>
     private bool _returning;
@@ -870,8 +926,11 @@ public sealed class ControlArea : Panel
         // an input key (a window's key with Escape or Enter in it, such as axChatCloud's Ctrl+Shift+Enter, must stay a command from anywhere).
         control.PreviewKeyDown += (_, e) => e.IsInputKey |= e.KeyData is Keys.Enter or Keys.Escape;
         control.GotFocus += (_, _) => FocusArrived(control);
+        control.LostFocus += (_, _) => FocusLeft(control);
         var old = Current;
-        _name.Text = name;
+        _shownName = name;
+        // With NamedWithFocus nothing until the focus arrives (FocusArrived); else the name now, as always.
+        GiveName(control, given: !NamedWithFocus);
         Visible = true;
         Controls.Add(control);
         control.BringToFront();
@@ -902,6 +961,15 @@ public sealed class ControlArea : Panel
         if (hold)
         {
             _hold.Start(_clock());
+        }
+
+        // The measurement of 2026-12-24 (axChatCloud alone): each control shown, by kind, whether it took the focus and
+        // whether it took the place of one shown (a re-fill: the screen reader reads the new control's name when the
+        // focus moves to it).
+        if (NamedWithFocus)
+        {
+            AxKit.Core.Log.Info($"Control area: a {KindOf(control)} shown, {(focus ? "with the focus" : "without the focus")}"
+                + (old is null ? string.Empty : ", in place of the one shown") + ", named when the focus arrives");
         }
 
         if (focus)

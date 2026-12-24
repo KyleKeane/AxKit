@@ -90,25 +90,50 @@ public abstract partial class AxKitForm
     /// <paramref name="type"/>; the word only where <paramref name="arrived"/> (<see cref="QuestionOpening.Arrived"/>);
     /// interrupting when <paramref name="cuts"/>, after what NVDA is reading otherwise; nothing where
     /// <see cref="QuestionOpening.Said"/> says so. <paramref name="background"/>: a turn the program began by itself
-    /// ("Attention about background work").
+    /// ("Attention about background work"). True when the words were said, for a caller's log.
     /// </summary>
-    protected void RequestWord(EventKind kind, AskType type, bool named, bool cuts, bool arrived, bool background = false)
+    protected bool RequestWord(EventKind kind, AskType type, bool named, bool cuts, bool arrived, bool background = false)
     {
         var word = BundleSettings.ReadQuestionWord();
-        if (QuestionOpening.Said(word, named, cuts, arrived))
+        if (!QuestionOpening.Said(word, named, cuts, arrived))
         {
-            Announce(kind, QuestionOpening.Words(type, background, word, named, arrived), cuts);
+            return false;
         }
+
+        Announce(kind, QuestionOpening.Words(type, background, word, named, arrived), cuts);
+        return true;
     }
 
     /// <summary>
     /// The words of a request that arrived by itself and left the focus where the user reads (a conversation window's;
     /// <see cref="QuestionOpening.BesideReader"/>, the maintainer, 2026-12-22): the user's word, the kind and the key
     /// that goes to it, <paramref name="key"/>, "Attention. Permission request. Tab goes to it", said always, since no
-    /// focus reads the request then; raised as the request's own kind, like <see cref="RequestWord"/>.
+    /// focus reads the request then, unless the window hears it by its sound alone (<see cref="BesideReaderSoundAlone"/>),
+    /// when nothing is said; raised as the request's own kind, like <see cref="RequestWord"/>.
     /// </summary>
-    protected void RequestWordBesideReader(EventKind kind, AskType type, bool background, string key, bool cuts) =>
+    protected void RequestWordBesideReader(EventKind kind, AskType type, bool background, string key, bool cuts)
+    {
+        if (BesideReaderSoundAlone)
+        {
+            // Its sound, raised by its caller, is all that is heard (BesideReaderSoundAlone); the focus reads it once.
+            Log.Info("Attention request: arrived beside the reader, its sound alone, no words");
+            return;
+        }
+
+        Log.Info("Attention request: beside the reader, its kind and the key said");
         Announce(kind, QuestionOpening.BesideReader(type, background, BundleSettings.ReadQuestionWord(), key), cuts);
+    }
+
+    /// <summary>
+    /// Whether a request that arrives while the user reads the conversation and leaves the focus with him is heard by its
+    /// sound alone (axChatCloud SPEC.md D33, Arrival; the maintainer's decision of 2026-12-23: "the attention alert should
+    /// not announce any speech and should just make the noise when it arrives. it should only read the question once
+    /// when it gets focus"): no words as it arrives (<see cref="RequestWordBesideReader"/> says nothing), its sound
+    /// again each time the window becomes the active one while it waits unvisited (the conversation window's
+    /// <c>OnActivated</c>), and its name read once, when the focus reaches it. False in every other window, where the
+    /// words are said.
+    /// </summary>
+    protected virtual bool BesideReaderSoundAlone => false;
 
     /// <summary>
     /// True in a window that a key of the user's pressed anywhere opened for one task (Add a task from anywhere, New

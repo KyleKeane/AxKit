@@ -331,7 +331,8 @@ public abstract partial class ConversationForm : AxKitForm
     /// The words said once as such a list arrives, "Attention. Permission request. Tab goes to it", through the base's
     /// one place of the attention requests (<see cref="AxKitForm.RequestWordBesideReader"/>), the key from this window's
     /// focus keys; kept until the list is visited, and said again each time the window becomes the active one while it
-    /// still shows (<see cref="OnActivated"/>).
+    /// still shows (<see cref="OnActivated"/>). Nothing said, and its sound again at each activation, where
+    /// <see cref="AxKitForm.BesideReaderSoundAlone"/>.
     /// </summary>
     protected void SayBesideReader(EventKind kind, AskType type, bool background, bool cuts)
     {
@@ -349,13 +350,23 @@ public abstract partial class ConversationForm : AxKitForm
     /// The window becomes the active one while a list that arrived by itself and was left beside the reader still shows
     /// unvisited: its words are said again, after what NVDA reads of the window, and the focus stays where it was (the
     /// second reader's finding of 2026-12-22: said from a window behind, where NVDA speaks nothing, they were never heard).
+    /// In a window that hears such a list by its sound alone (<see cref="AxKitForm.BesideReaderSoundAlone"/>, axChatCloud)
+    /// its sound is played again in place of the words (the maintainer's answer of 2026-12-23, "The attention sound again").
     /// </summary>
     protected override void OnActivated(EventArgs e)
     {
         base.OnActivated(e);
         if (_unvisited.AtActivation(RequestShows) is { } words)
         {
-            RequestWordBesideReader(words.Kind, words.Type, words.Background, PlaceKeyText, cuts: false);
+            if (BesideReaderSoundAlone)
+            {
+                Log.Info("Attention request: the window became the active one with a request unvisited beside the reader, its sound again");
+                RequestSound(words.Kind);
+            }
+            else
+            {
+                RequestWordBesideReader(words.Kind, words.Type, words.Background, PlaceKeyText, cuts: false);
+            }
         }
     }
 

@@ -11,9 +11,9 @@ Written by `tools/taxonomy.ps1` from [`docs/axKit/taxonomy.json`](../axKit/taxon
 
 - Activities: 20. Goals: 112. Tasks: 300: reaches 105, stated 3, in part 12, not yet 180.
 - Goals of the window scripts placed: 893.
-- By way, of those goals: Keyboard navigation alone 198, A shortcut 488, A menu 442, The command palette 442, axHelp step by step 83.
+- By way, of those goals: Keyboard navigation alone 199, A shortcut 487, A menu 442, The command palette 442, axHelp step by step 83.
 - On a workflow page, which AI help reads: 893. That is no way of its own: AI help is switched on by the user and needs Claude Code and the network today, and every answer of it carries the caution of the bundle's SPEC AX-11.12.
-- By the lowest rung of help that needs no AI: The keys of the window alone 286, The menu bar 492, The command palette 95, a step the walk does not match to a row of the inventory 20.
+- By the lowest rung of help that needs no AI: The keys of the window alone 287, The menu bar 492, The command palette 94, a step the walk does not match to a row of the inventory 20.
 - With a step the walk does not match to a row of the inventory: 20. A gap of the reading, not of the person: such a goal is given no way and no rung, AI help's included, and is named with its cause under "Goals with a step the walk does not match to a row of the inventory" below.
 - On no rung at all, without such a step: 0.
 
@@ -1187,8 +1187,8 @@ Each moment with the rungs that answer it today, from the lowest.
     - [Send the next message and hear it answered](../axKit/workflows/axChatCloud.md#send-the-next-message-and-hear-it-answered)
     - [Learn that Claude Code ended and stay in the window](../axKit/workflows/axChatCloud.md#learn-that-claude-code-ended-and-stay-in-the-window)
 - Read the conversation, and what the tools printed: reaches. 11 goals of the scripts.
-  - Ways: Keyboard navigation alone 1, A shortcut 9, A menu 2, The command palette 2, axHelp step by step 1.
-  - Lowest rung: The keys of the window alone 1, The menu bar 7, The command palette 3.
+  - Ways: Keyboard navigation alone 2, A shortcut 8, A menu 2, The command palette 2, axHelp step by step 1.
+  - Lowest rung: The keys of the window alone 2, The menu bar 7, The command palette 2.
   - Its goals:
     - [Hear the reply, and not what the tools printed](../axKit/workflows/axChatCloud.md#hear-the-reply-and-not-what-the-tools-printed)
     - [Read the first lines of what each command printed under its call](../axKit/workflows/axChatCloud.md#read-the-first-lines-of-what-each-command-printed-under-its-call)

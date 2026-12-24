@@ -90,6 +90,9 @@ internal sealed partial class MainForm : ConsoleForm
         _claudeArgs = options.ClaudeArgs is { } given ? [.. given] : null;
         _settings = settings;
         _model = model;
+        // D33, Arrival (the maintainer's decision of 2026-12-23): what the area shows has its name, the question, only
+        // while the focus is in it, so that nothing reads it again while he is elsewhere.
+        Area.NamedWithFocus = true;
         // FR-8.1: a remembered folder that is never a project (Windows' own, from an older start) is not taken.
         // Bundle AX-9.5a: the remembered folder is looked at only on a drive of this computer.
         string? notOpened = null;

@@ -6,8 +6,9 @@
 # so that the conversation has lines to read; the caret is put on one in the middle, and the message is sent with
 # Actions, Send message while the focus stays in the conversation, so that the permission request arrives while he reads
 # there. With the file empty (Go to a question as it arrives while I read the conversation off), the question is shown in
-# the message field's place at once, its sound and one sentence are heard, and the focus and the caret stay on his line;
-# Tab goes to it, where it is read whole and answered as always; after the answer the message field has the focus, and
+# the message field's place at once, its sound alone is heard (the maintainer's decision of 2026-12-23: no words, and
+# the list without a name while the focus is elsewhere, so that nothing reads it again meanwhile), and the focus and the
+# caret stay on his line; Tab goes to it, where it is read whole, once, and answered as always; after the answer the message field has the focus, and
 # the conversation kept his line through the reply that came while the question was still in its place (FR-3.3: the
 # keep ends as the question is gone from the area). A third window with the switch on: the old way, the focus taken a
 # moment later, and the conversation's line kept while the question has the keyboard, the reply arriving meanwhile.
@@ -42,15 +43,19 @@ keys down
 expect focus "name":"Conversation","role":"Text","value":"# Output 1 from previous session Reply from Claude"
 menu Send message
 expect said Sent
+# Its sound alone (the maintainer's decision of 2026-12-23): no words as it arrives beside the reader.
 expect said ♪ Notice
-expect said Attention. Permission request. Tab goes to it
 expect state Claude: waiting for your answer
 # The question shows in the field's place; the window's move of before, a second later, does not come.
 expect list 1. No, Bash ping -n 2, and more
+# The list has no name while the focus is elsewhere, so that nothing reads the question again meanwhile.
+expect list "name":"","items"
 wait 1500
 # The caret stays on the line it was on, in the middle, while the reply and the question come after it.
 expect focus "name":"Conversation","role":"Text","value":"# Output 1 from previous session Reply from Claude"
 refuse said → Permission request
+refuse said Tab goes to it
+refuse said Attention
 said
 
 # Goal: Go to the question with Tab and answer it
@@ -59,6 +64,14 @@ expect said → Permission request: Extra sensitive: Claude asks to use Bash: pi
 expect focus 1. No, Bash ping -n 2, and more
 # His own key: the word is not said again.
 refuse said Attention
+# Check: The name goes as the focus leaves the question, and comes back with it
+keys shift+tab
+expect focus "name":"Conversation","role":"Text"
+expect list "name":"","items"
+said
+keys tab
+expect said → Permission request: Extra sensitive: Claude asks to use Bash
+expect focus 1. No, Bash ping -n 2, and more
 # The hold counts again from when the focus arrived (bundle AX-6.4).
 wait 1100
 keys down

@@ -4,10 +4,13 @@
 # NVDA tier (docs/axKit/automation.md, tier 3): a tool call's question that arrives while the focus is in the
 # conversation, with the user's own settings (the file is empty: Go to a question as it arrives while I read the
 # conversation off; docs/axChatCloud/SPEC.md D33, Arrival; the maintainer, 2026-12-22: "it should always arrive when it
-# does... but it should not necessarily take the cursor"). The question comes with its chime and one sentence, the
-# user's word, the kind and the key that goes to it, and NVDA reads nothing of the question then: the focus stays in
-# the conversation. Tab goes to it: NVDA reads the question, named with the call and the caution, the role and the
-# first answer, once, without the word again. The stand-in plays the recording of a Bash call that was allowed
+# does... but it should not necessarily take the cursor"). The question comes with its chime alone (the maintainer's
+# decision of 2026-12-23: "the attention alert should not announce any speech and should just make the noise when it
+# arrives. it should only read the question once when it gets focus"), and NVDA reads nothing of the question then,
+# through a wait of 45 seconds with no key (his report: the question was spoken over and over by itself while he read;
+# the list has no name and the line over it no text until the focus arrives): the focus stays in the conversation. Tab
+# goes to it: NVDA reads the question, named with the call and the caution, the role and the first answer, once,
+# without the word again. The stand-in plays the recording of a Bash call that was allowed
 # (tests/fixtures/streams/tool.jsonl). The window's own script checks the same without NVDA:
 # tests/scripts/axChatCloud/121-stream-question-beside-the-reader.txt.
 file home\AxKit\axChatCloud.json {}
@@ -23,15 +26,24 @@ expect said Ready
 wait 2000
 spoken
 
-# The arrival in the conversation: the sentence, and not the question, since the focus stays.
+# The arrival in the conversation: its sound alone, no words and not the question, since the focus stays.
 type Run the ping
 do Conversation
 menu Send message
 expect said Sent
-expect spoken Attention. Permission request. Tab goes to it
+expect said ♪ Notice
 wait 3000
 expect focus "name":"Conversation","role":"Text"
+refuse spoken Tab goes to it
 refuse spoken Claude asks to use Bash
+spoken
+
+# A long wait with no key while the question waits beside the reader: nothing of it is spoken again by itself.
+wait 45000
+expect focus "name":"Conversation","role":"Text"
+refuse spoken Claude asks to use Bash
+refuse spoken Permission request
+refuse spoken Attention
 spoken
 
 # Tab: the question read by the focus, once, without the word.
@@ -41,6 +53,8 @@ expect spoken Claude asks to use Bash: ping -n 2 127.0.0.1. Asked by Claude, an 
 expect spoken No
 refuse spoken Attention
 wait 3000
+# Once: not a second time a moment later (the name is given as the focus arrives, with the line over it).
+refuse spoken Claude asks to use Bash
 spoken
 
 # Down to Yes, once, and Ctrl+Enter, which answers at once: the answer is said, then Done with the reply.

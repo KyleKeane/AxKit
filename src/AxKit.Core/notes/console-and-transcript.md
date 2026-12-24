@@ -56,7 +56,8 @@ Shared by the conversation windows (docs/axTerminal/SPEC.md §5, AT-D6); the got
   `RequestMarked`, told by `MarkRequestShown` while the area has the focus, starts the keep then (one road for every
   request). Pure, no time; `CaretKeepTests`.
 - `Transcript/UnvisitedQuestion` with `BesideReaderWords`: a list left beside the reader and not visited yet, whose
-  words the window says again at each activation while it shows (`AtActivation`; `ConversationForm.OnActivated`, the
+  words the window says again at each activation while it shows, or whose sound it plays again in axChatCloud
+  (`AtActivation`; `ConversationForm.OnActivated`, the
   area's `Enter` calls `Visited`). Pure; `UnvisitedQuestionTests`.
 
 - `Screen.LeaveAlternate` also lets go of the dead program's scroll region, background and reverse video. A reset (ESC c) raises `Cleared` before it leaves the alternate screen, with `AlternateChangedSinceFrameEnd` held false for the event, so that a model that keeps the rows on their lines after a switch (axTerminal's `LetRowsGo`) still lets them go and the erase blanks no line already read.

@@ -22,5 +22,15 @@ public class AreaChimeTests
     [InlineData(true, false, false, true, false, false)]
     [InlineData(true, false, true, false, true, false)]
     public void The_chime_plays_as_the_rule_says(bool unprompted, bool chimesOn, bool backgroundAlert, bool windowHasFocus, bool offer, bool plays) =>
-        Assert.Equal(plays, AreaChime.Plays(unprompted, chimesOn, backgroundAlert, windowHasFocus, offer));
+        Assert.Equal(plays, AreaChime.Plays(unprompted, besideReader: false, chimesOn, backgroundAlert, windowHasFocus, offer));
+
+    /// <summary>
+    /// What stays beside the reader plays its chime even when the user acted a moment ago, since its sound is all that
+    /// is heard of it (SPEC.md D33, Arrival; the maintainer's decision of 2026-12-23); never with the chimes off.
+    /// </summary>
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    public void A_question_beside_the_reader_plays_its_chime_though_the_user_acted_a_moment_ago(bool chimesOn, bool plays) =>
+        Assert.Equal(plays, AreaChime.Plays(unprompted: false, besideReader: true, chimesOn, backgroundAlert: false, windowHasFocus: true, offer: false));
 }

@@ -4,7 +4,8 @@ namespace AxKit.Core.Transcript;
 
 /// <summary>
 /// A list that arrived by itself and was left beside the reader (a conversation window's, <see cref="QuestionOpening.StaysWithReader"/>),
-/// which the user has not visited yet: what its words were, so that the window says them again each time it becomes
+/// which the user has not visited yet: what its words were, so that the window says them again, or plays its sound
+/// again (axChatCloud), each time it becomes
 /// the active one while the list still shows there (the second reader's finding of 2026-12-22: said from a window behind,
 /// where NVDA speaks nothing, they were never heard, and he came back to the conversation with no word that a question
 /// waits). The focus is never moved for it. Pure; the window tells it each moment (<c>AxKit.Forms/ConversationForm</c>).
