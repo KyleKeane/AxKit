@@ -113,8 +113,8 @@ first step that is still changing would each make that proof worth less.
    layer and lock at the window for the api"): the catalogue is the API. Phase 2 writes it down as data, for every
    command its name, what it takes (a path, a text, a choice, nothing) and what it gives back as data beside what it
    says, where it may run and why it is withheld from a door when it is. The lock stays in the window, under the
-   API, never in a wrapper: an app's door closed by default, the withheld commands, each run heard and logged, the
-   same whatever door the call came through. The doors themselves, each a thin caller, the command line and the
+   API, never in a wrapper: a program's permissions of the window (below, "The permissions, decided 2026-12-23"),
+   the withheld commands, each run heard and logged, the same whatever door the call came through. The doors themselves, each a thin caller, the command line and the
    check of parity are phase 3's first layer.
    1a. **The security record's rules as data** (his decision of 2026-12-22: the record is split): every rule of
    axKit Tools and the flows of the data written down with their reasons, as the guide the API, the framework and
@@ -186,6 +186,38 @@ and checks with a planted fault.
 
 #### Phase 3, the framework, one layer at a time
 
+*The seven steps from here* (his question of 2026-12-23: how large is all this, and what is the simple plan).
+They run from today through phase 4 and the encryption after it, in this order.
+
+1. **Today's audit brought to main.** The audit of the whole repository of 2026-12-23 is brought to `main` batch by
+   batch, with its small mends. At its end nothing he hears changes but those small mends, each said in the
+   changelog (one of them: axProcess's question of End process says first when the process is the screen reader);
+   what holds instead is the checks the batches add, run on GitHub at every push.
+2. **Phase 2 closed**, as its text above says: what is left of its locks and beginnings finished, every app's window scripts recorded on the code as locked,
+   the pass with NVDA of every app, and the counts written down. At its end he hears a fresh install ask the forms
+   of a first start as his sitting settled them, and every app whose first field takes a selection start with that
+   selection in its field, selected; the rest is held by the recorded baseline phase 3 is measured against.
+3. **The table of capabilities.** Every command of every window, every tool of axKit Tools, every kind of step of a
+   workflow and every setting, each with the permission it needs, on one page, held by a test that fails on a
+   command with no row. At its end nothing he hears changes; the page holds it, and it is what the gate of layer a
+   reads.
+4. **Layer a built**: commands, menus and keys, as its text below says. At its end he hears every window's menus
+   in the order his sitting decided, axFile first and axTask's Context menu in submenus one level deep; and in every window one key turns requests from outside on and
+   off and says the new state. A program's calls are judged in the window's gate by the five permissions; until
+   layer b brings the alert, a call past a boundary is refused or asked as it is today.
+5. **Layer b**: notices and forms, the read-only Markdown element first. At its end he hears a form or a notice
+   that arrives by itself land on its read-only text, which he reads with the arrows; a program's request past a
+   boundary raises an alert in its window, with four answers and its text in the same element; and one command of
+   his ends every answer he gave for a session at once.
+6. **Layers c, d and e**: starting and global keys, the settings as one store, the windows themselves. At its end
+   he hears his global keys come from one background process with one Startup entry, and finds the Permissions
+   form in the axKit menu, the Options menu and the Session menu, with the switch for requests from outside in
+   it; a setting can be changed by its name. Layer e changes nothing he hears, and every app's window scripts,
+   unchanged and passing, hold that.
+7. **Phase 4, local AI**, and after it the encryption of the sensitive apps' stores. At its end he hears
+   axChatLocal's one page set up a local model and axHelp answer locally and self-contained; after it, the stores
+   of axPass, axClip and axChatLocal are encrypted under a key that axPass unlocks.
+
 *What it is.* The component library (below), built as five layers in turn, and with each layer the part of the
 apps he uses put in order: rule 1.
 
@@ -217,9 +249,10 @@ reads.
   for every door; and a check of parity fails when a command can be reached through one door and not another
   without a reason from the closed list. Read a second time in full, since it is trust. The sitting on the menus and the framework's work on menus are one job: every window's
   menus gone through with him, axFile first as the model, and axTask's long context menu gathered into submenus
-  one level deep. With it: a program's four permissions in the gate (written under b below; they take the place
-  of the one key with a level and a duration that was planned here, and what becomes of that key's five
-  confirmations is settled with them), read a second time in full since it is trust; the source files that still type key names by hand, until the list of `HandKeyTests` is empty; the keys
+  one level deep. With it: a program's five permissions and the switch for requests from outside in the gate, and
+  that switch's one key (below, "The permissions, decided 2026-12-23"; they take the place of the one key with a
+  level and a duration that was planned here, which falls away), after the table of capabilities and read a second
+  time in full since it is trust; the source files that still type key names by hand, until the list of `HandKeyTests` is empty; the keys
   of the conversation window in one shared table. The component is the furniture: the menu bar, the Context menu,
   the palette, the status bar, F1.
 - **b. Notices and forms.** Second, because every later layer asks him through them. Notices stay standard forms
@@ -248,44 +281,9 @@ reads.
   sub-item in axTask, blocks in axAutomate); and the reach of the API he asked for: every action a key performs
   as a named command, reading and writing at the caret by units of text, direct queries of the data an app holds,
   events a program can listen for, with parity between a script, an AI and the user's own doors as the goal (the
-  measurement of 2026-12-23 counts what is missing). **A program's four permissions** (his answers of
-  2026-12-23): Read, Control, Automate and Agency, four separate permissions of a window and no ladder: each is
-  turned on and off by itself and none holds another, so a window can have Control without Read or Agency without
-  Read. Each is named by what of the user's it reaches. Read: nothing changes; the program sees what the window
-  shows. Control: what the window holds changes, and the user is not moved: his caret, row and focus stay, since a
-  program reads and writes by a place of its own. Automate: the user is moved, his caret, row or focus, and so
-  what NVDA says next (root rule 1 is the reason for this boundary). Agency, a principle he asked to be held as
-  canon (his words of 2026-12-23): "agency is when a program can take an action that has consequences that cannot
-  be undone or action that has direct consequences on another program". So a command needs Agency when what it
-  does cannot be undone (a delete, a send, and a clearing inside the window that no undo brings back, such as
-  Clear transcript and Clear queue), or when it reaches another program or another window: starting a program,
-  and opening a window of any kind, since a new window is a new session. What a window does by its design inside
-  itself is never Agency: opening a folder in axFile's own list is that window's work, under the permissions of
-  that window and session. To give Agency is to give what a person at the keyboard can do (his words: "full
-  human level agency"); today's question before each such act is the state with Agency off. Every request of
-  the API names the one window it is for, and that window holds its own boundaries (his words of the same day:
-  "each window will need to honor its permission boundaries"): no request is for all windows. A window is a
-  session (his answer of the same day): it ends when the window closes, when its process ends, and at the
-  Session menu's new session or restart; it does not end when the window hides or is minimized, and a window
-  opened from another inherits nothing of the first one's session. The sensitive apps (axClip, axPass,
-  axChatLocal) never take axKit's default permissions: each has the same form, and there anything can be allowed
-  for the session or for all sessions only by his own act in that app, each time behind a warning that says the
-  dangers and a checkbox that acknowledges them, a button alone not being enough (this widens his decision of
-  2026-12-02; specified first and read a second time). His thought on such a form, to be weighed when the
-  inventory of forms says which questions are of this kind: a startling sound at its arrival, and its button says
-  what is missing ("you must check the box above to proceed"); he does not like the added steps and sees no
-  other way yet. A request for a permission that is off raises the attention alert (built in layer b, after the
-  element; layer a closes with the four permissions in the gate and no alert), with what is asked explained in
-  its read-only Markdown element and four answers: deny once, deny for this session, allow once, allow for this
-  session, as the permission questions of axChatCloud have them. The four are set ahead in one kind of form
-  reached from three places, each inheriting from the one before (his answer of the same day): Permissions in the
-  axKit menu, the defaults of axKit that every window takes; Permissions in the Options menu, this app across all
-  sessions, since Options holds what lasts; Permissions in the Session menu, this session alone. It is the same
-  inheritance as the font size and the other settings to be unified, and is built as that pattern's exemplar with
-  the settings store (layer d); until then today's two switches stay as they are, and Automate and Agency are
-  given through the alert alone. No key is held back for a time: an alert
-  lands on its list and an answer is sent by Enter pressed twice; a notice or a form that arrives by itself
-  lands on its read-only Markdown element (his answer of the same day).
+  measurement of 2026-12-23 counts what is missing). **The attention alert** for a program's request past a
+  boundary is built in this layer, after the element, and ships with the command of his that ends every answer
+  given for a session (below, "The permissions, decided 2026-12-23"); layer a closes with the gate and no alert.
 - **c. Starting and global keys.** One small background process holds every key that works in any program and is
   the one Startup entry; axStart, axClip, axHelp and axTemplate's launcher come up from it. The launch sequence of
   phase 2 is its contract and that sequence's scripts, unchanged, its proof. The time of every start is measured
@@ -293,7 +291,9 @@ reads.
 - **d. Settings as one store.** A small API by which any setting is changed by its name, a sound among them, so
   that axHelp and axKit Tools can do it. It begins with a design sitting with him. It comes before phase 4, whose
   axHelp changes a setting through it, and it is read a second time in full. What must hold: every file stays
-  where it is, an older file is still read, and no setting of his is lost or changed by the move.
+  where it is, an older file is still read, and no setting of his is lost or changed by the move. With it: the
+  Permissions form in its three places and a sensitive app's own form (below, "The permissions, decided
+  2026-12-23"), the form being the store's first use of a value that inherits.
 - **e. The windows themselves.** The code consolidation and audit first, then the rest of the component library:
   the list, the text to read, the Markdown view, the details pane; every app a composition; the steps of the
   scripts typed and the workflows checked by composition; the words into tables; the tests pruned; a new
@@ -313,7 +313,8 @@ longer layer.
 
 *What it is.* axChatLocal's one page to set it up (llama.cpp installed from it, the models of one folder listed,
 Download a model and Import a model, then one button to start), and then axHelp local and self-contained
-(`local-help.md`; nothing of it is built before his word on its decisions D1 and D3 to D7).
+(`local-help.md`; nothing of it is built before his word on its decisions D1 and D3 to D7). After it, the stores
+of the sensitive apps encrypted under a key that axPass unlocks (below, "The permissions, decided 2026-12-23").
 
 *Why here.* Everything the local axHelp stands on is finished first: the list of goals (phase 2), commands run by
 name (layer a), the form its page is made of (layer b), a setting changed by its name (layer d), and the query of
@@ -425,6 +426,183 @@ switch is plain, named in the file, and there is no threshold); a bench that gro
 whether the Markdown view takes the editor's place in axDown or stands beside it; whether the details pane and
 progress are components or parts of others; the name of each component as he wants to hear it.
 
+### The permissions, decided 2026-12-23
+
+What a program may do in a window, and through which door. The maintainer gave his answers of the day in a
+sitting, and then, after the first draft had been read for security, decided it in 31 statements of his own; a
+number in brackets below is the number of his statement. Nothing of it is built. It is written into the bundle's
+specification and the security record first, and read a second time in full, since it is trust. Read, Control,
+Automate, Agency, Admin and "the switch for requests from outside" are working names: the names he hears wait for
+his choice.
+
+#### Who asks, and against whom it holds
+
+1. There is one actor at every outside door: a program. A script and an AI program are the same thing and get the
+   same alerts. No outside door carries an answer given beforehand; such an answer belongs only to a workflow whose
+   content he agreed to in axAutomate (statement 1).
+2. The design says, on its consent screens too, against whom it holds: a program that reaches axKit only through
+   axKit Tools or the API; not a program that runs as him with leave to write files, run a shell or send keys
+   (statement 2).
+3. The permissions are for a program. His own keys, menus and palette are never judged by them (following from
+   statements 1 and 3).
+4. Every request names the one window it is for, and that window holds its own boundaries (his words: "each window
+   will need to honor its permission boundaries"): no request is for all windows. A window is a session: it ends
+   when the window closes, when its process ends, and at the Session menu's new session or restart; it does not end
+   when the window hides or is minimized, and a window opened from another inherits nothing of the first one's
+   session (his answers of the day).
+
+#### The five permissions
+
+5. Five permissions of a window and no ladder: each is on or off by itself and none holds another, so a window can
+   have Control without Read or Agency without Read. Each is named by what of the user's it reaches (his answers of
+   the day; Admin is the fifth, statements 12 and 13).
+6. Read: nothing changes; the program sees what the window shows. With Read on, a program also reads a closed list
+   of an app's switches and values, through that app's own window; each app's list is in the table of capabilities.
+   Command lines he typed, folder lists, agreements and the word said before a question are never read (statement
+   15).
+7. Control: what the window holds changes, and the user is not moved: his caret, row and focus stay, since a
+   program reads and writes by a place of its own.
+8. Automate: the user is moved, his caret, row or focus, and so what NVDA says next (root rule 1 is the reason for
+   this boundary).
+9. Agency, a principle he asked to be held as canon: "agency is when a program can take an action that has
+   consequences that cannot be undone or action that has direct consequences on another program". So a command
+   needs Agency when what it does cannot be undone (a delete, a send, and a clearing inside the window that no undo
+   brings back, such as Clear transcript and Clear queue), or when it reaches another program or another window:
+   starting a program, and opening a window of any kind, since a new window is a new session. What a window does by
+   its design inside itself is never Agency: opening a folder in axFile's own list is that window's work. To give
+   Agency is to give what a person at the keyboard can do (his words: "full human level agency"); today's question
+   before each such act is the state with Agency off.
+10. Admin reaches the four other permissions and the refusal of one window's session, and the settings the table
+    of capabilities sorts under it; it is never stored (statements 12 to 14).
+11. The table of capabilities gives every command, every tool of axKit Tools, every kind of step of a workflow
+    and every setting the permission it needs (statement 14).
+
+#### Two roads past a boundary
+
+12. His own hands in the Permissions form turn a whole permission on: for the session, for the app, or as a default
+    of axKit. That is where he opts into fewer questions (statement 3).
+13. The form is one kind, reached from three places, each inheriting from the one before: Permissions in the axKit
+    menu, the defaults of axKit that every window takes; Permissions in the Options menu, this app across all
+    sessions; Permissions in the Session menu, this session alone, called the Session form below. It is the same inheritance as the font size and
+    the other settings to be unified, and is built with the settings store (layer d). Until then today's two
+    switches stay as they are, and nothing but the alert gives Automate or Agency.
+14. A program's request past a boundary raises an alert, and the alert can give only the one command it names. A
+    program can never ask for a whole permission (statement 4).
+15. A window where no permission is on still raises the alert when a program asks, as long as it allows requests
+    from outside (statements 7 and 25).
+
+#### What asks each time
+
+16. Whatever permission is on, three kinds of call ask each time, with their whole text or full path: a text sent
+    to the program under a window (a shell, Claude Code, an MCP server), a program start, and a path the program
+    names. To ask is to raise the alert with its four answers, so an answer for the session to a send covers every
+    later send in that window, and that alert says so with the same warning as the form (statement 8).
+17. That asking is lifted also where he turned Agency on by his own hands in that window's Session form, behind a
+    warning and a checkbox; the form says that in a terminal this is every permission on this computer (statement
+    9).
+18. A path under the folder the window is on is not asked (statement 9).
+19. A text or a selection a program places where his own next key sends it or acts on it is judged by what that
+    key will do with it (statement 10).
+
+#### The alert
+
+20. Every alert, in any window, offers four answers: deny once, deny for this session, allow once, allow for this
+    session, as the permission questions of axChatCloud have them (statement 5). What is asked is explained in its
+    read-only Markdown element.
+21. "Allow for this session" covers the one command named in the alert, in that window, until the window closes,
+    not when it hides. Never a whole permission (statement 6).
+22. "Deny for this session" ends the asking for that command in that window. After a deny, the minute in which the
+    window asks nothing again stays (statement 7).
+23. An alert in a window that is not in front makes its sound once, takes no focus and waits. An alert never takes
+    his first key: no key is held back for a time, an alert lands on its list, and an answer is sent by Enter
+    pressed twice; a notice or a form that arrives by itself lands on its read-only Markdown element. Alerts of
+    several windows queue (statement 7).
+24. One command of his ends every answer he gave for a session at once (statement 7). It ships with the alert,
+    in layer b.
+
+#### Admin
+
+25. No alert exists for a command that changes a permission: a program cannot ask to change a permission
+    (statement 11).
+26. Admin is turned on only by his hands, only in a window's Session form. It is never stored, and it ends when the
+    window closes (statement 12).
+27. A program that uses Admin has a closed list of five commands, one a call, each said as it happens: four set one
+    of the other four permissions in that window's session, and the fifth lifts that window's refusal of requests
+    from outside. It never changes Admin itself, another window, or what is stored (statements 13 and 26).
+28. Which other capabilities need Admin is the assistant's to work out in the table of capabilities. The security
+    reading advised: every change of a setting under Admin at first, then each setting moved down to Control, one
+    at a time, with its reason (statement 14).
+
+#### The switch for requests from outside
+
+29. A window has a sixth switch, independent of the five permissions and not one of them, in charge of allowing
+    requests from outside: through the API, through axKit Tools, and from workflows. While it refuses, every request
+    from outside to that window is refused whatever its five permissions say, with no alert. While it allows and
+    all five permissions are off, the window still takes requests: the alert. It is set by his hands in the same
+    forms as the permissions (statement 25). The one thing that gets past a refusal is Admin's fifth command, in a
+    window where he turned Admin on (statement 26).
+30. Where he has set nothing, as on a fresh install, an ordinary window starts allowing requests from outside: a
+    program's request raises the alert and he answers it. Refusing is what he turns on, by the key or the form. A
+    sensitive app starts refusing either way (statement 30).
+31. One key in every window, the same everywhere (a bundle key), turns the allowing of requests from outside on and
+    off in that window and says the new state: a person who is stuck can be told one key, after which axHelp can
+    help through the alerts. The key is chosen from the bundle's key table with the menus and keys of layer a
+    (statement 29).
+32. A refused program is told only that the window takes no requests, so that axHelp can tell him how to open it
+    there; the axKit menu and the Session form are never withheld, so his own hands can always turn the refusal off
+    (statement 27, the assistant's reading, his to refuse).
+
+#### Workflows
+
+33. A workflow may do anything, but it must be detected and he must be informed before he runs it. No signing, no
+    stored hashes, nothing forbidden now; cutting the extremely dangerous operations later, and shipping set-up
+    scripts inside axKit, stay possible (statement 19).
+34. The extremely dangerous operations are a lasting permission, Admin on a window the run did not open, and the
+    lifting of a window's refusal of requests, the one way a window he closed is opened by something he ran. They
+    are allowed behind a double consent: the statement of the workflow with its warning and checkbox, then a second
+    confirmation that names each such operation by itself. A workflow with none of them gets only the first
+    (statements 19 and 26; "Yes, two confirmations", his answer of the day).
+35. A step axKit cannot state from the file (a command line, a text sent to a shell or an agent, a start by a path,
+    a target known only at the run) puts the workflow at the top level, behind the warning and the checkbox, once
+    for that content (statement 20). Following from that, and his to change: the agreement is remembered against a
+    mark of the content, so that a changed file asks again; the mark records his agreement and is not the signing
+    or the stored hashes he set aside (statement 28).
+36. A window he already has open asks him once, in that window, the first time a workflow touches it, and remembers
+    until it closes. A window the run starts itself reads his agreement from axKit's own record and asks nothing
+    (statement 21).
+37. A step of a workflow never lifts the refusal of a sensitive app's window. A workflow that needs the app stops
+    and tells him to open it (statement 31).
+38. The statement of a workflow takes the place of axAutomate's rule for which workflows play without a question;
+    until it is built, that specification stands as it is (statement 22).
+39. Defaults for three smaller points, his to change: each window answers for itself the tools that name no window,
+    and a window that refuses requests is not listed; no run is started by a trigger while he is away, for now; a
+    workflow does not run Copy password in a sensitive app (statements 24 and 28).
+
+#### The sensitive apps
+
+40. axPass, axClip and axChatLocal are the sensitive apps; axTask leans that way, perhaps per list. A sensitive app
+    inherits nothing and is opened to a program only for the session, each time through its own form with a warning
+    that says the dangers and a checkbox that acknowledges them, a button alone not being enough. There is no grant
+    for all sessions, and nothing is stored (statement 16).
+41. It starts every session refusing requests from outside (statement 17); that refusal is its one lock against
+    programs and workflows alike, the assistant's reading, his to refuse (statement 27). Its form has no Admin row, so no program
+    lifts the refusal either: his hands only, in that app's own form (statement 31).
+42. His thought on such a form, to be weighed when the inventory of forms says which questions are of this kind: a
+    startling sound at its arrival, and its button says what is missing ("you must check the box above to
+    proceed"); he does not like the added steps and sees no other way yet.
+43. Their stores are to be encrypted under a key that axPass unlocks. axKit's own handling of the KeePass
+    format comes in stages, and nothing of it is started before the local axHelp is done (statement 18).
+
+#### Still open, waiting for his answer
+
+- The names he hears for the five permissions (statement 23), and for the switch for requests from outside.
+- Whether the sensitive apps are called "protected apps" (statements 18 and 23).
+- Whether axTask is a sensitive app, the whole app or list by list (statement 16).
+- The sentence the switch's key says, and whether a sensitive app's window asks, with its warning and checkbox,
+  before that key turns requests on.
+- The order of an alert's four answers, and the key of the command that ends every answer given for a session,
+  both at layer b's sitting.
+
 ### The procedure held by code
 
 The maintainer, 2026-12-19: "tightened the enforcement through actual code rather than just hoping that you
@@ -518,7 +696,7 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   and pair by the bundle's keys; the radios switched on and off; what is connected said on demand. It reaches them
   through Windows' own interfaces by P/Invoke (the WLAN API of wlanapi.dll; the Bluetooth API of bthprops.cpl, or the
   WinRT device classes), no outside program. To settle in its specification: a Wi-Fi password field that is never
-  logged, kept or shown to axKit Tools (a never-read app like axPass); pairing with a PIN to compare or type; what
+  logged, kept or shown to axKit Tools (never read under any permission, as axPass's secret fields are); pairing with a PIN to compare or type; what
   Windows allows without an administrator. Item: "axSettings, the Windows settings app".
 - **axKit, the bundle's main app** (the maintainer's decisions of 2026-12-02: axKit's own settings get an app apart
   from axSettings, and then: "a main app called axKit that has all the options for axKit and its apps, then that app
