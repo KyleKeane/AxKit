@@ -53,12 +53,12 @@ internal sealed partial class TerminalForm
             : $"Shell started: {ShellName} in {_folder}");
         var (folder, shell, custom, own) = (_folder, ShellLauncher.Key(_shell), _customShell, _userShell?.Name);
         // The last folder, the shell and the recent list, in the window and the file alike; nothing, and no word, in
-        // a run through axKit Tools (KeepRecent).
+        // a run through axKit Tools, nor for a folder the user's own hands did not set (FolderNotSetByUser; KeepRecent).
         KeepRecent<TerminalSettings>(settings =>
         {
             settings.RememberFolder(folder);
             (settings.Shell, settings.CustomShell, settings.UserShellName) = (shell, custom, own);
-        });
+        }, namedForTool: FolderNotSetByUser);
         _asks.Start();
         UpdateStatus();
         UpdateTitle();

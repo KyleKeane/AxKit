@@ -75,7 +75,9 @@ top of the window. It works entirely offline (bundle G6).
 - AM-1.3 **The hand-over** between the starting process and the open window is one window message, `WM_COPYDATA`,
   to the axMedia window found by its title's ending through the same window list the Window menu reads
   (`AxKit.Core/AxKitWindows`), carrying a verb (`play`, `add`; axPreview's `open`, axStart's `show`) and the paths, one
-  per line; the window answers 1 once it has taken the message, and the starting process, which waits up to five
+  per line, the word `for-tool` after the verb of a play, an add or an open when the starting process is a window a
+  run through axKit Tools started (a message without it, an older version's too, is the user's own; no other verb
+  carries it); the window answers 1 once it has taken the message, and the starting process, which waits up to five
   seconds for the answer, ends on it (AM-D4). The sending and the receiving are
   one shared piece, `AxKit.Forms/AppMessage`, which axPreview uses the same way. Nothing listens on the network (G6).
   Hand-overs that arrive while one is being applied wait in a queue and apply in the order they came, one at a time.
@@ -119,7 +121,10 @@ top of the window. It works entirely offline (bundle G6).
   appended in the picker's order, "Added 3"; Queue → Add folder… (Ctrl+Shift+O), the Windows folder picker, the
   folder's media files appended in name order, hidden ones left out, "Added 12", "No sound or video files in
   <folder>" when none; Queue → Open recent ▸, the last ten files and folders added by command or handed over as
-  one path (a start, a play or an add from axFile), "1. name (path)" (AX-9.5), one chosen appended again. A start
+  one path (a start, a play or an add from axFile), "1. name (path)" (AX-9.5), one chosen appended again; never the
+  path of a start for a run through axKit Tools (`axkit_open`), this window's own or one handed over (the message's
+  mark, AM-1.3), since the user's own hands did not name it, and Recently closed does not name a file so queued when
+  the window closes on it, until the user queues it himself (bundle docs/axKit/mcp.md MC-7.0). A start
   with paths (AM-1.2): a file replaces the queue with its folder's media files from that file
   (AM-D2) and plays; a folder replaces it with the folder's from the first; `--add` appends the paths, a folder as
   its media files. Nothing starts playing on an add when nothing was playing.

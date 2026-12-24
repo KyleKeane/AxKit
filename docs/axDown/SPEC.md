@@ -215,7 +215,10 @@ UTF-8, UTF-16 and the system code page; files that are not text; files over 32 M
   window of the app, this window left as it is, the viewer's Session menu's shape, AP-3.2; no key: Ctrl+N is the key that
   makes a new one of what the window holds, bundle AX-8.18), Open… (Ctrl+O), Open recent file ▸ (the last ten
   files opened or saved under a name, newest first, those that still exist, kept in the settings, each as its number, a
-  full stop, the file's name and its full path, "1. notes.md (C:\notes\notes.md)", the Window menu's shape, AX-9.5; choosing one opens it
+  full stop, the file's name and its full path, "1. notes.md (C:\notes\notes.md)", the Window menu's shape, AX-9.5; never the
+  start's file of a window a run through axKit Tools started, nor a file such a start handed over to an open axPreview
+  window, since the user's own hands did not name it, and Recently closed names neither when the window leaves it or
+  closes, bundle docs/axKit/mcp.md MC-7.0; choosing one opens it
   in this window after the unsaved-changes question; "No recent files", an item that does nothing, when there are
   none, AX-9.5); then Save (Ctrl+S), Save as… (Ctrl+Shift+S), where every Windows program has them (the standard
   order of a File menu, shared with axChatCloud's Session menu, whose Save slot is empty); then Show current file in ▸

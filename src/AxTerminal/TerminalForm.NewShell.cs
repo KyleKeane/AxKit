@@ -263,10 +263,14 @@ internal sealed partial class TerminalForm
     /// <summary>The folder made the shell's: the one left behind joins Recently closed.</summary>
     protected override void SetFolder(string folder)
     {
+        // The mark of the folder left behind, read before the new folder's is set: whether the user's own hands set the
+        // new one, the same folder again included (the console window's mark, KeepRecent).
+        var leftNotSetByUser = FolderNotSetByUser;
+        MarkFolderSet();
         if (!string.Equals(_folder, folder, StringComparison.OrdinalIgnoreCase))
         {
-            // AX-9.4: the folder left behind joins the bundle's Recently closed list.
-            RecentlyClosed.Remember(AxTerminalApp.Name, _folder);
+            // AX-9.4: the folder left behind joins the bundle's Recently closed list, by its own mark (KeepClosed).
+            KeepClosed(_folder, leftNotSetByUser);
         }
 
         _folder = folder;

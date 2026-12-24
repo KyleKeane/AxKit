@@ -101,8 +101,9 @@ internal sealed partial class MainForm
         _userActedAt = 0;
         var folder = _folder!;
         // The last folder and the recent list, in the window and the file alike; nothing, and no word, in a run
-        // through axKit Tools (KeepRecent).
-        KeepRecent<AppSettings>(s => s.RememberFolder(folder));
+        // through axKit Tools, nor for a folder the user's own hands did not set: a window's start for a run through the
+        // tools, a folder set inside a run (the console window's FolderNotSetByUser; KeepRecent).
+        KeepRecent<AppSettings>(s => s.RememberFolder(folder), namedForTool: FolderNotSetByUser);
         UpdateStatus();
     }
 

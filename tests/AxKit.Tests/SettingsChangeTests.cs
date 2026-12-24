@@ -249,8 +249,13 @@ public sealed class SettingsChangeTests
 
         // A change that stands: false only when the door refused it, so that "Added" is never said beside a refusal.
         Assert.Contains("ChangeSettings(change) || !ToolDoor.SettingsClosed", Member("protected bool SettingsChanged<T>("), StringComparison.Ordinal);
-        // A remembered path is left out quietly in a run through the tools, never refused aloud.
-        var recent = Member("protected void KeepRecent<T>(");
-        Assert.InRange(recent.IndexOf("if (!ToolDoor.SettingsClosed)", StringComparison.Ordinal), 0, recent.IndexOf("ChangeSettings(change);", StringComparison.Ordinal));
+        // A remembered path is left out quietly in a run through the tools, never refused aloud, and so is a place the
+        // user's own hands did not name.
+        Assert.Contains("protected void KeepRecent<T>(Action<T> change) where T : WindowSettings => KeepRecent(change, namedForTool: false);", text, StringComparison.Ordinal);
+        var recent = Member("protected void KeepRecent<T>(Action<T> change, bool namedForTool)");
+        Assert.InRange(recent.IndexOf("if (ToolDoor.KeepsRecent(namedForTool))", StringComparison.Ordinal), 0, recent.IndexOf("ChangeSettings(change);", StringComparison.Ordinal));
+        // Recently closed under the same rule: the window's place left out quietly, by the place's own mark.
+        var closed = Member("protected void KeepClosed(string path, bool namedForTool)");
+        Assert.InRange(closed.IndexOf("if (ToolDoor.KeepsRecent(namedForTool))", StringComparison.Ordinal), 0, closed.IndexOf("RecentlyClosed.Remember(AppName, path);", StringComparison.Ordinal));
     }
 }

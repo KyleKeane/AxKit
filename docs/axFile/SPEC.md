@@ -167,7 +167,10 @@ folder of the file or project in hand, and sends back. It works entirely offline
 - AF-3.3 **Open folder…** (Ctrl+O): the Windows folder picker. **Open recent folder ▸**: the last ten folders opened
   by command, "1. name (path)" (AX-9.5): the start, Open folder, Enter in the address field, a bookmark, a recent
   item, and the folder the window closed on; Enter and Backspace in the list browse without joining it, so that a walk
-  through a tree does not fill it. **The address field** (AF-2.1; the maintainer's word of 2026-12-20: "keep the
+  through a tree does not fill it. The start's folder of a window a run through axKit Tools started (`axkit_open`)
+  joins neither the recent list nor the last folder, since the user's own hands did not name it, and Recently closed
+  does not name it when the window closes on it; a folder he goes to there afterwards does (bundle docs/axKit/mcp.md
+  MC-7.0, `KeepRecent`, `KeepClosed`). **The address field** (AF-2.1; the maintainer's word of 2026-12-20: "keep the
   address bar as a permanent fixture in axfile", AF-D1) holds the full path of the folder shown and follows every
   move while the focus is not in it; what is typed there and not gone to is put back to the folder's path as the focus
   leaves it for the list, and kept while a notice (the command palette, F1) stands over it. **Go to folder…** (F12,

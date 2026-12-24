@@ -705,7 +705,20 @@ when he works himself: every door below passes his own work unchanged, and the t
     settings door, which refuses in such a run. A window's settings change inside the change itself (`ChangeSettings`, `SettingsChanged`), so
     that a refused change leaves the window as it was and says nothing of its own beside the refusal
     (`SettingsChangeTests`). A file opened or saved in such a run, a folder shown, a
-    repository or a database opened joins no recent list and is no window's last one, without a word (`KeepRecent`). axTask opened on a folder through `axkit_open` makes it its folder after the user's yes, which is his own work.
+    repository or a database opened joins no recent list, is no window's last one and is not named by Recently closed,
+    without a word (`KeepRecent`, `KeepClosed`). Nor
+    does any place the user's own hands did not name (`ToolDoor.KeepsRecent`, `namedForTool`): the place a window a run
+    through the tools started was started on when the start was given one (a start given none opens the user's own
+    remembered folder, which is his), which that window keeps the start's mark for the life of its process
+    (`ToolDoor.StartedForTool`; axFile's folder, the editors' and axPreview's file, axMedia's paths, axAutomate's folder,
+    axMCP's folder, axChatCloud's and axTerminal's folder); the place such a start hands over to a window of axMedia or axPreview that
+    the user has open, whose message carries the mark (`HandOver.ForTool`, on the verbs that hand over a place alone:
+    play, add and open); and a console window's folder set inside a run, when its program starts there later or the
+    window leaves it (`ConsoleForm.FolderNotSetByUser`). Recently closed takes the place a window leaves by that place's
+    own mark (`AxKitForm.PathInHandNotNamedByUser`). What the user opens himself afterwards,
+    the same folder again included, is remembered as always. axTask opened through `axkit_open` on a folder makes it its
+    top folder and one of its recent top folders (its TK-4.5a), and on an item's file outside its top folder makes that file's
+    folder its top folder, after the user's yes, which is his own work; that top folder is the one Recently closed names as the window closes.
   - *A path a tool gives is asked about every time*: `axkit_open` with a path ("Claude, an AI model, asks to open
     C:\work\notes.md in axDown." before the caution's other sentences, which name who asks again, "Claude can be
     wrong, ...", No first and the default, MC-6.5a), and a command whose text is a
@@ -739,7 +752,7 @@ when he works himself: every door below passes his own work unchanged, and the t
     window between the judgement and the open: none for an open in the same call (a folder listed, a file read or
     written right after its check); for an app started on a path, the started window judges its paths once more as
     it starts (`ToolDoor.JudgedAgainAtStart`, from the variable `AXKIT_TOOL_START` that a start in a run through the
-    tools sets and the new process clears, so that nothing it starts in turn inherits it) and ends with a line in its
+    tools sets and the new process clears, so that nothing it starts in turn inherits it, and keeps as its mark) and ends with a line in its
     log when one is refused. axFile's Compress to zip judges every file it reads, and Extract here every entry's
     destination, before anything is written. It is asked by every open of a run through the tools, allowed or not (`ToolDoor.PathCheck`,
     at the shared places: an app started on a path, `WindowMenu.StartKept` through `ToolDoor.AppStart`, which covers

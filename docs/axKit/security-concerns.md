@@ -1216,7 +1216,7 @@ Each rule in full, with its reason, its cost and its places in the code, is in `
 - SR-18, under SC-10, SC-36: Nothing reaches the network in a run through axKit Tools the user was not asked about.
 - SR-19, under SC-10: The clipboard is neither read nor changed in a run through axKit Tools the user was not asked about.
 - SR-20, under SC-10: No text or key is sent to a program in a run through axKit Tools the user was not asked about: a shell, Claude Code, an MCP server or another window.
-- SR-21, under SC-13: No setting is changed through axKit Tools, asked or not, but a window's place on the screen and the top folder of an axTask window that axkit_open started on a folder after the user's yes.
+- SR-21, under SC-13: No setting is changed through axKit Tools, asked or not, but a window's place on the screen and the top folder, with its recent top folders, of an axTask window that axkit_open started on a folder or an item's file after the user's yes; and no recent list, last place or Recently closed remembers a place the user's own hands did not name: the place a window a run started was started on, the place such a start hands over to an open window, a console window's folder set inside a run.
 - SR-22, under SC-15, SC-22: What Claude Code asks the user in axChatCloud (a permission request, a plan, a question) is never answered through axKit Tools; in axTerminal a run is held back only while the row the cursor is on looks like a program's question, a guess.
 - SR-23, under SC-14: A path a program gives is judged where it opens, in every run through axKit Tools, and a command that takes a path is a closed list.
 - SR-24, under SC-13: axKit's own folders (its settings, its consent file, its logs) are never reached through axKit Tools, however the path is spelt or linked; axKit's own writes there go on, and docs/axKit/mcp.md MC-7.0a names what is left.
@@ -1224,7 +1224,7 @@ Each rule in full, with its reason, its cost and its places in the code, is in `
 - SR-26, under SC-14: Git's settings and history (a .git folder, .gitconfig, .gitmodules, a .config\git folder) are never reached through axKit Tools.
 - SR-27, under SC-14, SC-41: A network path, a device path, a file's hidden stream, a file with a second name and a place whose true path Windows does not give are never reached through axKit Tools.
 - SR-28, under SC-13: A window that holds a file or folder in axKit's own folders answers no request through axKit Tools, and its title says none; docs/axKit/mcp.md MC-7.0a names what is left.
-- SR-29, under SC-14: A window started by a run through axKit Tools judges the paths it was started on again before it opens anything, and passes that mark to nothing it starts.
+- SR-29, under SC-14: A window started by a run through axKit Tools judges the paths it was started on again before it opens anything, passes that mark to nothing it starts, keeps it for its own life (ToolDoor.StartedForTool) and carries it in every hand-over of a place it sends (HandOver.ForTool: play, add, open).
 - SR-30, under SC-16: Every pipe of axKit's is open to this Windows account alone, never the network, and a client connects only to a pipe this account owns that is not below Medium integrity, at the Identification level.
 - SR-31, under SC-16: A request on an axKit pipe is at most 64 KB, and a client that sends no line in time is let go.
 - SR-32, under SC-17: The log of axKit Tools writes a line for every call, before the answer goes, with the arguments as a hash and a sensitive window's results by their kind alone.

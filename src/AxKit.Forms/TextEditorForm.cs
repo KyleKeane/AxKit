@@ -393,7 +393,8 @@ public sealed partial class TextEditorForm : AxKitForm
         PlaceControls(_menu, body);
         FitDetails();
         ShowKind();
-        LoadDocument(path);
+        // The start's file: in a window a run through axKit Tools started, not named by the user's own hands (KeepRecent).
+        LoadDocument(path, namedForTool: ToolDoor.StartedForTool);
     }
 
     private string DocumentName => _path is null ? Untitled : Path.GetFileName(_path);
@@ -533,6 +534,12 @@ public sealed partial class TextEditorForm : AxKitForm
 
     /// <summary>The file, for Recently closed (AX-9.4); an untitled text is left out.</summary>
     protected override string? PathInHand => IsClipboardPicture(_path) ? string.Empty : _path;
+
+    /// <summary>Whether the file shown was not named by the user's own hands (set where it is shown, <c>ShowDocument</c>, and by Save as).</summary>
+    private bool _pathNotNamedByUser;
+
+    /// <summary>The file shown joins no Recently closed when the user's own hands did not name it.</summary>
+    protected override bool PathInHandNotNamedByUser => _pathNotNamedByUser;
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {

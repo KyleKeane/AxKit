@@ -370,7 +370,9 @@ keys in place of its words on a line:
 
 - AU-6a.1 `AxKit.exe automate [<folder>]` opens a folder of workflows; Ctrl+O opens another with Windows' folder
   picker, and the folder used last, named at a start or chosen with Ctrl+O, is opened again at the next start
-  without one (AU-4.1). The repository's `tests\scripts` is the folder of the
+  without one (AU-4.1); the folder of a window that a run through axKit Tools started is not kept so, nor named by
+  Recently closed as the window closes, and a folder chosen there with Ctrl+O is (bundle docs/axKit/mcp.md MC-7.0,
+  `KeepRecent`'s and `KeepClosed`'s `namedForTool`). The repository's `tests\scripts` is the folder of the
   existing checks: its scripts are read as workflows as they are (AU-5.2), with no second copy to drift from them.
 - AU-6a.2 Every change is refused with one sentence, the refused sound and "This version views and runs the
   workflows; changing them comes later" (bundle AX-7.3c). Ctrl+J opens the file as text: a script in

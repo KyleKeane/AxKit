@@ -46,12 +46,15 @@ public sealed partial class AutomateForm : ItemForm
         if ((path ?? LocalPaths.AtStart(settings.Folder, Directory.Exists, out notOpened, "Open a folder of workflows")) is { } folder && (path is null || Directory.Exists(folder)))
         {
             _folders.Add(Path.GetFullPath(folder));
+            // A folder named at the start of a window a run through axKit Tools started is not the user's (Recently closed).
+            _folderNotNamedByUser = path is not null && ToolDoor.StartedForTool;
             // AU-4.1: the folder used last is the one a start named as well as Ctrl+O's (as axTask keeps the folder
-            // it was started on); written at once.
+            // it was started on); written at once, through the one helper of every remembered path: nothing in a window
+            // a run through axKit Tools started, whose start the user's own hands did not name (KeepRecent).
             var started = _folders[0];
             if (!string.Equals(_settings.Folder, started, StringComparison.OrdinalIgnoreCase))
             {
-                ChangeSettings<AutomateSettings>(settings => settings.Folder = started);
+                KeepRecent<AutomateSettings>(settings => settings.Folder = started, namedForTool: ToolDoor.StartedForTool);
             }
         }
 
@@ -121,6 +124,11 @@ public sealed partial class AutomateForm : ItemForm
 
     /// <summary>The folder open, for Recently closed (AX-9.4); the app alone when none.</summary>
     protected override string? PathInHand => _folders.Count > 0 ? _folders[0] : string.Empty;
+
+    /// <summary>Whether the folder open was not named by the user's own hands: the start's of a window a run through axKit Tools started, until Ctrl+O.</summary>
+    private bool _folderNotNamedByUser;
+
+    protected override bool PathInHandNotNamedByUser => _folderNotNamedByUser;
 
     protected override IReadOnlyList<string> RestartArguments() => _folders.Count == 0 ? [Dispatch.AxAutomate] : [Dispatch.AxAutomate, _folders[0]];
 
@@ -311,6 +319,7 @@ public sealed partial class AutomateForm : ItemForm
 
         _folders.Clear();
         _folders.Add(folder);
+        _folderNotNamedByUser = ToolDoor.SettingsClosed;
         _workflow = null;
         _steps = [];
         KeepRecent<AutomateSettings>(settings => settings.Folder = folder);

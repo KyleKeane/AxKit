@@ -71,6 +71,22 @@ public static class ToolDoor
     /// <summary>Whether the settings door is closed now: in every run through axKit Tools, allowed or not. A change of settings is refused (<see cref="SettingsCheck"/>), and a remembered path (a recent list) is left out without a word.</summary>
     public static bool SettingsClosed => ToolScope.State != ToolRunState.Outside;
 
+    /// <summary>
+    /// Whether this process is a window a run through axKit Tools started (<see cref="ToolStartVariable"/>, read by
+    /// <see cref="JudgedAgainAtStart"/> as the process starts), kept for the life of the process.
+    /// </summary>
+    public static bool StartedForTool { get; private set; }
+
+    // Security rule SR-21: No setting is changed through axKit Tools.
+    /// <summary>
+    /// Whether a remembered path (a recent list, the last folder or file, Recently closed) is written: never in a run through axKit
+    /// Tools (<see cref="SettingsClosed"/>), and never for a place the user's own hands did not name
+    /// (<paramref name="namedForTool"/>): the place a window a run started was started on (<see cref="StartedForTool"/>),
+    /// the place such a start handed over to a window already open (the hand-over's mark, <c>HandOver.ForTool</c>), a
+    /// folder set inside a run. What the user opens himself afterwards is remembered as always.
+    /// </summary>
+    public static bool KeepsRecent(bool namedForTool) => !SettingsClosed && !namedForTool;
+
     /// <summary>The settings door: its refusal in every run through axKit Tools, allowed or not; null for the user's own change.</summary>
     public static string? SettingsCheck() =>
         // Security rule SR-21: No setting is changed through axKit Tools.
@@ -267,12 +283,14 @@ public static class ToolDoor
     /// In a process at its start: when <see cref="ToolStartVariable"/> says a run through axKit Tools started it, the
     /// refusal of the first path of its command line (the arguments before the first option, where
     /// <see cref="AppStart"/> looks) that <see cref="ToolPaths.Judge"/> refuses now, logged; null otherwise. The
-    /// variable is taken out of the environment first, so that nothing this process starts later inherits it.
+    /// variable is taken out of the environment first, so that nothing this process starts later inherits it, and the
+    /// process keeps the mark as <see cref="StartedForTool"/>.
     /// </summary>
     public static string? JudgedAgainAtStart(IReadOnlyList<string> arguments)
     {
         var fromTool = Environment.GetEnvironmentVariable(ToolStartVariable) == "1";
         Environment.SetEnvironmentVariable(ToolStartVariable, null);
+        StartedForTool = fromTool;
         if (!fromTool)
         {
             return null;

@@ -76,7 +76,9 @@ it, so that every file shows something and the details say what it is.
   passes it). axFile does nothing special: it starts the app on the file.
 - AP-1.3 **The hand-over** between the starting process and the open window is the bundle's `WM_COPYDATA` message
   (`AxKit.Forms/AppMessage`, `docs/axMedia/SPEC.md` AM-1.3) with the verb `open` and one path; the window answers
-  nothing; the starting process ends once the message is taken.
+  nothing; the starting process ends once the message is taken. A file handed over by a start for a run through
+  axKit Tools (the message's mark, AM-1.3) joins no recent list, and Recently closed does not name it when the window
+  leaves it or closes (bundle docs/axKit/mcp.md MC-7.0).
 - AP-1.4 Ways out: File → Edit in axDown / Edit in axJSON (Ctrl+E; the editor by the file's kind, `.json` to axJSON,
   anything else to axDown, a new editor window on the file with the caret put on the viewer's line through the
   editor's own Go to line argument, §9 until the editors take one), Show current file in ▸ File Explorer (no key),

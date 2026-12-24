@@ -89,6 +89,7 @@ public sealed partial class FileForm
     {
         string? folder = null;
         string? select = null;
+        _startGivenPath = path is not null;
         if (path is not null)
         {
             // AX-9.5a: a path of the command line is the user's own ask, looked at off the window's thread (a share can take the network's time limit).
@@ -128,8 +129,14 @@ public sealed partial class FileForm
         }
     }
 
-    /// <summary>Whether the start's folder is being shown (<see cref="StartAsync"/>): the landing row rings no bell, and started in the address field, the field takes the path.</summary>
+    /// <summary>Whether the start's folder is being shown (<see cref="StartAsync"/>): the landing row rings no bell, started in the address field, the field takes the path, and in a window a run through axKit Tools started the folder is not remembered.</summary>
     private bool _starting;
+
+    /// <summary>Whether the start was given a folder or file on its command line: only then is the start's folder, in a window a run through axKit Tools started, one the user did not name; his own remembered folder, opened when none was given, is his.</summary>
+    private bool _startGivenPath;
+
+    /// <summary>Whether the folder shown was not named by the user's own hands (<see cref="ShowFolderAsync"/>): for Recently closed as the window closes.</summary>
+    private bool _folderNotNamedByUser;
 
     /// <summary>
     /// The start in the address field (AF-2.1a, Start in): as the start's folder is shown, the field holds its path, the
@@ -213,6 +220,15 @@ public sealed partial class FileForm
         // AF-3.7, AF-3.8: the marks and the filter live in one folder: another folder starts with none, and the
         // same one keeps the filter and the marks on the entries still shown. Both are the item window's, which
         // drops them as the level changes (LevelIdentity).
+        // The start's folder (or its nearest parent) in a window a run through axKit Tools started was not named by the
+        // user's own hands, nor a folder gone to in a run: it is not remembered (KeepRecent), nor named by Recently closed
+        // while it is the one shown; another folder the user goes to is his. A read of the same folder keeps its mark.
+        var namedForTool = _starting && ToolDoor.StartedForTool;
+        if (changed)
+        {
+            _folderNotNamedByUser = (_startGivenPath && namedForTool) || ToolDoor.SettingsClosed;
+        }
+
         _folder = folder;
         _entries = listing.Entries;
         _hidden = listing.Hidden;
@@ -248,7 +264,7 @@ public sealed partial class FileForm
         }
 
         // After the folder is said, as axCalc and axClip write after their words: a file held a moment never holds
-        // back what the user hears.
+        // back what the user hears; the start's folder of a window a run through axKit Tools started is not (namedForTool).
         if (FolderListing.IsThisPC(folder))
         {
             // Not a folder to come back to: the last folder and the recent list keep the one before.
@@ -257,12 +273,12 @@ public sealed partial class FileForm
         {
             // The last folder and the recent list, in the window and the file alike; nothing, and no word, in a run
             // through axKit Tools (KeepRecent).
-            KeepRecent<FileSettings>(settings => settings.RememberFolder(folder));
+            KeepRecent<FileSettings>(settings => settings.RememberFolder(folder), namedForTool);
         }
         else if (!string.Equals(_settings.LastFolder, folder, StringComparison.OrdinalIgnoreCase))
         {
             // AF-8.1: the last folder, for the start without a path, written as it changes (the close writes the window's place alone).
-            KeepRecent<FileSettings>(settings => settings.LastFolder = folder);
+            KeepRecent<FileSettings>(settings => settings.LastFolder = folder, namedForTool);
         }
 
         return true;

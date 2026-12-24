@@ -5,8 +5,13 @@ using static AxKit.Forms.User32;
 
 namespace AxKit.Forms;
 
-/// <summary>What one process hands another's window (docs/axMedia/SPEC.md AM-1.3): a verb and the paths it is about.</summary>
-public sealed record HandOver(string Verb, IReadOnlyList<string> Paths);
+/// <summary>
+/// What one process hands another's window (docs/axMedia/SPEC.md AM-1.3): a verb and the paths it is about, and
+/// whether the start that hands them is a window a run through axKit Tools started (<see cref="ForTool"/>,
+/// <see cref="ToolDoor.StartedForTool"/>): its paths were not named by the user's own hands, and the window that takes
+/// them remembers none of them (docs/axKit/mcp.md MC-7.0).
+/// </summary>
+public sealed record HandOver(string Verb, IReadOnlyList<string> Paths, bool ForTool = false);
 
 /// <summary>
 /// The hand-over between a starting process and the open window of the same app (docs/axMedia/SPEC.md AM-1.2,
@@ -91,10 +96,26 @@ public static class AppMessage
         : !windowInReach ? "the hand-over's sending window is not of this test run"
         : null;
 
-    /// <summary>The text of a message: the verb on the first line, then one path per line.</summary>
-    public static string Format(string verb, IEnumerable<string> paths) => string.Join("\n", [verb, .. paths]);
+    /// <summary>The word after the verb, on its line, of a message from a window a run through axKit Tools started (<see cref="HandOver.ForTool"/>).</summary>
+    public const string ForToolMark = "for-tool";
 
-    /// <summary>The verb and the paths back from a message's text; null when the text has no verb.</summary>
+    /// <summary>
+    /// Whether a verb hands over a place the window that takes it may remember (axMedia's play and add, axPreview's
+    /// open): the verbs that carry <see cref="ForToolMark"/>. The other verbs never carry it, so that a window of an
+    /// earlier version, which knows no mark, never reads one as a part of their line; for play, add and open such a window
+    /// that is still open after an update reads the mark as a part of what it is handed.
+    /// </summary>
+    public static bool CarriesPlace(string verb) =>
+        string.Equals(verb, Play, StringComparison.Ordinal) || string.Equals(verb, Add, StringComparison.Ordinal) || string.Equals(verb, Open, StringComparison.Ordinal);
+
+    /// <summary>The text of a message: the verb on the first line, with <see cref="ForToolMark"/> after it when <paramref name="forTool"/> and the verb hands over a place (<see cref="CarriesPlace"/>), then one path per line.</summary>
+    public static string Format(string verb, IEnumerable<string> paths, bool forTool) =>
+        string.Join("\n", [forTool && CarriesPlace(verb) ? verb + " " + ForToolMark : verb, .. paths]);
+
+    /// <summary>The text of a message from a window the user started himself (<see cref="Format(string, IEnumerable{string}, bool)"/>).</summary>
+    public static string Format(string verb, IEnumerable<string> paths) => Format(verb, paths, forTool: false);
+
+    /// <summary>The verb, the paths and the mark back from a message's text; null when the text has no verb. A message without the mark (one of an older version too) is not for a tool.</summary>
     public static HandOver? Parse(string text)
     {
         var lines = text.Split('\n').Select(line => line.TrimEnd('\r', '\0')).ToList();
@@ -103,7 +124,10 @@ public static class AppMessage
             return null;
         }
 
-        return new HandOver(lines[0].Trim(), lines.Skip(1).Where(line => line.Length > 0).ToList());
+        var first = lines[0].Trim();
+        var forTool = first.EndsWith(" " + ForToolMark, StringComparison.Ordinal);
+        var verb = forTool ? first[..^(ForToolMark.Length + 1)].Trim() : first;
+        return new HandOver(verb, lines.Skip(1).Where(line => line.Length > 0).ToList(), forTool);
     }
 
     /// <summary>
@@ -155,7 +179,10 @@ public static class AppMessage
             AllowSetForegroundWindow(processId);
         }
 
-        var bytes = Encoding.Unicode.GetBytes(Format(verb, paths) + "\0");
+        // A message that hands over a place carries this process's mark (Format, CarriesPlace): the paths of a window a
+        // run through axKit Tools started are not remembered by the window that takes them (HandOver.ForTool).
+        // Security rule SR-29: A window started by a run through axKit Tools judges the paths it was started on again before it opens anything.
+        var bytes = Encoding.Unicode.GetBytes(Format(verb, paths, ToolDoor.StartedForTool) + "\0");
         var buffer = Marshal.AllocHGlobal(bytes.Length);
         // The sender's own window for the message's wParam, which the receiver checks (SenderRefusal): a window that
         // takes no messages and shows nothing, made for this one send, since a starting process has no other.

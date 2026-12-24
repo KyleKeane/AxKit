@@ -35,10 +35,14 @@ internal sealed partial class MainForm
     /// <summary>Makes the folder the project folder: the title and the status bar follow.</summary>
     protected override void SetFolder(string folder)
     {
+        // The mark of the folder left behind, read before the new folder's is set: whether the user's own hands set the
+        // new one, the same folder again included (the console window's mark, KeepRecent).
+        var leftNotSetByUser = FolderNotSetByUser;
+        MarkFolderSet();
         if (_folder is { } old && !string.Equals(old, folder, StringComparison.OrdinalIgnoreCase))
         {
-            // AX-9.4: the folder left behind joins the bundle's Recently closed list.
-            RecentlyClosed.Remember(AppName, old);
+            // AX-9.4: the folder left behind joins the bundle's Recently closed list, by its own mark (KeepClosed).
+            KeepClosed(old, leftNotSetByUser);
         }
 
         _folder = folder;

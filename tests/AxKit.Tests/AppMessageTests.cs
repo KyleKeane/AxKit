@@ -17,6 +17,48 @@ public sealed class AppMessageTests
     }
 
     [Fact]
+    public void A_message_carries_whether_its_sender_was_started_for_a_tool_and_one_without_the_mark_is_not()
+    {
+        // MC-7.0: the window that takes the paths of a start for a run through axKit Tools remembers none of them.
+        var text = AppMessage.Format(AppMessage.Play, [@"C:\Music\Dune"], forTool: true);
+        Assert.Equal("play " + AppMessage.ForToolMark + "\nC:\\Music\\Dune", text);
+        var marked = AppMessage.Parse(text)!;
+        Assert.Equal(AppMessage.Play, marked.Verb);
+        Assert.Equal([@"C:\Music\Dune"], marked.Paths);
+        Assert.True(marked.ForTool);
+
+        var open = AppMessage.Parse(AppMessage.Format(AppMessage.Open, [@"C:\notes.md"], forTool: true) + "\r\n\0")!;
+        Assert.Equal((AppMessage.Open, true), (open.Verb, open.ForTool));
+
+        // The user's own start, and a message of an older version, which has no mark: not for a tool.
+        Assert.Equal("open\nC:\\notes.md", AppMessage.Format(AppMessage.Open, [@"C:\notes.md"], forTool: false));
+        Assert.False(AppMessage.Parse(AppMessage.Format(AppMessage.Open, [@"C:\notes.md"], forTool: false))!.ForTool);
+        Assert.False(AppMessage.Parse("add\nC:\\Music\\Dune")!.ForTool);
+        Assert.False(AppMessage.Parse(AppMessage.Format(AppMessage.Add, []))!.ForTool);
+        // The mark is the word after the verb alone, never a path.
+        Assert.False(AppMessage.Parse("open\n" + AppMessage.ForToolMark)!.ForTool);
+    }
+
+    [Theory]
+    [InlineData(AppMessage.Play, true)]
+    [InlineData(AppMessage.Add, true)]
+    [InlineData(AppMessage.Open, true)]
+    [InlineData(AppMessage.Show, false)]
+    [InlineData(AppMessage.Message, false)]
+    [InlineData(AppMessage.Selection, false)]
+    [InlineData(AppMessage.End, false)]
+    [InlineData(AppMessage.Said, false)]
+    [InlineData(AppMessage.Door, false)]
+    public void Only_a_verb_that_hands_over_a_place_carries_the_mark(string verb, bool carries)
+    {
+        // A window of an earlier version knows no mark: a verb that hands over nothing to remember never carries it.
+        Assert.Equal(carries, AppMessage.CarriesPlace(verb));
+        var text = AppMessage.Format(verb, ["one line"], forTool: true);
+        Assert.Equal(carries ? verb + " " + AppMessage.ForToolMark + "\none line" : verb + "\none line", text);
+        Assert.Equal((verb, carries), (AppMessage.Parse(text)!.Verb, AppMessage.Parse(text)!.ForTool));
+    }
+
+    [Fact]
     public void A_message_may_have_no_paths_and_tolerates_line_ends_and_the_terminator()
     {
         var add = AppMessage.Parse("add")!;

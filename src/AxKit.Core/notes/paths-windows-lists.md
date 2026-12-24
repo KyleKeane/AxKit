@@ -21,7 +21,7 @@
   an entry is handed to an app as an argument and must never read as an option); the list property stays in each
   class so that its file keeps its shape.
 - `RecentlyClosed` (AX-9.4): the bundle's list of the last ten files and folders the windows held when they closed or
-  swapped them, in `%APPDATA%\AxKit\recently-closed.json` through `SettingsFile`: `Remember` from a window, `Load` for
+  swapped them, in `%APPDATA%\AxKit\recently-closed.json` through `SettingsFile`: `Remember` from a window (through the window base's `KeepClosed` alone, which leaves out a place the user's own hands did not name, docs/axKit/mcp.md MC-7.0), `Load` for
   the menu (entries whose path still exists), `Title` as a window's title is made, "notes.md, axDown, C:\notes\notes.md" (`AxKitWindows.Title`, AX-9.6). Besides:
   `Keeps`, the entries the list holds (an app's name, and a whole path or none), applied by `Read` and by
   `Remember`; `PathKept`, the path a closing window gives, none for a sensitive app (MC-4.6), whose entry is the app

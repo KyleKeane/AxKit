@@ -11,16 +11,17 @@ public sealed partial class TextEditorForm
     /// The file read and shown, or an empty document; the history ends with it unless <paramref name="keepHistory"/>
     /// (a reload, AD-2.5). False, with a notice, when the window must keep what it has (<see cref="ReadDocument"/>).
     /// A failed read that answered true with the editor emptied would let a reload on coming back to the window
-    /// leave an empty Untitled with "Reloaded" said over the error.
+    /// leave an empty Untitled with "Reloaded" said over the error. With <paramref name="namedForTool"/> (the start's
+    /// file of a window a run through axKit Tools started, or one such a start handed over) the file joins no recent list.
     /// </summary>
-    private bool LoadDocument(string? path, bool keepHistory = false)
+    private bool LoadDocument(string? path, bool keepHistory = false, bool namedForTool = false)
     {
         if (ReadDocument(path, keepHistory) is not var (document, writeTime, shown, page))
         {
             return false;
         }
 
-        ShowDocument(shown, document, writeTime, keepHistory, page);
+        ShowDocument(shown, document, writeTime, keepHistory, page, namedForTool);
         return true;
     }
 
@@ -108,22 +109,30 @@ public sealed partial class TextEditorForm
     }
 
     /// <summary>The document into the editor under its path: the recent list and Recently closed, the history, the title and the status (AD-3, AD-4.1, AX-9.4).</summary>
-    private void ShowDocument(string? path, TextDocument document, DateTime? writeTime, bool keepHistory, ViewerPage? page)
+    private void ShowDocument(string? path, TextDocument document, DateTime? writeTime, bool keepHistory, ViewerPage? page, bool namedForTool)
     {
         _page = page;
         if (_path is { } old && !string.Equals(old, path, StringComparison.OrdinalIgnoreCase) && !IsClipboardPicture(old))
         {
-            // AX-9.4: the file left behind joins the bundle's Recently closed list; a clipboard's picture does not, it
-            // is gone with its window.
-            RecentlyClosed.Remember(_app.Name, old);
+            // AX-9.4: the file left behind joins the bundle's Recently closed list, by its own mark (KeepClosed); a
+            // clipboard's picture does not, it is gone with its window.
+            KeepClosed(old, _pathNotNamedByUser);
         }
 
-        // A file opened in a run through axKit Tools joins no recent list: that list is a setting (MC-7; KeepRecent).
-        // The clipboard's picture joins none either: nothing remembers it past its window.
+        // The mark of the file shown, for Recently closed: a reload keeps the file's; any other showing sets it, a file
+        // the user's own hands did not name (namedForTool) or one opened in a run through axKit Tools.
+        if (!keepHistory)
+        {
+            _pathNotNamedByUser = namedForTool || ToolDoor.SettingsClosed;
+        }
+
+        // A file opened in a run through axKit Tools joins no recent list: that list is a setting (MC-7; KeepRecent);
+        // nor does a file the user's own hands did not name (namedForTool). The clipboard's picture joins none either:
+        // nothing remembers it past its window.
         if (path is not null && !keepHistory && !IsClipboardPicture(path))
         {
             // AD-4.1: Open recent file, written at once so that another window of the app lists it too.
-            KeepRecent<EditorSettings>(settings => settings.RememberFile(path));
+            KeepRecent<EditorSettings>(settings => settings.RememberFile(path), namedForTool);
         }
 
         _path = path;
@@ -376,6 +385,8 @@ public sealed partial class TextEditorForm
         if (remember)
         {
             KeepRecent<EditorSettings>(settings => settings.RememberFile(path));
+            // The name the user gave is his own (Save as), but in a run through the tools (Recently closed).
+            _pathNotNamedByUser = ToolDoor.SettingsClosed;
         }
 
         _document = document;

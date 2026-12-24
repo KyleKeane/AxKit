@@ -61,8 +61,26 @@ public abstract partial class ConsoleForm
     protected string? PickFolder(string? start) =>
         ChooseFolder(FolderPickerText, start ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
 
-    /// <summary>The folder made the window's: the app keeps it, with what follows it there (the title, the folder left behind into Recently closed, AX-9.4).</summary>
+    /// <summary>The folder made the window's: the app keeps it, with what follows it there (the title, the folder left behind into Recently closed, AX-9.4), and calls <see cref="MarkFolderSet"/> first.</summary>
     protected abstract void SetFolder(string folder);
+
+    /// <summary>
+    /// Whether the window's folder was not set by the user's own hands: from the start, a folder given to the start of a
+    /// window a run through axKit Tools started (<see cref="ToolDoor.StartedForTool"/>; the user's own remembered folder,
+    /// opened when none was given, is his: <see cref="MarkStartFolder"/>), and afterwards a folder set inside a run
+    /// through the tools. The program's start in that folder then remembers nothing of it (<c>KeepRecent</c>'s
+    /// <c>namedForTool</c>); a folder the user sets himself, the same one again included, is remembered as always.
+    /// </summary>
+    protected bool FolderNotSetByUser { get; private set; }
+
+    /// <summary>For the app's constructor, once, as the start's folder is chosen: <paramref name="given"/> is whether the start was given a folder (its command line), and only such a folder in a window a run through axKit Tools started is not the user's (<see cref="FolderNotSetByUser"/>).</summary>
+    protected void MarkStartFolder(bool given) => FolderNotSetByUser = given && ToolDoor.StartedForTool;
+
+    /// <summary>For the app's <see cref="SetFolder"/>, first: the folder set now is the user's own outside a run through axKit Tools, and not his inside one (<see cref="FolderNotSetByUser"/>).</summary>
+    protected void MarkFolderSet() => FolderNotSetByUser = ToolDoor.SettingsClosed;
+
+    /// <summary>The folder's mark for Recently closed as the window closes (<see cref="FolderNotSetByUser"/>); the folder left behind by <see cref="SetFolder"/> passes the mark it had, read before <see cref="MarkFolderSet"/>.</summary>
+    protected override bool PathInHandNotNamedByUser => FolderNotSetByUser;
 
     /// <summary>The program started again in the folder just set, with the app's system line for it.</summary>
     protected abstract void StartInFolder(string folder);

@@ -22,7 +22,7 @@ public sealed class SensitiveCallSiteTests
     [InlineData("src/AxKit.Forms/ReportFlow.cs", "ReportPrivacy.LogLinesOf(_form.Sensitive, ReportPrivacy.Errors(LogTail(ReportPrivacy.LogRead), DateTime.Now)));")]
     [InlineData("src/AxKit.Forms/ReportFlow.cs", "ReportPrivacy.LogLinesOf(_form.Sensitive, LogTail(ReportPrivacy.LogLines).Select(Redact).ToList()));")]
     [InlineData("src/AxKit.Forms/AxKitForm.cs", ".. AxKit.Core.Reports.ReportPrivacy.LogLinesOf(Sensitive, [Log.Tail(200)]),")]
-    [InlineData("src/AxKit.Forms/AxKitForm.cs", "RecentlyClosed.Remember(AppName, RecentlyClosed.PathKept(Sensitive, held));")]
+    [InlineData("src/AxKit.Forms/AxKitForm.cs", "KeepClosed(RecentlyClosed.PathKept(Sensitive, held), PathInHandNotNamedByUser);")]
     [InlineData("src/AxKit.Forms/AxKitForm.cs", "protected virtual bool RecordsAnnouncements => !Sensitive;")]
     [InlineData("src/AxKit.Forms/AppHost.cs", "arguments: {CommandLineText.ForStartLine(Dispatch.ByName(name)?.Sensitive == true, args)}")]
     [InlineData("src/AxKit.Forms/AppHost.cs", "Log.Error(\"Bad command line: \" + CommandLineText.ForBadLine(Dispatch.ByName(name)?.Sensitive == true, message));")]

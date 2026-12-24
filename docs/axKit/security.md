@@ -50,7 +50,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - SR-18: Nothing reaches the network in a run through axKit Tools the user was not asked about.
 - SR-19: The clipboard is neither read nor changed in a run through axKit Tools the user was not asked about.
 - SR-20: No text or key is sent to a program in a run through axKit Tools the user was not asked about: a shell, Claude Code, an MCP server or another window.
-- SR-21: No setting is changed through axKit Tools, asked or not, but a window's place on the screen and the top folder of an axTask window that axkit_open started on a folder after the user's yes.
+- SR-21: No setting is changed through axKit Tools, asked or not, but a window's place on the screen and the top folder, with its recent top folders, of an axTask window that axkit_open started on a folder or an item's file after the user's yes; and no recent list, last place or Recently closed remembers a place the user's own hands did not name: the place a window a run started was started on, the place such a start hands over to an open window, a console window's folder set inside a run.
 - SR-22: What Claude Code asks the user in axChatCloud (a permission request, a plan, a question) is never answered through axKit Tools; in axTerminal a run is held back only while the row the cursor is on looks like a program's question, a guess.
 - SR-23: A path a program gives is judged where it opens, in every run through axKit Tools, and a command that takes a path is a closed list.
 - SR-24: axKit's own folders (its settings, its consent file, its logs) are never reached through axKit Tools, however the path is spelt or linked; axKit's own writes there go on, and docs/axKit/mcp.md MC-7.0a names what is left.
@@ -58,7 +58,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - SR-26: Git's settings and history (a .git folder, .gitconfig, .gitmodules, a .config\git folder) are never reached through axKit Tools.
 - SR-27: A network path, a device path, a file's hidden stream, a file with a second name and a place whose true path Windows does not give are never reached through axKit Tools.
 - SR-28: A window that holds a file or folder in axKit's own folders answers no request through axKit Tools, and its title says none; docs/axKit/mcp.md MC-7.0a names what is left.
-- SR-29: A window started by a run through axKit Tools judges the paths it was started on again before it opens anything, and passes that mark to nothing it starts.
+- SR-29: A window started by a run through axKit Tools judges the paths it was started on again before it opens anything, passes that mark to nothing it starts, keeps it for its own life (ToolDoor.StartedForTool) and carries it in every hand-over of a place it sends (HandOver.ForTool: play, add, open).
 - SR-30: Every pipe of axKit's is open to this Windows account alone, never the network, and a client connects only to a pipe this account owns that is not below Medium integrity, at the Identification level.
 - SR-31: A request on an axKit pipe is at most 64 KB, and a client that sends no line in time is let go.
 - SR-32: The log of axKit Tools writes a line for every call, before the answer goes, with the arguments as a hash and a sensitive window's results by their kind alone.
@@ -361,13 +361,13 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 
 ### SR-21
 
-- Rule: No setting is changed through axKit Tools, asked or not, but a window's place on the screen and the top folder of an axTask window that axkit_open started on a folder after the user's yes.
+- Rule: No setting is changed through axKit Tools, asked or not, but a window's place on the screen and the top folder, with its recent top folders, of an axTask window that axkit_open started on a folder or an item's file after the user's yes; and no recent list, last place or Recently closed remembers a place the user's own hands did not name: the place a window a run started was started on, the place such a start hands over to an open window, a console window's folder set inside a run.
 - Under: tools-door
-- Why: Settings decide what axKit later runs and what it lets through (a shell's command line, a door's switch); a yes to a command is not a yes to change them. Settings are the user's alone (docs/axKit/mcp.md MC-7.0). axTask started on a folder makes it its top folder, which the user's yes to that open named (MC-D12). A start an AI assistant's tool causes (the app axkit_open starts, the broker) makes the one write every start makes of the file of the switches, which only takes out entries no door is read from, always toward closed (MC-6.1).
+- Why: Settings decide what axKit later runs and what it lets through (a shell's command line, a door's switch); a yes to a command is not a yes to change them. Settings are the user's alone (docs/axKit/mcp.md MC-7.0). axTask started on a folder makes it its top folder, which the user's yes to that open named (MC-D12). A recent list, a last place and Recently closed are what the user later picks from as his own: a place a program named there would stand among his as if he had chosen it. A start an AI assistant's tool causes (the app axkit_open starts, the broker) makes the one write every start makes of the file of the switches, which only takes out entries no door is read from, always toward closed (MC-6.1).
 - Cost: An assistant cannot change any option, even with the user's yes to the command; the user changes it himself.
 - Turn back: The maintainer's to decide. A program could change through a yes what later runs unasked.
-- Held by: ToolDoorTests.Settings_are_refused_in_every_run_through_the_tools, ToolDoorTests.A_settings_change_in_a_run_through_the_tools_writes_the_window_place_alone, SettingsChangeTests
-- Where: src/AxKit.Core/ToolDoor.cs, ToolDoor.SettingsCheck; src/AxKit.Forms/AxKitForm.cs, AxKitForm.SaveWindow
+- Held by: ToolDoorTests.Settings_are_refused_in_every_run_through_the_tools, ToolDoorTests.A_settings_change_in_a_run_through_the_tools_writes_the_window_place_alone, SettingsChangeTests, ToolDoorTests.A_window_a_run_started_keeps_the_mark_and_a_place_not_named_by_the_user_is_not_remembered, ToolDoorTests.A_place_the_user_did_not_name_is_marked_so_wherever_it_is_remembered, ToolDoorTests.A_new_place_that_remembers_a_path_passes_whether_the_user_named_it, AppMessageTests.A_message_carries_whether_its_sender_was_started_for_a_tool_and_one_without_the_mark_is_not
+- Where: src/AxKit.Core/ToolDoor.cs, ToolDoor.KeepsRecent; src/AxKit.Core/ToolDoor.cs, ToolDoor.SettingsCheck; src/AxKit.Forms/AxKitForm.cs, AxKitForm.KeepClosed; src/AxKit.Forms/AxKitForm.cs, AxKitForm.SaveWindow
 
 ### SR-22
 
@@ -441,13 +441,13 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 
 ### SR-29
 
-- Rule: A window started by a run through axKit Tools judges the paths it was started on again before it opens anything, and passes that mark to nothing it starts.
+- Rule: A window started by a run through axKit Tools judges the paths it was started on again before it opens anything, passes that mark to nothing it starts, keeps it for its own life (ToolDoor.StartedForTool) and carries it in every hand-over of a place it sends (HandOver.ForTool: play, add, open).
 - Under: tools-door
-- Why: Between the run's judgement and the new window's start, a folder can be swapped for a link to a refused place; the second judgement catches it (docs/axKit/mcp.md MC-7.0a).
+- Why: Between the run's judgement and the new window's start, a folder can be swapped for a link to a refused place; the second judgement catches it (docs/axKit/mcp.md MC-7.0a). The window keeps the mark and hands it on with a place, so that the window that takes the place knows the user's own hands did not name it (SR-21).
 - Cost: None the user meets.
 - Turn back: The maintainer's to decide. A link swapped in time would reach a refused place.
-- Held by: ToolDoorTests.A_window_a_run_started_judges_its_paths_again_and_its_children_inherit_nothing
-- Where: src/AxKit.Core/ToolDoor.cs, ToolDoor.JudgedAgainAtStart
+- Held by: ToolDoorTests.A_window_a_run_started_judges_its_paths_again_and_its_children_inherit_nothing, ToolDoorTests.A_window_a_run_started_keeps_the_mark_and_a_place_not_named_by_the_user_is_not_remembered, AppMessageTests.A_message_carries_whether_its_sender_was_started_for_a_tool_and_one_without_the_mark_is_not, AppMessageTests.Only_a_verb_that_hands_over_a_place_carries_the_mark
+- Where: src/AxKit.Core/ToolDoor.cs, ToolDoor.JudgedAgainAtStart; src/AxKit.Forms/AppMessage.cs, AppMessage.SendTo
 
 ### SR-30
 

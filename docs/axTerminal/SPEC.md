@@ -446,6 +446,11 @@ file). The speech of output (AT-5.3) and the texts of the notices are the rest.
   `soundOnBell` on, `clickOnNewLine` on, `workingMusic` off, `backgroundAlert` off, `flashTaskbar` on, `goToQuestionsWhileReading` off, `outputSpeech`
   `all`, `announceQuestions` on, `announceDone` on, `markerTimeStamps` off, `showMarkers` on, `joinWrappedLines` on, `maxTranscriptLines` 20000, and the
   window base's font, update check and window fields. Unknown or out-of-range values fall back to the defaults.
+  `lastFolder`, `recentFolders` and the shell are written as a shell starts, but not for a folder the user's own hands
+  did not set: the start's folder of a window a run through axKit Tools started, or a folder a run switched to (bundle
+  docs/axKit/mcp.md MC-7.0, the console window's `FolderNotSetByUser`), and Recently closed does not name such a
+  folder when the window leaves it or closes; a folder he sets himself, the same one again included, is remembered as
+  always.
 - AT-8.1a **The shells are plain data** (bundle AX-5.6, the maintainer's decision of 2026-12-02): `shell`,
   `customShell` and `userShells` are used as the file holds them, whoever wrote them, a hand edit and a restored
   backup included; the `seal` an earlier version wrote into the file is passed over. The first start of a custom

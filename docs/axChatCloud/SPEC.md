@@ -274,7 +274,7 @@ No key is sent to Claude Code: over its stream the Actions and Claude Code menus
 ### FR-12 Settings
 
 - FR-12.1: `%APPDATA%\AxKit\axChatCloud.json` (Appendix C; taken over once from `axClaude.json`, which is left as it was, bundle AX-5.2a), written atomically on change through the bundle's `SettingsFile`. A missing or invalid file falls back to the defaults with a system line saying so.
-- FR-12.2: Persisted: last folder, recent folders, window placement, option toggles, font.
+- FR-12.2: Persisted: last folder, recent folders, window placement, option toggles, font. The folder a window that a run through axKit Tools started was started on is neither the last folder nor a recent one, and nor is a folder a run through axKit Tools switched to (Open recent folder run by a tool), when Claude starts there later; nor is either named by Recently closed when the window leaves it or closes; a folder the user opens himself (Open folder, Open recent folder, New session), the start's folder again included, is (bundle docs/axKit/mcp.md MC-7.0, `KeepRecent`, `KeepClosed`, the console window's `FolderNotSetByUser`).
 - FR-12.3: Options → Developer → Open settings file writes the settings and opens the file in a new axJSON window (the window base's `OpenSettingsFile`, the same in every window). Options → Developer also holds **Say the event sources**, which says on demand, in numbers and fixed words, what the stream gave in this run (stream-mode.md SM-9.4).
 
 ### FR-13 Errors and diagnostics

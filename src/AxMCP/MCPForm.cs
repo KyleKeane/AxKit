@@ -147,6 +147,9 @@ public sealed class MCPForm : ItemForm
     /// <summary>The folder axMCP was started on, for Recently closed (AX-9.4); the app alone when none.</summary>
     protected override string? PathInHand => _folder ?? string.Empty;
 
+    /// <summary>The folder is the start's alone: in a window a run through axKit Tools started, the user's own hands did not name it, and Recently closed does not.</summary>
+    protected override bool PathInHandNotNamedByUser => _folder is not null && ToolDoor.StartedForTool;
+
     protected override IReadOnlyList<string> RestartArguments() => _folder is null ? [Dispatch.AxMCP] : [Dispatch.AxMCP, _folder];
 
     /// <summary>MP-2.3: closing the window stops every server.</summary>

@@ -497,6 +497,8 @@ public sealed partial class FileForm : ItemForm
     /// <summary>The folder shown, for Recently closed (AX-9.4); nothing at This PC.</summary>
     protected override string? PathInHand => RealFolder;
 
+    protected override bool PathInHandNotNamedByUser => _folderNotNamedByUser;
+
     /// <summary>
     /// What an act command run through axKit Tools would act on (docs/axKit/mcp.md MC-7.3): the selected entries, or the current one,
     /// in the folder shown, by their names ("report.pdf in files") and, for the Run's comparison, by their full paths, so

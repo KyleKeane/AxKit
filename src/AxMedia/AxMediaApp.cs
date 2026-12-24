@@ -1,3 +1,4 @@
+using AxKit.Core;
 using AxKit.Forms;
 using AxMedia.Core;
 
@@ -64,6 +65,8 @@ public static class AxMediaApp
             }
 
             var settings = MediaSettings.Load(MediaSettings.DefaultPath, out var settingsError);
-            return new MediaForm(paths.Count > 0 ? new HandOver(verb, paths) : null, settings, settingsError);
+            // The start's paths carry the start's mark, as a hand-over does: a window a run through axKit Tools started
+            // remembers none of them (HandOver.ForTool).
+            return new MediaForm(paths.Count > 0 ? new HandOver(verb, paths, ToolDoor.StartedForTool) : null, settings, settingsError);
         });
 }

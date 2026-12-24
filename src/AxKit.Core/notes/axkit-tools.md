@@ -26,7 +26,8 @@
   for it, in both runs: Windows may have axKit for it), `AppStart` (a sensitive app refused in both runs; each path an app is
   started on judged first, the arguments before the first option, in both runs; a new window in Unasked only as
   `axkit_open` starts one without a question; such a start carries `ToolStartVariable`, and the new process judges
-  its paths once more with `JudgedAgainAtStart` before anything opens) and `Exceptions`, the closed table of what passes, each with its
+  its paths once more with `JudgedAgainAtStart` before anything opens and keeps the mark as `StartedForTool`; a
+  place the user's own hands did not name, the start's own place among them, is written by no recent list and no Recently closed, `KeepsRecent(namedForTool)`) and `Exceptions`, the closed table of what passes, each with its
   reason. `ToolPaths`: the paths no tool reaches over the closed `Rules` (fourteen: axKit's own
   folders, a `.claude` folder, a `.git` folder, `.mcp.json`, and beside them the spellings, a stream, a device or any shape but a drive's and a share's, a network path, `.claude.json`,
   `.gitconfig`, `.gitmodules`, a `.config\git` folder, a `CLAUDE.md` or `CLAUDE.local.md` in any folder (Claude Code

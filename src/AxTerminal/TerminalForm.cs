@@ -181,6 +181,7 @@ internal sealed partial class TerminalForm : ConsoleForm
         Input.IsMessageField = false;
         // Bundle AX-9.5a: the remembered folder is looked at only on a drive of this computer.
         string? notOpened = null;
+        MarkStartFolder(folder is not null);
         _folder = folder ?? LocalPaths.AtStart(settings.LastFolder, Directory.Exists, out notOpened) ?? Environment.CurrentDirectory;
         SayAtStart(notOpened);
         _shell = settings.ShellKind;

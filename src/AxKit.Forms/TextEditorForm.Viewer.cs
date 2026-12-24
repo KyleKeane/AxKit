@@ -100,9 +100,10 @@ public sealed partial class TextEditorForm
 
     /// <summary>AP-1.2, AP-1.3: a start with a file while this window is open hands it here; the base answers the message at once and the file is loaded after, so that the starting process never waits on a read.</summary>
     protected override Action? TakeHandOver(HandOver message) =>
-        _app.ReadOnly && message is { Verb: AppMessage.Open, Paths: [var path, ..] } ? () => ShowHandedOver(path) : null;
+        _app.ReadOnly && message is { Verb: AppMessage.Open, Paths: [var path, ..] } ? () => ShowHandedOver(path, message.ForTool) : null;
 
-    private void ShowHandedOver(string path)
+    /// <summary>A file handed over shown; one a start for a run through axKit Tools handed over (<paramref name="forTool"/>, the message's mark) joins no recent list.</summary>
+    private void ShowHandedOver(string path, bool forTool)
     {
         // A notice left from before (a refused file) would be what NVDA reads on activation; a notice with a progress
         // bar is the update's, which goes on (the file loads behind it; the hand-over never closes it).
@@ -111,7 +112,7 @@ public sealed partial class TextEditorForm
             CloseNotice(null);
         }
 
-        if (LoadDocument(path) && !NoticeOpen)
+        if (LoadDocument(path, namedForTool: forTool) && !NoticeOpen)
         {
             // AP-6.1: a file handed over is read from its text, wherever the focus was.
             _editor.Select();

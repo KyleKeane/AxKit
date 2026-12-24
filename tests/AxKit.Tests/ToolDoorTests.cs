@@ -1080,7 +1080,200 @@ public sealed class ToolDoorTests
         finally
         {
             Environment.SetEnvironmentVariable(ToolDoor.ToolStartVariable, null);
+            ToolDoor.JudgedAgainAtStart([]);
         }
+    }
+
+    [Fact]
+    public void A_window_a_run_started_keeps_the_mark_and_a_place_not_named_by_the_user_is_not_remembered()
+    {
+        // MC-7.0: the mark is kept for the life of the process once the variable is taken out; a place the user's own
+        // hands did not name writes nothing, what he opens himself is remembered, and a run through the tools writes
+        // neither.
+        try
+        {
+            Environment.SetEnvironmentVariable(ToolDoor.ToolStartVariable, "1");
+            Assert.Null(ToolDoor.JudgedAgainAtStart([]));
+            Assert.Null(Environment.GetEnvironmentVariable(ToolDoor.ToolStartVariable));
+            Assert.True(ToolDoor.StartedForTool);
+
+            // The user's own start: no mark.
+            Assert.Null(ToolDoor.JudgedAgainAtStart([]));
+            Assert.False(ToolDoor.StartedForTool);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(ToolDoor.ToolStartVariable, null);
+            ToolDoor.JudgedAgainAtStart([]);
+        }
+
+        Assert.False(ToolDoor.KeepsRecent(namedForTool: true));
+        Assert.True(ToolDoor.KeepsRecent(namedForTool: false));
+        Assert.False(InRun(ToolRunState.Allowed, () => ToolDoor.KeepsRecent(namedForTool: false)));
+        Assert.False(InRun(ToolRunState.Unasked, () => ToolDoor.KeepsRecent(namedForTool: false)));
+    }
+
+    [Fact]
+    public void A_place_the_user_did_not_name_is_marked_so_wherever_it_is_remembered()
+    {
+        // Every remembering of a place a start named (a window's own start, a start that handed its place over to a
+        // window already open) and of a console window's folder passes whether the user's own hands named it; the code
+        // alone is read, comments left out.
+        var root = SourceTexts.RepositoryRoot();
+        string Text(string file) => File.ReadAllText(Path.Combine(root, file)).ReplaceLineEndings("\n");
+        string Code(string file, string declaration) => CodeOfMember(Text(file), declaration);
+        string WholeCode(string file) => string.Join("\n", Text(file).Split('\n').Select(WriteSites.CodeOf));
+
+        // axAutomate: its start's folder, through KeepRecent and never past it.
+        var automate = Code("src/AxAutomate/AutomateForm.cs", "public AutomateForm(");
+        Assert.Contains("KeepRecent<AutomateSettings>(settings => settings.Folder = started, namedForTool: ToolDoor.StartedForTool);", automate, StringComparison.Ordinal);
+        Assert.DoesNotContain("ChangeSettings<", automate, StringComparison.Ordinal);
+
+        // axFile: the start's folder, and the parent shown for a start folder that is gone (the same read, _starting).
+        var shown = Code("src/AxFile/FileForm.Browse.cs", "private async Task<bool> ShowFolderAsync(");
+        Assert.Contains("var namedForTool = _starting && ToolDoor.StartedForTool;", shown, StringComparison.Ordinal);
+        Assert.Contains("KeepRecent<FileSettings>(settings => settings.RememberFolder(folder), namedForTool);", shown, StringComparison.Ordinal);
+        Assert.Contains("KeepRecent<FileSettings>(settings => settings.LastFolder = folder, namedForTool);", shown, StringComparison.Ordinal);
+        Assert.Equal(2, Regex.Matches(shown, @"KeepRecent<").Count);
+
+        // The text editor shell: the start's file, and the file a start handed over to the viewer by its message's mark.
+        Assert.Contains("LoadDocument(path, namedForTool: ToolDoor.StartedForTool);", Code("src/AxKit.Forms/TextEditorForm.cs", "public TextEditorForm("), StringComparison.Ordinal);
+        Assert.Contains("KeepRecent<EditorSettings>(settings => settings.RememberFile(path), namedForTool);", Code("src/AxKit.Forms/TextEditorForm.Files.cs", "private void ShowDocument("), StringComparison.Ordinal);
+        Assert.Contains("() => ShowHandedOver(path, message.ForTool)", WholeCode("src/AxKit.Forms/TextEditorForm.Viewer.cs"), StringComparison.Ordinal);
+        Assert.Contains("LoadDocument(path, namedForTool: forTool)", Code("src/AxKit.Forms/TextEditorForm.Viewer.cs", "private void ShowHandedOver("), StringComparison.Ordinal);
+
+        // axMedia: the start's paths carry the start's mark, and a hand-over its sender's; both remembered by it.
+        Assert.Contains("new HandOver(verb, paths, ToolDoor.StartedForTool)", WholeCode("src/AxMedia/AxMediaApp.cs"), StringComparison.Ordinal);
+        var apply = Code("src/AxMedia/MediaForm.cs", "private async Task ApplyAsync(");
+        Assert.Equal(2, Regex.Matches(apply, @"RememberPath\(message\);").Count);
+        Assert.DoesNotContain("RememberPaths(", apply, StringComparison.Ordinal);
+        Assert.Contains("KeepRecent<MediaSettings>(settings => settings.Remember(message.Paths[0]), namedForTool: message.ForTool);", Code("src/AxMedia/MediaForm.cs", "private void RememberPath("), StringComparison.Ordinal);
+
+        // The hand-over carries the sending process's mark.
+        Assert.Contains("Format(verb, paths, ToolDoor.StartedForTool)", Code("src/AxKit.Forms/AppMessage.cs", "public static bool SendTo("), StringComparison.Ordinal);
+
+        // The console windows: the folder's mark starts as the start's and follows each setting of the folder, the
+        // same folder again included; both programs' starts pass it.
+        var session = WholeCode("src/AxKit.Forms/ConsoleForm.Session.cs");
+        Assert.Contains("protected bool FolderNotSetByUser { get; private set; }", session, StringComparison.Ordinal);
+        Assert.DoesNotContain("FolderNotSetByUser { get; private set; } = ", session, StringComparison.Ordinal);
+        // Only a folder the start was given is marked at the start; the remembered folder opened when none was given is the user's.
+        Assert.Contains("protected void MarkStartFolder(bool given) => FolderNotSetByUser = given && ToolDoor.StartedForTool;", session, StringComparison.Ordinal);
+        Assert.Contains("MarkStartFolder(folder is not null);", Code("src/AxTerminal/TerminalForm.cs", "private TerminalForm("), StringComparison.Ordinal);
+        Assert.Contains("MarkStartFolder(options.Folder is not null);", Code("src/AxChatCloud/MainForm.cs", "private MainForm("), StringComparison.Ordinal);
+        Assert.Contains("_startGivenPath = path is not null;", Code("src/AxFile/FileForm.Browse.cs", "private async Task StartAsync("), StringComparison.Ordinal);
+        Assert.Contains("protected void MarkFolderSet() => FolderNotSetByUser = ToolDoor.SettingsClosed;", session, StringComparison.Ordinal);
+        foreach (var file in new[] { "src/AxChatCloud/MainForm.Folder.cs", "src/AxTerminal/TerminalForm.NewShell.cs" })
+        {
+            // The folder left behind joins Recently closed by the mark it had, read before the new folder is marked.
+            var set = Code(file, "protected override void SetFolder(").TrimStart('{', '\n', ' ');
+            Assert.True(set.StartsWith("var leftNotSetByUser = FolderNotSetByUser;", StringComparison.Ordinal), file + ": SetFolder reads the folder's mark first");
+            Assert.InRange(set.IndexOf("MarkFolderSet();", StringComparison.Ordinal), 0, set.IndexOf("KeepClosed(", StringComparison.Ordinal));
+            Assert.Matches(@"KeepClosed\((old|_folder), leftNotSetByUser\);", set);
+        }
+
+        Assert.Contains("KeepRecent<AppSettings>(s => s.RememberFolder(folder), namedForTool: FolderNotSetByUser);", Code("src/AxChatCloud/MainForm.Process.cs", "private void ClaudeStarted("), StringComparison.Ordinal);
+        Assert.Contains("}, namedForTool: FolderNotSetByUser);", Code("src/AxTerminal/TerminalForm.Process.cs", "private void StartShell("), StringComparison.Ordinal);
+
+        // Recently closed: the window's close passes the mark of the place in hand, which each window that may hold a
+        // place the user's own hands did not name answers from its own mark; the editor's file left for another, by its.
+        Assert.Contains("KeepClosed(RecentlyClosed.PathKept(Sensitive, held), PathInHandNotNamedByUser);", Code("src/AxKit.Forms/AxKitForm.cs", "protected override void OnFormClosing("), StringComparison.Ordinal);
+        Assert.Contains("protected override bool PathInHandNotNamedByUser => FolderNotSetByUser;", session, StringComparison.Ordinal);
+        Assert.Contains("protected override bool PathInHandNotNamedByUser => _pathNotNamedByUser;", WholeCode("src/AxKit.Forms/TextEditorForm.cs"), StringComparison.Ordinal);
+        var showing = Code("src/AxKit.Forms/TextEditorForm.Files.cs", "private void ShowDocument(");
+        Assert.InRange(showing.IndexOf("KeepClosed(old, _pathNotNamedByUser);", StringComparison.Ordinal), 0, showing.IndexOf("_pathNotNamedByUser = namedForTool || ToolDoor.SettingsClosed;", StringComparison.Ordinal));
+        Assert.Contains("protected override bool PathInHandNotNamedByUser => _folderNotNamedByUser;", WholeCode("src/AxFile/FileForm.cs"), StringComparison.Ordinal);
+        Assert.Contains("_folderNotNamedByUser = (_startGivenPath && namedForTool) || ToolDoor.SettingsClosed;", shown, StringComparison.Ordinal);
+        Assert.Contains("protected override bool PathInHandNotNamedByUser => FileInHand is { } file && _notNamedByUser.Contains(file);", WholeCode("src/AxMedia/MediaForm.cs"), StringComparison.Ordinal);
+        Assert.Equal(2, Regex.Matches(apply, @"MarkQueued\(\w+, message\.ForTool \|\| ToolDoor\.SettingsClosed\);").Count);
+        Assert.Contains("_folderNotNamedByUser = path is not null && ToolDoor.StartedForTool;", automate, StringComparison.Ordinal);
+        Assert.Contains("protected override bool PathInHandNotNamedByUser => _folderNotNamedByUser;", WholeCode("src/AxAutomate/AutomateForm.cs"), StringComparison.Ordinal);
+        Assert.Contains("protected override bool PathInHandNotNamedByUser => _folder is not null && ToolDoor.StartedForTool;", WholeCode("src/AxMCP/MCPForm.cs"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_new_place_that_remembers_a_path_passes_whether_the_user_named_it()
+    {
+        // Every call in src that writes a recent list, a last place (KeepRecent) or Recently closed (KeepClosed, and
+        // RecentlyClosed.Remember inside it alone) passes the place's mark, a value of its own, never a plain false; the
+        // code alone is read, comments and the text of strings left out. Without a mark: this closed list alone.
+        var allowed = new Dictionary<(string File, string Call), string>
+        {
+            [("src/AxKit.Forms/AxKitForm.cs", "KeepRecent(change, namedForTool: false)")] = "the helper without a mark, for the places below",
+            [("src/AxKit.Forms/AxKitForm.cs", "RecentlyClosed.Remember(AppName, path)")] = "inside KeepClosed, the one way to Recently closed, under its rule",
+            [("src/AxAutomate/AutomateForm.cs", "KeepRecent<AutomateSettings>(settings => settings.Folder = folder)")] = "Ctrl+O: the folder the user chose in Windows' folder picker",
+            [("src/AxChatLocal/ChatForm.Connections.cs", "KeepRecent<ChatSettings>(settings => Connections.UsedIn(settings, connection.Saved, connection.Model))")] = "a connection and a model used, no place a start names: axChatLocal opens no path",
+            [("src/AxKit.Forms/TextEditorForm.Files.cs", "KeepRecent<EditorSettings>(settings => settings.RememberFile(path))")] = "Save as: the name the user gave in Windows' save dialog",
+            [("src/AxMedia/MediaForm.cs", "KeepRecent<MediaSettings>(settings => { foreach (var path in paths) { settings.Remember(path); } })")] = "Add files, Add folder, a recent item: the user's own picker or recent list",
+            [("src/AxPass/PassForm.cs", "KeepRecent<PassSettings>(settings => settings.LastDatabase = database)")] = "the database the user unlocked: a sensitive app, which axKit Tools never starts",
+            [("src/AxTask/TaskForm.QuickAdd.cs", "KeepRecent<TaskSettings>(settings => settings.QuickAddList = name)")] = "the list chosen in the user's own form, a name and no path",
+            [("src/AxTask/TaskForm.cs", "KeepRecent<TaskSettings>(settings => settings.LastList = last)")] = "the list the user went into, a name under the top folder",
+            [("src/AxTask/TaskForm.cs", "KeepRecent<TaskSettings>(settings => settings.RememberRow(left, item))")] = "the row the user left a list on",
+            [("src/AxTemplate/LauncherForm.cs", "KeepRecent<TemplateSettings>(settings => settings.RecentTemplates = [.. recent])")] = "the templates the user used: axTemplate opens no path",
+        };
+        var call = new Regex(@"\b(KeepRecent(<\w+>)?|KeepClosed|RecentlyClosed\.Remember)\(", RegexOptions.CultureInvariant);
+        var unmarked = new List<string>();
+        var seen = new HashSet<(string, string)>();
+        foreach (var (file, lines) in WriteSites.Sources(SourceTexts.RepositoryRoot()))
+        {
+            var code = string.Join("\n", lines.Select(WriteSites.CodeOf));
+            foreach (Match match in call.Matches(code))
+            {
+                // A declaration calls nothing.
+                if (code[..match.Index].TrimEnd().EndsWith("void", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                var (arguments, end) = Arguments(code, match.Index + match.Length);
+                var text = Regex.Replace(code[match.Index..end], @"\s+", " ").Replace("( ", "(").Replace(" )", ")");
+                // RecentlyClosed.Remember takes no mark at all: its one place is the list's.
+                var mark = arguments.Count == 2 && !text.StartsWith("RecentlyClosed.", StringComparison.Ordinal) ? arguments[1].Replace("namedForTool:", string.Empty).Trim() : null;
+                if (mark is null || mark == "false")
+                {
+                    if (allowed.ContainsKey((file, text)))
+                    {
+                        seen.Add((file, text));
+                    }
+                    else
+                    {
+                        unmarked.Add($"{file}: {text}");
+                    }
+                }
+            }
+        }
+
+        Assert.True(unmarked.Count == 0, "A remembered place passes whether the user's own hands named it (KeepRecent's or KeepClosed's namedForTool, docs/axKit/mcp.md MC-7.0), or joins this test's list with its reason: " + string.Join("; ", unmarked));
+        Assert.Equal(allowed.Keys.Order(), seen.Order());
+    }
+
+    /// <summary>The arguments of a call whose parenthesis opens just before <paramref name="start"/>, parted at the commas outside brackets, and where the call ends.</summary>
+    private static (List<string> Arguments, int End) Arguments(string code, int start)
+    {
+        var parts = new List<string>();
+        var depth = 0;
+        var from = start;
+        for (var i = start; i < code.Length; i++)
+        {
+            switch (code[i])
+            {
+                case '(' or '[' or '{':
+                    depth++;
+                    break;
+                case ')' or ']' or '}' when depth > 0:
+                    depth--;
+                    break;
+                case ')':
+                    parts.Add(code[from..i]);
+                    return (parts, i + 1);
+                case ',' when depth == 0:
+                    parts.Add(code[from..i]);
+                    from = i + 1;
+                    break;
+            }
+        }
+
+        return (parts, code.Length);
     }
 
     [Fact]

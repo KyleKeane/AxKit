@@ -1261,6 +1261,14 @@ public abstract partial class AxKitForm : Form
     /// </summary>
     protected virtual string? PathInHand => string.Empty;
 
+    /// <summary>
+    /// Whether the place the window holds now (<see cref="PathInHand"/>) was not named by the user's own hands: the start's
+    /// place of a window a run through axKit Tools started, one such a start handed over, a place taken inside a run.
+    /// False by default; a window that may hold such a place answers from its own mark, and a place the user opens
+    /// himself afterwards is his (<see cref="KeepClosed"/>).
+    /// </summary>
+    protected virtual bool PathInHandNotNamedByUser => false;
+
     /// <summary>The window joins Recently closed, its place is saved, and the installed new version started, unless the window cancels its closing before calling here.</summary>
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
@@ -1269,7 +1277,7 @@ public abstract partial class AxKitForm : Form
             if (PathInHand is { } held)
             {
                 // A sensitive app by its name alone (MC-4.6): its path names what it holds.
-                RecentlyClosed.Remember(AppName, RecentlyClosed.PathKept(Sensitive, held));
+                KeepClosed(RecentlyClosed.PathKept(Sensitive, held), PathInHandNotNamedByUser);
             }
 
             if (SavesWindowPlace)
@@ -2156,12 +2164,36 @@ public abstract partial class AxKitForm : Form
     /// or, in a run through axKit Tools, left out without a word (a recent list is a setting, and the refusal would
     /// otherwise be said right after the user's own yes to an open). The one helper every recent list uses.
     /// </summary>
-    protected void KeepRecent<T>(Action<T> change) where T : WindowSettings
+    protected void KeepRecent<T>(Action<T> change) where T : WindowSettings => KeepRecent(change, namedForTool: false);
+
+    /// <summary>
+    /// <see cref="KeepRecent{T}(Action{T})"/>, for a place that may not have been named by the user's own hands
+    /// (<paramref name="namedForTool"/>: the place a window a run through axKit Tools started was started on, one such a
+    /// start handed over, a folder set inside a run): then nothing is written (<see cref="ToolDoor.KeepsRecent"/>), and
+    /// what the user opens himself afterwards is remembered as always.
+    /// </summary>
+    protected void KeepRecent<T>(Action<T> change, bool namedForTool) where T : WindowSettings
     {
         // Security rule SR-21: No setting is changed through axKit Tools.
-        if (!ToolDoor.SettingsClosed)
+        if (ToolDoor.KeepsRecent(namedForTool))
         {
             ChangeSettings(change);
+        }
+    }
+
+    /// <summary>
+    /// A place the window held, into the bundle's Recently closed list (AX-9.4) as the window closes or takes another,
+    /// under <see cref="KeepRecent{T}(Action{T}, bool)"/>'s rule (<see cref="ToolDoor.KeepsRecent"/>): nothing, and no
+    /// word, in a run through axKit Tools, nor for a place the user's own hands did not name
+    /// (<paramref name="namedForTool"/>, the mark of the place left, read before the new place's is set). The one way to
+    /// Recently closed.
+    /// </summary>
+    protected void KeepClosed(string path, bool namedForTool)
+    {
+        // Security rule SR-21: No setting is changed through axKit Tools.
+        if (ToolDoor.KeepsRecent(namedForTool))
+        {
+            RecentlyClosed.Remember(AppName, path);
         }
     }
 

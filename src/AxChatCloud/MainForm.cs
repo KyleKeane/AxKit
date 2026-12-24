@@ -93,6 +93,7 @@ internal sealed partial class MainForm : ConsoleForm
         // FR-8.1: a remembered folder that is never a project (Windows' own, from an older start) is not taken.
         // Bundle AX-9.5a: the remembered folder is looked at only on a drive of this computer.
         string? notOpened = null;
+        MarkStartFolder(options.Folder is not null);
         _folder = options.Folder ?? (LocalPaths.AtStart(settings.LastProjectFolder, Directory.Exists, out notOpened) is { } last && !StartupOptions.IsNeverAProject(last) ? last : null);
         SayAtStart(notOpened);
         // Each of these says first what is still owed of what came before it (SayWhatIsOwed, FR-7.2b).

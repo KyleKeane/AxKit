@@ -345,6 +345,28 @@ public sealed partial class MediaForm : ItemForm
     /// <summary>The file in hand, for Recently closed (AX-9.4); chosen there, it plays with its folder again.</summary>
     protected override string? PathInHand => FileInHand;
 
+    /// <summary>
+    /// The files queued that the user's own hands did not name: by a start or a hand-over for a run through axKit Tools
+    /// (<see cref="HandOver.ForTool"/>), or added in a run; one the user queues himself afterwards is his again.
+    /// </summary>
+    private readonly HashSet<string> _notNamedByUser = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The file in hand is named by no Recently closed when the user's own hands did not queue it.</summary>
+    protected override bool PathInHandNotNamedByUser => FileInHand is { } file && _notNamedByUser.Contains(file);
+
+    /// <summary>The files just queued marked as not named by the user's own hands, or as his (<see cref="_notNamedByUser"/>).</summary>
+    private void MarkQueued(IEnumerable<string> files, bool notNamedByUser)
+    {
+        if (notNamedByUser)
+        {
+            _notNamedByUser.UnionWith(files);
+        }
+        else
+        {
+            _notNamedByUser.ExceptWith(files);
+        }
+    }
+
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
         // The base first, while the file playing is still the one in hand; AM-4.4: closing the window stops the player.
@@ -404,8 +426,9 @@ public sealed partial class MediaForm : ItemForm
         {
             var paths = await Task.Run(() => MediaFolder.Expand(message.Paths));
             var added = _queue.Add(paths);
+            MarkQueued(paths, message.ForTool || ToolDoor.SettingsClosed);
             FillList();
-            RememberPath(message.Paths);
+            RememberPath(message);
             if (ReferenceEquals(message, _start) && added > 0)
             {
                 // Said once the window is the one in front; at once when it is already.
@@ -425,20 +448,25 @@ public sealed partial class MediaForm : ItemForm
         }
 
         _queue.Set(queue, start);
+        MarkQueued(queue, message.ForTool || ToolDoor.SettingsClosed);
         // Another queue: nothing selected (AM-3.5), as another folder in axFile.
         Selection.Clear();
         FillList(select: start);
         PlayCurrent(prompted: true);
         WindowMenu.Activate(Handle);
-        RememberPath(message.Paths);
+        RememberPath(message);
     }
 
-    /// <summary>One path handed over, remembered for Open recent (AM-3.2); several are not, since the list would not say what they were.</summary>
-    private void RememberPath(IReadOnlyList<string> paths)
+    /// <summary>
+    /// One path of the start or a hand-over, remembered for Open recent (AM-3.2); several are not, since the list would
+    /// not say what they were. Nor is one of a start for a run through axKit Tools, this window's own or one that
+    /// handed it over (<see cref="HandOver.ForTool"/>): the user's own hands did not name it.
+    /// </summary>
+    private void RememberPath(HandOver message)
     {
-        if (paths.Count == 1)
+        if (message.Paths.Count == 1)
         {
-            RememberPaths(paths);
+            KeepRecent<MediaSettings>(settings => settings.Remember(message.Paths[0]), namedForTool: message.ForTool);
         }
     }
 
@@ -488,6 +516,8 @@ public sealed partial class MediaForm : ItemForm
     private void AddPaths(IReadOnlyList<string> paths, string? noneText)
     {
         RememberPaths(paths);
+        // A recent item chosen in a run through axKit Tools was not queued by the user's own hands (Recently closed).
+        var notNamedByUser = ToolDoor.SettingsClosed;
         Do(async () =>
         {
             var expanded = await Task.Run(() => MediaFolder.Expand(paths));
@@ -498,6 +528,7 @@ public sealed partial class MediaForm : ItemForm
             }
 
             _queue.Add(expanded);
+            MarkQueued(expanded, notNamedByUser);
             FillList();
             Announce(PlayerSaid.Added(expanded.Count), true);
         });

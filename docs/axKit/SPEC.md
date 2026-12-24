@@ -1036,7 +1036,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   update check, the update notice and the install in place (AX-3), find in a text box, in a list, in a transcript
   and in a notice's text (one Find notice, one last text), Copy diagnostics (the account's name, its paths, e-mail addresses and ids replaced by `Redaction`, since it is meant for a public bug report, security rule SR-94), `OpenUrl`, `OpenInExplorer`, the
   Windows folder picker (`ChooseFolder`), `Do` (a command's task with an escaped exception turned into a notice),
-  the hand-over from a starting process of the app (`AppMessage`, answered at once and applied after), the submenus
+  the hand-over from a starting process of the app (`AppMessage`, answered at once and applied after; a verb that
+  hands over a place carries whether the starting process is a window a run through axKit Tools started, and then
+  its paths join no recent list and no Recently closed, mcp.md MC-7.0), the submenus
   and the menu every window has (Options → Text, General and Developer; Help: `CreateTextMenu`,
   `CreateGeneralMenu`, `CreateDeveloperMenu`, `CreateHelpMenu`, each with the window's own items in their place;
   `Toggle` for a checked setting; `CreateExitItem` for the last item of the first menu), the
@@ -2020,7 +2022,11 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   window base does it for every window as it closes (`AxKitForm.PathInHand`: the file or folder, empty for an app that
   holds none, which is the default, so that a new app is listed without a line of its own; nothing for a window with
   nothing to open again, an untitled text or axFile at This PC); a window that swaps its file or folder remembers the
-  old one itself. A background app's window (axStart, axClip) hides on Alt+F4 and is listed when Quit ends it. The list is one file for the bundle, `%APPDATA%\AxKit\recently-closed.json`
+  old one itself. Both go through one helper, `AxKitForm.KeepClosed`, under the rule of the recent lists (mcp.md
+  MC-7.0): nothing in a run through axKit Tools, and no place the user's own hands did not name, the start's place of a
+  window a run through axKit Tools started, one such a start handed over, a folder set inside a run
+  (`AxKitForm.PathInHandNotNamedByUser`, each window's own mark, the place left by the mark it had); what the user
+  opens himself afterwards is listed as always. A background app's window (axStart, axClip) hides on Alt+F4 and is listed when Quit ends it. The list is one file for the bundle, `%APPDATA%\AxKit\recently-closed.json`
   (AX-5.1), written whole by the window that closes or swaps (`AxKit.Core/RecentlyClosed`, through `SettingsFile`).
   One window writes at a time: the reading, the adding and the writing happen under a
   mutex named after the file, so that windows closing in the same instant are all on the list; a window that does
