@@ -23,7 +23,10 @@ public sealed class HotkeyFirstShowingTests
     private const int WM_ACTIVATE = 0x0006;
 
     /// <summary>
-    /// What one showing came to, a moment after the hotkey: whether Windows activated the window for it, whether WinForms
+    /// What one showing came to, read at the thread's first idle moment after the hotkey, once the hotkey and every
+    /// message it posted have been handled (never a fixed time after it: GitHub's build of 2026-12-23 read it 700 ms
+    /// later, by when a window of another test class running beside this one had taken the front on the runner's desktop,
+    /// and the trace had a "WM_ACTIVATE inactive while shown" before the reading): whether Windows activated the window for it, whether WinForms
     /// raised Activated, whether the window is active with the focus in its field, and whether the window was always on
     /// top at the moment the focus came into the field. The last is one of the two things NVDA asks: it takes a focus
     /// event only while the control's window belongs to the window in front or its top window is always on top (NVDA's
@@ -54,18 +57,19 @@ public sealed class HotkeyFirstShowingTests
                     using var behind = new Form { ShowInTaskbar = false, Text = "The program in front", StartPosition = FormStartPosition.Manual, Bounds = new Rectangle(0, 0, 300, 200) };
                     behind.Show();
                     using var window = new ProbeWindow(Path.Combine(folder.Path, "axStart.json"), trace);
+                    // Each showing read once the hotkey's messages have all been handled: the thread's first idle after it.
+                    EventHandler settled = (_, _) => window.TakeShowingOnceHandled(showings);
+                    Application.Idle += settled;
                     // One step a tick, each after the messages of the one before have been handled.
                     var steps = new Queue<Action>(
                     [
                         () => hiddenAndNotActiveAtStart = !IsWindowVisible(window.Handle) && GetActiveWindow() != window.Handle,
                         window.PressHotkey,
-                        () => showings.Add(window.Showing()),
                         window.HideAsEscapeHides,
                         // The front back with the program that had it, as the hide gives it back on the user's desktop
                         // (GiveForegroundBack); the tests' own desktop has no foreground to give.
                         behind.Activate,
                         window.PressHotkey,
-                        () => showings.Add(window.Showing()),
                         window.HideAsEscapeHides,
                     ]);
                     using var timer = new System.Windows.Forms.Timer { Interval = 700 };
@@ -89,6 +93,7 @@ public sealed class HotkeyFirstShowingTests
                     };
                     timer.Start();
                     Application.Run(window);
+                    Application.Idle -= settled;
                 }
                 catch (Exception ex)
                 {
@@ -122,6 +127,8 @@ public sealed class HotkeyFirstShowingTests
         private int _activationsBefore;
         private int _eventsBefore;
         private bool? _onTopAsTheFocusCame;
+        private bool _showingAwaited;
+        private bool _hotkeyHandled;
 
         public ProbeWindow(string settingsPath, List<string> trace)
             // An app of Dispatch.Apps by name, as the window base asks (axStart: not sensitive, no door to open). Its Start
@@ -144,8 +151,24 @@ public sealed class HotkeyFirstShowingTests
             _activationsBefore = _activations;
             _eventsBefore = _activatedEvents;
             _onTopAsTheFocusCame = null;
+            _showingAwaited = true;
+            _hotkeyHandled = false;
             _trace.Add("the hotkey");
             PostMessage(Handle, WM_HOTKEY, 1, 0);
+        }
+
+        /// <summary>
+        /// At the thread's idle moments: the showing the hotkey brought added to <paramref name="showings"/> at the first
+        /// one after the hotkey was handled, when every message the showing sent or posted has been handled too.
+        /// </summary>
+        public void TakeShowingOnceHandled(List<Showing> showings)
+        {
+            if (_showingAwaited && _hotkeyHandled)
+            {
+                _showingAwaited = false;
+                showings.Add(Showing());
+                _trace.Add("read");
+            }
         }
 
         /// <summary>Escape's Hide.</summary>
@@ -176,6 +199,10 @@ public sealed class HotkeyFirstShowingTests
             }
 
             base.WndProc(ref m);
+            if (m.Msg == WM_HOTKEY)
+            {
+                _hotkeyHandled = true;
+            }
         }
 
         protected override void OnActivated(EventArgs e)
