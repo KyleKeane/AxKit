@@ -147,7 +147,7 @@ public sealed class AxKitHttpTests
         private readonly TcpListener _listener = Started();
         private readonly List<string> _requests = [];
         private int _count;
-        private Task? _loop;
+        private Thread? _loop;
 
         private static TcpListener Started()
         {
@@ -160,7 +160,12 @@ public sealed class AxKitHttpTests
         {
             get
             {
-                _loop ??= Task.Run(AcceptAsync);
+                if (_loop is null)
+                {
+                    _loop = new Thread(Accept) { IsBackground = true, Name = "AxKitHttpTests listener" };
+                    _loop.Start();
+                }
+
                 return ((IPEndPoint)_listener.LocalEndpoint).Port;
             }
         }
@@ -180,14 +185,21 @@ public sealed class AxKitHttpTests
             }
         }
 
-        private async Task AcceptAsync()
+        /// <summary>
+        /// The loop, on a thread of its own and never the thread pool's: Windows waits for the listener's answer when it
+        /// asks for a certificate's issuer, but only about fifteen seconds (measured 2026-12-23), and a connection is
+        /// counted before it is answered, so that the count is whole by the time the asker goes on. On the thread pool, the
+        /// pool busy beside every other test class with builders' runs on the computer held the count back past that wait:
+        /// the asker went on uncounted and was counted later, in the middle of the test.
+        /// </summary>
+        private void Accept()
         {
             while (true)
             {
                 TcpClient client;
                 try
                 {
-                    client = await _listener.AcceptTcpClientAsync();
+                    client = _listener.AcceptTcpClient();
                 }
                 catch (Exception ex) when (ex is SocketException or ObjectDisposedException or InvalidOperationException)
                 {
@@ -202,7 +214,7 @@ public sealed class AxKitHttpTests
                         var stream = client.GetStream();
                         var buffer = new byte[8192];
                         var head = new StringBuilder();
-                        while (!head.ToString().Contains("\r\n\r\n", StringComparison.Ordinal) && await stream.ReadAsync(buffer) is var read and > 0)
+                        while (!head.ToString().Contains("\r\n\r\n", StringComparison.Ordinal) && stream.Read(buffer) is var read and > 0)
                         {
                             head.Append(Encoding.ASCII.GetString(buffer, 0, read));
                         }
@@ -212,7 +224,7 @@ public sealed class AxKitHttpTests
                             _requests.Add(head.ToString());
                         }
 
-                        await stream.WriteAsync(Encoding.ASCII.GetBytes(answer));
+                        stream.Write(Encoding.ASCII.GetBytes(answer));
                     }
                     catch (Exception ex) when (ex is IOException or SocketException or ObjectDisposedException)
                     {

@@ -16,6 +16,23 @@ namespace AxKit.Tests;
 [Trait("Holds", "tools-door")]
 public sealed class UserPipeTests
 {
+    /// <summary>
+    /// The wait for a pipe's connection or read that only a hang reaches; alone either takes milliseconds. The end of
+    /// each comes back through the thread pool (the pipes are made asynchronous, as axKit's are), and beside every other
+    /// test class, with builders' test runs on the computer, the pool once took more than five seconds (2026-12-02,
+    /// 2026-12-21, 2026-12-23) and once more than thirty, when the read was itself a work item of the pool's queued
+    /// behind every other (2026-12-23). So no read here waits in that queue: a pipe's byte is asked at once
+    /// (<see cref="NextByte"/>) and a line on a thread of its own. No limit under test is one of these.
+    /// </summary>
+    private static readonly TimeSpan Hang = TimeSpan.FromMinutes(2);
+
+    /// <summary>The next byte of <paramref name="pipe"/>, -1 at its end: the read is asked of Windows before this returns, so a write to an unbuffered pipe after it is taken.</summary>
+    private static async Task<int> NextByte(PipeStream pipe)
+    {
+        var one = new byte[1];
+        return await pipe.ReadAsync(one).AsTask().WaitAsync(Hang) == 0 ? -1 : one[0];
+    }
+
     [Fact]
     public void A_line_is_read_whole_and_a_longer_one_refused()
     {
@@ -59,14 +76,11 @@ public sealed class UserPipeTests
         using (var own = UserPipe.Connect(name, connected, 2000))
         {
             Assert.NotNull(own);
-            // Thirty seconds, not five, here and below: beside every other test class, with builders' test runs on the
-            // computer, the thread pool was too busy to hand over the connection in five (three commit steps of
-            // 2026-12-21); alone it takes milliseconds.
-            await first.WaitAsync(TimeSpan.FromSeconds(30));
-            // The read first, on a thread of its own: a pipe made without a buffer, as axKit's are, holds a write until it is read.
-            var read = Task.Run(server.ReadByte);
+            await first.WaitAsync(Hang);
+            // The read first: a pipe made without a buffer, as axKit's are, holds a write until it is read.
+            var read = NextByte(server);
             own.WriteByte(7);
-            Assert.Equal(7, await read.WaitAsync(TimeSpan.FromSeconds(30)));
+            Assert.Equal(7, await read);
         }
 
         server.Disconnect();
@@ -75,8 +89,8 @@ public sealed class UserPipeTests
         Assert.NotEqual(other, UserPipe.User());
         Assert.Null(UserPipe.Connect(name, connected, 2000, other));
         // The connection was made and let go: nothing of a request reached the pipe.
-        await second.WaitAsync(TimeSpan.FromSeconds(30));
-        Assert.Equal(-1, await Task.Run(server.ReadByte).WaitAsync(TimeSpan.FromSeconds(30)));
+        await second.WaitAsync(Hang);
+        Assert.Equal(-1, await NextByte(server));
     }
 
     /// <summary>
@@ -94,12 +108,10 @@ public sealed class UserPipeTests
         using var squat = WindowsIdentity.RunImpersonated(low, () => new NamedPipeServerStream(name, served, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous));
         Assert.Equal(UserPipe.LowIntegrity, UserPipe.IntegrityOf(squat));
 
-        // Thirty seconds, not five: beside every other test class the thread pool was once too busy to hand over the
-        // connection in five (one full run of twelve, 2026-12-02); alone it takes milliseconds.
         var waited = squat.WaitForConnectionAsync();
         Assert.Null(UserPipe.Connect(name, connected, 2000));
-        await waited.WaitAsync(TimeSpan.FromSeconds(30));
-        Assert.Equal(-1, await Task.Run(squat.ReadByte).WaitAsync(TimeSpan.FromSeconds(30)));
+        await waited.WaitAsync(Hang);
+        Assert.Equal(-1, await NextByte(squat));
     }
 
     /// <summary>
@@ -139,7 +151,8 @@ public sealed class UserPipeTests
         var first = server.WaitForConnectionAsync();
         using var silent = UserPipe.Connect(name, PipeDirection.InOut, 2000);
         Assert.NotNull(silent);
-        await first.WaitAsync(TimeSpan.FromSeconds(5));
+        await first.WaitAsync(Hang);
+        // The limit under test: 200 milliseconds, after which a silent line ends the read.
         using (var reader = new StreamReader(server, new UTF8Encoding(false), false, 1024, leaveOpen: true))
         using (var limit = new CancellationTokenSource(200))
         {
@@ -150,15 +163,20 @@ public sealed class UserPipeTests
         var second = server.WaitForConnectionAsync();
         using var next = UserPipe.Connect(name, PipeDirection.InOut, 2000);
         Assert.NotNull(next);
-        await second.WaitAsync(TimeSpan.FromSeconds(5));
-        var read = Task.Run(() =>
-        {
-            using var reader = new StreamReader(server, new UTF8Encoding(false), false, 1024, leaveOpen: true);
-            using var limit = new CancellationTokenSource(5000);
-            return UserPipe.ReadLine(reader, limit.Token);
-        });
+        await second.WaitAsync(Hang);
+        // The next client's line on a thread of its own, not one of the pool's queue.
+        var read = Task.Factory.StartNew(
+            () =>
+            {
+                using var reader = new StreamReader(server, new UTF8Encoding(false), false, 1024, leaveOpen: true);
+                using var limit = new CancellationTokenSource(Hang);
+                return UserPipe.ReadLine(reader, limit.Token);
+            },
+            CancellationToken.None,
+            TaskCreationOptions.LongRunning,
+            TaskScheduler.Default);
         next.Write(Encoding.UTF8.GetBytes("state\n"));
-        Assert.Equal("state", await read.WaitAsync(TimeSpan.FromSeconds(5)));
+        Assert.Equal("state", await read.WaitAsync(Hang));
     }
 
     [Fact]
