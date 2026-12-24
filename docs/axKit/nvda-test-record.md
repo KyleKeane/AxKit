@@ -6,6 +6,18 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
+## 2026-12-23, 23:00 to 23:10: the scripts of the hotkey apps after the mend of the take, by the assistant with NVDA listening (`main` 9b684fbe)
+
+`.\nvda-pass.ps1 -Only 'zz-nvda\axTemplate-*', 'zz-nvda\axStart-*', 'zz-nvda\axClip-*', 'zz-nvda\axHelp-*', 'zz-nvda\axTask-add-*'`
+on a fresh build of 9b684fbe, then the two of axTask again on that build; the maintainer away, the environment of the
+pass before, Magnifier not running, nothing else running. 13 scripts: 11 passed, 2 failed, both plays.
+
+| What | Result |
+|---|---|
+| `axTemplate-background-words.txt` and `axTemplate-put-in.txt` | Passed, 3 and 7 goals: the launcher's keys take again from the run's own axDown (9b684fbe). They failed in the pass before. |
+| The other scripts of axTemplate, axStart, axClip and axHelp (9 scripts) | Passed. |
+| `axTask-add-a-task-from-anywhere.txt`, line 33, and `axTask-add-a-task-with-the-selection.txt`, line 26 | Failed, in four plays of four: after Enter in Add a task, NVDA said "notes.md, axDown, ... window" and "notes.md edit multi line A line." and never "Added to Home". Both passed in every pass before. What changed is the run, not the form: until 9b684fbe a test run was given no window to go back to, so the form said its words, waited for them and closed, and Windows brought axDown forward afterwards; since 9b684fbe a run is given its own axDown as the program in front, so the form gives the front back at once, as TK-10.3 says and as it does outside a test run, and the words are raised just before that. The task is added and the front and the caret are where they were. Whether "Added to Home" is heard in the maintainer's own use of the key is his to say; the two scripts are left as they are, since they hold what the specification promises; a mend follows his answer and a measurement (`owed.json`). |
+
 ## 2026-12-23, 18:30 to 21:25: every app in four parts, after the audit's batches and the small mends, by the assistant with NVDA listening (`main` fd402081)
 
 `.\nvda-pass.ps1 -Part 1 -Of 4` to `-Part 4 -Of 4`, each part on the build of the first, behind the spoken countdown
