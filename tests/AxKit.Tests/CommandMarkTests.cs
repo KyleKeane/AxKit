@@ -24,6 +24,7 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxHelp", "HelpForm.cs"), "Put a picture &file into the conversation...", "starts Claude Code in an axChatCloud window"),
         (Path.Combine("src", "AxKit.Forms", "TextEditorForm.Viewer.cs"), "Read the clipboard's &picture", "brings in the clipboard, which axKit Tools could not read (MC-7.6)"),
         (Path.Combine("src", "AxPass", "PassForm.cs"), "&Refresh", "runs KeePassXC's tool, a program, with the master password on its input"),
+        (Path.Combine("src", "AxPass", "PassForm.cs"), "Unlock", "a key alone: its notice's master password goes to KeePassXC's tool, a program"),
         (Path.Combine("src", "AxKit.Forms", "TextEditorForm.Viewer.cs"), "Re&load", "for a picture starts Windows PowerShell to read its text"),
         (Path.Combine("src", "AxStart", "StartForm.cs"), "&Start", "starts a program"),
         (Path.Combine("src", "AxStart", "StartForm.cs"), "Start as &administrator", "starts a program"),
@@ -101,6 +102,13 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxKit.Forms", "ItemForm.cs"), "Shared(KeyKind.Acts, new Command(\"Delete\", ItemKeys.Delete, () => WithRow(DeleteRow)) { When = InNavigator, Mark = CommandMark.Act });", "a navigator's Delete archives, removes, ends a process or deletes a startup entry"),
         (Path.Combine("src", "AxProcess", "ProcessForm.cs"), "Item(\"&End process...\", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Act)", "ends a process"),
         (Path.Combine("src", "AxProcess", "ProcessForm.cs"), "Item(\"&Remove...\", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Act)", "deletes an entry of what starts with Windows"),
+        // mcp.md MC-7.0, the gate: a command that opens a notice whose answers drop or write what the user has is act.
+        // Each Details notice offers what ends a process, starts or stops a service, or changes what starts with Windows.
+        (Path.Combine("src", "AxProcess", "ProcessForm.cs"), "_processMenu.DropDownItems.Add(CommandPalette.ForOneRow(Item(\"&Details\", OpenSelected, ItemKeys.Open, CommandMark.Act)));", "its notice offers End process"),
+        (Path.Combine("src", "AxProcess", "ProcessForm.cs"), "_serviceMenu.DropDownItems.Add(Item(\"&Details\", OpenSelected, ItemKeys.Open, CommandMark.Act));", "its notice offers Start, Stop and Restart"),
+        (Path.Combine("src", "AxProcess", "ProcessForm.cs"), "_startupMenu.DropDownItems.Add(CommandPalette.ForOneRow(Item(\"&Details\", OpenSelected, ItemKeys.Open, CommandMark.Act)));", "its notice offers Turn off or Turn on, and Remove"),
+        // mcp.md MC-3.1 and MC-D7: on a running server's level it sends the server requests for its lists.
+        (Path.Combine("src", "AxMCP", "MCPForm.cs"), "Item(\"&Refresh\", () => Refresh(announce: true), ItemKeys.Refresh, CommandMark.Act)", "sends a running server requests for its lists"),
         (Path.Combine("src", "AxKit.Forms", "ConsoleForm.cs"), "CommandMark.Act, SwitchFolder", "a console's recent folder starts Claude Code or a shell again"),
         (Path.Combine("src", "AxKit.Forms", "ConsoleForm.cs"), "CommandMark.Act, OpenInNewWindow", "starts Claude Code or a shell in a new window"),
         (Path.Combine("src", "AxKit.Forms", "AxKitForm.cs"), "ToggleBundleUpdateCheck()), CommandMark.Act", "turns a network contact on"),

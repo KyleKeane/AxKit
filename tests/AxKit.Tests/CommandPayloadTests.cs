@@ -515,6 +515,7 @@ public class CommandPayloadTests
         ("src/AxMCP/MCPForm.cs", "&Start, or open"), // P, the server's command line after its own consent
         ("src/AxMCP/MCPForm.cs", "S&top"), // ends the server
         ("src/AxMCP/MCPForm.cs", "Re&move"), // a server of the user's list, undone by Ctrl+Z
+        ("src/AxMCP/MCPForm.cs", "&Refresh"), // the files read again and a running server's fixed requests for its lists, no text of the tool's
         ("src/AxMedia/MediaForm.cs", "&Clear queue"), // ends playback and empties the queue, no undo
         ("src/AxMedia/MediaForm.cs", "R&emove"), // R, the selected files out of the queue, no undo
         ("src/AxPass/PassForm.cs", "&New database..."), // FW, the Windows picker and a master password the user types
@@ -528,6 +529,9 @@ public class CommandPayloadTests
         ("src/AxPass/PassForm.cs", "&Change..."), // R, the field's form, which the user fills
         ("src/AxPass/PassForm.cs", "&KeePassXC's tool..."), // T, the Windows picker
         ("src/AxPass/PassForm.cs", "Move to a gr&oup..."), // R, the selected entry, to a group the user chooses
+        ("src/AxProcess/ProcessForm.cs", "&Details"), // R, the selected process's notice; what its buttons do is the user's to choose
+        ("src/AxProcess/ProcessForm.cs", "&Details"), // R, the selected service's notice, the same
+        ("src/AxProcess/ProcessForm.cs", "&Details"), // R, the selected startup entry's notice, the same
         ("src/AxProcess/ProcessForm.cs", "&Copy line"), // S, the selected line
         ("src/AxProcess/ProcessForm.cs", "&End process..."), // R, the selected process, asked again
         ("src/AxProcess/ProcessForm.cs", "End process &tree..."), // R, the same

@@ -565,10 +565,13 @@ when he works himself: every door below passes his own work unchanged, and the t
     field the user sends next (MC-7.3a); in the editors an inserted template is an edit Ctrl+Z undoes, and stays
     change. So is a command that opens the window's own question whose answers drop or write what the user has, the
     tool's question first and the window's after it: the editors' New (on unsaved changes, Save or Don't save),
-    axCalc's Clear variables, axChatLocal's New conversation (on a conversation kept nowhere); each is act whatever the
+    axCalc's Clear variables, axChatLocal's New conversation (on a conversation kept nowhere), and axProcess's Details,
+    whose notice offers End process, Start, Stop, Restart, Turn off, Turn on or Remove (2026-12-23); each is act whatever the
     window's state. So is a command that starts a program only to read, since a program start is an act (MC-D7):
     axPass's Refresh (KeePassXC's tool, the master password on
-    its input) and axPreview's Reload (Windows PowerShell, for a picture's text); and axMCP's Add server, whose form
+    its input) and axPreview's Reload (Windows PowerShell, for a picture's text); so is one that sends a program
+    requests only to read, axMCP's Refresh (on a running server's level, the requests for its lists, 2026-12-23);
+    and axMCP's Add server, whose form
     adds a server kept in the settings, which no tool's Ctrl+Z takes back (axMCP's Undo is never for axKit Tools); the
     six were found when *The list* was made and decided act on 2026-12-16 (three of them left with their app in 6.1). `CommandMarkTests` pins each, but the Undo of axPass and axFile, which `CommandPayloadTests` holds
     (their rows of what acts on no selection, and the words each takes back). What Ctrl+Z undoes is undone while it is

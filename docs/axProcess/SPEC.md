@@ -305,7 +305,8 @@ off and on again there as Task Manager does it (PR-5.4). Nothing refreshes by it
   question Delete asks (PR-3.3, PR-3.3a); on a service, a startup program or a list, the edge sound.
   Ctrl+E on a service says "Show program is for a process or a startup program". End process, End process tree, Start, Stop, Restart, Turn off, Turn on, Remove
   and Copy line are marked act (`CommandMark.Act`): a run through axKit Tools asks the user before it runs one (`docs/axKit/mcp.md`
-  MC-7.3).
+  MC-7.3). So is Details, on a process, a service and a startup program alike, since its notice offers End process, Start,
+  Stop, Restart, Turn off, Turn on or Remove (MC-7.0, the gate; 2026-12-23); the user's own Enter is as it was.
 - PR-6.3 The F1 text (`HelpText.Shortcuts`) names them all; `docs/axProcess/user-guide.md` is embedded (Help, User
   guide); About is the bundle's (AX-9.9).
 

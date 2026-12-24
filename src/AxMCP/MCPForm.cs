@@ -86,7 +86,7 @@ public sealed class MCPForm : ItemForm
         // Session, Actions and Context (AX-9.1, AX-9.11, B-19): the servers read again and Exit; what acts on Your
         // servers as a whole; what acts on the server, the item or the field the focus is on.
         var session = new ToolStripMenuItem("&Session");
-        session.DropDownItems.Add(Item("&Refresh", () => Refresh(announce: true), ItemKeys.Refresh, CommandMark.Read));
+        session.DropDownItems.Add(Item("&Refresh", () => Refresh(announce: true), ItemKeys.Refresh, CommandMark.Act));
         session.DropDownItems.Add(new ToolStripSeparator());
         session.DropDownItems.Add(CreateExitItem());
 

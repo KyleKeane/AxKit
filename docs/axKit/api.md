@@ -54,8 +54,8 @@ The exceptions to the result of a mark:
 ## The counts
 
 - 2230 commands in 18 apps.
-- Takes: none 2168, path 3, name 7, free 52, choice 0.
-- Gives: words 1037, place 619, state 574, setting 0.
+- Takes: none 2125, path 3, name 7, free 52, choice 43.
+- Gives: words 1034, place 612, state 541, setting 43.
 - Through: menu 1883, key 1180, palette 1883, tools 745, commandLine 0.
 - Exceptions: 1, over 1 apps' commands.
 
@@ -1170,8 +1170,8 @@ The exceptions to the result of a mark:
 - axTask, axKit, Apps. Takes none; gives place; open. Through menu, key, palette. Not through tools: acrossWindows; commandLine: acrossWindows.
 - axTemplate, axKit, Apps. Takes none; gives place; open. Through menu, key, palette. Not through tools: acrossWindows; commandLine: acrossWindows.
 - Add axKit to Claude Code, axKit, axKit Tools. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: toolsDoor; commandLine: toolsDoor.
-- axKit Tools can control this app, axKit, axKit Tools. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: toolsDoor; commandLine: toolsDoor.
-- axKit Tools can read this app, axKit, axKit Tools. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: toolsDoor; commandLine: toolsDoor.
+- axKit Tools can control this app, axKit, axKit Tools. Takes choice; gives setting; act. Through menu, palette. Not through key: noKey; tools: toolsDoor; commandLine: toolsDoor.
+- axKit Tools can read this app, axKit, axKit Tools. Takes choice; gives setting; act. Through menu, palette. Not through key: noKey; tools: toolsDoor; commandLine: toolsDoor.
 - Control on for all apps, axKit, axKit Tools. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: toolsDoor; commandLine: toolsDoor.
 - Off for all apps, axKit, axKit Tools. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: toolsDoor; commandLine: toolsDoor.
 - Read on for all apps, axKit, axKit Tools. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: toolsDoor; commandLine: toolsDoor.
@@ -1181,7 +1181,7 @@ The exceptions to the result of a mark:
 - Choose Claude's working folder, axKit, Claude. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: aiHelp; commandLine: aiHelp.
 - Claude's working folder, axKit, Claude. Takes none; gives place; open. Through menu, palette. Not through key: noKey; tools: acrossWindows; commandLine: acrossWindows.
 - Folders Claude may read, axKit, Claude. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: aiHelp; commandLine: aiHelp.
-- Use Claude in axKit, axKit, Claude. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: aiHelp; commandLine: aiHelp.
+- Use Claude in axKit, axKit, Claude. Takes choice; gives setting; act. Through menu, palette. Not through key: noKey; tools: aiHelp; commandLine: aiHelp.
 - A heading: nothing to act on, Context. Takes none; gives words; read. Through menu, palette, tools. Not through key: noKey; commandLine: notBuilt.
 - Remove, Context. Takes none; gives words; act. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Rename, Context. Takes none; gives state; change. Through menu, key, palette, tools. Not through commandLine: notBuilt.
@@ -1207,29 +1207,29 @@ The exceptions to the result of a mark:
 - MCP servers in Claude Code, Help, MCP resources. Takes none; gives words; act. Through menu, palette, tools. Not through key: noKey; commandLine: notBuilt.
 - The Model Context Protocol, Help, MCP resources. Takes none; gives words; act. Through menu, palette, tools. Not through key: noKey; commandLine: notBuilt.
 - Nothing to move to here yet, Navigation. Takes none; gives words; read. Through menu, palette, tools. Not through key: noKey; commandLine: notBuilt.
-- Check for updates at start, Options. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Check for updates at start, Options. Takes choice; gives setting; act. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Edit app keys file, Options. Takes none; gives place; open. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Filter, Options. Takes free; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- Keep a log of events, Options. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Keep a log of events, Options. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Open the sounds folder, Options. Takes none; gives place; open. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- Say why a command is refused, Options. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Say why a command is refused, Options. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Word said before a question, Options. Takes free; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Open settings file, Options, Developer. Takes none; gives place; open. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- Name, Options, Sort by. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- The list's own order, Options, Sort by. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- Entry sounds, Options, Text. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Name, Options, Sort by. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- The list's own order, Options, Sort by. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Entry sounds, Options, Text. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Font, Options, Text. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Larger text, Options, Text. Takes none; gives state; change. Through menu, key, palette. Not through tools: setting; commandLine: setting.
-- Say new line, Options, Text. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Say new line, Options, Text. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Smaller text, Options, Text. Takes none; gives state; change. Through menu, key, palette. Not through tools: setting; commandLine: setting.
-- Sound on headings, Options, Text. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- Sound on opening a window, Options, Text. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Sound on headings, Options, Text. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Sound on opening a window, Options, Text. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Windows text size, Options, Text. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Edit theme file, Options, Theme. Takes none; gives place; open. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Reload theme, Options, Theme. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- Theme on, Options, Theme. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Theme on, Options, Theme. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Exit, Session. Takes none; gives words; act. Through menu, key, palette, tools. Not through commandLine: notBuilt.
-- Refresh, Session. Takes none; gives words; read. Through menu, key, palette, tools. Not through commandLine: notBuilt.
+- Refresh, Session. Takes none; gives words; act. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Close all windows, Window. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: acrossWindows; commandLine: acrossWindows.
 - Say the status, Window. Takes none; gives words; read. Through menu, key, palette. Not through tools: acrossWindows; commandLine: acrossWindows.
 - Change the field. Takes none; gives state; change. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
@@ -1237,8 +1237,8 @@ The exceptions to the result of a mark:
 - Clear the filter. Takes none; gives state; change. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 - Delete. Takes none; gives words; act. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 - Find in the list. Takes free; gives words; read. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
-- Find next. Takes none; gives place; read. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
-- Find previous. Takes none; gives place; read. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
+- Find next. Takes none; gives words; read. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
+- Find previous. Takes none; gives words; read. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 - First item of the section. Takes none; gives place; open. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 - Into the list. Takes none; gives place; open. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 - Last item of the section. Takes none; gives place; open. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
@@ -1441,7 +1441,7 @@ The exceptions to the result of a mark:
 - Choose Claude's working folder, axKit, Claude. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: aiHelp; commandLine: aiHelp.
 - Claude's working folder, axKit, Claude. Takes none; gives place; open. Through menu, palette. Not through key: noKey; tools: acrossWindows; commandLine: acrossWindows.
 - Folders Claude may read, axKit, Claude. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: aiHelp; commandLine: aiHelp.
-- Use Claude in axKit, axKit, Claude. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: aiHelp; commandLine: aiHelp.
+- Use Claude in axKit, axKit, Claude. Takes choice; gives setting; act. Through menu, palette. Not through key: noKey; tools: aiHelp; commandLine: aiHelp.
 - Copy password, Context. Takes none; gives words; act. Through menu, key, palette. Not through tools: secret; commandLine: secret.
 - Copy user name, Context. Takes none; gives words; act. Through menu, key, palette. Not through tools: secret; commandLine: secret.
 - Move to a group, Context. Takes none; gives words; act. Through menu, key, palette, tools. Not through commandLine: notBuilt.
@@ -1471,33 +1471,33 @@ The exceptions to the result of a mark:
 - KeePassXC, Help, KeePass resources. Takes none; gives words; act. Through menu, palette, tools. Not through key: noKey; commandLine: notBuilt.
 - The KDBX format, Help, KeePass resources. Takes none; gives words; act. Through menu, palette, tools. Not through key: noKey; commandLine: notBuilt.
 - Nothing to move to here yet, Navigation. Takes none; gives words; read. Through menu, palette, tools. Not through key: noKey; commandLine: notBuilt.
-- Check for updates at start, Options. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Check for updates at start, Options. Takes choice; gives setting; act. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Edit app keys file, Options. Takes none; gives place; open. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Filter, Options. Takes free; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- Keep a log of events, Options. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Keep a log of events, Options. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - KeePassXC's tool, Options. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Open the sounds folder, Options. Takes none; gives place; open. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- Say why a command is refused, Options. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Say why a command is refused, Options. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Word said before a question, Options. Takes free; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Open settings file, Options, Developer. Takes none; gives place; open. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- 10 minutes, Options, Lock after. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- 30 minutes, Options, Lock after. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- 5 minutes, Options, Lock after. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- 60 minutes, Options, Lock after. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- Never, Options, Lock after. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- Name, Options, Sort by. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- The list's own order, Options, Sort by. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- Entry sounds, Options, Text. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- 10 minutes, Options, Lock after. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- 30 minutes, Options, Lock after. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- 5 minutes, Options, Lock after. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- 60 minutes, Options, Lock after. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Never, Options, Lock after. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Name, Options, Sort by. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- The list's own order, Options, Sort by. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Entry sounds, Options, Text. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Font, Options, Text. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Larger text, Options, Text. Takes none; gives state; change. Through menu, key, palette. Not through tools: setting; commandLine: setting.
-- Say new line, Options, Text. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Say new line, Options, Text. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Smaller text, Options, Text. Takes none; gives state; change. Through menu, key, palette. Not through tools: setting; commandLine: setting.
-- Sound on headings, Options, Text. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- Sound on opening a window, Options, Text. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Sound on headings, Options, Text. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Sound on opening a window, Options, Text. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Windows text size, Options, Text. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Edit theme file, Options, Theme. Takes none; gives place; open. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Reload theme, Options, Theme. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- Theme on, Options, Theme. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Theme on, Options, Theme. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Back up now, Session. Takes none; gives words; act. Through menu, palette, tools. Not through key: noKey; commandLine: notBuilt.
 - Exit, Session. Takes none; gives words; act. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - New database, Session. Takes none; gives words; act. Through menu, palette, tools. Not through key: noKey; commandLine: notBuilt.
@@ -1515,8 +1515,8 @@ The exceptions to the result of a mark:
 - Delete. Takes none; gives words; act. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 - Deselect all. Takes none; gives place; change. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 - Find in the list. Takes free; gives words; read. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
-- Find next. Takes none; gives place; read. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
-- Find previous. Takes none; gives place; read. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
+- Find next. Takes none; gives words; read. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
+- Find previous. Takes none; gives words; read. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 - First item of the section. Takes none; gives place; open. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 - Into the list. Takes none; gives place; open. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 - Last item of the section. Takes none; gives place; open. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
@@ -1550,7 +1550,7 @@ The exceptions to the result of a mark:
 - To the detail pane. Takes none; gives place; open. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 - To the navigator. Takes none; gives place; open. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 - Undo. Takes none; gives words; act. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
-- Unlock. Takes none; gives place; open. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
+- Unlock. Takes none; gives words; act. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 - Up a level. Takes none; gives place; open. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 
 ## axPreview, 119 commands
@@ -1699,8 +1699,8 @@ The exceptions to the result of a mark:
 - axTask, axKit, Apps. Takes none; gives place; open. Through menu, key, palette. Not through tools: acrossWindows; commandLine: acrossWindows.
 - axTemplate, axKit, Apps. Takes none; gives place; open. Through menu, key, palette. Not through tools: acrossWindows; commandLine: acrossWindows.
 - Add axKit to Claude Code, axKit, axKit Tools. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: toolsDoor; commandLine: toolsDoor.
-- axKit Tools can control this app, axKit, axKit Tools. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: toolsDoor; commandLine: toolsDoor.
-- axKit Tools can read this app, axKit, axKit Tools. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: toolsDoor; commandLine: toolsDoor.
+- axKit Tools can control this app, axKit, axKit Tools. Takes choice; gives setting; act. Through menu, palette. Not through key: noKey; tools: toolsDoor; commandLine: toolsDoor.
+- axKit Tools can read this app, axKit, axKit Tools. Takes choice; gives setting; act. Through menu, palette. Not through key: noKey; tools: toolsDoor; commandLine: toolsDoor.
 - Control on for all apps, axKit, axKit Tools. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: toolsDoor; commandLine: toolsDoor.
 - Off for all apps, axKit, axKit Tools. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: toolsDoor; commandLine: toolsDoor.
 - Read on for all apps, axKit, axKit Tools. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: toolsDoor; commandLine: toolsDoor.
@@ -1710,9 +1710,9 @@ The exceptions to the result of a mark:
 - Choose Claude's working folder, axKit, Claude. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: aiHelp; commandLine: aiHelp.
 - Claude's working folder, axKit, Claude. Takes none; gives place; open. Through menu, palette. Not through key: noKey; tools: acrossWindows; commandLine: acrossWindows.
 - Folders Claude may read, axKit, Claude. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: aiHelp; commandLine: aiHelp.
-- Use Claude in axKit, axKit, Claude. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: aiHelp; commandLine: aiHelp.
+- Use Claude in axKit, axKit, Claude. Takes choice; gives setting; act. Through menu, palette. Not through key: noKey; tools: aiHelp; commandLine: aiHelp.
 - Copy line, Context. Takes none; gives words; act. Through menu, key, palette, tools. Not through commandLine: notBuilt.
-- Details, Context. Takes none; gives words; read. Through menu, key, palette, tools. Not through commandLine: notBuilt.
+- Details, Context. Takes none; gives words; act. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - End process, Context. Takes none; gives words; act. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - End process tree, Context. Takes none; gives words; act. Through menu, palette, tools. Not through key: noKey; commandLine: notBuilt.
 - Nothing selected, Context. Takes none; gives words; read. Through menu, palette, tools. Not through key: noKey; commandLine: notBuilt.
@@ -1740,28 +1740,28 @@ The exceptions to the result of a mark:
 - Services, Navigation. Takes none; gives place; open. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Startup, Navigation. Takes none; gives place; open. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Up to This computer, Navigation. Takes none; gives place; open. Through menu, key, palette, tools. Not through commandLine: notBuilt.
-- Check for updates at start, Options. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Check for updates at start, Options. Takes choice; gives setting; act. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Edit app keys file, Options. Takes none; gives place; open. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Filter, Options. Takes free; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- Keep a log of events, Options. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Keep a log of events, Options. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Open the sounds folder, Options. Takes none; gives place; open. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- Say why a command is refused, Options. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Say why a command is refused, Options. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Word said before a question, Options. Takes free; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Open settings file, Options, Developer. Takes none; gives place; open. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- Memory, Options, Sort by. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- Name, Options, Sort by. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- Processor, Options, Sort by. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- Entry sounds, Options, Text. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Memory, Options, Sort by. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Name, Options, Sort by. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Processor, Options, Sort by. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Entry sounds, Options, Text. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Font, Options, Text. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Larger text, Options, Text. Takes none; gives state; change. Through menu, key, palette. Not through tools: setting; commandLine: setting.
-- Say new line, Options, Text. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Say new line, Options, Text. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Smaller text, Options, Text. Takes none; gives state; change. Through menu, key, palette. Not through tools: setting; commandLine: setting.
-- Sound on headings, Options, Text. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- Sound on opening a window, Options, Text. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Sound on headings, Options, Text. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Sound on opening a window, Options, Text. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Windows text size, Options, Text. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Edit theme file, Options, Theme. Takes none; gives place; open. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Reload theme, Options, Theme. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
-- Theme on, Options, Theme. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Theme on, Options, Theme. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Exit, Session. Takes none; gives words; act. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Refresh, Session. Takes none; gives words; read. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Close all windows, Window. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: acrossWindows; commandLine: acrossWindows.
@@ -1771,8 +1771,8 @@ The exceptions to the result of a mark:
 - Delete. Takes none; gives words; act. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 - End process. Takes none; gives words; act. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 - Find in the list. Takes free; gives words; read. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
-- Find next. Takes none; gives place; read. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
-- Find previous. Takes none; gives place; read. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
+- Find next. Takes none; gives words; read. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
+- Find previous. Takes none; gives words; read. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 - First item of the section. Takes none; gives place; open. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 - Into the list. Takes none; gives place; open. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 - Last item of the section. Takes none; gives place; open. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.

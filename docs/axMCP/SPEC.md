@@ -221,7 +221,9 @@ step through a choice and check or uncheck a check, item-apps IA-5.6). Ctrl+Ente
 
 Enter on a resource reads it (MP-4.2), before the item apps' Enter, which moves to the fields; Enter on a tool or a
 prompt moves to its arguments, as item-apps IA-D2 says. F5 reads the files again and, on a running server's level,
-its lists again.
+its lists again. Session, Refresh is act: an AI assistant's run of it through axKit Tools asks the user first, since on
+a running server's level it sends the server requests (bundle `docs/axKit/mcp.md` MC-7.0, 2026-12-23); the user's own
+F5 is as it was.
 
 ### MP-7 Announcements and notices
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axKit: when an AI assistant runs axProcess's Details or axMCP's Refresh through axKit Tools, you are now asked first.
 - axKit: a window an AI assistant opened through axKit Tools no longer adds the place it was opened on to your recent lists, your last folder or Recently closed, nor does a file or folder such a start hands to a window you have open, nor a folder an AI's run switched to (axFile, axDown, axJSON, axPreview, axMedia, axAutomate, axMCP, axChatCloud, axTerminal). What you open yourself is remembered as before.
 - axAutomate: the window scripts' command line reads no text of a private copy on the clipboard (a password manager's marks), before a run or at its end, and never puts one back; a clipboard it cannot open counts as private; what is on the clipboard at the end is then taken off, and one line says so.
 - axTerminal: a shell of your own is asked about again when its command line differs from the one you agreed to in any way, a capital letter or a space inside it included; a command line agreed to before asks once more.

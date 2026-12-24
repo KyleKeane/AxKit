@@ -589,7 +589,7 @@ every window" or under a heading that names the windows without it; under an app
 - Filter. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Name. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
 - The list's own order. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
-- Refresh. Menu: Session. Key: F5. Mark: read.
+- Refresh. Menu: Session. Key: F5. Mark: act.
 - Change the field. Menu: none, a key alone. Key: Enter. Mark: change. Never run through axKit Tools.
 - Check the field. Menu: none, a key alone. Key: Space. Mark: change. Never run through axKit Tools.
 - Clear the filter. Menu: none, a key alone. Key: Ctrl+Delete. Mark: change. Never run through axKit Tools.
@@ -776,7 +776,7 @@ every window" or under a heading that names the windows without it; under an app
 - To the detail pane. Menu: none, a key alone. Key: Tab. Also: Shift+Tab. Mark: open. Never run through axKit Tools.
 - To the navigator. Menu: none, a key alone. Key: Tab. Also: Shift+Tab, Escape. Mark: open. Never run through axKit Tools.
 - Undo. Menu: none, a key alone. Key: Ctrl+Z. Mark: act. Never run through axKit Tools.
-- Unlock. Menu: none, a key alone. Key: Enter. Mark: open. Never run through axKit Tools.
+- Unlock. Menu: none, a key alone. Key: Enter. Mark: act. Never run through axKit Tools.
 - Up a level. Menu: none, a key alone. Key: Left. Also: Backspace. Mark: open. Never run through axKit Tools.
 
 ## axPreview
@@ -840,7 +840,7 @@ every window" or under a heading that names the windows without it; under an app
 - Select all. Menu: Actions. Key: Ctrl+A. Mark: change.
 - Summary. Menu: Actions. Key: F7. Mark: read.
 - Copy line. Menu: Context. Key: Ctrl+C. Mark: act.
-- Details. Menu: Context. Key: Enter. Mark: read.
+- Details. Menu: Context. Key: Enter. Mark: act.
 - End process. Menu: Context. Key: Delete. Also: Ctrl+Enter. Mark: act.
 - End process tree. Menu: Context. Key: none. Mark: act.
 - Nothing selected. Menu: Context. Key: none. Mark: read.
