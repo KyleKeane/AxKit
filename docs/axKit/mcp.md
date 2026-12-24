@@ -1015,9 +1015,14 @@ when he works himself: every door below passes his own work unchanged, and the t
   when the question is asked. A text always says its count of lines first, so that no text can read like another:
   "1 line: git status", "2 lines, line 1: git status; line 2: exit", an empty line of several "line 2 empty", and a
   line's own "; line " written with its semicolon spelled out, so that it never reads as the break before the next
-  line; when the field is empty, "an empty line, Enter alone, which runs or answers whatever the program's line
-  holds now" (`McpRun.EmptyLine`), since a program under the window takes Enter alone as the running of what stands
-  on its line or as the answer to what it asks there. It is: the field's exact text for
+  line. What an empty field sends is said as the window's own send judges it. In axTerminal, the one window whose
+  send writes Enter alone for a field of blanks alone (a tab or a no-break space too, `ShellTexts.FieldSends`, the
+  one judgement of the send and its question), "an empty line, Enter alone, which runs or answers whatever the
+  program's line holds now" (`McpRun.EmptyLine`), since the program under the window takes Enter alone as the running
+  of what stands on its line or as the answer to what it asks there. axChatCloud's Send message, axChatLocal's Send
+  the message and axCalc's Answer send nothing from a field of blanks alone, and say "nothing: the field holds no
+  text" (`McpRun.SentOrNothing`); axClip's Paste of an empty clip, which axClip never keeps, would say "nothing: the
+  clip is empty". It is: the field's exact text for
   axChatCloud's Send message, axTerminal's Send without recording and axChatLocal's Send the message; the key for
   axTerminal's Interrupt, Send Escape and Send key items; for axChatCloud's Interrupt and Next permission mode the
   request that goes over Claude Code's stream, the next mode named in Claude Code's words ("a request that moves

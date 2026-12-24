@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axKit: when an AI assistant asks to send an empty field, the question now says what really happens: nothing in axChatCloud, axChatLocal and axCalc, and Enter alone in axTerminal, which also covers a field holding only a tab; in axChatCloud, lines of a tool call shown in Claude Code's permission question no longer read as headings.
 - axKit: axPass, axClip or axChatLocal, opened to axKit Tools, is closed to them again when the computer goes to sleep, as when Windows locks.
 - axKit: when an AI assistant runs axProcess's Details or axMCP's Refresh through axKit Tools, you are now asked first.
 - axKit: a window an AI assistant opened through axKit Tools no longer adds the place it was opened on to your recent lists, your last folder or Recently closed, nor does a file or folder such a start hands to a window you have open, nor a folder an AI's run switched to (axFile, axDown, axJSON, axPreview, axMedia, axAutomate, axMCP, axChatCloud, axTerminal). What you open yourself is remembered as before.

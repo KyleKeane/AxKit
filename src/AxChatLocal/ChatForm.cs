@@ -192,7 +192,7 @@ public sealed partial class ChatForm : ConversationForm
 
         var actions = new ToolStripMenuItem();
         // The message goes to the server the user connected to: an act that reaches past the window (MC-D7).
-        Add(actions, new Command("Send the &message", BundleKeys.MainAction, SendMessage) { When = () => Input.Focused, Mark = CommandMark.Act, Payload = () => AxKit.Core.Mcp.McpRun.SentText(Input.Text.TrimEnd()) });
+        Add(actions, new Command("Send the &message", BundleKeys.MainAction, SendMessage) { When = () => Input.Focused, Mark = CommandMark.Act, Payload = () => AxKit.Core.Mcp.McpRun.SentOrNothing(Input.Text.TrimEnd()) });
         // Act, asked first for axKit Tools (mcp.md MC-7.3): it cancels the user's request, which no Ctrl+Z sends again, as
         // axChatCloud's Interrupt is act.
         Add(actions, new Command("S&top the reply", AxChatLocalKeys.Stop, StopReply) { Mark = CommandMark.Act });

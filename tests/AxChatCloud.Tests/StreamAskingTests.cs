@@ -808,6 +808,24 @@ public sealed class StreamAskingTests
         Assert.Equal(["What the call holds:", @"file_path: C:\work\a.txt", "content:", "first", "second", "third", "count: 3"], lines[Array.IndexOf(lines, "What the call holds:")..]);
     }
 
+    /// <summary>
+    /// The explanation is a notice's text, read by heading (the bundle's heading letters over <c>MarkdownOutline</c>):
+    /// a line of the call's input that would start a heading, a heading's underline, a code block or a comment has its
+    /// first character written as its code, as <c>McpRun.OnItsOwnLine</c> writes it for axKit Tools' explanation,
+    /// so that no heading in it is one the input made; every other line is as it came.
+    /// </summary>
+    [Fact]
+    public void The_lines_of_a_calls_input_start_no_heading_in_the_explanation()
+    {
+        var json = """{"### deep":"x","content":"# Read this first\n```\n<!-- x\nTitle\n===\n\n---\n- item"}""";
+        var text = new StreamAsking(ClaudeCodeStream.ReadAsk(Question("Write", json))!).ExplainText;
+        var lines = text.Split('\n');
+        Assert.Equal(
+            ["What the call holds:", "‹U+0023›## deep: x", "content:", "‹U+0023› Read this first", "‹U+0060›``", "‹U+003C›!-- x", "Title", "‹U+003D›==", string.Empty, "---", "- item"],
+            lines[Array.IndexOf(lines, "What the call holds:")..]);
+        Assert.Empty(AxKit.Core.MarkdownOutline.Headings(text));
+    }
+
     [Fact]
     public void Escape_refuses_a_tool_call()
     {

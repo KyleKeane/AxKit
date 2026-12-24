@@ -55,7 +55,7 @@ public sealed class CalcForm : ConversationForm
         var actions = new ToolStripMenuItem();
         // Act, asked first for axKit Tools with the expression it evaluates (mcp.md MC-7.3a), as a message sent is: it may
         // set a variable, and no Ctrl+Z takes a variable or the history's line back.
-        Add(actions, new Command("&Answer", AxCalcKeys.Act, Evaluate) { When = () => Input.Focused, Mark = CommandMark.Act, Payload = () => AxKit.Core.Mcp.McpRun.SentText(Input.Text) });
+        Add(actions, new Command("&Answer", AxCalcKeys.Act, Evaluate) { When = () => Input.Focused, Mark = CommandMark.Act, Payload = () => AxKit.Core.Mcp.McpRun.SentOrNothing(Input.Text) });
         Add(actions, new Command("&Copy answer", AxCalcKeys.CopyAnswer, CopyAnswer) { Mark = CommandMark.Act });
         var copyIn = new ToolStripMenuItem("Copy answer &in");
         copyIn.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Hexadecimal", null, (_, _) => CopyCode(16)), CommandMark.Act));

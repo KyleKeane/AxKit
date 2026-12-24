@@ -397,6 +397,7 @@ public sealed class StreamAsking
             }
 
             lines.AddRange([string.Empty, "What the call holds:"]);
+            var held = new List<string>();
             if (_ask.Input.ValueKind == JsonValueKind.Object)
             {
                 foreach (var member in _ask.Input.EnumerateObject())
@@ -405,14 +406,23 @@ public sealed class StreamAsking
                     var parts = value.Replace("\r\n", "\n").Split('\n');
                     if (parts.Length == 1)
                     {
-                        lines.Add($"{Shown(member.Name)}: {Shown(parts[0])}");
+                        held.Add($"{Shown(member.Name)}: {Shown(parts[0])}");
                     }
                     else
                     {
-                        lines.Add(Shown(member.Name) + ":");
-                        lines.AddRange(parts.Select(Shown));
+                        held.Add(Shown(member.Name) + ":");
+                        held.AddRange(parts.Select(Shown));
                     }
                 }
+            }
+
+            // The explanation is a notice's text, read by heading: a line of the input that would start a heading, an
+            // underline, a code block or a comment is written as axKit Tools' explanation writes it (McpRun.OnItsOwnLine),
+            // the input as one text, so that each line is judged under the one above it.
+            if (held.Count > 0)
+            {
+                // Security rule SR-121: The headings of the explanation of a program's request, and of its question's text, are axKit's own.
+                lines.Add(AxKit.Core.Mcp.McpRun.OnItsOwnLine(string.Join("\n", held)));
             }
 
             return string.Join("\n", lines);

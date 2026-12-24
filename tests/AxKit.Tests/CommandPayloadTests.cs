@@ -156,6 +156,39 @@ public class CommandPayloadTests
         Assert.Contains($"# What it sends\n\n{clipboardAlone}\n\n", McpRun.ExplainText("claude", "Greeting", "Actions, Insert template", string.Empty, payload: clipboardAlone), StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// MC-7.3a: where a send takes nothing from an empty field (axChatCloud, axChatLocal, axCalc) or an empty clip
+    /// (axClip), the question says that nothing goes, never the empty line's words, which are axTerminal's alone; the
+    /// raw text is still what the Yes compares, and a field with text is said as it goes.
+    /// </summary>
+    [Fact]
+    public void A_send_that_takes_nothing_from_an_empty_field_says_nothing_goes()
+    {
+        Assert.Equal("nothing: the field holds no text", McpRun.NothingFromField);
+        foreach (var blank in new[] { string.Empty, " ", "\t", "\u00A0", " \n " })
+        {
+            var payload = McpRun.SentOrNothing(blank);
+            Assert.Equal(McpRun.NothingFromField, payload.Words);
+            Assert.Equal(blank, payload.Raw);
+        }
+
+        Assert.Equal(McpRun.SentText("1 + 1").Words, McpRun.SentOrNothing("1 + 1").Words);
+        Assert.Equal(McpRun.SentText(" a\nb").Raw, McpRun.SentOrNothing(" a\nb").Raw);
+        Assert.Equal(McpRun.PayloadChanged, McpRun.PayloadRefusal(McpRun.SentOrNothing(string.Empty), McpRun.SentOrNothing("y")));
+
+        var window = McpRun.WindowNamed("pwsh", "work - PowerShell");
+        Assert.Equal("nothing: the clip is empty", McpRun.SentPaste(string.Empty, window, 4242).Words);
+        Assert.Equal(McpRun.PayloadChanged, McpRun.PayloadRefusal(McpRun.SentPaste(string.Empty, window, 4242), McpRun.SentPaste(string.Empty, window, 4343)));
+        Assert.DoesNotContain(McpRun.EmptyLine, McpRun.SentPaste(string.Empty, window, 4242).Words, StringComparison.Ordinal);
+
+        // Each such window's send declares its payload so; axTerminal's is the empty line's, by its own send's judgement.
+        Assert.Contains("() => AxKit.Core.Mcp.McpRun.SentOrNothing(Input.Text.Replace(\"\\r\\n\", \"\\n\").Trim())", Source("src/AxChatCloud/MainForm.Ui.cs"), StringComparison.Ordinal);
+        Assert.Contains("Payload = () => AxKit.Core.Mcp.McpRun.SentOrNothing(Input.Text.TrimEnd())", Source("src/AxChatLocal/ChatForm.cs"), StringComparison.Ordinal);
+        Assert.Contains("Payload = () => AxKit.Core.Mcp.McpRun.SentOrNothing(Input.Text)", Source("src/AxCalc/CalcForm.cs"), StringComparison.Ordinal);
+        Assert.Contains("() => AxKit.Core.Mcp.McpRun.SentText(ShellTexts.FieldSends(Input.Text))", Source("src/AxTerminal/TerminalForm.Ui.cs"), StringComparison.Ordinal);
+        Assert.Contains("var text = ShellTexts.FieldSends(Input.Text);", Source("src/AxTerminal/TerminalForm.Input.cs"), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void A_payload_that_changed_since_the_question_is_not_sent()
     {

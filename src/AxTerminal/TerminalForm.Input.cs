@@ -76,9 +76,10 @@ internal sealed partial class TerminalForm
             return;
         }
 
-        var text = Input.Text.Replace("\r\n", "\n").TrimEnd('\n', ' ');
+        // One judgement with the question an AI assistant's run asks (TerminalForm.Ui.cs, Send without recording).
+        var text = ShellTexts.FieldSends(Input.Text);
         Input.Clear();
-        if (text.Trim().Length == 0)
+        if (text.Length == 0)
         {
             Write(ShellTexts.Enter);
             return;

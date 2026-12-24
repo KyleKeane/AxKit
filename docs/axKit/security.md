@@ -76,7 +76,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - SR-111: The door of axKit Tools is read at every request before anything of the window is read or done, and again at the user's yes to a program's command before it runs.
 - SR-112: The text of a run through axKit Tools is one line of at most 1000 characters, typed only into a field the run's own click opened, never into a field that hides what is typed; axkit_window_field moves the focus to a field and never types, checks or presses anything.
 - SR-113: axMCP answers a server's own request that it is not supported, on its reader's thread, tells a server that a request was cancelled, and tells it that it is initialized, without asking the send door: none carries a text of the user's or of an assistant's, the cancelled request asked the door before it went, and the initialized notice follows the initialize request, which asked the door.
-- SR-121: The headings of the explanation of a program's request, and of its question's text, are axKit's own: a line that starts with a text not axKit's own starts no heading, no heading's underline, no code block and no comment.
+- SR-121: The headings of the explanation of a program's request, and of its question's text, are axKit's own: a line that starts with a text not axKit's own starts no heading, no heading's underline, no code block and no comment, in the explanation of Claude Code's permission question in axChatCloud too.
 - SR-122: An app is started for a program's request to open it only when the user has pressed no key and moved no mouse for three seconds, whichever window is in front; the window and the broker each ask just before starting, and a window's answer that the user is working is final.
 
 ### Under trust, 38 rule(s)
@@ -373,7 +373,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 
 - Rule: What Claude Code asks the user in axChatCloud (a permission request, a plan, a question) is never answered through axKit Tools; in axTerminal a run is held back only while the row the cursor is on looks like a program's question, a guess.
 - Under: tools-door
-- Why: Claude Code's question is the user's consent to what Claude does; an assistant answering it through axKit would grant itself the permission its own checks asked for. axTerminal cannot know a program's question for certain, so after the user's yes to a tool's send, that send can answer a question the guess missed (docs/axKit/mcp.md MC-7.0). The question for an empty line says that Enter alone runs or answers whatever the program's line holds now (McpRun.EmptyLine).
+- Why: Claude Code's question is the user's consent to what Claude does; an assistant answering it through axKit would grant itself the permission its own checks asked for. axTerminal cannot know a program's question for certain, so after the user's yes to a tool's send, that send can answer a question the guess missed (docs/axKit/mcp.md MC-7.0). In axTerminal the question for an empty line says that Enter alone runs or answers whatever the program's line holds now (McpRun.EmptyLine, judged as the send judges it, ShellTexts.FieldSends); where an empty field sends nothing, the question says so (McpRun.SentOrNothing).
 - Cost: The user answers every question of Claude Code's himself, in the window.
 - Turn back: The maintainer's to decide. A program could answer the question it raised.
 - Held by: ToolDoorTests.A_programs_question_is_answered_by_the_user_alone
@@ -1321,13 +1321,13 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 
 ### SR-121
 
-- Rule: The headings of the explanation of a program's request, and of its question's text, are axKit's own: a line that starts with a text not axKit's own starts no heading, no heading's underline, no code block and no comment.
+- Rule: The headings of the explanation of a program's request, and of its question's text, are axKit's own: a line that starts with a text not axKit's own starts no heading, no heading's underline, no code block and no comment, in the explanation of Claude Code's permission question in axChatCloud too.
 - Under: tools-door
 - Why: The explanation is read by heading, and its headings say which part is axKit's caution, which the command and which a text the program gave; the user's yes rests on knowing which words are axKit's (docs/axKit/mcp.md MC-7.9).
 - Cost: A line of a name, a path or a text that would start a heading, an underline, a code block or a comment is shown and read with its first character written as its code.
 - Turn back: The maintainer's to decide. A text a program gave could read as a part of axKit's own explanation.
-- Held by: McpTests.The_headings_of_an_explanation_are_axKits_own_whatever_its_texts_hold, McpTests.A_text_on_a_line_of_its_own_starts_no_heading_and_is_otherwise_as_it_was
-- Where: src/AxKit.Core/Mcp/McpRun.cs, McpRun.OnItsOwnLine
+- Held by: McpTests.The_headings_of_an_explanation_are_axKits_own_whatever_its_texts_hold, McpTests.A_text_on_a_line_of_its_own_starts_no_heading_and_is_otherwise_as_it_was, StreamAskingTests.The_lines_of_a_calls_input_start_no_heading_in_the_explanation
+- Where: src/AxChatCloud.Core/Streaming/StreamAsking.cs, StreamAsking.ExplainText; src/AxKit.Core/Mcp/McpRun.cs, McpRun.OnItsOwnLine
 
 ### SR-122
 

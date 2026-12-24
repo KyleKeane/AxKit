@@ -107,6 +107,29 @@ public sealed class ShellTextsTests
         Assert.Equal(expected, ShellTexts.EndsLikeQuestion(row));
     }
 
+    /// <summary>
+    /// AT-3.1, bundle mcp.md MC-7.3a: what a send of the command field gives the shell, one judgement for the send and
+    /// for the question an AI assistant's run asks: a field of blanks alone (a tab, a no-break space, line breaks) goes as
+    /// Enter alone, and the question then says the empty line's words; any other text goes with its line breaks and
+    /// spaces at the end taken off.
+    /// </summary>
+    [Theory]
+    [InlineData("", "")]
+    [InlineData(" ", "")]
+    [InlineData("\t", "")]
+    [InlineData(" ", "")]
+    [InlineData(" \r\n\t\n", "")]
+    [InlineData("git status", "git status")]
+    [InlineData("git status \r\n", "git status")]
+    [InlineData("a\r\nb\n\n", "a\nb")]
+    [InlineData("  ls\t", "  ls\t")]
+    public void A_field_of_blanks_alone_sends_Enter_alone_and_is_said_so(string field, string sent)
+    {
+        Assert.Equal(sent, ShellTexts.FieldSends(field));
+        var words = AxKit.Core.Mcp.McpRun.SentText(ShellTexts.FieldSends(field)).Words;
+        Assert.Equal(sent.Length == 0, words == AxKit.Core.Mcp.McpRun.EmptyLine);
+    }
+
     [Fact]
     public void An_error_of_PowerShells_own_has_the_code_its_prompt_text_gives()
     {

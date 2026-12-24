@@ -61,6 +61,18 @@ public static class ShellTexts
     /// </summary>
     public static bool EndsBlockOnEmptyLine(ShellKind kind) => ShellLauncher.BuiltInOf(kind)?.ExtraEnterAfterBlock ?? false;
 
+    /// <summary>
+    /// What a send of the command field gives the shell (AT-3.1): the field's text with its line breaks as "\n" and
+    /// the line breaks and spaces at its end taken off; empty when nothing but blanks is left (a tab, a no-break space),
+    /// which goes as Enter alone. The send and the question an AI assistant's run asks of it (bundle mcp.md MC-7.3a)
+    /// both read this, so that the question says the empty line's words exactly when Enter alone goes.
+    /// </summary>
+    public static string FieldSends(string field)
+    {
+        var text = field.Replace("\r\n", "\n").TrimEnd('\n', ' ');
+        return text.Trim().Length == 0 ? string.Empty : text;
+    }
+
     /// <summary>The exit code the PowerShell prompt text gives for an error of PowerShell's own, which has no code: said as "Failed" alone (AT-5.1).</summary>
     public const int ErrorWithoutCode = -1;
 

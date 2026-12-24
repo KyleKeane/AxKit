@@ -89,7 +89,7 @@ internal sealed partial class TerminalForm
         shell.DropDownItems.Add(new ToolStripSeparator());
         Add(shell, new Command("&Recent commands...", AxTerminalKeys.RecentCommands, ShowRecentCommands) { Mark = CommandMark.Open });
         // No key of its own (AT-3.4, bundle AX-8.10 rule 3): the menu and the palette run it.
-        shell.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("Send &without recording", null, (_, _) => SendInput(record: false)), CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentText(Input.Text.Replace("\r\n", "\n").TrimEnd('\n', ' '))));
+        shell.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("Send &without recording", null, (_, _) => SendInput(record: false)), CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentText(ShellTexts.FieldSends(Input.Text))));
         // Ctrl+Enter, the bundle's main action (AX-8.10 rule 3), sends the command from the field exactly as Enter
         // does: the console window's command, named by SendFieldName.
         shell.DropDownItems.Add(new ToolStripSeparator());

@@ -993,7 +993,10 @@ of this applies, and a question on the stream waits without a limit (SM-7.3).
 - *Words from outside never pass as axKit's own.* A hook's reason of several lines is one line after "The hook's
   reason: "; in the explanation who asks and what answer 4 does stand right after the caution and the tool, before the
   call's input ("What the call holds:"); the fourth answer's label says its reach before any rule, and a rule is cut in
-  the label with the words of more (SM-7.4).
+  the label with the words of more (SM-7.4). The explanation is a notice's text, read by heading: a line of the call's
+  input that would start a heading, a heading's underline, a code block or a comment has its first character written
+  as its code, "‹U+0023› Notes" for "# Notes", as axKit Tools' explanation writes it (`McpRun.OnItsOwnLine`,
+  bundle mcp.md MC-7.9), so that no heading there is one the input made; every other line is as it came.
 - *Only Claude Code can ask.* A question comes on the stream of the process the window started, and nowhere else: no
   pipe, file or tool of the window's is there through which a program or the model could put a question of its own
   (the former relay's tool could be called by the model itself; it was retired on 2026-12-16).

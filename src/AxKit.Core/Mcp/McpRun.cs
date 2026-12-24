@@ -401,12 +401,29 @@ public static class McpRun
     private const string LineBreakWords = "; line ";
 
     /// <summary>
-    /// What an empty field sends, as the question says it: Enter alone, and what a program under the window does with
-    /// it, which runs what stands on its line or answers what it asks there. The words say both, so that a yes to
-    /// "an empty line" is never a yes to nothing; no text reads as them, since a line that holds them says "1 line: "
-    /// first.
+    /// What an empty field sends, as the question says it, in axTerminal, the one window whose send writes Enter alone
+    /// for it: Enter alone, and what the program under the window does with it, which runs what stands on its line or
+    /// answers what it asks there. The words say both, so that a yes to "an empty line" is never a yes to nothing; no
+    /// text reads as them, since a line that holds them says "1 line: " first. A window whose send takes nothing from
+    /// an empty field says <see cref="NothingFromField"/> (<see cref="SentOrNothing"/>).
     /// </summary>
     public const string EmptyLine = "an empty line, Enter alone, which runs or answers whatever the program's line holds now";
+
+    /// <summary>
+    /// A field's text as the question says it (MC-7.3a) in a window whose send takes nothing from a field of blanks
+    /// alone and refuses in words of its own (axChatCloud's Send message, "Nothing to send"; axChatLocal's Send the
+    /// message, "Type a message"; axCalc's Answer, "Type an expression"): <see cref="NothingFromField"/> there, the
+    /// field's text kept as the raw text the Yes compares; any other text as <see cref="SentText"/> says it. Blanks are
+    /// judged as those sends judge them (a field whose text trims to nothing).
+    /// </summary>
+    public static RunPayload SentOrNothing(string text) =>
+        string.IsNullOrWhiteSpace(text) ? new RunPayload(NothingFromField, text) : SentText(text);
+
+    /// <summary>What a send that takes nothing from an empty field says it sends (<see cref="SentOrNothing"/>).</summary>
+    public const string NothingFromField = "nothing: the field holds no text";
+
+    /// <summary>What axClip's Paste says of an empty clip (<see cref="SentPaste"/>): no such clip is kept, and none would be pasted.</summary>
+    public const string NothingFromClip = "nothing: the clip is empty";
 
     /// <summary>
     /// What a run through axKit Tools is refused with when no axKit window is in front to say it (MC-7.5a): a change the user
@@ -574,13 +591,19 @@ public static class McpRun
     /// axClip's Paste as the question says it: the window that takes the paste first,
     /// by its title and program (<paramref name="window"/>, <see cref="WindowNamed"/>), then the clip whole
     /// (<see cref="SentText"/>); the window's handle is in what the Yes compares, so that a paste into another window
-    /// than the one named is never run. With no window to take it, or no clip selected, it says so.
+    /// than the one named is never run. With no window to take it, or no clip selected, it says so; an empty clip,
+    /// which axClip never keeps, says <see cref="NothingFromClip"/>, never the empty line's words.
     /// </summary>
     public static RunPayload SentPaste(string? clip, string window, long handle)
     {
         if (clip is null)
         {
             return RunPayload.Of("nothing: no clip is selected");
+        }
+
+        if (clip.Length == 0)
+        {
+            return new RunPayload(NothingFromClip, $"{handle}\n");
         }
 
         var text = SentText(clip);

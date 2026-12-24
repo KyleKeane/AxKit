@@ -49,7 +49,7 @@ internal sealed partial class MainForm
         // section 5). What it has only because the program is Claude Code is the Claude Code menu (CreateClaudeCodeMenu).
         var actions = new ToolStripMenuItem();
         // What it sends, as the question for a run through axKit Tools says it (docs/axKit/mcp.md MC-7.3a): the field's text as SendInput takes it.
-        actions.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("Send &message", null, (_, _) => SendInput()) { ShortcutKeyDisplayString = "Enter in the message field" }, CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentText(Input.Text.Replace("\r\n", "\n").Trim())));
+        actions.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("Send &message", null, (_, _) => SendInput()) { ShortcutKeyDisplayString = "Enter in the message field" }, CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentOrNothing(Input.Text.Replace("\r\n", "\n").Trim())));
         // Ctrl+Enter, the bundle's main action (AX-8.10 rule 3), sends the message from the field as Enter does: the
         // console window's command, named by SendFieldName.
         // The interrupt key (FR-2.3). Ctrl+Escape opens the Start menu and never reaches the app.

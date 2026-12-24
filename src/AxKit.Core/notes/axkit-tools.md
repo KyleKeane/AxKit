@@ -187,7 +187,7 @@
   `ShownText` cuts it for a name, a title and `Said` with `MoreFollows` (", and more"), never with dots alone;
   `OnItsOwnLine` is what every text not axKit's own goes through where it starts a line of `ExplainText`, `AskText`
   or `TargetWhole` (who asks, the command's name, the run's text, what it sends, the target and each selected
-  thing): a line that `MarkdownBlocks` would read as a heading or as the start of a code block or of a comment gets
+  thing), and the call's input in axChatCloud's explanation of Claude Code's permission question (`StreamAsking.ExplainText`, one text): a line that `MarkdownBlocks` would read as a heading or as the start of a code block or of a comment gets
   its first character written as its code ("‹U+0023› Notes"), and a line of only = or only - gets it only under a
   line with words in the text given (the selected things go in as one text, so the second and later are judged
   under the one above; a first line is put under a blank line by every caller and underlines nothing, so "---"
@@ -201,13 +201,15 @@
   Under the lock-down, what a command sends, as the question shows it (MC-7.3a), is a `RunPayload` (the
   words heard and the raw text that goes, which the yes compares, never the words): `SentText` (the field's text whole, its count of lines first every time, "1 line: ...", an empty line of
   several "line 2 empty", a line's own "; line " spelled so that it never reads as a break; for an empty field
-  `EmptyLine`, "an empty line, Enter alone, which runs or answers whatever the program's line holds now"),
-  `SentKey`, `SentCall`, `PutInField` (`NothingIntoField` without a line), `PutTemplateInField` (a conversation
+  `EmptyLine`, "an empty line, Enter alone, which runs or answers whatever the program's line holds now", axTerminal's
+  alone, whose send and question both judge the field by `ShellTexts.FieldSends`), `SentOrNothing` (a send that takes
+  nothing from a field of blanks alone, axChatCloud's, axChatLocal's and axCalc's: `NothingFromField`, the field's text
+  the raw), `SentKey`, `SentCall`, `PutInField` (`NothingIntoField` without a line), `PutTemplateInField` (a conversation
   window's template, the field as it would be; `NoFieldForTemplate`, `TemplateClipboardLeftEmpty`, said before the
   field's text, and after `EmptyLine` where the field stays empty, so that the name's cut at 200 characters leaves
   the empty line's words whole; the field's text with the template in the place of its selection is `TextTemplate.Into`), `TakesBack`
   (an item window's Undo: the newest step's own words, `NothingToTakeBack` without one), `SentPaste` with `WindowNamed` (axClip's
-  Paste: the window first, then the clip; the window's handle in the raw), with `PayloadChanged` and
+  Paste: the window first, then the clip; the window's handle in the raw; `NothingFromClip` for an empty clip, which axClip never keeps), with `PayloadChanged` and
   `PayloadRefusal` for a payload that changed before the yes; `QuestionRecorded`, what the recent actions keep of a
   question, without its payload in every window; `ProgramAsks` (the program's own question counts as the window
   asking); `HeardInFront` ("axTerminal, work: Bookmark this line, run by Claude"; a sensitive window by its app's
