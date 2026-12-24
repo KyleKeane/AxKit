@@ -104,6 +104,22 @@ public sealed class AppPathsTests
         Assert.False(AppPaths.NamesFolder("{ not json", "folder", @"D:\Docs\Tasks"));
     }
 
+    /// <summary>
+    /// AX-5.11 and AX-5.3: a settings file that names the folder's property twice, capitals aside, is one its app does
+    /// not read, and which folder was meant is not guessed: it counts as naming the folder, so nothing is moved,
+    /// whichever of its values names another folder or none.
+    /// </summary>
+    [Theory]
+    [InlineData("""{ "folder": "D:\\Lists", "folder": "D:\\Other" }""", "folder")]
+    [InlineData("""{ "folder": null, "Folder": "D:\\Lists" }""", "folder")]
+    [InlineData("""{ "workingFolder": "D:\\Lists", "WORKINGFOLDER": 1 }""", "workingFolder")]
+    public void A_settings_file_that_names_the_folder_twice_counts_as_naming_it(string text, string name)
+    {
+        Assert.True(AppPaths.NamesFolder(text, name, @"D:\Docs\Tasks"));
+        // Another member named twice is not the folder's: the folder is read as before.
+        Assert.False(AppPaths.NamesFolder("""{ "folder": "D:\\Lists", "size": 1, "size": 2 }""", "folder", @"D:\Docs\Tasks"));
+    }
+
     /// <summary>AX-5.11: axTask's lists are in the new place, but for someone whose lists are in Documents\Tasks and nowhere else.</summary>
     [Fact]
     public void The_tasks_folder_is_the_new_one_unless_only_the_earlier_one_is_there()

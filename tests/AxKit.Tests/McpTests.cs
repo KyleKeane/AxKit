@@ -1126,33 +1126,50 @@ public sealed class McpTests
     }
 
     [Theory]
-    // The first spelling does not read, so the door is closed: the write leaves that entry out and takes the app's
-    // other spellings with it.
-    [InlineData("""{"apps": {"CALC": true, "calc": {"read": true, "control": true}}}""", ToolsAccess.None)]
-    [InlineData("""{"apps": {"Calc": {"read": "yes"}, "CALC": {"read": true, "control": true}, "calc": {"read": true, "control": false}}}""", ToolsAccess.None)]
-    // The first spelling reads: it is the one kept.
-    [InlineData("""{"apps": {"CALC": {"read": true, "control": false}, "calc": {"read": true, "control": true}}}""", ToolsAccess.Read)]
-    [InlineData("""{"apps": {"calc": {"read": false, "control": true}, "CALC": {"read": true, "control": true}}}""", ToolsAccess.None)]
-    public void No_write_opens_the_door_of_an_app_the_file_names_twice(string text, ToolsAccess door)
+    // The first spelling does not read, or the first reads, or a later one is more open: in every case which entry was
+    // meant is not guessed.
+    [InlineData("""{"apps": {"CALC": true, "calc": {"read": true, "control": true}}}""")]
+    [InlineData("""{"apps": {"Calc": {"read": "yes"}, "CALC": {"read": true, "control": true}, "calc": {"read": true, "control": false}}}""")]
+    [InlineData("""{"apps": {"CALC": {"read": true, "control": false}, "calc": {"read": true, "control": true}}}""")]
+    [InlineData("""{"apps": {"calc": {"read": false, "control": true}, "CALC": {"read": true, "control": true}}}""")]
+    public void A_file_that_names_an_app_twice_reads_every_door_closed_and_no_switch_writes_it(string text)
     {
-        // A standard app named twice in two spellings has one door, its first entry's (AccessIn). Turning another
-        // app's switch writes the file with that entry alone, so the door reads after the write as it read before.
+        // A file that names a standard app twice in two spellings reads as a file that cannot be read (bundle AX-5.3):
+        // every door closed, the other app's door with it. Turning a switch, for one app or for all, writes nothing
+        // and says the file's own words.
         using var temp = new TempFolder("axkit-tests");
         var file = temp.File("mcp.json", text);
-        Assert.Equal(door, McpAccess.AccessIn(McpAccess.Load(file), Dispatch.AxCalc));
-
-        McpAccess.Change(file, all => McpAccess.With(all, Dispatch.AxDown, ToolsAccess.Read));
-
-        var written = McpAccess.Load(file);
-        Assert.Equal(door, McpAccess.AccessIn(written, Dispatch.AxCalc));
-        Assert.Equal(ToolsAccess.Read, McpAccess.AccessIn(written, Dispatch.AxDown));
-        Assert.Single(written.Apps.Keys, key => string.Equals(key, Dispatch.AxDown, StringComparison.OrdinalIgnoreCase));
-        Assert.InRange(written.Apps.Keys.Count(key => string.Equals(key, Dispatch.AxCalc, StringComparison.OrdinalIgnoreCase)), 0, 1);
-
-        // And for all apps at once: closed where it is asked, and still one entry an app.
-        McpAccess.Change(file, all => McpAccess.WithAll(all, ToolsAccess.None));
+        var bytes = File.ReadAllBytes(file);
         Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(McpAccess.Load(file), Dispatch.AxCalc));
-        Assert.Equal(McpAccess.StandardApps.Select(app => app.Verb).Order(), McpAccess.Load(file).Apps.Keys.Order());
+        Assert.False(McpAccess.AnyReadIn(McpAccess.Load(file)));
+
+        var one = Assert.Throws<IOException>(() => McpAccess.Change(file, all => McpAccess.With(all, Dispatch.AxDown, ToolsAccess.Read)));
+        Assert.Equal(McpAccess.NoObject, one.Message);
+        Assert.Equal(bytes, File.ReadAllBytes(file));
+
+        var all = Assert.Throws<IOException>(() => McpAccess.Change(file, settings => McpAccess.WithAll(settings, ToolsAccess.None)));
+        Assert.Equal(McpAccess.NoObject, all.Message);
+        Assert.Equal(bytes, File.ReadAllBytes(file));
+        Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(McpAccess.Load(file), Dispatch.AxDown));
+    }
+
+    [Fact]
+    public void A_table_in_memory_that_names_an_app_twice_has_its_first_entry_s_door_and_a_change_keeps_that_entry_alone()
+    {
+        // No file brings two spellings this far (the theory above); a table built in memory can, and for it the door is
+        // its first entry's, read or not, and a change keeps that entry alone, so the one read and the one written are
+        // never two.
+        var closed = new McpSettings { Apps = { ["CALC"] = null, ["calc"] = new McpAppSwitches { Read = true, Control = true } } };
+        Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(closed, Dispatch.AxCalc));
+        McpAccess.With(closed, Dispatch.AxDown, ToolsAccess.Read);
+        Assert.Equal(["CALC", "down"], closed.Apps.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(closed, Dispatch.AxCalc));
+
+        var read = new McpSettings { Apps = { ["CALC"] = new McpAppSwitches { Read = true }, ["calc"] = new McpAppSwitches { Read = true, Control = true } } };
+        Assert.Equal(ToolsAccess.Read, McpAccess.AccessIn(read, Dispatch.AxCalc));
+        McpAccess.WithAll(read, ToolsAccess.None);
+        Assert.Equal(McpAccess.StandardApps.Select(app => app.Verb).Order(), read.Apps.Keys.Order());
+        Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(read, Dispatch.AxCalc));
     }
 
     [Fact]
@@ -1213,7 +1230,7 @@ public sealed class McpTests
         var thrown = Assert.Throws<IOException>(() => McpAccess.Change(file, all => McpAccess.With(all, Dispatch.AxDown, ToolsAccess.Read)));
         Assert.Equal(McpAccess.NoObject, thrown.Message);
         Assert.Equal(text, File.ReadAllText(file));
-        Assert.Equal("its file, mcp.json in axKit's settings folder, is empty or holds no JSON object, so it is left as it was and every standard app's door is closed. Delete the file, or put it right in axJSON, and turn the switch again.", McpAccess.NoObject);
+        Assert.Equal("its file, mcp.json in axKit's settings folder, is empty, holds no JSON object or names a setting twice, so it is left as it was and every standard app's door is closed. Delete the file, or put it right in axJSON, and turn the switch again.", McpAccess.NoObject);
     }
 
     [Fact]

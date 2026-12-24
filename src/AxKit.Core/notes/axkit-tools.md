@@ -61,16 +61,20 @@
   `ControlTurned` are the two menu items' rule (control implies read: control on turns read on, read off turns control
   off); `With` and `WithAll` change the settings (a sensitive verb throws) and keep only standard apps' verbs, `Set`
   and `SetAll` write them through `Change`, which takes every entry of a sensitive app or of a verb no app has out at
-  every write (`OnlyStandard`), one `SettingsFile.Change` each (AX-5.7). A standard app named twice in two spellings
-  has one door, its first entry's, read or not (`KeyOf`, which `AccessIn` reads and `OnlyStandard` keeps alone, the
-  other spellings taken out): the entry written is the entry read, so no write opens a door. `OnlyStandardAtStart`, called once by
+  every write (`OnlyStandard`), one `SettingsFile.Change` each (AX-5.7). A file that names an app twice in two
+  spellings, or any setting twice, case aside, never reaches this class: `SettingsFile` reads it as unreadable
+  (AX-5.3), every door closed, and `Change` refuses it with `NoObject`. A table built in memory can still hold two
+  spellings, and `KeyOf` is its second holder: the door is the first entry's, read or not (`AccessIn`), and
+  `OnlyStandard` keeps that entry alone, the other spellings taken out, so the entry written is the entry read
+  (`McpTests`, the table in memory). `OnlyStandardAtStart`, called once by
   `Program.Start` before anything reads a door, takes out what no door is read from when a start first meets it: the
   file is read, and only when it holds an entry `OnlyStandard` takes out is it written, once, through `Change` with a
   change that does nothing more, so no door changes and a file without such an entry is never written. It throws
   nothing, since it runs before any app's handling of a failure: a failed write is the line `NotTakenOutAtStart`
-  after `SettingsFile.Change`'s own line with the reason, a file whose content the reader throws on (a member named
-  twice, one of which does not read: `ArgumentException` out of `SettingsFile.Load`) a line with the failure's type,
-  a write made the line `TakenOutAtStart`; no line names an entry or counts them (the file is read before the lock).
+  after `SettingsFile.Change`'s own line with the reason, a file whose content the reader throws on a line with the failure's type,
+  a write made the line `TakenOutAtStart`; no line of its own names an entry or counts them (the file is read before
+  the lock). A file that names a member twice is read with nothing in it, so nothing is taken out and nothing written,
+  with no line of the start's own (the reading's line, once, names the member, `SettingsFile`; `McpAccessStartTests`).
   `McpSettings.Apps` is read entry by entry
   (`EachDoorAlone`, on the model of `Consent`'s `EachAgreementAlone`): an entry that
   does not read is null, costs itself alone and is left out at the next write; a value of `apps` that is no object
@@ -88,7 +92,7 @@
   answer and its words, Forget and the minute after a Deny; do not bring a per-client permission back here, since a
   program of this account can write to a window's pipe without the broker. `Change` throws
   `IOException` with `NotWritten` when nothing was written, so that no window says a change that was not written,
-  or with `NoObject` when the file is empty or holds no JSON object (`SettingsFile.HoldsNoObject`, asked after
+  or with `NoObject` when the file is empty, holds no JSON object or names a setting twice (`SettingsFile.HoldsNoObject`, asked after
   `SettingsFile.Change` refused it, under the file's mutex; a file held by another program or unreadable, or a mutex
   not had, stays `NotWritten`; `McpAccessChangeTests`).
 - `Mcp/McpPipeName` (MC-6.2): a window's pipe name after the user's prefix, the random digits, after

@@ -498,7 +498,10 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   its own plain record of properties. A file that is not valid JSON (a typo after Options → Developer → Open settings file) is
   copied to `<app>.json.bad` before the defaults are used, and the error names the copy (an older copy is never
   replaced: a new one is named `<app>.json.bad-<UTC date and time>`); no change writes over such
-  a file (AX-5.7). Two cases lose
+  a file (AX-5.7). A file that names a member twice in one object, anywhere in it and the case of the names aside, is
+  read the same way, whichever of the two values would read: which was meant is not guessed, the error names the member
+  (`it names "size" twice`, `SettingsFile.NamesAMemberTwice`), so such an `mcp.json` reads as every door of axKit Tools closed and
+  such a `consent.json` as nothing agreed. Two cases lose
   less than that. A file one or more of whose values
   do not read (a word where a number belongs, a kind that does not exist) loses those values alone: each is left at
   its default (axChatLocal's retention excepted, which is then until removed, the value that deletes nothing,
@@ -554,7 +557,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   programs), AI help's settings, the setting of axKit Tools (docs/axKit/mcp.md MC-6.1), the agreements in `consent.json`
   (AX-11.5; also every yes given to a thing inside an app, AX-11.5a: axChatCloud's trusted folders,
   axTask's acceptances of a list's actions and the files accepted in Claude's working
-  folder).
+  folder). A file read through `SettingsFile` (the settings files, the switches of axKit Tools and `consent.json`) that
+  names a member twice has neither value used: it is read as a file that cannot be read (AX-5.3). `app-keys.json` keeps
+  its own rule (AX-8.18): the first entry of an app is taken, the second skipped and the refusal logged.
   - **Starting a program a settings file names still asks the first time**, where an agreement is asked,
     through the one record of agreements (AX-11.5): a shell by its command line (docs/axTerminal/SPEC.md AT-1.6b), an
     MCP server by the whole of what would run (docs/axMCP/SPEC.md MP-2.1a), Claude Code and KeePassXC by their
@@ -584,13 +589,13 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   - Each settings class puts what it reads in order (its `Sanitize`, the migrations among it) on every fresh read,
     the change's included. A member the file holds that this version does not know is kept (AX-5.8), and so is a
     value that did not read, unless the change set that setting (AX-5.3).
-  - A file that could not be opened, or holds no JSON object, is never replaced: the change writes nothing and the
+  - A file that could not be opened, holds no JSON object or names a member twice, is never replaced: the change writes nothing and the
     window says so (AX-5.9). `Change` is the one member of `SettingsFile` that writes a settings file
     (`SettingsFileTests`, `Change_is_the_one_member_that_writes_a_settings_file`), apart from `TakeOver`, which
     writes a file only where none is, under the same mutex, and deletes only what a failed write of its own made
     (AX-5.2a). The one exception: AI help's snapshot of what the last yes covered in
     Claude's working folder (`ai-folder-files.json`, AX-11.5a) decides nothing, so when a yes's change of it is
-    refused and the file was opened and holds no JSON object, `AiFolderCheck.Remember` moves it aside whole to
+    refused and the file was opened and holds no JSON object or names a member twice, `AiFolderCheck.Remember` moves it aside whole to
     `ai-folder-files.json.bad` (an older copy there replaced) and makes the change once more on the file now missing;
     a file that could not be opened or moved is left as it was, and the log says so.
   - A read that decides trust or a start (an agreement of AX-11.5 or AX-11.5a, read from `consent.json` before
@@ -2353,7 +2358,7 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
     covered, each file's path and hash (`ai-folder-files.json`, `AiFolderCheck.Remember`): it is no trust store and decides nothing, the decision never reads it, and the notice believes it
     only while the mark made of its own entries is the agreement's mark; then it names only what is new, changed and
     gone since the yes (`AiFolderCheck.Compare`), and otherwise every file with one sentence of which case it is. A
-    snapshot file that holds no JSON object is moved aside whole to `ai-folder-files.json.bad` at the next yes and
+    snapshot file that holds no JSON object or names a member twice is moved aside whole to `ai-folder-files.json.bad` at the next yes and
     written fresh (AX-5.7, the one exception). No window takes this agreement back, so no snapshot entry is removed with one.
   The record has one member for it, `mark` (written only when there is one): an agreement with a mark counts only
   for the same mark, so a changed file or a changed action is asked about again, and a

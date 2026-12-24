@@ -134,8 +134,11 @@ public static class McpAccess
 
     /// <summary>
     /// The name of the one entry an app's door is read from: the first under its present verb, in any case, whether
-    /// it reads or not; null without one. A file that names an app twice in two spellings has one door all the same,
-    /// this entry's: <see cref="AccessIn"/> reads it and <see cref="OnlyStandard"/> keeps it alone, so that the one
+    /// it reads or not; null without one. No file brings an app in two spellings this far: a file that names an app
+    /// twice, the case of the names aside, reads as a file that cannot be read (<see cref="SettingsFile"/>, bundle
+    /// AX-5.3), so every door is closed and nothing is written. A table built in memory can still hold two spellings
+    /// (<see cref="McpSettings.Apps"/> is public and tells its keys apart by case), and for it this is the second
+    /// holder: <see cref="AccessIn"/> reads this entry and <see cref="OnlyStandard"/> keeps it alone, so that the one
     /// read and the one written are never two.
     /// </summary>
     private static string? KeyOf(McpSettings settings, App app) =>
@@ -203,10 +206,11 @@ public static class McpAccess
     /// app's either: a door is kept under the app's present verb alone, so such an entry is never read
     /// (<see cref="AccessIn"/> reads <see cref="App.Verb"/>) and goes at the next write or start as any other (the
     /// door of a renamed app reads closed until the user opens it again).
-    /// Of a standard app named twice in two spellings (<c>CALC</c> and <c>calc</c>), the one entry its door is read
-    /// from stays (<see cref="KeyOf"/>) and every other goes, also when that one does not read and so is left out of
-    /// what is written: the app then has no entry and its door is closed, as it was read. So no write of this file
-    /// opens a door: what is written reads as what was read, or more closed.
+    /// Of a standard app named twice in two spellings (<c>CALC</c> and <c>calc</c>), which only a table built in memory
+    /// can hold (a file that does is not read, bundle AX-5.3), the one entry its door is read from stays
+    /// (<see cref="KeyOf"/>) and every other goes, also when that one does not read and so is left out of what is
+    /// written: the app then has no entry and its door is closed, as it was read. So no write of this file opens a
+    /// door: what is written reads as what was read, or more closed.
     /// </summary>
     private static McpSettings OnlyStandard(McpSettings settings)
     {
@@ -233,16 +237,19 @@ public static class McpAccess
 
     /// <summary>
     /// The entries of <paramref name="file"/> that no door is read from taken out when a start first meets one
-    /// (<see cref="OnlyStandard"/>: a verb no app has, a verb an app had before, a sensitive app's, a standard app's
-    /// second spelling), so that none waits in the file for an app that gets the verb later. One write under the
-    /// file's own lock (<see cref="Change"/>) that turns no switch: none of these entries was ever read, so every door
-    /// is after it what it was before. A file with no such entry is not written at all, nor one that is missing or
-    /// does not read. True when the file was written. Nothing is thrown, since this runs before any app's own
+    /// (<see cref="OnlyStandard"/>: a verb no app has, a verb an app had before, a sensitive app's), so that none
+    /// waits in the file for an app that gets the verb later. One write under the file's own lock
+    /// (<see cref="Change"/>) that turns no switch: none of these entries was ever read, so every door is after it what
+    /// it was before. A file with no such entry is not written at all, nor one that is missing or does not read; a
+    /// file that names a member twice (an app in two spellings among them) is one that does not read
+    /// (<see cref="SettingsFile"/>, bundle AX-5.3): every door closed, nothing taken out of it and nothing written,
+    /// the reading's own line of the log, written once as its <c>.bad</c> copy is kept, saying which name is there
+    /// twice. True when the file was written. Nothing is thrown, since this runs before any app's own
     /// handling of a failure: a write that fails is a line of the log (the reason is in the line
     /// <see cref="SettingsFile.Change{T}"/> wrote before it) and leaves the file and every door as they were, and the
     /// next start tries again; a file whose content the reader cannot take is a line with the failure's type, and
-    /// the start goes on. No line names an entry, which is a word of the file, or counts them, since the file is
-    /// read here before the lock is had.
+    /// the start goes on. No line of its own names an entry, which is a word of the file, or counts them, since the
+    /// file is read here before the lock is had.
     /// </summary>
     public static bool OnlyStandardAtStart(string file)
     {
@@ -268,7 +275,8 @@ public static class McpAccess
         }
         catch (Exception ex) when (ex is System.Text.Json.JsonException or ArgumentException or InvalidOperationException or NotSupportedException or UnauthorizedAccessException)
         {
-            // What a file's content can raise in the reader (a member named twice, one of which does not read).
+            // What a file's content could still raise in the reader; a file that names a member twice reads as one that
+            // cannot be read (SettingsFile.FromText), so nothing is taken from it and nothing written.
             Log.Error($"axKit Tools: mcp.json could not be read at this start ({ex.GetType().Name}), so nothing was taken out of it or written; the start goes on.");
             return false;
         }
@@ -402,15 +410,15 @@ public static class McpAccess
     public const string NotWritten = "the setting's file could not be opened a moment ago, so it is left as it was. Try again.";
 
     /// <summary>
-    /// What <see cref="Change"/> throws with when the file was read and is empty or holds no JSON object: trying again
+    /// What <see cref="Change"/> throws with when the file was read and is empty, holds no JSON object or names a setting twice: trying again
     /// changes nothing, so the words say what to do, and that every standard app's door is closed meanwhile, which is
     /// how such a file is read (a sensitive window's door is in its window, not the file).
     /// </summary>
-    public const string NoObject = "its file, mcp.json in axKit's settings folder, is empty or holds no JSON object, so it is left as it was and every standard app's door is closed. Delete the file, or put it right in axJSON, and turn the switch again.";
+    public const string NoObject = "its file, mcp.json in axKit's settings folder, is empty, holds no JSON object or names a setting twice, so it is left as it was and every standard app's door is closed. Delete the file, or put it right in axJSON, and turn the switch again.";
 
     /// <summary>
     /// One change of the file (<see cref="SettingsFile.Change{T}"/>). Throws <see cref="IOException"/> when nothing was
-    /// written (the file held, unreadable or read-only; or empty, or no JSON object): a door is never
+    /// written (the file held, unreadable or read-only; or empty, no JSON object, or one that names a setting twice): a door is never
     /// said closed or open while the file still says otherwise.
     /// </summary>
     public static void Change(string file, Action<McpSettings> change)

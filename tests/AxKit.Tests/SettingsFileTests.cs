@@ -734,4 +734,101 @@ public sealed class SettingsFileTests
         Assert.Equal("""{"deep":[1,2]}""", written["newer"]!.ToJsonString());
         Assert.Equal(9, written["size"]!.GetValue<int>());
     }
+
+    /// <summary>
+    /// AX-5.3: a file that names a member twice in one object, anywhere in it and the case of the names aside, is a file
+    /// nothing could be taken from, whichever of the two values reads: which one was meant is not guessed. Nothing
+    /// throws out of the reading or a change; the defaults stand, the error says the file could not be read, a copy is
+    /// kept beside it, and no change writes over it.
+    /// </summary>
+    [Theory]
+    [InlineData("""{ "name": "first", "name": "second" }""", "name")]
+    [InlineData("""{ "size": "wide", "size": 5 }""", "size")]
+    [InlineData("""{ "size": 5, "size": "wide" }""", "size")]
+    [InlineData("""{ "Name": "first", "name": "second" }""", "name")]
+    [InlineData("""{ "name": "mine", "newer": { "deep": 1, "deep": 2 } }""", "deep")]
+    [InlineData("""{ "name": "mine", "newer": [ { "ok": 1 }, { "deep": 1, "deep": 2 } ] }""", "deep")]
+    [InlineData("""{ "size": 1, "size": 2 }""", "size")]
+    // A name written with an escape is the name it reads as.
+    [InlineData("""{ "name": "first", "\u006eame": "second" }""", "name")]
+    // Comments and a trailing comma, which the reading allows, change nothing.
+    [InlineData("""{ "size": 1, /* the user's note */ "size": 2, }""", "size")]
+    public void A_file_that_names_a_member_twice_is_read_as_a_file_that_cannot_be_read(string text, string doubled)
+    {
+        using var temp = new TempFolder("axkit-tests");
+        var path = temp.File("sample.json", text);
+        var loaded = SettingsFile.Load<SampleSettings>(path, out var error);
+        Assert.Equal("default", loaded.Name);
+        Assert.Equal(3, loaded.Size);
+        Assert.True(SettingsFile.NotRead(error));
+        Assert.Contains($"it names \"{doubled}\" twice.", error);
+        Assert.True(File.Exists(path + ".bad"));
+        Assert.False(SettingsFile.Change<SampleSettings>(path, settings => settings.Size = 9));
+        Assert.Equal(text, File.ReadAllText(path));
+        Assert.Equal("default", SettingsFile.Parse<SampleSettings>(text).Name);
+    }
+
+    /// <summary>AX-5.3: one name in two objects, at two depths, is no name used twice: the file reads.</summary>
+    [Fact]
+    public void A_name_used_once_in_each_of_two_objects_is_not_named_twice()
+    {
+        using var temp = new TempFolder("axkit-tests");
+        var path = temp.File("sample.json", """{ "name": "a", "newer": { "name": "b" } }""");
+        var loaded = SettingsFile.Load<SampleSettings>(path, out var error);
+        Assert.Null(error);
+        Assert.Equal("a", loaded.Name);
+        Assert.False(File.Exists(path + ".bad"));
+    }
+
+    /// <summary>
+    /// AX-5.3: a name or a value that holds a lone surrogate escape, which is no text, makes a file that cannot be read
+    /// like any other: nothing throws out of the reading or a change, the defaults stand, and the file is never written.
+    /// </summary>
+    [Theory]
+    [InlineData("""{ "\uD800": 1 }""")]
+    [InlineData("""{ "name": "mine", "newer": { "\uDC00": 1 } }""")]
+    [InlineData("""{ "\uD800": 1, "\uD800": 2 }""")]
+    // And as a value the settings take.
+    [InlineData("""{ "name": "\uD800" }""")]
+    public void A_lone_surrogate_in_a_name_or_a_value_is_read_as_a_file_that_cannot_be_read(string text)
+    {
+        using var temp = new TempFolder("axkit-tests");
+        var path = temp.File("sample.json", text);
+        var loaded = SettingsFile.Load<SampleSettings>(path, out var error);
+        Assert.Equal("default", loaded.Name);
+        Assert.True(SettingsFile.NotRead(error));
+        Assert.False(SettingsFile.Change<SampleSettings>(path, settings => settings.Size = 9));
+        Assert.Equal(text, File.ReadAllText(path));
+        Assert.Equal("default", SettingsFile.Parse<SampleSettings>(text).Name);
+    }
+
+    /// <summary>AX-5.3: the error says which name the file used twice, the first doubled name met, in double quotes.</summary>
+    [Fact]
+    public void The_error_for_a_file_that_names_a_member_twice_says_which_name()
+    {
+        using var temp = new TempFolder("axkit-tests");
+        var path = temp.File("sample.json", """{ "size": 1, "name": "a", "size": 2, "name": "b" }""");
+        SettingsFile.Load<SampleSettings>(path, out var error);
+        Assert.Contains($"{path}: it names \"size\" twice.", error);
+    }
+
+    /// <summary>
+    /// AX-5.3 and docs/axKit/mcp.md MC-6.1: axKit Tools' switches in a file that names a member twice read as every door
+    /// closed, the member at the top or inside the apps, whichever of its values reads; no reading of a door throws.
+    /// </summary>
+    [Theory]
+    [InlineData("""{ "apps": 1, "apps": { "calc": { "read": true, "control": true } } }""")]
+    [InlineData("""{ "apps": { "calc": { "read": true, "control": true } }, "apps": 1 }""")]
+    [InlineData("""{ "Apps": {}, "apps": { "calc": { "read": true, "control": true } } }""")]
+    [InlineData("""{ "apps": { "calc": { "read": false }, "calc": { "read": true, "control": true } } }""")]
+    [InlineData("""{ "apps": { "calc": { "read": true, "read": true, "control": true } } }""")]
+    public void Switches_of_axKit_Tools_in_a_file_that_names_a_member_twice_read_as_every_door_closed(string text)
+    {
+        using var temp = new TempFolder("axkit-tests");
+        var path = temp.File("mcp.json", text);
+        var settings = AxKit.Core.Mcp.McpAccess.Load(path);
+        Assert.Empty(settings.Apps);
+        Assert.Equal(AxKit.Core.Mcp.ToolsAccess.None, AxKit.Core.Mcp.McpAccess.AccessIn(settings, Dispatch.AxCalc));
+        Assert.False(AxKit.Core.Mcp.McpAccess.AnyReadIn(settings));
+    }
 }

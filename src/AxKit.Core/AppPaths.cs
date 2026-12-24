@@ -111,7 +111,12 @@ public static class AppPaths
         }
     }
 
-    /// <summary>Whether a settings file's text names <paramref name="folder"/> in its property <paramref name="name"/> (case and a last separator not minded); false for no text and a text that does not read.</summary>
+    /// <summary>
+    /// Whether a settings file's text names <paramref name="folder"/> in its property <paramref name="name"/> (case and
+    /// a last separator not minded); false for no text and a text that does not read. A text that names the property
+    /// twice, capitals aside, counts as naming the folder, whatever its values: its app reads such a file as one that
+    /// cannot be read (bundle AX-5.3), which folder was meant is not guessed, and so nothing is moved.
+    /// </summary>
     public static bool NamesFolder(string? settingsText, string name, string folder)
     {
         if (string.IsNullOrWhiteSpace(settingsText))
@@ -127,17 +132,16 @@ public static class AppPaths
                 return false;
             }
 
-            foreach (var member in document.RootElement.EnumerateObject())
+            var members = document.RootElement.EnumerateObject().Where(member => string.Equals(member.Name, name, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (members.Count > 1)
             {
-                if (string.Equals(member.Name, name, StringComparison.OrdinalIgnoreCase)
-                    && member.Value.ValueKind == System.Text.Json.JsonValueKind.String
-                    && member.Value.GetString() is { Length: > 0 } named)
-                {
-                    return string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(named)), Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)), StringComparison.OrdinalIgnoreCase);
-                }
+                return true;
             }
 
-            return false;
+            return members.Count == 1
+                && members[0].Value.ValueKind == System.Text.Json.JsonValueKind.String
+                && members[0].Value.GetString() is { Length: > 0 } named
+                && string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(named)), Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)), StringComparison.OrdinalIgnoreCase);
         }
         catch (Exception ex) when (ex is System.Text.Json.JsonException or ArgumentException or NotSupportedException or PathTooLongException)
         {

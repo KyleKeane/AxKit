@@ -56,7 +56,7 @@ public sealed class JsonTextTests
     {
         ["src/AxKit.Core/JsonText.cs"] = "the reader itself",
         ["src/AxKit.Core/ListOptions.cs"] = "parses values written in its own source, never a file",
-        ["src/AxKit.Core/SettingsFile.cs"] = "not looked at (the settings' batch): names are read without case there, which JsonText does not do",
+        ["src/AxKit.Core/SettingsFile.cs"] = "names are read without case there, which JsonText does not do; a text that names a member twice, case aside, is refused before any of its calls (NamesAMemberTwice)",
         ["src/AxKit.Core/Mcp/McpAudit.cs"] = "not looked at (the batch of axKit Tools): a program's answer",
         ["src/AxKit.Core/Mcp/McpProtocol.cs"] = "not looked at (the batch of axKit Tools): a program's message",
         ["src/AxKit.Forms/McpBroker.cs"] = "not looked at (the batch of axKit Tools): a program's message",

@@ -67,7 +67,8 @@ public sealed class StartSettings : HotkeySettings
         SanitizeHotkey();
         AddTaskHotkeyText = AddTaskKey?.ToString() ?? string.Empty;
         AutomationHotkeyText = AutomationKey?.ToString() ?? string.Empty;
-        // Read back with the serializer's own comparer: names differing in case only are added together.
+        // Read back with the serializer's own comparer: names differing in case only would be added together. No file
+        // brings two such names here: one that names a program twice, capitals aside, is not read (bundle AX-5.3).
         var starts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         foreach (var (name, count) in Starts ?? [])
         {

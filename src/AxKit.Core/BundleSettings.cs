@@ -159,7 +159,9 @@ public sealed class BundleSettings
 
     /// <summary>
     /// The switch as the apps' own files of before give it, each file's text or null for none: on unless one of them
-    /// says <c>"checkForUpdates": false</c>. A file that does not read counts for nothing.
+    /// says <c>"checkForUpdates": false</c>. A file that is no JSON counts for nothing; a file that names a member
+    /// twice, which its app reads as one that cannot be read (AX-5.3), is looked into all the same, which can only
+    /// turn the check off.
     /// </summary>
     public static bool FromApps(IEnumerable<string?> texts)
     {

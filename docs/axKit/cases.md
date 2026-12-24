@@ -105,7 +105,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 **C-5, every app.**
 
-- Does: A file whose text is no JSON object gives the defaults, and the file as it was is copied once beside it with .bad at the end of its name; no change writes over it, and the window writes nothing into it while it is open, even once the file is mended.
+- Does: A file whose text is no JSON object gives the defaults, and the file as it was is copied once beside it with .bad at the end of its name; no change writes over it, and the window writes nothing into it while it is open, even once the file is mended. A file that names a member twice in one object, the case of the names aside, is read the same way, whichever of the two values would read, and the reason names the member (AxKit.Tests/SettingsFileTests.A_file_that_names_a_member_twice_is_read_as_a_file_that_cannot_be_read).
 - Says: The settings file could not be read, so the defaults are used. Nothing is saved until the app is started again. <path>: <the reader's reason> A copy is kept as <path>.bad.
 - The words in the code: `SettingsFile.NotReadHeading`.
 - Proved by: `AxKit.Tests/SettingsFileTests.Broken_file_gives_defaults_names_the_file_and_is_never_replaced_by_a_change`.

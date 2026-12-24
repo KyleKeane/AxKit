@@ -25,11 +25,34 @@ public sealed class StartSettingsTests
         Assert.Equal(new Hotkey(Hotkey.Control | Hotkey.Alt, 0x4B), back.Key);
         Assert.Equal(2, back.Starts["NOTEPAD"]);
 
-        File.WriteAllText(path, """{ "hotkey": "Shift+A", "starts": { "Notepad": 2, "notepad": 1, "": 4, "Calculator": -3 } }""");
+        File.WriteAllText(path, """{ "hotkey": "Shift+A", "starts": { "Notepad": 3, "": 4, "Calculator": -3 } }""");
         var mended = StartSettings.Load(path, out _);
         Assert.Equal("Ctrl+Shift+Space", mended.HotkeyText);
-        Assert.Equal(3, mended.Starts["Notepad"]);
+        Assert.Equal(3, mended.Starts["notepad"]);
         Assert.Single(mended.Starts);
+    }
+
+    /// <summary>
+    /// Bundle AX-5.3: a file that names a program twice in <c>starts</c>, capitals aside, is a file that cannot be read,
+    /// as any settings file that names a member twice: the two counts are not added and neither is taken, every setting
+    /// is its default (the hotkey and the other keys among them), the error says so, and no change writes over the file.
+    /// </summary>
+    [Fact]
+    public void A_file_that_names_a_program_twice_is_not_read_and_not_written()
+    {
+        using var temp = new TempFolder("axstart-tests");
+        var path = temp.File("axStart.json", """{ "hotkey": "Ctrl+Alt+K", "startWithWindows": false, "starts": { "Notepad": 2, "notepad": 1 } }""");
+        var bytes = File.ReadAllBytes(path);
+
+        var settings = StartSettings.Load(path, out var error);
+
+        Assert.True(SettingsFile.NotRead(error));
+        Assert.Contains("it names \"notepad\" twice.", error, StringComparison.Ordinal);
+        Assert.Equal("Ctrl+Shift+Space", settings.HotkeyText);
+        Assert.True(settings.StartWithWindows);
+        Assert.Empty(settings.Starts);
+        Assert.False(settings.Change(path, changed => ((StartSettings)changed).Started("Calculator")));
+        Assert.Equal(bytes, File.ReadAllBytes(path));
     }
 
     /// <summary>

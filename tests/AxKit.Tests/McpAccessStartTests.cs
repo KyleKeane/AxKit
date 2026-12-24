@@ -5,10 +5,11 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// What a start does with the file of axKit Tools' switches (<see cref="McpAccess.OnlyStandardAtStart(string)"/>,
-/// docs/axKit/mcp.md MC-6.1): an entry that no door is read from (one that is no standard app's, or a standard
-/// app's second spelling) is taken out by the first start that meets one, in one write that changes no door; a file
-/// without one is not written at all; a write that fails changes nothing and is a line of the log; a file the reader
-/// cannot take ends no start; and <c>Program.Start</c> calls it before anything reads a door.
+/// docs/axKit/mcp.md MC-6.1): an entry that no door is read from (one that is no standard app's) is taken out by the
+/// first start that meets one, in one write that changes no door; a file without one is not written at all; a file
+/// that names a member twice, an app in two spellings among them, reads as one that cannot be read, every door closed,
+/// and no start writes it; a write that fails changes nothing and is a line of the log; and <c>Program.Start</c> calls
+/// it before anything reads a door.
 /// </summary>
 [Trait("Holds", "tools-door")]
 public sealed class McpAccessStartTests
@@ -19,13 +20,9 @@ public sealed class McpAccessStartTests
     [Theory]
     // Beside standard apps' entries in a hand's spelling, one with control and no read among them.
     [InlineData("""{"apps": {"later": {"read": true, "control": true}, "down": {"read": true, "control": false}, "CALC": {"read": true, "control": true}, "task": {"read": false, "control": true}}}""", ToolsAccess.Read, ToolsAccess.ReadAndControl, "CALC,down,task")]
-    // A standard app named twice in two spellings has the door of its first entry. That one does not read here, so
-    // the door is closed, and the write, which leaves out what does not read, takes the second spelling with it.
-    [InlineData("""{"apps": {"CALC": true, "calc": {"read": true, "control": true}, "later": {"read": true, "control": true}, "down": {"read": true, "control": true}}}""", ToolsAccess.ReadAndControl, ToolsAccess.None, "down")]
-    // The same with no other entry to take out: the second spelling is itself one no door is read from.
-    [InlineData("""{"apps": {"Down": {"read": "yes"}, "down": {"read": true, "control": true}, "calc": {"read": true, "control": false}}}""", ToolsAccess.None, ToolsAccess.Read, "calc")]
-    // And where the first spelling reads, it is the one kept.
-    [InlineData("""{"apps": {"down": {"read": true, "control": false}, "DOWN": {"read": true, "control": true}, "later": {"read": true, "control": true}}}""", ToolsAccess.Read, ToolsAccess.None, "down")]
+    // A standard app's entry that does not read is closed, and the write, which leaves out what does not read, takes it too.
+    [InlineData("""{"apps": {"calc": true, "later": {"read": true, "control": true}, "down": {"read": true, "control": true}}}""", ToolsAccess.ReadAndControl, ToolsAccess.None, "down")]
+    [InlineData("""{"apps": {"down": {"read": true, "control": false}, "later": {"read": true, "control": true}}}""", ToolsAccess.Read, ToolsAccess.None, "down")]
     public void An_entry_of_a_verb_no_app_has_is_taken_out_at_a_start_and_no_door_changes(string text, ToolsAccess down, ToolsAccess calc, string kept)
     {
         using var temp = new TempFolder("axkit-tests");
@@ -47,6 +44,36 @@ public sealed class McpAccessStartTests
         // Met once: the next start finds nothing to take out and writes nothing.
         File.SetLastWriteTimeUtc(file, Earlier);
         Assert.False(McpAccess.OnlyStandardAtStart(file));
+        Assert.Equal(Earlier, File.GetLastWriteTimeUtc(file));
+    }
+
+    [Theory]
+    // A standard app named twice in two spellings, whichever of them reads, beside an entry of a verb no app has: which
+    // entry was meant is not guessed. The file reads as one that cannot be read (bundle AX-5.3), so every door is
+    // closed, nothing is taken out of it, and neither a start nor a switch turned writes it.
+    [InlineData("""{"apps": {"CALC": true, "calc": {"read": true, "control": true}, "later": {"read": true, "control": true}, "down": {"read": true, "control": true}}}""")]
+    [InlineData("""{"apps": {"Down": {"read": "yes"}, "down": {"read": true, "control": true}, "calc": {"read": true, "control": false}}}""")]
+    [InlineData("""{"apps": {"down": {"read": true, "control": false}, "DOWN": {"read": true, "control": true}, "later": {"read": true, "control": true}}}""")]
+    public void A_file_that_names_an_app_twice_is_not_written_at_a_start_and_every_door_reads_closed(string text)
+    {
+        using var temp = new TempFolder("axkit-tests");
+        var file = temp.File("mcp.json", text);
+        File.SetLastWriteTimeUtc(file, Earlier);
+        var bytes = File.ReadAllBytes(file);
+        var read = McpAccess.Load(file);
+        Assert.Empty(read.Apps);
+        Assert.All(Dispatch.Apps, app => Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(read, app.Verb)));
+
+        Assert.False(McpAccess.OnlyStandardAtStart(file));
+
+        Assert.Equal(bytes, File.ReadAllBytes(file));
+        Assert.Equal(Earlier, File.GetLastWriteTimeUtc(file));
+        Assert.False(McpAccess.AnyReadIn(McpAccess.Load(file)));
+
+        // A switch turned is refused with the file's own words, which the window shows, and the file stays as it is.
+        var thrown = Assert.Throws<IOException>(() => McpAccess.Change(file, all => McpAccess.With(all, Dispatch.AxTask, ToolsAccess.Read)));
+        Assert.Equal(McpAccess.NoObject, thrown.Message);
+        Assert.Equal(bytes, File.ReadAllBytes(file));
         Assert.Equal(Earlier, File.GetLastWriteTimeUtc(file));
     }
 
@@ -129,24 +156,30 @@ public sealed class McpAccessStartTests
     }
 
     [Fact]
-    public void A_file_the_reader_cannot_take_is_left_as_it_is_and_the_start_goes_on()
+    public void A_file_that_names_a_member_twice_is_left_as_it_is_and_the_start_goes_on()
     {
-        // A member named twice, the first of which does not read, is more than the reader of settings takes: it
-        // throws. The start runs before any app's own handling of a failure, so nothing leaves it: the file is left as
-        // it is, nothing is written, and the log holds a line with the failure's type.
+        // A member named twice, the first of which does not read: which was meant is not guessed, and nothing throws.
+        // The file reads as one that cannot be read (bundle AX-5.3): every door closed, a copy kept beside it, and the
+        // reading's own line of the log names the member used twice, never an entry inside it. The start writes
+        // nothing and goes on, with no line of its own: not that it could not read the file, not that it took
+        // anything out or failed to.
         const string Text = """{"apps": 1, "apps": {"zz-twice": {"read": true, "control": true}}}""";
-        const string Logged = "axKit Tools: mcp.json could not be read at this start (ArgumentException), so nothing was taken out of it or written; the start goes on.";
+        const string NotRead = "axKit Tools: mcp.json could not be read at this start (ArgumentException), so nothing was taken out of it or written; the start goes on.";
         using var temp = new TempFolder("axkit-tests");
         var file = temp.File("mcp.json", Text);
         File.SetLastWriteTimeUtc(file, Earlier);
-        Assert.Throws<ArgumentException>(() => McpAccess.Load(file));
-        var lines = LinesLogged(Logged);
+        var read = McpAccess.Load(file);
+        Assert.Empty(read.Apps);
+        Assert.False(McpAccess.AnyReadIn(read));
+        Assert.Contains($"{file}: it names \"apps\" twice.", LogText(), StringComparison.Ordinal);
+        Assert.True(File.Exists(file + ".bad"));
+        var lines = new[] { NotRead, McpAccess.TakenOutAtStart, McpAccess.NotTakenOutAtStart }.Select(LinesLogged).ToList();
 
         Assert.False(McpAccess.OnlyStandardAtStart(file));
 
         Assert.Equal(Text, File.ReadAllText(file));
         Assert.Equal(Earlier, File.GetLastWriteTimeUtc(file));
-        Assert.Equal(lines + 1, LinesLogged(Logged));
+        Assert.Equal(lines, new[] { NotRead, McpAccess.TakenOutAtStart, McpAccess.NotTakenOutAtStart }.Select(LinesLogged).ToList());
         Assert.DoesNotContain("zz-twice", LogText(), StringComparison.Ordinal);
     }
 

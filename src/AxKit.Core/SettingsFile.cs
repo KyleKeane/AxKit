@@ -161,8 +161,10 @@ public static class SettingsFile
 
             return notRead.Count == 0 ? (null, notRead) : (JsonSerializer.Deserialize<T>(kept.ToJsonString(), JsonOptions) ?? new T(), notRead);
         }
-        catch (JsonException)
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException)
         {
+            // InvalidOperationException: a value that is no text (a lone surrogate escape) throws it as it is written
+            // out again, so such a file is one that cannot be read, never one a change writes back.
             return (null, notRead);
         }
     }
@@ -459,7 +461,8 @@ public static class SettingsFile
     }
 
     /// <summary>
-    /// Whether the file is there, was opened and holds no object a setting could be taken from ("{ not json", "[]"):
+    /// Whether the file is there, was opened and holds no object a setting could be taken from ("{ not json", "[]"),
+    /// or names a member twice (<see cref="NamesAMemberTwice"/>):
     /// the one case in which <see cref="Change{T}"/> refuses a file it could read. It answers and writes nothing, not
     /// even the copy beside the file; it reads under the file's mutex (a thread that holds it already takes it again).
     /// False when the file is missing, could not be opened, or the mutex was not had. Two callers: AI help's snapshot
@@ -546,7 +549,8 @@ public static class SettingsFile
 
     /// <summary>
     /// The settings a file's text holds: null when it holds no object a setting could be taken from ("null" among
-    /// them). One value that does not read costs that value alone. <paramref name="problem"/> says what did not
+    /// them, and a text that names a member twice, <see cref="NamesAMemberTwice"/>). One value that does not read
+    /// costs that value alone. <paramref name="problem"/> says what did not
     /// read, null when everything did; <paramref name="notRead"/> holds those values as the text holds them, null when
     /// there are none or the text gave no settings. Reads nothing and writes nothing.
     /// </summary>
@@ -554,6 +558,27 @@ public static class SettingsFile
     {
         problem = null;
         notRead = null;
+        string? twice;
+        try
+        {
+            twice = NamesAMemberTwice(text);
+        }
+        catch (InvalidOperationException ex)
+        {
+            // A name that is no text (a lone surrogate escape, "\uD800"): .NET throws this at its first read, not a
+            // JsonException, so the file is one that cannot be read like any other.
+            problem = ex.Message;
+            return null;
+        }
+
+        // Which of two values of one name was meant is not guessed (AX-5.3): nothing is taken from such a file.
+        // Security rule SR-1: Every app's door to axKit Tools is closed until the user opens it.
+        if (twice is not null)
+        {
+            problem = $"it names \"{twice}\" twice.";
+            return null;
+        }
+
         try
         {
             return JsonSerializer.Deserialize<T>(text, JsonOptions);
@@ -565,6 +590,57 @@ public static class SettingsFile
             problem = settings is null ? ex.Message : $"{NotUnderstood}: {string.Join(", ", members.Select(member => member.Key))}.";
             notRead = settings is null ? null : members;
             return settings;
+        }
+    }
+
+    /// <summary>
+    /// The first name the text uses twice in one object, anywhere in it, as the file spells it (escapes read), the case of
+    /// the names aside as the reading takes them (<c>PropertyNameCaseInsensitive</c>; every dictionary of a settings class
+    /// is matched without case too); null when there is none.
+    /// .NET reads such a text without a word, the serializer keeping the last value and <c>JsonNode</c> throwing an
+    /// <c>ArgumentException</c> at the first walk of its members. Null for a text that is no JSON: the reading says so.
+    /// A name that is no text (a lone surrogate escape) throws <c>InvalidOperationException</c>, which
+    /// <see cref="FromText{T}"/> takes as a file that cannot be read.
+    /// </summary>
+    private static string? NamesAMemberTwice(string text)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(text, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+            return Twice(document.RootElement);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+
+        static string? Twice(JsonElement element)
+        {
+            if (element.ValueKind == JsonValueKind.Array)
+            {
+                return element.EnumerateArray().Select(Twice).FirstOrDefault(name => name is not null);
+            }
+
+            if (element.ValueKind != JsonValueKind.Object)
+            {
+                return null;
+            }
+
+            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var member in element.EnumerateObject())
+            {
+                if (!names.Add(member.Name))
+                {
+                    return member.Name;
+                }
+
+                if (Twice(member.Value) is { } inside)
+                {
+                    return inside;
+                }
+            }
+
+            return null;
         }
     }
 }

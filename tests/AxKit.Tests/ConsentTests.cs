@@ -208,6 +208,17 @@ public sealed class ConsentTests
         Directory.Delete(Path.GetDirectoryName(file)!, recursive: true);
     }
 
+    /// <summary>AX-5.3: an agreement that names a member twice is no agreement, whichever value would have read: nothing is agreed, not the first value and not the last.</summary>
+    [Fact]
+    public void A_file_whose_agreement_names_a_member_twice_means_nothing_was_agreed()
+    {
+        using var temp = new AxKit.TestShared.TempFolder("axkit-consent");
+        var file = temp.File("consent.json", """{"items":[{"app":"axTerminal","app":"axPass","target":"PowerShell","version":"1","when":"2026-11-16T00:00:00"}]}""");
+        Assert.False(Consent.Given(file, "axTerminal", "PowerShell"));
+        Assert.False(Consent.Given(file, "axPass", "PowerShell"));
+        Assert.Empty(Consent.Read(file));
+    }
+
     /// <summary>AX-11.5: a program installed from Install it now has its own target, so that agreeing there counts for the first connection; each says whose terms and where.</summary>
     [Fact]
     public void Every_program_install_has_its_consent_target()

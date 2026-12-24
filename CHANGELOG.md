@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axKit: a settings file that names a setting twice, capitals aside, is no longer read with one of its values or a failure; it is read as a file that cannot be read, so the defaults are used, a copy is kept, the words say which name is there twice, and nothing writes over it; axKit Tools' file that names an app twice in two spellings is such a file, so every door stays closed and a start takes nothing out of it; so is axStart's file that names a program in two spellings.
 - axKit: when an AI assistant asks to send an empty field, the question now says what really happens: nothing in axChatCloud, axChatLocal and axCalc, and Enter alone in axTerminal, which also covers a field holding only a tab; in axChatCloud, lines of a tool call shown in Claude Code's permission question no longer read as headings.
 - axKit: axPass, axClip or axChatLocal, opened to axKit Tools, is closed to them again when the computer goes to sleep, as when Windows locks.
 - axKit: when an AI assistant runs axProcess's Details or axMCP's Refresh through axKit Tools, you are now asked first.
@@ -10,7 +11,7 @@
 - axTerminal: a shell of your own is asked about again when its command line differs from the one you agreed to in any way, a capital letter or a space inside it included; a command line agreed to before asks once more.
 - axAutomate: a wait step in a workflow now hears Escape (Stop the run) within a tenth of a second and ends at once, where it slept to its end before.
 - axKit: after your No to an AI assistant's request to open an app, or your Cancel of a report it drafted, the window asks nothing more of a program's for a minute, as after a No to a command, and axChatCloud drops the assistant's other requests that waited in line, with a line in the conversation that says so; an app is opened for an AI assistant only when you have pressed no key and moved no mouse for three seconds, and never by axKit Tools after a window refused it for that.
-- axKit: an entry in axKit Tools' file that no door is read from (a verb no app has, a verb an app had before, a sensitive app's, a standard app's second spelling) is taken out by the first start that meets one, in one write that changes no door; no write of that file opens a door, also where it names an app twice; a file without such an entry is not written, and a file that cannot be read or written ends no start.
+- axKit: an entry in axKit Tools' file that no door is read from (a verb no app has, a verb an app had before, a sensitive app's) is taken out by the first start that meets one, in one write that changes no door; a file without such an entry is not written, and a file that cannot be read or written ends no start.
 - axKit: the question for an AI assistant's send of an empty line says that Enter alone runs or answers whatever the program's line holds now.
 - axKit: in the explanation of an AI assistant's request and in its question's text, no text that is not axKit's own can start a heading; such a line's first character is written as its code.
 - axChatLocal: a server whose start fails before its two checks passed is stopped and let go with its key, where before it could be left running.
