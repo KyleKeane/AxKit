@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axTask: after Add a task from another program, "Added to Home" is heard again: the form now gives the front back to that program a moment after the words, where it gave it back at once and NVDA dropped them.
 - For developers: axTask's code that nothing reached is gone (a link's own notice among it: a link is changed in the item's form), its list and link rules are each written once, and its specification says what Enter, Ctrl+Enter and the project folder items do.
 - axKit: the keys that take the text in hand (axTemplate's three keys, and the selection a start of axStart, axClip, axHelp or axTask's quick add takes) now read only the window that was in front as the key was pressed: a focus that sits in any other window gives nothing. For developers: in a test run the take reads only from a window of the run's own, so the scripts played with NVDA hear axTemplate's keys take again and a run reads nothing of your windows.
 - For developers: a table of capabilities (`docs/axKit/capabilities.md`, written by `tools/capabilities.ps1` from `capabilities.json` and the command inventory) sorts every command, every tool of axKit Tools, every kind of step of a workflow and every setting under the five permissions of a window. It is a proposal for the framework's first layer and is built into no window: nothing a program may do today changes by it.

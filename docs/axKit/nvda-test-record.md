@@ -6,6 +6,17 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
+## 2026-12-24, 07:12 to 07:13: "Added to Home" measured, by the assistant with NVDA listening (a build of 3aecbeef with the front given back after the words)
+
+`.\nvda-pass.ps1 -Only '*axTask-add-a-task-*'` on a build of 3aecbeef in which Add a task, once a task is added,
+waits `QuickTask.SaidMs` before it gives the front back to the program the key was pressed in, where 3aecbeef gives it
+back at once. The maintainer away (he had said that in his own use he does not hear "Added to Home"), Magnifier not
+running, nothing else running. 2 scripts, 5 goals: all passed, 66 seconds.
+
+| What | Result |
+|---|---|
+| `axTask-add-a-task-from-anywhere.txt` and `axTask-add-a-task-with-the-selection.txt` | Passed, 3 and 2 goals: NVDA said "Added to Home" before the other program's window. With the front given back at once they failed four plays of four (the section below). So NVDA drops the words of a window that has just given the front away; the mend gives the front back after the said time (TK-10.3). |
+
 ## 2026-12-23, 23:00 to 23:10: the scripts of the hotkey apps after the mend of the take, by the assistant with NVDA listening (`main` 9b684fbe)
 
 `.\nvda-pass.ps1 -Only 'zz-nvda\axTemplate-*', 'zz-nvda\axStart-*', 'zz-nvda\axClip-*', 'zz-nvda\axHelp-*', 'zz-nvda\axTask-add-*'`

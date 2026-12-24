@@ -222,21 +222,30 @@ public sealed partial class TaskForm
         }
 
         Log.Info("Add a task: ended");
-        if (quick.Back != 0)
-        {
-            SetForegroundWindow(quick.Back);
-        }
-
         if (_quickSaid is not null)
         {
             // A task was added, and its words ("Added to Home", or the second form's "Saved") were raised as the form
-            // closed, on the window's own list and no longer on the notice: closed at once, the window ended before they
-            // were heard (the window script of 2026-12-20 never saw them). It waits for them a moment, behind the
-            // program given the front.
-            After(QuickTask.SaidMs, Close);
+            // closed. NVDA drops them when the front goes to another program at once (measured 2026-12-24: the two
+            // NVDA scripts of Add a task failed four plays of four with the front given back at once, and passed with
+            // it given back after the said time). So the window keeps the front for the said time, then gives it back
+            // and closes; it still has the front then, which is what lets it give it.
+            After(QuickTask.SaidMs, () =>
+            {
+                if (quick.Back != 0)
+                {
+                    SetForegroundWindow(quick.Back);
+                }
+
+                Close();
+            });
         }
         else
         {
+            if (quick.Back != 0)
+            {
+                SetForegroundWindow(quick.Back);
+            }
+
             BeginInvoke(Close);
         }
 

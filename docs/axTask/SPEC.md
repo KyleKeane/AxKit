@@ -963,7 +963,8 @@ now: "Build it now". Code: `src/AxTask/TaskForm.QuickAdd.cs`, the pure half `AxT
   details says the same and opens, in the same window in the first form's place, the saved item's own form, exactly the
   one Enter on it opens in axTask (TK-4.0a), with every field of its list; saving there says its own words ("Saved")
   and gives the front back; Escape there leaves the task as the first form made it, says "Added to Home" again and
-  gives the front back.
+  gives the front back. The front is given back a moment after the words, never with them, so that they are heard
+  first: NVDA drops words of a window that has just given the front away (measured 2026-12-24).
 - **TK-10.4 An axTask window already open** shows the new task as it shows any change made from outside (TK-4.5d):
   as it comes to the front, its level is read again and "List changed, 1 new" is said when the task is in the list it
   shows. Nothing of that was changed for this key.
