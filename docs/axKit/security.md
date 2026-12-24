@@ -33,7 +33,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - SR-1: Every app's door to axKit Tools is closed until the user opens it: an app with no entry in the switches' file, an entry that does not read, and control without read all count as closed, and an entry that is no standard app's (a verb no app has, a verb an app had before, a sensitive app's) is taken out of the file by the first start that meets one and can write the file, so that one a start has met does not wait there for an app added later.
 - SR-2: Every window's title says what axKit Tools may do there: none, read, or read and control.
 - SR-3: A sensitive app (axPass, axClip, axChatLocal) is opened to axKit Tools only by the user's answer in its own window, held in that window's memory until it closes; no settings file, start option, variable or tool opens it.
-- SR-4: A sensitive window's open door closes when Windows locks, the user switches away or signs out, or a remote session ends, when the window hides, and in axPass when the database locks or another one is opened.
+- SR-4: A sensitive window's open door closes when Windows locks, the user switches away or signs out, a remote session ends or the computer goes to sleep, when the window hides, and in axPass when the database locks or another one is opened.
 - SR-5: axkit_open never opens a sensitive app, a menu item that opens one is never offered to axKit Tools, and no run through the tools, allowed or not, starts one or hands a file of one to the program Windows has for it.
 - SR-6: A program that comes through axKit Tools opens an app that runs a program, or any app on a path, only after the user's yes in a window, with the full path shown.
 - SR-7: A program that comes through axKit Tools runs without a question only what views the window, hides or locks it, and what Ctrl+Z undoes inside it; a command marked act or open asks the user first.
@@ -191,13 +191,13 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 
 ### SR-4
 
-- Rule: A sensitive window's open door closes when Windows locks, the user switches away or signs out, or a remote session ends, when the window hides, and in axPass when the database locks or another one is opened.
+- Rule: A sensitive window's open door closes when Windows locks, the user switches away or signs out, a remote session ends or the computer goes to sleep, when the window hides, and in axPass when the database locks or another one is opened.
 - Under: tools-door
 - Why: A door opened for one task should not stay open while the user is away: an assistant left running could read passwords or the clipboard's history while the computer is locked or another account is in front, and a door opened for one database is no yes to the next (docs/axKit/mcp.md MC-4.6; docs/axPass/SPEC.md PW-4.6).
-- Cost: After a lock, a switch of account or a hide, the user opens the window to axKit Tools again.
+- Cost: After a lock, a switch of account, a sleep or a hide, the user opens the window to axKit Tools again.
 - Turn back: The maintainer's to decide. The door would stay open while nobody watches.
-- Held by: CommandPayloadTests.A_locked_or_left_session_closes_a_sensitive_door, SensitiveDoorTests.The_door_closes_as_the_window_hides, PassWindowTests.Every_lock_closes_the_door_first, tests/scripts/mcp/10-sensitive-door-hides.txt
-- Where: src/AxKit.Forms/AxKitForm.Mcp.cs, AxKitForm.DoorOnSessionSwitch; src/AxKit.Forms/HotkeyForm.cs, HotkeyForm.HideWindow; src/AxPass/PassForm.cs, PassForm.ForgetDatabase; src/AxPass/PassForm.cs, PassForm.Lock
+- Held by: CommandPayloadTests.A_locked_or_left_session_closes_a_sensitive_door, CommandPayloadTests.The_computers_sleep_closes_a_sensitive_door, SensitiveDoorTests.The_door_closes_as_the_window_hides, PassWindowTests.Every_lock_closes_the_door_first, tests/scripts/mcp/10-sensitive-door-hides.txt
+- Where: src/AxKit.Forms/AxKitForm.Mcp.cs, AxKitForm.DoorOnPowerModeChanged; src/AxKit.Forms/AxKitForm.Mcp.cs, AxKitForm.DoorOnSessionSwitch; src/AxKit.Forms/HotkeyForm.cs, HotkeyForm.HideWindow; src/AxPass/PassForm.cs, PassForm.ForgetDatabase; src/AxPass/PassForm.cs, PassForm.Lock
 
 ### SR-5
 
@@ -1006,7 +1006,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Why: An unlocked database while the user is away is open to whoever sits down, and to any program while nobody listens (docs/axPass/SPEC.md PW-4.3).
 - Cost: After a lock or sleep the user types the master password again.
 - Turn back: The maintainer's to decide. The passwords would stay open while the user is away.
-- Held by: PassWindowTests.Windows_lock_a_switch_away_a_disconnect_and_sleep_lock_the_database, CommandPayloadTests.A_locked_or_left_session_closes_a_sensitive_door
+- Held by: PassWindowTests.Windows_lock_a_switch_away_a_disconnect_and_sleep_lock_the_database, CommandPayloadTests.A_locked_or_left_session_closes_a_sensitive_door, CommandPayloadTests.The_computers_sleep_closes_a_sensitive_door
 - Where: src/AxKit.Core/Mcp/McpRun.cs, McpRun.SessionSwitchCloses; src/AxPass.Core/PassLocks.cs, PassLocks.OfSessionSwitch; src/AxPass/PassForm.cs, PassForm.OnShown
 
 ### SR-90

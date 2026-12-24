@@ -151,9 +151,11 @@ in each:
   opened or cleared; you are asked again." The clearing is the window's own Clear history, done before the door
   opens. The window base builds the question (`AxKitForm.ShowDoorQuestion`); an app adds what it holds through one
   hook (`AxKitForm.HoldingAtDoor`, a `DoorHolding`: the noun, the count, the change counter and the clearing). A sensitive window's open door also closes when Windows locks, the user switches to
-  another account, a remote session ends or the user signs out (`SystemEvents.SessionSwitch`; this is MC-4.6's
-  own rule), with the same line in the window's log as a hide: "The door to axKit
-  Tools closed: Windows locked" ("...: the window hid"). axPass's and axClip's windows are shut out of screen
+  another account, a remote session ends, the user signs out (`SystemEvents.SessionSwitch`) or the computer goes to
+  sleep (`SystemEvents.PowerModeChanged`; both named once in `McpRun.SessionSwitchCloses` and
+  `McpRun.PowerModeCloses`, which axPass's locks read too; this is MC-4.6's own rule), with nothing said and the same
+  line in the window's log as a hide: "The door to axKit Tools closed: Windows locked" ("...: the computer went to
+  sleep", "...: the window hid"). axPass's and axClip's windows are shut out of screen
   captures (`SetWindowDisplayAffinity` with `WDA_EXCLUDEFROMCAPTURE`; bundle SPEC.md AX-11.14, the maintainer's answer
   of 2026-12-14), whatever the door's state; axChatLocal's is not, by the same answer. Screen magnifiers that copy the
   screen, as Windows Magnifier's lens and docked views and SuperNova do, show such a window black or empty, and NVDA's

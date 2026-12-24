@@ -26,8 +26,8 @@ public static class PassLocks
         // Security rule SR-89: axPass locks its database when Windows locks.
         AxKit.Core.Mcp.McpRun.SessionSwitchCloses(reason) is null ? null : "Windows locked";
 
-    /// <summary>The reason the log gives when a change of the computer's power locks the database (security rule SR-89): the computer went to sleep; null for any other change. <paramref name="mode"/> is the name of Windows' <c>PowerModes</c>.</summary>
-    public static string? OfPowerMode(string mode) => mode == "Suspend" ? "the computer went to sleep" : null;
+    /// <summary>The reason the log gives when a change of the computer's power locks the database (security rule SR-89): the computer went to sleep, the change that also closes a sensitive window's door, <see cref="AxKit.Core.Mcp.McpRun.PowerModeCloses"/>, which names it once; null for any other change. <paramref name="mode"/> is the name of Windows' <c>PowerModes</c>.</summary>
+    public static string? OfPowerMode(string mode) => AxKit.Core.Mcp.McpRun.PowerModeCloses(mode);
 
     /// <summary>
     /// Whether the idle minutes the user chose are over (security rule SR-90): no key or mouse move anywhere in Windows

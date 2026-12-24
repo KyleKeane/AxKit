@@ -206,7 +206,7 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   window that takes the paste and the clip whole ("It sends: the key Ctrl+V into the window work - PowerShell, of
   pwsh, after the clip is put on the clipboard; the clip, 2 lines, line 1: ...; line 2: ..."), and at the Yes it is
   not done when the window in front or the clip changed meanwhile (MC-7.3a). Windows locking, a
-  switch of user or a remote session ending closes the door as a hiding does (MC-4.6).
+  switch of user, a remote session ending or the computer going to sleep closes the door as a hiding does (MC-4.6).
   The hidings are Escape, Session, Hide, Alt+F4, the hotkey pressed while axClip is in front,
   the Window menu's Close all windows, a paste (Enter) and a copy without pasting (Shift+Enter); each closes the door without a word, since
   the user hid the window, so that a window the user no longer sees cannot be read. The one exception to CP-1.4

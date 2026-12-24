@@ -268,6 +268,35 @@ public class CommandPayloadTests
         }
     }
 
+    [Fact]
+    public void The_computers_sleep_closes_a_sensitive_door()
+    {
+        Assert.Equal("the computer went to sleep", McpRun.PowerModeCloses("Suspend"));
+        Assert.Null(McpRun.PowerModeCloses("Resume"));
+        Assert.Null(McpRun.PowerModeCloses("StatusChange"));
+        // Every change of power Windows names is one of the two (the enumeration's names, read here so a new one is seen).
+        foreach (var mode in Enum.GetNames<Microsoft.Win32.PowerModes>())
+        {
+            Assert.True((McpRun.PowerModeCloses(mode) is not null) == (mode == "Suspend"), mode);
+        }
+
+        // The window base listens to the sleep where it listens to the session's switches: from a sensitive door's
+        // opening alone (a standard window throws before it), let go as the door closes and as the window ends, and
+        // the close goes through the one close of a door by a cause, which does nothing while no sensitive door is open.
+        var mcp = Source("src/AxKit.Forms/AxKitForm.Mcp.cs");
+        var open = SourceTexts.MemberOfText(mcp, "internal void OpenSensitiveDoor(ToolsAccess access)", bodyOnly: true);
+        var thrown = open.IndexOf("throw new InvalidOperationException", StringComparison.Ordinal);
+        var listens = open.IndexOf("Microsoft.Win32.SystemEvents.PowerModeChanged += DoorOnPowerModeChanged;", StringComparison.Ordinal);
+        Assert.True(thrown >= 0 && listens > thrown, "OpenSensitiveDoor does not listen to the computer's sleep after its refusal of a standard window.");
+        Assert.Single(Regex.Matches(mcp, @"PowerModeChanged \+= "));
+        Assert.Contains("Microsoft.Win32.SystemEvents.PowerModeChanged -= DoorOnPowerModeChanged;", SourceTexts.MemberOfText(mcp, "internal void CloseSensitiveDoor()", bodyOnly: true), StringComparison.Ordinal);
+        Assert.Contains("Microsoft.Win32.SystemEvents.PowerModeChanged -= DoorOnPowerModeChanged;", SourceTexts.MemberOfText(Source("src/AxKit.Forms/AxKitForm.KeyTest.cs"), "protected override void OnFormClosed(FormClosedEventArgs e)", bodyOnly: true), StringComparison.Ordinal);
+        var sleep = SourceTexts.MemberOfText(mcp, "private void DoorOnPowerModeChanged(", bodyOnly: true);
+        Assert.True(sleep.Contains("McpRun.PowerModeCloses(e.Mode.ToString()) is not { } cause", StringComparison.Ordinal) && sleep.Contains("BeginInvoke(() => CloseSensitiveDoorFor(cause));", StringComparison.Ordinal),
+            "DoorOnPowerModeChanged does not close the door by McpRun.PowerModeCloses through CloseSensitiveDoorFor.");
+        Assert.Contains("if (!SensitiveDoorOpen)", SourceTexts.MemberOfText(mcp, "protected internal bool CloseSensitiveDoorFor(string cause)", bodyOnly: true), StringComparison.Ordinal);
+    }
+
     // ---- axClip's door asks about the history (pure) ----
 
     [Fact]

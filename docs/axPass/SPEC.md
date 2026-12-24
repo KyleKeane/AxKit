@@ -100,7 +100,7 @@ forgets the master password and shows only the notice that asks for it.
   (MC-7.3), since each writes to the database; so is Refresh (F5), which writes nothing but runs KeePassXC's tool
   with the master password on its input, a program started (MC-D7; 2026-12-16); Undo undoes the last step wherever it was, so its question names no
   entry and its Yes is not refused because the selection moved: it says the step it takes back by the step's own
-  words ("It sends: nothing; it takes back: ..."), and its Yes is refused if the newest step's words changed (MC-7.3a). Windows locking, a switch of user or a remote session ending closes
+  words ("It sends: nothing; it takes back: ..."), and its Yes is refused if the newest step's words changed (MC-7.3a). Windows locking, a switch of user, a remote session ending or the computer going to sleep closes
   the door (MC-4.6), and so does every lock of the database (Lock, Ctrl+L; the idle lock; Windows locking or the
   computer going to sleep), whether or not one was open, and every time the window lets go of the database it held
   (another database opened, a new one made once its file is named, an unlock made), by the same code and words in the log as the window's hide:

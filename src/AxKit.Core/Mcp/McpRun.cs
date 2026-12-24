@@ -485,6 +485,17 @@ public static class McpRun
     };
 
     /// <summary>
+    /// Whether a change of the computer's power (its mode by name, <c>Microsoft.Win32.PowerModes</c>) closes a sensitive
+    /// window's open door and locks axPass, and the cause the log names: the computer went to sleep; null for any other
+    /// change. Beside <see cref="SessionSwitchCloses"/>, the window base and axPass both reading it.
+    /// </summary>
+    public static string? PowerModeCloses(string mode) => mode switch
+    {
+        "Suspend" => "the computer went to sleep",
+        _ => null,
+    };
+
+    /// <summary>
     /// The bound of what a window hands a program that asks what it said (security rule SR-34): in a sensitive window
     /// the moment its door opened (<paramref name="doorOpened"/>, when its pipe started), in a standard one the last
     /// change of the switches (<paramref name="switchChanged"/>, asked only then, since it reads the file's time), so

@@ -24,7 +24,7 @@ public abstract partial class AxKitForm
     /// A sensitive window's door of axKit Tools (<see cref="ToolsAccess"/> as a number, so that the pipe's thread reads
     /// it whole): closed at every start, opened by the user alone with the Session menu's command and its notice
     /// (<see cref="OpenSensitiveDoor"/>), closed by the same menu, by the window's hiding (<c>HotkeyForm.HideWindow</c>),
-    /// by a session switch (<see cref="DoorOnSessionSwitch"/>), by the app itself where it forgets what it holds
+    /// by a session switch (<see cref="DoorOnSessionSwitch"/>) or the computer's sleep (<see cref="DoorOnPowerModeChanged"/>), by the app itself where it forgets what it holds
     /// (axPass's database: its locks, another database, an unlock; <see cref="CloseSensitiveDoorFor"/>) or by its end.
     /// Nothing else sets it: no file, no option, no tool. A standard window keeps none (its door is in the file).
     /// </summary>
@@ -58,16 +58,19 @@ public abstract partial class AxKitForm
         TitleFollowsDoor();
         _channel ??= McpChannel.Start(this);
         PlaceForDoor();
-        // The door closes when Windows locks or the user switches away (docs/axKit/mcp.md MC-4.6): Windows' event
-        // comes on a thread of its own, and the close runs on the window's.
+        // The door closes when Windows locks, the user switches away or the computer sleeps (docs/axKit/mcp.md MC-4.6):
+        // Windows' event comes on a thread of its own, and the close runs on the window's.
         Microsoft.Win32.SystemEvents.SessionSwitch -= DoorOnSessionSwitch;
         Microsoft.Win32.SystemEvents.SessionSwitch += DoorOnSessionSwitch;
+        Microsoft.Win32.SystemEvents.PowerModeChanged -= DoorOnPowerModeChanged;
+        Microsoft.Win32.SystemEvents.PowerModeChanged += DoorOnPowerModeChanged;
     }
 
     /// <summary>Closes a sensitive window's door: the title says "none" again, the pipe stops, and no program finds the window any more.</summary>
     internal void CloseSensitiveDoor()
     {
         Microsoft.Win32.SystemEvents.SessionSwitch -= DoorOnSessionSwitch;
+        Microsoft.Win32.SystemEvents.PowerModeChanged -= DoorOnPowerModeChanged;
         _sensitiveDoor = (int)ToolsAccess.None;
         TitleFollowsDoor();
         _channel?.Stop();
@@ -118,6 +121,25 @@ public abstract partial class AxKitForm
         catch (InvalidOperationException)
         {
             // The window closed as Windows locked: its door went with it.
+        }
+    }
+
+    /// <summary>The computer went to sleep: the open door closes as at a session switch (<see cref="DoorOnSessionSwitch"/>), the cause from <see cref="McpRun.PowerModeCloses"/> (docs/axKit/mcp.md MC-4.6).</summary>
+    private void DoorOnPowerModeChanged(object? sender, Microsoft.Win32.PowerModeChangedEventArgs e)
+    {
+        // Security rule SR-4: A sensitive window's open door closes when Windows locks.
+        if (McpRun.PowerModeCloses(e.Mode.ToString()) is not { } cause || IsDisposed || !IsHandleCreated)
+        {
+            return;
+        }
+
+        try
+        {
+            BeginInvoke(() => CloseSensitiveDoorFor(cause));
+        }
+        catch (InvalidOperationException)
+        {
+            // The window closed as the computer went to sleep: its door went with it.
         }
     }
 

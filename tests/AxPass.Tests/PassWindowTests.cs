@@ -349,6 +349,12 @@ public sealed class PassWindowTests
         Assert.NotNull(PassLocks.OfSessionSwitch(nameof(Microsoft.Win32.SessionSwitchReason.SessionLogoff)));
         Assert.Null(PassLocks.OfSessionSwitch(nameof(Microsoft.Win32.SessionSwitchReason.SessionUnlock)));
 
+        // The change of power that locks is the one that closes a sensitive window's door, named once in McpRun too.
+        foreach (var name in Enum.GetNames<Microsoft.Win32.PowerModes>())
+        {
+            Assert.True(PassLocks.OfPowerMode(name) == AxKit.Core.Mcp.McpRun.PowerModeCloses(name), $"{rule}: the change of power {name} is taken wrongly.");
+        }
+
         Assert.True(PassLocks.OfPowerMode(nameof(Microsoft.Win32.PowerModes.Suspend)) == "the computer went to sleep", rule + ": the computer's sleep does not lock.");
         Assert.Null(PassLocks.OfPowerMode(nameof(Microsoft.Win32.PowerModes.Resume)));
         Assert.Null(PassLocks.OfPowerMode(nameof(Microsoft.Win32.PowerModes.StatusChange)));

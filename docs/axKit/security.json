@@ -40,12 +40,12 @@
     {
       "id": "SR-4",
       "under": "tools-door",
-      "rule": "A sensitive window's open door closes when Windows locks, the user switches away or signs out, or a remote session ends, when the window hides, and in axPass when the database locks or another one is opened.",
+      "rule": "A sensitive window's open door closes when Windows locks, the user switches away or signs out, a remote session ends or the computer goes to sleep, when the window hides, and in axPass when the database locks or another one is opened.",
       "why": "A door opened for one task should not stay open while the user is away: an assistant left running could read passwords or the clipboard's history while the computer is locked or another account is in front, and a door opened for one database is no yes to the next (docs/axKit/mcp.md MC-4.6; docs/axPass/SPEC.md PW-4.6).",
-      "cost": "After a lock, a switch of account or a hide, the user opens the window to axKit Tools again.",
+      "cost": "After a lock, a switch of account, a sleep or a hide, the user opens the window to axKit Tools again.",
       "turnBack": "The maintainer's to decide. The door would stay open while nobody watches.",
-      "heldBy": [ "CommandPayloadTests.A_locked_or_left_session_closes_a_sensitive_door", "SensitiveDoorTests.The_door_closes_as_the_window_hides", "PassWindowTests.Every_lock_closes_the_door_first", "tests/scripts/mcp/10-sensitive-door-hides.txt" ],
-      "places": [ "src/AxKit.Forms/AxKitForm.Mcp.cs", "src/AxKit.Forms/HotkeyForm.cs", "src/AxPass/PassForm.cs (2)" ]
+      "heldBy": [ "CommandPayloadTests.A_locked_or_left_session_closes_a_sensitive_door", "CommandPayloadTests.The_computers_sleep_closes_a_sensitive_door", "SensitiveDoorTests.The_door_closes_as_the_window_hides", "PassWindowTests.Every_lock_closes_the_door_first", "tests/scripts/mcp/10-sensitive-door-hides.txt" ],
+      "places": [ "src/AxKit.Forms/AxKitForm.Mcp.cs (2)", "src/AxKit.Forms/HotkeyForm.cs", "src/AxPass/PassForm.cs (2)" ]
     },
     {
       "id": "SR-5",
@@ -856,7 +856,7 @@
       "why": "An unlocked database while the user is away is open to whoever sits down, and to any program while nobody listens (docs/axPass/SPEC.md PW-4.3).",
       "cost": "After a lock or sleep the user types the master password again.",
       "turnBack": "The maintainer's to decide. The passwords would stay open while the user is away.",
-      "heldBy": [ "PassWindowTests.Windows_lock_a_switch_away_a_disconnect_and_sleep_lock_the_database", "CommandPayloadTests.A_locked_or_left_session_closes_a_sensitive_door" ],
+      "heldBy": [ "PassWindowTests.Windows_lock_a_switch_away_a_disconnect_and_sleep_lock_the_database", "CommandPayloadTests.A_locked_or_left_session_closes_a_sensitive_door", "CommandPayloadTests.The_computers_sleep_closes_a_sensitive_door" ],
       "places": [ "src/AxKit.Core/Mcp/McpRun.cs", "src/AxPass.Core/PassLocks.cs", "src/AxPass/PassForm.cs" ]
     },
     {

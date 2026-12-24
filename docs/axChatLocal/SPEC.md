@@ -570,7 +570,8 @@ Non-goals:
   report and Copy diagnostics carry no line of its log, and Recently closed keeps "axChatLocal" alone; serves no pipe to
   axKit Tools, which never list, read or run anything in it, but while the user has opened it to them, in it, with
   Session, Open this window to axKit Tools (W, since Start the server has the T), until the user chooses Session,
-  Close this window to axKit Tools (W) or the window closes (no tool opens axChatLocal, no file or action for all apps
+  Close this window to axKit Tools (W), the window closes, or Windows locks, the user switches away or the computer
+  goes to sleep (MC-4.6) (no tool opens axChatLocal, no file or action for all apps
   opens its door, and no report is drafted in it through axKit Tools; the axKit menu's axKit Tools holds one item in the place of
   a standard app's two switches for reading and control, This app is sensitive: its door to axKit Tools is in the Session menu, saying that and nothing else;
   the window's title ends in the door's state, "(axKit Tools: none)" while it is closed, bundle AX-9.6);
