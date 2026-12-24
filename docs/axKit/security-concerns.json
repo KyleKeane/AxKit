@@ -73,8 +73,8 @@
       "confirmation": { "type": "AxKitToolsSetup", "member": "OpenThisWindow", "words": "docs/axKit/mcp.md MC-4.6" },
       "takenBack": "By a command of that window: Session, Close this window to axKit Tools. The door also closes by itself when the window hides or ends, when Windows locks or the user switches away, and in axPass at every lock.",
       "cost": "The user opens a sensitive window to an assistant each time, and again after every lock or hide. The actions for all apps never include these three.",
-      "remains": "While the door is open, every program of the account reads that window, and what it read stays with it after the door has closed. The door's question has two yeses: with Read and control a program also runs the window's commands, each said, one that acts outside the window asked first, and those the specification withholds never.",
-      "where": [ "docs/axKit/mcp.md MC-4.6", "docs/axPass/SPEC.md PW-4.6", "docs/axKit/threat-model.md The model" ]
+      "remains": "While the door is open, every program of the account reads that window, and what it read stays with it after the door has closed. The door's question has two yeses: with Read and control a program also runs the window's commands, each said, one that acts outside the window asked first, and those the specification withholds never. In axPass the list's rows give each entry's title and, for every entry selected since the unlock, its user name as well (PW-6.3): the door is the user's own answer in that window, and the rows say what he hears on them.",
+      "where": [ "docs/axKit/mcp.md MC-4.6", "docs/axPass/SPEC.md PW-4.6, PW-6.3", "docs/axKit/threat-model.md The model" ]
     },
     {
       "id": "SC-5",
@@ -112,8 +112,8 @@
       "rules": [ "SR-7", "SR-11", "SR-12", "SR-14", "SR-15" ],
       "confirmation": null,
       "cost": "A few words are said at every run, a run waits three seconds after the user's own input in the window in front, and a change in a window behind another program's window is refused.",
-      "remains": "A view, a selection or a bookmark changes without the user's word. A command marked read runs in a window that is not in front too: NVDA does not speak that window's words, so the user gets the notice chime and a flash on the taskbar, and the words are in the window's recent actions, not spoken. An edit is undone only while the window still keeps the step, and a tool's unasked edit in an editor empties the redo side.",
-      "where": [ "docs/axKit/mcp.md MC-7.0, MC-7.5, MC-7.5a, MC-7.8, MC-D22", "docs/axKit/threat-model.md Every command a tool can run" ]
+      "remains": "A view, a selection or a bookmark changes without the user's word. A command marked read runs in a window that is not in front too: NVDA does not speak that window's words, so the user gets the notice chime and a flash on the taskbar, and the words are in the window's recent actions, not spoken. An edit is undone only while the window still keeps the step, and a tool's unasked edit in an editor empties the redo side. With the app's control on, a program can also move the focus to a field of a form the window shows, its text selected if it asks: the move is said first with who made it, nothing is typed, checked or pressed, and what the user types next goes into that field. It is allowed so that an assistant can bring the user to the field it means; the user fills and sends the form himself.",
+      "where": [ "docs/axKit/mcp.md MC-7.0, MC-7.5, MC-7.5a, MC-7.8, MC-7.10, MC-D22", "docs/axKit/threat-model.md Every command a tool can run" ]
     },
     {
       "id": "SC-8",
@@ -296,7 +296,7 @@
       "confirmation": { "type": "MainForm", "member": "StreamAsked", "words": "docs/axChatCloud/SPEC.md FR-14.6" },
       "takenBack": "By a command of the window: Claude Code, Forget this session's remembered answers. It is also forgotten when Claude Code stops or is started again.",
       "cost": "The question is marked extra sensitive, and each call allowed this way is said unless the user switched the saying off.",
-      "remains": "The yes covers every use of the tool, wider than Claude Code's own rules would be, and a hook that gives one reason for all it guards is silenced for that tool. A call that names a place in axKit's own folders is still asked, but only by the path as written: a shell's command is not read, so a yes for the shell tool lets a shell command write there too.",
+      "remains": "The yes covers every use of the tool, wider than Claude Code's own rules would be, and a hook that gives one reason for all it guards is silenced for that tool. A call that names a place in axKit's own folders is still asked, but only by the path as written: a shell's command is not read, since no reading of a shell's line would be honest, so a yes for the shell tool lets a shell command write there too.",
       "where": [ "docs/axChatCloud/SPEC.md FR-14.6", "docs/axKit/SPEC.md AX-11.12" ]
     },
     {
@@ -310,7 +310,7 @@
       "confirmation": { "type": "MainForm", "member": "ToggleFullPermission", "words": "docs/axChatCloud/SPEC.md FR-14.7" },
       "takenBack": "By a command of the window: Claude Code, Full permission in this folder, chosen again, which withdraws the yes from the consent file; forgetting the folder's trust takes it back too, and so does taking the agreement out of the file.",
       "cost": "One extra sensitive question per folder, the words \"full permission on\" in the status bar, and a sentence at every start of Claude Code there.",
-      "remains": "While it is on, a hook's or a setting's question no longer reaches the user: only what a hook or a setting refuses still holds. The agreement lies in the consent file, which is plain data: a shell command allowed unasked, or any program running as the user, can write it, and one written so counts from the next start of Claude Code in the folder, where the window says that full permission is on.",
+      "remains": "While it is on, a hook's or a setting's question no longer reaches the user: only what a hook or a setting refuses still holds. A call that names a place in axKit's own folders is still asked here too, but only by the path as written: a shell's command is not read, since no reading of a shell's line would be honest. The agreement lies in the consent file, which is plain data: a shell command allowed unasked, or any program running as the user, can write it, and one written so counts from the next start of Claude Code in the folder, where the window says that full permission is on.",
       "where": [ "docs/axChatCloud/SPEC.md FR-14.7", "docs/axKit/SPEC.md AX-11.12" ]
     },
     {
@@ -876,7 +876,7 @@
       "rules": [ "SR-53" ],
       "confirmation": null,
       "cost": "None: nothing is raised.",
-      "remains": "Data is private only when it is locked by a secret the user types: axPass's database, by its master password. Data encrypted for the Windows account is kept from other accounts and from a copied disk, not from a program of this account.",
+      "remains": "Data is private only when it is locked by a secret the user types: axPass's database, by its master password. Data encrypted for the Windows account is kept from other accounts and from a copied disk, not from a program of this account. A window that a test run of axKit starts keeps its settings and agreements in the run's own folder, not the user's, and neither its title nor a sound says that it is a test run's window: this is allowed because only a program already running as the user can start a window so, and the run's folder counts only together with the run's secret, never when either is kept in the user's lasting environment. axPass's settings are plain data like every other: the minutes before it locks, the place of KeePassXC's tool and the database opened last are used as the file holds them. The locks that need no setting stay (SC-51), and a tool at a place the file names is used only when KeePassXC's publisher signed it (SC-31). axKit installs for the user's account alone, without administrator rights, so its program folder and its start with Windows are the user's own to change, and so are axChatLocal's server addresses in its settings: a program running as the user can change them as he can. An address is still judged at every connection (SC-38).",
       "where": [ "docs/axKit/SPEC.md AX-11.13", "docs/axKit/threat-model.md The model" ]
     },
     {
@@ -889,8 +889,8 @@
       "rules": [ "SR-2", "SR-3", "SR-53" ],
       "confirmation": null,
       "cost": "None: nothing is raised but the words of the title.",
-      "remains": "A program that opened the doors reads every standard app's windows. The user learns of it when he next hears a window's title.",
-      "where": [ "docs/axKit/threat-model.md axKit Tools", "docs/axKit/mcp.md MC-6.4" ]
+      "remains": "A program that opened the doors reads every standard app's windows. The user learns of it when he next hears a window's title. The consent file, which holds every agreement the user gave, is plain data in the same way: an agreement such a program writes into it counts as his own, since no file is sealed (SC-29, SC-64). The folders of axKit's earlier name, Axit, are taken over at every start while they exist, not only at the first after the rename: a file there that axKit's own folder lacks is moved in and used, the switches' file and the consent file among them. This lets a start that could not move everything finish the next time; a program that can write those folders runs as the user and can write axKit's own folder directly.",
+      "where": [ "docs/axKit/threat-model.md axKit Tools", "docs/axKit/mcp.md MC-6.4", "docs/axKit/SPEC.md AX-5.4" ]
     },
     {
       "id": "SC-67",
@@ -1244,6 +1244,19 @@
       "cost": "A change is refused when its backup cannot be made.",
       "remains": "The newest 20 backups lie beside the database and sync where it syncs. Each opens with the master password it had then: a password changed because it was known still opens the older backups.",
       "where": [ "docs/axPass/SPEC.md PW-4.4, PW-4.5" ]
+    },
+    {
+      "id": "SC-94",
+      "concern": "A program connected through axKit Tools that is refused learns from the refusal's reason that the user pressed a key or moved the mouse in that window a moment ago, or that a request of a program was declined there within the last minute.",
+      "who": [ "ai-with-tools" ],
+      "decision": "accepted",
+      "why": "A refusal without its reason would leave an honest assistant guessing whether to ask again now, later or not at all, and it would ask again at once and be refused again. So the refusal says why it came: the user is working in the window, or a No was given a moment ago and the window asks no more within the minute, and the assistant knows to wait. Nothing of what the user typed, nor which request was declined, is in the words.",
+      "decidedBy": "the design, docs/axKit/mcp.md MC-7.3, MC-7.8; kept as it is at the review of 2026-12-23",
+      "rules": [ "SR-12", "SR-13" ],
+      "confirmation": null,
+      "cost": "None: nothing is asked, and the refusal's words tell the assistant why it waits.",
+      "remains": "While an app's door is open, a program connected through axKit Tools can tell from these refusals when the user is working in that window and when a program's request has just been declined there, whichever program asked it.",
+      "where": [ "docs/axKit/mcp.md MC-7.3, MC-7.8", "docs/axKit/command-language.md" ]
     }
   ]
 }

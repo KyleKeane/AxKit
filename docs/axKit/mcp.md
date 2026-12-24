@@ -1092,6 +1092,10 @@ when he works himself: every door below passes his own work unchanged, and the t
   ends in `notRun` "the user was working in the window" (`McpRun.UserWasBusy`; nothing ran, so a client may ask
   again). A window behind is never typed in, so it runs there, heard as
   MC-7.5 says. The user's own Run of an act command is not held to it, since that Run is the key just pressed.
+  These refusals, and the minute's (MC-7.3), tell the calling program why it waits: that the user pressed a key or
+  moved the mouse in that window a moment ago, or that a program's request was declined there within the minute.
+  That is kept so that an assistant waits and does not ask again at once; nothing of what the user typed, and not
+  which request was declined, is in the words.
 - MC-7.9 **A command with its text** (the maintainer's ask of 2026-11-23: what the menu can do, an AI assistant can
   do too): `axkit_window_run` takes an optional `text`, one line of at most 1000 characters (`McpRun.TextRefusal`), for
   a command that asks for one (Find, Find first, Go to line, a filter, a name). The command runs as it does without one; the field

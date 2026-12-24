@@ -21,7 +21,7 @@ Then every rule named, once, by its id and its sentence. An id, SC-1 on, is neve
 
 ## Every concern, one line each
 
-Allowed knowingly: nothing is raised, 19 concerns. It is allowed, with its implications known, and the user meets no question and no sentence.
+Allowed knowingly: nothing is raised, 20 concerns. It is allowed, with its implications known, and the user meets no question and no sentence.
 
 - A program connected through axKit Tools opens a standalone app whose read is on, with no path given (SC-2)
 - A program that the user's settings name starts without a question about which program it is: one of axFile's Open with programs, or axChatLocal's server program (SC-30)
@@ -42,6 +42,7 @@ Allowed knowingly: nothing is raised, 19 concerns. It is allowed, with its impli
 - axClip, at a paste, presses Ctrl+V into the program that comes back in front (SC-91)
 - axPass's Open URL hands an entry's address to the program Windows has for it (SC-92)
 - axPass copies the database file into a backups folder beside it before the first change after each unlock (SC-93)
+- A program connected through axKit Tools that is refused learns from the refusal's reason that the user pressed a key or moved the mouse in that window a moment ago, or that a request of a program was declined there within the last minute (SC-94)
 
 Allowed, and heard as it happens, 5 concerns. It is allowed, and the user hears it as it happens.
 
@@ -327,6 +328,16 @@ Open: not decided or not yet built, 3 concerns. It is not decided, or decided an
 - Stated in: docs/axPass/SPEC.md PW-4.4, PW-4.5
 - Rules: none
 
+### A program connected through axKit Tools that is refused learns from the refusal's reason that the user pressed a key or moved the mouse in that window a moment ago, or that a request of a program was declined there within the last minute (SC-94)
+
+- Who: An AI program with axKit Tools alone
+- Why: A refusal without its reason would leave an honest assistant guessing whether to ask again now, later or not at all, and it would ask again at once and be refused again. So the refusal says why it came: the user is working in the window, or a No was given a moment ago and the window asks no more within the minute, and the assistant knows to wait. Nothing of what the user typed, nor which request was declined, is in the words.
+- Decided by: the design, docs/axKit/mcp.md MC-7.3, MC-7.8; kept as it is at the review of 2026-12-23
+- Cost: None: nothing is asked, and the refusal's words tell the assistant why it waits.
+- Remains: While an app's door is open, a program connected through axKit Tools can tell from these refusals when the user is working in that window and when a program's request has just been declined there, whichever program asked it.
+- Stated in: docs/axKit/mcp.md MC-7.3, MC-7.8; docs/axKit/command-language.md
+- Rules: SR-12, SR-13
+
 ## Allowed, and heard as it happens
 
 ### A program connected through axKit Tools runs a command of a window that only views it, hides or locks it, or that Ctrl+Z undoes (SC-7)
@@ -335,8 +346,8 @@ Open: not decided or not yet built, 3 concerns. It is not decided, or decided an
 - Why: An assistant that must ask before every move in a window is no help. What runs without a question is a closed list of commands, each judged a view, an undo or harmless, so that an assistant's mistake costs nothing the user cannot see and take back. Each run is said in the window with who ran it, waits while he works there, and a change is not done where he would not hear it.
 - Decided by: the user, 2026-11-13, "a single point of control", docs/axKit/mcp.md MC-D22; the lock-down of 2026-12-03, MC-7.0
 - Cost: A few words are said at every run, a run waits three seconds after the user's own input in the window in front, and a change in a window behind another program's window is refused.
-- Remains: A view, a selection or a bookmark changes without the user's word. A command marked read runs in a window that is not in front too: NVDA does not speak that window's words, so the user gets the notice chime and a flash on the taskbar, and the words are in the window's recent actions, not spoken. An edit is undone only while the window still keeps the step, and a tool's unasked edit in an editor empties the redo side.
-- Stated in: docs/axKit/mcp.md MC-7.0, MC-7.5, MC-7.5a, MC-7.8, MC-D22; docs/axKit/threat-model.md Every command a tool can run
+- Remains: A view, a selection or a bookmark changes without the user's word. A command marked read runs in a window that is not in front too: NVDA does not speak that window's words, so the user gets the notice chime and a flash on the taskbar, and the words are in the window's recent actions, not spoken. An edit is undone only while the window still keeps the step, and a tool's unasked edit in an editor empties the redo side. With the app's control on, a program can also move the focus to a field of a form the window shows, its text selected if it asks: the move is said first with who made it, nothing is typed, checked or pressed, and what the user types next goes into that field. It is allowed so that an assistant can bring the user to the field it means; the user fills and sends the form himself.
+- Stated in: docs/axKit/mcp.md MC-7.0, MC-7.5, MC-7.5a, MC-7.8, MC-7.10, MC-D22; docs/axKit/threat-model.md Every command a tool can run
 - Rules: SR-7, SR-11, SR-12, SR-14, SR-15
 
 ### A program connected through axKit Tools adds an item to one of the user's task lists (SC-8)
@@ -399,9 +410,9 @@ Open: not decided or not yet built, 3 concerns. It is not decided, or decided an
 - Why: The user may want an assistant's help inside axPass, axClip or axChatLocal for one task. These windows show what a program cannot read from his files, so their door is in no file a program could write: it opens only by his answer in that window, is held in that window's memory, and closes when the window hides or closes, when Windows locks or he switches away, and in axPass at every lock.
 - Decided by: the maintainer, 2026-12-02, docs/axKit/road-to-6.md section 4, point 8; docs/axKit/mcp.md MC-4.6
 - Cost: The user opens a sensitive window to an assistant each time, and again after every lock or hide. The actions for all apps never include these three.
-- Remains: While the door is open, every program of the account reads that window, and what it read stays with it after the door has closed. The door's question has two yeses: with Read and control a program also runs the window's commands, each said, one that acts outside the window asked first, and those the specification withholds never.
+- Remains: While the door is open, every program of the account reads that window, and what it read stays with it after the door has closed. The door's question has two yeses: with Read and control a program also runs the window's commands, each said, one that acts outside the window asked first, and those the specification withholds never. In axPass the list's rows give each entry's title and, for every entry selected since the unlock, its user name as well (PW-6.3): the door is the user's own answer in that window, and the rows say what he hears on them.
 - Taken back: By a command of that window: Session, Close this window to axKit Tools. The door also closes by itself when the window hides or ends, when Windows locks or the user switches away, and in axPass at every lock.
-- Stated in: docs/axKit/mcp.md MC-4.6; docs/axPass/SPEC.md PW-4.6; docs/axKit/threat-model.md The model
+- Stated in: docs/axKit/mcp.md MC-4.6; docs/axPass/SPEC.md PW-4.6, PW-6.3; docs/axKit/threat-model.md The model
 - Rules: SR-3, SR-4, SR-37
 - Confirmation: its words are in docs/axKit/mcp.md MC-4.6; raised in the code by AxKitToolsSetup.OpenThisWindow
 
@@ -423,7 +434,7 @@ Open: not decided or not yet built, 3 concerns. It is not decided, or decided an
 - Why: Where Claude Code offers no lasting yes of its own, a hook's question above all, every call would be asked again and Claude could not work through a longer task. The maintainer asked for a yes that lasts the session on every question, a sensitive one included, behind words that say it is extra sensitive. It is kept in the window's memory alone, written nowhere, each use of it is written into the conversation and said, and it ends with Claude Code's process or at the user's command to forget it.
 - Decided by: the maintainer, 2026-12-18, docs/axChatCloud/SPEC.md FR-14.6
 - Cost: The question is marked extra sensitive, and each call allowed this way is said unless the user switched the saying off.
-- Remains: The yes covers every use of the tool, wider than Claude Code's own rules would be, and a hook that gives one reason for all it guards is silenced for that tool. A call that names a place in axKit's own folders is still asked, but only by the path as written: a shell's command is not read, so a yes for the shell tool lets a shell command write there too.
+- Remains: The yes covers every use of the tool, wider than Claude Code's own rules would be, and a hook that gives one reason for all it guards is silenced for that tool. A call that names a place in axKit's own folders is still asked, but only by the path as written: a shell's command is not read, since no reading of a shell's line would be honest, so a yes for the shell tool lets a shell command write there too.
 - Taken back: By a command of the window: Claude Code, Forget this session's remembered answers. It is also forgotten when Claude Code stops or is started again.
 - Stated in: docs/axChatCloud/SPEC.md FR-14.6; docs/axKit/SPEC.md AX-11.12
 - Rules: SR-42, SR-103
@@ -435,7 +446,7 @@ Open: not decided or not yet built, 3 concerns. It is not decided, or decided an
 - Why: The maintainer wants Claude to be able to work in a folder while he is away. A yes nobody hears is a permission nobody sees, so it is one agreement per folder, asked behind the extra sensitive words with No first, said at every start there and held in the status bar, each call it allows written into the conversation and said; and no AI assistant can switch it on or answer for the user.
 - Decided by: the maintainer, 2026-12-18, docs/axChatCloud/SPEC.md FR-14.7
 - Cost: One extra sensitive question per folder, the words "full permission on" in the status bar, and a sentence at every start of Claude Code there.
-- Remains: While it is on, a hook's or a setting's question no longer reaches the user: only what a hook or a setting refuses still holds. The agreement lies in the consent file, which is plain data: a shell command allowed unasked, or any program running as the user, can write it, and one written so counts from the next start of Claude Code in the folder, where the window says that full permission is on.
+- Remains: While it is on, a hook's or a setting's question no longer reaches the user: only what a hook or a setting refuses still holds. A call that names a place in axKit's own folders is still asked here too, but only by the path as written: a shell's command is not read, since no reading of a shell's line would be honest. The agreement lies in the consent file, which is plain data: a shell command allowed unasked, or any program running as the user, can write it, and one written so counts from the next start of Claude Code in the folder, where the window says that full permission is on.
 - Taken back: By a command of the window: Claude Code, Full permission in this folder, chosen again, which withdraws the yes from the consent file; forgetting the folder's trust takes it back too, and so does taking the agreement out of the file.
 - Stated in: docs/axChatCloud/SPEC.md FR-14.7; docs/axKit/SPEC.md AX-11.12
 - Rules: SR-22, SR-103
@@ -990,7 +1001,7 @@ Open: not decided or not yet built, 3 concerns. It is not decided, or decided an
 - Why: Such code already has everything the user has. axKit does not pretend to stop it: the seal that was built in 5.9.0 refused the user's own edits and backups, and was removed. axKit keeps secrets from other Windows accounts, from the network, and from its own logs, reports and axKit Tools; Windows holds the rest. Every review judges by this sentence.
 - Decided by: the maintainer, 2026-12-02, docs/axKit/SPEC.md AX-11.13
 - Cost: None: nothing is raised.
-- Remains: Data is private only when it is locked by a secret the user types: axPass's database, by its master password. Data encrypted for the Windows account is kept from other accounts and from a copied disk, not from a program of this account.
+- Remains: Data is private only when it is locked by a secret the user types: axPass's database, by its master password. Data encrypted for the Windows account is kept from other accounts and from a copied disk, not from a program of this account. A window that a test run of axKit starts keeps its settings and agreements in the run's own folder, not the user's, and neither its title nor a sound says that it is a test run's window: this is allowed because only a program already running as the user can start a window so, and the run's folder counts only together with the run's secret, never when either is kept in the user's lasting environment. axPass's settings are plain data like every other: the minutes before it locks, the place of KeePassXC's tool and the database opened last are used as the file holds them. The locks that need no setting stay (SC-51), and a tool at a place the file names is used only when KeePassXC's publisher signed it (SC-31). axKit installs for the user's account alone, without administrator rights, so its program folder and its start with Windows are the user's own to change, and so are axChatLocal's server addresses in its settings: a program running as the user can change them as he can. An address is still judged at every connection (SC-38).
 - Stated in: docs/axKit/SPEC.md AX-11.13; docs/axKit/threat-model.md The model
 - Rules: SR-53
 
@@ -1000,8 +1011,8 @@ Open: not decided or not yet built, 3 concerns. It is not decided, or decided an
 - Why: Not defended, by decision: the switches' file is plain data, and a program that can write it runs as the user. What is kept out of a file's reach is the sensitive apps' doors, which are in memory. The title of every window says what axKit Tools may do there.
 - Decided by: the maintainer, 2026-12-02, docs/axKit/threat-model.md axKit Tools
 - Cost: None: nothing is raised but the words of the title.
-- Remains: A program that opened the doors reads every standard app's windows. The user learns of it when he next hears a window's title.
-- Stated in: docs/axKit/threat-model.md axKit Tools; docs/axKit/mcp.md MC-6.4
+- Remains: A program that opened the doors reads every standard app's windows. The user learns of it when he next hears a window's title. The consent file, which holds every agreement the user gave, is plain data in the same way: an agreement such a program writes into it counts as his own, since no file is sealed (SC-29, SC-64). The folders of axKit's earlier name, Axit, are taken over at every start while they exist, not only at the first after the rename: a file there that axKit's own folder lacks is moved in and used, the switches' file and the consent file among them. This lets a start that could not move everything finish the next time; a program that can write those folders runs as the user and can write axKit's own folder directly.
+- Stated in: docs/axKit/threat-model.md axKit Tools; docs/axKit/mcp.md MC-6.4; docs/axKit/SPEC.md AX-5.4
 - Rules: SR-2, SR-3, SR-53
 
 ### An AI program with a shell or file tools of its own reads and changes the user's files around axKit (SC-67)
@@ -1118,9 +1129,9 @@ Open: not decided or not yet built, 3 concerns. It is not decided, or decided an
 
 ## By who could bring it about
 
-### An AI program with axKit Tools alone, 23 concerns
+### An AI program with axKit Tools alone, 24 concerns
 
-- accepted: SC-2, SC-77
+- accepted: SC-2, SC-77, SC-94
 - said: SC-7, SC-8
 - asked-once: SC-1, SC-4
 - asked: SC-3, SC-9
@@ -1196,8 +1207,8 @@ Each rule in full, with its reason, its cost and its places in the code, is in `
 - SR-9, under SC-9, SC-11: A command a program asked to run is refused at the user's yes when the window's selection is no longer the one the question named.
 - SR-10, under SC-13, SC-82, SC-89: No program runs the command palette, the Options, Window and axKit menus whole, a check item or an item withheld where it is made; the Session, Actions, Navigation, Context and Help menus and an access layer's menu of its program are offered, less what is withheld.
 - SR-11, under SC-7: A command that a program's run sets off inside the window is held at the same gate as the program's own command.
-- SR-12, under SC-7, SC-12: No command runs for a program while the window shows a notice or a question, or within three seconds of the user's own input in the window in front.
-- SR-13, under SC-12: After the user says no to a program's command, to its request to open an app or to a report it drafted, that window puts none of these before the user for a minute.
+- SR-12, under SC-7, SC-12, SC-94: No command runs for a program while the window shows a notice or a question, or within three seconds of the user's own input in the window in front.
+- SR-13, under SC-12, SC-94: After the user says no to a program's command, to its request to open an app or to a report it drafted, that window puts none of these before the user for a minute.
 - SR-14, under SC-7: Every command run through axKit Tools is said in the window with who ran it.
 - SR-15, under SC-7: A change run through axKit Tools in a window that is not in front is said in the axKit window in front, or not done.
 - SR-16, under SC-10: No file is written in a run through axKit Tools the user was not asked about, but the closed list of writes ToolDoor names with their reasons.
