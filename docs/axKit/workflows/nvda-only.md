@@ -351,7 +351,7 @@ Starts with: Open axChatCloud with the folder home\Documents\axKit\Claude, title
 1. Go to the axHelp window.
 2. Open axHelp again with --selection "what does this error mean".
 3. Go back to the first window.
-    NVDA says: Message to Claude edit selected what does this error mean.
+    NVDA says: Message to Claude edit multi line selected what does this error mean.
     NVDA says: Text added to your message from another window, not sent.
 
 ### Close the conversation and quit axHelp

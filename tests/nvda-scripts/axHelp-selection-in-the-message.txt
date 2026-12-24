@@ -30,7 +30,7 @@ use 2
 launch help --selection "what does this error mean"
 use 1
 expect focus "name":"Message to Claude","role":"Text","value":"what does this error mean"
-expect spoken Message to Claude edit selected what does this error mean
+expect spoken Message to Claude edit multi line selected what does this error mean
 expect spoken Text added to your message from another window, not sent
 
 # Check: Typing replaces the words, and nothing was sent

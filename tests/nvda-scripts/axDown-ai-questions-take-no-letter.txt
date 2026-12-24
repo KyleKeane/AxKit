@@ -19,7 +19,9 @@ expect mcp "app": "axDown"
 wait 3500
 mcp call axkit_open {"app":"down","path":"C:\\Windows\\win.ini"}
 expect mcp The user is asked in this axDown window whether to open axDown
-expect spoken Attention
+# NVDA reads the question. That the window says Attention is held on the run's own desktop (mcp/21); which of the two
+# NVDA says first is not held here: in a window just started it reads the question's text before the word in about
+# half the plays (2026-12-23), and a step that waits for the word first then takes the question's line with it.
 expect spoken Open axDown?
 wait 1500
 type o
@@ -45,8 +47,11 @@ expect mcp "app": "axDown"
 wait 3500
 mcp call axkit_draft_report {"text":"The window says nothing after Ctrl+S."}
 expect mcp The report form is open
+# The form's words with the caution are heard, and the focus is in the report's field. Which of the two NVDA says
+# first is not held here: in a window just started it reads the field before the form's words (the pass of
+# 2026-12-23), in one that has spoken before the form's words first (the pass of 2026-12-22).
 expect spoken Report to axKit, form
-expect spoken Your report
+expect focus "name":"Your report"
 wait 1500
 keys tab tab tab tab
 expect spoken Send

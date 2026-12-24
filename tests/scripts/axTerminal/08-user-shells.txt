@@ -4,8 +4,9 @@
 # same items by their palette names ("1. Test cmd (cmd.exe /k)" to switch, "1. Remove Test cmd" to remove).
 mkdir work\myproject
 file home\AxKit\axTerminal.json {"shell": "powershell"}
-# The reminders agreed to already (AX-11.5): a user's shell is agreed to by its name and its command line (AT-1.6b).
-file home\AxKit\consent.json {"items":[{"app":"axTerminal","target":"Windows PowerShell","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Test cmd, command line cmd.exe /k","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"PowerShell 7","version":"0","when":"2026-10-31T00:00:00"}]}
+# The reminders agreed to already (AX-11.5): a user's shell is agreed to by its name and its command line, with the
+# mark of the exact line, the SHA-256 of "cmd.exe /k" (AT-1.6b); without the mark the reminder would come again.
+file home\AxKit\consent.json {"items":[{"app":"axTerminal","target":"Windows PowerShell","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Test cmd, command line cmd.exe /k","version":"0","when":"2026-10-31T00:00:00","mark":"1601C6758CFEB0A862588E2829A7D4A468D20794BC63F3279006863D2E8BC356"},{"app":"axTerminal","target":"PowerShell 7","version":"0","when":"2026-10-31T00:00:00"}]}
 start terminal {temp}\work\myproject
 expect said Ready
 

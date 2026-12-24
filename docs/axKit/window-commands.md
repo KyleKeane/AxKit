@@ -1143,6 +1143,7 @@ every window" or under a heading that names the windows without it; under an app
 - Previous bookmark. Menu: Navigation. Key: Shift+K in the terminal. Mark: open.
 - Terminal. Menu: Navigation. Key: Alt+2. Mark: open.
 - Record raw stream. Menu: Options, Developer. Key: none. Mark: act. Never run through axKit Tools.
+- Go to a question as it arrives while I read the terminal. Menu: Options, General. Key: none. Mark: change. Never run through axKit Tools.
 - Background music while a command runs. Menu: Options, Sounds. Key: Ctrl+M. Mark: change. Never run through axKit Tools.
 - Chimes: ready, sent, done, question. Menu: Options, Sounds. Key: none. Mark: change. Never run through axKit Tools.
 - Ticks for new lines. Menu: Options, Sounds. Key: none. Mark: change. Never run through axKit Tools.
