@@ -109,6 +109,9 @@ wait 500
 keys ctrl+q
 expect focus 1. Explain this command
 wait 1100
-keys escape
+# Shift+Escape answers No at once in the request's list (bundle AX-6.4, 2026-12-24): there it is the list's key, and
+# sends no Escape to the shell (Send Escape to the shell, the window's command on the same key, does not run).
+keys shift+escape
+refuse said Escape sent
 expect said Clear transcript not run
 expect focus "name":"Command"

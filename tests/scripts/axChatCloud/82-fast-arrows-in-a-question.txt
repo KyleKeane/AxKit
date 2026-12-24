@@ -32,7 +32,10 @@ burst up up up up
 expect last
 expect focus 1. Default (recommended)
 # Check: The list is still the question's, and Escape closes it
+# Escape twice (bundle AX-6.4, 2026-12-24): the first charges leaving and says so.
 wait 1100
+keys escape
+expect said Escape again leaves: cancels
 keys escape
 expect said Cancelled
 

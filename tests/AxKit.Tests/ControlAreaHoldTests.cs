@@ -73,11 +73,11 @@ public sealed partial class ControlAreaHoldTests
         Assert.Equal(0, chosen);
         Assert.Equal(0, escaped);
 
-        // A question that arrived by itself is answered at once by Ctrl+Enter (a plain Enter charges first:
-        // ControlAreaKeyMessageTests).
+        // A question that arrived by itself is answered at once by Ctrl+Enter and left at once by Shift+Escape (a plain
+        // Enter or Escape charges first: ControlAreaKeyMessageTests).
         _now += 1;
         Press(area, Keys.Control | Keys.Enter);
-        Press(area, Keys.Escape);
+        Press(area, Keys.Shift | Keys.Escape);
         Assert.Equal(1, chosen);
         Assert.Equal(1, escaped);
     }
@@ -266,9 +266,9 @@ public sealed partial class ControlAreaHoldTests
         // Without a sound: only a press is answered with the refusal.
         Assert.Equal(0, _heard);
 
-        // Let go and pressed again: a press, which answers (with Ctrl, at once).
+        // Let go and pressed again: a press, which answers (with Ctrl, at once) or leaves (with Shift, at once).
         Press(area, Keys.Control | Keys.Enter);
-        Press(area, Keys.Escape);
+        Press(area, Keys.Shift | Keys.Escape);
         Assert.Equal(1, chosen);
         Assert.Equal(1, escaped);
     }
@@ -509,11 +509,15 @@ public sealed partial class ControlAreaHoldTests
     [GeneratedRegex(@"\bbyItself:\s*(true|false)\b")]
     private static partial Regex ByItselfNamed();
 
+    [GeneratedRegex(@"\bleaving:\s")]
+    private static partial Regex LeavingNamed();
+
     /// <summary>
     /// Read off the sources, beside the hold's check above: every list put into a question area says in the call
     /// whether it arrived by itself, <c>byItself: true</c> or <c>byItself: false</c>, never a value worked out, and
     /// <c>byItself: false</c> stands only where the table above allows it, so that a program's or an AI's question is
-    /// never shown as one the user opened, with Enter answering at once.
+    /// never shown as one the user opened, with Enter answering at once. A list that arrived by itself names in the
+    /// same call what its Escape does (<c>leaving:</c>), which its first Escape says (AX-6.4, 2026-12-24).
     /// </summary>
     [Fact]
     public void Every_list_put_into_a_question_area_arrived_by_itself_unless_its_caller_is_listed()
@@ -552,6 +556,11 @@ public sealed partial class ControlAreaHoldTests
                 else if (named.Groups[1].Value == "false")
                 {
                     opened[relative] = opened.GetValueOrDefault(relative) + 1;
+                }
+                else if (!LeavingNamed().IsMatch(text[start..Math.Min(text.Length, i + 1 < calls.Count ? Math.Min(calls[i + 1].Index, start + 900) : start + 900)]))
+                {
+                    // Its Escape takes two presses, and the first says what leaving does there: named in the call.
+                    offenders.Add($"{relative}:{line} shows a list that arrived by itself without naming what its Escape does (leaving: Leaving.Cancels)");
                 }
             }
         }

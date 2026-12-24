@@ -661,7 +661,9 @@ public sealed partial class ChatForm : ConversationForm
             {
                 CloseArea();
                 Announce(EventKind.Cancelled, (_connection is null ? NotConnectedWords : StillConnectedWords) + after, true);
-            });
+            },
+            // Arrived: its Escape is two steps too, the first saying that leaving cancels the choice.
+            leaving: Leaving.Cancels);
     }
 
     /// <summary>

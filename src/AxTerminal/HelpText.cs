@@ -27,7 +27,7 @@ public static class HelpText
         heading: "Anywhere") + $"""
         ## Command field
           Enter sends the command; in an empty field it sends a plain Enter to the shell. A command of several lines goes line by line, with one more Enter at the end for PowerShell.
-          While an AI assistant's request waits behind the command you are typing ("Automation request waiting"), Enter shows its question and sends nothing; its list takes Enter twice; after your answer the command is still in the field.
+          While an AI assistant's request waits behind the command you are typing ("Automation request waiting"), Enter shows its question and sends nothing; its list takes Enter twice, and Escape, its No, twice or {BundleKeys.Text(AxTerminalKeys.SendEscape)} at once (there it sends nothing to the shell); after your answer the command is still in the field.
           Actions, Send without recording, which has no key and which the command palette finds, sends the text with no Input and Output lines, not into the recent commands and not into the log. It is for passphrases and tokens a program asks for.
           Shift+Enter makes a new line.
           Page Up and Page Down move one screen of the field, or to the first or the last line.

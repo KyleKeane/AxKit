@@ -458,6 +458,8 @@ Starts with: Open axChatLocal.
 
 1. Press Enter.
 2. Press Escape.
+    You hear: Escape again leaves: answers No.
+3. Press Escape.
     You hear: A new connection not run.
 
 ### Send the message with your own Enter after the answer

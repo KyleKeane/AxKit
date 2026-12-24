@@ -931,8 +931,9 @@ when he works himself: every door below passes his own work unchanged, and the t
   a text with one button ("Automation request: about this window command": the caution first, the command, what it would
   act on, what an act may do, what the answers do) and comes back to the list; **Yes, run it**; **No, do not run
   it**, which is Escape too. As every list that arrived by itself, it answers at the second Enter: the first charges
-  the answer the focus is on and says "Enter again answers:" with it, and Shift+Enter or Ctrl+Enter answers at once
-  (docs/axKit/SPEC.md AX-6.4); so does a list that a command run through axKit Tools opened. The door's question,
+  the answer the focus is on and says "Enter again answers:" with it, and Shift+Enter or Ctrl+Enter answers at once,
+  and its Escape is No at the second press, the first saying "Escape again leaves: answers No", or at once with
+  Shift+Escape (docs/axKit/SPEC.md AX-6.4); so does a list that a command run through axKit Tools opened. The door's question,
   opened by the user's own command, answers at the first Enter. No typed character answers the list: every character typed in it but Space, an answer's
   number included, reads the list's name again (the question, never what a run would send) and moves nothing, as the
   door's question does (`ControlArea.ShowList`'s `typed`; axChatCloud's line of offers the same), so that a 2 typed for

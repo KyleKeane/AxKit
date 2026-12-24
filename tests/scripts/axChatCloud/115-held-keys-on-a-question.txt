@@ -38,9 +38,14 @@ held 100 14 space
 refuse said ♪ Edge
 expect focus 1. Default (recommended)
 
-# Check: Escape held on a question's answers cancels it once
-# The moment is over: the press of Escape answers, and its repeats reach the field under it and do nothing there.
+# Check: Escape held on a question's answers charges leaving once and cancels nothing
+# The moment is over: the press of Escape charges leaving, as in every list that arrived by itself (bundle AX-6.4, the
+# maintainer's decision of 2026-12-24), and its repeats leave nothing; the Escape pressed again after it was let go
+# cancels, once.
 said
 held 100 4 escape
-expect said Cancelled
+expect said ♪ Charged
+expect said Escape again leaves: cancels
 refuse said Cancelled
+keys escape
+expect said Cancelled

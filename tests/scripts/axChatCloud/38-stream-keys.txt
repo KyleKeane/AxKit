@@ -95,8 +95,9 @@ mcp call axkit_window_run {"window":"{window}","command":"Next permission mode"}
 expect mcp The window asks the user whether to run Next permission mode
 expect focus Automation request: it acts outside this window. axAutomate asks to run this window's command Next permission mode
 expect focus 1. Explain this command
-# Escape is No: nothing runs.
+# Escape is No: nothing runs. Shift+Escape is the double Escape in one press (bundle AX-6.4, 2026-12-24).
 wait 1500
-keys escape
+keys shift+escape
+refuse said Escape again leaves
 expect said Next permission mode not run
 expect focus "name":"Message to Claude"

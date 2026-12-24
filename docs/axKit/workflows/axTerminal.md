@@ -503,7 +503,7 @@ Starts with: Open axTerminal with the folder myproject.
     The tool answers: The window asks the user whether to run Clear transcript.
     You hear: The question shows when Start-Sleep leaves the whole screen.
 4. Press Ctrl+Q.
-5. Press Escape.
+5. Press Shift+Escape.
     You hear: Clear transcript not run.
 
 ## Finish typing a command while an AI assistant's request waits
@@ -555,4 +555,6 @@ Starts with: Open axTerminal with the folder myproject.
 
 1. Press Tab.
 2. Press Escape.
+    You hear: Escape again leaves: answers No.
+3. Press Escape.
     You hear: Clear transcript not run.

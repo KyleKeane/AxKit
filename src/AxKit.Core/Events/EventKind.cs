@@ -75,14 +75,17 @@ public enum EventKind
     /// <summary>Your message, command or answer went out to the program underneath.</summary>
     Sent,
 
-    /// <summary>The first Enter in the list of a question that arrived by itself: the answer is charged, and nothing is answered yet (AX-6.4).</summary>
+    /// <summary>The first Enter in the list of a question that arrived by itself: the answer is charged, and nothing is answered yet; or the first Escape there: leaving is charged, and nothing is left yet (AX-6.4).</summary>
     AnswerCharged,
 
-    /// <summary>The charged answer was lost: another key in the list, the focus gone from it, the question shown again or replaced.</summary>
+    /// <summary>The charged answer or leaving was lost: another key in the list, the focus gone from it, the question shown again or replaced.</summary>
     ChargeLost,
 
     /// <summary>The second Enter sent the charged answer.</summary>
     ChargedAnswerSent,
+
+    /// <summary>The second Escape left the list of a question that arrived by itself, as one Escape did before (cancelled, declined, back); or Shift+Escape left it at once. Three struck notes down, the maintainer's pick by ear of 2026-12-24.</summary>
+    ChargedLeave,
 
     /// <summary>An earlier command came back into the field from the history.</summary>
     Recalled,
@@ -262,6 +265,9 @@ public enum EventSound
     Charged,
     ChargeLost,
     ChargedSent,
+
+    /// <summary>Three short struck notes falling, G5, D5, G4, chosen by ear on 2026-12-24 from three candidates ("close, three struck notes down"): the second Escape, or Shift+Escape, left the list of a question that arrived by itself (EventKind.ChargedLeave).</summary>
+    ChargedClose,
     Responding,
 
     /// <summary>Two small bells rising, chosen by ear on 2026-12-21: a piece of Claude's reply arrived while a message is being typed (axChatCloud FR-7.3c).</summary>

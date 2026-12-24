@@ -2,7 +2,7 @@
 
 Written by `tools/families.ps1` from `docs/axKit/families.json`; never by hand. One data structure for the four families of axKit and the links between them, asked by the maintainer on 2026-11-16 so that he and the assistant name the same things by the same short names. It describes what the code does today, read from the code that day; it changes no behaviour. Since 2026-11-17 the kinds of event and the sounds are in code too (AxKit.Core/Events: EventKind, EventSound and the table EventPresenter), held to this file both ways by EventKindTests, and every sound is played by raising its kind at the door (AxKit.Forms/EventDoor; docs/axKit/events.md, section 10). Each of the four lists has the same shape, a family with its members. The keys stay in docs/axKit/key-families.json and the commands in docs/axKit/window-commands.json; this file names them and does not copy them. Where the same kind of event sounds one way in one place and another way elsewhere, the event's note says so: those are the open choices, and a sound is added or changed only when the maintainer has chosen it by ear.
 
-Status: proposed. In numbers: 67 kinds of event, 42 with a sound, 25 without; 42 sounds; 11 families of functions; 13 kinds of start.
+Status: proposed. In numbers: 68 kinds of event, 43 with a sound, 25 without; 43 sounds; 11 families of functions; 13 kinds of start.
 
 ## How to read it
 
@@ -224,24 +224,30 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Said: 'Sent', 'Queued', 'Sent, not recorded', 'Sent: 1, Green'. In axChatCloud the words are a setting, one for a message and an answer alike; in axTerminal they are always said.
   - In: axChatCloud and axTerminal.
   - Note: In axChatCloud the sound plays once for each message and once for each answer, with the chimes on; an answer chosen in the list that asks for your own words next, such as Other, plays it with the words, not before. An answer sent by the second of two Enters plays the charged answer's sound in its place (charged-answer-sent).
-- `answer-charged`: You pressed Enter in the list of a question that came by itself (Claude's question, a permission, an approval, a program's question, an AI assistant's request): the first Enter answers nothing and charges the answer; the next Enter sends it, however long after, unless another key came between (SPEC AX-6.4).
+- `answer-charged`: You pressed Enter in the list of a question that came by itself (Claude's question, a permission, an approval, a program's question, an AI assistant's request): the first Enter answers nothing and charges the answer; the next Enter sends it, however long after, unless another key came between (SPEC AX-6.4). Or you pressed Escape there: the first Escape leaves nothing and charges leaving; the next Escape leaves.
   - Started by: `key`, `script`.
   - Heard: sound `Charged`.
-  - Said: 'Enter again answers: 1. Yes', the answer you are on, after the sound. A first draft for the maintainer's ear.
+  - Said: 'Enter again answers: 1. Yes', the answer you are on, after the sound; for Escape, 'Escape again leaves: cancels' (or 'answers No' at an AI assistant's request, 'goes back' in a list you opened that an AI's run showed). First drafts for the maintainer's ear.
   - In: Every window with a question in place of its field: axChatCloud, axChatLocal, axTerminal, axCalc, and an AI assistant's request in any of them.
-  - Note: The maintainer's decision of 2026-12-20, in place of question rows above the answers: Enter once charges, a second Enter sends, no matter how long the delay; Shift+Enter and Ctrl+Enter answer at once. The sound, rise and hold, chosen by his ear the same day. Not in a list you opened yourself, where one Enter answers. An Enter the hold took, or a repeat of a key held down, charges nothing.
-- `charge-lost`: The charged answer of a question was lost: you pressed another key in its list (an arrow, a letter, a number, Escape, Tab, a key of the window), the focus left the list, or the question was shown again or taken away.
+  - Note: The maintainer's decision of 2026-12-20, in place of question rows above the answers: Enter once charges, a second Enter sends, no matter how long the delay; Shift+Enter and Ctrl+Enter answer at once. The sound, rise and hold, chosen by his ear the same day. For Escape his decision of 2026-12-24, 'require double esc to leave an attention alert with the same charging noise': the same sound, and Shift+Escape leaves at once. Not in a list you opened yourself, where one Enter answers and one Escape leaves. A key the hold took, or a repeat of a key held down, charges nothing.
+- `charge-lost`: The charged answer or the charged leaving of a question was lost: you pressed another key in its list (an arrow, a letter, a number, Tab, a key of the window; Escape on a charged answer, Enter on a charged leaving), the focus left the list, or the question was shown again or taken away.
   - Started by: `key`, `typing`, `program`, `script`.
   - Heard: sound `ChargeLost`.
   - Said: None: the key's own words follow, or the question's.
   - In: As answer-charged.
-  - Note: Heard once for each charge, and never where nothing was charged. Shift, Ctrl and Alt pressed alone keep the charge. The sound, one fall, chosen by the maintainer's ear on 2026-12-20.
+  - Note: Heard once for each charge, and never where nothing was charged. Shift, Ctrl and Alt pressed alone keep the charge. Escape on a charged answer, and Enter on a charged leaving, only lose that charge: the next press of the key charges its own. The sound, one fall, chosen by the maintainer's ear on 2026-12-20.
 - `charged-answer-sent`: The second Enter sent the charged answer of a question that came by itself.
   - Started by: `key`, `script`.
   - Heard: sound `ChargedSent`.
   - Said: What the answer says, as for any answer: 'Sent: 1, Red'.
   - In: As answer-charged.
   - Note: In place of the sound an answer plays otherwise (sent in axChatCloud). Shift+Enter and Ctrl+Enter, which answer at once, play it as well; a number key keeps what an answer plays. The sound, the sent note then away, chosen by the maintainer's ear on 2026-12-20: 'similar to the message sent noise, but distinctive since it is a charged send'.
+- `charged-leave`: The second Escape left the list of a question that came by itself, as one Escape did before: the question cancelled, an AI assistant's request answered No, a list gone back from. Or Shift+Escape left it at once.
+  - Started by: `key`, `script`.
+  - Heard: sound `ChargedClose`.
+  - Said: What leaving says, as before: 'Cancelled', or what the No of a request says.
+  - In: As answer-charged.
+  - Note: The maintainer's decision of 2026-12-24: 'require double esc to leave an attention alert with the same charging noise and a different closing noise since it is not a send', Shift+Escape the double Escape in one press. Not heard after a refusal (what was asked no longer waits). The sound, three struck notes down, chosen by his ear on 2026-12-24 from three candidates: a closing gesture that falls, unlike charged-answer-sent's note and swoop and charge-lost's swoop.
 - `recalled`: An earlier command came back into the field from the history.
   - Started by: `key`.
   - Heard: sound `Recall`.
@@ -652,6 +658,11 @@ One to three smooth notes at an even pace. Rising opens, falling closes. Beside 
   - Switch: None: it always plays.
   - The sound of: `charged-answer-sent`.
   - Played from 1 file: AxKit.Forms/ControlArea.cs.
+- `ChargedClose`: Three short struck notes falling, G5, D5, G4, 60 ms each.
+  - Chosen: By ear, 2026-12-24, from three candidates: 'close, three struck notes down', 'like a mallet closing a lid', for 'a different closing noise since it is not a send'.
+  - Switch: None: it always plays.
+  - The sound of: `charged-leave`.
+  - Played from 1 file: AxKit.Forms/ControlArea.cs.
 - `Responding`: C5, E5, up to a held G5.
   - Chosen: From the first versions. Not chosen from candidates.
   - Switch: Options, Sounds, Chimes, in axChatCloud.
@@ -851,10 +862,11 @@ Each family of keys (`docs/axKit/key-groups.md`) with the kinds of event its key
   - `sent`: sound `Sent`.
   - `answer-charged`: sound `Charged`.
   - `charged-answer-sent`: sound `ChargedSent`.
+  - `charge-lost`: sound `ChargeLost`.
   - `asked`: no sound.
   - `edge`: sound `Edge`.
   - `refused`: sound `Edge`.
-  - Note: In the list of a question that came by itself the first Enter charges the answer and the next sends it; Shift+Enter and Ctrl+Enter send at once.
+  - Note: In the list of a question that came by itself the first Enter charges the answer and the next sends it; Shift+Enter and Ctrl+Enter send at once. Enter while leaving is charged there only loses that charge.
 - `enter-forms`, Enter with Ctrl, Shift or Alt: another form of open or confirm.
   - `sent`: sound `Sent`.
   - `done`: no sound.
@@ -862,14 +874,16 @@ Each family of keys (`docs/axKit/key-groups.md`) with the kinds of event its key
   - `no-command`: sound `Unassigned` or `Edge`.
   - `refused`: sound `Edge`.
   - Note: Ctrl+Enter where the window has no main action plays the edge.
-- `escape`, Escape and Shift+Escape: go back or close; with Shift, Escape sent to the program under the window.
+- `escape`, Escape and Shift+Escape: go back or close; with Shift, Escape sent to the program under the window, or in a question that came by itself leaving at once.
   - `cancelled`: no sound.
   - `landed`: no sound.
   - `said`: no sound.
   - `done`: no sound.
   - `row-deselected`: sound `Deselected`.
+  - `answer-charged`: sound `Charged`.
   - `charge-lost`: sound `ChargeLost`.
-  - Note: Escape in axChatCloud's message field only speaks; Ctrl+I interrupts the program, and Shift+Escape sends Escape to axTerminal's program. In a list with rows selected, Escape deselects them all first. In the list of a question whose answer Enter charged, Escape loses the charge first.
+  - `charged-leave`: sound `ChargedClose`.
+  - Note: Escape in axChatCloud's message field only speaks; Ctrl+I interrupts the program, and Shift+Escape sends Escape to axTerminal's program. In a list with rows selected, Escape deselects them all first. In the list of a question that came by itself Escape charges leaving first, with the sound of a charge, and the next Escape leaves; Shift+Escape leaves at once (there it is the list's key, before axTerminal's). In such a list whose answer Enter charged, Escape only loses that charge.
 - `delete`, Delete, Ctrl+Delete and Ctrl+Shift+Delete: remove.
   - `asked`: no sound.
   - `done`: no sound.

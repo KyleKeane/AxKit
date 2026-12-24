@@ -167,7 +167,7 @@
       "pattern": "Enter",
       "match": "^enter$",
       "does": "open or confirm",
-      "learn": "Enter opens what you are on or says yes to a question.",
+      "learn": "Enter opens what you are on or says yes to a question. In the list of a question that came by itself, Enter charges the answer first and the next Enter answers (SPEC AX-6.4).",
       "windows": [],
       "misfits": []
     },
@@ -186,8 +186,8 @@
       "scope": "every-window",
       "pattern": "Escape and Shift+Escape",
       "match": "^(shift\\+)?escape$",
-      "does": "go back or close; with Shift, Escape sent to the program under the window",
-      "learn": "Escape only goes back one step or closes what is open; it never clears what you typed and never loses work without asking. Shift+Escape sends Escape to the terminal's program in axTerminal.",
+      "does": "go back or close; with Shift, Escape sent to the program under the window, or in a question that came by itself leaving at once",
+      "learn": "Escape only goes back one step or closes what is open; it never clears what you typed and never loses work without asking. Shift+Escape sends Escape to the terminal's program in axTerminal. In the list of a question that came by itself (a program's question, an AI assistant's request), Escape charges leaving first and the next Escape leaves, as Enter charges the answer first; there Shift+Escape leaves at once, the double Escape in one press (SPEC AX-6.4).",
       "windows": [],
       "misfits": []
     },

@@ -948,7 +948,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
       and takes two Enters; a list the user opened with a command of their own (axChatLocal's Session and Options
       lists, the door's question of axKit Tools, axTerminal's recent commands, an editor's offer) keeps one, held or
       not. When in doubt a list arrived; `ControlAreaHoldTests` holds every list shown as opened to a closed list of
-      callers. The one place that decides it is the area (`ControlArea`, its `Finish`), never a window. The first Enter
+      callers. The one place that decides it is the area (`ControlArea`, its `Finish`), never a window; Escape there
+      is two steps as well (the next point). The first Enter
       that the hold lets through answers nothing: it charges the answer the focus is on, raises the kind
       `AnswerCharged` (a rising swoop and a note) and says, through the window's `Announce`, "Enter again answers:"
       and the answer. The next Enter answers it, however long after: no time is measured, and there is no setting;
@@ -956,7 +957,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
       in place of its sent chime, and never after a refusal (what was asked no longer waits, nothing ticked), which
       is heard alone. The second Enter must be a new press: the key let go between the two (the list's own key-up of Enter),
       and a held Enter, whose repeats never answer, never counts; an Enter that the hold took charges nothing. Any
-      other key in the list (an arrow, a letter, a digit, Space, Escape, Tab, a window's key such as F7 or Ctrl+Q,
+      other key in the list (an arrow, a letter, a digit, Space, Escape, which does nothing else then (the next point), Tab, a window's key such as F7 or Ctrl+Q,
       a character that comes alone), the selection or a tick changed without a key (a click, UI Automation), a menu
       item of the window picked, by the menu's own keys, a click, the palette, a script or axKit Tools, before its
       command runs (the focus stays in the list, and the menu's keys never reach it: the one Enter after a menu
@@ -971,6 +972,30 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
       charges; in a list the user opened they play the sound an answer plays otherwise. An answer's
       number answers as before. The rule is `AxKit.Core/AnswerCharge` (`AnswerChargeTests`), the keys
       `ControlAreaKeyMessageTests`; the hold and the rules above are unchanged by it.
+    - **In a list that arrived by itself, Escape leaves at the second press** (the maintainer's decision of
+      2026-12-24: "require double esc to leave an attention alert with the same charging noise and a different closing
+      noise since it is not a send"), in the same lists as the second Enter and nowhere else: a list the user opened
+      keeps its one Escape, as it keeps its one Enter, and a field keeps both. The first Escape that the hold lets
+      through leaves nothing: it charges leaving, raises the same kind `AnswerCharged` (the same sound) and says,
+      through the window's `Announce`, "Escape again leaves:" and what leaving does in that list, named where the list
+      is shown (`ShowList`'s `leaving`, which `ControlAreaHoldTests` wants in every call of a list that arrived):
+      "cancels" for a program's question and a choice a program offered (axChatCloud's lists, axChatLocal's models
+      offered), "answers No" for an AI assistant's request (every window's), "goes back" for a list the user opened that
+      a command run through axKit Tools showed. The next Escape, a new press with Escape let go between (a held
+      Escape's repeats never count), leaves as one Escape did before, and the kind `ChargedLeave` is raised once the
+      window has taken it, never after a refusal. `ChargedLeave` is distinct from `ChargedAnswerSent`, since leaving is
+      not a send; its sound, three short struck notes falling (G5, D5, G4), is the maintainer's pick by ear of 2026-12-24 ("close, three struck notes down"), and its words are the leaving's own. The two charges exclude each
+      other, each press of either key one step: Escape while the answer is charged loses that charge (`ChargeLost`)
+      and does nothing else, so that leaving then takes two more Escapes; Enter while leaving is charged loses it the
+      same way, and answering takes two more Enters. Any other key, the focus leaving, a menu pick and the list shown
+      again lose a charged leaving as they lose a charged answer. **Shift+Escape leaves at once**, the double Escape
+      in one press, through the same gate (`ControlArea.Takes`): never inside the hold, never as a repeat, heard as
+      `ChargedLeave`, spending any charge held without the sound of a loss. The pairs are so: Enter twice or
+      Shift+Enter answers, and Ctrl+Enter, the main-action key, answers at once in such a list as it did; Escape twice
+      or Shift+Escape leaves. In such a list Shift+Escape is the list's own key, taken before the window's commands
+      (axTerminal's Shift+Escape, Send Escape to the shell, acts in its command field and conversation, never inside a
+      list of the control area that charges); in a list the user opened it stays what it was (no answer of the list's,
+      and the window's command where it has one). Ctrl+Escape is never used: Windows opens Start on it.
     Every question of axKit is to become a list that starts on its confirming answer
     (the maintainer's decision of 2026-11-27, "Enter is always go forward, Escape is go back", no exception for an
     AI's request), but the update notice, which starts on Later (AX-3.1, the maintainer's decision of 2026-12-22),

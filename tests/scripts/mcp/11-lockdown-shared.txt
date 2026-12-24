@@ -141,6 +141,9 @@ mcp call axkit_window_run {"window":"{window}","command":"axTerminal, access lay
 expect mcp The window asks the user whether to run axTerminal, access layer for your shell
 expect focus asks to run this window's command axTerminal, access layer for your shell (Session, Show current file in) on
 wait 1500
+# Escape twice is No (bundle AX-6.4, 2026-12-24): the first charges leaving and says so.
+keys escape
+expect said Escape again leaves: answers No
 keys escape
 expect said not run
 expect focus notes.md

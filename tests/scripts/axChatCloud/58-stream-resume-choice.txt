@@ -31,6 +31,9 @@ expect state Claude: starting
 wait 3000
 
 # Goal: Start nothing when no conversation is chosen
+# Escape twice (bundle AX-6.4, 2026-12-24): the first charges leaving and says so.
+keys escape
+expect said Escape again leaves: cancels
 keys escape
 expect said Cancelled
 do Conversation

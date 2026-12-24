@@ -132,7 +132,7 @@ internal sealed partial class MainForm
         ShowInArea(RequestSignature, request.Text, unprompted, AskType.Automation, named: true, byItself: true, atUsersCommand: false, focus =>
         {
             AreaList(request.Name, request.Answers, start, null, focus, () => OfferStillShown(request), (chosen, _) => AnswerOffer(request, chosen),
-                () => AnswerOffer(request, request.No), typed: () => EventDoor.SayOn(EventKind.QuestionReadAgain, Area, request.Name, true));
+                () => AnswerOffer(request, request.No), Leaving.Declines, typed: () => EventDoor.SayOn(EventKind.QuestionReadAgain, Area, request.Name, true));
             // An AI assistant's request: no list of the window's own replaces it (ConversationForm.OwnListRefused).
             MarkRequestShown();
         }, chime, atKey);

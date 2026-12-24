@@ -47,6 +47,9 @@ expect focus 1. Explain this command
 # Escape is No: nothing runs, the text has the focus again. The explanation held its keys (opened by Enter, E3 of the
 # fifth review of 2026-11-27), so the list's second starts again as the focus comes back to it (bundle AX-6.4 point
 # 4): the wait of a second is back.wait 1100
+# Escape twice is No (bundle AX-6.4, 2026-12-24): the first charges leaving and says so.
+keys escape
+expect said Escape again leaves: answers No
 keys escape
 expect said Copy diagnostics not run
 refuse said axAutomate ran Copy diagnostics

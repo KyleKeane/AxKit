@@ -67,6 +67,9 @@ mcp call axkit_window_said {"window":"{window}"}
 refuse mcp typed-not-sent
 # A question that arrived by itself holds its keys for a moment (bundle AX-6.4).
 wait 1100
+# Escape twice is No (bundle AX-6.4, 2026-12-24): the first charges leaving and says so.
+keys escape
+expect said Escape again leaves: answers No
 keys escape
 expect said Send without recording not run
 

@@ -50,6 +50,9 @@ mcp call axkit_window_run {"window":"{window}","command":"Save"}
 expect mcp The window asks the user whether to run Save
 expect focus asks to run this window's command Save (Session)
 wait 1500
+# Escape twice is No (bundle AX-6.4, 2026-12-24): the first charges leaving and says so.
+keys escape
+expect said Escape again leaves: answers No
 keys escape
 expect said Save not run
 close
@@ -73,6 +76,9 @@ mcp call axkit_window_run {"window":"{window}","command":"File Explorer","menu":
 expect mcp The window asks the user whether to run File Explorer
 expect focus asks to open with this window's command File Explorer
 wait 1500
+# Escape twice is No (bundle AX-6.4, 2026-12-24): the first charges leaving and says so.
+keys escape
+expect said Escape again leaves: answers No
 keys escape
 expect said File Explorer not run
 close
@@ -153,6 +159,9 @@ mcp call axkit_window_run {"window":"{window}","command":"axTask","menu":"Contex
 expect mcp The window asks the user whether to run axTask
 expect focus asks to open with this window's command axTask
 wait 1500
+# Escape twice is No (bundle AX-6.4, 2026-12-24): the first charges leaving and says so.
+keys escape
+expect said Escape again leaves: answers No
 keys escape
 expect said axTask not run
 expect focus Tasks

@@ -22,7 +22,7 @@ The same in every axKit window:
 - F-keys (F1 to F12 alone): say or show.
 - Shift+F-key, and the Applications key: the reverse or the other form of the same F-key.
 - Enter: open or confirm.
-- Escape and Shift+Escape: go back or close; with Shift, Escape sent to the program under the window.
+- Escape and Shift+Escape: go back or close; with Shift, Escape sent to the program under the window, or in a question that came by itself leaving at once.
 - Delete, Ctrl+Delete and Ctrl+Shift+Delete: remove.
 - Ctrl+Tab and Ctrl+Shift+Tab: move between panes.
 - The arrows, Page Up, Page Down, Tab, Shift+Tab and Backspace: move through what you are on.
@@ -181,7 +181,7 @@ Windows' own keys, as in every program:
 
 ### Enter: open or confirm
 
-Enter opens what you are on or says yes to a question.
+Enter opens what you are on or says yes to a question. In the list of a question that came by itself, Enter charges the answer first and the next Enter answers (SPEC AX-6.4).
 
 The keys:
 
@@ -206,9 +206,9 @@ The keys:
 - Enter, axMCP: Start, or open.
 - Enter, axPass: Unlock.
 
-### Escape and Shift+Escape: go back or close; with Shift, Escape sent to the program under the window
+### Escape and Shift+Escape: go back or close; with Shift, Escape sent to the program under the window, or in a question that came by itself leaving at once
 
-Escape only goes back one step or closes what is open; it never clears what you typed and never loses work without asking. Shift+Escape sends Escape to the terminal's program in axTerminal.
+Escape only goes back one step or closes what is open; it never clears what you typed and never loses work without asking. Shift+Escape sends Escape to the terminal's program in axTerminal. In the list of a question that came by itself (a program's question, an AI assistant's request), Escape charges leaving first and the next Escape leaves, as Enter charges the answer first; there Shift+Escape leaves at once, the double Escape in one press (SPEC AX-6.4).
 
 The keys:
 

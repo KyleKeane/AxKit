@@ -81,6 +81,9 @@ expect focus Automation request: it acts outside this window. axAutomate asks to
 refuse said Attention
 refuse said Sent
 wait 1500
+# Escape twice is No (bundle AX-6.4, 2026-12-24).
+keys escape
+expect said Escape again leaves: answers No
 keys escape
 expect said Clear the conversation not run
 expect focus "name":"Message to Claude","role":"Text","value":"Say after"

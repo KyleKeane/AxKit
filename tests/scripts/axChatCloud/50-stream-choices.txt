@@ -43,14 +43,54 @@ do Conversation
 expect text you: /model haiku
 expect text Set model to `Haiku 5.5` for this session only
 
-# Check: Escape closes the list and sends nothing
+# Check: Escape twice closes the list and sends nothing
+# Every list of this window takes two Escapes (bundle AX-6.4, the maintainer's decision of 2026-12-24): the first
+# charges leaving with the rising sound of a charge and says what leaving does, and closes nothing; the second closes it.
 do Message field
 menu Choose the effort
 expect said → Choose the effort
 expect focus 1. low
 expect list 5. max
 wait 1100
+said
 keys escape
+expect said ♪ Charged
+expect said Escape again leaves: cancels
+refuse said Cancelled
+expect focus 1. low
+keys escape
+expect said ♪ ChargedClose
+expect said Cancelled
+refuse text you: /effort
+
+# Check: Escape after a first Enter only loses the charge, and an arrow loses a charged leaving
+# The two charges exclude each other: Escape on a charged answer drops it with the falling sound and does nothing else,
+# so leaving then takes two more Escapes; any other key drops a charged leaving the same way.
+do Message field
+menu Choose the effort
+expect said → Choose the effort
+expect focus 1. low
+wait 1100
+said
+keys enter
+expect said Enter again answers: 1. low
+keys escape
+expect said ♪ ChargeLost
+refuse said Escape again leaves
+expect focus 1. low
+keys escape
+expect said Escape again leaves: cancels
+keys down
+expect said ♪ ChargeLost
+expect focus 2. medium
+keys escape
+expect said Escape again leaves: cancels
+refuse said Cancelled
+
+# Check: Shift+Escape closes the list at once
+# The double Escape in one press, behind the list's hold as every answer: nothing sent, the closing sound heard.
+keys shift+escape
+expect said ♪ ChargedClose
 expect said Cancelled
 refuse text you: /effort
 
@@ -65,7 +105,7 @@ expect said ♪ Edge
 expect said ! Not sent: Choose in the list first, or Escape
 expect focus 1. low
 wait 1100
-keys escape
+keys shift+escape
 expect said Cancelled
 refuse text you: /effort
 

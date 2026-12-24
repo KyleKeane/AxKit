@@ -8,7 +8,8 @@ namespace AxKit.Forms;
 /// /config's settings; a screen's lines and keys) or a one-line field for the user's own words. Every question gets a
 /// new control, so the focus lands on a new control and NVDA reads its name, the question, before the item, as it
 /// does whenever the focus comes back from the conversation. Enter chooses (in a question that arrived by itself the
-/// second Enter, or Shift+Enter or Ctrl+Enter: the last part below) and Escape goes back; Tab and Shift+Tab
+/// second Enter, or Shift+Enter or Ctrl+Enter: the last part below) and Escape goes back (there the second Escape, or
+/// Shift+Escape); Tab and Shift+Tab
 /// move to the conversation, as from the message field (MainForm). A line over the control shows the name on screen.
 /// In axChatCloud the name and that line are given only while the focus is in the control (<see cref="NamedWithFocus"/>).
 ///
@@ -52,12 +53,19 @@ namespace AxKit.Forms;
 /// with the words "Enter again answers:" and the row in focus; the next Enter, the key let go between, answers with the
 /// row in focus, however long after, heard as <see cref="EventKind.ChargedAnswerSent"/> once the caller has taken it,
 /// never after a refusal (the caller keeps its own sound of an answer back while <see cref="ChargedSending"/>). Shift+Enter and Ctrl+Enter answer
-/// at once, heard the same way as the second Enter. Any other key pressed in the list (Shift, Ctrl or Alt alone aside), a menu item of the window picked
+/// at once, heard the same way as the second Enter. Escape is two steps the same way (the maintainer's decision of
+/// 2026-12-24): the first Escape leaves nothing and charges leaving, heard as <see cref="EventKind.AnswerCharged"/>, the
+/// same sound, with the words "Escape again leaves:" and what leaving does there (the list's <c>leaving</c>); the next
+/// Escape, the key let go between, leaves as one Escape did before, heard as <see cref="EventKind.ChargedLeave"/> once the
+/// caller has taken it; Shift+Escape leaves at once, heard the same way. The two charges exclude each other: an Escape on
+/// a charged answer, or an Enter on a charged leaving, loses that charge and does nothing else. Any other key pressed in
+/// the list (Shift, Ctrl or Alt alone aside), a menu item of the window picked
 /// (<see cref="MenuPicked"/>), the focus leaving the list, and the list shown again or replaced lose the charge, heard once as <see cref="EventKind.ChargeLost"/>. Every
-/// one of these Enters passes rules 1 to 5 first: an Enter the hold took or a repeat charges nothing. A list shown with
-/// <c>byItself: false</c> (one the user opened with a command of their own) answers at the first Enter, as before,
-/// held or not, unless a command run through axKit Tools opened it (<see cref="HoldAsArrived"/>). The one place that
-/// decides it is <see cref="Finish"/>, from that value; the hold is never worked out from it, nor it from the hold.
+/// one of these keys passes rules 1 to 5 first: a key the hold took or a repeat charges nothing. A list shown with
+/// <c>byItself: false</c> (one the user opened with a command of their own) answers at the first Enter and leaves at
+/// the first Escape, as before, held or not, unless a command run through axKit Tools opened it
+/// (<see cref="HoldAsArrived"/>). The one place that decides it is <see cref="Finish"/>, from that value; the hold is
+/// never worked out from it, nor it from the hold.
 /// </summary>
 public sealed class ControlArea : Panel
 {
@@ -89,6 +97,12 @@ public sealed class ControlArea : Panel
 
     /// <summary>The words said at the first Enter, before the row in focus: a first draft for the maintainer's ear.</summary>
     public const string EnterAgainAnswers = "Enter again answers: ";
+
+    /// <summary>The words said at the first Escape, before what leaving does in that list (<see cref="AxKit.Core.AnswerCharge.Words"/>): a first draft for the maintainer's ear.</summary>
+    public const string EscapeAgainLeaves = "Escape again leaves: ";
+
+    /// <summary>What Escape does in the list shown, said at its first Escape when the list charges (<see cref="ShowList"/>'s <c>leaving</c>).</summary>
+    private AxKit.Core.Leaving _leaving = AxKit.Core.Leaving.GoesBack;
 
     /// <summary>How many refusals were raised so far: the door's count, or a test's own; read around the choice of a charged answer.</summary>
     private readonly Func<long> _refusals;
@@ -162,11 +176,16 @@ public sealed class ControlArea : Panel
     /// <paramref name="byItself"/>, a value of its own beside <paramref name="hold"/>, says that the list arrived by
     /// itself: a program's or an AI's question, a request through axKit Tools, anything a program can make appear;
     /// false only for a list the user opened with a command of their own. With it Enter is two steps and Shift+Enter
-    /// and Ctrl+Enter answer at once (the class's summary, the last part); without, Enter answers at once.
+    /// and Ctrl+Enter answer at once, and Escape is two steps and Shift+Escape leaves at once (the class's summary, the
+    /// last part); without, Enter answers and Escape leaves at once. <paramref name="leaving"/> names what
+    /// <paramref name="escape"/> does, said at the first Escape of a list that charges ("Escape again leaves: cancels"):
+    /// a list that arrived by itself names it in the call (<c>ControlAreaHoldTests</c>); a list the user opened goes back.
     /// </summary>
     public void ShowList(string name, IReadOnlyList<string> items, int start, IReadOnlyList<int>? ticked, bool focus, bool hold,
-        bool byItself, Action<int, IReadOnlyList<int>> choose, Action escape, Func<char, bool>? letter = null, Action? typed = null)
+        bool byItself, Action<int, IReadOnlyList<int>> choose, Action escape, Func<char, bool>? letter = null, Action? typed = null,
+        AxKit.Core.Leaving leaving = AxKit.Core.Leaving.GoesBack)
     {
+        _leaving = leaving;
         // What a program asks is shown with every character that is neither seen nor heard written out as its code
         // (DisplayText, the one table): the name and the answers are what the user decides on. Here, so that it
         // holds for every window's question.
@@ -237,7 +256,7 @@ public sealed class ControlArea : Panel
                 return;
             }
 
-            e.IsInputKey |= e.KeyData is (Keys.Shift | Keys.Enter) or (Keys.Control | Keys.Enter);
+            e.IsInputKey |= e.KeyData is (Keys.Shift | Keys.Enter) or (Keys.Control | Keys.Enter) or (Keys.Shift | Keys.Escape);
             if (!KeepsCharge(e.KeyData))
             {
                 LoseCharge();
@@ -248,6 +267,10 @@ public sealed class ControlArea : Panel
             if (e.KeyCode == Keys.Enter && ReferenceEquals(Current, list))
             {
                 _charge.LetGo();
+            }
+            else if (e.KeyCode == Keys.Escape && ReferenceEquals(Current, list))
+            {
+                _charge.LetGoOfEscape();
             }
         };
         list.LostFocus += (_, _) =>
@@ -285,9 +308,18 @@ public sealed class ControlArea : Panel
             }
             else if (answering && e.KeyCode == Keys.Escape)
             {
-                if (Takes(list))
+                if (Takes(list) && EscapeLeaves(plain: e.Modifiers == Keys.None))
                 {
+                    // In a list that charges, the leaving's sound once the caller took it: an Escape it refused (what
+                    // was asked no longer waits) is heard as its refusal alone. Read before the call, which may clear
+                    // the area.
+                    var charged = _charges;
+                    var refusals = _refusals();
                     escape();
+                    if (charged && _refusals() == refusals)
+                    {
+                        _chargeHeard(EventKind.ChargedLeave);
+                    }
                 }
             }
             else if (!e.Handled && letter is not null && e.Modifiers == Keys.None && e.KeyCode is >= Keys.A and <= Keys.Z
@@ -612,18 +644,56 @@ public sealed class ControlArea : Panel
                 // Its sound once the choice has taken the answer (the list's Enter, above).
                 ChargedSending = ReferenceEquals(Current, list);
                 return true;
+            case AxKit.Core.EnterStep.LosesCharge:
+                // Leaving was charged: the Enter loses that charge, and that is all it does.
+                _chargeHeard(EventKind.ChargeLost);
+                return false;
             default:
                 return false;
         }
     }
 
     /// <summary>
-    /// The keys that keep a charge as they go down in the list: Enter, alone or with Shift or Ctrl (they answer or charge
-    /// themselves), and Shift, Ctrl, Alt or a Windows key pressed alone, which do nothing by themselves (Ctrl stops the
-    /// screen reader's speech). Every other key loses it.
+    /// An Escape that passed the hold and the repeat rule in the list shown: whether it leaves now. In a list the user
+    /// opened, at once, as before. For Shift+Escape (not <paramref name="plain"/>) in a list that charges, at once too:
+    /// any charge is spent and the leaving is heard as the second Escape's. Otherwise the charge decides
+    /// (<see cref="AxKit.Core.AnswerCharge.Escape"/>): the first Escape is heard as charged, with what leaving does there
+    /// said, and leaves nothing; the next, the key let go between, leaves; an Escape on a charged answer loses that charge
+    /// and does nothing else.
+    /// </summary>
+    private bool EscapeLeaves(bool plain)
+    {
+        if (!_charges || !plain)
+        {
+            _charge.Spend();
+            return true;
+        }
+
+        switch (_charge.Escape(repeat: false))
+        {
+            case AxKit.Core.EscapeStep.Charges:
+                _chargeHeard(EventKind.AnswerCharged);
+                (FindForm() as AxKitForm)?.Announce(EventKind.AnswerCharged, EscapeAgainLeaves + AxKit.Core.AnswerCharge.Words(_leaving), true);
+                return false;
+            case AxKit.Core.EscapeStep.Leaves:
+                return true;
+            case AxKit.Core.EscapeStep.LosesCharge:
+                // The answer was charged: the Escape loses that charge, and that is all it does.
+                _chargeHeard(EventKind.ChargeLost);
+                return false;
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>
+    /// The keys that keep a charge as they go down in the list: Enter and Escape, alone or with Shift (and Enter with
+    /// Ctrl), which answer, leave or charge themselves, the plain one of them losing the other key's charge as its whole
+    /// step (<see cref="AxKit.Core.AnswerCharge"/>); and Shift, Ctrl, Alt or a Windows key pressed alone, which do
+    /// nothing by themselves (Ctrl stops the screen reader's speech). Every other key loses it.
     /// </summary>
     private static bool KeepsCharge(Keys keyData) =>
-        keyData is Keys.Enter or (Keys.Shift | Keys.Enter) or (Keys.Control | Keys.Enter)
+        keyData is Keys.Enter or (Keys.Shift | Keys.Enter) or (Keys.Control | Keys.Enter) or Keys.Escape or (Keys.Shift | Keys.Escape)
         || (keyData & Keys.KeyCode) is Keys.ShiftKey or Keys.ControlKey or Keys.Menu or Keys.LWin or Keys.RWin;
 
     /// <summary>
@@ -657,6 +727,10 @@ public sealed class ControlArea : Panel
                 break;
             case EventKind.ChargedAnswerSent:
                 EventDoor.Raise(EventKind.ChargedAnswerSent);
+                break;
+            // The second Escape, or Shift+Escape: its sound alone, the caller's Escape saying what leaving did.
+            case EventKind.ChargedLeave:
+                EventDoor.Raise(EventKind.ChargedLeave);
                 break;
         }
     }
@@ -891,7 +965,7 @@ public sealed class ControlArea : Panel
         var inList = Current is ListBox;
         // In a list that arrived by itself Shift+Enter and Ctrl+Enter answer too, behind the same hold and repeat rule.
         var answering = e.KeyCode is Keys.Enter or Keys.Escape && e.Modifiers == Keys.None
-            || _charges && inList && e.KeyData is (Keys.Shift | Keys.Enter) or (Keys.Control | Keys.Enter);
+            || _charges && inList && e.KeyData is (Keys.Shift | Keys.Enter) or (Keys.Control | Keys.Enter) or (Keys.Shift | Keys.Escape);
         var typed = inList && (e.KeyCode == Keys.Space
             || ((e.Modifiers & (Keys.Control | Keys.Alt)) == Keys.None && e.KeyCode is >= Keys.A and <= Keys.Z or >= Keys.D0 and <= Keys.D9 or >= Keys.NumPad0 and <= Keys.NumPad9));
         if (repeat && (answering || typed))

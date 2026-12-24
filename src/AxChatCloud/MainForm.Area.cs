@@ -403,7 +403,7 @@ internal sealed partial class MainForm
                 }
 
                 choose(several ? ticks.Select(i => options[i]).ToList() : [options[focused]]);
-            }, escape, typed: typed);
+            }, escape, Leaving.Cancels, typed: typed);
             _questionList = (Area.Current!, options, question.Core);
             if (question.ClaudeAsks)
             {
@@ -423,10 +423,11 @@ internal sealed partial class MainForm
     /// says why nothing was sent. Held, it is also a list whose Enter is two steps (<see cref="ControlArea"/>'s summary).
     /// </summary>
     private void AreaList(string name, IReadOnlyList<string> items, int start, IReadOnlyList<int>? ticked, bool focus, Func<bool> still,
-        Action<int, IReadOnlyList<int>> choose, Action escape, Action? typed = null)
+        Action<int, IReadOnlyList<int>> choose, Action escape, Leaving leaving, Action? typed = null)
     {
         // Every list of this window comes of what Claude Code or an AI assistant asks, or of what Claude Code answered
-        // (Choose the model, the conversations to resume): it arrived by itself, and its Enter is two steps.
+        // (Choose the model, the conversations to resume): it arrived by itself, and its Enter and its Escape are two
+        // steps; the first Escape says what leaving does (leaving: a question is cancelled, a request answered No).
         Area.ShowList(name, items, start, ticked, focus, hold: true, byItself: true,
             (index, ticks) =>
             {
@@ -443,6 +444,7 @@ internal sealed partial class MainForm
                 }
             },
             null,
+            leaving: leaving,
             typed: typed);
     }
 

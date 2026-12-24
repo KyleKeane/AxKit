@@ -43,6 +43,10 @@ expect mcp The window asks the user whether to run Clear the conversation
 expect focus Automation request: it acts outside this window. axAutomate asks to run this window's command Clear the conversation
 expect focus 1. Explain this command
 wait 1500
+# Escape twice is No (bundle AX-6.4, 2026-12-24): the first charges leaving and says what it does.
+keys escape
+expect said Escape again leaves: answers No
+refuse said Clear the conversation not run
 keys escape
 expect said Clear the conversation not run
 refuse said axAutomate ran Clear the conversation

@@ -81,6 +81,11 @@
   nothing, so that a held Enter never counts; charged and let go, the charge is spent and it answers (`Answers`).
   `LetGo` notes Enter's key up only while charged; `Lose` spends a charge and says whether one was held (for the
   sound of its loss); `Spend` takes it in silence, for an answer given another way. No time is part of it.
+  Escape the same way since 2026-12-24 (`EscapeStep`, "Escape leaves at the second press"): `Escape(repeat)` charges
+  leaving (`LeavingCharged`) and the next press, let go between (`LetGoOfEscape`), leaves (`Leaves`); the two charges
+  exclude each other, a plain Enter on a charged leaving and a plain Escape on a charged answer only losing it
+  (`LosesCharge`), and each key's let-go counts for its own charge alone. `Leaving` names what a list's Escape does,
+  and `Words` the words the first Escape says after "Escape again leaves: " (first drafts).
   `AxKit.Forms/ControlArea` holds one per list (`notes/console.md` of the Forms). `AnswerChargeTests`.
 - `KeyRun` (AX-7.14): whether keys came as a quick run, two or more no more than `GapMs` (200 ms) apart by their
   message times, read across the clock's wrap; `Ran` until `Over`, after which the next key starts afresh. One

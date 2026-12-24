@@ -59,12 +59,21 @@ expect focus asks to run this window's command Clear transcript (Session)
 refuse said Attention
 refuse said ♪ Done
 
-# Check: The first Enter on the list he brought up only charges the answer, and Escape answers no
+# Check: The first Enter on the list he brought up only charges the answer, and Escape answers no at its second press
 # An AI made this list appear, so its first Enter only charges the answer, though his own Enter brought it up (AX-6.4).
+# An Escape on the charged answer only loses it; leaving then takes two Escapes, the first charging it with the same
+# sound and saying what it does (the maintainer's decision of 2026-12-24).
 wait 1100
 keys enter
 expect said ♪ Charged
 expect said Enter again answers
+keys escape
+expect said ♪ ChargeLost
+refuse said Clear transcript not run
+keys escape
+expect said ♪ Charged
+expect said Escape again leaves: answers No
+refuse said Clear transcript not run
 keys escape
 expect said Clear transcript not run
 expect focus "name":"Command","role":"Text","value":"Write-Output typed-while-asked"

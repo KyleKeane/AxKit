@@ -154,8 +154,10 @@ Starts with: Open axChatCloud with the folder cl.
 1. Ask Claude to run the command Clear the conversation.
     The tool answers: The window asks the user whether to run Clear the conversation.
 2. Press Escape.
+    You hear: Escape again leaves: answers No.
+3. Press Escape.
     You hear: Clear the conversation not run.
-3. Press Alt+2 (Conversation; Navigation menu).
+4. Press Alt+2 (Conversation; Navigation menu).
 
 ### Clear the conversation yourself from the Actions menu
 
@@ -192,6 +194,8 @@ Starts with: Open axChatCloud with the folder cl.
 
 1. Press Enter.
 2. Press Escape.
+    You hear: Escape again leaves: answers No.
+3. Press Escape.
     You hear: Clear the conversation not run.
 
 ### Send the message with your own Enter after the answer
@@ -901,8 +905,10 @@ Starts with: Open axChatCloud with the folder st. Close the window.
 ### Start nothing when no conversation is chosen
 
 1. Press Escape.
+    You hear: Escape again leaves: cancels.
+2. Press Escape.
     You hear: Cancelled.
-2. Press Alt+2 (Conversation; Navigation menu).
+3. Press Alt+2 (Conversation; Navigation menu).
 
 ### Choose the conversation and go on with it
 

@@ -80,6 +80,9 @@ public static class EventPresenter
         EventKind.AnswerCharged => [EventSound.Charged],
         EventKind.ChargeLost => [EventSound.ChargeLost],
         EventKind.ChargedAnswerSent => [EventSound.ChargedSent],
+        // ChargedLeave, the second Escape (the maintainer's ask of 2026-12-24, "a different closing noise since it is not a
+        // send"): three struck notes down, his pick by ear of the same day.
+        EventKind.ChargedLeave => [EventSound.ChargedClose],
         EventKind.Recalled => [EventSound.Recall],
         EventKind.FormEntered => [EventSound.FormOpen],
         EventKind.ListEntered => [EventSound.ListOpen],

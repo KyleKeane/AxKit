@@ -190,7 +190,8 @@ public sealed class ControlAreaKeyMessageTests
         KeyMessages.Press(list, Keys.Space);
         KeyMessages.Type(list, ' ');
         KeyMessages.Press(list, Keys.Control | Keys.Enter);
-        KeyMessages.Press(list, Keys.Escape);
+        // Shift+Escape leaves at once (a plain Escape would charge leaving first: the tests of the charge below).
+        KeyMessages.Press(list, Keys.Shift | Keys.Escape);
         Assert.Equal(1, letters);
         Assert.Single(list.CheckedIndices);
         Assert.Equal(1, chosen);
@@ -339,7 +340,10 @@ public sealed class ControlAreaKeyMessageTests
         var gate = source.IndexOf("if (list.SelectedIndex >= 0 && Takes(list) && EnterAnswers(list, plain: e.Modifiers == Keys.None))\n                {\n                    try\n                    {\n", StringComparison.Ordinal);
         Assert.True(gate >= 0 && source.IndexOf("choose(list.SelectedIndex", gate, StringComparison.Ordinal) - gate < 500,
             "the list's choice is called right behind the gate and the charge");
-        Assert.Contains("if (Takes(list))\n                {\n                    escape();", source, StringComparison.Ordinal);
+        // The list's Escape, plain or with Shift, behind the gate and then the charge of leaving.
+        var escapeGate = source.IndexOf("if (Takes(list) && EscapeLeaves(plain: e.Modifiers == Keys.None))\n                {\n", StringComparison.Ordinal);
+        Assert.True(escapeGate >= 0 && source.IndexOf("escape();", escapeGate, StringComparison.Ordinal) - escapeGate < 600,
+            "the list's Escape is called right behind the gate and the charge of leaving");
         Assert.Contains("&& (!Takes(list) || letter(", source, StringComparison.Ordinal);
         Assert.Contains("if (!repeat && Takes(list))\n            {\n                typed();", source, StringComparison.Ordinal);
         Assert.Contains("if (Takes(field))\n                {\n                    enter(field.Text);", source, StringComparison.Ordinal);
@@ -450,7 +454,18 @@ public sealed class ControlAreaKeyMessageTests
 
                 chosen.Add(index);
             },
-            () => chosen.Add(-1));
+            () =>
+            {
+                // The leaving's sound, like the answer's, comes only once the caller has taken the Escape.
+                Assert.NotEqual(AxKit.Core.Events.EventKind.ChargedLeave, _steps.LastOrDefault());
+                if (_refuses)
+                {
+                    _refused++;
+                    return;
+                }
+
+                chosen.Add(-1);
+            });
         _now += KeyHold.DefaultMs;
         return (area, (ListBox)Shown(area), chosen);
     }
@@ -888,6 +903,262 @@ public sealed class ControlAreaKeyMessageTests
         KeyMessages.Release(list, Keys.Enter);
         KeyMessages.Press(list, Keys.Enter);
         Assert.Equal([0], chosen);
+    }
+
+    /// <summary>
+    /// AX-6.4, Escape charges and the next Escape leaves (the maintainer's decision of 2026-12-24): one Escape leaves
+    /// nothing and is heard as charged, with the same kind as the first Enter; the key let go and Escape again leaves,
+    /// however long after, heard as the charged leaving once the caller has taken it. For a list with check boxes alike.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void One_Escape_leaves_nothing_and_Escape_again_leaves(bool several)
+    {
+        var (area, list, chosen) = Question(several: several);
+        using var owned = area;
+        KeyMessages.Press(list, Keys.Escape);
+        Assert.Empty(chosen);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged], _steps);
+        KeyMessages.Release(list, Keys.Escape);
+        _now += 600_000;
+        KeyMessages.Press(list, Keys.Escape);
+        Assert.Equal([-1], chosen);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged, AxKit.Core.Events.EventKind.ChargedLeave], _steps);
+        Assert.Equal(0, _heard);
+    }
+
+    /// <summary>A held Escape never counts as the second: its marked repeats do nothing, and an unmarked press with no key-up seen since the first is that same key; let go, the next press leaves.</summary>
+    [Fact]
+    public void A_held_Escape_never_leaves()
+    {
+        var (area, list, chosen) = Question();
+        using var owned = area;
+        KeyMessages.Press(list, Keys.Escape);
+        for (var i = 0; i < 30; i++)
+        {
+            KeyMessages.Press(list, Keys.Escape, repeat: true);
+            _now += 33;
+        }
+
+        KeyMessages.Press(list, Keys.Escape);
+        Assert.Empty(chosen);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged], _steps);
+        Assert.Equal(0, _heard);
+        KeyMessages.Release(list, Keys.Escape);
+        KeyMessages.Press(list, Keys.Escape);
+        Assert.Equal([-1], chosen);
+    }
+
+    /// <summary>An Escape held down as the list arrives: its repeats do nothing and say nothing; let go, one fresh Escape only charges leaving.</summary>
+    [Fact]
+    public void An_Escape_held_as_the_list_arrives_leaves_nothing_and_the_next_only_charges()
+    {
+        using var area = ChargingArea();
+        var escaped = 0;
+        area.ShowList("Which colour?", ["1. Red", "2. Blue"], 0, null, focus: false, hold: true, byItself: true, (_, _) => { }, () => escaped++, leaving: Leaving.Cancels);
+        var list = Shown(area);
+        for (var i = 0; i < 10; i++)
+        {
+            KeyMessages.Press(list, Keys.Escape, repeat: true);
+            _now += 300;
+        }
+
+        KeyMessages.Release(list, Keys.Escape);
+        KeyMessages.Press(list, Keys.Escape);
+        Assert.Equal(0, escaped);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged], _steps);
+        Assert.Equal(0, _heard);
+    }
+
+    /// <summary>
+    /// Shift+Escape leaves at once, the double Escape in one press, heard as the charged leaving; a charge of either key
+    /// held before is spent with no sound of a loss; its repeats leave nothing; inside the hold it is refused and heard as
+    /// a plain Escape is, and charges nothing.
+    /// </summary>
+    [Fact]
+    public void Shift_Escape_leaves_at_once()
+    {
+        var (area, list, chosen) = Question();
+        using var owned = area;
+        KeyMessages.Press(list, Keys.Shift | Keys.Escape, repeat: true);
+        Assert.Empty(chosen);
+        KeyMessages.Press(list, Keys.Shift | Keys.Escape);
+        Assert.Equal([-1], chosen);
+        Assert.Equal([AxKit.Core.Events.EventKind.ChargedLeave], _steps);
+
+        // The answer charged, then Shift+Escape: it leaves, and the charge is gone without the sound of a loss.
+        KeyMessages.Press(list, Keys.Enter);
+        KeyMessages.Release(list, Keys.Enter);
+        KeyMessages.Press(list, Keys.Shift | Keys.Escape);
+        Assert.Equal([-1, -1], chosen);
+        // Leaving charged, then Shift+Escape: the same.
+        KeyMessages.Press(list, Keys.Escape);
+        KeyMessages.Press(list, Keys.Shift | Keys.Escape);
+        Assert.Equal([-1, -1, -1], chosen);
+        Assert.Equal(
+            [AxKit.Core.Events.EventKind.ChargedLeave, AxKit.Core.Events.EventKind.AnswerCharged, AxKit.Core.Events.EventKind.ChargedLeave, AxKit.Core.Events.EventKind.AnswerCharged, AxKit.Core.Events.EventKind.ChargedLeave],
+            _steps);
+        area.Clear();
+        Assert.Equal(5, _steps.Count);
+    }
+
+    /// <summary>Shift+Escape inside the list's hold is refused and heard exactly as a plain Escape is, and leaves nothing.</summary>
+    [Fact]
+    public void Shift_Escape_inside_the_hold_is_heard_as_held()
+    {
+        using var area = ChargingArea();
+        var escaped = 0;
+        area.ShowList("Which colour?", ["1. Red", "2. Blue"], 0, null, focus: false, hold: true, byItself: true, (_, _) => { }, () => escaped++, leaving: Leaving.Cancels);
+        var list = Shown(area);
+        KeyMessages.Press(list, Keys.Escape);
+        KeyMessages.Release(list, Keys.Escape);
+        KeyMessages.Press(list, Keys.Shift | Keys.Escape);
+        KeyMessages.Release(list, Keys.Shift | Keys.Escape);
+        Assert.Equal(2, _heard);
+        Assert.Equal(0, escaped);
+        Assert.Empty(_steps);
+    }
+
+    /// <summary>An Escape or a Shift+Escape whose leaving is refused (what was asked no longer waits) is heard as the refusal alone: no sound of a charged leaving.</summary>
+    [Fact]
+    public void A_refused_leaving_plays_no_charged_leaving_sound()
+    {
+        var (area, list, chosen) = Question();
+        using var owned = area;
+        _refuses = true;
+        KeyMessages.Press(list, Keys.Escape);
+        KeyMessages.Release(list, Keys.Escape);
+        KeyMessages.Press(list, Keys.Escape);
+        KeyMessages.Press(list, Keys.Shift | Keys.Escape);
+        Assert.Empty(chosen);
+        Assert.Equal(2, _refused);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged], _steps);
+    }
+
+    /// <summary>Escape, an arrow, Escape: the arrow loses the charge of leaving, heard once, and the second Escape charges anew and leaves nothing.</summary>
+    [Fact]
+    public void Another_key_between_loses_the_leaving_and_the_next_Escape_charges_anew()
+    {
+        var (area, list, chosen) = Question();
+        using var owned = area;
+        KeyMessages.Press(list, Keys.Escape);
+        KeyMessages.Release(list, Keys.Escape);
+        KeyMessages.Press(list, Keys.Down);
+        KeyMessages.Press(list, Keys.Escape);
+        Assert.Empty(chosen);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged, AxKit.Core.Events.EventKind.ChargeLost, AxKit.Core.Events.EventKind.AnswerCharged], _steps);
+
+        // Shift, Ctrl and Alt pressed alone keep it.
+        KeyMessages.Release(list, Keys.Escape);
+        KeyMessages.Press(list, Keys.ControlKey | Keys.Control);
+        KeyMessages.Press(list, Keys.ShiftKey | Keys.Shift);
+        KeyMessages.Press(list, Keys.Escape);
+        Assert.Equal([-1], chosen);
+    }
+
+    /// <summary>
+    /// Enter, then Escape: the two charges exclude each other, and the Escape's whole step is to lose the charged answer
+    /// (heard as the charge lost); leaving then takes two more Escapes. Nothing is answered and nothing left by that Escape.
+    /// </summary>
+    [Fact]
+    public void Escape_on_a_charged_answer_only_loses_it()
+    {
+        var (area, list, chosen) = Question();
+        using var owned = area;
+        KeyMessages.Press(list, Keys.Enter);
+        KeyMessages.Release(list, Keys.Enter);
+        KeyMessages.Press(list, Keys.Escape);
+        Assert.Empty(chosen);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged, AxKit.Core.Events.EventKind.ChargeLost], _steps);
+        KeyMessages.Release(list, Keys.Escape);
+        KeyMessages.Press(list, Keys.Escape);
+        Assert.Empty(chosen);
+        KeyMessages.Release(list, Keys.Escape);
+        KeyMessages.Press(list, Keys.Escape);
+        Assert.Equal([-1], chosen);
+        Assert.Equal(
+            [AxKit.Core.Events.EventKind.AnswerCharged, AxKit.Core.Events.EventKind.ChargeLost, AxKit.Core.Events.EventKind.AnswerCharged, AxKit.Core.Events.EventKind.ChargedLeave],
+            _steps);
+    }
+
+    /// <summary>Escape, then Enter: the Enter's whole step is to lose the charged leaving; answering then takes two more Enters.</summary>
+    [Fact]
+    public void Enter_on_a_charged_leaving_only_loses_it()
+    {
+        var (area, list, chosen) = Question();
+        using var owned = area;
+        KeyMessages.Press(list, Keys.Escape);
+        KeyMessages.Release(list, Keys.Escape);
+        KeyMessages.Press(list, Keys.Enter);
+        Assert.Empty(chosen);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged, AxKit.Core.Events.EventKind.ChargeLost], _steps);
+        KeyMessages.Release(list, Keys.Enter);
+        KeyMessages.Press(list, Keys.Enter);
+        Assert.Empty(chosen);
+        KeyMessages.Release(list, Keys.Enter);
+        KeyMessages.Press(list, Keys.Enter);
+        Assert.Equal([0], chosen);
+        Assert.Equal(
+            [AxKit.Core.Events.EventKind.AnswerCharged, AxKit.Core.Events.EventKind.ChargeLost, AxKit.Core.Events.EventKind.AnswerCharged, AxKit.Core.Events.EventKind.ChargedAnswerSent],
+            _steps);
+    }
+
+    /// <summary>The key-up of Enter lets go of no charged leaving, nor the key-up of Escape of a charged answer: only the key that charged, let go, makes its next press the second.</summary>
+    [Fact]
+    public void Only_the_key_that_charged_lets_go()
+    {
+        var (area, list, chosen) = Question();
+        using var owned = area;
+        KeyMessages.Press(list, Keys.Escape);
+        KeyMessages.Release(list, Keys.Enter);
+        KeyMessages.Press(list, Keys.Escape);
+        Assert.Empty(chosen);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged], _steps);
+    }
+
+    /// <summary>A list the user opened himself (<c>byItself: false</c>) leaves at the first Escape, as before, and nothing of the charge is heard; Shift+Escape there is no leaving of its own.</summary>
+    [Fact]
+    public void A_list_the_user_opened_leaves_at_the_first_Escape()
+    {
+        var (area, list, chosen) = Question(hold: false, byItself: false);
+        using var owned = area;
+        KeyMessages.Press(list, Keys.Shift | Keys.Escape);
+        Assert.Empty(chosen);
+        KeyMessages.Press(list, Keys.Escape);
+        Assert.Equal([-1], chosen);
+        Assert.Empty(_steps);
+        Assert.Equal(0, _heard);
+    }
+
+    /// <summary>A list the user's own command shows, opened by a command run through axKit Tools: an AI made it appear, and its Escape is two steps as its Enter is.</summary>
+    [Fact]
+    public void A_list_a_run_through_axKit_Tools_opened_charges_its_Escape()
+    {
+        var (area, list, chosen) = Question(hold: false, byItself: false);
+        using var owned = area;
+        area.HoldAsArrived();
+        _now += KeyHold.DefaultMs;
+        KeyMessages.Press(list, Keys.Escape);
+        Assert.Empty(chosen);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged], _steps);
+        KeyMessages.Release(list, Keys.Escape);
+        KeyMessages.Press(list, Keys.Escape);
+        Assert.Equal([-1], chosen);
+    }
+
+    /// <summary>A field shown by itself keeps its one Escape, as its one Enter: the charge is a list's alone.</summary>
+    [Fact]
+    public void A_field_that_arrived_by_itself_still_takes_one_Escape()
+    {
+        using var area = ChargingArea();
+        var escaped = 0;
+        area.ShowField("Type your answer", focus: false, hold: true, _ => { }, () => escaped++);
+        var field = Shown(area);
+        _now += KeyHold.DefaultMs;
+        KeyMessages.Press(field, Keys.Escape);
+        Assert.Equal(1, escaped);
+        Assert.Empty(_steps);
     }
 
     /// <summary>A field shown by itself keeps its one Enter: the charge is a list's alone.</summary>

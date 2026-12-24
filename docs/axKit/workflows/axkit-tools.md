@@ -108,6 +108,8 @@ Starts with: Open axFile with the folder files.
 1. Ask Claude to run the command Open.
     The tool answers: The window asks the user whether to run Open.
 2. Press Escape.
+    You hear: Escape again leaves: answers No.
+3. Press Escape.
     You hear: Open not run.
 
 ## Let an AI assistant read and add tasks
@@ -175,6 +177,8 @@ Starts with: Open axDown with the file notes.md.
 ### Deny a command an AI assistant asks to run after reading its caution, and go back to the text
 
 1. Press Escape.
+    You hear: Escape again leaves: answers No.
+2. Press Escape.
     You hear: Copy diagnostics not run.
 
 ## Let an AI assistant read a console window's conversation while you type
@@ -273,8 +277,10 @@ Starts with: Open axJSON with the file data.json.
 1. Ask Claude to run the command Save.
     The tool answers: The window asks the user whether to run Save.
 2. Press Escape.
+    You hear: Escape again leaves: answers No.
+3. Press Escape.
     You hear: Save not run.
-3. Close the window.
+4. Close the window.
 
 ## Hear a command an AI assistant runs in a window behind the one you are in
 
@@ -314,16 +320,18 @@ Starts with: Open axTerminal with the folder myproject.
 1. Ask Claude to run the command Clear transcript.
     The tool answers: The window asks the user whether to run Clear transcript.
 2. Press Escape.
+    You hear: Escape again leaves: answers No.
+3. Press Escape.
     You hear: Clear transcript not run.
-3. Ask Claude to read the window's text.
+4. Ask Claude to read the window's text.
     The tool answers: marker-kept-in-transcript.
-4. Close the window.
-5. Open axTask with the folder tasks.
-6. Type "pe".
-7. Press Right.
-8. Ask Claude to list the open windows.
+5. Close the window.
+6. Open axTask with the folder tasks.
+7. Type "pe".
+8. Press Right.
+9. Ask Claude to list the open windows.
     The tool answers with app: axTask.
-9. Ask Claude to add "Call the dentist" to the list Personal.
+10. Ask Claude to add "Call the dentist" to the list Personal.
     The tool answers with added: Call the dentist.
     You hear: axAutomate added Call the dentist to Personal.
 
@@ -332,8 +340,10 @@ Starts with: Open axTerminal with the folder myproject.
 1. Ask Claude to run the command Undo.
     The tool answers: The window asks the user whether to run Undo.
 2. Press Escape.
+    You hear: Escape again leaves: answers No.
+3. Press Escape.
     You hear: Undo not run.
-3. Ask Claude to read the items of the list Personal.
+4. Ask Claude to read the items of the list Personal.
     The tool answers with title: Call the dentist.
 
 ### Let an AI assistant's Undo take back the step it named
@@ -355,11 +365,13 @@ Starts with: Open axTerminal with the folder myproject.
 1. Ask Claude to run the command 1. Double it in the Actions menu, Insert template.
     The tool answers: The window asks the user whether to run 1. Double it.
 2. Press Escape.
+    You hear: Escape again leaves: answers No.
+3. Press Escape.
     You hear: 1. Double it not run.
-3. Close the window.
-4. Open axDown with the file notes.md.
-5. Type "Typed by the user.".
-6. Ask Claude to list the open windows.
+4. Close the window.
+5. Open axDown with the file notes.md.
+6. Type "Typed by the user.".
+7. Ask Claude to list the open windows.
     The tool answers with app: axDown.
 
 ### Keep your typing when an AI assistant asks to undo it
@@ -367,8 +379,10 @@ Starts with: Open axTerminal with the folder myproject.
 1. Ask Claude to run the command Undo.
     The tool answers: The window asks the user whether to run Undo.
 2. Press Escape.
+    You hear: Escape again leaves: answers No.
+3. Press Escape.
     You hear: Undo not run.
-3. Ask Claude to read the window's text.
+4. Ask Claude to read the window's text.
     The tool answers: Typed by the user.
 
 ## Keep an AI assistant from opening your password database

@@ -53,6 +53,9 @@ wait 1100
 keys escape
 expect focus "value":"1. Explain this command"
 wait 1100
+# Escape twice is No (bundle AX-6.4, 2026-12-24): the first charges leaving and says so.
+keys escape
+expect said Escape again leaves: answers No
 keys escape
 expect said Delete not run
 run cmd /c if exist files\third-of-the-files-with-a-long-name-03.txt (exit 0) else (exit 1)

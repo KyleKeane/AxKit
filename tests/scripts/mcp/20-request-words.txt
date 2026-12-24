@@ -64,6 +64,9 @@ type n
 expect said ! Automation request: it acts outside this window. axAutomate asks to run this window's command Undo (Actions)
 expect focus "value":"1. Explain this command"
 refuse said not run
+# Escape twice is No (bundle AX-6.4, 2026-12-24): the first charges leaving and says so.
+keys escape
+expect said Escape again leaves: answers No
 keys escape
 expect said Undo not run
 expect focus Call the dentist
@@ -83,6 +86,9 @@ expect mcp The window asks the user whether to run 1. Double it
 expect said Attention
 expect focus It sends: nothing yet; it puts the template into the field, which then holds what your next Enter sends: 1 line: 21*2.
 wait 1100
+# Escape twice is No (bundle AX-6.4, 2026-12-24): the first charges leaving and says so.
+keys escape
+expect said Escape again leaves: answers No
 keys escape
 expect said 1. Double it not run
 expect focus "name":"Expression","role":"Text","value":"21"

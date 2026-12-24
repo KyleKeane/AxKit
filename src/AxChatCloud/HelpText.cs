@@ -65,7 +65,7 @@ public static class HelpText
           In the other lists, an answer's number chooses: the number again goes to the next answer starting with it, Shift and the number back, and 0 to answers 1 to 9.
           A permission question's answers each end with its tool and target.
           Page Up and Page Down move ten answers, Home and End to the first and the last. Space ticks an answer when several are allowed.
-          Enter twice, {BundleKeys.Text(Keys.Shift | AxChatCloudKeys.Enter)} or {BundleKeys.Text(BundleKeys.MainAction)} answers; in a list you opened yourself, one Enter. Escape cancels the question, or goes back a step.
+          Enter twice, {BundleKeys.Text(Keys.Shift | AxChatCloudKeys.Enter)} or {BundleKeys.Text(BundleKeys.MainAction)} answers; in a list you opened yourself, one Enter. Escape cancels the question, or goes back a step: in a question that came by itself Escape twice, the first with the rising sound and "Escape again leaves", or {BundleKeys.Text(Keys.Shift | Keys.Escape)} at once.
           After Other, or another answer that asks for your own words, a field takes the list's place, named with the answer you chose: "Other chosen. Type your answer. Enter submits, Escape goes back to the answers". What you type goes into it; the question is not read again as it opens.
           {BundleKeys.Text(AxChatCloudKeys.ReadQuestionHere)} reads the question again on demand, in the list and in that field alike, moving nothing and sending nothing; {BundleKeys.Text(AxChatCloudKeys.ReadQuestion)} does the same from anywhere.
           The message field comes back when Claude has your answer.

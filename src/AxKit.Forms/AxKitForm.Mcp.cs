@@ -1247,8 +1247,9 @@ public abstract partial class AxKitForm
         }
 
         // Security rule SR-39: The question that lets a program's command run is answered only by choosing an answer with Enter or Space.
+        // Escape is No, and as every list that arrived by itself it takes two Escapes, the first saying so (leaving).
         area.ShowList(request.Name, request.Answers, request.Explain, null, focus: besideReader is null, hold: true, byItself: true, (chosen, _) => Answer(chosen), () => Answer(request.No),
-            typed: () => EventDoor.SayOn(EventKind.QuestionReadAgain, area, request.Name, true));
+            typed: () => EventDoor.SayOn(EventKind.QuestionReadAgain, area, request.Name, true), leaving: Leaving.Declines);
         OfferedRequestShownIn(area, request);
         shown();
         return true;

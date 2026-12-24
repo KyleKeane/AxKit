@@ -94,7 +94,7 @@
           { "is": ["rises"], "says": "What you gained, or what comes back to you, rises: a bookmark added, rows selected, an answer charged, a command recalled.", "from": ["direction", "as-built"],
             "kinds": ["favorite-added", "row-selected", "answer-charged", "recalled", "succeeded"] },
           { "is": ["falls"], "says": "What goes away from you falls: a message or an answer sent, a bookmark taken out, rows deselected, a charge lost.", "from": ["direction"],
-            "kinds": ["sent", "charged-answer-sent", "favorite-removed", "row-deselected", "charge-lost"] },
+            "kinds": ["sent", "charged-answer-sent", "charged-leave", "favorite-removed", "row-deselected", "charge-lost"] },
           { "is": ["falls"], "says": "When nothing came of the key, it falls: nothing there, no command, a refusal, a failure. A refusal is its sound and then the words that say why.", "from": ["refusal", "as-built"],
             "kinds": ["nothing-found", "edge", "no-command", "refused", "question-read-again", "failed"] },
           { "is": ["falls"], "says": "A way of working that starts, as the focus enters a form, a list, a field or a text, is a bell's quick rising mark and then its kind going down. These four are longer, up to 0.7 seconds.", "from": ["opening", "as-built"],
@@ -305,21 +305,21 @@
         },
         {
           "id": "answer-charged",
-          "when": "You pressed Enter in the list of a question that came by itself (Claude's question, a permission, an approval, a program's question, an AI assistant's request): the first Enter answers nothing and charges the answer; the next Enter sends it, however long after, unless another key came between (SPEC AX-6.4).",
+          "when": "You pressed Enter in the list of a question that came by itself (Claude's question, a permission, an approval, a program's question, an AI assistant's request): the first Enter answers nothing and charges the answer; the next Enter sends it, however long after, unless another key came between (SPEC AX-6.4). Or you pressed Escape there: the first Escape leaves nothing and charges leaving; the next Escape leaves.",
           "starts": ["key", "script"],
           "sounds": ["Charged"],
-          "words": "'Enter again answers: 1. Yes', the answer you are on, after the sound. A first draft for the maintainer's ear.",
+          "words": "'Enter again answers: 1. Yes', the answer you are on, after the sound; for Escape, 'Escape again leaves: cancels' (or 'answers No' at an AI assistant's request, 'goes back' in a list you opened that an AI's run showed). First drafts for the maintainer's ear.",
           "apps": "Every window with a question in place of its field: axChatCloud, axChatLocal, axTerminal, axCalc, and an AI assistant's request in any of them.",
-          "note": "The maintainer's decision of 2026-12-20, in place of question rows above the answers: Enter once charges, a second Enter sends, no matter how long the delay; Shift+Enter and Ctrl+Enter answer at once. The sound, rise and hold, chosen by his ear the same day. Not in a list you opened yourself, where one Enter answers. An Enter the hold took, or a repeat of a key held down, charges nothing."
+          "note": "The maintainer's decision of 2026-12-20, in place of question rows above the answers: Enter once charges, a second Enter sends, no matter how long the delay; Shift+Enter and Ctrl+Enter answer at once. The sound, rise and hold, chosen by his ear the same day. For Escape his decision of 2026-12-24, 'require double esc to leave an attention alert with the same charging noise': the same sound, and Shift+Escape leaves at once. Not in a list you opened yourself, where one Enter answers and one Escape leaves. A key the hold took, or a repeat of a key held down, charges nothing."
         },
         {
           "id": "charge-lost",
-          "when": "The charged answer of a question was lost: you pressed another key in its list (an arrow, a letter, a number, Escape, Tab, a key of the window), the focus left the list, or the question was shown again or taken away.",
+          "when": "The charged answer or the charged leaving of a question was lost: you pressed another key in its list (an arrow, a letter, a number, Tab, a key of the window; Escape on a charged answer, Enter on a charged leaving), the focus left the list, or the question was shown again or taken away.",
           "starts": ["key", "typing", "program", "script"],
           "sounds": ["ChargeLost"],
           "words": "None: the key's own words follow, or the question's.",
           "apps": "As answer-charged.",
-          "note": "Heard once for each charge, and never where nothing was charged. Shift, Ctrl and Alt pressed alone keep the charge. The sound, one fall, chosen by the maintainer's ear on 2026-12-20."
+          "note": "Heard once for each charge, and never where nothing was charged. Shift, Ctrl and Alt pressed alone keep the charge. Escape on a charged answer, and Enter on a charged leaving, only lose that charge: the next press of the key charges its own. The sound, one fall, chosen by the maintainer's ear on 2026-12-20."
         },
         {
           "id": "charged-answer-sent",
@@ -329,6 +329,15 @@
           "words": "What the answer says, as for any answer: 'Sent: 1, Red'.",
           "apps": "As answer-charged.",
           "note": "In place of the sound an answer plays otherwise (sent in axChatCloud). Shift+Enter and Ctrl+Enter, which answer at once, play it as well; a number key keeps what an answer plays. The sound, the sent note then away, chosen by the maintainer's ear on 2026-12-20: 'similar to the message sent noise, but distinctive since it is a charged send'."
+        },
+        {
+          "id": "charged-leave",
+          "when": "The second Escape left the list of a question that came by itself, as one Escape did before: the question cancelled, an AI assistant's request answered No, a list gone back from. Or Shift+Escape left it at once.",
+          "starts": ["key", "script"],
+          "sounds": ["ChargedClose"],
+          "words": "What leaving says, as before: 'Cancelled', or what the No of a request says.",
+          "apps": "As answer-charged.",
+          "note": "The maintainer's decision of 2026-12-24: 'require double esc to leave an attention alert with the same charging noise and a different closing noise since it is not a send', Shift+Escape the double Escape in one press. Not heard after a refusal (what was asked no longer waits). The sound, three struck notes down, chosen by his ear on 2026-12-24 from three candidates: a closing gesture that falls, unlike charged-answer-sent's note and swoop and charge-lost's swoop."
         },
         {
           "id": "recalled",
@@ -1046,6 +1055,10 @@
           "plain": "A low note, then a quick swoop down and away.",
           "shape": { "voice": "note and swoop", "direction": "falls", "ms": 240, "register": "middle" },
           "switches": [] },
+        { "id": "ChargedClose", "heard": "Three short struck notes falling, G5, D5, G4, 60 ms each.", "chosen": "By ear, 2026-12-24, from three candidates: 'close, three struck notes down', 'like a mallet closing a lid', for 'a different closing noise since it is not a send'.", "switch": "None: it always plays.",
+          "plain": "Three quick struck notes going down.",
+          "shape": { "voice": "strike", "direction": "falls", "ms": 180, "register": "middle" },
+          "switches": [] },
         { "id": "Responding", "heard": "C5, E5, up to a held G5.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud.",
           "plain": "Three notes rising, the last one held.",
           "shape": { "voice": "note", "direction": "rises", "ms": 400, "register": "middle" },
@@ -1231,9 +1244,9 @@
     { "family": "shift-f-keys", "events": ["opened", "landed", "nothing-found", "busy", "late-notice"] },
     { "family": "ctrl-f-keys", "events": ["opened"], "note": "The app's new window opens with its own sound; the window the key was pressed in says nothing." },
     { "family": "ctrl-shift-f-keys", "events": ["opened"], "note": "As Ctrl with a function key, for an access layer." },
-    { "family": "enter", "events": ["opened", "landed", "sent", "answer-charged", "charged-answer-sent", "asked", "edge", "refused"], "note": "In the list of a question that came by itself the first Enter charges the answer and the next sends it; Shift+Enter and Ctrl+Enter send at once." },
+    { "family": "enter", "events": ["opened", "landed", "sent", "answer-charged", "charged-answer-sent", "charge-lost", "asked", "edge", "refused"], "note": "In the list of a question that came by itself the first Enter charges the answer and the next sends it; Shift+Enter and Ctrl+Enter send at once. Enter while leaving is charged there only loses that charge." },
     { "family": "enter-forms", "events": ["sent", "done", "opened", "no-command", "refused"], "note": "Ctrl+Enter where the window has no main action plays the edge." },
-    { "family": "escape", "events": ["cancelled", "landed", "said", "done", "row-deselected", "charge-lost"], "note": "Escape in axChatCloud's message field only speaks; Ctrl+I interrupts the program, and Shift+Escape sends Escape to axTerminal's program. In a list with rows selected, Escape deselects them all first. In the list of a question whose answer Enter charged, Escape loses the charge first." },
+    { "family": "escape", "events": ["cancelled", "landed", "said", "done", "row-deselected", "answer-charged", "charge-lost", "charged-leave"], "note": "Escape in axChatCloud's message field only speaks; Ctrl+I interrupts the program, and Shift+Escape sends Escape to axTerminal's program. In a list with rows selected, Escape deselects them all first. In the list of a question that came by itself Escape charges leaving first, with the sound of a charge, and the next Escape leaves; Shift+Escape leaves at once (there it is the list's key, before axTerminal's). In such a list whose answer Enter charged, Escape only loses that charge." },
     { "family": "delete", "events": ["asked", "done", "favorite-removed", "refused"], "note": "Delete in axFile's list of bookmarks takes the line out of the bookmarks, with the sound of that." },
     { "family": "ctrl-tab", "events": ["landed"] },
     { "family": "moves", "events": ["landed", "landed-on-heading", "landed-on-favorite", "landed-on-selected", "edge", "charge-lost"], "note": "A move in the list of a question whose answer Enter charged loses the charge first." },

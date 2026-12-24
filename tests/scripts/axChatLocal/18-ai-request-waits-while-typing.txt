@@ -45,6 +45,10 @@ expect focus asks to open with this window's command A new connection
 refuse said Attention
 refuse said ♪ Sent
 wait 1100
+# Escape twice answers No (bundle AX-6.4, 2026-12-24): the first charges leaving and says so; Shift+Escape would at once.
+keys escape
+expect said Escape again leaves: answers No
+refuse said A new connection not run
 keys escape
 expect said A new connection not run
 expect focus "name":"Message","role":"Text","value":"Name three colours of the rainbow in one short sentence."

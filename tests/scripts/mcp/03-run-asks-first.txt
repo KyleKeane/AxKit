@@ -77,6 +77,9 @@ mcp call axkit_window_run {"window":"{window}","command":"Open"}
 expect mcp The window asks the user whether to run Open
 expect focus Automation request: it acts outside this window. axAutomate asks to run this window's command Open
 wait 1500
+# Escape twice is No (bundle AX-6.4, 2026-12-24): the first charges leaving and says so.
+keys escape
+expect said Escape again leaves: answers No
 keys escape
 expect said Open not run
 refuse said axAutomate ran Open

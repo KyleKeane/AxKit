@@ -37,6 +37,9 @@ expect mcp The window asks the user whether to run Clear transcript
 expect focus asks to run this window's command Clear transcript (Session)
 # A question that arrived by itself holds its keys for a moment (bundle AX-6.4).
 wait 1100
+# Escape twice is No (bundle AX-6.4, 2026-12-24): the first charges leaving and says so.
+keys escape
+expect said Escape again leaves: answers No
 keys escape
 expect said Clear transcript not run
 mcp call axkit_window_text {"window":"{window}"}
@@ -65,6 +68,9 @@ expect mcp The window asks the user whether to run Undo
 expect focus asks to run this window's command Undo (Actions)
 expect focus It sends: nothing; it takes back: axAutomate added Call the dentist to Personal.
 wait 1100
+# Escape twice is No (bundle AX-6.4, 2026-12-24): the first charges leaving and says so.
+keys escape
+expect said Escape again leaves: answers No
 keys escape
 expect said Undo not run
 mcp call axkit_task_items {"list":"Personal"}
@@ -102,6 +108,9 @@ mcp call axkit_window_run {"window":"{window}","command":"1. Double it","menu":"
 expect mcp The window asks the user whether to run 1. Double it
 expect focus It sends: nothing yet; it puts the template into the field, which then holds what your next Enter sends: 1 line: 21*2.
 wait 1100
+# Escape twice is No (bundle AX-6.4, 2026-12-24): the first charges leaving and says so.
+keys escape
+expect said Escape again leaves: answers No
 keys escape
 expect said 1. Double it not run
 expect focus "name":"Expression","role":"Text","value":"21"
@@ -121,6 +130,9 @@ mcp call axkit_window_run {"window":"{window}","command":"Undo"}
 expect mcp The window asks the user whether to run Undo
 expect focus asks to run this window's command Undo (Actions)
 wait 1100
+# Escape twice is No (bundle AX-6.4, 2026-12-24): the first charges leaving and says so.
+keys escape
+expect said Escape again leaves: answers No
 keys escape
 expect said Undo not run
 mcp call axkit_window_text {"window":"{window}"}

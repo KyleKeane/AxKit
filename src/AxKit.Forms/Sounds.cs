@@ -270,6 +270,10 @@ internal static class Sounds
     private static readonly Sound ChargedChime = new(Own("charged", WaveTone.Joined(WaveTone.Swoops(0.4, 300, 1000, 200, 1), WaveTone.Notes(0.3, (1000, 120)))));
     private static readonly Sound ChargeLostChime = new(Own("charge-lost", WaveTone.Swoops(0.4, 1000, 300, 200, 1)));
     private static readonly Sound ChargedSentChime = new(Own("charged-sent", WaveTone.Joined(WaveTone.Notes(0.35, (440, 80)), WaveTone.Swoops(0.4, 1400, 300, 160, 1))));
+    // Three short struck notes falling, G5, D5, G4, 60 ms each, "like a mallet closing a lid": the second Escape that
+    // leaves the list of a question that arrived by itself, or Shift+Escape. The maintainer's pick by ear of
+    // 2026-12-24 from three candidates ("a different closing noise since it is not a send"); a change is his ear's.
+    private static readonly Sound ChargedCloseChime = new(Own("charged-close", WaveTone.Strikes(0.5, 60, 0.1, 784, 587.33, 392)));
     private static readonly Sound RespondingChime = new(Own("responding", WaveTone.Notes(0.35, (523.25, 90), (659.25, 90), (783.99, 220))));
     private static readonly Sound DoneChime = new(Own("done", WaveTone.Notes(0.35, (783.99, 90), (659.25, 90), (523.25, 220))));
 
@@ -377,7 +381,7 @@ internal static class Sounds
     private static readonly bool[,] BackgroundChordsBeingMade = new bool[AmbientSounds.ChordNames.Count, AmbientSounds.MostThings];
 
     // The chimes' device is made with the sound of a window opening (Opening), which a start plays before these exist.
-    private static readonly Device Chimes = Opening.Chimes.Also([LineTick, ToolPop, ReadyChime, SentChime, ChargedChime, ChargeLostChime, ChargedSentChime, RespondingChime, DoneChime, SuccessChime, ReplyBellsChime, QuestionChime, NoticeChime, OfferChime, EdgeTick, RecallTick, HeadingTick, FavoriteBell, FavoriteAddedBells, FavoriteRemovedBells, SelectedClicks, DeselectedClicks, OnSelectedClick, AlertChime, BackgroundStartTone, BackgroundFinishTone, NavKeyClick, NothingTone, UnassignedKnock, FormOpenTone, ListOpenTone, FieldOpenTone, TextOpenTone, AutomationSoonVoice]);
+    private static readonly Device Chimes = Opening.Chimes.Also([LineTick, ToolPop, ReadyChime, SentChime, ChargedChime, ChargeLostChime, ChargedSentChime, ChargedCloseChime, RespondingChime, DoneChime, SuccessChime, ReplyBellsChime, QuestionChime, NoticeChime, OfferChime, EdgeTick, RecallTick, HeadingTick, FavoriteBell, FavoriteAddedBells, FavoriteRemovedBells, SelectedClicks, DeselectedClicks, OnSelectedClick, AlertChime, BackgroundStartTone, BackgroundFinishTone, NavKeyClick, NothingTone, UnassignedKnock, FormOpenTone, ListOpenTone, FieldOpenTone, TextOpenTone, AutomationSoonVoice]);
     private static readonly Device Music = new("working music", WorkingMusic);
 
     // The recurring chords of background work, 4.6 s each, on a third device of their own: on the chimes' device
@@ -572,6 +576,9 @@ internal static class Sounds
 
     /// <summary>The low note the sent sound had until 2026-12-21 and the same swoop away, a little longer: the second Enter sent the charged answer.</summary>
     public static void ChargedSent() => Play("ChargedSent", () => Chimes.Play(ChargedSentChime, replace: true));
+
+    /// <summary>Three short struck notes falling: the second Escape, or Shift+Escape, left the list of a question that arrived by itself.</summary>
+    public static void ChargedClose() => Play("ChargedClose", () => Chimes.Play(ChargedCloseChime, replace: true));
 
     /// <summary>Three rising notes ending on a long one: Claude started replying.</summary>
     public static void Responding() => Play("Responding", () => Chimes.Play(RespondingChime, replace: true));

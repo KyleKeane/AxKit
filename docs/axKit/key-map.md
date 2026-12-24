@@ -952,7 +952,7 @@ Windows' own keys, not counted: Shift+F10 and Applications key.
 
 Windows' own keys, not counted: Alt+Enter and Ctrl+Shift+Enter.
 
-### Escape and Shift+Escape: go back or close; with Shift, Escape sent to the program under the window
+### Escape and Shift+Escape: go back or close; with Shift, Escape sent to the program under the window, or in a question that came by itself leaving at once
 
 2 keys of the inventory. No misfits.
 

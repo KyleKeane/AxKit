@@ -50,6 +50,9 @@ keys tab
 expect focus asks to run this window's command Clear transcript (Session)
 refuse said Attention
 wait 1100
+# Escape twice answers No (bundle AX-6.4, 2026-12-24): the first charges leaving and says so.
+keys escape
+expect said Escape again leaves: answers No
 keys escape
 expect said Clear transcript not run
 expect focus "name":"Command"

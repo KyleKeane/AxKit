@@ -167,7 +167,12 @@ keys enter
 expect focus "value":"1. No, Bash del g.txt"
 
 # Check: Escape cancels, and the message stays in the field, unsent
+# Escape twice in a question that came by itself (bundle AX-6.4, 2026-12-24): the first charges leaving and says so.
 wait 1500
+keys escape
+expect said ♪ Charged
+expect said Escape again leaves: cancels
+refuse said Cancelled
 keys escape
 expect said Cancelled
 expect said Message not sent, still in the field
