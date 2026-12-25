@@ -11,17 +11,21 @@
   that this script knows by their titles: Order (a number, the item's place inside its release, lower first), Next
   step (a choice: Build, Measure, Design together, Your decision, Your hearing, Your step, Waits), Waits on (a link
   to the item that comes first) and Outcome (a choice set at closing: Built, Dropped, Not a fault, Merged). A list
-  whose list.json has none of them is written exactly as before.
+  whose list.json has none of them is written exactly as before. A fifth, Stage, is a choice whose options, in their
+  order in list.json, are the order of the work (the maintainer, 2026-12-25; "1 burn-down" to "7 after 6" on the
+  priorities list): the script reads that order from the list and types none of it. Wherever a Stage is given, the
+  words of one option name it, the option that is the words or else the one option that holds them (-Stage 3.a), and
+  words that name none or several are refused with the options.
 
     new -Title <title> -App <app> -Priority <priority> -Where <where it is written> -Notes <notes>
-        [-Release <release>] [-Component <name>] [-Order <number>] [-Next <step>] [-WaitsOn <words of an item's title>]
+        [-Release <release>] [-Component <name>] [-Order <number>] [-Stage <words>] [-Next <step>] [-WaitsOn <words of an item's title>]
         writes a new item as the list's items are (docs/axTask/forms-framework.md section 13): the link to the
         list's list.json, the Title, and each of the list's "item fields" with the value a new item starts with:
         Done not checked, Started, Tags and Due empty. The file is named from the title as axTask
         names it (AxKit.Core ItemFiles.FileStem: a character Windows forbids becomes a space, no full stop at the
         end, 120 characters at most). Refused when a file of that name exists, and when the priority is not one of
-        the list's (High, Normal, Low). -Order, -Next and -WaitsOn set those fields, checked as set checks them, and
-        are refused where the list has no such field.
+        the list's (High, Normal, Low). -Order, -Stage, -Next and -WaitsOn set those fields, checked as set checks
+        them, and are refused where the list has no such field.
 
     note -Name <words of the title> -Text <text>
         puts the text, with the day and the time from the clock before it ("2026-12-19 14:05: ..."), in front of the
@@ -76,20 +80,36 @@
         line: "Priorities list, Priority High: <title>". -Field Outcome alone reaches a done item that archive moved
         into the Archive too (the sweep's "Done without an Outcome" is mended so; the line ends "(a done item, in the
         Archive)"); words that name only an archived item are refused for every other field and form, with its title.
+        -Field Stage takes the words of one of its options (above); set -Name <words> -Stage <words> is its short way,
+        refused beside -Field or -Value.
 
     release -Name <words of the title> -Release <release>
         the short way of set -Field Release -Value <release>: the item's Release, one of the options of the list's
         own Release field in its list.json (the maintainer's decision of 2026-12-02: each item says which release it
         belongs to, and axTask shows a smart list per release). `new` takes -Release too.
 
-    plan -Release <release>
-        the open items of the release in the order of work: by Order (those without one after), then Priority (the
-        list's first option first), then title, as the smart list of the release sorts them. One line each: the
-        place, its Order, its Next step, its Priority, and, while it waits on an open item, "waits on" with the first
-        words of that item's title. Then "Next for the assistant:", the first of them whose Next step is Build or
-        Measure and that waits on nothing open, and "Next for the maintainer:", every one whose Next step is Your
-        decision, Your hearing or Your step (each where the list has Next step), and a last line with the counts. It
-        changes nothing. A form of its own, not list: list's two meanings hang on -Field and -Value already.
+    plan -Release <release> [-Stage <words>]
+    plan -Stage <words>
+        the open items of the release, of the stage, or of both, in the order of work: by Stage (the order of the
+        field's options in list.json; those without one after), then Order (those without one after), then Priority
+        (the list's first option first), then title. One line each: the place, its Stage, its Order, its Next step,
+        its Priority (each where the list has the field), and, while it waits on an open item, "waits on" with the
+        first words of that item's title. Then one line "Out of order: <what>: <title>" for each fault the checks of
+        the order of work find among those items (tools\items.ps1 Get-OrderFaults): an open item without a Stage in a
+        release that has stages (one of its open items holds a Stage); an open item whose Waits on names an open item
+        of a later stage; a Next step Build while the item waited on is open; two open items of one stage with the
+        same Order. Then "Next for the assistant:", the first of them whose Next step is Build or Measure and that
+        waits on nothing open, and "Next for the maintainer:", every one whose Next step is Your decision, Your hearing
+        or Your step (each where the list has Next step), and a last line with the counts (those without a Stage,
+        without an Order, without a Next step, and the faults while there is one). It changes nothing. A form of its
+        own, not list: list's two meanings hang on -Field and -Value already.
+
+    plan -Check [-Release <release>] [-Stage <words>]
+        the checks of the order of work alone, over the open items of the release, the stage, or with neither every
+        open item: one line "Out of order: ..." for each fault, then the last line, "order of work: ok" (", release
+        6.3" before the colon where one is named), or "order of work: 3 fault(s): ...", and then the exit code is 1,
+        so that a release's sweep holds it. tools\session-start.ps1 prints that last line, over every open item, and
+        is not failed by it.
 
     list -Field <field> -Value <text>
         prints the titles of the open items whose field holds the text, without regard to case, each with its
@@ -165,7 +185,7 @@
         several of the forms above in one call, from a file written with the Write tool: an array of entries, each
         with "form" (new, note, done, set, release, ask or answered) and that form's options by their names
         ({"form": "note", "name": "history says its length", "text": "..."}; {"form": "done", "name": "...",
-        "outcome": "Built"}; "order", "next" and "waitsOn" for new, "next" for answered). A long note with quotes, dollar signs
+        "outcome": "Built"}; "order", "stage", "next" and "waitsOn" for new, "next" for answered). A long note with quotes, dollar signs
         and line breaks reaches the item as written, where a command line would need a script around it (the review
         of the sessions up to 2026-12-17: nine scripts of one day were written for that alone). Every entry is read
         before the first is written: an unknown form or option refuses the whole file, and so does a missing field,
@@ -203,6 +223,9 @@
   .\tools\item.ps1 set -Name 'history says its length' -Field Due -Value 2027-01-31
   .\tools\item.ps1 set -Name 'history says its length' -Field 'Waits on' -Value 'history is kept'
   .\tools\item.ps1 plan -Release 6.1
+  .\tools\item.ps1 plan -Release 6.3 -Stage 3.a
+  .\tools\item.ps1 plan -Check -Release 6.3
+  .\tools\item.ps1 set -Name 'history says its length' -Stage 'settings store'
   .\tools\item.ps1 list -Field Due
   .\tools\item.ps1 timeline
   .\tools\item.ps1 find -Words 'history length' -App axCalc -Only closed -Commits
@@ -241,11 +264,12 @@ param(
     [string]$Ask,
     [string]$How,
     # A list for a project's work (docs/axTask/SPEC.md section 5a): how an item ended, its next step, its place in
-    # its release, the words of the title of the item it waits on.
+    # its release, the words of the title of the item it waits on, the words of its Stage.
     [string]$Outcome,
     [string]$Next,
     [string]$Order,
     [string]$WaitsOn,
+    [string]$Stage,
     [switch]$Summary,
     # The form "find": the words, the narrowing by Tag (App is the option above), one half of the record, the commits,
     # the first line of each item alone (-Titles; the variable is named apart from the locals $titles of new and ask,
@@ -262,11 +286,13 @@ param(
     [string]$List,
     # Another list than the one beside the repository (the tests').
     [string]$Lists,
-    # The form "components": the data file, the Archive's folder, -Write to write (a dry run without), -Check; -Component is new's.
+    # The forms "components" and "plan": the data file, the Archive's folder, -Write to write (a dry run without),
+    # -Check (the components' check, or the checks of the order of work; an alias, as before: the script writes no page,
+    # and plan's numeric sort is no page's order, tools\script-lint.ps1 rule 4); -Component is new's.
     [string]$From,
     [string]$Archive,
     [switch]$Write,
-    [Alias('Check')][switch]$CheckComponents,
+    [Alias('Check')][switch]$Checking,
     [string]$Component,
     # The code repository whose docs\axKit\approval-key.pub verifies an approval; this script's own by default (the tests' own).
     [string]$PinnedFrom
@@ -310,7 +336,7 @@ if ($Form -eq 'from') {
     }
     if ($entries.Count -eq 0) { Refuse "the file holds no entry: $shape" }
     $forms = 'new', 'note', 'done', 'set', 'release', 'ask', 'answered'
-    $options = 'Title', 'App', 'Priority', 'Release', 'Field', 'Value', 'Where', 'Notes', 'Name', 'Text', 'Kind', 'Command', 'Ask', 'How', 'Outcome', 'Next', 'Order', 'WaitsOn', 'Component'
+    $options = 'Title', 'App', 'Priority', 'Release', 'Field', 'Value', 'Where', 'Notes', 'Name', 'Text', 'Kind', 'Command', 'Ask', 'How', 'Outcome', 'Next', 'Order', 'WaitsOn', 'Stage', 'Component'
     # What each form needs, by the entry's own names (lower case, as the file writes them). A new item's text is
     # "notes" and a note's "text"; each takes the other's name too.
     $needs = @{ 'new' = @('title', 'app', 'priority', 'where', 'notes'); 'note' = @('name', 'text'); 'done' = @('name'); 'set' = @('name', 'field', 'value'); 'release' = @('name', 'release'); 'ask' = @('text'); 'answered' = @('ask', 'how') }
@@ -454,7 +480,7 @@ if ($Form -eq 'components') {
         return $config
     }
 
-    if ($CheckComponents) {
+    if ($Checking) {
         $missing = 0
         foreach ($folder in $folders) {
             $config = Get-ListConfig $folder
@@ -575,6 +601,21 @@ $fieldOrder = 'Order'
 $fieldNext = 'Next step'
 $fieldWaits = 'Waits on'
 $fieldOutcome = 'Outcome'
+# The order of the work (the maintainer, 2026-12-25): a choice whose options, in their order, are the stages.
+$fieldStage = 'Stage'
+
+# The one option of the field Stage the words name: the option that is the words, case aside, or else the one option
+# that holds them (-Stage 3.a names "3.a commands, menus and keys"); words that name none or several are refused.
+function Get-StageOption($stageOfList, [string]$given) {
+    $words = $given.Trim()
+    $offered = @(@($stageOfList.options) | Where-Object { $null -ne $_ } | ForEach-Object { "$_" })
+    $same = @($offered | Where-Object { $_ -ieq $words })
+    if ($same.Count -ge 1) { return $same[0] }
+    $holding = @($offered | Where-Object { $_.IndexOf($words, [StringComparison]::OrdinalIgnoreCase) -ge 0 })
+    if ($holding.Count -eq 1) { return $holding[0] }
+    if ($holding.Count -eq 0) { Refuse "$($stageOfList.title): no option holds '$words'. Its options: $($offered -join '; ')." }
+    Refuse "$($stageOfList.title): '$words' names $($holding.Count) of its options: $($holding -join '; '). Say more of one."
+}
 
 # A field of the list's configuration by its title, case aside; $null when the list's items have none.
 function Get-ConfigField([string]$named) {
@@ -1488,6 +1529,10 @@ if ($Form -eq 'new') {
         $orderOfList = Get-NeededField $fieldOrder 'Order'
         $document = Set-ItemValue $document "$($orderOfList.title)" (Get-TypedValue $orderOfList $Order) $listConfig
     }
+    if ("$Stage".Trim()) {
+        $stageOfList = Get-NeededField $fieldStage 'Stage'
+        $document = Set-ItemValue $document "$($stageOfList.title)" (Get-StageOption $stageOfList $Stage) $listConfig
+    }
     if ("$Next".Trim()) {
         $nextOfList = Get-NeededField $fieldNext 'Next'
         $document = Set-ItemValue $document "$($nextOfList.title)" (Get-TypedValue $nextOfList $Next) $listConfig
@@ -1609,22 +1654,41 @@ if ($Form -eq 'list') {
 }
 
 # ---- plan: a release in the order of work (docs/axTask/SPEC.md section 5a; the maintainer, 2026-12-20: "make these
-# decisions into simple field assignments that will help enforce simple and clear next steps"). It changes nothing. ----
+# decisions into simple field assignments that will help enforce simple and clear next steps"; 2026-12-25: "a highly
+# computational self-enforcing execution plan ... with clear sequence and accountability"). It changes nothing. ----
 if ($Form -eq 'plan') {
     if ($null -eq $listConfig) { Refuse 'the list has no configuration that reads (list.json, format axkit-list 2), so the fields of its items are not known.' }
-    if (-not "$Release".Trim()) { Refuse 'say which release with -Release <release>.' }
-    $spelledRelease = Get-ListRelease
+    $stageOfList = Get-StageField $listConfig
+    $spelledStage = ''
+    if ("$Stage".Trim()) {
+        $stageOfList = Get-NeededField $fieldStage 'Stage'
+        $spelledStage = Get-StageOption $stageOfList $Stage
+    }
+    if (-not "$Release".Trim() -and -not $spelledStage -and -not $Checking) {
+        if ($null -ne $stageOfList) { Refuse 'say which release with -Release <release>, or which stage with -Stage <words of it>.' }
+        Refuse 'say which release with -Release <release>.'
+    }
+    $spelledRelease = if ("$Release".Trim()) { Get-ListRelease } else { '' }
     $orderOfList = Get-ConfigField $fieldOrder
     $nextOfList = Get-ConfigField $fieldNext
     $waitsOfList = Get-ConfigField $fieldWaits
     $priorityOfList = Get-ConfigField 'Priority'
     $priorities = @(if ($null -ne $priorityOfList) { @($priorityOfList.options) | ForEach-Object { "$_" } })
+    $stageCount = if ($null -ne $stageOfList) { @($stageOfList.options).Count } else { 0 }
+    # What the plan covers, in its lines' words: a release, a stage, both, or (-Check alone) every open item.
+    $scope = @(@($(if ($spelledRelease) { "release $spelledRelease" }), $(if ($spelledStage) { "stage $spelledStage" })) | Where-Object { $_ }) -join ', '
+    $scopeShort = if ($spelledRelease -and -not $spelledStage) { $spelledRelease } elseif ($scope) { $scope } else { 'the open items' }
 
     $every = @(Get-ListItems $Lists)
-    $inRelease = [object[]]@($every | Where-Object { -not (Get-ItemValue $_.Document 'Done') -and "$(Get-ItemValue $_.Document 'Release')".Trim() -ieq $spelledRelease })
+    $inRelease = [object[]]@($every | Where-Object {
+            -not (Get-ItemValue $_.Document 'Done') -and
+            (-not $spelledRelease -or "$(Get-ItemValue $_.Document 'Release')".Trim() -ieq $spelledRelease) -and
+            (-not $spelledStage -or (Get-FieldText $_.Document $stageOfList) -ieq $spelledStage)
+        })
 
-    # By name first, as axTask sorts names (the last key, the title), then by Order, those without one after, then
-    # by Priority, the first option first, those without one last: each key a number, so the order is one.
+    # By name first, as axTask sorts names (the last key, the title), then by Stage, the field's first option first,
+    # those without one after, then by Order, those without one after, then by Priority, the first option first, those
+    # without one last: each key a number, so the order is one.
     $names = [string[]]@($inRelease | ForEach-Object { $_.Title })
     $byName = [int[]]@(0..([Math]::Max(0, $inRelease.Count - 1)))
     if ($inRelease.Count -gt 1) { [Array]::Sort($names, $byName, (Get-NaturalComparer)) }
@@ -1648,15 +1712,32 @@ if ($Form -eq 'plan') {
                 elseif (Get-ItemValue $awaited.Document 'Done') { $awaited = $null }
             }
         }
-        $rows += [pscustomobject]@{ Item = $one; HasOrder = [int]($null -ne $orderHeld); Order = $(if ($null -ne $orderHeld) { $orderHeld } else { [decimal]0 }); Rank = $rank; Name = $place; Priority = $priorityHeld; Step = $step; Awaited = $awaited; Missing = $missing }
+        # Its Stage: the place of its option, those without one (or with a value that is no option) after.
+        $stageAt = if ($null -ne $stageOfList) { Get-StageRank $stageOfList $one.Document } else { -1 }
+        $stageKey = if ($stageAt -ge 0) { $stageAt } else { $stageCount }
+        $rows += [pscustomobject]@{ Item = $one; StageKey = $stageKey; StageHeld = $(if ($stageAt -ge 0) { "$(@($stageOfList.options)[$stageAt])" } else { '' }); HasOrder = [int]($null -ne $orderHeld); Order = $(if ($null -ne $orderHeld) { $orderHeld } else { [decimal]0 }); Rank = $rank; Name = $place; Priority = $priorityHeld; Step = $step; Awaited = $awaited; Missing = $missing }
         $place++
     }
-    $sorted = @($rows | Sort-Object -Property @{ Expression = 'HasOrder'; Descending = $true }, @{ Expression = 'Order'; Ascending = $true }, @{ Expression = 'Rank'; Ascending = $true }, @{ Expression = 'Name'; Ascending = $true })
+    $sorted = @($rows | Sort-Object -Property @{ Expression = 'StageKey'; Ascending = $true }, @{ Expression = 'HasOrder'; Descending = $true }, @{ Expression = 'Order'; Ascending = $true }, @{ Expression = 'Rank'; Ascending = $true }, @{ Expression = 'Name'; Ascending = $true })
+
+    # The checks of the order of work (tools\items.ps1 Get-OrderFaults), over the items of the plan in its order.
+    $faults = @(Get-OrderFaults $every $listConfig @($sorted | ForEach-Object { $_.Item }))
+    if ($Checking) {
+        foreach ($fault in $faults) { Write-Host "Out of order: $fault" }
+        $named = if ($scope) { ", $scope" } else { '' }
+        if ($faults.Count -eq 0) {
+            Write-Host "order of work${named}: ok"
+            exit 0
+        }
+        Write-Host "order of work${named}: $($faults.Count) fault(s): tools\item.ps1 plan -Check names them, and tools\item.ps1 set mends each"
+        exit 1
+    }
 
     $place = 0
     foreach ($row in $sorted) {
         $place++
         $parts = @()
+        if ($null -ne $stageOfList) { $parts += $(if ($row.StageHeld) { $row.StageHeld } else { 'no stage' }) }
         if ($null -ne $orderOfList) { $parts += $(if ($row.HasOrder) { "Order $(Get-PlainValue $row.Order)" } else { 'no order' }) }
         if ($null -ne $nextOfList) { $parts += $(if ($row.Step) { $row.Step } else { 'no next step' }) }
         if ($null -ne $priorityOfList) { $parts += $(if ($row.Priority) { $row.Priority } else { 'no priority' }) }
@@ -1670,18 +1751,21 @@ if ($Form -eq 'plan') {
         }
         Write-Host "$place. $($parts -join ', '): $($row.Item.Title)"
     }
+    foreach ($fault in $faults) { Write-Host "Out of order: $fault" }
 
     if ($null -ne $nextOfList) {
         # What is next for the assistant: a step of building or measuring that waits on nothing open.
         $ours = @($sorted | Where-Object { @('Build', 'Measure') -contains $_.Step -and $null -eq $_.Awaited -and -not $_.Missing }) | Select-Object -First 1
-        Write-Host $(if ($null -ne $ours) { "Next for the assistant: $($ours.Step): $($ours.Item.Title)" } else { "Next for the assistant: none of $spelledRelease is Build or Measure and free of an open item it waits on." })
+        Write-Host $(if ($null -ne $ours) { "Next for the assistant: $($ours.Step): $($ours.Item.Title)" } else { "Next for the assistant: none of $scopeShort is Build or Measure and free of an open item it waits on." })
         $his = @($sorted | Where-Object { Test-MaintainerStep $_.Step })
         Write-Host $(if ($his.Count -gt 0) { "Next for the maintainer: $(($his | ForEach-Object { "$($_.Step): $($_.Item.Title)" }) -join '; ')" } else { 'Next for the maintainer: none.' })
     }
 
-    $counts = "Priorities list, release ${spelledRelease}: $($sorted.Count) open item(s) in the order of work"
+    $counts = "Priorities list, ${scope}: $($sorted.Count) open item(s) in the order of work"
+    if ($null -ne $stageOfList -and -not $spelledStage) { $counts += ", $(@($sorted | Where-Object { -not $_.StageHeld }).Count) without a Stage" }
     if ($null -ne $orderOfList) { $counts += ", $(@($sorted | Where-Object { -not $_.HasOrder }).Count) without an Order" }
     if ($null -ne $nextOfList) { $counts += ", $(@($sorted | Where-Object { -not $_.Step }).Count) without a Next step" }
+    if ($faults.Count -gt 0) { $counts += ", $($faults.Count) out of order" }
     Write-Host $counts
     exit 0
 }
@@ -2066,6 +2150,8 @@ function Set-ItemByKey($document, [string]$key, [string]$given) {
     }
 
     if ($levels.Count -eq 1) {
+        # The Stage takes the words of one of its options, as new -Stage and plan -Stage do.
+        if ($spelledTitle -ieq $fieldStage -and "$($fieldOfList.type)" -eq 'choice' -and $given.Trim()) { $given = Get-StageOption $fieldOfList $given }
         $typed = Get-TypedValue $fieldOfList $given
         $said = if ($typed -is [bool]) { "$typed".ToLowerInvariant() } elseif ("$typed" -eq '') { 'empty' } else { "$typed" }
         return [pscustomobject]@{ Document = (Set-ItemValue $document $spelledTitle $typed $listConfig); Key = $spelledKey; Said = $said; Typed = $typed }
@@ -2100,8 +2186,12 @@ if ($Form -eq 'set' -or $Form -eq 'release') {
     if ($Form -eq 'release') { $setKey = 'Release'; $setTo = "$Release" } else { $setKey = "$Field"; $setTo = "$Value" }
     if ($null -eq $listConfig) { Refuse 'the list has no configuration that reads (list.json, format axkit-list 2), so the fields of the item are not known.' }
     if ($Form -eq 'release' -and -not $setTo.Trim()) { Refuse 'say which release with -Release <release>.' }
-    if ($Form -eq 'set' -and -not $PSBoundParameters.ContainsKey('Field')) { Refuse 'say which field with -Field <its title> and the value with -Value <value>.' }
-    if ($Form -eq 'set' -and -not $PSBoundParameters.ContainsKey('Value')) { Refuse 'say the value with -Value <value>; -Value '''' empties the field.' }
+    # set -Stage <words> is the short way of set -Field Stage -Value <words>, as release is of -Field Release.
+    $stageShort = $Form -eq 'set' -and $PSBoundParameters.ContainsKey('Stage')
+    if ($stageShort -and ($PSBoundParameters.ContainsKey('Field') -or $PSBoundParameters.ContainsKey('Value'))) { Refuse 'say the Stage with -Stage <words> alone, or with -Field Stage -Value <words>, not both.' }
+    if ($stageShort) { $setKey = "$((Get-NeededField $fieldStage 'Stage').title)"; $setTo = "$Stage" }
+    if ($Form -eq 'set' -and -not $stageShort -and -not $PSBoundParameters.ContainsKey('Field')) { Refuse 'say which field with -Field <its title> and the value with -Value <value>.' }
+    if ($Form -eq 'set' -and -not $stageShort -and -not $PSBoundParameters.ContainsKey('Value')) { Refuse 'say the value with -Value <value>; -Value '''' empties the field.' }
     Assert-ApprovedFromOutside $item.Title @($setTo)
     # Read before the change: Set-ItemValue changes the document it is given.
     $wasDone = [bool](Get-ItemValue $item.Document 'Done')

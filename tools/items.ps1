@@ -45,6 +45,14 @@
   Get-LinkPath <from item> <to item> writes one, Resolve-ItemLink <from item> <link> gives the full path it names, or
   $null for a link that is empty, not a text, or not relative (security rule SR-65).
 
+  Its field Stage (a choice whose options, in their order, are the order of the work, read from list.json and never
+  typed in a script): Get-StageField <config> gives the field, or $null; Get-StageRank <field> <document> an item's
+  place among the options, -1 for none. Get-OrderFaults <every item> <config> <the open items checked> gives the
+  checks of the order of work, one sentence each: an open item without a Stage in a release one of whose open items
+  holds one; an open item waiting on an open item of a later stage; a Next step Build while the item waited on is
+  open; two open items of one stage with the same Order. tools\item.ps1 plan (and its -Check) and tools\open-work.ps1
+  -Release print them alike.
+
 .ROLE
   Group: helper
   For: scripts
@@ -369,4 +377,117 @@ function Resolve-ItemLink([string]$FromItem, $Link) {
     $text = $Link.Trim()
     if (-not $text -or $text.Contains(':') -or $text.StartsWith('/') -or $text.StartsWith('\')) { return $null }
     return [IO.Path]::GetFullPath((Join-Path (Split-Path $FromItem -Parent) $text.Replace('/', '\')))
+}
+
+# ---- The Stage of an item: the order of the work (docs/axTask/SPEC.md section 5a; the maintainer, 2026-12-25) ----
+
+# The list's field Stage, a choice whose options, in their order, are the order of the work; $null where it has none.
+function Get-StageField($Config) {
+    if ($null -eq $Config) { return $null }
+    return @(@($Config.'item fields') | Where-Object { $null -ne $_ -and "$($_.title)" -ieq 'Stage' -and "$($_.type)" -eq 'choice' }) | Select-Object -First 1
+}
+
+# An item's place in the order of the stages: the place of its Stage among the field's options, the first 0; -1 for no
+# Stage, a value that is none of the options, and a list without the field.
+function Get-StageRank($StageField, $Document) {
+    if ($null -eq $StageField) { return -1 }
+    $held = "$(Get-ItemValue $Document "$($StageField.title)")".Trim()
+    if (-not $held) { return -1 }
+    $offered = @(@($StageField.options) | Where-Object { $null -ne $_ } | ForEach-Object { "$_" })
+    for ($i = 0; $i -lt $offered.Count; $i++) { if ($offered[$i] -ieq $held) { return $i } }
+    return -1
+}
+
+# A field's value of an item as a trimmed text, by the field of the list's configuration; empty where the list has no
+# such field.
+function Get-FieldText($Document, $FieldOfList) {
+    if ($null -eq $FieldOfList) { return '' }
+    return "$(Get-ItemValue $Document "$($FieldOfList.title)")".Trim()
+}
+
+# The checks of the order of work, over the open items given ($Selected), among every item of the list ($Items, where
+# the item a Waits on names is found): (1) an open item without a Stage in a release that has stages, that is, a
+# release one of whose open items holds a Stage; (2) an open item whose Waits on names an open item of a later stage;
+# (3) an open item whose Next step is Build while the item its Waits on names is open; (4) two open items or more of
+# one stage with the same Order. One sentence each, "<what>: <title>", the checks in that order and each in the order
+# of the items given; each check only where the list has its fields. tools\item.ps1 plan and tools\open-work.ps1
+# -Release print them, and tools\item.ps1 plan -Check ends with 1 while one is there.
+function Get-OrderFaults($Items, $Config, $Selected) {
+    if ($null -eq $Config) { return @() }
+    $fieldOf = @{}
+    foreach ($wanted in 'Release', 'Order', 'Next step', 'Waits on') {
+        $fieldOf[$wanted] = @(@($Config.'item fields') | Where-Object { $null -ne $_ -and "$($_.title)" -ieq $wanted }) | Select-Object -First 1
+    }
+    $stageField = Get-StageField $Config
+    $every = @($Items)
+    $chosen = @($Selected)
+    $open = @($every | Where-Object { -not [bool](Get-ItemValue $_.Document 'Done') })
+    $stages = @(if ($null -ne $stageField) { @($stageField.options) | Where-Object { $null -ne $_ } | ForEach-Object { "$_" } })
+    $faults = New-Object System.Collections.Generic.List[string]
+
+    # The open item each chosen one waits on, by its file; an item that is not there, or done, is none.
+    $awaitedOf = @{}
+    if ($null -ne $fieldOf['Waits on']) {
+        foreach ($one in $chosen) {
+            $target = Resolve-ItemLink $one.File (Get-ItemValue $one.Document "$($fieldOf['Waits on'].title)")
+            if (-not $target) { continue }
+            $awaited = @($open | Where-Object { $_.File -ieq $target }) | Select-Object -First 1
+            if ($null -ne $awaited) { $awaitedOf[$one.File] = $awaited }
+        }
+    }
+
+    # (1) A release has stages when one of its open items holds a Stage.
+    if ($null -ne $stageField -and $null -ne $fieldOf['Release']) {
+        $staged = @{}
+        foreach ($one in $open) {
+            if ((Get-StageRank $stageField $one.Document) -ge 0) { $staged[(Get-FieldText $one.Document $fieldOf['Release']).ToLowerInvariant()] = $true }
+        }
+        foreach ($one in $chosen) {
+            if ((Get-StageRank $stageField $one.Document) -ge 0) { continue }
+            $release = Get-FieldText $one.Document $fieldOf['Release']
+            if (-not $release -or -not $staged.ContainsKey($release.ToLowerInvariant())) { continue }
+            $held = Get-FieldText $one.Document $stageField
+            if ($held) { $faults.Add("Stage $held is none of the field's options, and release $release has stages: $($one.Title)") }
+            else { $faults.Add("No Stage, and release $release has stages: $($one.Title)") }
+        }
+    }
+
+    # (2) The order is wrong: it waits on an open item of a later stage.
+    if ($null -ne $stageField) {
+        foreach ($one in $chosen) {
+            if (-not $awaitedOf.ContainsKey($one.File)) { continue }
+            $own = Get-StageRank $stageField $one.Document
+            $theirs = Get-StageRank $stageField $awaitedOf[$one.File].Document
+            if ($own -ge 0 -and $theirs -gt $own) { $faults.Add("Waits on an open item of the later stage $($stages[$theirs]): $($one.Title)") }
+        }
+    }
+
+    # (3) Build while what it waits on is open.
+    if ($null -ne $fieldOf['Next step']) {
+        foreach ($one in $chosen) {
+            if ((Get-FieldText $one.Document $fieldOf['Next step']) -ine 'Build' -or -not $awaitedOf.ContainsKey($one.File)) { continue }
+            $faults.Add("Next step Build while the item it waits on is open: $($one.Title)")
+        }
+    }
+
+    # (4) One Order twice in a stage: the items of each stage and Order, in the order given, said once at the first.
+    if ($null -ne $stageField -and $null -ne $fieldOf['Order']) {
+        $invariant = [Globalization.CultureInfo]::InvariantCulture
+        $groups = [ordered]@{}
+        foreach ($one in $chosen) {
+            $rank = Get-StageRank $stageField $one.Document
+            $number = [decimal]0
+            if ($rank -lt 0 -or -not [decimal]::TryParse((Get-PlainValue (Get-ItemValue $one.Document "$($fieldOf['Order'].title)")).Trim(), [Globalization.NumberStyles]::Float, $invariant, [ref]$number)) { continue }
+            $key = "$rank`t" + $number.ToString('0.############################', $invariant)
+            if (-not $groups.Contains($key)) { $groups[$key] = New-Object System.Collections.Generic.List[object] }
+            $groups[$key].Add($one)
+        }
+        foreach ($key in $groups.Keys) {
+            $members = $groups[$key]
+            if ($members.Count -lt 2) { continue }
+            $parts = $key.Split("`t")
+            $faults.Add("Order $($parts[1]) held by $($members.Count) items of stage $($stages[[int]$parts[0]]): $(($members | ForEach-Object { $_.Title }) -join '; ')")
+        }
+    }
+    return [string[]]$faults.ToArray()
 }

@@ -115,9 +115,9 @@ public sealed class OpenWorkScriptTests
     }
 
     /// <summary>An item of the planted list with the fields of a project's work, written over the planted one of that title.</summary>
-    private static void WorkItem(TempFolder parent, string folder, string title, string release, bool done = false, string order = "\"\"", string next = "", string waitsOn = "", string outcome = "") =>
+    private static void WorkItem(TempFolder parent, string folder, string title, string release, bool done = false, string order = "\"\"", string next = "", string waitsOn = "", string outcome = "", string stage = "") =>
         parent.File(Path.Combine(folder, title + ".json"),
-            $$"""{ "schema": "list.json", "Title": "{{title}}", "Done": {{(done ? "true" : "false")}}, "Priority": "Normal", "Release": "{{release}}", "Order": {{order}}, "Next step": "{{next}}", "Waits on": "{{waitsOn}}", "Outcome": "{{outcome}}" }""" + "\n");
+            $$"""{ "schema": "list.json", "Title": "{{title}}", "Done": {{(done ? "true" : "false")}}, "Priority": "Normal", "Release": "{{release}}", "Stage": "{{stage}}", "Order": {{order}}, "Next step": "{{next}}", "Waits on": "{{waitsOn}}", "Outcome": "{{outcome}}" }""" + "\n");
 
     [Fact]
     public void With_a_release_the_plans_fields_that_are_missing_or_disagree_are_named()
@@ -161,6 +161,49 @@ public sealed class OpenWorkScriptTests
                   - Waits on an item of the later release 6.2.0: Kappa waits
                   - Done without an Outcome: Epsilon closed
                   - Done without an Outcome: Theta archived
+                  - 7 in all: each is set with tools\item.ps1 (set, ask, answered, done -Outcome) before the release (docs/axKit/working-process.md section 6).
+                """.ReplaceLineEndings("\n"), part);
+        }
+    }
+
+    [Fact]
+    public void With_a_release_the_checks_of_the_order_of_work_are_among_the_plans_fields()
+    {
+        var (parent, repository) = Plant();
+        using (parent)
+        {
+            var priorities = Path.Combine("axkit-management", "priorities");
+            parent.File(Path.Combine(priorities, "list.json"), """
+                { "format": "axkit-list 2", "item fields": [
+                  { "title": "Done", "type": "check", "value": false },
+                  { "title": "Priority", "type": "choice", "value": "", "options": [ "High", "Normal", "Low" ] },
+                  { "title": "Release", "type": "choice", "value": "", "options": [ "6.1.0", "6.2.0" ] },
+                  { "title": "Stage", "type": "choice", "value": "", "options": [ "1 burn-down", "2 locks", "3.a keys" ] },
+                  { "title": "Order", "type": "number", "value": "" },
+                  { "title": "Next step", "type": "choice", "value": "", "options": [ "Build", "Measure", "Design together", "Your decision", "Your hearing", "Your step", "Waits" ] },
+                  { "title": "Waits on", "type": "link", "value": "" },
+                  { "title": "Outcome", "type": "choice", "value": "", "options": [ "Built", "Dropped", "Not a fault", "Merged" ] }
+                ] }
+                """);
+            WorkItem(parent, priorities, "Alpha work", "6.1.0", order: "1", next: "Build", waitsOn: "Beta thing.json", stage: "2 locks");
+            WorkItem(parent, priorities, "Beta thing", "6.1.0", order: "1", next: "Measure", stage: "3.a keys");
+            WorkItem(parent, priorities, "Kappa twin", "6.1.0", order: "1", next: "Measure", stage: "3.a keys");
+
+            var result = OpenWork(repository, "-Release", "6.1.0");
+            Assert.True(result.ExitCode == 0, result.Printed + result.Error);
+            var text = result.Output!.ReplaceLineEndings("\n");
+            var part = text[text.IndexOf("- The plan's fields, for 6.1.0", StringComparison.Ordinal)..];
+            part = part[..part.IndexOf("\n## ", StringComparison.Ordinal)].TrimEnd();
+            Assert.Equal(
+                """
+                - The plan's fields, for 6.1.0 (docs/axTask/SPEC.md section 5a):
+                  - No Next step: Gamma untouched
+                  - No Order: Gamma untouched
+                  - No Stage, and release 6.1.0 has stages: Gamma untouched
+                  - Waits on an open item of the later stage 3.a keys: Alpha work
+                  - Next step Build while the item it waits on is open: Alpha work
+                  - Order 1 held by 2 items of stage 3.a keys: Beta thing; Kappa twin
+                  - Done without an Outcome: Epsilon closed
                   - 7 in all: each is set with tools\item.ps1 (set, ask, answered, done -Outcome) before the release (docs/axKit/working-process.md section 6).
                 """.ReplaceLineEndings("\n"), part);
         }

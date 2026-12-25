@@ -24,7 +24,10 @@
     - The one-line checks of the priorities list, rows of the table $listChecks: the asks of the maintainer still open
       (tools\item.ps1 asks -Summary, docs/axKit/working-process.md section 4); the target dates of the open items, not
       ok while one is past its date or late on the timeline, expected after it by the estimates of the work before it
-      (tools\item.ps1 list -Field Due -Summary); the items without a component (tools\item.ps1 components -Check).
+      (tools\item.ps1 list -Field Due -Summary); the items without a component (tools\item.ps1 components -Check);
+      the order of work, "order of work: ok" or the count of its faults (tools\item.ps1 plan -Check over every open
+      item: no Stage in a release that has stages, a wait on a later stage, Build while waiting, one Order twice in a
+      stage), a line that is said and never makes the session ask.
     - tools\sync-repos.ps1 -Status: the management lists and the reports clone, fetched and compared, nothing
       committed, pulled or pushed; a line for each.
     - reports: tools\reports-check.ps1: the reports on GitHub against the items of the priorities list (CLAUDE.md
@@ -104,30 +107,35 @@ function Get-Plural([int]$count, [string]$one, [string]$many) {
 # The checks whose answer is one line of their own script, printed as it is. A row: Run, the script with its options;
 # Starts, the beginning of its line ('^' and the line's first words and colon, which the lines below say too); Last,
 # the last line that starts so in place of the first; Lists, a script that reads the priorities list, whose absence is
-# passed over; Named, the command as a line names it.
+# passed over; Named, the command as a line names it; Asks, whether a line that is not ok makes the session ask (the
+# order of work does not: its line is said and the session goes on, the brief of 2026-12-25).
 $listChecks = @(
-    [pscustomobject]@{ Run = { Invoke-Check 'item.ps1' @('asks', '-Summary') }; Starts = '^asks of the maintainer: '; Last = $false; Lists = $true; Named = 'tools\item.ps1 asks' },
-    [pscustomobject]@{ Run = { Invoke-Check 'item.ps1' @('list', '-Field', 'Due', '-Summary') }; Starts = '^target dates: '; Last = $false; Lists = $true; Named = 'tools\item.ps1 list -Field Due' },
-    [pscustomobject]@{ Run = { Invoke-Check 'item.ps1' @('components', '-Check') }; Starts = '^components: '; Last = $true; Lists = $true; Named = 'tools\item.ps1 components -Check' }
+    [pscustomobject]@{ Run = { Invoke-Check 'item.ps1' @('asks', '-Summary') }; Starts = '^asks of the maintainer: '; Last = $false; Lists = $true; Named = 'tools\item.ps1 asks'; Asks = $true },
+    [pscustomobject]@{ Run = { Invoke-Check 'item.ps1' @('list', '-Field', 'Due', '-Summary') }; Starts = '^target dates: '; Last = $false; Lists = $true; Named = 'tools\item.ps1 list -Field Due'; Asks = $true },
+    [pscustomobject]@{ Run = { Invoke-Check 'item.ps1' @('components', '-Check') }; Starts = '^components: '; Last = $true; Lists = $true; Named = 'tools\item.ps1 components -Check'; Asks = $true },
+    [pscustomobject]@{ Run = { Invoke-Check 'item.ps1' @('plan', '-Check') }; Starts = '^order of work: '; Last = $true; Lists = $true; Named = 'tools\item.ps1 plan -Check'; Asks = $false }
 )
 $closingChecks = @(
-    [pscustomobject]@{ Run = { Invoke-Check 'health.ps1' @('-Summary') }; Starts = '^health: '; Last = $false; Lists = $false; Named = 'tools\health.ps1 -Summary' },
-    [pscustomobject]@{ Run = { Invoke-Check 'release-steps.ps1' @('-Summary') }; Starts = '^release steps: '; Last = $false; Lists = $false; Named = 'tools\release-steps.ps1 -Summary' }
+    [pscustomobject]@{ Run = { Invoke-Check 'health.ps1' @('-Summary') }; Starts = '^health: '; Last = $false; Lists = $false; Named = 'tools\health.ps1 -Summary'; Asks = $true },
+    [pscustomobject]@{ Run = { Invoke-Check 'release-steps.ps1' @('-Summary') }; Starts = '^release steps: '; Last = $false; Lists = $false; Named = 'tools\release-steps.ps1 -Summary'; Asks = $true }
 )
 
-# Runs one row: its line as it is, ok when the script ends with 0 and asked when it ends otherwise; without the line,
-# the lists' absence passed over (a row with Lists), or else the script said not to have run to its end, its lines under.
+# Runs one row: its line as it is, ok when the script ends with 0 and asked when it ends otherwise (a row without Asks:
+# said, not asked); without the line, the lists' absence passed over (a row with Lists), or else the script said not to
+# have run to its end, its lines under.
 function Write-OneLineCheck($check) {
     $result = & $check.Run
     $words = $check.Starts.TrimStart('^').TrimEnd(' ').TrimEnd(':')
     $matching = @($result.Lines | Where-Object { $_ -match $check.Starts })
     $found = @(if ($check.Last) { $matching | Select-Object -Last 1 } else { $matching | Select-Object -First 1 })
-    if ($result.Code -eq 0 -and $found.Count -eq 1) {
+    if ($found.Count -eq 1 -and ($result.Code -eq 0 -or -not $check.Asks)) {
         Write-Host (Format-Line $found[0])
     } elseif ($found.Count -eq 1) {
         Write-Asked (Format-Line $found[0]) @()
     } elseif ($check.Lists -and (($result.Lines -join ' ') -match 'the priorities list is not beside this repository')) {
         Write-Host "${words}: the lists are not beside this repository: passed over."
+    } elseif (-not $check.Asks) {
+        Write-Host "${words}: $($check.Named) did not run to its end: run it by itself"
     } else {
         Write-Asked "${words}: $($check.Named) did not run to its end: run it by itself" $result.Lines
     }
@@ -330,7 +338,9 @@ if ($computer.Code -eq 0) {
 # past its date or late on the timeline (docs/axTask/SPEC.md TK-4.13: the open items laid end to end by their
 # estimates; tools\item.ps1 timeline).
 # The components: every item, open or archived, with no Component or one not on the list (docs/axKit/plan.md, phase 2,
-# lock 7). Each line is tools\item.ps1's own, as it is.
+# lock 7). The order of work: the checks of tools\item.ps1 plan -Check over every open item (the maintainer, 2026-12-25:
+# "ensure that all of these sequencing decisions are being enforced with tags or tooling"), said and never asked. Each
+# line is tools\item.ps1's own, as it is.
 
 foreach ($check in $listChecks) { Write-OneLineCheck $check }
 

@@ -1109,6 +1109,151 @@ public sealed class ItemScriptTests
         Assert.Equal(["1. High: Gamma", "2. Low: Beta", "Priorities list, release 6.1: 2 open item(s) in the order of work"], Lines(Script("item.ps1", plain, "plan", "-Release", "6.1")));
     }
 
+    // ---- Stage: the order of the work, and the checks that hold it (docs/axTask/SPEC.md TK-5a.4; the maintainer, 2026-12-25) ----
+
+    private const string StageOptions = "1 burn-down; 2 locks; 3.a commands, menus and keys; 3.b notices and forms; 7 after 6";
+
+    /// <summary>The list of a project's work with the field Stage after Release, its options in the order of the work.</summary>
+    private static void StageList(string lists)
+    {
+        Directory.CreateDirectory(lists);
+        static System.Text.Json.Nodes.JsonNode Text(string text) => System.Text.Json.Nodes.JsonValue.Create(text);
+        File.WriteAllText(Path.Combine(lists, ListConfig.FileName), ListConfig.New(
+        [
+            new("Done", FieldTypes.Check, System.Text.Json.Nodes.JsonValue.Create(false), []),
+            new("Priority", FieldTypes.Choice, Text(string.Empty), ["High", "Normal", "Low"]),
+            new("Release", FieldTypes.Choice, Text(string.Empty), ["6.1", "6.2", "Later"]),
+            new("Stage", FieldTypes.Choice, Text(string.Empty), [.. StageOptions.Split("; ")]),
+            new("Order", FieldTypes.Number, Text(string.Empty), []),
+            new("Next step", FieldTypes.Choice, Text(string.Empty), ["Build", "Measure", "Design together", "Your decision", "Your hearing", "Your step", "Waits"]),
+            new("Waits on", FieldTypes.Link, Text(string.Empty), []),
+            new("Outcome", FieldTypes.Choice, Text(string.Empty), ["Built", "Dropped", "Not a fault", "Merged"]),
+            new("App", FieldTypes.Text, Text(string.Empty), []),
+            new("Where it is written", FieldTypes.Text, Text(string.Empty), []),
+            new("Notes", FieldTypes.LongText, Text(string.Empty), []),
+        ]).ToText());
+    }
+
+    [Fact]
+    public void A_stage_is_named_by_the_words_of_one_option_in_new_set_and_from_and_refused_where_the_list_has_none()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        StageList(lists);
+        string StageOf(string title) => FlatItem.Parse(File.ReadAllText(WorkFile(lists, title))).Text("Stage");
+
+        // new: the words of one option, the option itself, case aside.
+        Assert.Equal(0, NewWork(lists, "Alpha work", "Normal", "-Stage", "3.a").ExitCode);
+        Assert.Equal("3.a commands, menus and keys", StageOf("Alpha work"));
+        Assert.Equal(0, NewWork(lists, "Beta work", "Normal", "-Stage", "2 LOCKS").ExitCode);
+        Assert.Equal("2 locks", StageOf("Beta work"));
+
+        // Words that name several options or none are refused with the options; nothing is written.
+        Assert.Equal(["Not written: Stage: '3' names 2 of its options: 3.a commands, menus and keys; 3.b notices and forms. Say more of one."], Lines(NewWork(lists, "Refused", "Low", "-Stage", "3")));
+        Assert.Equal([$"Not written: Stage: no option holds 'fly'. Its options: {StageOptions}."], Lines(NewWork(lists, "Refused", "Low", "-Stage", "fly")));
+        Assert.False(File.Exists(WorkFile(lists, "Refused")));
+
+        // set: -Stage is the short way of -Field Stage -Value, both by the words of one option; empty empties it.
+        Assert.Equal(["Priorities list, Stage 3.b notices and forms: Alpha work"], Lines(Script("item.ps1", lists, "set", "-Name", "Alpha", "-Stage", "notices")));
+        Assert.Equal(["Priorities list, Stage 7 after 6: Alpha work"], Lines(Script("item.ps1", lists, "set", "-Name", "Alpha", "-Field", "stage", "-Value", "after 6")));
+        Assert.Equal(["Not written: say the Stage with -Stage <words> alone, or with -Field Stage -Value <words>, not both."], Lines(Script("item.ps1", lists, "set", "-Name", "Alpha", "-Stage", "locks", "-Field", "Stage")));
+        Assert.Equal("7 after 6", StageOf("Alpha work"));
+        Assert.Equal(["Priorities list, Stage empty: Beta work"], Lines(Script("item.ps1", lists, "set", "-Name", "Beta", "-Field", "Stage", "-Value", "")));
+        Assert.Equal(string.Empty, StageOf("Beta work"));
+
+        // from: "stage" for new.
+        Assert.Equal(0, Script("item.ps1", lists, "from", "-EntriesFile", Entries(temp, new { form = "new", title = "Gamma work", app = "axCalc", priority = "Low", where = "x", notes = "y", release = "6.1", stage = "burn" })).ExitCode);
+        Assert.Equal("1 burn-down", StageOf("Gamma work"));
+
+        // A list without the field refuses -Stage.
+        var plain = Path.Combine(temp.Path, "plain", "priorities");
+        WorkList(plain);
+        Assert.Equal(["Not written: the list's items have no field 'Stage' (list.json, \"item fields\"), so -Stage is not taken here."], Lines(NewWork(plain, "Alpha", "Low", "-Stage", "locks")));
+        Assert.Equal(0, NewWork(plain, "Beta", "Low").ExitCode);
+        Assert.Equal(["Not written: the list's items have no field 'Stage' (list.json, \"item fields\"), so -Stage is not taken here."], Lines(Script("item.ps1", plain, "set", "-Name", "Beta", "-Stage", "locks")));
+    }
+
+    [Fact]
+    public void Plan_orders_by_stage_and_its_four_checks_of_the_order_are_printed_and_fail_its_check_until_mended()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        StageList(lists);
+        Assert.Equal(0, NewWork(lists, "Alpha locks", "Normal", "-Stage", "2 locks", "-Order", "1", "-Next", "Build").ExitCode);
+        Assert.Equal(0, NewWork(lists, "Gamma notices", "High", "-Stage", "3.b", "-Order", "1", "-Next", "Measure").ExitCode);
+        Assert.Equal(0, NewWork(lists, "Delta notices twin", "Normal", "-Stage", "3.b", "-Order", "1", "-Next", "Your decision").ExitCode);
+        Assert.Equal(0, NewWork(lists, "Beta keys", "Normal", "-Stage", "3.a", "-Order", "1", "-Next", "Build", "-WaitsOn", "Gamma notices").ExitCode);
+        Assert.Equal(0, NewWork(lists, "Epsilon without a stage", "Normal", "-Order", "1", "-Next", "Build").ExitCode);
+        // A release none of whose items holds a Stage has no stages: its items without one are no fault.
+        Assert.Equal(0, Script("item.ps1", lists, "new", "-Title", "Zeta other release", "-App", "axCalc", "-Priority", "High", "-Where", "x", "-Notes", "y", "-Release", "6.2", "-Order", "1", "-Next", "Build").ExitCode);
+
+        string[] faults =
+        [
+            "Out of order: No Stage, and release 6.1 has stages: Epsilon without a stage",
+            "Out of order: Waits on an open item of the later stage 3.b notices and forms: Beta keys",
+            "Out of order: Next step Build while the item it waits on is open: Beta keys",
+            "Out of order: Order 1 held by 2 items of stage 3.b notices and forms: Gamma notices; Delta notices twin",
+        ];
+        var plan = Script("item.ps1", lists, "plan", "-Release", "6.1");
+        Assert.Equal(0, plan.ExitCode);
+        Assert.Equal(
+        [
+            "1. 2 locks, Order 1, Build, Normal: Alpha locks",
+            "2. 3.a commands, menus and keys, Order 1, Build, Normal, waits on Gamma notices: Beta keys",
+            "3. 3.b notices and forms, Order 1, Measure, High: Gamma notices",
+            "4. 3.b notices and forms, Order 1, Your decision, Normal: Delta notices twin",
+            "5. no stage, Order 1, Build, Normal: Epsilon without a stage",
+            .. faults,
+            "Next for the assistant: Build: Alpha locks",
+            "Next for the maintainer: Your decision: Delta notices twin",
+            "Priorities list, release 6.1: 5 open item(s) in the order of work, 1 without a Stage, 0 without an Order, 0 without a Next step, 4 out of order",
+        ], Lines(plan));
+
+        // -Stage: one stage, of the release or of every release.
+        Assert.Equal(
+        [
+            "1. 3.b notices and forms, Order 1, Measure, High: Gamma notices",
+            "2. 3.b notices and forms, Order 1, Your decision, Normal: Delta notices twin",
+            faults[3],
+            "Next for the assistant: Measure: Gamma notices",
+            "Next for the maintainer: Your decision: Delta notices twin",
+            "Priorities list, release 6.1, stage 3.b notices and forms: 2 open item(s) in the order of work, 0 without an Order, 0 without a Next step, 1 out of order",
+        ], Lines(Script("item.ps1", lists, "plan", "-Release", "6.1", "-Stage", "notices")));
+        Assert.Equal("Priorities list, stage 2 locks: 1 open item(s) in the order of work, 0 without an Order, 0 without a Next step", Lines(Script("item.ps1", lists, "plan", "-Stage", "locks"))[^1]);
+        Assert.Equal(["Not written: say which release with -Release <release>, or which stage with -Stage <words of it>."], Lines(Script("item.ps1", lists, "plan")));
+
+        // -Check: the faults and one last line; 1 while one is there, for a release or for every open item.
+        var check = Script("item.ps1", lists, "plan", "-Check", "-Release", "6.1");
+        Assert.Equal(1, check.ExitCode);
+        Assert.Equal([.. faults, "order of work, release 6.1: 4 fault(s): tools\\item.ps1 plan -Check names them, and tools\\item.ps1 set mends each"], Lines(check));
+        var other = Script("item.ps1", lists, "plan", "-Check", "-Release", "6.2");
+        Assert.Equal(0, other.ExitCode);
+        Assert.Equal(["order of work, release 6.2: ok"], Lines(other));
+        var every = Script("item.ps1", lists, "plan", "-Check");
+        Assert.Equal(1, every.ExitCode);
+        Assert.Equal("order of work: 4 fault(s): tools\\item.ps1 plan -Check names them, and tools\\item.ps1 set mends each", Lines(every)[^1]);
+
+        // Mended with set, the check is ok.
+        Assert.Equal(0, Script("item.ps1", lists, "set", "-Name", "Epsilon", "-Stage", "burn").ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "set", "-Name", "Beta keys", "-Field", "Waits on", "-Value", "").ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "set", "-Name", "Delta", "-Field", "Order", "-Value", "2").ExitCode);
+        var mended = Script("item.ps1", lists, "plan", "-Check");
+        Assert.Equal(0, mended.ExitCode);
+        Assert.Equal(["order of work: ok"], Lines(mended));
+        Assert.Equal("1. 1 burn-down, Order 1, Build, Normal: Epsilon without a stage", Lines(Script("item.ps1", lists, "plan", "-Release", "6.1"))[0]);
+
+        // Build while waiting needs no Stage: a list without the field holds that check alone.
+        var plain = Path.Combine(temp.Path, "plain", "priorities");
+        WorkList(plain);
+        Assert.Equal(0, NewWork(plain, "First", "Low", "-Next", "Measure").ExitCode);
+        Assert.Equal(0, NewWork(plain, "Second", "Low", "-Next", "Build", "-WaitsOn", "First").ExitCode);
+        Assert.Equal(["Out of order: Next step Build while the item it waits on is open: Second", "order of work: 1 fault(s): tools\\item.ps1 plan -Check names them, and tools\\item.ps1 set mends each"], Lines(Script("item.ps1", plain, "plan", "-Check")));
+
+        // tools\session-start.ps1 prints the last line as it is, and is not failed by it.
+        var session = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "tools", "session-start.ps1"));
+        Assert.Contains("[pscustomobject]@{ Run = { Invoke-Check 'item.ps1' @('plan', '-Check') }; Starts = '^order of work: '; Last = $true; Lists = $true; Named = 'tools\\item.ps1 plan -Check'; Asks = $false }", session, StringComparison.Ordinal);
+    }
+
     // ---- query: a query over a list of items (docs/axKit/item-query.md; AxKit.Core ItemQuery) ----
 
     /// <summary>What item.ps1 query prints for a query, worked out by the core: its lines, or its refusal after "Not run: ".</summary>

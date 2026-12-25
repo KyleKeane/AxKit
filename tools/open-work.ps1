@@ -25,7 +25,10 @@ The places, in the order printed:
                           open item without a Next step or without an Order; a Next step of the maintainer's
                           (Your decision, Your hearing, Your step) with no open ask of the item, and an open ask
                           whose item's Next step is none of those; an item waiting on an open item of a later
-                          release (by the order of the Release field's options); a done item of the release, in
+                          release (by the order of the Release field's options); the checks of the order of work
+                          that tools\item.ps1 plan prints (tools\items.ps1 Get-OrderFaults: no Stage in a release
+                          that has stages, a wait on an open item of a later stage, Build while the item waited on
+                          is open, one Order twice in a stage); a done item of the release, in
                           the list or its Archive, without an Outcome (the commit hook's Item done: writes Built).
                           These are lines of the page: the exit code stays 0, as the script has no check.
   The asks                ..\axkit-management\asks: the maintainer's own steps still open, named.
@@ -199,6 +202,8 @@ if (-not (Test-Path -LiteralPath (Join-Path $management 'priorities'))) {
                 }
             }
         }
+        # The checks of the order of work, as tools\item.ps1 plan prints them (tools\items.ps1 Get-OrderFaults).
+        foreach ($fault in @(Get-OrderFaults $listItems $config $openOfRelease)) { $unset.Add("  - $fault") }
         if ($null -ne $fieldOf['Outcome']) {
             # The done items of the release, in the list and in its Archive, where the next push moves them.
             $closed = @($listItems)

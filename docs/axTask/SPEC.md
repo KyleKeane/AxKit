@@ -616,20 +616,32 @@ AF-13.3), and nothing of the window knows them: it shows and changes each by its
 
 - **TK-5a.1 The fields**, each a decision written as a value first and a sentence in the notes second:
   - **Release**, a choice: the release the item belongs to, its options in the order of the releases.
+  - **Stage**, a choice (the maintainer, 2026-12-25): the stage of the work the item belongs to, its options in the
+    order of the work (on the priorities list "1 burn-down" to "7 after 6"); that order is read from `list.json`,
+    never typed in a tool. A release has stages once one of its open items holds one.
   - **Priority**, a choice (High, Normal, Low): its weight among the items of one place.
-  - **Order**, a number: its place inside its release, the lower first; an item without one comes after those with one.
+  - **Order**, a number: its place inside its release and stage, the lower first; an item without one comes after
+    those with one.
   - **Next step**, a choice, in this order: Build, Measure, Design together, Your decision, Your hearing, Your step,
     Waits. The three that start with Your are the maintainer's steps, each behind an open ask of his.
   - **Waits on**, a link (IA-D3): the item that comes first. Set in the item's form by that item's title, as any link.
   - **Outcome**, a choice set at closing: Built, Dropped, Not a fault, Merged.
 - **TK-5a.2 The release in work order** is a smart list (TK-5.2) of the release's open items sorted by those fields:
   `{ "list": "priorities" }`, `{ "field": "Done", "is": false }`, `{ "field": "Release", "has": "6.3" }`, with
-  `"order": [ "Order", "Priority", "Title" ]`; an item without an Order comes after the rest, as TK-5.2 sorts an empty
-  field.
+  `"order": [ "Stage", "Order", "Priority", "Title" ]` (a choice sorts in its options' order, TK-5.2); an item without
+  a Stage or an Order comes after the rest, as TK-5.2 sorts an empty field.
 - **TK-5a.3 Who keeps them.** The tools of the maintainer's own list set them where a step happens (`tools\item.ps1`:
   an ask sets the item's Next step and its answer carries it on, done asks the Outcome, set writes a link from the
-  words of a title and refuses a circle) and say what is missing before a release (`tools\open-work.ps1`); they are
-  `docs/axKit/working-process.md`'s, section 6. A list without these fields is not touched by any of it.
+  words of a title and refuses a circle, new and set take a Stage by the words of one of its options) and say what is
+  missing before a release (`tools\open-work.ps1`); they are `docs/axKit/working-process.md`'s, section 6. A list
+  without these fields is not touched by any of it.
+- **TK-5a.4 The order of work, checked.** Four checks hold the order, over a release's open items (`tools\items.ps1`
+  Get-OrderFaults, one function): an open item without a Stage in a release that has stages; an open item whose Waits
+  on names an open item of a later stage; a Next step Build while the item it waits on is open; two open items of one
+  stage with the same Order. `tools\item.ps1 plan` prints them under the plan, `tools\open-work.ps1 -Release` among the
+  plan's fields, `tools\item.ps1 plan -Check` ends with 1 while one is there, and the session's start says
+  "order of work: ok" or their count in one line that never fails it. Waits on holds one link, so the checks read one
+  item waited on.
 - **Planned, not built:** a key that goes from a link to the item it names; a list shown under headings by the
   options of one of its choice fields (Release, Next step).
 
