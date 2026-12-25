@@ -901,8 +901,11 @@ public sealed class ItemScriptTests
         ]).ToText());
     }
 
+    /// <summary>The Done when of <see cref="NewWork"/>'s items: an item of a phase of 6 says when it is done.</summary>
+    private const string WorkDoneWhen = "it is built";
+
     private static ProcessResult NewWork(string lists, string title, string priority, params string[] more) =>
-        Script("item.ps1", lists, ["new", "-Title", title, "-App", "axCalc", "-Priority", priority, "-Where", "x", "-Notes", "y", "-Release", "6.1", .. more]);
+        Script("item.ps1", lists, ["new", "-Title", title, "-App", "axCalc", "-Priority", priority, "-Where", "x", "-Notes", "y", "-Release", "6.1", "-DoneWhen", WorkDoneWhen, .. more]);
 
     private static string WorkFile(string lists, string title) => Path.Combine(lists, ItemFiles.FileStem(title) + ".json");
 
@@ -941,7 +944,7 @@ public sealed class ItemScriptTests
 
         // Done names the open items that waited on it; the archive keeps every link pointing where it did, both the
         // links to the moved item and the links it holds, as axTask's archive does.
-        Assert.Equal(["Priorities list, marked done, Outcome Built: Beta work", "Waited on it, now free: Alpha work"], Lines(Script("item.ps1", lists, "done", "-Name", "Beta", "-Outcome", "built")));
+        Assert.Equal(["Done when: " + WorkDoneWhen, "Priorities list, marked done, Outcome Built: Beta work", "Waited on it, now free: Alpha work"], Lines(Script("item.ps1", lists, "done", "-Name", "Beta", "-Outcome", "built")));
         Assert.Equal(0, Script("item.ps1", lists, "archive").ExitCode);
         var archived = Path.Combine(temp.Path, "Archive", "priorities", "Beta work.json");
         Assert.True(File.Exists(archived));
@@ -994,7 +997,7 @@ public sealed class ItemScriptTests
 
         var done = Script("item.ps1", lists, "from", "-EntriesFile", Entries(temp, new { form = "done", name = "Alpha", outcome = "not a fault" }));
         Assert.Equal(0, done.ExitCode);
-        Assert.Equal(["Priorities list, marked done, Outcome Not a fault: Alpha work"], Lines(done));
+        Assert.Equal(["Done when: " + WorkDoneWhen, "Priorities list, marked done, Outcome Not a fault: Alpha work"], Lines(done));
         var item = FlatItem.Parse(File.ReadAllText(alpha));
         Assert.True(FieldTypes.IsTrue(item.Value("Done")));
         Assert.Equal("Not a fault", item.Text("Outcome"));
@@ -1065,7 +1068,7 @@ public sealed class ItemScriptTests
         Assert.Equal(0, NewWork(lists, "Beta measure, waiting", "Low", "-Order", "1", "-Next", "Measure", "-WaitsOn", "Gamma build").ExitCode);
         Assert.Equal(0, NewWork(lists, "Epsilon without order", "High", "-Next", "Build").ExitCode);
         Assert.Equal(0, NewWork(lists, "Zeta without either", "Normal").ExitCode);
-        Assert.Equal(0, Script("item.ps1", lists, "new", "-Title", "Other release", "-App", "axCalc", "-Priority", "High", "-Where", "x", "-Notes", "y", "-Release", "6.2", "-Order", "1", "-Next", "Build").ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "new", "-Title", "Other release", "-App", "axCalc", "-Priority", "High", "-Where", "x", "-Notes", "y", "-Release", "6.2", "-Order", "1", "-Next", "Build", "-DoneWhen", WorkDoneWhen).ExitCode);
         Assert.Equal(0, NewWork(lists, "Finished one", "High", "-Order", "1", "-Next", "Build").ExitCode);
         Assert.Equal(0, Script("item.ps1", lists, "done", "-Name", "Finished", "-Outcome", "Built").ExitCode);
         Assert.Equal(AxTask.Core.ItemFolder.LinkTo(WorkFile(lists, "Beta measure, waiting"), WorkFile(lists, "Gamma build")), FlatItem.Parse(File.ReadAllText(WorkFile(lists, "Beta measure, waiting"))).Text("Waits on"));
@@ -1090,7 +1093,7 @@ public sealed class ItemScriptTests
         ], Lines(plan));
 
         // The item it waits on done: it waits on nothing open, and it is next for the assistant.
-        Assert.Equal(["Priorities list, marked done, Outcome Built: Gamma build", "Waited on it, now free (Next step Measure): Beta measure, waiting"], Lines(Script("item.ps1", lists, "done", "-Name", "Gamma", "-Outcome", "Built")));
+        Assert.Equal(["Done when: " + WorkDoneWhen, "Priorities list, marked done, Outcome Built: Gamma build", "Waited on it, now free (Next step Measure): Beta measure, waiting"], Lines(Script("item.ps1", lists, "done", "-Name", "Gamma", "-Outcome", "Built")));
         var after = Lines(Script("item.ps1", lists, "plan", "-Release", "6.1"));
         Assert.Equal("2. Order 1, Measure, Low: Beta measure, waiting", after[1]);
         Assert.Contains("Next for the assistant: Measure: Beta measure, waiting", after);
@@ -1162,7 +1165,7 @@ public sealed class ItemScriptTests
         Assert.Equal(string.Empty, StageOf("Beta work"));
 
         // from: "stage" for new.
-        Assert.Equal(0, Script("item.ps1", lists, "from", "-EntriesFile", Entries(temp, new { form = "new", title = "Gamma work", app = "axCalc", priority = "Low", where = "x", notes = "y", release = "6.1", stage = "burn" })).ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "from", "-EntriesFile", Entries(temp, new { form = "new", title = "Gamma work", app = "axCalc", priority = "Low", where = "x", notes = "y", release = "6.1", stage = "burn", doneWhen = WorkDoneWhen })).ExitCode);
         Assert.Equal("1 burn-down", StageOf("Gamma work"));
 
         // A list without the field refuses -Stage.
@@ -1183,9 +1186,12 @@ public sealed class ItemScriptTests
         Assert.Equal(0, NewWork(lists, "Gamma notices", "High", "-Stage", "3.b", "-Order", "1", "-Next", "Measure").ExitCode);
         Assert.Equal(0, NewWork(lists, "Delta notices twin", "Normal", "-Stage", "3.b", "-Order", "1", "-Next", "Your decision").ExitCode);
         Assert.Equal(0, NewWork(lists, "Beta keys", "Normal", "-Stage", "3.a", "-Order", "1", "-Next", "Build", "-WaitsOn", "Gamma notices").ExitCode);
-        Assert.Equal(0, NewWork(lists, "Epsilon without a stage", "Normal", "-Order", "1", "-Next", "Build").ExitCode);
+        // An item of a phase of 6 is made with its Stage; one without is made so by emptying it.
+        Assert.Equal(0, NewWork(lists, "Epsilon without a stage", "Normal", "-Stage", "burn", "-Order", "1", "-Next", "Build").ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "set", "-Name", "Epsilon", "-Field", "Stage", "-Value", string.Empty).ExitCode);
         // A release none of whose items holds a Stage has no stages: its items without one are no fault.
-        Assert.Equal(0, Script("item.ps1", lists, "new", "-Title", "Zeta other release", "-App", "axCalc", "-Priority", "High", "-Where", "x", "-Notes", "y", "-Release", "6.2", "-Order", "1", "-Next", "Build").ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "new", "-Title", "Zeta other release", "-App", "axCalc", "-Priority", "High", "-Where", "x", "-Notes", "y", "-Release", "6.2", "-Order", "1", "-Next", "Build", "-Stage", "burn", "-DoneWhen", WorkDoneWhen).ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "set", "-Name", "Zeta", "-Field", "Stage", "-Value", string.Empty).ExitCode);
 
         string[] faults =
         [
@@ -1464,5 +1470,129 @@ public sealed class ItemScriptTests
 
         // The query reads it as any field, closed items included.
         Assert.Equal(["closed, Component item-window: Closed work", "1 item matches: 0 open and 1 closed."], Lines(Script("item.ps1", lists, "query", "-Query", "Component is item-window", "-Only", "closed")));
+    }
+
+    // ---- The list's writes (the tooling plan of 2026-12-25, unit 4): a phase of 6 says its Stage, Component and Done when; one lock ----
+
+    /// <summary>The list of a project's work with Stage, Order and Component, as the priorities list has them.</summary>
+    private static void PhaseList(string lists)
+    {
+        Directory.CreateDirectory(lists);
+        static System.Text.Json.Nodes.JsonNode Text(string text) => System.Text.Json.Nodes.JsonValue.Create(text);
+        File.WriteAllText(Path.Combine(lists, ListConfig.FileName), ListConfig.New(
+        [
+            new("Done", FieldTypes.Check, System.Text.Json.Nodes.JsonValue.Create(false), []),
+            new("Priority", FieldTypes.Choice, Text(string.Empty), ["High", "Normal", "Low"]),
+            new("Release", FieldTypes.Choice, Text(string.Empty), ["6.1", "6.3", "Later"]),
+            new("Stage", FieldTypes.Choice, Text(string.Empty), [.. StageOptions.Split("; ")]),
+            new("Order", FieldTypes.Number, Text(string.Empty), []),
+            new("Outcome", FieldTypes.Choice, Text(string.Empty), ["Built", "Dropped", "Not a fault", "Merged"]),
+            new("App", FieldTypes.Text, Text(string.Empty), []),
+            new("Component", FieldTypes.Choice, Text(string.Empty), ComponentNames),
+            new("Where it is written", FieldTypes.Text, Text(string.Empty), []),
+            new("Notes", FieldTypes.LongText, Text(string.Empty), []),
+        ]).ToText());
+    }
+
+    [Fact]
+    public void An_item_of_a_phase_of_6_needs_its_stage_component_and_done_when_takes_the_stages_next_free_order_and_done_reads_its_promise()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        PhaseList(lists);
+        string[] Phase(string title, params string[] more) => ["new", "-Title", title, "-App", "axCalc", "-Priority", "Normal", "-Where", "x", "-Notes", "Small.", "-Release", "6.3", .. more];
+        long OrderOf(string title) => Field(WorkFile(lists, title), "Order").GetInt64();
+        string NotesOf(string title) => Field(WorkFile(lists, title), "Notes").GetString()!;
+
+        // Every one missing in one refusal; nothing written.
+        Assert.Equal(["Not written: a new item of release 6.3 needs -Stage, -Component, -DoneWhen: an item of a phase of 6 says its stage, its component and when it is done (a line \"Done when:\" in -Notes stands for -DoneWhen)."], Lines(Script("item.ps1", lists, Phase("Alpha keys"))));
+        Assert.StartsWith("Not written: a new item of release 6.3 needs -DoneWhen:", Lines(Script("item.ps1", lists, Phase("Alpha keys", "-Stage", "3.a", "-Component", "list")))[0], StringComparison.Ordinal);
+        Assert.Empty(Items(lists));
+
+        // Another release needs none of the three beyond what the list asks of every item (its Component).
+        Assert.Equal(0, Script("item.ps1", lists, "new", "-Title", "Later work", "-App", "axCalc", "-Priority", "Low", "-Where", "x", "-Notes", "y", "-Release", "Later", "-Component", "list").ExitCode);
+
+        // Written: the Done when is the Notes' last line, and without -Order the stage's next free one is taken and said.
+        Assert.Equal(["Priorities list, new item, Order 1 of stage 3.a commands, menus and keys (its next free one): Alpha keys"], Lines(Script("item.ps1", lists, Phase("Alpha keys", "-Stage", "3.a", "-Component", "list", "-DoneWhen", "the keys are in one table"))));
+        Assert.Equal("Small.\nDone when: the keys are in one table", NotesOf("Alpha keys"));
+        Assert.Equal(["Priorities list, new item: Beta keys"], Lines(Script("item.ps1", lists, Phase("Beta keys", "-Stage", "3.a", "-Component", "list", "-DoneWhen", "z", "-Order", "5"))));
+        Assert.Equal(0, Script("item.ps1", lists, Phase("Gamma keys", "-Stage", "3.a", "-Component", "list", "-DoneWhen", "z")).ExitCode);
+        Assert.Equal(6, OrderOf("Gamma keys"));
+        Assert.Equal(0, Script("item.ps1", lists, Phase("Delta notices", "-Stage", "3.b", "-Component", "notice", "-DoneWhen", "z")).ExitCode);
+        Assert.Equal(1, OrderOf("Delta notices"));
+        // Done items hold no place: with Gamma done, the stage's highest open Order is Beta's.
+        Assert.Equal(0, Script("item.ps1", lists, "done", "-Name", "Gamma keys", "-Outcome", "Dropped").ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, Phase("Epsilon keys", "-Stage", "3.a", "-Component", "list", "-DoneWhen", "z")).ExitCode);
+        Assert.Equal(6, OrderOf("Epsilon keys"));
+
+        // A note goes in front, and the Done when stays a line of its own; done reads it above its outcome.
+        Assert.Equal(0, Script("item.ps1", lists, "note", "-Name", "Alpha keys", "-Text", "Started.").ExitCode);
+        Assert.EndsWith(": Started. Small.\nDone when: the keys are in one table", NotesOf("Alpha keys"), StringComparison.Ordinal);
+        Assert.Equal(["Done when: the keys are in one table", "Priorities list, marked done, Outcome Built: Alpha keys"], Lines(Script("item.ps1", lists, "done", "-Name", "Alpha keys", "-Outcome", "Built")));
+
+        // A line "Done when:" in -Notes stands for -DoneWhen; both, a -DoneWhen of two lines, and -DoneWhen on another form are refused.
+        Assert.Equal(0, Script("item.ps1", lists, ["new", "-Title", "Zeta keys", "-App", "axCalc", "-Priority", "Normal", "-Where", "x", "-Notes", "Small.\nDone when: it reads", "-Release", "6.3", "-Stage", "3.a", "-Component", "list"]).ExitCode);
+        Assert.Equal(["Not written: -DoneWhen and a line \"Done when:\" in -Notes: say it once."], Lines(Script("item.ps1", lists, ["new", "-Title", "Eta keys", "-App", "axCalc", "-Priority", "Normal", "-Where", "x", "-Notes", "Small.\nDone when: it reads", "-Release", "6.3", "-Stage", "3.a", "-Component", "list", "-DoneWhen", "again"])));
+        Assert.Equal(["Not written: -DoneWhen is one line: when the item is done, in one sentence."], Lines(Script("item.ps1", lists, Phase("Eta keys", "-Stage", "3.a", "-Component", "list", "-DoneWhen", "one\ntwo"))));
+        Assert.StartsWith("Not written: -DoneWhen goes with new alone", Lines(Script("item.ps1", lists, "note", "-Name", "Zeta", "-Text", "x", "-DoneWhen", "y"))[0], StringComparison.Ordinal);
+        Assert.False(File.Exists(WorkFile(lists, "Eta keys")));
+
+        // from: the Done when from "doneWhen" or from a line already in the notes; every one missing named at once.
+        var lacking = Script("item.ps1", lists, "from", "-EntriesFile", Entries(temp, new { form = "new", title = "Theta", app = "axCalc", priority = "Low", where = "x", notes = "y", release = "6.3" }));
+        Assert.Equal(["Not written: the file lacks fields, so nothing of it is: entry 1 (new) lacks \"stage\", \"component\", \"doneWhen\" (or a line \"Done when:\" in its notes)."], Lines(lacking));
+        var both = Script("item.ps1", lists, "from", "-EntriesFile", Entries(temp, new { form = "new", title = "Theta", app = "axCalc", priority = "Low", where = "x", notes = "y\nDone when: a", release = "6.3", stage = "3.b", component = "form", doneWhen = "b" }));
+        Assert.Equal(["Not written: entry 1 (new) has both \"doneWhen\" and a line \"Done when:\" in its notes: say it once."], Lines(both));
+        Assert.StartsWith("Not written: entry 1 (note) has \"doneWhen\"", Lines(Script("item.ps1", lists, "from", "-EntriesFile", Entries(temp, new { form = "note", name = "Zeta", text = "x", doneWhen = "y" })))[0], StringComparison.Ordinal);
+        Assert.False(File.Exists(WorkFile(lists, "Theta")));
+        var written = Script("item.ps1", lists, "from", "-EntriesFile", Entries(temp,
+            new { form = "new", title = "Theta notices", app = "axCalc", priority = "Low", where = "x", notes = "y\nDone when: the notice reads", release = "6.3", stage = "3.b", component = "notice" },
+            new { form = "new", title = "Iota notices", app = "axCalc", priority = "Low", where = "x", notes = "y", release = "6.3", stage = "3.b", component = "notice", doneWhen = "it is heard" }));
+        Assert.True(written.ExitCode == 0, written.Output);
+        Assert.Equal("y\nDone when: the notice reads", NotesOf("Theta notices"));
+        Assert.Equal("y\nDone when: it is heard", NotesOf("Iota notices"));
+        Assert.Equal(2, OrderOf("Theta notices"));
+        Assert.Equal(3, OrderOf("Iota notices"));
+    }
+
+    [Fact]
+    public void Two_writers_of_the_lists_take_turns_through_one_lock_and_the_second_says_it_waits()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        Assert.Equal(0, NewItem(lists, Title).ExitCode);
+        var held = Path.Combine(temp.Path, "held.txt");
+        var freed = Path.Combine(temp.Path, "freed.txt");
+        static string Quoted(string text) => "'" + text.Replace("'", "''", StringComparison.Ordinal) + "'";
+
+        // Another writer takes the lock as item.ps1 does, holds it four seconds, writes that it frees it, and frees it.
+        var command = $". {Quoted(Path.Combine(SourceTexts.RepositoryRoot(), "tools", "items.ps1"))}; $lock = Enter-ListLock {Quoted(lists)}; Set-Content -LiteralPath {Quoted(held)} -Value held; Start-Sleep -Seconds 4; Set-Content -LiteralPath {Quoted(freed)} -Value freed; Exit-ListLock $lock";
+        var start = new ProcessStartInfo(SystemPrograms.PowerShell) { UseShellExecute = false, CreateNoWindow = true };
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", command })
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        using var holder = Process.Start(start)!;
+        var waited = Stopwatch.StartNew();
+        while (!File.Exists(held) && !holder.HasExited && waited.Elapsed < TimeSpan.FromSeconds(60))
+        {
+            Thread.Sleep(50);
+        }
+
+        Assert.True(File.Exists(held), "the other writer did not take the lock");
+
+        // The note waits for it, says so in one line, and is written once it is freed.
+        var note = Script("item.ps1", lists, "note", "-Name", "says its length", "-Text", "Written after the other writer.");
+        Assert.True(note.ExitCode == 0, note.Output);
+        var lines = Lines(note);
+        Assert.StartsWith("Waiting: another writer of the lists holds their lock", lines[0], StringComparison.Ordinal);
+        Assert.StartsWith("Priorities list, note of ", lines[1], StringComparison.Ordinal);
+        Assert.True(File.Exists(freed), "the note was written before the other writer freed the lock");
+        Assert.Contains("Written after the other writer.", Field(Path.Combine(temp.Path, "priorities", ItemFiles.FileStem(Title) + ".json"), "Notes").GetString(), StringComparison.Ordinal);
+        Assert.True(holder.WaitForExit(60_000), "the other writer did not end");
+        Assert.Equal(0, holder.ExitCode);
+
+        // Free again, a write takes the lock at once and says nothing of it.
+        Assert.Equal(["Priorities list, Priority High: " + Title], Lines(Script("item.ps1", lists, "set", "-Name", "says its length", "-Field", "Priority", "-Value", "High")));
     }
 }

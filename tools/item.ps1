@@ -17,15 +17,30 @@
   words of one option name it, the option that is the words or else the one option that holds them (-Stage 3.a), and
   words that name none or several are refused with the options.
 
+  Every form that writes (new, note, done, set, release, archive, ask, answered, from, and components -Write) takes
+  the lists' one lock first and holds it to its end (tools\items.ps1 Enter-ListLock; the tooling plan of 2026-12-25),
+  so that two writers take turns: a second writer says "Waiting: another writer of the lists holds their lock; ..."
+  in one line and writes when the first ends, and is refused ("Not written: another writer of the lists held their
+  lock for 120 seconds ...") when it is not freed in that time. from holds it through its trial and its run, so that
+  nothing is written between the two. The forms that only read take no lock.
+
     new -Title <title> -App <app> -Priority <priority> -Where <where it is written> -Notes <notes>
         [-Release <release>] [-Component <name>] [-Order <number>] [-Stage <words>] [-Next <step>] [-WaitsOn <words of an item's title>]
+        [-DoneWhen <when it is done>]
         writes a new item as the list's items are (docs/axTask/forms-framework.md section 13): the link to the
         list's list.json, the Title, and each of the list's "item fields" with the value a new item starts with:
         Done not checked, Started, Tags and Due empty. The file is named from the title as axTask
         names it (AxKit.Core ItemFiles.FileStem: a character Windows forbids becomes a space, no full stop at the
         end, 120 characters at most). Refused when a file of that name exists, and when the priority is not one of
         the list's (High, Normal, Low). -Order, -Stage, -Next and -WaitsOn set those fields, checked as set checks
-        them, and are refused where the list has no such field.
+        them, and are refused where the list has no such field. -DoneWhen (one line) is written as the last line of
+        the Notes, "Done when: <it>", which later notes, put in front, never move; a line "Done when:" already in
+        -Notes stands for it, and both together are refused. An item of a phase of 6 (-Release 6.1 to 6.5) needs its
+        -Stage (where the list has the field), its -Component (where the list has the field) and its Done when,
+        every one missing named in one refusal: "Not written: a new item of release 6.3 needs -Stage, -DoneWhen
+        ...". A new item with a Stage and no -Order, where the list has Order, takes the stage's next free one (one
+        more than the highest Order of its open items, 1 for the first) and says it: "Priorities list, new item,
+        Order 4 of stage 3.a commands, menus and keys (its next free one): <title>".
 
     note -Name <words of the title> -Text <text>
         puts the text, with the day and the time from the clock before it ("2026-12-19 14:05: ..."), in front of the
@@ -36,8 +51,11 @@
         writes the Outcome Built.) Refused while an ask of the maintainer's (below) is open for the item, with the open
         asks' sentences. Where the list has the field Outcome, -Outcome is required, one of its options ("Not
         written: say how the item ended with -Outcome <one of Built, Dropped, Not a fault, Merged>."), and is written
-        with Done; where it has not, -Outcome is refused. Then one line for each open item whose Waits on names this
-        one: "Waited on it, now free: <title>", with its Next step where it has one.
+        with Done; where it has not, -Outcome is refused. The item's Done when comes first, so that what it promised
+        is read as it closes: one line "Done when: <words>" for each such line of its Notes, above the line
+        "Priorities list, marked done ...: <title>" (an item without one prints that line alone, as before). Then one
+        line for each open item whose Waits on names this one: "Waited on it, now free: <title>", with its Next step
+        where it has one.
 
     ask -Text <the sentence> [-Name <words of an item's title>] [-Kind <kind>] [-Command <line>]
         writes a step only the maintainer takes into the asks list, the folder "asks" beside the priorities
@@ -185,7 +203,11 @@
         several of the forms above in one call, from a file written with the Write tool: an array of entries, each
         with "form" (new, note, done, set, release, ask or answered) and that form's options by their names
         ({"form": "note", "name": "history says its length", "text": "..."}; {"form": "done", "name": "...",
-        "outcome": "Built"}; "order", "stage", "next" and "waitsOn" for new, "next" for answered). A long note with quotes, dollar signs
+        "outcome": "Built"}; "order", "stage", "next", "waitsOn" and "doneWhen" for new, "next" for answered). An
+        entry "new" of a phase of 6 ("release" 6.1 to 6.5) needs "stage" and "component" where the list has those
+        fields, and its Done when, from "doneWhen" or from a line "Done when:" already in its "notes" (both are
+        accepted, the second as the entries files of 2026-12-25 write it; both in one entry are refused); each one
+        missing is named among the missing fields below. A long note with quotes, dollar signs
         and line breaks reaches the item as written, where a command line would need a script around it (the review
         of the sessions up to 2026-12-17: nine scripts of one day were written for that alone). Every entry is read
         before the first is written: an unknown form or option refuses the whole file, and so does a missing field,
@@ -218,6 +240,7 @@
 
 .EXAMPLE
   .\tools\item.ps1 new -Title 'axCalc: the history says its length' -App axCalc -Priority Low -Where 'docs/axCalc/SPEC.md AC-5' -Notes 'Small. Proposed Low: nothing waits on it.'
+  .\tools\item.ps1 new -Title 'axCalc: the history is kept' -App axCalc -Priority Normal -Where 'docs/axCalc/SPEC.md AC-6' -Notes 'Small.' -Release 6.3 -Stage 3.a -Component app-logic -DoneWhen 'a closed and opened axCalc reads its history back'
   .\tools\item.ps1 note -Name 'history says its length' -Text 'The words are decided: "12 entries".'
   .\tools\item.ps1 done -Name 'history says its length' -Outcome Built
   .\tools\item.ps1 set -Name 'history says its length' -Field Due -Value 2027-01-31
@@ -270,6 +293,8 @@ param(
     [string]$Order,
     [string]$WaitsOn,
     [string]$Stage,
+    # new's Done when: one line, written as the last line of the Notes.
+    [string]$DoneWhen,
     [switch]$Summary,
     # The form "find": the words, the narrowing by Tag (App is the option above), one half of the record, the commits,
     # the first line of each item alone (-Titles; the variable is named apart from the locals $titles of new and ask,
@@ -325,6 +350,33 @@ if (-not (Test-Path -LiteralPath $Lists) -and $Form -ne 'query' -and -not ($Form
     Refuse 'the priorities list is not beside this repository (..\axkit-management\priorities). The lists are on the maintainer''s computer alone.'
 }
 
+if ("$DoneWhen".Trim() -and $Form -ne 'new') { Refuse '-DoneWhen goes with new alone (and "doneWhen" with an entry "new" of from): an item''s Done when is written as it is made, and changed in its Notes.' }
+
+# The lists' one lock (tools\items.ps1 Enter-ListLock): a writing form runs again as a call of this script while it
+# holds the lock, and frees it at the end whatever happens; the call, and the calls of from inside it, find the lock
+# theirs already ($global:AxKitListLock, the name of the lock this thread holds) and take it no second time.
+$writing = @('new', 'note', 'done', 'set', 'release', 'archive', 'ask', 'answered', 'from') -contains $Form -or ($Form -eq 'components' -and $Write)
+if ($writing) {
+    $lockFolder = if ($Form -eq 'components' -and $List) { $List } else { $Lists }
+    $lockName = Get-ListLockName $lockFolder
+    if ($global:AxKitListLock -ne $lockName) {
+        $listLock = Enter-ListLock $lockFolder
+        if ($null -eq $listLock) { Refuse 'another writer of the lists held their lock for 120 seconds, so nothing is written. A writer that does not end is a tools\item.ps1 or a commit hook still running: let it end, or end it, and run this again.' }
+        $lockBefore = $global:AxKitListLock
+        $global:AxKitListLock = $lockName
+        $lockedExit = 1
+        try {
+            $global:LASTEXITCODE = 0
+            & $PSCommandPath @PSBoundParameters
+            $lockedExit = $LASTEXITCODE
+        } finally {
+            $global:AxKitListLock = $lockBefore
+            Exit-ListLock $listLock
+        }
+        exit $lockedExit
+    }
+}
+
 # Several forms from one file: each entry is checked, then run as a call of this script with its options by name.
 if ($Form -eq 'from') {
     $shape = 'an array of entries, each with "form" (new, note, done, set, release, ask or answered) and that form''s options by their names.'
@@ -336,7 +388,13 @@ if ($Form -eq 'from') {
     }
     if ($entries.Count -eq 0) { Refuse "the file holds no entry: $shape" }
     $forms = 'new', 'note', 'done', 'set', 'release', 'ask', 'answered'
-    $options = 'Title', 'App', 'Priority', 'Release', 'Field', 'Value', 'Where', 'Notes', 'Name', 'Text', 'Kind', 'Command', 'Ask', 'How', 'Outcome', 'Next', 'Order', 'WaitsOn', 'Stage', 'Component'
+    $options = 'Title', 'App', 'Priority', 'Release', 'Field', 'Value', 'Where', 'Notes', 'Name', 'Text', 'Kind', 'Command', 'Ask', 'How', 'Outcome', 'Next', 'Order', 'WaitsOn', 'Stage', 'Component', 'DoneWhen'
+    # An entry "new" of a phase of 6 needs these too where the list has the field (its configuration, read here).
+    $fromConfig = Get-ListConfig $Lists
+    $phaseFields = @(@('stage', 'Stage'), @('component', 'Component') | Where-Object {
+        $wanted = $_[1]
+        $null -ne $fromConfig -and @(@($fromConfig.'item fields') | Where-Object { $null -ne $_ -and "$($_.title)" -ieq $wanted }).Count -gt 0
+    } | ForEach-Object { $_[0] })
     # What each form needs, by the entry's own names (lower case, as the file writes them). A new item's text is
     # "notes" and a note's "text"; each takes the other's name too.
     $needs = @{ 'new' = @('title', 'app', 'priority', 'where', 'notes'); 'note' = @('name', 'text'); 'done' = @('name'); 'set' = @('name', 'field', 'value'); 'release' = @('name', 'release'); 'ask' = @('text'); 'answered' = @('ask', 'how') }
@@ -375,6 +433,16 @@ if ($Form -eq 'from') {
             if ($key -eq 'value') { return $false }
             return -not "$($named[$given])".Trim()
         } | ForEach-Object { """$_""" })
+        if ($entryForm -ne 'new' -and $named.ContainsKey('DoneWhen')) { Refuse "entry $at ($entryForm) has ""doneWhen"", which goes with an entry ""new"" alone." }
+        # A phase of 6: its Stage and Component where the list has them, and its Done when, from "doneWhen" or from a
+        # line "Done when:" already in its notes.
+        if ($entryForm -eq 'new' -and (Test-PhaseRelease "$($named['Release'])")) {
+            $missing += @($phaseFields | Where-Object { -not "$($named[$_])".Trim() } | ForEach-Object { """$_""" })
+            $doneWhenGiven = [bool]"$($named['DoneWhen'])".Trim()
+            $doneWhenNoted = @(Get-DoneWhenLines "$($named['Notes'])").Count -gt 0
+            if ($doneWhenGiven -and $doneWhenNoted) { Refuse "entry $at (new) has both ""doneWhen"" and a line ""Done when:"" in its notes: say it once." }
+            if (-not $doneWhenGiven -and -not $doneWhenNoted) { $missing += '"doneWhen" (or a line "Done when:" in its notes)' }
+        }
         if ($missing.Count -gt 0) { $lacks += "entry $at ($entryForm) lacks $($missing -join ', ')" }
         $calls += , @($entryForm, $named)
     }
@@ -1495,12 +1563,32 @@ if ($Form -eq 'new') {
     # the link to that file, its Title, and each field with the value a new item starts with.
     if ($null -eq $listConfig) { Refuse 'the list has no configuration that reads (list.json, format axkit-list 2), so the fields of a new item are not known.' }
     $titles = @(Get-ItemFieldTitles $listConfig)
+    $componentOfList = Get-ConfigField 'Component'
 
-    Assert-ApprovedFromOutside $Title.Trim() @($Title, $Where, $Notes)
+    # Its Done when: -DoneWhen, one line, or a line "Done when:" already in the notes; not both.
+    $doneWhenText = "$DoneWhen".Trim()
+    if ($doneWhenText.Contains("`n") -or $doneWhenText.Contains("`r")) { Refuse '-DoneWhen is one line: when the item is done, in one sentence.' }
+    $doneWhenNoted = @(Get-DoneWhenLines $Notes).Count -gt 0
+    if ($doneWhenText -and $doneWhenNoted) { Refuse '-DoneWhen and a line "Done when:" in -Notes: say it once.' }
+
+    # An item of a phase of 6 says its stage, its component and when it is done: every one missing in one refusal.
+    if ("$Release".Trim()) {
+        $releaseSpelled = Get-ListRelease
+        if (Test-PhaseRelease $releaseSpelled) {
+            $phaseLacking = @()
+            if ($null -ne (Get-ConfigField $fieldStage) -and -not "$Stage".Trim()) { $phaseLacking += '-Stage' }
+            if ($null -ne $componentOfList -and -not "$Component".Trim()) { $phaseLacking += '-Component' }
+            if (-not $doneWhenText -and -not $doneWhenNoted) { $phaseLacking += '-DoneWhen' }
+            if ($phaseLacking.Count -gt 0) {
+                Refuse "a new item of release $releaseSpelled needs $($phaseLacking -join ', '): an item of a phase of 6 says its stage, its component and when it is done (a line ""Done when:"" in -Notes stands for -DoneWhen)."
+            }
+        }
+    }
+
+    Assert-ApprovedFromOutside $Title.Trim() @($Title, $Where, $Notes, $DoneWhen)
     $document = New-ListItem $Title.Trim() $listConfig
 
     # Where the list has the field Component, a new item states its component, one of the field's options.
-    $componentOfList = Get-ConfigField 'Component'
     if ($null -ne $componentOfList) {
         if (-not "$Component".Trim()) { Refuse "a new item needs -Component, one of $(@($componentOfList.options) -join ', ')." }
         $document = Set-ItemValue $document "$($componentOfList.title)" (Get-TypedValue $componentOfList $Component) $listConfig
@@ -1513,7 +1601,10 @@ if ($Form -eq 'new') {
     $chosen = @($priorities | Where-Object { $_ -ieq $Priority })
     if ($chosen.Count -ne 1) { Refuse "the priority '$Priority' is not one of the list's: $($priorities -join ', ')." }
 
-    $values = [ordered]@{ 'Priority' = $chosen[0]; 'App' = $App.Trim(); 'Where it is written' = $Where.Trim(); 'Notes' = $Notes.Trim() }
+    # The Done when is the Notes' last line: later notes go in front of the Notes, so it stays a line of its own.
+    $notesWritten = $Notes.Trim()
+    if ($doneWhenText) { $notesWritten += "`nDone when: $doneWhenText" }
+    $values = [ordered]@{ 'Priority' = $chosen[0]; 'App' = $App.Trim(); 'Where it is written' = $Where.Trim(); 'Notes' = $notesWritten }
     foreach ($key in $values.Keys) {
         if ($titles -notcontains $key) { Refuse "the list's items have no field '$key' (list.json, ""item fields"")." }
         $document = Set-ItemValue $document $key $values[$key] $listConfig
@@ -1529,9 +1620,18 @@ if ($Form -eq 'new') {
         $orderOfList = Get-NeededField $fieldOrder 'Order'
         $document = Set-ItemValue $document "$($orderOfList.title)" (Get-TypedValue $orderOfList $Order) $listConfig
     }
+    $orderTaken = ''
     if ("$Stage".Trim()) {
         $stageOfList = Get-NeededField $fieldStage 'Stage'
-        $document = Set-ItemValue $document "$($stageOfList.title)" (Get-StageOption $stageOfList $Stage) $listConfig
+        $stageSpelled = Get-StageOption $stageOfList $Stage
+        $document = Set-ItemValue $document "$($stageOfList.title)" $stageSpelled $listConfig
+        # No -Order: the stage's next free one, where the list has Order, said in the line.
+        $orderOfList = Get-ConfigField $fieldOrder
+        if (-not "$Order".Trim() -and $null -ne $orderOfList) {
+            $nextFree = Get-NextFreeOrder @(Get-ListItems $Lists) $listConfig $stageSpelled
+            $document = Set-ItemValue $document "$($orderOfList.title)" $nextFree $listConfig
+            $orderTaken = ", $($orderOfList.title) $nextFree of stage $stageSpelled (its next free one)"
+        }
     }
     if ("$Next".Trim()) {
         $nextOfList = Get-NeededField $fieldNext 'Next'
@@ -1543,7 +1643,7 @@ if ($Form -eq 'new') {
     }
 
     Save-ListItem $file $document
-    Write-Host "Priorities list, new item: $($Title.Trim())"
+    Write-Host "Priorities list, new item${orderTaken}: $($Title.Trim())"
     exit 0
 }
 
@@ -2240,6 +2340,8 @@ if ($openSteps) {
 $document = Set-ItemValue $item.Document 'Done' $true $listConfig
 if ($outcomeChosen) { $document = Set-ItemValue $document "$($outcomeOfList.title)" $outcomeChosen $listConfig }
 Save-ListItem $item.File $document
+# What the item promised, read as it closes: its Done when, above the line of its outcome.
+foreach ($promised in @(Get-DoneWhenLines "$(Get-ItemValue $item.Document 'Notes')")) { Write-Host "Done when: $promised" }
 Write-Host "Priorities list, marked done$(if ($outcomeChosen) { ", $($outcomeOfList.title) $outcomeChosen" }): $($item.Title)"
 
 # The open items that waited on it, each in one line: nothing open stands before them now.

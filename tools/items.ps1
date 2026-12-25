@@ -53,6 +53,21 @@
   open; two open items of one stage with the same Order. tools\item.ps1 plan (and its -Check) and tools\open-work.ps1
   -Release print them alike.
 
+  The phases of 6 (docs/axKit/plan.md; the tooling plan of 2026-12-25): Test-PhaseRelease <release> says whether a
+  release is one of 6.1 to 6.5, whose items say their Stage, their Component and when they are done. When an item is
+  done is a line of its Notes that starts "Done when:"; Get-DoneWhenLines <notes> gives each such line's words, the
+  first first, none for notes without one. Get-NextFreeOrder <items> <config> <stage> gives the Order a new item of
+  the stage takes: one more than the highest whole Order of the stage's open items, 1 for a stage without one.
+
+  The lists' one lock: every write of a list (tools\item.ps1's writing forms; any other writer that dot-sources this
+  file) takes one named lock first, so that two writers take turns and never read and write one item at once. It is a
+  mutex of Windows in the session's own namespace, named from the folder that holds the lists (the management
+  repository: the priorities, the asks, the outside reports and the Archive take one lock together), so that lists in
+  another folder (a test's, a trial copy's) have a lock of their own. Get-ListLockName <list folder> gives the name;
+  Enter-ListLock <list folder> [<seconds>] takes it and gives it, after one line "Waiting: ..." when another writer
+  holds it, or $null when that writer kept it for the seconds (120); Exit-ListLock <lock> frees it. A lock its writer
+  never freed (the process ended) is taken as free. The same thread may take it again inside its own write.
+
 .ROLE
   Group: helper
   For: scripts
@@ -490,4 +505,68 @@ function Get-OrderFaults($Items, $Config, $Selected) {
         }
     }
     return [string[]]$faults.ToArray()
+}
+
+# ---- The phases of 6: an item's Stage, Component and when it is done (the tooling plan of 2026-12-25, unit 4) ----
+
+# Whether a release is one of the five phases of 6, whose items need a Stage, a Component and a "Done when".
+function Test-PhaseRelease([string]$Release) {
+    return @('6.1', '6.2', '6.3', '6.4', '6.5') -contains "$Release".Trim()
+}
+
+# The words of each line of the notes that starts "Done when:" (case aside, blanks before it allowed), the first first;
+# none where no such line holds words. The caller takes them with @( ).
+function Get-DoneWhenLines([string]$Notes) {
+    foreach ($line in ("$Notes" -split "`r?`n")) {
+        if ($line -match '^\s*Done when:\s*(\S.*?)\s*$') { $Matches[1] }
+    }
+}
+
+# The Order a new item of the stage takes: one more than the highest whole Order among the stage's open items, 1 when
+# none of them has one. $Stage is the option as the list spells it.
+function Get-NextFreeOrder($Items, $Config, [string]$Stage) {
+    $orderField = @(@($Config.'item fields') | Where-Object { $null -ne $_ -and "$($_.title)" -ieq 'Order' }) | Select-Object -First 1
+    $stageField = Get-StageField $Config
+    if ($null -eq $orderField -or $null -eq $stageField) { return $null }
+    $invariant = [Globalization.CultureInfo]::InvariantCulture
+    $highest = [decimal]0
+    foreach ($one in @($Items)) {
+        if ([bool](Get-ItemValue $one.Document 'Done')) { continue }
+        if ((Get-FieldText $one.Document $stageField) -ine $Stage) { continue }
+        $number = [decimal]0
+        if ([decimal]::TryParse((Get-PlainValue (Get-ItemValue $one.Document "$($orderField.title)")).Trim(), [Globalization.NumberStyles]::Float, $invariant, [ref]$number) -and $number -gt $highest) { $highest = $number }
+    }
+    return [long]([Math]::Floor($highest) + 1)
+}
+
+# ---- The lists' one lock (the tooling plan of 2026-12-25, unit 4): two writers take turns ----
+
+# The lock's name: the session's namespace, and the first sixteen hex digits of the SHA-256 of the folder that holds
+# the lists, its full path in lower case.
+function Get-ListLockName([string]$Lists) {
+    $holder = (Split-Path ([IO.Path]::GetFullPath($Lists)) -Parent).TrimEnd('\').ToLowerInvariant()
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { $digest = $sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($holder)) } finally { $sha.Dispose() }
+    return 'Local\axkit-lists-' + (-join ($digest[0..7] | ForEach-Object { $_.ToString('x2') }))
+}
+
+# Takes the lists' lock and gives it; while another writer holds it, says so in one line and waits for it, at most
+# $Seconds; $null when it was not freed in that time. A lock whose writer ended without freeing it is this one's.
+function Enter-ListLock([string]$Lists, [int]$Seconds = 120) {
+    $lock = New-Object System.Threading.Mutex($false, (Get-ListLockName $Lists))
+    try {
+        if ($lock.WaitOne(0)) { return $lock }
+        Write-Host "Waiting: another writer of the lists holds their lock; this one writes when it ends (at most $Seconds seconds)."
+        if ($lock.WaitOne($Seconds * 1000)) { return $lock }
+    } catch [System.Threading.AbandonedMutexException] {
+        return $lock
+    }
+    $lock.Dispose()
+    return $null
+}
+
+# Frees the lock Enter-ListLock gave; nothing for $null.
+function Exit-ListLock($Lock) {
+    if ($null -eq $Lock) { return }
+    try { $Lock.ReleaseMutex() } finally { $Lock.Dispose() }
 }
