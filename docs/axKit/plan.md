@@ -573,7 +573,7 @@ built ("What waits", at the end).
    what it adds goes in directly, past the inbox (S52, Q19); it may request of him a change of a permission its
    second consent listed, the request that he turn Ask on among them (statement 23, R1), each raised at the run as
    a grave alert that he answers, and it changes no permission itself (statement 45a: that it only requests, for
-   every permission, is the assistant's reading, his to refuse); and with the privileges it needs it may
+   every permission, is his decision of 2026-12-25); and with the privileges it needs it may
    end one of axKit's own processes, or a running screen reader, each asked as a grave alert at every run (S65,
    Q18; R5: "Keep as written"). Cutting the most dangerous acts later, and shipping set-up scripts inside axKit,
    stay possible (S19).
@@ -607,7 +607,7 @@ built ("What waits", at the end).
     hears each one. A workflow with none of these acts gets only the first consent (S19, S26, S82; "Yes, two
     confirmations", his answer of 2026-12-23). No workflow turns Ask on itself (R1), and none changes a permission
     itself: a locked one requests of him each change its consent listed, raised at the run as a grave alert, and
-    he answers (the assistant's reading, his to refuse: statement 45a). What the consent lists for a window the
+    he answers (his decision of 2026-12-25: statement 45a). What the consent lists for a window the
     run did not start works only once he has locked the workflow (statement 12), and nothing of a consent is
     remembered between runs without the lock (R4). Until the handshake and the lock are built, and for a workflow
     that is not locked after that, a workflow changes no permission and requests none: one with a step that needs
@@ -628,7 +628,7 @@ built ("What waits", at the end).
     ask at every run of a locked workflow, as grave alerts (statement 56a): a lasting widening of a permission,
     ending the screen reader, and an act whose target is known only at the run. Two more are asked as grave
     alerts at every run beside Q18's three: each change of a permission the workflow requests of him, lasting or
-    not (the assistant's reading, his to refuse: statement 45a), the request that he turn Ask on among them
+    not (his decision of 2026-12-25: statement 45a), the request that he turn Ask on among them
     (statement 23, R1); and ending one of axKit's own processes (statement 9, R5). A workflow that ends the screen
     reader starts it again before its next step and at its end, failed or stopped included. A step axKit cannot
     state from the file (a command line, a text sent to a shell or an agent, a start by a path, a target known only
@@ -700,7 +700,7 @@ built ("What waits", at the end).
     at (statement 17, R3).
 20. A program never asks for a whole permission: an alert gives only the one command it names (S4, S11), and a
     change of a permission is his hands' alone; the two proved askers of statement 45a may only request one (for
-    a locked workflow the assistant's reading, his to refuse: statement 45a).
+    a locked workflow his decision of 2026-12-25: statement 45a).
 21. The table of capabilities gives every command, every tool of axKit Tools, every kind of step of a workflow and
     every setting the permission it needs (S14). At run time a command, a tool, a kind of step or a setting with
     no row, or with a row that does not read, is his hands' alone, refused with no alert and logged, and so is a
@@ -842,8 +842,8 @@ built ("What waits", at the end).
     change is lasting or not, and the request that he turn Ask on among them (statement 23). His words for it:
     R1, "a locked workflow and axhelp can both request access with verification of identity", and R6, "Yes,
     closed list", to the editor's reading that a proved axHelp's change of a permission is a grave alert. That a
-    locked workflow too only requests, for every permission and at every run, is the assistant's reading of those
-    answers, his to refuse (the list under "What waits"): it narrows Q4 and Q18 as first written, by which a
+    locked workflow too only requests, for every permission and at every run, is his decision of 2026-12-25 on those
+    answers: it narrows Q4 and Q18 as first written, by which a
     change the second consent listed was made under the lock and only a lasting one asked at every run. Neither
     reaches a protected app.
     How a proved axHelp asks, and how either of them requests Ask, is still to design, for his review; until then
@@ -956,8 +956,8 @@ built ("What waits", at the end).
 64. His hands are never asked these; a program always is; a workflow has them in its second consent (statement
     11), asked again at each run until he locks it, since nothing of an unlocked workflow's consent is remembered
     between runs (R4); a locked one still meets the three that ask at every run (statement 12), and is asked at
-    every run as well, each a grave alert, for each change of a permission it requests (the assistant's reading,
-    his to refuse: statement 45a) and before it ends one of axKit's own processes (statement 9, R5) (S81, S82,
+    every run as well, each a grave alert, for each change of a permission it requests (his decision of
+    2026-12-25: statement 45a) and before it ends one of axKit's own processes (statement 9, R5) (S81, S82,
     Q18).
 
 *What no program does.*
@@ -1237,12 +1237,6 @@ Still open, and what each waits for from him:
   beside it.
 - His word on each named exclusion of a box (statement 17), as the table of capabilities is sorted again and names
   them.
-- One reading of the assistant's of 2026-12-24, his to refuse: his answers R1, R4 and R6 read strictly, that a
-  locked workflow never changes a permission itself, and every change it wants is a request of him, listed in its
-  consent and raised at the run as a grave alert (statements 9, 11, 12, 20, 45a, 56a, 64). His own words do not
-  say it: they are "a locked workflow and axhelp can both request access with verification of identity",
-  "Unlocked acts in none" and "Yes, closed list". The other reading keeps Q4 and Q18 as first written: a change
-  the second consent listed is made under the lock, and only a lasting one is asked at every run.
 - The route by which a program fills a secret field where nothing is lost, and any further row of exceptions for
   axHelp or a workflow, each at his word.
 - The design of the inbox, at its own sitting before layer e.

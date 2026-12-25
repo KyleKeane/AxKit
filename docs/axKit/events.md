@@ -377,7 +377,9 @@ design written around those decisions, which he has not decided; it is settled a
 14) or at layer d's sitting (sections 15 and 16) before it is built, and this page changes then. **Open**: a question
 of the sitting that he has yet to decide. In a requirement that holds both a decision and a proposal, the word
 "Proposed" stands where the proposal begins, and everything after it in that requirement is proposed. The names of
-code are proposed throughout: the code that builds a part fixes its names, and this page follows.
+code are proposed throughout: the code that builds a part fixes its names, and this page follows. The maintainer
+reviewed sections 11 to 14 on 2026-12-25 and they stand as the frame of layer b's first step, their proposed details
+still settled at layer b's sitting.
 
 - EV-11.1 **An event is one record.** Proposed: `AxKit.Core/Events/AxEvent`, made at the door when a window raises
   it, never changed afterwards, and the same record for every subscriber. A sound and its words raised in one turn

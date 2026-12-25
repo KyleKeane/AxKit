@@ -2798,7 +2798,7 @@ waits for the maintainer's ear (AX-11.20).
     it adds goes in directly, past the inbox; it may request of the user a change of a permission its second
     consent listed, the request that he turn Ask on among them (AX-11.18), each raised at the run as a grave alert
     that he answers, and it changes no permission itself (that it only requests, for every permission, is the
-    assistant's reading, the maintainer's to refuse: AX-11.21); and with the privileges it needs it may end one of
+    maintainer's decision of 2026-12-25: AX-11.21); and with the privileges it needs it may end one of
     axKit's own processes, or a running screen reader, each asked as a grave alert at every run (the row kept as
     written, at the maintainer's answer of 2026-12-24).
 - AX-11.18 **The seven permissions** (16 to 50). A window has seven permissions and no ladder among them: each is on
@@ -2982,7 +2982,7 @@ waits for the maintainer's ear (AX-11.20).
   always is; a workflow has them in its second consent, asked again at each run until the user locks it, since
   nothing of an unlocked workflow's consent is remembered between runs; a locked one still meets the three that
   ask at every run, and is asked at every run as well, each a grave alert, for each change of a permission it
-  requests (the assistant's reading, the maintainer's to refuse: AX-11.21) and before it ends one of axKit's own
+  requests (the maintainer's decision of 2026-12-25: AX-11.21) and before it ends one of axKit's own
   processes (AX-11.27).
   **The grave alert** (56a; the maintainer's answers of 2026-12-24: "separate the agreement gesture for certain
   attention alerts and make them different in their noise so that habituated actions do not have unintended
@@ -3039,10 +3039,9 @@ waits for the maintainer's ear (AX-11.20).
     names who asks, and the user answers it: a locked workflow's at every run, whether the change is lasting or
     not, and the request that he turn Ask on among them (AX-11.18). The maintainer's own words of 2026-12-24 are
     that both "can ... request access with verification of identity" and that the grave class is a closed list;
-    that a locked workflow too only requests, for every permission and at every run, is the assistant's reading
-    of them, the maintainer's to refuse (`docs/axKit/plan.md`, the list under "What waits"); the other reading
-    has a change the second consent listed made under the lock, and only a lasting one asked at every run.
-    Neither reaches a protected app. How a
+    that a locked workflow too only requests, for every permission and at every run, is the maintainer's decision
+    of 2026-12-25 on them; the other reading, not taken, had a change the second consent listed made under the
+    lock, and only a lasting one asked at every run. Neither reaches a protected app. How a
     proved axHelp asks, and how either of them requests Ask, is still to design; until the maintainer has reviewed
     it, its row is not written.
   - **No program answers what the program under a window asks the user** (50; in axChatCloud, Claude Code's
@@ -3171,8 +3170,8 @@ waits for the maintainer's ear (AX-11.20).
   did not start (a lasting permission and Ask turned on there among them, AX-11.18), each with a checkbox of its
   own, so that he hears each; a workflow with none of these acts gets only the first consent. No workflow turns Ask
   on itself, and none changes a permission itself: a locked one requests of the user each change its consent
-  listed, raised at the run as a grave alert, and he answers (the assistant's reading, the maintainer's to
-  refuse: AX-11.21). What the consent lists for a window the run did not start works only once the user has
+  listed, raised at the run as a grave alert, and he answers (the maintainer's decision of 2026-12-25:
+  AX-11.21). What the consent lists for a window the run did not start works only once the user has
   locked the workflow, and nothing of a consent is remembered between runs without the lock. Until the handshake
   and the lock are built, and for a workflow that is not locked after that, a workflow changes no permission and
   requests none: one with a step that needs a permission in a window its run did not start is caught when axKit
@@ -3192,7 +3191,7 @@ waits for the maintainer's ear (AX-11.20).
     every run of a locked workflow, as grave alerts (AX-11.20): a lasting widening of a permission, ending the
     screen reader, and an act whose target is known only at the run. Two more are asked as grave alerts at every
     run beside those three: each change of a permission the workflow requests of the user, lasting or not (the
-    assistant's reading, the maintainer's to refuse: AX-11.21), the request that he turn Ask on among them
+    maintainer's decision of 2026-12-25: AX-11.21), the request that he turn Ask on among them
     (AX-11.18); and ending one of axKit's own processes (AX-11.17). A workflow that ends the screen reader starts
     it again before its next
     step and at its end, failed or stopped included. This takes back the "no signing, no stored hashes" of
@@ -3319,8 +3318,7 @@ waits for the maintainer's ear (AX-11.20).
   designs still to write (the handshake's protocol, the signed lock and its content
   mark, how a proved axHelp asks for a change of a permission and how a proved asker requests that Ask be turned
   on, the consent between the protected apps); each named
-  exclusion of a box; the strict reading by which a locked workflow only requests a change of a permission
-  (AX-11.21), his to refuse; the route by which a program fills a secret
+  exclusion of a box; the route by which a program fills a secret
   field, and any further row of exceptions; the design of the inbox.
 
 ### AX-12 Reports from every window
