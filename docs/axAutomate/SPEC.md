@@ -569,15 +569,20 @@ keys in place of its words on a line:
 
 1. axAutomate becomes a protected app: its window answers no program.
 2. His stored workflows rest in an encrypted database of axAutomate's own, on the protected store of layer d.
-   The master password is asked only after his own key, typed in axAutomate, once a session; after that one
-   unlock the stored workflows run unasked until the session ends, and before it none runs. A locked workflow
-   is one that rests there (his words: "treat these as workflows locked in protected private workflow store").
+   The master password is asked only after his own key, typed in axAutomate; after that one
+   unlock the stored workflows run unasked for as long as the unlock's type says (his words of the night of
+   2026-12-25: for this operation, for the session, or one of a few timed choices), and before it none runs. A
+   locked workflow is one that rests there (his words: "treat these as workflows locked in protected private
+   workflow store") and whose trusted field his hands set (his answer of the same night, "Field, and ask after
+   a change"): any change to the workflow clears the field until he sets it again; everything a trusted
+   workflow runs or reads as instructions rests inside the database, and a step that points at a file outside
+   it asks him at each run; a trusted workflow that tries to use one that is not trusted asks him.
    Nothing is signed: the signed lock and its public key, decided on 2026-12-24, are dropped. Only his hands
    change a stored workflow, in this window.
 3. A plain JSON workflow file still runs as today: unlocked, acting only in the windows its own run started, so
    the window scripts of the repository keep running as they do.
 4. While another encrypted database is unlocked, axAutomate may read it, after his password typed in axAutomate,
-   for that session; it changes none. AU-6b.10 stands: no step reaches a protected app's window.
+   for as long as the unlock's type says; it changes none. AU-6b.10 stands: no step reaches a protected app's window.
 5. A workflow's run step is a kept command line (AX-11.21).
 6. Moved out of 6 on 2026-12-25 (`docs/axKit/plan.md`): private workflows that run at sign-in, and the analysis
    of a workflow under each role beyond the mapping of every step kind to its permissions.

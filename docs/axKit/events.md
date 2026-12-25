@@ -359,6 +359,20 @@ asked later the same day; the sentences it changes are named there and at the he
     after 6; the bus, the router, the handler and the sorting stay in 6. This changes point 17 and every sentence
     of sections 15 to 17 that places the route at the end of layer d or settles its detail at layer d's sitting:
     the route has a sitting of its own, after 6.
+31. An eighth consent. **A consent of its own kind for the password** (his decision of the night of 2026-12-25, on
+    the design of the origin of a call, against the recommendation that the session's consent serve): a read of
+    an unlocked encrypted database by axHelp or axAutomate, after his master password typed in that program,
+    carries a consent named for the password, so that the log tells it from an answer given for a session
+    (EV-11.11; SPEC AX-11.25). The id `password` is the assistant's naming, his to change. Point 26's seven
+    consents are eight by it.
+32. A list gone out of date. **It stays still and says so with one short sound** (his decision of the same
+    night, at the sitting on one editor at a time): a new kind of event, owed. Its kind enters `EventKind` and
+    `families.json` together when layer a's tables are written, and its sound is chosen by his ear (root rule
+    13); until then neither holds it. F5 updates the list and keeps his row (`docs/axKit/plan.md`, "The
+    sittings before layer a, held 2026-12-25").
+33. A request's id. **Not spoken in the quick review** (his decision of the same night, on the outcomes of a
+    call): the id of a request, the window's id and a count, stands in the log, in the alert's record and in the
+    answer, and on the request's details page; no announcement of the quick review says it.
 
 ## 10. As built
 
@@ -638,15 +652,17 @@ What his words of 2026-12-25 changed in these sections, against the text of the 
 
   And `unsorted`, where the place has not said. Judged as an AI's: `model-local`, `model-cloud` and `door`.
 
-  The consents, seven:
+  The consents, eight (seven by point 26; the eighth by point 31):
   1. `own`: his own act. No consent is needed.
   2. `asked`: he answered a question or an alert for this very act.
   3. `session`: an answer he gave for the session covers it.
   4. `stored`: a stored permission, box or role covers it (SPEC AX-11.18).
   5. `lock`: the consents of a locked workflow cover it (SPEC AX-11.27).
-  6. `none`: nothing of his was asked or covers it: what a program does by itself, its output, its question
+  6. `password`: his master password, typed in the program that reads, covers it: a read of an unlocked
+     encrypted database by axHelp or axAutomate (SPEC AX-11.25). It is never the consent of a session.
+  7. `none`: nothing of his was asked or covers it: what a program does by itself, its output, its question
      arriving.
-  7. `unsorted`: the place has not said.
+  8. `unsorted`: the place has not said.
 
   The door takes the path and the consent from the command that runs, where one does (layer a's one record of a
   command carries its origin), and from the model's line, where an adapter filled it (EV-4.2); a place names its
@@ -1238,7 +1254,7 @@ in small steps.
 - EV-17.11 **Four tables, written before the code they hold.** Each begins as an inventory of what the code does
   today (step 0 of EV-17.16), and then says what it must do.
   1. `docs/axKit/event-record.json`: the fields of the event, of the canonical packet and of the outside view. For
-     each: its name; when it is there; its closed list of values (the ten steps of a path, the seven consents, the
+     each: its name; when it is there; its closed list of values (the ten steps of a path, the eight consents, the
      manners, the marks, where words went, why they did not); whether the outside view may hold it; whether a
      route's file may name it. Held to `AxEvent`, `EventPacket` and `OutsidePacket`, both ways (EV-17.3).
   2. `docs/axKit/event-clients.json`: the router's clients and its table of paths. For each client: its id; what

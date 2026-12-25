@@ -344,3 +344,24 @@ Each removed something an app had.
     details in axProcess, play in axMedia): the one key in which apps of the type differ.
 
 No point is open.
+
+### Decided by him on the night of 2026-12-25, not built
+
+From the sittings before phase 3's layer a (`plan.md`, "The sittings before layer a, held 2026-12-25"). Each is
+built with its layer; until then everything above stands as built.
+
+1. **The place picker**, a shared component (layer b): axFile's address field and folder list as one component
+   of `AxKit.Forms`. In a New form it is a field with axFile's address keys and a button that expands it, in the
+   same window, into the address and the item list, filtered by kind; it stands in every Open and Save as, in
+   place of Windows' folder and file pickers.
+2. **Every New of a thing with properties opens a form** (his words: "every app that creates a new thing that
+   has any properties that can be set should open a form"), as a new chat's does.
+3. **Session is the window and its access; the contents commands are in Actions.** No menu is added to the bar
+   (SPEC AX-9.1).
+4. **A list gone out of date stays still and says so** with one short sound, a kind of event that is owed; F5
+   updates it and keeps his row.
+5. **Of two axKit windows on the same thing the second is read-only**, and offers to go to the first (layer e).
+6. **axHome**, the main app, has five regions reached by Tab, and its forms are each one page on the standard
+   form mechanism (SPEC AX-11.24). Which window type holds it is settled with its design, before layer c builds
+   it (the assistant's note: it was planned as a navigator on the item window, before his design of the
+   regions).

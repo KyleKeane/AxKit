@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: the answers of the night of 2026-12-25 written into the plan, the specification and the tables: the main app is axHome, one editor at a time, a window in use, a database's shape and place, Session and Actions, the place picker, the six designs, the unlock's types and the test door; nothing a user hears changes.
 - For developers: the plan, the specification and the table of trust say stored data by its one unit, the database, encrypted or not, locked or unlocked; nothing is signed; a protected app is changed by his hands alone; and one list says what moved out of 6 (documents and tables only, nothing built).
 - For developers: the decisions of 2026-12-25 written into the plan, the specification and the tables: two kinds of app, the protected store in layer d, the kept command lines, two inboxes, one axChat, axReader, the fold of axTemplate into axPass, the route after 6.
 - axKit: axClip, axPass, axChatLocal, axTask, axMCP and axTerminal keep their memory out of Windows' crash reports.

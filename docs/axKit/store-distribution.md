@@ -87,7 +87,9 @@ place is the user's choice of 2026-11-11, AX-13.2), each running `AxKit.exe`, na
 with its own icon as PNG assets (44 and 150, and the 50 by 50 store logo) made by `tools/make-icon.ps1`. The axChatCloud
 entry is first, with the id `AxKit` and no parameters: it starts axChatCloud as a bare `AxKit.exe` does, and it carries
 every app's console command and the file types of the apps without an entry; the other seven carry their verb as
-parameters. The apps without an entry (SPEC AX-13.2 names them) are reached by their command, by a file of their kind,
+parameters. (Decided on the night of 2026-12-25 and not built: from phase 3's layer c the first entry, with no
+parameters, opens the main app, axHome, as a bare `AxKit.exe` will, and axChatCloud's entry carries its verb as
+parameters like the others; SPEC B-8.) The apps without an entry (SPEC AX-13.2 names them) are reached by their command, by a file of their kind,
 by the axKit menu's Apps and Access layers and from axFile. SPEC AX-13.2 has the whole (`DispatchTests` keeps the
 eight; `InstallScriptTests` runs `tools/make-manifest.ps1`).
 

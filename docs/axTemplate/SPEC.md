@@ -637,8 +637,10 @@ decisions of 2026-12-25"; `docs/axKit/trust.json`). Nothing above changes until 
    changing a template.
 4. Not decided: how a secret reaches a template. A query language of axPass is proposed, never decided, and
    moved out of 6 on 2026-12-25 (the table of trust, PR-1): the fold does not need it, and the clipboard serves
-   until then; three questions on the one app's rules for a password are not
-   answered (PR-7).
+   until then. Three questions on the one app's rules for a password he answered on the night of 2026-12-25,
+   yes to each (the table of trust, axPass): Replace at once never pastes a field of the type password; a
+   password goes in only by a key of its own, and only into a field that says it is a password field; and each
+   database has two opt-ins, one for the search key and one for Replace at once, both off at first.
 5. The put-in is named once as a contract in phase 3, in layer c with the hotkey window's start, shaped to take
    rows from more than one source, so that the fold does not build it again (the assistant's plan, from the
    analysis of the fold).

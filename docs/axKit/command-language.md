@@ -152,8 +152,8 @@ The conditions:
 4. **The palette offers what the menus offer at that moment**: every enabled item, the recent lists filled; not the
    lists that are slow to fill (axFile's Drives, Open with). No window adds entries of its own, axFile's folder's
    files included (`SPEC.md` AX-10.5).
-5. **Only in a test run.** The automation channel answers only a runner that started the window with its secret, on
-   its own desktop.
+5. **Only in a run.** The automation channel answers only a runner that started the window with its secret, on
+   its own desktop. The channel ships, for axAutomate's runs: a run is a test's or one of axAutomate's.
 6. **A sensitive window answers nothing through axKit Tools while its door is closed** (axClip, axPass and axChatLocal, `mcp.md`
    MC-4.6). Closed, their windows serve no pipe; should one be reached, it refuses: "axKit Tools are closed for axPass,
    a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools." (`McpRun.Closed`;

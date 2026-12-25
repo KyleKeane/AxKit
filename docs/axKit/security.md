@@ -506,7 +506,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Rule: The automation channel of a test run answers only a client that proves the run's secret first, and only the run's own windows are given the secret.
 - Under: tools-door
 - Why: The automation channel can press any key in a window; open to any program of the account, it would be a second door around axKit Tools with none of its rules (docs/axKit/automation.md).
-- Cost: None the user meets: the channel exists only in a test run.
+- Cost: None the user meets: the channel exists only in a run, a test's or one of axAutomate's, for which it ships.
 - Turn back: The maintainer's to decide. It would be a door to every window without the user's switches. His decision of 2026-12-24 (docs/axKit/SPEC.md AX-11.27) lets a workflow he locked as approved act in a window the run did not start; it does not open this channel there: such a window is reached by named commands through its gate. A workflow that is not locked acts only in the windows its own run started (his answer of the same day on the editor's readings). Kept as written.
 - Held by: AutomationChannelTests, AutomationEnvironmentTests
 - Where: src/AxKit.Forms/AutomationChannel.cs, AutomationChannel.Converse

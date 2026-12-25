@@ -184,8 +184,8 @@ public sealed class TrustTests
         Assert.Contains("axHelp is a sensitive app in code (Dispatch.App.Sensitive), and the table neither marks it built nor says that it left the list and is still sensitive in code.", CodeProblems(Table, built));
 
         // An app said to be of the bundle that is not, and the reverse.
-        var early = Changed(table => ProtectedApp(table, "the main axKit app")["inBundle"] = true);
-        Assert.Contains("the main axKit app is said to be an app of the bundle, and Dispatch.Apps does not have it.", CodeProblems(early, apps));
+        var early = Changed(table => ProtectedApp(table, "axHome")["inBundle"] = true);
+        Assert.Contains("axHome is said to be an app of the bundle, and Dispatch.Apps does not have it.", CodeProblems(early, apps));
 
         var late = Changed(table => ProtectedApp(table, "axAutomate")["inBundle"] = false);
         Assert.Contains("axAutomate is said not to be an app of the bundle, and Dispatch.Apps has it.", CodeProblems(late, apps));

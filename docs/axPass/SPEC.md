@@ -391,14 +391,20 @@ each is built; each is designed first, for his review.
    type password inside a database stays as PW-6.2 has it, hidden everywhere. The words plain, locked and
    private as three states of an item, written earlier that day, are dropped.
 3. While an encrypted database is unlocked, axHelp and axAutomate may read it, each only after the user's
-   master password typed in that program, for that session. Only his own hands change it, in axPass's window.
+   master password typed in that program, for as long as the unlock's type says (point 4). Only his own hands
+   change it, in axPass's window.
    Nothing else reaches it, ever: no tool of axKit Tools and no other app. A password field stays hidden from
    axHelp's text. Neither reads a KeePass database until axKit handles that format itself (point 5).
 4. The master password is asked only after his own key, in the app he is in, at the moment he opens something
-   encrypted, and never at an app's start. What ends an unlock's session, and the words he hears for a
-   database's state, its prompt and its commands (proposed: "locked" or "unlocked" after an encrypted
-   database's name, and Lock, Encrypt this database, Remove encryption), are left to his ear (the table of
-   trust, PR-2).
+   encrypted, and never at an app's start. Every unlock has a type (his words of the night of 2026-12-25): for
+   this operation, for the session, or one of a few timed choices, which are a setting of axKit and of each
+   app; he picks the type and then types the password. His answers of the same night, at the sitting on the
+   databases (`docs/axKit/plan.md`, "The sittings before layer a, held 2026-12-25"): a window with an unlocked
+   database is in use, said as "Bank unlocked. Window in use: programs are refused until you lock it."; the
+   database commands have the same names in every app and stand in Actions (New, Add from elsewhere, Remove
+   from the list, Encrypt, Remove encryption, Lock, Export a copy); a New database opens a form that asks its
+   place every time; and an encrypted database is one sealed file. The words of a database's row and of its
+   password prompt are left to his ear.
 5. After 6 (his answer of 2026-12-25): axKit's own handling of the KeePass format, which takes the place of
    KeePassXC's program (G3 and PW-D1 above are superseded by it), aimed at compatibility with KeePassium Pro on a
    phone, in stages. A `.kdbx` is then one kind of database in axPass.
@@ -412,7 +418,10 @@ each is built; each is designed first, for his review.
    question). The analysis written for that
    merge assumed that KeePassXC's program stays the engine of a KeePass database; point 5 replaces that
    assumption wherever it is read. Its rule that nothing of axKit's own goes into a `.kdbx` file stays, as a rule
-   of the format. Three of its questions are not answered (the table of trust, PR-7).
+   of the format. Three of its questions he answered on the night of 2026-12-25, yes to each (the table of
+   trust, axPass): Replace at once never pastes a field of the type password; a password goes in only by a key
+   of its own, and only into a field that says it is a password field; and each database has two opt-ins, one
+   for the search key and one for Replace at once, both off at first.
 7. Moved out of 6 on 2026-12-25, proposed and never decided: the query language by which axTemplate, axAutomate
    and axHelp would ask axPass for a password's value (the table of trust, PR-1).
 8. This takes back the rule of 2026-12-02 that axKit does not encrypt its own data (`docs/axKit/road-to-6.md`,
