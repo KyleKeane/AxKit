@@ -294,11 +294,15 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   and what was seen or decided. `release.ps1` refuses while a step owed before the release is not recorded or a file
   under `src` changed after its record; `tools\session-start.ps1` names a step owed after the tag. A public file: no
   personal data, no report text, no secret.
-- `rules.json`: the closed list of axKit's rules (the bundle's rules of the root `CLAUDE.md`, the stack, the
-  security and privacy rules, the procedure's), each with its kind, where it is stated, and everything other than a
-  test class that holds it; a test class says what it holds on itself, `[Trait("Holds", "<id>")]`. `tools\rules.ps1`
-  prints the map and answers, before a check is pruned or merged, what it holds and what else holds the same
-  (`-Holder`); its `-Check`, in the quick checks, holds the map both ways.
+- `rules.json`: the tree of axKit's guiding contracts. At its top the closed list of values (each with its statement
+  and the documents of its principle); under them the closed list of rules (the bundle's rules of the root
+  `CLAUDE.md`, the stack, the security and privacy rules, the procedure's), each under one value, with its kind,
+  where it is stated, its layers (its tables, the data files that encode it, and the code it governs, as paths, or
+  `none: <why>`), and everything other than a test class that holds it; a test class says what it holds on itself,
+  `[Trait("Holds", "<id>")]`. Each rule is so held in five layers: principle, tables, checks, tooling, code.
+  `tools\rules.ps1` prints the tree (`-Value`, `-Gaps`) and answers, before a check is pruned or merged, what it
+  holds and what else holds the same (`-Holder`); its `-Check`, in the quick checks, holds the map both ways and the
+  tree whole, and `RulesTreeTests` holds the tree among the tests.
 - `planted-faults.json`: the planted faults, one entry for every holder `tools\rules.ps1 -List` names (care aside):
   the smallest change that breaks the rule, as data planted in a copy of the repository, the failure the holder must
   then show, and its proof (run, by hand, or not yet with the reason). `tools\planted-faults.ps1` plants and runs them

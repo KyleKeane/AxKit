@@ -14,9 +14,20 @@ first. Its sources:
   - the test classes themselves: a class says what it holds with [Trait("Holds", "<rule id>")] above its
     declaration, one line for each rule. dotnet test --filter Holds=<id> runs the tests of one rule.
 
-The page: each rule under its kind, with its holders and when each runs; then the rules held by one check alone
-(that check is never pruned) and the rules held by care alone (candidates for a check).
+The map is a tree (the maintainer's command of 2026-12-25: every core contract under the values it serves, each held
+in five layers). The file's closed list of values comes first, each with its statement and its principle; every
+rule names one value and its five layers, in order: (1) the principle, where it is stated; (2) its computable tables,
+the data files that encode it; (3) its checks, the test classes that hold it; (4) its tooling, the scripts, hooks,
+rows of the guard, files of the build and workflows of GitHub that hold it; (5) the code it governs. The tables and
+the code are written in the file as paths; the checks and the tooling come from the holders above. A layer that has
+nothing is written as "none: <why or what is missing>".
 
+The page: short at the top, one line for each value with its rules; then each value with each of its rules and their
+five layers, every holder with when it runs; then the rules held by one check alone (that check is never pruned) and
+the rules held by care alone (candidates for a check).
+
+  -Value <id>      one value alone, with its rules
+  -Gaps            every layer written as "none", by rule, and the count of each layer
   -Rule <id>       one rule alone
   -Kind <kind>     the rules of one kind (security, privacy, product, structure, documents, procedure)
   -Holder <words>  the question before a prune: every check whose name holds the words, the rules it holds, and
@@ -35,11 +46,20 @@ planted faults is held to this map and to nothing of its own.
     (a class whose file the assistant's guard keeps to the maintainer's approval is named in the file instead, as a
     holder of the kind "test");
   - a script that takes -Check, a git hook or a row of the guard's table is named under no rule;
-  - a rule has no holder at all.
-tools\pages.ps1 runs -Check among the quick checks. Nothing is written to disk. The script stays ASCII.
+  - a rule has no holder at all;
+  - a value lacks its id, statement, principle or documents, a document is not in the repository, two values share
+    an id, or a value has no rule;
+  - a rule names no value of the list, or lacks its tables or its code (a list of paths that exist, or one text
+    "none: <why>"), or a path of either is not in the repository;
+  - a rule that no test class holds lacks "checks": "none: <why>" in its layers, a rule that no script, hook, row of
+    the guard, file of the build or workflow of GitHub holds lacks "tooling": "none: <why>", or either is written
+    as none while something holds it.
+RulesTreeTests holds the tree as well, among the tests. tools\pages.ps1 runs -Check among the quick checks. Nothing is written to disk. The script stays ASCII.
 
 .EXAMPLE
   .\tools\rules.ps1                      the whole map
+  .\tools\rules.ps1 -Value privacy       the value privacy, its rules and their layers
+  .\tools\rules.ps1 -Gaps                every layer that has nothing, and why
   .\tools\rules.ps1 -Kind security       the security rules and what holds them
   .\tools\rules.ps1 -Holder PrivacyTests what PrivacyTests holds, and what else holds it
   .\tools\rules.ps1 -Check               the map against the repository
@@ -51,7 +71,7 @@ tools\pages.ps1 runs -Check among the quick checks. Nothing is written to disk. 
   Example: .\tools\rules.ps1 -Holder PrivacyTests
 #>
 [CmdletBinding()]
-param([switch]$Check, [string]$Rule = '', [string]$Kind = '', [string]$Holder = '', [switch]$List)
+param([switch]$Check, [string]$Rule = '', [string]$Kind = '', [string]$Holder = '', [switch]$List, [string]$Value = '', [switch]$Gaps)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
@@ -68,6 +88,46 @@ foreach ($entry in @($data.rules)) {
     if ($ids.ContainsKey("$($entry.id)")) { $problems.Add("The rule '$($entry.id)' is written twice.") }
     $ids["$($entry.id)"] = $true
     if (@($data.kinds) -notcontains "$($entry.kind)") { $problems.Add("The rule '$($entry.id)' has the kind '$($entry.kind)', which is not one of the file's kinds.") }
+}
+
+# ---- the values, and the layers each rule writes ----
+function Test-InRepository([string]$Path) {
+    return "$Path".Trim() -ne '' -and (Test-Path -LiteralPath (Join-Path $root ("$Path" -replace '/', '\')))
+}
+# A layer written in the file: a list of paths from the repository's top, each of which exists, or one text
+# "none: <why or what is missing>". The first thing wrong, or nothing.
+function Get-LayerProblem([string]$RuleId, [string]$LayerName, $Layer) {
+    if ($null -eq $Layer) { return "The rule '$RuleId' has no layer '$LayerName': name its paths, or write ""none: <why or what is missing>""." }
+    if ($Layer -is [string]) {
+        if ($Layer -notmatch '^none: \S') { return "The rule '$RuleId' writes its layer '$LayerName' as '$Layer': a list of paths, or ""none: <why or what is missing>""." }
+        return ''
+    }
+    if (@($Layer).Count -eq 0) { return "The rule '$RuleId' has an empty layer '$LayerName': name its paths, or write ""none: <why or what is missing>""." }
+    foreach ($path in @($Layer)) {
+        if (-not (Test-InRepository "$path")) { return "The rule '$RuleId' names '$path' in its layer '$LayerName', which is not in the repository." }
+    }
+    return ''
+}
+$valueIds = @{}
+foreach ($one in @($data.values)) {
+    foreach ($field in 'id', 'statement', 'principle') {
+        if (-not "$($one.$field)".Trim()) { $problems.Add("A value has no $field (its id: '$($one.id)').") }
+    }
+    if ($valueIds.ContainsKey("$($one.id)")) { $problems.Add("The value '$($one.id)' is written twice.") }
+    $valueIds["$($one.id)"] = $true
+    if (@($one.documents).Count -eq 0) { $problems.Add("The value '$($one.id)' names no document of its principle.") }
+    foreach ($path in @($one.documents)) {
+        if (-not (Test-InRepository "$path")) { $problems.Add("The value '$($one.id)' names the document '$path', which is not in the repository.") }
+    }
+    if (@(@($data.rules) | Where-Object { "$($_.value)" -eq "$($one.id)" }).Count -eq 0) { $problems.Add("The value '$($one.id)' has no rule under it.") }
+}
+if ($valueIds.Count -eq 0) { $problems.Add('docs\axKit\rules.json has no values: the rules stand under a closed list of values.') }
+foreach ($entry in @($data.rules)) {
+    if (-not $valueIds.ContainsKey("$($entry.value)")) { $problems.Add("The rule '$($entry.id)' names the value '$($entry.value)', which is not one of the file's values.") }
+    foreach ($layerName in 'tables', 'code') {
+        $problem = Get-LayerProblem "$($entry.id)" $layerName $entry.layers.$layerName
+        if ($problem) { $problems.Add($problem) }
+    }
 }
 
 # ---- what holds a rule: one line of the map each ----
@@ -166,6 +226,24 @@ foreach ($entry in @($data.rules)) {
     if (-not $byRule.ContainsKey("$($entry.id)")) { $problems.Add("The rule '$($entry.id)' has no holder: name the check that holds it, or care with the document that asks for it.") }
 }
 
+# The layers that come from the holders: the checks (the test classes) and the tooling (every other holder but care).
+# Either says "none: <why>" in the file when nothing is in it, and only then.
+$toolingKinds = @('hook', 'script', 'guard', 'file', 'github')
+function Get-Layered([string]$RuleId, [string]$LayerName) {
+    $kinds = if ($LayerName -eq 'checks') { @('test') } else { $toolingKinds }
+    if (-not $byRule.ContainsKey($RuleId)) { return @() }
+    return @($byRule[$RuleId] | Where-Object { $kinds -contains $_.Kind })
+}
+foreach ($entry in @($data.rules)) {
+    foreach ($layerName in 'checks', 'tooling') {
+        $count = @(Get-Layered "$($entry.id)" $layerName).Count
+        $written = $entry.layers.$layerName
+        if ($count -eq 0 -and "$written" -notmatch '^none: \S') { $problems.Add("The rule '$($entry.id)' has nothing in its layer '$layerName': write in its layers ""$($layerName)"": ""none: <why or what is missing>"".") }
+        if ($count -gt 0 -and $null -ne $written) { $problems.Add("The rule '$($entry.id)' writes its layer '$layerName' in the file, and $count holder(s) give it: take the line out of its layers.") }
+    }
+}
+$gapCount = @(@($data.rules) | Where-Object { $e = $_; @('tables', 'checks', 'tooling', 'code' | Where-Object { $e.layers.$_ -is [string] }).Count -gt 0 }).Count
+
 if ($problems.Count -gt 0) {
     $problems | ForEach-Object { Write-Host $_ }
     Write-Host "docs\axKit\rules.json does not hold: $($problems.Count) thing(s) to correct."
@@ -181,7 +259,7 @@ $alone = @(@($data.rules) | Where-Object { @($byRule["$($_.id)"] | Where-Object 
 $careOnly = @(@($data.rules) | Where-Object { @($byRule["$($_.id)"] | Where-Object { -not $_.Care }).Count -eq 0 })
 if ($Check) {
     $others = @($holders | Where-Object { $_.Sort -gt 0 }).Count
-    Write-Host "docs/axKit/rules.json holds: $(@($data.rules).Count) rules, held by $testCount test classes and $others other checks; $($alone.Count) held by one check alone, $($careOnly.Count) by care alone."
+    Write-Host "docs/axKit/rules.json holds: $(@($data.rules).Count) rules, held by $testCount test classes and $others other checks; $($alone.Count) held by one check alone, $($careOnly.Count) by care alone; under $($valueIds.Count) values, $gapCount rule(s) with a layer of none (-Gaps)."
     exit 0
 }
 
@@ -215,27 +293,80 @@ if ($Holder -ne '') {
     exit 0
 }
 
-# ---- the page ----
-'# The rules of axKit and what holds them'
-''
-"$($data.about)"
-foreach ($group in @($data.kinds)) {
-    if ($Kind -ne '' -and $group -ne $Kind) { continue }
-    $ofKind = @(@($data.rules) | Where-Object { $_.kind -eq $group -and ($Rule -eq '' -or $_.id -eq $Rule) })
-    if ($ofKind.Count -eq 0) { continue }
+if ($Value -ne '' -and -not $valueIds.ContainsKey($Value)) {
+    "No value '$Value'. The values: $(@($data.values | ForEach-Object { $_.id }) -join ', ')."
+    exit 1
+}
+$shownValues = @(@($data.values) | Where-Object { $Value -eq '' -or $_.id -eq $Value })
+function Get-RulesOf($One) { return @(@($data.rules) | Where-Object { "$($_.value)" -eq "$($One.id)" }) }
+function Format-Layer($Layer) { if ($Layer -is [string]) { return $Layer } return (@($Layer) -join ', ') }
+
+# ---- the gaps: every layer written as none ----
+if ($Gaps) {
+    '# The layers of the rules that have nothing'
     ''
-    "## Rules of the kind: $group"
-    foreach ($entry in $ofKind) {
-        $ofRule = @(Get-Ordered $byRule["$($entry.id)"])
-        ''
-        "### $($entry.id) (held by $($ofRule.Count))"
-        ''
-        "$($entry.rule) Stated: $($entry.stated)."
-        ''
-        $ofRule | ForEach-Object { Format-Holder $_ }
+    $counts = [ordered]@{ tables = 0; checks = 0; tooling = 0; code = 0 }
+    $withGap = 0
+    foreach ($one in $shownValues) {
+        foreach ($entry in @(Get-RulesOf $one)) {
+            $missing = @('tables', 'checks', 'tooling', 'code' | Where-Object { $entry.layers.$_ -is [string] })
+            if ($missing.Count -gt 0) { $withGap++ }
+            foreach ($layerName in $missing) {
+                $counts[$layerName]++
+                "- $($entry.id) ($($one.id)), $($layerName): $($entry.layers.$layerName)"
+            }
+        }
+    }
+    if ($withGap -eq 0) { 'None.' }
+    ''
+    "$withGap rule(s) with a layer of none: tables $($counts.tables), checks $($counts.checks), tooling $($counts.tooling), code $($counts.code)."
+    exit 0
+}
+
+# One rule with its five layers.
+function Write-Rule($Entry) {
+    $ofRule = @(Get-Ordered $byRule["$($Entry.id)"])
+    $checks = @($ofRule | Where-Object { $_.Kind -eq 'test' })
+    $tooling = @($ofRule | Where-Object { $toolingKinds -contains $_.Kind })
+    $care = @($ofRule | Where-Object { $_.Care })
+    ''
+    "### $($Entry.id) (held by $($ofRule.Count))"
+    ''
+    "$($Entry.rule)"
+    ''
+    "1. Principle: $($Entry.stated)"
+    "2. Tables: $(Format-Layer $Entry.layers.tables)"
+    if ($checks.Count -eq 0) { "3. Checks: $($Entry.layers.checks)" }
+    else { "3. Checks ($($checks.Count)):"; $checks | ForEach-Object { '   ' + (Format-Holder $_) } }
+    if ($tooling.Count -eq 0) { "4. Tooling: $($Entry.layers.tooling)" }
+    else { "4. Tooling ($($tooling.Count)):"; $tooling | ForEach-Object { '   ' + (Format-Holder $_) } }
+    $care | ForEach-Object { '   ' + (Format-Holder $_) }
+    "5. Code: $(Format-Layer $Entry.layers.code)"
+}
+
+# ---- the page ----
+'# The rules of axKit, under the values they serve'
+''
+'Each value, then each rule under it with its five layers: 1 principle, 2 tables, 3 checks, 4 tooling, 5 code. docs\axKit\rules.json says the form; -Gaps lists the layers that have nothing.'
+if ($Value -eq '' -and $Kind -eq '' -and $Rule -eq '') {
+    ''
+    '## The values'
+    ''
+    foreach ($one in $shownValues) {
+        $ofValue = @(Get-RulesOf $one)
+        "- $($one.id): $($one.statement) Rules: $(@($ofValue | ForEach-Object { $_.id }) -join ', ')."
     }
 }
-if ($Rule -eq '' -and $Kind -eq '') {
+foreach ($one in $shownValues) {
+    $ofValue = @(Get-RulesOf $one | Where-Object { ($Kind -eq '' -or $_.kind -eq $Kind) -and ($Rule -eq '' -or $_.id -eq $Rule) })
+    if ($ofValue.Count -eq 0) { continue }
+    ''
+    "## Value: $($one.id)"
+    ''
+    "$($one.statement) Principle: $($one.principle)."
+    foreach ($entry in $ofValue) { Write-Rule $entry }
+}
+if ($Rule -eq '' -and $Kind -eq '' -and $Value -eq '') {
     ''
     '## Held by one check alone: that check is never pruned'
     ''

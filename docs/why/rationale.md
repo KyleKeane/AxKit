@@ -72,19 +72,22 @@ A tool that has not shown this is compatible with a screen reader. That is a nar
 
 ## 7. What axKit does
 
-1. One set of rules for every window. A key has the same meaning in every window. Lists, questions, forms and
+1. axKit exists to overcome the barriers that restrict a person's participation in work and life.
+2. It does this through paths that are stable, deterministic, learnable and repeatable. Each path is captured as a
+   workflow. Further help is available when the user asks for it, at increasing levels.
+3. One set of rules for every window. A key has the same meaning in every window. Lists, questions, forms and
    errors behave the same in every window.
-2. Every action is answered in a few words. Nothing else is spoken unless the user asks. The reading position
+4. Every action is answered in a few words. Nothing else is spoken unless the user asks. The reading position
    moves only when the user moves it.
-3. Actions are named commands, reachable from the menus and from a searchable list of commands, and often by a
+5. Actions are named commands, reachable from the menus and from a searchable list of commands, and often by a
    key. This is not yet complete for every action.
-4. Each workflow is written as data: its goals and their steps. Automated checks run the steps against the real
+6. Each workflow is written as data: its goals and their steps. Automated checks run the steps against the real
    window after a change. A pass with the screen reader runs before a release.
-5. The aim is that no goal takes more than four actions. Goals that take more are counted, and the count may not
+7. The aim is that no goal takes more than four actions. Goals that take more are counted, and the count may not
    grow.
-6. Where axKit sits in front of another program, what the user hears and presses stays the same when that
+8. Where axKit sits in front of another program, what the user hears and presses stays the same when that
    program changes.
-7. Every app that stands alone works without a network. axKit's own code holds no neural network. AI reaches it
+9. Every app that stands alone works without a network. axKit's own code holds no neural network. AI reaches it
    only through optional access layers over programs the user installs, is labelled as AI, and acts only when the
    user chooses.
 

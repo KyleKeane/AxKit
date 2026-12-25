@@ -636,14 +636,20 @@ made up for the occasion.
   the moments of a change, the steps of each with its script, where it runs, its time and what enforces it, and what
   was removed with its reason. `-Check` (in the quick checks) holds the file to the repository: every script a step
   names exists, and every script a push starts is a step of the moment "push".
-- `tools/rules.ps1 [-Kind <kind>] [-Rule <id>] [-Holder <words>] [-Check]`: the rules of axKit and what holds each,
-  from `docs/axKit/rules.json` and the test classes' own `[Trait("Holds", "<id>")]` lines: each rule with its holders
-  and when each runs, then the rules one check alone holds and the rules care alone holds. `-Holder` is the question
+- `tools/rules.ps1 [-Value <id>] [-Gaps] [-Kind <kind>] [-Rule <id>] [-Holder <words>] [-Check]`: the rules of axKit
+  and what holds each, from `docs/axKit/rules.json` and the test classes' own `[Trait("Holds", "<id>")]` lines, as a
+  tree: one line for each value at the top (accessibility, the user in control, stability, privacy, local first,
+  security, honesty about AI, modularity, longevity), then each value with each of its rules in five layers, its
+  principle, its tables (the data files that encode it), its checks (the test classes), its tooling (the scripts,
+  hooks, rows of the guard and files of the build that hold it) and the code it governs; then the rules one check
+  alone holds and the rules care alone holds. `-Value <id>` prints one value and its rules; `-Gaps` lists every layer
+  written as `none`, with why, and the count of each layer. `-Holder` is the question
   before a check is pruned, merged or moved: what the check holds, and what else holds each of those rules. `-Kind
   security` prints the security rules alone. `-Check` (in the quick checks) holds the map both ways: every holder
   named exists, and every test class that reads the repository, every script that takes `-Check`, every git hook and
-  every row of the assistant's guard says which rule it holds. `dotnet test --filter Holds=<id>` runs the tests of
-  one rule. `-List` prints one line per rule and holder, for `planted-faults.ps1`.
+  every row of the assistant's guard says which rule it holds; and the tree: every rule names one value, every
+  layer is a list of paths that exist or `none: <why>` (`RulesTreeTests` holds the same). `dotnet test --filter
+  Holds=<id>` runs the tests of one rule. `-List` prints one line per rule and holder, for `planted-faults.ps1`.
 - `tools/planted-faults.ps1 [-Rule <id>] [-Holder <words>] [-Check]`: every check that holds a rule seen to fail. It
   copies the repository into a run folder under `%TEMP%`, plants each fault of `docs/axKit/planted-faults.json` there
   and runs its holder (a test class, a script, a hook, a row of the guard); an entry passes only when the holder fails

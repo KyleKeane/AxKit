@@ -229,6 +229,13 @@ They run from today through phase 4 and the encryption after it, in this order.
 *What it is.* The component library (below), built as five layers in turn, and with each layer the part of the
 apps he uses put in order: rule 1.
 
+*Every layer starts from the values that govern it* (his command of 2026-12-25). Before its audit, a layer names
+the values and the contracts (the rules of `docs/axKit/rules.json`) that govern it, read from `tools\rules.ps1`
+(`-Value <id>` for each value it touches), and fills its rules' gaps (`tools\rules.ps1 -Gaps`) before its code: each
+rule is held in five layers in order, its principle, its table, its checks, its tooling and the code built inside
+them, and a table, a check or a tool written as none is made first, so that the code of the layer is built inside
+what holds it.
+
 *Every layer takes the same six steps.*
 
 1. **The audit**, read-only: the code of the layer and the inventory's counts, each difference between two apps of

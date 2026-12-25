@@ -1,9 +1,21 @@
 {
-  "about": "The rules of axKit and what holds each of them: the map read before any check is pruned, merged or moved (the maintainer, 2026-12-16: \"double check the wider context to ensure things are not more important than they might seem\"). The list of rules is closed. A test class says which rules it holds on itself, [Trait(\"Holds\", \"<id>\")], and every test class that reads the repository carries one (GuardTests, whose file the guard keeps to the maintainer's approval, is named here instead); everything else that holds a rule (a script, a hook, a row of the assistant's guard, a file of the build, GitHub, or care alone) is named here under the rule. tools\\rules.ps1 prints the map as a page and checks it both ways; dotnet test --filter Holds=<id> runs the tests of one rule.",
+  "about": "The rules of axKit and what holds each of them: the map read before any check is pruned, merged or moved (the maintainer, 2026-12-16: \"double check the wider context to ensure things are not more important than they might seem\"). The list of rules is closed. A test class says which rules it holds on itself, [Trait(\"Holds\", \"<id>\")], and every test class that reads the repository carries one (GuardTests, whose file the guard keeps to the maintainer's approval, is named here instead); everything else that holds a rule (a script, a hook, a row of the assistant's guard, a file of the build, GitHub, or care alone) is named here under the rule. tools\\rules.ps1 prints the map as a page and checks it both ways; dotnet test --filter Holds=<id> runs the tests of one rule. The map is a tree (the maintainer's command of 2026-12-25: every core contract under the values it serves, each held in five layers): the closed list of values comes first, each with its statement and the documents of its principle, and every rule names one value and its five layers, in order: (1) the principle, where the rule is stated (\"stated\"); (2) its computable tables, the data files that encode it (\"layers\".\"tables\"); (3) its checks, the test classes that hold the code to the tables (from their Traits, and a class named under \"others\"); (4) its tooling, the scripts, hooks, rows of the guard, files of the build and workflows of GitHub named under \"others\"; (5) the code it governs (\"layers\".\"code\"). The tables and the code are paths from the repository's top, each of which exists; a layer that has nothing says so as \"none: <why or what is missing>\", the checks and the tooling in \"layers\" only when they have nothing. tools\\rules.ps1 prints the tree (-Value, -Gaps) and RulesTreeTests holds it.",
   "kinds": [ "product", "security", "privacy", "structure", "documents", "procedure" ],
+  "values": [
+    { "id": "accessibility", "statement": "Every window is read reliably by NVDA and works wholly from the keyboard, in one window per app.", "principle": "CLAUDE.md rules 1, 2 and 5; docs/axKit/SPEC.md AX-7 and AX-8", "documents": [ "CLAUDE.md", "docs/axKit/SPEC.md" ] },
+    { "id": "user-control", "statement": "The screen reader user is in full control: nothing answers, moves, runs or changes his work but at his own command, and nothing of his is lost.", "principle": "CLAUDE.md rule 10; docs/axKit/SPEC.md AX-5 and AX-6; docs/axKit/working-process.md section 3", "documents": [ "CLAUDE.md", "docs/axKit/SPEC.md", "docs/axKit/working-process.md" ] },
+    { "id": "stability", "statement": "What the user hears and presses stays still: a kind of event sounds the same everywhere, every goal is a short workflow held by its script, and an outside program's changes stop at one place of axKit's own.", "principle": "CLAUDE.md rules 3, 12 and 13; docs/axKit/SPEC.md G7; docs/axKit/events.md; docs/axKit/access-layers.md", "documents": [ "CLAUDE.md", "docs/axKit/SPEC.md", "docs/axKit/events.md", "docs/axKit/access-layers.md" ] },
+    { "id": "privacy", "statement": "Nothing personal leaves its place: the maintainer's data never enters the repository, and what a user writes or keeps private reaches no log, report or assistant unasked.", "principle": "CLAUDE.md rule 6; PRIVACY.md", "documents": [ "CLAUDE.md", "PRIVACY.md" ] },
+    { "id": "local-first", "statement": "Every standalone app keeps its full use with the network off, and axKit's own code reaches the network in the places rule 8 names and nowhere else.", "principle": "CLAUDE.md rule 8; docs/axKit/SPEC.md G6, B-15 and AX-11.11", "documents": [ "CLAUDE.md", "docs/axKit/SPEC.md" ] },
+    { "id": "security", "statement": "axKit runs only what the user chose and what is signed or pinned, keeps every secret out of every record, and lets a program reach its windows only through one door, closed by default.", "principle": "SECURITY.md; docs/axKit/SPEC.md AX-3 and AX-11; docs/axKit/security.md", "documents": [ "SECURITY.md", "docs/axKit/SPEC.md", "docs/axKit/security.md" ] },
+    { "id": "honesty-about-ai", "statement": "What an AI wrote or asks for says so, in one set of words, and acting on it is never the default.", "principle": "CLAUDE.md rule 11; docs/axKit/SPEC.md AX-11.12", "documents": [ "CLAUDE.md", "docs/axKit/SPEC.md" ] },
+    { "id": "modularity", "statement": "One app, one set of folders, on a shared window type, in plain code with no third-party code at run time, so that one app is changed with only its own folders in view.", "principle": "CLAUDE.md rule 4 and Stack and constraints; docs/axKit/SPEC.md 5.3 and B-10; docs/axKit/framework.md", "documents": [ "CLAUDE.md", "docs/axKit/SPEC.md", "docs/axKit/framework.md" ] },
+    { "id": "longevity", "statement": "axKit is kept for decades: the documents say what the code does, every change goes by one procedure with its item, a release is made only at the maintainer's word, and coordination done twice gets its tool.", "principle": "CLAUDE.md rules 7, 9 and 10; docs/axKit/process.json; docs/axKit/working-process.md", "documents": [ "CLAUDE.md", "docs/axKit/process.json", "docs/axKit/working-process.md" ] }
+  ],
   "rules": [
     {
-      "id": "accessibility", "kind": "product", "stated": "CLAUDE.md rule 1; docs/axKit/SPEC.md AX-7",
+      "id": "accessibility", "value": "accessibility", "kind": "product", "stated": "CLAUDE.md rule 1; docs/axKit/SPEC.md AX-7",
+      "layers": { "tables": [ "docs/axKit/window-commands.json", "docs/axKit/workflow-record.json", "docs/axKit/owed.json" ], "code": [ "src/AxKit.Forms" ] },
       "rule": "Every control has an accessible name, every list is AxKitList, every action works without a mouse, the caret moves only on the user's own command, the result of a command is one announcement, and every refusal says why after the refused sound, but for a closed list of places with their reasons (the maintainer's rule of 2026-12-21; a switch of the user's turns the words off).",
       "others": [
         { "kind": "script", "name": "tools/run-scripts.ps1", "when": "work", "what": "the window scripts of the apps that use a changed piece, on the hidden desktop" },
@@ -13,17 +25,20 @@
       ]
     },
     {
-      "id": "one-window", "kind": "product", "stated": "CLAUDE.md rule 2; docs/axKit/SPEC.md AX-7.2",
+      "id": "one-window", "value": "accessibility", "kind": "product", "stated": "CLAUDE.md rule 2; docs/axKit/SPEC.md AX-7.2",
+      "layers": { "tables": "none: the few separate windows allowed (the Windows pickers, the shell's own dialogs and menu) are named in SPEC AX-7.2's prose and in SecondWindowTests, in no data file", "code": [ "src/AxKit.Forms/OverlayPanel.cs", "src/AxKit.Forms/ControlArea.cs" ], "tooling": "none: held by its tests alone; no script or hook" },
       "rule": "No second window of an app's own: questions, errors and help are notices inside the window, and what an app waits on goes in place of its input field.",
       "others": []
     },
     {
-      "id": "ui-thread", "kind": "product", "stated": "CLAUDE.md rule 3",
+      "id": "ui-thread", "value": "stability", "kind": "product", "stated": "CLAUDE.md rule 3",
+      "layers": { "tables": "none: no table lists the windows' background reads; each is held where it is written", "code": [ "src/AxKit.Forms" ], "tooling": "none: held by its tests alone; no script or hook" },
       "rule": "The window's thread never waits on reading or writing; background reads are brought to it in batches.",
       "others": []
     },
     {
-      "id": "workflows", "kind": "product", "stated": "docs/axKit/SPEC.md G7; docs/axKit/user-workflows.md",
+      "id": "workflows", "value": "stability", "kind": "product", "stated": "docs/axKit/SPEC.md G7; docs/axKit/user-workflows.md",
+      "layers": { "tables": [ "docs/axKit/workflow-graph.json", "docs/axKit/workflow-record.json", "docs/axKit/taxonomy.json", "docs/axKit/cases.json", "docs/axKit/core-set.json", "docs/axKit/goal-counts.json" ], "code": [ "tests/scripts", "src/AxKit.Forms" ] },
       "rule": "Every goal of the user is a workflow of few steps, written as a window script, and the map of the windows is held to the scripts.",
       "others": [
         { "kind": "script", "name": "tools/workflows.ps1", "when": "push", "what": "the workflow pages are current" },
@@ -35,14 +50,16 @@
       ]
     },
     {
-      "id": "keys", "kind": "product", "stated": "CLAUDE.md rule 5; docs/axKit/SPEC.md AX-8",
+      "id": "keys", "value": "accessibility", "kind": "product", "stated": "CLAUDE.md rule 5; docs/axKit/SPEC.md AX-8",
+      "layers": { "tables": [ "src/AxKit.Forms/BundleKeys.cs", "docs/axKit/key-families.json", "docs/axKit/quiet-keys.json", "docs/axKit/window-commands.json" ], "code": [ "src/AxKit.Forms" ] },
       "rule": "Every key is bundle-wide or in its window's one table, changed there and nowhere else; no collision; every F1 text names the keys of its window.",
       "others": [
         { "kind": "script", "name": "tools/key-map.ps1", "when": "push", "what": "the key pages are current and the families file fits the inventory" }
       ]
     },
     {
-      "id": "events", "kind": "product", "stated": "CLAUDE.md rule 13; docs/axKit/events.md",
+      "id": "events", "value": "stability", "kind": "product", "stated": "CLAUDE.md rule 13; docs/axKit/events.md",
+      "layers": { "tables": [ "src/AxKit.Core/Events/EventKind.cs", "src/AxKit.Core/Events/EventPresenter.cs", "docs/axKit/families.json" ], "code": [ "src/AxKit.Forms/EventDoor.cs", "src/AxKit.Forms/Sounds.cs" ] },
       "rule": "Everything that reaches the user is a kind of event of one closed list, raised at one door; a kind sounds the same everywhere.",
       "others": [
         { "kind": "script", "name": "tools/families.ps1", "when": "push", "what": "the page of the kinds is current" },
@@ -50,22 +67,26 @@
       ]
     },
     {
-      "id": "answers", "kind": "product", "stated": "docs/axKit/SPEC.md AX-6.4",
+      "id": "answers", "value": "user-control", "kind": "product", "stated": "docs/axKit/SPEC.md AX-6.4",
+      "layers": { "tables": [ "docs/axKit/security.json" ], "code": [ "src/AxKit.Forms/AnswerKeys.cs", "src/AxKit.Forms/UserKeyMoment.cs" ], "tooling": "none: held by its tests alone; no script or hook" },
       "rule": "A notice or a question is answered only by a key the user pressed for it after it was there: no key held from before, no letter meant for somewhere else, no Enter carried over from another window.",
       "others": []
     },
     {
-      "id": "user-data", "kind": "product", "stated": "docs/axKit/SPEC.md AX-5",
+      "id": "user-data", "value": "user-control", "kind": "product", "stated": "docs/axKit/SPEC.md AX-5",
+      "layers": { "tables": [ "docs/axKit/data-map.json" ], "code": [ "src/AxKit.Core/SafeFile.cs", "src/AxKit.Core/SettingsFile.cs" ], "tooling": "none: held by its tests alone; tools/data-map.ps1 writes the page of the places under user-privacy, and no script holds a write to be whole" },
       "rule": "What the user wrote or set is never lost or damaged: files are written whole, a file that cannot be read is said and left alone, and settings change in one way.",
       "others": []
     },
     {
-      "id": "ai-caution", "kind": "security", "stated": "CLAUDE.md rule 11; docs/axKit/SPEC.md AX-11.12",
+      "id": "ai-caution", "value": "honesty-about-ai", "kind": "security", "stated": "CLAUDE.md rule 11; docs/axKit/SPEC.md AX-11.12",
+      "layers": { "tables": [ "docs/axKit/security.json" ], "code": [ "src/AxKit.Core/AiCaution.cs" ], "tooling": "none: held by its tests alone; the list of places of AX-11.12 is prose that no script reads" },
       "rule": "What an AI wrote or asks for says so, in the words of AiCaution; running a command is never the default answer.",
       "others": []
     },
     {
-      "id": "tools-door", "kind": "security", "stated": "docs/axKit/SPEC.md AX-11; docs/axKit/mcp.md",
+      "id": "tools-door", "value": "security", "kind": "security", "stated": "docs/axKit/SPEC.md AX-11; docs/axKit/mcp.md",
+      "layers": { "tables": [ "docs/axKit/security.json", "docs/axKit/unasked-commands.json", "docs/axKit/api.json", "docs/axKit/window-commands.json" ], "code": [ "src/AxMCP", "src/AxMCP.Core" ] },
       "rule": "A program reaches axKit's windows only through axKit Tools: closed by default, the title says what is open, sensitive apps and commands are withheld, a command that acts outside the window asks the user first, and what runs unasked is a closed list, each command judged a view, an undo or harmless (docs/axKit/unasked-commands.json).",
       "others": [
         { "kind": "script", "name": "tools/security.ps1", "when": "push", "what": "the page of the security record, every rule with its reason and the places its comments name, is current" },
@@ -73,21 +94,24 @@
       ]
     },
     {
-      "id": "capabilities", "kind": "security", "stated": "docs/axKit/capabilities.json; docs/axKit/plan.md, the framework's layer a; the maintainer, 2026-12-23",
+      "id": "capabilities", "value": "security", "kind": "security", "stated": "docs/axKit/capabilities.json; docs/axKit/plan.md, the framework's layer a; the maintainer, 2026-12-23",
+      "layers": { "tables": [ "docs/axKit/capabilities.json", "docs/axKit/window-commands.json" ], "code": "none: the table is a proposal built into no window yet; phase 3's layer of the permissions builds it" },
       "rule": "Every command of the command inventory, every tool of axKit Tools, every kind of step of a workflow and every setting is sorted under the seven permissions of a window in one table (SPEC AX-11.16 to AX-11.29), each with the askers who may ask it, a proposal built into no window; a command with no row is by his hands only; and the table names every rule of the security record under the tools' door as kept, replaced in part or replaced, none dropped without the maintainer's word.",
       "others": [
         { "kind": "script", "name": "tools/capabilities.ps1", "when": "push", "what": "the pages of the capabilities are current, and docs/axKit/capabilities.json sorts every row of the command inventory once, names every rule of the security record under the tools' door, and keeps, app by app, the names that each of its rules and exceptions sorts into Read, Edit here or Move my focus" }
       ]
     },
     {
-      "id": "trust", "kind": "security", "stated": "docs/axKit/SPEC.md AX-3, AX-11; SECURITY.md",
+      "id": "trust", "value": "security", "kind": "security", "stated": "docs/axKit/SPEC.md AX-3, AX-11; SECURITY.md",
+      "layers": { "tables": [ "docs/axKit/security.json", "docs/axKit/upstream.json" ], "code": [ "src/AxKit.Core/Updates", "src/AxKit.Core/Signatures.cs" ] },
       "rule": "axKit runs and installs only what the user chose and what is signed or pinned: updates signed with the release key, downloads pinned by length and SHA-256, a folder's or a repository's own settings and hooks never followed unasked.",
       "others": [
         { "kind": "script", "name": "tools/sign-release.ps1", "when": "release", "what": "the release's zip is signed with the release key before it is published" }
       ]
     },
     {
-      "id": "secrets", "kind": "security", "stated": "CLAUDE.md, Where things are; rule 6",
+      "id": "secrets", "value": "security", "kind": "security", "stated": "CLAUDE.md, Where things are; rule 6",
+      "layers": { "tables": [ "docs/axKit/security.json", "tools/hooks/claude-guard.json" ], "code": [ "src/AxPass", "src/AxPass.Core", "tools/ReportKey", "tools/release-key.ps1" ] },
       "rule": "A key, a passphrase, a password or a token is never printed, logged, kept longer than needed or written into the repository.",
       "others": [
         { "kind": "test", "name": "AxKit.Tests/GuardTests", "when": "the slow set: GitHub at every push, here with test.ps1 -All", "what": "every refused and passed example of the guard's rows; named here because the guard keeps its file to the maintainer's approval" },
@@ -98,7 +122,8 @@
       ]
     },
     {
-      "id": "privacy", "kind": "privacy", "stated": "CLAUDE.md rule 6",
+      "id": "privacy", "value": "privacy", "kind": "privacy", "stated": "CLAUDE.md rule 6",
+      "layers": { "tables": "none: the patterns of personal data are written in PrivacyTests and in tools/privacy-scan.ps1 each, in no shared data file", "code": "none: the rule governs every file and commit of the repository and a session's output, not one place of code" },
       "rule": "The maintainer's personal data never enters the repository or a session's output: no e-mail address, account path, token or private key in any file or commit; recordings are read redacted.",
       "others": [
         { "kind": "script", "name": "tools/privacy-scan.ps1", "when": "push", "what": "every commit of a push, its message and the lines it adds" },
@@ -107,7 +132,8 @@
       ]
     },
     {
-      "id": "user-privacy", "kind": "privacy", "stated": "PRIVACY.md; docs/axKit/SPEC.md AX-11",
+      "id": "user-privacy", "value": "privacy", "kind": "privacy", "stated": "PRIVACY.md; docs/axKit/SPEC.md AX-11",
+      "layers": { "tables": [ "docs/axKit/data-map.json", "docs/axKit/data-flows.json", "docs/axKit/security.json" ], "code": [ "src/AxKit.Core/Events/EventLogger.cs", "src/AxKit.Core/Reports", "src/AxMCP.Core" ] },
       "rule": "What a user of axKit wrote, copied, named or keeps private reaches no log, no report, no record of recent actions and no AI assistant unasked, as PRIVACY.md promises.",
       "others": [
         { "kind": "script", "name": "tools/data-map.ps1", "when": "push", "what": "the page of every place axKit writes is current" },
@@ -115,7 +141,8 @@
       ]
     },
     {
-      "id": "local-first", "kind": "privacy", "stated": "CLAUDE.md rule 8; docs/axKit/SPEC.md G6, B-15, B-17, AX-11.11",
+      "id": "local-first", "value": "local-first", "kind": "privacy", "stated": "CLAUDE.md rule 8; docs/axKit/SPEC.md G6, B-15, B-17, AX-11.11",
+      "layers": { "tables": [ "docs/axKit/data-flows.json", "docs/axKit/security.json" ], "code": [ "src/AxKit.Core/AxKitHttp.cs", "src/AxChatLocal.Core", "src/AxKit.Core/Updates", "src/AxKit.Core/Reports" ] },
       "rule": "Every standalone app works with the network off; axKit's own code reaches the network in the places the rule names and nowhere else; every outside call carries its comment.",
       "others": [
         { "kind": "script", "name": "tools/outside-calls.ps1", "when": "push", "what": "every outside call has its explanation and the page is current" },
@@ -123,14 +150,16 @@
       ]
     },
     {
-      "id": "access-layer", "kind": "structure", "stated": "CLAUDE.md rule 12; docs/axKit/access-layers.md",
+      "id": "access-layer", "value": "stability", "kind": "structure", "stated": "CLAUDE.md rule 12; docs/axKit/access-layers.md",
+      "layers": { "tables": [ "docs/axKit/upstream.json", "tests/fixtures" ], "code": [ "src/AxChatCloud.Core", "src/AxTerminal.Core", "src/AxPass.Core" ] },
       "rule": "Everything read from an outside program or sent to it goes through one place of axKit's own per program, tested from recordings; a window never reads a program's text itself.",
       "others": [
         { "kind": "script", "name": "tools/upstream.ps1", "when": "push", "what": "the record of the outside programs is current; -Verify after a program changed" }
       ]
     },
     {
-      "id": "modularity", "kind": "structure", "stated": "CLAUDE.md rule 4; docs/axKit/SPEC.md 5.3; docs/axKit/framework.md",
+      "id": "modularity", "value": "modularity", "kind": "structure", "stated": "CLAUDE.md rule 4; docs/axKit/SPEC.md 5.3; docs/axKit/framework.md",
+      "layers": { "tables": [ "docs/axKit/components.json", "src/AxKit.Core/Dispatch.cs" ], "code": [ "src" ] },
       "rule": "One app, one set of folders; references point one way; every app is on one of the window types and its components; notes next to the code.",
       "others": [
         { "kind": "script", "name": "tools/components.ps1", "when": "push", "what": "components.json names what the windows are; every member of a window type an app can reach has a summary" },
@@ -138,7 +167,8 @@
       ]
     },
     {
-      "id": "stack", "kind": "structure", "stated": "CLAUDE.md, Stack and constraints",
+      "id": "stack", "value": "modularity", "kind": "structure", "stated": "CLAUDE.md, Stack and constraints",
+      "layers": { "tables": [ "tests/packages-allowed.json" ], "code": [ "src" ] },
       "rule": ".NET 10 and WinForms; no third-party code at run time, no package outside the allowed list, nothing restored from elsewhere.",
       "others": [
         { "kind": "script", "name": "tools/packages.ps1", "when": "push", "what": "the lock files and what MSBuild resolves against the allowed list" },
@@ -148,12 +178,14 @@
       ]
     },
     {
-      "id": "plain-code", "kind": "structure", "stated": "CLAUDE.md, Stack and constraints; docs/axKit/SPEC.md B-10",
+      "id": "plain-code", "value": "modularity", "kind": "structure", "stated": "CLAUDE.md, Stack and constraints; docs/axKit/SPEC.md B-10",
+      "layers": { "tables": "none: plain code is a manner of writing, held by tests over the sources; no data file encodes it", "code": [ "src" ], "tooling": "none: held by its tests alone; no script or hook" },
       "rule": "Plain classes, static methods, records for data; no dependency injection, no reflection beyond what WinForms needs; one summary per member.",
       "others": []
     },
     {
-      "id": "documents", "kind": "documents", "stated": "CLAUDE.md, Where things are; docs/axKit/documents.md",
+      "id": "documents", "value": "longevity", "kind": "documents", "stated": "CLAUDE.md, Where things are; docs/axKit/documents.md",
+      "layers": { "tables": [ "src/AxKit.Core/Dispatch.cs", "docs/axKit/window-commands.json", "docs/axKit/benchmark.json", "docs/axKit/taxonomy.json" ], "code": [ "docs", "README.md", "CHANGELOG.md" ] },
       "rule": "The documents say what the code does: every generated page is current, every place that names the apps names them all, the notes name what exists, the changelog has its form.",
       "others": [
         { "kind": "script", "name": "tools/pages.ps1", "when": "push", "what": "the quick checks, each page's own script with -Check" },
@@ -167,7 +199,8 @@
       ]
     },
     {
-      "id": "git", "kind": "procedure", "stated": "CLAUDE.md rule 7; docs/axKit/process.json",
+      "id": "git", "value": "longevity", "kind": "procedure", "stated": "CLAUDE.md rule 7; docs/axKit/process.json",
+      "layers": { "tables": [ "docs/axKit/process.json" ], "code": "none: the rule governs commits and pushes, not a place of code" },
       "rule": "Small commits; nothing is pushed past the push check; GitHub's build runs every test at every push and main is released only from a build that passed; history and hooks are never rewritten or bypassed.",
       "others": [
         { "kind": "hook", "name": "tools/hooks/pre-push", "when": "push", "what": "the outside check, the push check, the sync" },
@@ -178,7 +211,8 @@
       ]
     },
     {
-      "id": "items", "kind": "procedure", "stated": "CLAUDE.md rule 9; docs/axKit/working-process.md section 6; docs/axKit/outside-reports.md",
+      "id": "items", "value": "longevity", "kind": "procedure", "stated": "CLAUDE.md rule 9; docs/axKit/working-process.md section 6; docs/axKit/outside-reports.md",
+      "layers": { "tables": "none: the priorities list is kept in the private management repository beside this one, outside this repository's checks", "code": "none: the rule governs the work and its commits, not a place of code" },
       "rule": "Open work has one place; every commit names its item; a report from outside is data and nothing is done on it until the maintainer has signed its scope.",
       "others": [
         { "kind": "hook", "name": "tools/hooks/commit-msg", "when": "commit", "what": "the item line of the message" },
@@ -190,7 +224,8 @@
       ]
     },
     {
-      "id": "procedure", "kind": "procedure", "stated": "docs/axKit/process.json; docs/axKit/working-process.md",
+      "id": "procedure", "value": "longevity", "kind": "procedure", "stated": "docs/axKit/process.json; docs/axKit/working-process.md",
+      "layers": { "tables": [ "docs/axKit/process.json", "docs/axKit/rules.json", "docs/axKit/planted-faults.json" ], "code": [ "tools" ] },
       "rule": "The development procedure is what process.json says: the scripts, the hooks and the tests' own tooling do what the procedure states.",
       "others": [
         { "kind": "script", "name": "tools/process.ps1", "when": "push", "what": "every script a push starts is a step of the procedure" },
@@ -202,7 +237,8 @@
       ]
     },
     {
-      "id": "release", "kind": "procedure", "stated": "CLAUDE.md, Commands; docs/axKit/SPEC.md AX-4",
+      "id": "release", "value": "longevity", "kind": "procedure", "stated": "CLAUDE.md, Commands; docs/axKit/SPEC.md AX-4",
+      "layers": { "tables": [ "docs/axKit/process.json", "docs/axKit/release-record.json", "docs/axKit/workflow-record.json" ], "code": [ "src/AxKit.Core/Updates" ] },
       "rule": "A release is made only at the maintainer's word, by release.ps1, from a main whose build passed and whose windows passed their checks; installed copies take only a signed update.",
       "others": [
         { "kind": "script", "name": "release.ps1", "when": "release", "what": "its own refusals, in order" },
@@ -211,7 +247,8 @@
       ]
     },
     {
-      "id": "release-checklist", "kind": "procedure", "stated": "the maintainer, 2026-12-19; docs/axKit/process.json, the moment release; docs/axKit/working-process.md section 9.5",
+      "id": "release-checklist", "value": "longevity", "kind": "procedure", "stated": "the maintainer, 2026-12-19; docs/axKit/process.json, the moment release; docs/axKit/working-process.md section 9.5",
+      "layers": { "tables": [ "docs/axKit/process.json", "docs/axKit/release-record.json" ], "code": "none: the rule governs the steps of a release, not a place of code" },
       "rule": "A release is made by its checklist, every by-hand step recorded: each step of the moment release done by hand is recorded with its day, its commit and what was seen, and release.ps1 refuses while a step owed before it is not recorded or src changed after its record.",
       "others": [
         { "kind": "script", "name": "tools/release-steps.ps1", "when": "release", "what": "release.ps1 and its rehearsal run it with -Check and refuse while a step owed before the release is not recorded or src changed after its record; -Summary names at a session's start a step owed after the tag" },
@@ -219,7 +256,8 @@
       ]
     },
     {
-      "id": "assistant", "kind": "procedure", "stated": "docs/axKit/working-process.md section 3; tools/hooks/claude-guard.json",
+      "id": "assistant", "value": "user-control", "kind": "procedure", "stated": "docs/axKit/working-process.md section 3; tools/hooks/claude-guard.json",
+      "layers": { "tables": [ "tools/hooks/claude-guard.json" ], "code": [ "tools/own-desktop.ps1", "tools/AxAutomate" ] },
       "rule": "The assistant and its agents never take the user's keyboard or the front of his screen, end his programs, change their own guard or settings unasked, or let an agent commit, push, run live or run with NVDA.",
       "others": [
         { "kind": "test", "name": "AxKit.Tests/GuardTests", "when": "the slow set: GitHub at every push, here with test.ps1 -All", "what": "every refused and passed example of every row of the guard, the everyday commands that must pass, and the guard's entry in the settings" },
@@ -234,7 +272,8 @@
       ]
     },
     {
-      "id": "shared-tool", "kind": "procedure", "stated": "CLAUDE.md rule 10",
+      "id": "shared-tool", "value": "longevity", "kind": "procedure", "stated": "CLAUDE.md rule 10",
+      "layers": { "tables": [ "docs/axKit/measurements.json" ], "code": [ "src/AxMCP", "src/AxMCP.Core", "tools" ] },
       "rule": "axKit is the tool both of us use to work together; coordination done by hand more than once gets its tool.",
       "others": [
         { "kind": "care", "name": "CLAUDE.md", "when": "work", "what": "no check can hold this: it is a direction" },
