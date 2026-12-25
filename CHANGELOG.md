@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: `tools/hand-back.ps1` checks a builder's hand-back from its worktree and writes the record the bring and the hook read; `Test-HandBack` says whether a worktree still holds its ok.
 - For developers: a builder's brief must carry its Unit, Item, Model, Class, Files, Tests, Done when and Not in this round lines; `brief.ps1` writes the unit file and ends the prompt with the hand-back command and the report file it reads.
 - For developers: `tools/trace.ps1` traces the open items of 6 to their spec ids and Done when; `-Check` names every gap, and `-Gate` says whether a stage may close.
 - For developers: the priorities list's writes take turns through one lock; an item of 6.1 to 6.5 is written with its Stage, Component and Done when, takes its stage's next free Order, and done reads its Done when back.

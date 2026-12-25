@@ -1,0 +1,239 @@
+<#
+.SYNOPSIS
+  The hand-back record: where tools\hand-back.ps1 writes a builder's verdict, the state of its worktree it was given
+  for, and Test-HandBack, which says whether a worktree's record is there, ok and still its state now.
+
+.DESCRIPTION
+  Dot-source it after tools\ordinal.ps1. The script stays ASCII.
+
+  A builder hands its work back with tools\hand-back.ps1, which holds the conditions of the moment "hand-back" (the
+  tooling plan of 2026-12-25, section 2) and writes one record. The next moment (the bring, tools\bring.ps1; the hook
+  that keeps a builder from stopping) refuses without it. The record is a file outside the worktree and outside git,
+  %TEMP%\axkit-work\hand-back\<worktree>.json, <worktree> the name of the worktree's folder:
+    {"unit": "<the unit's name>", "worktree": "<the folder's name>", "base": "<the commit the work stood on>",
+     "head": "<the worktree's commit>", "state": "<SHA-256 of the worktree's state>", "at": "<the time>",
+     "verdict": "ok" or "refused", "checks": [{"id": "pages", "ok": true, "file": "<its output>"}, ...],
+     "report": "<the report file>"}
+  The state is the SHA-256 of what git says of the worktree: git status --porcelain (untracked files listed one by
+  one), git diff HEAD, and, since git diff leaves them out, each untracked file's path and bytes, in ordinal order.
+  Two states are equal when nothing of the worktree changed but what git ignores.
+
+  Get-HandBackFolder [<folder>]       the records' folder: the folder given, else %TEMP%\axkit-work\hand-back.
+  Get-HandBackPath <worktree> [<f>]   the record of a worktree (its folder's path).
+  Get-WorktreeState <worktree>        the state's SHA-256, as lower-case hexadecimal.
+  Get-WorktreeHead <worktree>         the commit the worktree stands on.
+  Write-HandBackRecord <path> <rec>   writes a record (an ordered table of the fields above) as JSON.
+  Test-HandBack <worktree> [<f>]      Ok, Why and Record: ok only when the record is there, reads, says ok, and its
+                                      head and state are the worktree's now; Why says the first condition that fails.
+
+  It also holds what tools\hand-back.ps1 judges a second time from the repository and tools\bring.ps1 judges too,
+  copied from bring.ps1 unchanged so that the bring can take them from here (shared code moves on its second use):
+  the guard's kept paths (ConvertTo-PathRegex, Test-KeptPath, Read-KeptEntries), the notes' limit as NotesTests has
+  it (Read-NotesLimit, Test-NotesPath; they read $root of the script that dot-sources this one) and a window script's
+  number (Get-ScriptNumber).
+
+.ROLE
+  Group: helper
+  For: scripts
+  Example: . .\tools\hand-back-record.ps1
+#>
+
+function Get-HandBackFolder([string]$Folder = '') {
+    if ($Folder.Trim()) { return [IO.Path]::GetFullPath($Folder) }
+    return (Join-Path ([IO.Path]::GetTempPath()) 'axkit-work\hand-back')
+}
+
+function Get-HandBackPath([string]$Worktree, [string]$Folder = '') {
+    $name = Split-Path -Leaf ([IO.Path]::GetFullPath($Worktree).TrimEnd('\'))
+    return (Join-Path (Get-HandBackFolder $Folder) ($name + '.json'))
+}
+
+# The bytes git writes on its output for the arguments given, read as bytes and never as text; $null when git fails.
+function Get-GitOutputBytes([string]$Folder, [string[]]$Arguments) {
+    $start = New-Object Diagnostics.ProcessStartInfo 'git'
+    $quoted = @(@('-C', $Folder) + @($Arguments) | ForEach-Object { '"' + ([string]$_ -replace '"', '\"') + '"' })
+    $start.Arguments = $quoted -join ' '
+    $start.UseShellExecute = $false
+    $start.RedirectStandardOutput = $true
+    $start.RedirectStandardError = $true
+    $start.CreateNoWindow = $true
+    $process = [Diagnostics.Process]::Start($start)
+    $errors = $process.StandardError.ReadToEndAsync()
+    $memory = New-Object IO.MemoryStream
+    $process.StandardOutput.BaseStream.CopyTo($memory)
+    $process.WaitForExit()
+    $null = $errors.Result
+    if ($process.ExitCode -ne 0) { return $null }
+    return , $memory.ToArray()
+}
+
+function Get-WorktreeState([string]$Worktree) {
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try {
+        $all = New-Object IO.MemoryStream
+        $parts = @(
+            @('-c', 'core.quotepath=false', 'status', '--porcelain', '--untracked-files=all'),
+            @('-c', 'core.quotepath=false', 'diff', 'HEAD', '--binary')
+        )
+        foreach ($arguments in $parts) {
+            $bytes = Get-GitOutputBytes $Worktree $arguments
+            if ($null -eq $bytes) { throw "git $($arguments -join ' ') failed in $Worktree" }
+            $all.Write($bytes, 0, $bytes.Length)
+            $all.WriteByte(0)
+        }
+        $listed = Get-GitOutputBytes $Worktree @('-c', 'core.quotepath=false', 'ls-files', '--others', '--exclude-standard', '-z')
+        if ($null -eq $listed) { throw "git ls-files failed in $Worktree" }
+        $names = @((New-Object Text.UTF8Encoding($false)).GetString($listed).Split([char]0) | Where-Object { $_ })
+        $utf8 = New-Object Text.UTF8Encoding($false)
+        foreach ($name in @(Sort-Ordinal $names)) {
+            $nameBytes = $utf8.GetBytes([string]$name)
+            $all.Write($nameBytes, 0, $nameBytes.Length)
+            $all.WriteByte(0)
+            $full = Join-Path $Worktree ($name -replace '/', '\')
+            if (Test-Path -LiteralPath $full -PathType Leaf) {
+                $content = [IO.File]::ReadAllBytes($full)
+                $all.Write($content, 0, $content.Length)
+            }
+            $all.WriteByte(0)
+        }
+        $hash = $sha.ComputeHash($all.ToArray())
+        return (($hash | ForEach-Object { $_.ToString('x2') }) -join '')
+    } finally { $sha.Dispose() }
+}
+
+function Get-WorktreeHead([string]$Worktree) {
+    $ErrorActionPreference = 'Continue'
+    return ([string](@(& git -C $Worktree rev-parse HEAD 2>$null) | Select-Object -First 1)).Trim()
+}
+
+function Write-HandBackRecord([string]$Path, $Record) {
+    [void][IO.Directory]::CreateDirectory((Split-Path -Parent $Path))
+    $text = ConvertTo-Json -InputObject $Record -Depth 6
+    [IO.File]::WriteAllText($Path, $text + "`n", (New-Object Text.UTF8Encoding($false)))
+}
+
+function Test-HandBack([string]$Worktree, [string]$Folder = '') {
+    $path = Get-HandBackPath $Worktree $Folder
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+        return [pscustomobject]@{ Ok = $false; Why = "no hand-back record ($path): run .\tools\hand-back.ps1 -Unit <name> -Report <file> from the worktree's root"; Record = $null }
+    }
+    $record = $null
+    try { $record = [IO.File]::ReadAllText($path, [Text.Encoding]::UTF8) | ConvertFrom-Json -ErrorAction Stop }
+    catch { return [pscustomobject]@{ Ok = $false; Why = "the hand-back record $path does not read: $($_.Exception.Message)"; Record = $null } }
+    if ([string]$record.verdict -ne 'ok') {
+        $failed = @(@($record.checks) | Where-Object { $null -ne $_ -and -not $_.ok } | ForEach-Object { [string]$_.id })
+        return [pscustomobject]@{ Ok = $false; Why = "the hand-back was refused ($($failed.Count) to mend: $($failed -join ', ')): mend them and run .\tools\hand-back.ps1 again"; Record = $record }
+    }
+    $head = Get-WorktreeHead $Worktree
+    if ([string]$record.head -ne $head) {
+        return [pscustomobject]@{ Ok = $false; Why = "the worktree stands on $head, the hand-back was of $($record.head): run .\tools\hand-back.ps1 again"; Record = $record }
+    }
+    $state = ''
+    try { $state = Get-WorktreeState $Worktree } catch { return [pscustomobject]@{ Ok = $false; Why = "the worktree's state cannot be read: $($_.Exception.Message)"; Record = $record } }
+    if ([string]$record.state -ne $state) {
+        return [pscustomobject]@{ Ok = $false; Why = 'the worktree changed since its hand-back: run .\tools\hand-back.ps1 again'; Record = $record }
+    }
+    return [pscustomobject]@{ Ok = $true; Why = ''; Record = $record }
+}
+
+# ---- copied from tools\bring.ps1 unchanged: the guard's kept paths ----
+
+# One pattern of the guard's table as a regular expression: **/ at the start or after a slash is any number of
+# folders (none included), ** elsewhere any characters, * any characters but a slash, every other character itself.
+function ConvertTo-PathRegex([string]$pattern) {
+    $text = New-Object Text.StringBuilder
+    $at = 0
+    while ($at -lt $pattern.Length) {
+        $rest = $pattern.Substring($at)
+        $startsFolder = ($at -eq 0) -or ($pattern[$at - 1] -eq '/')
+        if ($startsFolder -and $rest.StartsWith('**/')) { [void]$text.Append('(?:.*/)?'); $at += 3 }
+        elseif ($rest.StartsWith('**')) { [void]$text.Append('.*'); $at += 2 }
+        elseif ($pattern[$at] -eq '*') { [void]$text.Append('[^/]*'); $at++ }
+        else { [void]$text.Append([regex]::Escape([string]$pattern[$at])); $at++ }
+    }
+    return '^' + $text.ToString() + '$'
+}
+
+# The first entry of the list that keeps the path (a path with forward slashes, relative to the repository), or
+# $null. Pure: nothing is read from disk.
+function Test-KeptPath([string]$path, $entries) {
+    foreach ($entry in @($entries)) {
+        if ([regex]::IsMatch($path, $entry.Regex, [Text.RegularExpressions.RegexOptions]::IgnoreCase)) { return $entry }
+    }
+    return $null
+}
+
+# The entries of the guard's table: for each, Row (the id), Kind (whose it is), Regex.
+function Read-KeptEntries([string]$file) {
+    $found = New-Object System.Collections.ArrayList
+    $table = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8) | ConvertFrom-Json
+    $withPaths = 0
+    foreach ($row in @($table.rows)) {
+        if (-not $row.PSObject.Properties['paths']) { continue }
+        $withPaths++
+        if (@($row.tools) -notcontains 'Edit') { continue }
+        if ($row.who -ne 'everyone' -and $row.who -ne 'subagent') { continue }
+        $kind = ''
+        if ($row.decision -eq 'ask') { $kind = "the maintainer's" }
+        elseif ($row.decision -eq 'deny' -and $row.who -eq 'everyone') { $kind = "the maintainer's" }
+        elseif ($row.decision -eq 'deny' -and $row.who -eq 'subagent') { $kind = "the coordinator's own" }
+        if (-not $kind) { continue }
+        foreach ($pattern in @($row.paths)) {
+            $relative = ''
+            if ($pattern.StartsWith('{repo}/')) { $relative = $pattern.Substring(7) }
+            elseif ($pattern.StartsWith('**/')) { $relative = $pattern }
+            else { continue }
+            [void]$found.Add([pscustomobject]@{ Row = [string]$row.id; Kind = $kind; Regex = (ConvertTo-PathRegex $relative) })
+        }
+    }
+    if ($withPaths -eq 0) { throw 'no row with paths' }
+    return $found.ToArray()
+}
+
+# ---- copied from tools\bring.ps1 unchanged: the notes' limit and a window script's number ----
+
+# The notes' limit as tests\AxKit.Tests\NotesTests.cs has it, read from the test's source and never typed
+# again here: AtMost (its constant NotesAtMost), and Rules, the files that count (each a top folder, a folder name
+# the file must be in or '', and a name pattern); Why says what could not be read.
+function Read-NotesLimit {
+    $source = Join-Path $root 'tests\AxKit.Tests\NotesTests.cs'
+    if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { return [pscustomobject]@{ Why = 'tests\AxKit.Tests\NotesTests.cs is not there'; AtMost = 0; Rules = @() } }
+    $text = [IO.File]::ReadAllText($source)
+    $constant = [regex]::Match($text, 'const\s+int\s+NotesAtMost\s*=\s*([0-9][0-9\s\*]*);')
+    if (-not $constant.Success) { return [pscustomobject]@{ Why = 'its constant NotesAtMost does not read in tests\AxKit.Tests\NotesTests.cs'; AtMost = 0; Rules = @() } }
+    $atMost = 1
+    foreach ($factor in ($constant.Groups[1].Value -split '\*')) { $atMost *= [int]$factor.Trim() }
+    $rules = @()
+    $method = [regex]::Match($text, '(?s)void\s+The_notes_stay_small_enough_to_hold\(\).*?Assert\.')
+    if ($method.Success) {
+        $body = $method.Value
+        foreach ($found in [regex]::Matches($body, 'Directory\.GetFiles\(Path\.Combine\(root,\s*"([^"]+)"\),\s*"([^"]+)",\s*SearchOption\.AllDirectories\)')) {
+            $rules += [pscustomobject]@{ Top = $found.Groups[1].Value; Folder = ''; Pattern = $found.Groups[2].Value }
+        }
+        foreach ($found in [regex]::Matches($body, 'Directory\.GetDirectories\(Path\.Combine\(root,\s*"([^"]+)"\),\s*"([^"]+)",\s*SearchOption\.AllDirectories\)\.SelectMany\(\w+\s*=>\s*Directory\.GetFiles\(\w+,\s*"([^"]+)"\)\)')) {
+            $rules += [pscustomobject]@{ Top = $found.Groups[1].Value; Folder = $found.Groups[2].Value; Pattern = $found.Groups[3].Value }
+        }
+    }
+    if ($rules.Count -eq 0) { return [pscustomobject]@{ Why = 'which files count does not read in tests\AxKit.Tests\NotesTests.cs (The_notes_stay_small_enough_to_hold)'; AtMost = $atMost; Rules = @() } }
+    return [pscustomobject]@{ Why = ''; AtMost = $atMost; Rules = $rules }
+}
+
+# Whether a path (forward slashes, from the repository's top) is a notes file by the rules NotesTests reads.
+function Test-NotesPath([string]$path, $rules) {
+    $parts = $path -split '/'
+    if ($parts.Count -lt 2) { return $false }
+    foreach ($rule in @($rules)) {
+        if ($parts[0] -ine $rule.Top) { continue }
+        if ($parts[-1] -notlike $rule.Pattern) { continue }
+        if (-not $rule.Folder) { return $true }
+        if ($parts.Count -ge 3 -and $parts[-2] -like $rule.Folder) { return $true }
+    }
+    return $false
+}
+
+# A window script's number as its folder has it, '' for another file: 19 of 19-name.txt, 3b of 03b-name.txt.
+function Get-ScriptNumber([string]$path) {
+    $found = [regex]::Match($path, '^tests/scripts/[^/]+/0*(\d+)([a-z]?)-[^/]*\.txt$', [Text.RegularExpressions.RegexOptions]::IgnoreCase)
+    if (-not $found.Success) { return '' }
+    return ($found.Groups[1].Value + $found.Groups[2].Value.ToLowerInvariant())
+}
