@@ -1100,7 +1100,7 @@
       "why": "Judged harmless by the reader of commit 615188d6 and written down as a decision, so that a later change to these three writes is judged again: axMCP offers a server nothing of its own requests (docs/axMCP/SPEC.md MP-7), and the three messages are fixed words with the server's own method name, the id of a request that passed the send door (SR-20), or nothing but the protocol's name after the initialize request, which passed it.",
       "cost": "A server under a run through axKit Tools the user was not asked about still gets these three fixed messages.",
       "turnBack": "The maintainer's to decide. Asking the door there would leave a server waiting for an answer that never comes.",
-      "heldBy": [],
+      "heldBy": [ "ServerOwnWritesCarryFixedWordsTests" ],
       "places": [ "src/AxMCP.Core/McpClient.cs (3)" ]
     },
     {
@@ -1120,7 +1120,7 @@
       "why": "The code's own rule (GitExclude; docs/axChatCloud/SPEC.md D34): a .git file in a downloaded project can name any folder, a share included, and reading or writing there would make Windows authenticate to someone else's server with the user's account.",
       "cost": "A project whose repository lies on a share or a mapped drive gets no exclude lines.",
       "turnBack": "The maintainer's to decide; the rule is the code's own. Opening a project could hand the user's sign-in to a stranger's server.",
-      "heldBy": [],
+      "heldBy": [ "GitExcludeStaysOnThisComputerTests" ],
       "places": [ "src/AxChatCloud.Core/Privacy/GitExclude.cs (2)" ]
     },
     {
@@ -1130,8 +1130,9 @@
       "why": "The code's own rule (Program.StartedAsOpenWithLink): Windows lets the process in front hand on its right to take the front, and the right for any process (ASFW_ANY) would let a program that asks in the same moment put a window of its own over what the user was doing.",
       "cost": "None the user hears.",
       "turnBack": "The maintainer's to decide; the rule is the code's own. A program running beside axKit could take the front.",
-      "heldBy": [],
-      "places": [ "src/AxAutomate.Core/Native.cs", "src/AxAutomate.Core/Run.cs (2)", "src/AxKit.Forms/AppMessage.cs", "src/AxKit/Program.cs", "src/AxStart/StartForm.cs" ]
+      "heldBy": [ "ForegroundRightGoesToOneProcessTests.Every_right_to_the_foreground_goes_to_one_process_by_its_id" ],
+      "places": [ "src/AxAutomate.Core/Native.cs", "src/AxAutomate.Core/Run.cs (2)", "src/AxKit.Forms/AppMessage.cs", "src/AxKit/Program.cs", "src/AxStart/StartForm.cs" ],
+      "checkSees": "ForegroundRightGoesToOneProcessTests reads every call of AllowSetForegroundWindow in src, one line each, and takes as a process's id a name that ends in Id or ProcessId; a number, a constant, a cast and the name ASFW_ANY are found. A name that ends in Id and holds the value of ASFW_ANY, and a call written over two lines, are not seen."
     },
     {
       "id": "SR-117",
@@ -1140,8 +1141,9 @@
       "why": "The code's own rule (docs/axKit/SPEC.md AX-2.8): an update in place renames the running program file, which the next start deletes; an AxKit.exe run from a folder of downloads would otherwise delete another program's setup.old.exe.",
       "cost": "A copy of axKit run outside the installation folder leaves old files where it runs.",
       "turnBack": "The maintainer's to decide; the rule is the code's own. axKit could delete other programs' files.",
-      "heldBy": [],
-      "places": [ "src/AxKit/Program.cs" ]
+      "heldBy": [ "OldProgramFilesGoOnlyFromTheInstallFolderTests" ],
+      "places": [ "src/AxKit/Program.cs" ],
+      "checkSees": "OldProgramFilesGoOnlyFromTheInstallFolderTests reads Program.DeleteOldProgramFiles alone: the installation folder compared and the member left before any listing or deletion, the program's own folder listed, and the names it lists matched as Windows matches them. A deletion of old files written in another member is not seen."
     },
     {
       "id": "SR-118",
@@ -1170,7 +1172,7 @@
       "why": "The code's own rule (OverlayPanel): the notice's field is one control every notice of the window shares; a password left in it would stay in memory until the next notice and could stand in that notice's field.",
       "cost": "None the user hears.",
       "turnBack": "The maintainer's to decide; the rule is the code's own. A password could outlive its notice.",
-      "heldBy": [],
+      "heldBy": [ "NoticePasswordGoesWithTheNoticeTests" ],
       "places": [ "src/AxKit.Forms/OverlayPanel.cs (2)" ]
     },
     {

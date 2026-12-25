@@ -1248,7 +1248,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Why: Judged harmless by the reader of commit 615188d6 and written down as a decision, so that a later change to these three writes is judged again: axMCP offers a server nothing of its own requests (docs/axMCP/SPEC.md MP-7), and the three messages are fixed words with the server's own method name, the id of a request that passed the send door (SR-20), or nothing but the protocol's name after the initialize request, which passed it.
 - Cost: A server under a run through axKit Tools the user was not asked about still gets these three fixed messages.
 - Turn back: The maintainer's to decide. Asking the door there would leave a server waiting for an answer that never comes.
-- Held by: nothing yet, reported
+- Held by: ServerOwnWritesCarryFixedWordsTests
 - Where: src/AxMCP.Core/McpClient.cs, McpClient.Handle; src/AxMCP.Core/McpClient.cs, McpClient.InitializeAsync; src/AxMCP.Core/McpClient.cs, McpClient.RequestAsync
 
 ### SR-114
@@ -1268,7 +1268,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Why: The code's own rule (GitExclude; docs/axChatCloud/SPEC.md D34): a .git file in a downloaded project can name any folder, a share included, and reading or writing there would make Windows authenticate to someone else's server with the user's account.
 - Cost: A project whose repository lies on a share or a mapped drive gets no exclude lines.
 - Turn back: The maintainer's to decide; the rule is the code's own. Opening a project could hand the user's sign-in to a stranger's server.
-- Held by: nothing yet, reported
+- Held by: GitExcludeStaysOnThisComputerTests
 - Where: src/AxChatCloud.Core/Privacy/GitExclude.cs, GitExclude.GitDirectory
 
 ### SR-116
@@ -1278,7 +1278,8 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Why: The code's own rule (Program.StartedAsOpenWithLink): Windows lets the process in front hand on its right to take the front, and the right for any process (ASFW_ANY) would let a program that asks in the same moment put a window of its own over what the user was doing.
 - Cost: None the user hears.
 - Turn back: The maintainer's to decide; the rule is the code's own. A program running beside axKit could take the front.
-- Held by: nothing yet, reported
+- Held by: ForegroundRightGoesToOneProcessTests.Every_right_to_the_foreground_goes_to_one_process_by_its_id
+- The check sees: ForegroundRightGoesToOneProcessTests reads every call of AllowSetForegroundWindow in src, one line each, and takes as a process's id a name that ends in Id or ProcessId; a number, a constant, a cast and the name ASFW_ANY are found. A name that ends in Id and holds the value of ASFW_ANY, and a call written over two lines, are not seen.
 - Where: src/AxAutomate.Core/Native.cs, Native.TakeForeground; src/AxAutomate.Core/Run.cs, Run.BringToFront; src/AxAutomate.Core/Run.cs, Run.InFront; src/AxKit.Forms/AppMessage.cs, AppMessage.SendTo; src/AxKit/Program.cs, Program.StartedAsOpenWithLink; src/AxStart/StartForm.cs, StartForm.StartAddTask
 
 ### SR-117
@@ -1288,7 +1289,8 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Why: The code's own rule (docs/axKit/SPEC.md AX-2.8): an update in place renames the running program file, which the next start deletes; an AxKit.exe run from a folder of downloads would otherwise delete another program's setup.old.exe.
 - Cost: A copy of axKit run outside the installation folder leaves old files where it runs.
 - Turn back: The maintainer's to decide; the rule is the code's own. axKit could delete other programs' files.
-- Held by: nothing yet, reported
+- Held by: OldProgramFilesGoOnlyFromTheInstallFolderTests
+- The check sees: OldProgramFilesGoOnlyFromTheInstallFolderTests reads Program.DeleteOldProgramFiles alone: the installation folder compared and the member left before any listing or deletion, the program's own folder listed, and the names it lists matched as Windows matches them. A deletion of old files written in another member is not seen.
 - Where: src/AxKit/Program.cs, Program.DeleteOldProgramFiles
 
 ### SR-118
@@ -1318,7 +1320,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Why: The code's own rule (OverlayPanel): the notice's field is one control every notice of the window shares; a password left in it would stay in memory until the next notice and could stand in that notice's field.
 - Cost: None the user hears.
 - Turn back: The maintainer's to decide; the rule is the code's own. A password could outlive its notice.
-- Held by: nothing yet, reported
+- Held by: NoticePasswordGoesWithTheNoticeTests
 - Where: src/AxKit.Forms/OverlayPanel.cs, OverlayPanel.OnVisibleChanged; src/AxKit.Forms/OverlayPanel.cs, OverlayPanel.Populate
 
 ### SR-121
