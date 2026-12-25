@@ -655,3 +655,21 @@ second look of the full class is then a fresh agent that never saw the builder's
 to refute it. A session on the larger model (Fable) is worth its cost for three things: the design of a stage and its briefs,
 the second looks on trust, secrets, settings, the network and program starts, and any problem on which rule 1 has
 already been used once.
+
+## 13. Every value in five layers
+
+The maintainer's command of 2026-12-25 (root CLAUDE.md rule 14). Every value of axKit is held in five layers, built
+in this order:
+
+1. **A principle in prose**: what is wanted and why, in a specification or a statement of the repository.
+2. **A computable table or graph of it**: the key map, the sounds and their families, the events, the data map and
+   the data flows, the capabilities, the workflow record and graph, the security record, the components.
+3. **Tests and checks that hold the code to the table**, each naming the rule it holds (`tools\rules.ps1`).
+4. **The tooling of enforcement, stable before the code**: the scripts and hooks that run those checks at the
+   moment of the change, as the window scripts hold the workflows.
+5. **The code, built inside it** and checked at every stage.
+
+New work names the values it touches and their tables first. A value missing a layer is open work. An inventory comes
+before a contract: what exists is listed, then judged, then decided (the security record, the permissions and the
+data audit each went so). The repository reads as a tree, clear at the top and more detailed down each branch, and is
+refactored toward that at the close of each phase. All of it, the method included, is shared openly.
