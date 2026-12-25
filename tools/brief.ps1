@@ -16,9 +16,16 @@
 
   <name> is the brief's name, with or without "brief-" in front and ".md" behind. The forms:
 
-    <name>                      the prompt of a builder. The brief must say its model on a line "Model: Opus" or
-                                "Model: Sonnet" (working-process.md section 2, step 2: every start names its
-                                model), and the commit in hand must be origin/main's as this clone last saw it: a
+    <name>                      the prompt of a builder. The brief must have each of the lines "Unit:", "Item:",
+                                "Model:" (Opus or Sonnet: working-process.md section 2, step 2), "Class:" (trust or
+                                ordinary), "Files:", "Tests:", "Done when:" and "Not in this round:", each at the
+                                start of a line; one without them is refused (exit 2), each missing line named. An
+                                optional "Type: <name>" names the agent type when .claude/agents/<name>.md is there
+                                (the first line says it; else general-purpose). The unit file, the record the
+                                hand-back is judged against, is written to %TEMP%\axkit-work\units\<unit>.json (or
+                                -UnitsFolder), and the prompt ends with the hand-back command, which names the
+                                unit file and the report file beside it (reports\<unit>.md). The commit in hand
+                                must be origin/main's as this clone last saw it: a
                                 worktree is made from a pushed commit. The prompt says that the maintainer may be at
                                 the computer (no window on his desktop, no key, no sound, NVDA left alone); where
                                 the brief says "under <n> words", the report's length; where it has a section "The
@@ -47,6 +54,7 @@
                                 branch stands on, and it holds no change of its own. It removes neither: removing a
                                 worktree and deleting a branch stay commands typed by hand.
     -Folder <folder>            the folder of the briefs, in place of the one beside the repository (the tests).
+    -UnitsFolder <folder>       the folder of the unit files, in place of %TEMP%\axkit-work\units (the tests).
 
   The first line of a prompt is for the coordinator and starts with "#": how to start the agent (its model, a
   worktree or none). Everything after the empty line that follows it is the prompt, for the Agent tool as it is.
@@ -76,7 +84,8 @@ param(
     [string]$Findings = '',
     [string]$Built = '',
     [string]$Worktree = '',
-    [string]$Folder = ''
+    [string]$Folder = '',
+    [string]$UnitsFolder = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -280,10 +289,45 @@ if ($Reader) {
     exit 0
 }
 
+# The lines a builder's brief must have (the tooling plan of 2026-12-25, unit 3): each is "<Word>: <text>" at the
+# start of a line. A brief missing any is refused (exit 2), each missing line named.
+function Get-BriefLine([string]$word) {
+    $found = [regex]::Match($briefText, '(?im)^[ \t]*' + [regex]::Escape($word) + ':[ \t]*(\S[^\r\n]*)$')
+    if (-not $found.Success) { return '' }
+    return $found.Groups[1].Value.Trim()
+}
+# A line's text as a list: names split at commas and semicolons, the full stop that ends a sentence taken off.
+function Split-BriefList([string]$text) {
+    return @(($text -split '[,;]') | ForEach-Object { $_.Trim().TrimEnd('.') } | Where-Object { $_ })
+}
+
 $model = ''
 if ($briefText -match '(?im)^\s*Model:\s*(Opus|Sonnet)\b') { $model = $Matches[1].ToLowerInvariant() }
-if (-not $model) {
-    Write-Host "The brief brief-$plain.md does not say its model: give it a line ""Model: Opus"" or ""Model: Sonnet"" (docs/axKit/working-process.md section 2, step 2: every start names its model)."
+$unitName = Get-BriefLine 'Unit'
+$itemLine = Get-BriefLine 'Item'
+$classLine = Get-BriefLine 'Class'
+$filesLine = Get-BriefLine 'Files'
+$testsLine = Get-BriefLine 'Tests'
+$doneWhen = Get-BriefLine 'Done when'
+$notInRound = Get-BriefLine 'Not in this round'
+$classValue = ''
+if ($classLine -match '^(?i)(trust|ordinary)\b') { $classValue = $Matches[1].ToLowerInvariant() }
+$refused = New-Object System.Collections.Generic.List[string]
+if (-not $unitName) { $refused.Add('Unit: <the unit''s name>') }
+if (-not $itemLine) { $refused.Add('Item: <the open item''s words>') }
+if (-not $model) { $refused.Add('Model: Opus or Model: Sonnet (docs/axKit/working-process.md section 2, step 2: every start names its model)') }
+if (-not $classValue) { $refused.Add('Class: trust or Class: ordinary') }
+if (-not $filesLine) { $refused.Add('Files: <the files of the unit>') }
+if (-not $testsLine) { $refused.Add('Tests: <the test classes to run>') }
+if (-not $doneWhen) { $refused.Add('Done when: <what makes the unit done>') }
+if (-not $notInRound) { $refused.Add('Not in this round: <what is left out, or none>') }
+if ($refused.Count -gt 0) {
+    Write-Host "The brief brief-$plain.md lacks $($refused.Count) required line(s); each is a line of its own, ""Word: text"":"
+    foreach ($one in $refused) { Write-Host "  missing: $one" }
+    exit 2
+}
+if ($unitName -notmatch '^[A-Za-z0-9._-]+$') {
+    Write-Host "The brief's line ""Unit:"" is a name of letters, digits, dots, dashes and underscores alone (it names a file): '$unitName'."
     exit 2
 }
 $pushed = "$(Invoke-Git @('rev-parse', 'origin/main'))".Trim()
@@ -354,9 +398,34 @@ if ($reportHeading.Success) {
     $reportLine = "Your one report, as your last message$length`: what you built, file by file; each decision the brief did not make; each command you ran with what it printed, in a line; the goals you added to window scripts or renamed; what you could not check; a section ""Looks wrong, not touched""; and the changelog line in a user's words."
 }
 
+# The agent type: the brief's optional line "Type: <name>" when .claude/agents/<name>.md is there, else general-purpose.
+$agentType = 'general-purpose'
+$typeLine = Get-BriefLine 'Type'
+if ($typeLine -match '^[A-Za-z0-9._-]+' -and (Test-Path -LiteralPath (Join-Path $root ".claude\agents\$($Matches[0]).md") -PathType Leaf)) { $agentType = $Matches[0] }
+
+# The unit file, the record the hand-back is judged against: %TEMP%\axkit-work\units\<unit>.json.
+if (-not $UnitsFolder) { $UnitsFolder = Join-Path (Join-Path $env:TEMP 'axkit-work') 'units' }
+[void](New-Item -ItemType Directory -Force -Path $UnitsFolder)
+$unitPath = Join-Path $UnitsFolder "$unitName.json"
+# The report the hand-back reads: beside the units folder, %TEMP%\axkit-work\reports\<unit>.md.
+$reportFile = Join-Path (Join-Path (Split-Path -Parent $UnitsFolder) 'reports') "$unitName.md"
+$unitRecord = [ordered]@{
+    unit     = $unitName
+    item     = $itemLine
+    model    = $model
+    type     = $agentType
+    class    = $classValue
+    files    = @(Split-BriefList $filesLine)
+    tests    = @(Split-BriefList $testsLine)
+    scripts  = @($namedScripts)
+    doneWhen = $doneWhen
+    base     = $head
+}
+[IO.File]::WriteAllText($unitPath, (($unitRecord | ConvertTo-Json -Depth 4) + "`r`n"), (New-Object Text.UTF8Encoding($false)))
+
 $missingLines = @($missingNames | ForEach-Object { "# Not in the repository: $_ (new by the brief's own words, or mend the brief before the start)." })
 @(
-    "# For the Agent tool: a builder on the model $model, in a worktree of its own, in the background; the prompt is everything below."
+    "# For the Agent tool: a builder on the model $model, in a worktree of its own, in the background, agent type $agentType; the prompt is everything below."
 ) + $missingLines + @(
     ''
     'You are a builder for axKit, a bundle of accessible Windows apps for a blind developer who uses the NVDA screen reader (.NET 10, WinForms, no third-party packages). You work alone in the git worktree you were started in; the coordinator reads your report and your diff and brings the work to main.'
@@ -373,5 +442,7 @@ $missingLines = @($missingNames | ForEach-Object { "# Not in the repository: $_ 
     'Before you change a sentence a window speaks, search tests\nvda-scripts for its words: a script there holds a spoken sentence word for word, and a change that leaves it unmended fails a pass with NVDA. Before your tests, run .\tools\touches.ps1 on each file you change: it names the test classes that read that file''s source, and those are run too, the slow classes and the other projects'' classes it names among them, each by the .\test.ps1 line it gives; where it names the classes of axKit''s tests that read every file of src or tests, that line is .\test.ps1 AxKit, the whole project, which reads the repository in about a minute.'
     ''
     $reportLine
+    ''
+    "When your work is done, write your report with the Write tool to $reportFile, with the headed parts ""Decisions the brief did not make"", ""Not verified"", ""Looks wrong, not touched"" and ""Changelog"" (each there, ""none"" when empty); then run the hand-back from your worktree's root, the script alone in the command: .\tools\hand-back.ps1 -Unit $unitPath -Report $reportFile ; your report is complete only when its last line says hand-back: ok."
 )
 exit 0

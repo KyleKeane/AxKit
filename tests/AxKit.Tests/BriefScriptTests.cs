@@ -15,7 +15,9 @@ namespace AxKit.Tests;
 [Trait("Holds", "assistant")]
 public sealed class BriefScriptTests
 {
-    private const string Brief = "# Brief: a thing to build\n\nModel: Sonnet. Touches one file.\n\n## The report\n\nShort.\n";
+    private const string Required = "Unit: u1\nItem: a thing\nClass: ordinary\nFiles: tools/brief.ps1, tools/siblings.ps1\nTests: the script's own\nDone when: it is built\nNot in this round: none\n";
+
+    private const string Brief = "# Brief: a thing to build\n\n" + Required + "Model: Sonnet. Touches one file.\n\n## The report\n\nShort.\n";
 
     private static ProcessResult Git(string repository, params string[] arguments)
     {
@@ -59,7 +61,7 @@ public sealed class BriefScriptTests
     {
         var start = new ProcessStartInfo(SystemPrograms.PowerShell);
         var first = new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(repository.Path, "tools", "brief.ps1") };
-        foreach (var argument in first.Concat(arguments).Concat(["-Folder", briefs.Path]))
+        foreach (var argument in first.Concat(arguments).Concat(["-Folder", briefs.Path, "-UnitsFolder", Path.Combine(briefs.Path, "units")]))
         {
             start.ArgumentList.Add(argument);
         }
@@ -110,7 +112,7 @@ public sealed class BriefScriptTests
     {
         using var repository = Repository();
         using var briefs = new TempFolder("brief-folder");
-        briefs.File("brief-windows.md", "# Brief: windows\n\nModel: Opus.\n\nRun tests/scripts/axCalc/01-basics.txt and tests\\scripts\\axTask\\26-the-day.txt beside yours.\n\nThe report, under 300 words, as usual.\n");
+        briefs.File("brief-windows.md", "# Brief: windows\n\n" + Required + "Model: Opus.\n\nRun tests/scripts/axCalc/01-basics.txt and tests\\scripts\\axTask\\26-the-day.txt beside yours.\n\nThe report, under 300 words, as usual.\n");
 
         var result = Run(repository, briefs, "windows");
 
@@ -131,7 +133,7 @@ public sealed class BriefScriptTests
         using var repository = Repository();
         using var briefs = new TempFolder("brief-folder");
         var head = Git(repository.Path, "rev-parse", "HEAD").Printed.Trim();
-        briefs.File("brief-names.md", $"# Brief: names\n\nModel: Opus.\n\nChange tools/brief.ps1 and tools\\no-such.ps1. Run DocMenusTests. The base is commit deadbee0, and commit {head[..8]} is there.\n");
+        briefs.File("brief-names.md", $"# Brief: names\n\n{Required}Model: Opus.\n\nChange tools/brief.ps1 and tools\\no-such.ps1. Run DocMenusTests. The base is commit deadbee0, and commit {head[..8]} is there.\n");
 
         var result = Run(repository, briefs, "names");
 
@@ -271,7 +273,7 @@ public sealed class BriefScriptTests
     {
         using var repository = Repository();
         using var briefs = new TempFolder("brief-folder");
-        briefs.File("brief-no-model.md", "# Brief: a thing\n\nThe model: any.\n");
+        briefs.File("brief-no-model.md", "# Brief: a thing\n\n" + Required + "The model: any.\n");
         briefs.File("brief-a-thing.md", Brief);
 
         var missing = Run(repository, briefs, "not-written");
@@ -281,7 +283,7 @@ public sealed class BriefScriptTests
 
         var unnamed = Run(repository, briefs, "no-model");
         Assert.Equal(2, unnamed.ExitCode);
-        Assert.Contains("does not say its model", unnamed.Printed, StringComparison.Ordinal);
+        Assert.Contains("missing: Model:", unnamed.Printed, StringComparison.Ordinal);
         Assert.DoesNotContain("You are a builder", unnamed.Printed, StringComparison.Ordinal);
 
         using var ahead = Repository(pushed: false);
@@ -289,6 +291,61 @@ public sealed class BriefScriptTests
         Assert.Equal(1, unpushed.ExitCode);
         Assert.Contains("push first", unpushed.Printed, StringComparison.Ordinal);
         Assert.DoesNotContain("You are a builder", unpushed.Printed, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// A brief without a required line (Unit, Item, Model, Class, Files, Tests, Done when, Not in this round) is refused
+    /// with each missing line named; a whole one writes its unit file, names the agent type and ends with the hand-back.
+    /// </summary>
+    [Fact]
+    public void A_brief_missing_required_lines_is_refused_naming_each_and_a_whole_one_writes_its_unit_file()
+    {
+        using var repository = Repository();
+        using var briefs = new TempFolder("brief-folder");
+        briefs.File("brief-bare.md", "# Brief: bare\n\nModel: Opus.\nUnit: bare\nFiles: tools/brief.ps1\n");
+
+        var refused = Run(repository, briefs, "bare");
+
+        Assert.Equal(2, refused.ExitCode);
+        foreach (var line in new[] { "Item:", "Class:", "Tests:", "Done when:", "Not in this round:" })
+        {
+            Assert.Contains("missing: " + line, refused.Printed, StringComparison.Ordinal);
+        }
+
+        Assert.DoesNotContain("missing: Unit:", refused.Printed, StringComparison.Ordinal);
+        Assert.DoesNotContain("missing: Files:", refused.Printed, StringComparison.Ordinal);
+        Assert.DoesNotContain("missing: Model:", refused.Printed, StringComparison.Ordinal);
+        Assert.DoesNotContain("You are a builder", refused.Printed, StringComparison.Ordinal);
+        Assert.False(File.Exists(Path.Combine(briefs.Path, "units", "bare.json")));
+
+        repository.File(".claude/agents/builder.md", "An agent.\n");
+        briefs.File("brief-whole.md", Brief.Replace("Unit: u1", "Unit: whole", StringComparison.Ordinal) + "Type: builder\n");
+        var whole = Run(repository, briefs, "whole");
+
+        Assert.Equal(0, whole.ExitCode);
+        var unitPath = Path.Combine(briefs.Path, "units", "whole.json");
+        Assert.StartsWith("# For the Agent tool: a builder on the model sonnet, in a worktree of its own, in the background, agent type builder;", whole.Printed, StringComparison.Ordinal);
+        var lastLine = whole.Printed.ReplaceLineEndings("\n").TrimEnd('\n').Split('\n')[^1];
+        var reportPath = Path.Combine(briefs.Path, "reports", "whole.md");
+        Assert.Contains(".\\tools\\hand-back.ps1 -Unit " + unitPath + " -Report " + reportPath, lastLine, StringComparison.Ordinal);
+        foreach (var part in new[] { "Decisions the brief did not make", "Not verified", "Looks wrong, not touched", "Changelog" })
+        {
+            Assert.Contains(part, lastLine, StringComparison.Ordinal);
+        }
+        var unit = System.Text.Json.JsonDocument.Parse(File.ReadAllText(unitPath)).RootElement;
+        Assert.Equal("whole", unit.GetProperty("unit").GetString());
+        Assert.Equal("a thing", unit.GetProperty("item").GetString());
+        Assert.Equal("sonnet", unit.GetProperty("model").GetString());
+        Assert.Equal("builder", unit.GetProperty("type").GetString());
+        Assert.Equal("ordinary", unit.GetProperty("class").GetString());
+        Assert.Equal(2, unit.GetProperty("files").GetArrayLength());
+        Assert.Equal("the script's own", unit.GetProperty("tests")[0].GetString());
+        Assert.Equal("it is built", unit.GetProperty("doneWhen").GetString());
+        Assert.Equal(Git(repository.Path, "rev-parse", "HEAD").Printed.Trim(), unit.GetProperty("base").GetString());
+
+        // No agent file of that type: general-purpose.
+        briefs.File("brief-plain.md", Brief.Replace("Unit: u1", "Unit: plain", StringComparison.Ordinal) + "Type: nobody\n");
+        Assert.Contains("agent type general-purpose;", Run(repository, briefs, "plain").Printed, StringComparison.Ordinal);
     }
 
     [Fact]
