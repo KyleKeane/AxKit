@@ -211,7 +211,8 @@ They run from today through phase 4 and the encryption after it, in this order.
 5. **Layer b**: notices and forms, the read-only Markdown element first. At its end he hears a form or a notice
    that arrives by itself land on its read-only text, which he reads with the arrows; a program's request past a
    boundary raises an alert in its window, with four answers and its text in the same element, starting on a deny;
-   the most dangerous acts raise a grave alert, with a charging sound of its own and a gesture of its own to allow;
+   the most dangerous acts raise a grave alert, which starts on allow and is answered, allow or deny, only by a
+   gesture of its own, with a charging sound of its own;
    and one command of his ends every answer he gave for a session at once.
 6. **Layers c, d and e**: starting and global keys, the settings as one store, the windows themselves. At its end
    he hears his global keys come from one background process with one Startup entry, and finds the Permissions
@@ -309,9 +310,11 @@ reads.
   measurement of 2026-12-23 counts what is missing). **The attention alert** for a program's request past a
   boundary is built in this layer, after the element, and ships with the command of his that ends every answer
   given for a session (below, "The permissions, decided 2026-12-23 and reshaped 2026-12-24"); layer a closes with the gate and no alert.
-  **The grave alert** is built with it (statement 56a there; his answer of 2026-12-24): the alert of the most
-  dangerous class of acts, allowed only by a gesture of its own (Shift held and two Enters, or four Enters; never
-  Ctrl+Enter, one Shift+Enter or a number), with a charging sound of its own, a new kind of event whose sound is
+  **The grave alert** is built with it (statement 56a there; his answers of 2026-12-24): the alert of the most
+  dangerous class of acts, a closed list. It starts on allow, where every other alert starts on a deny, and every
+  answer in it, allow or deny, is given only by a gesture of its own (Shift held and two Enters, or four Enters; a
+  plain Enter, Ctrl+Enter, one Shift+Enter and a number answer nothing there); Shift+Escape closes it with nothing
+  allowed. It has a charging sound of its own, a new kind of event whose sound is
   chosen by his ear on the bench; the confirmations come with it, and until then each act they cover keeps
   today's rule.
 - **c. Starting and global keys.** One small background process holds every key that works in any program and is
@@ -469,11 +472,13 @@ progress are components or parts of others; the name of each component as he wan
 
 What a program may do in a window, and through which door. The maintainer decided it in statements of his own: 31
 on 2026-12-23, after the first draft had been read for security; more on 2026-12-24, in sittings that took the
-five permissions of the first decision apart into independent permissions and seven roles; and nineteen answers in
-the security sitting of the same afternoon, after the whole design had been reviewed for security a second time. A
-number in brackets below is the number of his statement (S1 to S83) or of his answer in the security sitting (Q1 to
-Q19). Where a later one differs from an earlier one, the later one stands, and the answers Q1 to Q19 are the
-latest. Five of them he gave against the reviewer's recommendation, each with its implication heard; each says so
+five permissions of the first decision apart into independent permissions and seven roles; nineteen answers in
+the security sitting of the same afternoon, after the whole design had been reviewed for security a second time;
+and eight answers later that day, in the readings sitting, on the readings the editor of those nineteen had made
+beyond his words. A number in brackets below is the number of his statement (S1 to S83), of his answer in the
+security sitting (Q1 to Q19) or of his answer in the readings sitting (R1 to R8). Where a later one differs from an
+earlier one, the later one stands: the answers Q1 to Q19 over the statements, and the answers R1 to R8 over both.
+Five of the nineteen he gave against the reviewer's recommendation, each with its implication heard; each says so
 where it stands (statements 13, 17, 41, 68 and 75). The names below are the names he hears (S60, S77); the names in
 code and documents follow them when the model is written. The table of capabilities is not yet sorted again and
 still uses the working names of the first decision; for its reader: its Read is Read, its Control is Edit here, its
@@ -504,12 +509,16 @@ built ("What waits", at the end).
    stays. Until the store exists the default holds everywhere; which other values the setting offers is settled at
    layer d's sitting. A minimized window keeps its session and answers nothing while it is not shown (SR-110), and
    a window opened from another inherits nothing of the first one's session (his answers of 2026-12-23; Q3: "make
-   this a user setting for each app. have the default be the most secure option", which turns back S6).
+   this a user setting for each app. have the default be the most secure option", which turns back S6; R7: "Yes,
+   in the default", for a remote session's end, its cost heard: for a user who works over a remote session, each
+   disconnect ends what was given for the session).
 5. There are two askers until the handshake of statement 10a is built and tested: his hands, and a program. A
-   program is every other asker: axHelp, a workflow of axAutomate in a window its run did not start, and an outside
-   program through axKit Tools, the API or the API's command line. All are judged alike, by the window's
-   permissions and past them by the alert. The handshake adds two proved askers, axHelp and a workflow's run, each
-   known by its proof alone and never by a name; a caller without the proof is a program. The list is
+   program is every other asker: axHelp, and an outside program through axKit Tools, the API or the API's command
+   line. All are judged alike, by the window's permissions and past them by the alert. The handshake adds two
+   proved askers, axHelp and a workflow's run, each known by its proof alone and never by a name; a caller without
+   the proof is a program. A workflow's run asks a window it did not start only where the workflow is locked
+   (statement 12): a workflow that is not locked acts only in the windows its own run started and in none of his
+   (statement 13; R4: "Unlocked acts in none"), so until the lock is built no workflow acts there. The list is
    closed, and the same for every permission, every confirmation, every rule of what no program does, and the
    inbox. Every rule, and every row of the table of capabilities, records for whom it allows and for whom it
    blocks, by asker; the table names each action that can end one of axKit's own processes or the screen reader
@@ -521,24 +530,31 @@ built ("What waits", at the end).
 7. His hands are never limited by a permission, a box, a confirmation or a rule of what no program does; the forms
    are his (S35). They need no exceptions.
 8. axHelp is a program, judged by each window's permissions like any other; the threat model of an on-device AI of
-   2026-12-03 stands (S81), and Ask off refuses it as it refuses every program. Until axHelp is local (phase 4),
-   what its conversation's Claude Code asks through axKit Tools is an outside program's request; the exceptions are
-   the local, proved axHelp's. Its rows, decided, each working only with the proof: what it adds goes in directly,
-   past the inbox, whether he asked for it in so many words or not (S52, S72, Q19); it may ask for a change of a
-   permission, as statement 45a says (Q4); and it reaches what axPass or axClip holds only by the consent of
-   statement 76a (Q14). A possible later row, to be designed and added at his word: a protected path for ending
-   one of axKit's own processes (S65).
+   2026-12-03 stands (S81), and Ask off refuses it as it refuses every program, the one request of statement 23
+   apart. Until axHelp is local (phase 4), what its conversation's Claude Code asks through axKit Tools is an
+   outside program's request; the exceptions are the local, proved axHelp's. Its rows, decided, each working only
+   with the proof: what it adds goes in directly, past the inbox, whether he asked for it in so many words or not
+   (S52, S72, Q19); it may ask for a change of a permission, as statement 45a says (Q4), and where Ask is off it
+   may request that he turn Ask on (statement 23, R1); and it reaches what axPass or axClip holds only by the
+   consent of statement 76a (Q14). A possible later row, to be designed and added at his word: a protected path
+   for ending one of axKit's own processes (S65).
 9. A workflow of axAutomate may do anything but what plan statements 65 to 67 say no program does (S66) and what
    statements 13, 14 and 82 keep from it; it is detected and he is informed before he runs it. Its privileges are
    his consent at its start, the statement of the workflow with its warning and checkbox and the second consent of
    statement 11, and the lock of statement 12. A window of his knows a run by the handshake, never by a name, and
-   knows what he approved of it by its consent and its lock; until the handshake is built and tested, a workflow in
-   a window its run did not start is a program, and until the lock is built too it changes no permission. Its
-   rows, decided, each working only with the proof and the lock: what it adds goes in directly,
-   past the inbox (S52, Q19); it may change a permission its second consent listed (statement 45a, Q4); and with
-   the privileges it needs it may end one of axKit's own processes, or a running screen reader, which asks at
-   every run (S65, Q18). Cutting the most dangerous acts later, and shipping set-up scripts inside axKit, stay
-   possible (S19).
+   knows what he approved of it by its lock. A workflow that is not locked acts in none of his windows, only in the
+   windows its own run started, and nothing of its consent is remembered from one run to the next; only a locked
+   workflow acts in his windows, under its consents, and the three rows below are a locked workflow's alone (R4:
+   "Unlocked acts in none", which turns back the editor's reading that a run he consented to, not locked, still
+   acts there). Until the handshake and the lock are built and tested, no workflow acts in a window its run did
+   not start, and none requests a permission. Its rows, decided, each working only with the proof and the lock:
+   what it adds goes in directly, past the inbox (S52, Q19); it may request of him a change of a permission its
+   second consent listed, the request that he turn Ask on among them (statement 23, R1), each raised at the run as
+   a grave alert that he answers, and it changes no permission itself (statement 45a: that it only requests, for
+   every permission, is the assistant's reading, his to refuse); and with the privileges it needs it may
+   end one of axKit's own processes, or a running screen reader, each asked as a grave alert at every run (S65,
+   Q18; R5: "Keep as written"). Cutting the most dangerous acts later, and shipping set-up scripts inside axKit,
+   stay possible (S19).
 10. A program is judged by the window's permissions and their boxes; past them, the alert (S1, S4, S7). It has no
     exceptions.
 
@@ -563,12 +579,18 @@ built ("What waits", at the end).
     axKit's memory (the threat model; SPEC AX-11.13 gains the handshake as its one exception). Still to design,
     for his review before the gate: the protocol itself (the challenge, the salt and the hash; how the key reaches
     a hotkey window that lives from sign-in to sign-out; what ends a key).
-11. The second consent of a workflow lists each act of it that a confirmation covers (plan statements 57 to 61), and
-    each change of a permission in a window the run did not start, a lasting permission and Ask turned on there
-    among them, each with a checkbox of its own, so that he hears each one. A workflow with none of these acts gets
-    only the first consent (S19, S26, S82; "Yes, two confirmations", his answer of 2026-12-23). Until the handshake
-    and the lock are built, a workflow changes no permission: where it needs one it stops and tells him which, in
-    which window (Q4).
+11. The second consent of a workflow lists each act of it that a confirmation covers (plan statements 57 to 61),
+    and each change of a permission it will request of him in a window the run did not start, a lasting
+    permission and Ask turned on there among them (statement 23), each with a checkbox of its own, so that he
+    hears each one. A workflow with none of these acts gets only the first consent (S19, S26, S82; "Yes, two
+    confirmations", his answer of 2026-12-23). No workflow turns Ask on itself (R1), and none changes a permission
+    itself: a locked one requests of him each change its consent listed, raised at the run as a grave alert, and
+    he answers (the assistant's reading, his to refuse: statement 45a). What the consent lists for a window the
+    run did not start works only once he has locked the workflow (statement 12), and nothing of a consent is
+    remembered between runs without the lock (R4). Until the handshake and the lock are built, and for a workflow
+    that is not locked after that, a workflow changes no permission and requests none: one with a step that needs
+    a permission in a window its run did not start is caught when axKit reads the workflow before the run and
+    does not run, and axKit says which permission, in which window (statement 13; Q4, R4).
 12. *The lock* (Q4 and Q18, decided and not built). After his consent he may lock the workflow as approved, in
     axAutomate's window, by his hands; no program and no door of the API locks one ("the api will not allow a
     program to lock a workflow"). The lock is an approval signed by axKit over the workflow's content mark: a
@@ -579,26 +601,37 @@ built ("What waits", at the end).
     that a locked workflow's run asks verifies the approval with the public key, against the content as it is and
     with the handshake of statement 10a. The lock is remembered from one run to the next while the content mark is
     unchanged; a changed workflow is unlocked, and its consent says that it changed since he agreed. Nothing is
-    remembered without the lock: an unlocked workflow's consents are asked at each run. Three things still ask at
-    every run of a locked workflow, as grave alerts (statement 56a): a lasting widening of a permission, ending
-    the screen reader, and an act whose target is known only at the run. A workflow that ends the screen reader
-    starts it again before its next step and at its end, failed or stopped included. A step axKit cannot state
-    from the file (a command line, a text sent to a shell or an agent, a start by a path, a target known only at
-    the run) puts the workflow behind the first consent's warning and checkbox. This takes back "no signing, no
+    remembered without the lock: an unlocked workflow's consents are asked at each run, and it acts only in the
+    windows its own run started (statement 13; R4, which answers the editor's reading of Q18). Three things still
+    ask at every run of a locked workflow, as grave alerts (statement 56a): a lasting widening of a permission,
+    ending the screen reader, and an act whose target is known only at the run. Two more are asked as grave
+    alerts at every run beside Q18's three: each change of a permission the workflow requests of him, lasting or
+    not (the assistant's reading, his to refuse: statement 45a), the request that he turn Ask on among them
+    (statement 23, R1); and ending one of axKit's own processes (statement 9, R5). A workflow that ends the screen
+    reader starts it again before its next step and at its end, failed or stopped included. A step axKit cannot
+    state from the file (a command line, a text sent to a shell or an agent, a start by a path, a target known only
+    at the run) puts the workflow behind the first consent's warning and checkbox. This takes back "no signing, no
     stored hashes" of S19 (S20, S28; Q4, Q18). Still to design, for his review: the signed lock; how its key is
     unlocked by the master password, and what a person without a database of axPass does; what the content mark
     covers when a step names a folder or a list read at the run.
-13. A window he already has open asks him once, in that window, the first time a workflow touches it, and
-    remembers, for that workflow as it then stood, until the window's session ends. A window the run starts itself
-    reads his agreement from axKit's own record and asks nothing (S21). In a window the run did not start, a
-    workflow acts only by named commands through that window's gate, each judged by the table of capabilities as a
-    call is. Its keys, typed characters and clicks reach only the windows the run started on its own desktop: the
-    automation channel is never opened on his own windows (SR-35, `docs/axAutomate/SPEC.md` AU-5.3), and a workflow
-    with such a step aimed at a window the run did not start cannot run. This is what lets a consent name each
+13. Only a locked workflow acts in a window he already has open, under its consents. A workflow that is not locked
+    acts only in the windows its own run started, never in his open windows (R4: "Unlocked acts in none"): one
+    with any step aimed at a window its run did not start is caught when axKit reads the workflow before the run
+    and does not run, and axKit says why; a step whose target is known only at the run, and proves to be one of
+    his windows, is refused at the step and the run stops. A window he already has open asks him once, in that
+    window, the first time a
+    locked workflow touches it, and remembers, for that workflow as it then stood, until the window's session
+    ends. A window the run starts itself reads his agreement from axKit's own record and asks nothing (S21). In a
+    window the run did not start, a locked workflow acts only by named commands through that window's gate, each
+    judged by the table of capabilities as a call is. A workflow's keys, typed characters and clicks, locked or
+    not, reach only the windows the run started on its own desktop: the automation channel is never opened on his
+    own windows (SR-35, `docs/axAutomate/SPEC.md` AU-5.3), and a workflow with such a step aimed at a window the
+    run did not start is caught in the same way before the run and does not run. This is what lets a consent name each
     act, so that he hears each. (Q17: "As decided, corrected", his choice against the recommendation that a
     workflow be a program like any other in his windows. Its implication, heard: a consent given at the start is
     spent later in a window he may be using for something else, with no question at that moment but the three of
-    statement 12.)
+    statement 12, which are five as that statement now counts them. R4 keeps the choice for a locked workflow
+    alone, whose consent is the one he locked.)
 14. A run is started by his hands in axAutomate's window and by nothing else, for now: no trigger while he is away,
     no program through axKit Tools, the API or a command line, no other asker and no workflow; what a consent
     gives holds only for such a run. No step of a workflow reaches a protected app's window, and a workflow that
@@ -615,7 +648,9 @@ built ("What waits", at the end).
     program may still ask for that act, a question each time. The words under each box say that a tick is consent
     given ahead and not the only way the program gets the act, and they say its implications at the moment he
     ticks it. Each box is placed at the role its full reach belongs to (statement 84) and may be ticked only in
-    the scopes that role may be given in. Where a box would open, in one app, a path to an act past its role's
+    the scopes that role may be given in: Save without asking and Copy without asking for the session or one app,
+    Write without asking and Run without asking for the session alone (R3: "Yes, as read", on the editor's reading
+    of Q6 and Q7 together). Where a box would open, in one app, a path to an act past its role's
     reach (a loss nothing brings back above all), that app's operation is a named exclusion, kept as data with its
     reason: the box never covers it, and it asks as a grave alert (statement 56a) (S53, S75). (Q6: the boxes are
     kept, his choice against the recommendation that nothing be approved ahead, in his words: "having to go find a
@@ -640,9 +675,10 @@ built ("What waits", at the end).
     or a file (Move my focus, Send to my apps), and a change of settings: the session or one app, never as axKit's
     default. What reaches a program that is not axKit (Run commands): the session alone, held in the window's
     memory and never stored (S70, S78 and S79 turned back where they differ). A box follows the role it is placed
-    at (statement 17).
+    at (statement 17, R3).
 20. A program never asks for a whole permission: an alert gives only the one command it names (S4, S11), and a
-    change of a permission is his hands' alone, with the two exceptions of statement 45a.
+    change of a permission is his hands' alone; the two proved askers of statement 45a may only request one (for
+    a locked workflow the assistant's reading, his to refuse: statement 45a).
 21. The table of capabilities gives every command, every tool of axKit Tools, every kind of step of a workflow and
     every setting the permission it needs (S14). At run time a command, a tool, a kind of step or a setting with
     no row, or with a row that does not read, is his hands' alone, refused with no alert and logged, and so is a
@@ -650,15 +686,23 @@ built ("What waits", at the end).
 
 *Ask.*
 
-22. Heard: "Programs may ask". Requests from every asker but his hands reach this window at all: axHelp, a workflow,
-    and an outside program through the API and axKit Tools. Ask is the door; the six others say what a request let
-    in may do (S25, S34, S35).
+22. Heard: "Programs may ask". Requests from every asker but his hands reach this window at all: axHelp, a locked
+    workflow, and an outside program through the API and axKit Tools. Ask is the door; the six others say what a
+    request let in may do (S25, S34, S35, R4).
 23. While Ask is off, every request to the window from an asker that is not his hands is refused, with no alert,
-    whatever else is on, but one: a locked workflow's turning Ask on there, which its second consent listed
-    (statements 11 and 45a). The refused program is told only that the window takes no requests, so that axHelp can
-    tell him how to open it; a window that refuses is not listed by the tools that name no window. The axKit menu
-    and the Session form are never hidden from his hands or blocked to them: no notice, alert or program's request
-    stands in their way, so his hands can always turn Ask on (S25, S27, S28).
+    whatever else is on, but one: a proved axHelp's or a locked workflow's request that he turn Ask on there.
+    Neither turns Ask on by itself. Each, after the handshake proved who it is (statement 10a), may ask him to turn
+    Ask on in that window; the request is a grave alert there (statement 56a) which names who asks, and he
+    answers it (R1, in his words: "a locked workflow and axhelp can both request access with verification of
+    identity"; it takes the place of the exception the editor had written here, a locked workflow's turning Ask on
+    by its second consent, which is struck). Ask allowed at such a request is turned on for that window's session,
+    never for the app or as axKit's default, until he says otherwise (the list under "What waits"). A locked
+    workflow's request is listed in its second consent (statement 11); neither request reaches a protected app
+    (statement 76); how each asks is designed with statement 45a's. The refused program is told only that the
+    window takes no requests, so that axHelp can tell him how to open it; a window that refuses is not listed by
+    the tools that name no window. The axKit menu and the Session form are never hidden from his hands or blocked
+    to them: no notice, alert or program's request stands in their way, so his hands can always turn Ask on (S25,
+    S27, S28).
 24. While Ask is on and nothing else is, the window still takes requests: each raises the alert (S7, S25).
 25. Where he has set nothing, as on a fresh install, every window starts with Ask off: an ordinary window and a
     protected app begin the same way. Turning Ask on is what he does, by the key or the form; a form of the first
@@ -668,8 +712,9 @@ built ("What waits", at the end).
     new state: a person who is stuck can be told one key, after which axHelp can help through the alerts. The key is
     Alt+F1, and it says "Programs may ask this window: on" or "off" (S29; his answer of 2026-12-24, layer a above).
     In a protected app it turns nothing on and says "This app is protected: programs cannot ask it" (statement 76).
-27. No program turns Ask on or off, in any window (statement 45a), and no asker at all turns it on in a protected
-    app (S31, Q4, Q14). Ask has no boxes; it may be set in all three scopes.
+27. No program turns Ask on or off, in any window (statement 45a), and no proved asker does either: a proved axHelp
+    and a locked workflow may only request that he turn it on (statement 23, R1). No asker at all turns it on in a
+    protected app (S31, Q4, Q14). Ask has no boxes; it may be set in all three scopes.
 
 *Read.*
 
@@ -701,7 +746,7 @@ built ("What waits", at the end).
     inbox (plan statement 73), and the Save box is not offered there: the inbox is its save (S48, S49, S69).
 34. Edit here is of little use without Read, since the program changes what it cannot see; the boxes need Edit here.
     Edit here may be set in all three scopes; its boxes, placed at the role Assistant, for the session or one app
-    (Q6, Q7).
+    (Q6, Q7, R3).
 
 *Move my focus.*
 
@@ -724,7 +769,7 @@ built ("What waits", at the end).
 38. No program starts a protected app or hands it a file (SR-5 stands; Q15: "Never, as today", which turns back
     S65's confirmation).
 39. Send to my apps may be set for the session or one app, never as axKit's default; its box for the session alone,
-    never stored (Q6, Q7).
+    never stored (Q6, Q7, R3).
 
 *Run commands.*
 
@@ -753,11 +798,12 @@ built ("What waits", at the end).
     checkbox: a shell reaches axKit's own settings and files directly, so no "never" of statements 65 to 67 holds
     against a text sent under it, and in a terminal it is every permission on this computer (S9, S47, S75, Q6).
 44. Run commands is of little use in an access layer without Read. It and its box are given for the session alone,
-    held in the window's memory and never stored (Q7, which turns back S70 and S78).
+    held in the window's memory and never stored (Q7, which turns back S70 and S78; R3 for the box).
 
 *Change settings.*
 
-45. Heard: "Programs may change settings". A program may ask to change an app's own setting, by the setting's name
+45. Heard: "Programs may change settings", in short Change settings (R8: the name heard by him and kept). A program
+    may ask to change an app's own setting, by the setting's name
     through the settings store, a question each time, with no yes for the session; until the store is built,
     settings are his hands' alone (S80). It never reaches a permission (statement 45a).
 
@@ -768,9 +814,18 @@ built ("What waits", at the end).
     "the only exceptions that axautomate can do so if it proves that it has been approved in the app and has not
     changed ... the other exception i can think of is axhelp with proof and verification"; it turns back S36 and
     S65's confirmation): a workflow he locked as approved (statement 12), for the changes its second consent
-    listed, a lasting one asked again at every run; and a proved axHelp (statement 8), each change asked of him as
-    a grave alert in the window whose permission changes, which names who asks. Neither reaches a protected app.
-    How a proved axHelp asks is still to design, for his review; until then its row is not written.
+    listed; and a proved axHelp (statement 8). Neither changes a permission itself. Each may only request a
+    change of him, and every such request is raised as a grave alert (statement 56a) in the window whose
+    permission changes, which names who asks, and he answers it: a locked workflow's at every run, whether the
+    change is lasting or not, and the request that he turn Ask on among them (statement 23). His words for it:
+    R1, "a locked workflow and axhelp can both request access with verification of identity", and R6, "Yes,
+    closed list", to the editor's reading that a proved axHelp's change of a permission is a grave alert. That a
+    locked workflow too only requests, for every permission and at every run, is the assistant's reading of those
+    answers, his to refuse (the list under "What waits"): it narrows Q4 and Q18 as first written, by which a
+    change the second consent listed was made under the lock and only a lasting one asked at every run. Neither
+    reaches a protected app.
+    How a proved axHelp asks, and how either of them requests Ask, is still to design, for his review; until then
+    its row is not written.
 46. No question offers a program a change of a permission (S11).
 47. Not used: it said when a program's change of a permission was a lasting widening, which fell away with Q4
     (statement 45a).
@@ -799,9 +854,10 @@ built ("What waits", at the end).
 53. A program's request past what is on raises an alert in its window, which can give only the one command it
     names. Every alert, in any window, offers four answers: deny once, deny for this session, allow once, allow for
     this session, as the permission questions of axChatCloud have them; what is asked is explained in its read-only
-    Markdown element (S4, S5). Whatever the order of the four answers, the alert's list starts on a deny, and so
-    does each confirmation: for what a program asks, No stays where the answers start (root rule 11, SR-41; layer b
-    above).
+    Markdown element (S4, S5). Whatever the order of the four answers, the alert's list starts on a deny: for what
+    a program asks, No stays where the answers start (root rule 11, SR-41; layer b above). One class of alert is
+    the exception, at his word: the grave alert, and so each confirmation, starts on allow, and nothing but a
+    gesture of its own answers it (statement 56a, R2).
 54. "Allow for this session" covers the one command named in the alert, in that window, until the window's session
     ends (statement 4); never a whole permission; for a send it covers what statement 41 says. "Deny for this
     session" ends the asking for that command in that window; after a deny, the minute in which the window asks
@@ -812,7 +868,8 @@ built ("What waits", at the end).
     after the alert was shown, the second a new press with the key let go between, a held or repeated Enter never
     counts, and another key, a selection changed without a key or the focus leaving the list loses the charge.
     Shift+Enter, Ctrl+Enter and an answer's number answer an ordinary alert in one press, as he decided on
-    2026-12-24. What keeps a key meant for elsewhere away is that the list starts on a deny and that the alert
+    2026-12-24. What keeps a key meant for elsewhere away is that the list starts on a deny (in a grave alert,
+    that no plain key answers: statement 56a) and that the alert
     waits for him: no alert takes the focus of the window in front within three seconds of his own input there
     (SR-12, MC-7.8), and behind a message or a command being typed it waits for his Enter (MC-7.3b). A notice or a
     form that arrives by itself lands on its read-only Markdown element. Alerts of several windows queue; at most
@@ -825,19 +882,34 @@ built ("What waits", at the end).
     written out and no line of theirs a heading (SR-114, SR-121); a process is named by its program file and its
     number, never by a window's title.
 
-    56a. *The grave alert* (Q10, decided and not built; his words: "separate the agreement gesture for certain
-    attention alerts and make them different in their noise so that habituated actions do not have unintended
-    activations in dangerous actions ... only use it for the most dangerous class of potential consequence"). The
-    grave class is closed: the confirmations (statements 57 to 61), the three acts of a locked workflow that ask at
-    every run (statement 12), a proved axHelp's change of a permission (statement 45a), and an act that a box's
-    named exclusion keeps out of the box (statement 17). Every other alert of a program is ordinary and keeps the
-    charged answer of statement 55. In a grave alert an allow is given only by a gesture of its own: with Shift
-    held, a first Enter charges, with a charging sound that belongs to the grave alert alone, and a second Enter, a
-    new press with Shift still held, allows; Shift let go between the two loses the charge (the kind `ChargeLost`).
-    For one hand or one key: Enter four times, each a new press. Every other key denies or loses the charge:
-    Ctrl+Enter never allows there ("ctrl+enter is a bit of the thing someone might do just to force their way
-    through actions"), nor one Shift+Enter, nor an answer's number, nor a held or repeated Enter. A deny is given
-    as in every alert. The grave charge is a kind of event of its own (root rule 13), and its sound is chosen by
+    56a. *The grave alert* (Q10 and R2, decided and not built; his words: "separate the agreement gesture for
+    certain attention alerts and make them different in their noise so that habituated actions do not have
+    unintended activations in dangerous actions ... only use it for the most dangerous class of potential
+    consequence"). The grave class is a closed list, and a new grave act joins it only at his word (R6: "Yes,
+    closed list"): the four confirmations (statements 57 to 61); the three acts a locked workflow is asked at
+    every run (statement 12); any change of a permission that a proved axHelp or a locked workflow requests of
+    him (a locked workflow's by the reading of statement 45a), the request that he turn Ask on among them
+    (statement 23, R1); and an act that a box's named exclusion keeps out of the box (statement 17). Every other
+    alert of a program is ordinary and keeps the charged answer of statement 55. A confirmation offers what
+    statement 57 says. A grave alert that is not a confirmation offers, until he says otherwise, allow once and
+    deny, never allow for this session (the list under "What waits"). A grave alert starts on allow, the grave
+    class alone: every other alert starts on a deny (statement 53). Every answer in it, allow or deny, is given
+    only by a gesture of its own (R2, in his
+    words: "start on allow and make that the gesture to accept and arrow to deny still requires the same gesture
+    ... we want to have the user get caught in the moment with unfamiliar special gesture to cause reflection"):
+    with Shift held, a first Enter charges the answer the list is on, with a charging sound that belongs to the
+    grave alert alone, and a second Enter, a new press with Shift still held, gives that answer; Shift let go
+    between the two loses the charge (the kind `ChargeLost`). For one hand or one key: Enter four times, each a new
+    press. To deny he moves to a deny with the arrows and makes the same gesture there. Nothing else answers
+    there, neither to allow nor to deny: not a plain Enter short of the four, not Ctrl+Enter ("ctrl+enter is a bit
+    of the thing someone might do just to force their way through actions"), not one Shift+Enter, not an answer's
+    number, not a held or repeated Enter. Every other key loses the charge, in either form of the gesture, as a
+    selection changed without a key and the focus leaving the list do (statement 55), so the arrows to another
+    answer start the gesture afresh. Shift+Escape closes it: a leave, with nothing allowed. The point is
+    reflection through an unfamiliar gesture. It is the one exception to the start on a No that statement 53 and
+    root rule 11 keep for everything else a program asks. Open, for layer b's bench: whether Escape pressed twice
+    closes it as well, as it leaves every other list that arrived (SPEC AX-6.4; assumed yes), and what a plain
+    Enter says there. The grave charge is a kind of event of its own (root rule 13), and its sound is chosen by
     his ear. It is built with the alert, in layer b. A mark of the charge for the eye, for a sighted person and for
     one who cannot hear the sound, comes later: audio first ("Far future, not to build yet").
 
@@ -859,9 +931,12 @@ built ("What waits", at the end).
 63. One more act asks each time under its own permission, with no yes for the session: a change of a setting (Change
     settings, statement 45). A change of a permission and the start of a protected app, which statement 63 named
     before, are no program's (statements 45a and 38).
-64. His hands are never asked these; a program always is; a workflow's proved run has them in its second consent
-    (statement 11), asked again at each run until he locks it, and a locked one still meets the three that ask at
-    every run (statement 12) (S81, S82, Q18).
+64. His hands are never asked these; a program always is; a workflow has them in its second consent (statement
+    11), asked again at each run until he locks it, since nothing of an unlocked workflow's consent is remembered
+    between runs (R4); a locked one still meets the three that ask at every run (statement 12), and is asked at
+    every run as well, each a grave alert, for each change of a permission it requests (the assistant's reading,
+    his to refuse: statement 45a) and before it ends one of axKit's own processes (statement 9, R5) (S81, S82,
+    Q18).
 
 *What no program does.*
 
@@ -886,7 +961,8 @@ built ("What waits", at the end).
     none writes into such a field for now, since an overwrite or a clearing of a stored password is a loss. A
     tightly managed route by which a program fills such a field where nothing is lost is to be designed (S65).
 67. No program ends one of axKit's own processes, but those its own run started, or a running screen reader; a
-    locked workflow with the privileges it needs may (statements 9 and 12), and axHelp perhaps later (statement 8).
+    locked workflow with the privileges it needs may, asked as a grave alert at every run (statements 9 and 12;
+    R5: "Keep as written"), a workflow that is not locked may not (R4), and axHelp perhaps later (statement 8).
     The screen reader is a closed list in the table of capabilities (NVDA and its helper processes, Narrator,
     JAWS). What the table records as ending it includes stopping, turning off or restarting it, stopping the sound
     service it speaks through, and muting the device it speaks on. Installing an update and restarting axKit end
@@ -948,7 +1024,8 @@ built ("What waits", at the end).
 74. Only his hands write directly; every program lands in the inbox, whatever box is ticked. Who writes past the
     inbox is not a setting, and no program's request changes it: it is the list of exceptions of statement 6,
     changed at his word alone, and its two rows are a proved axHelp and a locked, proved workflow (statements 8 and
-    9), each working only with its proof. A program's write to an item window's own data file by any other command
+    9), each working only with its proof; a workflow that is not locked writes past the inbox nowhere (R4). A
+    program's write to an item window's own data file by any other command
     (a Save as over it, a file operation) is judged at the door by the path written and is an inbox entry too: a
     write over a task list, a template, a workflow or a list of servers arrives as inbox entries (S52, S69, S72;
     Q19: "No to both", which turns back S65 for the inbox's trusted sources).
@@ -1017,7 +1094,8 @@ built ("What waits", at the end).
 *Spoken steps.*
 
 82. The spoken steps of a workflow are free in windows the run started on its own desktop. The speech of a window
-    of his is given to a workflow only where every permission of that window is on (the role Delegate, computed
+    of his is given to a locked workflow alone (R4), and only where every permission of that window is on (the
+    role Delegate, computed
     from the checkboxes, never a stored name), and it is that window's own record of what it said, as
     `axkit_window_said` reads it, never the screen reader's capture, which hears every window and stays with the
     run's own desktop and the pass. The speech of a protected app is never given to a workflow, and a protected
@@ -1071,7 +1149,8 @@ built ("What waits", at the end).
     exactly where today's gate asks (SR-7); nothing is approved ahead; and no program changes a switch or a
     setting or answers a program's question. `axkit_apps`, `axkit_open` and `axkit_draft_report` are judged as
     today (SR-6, SR-44, SR-105, SR-122). Until the handshake is built and tested, every asker but his hands is a
-    program and the list of exceptions is empty. No build between two layers lets a program do what the build
+    program and the list of exceptions is empty; until the lock of a workflow is built as well, no workflow acts
+    in a window its run did not start, as today (R4). No build between two layers lets a program do what the build
     before it refused or asked, but where a decision of his says so by name. Every rule of the record keeps its
     text and its tests until the layer that builds what replaces it, and the window scripts of `tests/scripts/mcp`
     pass unchanged at the close of layer a. No build sets a permission the window's title cannot say: the title's
@@ -1094,50 +1173,60 @@ built ("What waits", at the end).
     from nothing a request carries; the rules of what no program does hold in every role; a secret is never read
     or written; no program composes in a field whose Enter sends; program state a call causes is not written; a
     protected app answers no program. With layer b: the alert as statements 53 to 56 say it; the grave alert's
-    gesture, and that no other key allows in it; the confirmations ask in every role (one test over the roles
+    start on allow and its gesture, and that nothing else answers in it, to allow or to deny; the confirmations
+    ask in every role (one test over the roles
     times the acts); "allow for this session" holds only for what the alert named, a send apart; the command that
     ends every answer. With layer d: the store refuses a scope the form does not offer and every stored value for
     a protected app; what statement 45 says of a program's change of a setting; what ends a session. With layer
-    e: the inbox. With axAutomate's change: the statement of a workflow, its lock and its speech. One test class a
+    e: the inbox. With axAutomate's change: the statement of a workflow, its lock and its speech, and that a
+    workflow not locked acts in no window its run did not start. One test class a
     group: AskTests, AskerDoorTests, HandshakeTests, NeverTests, AlertTests, GraveAlertTests, ConfirmationTests,
     PermissionStoreTests, ProtectedAppTests, ExceptionsTests.
 
 Still open, and what each waits for from him:
 
-- His answer, at layer b's sitting: the order of an alert's four answers after the deny it starts on, and the key
-  of the command that ends every answer given for a session.
+- His answer, at layer b's sitting: the order of an ordinary alert's four answers after the deny it starts on, and
+  the key of the command that ends every answer given for a session. For the grave alert, which starts on allow:
+  which answers a grave alert that is not a confirmation offers (written meanwhile: allow once and deny, never
+  allow for this session); which allow it starts on, should it ever offer two; at what scope Ask is turned on when
+  he allows a request for it (written meanwhile: that window's session); whether Shift+Escape there counts as a deny
+  once, with SR-13's minute in which the window asks nothing again; and whether a locked workflow's run stops
+  where he denies or leaves a grave alert it raised.
 - His ear, at layer b's bench: the charging sound of the grave alert, and whether its gesture (Shift held and two
-  Enters, or four Enters) is right in the hand, and whether the gesture allows only on the allow answer he has
-  moved to (the editor's reading: yes). The mark of the charge for the eye waits for later.
+  Enters, or four Enters) is right in the hand. Two details of R2 wait for the same bench: whether Escape pressed
+  twice closes a grave alert as well as Shift+Escape (assumed yes, by SPEC AX-6.4's rule for leaving a list that
+  arrived), and what a plain Enter says there, where it answers nothing. The mark of the charge for the eye waits
+  for later.
 - His answer, before layer d's forms ship: how a window's title says its permissions, in place of today's "(axKit
   Tools: none)", "(axKit Tools: read)" and "(axKit Tools: read and control)" (bundle SPEC.md AX-9.6).
 - His answer, at layer d's sitting: which values, beside the most secure default, an app's setting for what ends a
   session offers (statement 4); whether a permission may also be given for a limited time, beside the three scopes
   of statement 18; how today's read and control are read into the permissions, with nothing given that control
   does not give today; and the words of the first start's form that asks about Ask (statement 25).
-- His ear, at layer d's bench: the words under each box that say its implications, and the name of the seventh
-  permission as he hears it, "Programs may change settings", which follows from Q4 and which he has not yet heard.
+- His ear, at layer d's bench: the words under each box that say its implications.
 - His review of four designs that are the assistant's to write first, none built before it: the handshake's
   protocol (statement 10a), before the gate of layer a; the signed lock of a workflow, its key unlocked by axPass's
   master password and what its content mark covers (statement 12); how a proved axHelp asks for a change of a
-  permission (statement 45a); and the consent between axPass, axClip and axHelp (statement 76a).
+  permission, and how it and a locked workflow request that he turn Ask on (statements 23 and 45a); and the
+  consent between axPass, axClip and axHelp (statement 76a). Two points for those designs: the signed lock's says
+  whether he can lock a workflow before its first run, since a workflow that is not locked does not run with a
+  step in his windows (statement 13); and the request's says whether a lasting widening a locked workflow
+  requests is one grave alert, the first confirmation (the proposal), or that confirmation and a request's alert
+  beside it.
 - His word on each named exclusion of a box (statement 17), as the table of capabilities is sorted again and names
   them.
-- Seven readings of the editor of 2026-12-24 that go beyond his words, his to refuse: a box may be ticked only in
-  the scopes its role may be given in, so Save and Copy without asking for the session or one app and Write and
-  Run without asking for the session alone (statements 17, 19); nothing of a workflow's consent is remembered
-  without the lock (statement 12); every change of a permission that a proved axHelp asks for is a grave alert
-  (statement 45a); the grave class as the closed list of statement 56a; and "a remote session ends" among what
-  ends a session by default, taken from SR-4's list (statement 4); a workflow's run proved by the handshake and
-  not locked still acts in his windows under that run's consent, and only a locked one writes past the inbox,
-  changes a permission or ends a process (statements 9, 13, 45a, 74); the row by which a locked workflow ends one
-  of axKit's own processes, kept from S65, which Q1 and Q18 did not name; and the one exception to statement 23,
-  a locked workflow's turning Ask on in a window its run did not start (statements 11, 45a), where the stricter
-  choice is to strike it.
+- One reading of the assistant's of 2026-12-24, his to refuse: his answers R1, R4 and R6 read strictly, that a
+  locked workflow never changes a permission itself, and every change it wants is a request of him, listed in its
+  consent and raised at the run as a grave alert (statements 9, 11, 12, 20, 45a, 56a, 64). His own words do not
+  say it: they are "a locked workflow and axhelp can both request access with verification of identity",
+  "Unlocked acts in none" and "Yes, closed list". The other reading keeps Q4 and Q18 as first written: a change
+  the second consent listed is made under the lock, and only a lasting one is asked at every run.
 - The route by which a program fills a secret field where nothing is lost, and any further row of exceptions for
   axHelp or a workflow, each at his word.
 - The design of the inbox, at its own sitting before layer e.
-- His yes on the root notes, for the caution's sentence in rule 11 and AX-11.12 (statement 80).
+- His yes on the root notes, for the caution's sentence in rule 11 and AX-11.12 (statement 80), and for the grave
+  alert's start on allow (statement 56a), which rule 11's "running is never the default answer or where a list
+  starts" does not yet say.
 
 ### The procedure held by code
 

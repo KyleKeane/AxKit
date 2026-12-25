@@ -1472,7 +1472,9 @@ asked.
   askers of their own only by the handshake of AX-11.17, a proof no client of these doors can give: a key of one run
   held in memory and handed only to the processes axKit starts itself, proved by challenge and answer, with the
   process at the other end checked. It is decided and not built, its protocol still to design; until it is built and
-  tested there are two askers, the user's hands and a program, and the list of exceptions is empty.
+  tested there are two askers, the user's hands and a program, and the list of exceptions is empty. Of a
+  workflow's runs only a locked workflow's asks a window the run did not start: one that is not locked acts only in
+  the windows its own run started (AX-11.27).
 - MC-12.2 **The names.** The door of an app (MC-6.1) becomes the permission **Ask**, held by each window; the app's read
   becomes **Read**; what control allows (MC-7.2), and the level Automate of MC-11.4, are spread over **Edit here**,
   **Move my focus**, **Send to my apps** and **Run commands**, by the table of capabilities; the switches themselves
@@ -1489,11 +1491,16 @@ asked.
 - MC-12.4 **Ask off, and the alert.** Where the user has set nothing, every window starts with Ask off, as every
   door starts closed today (SR-1). While a window's Ask is off, every request to it is refused with no alert, the
   answer saying only that the window takes no requests, and `axkit_windows` does not list it (as a closed door is left
-  out today, MC-6.2). While Ask is on, a request past the other permissions raises the alert in its window (AX-11.19):
+  out today, MC-6.2). No call through these doors turns Ask on or asks for it: the one request a window with Ask
+  off still takes, a proved axHelp's or a locked workflow's request that the user turn Ask on, which he answers in
+  a grave alert, comes through no door of axKit Tools (AX-11.18). While Ask is on, a request past the other
+  permissions raises the alert in its window (AX-11.19):
   four answers for that one command, a yes for the session never a whole permission, but that a yes for the session
   to a send covers every later send in that window, which the alert says in plain words. The alert starts on a deny
-  and keeps the guards of MC-7.3's question (AX-11.19). The acts of the most dangerous class raise a grave alert,
-  allowed only by a gesture of its own (AX-11.20).
+  and keeps the guards of MC-7.3's question (AX-11.19). The acts of the most dangerous class, a closed list, raise
+  a grave alert, which starts on allow and is answered, to allow or to deny, only by a gesture of its own; a plain
+  Enter, Ctrl+Enter, one Shift+Enter and a number answer nothing there, and Shift+Escape closes it with nothing
+  allowed (AX-11.20).
 - MC-12.5 **The program's questions.** Unchanged: no program answers what the agent under a window asks the user
   (MC-7.0, SR-22; the maintainer's answer of 2026-12-24, "Never", which took the permission Answer the program's
   questions away).

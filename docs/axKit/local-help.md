@@ -190,6 +190,11 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
 - LH-6.2 Every action goes through the same judging as a tool's call today (LH-3.4): the command's mark decides
   whether it runs at once or asks, and what is never run for a tool is never run for axHelp either, unless decision D4
   widens one of them on purpose. Ask off refuses axHelp as it refuses every program (bundle SPEC.md AX-11.18).
+  Decided on 2026-12-24 and not built: the local axHelp, once a window knows it by the handshake of LH-6.5, may
+  request that the user turn Ask on in that window, and may ask him for a change of another permission there. It
+  turns nothing on itself: each such request is a grave alert in that window, which names who asks, starts on allow
+  and is answered, to allow or to deny, only by the grave alert's own gesture (AX-11.18, AX-11.20, AX-11.21). It
+  reaches no protected app. How axHelp asks is still to design and is reviewed by him first.
 - LH-6.3 An action is the user's own command, found from his own words: one exact match runs by its mark, as a
   command chosen in the palette does; several are a list he chooses from; a sentence that was mended (LH-4.2) or
   matched through the table of other words never runs at once, it is shown first, "Rename, in axFile: Enter runs it".
