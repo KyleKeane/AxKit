@@ -70,7 +70,10 @@ per-app parameters need; the unpackaged build keeps 1809, SPEC 5.4). Capabilitie
 packaged desktop app declares. The package is uploaded unsigned; the Store signs it after certification. The manifest,
 `AppxManifest.xml`, is written at each build by `tools/make-manifest.ps1` from `apps.json`, the list of apps
 `publish.ps1` writes next to the exe for `install.ps1`, so the apps are declared in one place (B-10); no manifest is
-kept in the repository. A local test registers the folder as the package with Developer Mode on
+kept in the repository. Beside `AxKit.exe` the package carries the licence and the notices, as the zip and the
+installed folder do: `LICENSE`, `NOTICE.md`, `PRIVACY.md` and `THIRD-PARTY-NOTICES.md`, copied into the package
+folder before makeappx packs it from the one list both kinds of `publish.ps1` copy (`$notices`, SPEC AX-2.1;
+`InstallScriptTests` holds the zip, the installation and the package to it). A local test registers the folder as the package with Developer Mode on
 (`Add-AppxPackage -Register publish\msix\package\AppxManifest.xml`; `Remove-AppxPackage` removes it, with no Start entry and no alias left, measured 2026-11-08).
 
 ### 3.2 Eight entries (the Store's limit, found 2026-11-09)
@@ -124,7 +127,10 @@ A packaged desktop app's new files and folders under AppData Local and Roaming a
 the package; its writes under HKCU are copied to a private hive; its package folder is read-only. Hence:
 
 - axKit's own files (`AxKit.Core/AppPaths`: settings, logs, reports, the MCP key and audit) land in the private
-  folder, which Windows removes with the package (policy 10.2.7, clean uninstall). Files that already exist under
+  folder, which Windows removes with the package (policy 10.2.7, clean uninstall); what the user made, in
+  `Documents\axKit` (SPEC AX-5.11), is never redirected and stays. The zip's uninstall keeps both AppData folders
+  unless its own switch asks (`install.cmd -Uninstall -RemoveSettings`, SPEC AX-2.1a); the Store's copy has no such
+  switch, since Windows' uninstall already removes what the package made. Files that already exist under
   `%APPDATA%\AxKit` from an unpackaged install stay readable and modifiable from the package; new files are private.
   A development copy and the Store copy on one computer therefore share what existed before the Store copy's first
   start and diverge in new files. Acceptable; written into AX-5.

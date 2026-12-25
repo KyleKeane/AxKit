@@ -29,7 +29,10 @@
       %USERPROFILE%\.local\bin, put on the user's PATH when it is not there yet (Claude Code's installer uses the same
       folder; a removal leaves the PATH, since the folder may hold other programs' commands).
   It also lists axKit in Settings, Apps (Add or remove programs), whose Uninstall runs install.cmd -Uninstall.
-  -Uninstall removes all of that. The settings in %APPDATA%\AxKit and the logs in %LOCALAPPDATA%\AxKit stay.
+  -Uninstall removes all of that and says in one sentence what it left and where: the settings in %APPDATA%\AxKit, the
+  logs and what axKit keeps for itself in %LOCALAPPDATA%\AxKit, and what the user made in Documents\axKit (AX-5.11).
+  -Uninstall -RemoveSettings removes those two AppData folders as well, by a fixed list of the two paths built from
+  Windows' own roots (Get-DataFolders), and refuses any other path; Documents\axKit is never removed (AX-2.1a).
   An installation of Axit, the bundle's name up to 4.0.0, or of axClaude 1.x, from before the bundle, is removed
   completely first (AX-2.6). What Axit kept in %APPDATA%\Axit and %LOCALAPPDATA%\Axit moves into the AxKit folders the
   first time an app starts (AX-5.4); axClaude 1.x's settings file stays in %APPDATA%\AxClaude, and axClaude copies it
@@ -38,6 +41,7 @@
 .EXAMPLE
   .\install.ps1                 # install or update
   .\install.ps1 -Uninstall      # remove
+  .\install.ps1 -Uninstall -RemoveSettings  # remove, and the settings and logs folders under AppData with it
   .\install.ps1 -NoContextMenu  # install without the File Explorer entries
   .\install.ps1 -NoStartMenu    # install without the Start menu entries
 
@@ -61,6 +65,7 @@
 [CmdletBinding()]
 param(
     [switch]$Uninstall,
+    [switch]$RemoveSettings,
     [switch]$NoContextMenu,
     [switch]$NoStartMenu,
     [switch]$InPlace,
@@ -85,7 +90,15 @@ function Say([string]$text) {
 trap {
     # Where it failed, so that the log and the app's notice say which step it was, not the message alone.
     $where = if ($_.InvocationInfo -and $_.InvocationInfo.ScriptLineNumber) { " (install.ps1 line $($_.InvocationInfo.ScriptLineNumber): $($_.InvocationInfo.Line.Trim()))" } else { '' }
-    Say "axKit was not installed: $($_.Exception.Message)$where"
+    # An uninstall says what it failed at in its own words.
+    $what = if ($Uninstall) { 'removed' } else { 'installed' }
+    Say "axKit was not ${what}: $($_.Exception.Message)$where"
+    exit 1
+}
+
+# The removal of the settings goes with the removal of axKit alone: never with an install, an update or on its own.
+if ($RemoveSettings -and -not $Uninstall) {
+    Say "-RemoveSettings goes with -Uninstall (install.cmd -Uninstall -RemoveSettings); nothing was changed."
     exit 1
 }
 
@@ -395,16 +408,131 @@ function Remove-Installation {
     Remove-OldOpenWith
 }
 
+# The two folders axKit keeps for itself under AppData (SPEC AX-2.1a, AX-5.1): the settings in the roaming one, the
+# logs and what axKit keeps of its own in the local one, as AppPaths.SettingsFolder and AppPaths.LocalFolder name them.
+# A fixed list of two paths built from Windows' own two roots, never from a setting or an argument. A root that is not
+# a full path is refused (an empty answer would make the path relative to whatever folder the script runs in), and so
+# is a folder that is Documents\axKit, inside it or around it: that folder holds what the user made (AX-5.11) and is
+# never removed. Where Documents\axKit is itself a link (a junction or a symbolic link), the folder it leads to is
+# held the same way. Throws the reason; the caller says that nothing was changed.
+function Get-DataFolders([string]$roaming, [string]$local, [string]$userFolder) {
+    $folders = @()
+    foreach ($root in @($roaming, $local)) {
+        $full = (-not [string]::IsNullOrWhiteSpace($root)) -and ($root -match '^([A-Za-z]:\\|\\\\[^\\]+\\[^\\]+)') -and
+            ($root -notmatch '(^|\\)\.\.?(\\|$)') -and
+            (-not [string]::Equals($root.TrimEnd('\'), [IO.Path]::GetPathRoot($root).TrimEnd('\'), [StringComparison]::OrdinalIgnoreCase))
+        if (-not $full) { throw "the AppData folder '$root' is not a full path below a drive" }
+        $folders += [IO.Path]::Combine($root.TrimEnd('\'), 'AxKit')
+    }
+    $kept = @($userFolder)
+    if (Test-Path -LiteralPath $userFolder) {
+        $item = Get-Item -LiteralPath $userFolder -Force
+        if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
+            # Windows PowerShell 5.1 gives a link's target as written, which for a symbolic link can be relative.
+            foreach ($leadsTo in @($item.Target | Where-Object { $_ })) {
+                $kept += [IO.Path]::GetFullPath([IO.Path]::Combine((Split-Path -Parent $userFolder), $leadsTo))
+            }
+        }
+    }
+    foreach ($folder in $folders) {
+        $inner = $folder + '\'
+        foreach ($place in $kept) {
+            $user = $place.TrimEnd('\') + '\'
+            if ($inner.StartsWith($user, [StringComparison]::OrdinalIgnoreCase)) { throw "$folder is or is inside $place, which is never removed" }
+            if ($user.StartsWith($inner, [StringComparison]::OrdinalIgnoreCase)) { throw "$folder holds $place, which is never removed" }
+        }
+    }
+    return $folders
+}
+
+# Removes one folder of Get-DataFolders' list, and nothing else: a path that is not exactly one of the list is refused,
+# and so is a folder that is itself a link (a junction or a symbolic link would lead the removal into another folder).
+# The removal is .NET's, after every link inside is removed as a link, never followed. A folder that is not there
+# counts as removed. Says why when it does not remove it; $true when the folder is gone.
+function Remove-DataFolder([string]$folder, [string[]]$allowed) {
+    if (-not ($allowed | Where-Object { [string]::Equals($_, $folder, [StringComparison]::OrdinalIgnoreCase) })) {
+        Say "$folder is not one of axKit's two folders under AppData, so it was not removed."
+        return $false
+    }
+    if (-not [IO.Directory]::Exists($folder)) { return $true }
+    if (([IO.File]::GetAttributes($folder) -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
+        Say "$folder is a link to another folder, so it was not removed."
+        return $false
+    }
+    try {
+        # .NET Framework's removal removes a junction met inside without following it, but then counts it as a
+        # failure and leaves the folder (it asks for a volume's mount point first; measured 2026-12-25): so every link
+        # inside is removed first, as a link alone, and the walk never goes into one.
+        $pending = New-Object System.Collections.Stack
+        $pending.Push($folder)
+        while ($pending.Count -gt 0) {
+            foreach ($entry in [IO.Directory]::GetDirectories($pending.Pop())) {
+                if (([IO.File]::GetAttributes($entry) -band [IO.FileAttributes]::ReparsePoint) -ne 0) { [IO.Directory]::Delete($entry, $false) }
+                else { $pending.Push($entry) }
+            }
+        }
+        [IO.Directory]::Delete($folder, $true)
+        return $true
+    } catch {
+        # The removal goes file by file, so one that fails part way has removed some of the folder already.
+        $reason = if ($_.Exception.InnerException) { $_.Exception.InnerException.Message } else { $_.Exception.Message }
+        if (-not [IO.Directory]::Exists($folder)) { return $true }
+        Say "$folder was not removed whole; part of it stays: $reason"
+        return $false
+    }
+}
+
+# The one sentence an uninstall ends with (AX-2.1a, the maintainer's answer of 2026-12-25): what it left and where,
+# and the settings folders it removed when -RemoveSettings asked for them.
+function Get-UninstallSentence([string[]]$left, [string[]]$removed, [string]$userFolder) {
+    $sentence = 'axKit was removed'
+    if ($removed.Count -gt 0) { $sentence += ', with ' + ($removed -join ' and ') }
+    if ($left.Count -gt 0) { return "$sentence; it left your settings and logs in $($left -join ' and '), and what you made in $userFolder." }
+    return "$sentence; it left what you made in $userFolder."
+}
+
 if ($Uninstall) {
+    # Windows' own folders, asked as AppPaths asks them (UserFolder, SettingsFolder, LocalFolder). A plain uninstall
+    # only names the two AppData folders; with -RemoveSettings their list is checked before anything is stopped or
+    # removed, and a list that does not build stops the uninstall with nothing changed.
+    $documents = [Environment]::GetFolderPath('MyDocuments', 'DoNotVerify')
+    if (-not $documents) { $documents = [IO.Path]::Combine([Environment]::GetFolderPath('UserProfile', 'DoNotVerify'), 'Documents') }
+    $userFolder = [IO.Path]::Combine($documents, 'axKit')
+    $roamingRoot = [Environment]::GetFolderPath('ApplicationData', 'DoNotVerify')
+    $localRoot = [Environment]::GetFolderPath('LocalApplicationData', 'DoNotVerify')
+    $dataFolders = @([IO.Path]::Combine($roamingRoot, 'AxKit'), [IO.Path]::Combine($localRoot, 'AxKit'))
+    if ($RemoveSettings) {
+        try { $dataFolders = @(Get-DataFolders $roamingRoot $localRoot $userFolder) }
+        catch {
+            Say "$($_.Exception.Message): nothing was changed."
+            exit 1
+        }
+    }
+
     # A running app holds its folder: then nothing is removed, so the Apps entry and install.cmd stay to try again.
     Stop-Background
     if (Test-Running) {
         Say "axKit is still running, so nothing was removed. Close it and uninstall again."
         exit 1
     }
+    # The settings and the logs are held by any running copy, wherever it runs from (a build from the source too):
+    # with -RemoveSettings, no AxKit.exe may run at all, or the removal would stop part way.
+    if ($RemoveSettings) {
+        $running = @(Get-Process -Name (@('AxKit') + @($linkNames | ForEach-Object { [IO.Path]::GetFileNameWithoutExtension($_) })) -ErrorAction SilentlyContinue)
+        if ($running.Count -gt 0) {
+            Say "axKit is still running$(if ($running[0].Path) { ' from ' + (Split-Path -Parent $running[0].Path) }), so nothing was removed. Close every axKit window and uninstall again."
+            exit 1
+        }
+    }
 
     Remove-Installation
-    Say "axKit was removed. Settings in $env:APPDATA\AxKit and the logs in $env:LOCALAPPDATA\AxKit were kept."
+    $removed = @()
+    if ($RemoveSettings) {
+        $removed = @($dataFolders | Where-Object { Remove-DataFolder $_ $dataFolders })
+    }
+    $left = @($dataFolders | Where-Object { $removed -notcontains $_ })
+    Say (Get-UninstallSentence $left $removed $userFolder)
+    if ($RemoveSettings -and $left.Count -gt 0) { exit 1 }
     exit 0
 }
 

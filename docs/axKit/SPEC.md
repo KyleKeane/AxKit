@@ -217,7 +217,33 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 - AX-2.1 `install.ps1` installs for the current user into `%LOCALAPPDATA%\Programs\AxKit` with no administrator
   rights, from the extracted zip or from `publish\win-x64`; `install.cmd` runs it with the execution policy bypassed
   and, downloaded alone, fetches the latest release first. `-Uninstall` removes everything of axKit and keeps the
-  settings and the logs. This is axClaude 1.x's installer (`docs/axChatCloud/SPEC.md` FR-8.7, D18) with the names changed.
+  settings and the logs (AX-2.1a). This is axClaude 1.x's installer (`docs/axChatCloud/SPEC.md` FR-8.7, D18) with the names changed.
+  The zip, the installed folder and the Store's package (AX-13) carry the same four files beside `AxKit.exe`:
+  `LICENSE`, `NOTICE.md`, `PRIVACY.md` and `THIRD-PARTY-NOTICES.md`, one list in `publish.ps1` (`$notices`) that its
+  zip and its package both copy, and among the files `install.ps1` copies (`InstallScriptTests`).
+- AX-2.1a **What an uninstall leaves, and the switch that removes the settings** (the maintainer's answer of
+  2026-12-25). `-Uninstall` ends with one sentence of what it left and where: "axKit was removed; it left your
+  settings and logs in `<AppData\Roaming>\AxKit` and `<AppData\Local>\AxKit`, and what you made in
+  `<Documents>\axKit`.", each folder by its full path. Nothing more is removed unless asked: `-Uninstall
+  -RemoveSettings` (`install.cmd -Uninstall -RemoveSettings`) removes axKit's two folders under AppData as well, the
+  settings folder and the local one of AX-5.1 (`AppPaths.SettingsFolder`: the settings, the agreements, the saved
+  reports, the user's own sounds in `sounds`; `AppPaths.LocalFolder`: the logs, the log of axKit Tools, axChatLocal's
+  keys, downloaded updates), and says "axKit was removed, with `<the two folders>`; it left what you made in
+  `<Documents>\axKit`." Documents\axKit is never removed (AX-5.11): it is the user's. The removal is by a fixed list
+  of the two paths built from Windows' own roots (`Get-DataFolders` in `install.ps1`), checked before anything is
+  stopped or removed: a root that is not a full path below a drive, and a folder that is Documents\axKit, inside it
+  or holding it (or the folder Documents\axKit leads to, where it is a link), build no list and stop the uninstall
+  with nothing changed. A plain uninstall only names the two folders and never stops on them. With
+  `-RemoveSettings`, any copy of `AxKit.exe` still running, from any folder (a build from the source too), stops the
+  uninstall before anything is removed, since it holds the settings and the logs. Each folder is removed only when
+  it is exactly one of the list and is not itself a link (`Remove-DataFolder`): every link inside is removed first, as
+  a link alone and never followed (.NET Framework's own removal leaves the folder, reporting a failure, when it meets a
+  junction), then the folder by .NET's removal; a folder whose removal fails is named, "`<folder>` was not removed whole;
+  part of it stays: `<reason>`", stays in the sentence's list of what was left, and the uninstall ends with exit code
+  1. An error nothing handles during an uninstall says "axKit was not removed: `<reason>`". `-RemoveSettings`
+  without `-Uninstall` changes nothing and says so. Settings, Apps' Uninstall passes no switch, so it keeps the
+  settings. Tested in `InstallScriptTests` on a temporary folder, never on the user's. The Store's copy has no such
+  switch: Windows removes its package, and with it the files the package made under AppData (AX-5.5, AX-13.5).
 - AX-2.2 Start menu: one shortcut per app, named `axKit <App>`, each starting `AxKit.exe <verb>` with the app's icon.
   Windows search matches the start of each word, so `axc`, `axd` and `axj` find them and `axkit` lists them (checked).
 - AX-2.3 File Explorer: one submenu, **Open with axKit**, in the right-click menu of folders, of a folder's background
@@ -3377,7 +3403,8 @@ The design is `docs/axKit/reports.md` (RP-n); this section fixes what the bundle
   the Store ID 9PK01L2K5000 (`AxKit.Core/StoreListing`), the identity `axKit.axKit`, the publisher
   `CN=F1B55F68-5EAE-4338-B94B-73044EAE40DA`, the publisher display name axKit, as Partner Center gave them. `publish.ps1
   -Msix` builds it: a folder publish (every file as a file), `AppxManifest.xml` written by `tools/make-manifest.ps1` from
-  the apps listing (AX-1.4), the images by `tools/make-icon.ps1 -Png`, packed by the Windows SDK's `makeappx` (Windows
+  the apps listing (AX-1.4), the images by `tools/make-icon.ps1 -Png`, the four files of the licence and the notices
+  beside `AxKit.exe` as in the zip (`LICENSE`, `NOTICE.md`, `PRIVACY.md`, `THIRD-PARTY-NOTICES.md`, AX-2.1), packed by the Windows SDK's `makeappx` (Windows
   Kits, or the tools `tools/get-sdk-tools.ps1` fetches into `tools/sdk` from Microsoft's package, their signatures
   checked) into `publish\AxKit-<version>.msix`, unsigned: the Store signs it with Microsoft's certificate after
   certification, which Smart App Control accepts. The version is the bundle's with `.0` appended; the fourth part is

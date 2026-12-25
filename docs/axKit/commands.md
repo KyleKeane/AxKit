@@ -305,10 +305,11 @@ and the pages it wrote are committed.
   kept; `-NoZip` and `-ZipOnly` are the release workflow's two halves.
 - `publish.ps1 -Msix` makes the MSIX package for the Microsoft Store in `publish\AxKit-<version>.msix` (SPEC AX-13,
   `store-distribution.md`): a folder publish, `tools/make-manifest.ps1` for its manifest from the apps listing,
-  `tools/make-icon.ps1 -Png` for its images, makeappx from Windows Kits or from `tools/get-sdk-tools.ps1`, which
+  `tools/make-icon.ps1 -Png` for its images, the licence and the notices as in the zip, makeappx from Windows Kits or from `tools/get-sdk-tools.ps1`, which
   fetches the Windows SDK's packaging tools into `tools/sdk` once. A local test registers
   `publish\msix\package\AppxManifest.xml` with `Add-AppxPackage -Register`, Developer Mode on.
-- `install.ps1` and `install.cmd`: the per-user install (`-Uninstall`). Before it changes anything it stops the
+- `install.ps1` and `install.cmd`: the per-user install (`-Uninstall`, which keeps the settings and says where;
+  `-Uninstall -RemoveSettings`, which removes axKit's two AppData folders too, never Documents, SPEC AX-2.1a). Before it changes anything it stops the
   background apps that run from the installed folder (or from an earlier name's), and those alone: a copy that runs
   from another folder, a build from the source, is left alone and named.
 - `release.ps1 <version>`, after a `## <version>` section in `CHANGELOG.md`: its checks (below), the outside-calls page

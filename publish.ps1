@@ -20,7 +20,8 @@
 
   -Msix builds the MSIX package for the Microsoft Store instead (docs/axKit/store-distribution.md 3.1): a folder
   publish into publish\msix\package (every file as a file; the package is the single file), AppxManifest.xml from the
-  apps listing (tools\make-manifest.ps1), the images (tools\make-icon.ps1 -Png), then makeappx from the Windows SDK
+  apps listing (tools\make-manifest.ps1), the images (tools\make-icon.ps1 -Png), the licence and the notices beside
+  AxKit.exe as in the zip ($notices: LICENSE, NOTICE.md, PRIVACY.md, THIRD-PARTY-NOTICES.md), then makeappx from the Windows SDK
   (Windows Kits when the SDK is installed, as on the GitHub runners; otherwise tools\get-sdk-tools.ps1 fetches
   Microsoft's packaging tools once into tools\sdk) into publish\AxKit-<version>.msix. Unsigned: the Store signs it
   after certification. A local test registers the folder as the package, with Developer Mode on:
@@ -52,6 +53,16 @@ $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $out = Join-Path $root 'publish\win-x64'
 $exe = Join-Path $out 'AxKit.exe'
+
+# The licence and the notices every kind of distribution carries beside AxKit.exe: the zip, the installed folder
+# (install.ps1's $files) and the Store package (store-distribution.md 3.1). LICENSE, the GNU AGPL 3; NOTICE.md, the
+# terms of the licence's section 7 and the disclaimer, the Licence notice of About; PRIVACY.md, what axKit sends
+# anywhere; THIRD-PARTY-NOTICES.md, the notices of what it contains. One list, so that no kind leaves one out
+# (InstallScriptTests holds the three to it).
+$notices = @('LICENSE', 'NOTICE.md', 'PRIVACY.md', 'THIRD-PARTY-NOTICES.md')
+function Copy-Notices([string]$folder) {
+    foreach ($name in $notices) { Copy-Item (Join-Path $root $name) $folder -Force }
+}
 
 # The reporter token for the reports (docs/axKit/reports.md RP-6.2), from the release secret when it is
 # set: written into the file the build embeds before a publish, and removed again whatever the build did, so that it
@@ -129,6 +140,7 @@ if ($Msix) {
     [System.IO.File]::WriteAllText($appsFile, (Get-AppsListing $packageExe))
     & (Join-Path $root 'tools\make-manifest.ps1') -Apps $appsFile -Out (Join-Path $package 'AppxManifest.xml') -Version $version
     & (Join-Path $root 'tools\make-icon.ps1') -Png (Join-Path $package 'Assets')
+    Copy-Notices $package
     $makeappx = Find-MakeAppx
     $packageFile = Join-Path $root "publish\AxKit-$version.msix"
     if (Test-Path $packageFile) { Remove-Item $packageFile -Force }
@@ -175,12 +187,7 @@ if ($ZipOnly) {
     Get-ChildItem (Join-Path $root 'src\AxKit') -Filter '*.ico' | Copy-Item -Destination $out -Force
     Copy-Item (Join-Path $root 'install.ps1') $out -Force
     Copy-Item (Join-Path $root 'install.cmd') $out -Force
-    Copy-Item (Join-Path $root 'LICENSE') $out -Force
-    # The terms of the licence's section 7 and the disclaimer, the Licence notice of About (NOTICE.md).
-    Copy-Item (Join-Path $root 'NOTICE.md') $out -Force
-    # What axKit sends anywhere, and the notices of what it contains (PRIVACY.md, THIRD-PARTY-NOTICES.md), beside the licence.
-    Copy-Item (Join-Path $root 'PRIVACY.md') $out -Force
-    Copy-Item (Join-Path $root 'THIRD-PARTY-NOTICES.md') $out -Force
+    Copy-Notices $out
     # The bundle's guide: install, the apps, update, remove. Each app's own guide is inside it, under Help.
     Copy-Item (Join-Path $root 'docs\axKit\README.md') (Join-Path $out 'README.md') -Force
     Get-ChildItem $out -Filter '*.pdb' | Remove-Item -Force
