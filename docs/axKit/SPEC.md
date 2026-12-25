@@ -2600,9 +2600,12 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   caution is the first thing in their explanation and part of the question's name, heard every time it is read; it
   says that a command may be offered because the AI's own permission or safety checks refused it, to run it with
   care, to read every detail first and not to run what is not understood; running is never the answer a list starts
-  on or a notice's default (decided on 2026-12-24 and not built: the grave alert of AX-11.20, which starts on allow
-  and is answered only by a gesture of its own, is the one exception, written into this section and root rule 11
-  at the maintainer's yes on the root notes); the AI's own words about its command are labelled as the AI's; and
+  on or a notice's default, save the grave alert of AX-11.20 (decided on 2026-12-24 and not built), which starts on
+  allow and is answered only by a gesture of its own, the one exception, written here and into root rule 11 at the
+  maintainer's yes of 2026-12-25 on the root notes; the caution also stands beside Run commands and its box when the
+  user turns them on, and on the role Delegate, and comes first in every confirmation and every question of Run
+  commands (decided on 2026-12-25 and not built, `docs/axKit/plan.md` statement 80); the AI's own words about its
+  command are labelled as the AI's; and
   the command itself is
   shown with no character hidden, every joiner, selector and space that is not the plain one written out as its code
   (`DisplayText.VisibleCommand`, AX-6.4, "No hidden character in a command, ever": an emoji's joiner between two
