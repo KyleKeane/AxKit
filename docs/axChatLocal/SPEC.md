@@ -1087,7 +1087,10 @@ Questions 1 to 3 are decided (the maintainer's decisions of 2026-11-25); 4 to 6 
 2. Conversations are kept only once turned on, the bundle's rule of private defaults (CH-5.3).
 3. AI help (Shift+F1, axHelp) may later use axChatLocal's connections as its service, beside Claude Code (the parked
    idea "axHelp and AI help for another AI service", plan.md): a choice in AI help's settings once axChatLocal works,
-   Claude Code the default.
+   Claude Code the default. Overtaken by the maintainer's decision of 2026-12-19, not built
+   (`docs/axKit/local-help.md` LH-1.6, LH-1.7, LH-2.6): axHelp becomes local with no model of its own, and past
+   what it can do it points the user to axChatLocal or axChatCloud, where a model lives; where this point and
+   that page differ, that page stands.
 4. Pictures and files sent to a model that takes them; a model's tools (CH-D6), each a design of its own.
 5. Whether a reply is spoken a sentence at a time (proposed) or as each line ends, by ear.
 6. The sounds: a reply arriving and Done as axChatCloud's, or sounds of their own, by the maintainer's ear (rule 13).

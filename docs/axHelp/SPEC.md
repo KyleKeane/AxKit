@@ -466,3 +466,24 @@ field, coming back otherwise keeps the focus, Quit axHelp ends a hidden conversa
 `tests/scripts/axChatCloud/90-stream-hidden-window.txt`, and its conditions `HelpTests`: no script starts axHelp hidden, since
 a hidden hotkey window has no automation channel; the NVDA test plan `docs/axHelp/nvda-test-plan.md`, whose real conversation and screenshots are
 the user's by ear, with the test pictures of `tests/fixtures/pictures`.
+
+**Decided and not built** (the maintainer, 2026-12-19 to 2026-12-25; `docs/axKit/local-help.md`;
+`docs/axKit/plan.md`, phase 4 and "The decisions of 2026-12-25"; `docs/axKit/trust.json`). Nothing above changes
+until it is built.
+
+1. axHelp becomes local and self-contained, in place of the conversation with Claude described above: the plan
+   is `docs/axKit/local-help.md`, built in phase 4, and nothing of it is built before his word on its decisions
+   D1 and D3 to D7. In 6 it is the stages 0 to 5 of that page and no more (his answer of the evening of
+   2026-12-25): its extras (the escalation to a network service by its name, the request templates filled in a
+   discussion, a rule tree he edits, the recent activity of the apps as context) and the parsing of a plain
+   question about a list moved out of 6, to 7.
+2. axHelp is a protected app (`docs/axKit/trust.json`): in code it joins the list before the gate of layer a of
+   phase 3 ships, in the change that takes axChatLocal out. A window knows a proved axHelp from every other
+   program by the handshake (bundle SPEC.md AX-11.17), built and tested with layer a's gate.
+3. It adds no MCP server and no other outside thing for now (his words of 2026-12-25).
+4. While an encrypted database is unlocked, axHelp may read it, only after his master password typed in axHelp,
+   for as long as the unlock's type says (for this operation, for the session, or one of a few timed choices);
+   it opens the sealed file itself, read-only, changes none, and a password field stays hidden from its text
+   (his answers of the evening and the night of 2026-12-25; bundle SPEC.md AX-11.25).
+5. Its two global keys come from the one background process of layer c, as every key that works in any program
+   does.

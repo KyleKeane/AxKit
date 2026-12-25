@@ -641,7 +641,8 @@ through its adapter as today (root rules 12 and 13); a conversation never moves 
 connection; the two backends stay two projects that never reference each other; the design is made now, each
 layer of phase 3 writes its table once for axChat, and the two windows merge at layer e. A cloud conversation
 cannot rest in an encrypted database, as a local one may (his answer of the evening of 2026-12-25; bundle SPEC.md
-AX-11.25): Claude Code keeps it in its own files, which axKit cannot seal. Until then this app, its
+AX-11.25): Claude Code keeps it in its own files, which axKit cannot seal. In layer a Actions, Insert template
+leaves this window's menu (his yes of 2026-12-25; `docs/axTemplate/SPEC.md`, section 9, point 3). Until the merge this app, its
 folders and this document are as written above.
 
 ## Appendix A — Control sequences

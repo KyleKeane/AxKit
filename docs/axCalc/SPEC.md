@@ -242,3 +242,10 @@ fonts, the window's place, find and the update flow.
 Built: AC-1 to AC-9, with their tests, on the conversation window. The test plan is `docs/axCalc/nvda-test-plan.md`.
 What every NVDA pass found is `docs/axKit/nvda-test-record.md`; what is owed a hearing is what `tools\owed.ps1`
 prints.
+
+**Decided and not built** (the maintainer, 2026-12-24 and 2026-12-25; `docs/axKit/plan.md`, phase 3, layer a).
+Nothing above changes until it is built. In layer a the console window's places (Alt+1 to Alt+3) and its
+field's Send and guard move into the conversation window, so that axCalc gains the places (his answer of
+2026-12-24); and Actions, Insert template leaves this window's menu (his yes of 2026-12-25;
+`docs/axTemplate/SPEC.md`, section 9, point 3). Not decided, his thought of the night of 2026-12-25, an
+investigation after 6: the history as a list like the conversations of a chat window, and kinds of calculator.

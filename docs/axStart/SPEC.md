@@ -412,3 +412,10 @@ axStart before it changes anything, starts it hidden afterwards, and its removal
 Built: AS-1 to AS-5, with the tests of section 8, the window, the Applications folder read (desktop programs, Store
 apps and the shell's own ids), the wiring and the installer. What every NVDA pass found is
 `docs/axKit/nvda-test-record.md`; what is owed a hearing is what `tools\owed.ps1` prints.
+
+**Decided and not built** (the maintainer, 2026-12-21 to 2026-12-25; `docs/axKit/plan.md`, phase 3, layer c).
+Nothing above changes until it is built. In layer c one small background process holds every key that works in
+any program and is the one Startup entry: axStart's window comes up from it, as axClip's, axHelp's and
+axTemplate's launcher do, the launch sequence (AS-4.5) its contract, and one more global key, decided at that
+layer's sitting, opens axHome, the main app. Running an automation from any program (AS-4.4, Ctrl+Shift+Slash)
+stays not built and is no part of 6.

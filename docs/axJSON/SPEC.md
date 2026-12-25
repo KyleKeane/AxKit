@@ -317,3 +317,9 @@ script `07-options.txt`; the moves and jumps by value (AJ-6), with the window sc
 submenu's). Not built: structured mode (AJ-3, AJ-3.5 with it) and the caret's path (AJ-2.4); what AJ-5.6 leaves open
 is the maintainer's to settle. The test plan is `docs/axJSON/nvda-test-plan.md`. What every NVDA pass found is
 `docs/axKit/nvda-test-record.md`; what is owed a hearing is what `tools\owed.ps1` prints.
+
+**Decided and not built** (the maintainer, 2026-12-25; `docs/axKit/plan.md`, phase 3, layers a and b). Nothing
+above changes until it is built. In layer a Actions, Insert template leaves this window's menu (his yes of
+2026-12-25; `docs/axTemplate/SPEC.md`, section 9, point 3), and a template is put in through axTemplate's own
+launcher and its keys. In layer b the place picker of `AxKit.Forms` takes the place of the Windows file picker in
+Open and Save as, as in every editor window, at his word when it is built.

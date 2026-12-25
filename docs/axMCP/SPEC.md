@@ -340,3 +340,18 @@ the audit's list, the maintainer's to refuse). It stays a standard app in every 
 
 Built: MP-1 to MP-10. Its NVDA pass runs through `nvda-pass.ps1 axMCP`; what every NVDA pass found is
 `docs/axKit/nvda-test-record.md`, and what is owed a hearing is what `tools\owed.ps1` prints.
+
+**Decided and not built** (the maintainer, 2026-12-25; `docs/axKit/trust.json`, axMCP; `docs/axKit/plan.md`, the
+permissions' statement 48a and "The designs owed before layer a"). Nothing above changes until it is built.
+
+1. axMCP stays an ordinary app under the permissions of phase 3 (his answer on the analysis he asked for).
+2. A server's starting line is a kept command line (bundle SPEC.md AX-11.21). It is added, changed and removed by
+   his own hands; a program's change of one raises, in 6, a grave alert that he answers on the spot, and the seat
+   of the secure request fills in 7.0. The first start of a line is his hands' alone, and the yes to it rests in
+   an encrypted database of axHome, the main app, which this window asks: while that database is locked, the
+   window asks him for that one start. A line that a program proposed says so in its row for good.
+3. The question before a server's start (MP-2.1a) says where the server's definition came from, a folder's own
+   file among them; and an agreement to start a server counts for one client alone, so that a model given that
+   server asks again (his yes to both, the night of 2026-12-25).
+4. Moved out of 6 on 2026-12-25: a secret named in a server's starting line and filled from the protected store.
+   A token in an environment variable serves until then (MP-1.3).

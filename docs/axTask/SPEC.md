@@ -1132,9 +1132,20 @@ now: "Build it now". Code: `src/AxTask/TaskForm.QuickAdd.cs`, the pure half `AxT
    has a state of its own: an item that needs the password is moved to a sealed list. Programs have the full API
    on the plain lists. A sealed list is invisible to them: no name, no count. While one is unlocked and open in
    a window, that window is closed to programs whole, and a second window on plain lists keeps answering. The
-   master password is asked only after his own key. Built in layer e.
-3. An action of a list is a kept command line (AX-11.21): its yes rests in an encrypted database of the main
-   axKit app, which this window asks; while that database is locked, the window asks him for that one start.
+   master password is asked only after his own key. Built in layer e. His answers of the night of that day
+   (`docs/axKit/plan.md`, "The sittings before layer a, held 2026-12-25"): whether a new list starts plain or
+   encrypted is a setting of axTask, and the New list form shows the choice (plain at first is the assistant's
+   reading, his to change); every unlock has a type (for this operation, for the session, or one of a few timed
+   choices), picked before the password is typed; a window with an unlocked sealed list is said to be in use;
+   and the database commands (New, Add from elsewhere, Remove from the list, Encrypt, Remove encryption, Lock,
+   Export a copy) stand in Actions under the names every app uses.
+3. An action of a list is a kept command line (AX-11.21): its yes rests in an encrypted database of axHome, the
+   main app, which this window asks; while that database is locked, the window asks him for that one start.
+4. One editor at a time (his answers of the same night; the same section of the plan): a program's change of an
+   item he holds with unsaved edits is refused at once with the outcome "held by his edit" and logged, so that
+   the program may try again after his save; a list gone out of date stays still and says so with one short
+   sound, and F5 updates it and keeps his row; and of two axTask windows on the same item the second is
+   read-only and offers to go to the first. The parts are the bundle's, built with layers a, b and e.
 
 ## 9. Open questions
 

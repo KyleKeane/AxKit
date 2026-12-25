@@ -1123,3 +1123,23 @@ AF-3.3, AF-9.1) and Recent operations (AF-9, the test plan's section 6), not yet
 2026-12-21 (the start in the list, AF-2.1; the keys over the list, AF-3.3; the word after the type, AF-3.9): the
 test plan's steps 1.1a, 1.7a and 6.2;
 Start in of 2026-12-22 (AF-2.1a): the test plan's step 1.1b.
+
+**Decided and not built** (the maintainer, 2026-12-24 and 2026-12-25; `docs/axKit/plan.md`, phase 3, layers a
+and b, and "The sittings before layer a, held 2026-12-25"). Nothing above changes until it is built.
+
+1. In layer a the menus of every window are gone through with him, axFile's first, as the model (his sitting of
+   2026-12-24): the keys that only move or select are gathered in a submenu "Move and select" at the end of
+   Navigation, so that the selection pair leaves Context; Find and Up one level join the navigators' menus;
+   Context keeps its two axKit submenus and gains Send to. Alt+D stays as it is, and no File or Data menu joins
+   the bar (his answer of the night of 2026-12-25).
+2. In layer b the address field and the folder list (AF-2.1, AF-3.3) become one shared component of
+   `AxKit.Forms`, the place picker (his idea and his yes of the night of 2026-12-25): in every New form a field
+   with this window's address keys and a button that expands it, in the same window, into the address and the
+   item list, filtered by kind; and in every Open and Save as. It takes the place of Windows' folder and file
+   pickers in every window, at his word when it is built.
+3. A program added to Open with (AF-4.11) is a kept command line (bundle SPEC.md AX-11.21): changed only by his
+   own hands, its first start his hands' alone, the yes kept in an encrypted database of axHome, the main app.
+4. Moved out of 6 on 2026-12-25: every app's setting of where its window starts, with Start in (AF-2.1a) as the
+   model. axFile keeps its own.
+5. The assistant's reading, not asked of him: in the list an encrypted database is one file, and Enter on it
+   opens axPass (`docs/axPass/SPEC.md`, section 10, point 6).

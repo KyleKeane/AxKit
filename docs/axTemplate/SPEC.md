@@ -628,7 +628,9 @@ decisions of 2026-12-25"; `docs/axKit/trust.json`). Nothing above changes until 
    (TP-2.1): his answer "Ordinary until the merge", given twice against the recommendation, which takes back until
    the fold his answer of the same morning that axTemplate be a protected app like axClip. Under the permissions
    of phase 3 a program's change of a template is Edit here and Run commands and waits in the standard inbox
-   (`docs/axKit/capabilities.json` D20, D30).
+   (`docs/axKit/capabilities.json` D20, D30). That inbox moved out of 6, to 7, on the evening of 2026-12-25
+   (`docs/axKit/plan.md`, "Moved out of 6 on 2026-12-25", point 7): until it is built a program's change of a
+   template stays as bundle `docs/axKit/mcp.md` MC-7.0 and MC-8 say.
 3. Insert template leaves the other apps' menus in layer a of phase 3 (his yes of 2026-12-25, given after
    "Ordinary until the merge"): the editors' Insert template and the conversation windows' Actions, Insert
    template go, and a template is put in only through axTemplate's own launcher and its keys (TP-4.9 to TP-4.11).

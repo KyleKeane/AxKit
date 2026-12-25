@@ -694,3 +694,10 @@ the off-screen probe approach of axChatCloud checks layout and keys without dist
   editor shell's `EditorApp` record, its Markdown keys and its texts (AD-1.4).
 - Heard under NVDA by `docs/axDown/nvda-test-plan.md`; the record by step is `docs/axKit/nvda-test-record.md`, and
   what is owed a hearing is what `tools\owed.ps1` prints.
+- Decided and not built (the maintainer, 2026-12-23 to 2026-12-25; `docs/axKit/plan.md`, phase 3, layers a and
+  b). Nothing above changes until it is built. In layer a Actions, Insert template leaves this window's menu
+  (AD-13.1; his yes of 2026-12-25, `docs/axTemplate/SPEC.md`, section 9, point 3), and a template is put in
+  through axTemplate's own launcher and its keys; whether this app's own templates of AD-13 (a link, a table, a
+  code block) go with the menu item was not asked of him. In layer b the read-only Markdown element of every
+  form, notice and alert takes its heading jumps from this window's, and the place picker of `AxKit.Forms`
+  takes the place of the Windows file picker in Open and Save as (AD-3), at his word when it is built.

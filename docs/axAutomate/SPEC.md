@@ -567,7 +567,10 @@ keys in place of its words on a line:
 **Decided and not built** (the maintainer, 2026-12-24 and 2026-12-25; bundle SPEC.md AX-11.25 and AX-11.27;
 `docs/axKit/trust.json`). Nothing above changes until it is built.
 
-1. axAutomate becomes a protected app: its window answers no program.
+1. axAutomate becomes a protected app: its window answers no program. Until its workflows are sealed (point 2)
+   its window's sentence says so (his yes of the night of 2026-12-25; `docs/axKit/plan.md`, "The designs owed
+   before layer a", design 5): "axAutomate is protected: closed to programs. Its workflows are not encrypted
+   yet."
 2. His stored workflows rest in an encrypted database of axAutomate's own, on the protected store of layer d.
    The master password is asked only after his own key, typed in axAutomate; after that one
    unlock the stored workflows run unasked for as long as the unlock's type says (his words of the night of
@@ -583,6 +586,10 @@ keys in place of its words on a line:
    the window scripts of the repository keep running as they do.
 4. While another encrypted database is unlocked, axAutomate may read it, after his password typed in axAutomate,
    for as long as the unlock's type says; it changes none. AU-6b.10 stands: no step reaches a protected app's window.
+   A question of the kind secret that a command raises may be answered beforehand by a stored workflow, from an
+   encrypted database it may read so (his answer of the night of 2026-12-25, against the recommendation that
+   nobody answer one beforehand; the same section of the plan, design 3). How the workflow names the value is a
+   point of layer d's design: the query language by which it would ask axPass moved out of 6.
 5. A workflow's run step is a kept command line (AX-11.21).
 6. Moved out of 6 on 2026-12-25 (`docs/axKit/plan.md`): private workflows that run at sign-in, and the analysis
    of a workflow under each role beyond the mapping of every step kind to its permissions.

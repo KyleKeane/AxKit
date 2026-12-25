@@ -786,3 +786,19 @@ applies the mirror's edits and maps the caret; writes go through the paced queue
   (`tests/fixtures/shell-*`) and of `edit` (`tests/fixtures/fullscreen-*`); no git exclude of its own (AT-4.7).
 - Heard under NVDA by `docs/axTerminal/nvda-test-plan.md`; the record by step is `docs/axKit/nvda-test-record.md`,
   and what is owed a hearing is what `tools\owed.ps1` prints.
+- Decided and not built (the maintainer, 2026-12-21 to 2026-12-25; `docs/axKit/trust.json`, axTerminal;
+  `docs/axKit/plan.md`, phase 3 and the permissions' statement 48a; bundle SPEC.md AX-11.20 and AX-11.21).
+  Nothing above changes until it is built.
+  1. axTerminal stays an ordinary app under the permissions of phase 3 (his answer of 2026-12-25 to the
+     analysis he asked for: what is dangerous in it is what runs).
+  2. A shell's starting line, a shell of the user's own among them (AT-1.6a), is a kept command line: changed
+     only by his own hands, a program's change of one raising, in 6, a grave alert that he answers on the spot;
+     its first start is his hands' alone, and the yes rests in an encrypted database of axHome, the main app,
+     which this window asks.
+  3. A text a program sends to the shell stays the alert of Run commands, and its standing answer, "Allow every
+     text a program sends here until this session ends", becomes a grave answer, in layer b.
+  4. In layer a the window gains a Shell menu (his sitting on the menus of 2026-12-24), Actions, Insert
+     template goes (his yes of 2026-12-25; `docs/axTemplate/SPEC.md`, section 9), and the console's places and
+     its field's Send and guard move into the conversation window.
+  5. The four choices he made on 2026-12-21 about an AI assistant's request held behind the screen view
+     (AT-9.11) are built in layer b, on the alert that takes the request area's place.

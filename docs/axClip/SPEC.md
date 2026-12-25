@@ -286,3 +286,10 @@ docs/axClip/        this spec, user-guide.md (embedded), nvda-test-plan.md, data
 
 Built: CP-1 to CP-6, with their tests, on `HotkeyForm`. The test plan is `docs/axClip/nvda-test-plan.md`. What
 every NVDA pass found is `docs/axKit/nvda-test-record.md`; what is owed a hearing is what `tools\owed.ps1` prints.
+
+**Decided and not built** (the maintainer, 2026-12-21 to 2026-12-25; `docs/axKit/plan.md`, phase 3;
+`docs/axKit/trust.json`, axClip). Nothing above changes until it is built. axClip stays a protected app, the
+word that takes the place of sensitive (CP-6.4), closed to every program; it keeps its history in memory alone,
+so it has no database in the protected store of layer d. In layer c its global key comes from the one
+background process that holds every key that works in any program. Protecting the history while it is held is
+planned for 7 (his answer of 2026-12-16).

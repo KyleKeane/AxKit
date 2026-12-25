@@ -329,3 +329,7 @@ events are posted back to it (AX-7.5).
   tested in `tests/AxMedia.Tests` and `tests/AxKit.Tests` (§8) and by the scripts under `tests/scripts/axMedia`.
 - Heard under NVDA by `docs/axMedia/nvda-test-plan.md`; the record by step is `docs/axKit/nvda-test-record.md`, and
   what is owed a hearing is what `tools\owed.ps1` prints.
+- Decided and not built (the maintainer, the night of 2026-12-25; `docs/axKit/plan.md`, phase 3, layer b):
+  the place picker of `AxKit.Forms`, made of axFile's address field and folder list, takes the place of the
+  Windows file picker of Add files (AM-3.2), as of every Open in every window, at his word when it is built.
+  Nothing above changes until then.
