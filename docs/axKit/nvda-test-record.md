@@ -6,6 +6,25 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
+## 2026-12-24, 17:08 to 20:55: every app in four parts, after the security edit, by the assistant with NVDA listening (`main` 7aeda4c3)
+
+`.\nvda-pass.ps1 -Part 1 -Of 4` to `-Part 4 -Of 4`, each part on the build of the first, behind the spoken countdown
+each time, the maintainer away at his word (his message that he is away for eight hours after his rebuild), the
+computer, NVDA and voice of the passes before, Windows 11 Pro, the capture add-on of the repository, Magnifier not
+running. Nothing was built or tested beside a part; builders worked between the parts. 376 scripts, each played
+once: 370 passed and 6 failed. Goals: 437 of 437 in the first part (88 scripts, 46 minutes), 818 passed, 2 failed
+and 2 not run in the second (100 scripts, about 40 minutes), 643 passed, 1 failed, 1 not run in the third (95
+scripts, 26 minutes), 369 passed, 3 failed, 1 not run in the fourth (93 scripts, 48 minutes). The six were played
+again alone.
+
+| What | Result |
+|---|---|
+| The window scripts of every app with real keys (324 scripts) | 321 passed, among them axChatCloud's question beside the reader (cc5ba9cd) and the two that leave a permission question and come back to it (f7186864). |
+| `axClip\90-focus-comes-back.txt` line 16, `axHelp\90-focus-comes-back.txt` line 17, `axStart\90-focus-comes-back.txt` line 19 | Failed, in the part and alone: after the step `away`, the hotkey window stayed visible ("axKit test run, another window", then the window again). A hotkey window hides when another program comes in front (AS-3.5); the step left the window through a window of the app's own process, so on the user's desktop no other program came in front. A fault of the step, not of the windows: with NVDA the step now leaves to a window of the runner's own process (three rounds: a bring-back skipped while hidden did not do it, nor a runner's window after the channel's), and the three pass with NVDA, with axTask's and axCalc's, 12 goals. |
+| The 52 NVDA-only scripts | 49 passed, the double Escape and Shift+Escape (bac79b59) among them. |
+| `axFile-ai-request-on-several-files.txt` line 55 and `axTask-ai-request-words.txt` line 62 | Failed: they Escaped a question that arrived once and expected the No; since bac79b59 the first Escape says "Escape again leaves: answers No" and the second answers. The scripts were older than the change; mended (a third such step in the second script too), played again alone they pass, 6 goals. |
+| `axTemplate-background-words.txt` line 50 | Failed, in the part and alone: after "thank", which two templates' names start with, Replace at once in axDown says nothing; "Several templates match" is never heard. The first two goals of the same run pass. It passed on 9b684fbe (2026-12-23). axTemplate raised the third notification and Windows took it (the launcher's log). Measured: with ten seconds before the third press the script passes; so a balloon raised while the one before, of the same icon, is still on screen is not heard. A first mend (the old balloon cleared first) lost the second as well; a second (the newest waits for the one on screen to go) passed once and then lost the second notice once, given the moment the first left the screen. Neither is on main; the script is left as it is, and the item holds the measurements for the maintainer's word. |
+
 ## 2026-12-24, 07:12 to 07:13: "Added to Home" measured, by the assistant with NVDA listening (a build of 3aecbeef with the front given back after the words)
 
 `.\nvda-pass.ps1 -Only '*axTask-add-a-task-*'` on a build of 3aecbeef in which Add a task, once a task is added,

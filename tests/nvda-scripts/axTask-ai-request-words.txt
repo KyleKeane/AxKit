@@ -58,6 +58,10 @@ expect spoken Automation request: it acts outside this window
 refuse spoken Yes, run it
 refuse spoken not run
 expect focus "value":"1. Explain this command"
+# Escape twice is No (bundle AX-6.4, 2026-12-24): the first charges leaving and says what it does.
+keys escape
+expect spoken Escape again leaves: answers No
+refuse spoken Undo not run
 keys escape
 expect spoken Undo not run
 close
@@ -76,5 +80,9 @@ expect mcp The window asks the user whether to run 1. Double it
 expect spoken Attention
 expect spoken which then holds what your next Enter sends: 1 line: 21*2
 wait 1100
+# Escape twice is No (bundle AX-6.4, 2026-12-24): the first charges leaving and says what it does.
+keys escape
+expect spoken Escape again leaves: answers No
+refuse spoken 1. Double it not run
 keys escape
 expect spoken 1. Double it not run
