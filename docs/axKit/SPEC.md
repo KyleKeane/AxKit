@@ -2834,9 +2834,8 @@ waits for the maintainer's ear (AX-11.20).
   The table of capabilities gives every command, every tool of axKit Tools, every kind of step of a workflow and every
   setting the permission it needs; at run time a command, a tool, a kind of step or a setting with no row, or with a
   row that does not read, is the user's hands' alone, refused with no alert and logged, and so is a request whose
-  asker or permission is on none of the closed lists; `docs/axKit/capabilities.json` was written for the five
-  permissions of 2026-12-23 and is to be sorted again under these seven permissions, their boxes and the seven roles
-  before the gate of layer a. The seven, each with the phrase heard, its boxes and the scopes it may be set in:
+  asker or permission is on none of the closed lists; `docs/axKit/capabilities.json` is sorted under these seven
+  permissions, with the asker of each row, and its undecided rows are settled before the gate of layer a. The seven, each with the phrase heard, its boxes and the scopes it may be set in:
   - **Ask**, "Programs may ask" (22 to 27): requests from every asker but the user's hands reach this window at all:
     axHelp, a locked workflow, and an outside program through the API and axKit Tools; Ask is the door, and the six
     others say what a request let in may do. While Ask is off, every such request to the window is refused, with no
@@ -3258,8 +3257,8 @@ waits for the maintainer's ear (AX-11.20).
   it, each keeping its name, its sentence and its dependency; after a checkbox changes, the list says the role with
   the change, and the window's state is exactly the checkboxes. Delegate carries the caution of rule 11 and a warning
   with a checkbox before it applies. A protected app has no form and no role (AX-11.25).
-- AX-11.29 **The order of the build, and what is open** (89 to 91). The table of capabilities, sorted again under the
-  seven permissions, and these sections come before anything of layer a's gate; the gate of layer a judges a
+- AX-11.29 **The order of the build, and what is open** (89 to 91). The table of capabilities, sorted under the seven
+  permissions (its undecided rows settled), and these sections come before anything of layer a's gate; the gate of layer a judges a
   program's calls by the seven permissions and their boxes, and the handshake (AX-11.17) is built and tested with
   it; until layer b brings the alert a call past them is refused or asked as today; the alert, the grave alert and
   the command that ends every answer for a session come with layer b, and the confirmations with them: until then

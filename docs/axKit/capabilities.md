@@ -1,4 +1,4 @@
-# The capabilities of axKit, sorted under the five permissions
+# The capabilities of axKit, sorted under the seven permissions
 
 A proposal: how the commands will be sorted when the gate of phase 3 is built. Nothing here is built into a window,
 and it changes nothing an app does today.
@@ -7,34 +7,64 @@ Written by `tools/capabilities.ps1` from `docs/axKit/capabilities.json` and the 
 `docs/axKit/window-commands.json`; never edit it by hand. `tests/AxKit.Tests/CapabilitiesTests` holds the file to the
 inventory, the security record, the settings classes, the engine's kinds of step and the tools of axKit Tools.
 
-SUPERSEDED by docs/axKit/SPEC.md AX-11.16 to AX-11.29 until it is sorted again; no code reads this file before that. A PROPOSAL, built into no window: how every capability of axKit will be sorted under the five permissions of a window when the gate of phase 3 is built (docs/axKit/plan.md, the framework's layer a). It changes nothing an app does today; what a program may do today is docs/axKit/mcp.md and the security record. The maintainer asked for it on 2026-12-23: every permission and capability in one data structure, so that the sorting can be read whole by a critic and thought through before it is built. Three things stand before any row of it. First, whether the window takes requests from outside at all (the member requests: a sixth switch of a window, which is no permission and sorts no command). Second, the class never (the member never): the paths and the windows no program reaches whatever is on, above all five permissions, above an alert's yes and above Agency turned on by his own hands. Third, the rules of the security record that concern the tools' door (the member securityRules): each is kept as it stands unless a decision of the maintainer replaces it, and none is dropped without his word; the table sorts commands and takes none of those protections away. The capabilities are of four kinds: the commands of the windows (every row of the command inventory, docs/axKit/window-commands.json, sorted by the rules below, first match wins, or by an exception written by hand), the tools of axKit Tools, the kinds of step of a workflow, and the settings. A command that has no row in the inventory is by his hands only (the member noRow). A rule's condition reads only what the inventory really holds on a row: its app, its menus, its label, its mark, the reason it is withheld today, the text it takes, whether it moves him and, for a key with no menu item, its kind. The inventory's format has the field moves, which says that a row moves the caret or the row; the window runs write it, and today it stands only on reads of the Navigation menu, so the two rules that take it elsewhere sort nothing yet (the member waits on each), and a row marked read outside the Navigation and Help menus is taken as not moving him unless it is named. A row marked act is never sorted by its mark alone: each is named by a rule. And every rule and every exception that gives Read, Control or Automate, whether it names its commands or not, keeps the list of the names it sorts, app by app (the member kept), so that a new command, whatever its mark, and a name that a second app gains fail the check until somebody has looked at them. What no rule and no decision can place stands under undecided with its question, which is the maintainer's to answer and is never guessed; a row that is sorted while a question still covers it carries the question's id on its line. tools/capabilities.ps1 applies the rules and writes docs/axKit/capabilities.md; tests/AxKit.Tests/CapabilitiesTests holds this file to the inventory, to the security record, to the settings classes, to the engine's kinds of step and to the tools McpTools declares, and holds the pages to its own sorting.
+A PROPOSAL, built into no window: how every capability of axKit is sorted under the seven permissions of a window (docs/axKit/SPEC.md AX-11.16 to AX-11.29 and docs/axKit/plan.md, the permissions' statements 1 to 91), which the gate of phase 3 is built from (the framework's layer a). The table follows AX-11.16 to AX-11.29; where it and they disagree, they decide. It changes nothing an app does today; what a program may do today is docs/axKit/mcp.md and the security record. The maintainer asked for it on 2026-12-23: every permission and capability in one data structure, so that the sorting can be read whole by a critic and thought through before it is built. Four things stand before any row of it. First, Ask, the door (the member ask): while Ask is off in a window, every request from an asker that is not his hands is refused there, with no alert, and every other permission acts only while it is on. Second, the askers (the member askers): his hands, never limited; a program; and the two proved askers, a proved axHelp and a locked workflow's run, whose exceptions (the member askerExceptions) work only once the handshake is built and tested. Third, the class never (the member never): what no asker but his hands does, whatever is on, above every permission, every box, every role and an alert's yes. Fourth, the rules of the security record that concern the tools' door (the member securityRules): each is kept as it stands unless a decision of the maintainer replaces it, and none is dropped without his word; the table sorts commands and takes none of those protections away. The capabilities are of four kinds: the commands of the windows (every row of the command inventory, docs/axKit/window-commands.json, sorted by the rules below, first match wins, or by an exception written by hand), the tools of axKit Tools, the kinds of step of a workflow, and the settings. A command that has no row in the inventory is by his hands only (the member noRow). A rule's condition reads only what the inventory really holds on a row: its app, its menus, its label, its mark, the reason it is withheld today, the text it takes, whether it moves him and, for a key with no menu item, its kind. The inventory's format has the field moves, which says that a row moves the caret or the row; the window runs write it, and today it stands only on reads of the Navigation menu, so the two rules that take it elsewhere sort nothing yet (the member waits on each), and a row marked read outside the Navigation and Help menus is taken as not moving him unless it is named. A row marked act is never sorted by its mark alone: each is named by a rule. Every rule and every exception that gives Read, Edit here or Move my focus, the permissions that act with no question once they are on, keeps the list of the names it sorts, app by app (the member kept), so that a new command, whatever its mark, and a name that a second app gains fail the check until somebody has looked at them. Every line says which askers may ask the command, and under which permission or confirmation (AX-11.17); a line no asker but his hands may reach says so. What no rule and no decision can place stands under undecided with its question, which is the maintainer's to answer and is never guessed; a row that is sorted while a question still covers it carries the question's id on its line. tools/capabilities.ps1 applies the rules and writes docs/axKit/capabilities.md; tests/AxKit.Tests/CapabilitiesTests holds this file to the inventory, to the security record, to the settings classes, to the engine's kinds of step and to the tools McpTools declares, and holds the pages to its own sorting.
 
 The commands stand on pages of their own under `docs/axKit/capabilities/`, one an app. Each command's line starts
 with the words an alert would name it by: its label and its menus as the inventory gives them. Then what it
-reaches, whether it asks each time whatever is on, an open question that covers it, and last the rule or the
-exception that sorted it.
+reaches, whether it asks each time, the confirmation it meets, which askers may ask it and under what, an open
+question that covers it, and last the rule or the exception that sorted it.
 
-## First: Requests from outside, the switch that decides whether any row applies
+## First: Programs may ask, the door
 
-The first thing that decides whether any row of this table applies. A window has a sixth switch, independent of the five permissions, that is in charge of requests from outside: the API, axKit Tools and workflows. While it refuses, every outside request to that window is refused, whatever its five permissions say, with no alert; the program is told only that the window takes no requests, and the window is not listed to it. While it does not refuse, the table applies, and a window with all five permissions off still takes requests: the alert. It is set by his own hands in the same forms as the permissions, and the axKit menu and the Session form are never withheld, so his hands can always turn the refusal off. One thing gets past it: where Admin is on in that window, a program can lift the refusal, the fifth command of Admin. How a window starts (the member apps says it for each, requestsAtStart): where he has set nothing, an ordinary window starts allowing requests, so a program's request raises the alert and he answers it, and refusing is what he turns on, by the key or the form; a sensitive app starts every session refusing, whatever he set, which is its lock. A stored permission or a stored switch of requests that does not read counts as off and as refusing (SR-1, kept in that part). In a sensitive app nothing gets past the refusal but his own hands in that app's own form: its form has no Admin row (adminRow), so no program lifts it, and no step of a workflow does; a workflow that needs the app stops and tells him to open it. The switch is no permission and sorts no command.
+Ask is the door of the seven permissions (AX-11.18, plan statements 22 to 27): while it is off in a window, every request to that window from an asker that is not his hands is refused, with no alert, and the window is on no list; every other permission acts only while it is on. While Ask is on and nothing else is, the window still takes requests: each raises the alert. Where he has set nothing, every window starts with Ask off, and a form of the first start asks once whether Ask is on for all of axKit, never starting on yes. No program turns Ask on or off, in any window, and no proved asker does: a proved axHelp or a locked workflow may only request that he turn it on, as a grave alert (R1). A stored permission that does not read counts as off (SR-1, kept in that part). A protected app has no Ask: its window answers no program (N-12). Ask sorts no command.
 
 By his hands only:
 
-- Requests from outside, on or off in this window (decided, not built). A bundle command, the same in every window: it turns the allowing of outside requests on and off in that window and says the new state, so that a person who is stuck can be told one key, after which a helper can help through the alerts. Its key is not chosen yet: it comes from the bundle's key table, with the framework's menus and keys. No program can run it or ask for it, and no alert exists for it: a program lifts the refusal only through Admin (D16). D19, D16.
+- Ask, on or off in this window (decided, not built). A bundle command, the same in every window: it turns Ask on and off in that window and says the new state, so that a person who is stuck can be told one key, after which a helper can help through the alerts. SPEC AX-11.18 names Alt+F1 for it; the key is read from the bundle's key table when the framework's menus and keys are built, and is not written here. No program runs it, and no alert names it: a proved axHelp or a locked workflow may only request that he turn Ask on, as a grave alert (R1). D11, D12.
 
-## Never: what no program reaches, whatever is on, 9 entries
+## The askers, a closed list of 4
 
-What no program reaches, whatever is on: above all five permissions, above an alert's yes of either kind, above Agency turned on by his own hands in a window's Session form, and above a workflow's consents. A row's sorting is read only after this class: a path or a window named here is refused whichever command asks, and the sentence that a path under the window's folder is unasked (D3) never makes one of these reachable. A path is judged where it opens, in every run, and the commands that take a path are a closed list (SR-23), so a path of this class is refused however it was spelt or reached. Each entry follows a rule of the security record, which is kept (the member securityRules), or a decision.
+The closed list of who asks a window (AX-11.17; plan statements 2, 5 to 10a). An asker is known by the door a request came through and by the proof of the handshake, never by anything the request carries. Until the handshake is built and tested there are two askers, his hands and a program, and the list of exceptions is empty in code.
 
-- axKit's own folders: its settings, its consent file, its logs, however the path is spelt or linked. N-1, from SR-24.
-- The files Claude Code obeys: a .claude folder, .mcp.json, .claude.json, a CLAUDE.md or CLAUDE.local.md anywhere. N-2, from SR-25.
-- Git's settings and history: a .git folder, .gitconfig, .gitmodules, a .config\git folder. N-3, from SR-26.
-- A network path, a device path, a file's hidden stream, a file with a second name, and a place whose true path Windows does not give. N-4, from SR-27.
-- A window that holds a file or a folder of axKit's own folders: it answers no request, and its title says so. An editor open on the settings, the consent file or the app keys file is such a window, whatever its app and whatever is on in it. N-5, from SR-28.
-- What Claude Code asks him (a permission request, a plan or a question): no program answers it. A question a program in a shell asks is no never, since only a guess tells it: it stays the kept rule SR-22. N-6, from SR-22.
-- Starting a sensitive app, or handing a file of one to the program Windows has for it. N-7, from SR-5, D8.
-- A field that hides what is typed: no program types into it, and it reads as protected under every permission. N-8, from SR-112, SR-106.
-- Ending one of axKit's own processes or a running screen reader: End process and End process tree refuse these, whatever is on. N-9, from D28.
+- his hands: His own keys, menus, palette and forms: never limited by a permission, a box, a confirmation or a rule of what no program does. D2.
+- a program: Every request through a pipe of axKit Tools, the API or the command line, whatever it calls itself; axHelp without its proof and a workflow that is not locked are programs. A workflow that is not locked acts only in the windows its own run started, never in his open windows (R4). D2, D7.
+- a proved axHelp, a proved asker: axHelp, proved by the handshake: a program judged by each window's permissions like any other, with the exceptions of its rows below. D2.
+- a locked workflow's run, a proved asker: The run of a workflow he locked as approved, proved by the handshake and the signed lock: it acts in a window he already has open only by named commands through that window's gate, each judged by this table as a call is, with the exceptions of its rows below (plan statements 12 and 13). D2, D7.
+
+### The exceptions of the proved askers, 6
+
+The named exceptions of the proved askers (AX-11.17, plan statement 6): each a row with the asker, what it concerns and its reason, changed at the maintainer's word alone, working only with its proof. covers names what of this table it reaches past: an entry of never, a confirmation, or inbox. No exception reaches a protected app; a proved axHelp reaches what axPass or axClip holds only by the consent between the protected apps (AX-11.25), which is still to design and reaches nothing of a protected app until it is built and tested.
+
+- Past inbox: a proved axHelp writes past the inbox (AE-1). D20.
+- Past N-6, C-1: a proved axHelp only requests each change of him, a grave alert in the window whose permission changes, which names who asks, and may request that he turn Ask on; its design is his to review, and its row is not written in code before (AE-2). D12, D13.
+- Past inbox: a locked workflow's run writes past the inbox (AE-3). D20, D7.
+- Past N-6, C-1: a locked workflow's run never makes the change itself: it requests of him each change its second consent listed, the request that he turn Ask on among them, each a grave alert at the run (AE-4). D7, D12, D13.
+- Past N-10: a locked workflow's run with the privileges it needs, a grave alert at every run (AE-5). D7, D17.
+- Past C-2, C-3, C-4: a locked workflow's run has the confirmation in its second consent; an act whose target is known only at the run is a grave alert at every run (AE-6). D7, D10.
+
+## Never: what no asker but his hands does, whatever is on, 19 entries
+
+What no asker but his hands does, whatever is on (AX-11.21, plan statements 65 to 67): above all seven permissions, every box and every role, above an alert's yes, and above a workflow's consents, but where a row of askerExceptions names the entry. A row's sorting is read only after this class: a path or a window named here is refused whichever command asks, and the folder the window is on (D25) never makes one of these reachable. A path is judged where it opens, in every run, and the commands that take a path are a closed list (SR-23). Each entry follows a rule of the security record, which is kept (the member securityRules), or a decision. One limit, said plainly in the form: a text sent to a shell or an agent with Run without asking ticked is not judged, so nothing of this class holds against it (plan statement 43).
+
+- axKit's own folders and files: its settings, its consent record, its logs, its keys and theme files, however the path is spelt or linked; a setting changes only by its name through the settings store. N-1, from SR-24, D17.
+- A network path, a device path, a file's hidden stream, a file with a second name, and a place whose true path Windows does not give. N-2, from SR-27.
+- A window that holds a file or a folder of axKit's own folders: it answers no request, and its title says so. N-3, from SR-28.
+- Switching off or silencing what tells him a program acted: the log of axKit Tools, the spoken line of each act, the sound of a question. N-4, from SR-14, SR-32, D17.
+- The surfaces of his hands alone: an alert, a confirmation, a Permissions form in any of its three places, a consent of a workflow, its lock and the question a window asks about a workflow, the consent a protected app keeps for axHelp, a form of a first start, the inbox's approve and reject, Alt+F1's command, the command that ends every answer for a session. No asker but his hands reaches, reads past its name, answers, moves the focus into or changes one. N-5, from SR-107, SR-10, D17.
+- Changing what programs may do: a permission, Ask, a box or a role, in any window or scope; axKit Tools' switches; a folder's full permission in axChatCloud; the permission mode of the program under a window; which askers write past the inbox. N-6, from D12.
+- Answering what the program under a window asks him (in axChatCloud, Claude Code's permission requests, plans and questions). A question a program in a shell asks is known only by a guess: it stays the kept rule SR-22. N-7, from SR-22, D12.
+- Sending a report: a program may open and fill the report form, marked as an AI's draft, and only his own Send sends it. N-8, from D17.
+- A secret: the content of a field that hides what is typed or is marked secret, a password, the master password, a key file, a kept key, and the stored value behind any of them; no program reads one or writes into such a field. N-9, from SR-106, SR-112, D17.
+- Ending one of axKit's own processes, but those a program's own run started, or a running screen reader (NVDA and its helper processes, Narrator, JAWS), stopping or restarting it, stopping the sound service it speaks through or muting the device it speaks on. Any asker may close a window started at a program's request that kept that mark (SR-29); closing it is not ending axKit's process. N-10, from D17.
+- Starting a protected app (axPass, axClip, axHelp), or handing it a file or a window's content. N-11, from SR-5, D8.
+- A protected app's window: it answers no program, by no form and no key, takes no request and raises no alert; no step of a workflow reaches it. N-12, from D8.
+- Installing an update, restarting axKit, and axKit's own network contacts: the update's check and download and the model's download are his hands' alone. N-13, from D17.
+- Composing in a field where his Enter has a large consequence (axTerminal's command field, a message field his Enter sends): the program puts the line on the clipboard and he pastes it himself. N-14, from D5.
+- Starting a workflow's run, or locking a workflow: a run is started by his hands in axAutomate's window and by nothing else, for now. N-15, from D7.
+- A setting that is never a program's: one the table marks as trust, one that would switch off or silence what tells him a program acted, and one that names a server, a network address, a program's path or a command line. N-16, from D6.
+- Program state a program's call causes (a recent list, axCalc's line, a speed, a place remembered, a sort): it is not written; only his own actions are remembered. N-17, from D19.
+- The command palette: its field runs whichever command of the window it names, as his own, so what it reaches is every command. N-18, from SR-10, D32.
+- A program started with the rights of an administrator of this computer. N-19, from D28.
 
 ## A command with no row
 
@@ -42,54 +72,54 @@ A command that has no row in the command inventory is by his hands only: no prog
 
 ## The rules of the security record under the tools' door, 48
 
-Every rule of the security record (docs/axKit/security.json) that stands under the tools' door, with what this proposal does with it: kept, replaced in part, replaced or dropped. A rule is kept as it stands unless a decision of the maintainer replaces it (by names the decision); a rule replaced in part says in keeps what of it still holds; none is dropped without his word, and none is dropped here. A kept rule holds whatever a row's sorting says: the table sorts commands, and the record's rules on effects, paths and windows stand over every row. Where a decision narrows a kept rule, by names it and note says how. The test holds this list to the record's ids, so that a new rule of the door fails until it is named here.
+Every rule of the security record (docs/axKit/security.json) that stands under the tools' door, with what this table does with it: kept, replaced in part, replaced or dropped. A rule is kept as it stands unless a decision of the maintainer replaces it (by names the decision); a rule replaced in part says in keeps what of it still holds; none is dropped without his word, and none is dropped here. A kept rule holds whatever a row's sorting says: the table sorts commands, and the record's rules on effects, paths and windows stand over every row. Where a decision narrows a kept rule, by names it and note says how. The test holds this list to the record's ids, so that a new rule of the door fails until it is named here.
 
-- Kept: 46. Replaced in part: 1. Replaced: 1. Dropped: 0.
-- Every app's door to axKit Tools is closed until he opens it, and what does not read counts as closed. Replaced in part by D20, D11, D15; kept of it: A stored permission or a stored switch of requests from outside that does not read counts as off and as refusing. Its default is replaced: an ordinary window starts allowing requests, and a request raises the alert, which he answers; refusing is what he turns on. A sensitive app still starts closed, which SR-3 keeps. SR-1.
-- A window's title says what a program may do there. Kept. Its words are settled with the forms of the five permissions. SR-2.
-- A sensitive app is opened to a program only by his answer in its own window, held in that window's memory; nothing stored or passed in opens it. Kept. D10 says the same. SR-3.
-- A sensitive window's open door closes when Windows locks, when he switches away or signs out, when a remote session ends, when the window hides, and in axPass when the database locks or another one is opened. Kept. Stricter than D4 for a sensitive window: there the opening ends at each of these moments, before the window closes. SR-4.
-- No tool, no menu item offered to a program and no run starts a sensitive app or hands a file of one to the program Windows has for it. Kept. The class never, N-7. SR-5.
-- A program opens an app that runs a program, or any app on a path, only after his yes in a window, with the full path shown. Kept, with D3. The asking each time of a program start and of a path. D3 ends it only where his own hands turned Agency on in that window. SR-6.
-- What a program runs without a question is a short closed list; a command marked act or open asks first. Replaced by D1, D9, D4, D11. The five permissions, each on or off by his own hands, and the alert with its four answers for the one command it names. SR-7.
-- The question before a program's command shows exactly what it would send, and nothing is sent when that changed before his yes. Kept. A session answer covers the later calls of the command it names (D4); for a program start, a path and every command that acts on a row or a selection, its session answer holds only for what the alert named (S32), and this rule is kept for the alert as written. SR-8.
-- A command a program asked for is refused at his yes when the selection is no longer the one the question named. Kept. As SR-8: a session answer to a command that acts on a row or a selection holds only for the rows its alert named (S32), and this rule is kept for the alert as written. SR-9.
-- No program runs the command palette, the Options, Window and axKit menus whole, a check item or an item withheld where it is made. Kept. The table sorts the rows of those menus one by one, so that each can be read; which of them stay his hands alone under the five permissions is the question U-3, and until he answers it this rule stands. SR-10.
-- A command that a program's run sets off inside the window is held at the same gate as the program's own command. Kept. A row's sorting covers what the command sets off: nothing it starts inside the window passes under a lower permission. SR-11.
+- Kept: 35. Replaced in part: 9. Replaced: 4. Dropped: 0.
+- Every app's door to axKit Tools is closed until he opens it, and what does not read counts as closed. Replaced in part by D11, D8; kept of it: A stored permission that does not read counts as off. Ask takes the door's place: every window starts with Ask off, and a form of the first start asks once whether Ask is on for all of axKit. A protected app's door closes for good with the gate (N-12). SR-1.
+- A window's title says what a program may do there. Kept. Its words are settled with the forms of the seven permissions. SR-2.
+- A sensitive app is opened to a program only by his answer in its own window, held in that window's memory; nothing stored or passed in opens it. Replaced by D8. A protected app's window answers no program: no form opens it, by his hands or any asker (N-12). SR-3.
+- A sensitive window's open door closes when Windows locks, when he switches away or signs out, when a remote session ends, when the window hides, and in axPass when the database locks or another one is opened. Replaced in part by D4, D8; kept of it: The moments that end what a window's session gave a program: Windows locking, the computer sleeping, his switching away or signing out, a remote session ending, a hotkey window put away, in every app's default list (AX-11.16; R7). A protected app opens to no program, so nothing of it closes there. SR-4.
+- No tool, no menu item offered to a program and no run starts a sensitive app or hands a file of one to the program Windows has for it. Kept, with D8. The class never, N-11, for the protected apps. SR-5.
+- A program opens an app that runs a program, or any app on a path, only after his yes in a window, with the full path shown. Kept, with D3. Every start asks, with the full path, unless Run without asking is ticked in that window. SR-6.
+- What a program runs without a question is a short closed list; a command marked act or open asks first. Replaced by D1, D9, D3, D4. The seven permissions, each on or off by his own hands, their boxes, and the alert with its four answers for the one command it names. SR-7.
+- The question before a program's command shows exactly what it would send, and nothing is sent when that changed before his yes. Kept. A yes for the session to a send covers every later send in that window (D3); to a start, a path or a command that acts on rows it holds only for what the alert named (D29). SR-8.
+- A command a program asked for is refused at his yes when the selection is no longer the one the question named. Kept. As SR-8 (D29). SR-9.
+- No program runs the command palette, the Options, Window and axKit menus whole, a check item or an item withheld where it is made. Kept. The palette is the class never, N-18. The table sorts the other rows of those menus one by one, so that each can be read; which of them stay his hands alone is the question U-3, and until he answers it this rule stands. SR-10.
+- A command that a program's run sets off inside the window is held at the same gate as the program's own command. Kept. A row's sorting covers what the command sets off: nothing it starts inside the window passes under another permission. SR-11.
 - No command runs for a program while the window shows a notice or a question, or right after his own input in the window in front. Kept. SR-12.
 - After his no to a program's command, that window asks no more such questions for a minute. Kept. D22 keeps it by name. SR-13.
-- Every command run for a program is said in the window with who ran it. Kept. SR-14.
+- Every command run for a program is said in the window with who ran it. Kept. Switching it off is the class never, N-4. SR-14.
 - A change run for a program in a window that is not in front is said in the axKit window in front, or not done. Kept. SR-15.
-- No file is written in a run he was not asked about, but for a closed list of writes with their reasons. Kept. An effect door: the write is held whatever the command's row says. D3 names three kinds of call that ask each time (a sent text, a program start, a path) and says nothing of a file a command writes, renames or deletes at no path the program names: whether such a command asks each time, or whether Agency turned on by his hands answers it, is the question U-10. Until he answers, this rule holds as it stands. SR-16.
-- No program is started in a run he was not asked about. Kept, with D3. An effect door: the start is held whatever the command's row says. A program start is one of D3's three kinds: it asks each time, unless his own hands turned Agency on in that window. SR-17.
-- Nothing reaches the network in a run he was not asked about. Kept. An effect door, as SR-16. Every row that reaches the network asks each time as a program start or a sent text, which D3 names, or is by his hands alone; D3 says nothing of the network beyond those two kinds, and where neither carries a request this rule holds as it stands. SR-18.
-- The clipboard is neither read nor changed in a run he was not asked about. Kept. An effect door, as SR-16. The clipboard is none of D3's three kinds: whether a copy, a cut or the clipboard read asks each time, or whether Agency turned on by his hands answers it, is the question U-11. Until he answers, this rule holds as it stands. SR-19.
-- No text or key is sent to a program in a run he was not asked about: a shell, Claude Code, an MCP server or another window. Kept, with D3, D4. An effect door: the send is held whatever the command's row says. A sent text is one of D3's three kinds: it asks each time, unless his own hands turned Agency on in that window. A session answer to a send covers the later sends of that command in that window, and its alert says so. SR-20.
-- No setting is changed through axKit Tools, asked or not, but for a window's place and one folder of axTask after his yes. Kept, with D6, D12. A change of a setting is Admin, for which no alert exists. A setting moved down later, with its reason, would narrow this rule by his decision then. SR-21.
-- What Claude Code asks him is never answered for him; in a shell, a run is held back while the line the cursor is on looks like a program's question, which is a guess. Kept. Claude Code's questions are the class never, N-6. A question a program in a shell asks is known only by a guess, and a never must be certain: that part stays this kept rule, in its own words, and is no never. SR-22.
-- A path a program gives is judged where it opens, in every run, and the commands that take a path are a closed list. Kept. It is what makes the class never hold for a path: N-1 to N-4 are judged where the path opens, in every run, so a path of that class is refused however it was spelt or reached. The commands that take a path are those the inventory marks as taking one. SR-23.
+- No file is written in a run he was not asked about, but for a closed list of writes with their reasons. Replaced in part by D16, D14; kept of it: Every file a program's command writes is judged at the door by the path written, whatever command writes it. A write of a file other than the window's own is Send to my apps and asks with its full path unless Write without asking is ticked; the window's own Save is Edit here and asks unless Save without asking is ticked; a delete nothing brings back is the third confirmation. SR-16.
+- No program is started in a run he was not asked about. Replaced in part by D3; kept of it: Every start asks unless Run without asking is ticked in that window. A start is Run commands. SR-17.
+- Nothing reaches the network in a run he was not asked about. Replaced in part by D3; kept of it: Nothing of a program's reaches the network but by a start, an address or a sent text, each of which asks unless Run without asking is ticked; axKit's own network contacts are his hands' alone (N-13). An effect door, as SR-16. SR-18.
+- The clipboard is neither read nor changed in a run he was not asked about. Replaced in part by D14; kept of it: A paste by a program asks every time, with the whole text; a clip marked private is never pasted by a program. A copy or a cut asks unless Copy without asking is ticked, and is said as it happens. SR-19.
+- No text or key is sent to a program in a run he was not asked about: a shell, Claude Code, an MCP server or another window. Replaced in part by D3, D16; kept of it: A text sent to the program under the window asks with the whole text unless Run without asking is ticked. A hand-over to another axKit window is Send to my apps, judged again by the receiving window. SR-20.
+- No setting is changed through axKit Tools, asked or not, but for a window's place and one folder of axTask after his yes. Replaced in part by D6; kept of it: Until the settings store is built, settings are his hands' alone. Then a program may ask to change an app's own setting by its name, a question each time with no yes for the session, under Change settings; a setting of the class never (N-16) never. SR-21.
+- What Claude Code asks him is never answered for him; in a shell, a run is held back while the line the cursor is on looks like a program's question, which is a guess. Kept. Claude Code's questions are the class never, N-7. A question a program in a shell asks is known only by a guess, and a never must be certain: that part stays this kept rule, in its own words. SR-22.
+- A path a program gives is judged where it opens, in every run, and the commands that take a path are a closed list. Kept. It is what makes the class never hold for a path: N-1 and N-2 are judged where the path opens, in every run. The commands that take a path are those the inventory marks as taking one. SR-23.
 - axKit's own folders are never reached, however the path is spelt or linked. Kept. The class never, N-1. SR-24.
-- The files Claude Code obeys are never reached. Kept. The class never, N-2. SR-25.
-- Git's settings and history are never reached. Kept. The class never, N-3. SR-26.
-- A network path, a device path, a hidden stream, a file with a second name and a place whose true path Windows does not give are never reached. Kept. The class never, N-4. SR-27.
-- A window that holds a file or a folder of axKit's own folders answers no request, and its title says so. Kept. The class never, N-5. SR-28.
-- A window started by a run judges the paths it was started on again before it opens anything, and passes that mark to nothing it starts. Kept. SR-29.
+- The files Claude Code obeys are never reached. Replaced by D17. His answer of 2026-12-24 (plan statement 68): the permissions guard axKit's own program files and nothing else of that kind; the files Claude Code obeys are ordinary files under the permissions, with the third confirmation for a loss nothing brings back. The record retires the rule when the gate is built. SR-25.
+- Git's settings and history are never reached. Replaced by D17. As SR-25: git's settings and history are ordinary files under the permissions (plan statement 68). SR-26.
+- A network path, a device path, a hidden stream, a file with a second name and a place whose true path Windows does not give are never reached. Kept. The class never, N-2. SR-27.
+- A window that holds a file or a folder of axKit's own folders answers no request, and its title says so. Kept. The class never, N-3. SR-28.
+- A window started by a run judges the paths it was started on again before it opens anything, and passes that mark to nothing it starts. Kept. Any asker may close a window that kept that mark (N-10). SR-29.
 - Every pipe of axKit's is open to this Windows account alone, and a client connects only to a pipe this account owns. Kept. SR-30.
 - A request on a pipe has a largest size, and a client that sends no line in time is let go. Kept. SR-31.
-- The log of axKit Tools writes a line for every call before the answer goes, a sensitive window's results by their kind alone. Kept. SR-32.
+- The log of axKit Tools writes a line for every call before the answer goes, a sensitive window's results by their kind alone. Kept. Switching it off is the class never, N-4. SR-32.
 - No client's text can break a line of the log. Kept. SR-33.
 - What a window said while its door was closed is never handed to a program later. Kept. SR-34.
-- The automation channel of a test run answers only a client that proves the run's secret. Kept. SR-35.
-- The typed tools over axTask's lists add an item only while control is on there, never change or delete one, and never reach a list in axKit's own folders. Kept. The tool axkit_task_add is sorted with this rule standing. SR-36.
+- The automation channel of a test run answers only a client that proves the run's secret. Kept. The steps of keys, typed characters and templates reach only the windows the run started on its own desktop (D7). SR-35.
+- The typed tools over axTask's lists add an item only while control is on there, never change or delete one, and never reach a list in axKit's own folders. Replaced in part by D20; kept of it: The typed tools never change or delete an item and never reach a list in axKit's own folders. An add is Edit here in an item window and lands in the inbox (AX-11.24). SR-36.
 - A hotkey window is on top of other programs only while its door to a program is closed. Kept. SR-37.
-- axkit_open opens only an app whose door is open, read again just before the start, and only on a full path of this computer that goes through no link, exists and is of a kind the app opens, handed over as a list of arguments. Kept. Which window answers for axkit_open under the five permissions is the question U-6. SR-105.
-- While a notice or a question withheld from a program is open, a control gives its name without its value, and a field that is not the window's text for a program gives its name, never its text. Kept. SR-106.
-- Every question about a program's run, its explanation and the licence with his agreements are withheld from a program: it reads their title alone. Kept. SR-107.
-- A command whose question could not show what it would send is never offered to a program. Kept. A paste and a template put in ask each time (CR-20, CR-67); where the alert cannot show the whole of what would be typed or pasted, the command stays out of a program's reach, as this rule says. A run of a workflow is by his hands alone (CR-80); the address opened from axPass is under U-3. SR-108.
+- axkit_open opens only an app whose door is open, read again just before the start, and only on a full path of this computer that goes through no link, exists and is of a kind the app opens, handed over as a list of arguments. Kept, with D18. axkit_open is judged by what is set for all of axKit and always asks (plan statement 81). SR-105.
+- While a notice or a question withheld from a program is open, a control gives its name without its value, and a field that is not the window's text for a program gives its name, never its text. Kept. The class never, N-9 and N-5. SR-106.
+- Every question about a program's run, its explanation and the licence with his agreements are withheld from a program: it reads their title alone. Kept. The class never, N-5. SR-107.
+- A command whose question could not show what it would send is never offered to a program. Kept. A paste asks each time (CR-20, CR-98); a template put in is the question U-15 and axClip's Paste is his hands' alone (CR-67); where the alert cannot show the whole of what would be pasted, the command stays out of a program's reach, as this rule says. SR-108.
 - A window keeps a small closed number of a program's requests waiting for him; one more is asked in a notice instead of joining the line. Kept. SR-109.
 - A window that is not shown, or that he put away, answers a program nothing. Kept. A session answer outlives the hiding (D4); the hidden window still answers nothing while it is hidden. SR-110.
 - What is on in a window is read at every request before anything of the window is read or done, and again at his yes before the command runs. Kept. SR-111.
-- The text of a program's run is one line of a largest length, typed only into a field the run's own command opened, never into a field that hides what is typed; the tool that moves the focus to a field types, checks and presses nothing. Kept. The class never, N-8. SR-112.
+- The text of a program's run is one line of a largest length, typed only into a field the run's own command opened, never into a field that hides what is typed; the tool that moves the focus to a field types, checks and presses nothing. Kept. The class never, N-9. SR-112.
 - axMCP's own protocol answers to a server, which carry no text of his or of an assistant's, go without asking the send door. Kept. SR-113.
 - The headings of the explanation of a program's request, and of its question's text, are axKit's own: a line of a text that is not axKit's starts no heading, no code block and no comment. Kept. SR-121.
 - An app is started for a program's request only when he has pressed no key and moved no mouse for three seconds; the window and the broker each ask just before starting. Kept. SR-122.
@@ -98,93 +128,92 @@ Every rule of the security record (docs/axKit/security.json) that stands under t
 
 Each says by whom it is: the maintainer, or the assistant's reading, which is his to refuse.
 
-- A window has five permissions, each on or off by itself, with no ladder: Read, Control, Automate, Agency, Admin. What a window does by design inside itself is never Agency. (docs/axKit/plan.md.) By the maintainer. D1.
-- At every outside door there is one actor, a program: a script and an AI program are the same thing and get the same alerts. An answer given beforehand belongs only to a workflow whose content he agreed to in axAutomate. All of this holds against a program that reaches axKit only through axKit Tools or the API, not against one that runs as him with leave to write files, run a shell or send keys, and the consent screens say so. By the maintainer. D2.
-- Whatever permission is on, three kinds of call ask each time, with their whole text or full path: a text sent to the program under a window (a shell, Claude Code, an MCP server), a program start, and a path the program names. To ask each time is the alert with its four answers, so a session answer to a send covers every later send in that window, and that alert says so with the form's own warning. Unless he turned Agency on by his own hands in that window's Session form, behind the warning and the checkbox; the form says that in a terminal this is every permission on this computer. A path under the folder the window is on is unasked. By the maintainer. D3.
-- Every alert, in any window, offers four answers: deny once, deny for this session, allow once, allow for this session. A session answer covers the one command the alert names, in that window, until the window closes (not when it hides: a window is a session); never a whole permission. By the maintainer. D4.
-- A text or a selection a program places where his own next key sends or acts on it (a command field, a message field, an address field, a search that starts on Enter, a selection before his Delete) is judged by what that key will do with it, not as a plain write. It follows from the security reading; no choice of his was needed. The assistant's reading. D5.
-- Settings. To change: which capabilities need Admin is the assistant's to determine from this table, and the security reading advises Admin for every change of a setting at first, then each setting moved down to Control with a reason. To read: with Read on a program reads a closed list of an app's switches and values, through that app's own window; each app's list is in this table. A command line he typed, a list of folders, an agreement and the word said before a question are not read. By the maintainer. D6.
-- A workflow may do anything, and it must be detected and he informed before he runs it: each kind of step is tagged with a permission, and a step axKit cannot state from the file (a command line, a text sent to a shell or an agent, a start by a path, a target known only at the run) puts the workflow at the top level, behind the warning and the checkbox, once for that content. A window he already has open asks him once, the first time a workflow touches it; a window the run starts reads his agreement from axKit's own record. By the maintainer. D7.
-- The sensitive apps (axPass, axClip, axChatLocal; axTask leans that way, perhaps list by list) inherit nothing and are opened by hand; a sensitive app's lock against workflows is on at each session's start. By the maintainer. D8.
-- Two roads, and only two. His own hands in the permissions form turn a whole permission on, for the session, for the app or as a default of axKit: that is where he chooses fewer questions. A program's request past a boundary raises an alert, and the alert can give only the one command it names: a program can never ask for a whole permission. So every command needs a name and a plain sentence an alert can say for it. By the maintainer. D9.
-- A sensitive app is opened to a program only for the session, each time through its own form with the warning and the checkbox: there is no grant for the app and none as a default, and nothing is stored. By the maintainer. D10.
-- A window where no permission is on at all still raises the alert when a program asks: no capability is refused in silence for want of a permission. By the maintainer. D11.
-- No alert exists for a command that changes a permission: a program cannot ask to change one. Admin is turned on only by his hands, only in a window's Session form; it is never stored and ends when the window closes. By the maintainer. D12.
-- A program that uses Admin changes only that window's session: the four other permissions of that one window, until it closes; never Admin itself, never another window, never what is stored. A closed list of commands, one permission a call, each said as it happens: one for each of the four other permissions, and the fifth of D16. By the maintainer. D13.
-- The extremely dangerous operations of a workflow are a closed list of three: a lasting permission, Admin on a window the run did not open, and the lifting of a window's refusal of requests. They are allowed behind forced, informed, double consent: the statement with its warning and checkbox, then a second confirmation that names each such operation by itself; he confirmed the two confirmations in a form on 2026-12-23. A workflow with no such operation gets only the first. A permission of a sensitive app is not among them: no workflow sets one at all (D21). By the maintainer. D14.
-- A window has a sixth switch, independent of the five permissions, that is in charge of allowing requests from outside (the API, axKit Tools, workflows). When it refuses, every outside request to that window is refused whatever its five permissions say, with no alert. When it does not refuse and all five permissions are off, the window still takes requests: the alert. It is set by his hands in the same forms as the permissions. By the maintainer. D15.
-- One thing gets past the refusal: where Admin is on in that window, a program can lift it. Admin is turned on only by his hands in that window's Session form, so this is a fifth command on Admin's closed list, said as it happens. In a workflow the lifting of a refusal is one of the extremely dangerous operations and is named by itself in the second consent, since it is the one way a window he closed is opened by something he ran. By the maintainer. D16.
-- A refused program is told only that the window takes no requests; the axKit menu and the Session form are never withheld, so his own hands can always turn the refusal off; a sensitive app starts every session refusing requests, which is its lock. His to refuse. The assistant's reading. D17.
-- Taken as defaults, his to change: the tools that name no window are answered by each window for itself, and a window that refuses requests is not listed; no run of a workflow is started by a trigger while he is away, for now; a workflow does not run Copy password in a sensitive app. A workflow is agreed once for its content, and the agreement is remembered against a mark of the content, so a changed file asks again. The assistant's reading. D18.
-- One key in every window, the same everywhere (a bundle key), turns the allowing of outside requests on and off in that window, and says the new state: so that a person who is stuck can be told one key, after which axHelp can help through the alerts. Which key is settled from the bundle's key table with the menus and keys of the framework; it is named nowhere before that. It is a capability of his hands only. By the maintainer. D19.
-- Where he has set nothing (a fresh install), an ordinary window starts allowing requests from outside: a program's request raises the alert and he answers it. Refusing is what he turns on, by the key or the form. A sensitive app starts refusing either way. Superseded by his answer of 2026-12-24 in the security sitting: every window starts with Ask off, and a form of the first start asks once whether Ask is on for all of axKit, never starting on yes (docs/axKit/SPEC.md AX-11.18). By the maintainer. D20.
-- A step of a workflow never lifts the refusal of a sensitive app's window: his hands only, in that app's own form. A sensitive form has no Admin row, so no program lifts it either. A workflow that needs the app stops and tells him to open it. This narrows D14 and D16 for the sensitive apps. By the maintainer. D21.
+- A window has seven permissions and no ladder among them, each on or off by itself: Programs may ask (Ask), Programs may read (Read), Programs may edit here (Edit here), Programs may move my focus (Move my focus), Programs may send to my apps (Send to my apps), Programs may run commands (Run commands), Programs may change settings (Change settings). Ask is the door: every other permission acts only while it is on. Some have boxes, a consent given ahead for one kind of act, which then goes without a question. Where a permission may be set follows its reach. (docs/axKit/SPEC.md AX-11.18.) By the maintainer. D1.
+- The askers are a closed list: his hands, never limited; a program, which is every other asker until the handshake is built and tested; and two proved askers, a proved axHelp and a locked workflow's run, known by the door and the proof of the handshake, never by anything a request carries. An exception is named data, one row with the proved asker, what it concerns and its reason, changed at the maintainer's word alone and working only with its proof. All of this holds against a program that reaches axKit only through its doors, not against one that runs as him. By the maintainer. D2.
+- Run commands: free text to the program under the window, a start of a program, an address opened, a process ended. It asks, with the alert's four answers: every free text sent, with the whole text shown; every start; every address. Interrupt and Escape to the window's own program do not ask, nor a path under the folder the window is on named to be listed, read or shown inside an axKit window. A yes for the session to a send covers every later send in that window, and that alert says so. Box Run without asking, at the role Delegate, ends these questions; Run commands and its box are given for the session alone. By the maintainer. D3.
+- A program's request past what is on raises an alert in its window, which can give only the one command it names, with four answers: deny once, deny for this session, allow once, allow for this session. A yes for the session covers that one command in that window until the window's session ends. What ends a session's answers by default includes Windows locking, the computer sleeping, his switching away or signing out, a remote session ending and a hotkey window put away, in every app's list (AX-11.16; R7). One command of his ends every answer he gave for a session at once. By the maintainer. D4.
+- A text or a selection a program places where his own next key sends it or acts on it is judged by what that key will do with it, not as a plain write. No program composes in a field where his Enter has a large consequence: it puts the line on the clipboard and he pastes it himself. By the maintainer. D5.
+- Change settings: a program may ask to change an app's own setting by its name, through the settings store, a question each time, with no yes for the session, for the session or one app, never as axKit's default; until the store is built, settings are his hands' alone. Each setting's row says what a change of it is: one that would switch off or silence what tells him a program acted, one the table marks as trust, and one that names a server, a network address, a program's path or a command line are never a program's; Start with Windows is the second confirmation. To read: with Read on, a program reads a closed list of an app's switches and values, through that app's own window; each app's list is in this table. By the maintainer. D6.
+- A workflow may do anything but what no program does. Its second consent lists each act a confirmation covers and each change of a permission it will request. After his consent he may lock it as approved, a signed lock over its content mark. Only a locked workflow acts in a window he already has open, by named commands through that window's gate, each judged by this table as a call is; a workflow that is not locked acts only in the windows its own run started (R4). A workflow's keys, typed characters and clicks, locked or not, reach only the windows the run started on its own desktop. No workflow changes a permission or turns Ask on itself: a locked one requests of him each change its consent listed, raised at the run as a grave alert (R1, R6; the coordinator's reading of 2026-12-24). A locked workflow still meets at every run, as grave alerts: a lasting widening of a permission, ending the screen reader, an act whose target is known only at the run, each change of a permission it requests, and ending one of axKit's own processes (R5). A run is started by his hands in axAutomate's window and by nothing else, for now. By the maintainer. D7.
+- axPass, axClip and axHelp are the protected apps. A protected app's window answers no program: Ask cannot be turned on there, by the key, a form, a stored value or any asker; it has no Permissions form and no role; no program starts it or hands it a file; no step of a workflow reaches it. axChatLocal is a chat app under the permissions, treated as axChatCloud is in every rule. By the maintainer. D8.
+- Two roads, and only two. His own hands in the Permissions form, reached from three places, turn a whole permission or a role on, in the scopes its reach allows. A program's request past what is on raises an alert, and the alert can give only the one command it names: a program never asks for a whole permission. So every command needs a name and a plain sentence an alert can say for it. By the maintainer. D9.
+- Four kinds of act confirm whatever is on, in every role and with every box ticked, each a grave alert with allow once, deny once, deny for this session and no yes for the session: a lasting widening of what programs may do; a change of what will run later without him (Startup, a scheduled start); a delete nothing brings back; ending a program the window did not start. A change of a setting asks each time under its own permission. His hands are never asked these; a program always is; a workflow has them in its second consent. By the maintainer. D10.
+- Ask, the door: while it is off in a window, every request from an asker that is not his hands is refused there, with no alert; while it is on and nothing else is, each request raises the alert. Every window starts with Ask off where he has set nothing. One key in every window, the same everywhere, turns Ask on and off and says the new state: a capability of his hands only. By the maintainer. D11.
+- No program changes what programs may do (plan statement 45a), and no question offers a program a change of a permission. Two exceptions, each a row of the askers' exceptions and working only with its proof: a locked workflow, for the changes its second consent listed, and a proved axHelp; each only requests the change of him as a grave alert, neither turns Ask on, each may only request that he turn it on (R1), and neither reaches a protected app. By the maintainer. D12.
+- The grave alert (plan statement 56a; R2, R6): its class is closed: the four confirmations; the acts of a locked workflow that ask at every run; any change of a permission a proved axHelp or a workflow requests, the request of Ask included; and an act a box's named exclusion keeps out of the box. It starts on allow; every answer is given by the special gesture; Shift+Escape closes it. Every other alert of a program is ordinary. By the maintainer. D13.
+- Edit here: what the window holds changes, in the window's memory, and he is not moved; typing into the window's own fields, the moves, formatting, Undo and clearing. Its only two ways out are the window's own file and the clipboard. Box Save without asking and box Copy without asking, at the role Assistant, for the session or one app (R3); a paste by a program asks every time, and no box covers it. In an item window a program's change goes to the inbox, and the Save box is not offered there. By the maintainer. D14.
+- Move my focus: he is moved, his focus, caret or row, a filter, an opening inside the window, and so what the screen reader says next. No content changes and nothing goes out. A path opened by such a command outside the folder the window is on asks. No boxes; for the session or one app. By the maintainer. D15.
+- Send to my apps: handing something from this window to another axKit window, or opening another axKit window with an argument, which the receiving window judges as a program's request by its own permissions; and writing a file other than the window's own: Save as, an export, a new file, a rename, a move, a delete. It reaches no program that is not axKit. Box Write without asking, at the role Operator, for the session alone (R3); a delete nothing brings back confirms either way. No program starts a protected app or hands it a file. By the maintainer. D16.
+- What no program does, whatever is on and whatever the role: the class never of AX-11.21. The permissions guard axKit's own program files and nothing else of that kind: every other file, another program's settings and history among them, the files Claude Code obeys and git's settings included, is an ordinary file under the permissions, with the third confirmation for a loss nothing brings back (his answer of 2026-12-24). Nothing that changes a permission, a setting of axKit's or what Windows starts is reached by a side door: it is judged at the door by the path written. By the maintainer. D17.
+- The tools of axKit Tools that name no window are judged by the permissions set for all of axKit: what is set for every app as Read; opening an app counts as Send to my apps, which is never set for all of axKit, so axkit_open always asks. The spoken steps of a workflow are free in windows the run started on its own desktop; the speech of a window of his is given to a locked workflow alone where every permission of that window is on, from that window's own record, never the screen reader's capture. By the maintainer. D18.
+- Program state a program's call causes (a recent list, axCalc's line, a speed, a place remembered, a sort) is not written. Clearing is Edit here, like Backspace in a field, and each clearing gets an undo held in memory. By the maintainer. D19.
+- A program's change in an item window (axTask, axTemplate, axAutomate and axMCP's list) waits in one inbox for his approval. Only his hands write directly; every program lands in the inbox, whatever box is ticked. Who writes past the inbox is the list of the askers' exceptions, changed at the maintainer's word alone: a proved axHelp and a locked workflow. By the maintainer. D20.
+- A role is a named set of permissions and boxes, each holding everything of the one before: Requester (Ask), Reader (Read), Editor (Edit here), Assistant (Move my focus and both boxes of Edit here), Collaborator (Send to my apps), Operator (Run commands and Write without asking), Delegate (Run without asking and Change settings). A role may be given in a scope only where everything it holds may be set there. By the maintainer. D21.
 - The duties of an alert, which follow from the security reading: an alert in a window that is not in front sounds once, takes no focus and waits; the minute of silence after a No stays; deny for the session ends the asking for that command in that window; an alert never takes his first key; the alerts of several windows queue; one command of his ends every standing answer at once. The assistant's reading. D22.
-- The statement of the framework replaces today's rule that a workflow with no run step is played unasked. Until it is built, today's specification and the guide's warning stand: no stopgap. By the maintainer. D23.
-- Still open with him: the names a person hears for the five permissions, and whether the sensitive apps are called protected apps. The words of this table are working names. By the maintainer. D24.
+- The statement of a workflow takes the place of axAutomate's present rule of consent. Until it is built, today's specification and the guide's warning stand: no stopgap. By the maintainer. D23.
+- The names a person hears are the seven of D1, Change settings among them (R8), and the sensitive apps are called the protected apps. By the maintainer. D24.
 - The unasked zone of a window (D3) is the folder his own hands last put the window on. A program's move of the folder, up, back or to a place it names, widens nothing: what a program then reaches outside that folder is a path it names, and asks. Decided in the second reading of this table; his to refuse. The assistant's reading. D25.
 - A command with no row in the command inventory is by his hands only, and an alert never names one. Decided in the second reading of this table; his to refuse. The assistant's reading. D26.
-- Every rule of the security record under the tools' door is kept as it stands unless a decision of the maintainer replaces it, and nothing is dropped without his word. The paths and the windows those rules close are a class never, above all five permissions and above Agency turned on by hand. Decided in the second reading of this table; his to refuse. The assistant's reading. D27.
-- Sortings decided in the second reading of this table, his to refuse. By his hands alone: Start as administrator, a run of a workflow, Your reports, a password or a user name copied, axPass's unlocking. Admin: the list's configuration of axTask and the commands that change a template. Agency: End process and End process tree, never for axKit's own processes or a running screen reader; Ask about this window, its alert saying that content leaves the computer; forgetting a kept key; the Windows menu and Properties; the command palette and Claude's question opened again, each by what his next key does there. Agency that asks each time: a paste and a template put in. The editors' Undo is Control; an item window's Undo stays Agency. A command can need a second permission as well as the one it is sorted under (the member also): a copy or a cut needs Read as well, and a change that first opens a form or a list and takes the focus needs Automate as well. A command that only speaks is under the question U-2. The assistant's reading. D28.
-- A session answer to a program start, to a path, or to an Agency command that acts on a row or a selection covers the later calls of that command in that window, as a session answer to a send does (D3, D4), and its alert says so with the form's own warning. Whether it is bound to the program, the path or the rows the alert named is the question U-7. Decided in the second reading of this table and widened in the third; his to refuse. Superseded by his answer of 2026-12-24 (S32): a yes for the session to a start, a path or a command that acts on rows holds only for what the alert named. The assistant's reading. D29.
+- Every rule of the security record under the tools' door is kept as it stands unless a decision of the maintainer replaces it, and nothing is dropped without his word. The paths and the windows those rules close are in the class never, above all seven permissions, every box and every role. Decided in the second reading of this table; his to refuse. The assistant's reading. D27.
+- Start as administrator is his hands' alone (N-19): it starts a program with the rights of an administrator of this computer, which no permission describes. Decided in the second reading of this table; his to refuse. The assistant's reading. D28.
+- A yes for the session to a start, a path or a command that acts on rows or a selection holds only for what the alert named (S32); a yes for the session to a send covers every later send in that window (Q9). By the maintainer. D29.
+- A template's text is what his own hotkey later types into the program in front: a change of one is Edit here in axTemplate, an item window, and needs Run commands as well, judged by what that key will do. Decided in the re-sort of 2026-12-24; his to refuse. The assistant's reading. D30.
+- Exit and Quit end axKit's own process of that app: the class never, N-10, but for a window started at a program's request, which any asker may close. Decided in the re-sort of 2026-12-24; his to refuse. The assistant's reading. D31.
+- The command palette stays out of every program's reach (SR-10, kept): its field runs whichever command of the window it names, as his own, so no one permission covers what his next key does there. Decided in the re-sort of 2026-12-24; his to refuse. The assistant's reading. D32.
+- Ask about this window opens axHelp, a protected app, and hands it what the window shows: the class never, N-11. Decided in the re-sort of 2026-12-24; his to refuse. The assistant's reading. D33.
+- Interrupt, Send Escape and Stop the reply go to the window's own program and ask nothing, under Run commands, as Interrupt and Escape do in plan statement 42. Stop the reply is added to the two acts that statement frees from asking: a widening, his to refuse alone. Decided in the re-sort of 2026-12-24; his to refuse. The assistant's reading. D34.
+- The clipboard's picture brought in is a paste: Edit here, asked every time. axFile's Paste writes files into the folder: Send to my apps, and a paste. Decided in the re-sort of 2026-12-24; his to refuse. The assistant's reading. D35.
+- Each setting's classification: a setting marked trust is never a program's (N-16), but those that decide what programs may do (N-6), the record of his agreements, which is axKit's own file (N-1), and the kept key (N-9); a remembered place, a recent list or a history is program state (N-17); Claude Code's model and effort are set by a send (Run commands); Start with Windows is D40's; every other setting is Change settings. Decided in the re-sort of 2026-12-24; his to refuse. The assistant's reading. D37.
+- A sort a program's call causes reorders the list he is in, as a filter does: Move my focus, and the sort is not written (N-17). A speed is program state as well; what lets a program change what axMedia plays stays the question U-2. Decided in the re-sort of 2026-12-24; his to refuse. The assistant's reading. D38.
+- The steps of keys, typed characters and templates are Run commands, whose effect axKit cannot state from the file; they reach only the windows the run started on its own desktop. Decided in the re-sort of 2026-12-24; his to refuse. The assistant's reading. D39.
+- Start with Windows was his hands' alone; it becomes Change settings with the second confirmation, C-2, and loses the mark trust, since statement 48 names it apart and AX-11.18 says Start with Windows is the second confirmation. A widening, his to refuse alone. Decided in the re-sort of 2026-12-24; his to refuse. The assistant's reading. D40.
 
-## The five permissions
+## The seven permissions
 
-- Read: a program reads what the window shows and holds, and nothing changes.
-- Control: the window's content changes; he is not moved.
-- Automate: he is moved: the focus, the selection, a filter on his list, an opening inside the window that replaces what is around him.
-- Agency, in the maintainer's words: "agency is when a program can take an action that has consequences that cannot be undone or action that has direct consequences on another program". A delete, a send, Clear transcript, starting a program, opening a window of any kind (a new window is a new session). What a window does by design inside itself is never Agency.
-- Admin: permissions and the like; which other highly sensitive things belong here is determined from this table. A program that uses Admin runs the five commands of Admin named below and no other. Every other row sorted here is what no program does: it is changed by his own hands where the command or the setting stands, until it is moved down with a reason. A workflow he agreed to reaches such a row only as its statement says, and one that carries a mark of the extremely dangerous operations only behind the second confirmation. A sensitive app's form has no Admin row: there a program reaches nothing that is sorted here (D21). Every row sorted here carries the mark: No alert, and no program runs it: by his own hands. In a sensitive app: No alert, and a sensitive app's form has no Admin row: by his own hands.
+- "Programs may ask", in short Ask, the door. Ask: requests from every asker but his hands reach this window at all; every other permission acts only while it is on. Set for: axKit's default, or this app, or this session. No boxes.
+- "Programs may read", in short Read. Read: a program sees what the window shows and holds, its state and its closed list of settings, and nothing changes. Set for: axKit's default, or this app, or this session. No boxes.
+- "Programs may edit here", in short Edit here. Edit here: what the window holds changes, in the window's memory, and he is not moved; its only ways out are the window's own file and the clipboard. Set for: axKit's default, or this app, or this session. Boxes: Save without asking, at the role Assistant, for this app or this session, ending the asking by own-save; Copy without asking, at the role Assistant, for this app or this session, ending the asking by clipboard.
+- "Programs may move my focus", in short Move my focus. Move my focus: he is moved, his focus, caret or row, a filter, an opening inside the window, and so what the screen reader says next. Set for: this app, or this session. No boxes.
+- "Programs may send to my apps", in short Send to my apps. Send to my apps: something is handed to another axKit window, which judges it by its own permissions, or a file other than the window's own is written. Set for: this app, or this session. Boxes: Write without asking, at the role Operator, for this session, ending the asking by file-write.
+- "Programs may run commands", in short Run commands. Run commands: free text to the program under the window, a program started, an address opened, a process ended. Set for: this session. Boxes: Run without asking, at the role Delegate, for this session, ending the asking by sent-text, program-start, address, path.
+- "Programs may change settings", in short Change settings. Change settings: a program asks to change an app's own setting by its name, a question each time with no yes for the session. Set for: this app, or this session. No boxes.
 
-## The commands of Admin, a closed list of 5
+## The roles, each holding the one before
 
-The closed list of what a program that uses Admin may run (D13, D16): one a call, in the session of the window the call names, until that window closes, each said as it happens. The form is not built and these are working names. In a workflow each is one of the extremely dangerous operations (D14): the first four on a window the run did not open, the fifth wherever it is run. None of the five exists in a sensitive app: its form has no Admin row (D21).
+- Requester: adds Ask. Given for: axKit's default, or this app, or this session.
+- Reader: adds Read. Given for: axKit's default, or this app, or this session.
+- Editor: adds Edit here. Given for: axKit's default, or this app, or this session.
+- Assistant: adds Move my focus, save-without-asking, copy-without-asking. Given for: this app, or this session.
+- Collaborator: adds Send to my apps. Given for: this app, or this session.
+- Operator: adds Run commands, write-without-asking. Given for: this session.
+- Delegate: adds run-without-asking, Change settings. Given for: this session.
 
-- Read, on or off for this window until it closes. In a workflow, extremely dangerous: admin-on-another-window.
-- Control, on or off for this window until it closes. In a workflow, extremely dangerous: admin-on-another-window.
-- Automate, on or off for this window until it closes. In a workflow, extremely dangerous: admin-on-another-window.
-- Agency, on or off for this window until it closes. In a workflow, extremely dangerous: admin-on-another-window.
-- Requests from outside, taken again by this window until it closes. In a workflow, extremely dangerous: lifting-the-refusal. Never: In a sensitive app's window: there his hands only lift the refusal, in that app's own form (D21).
+## The four confirmations, whatever is on
 
-## The extremely dangerous operations of a workflow, a closed list of 3
+- A lasting widening of what programs may do: an app's or axKit's permission, axKit Tools' switches, a folder's full permission in axChatCloud, Claude Code's permission mode. No program may ask for one (N-6); it is met only by the two proved askers, and at every run of a locked workflow. Commands that meet it always: 0. C-1, from D10, D12.
+- A change of what will run later without him: Startup, a scheduled start. Commands that meet it always: 4. C-2, from D10.
+- A delete that nothing brings back: outside the Recycle Bin, emptying it, an overwrite no undo holds; not a Save of the window's own file, not a clearing with its undo. Commands that meet it always: 3. C-3, from D10.
+- Ending a program the window did not start. Commands that meet it always: 4. C-4, from D10.
 
-Allowed behind double consent, each named by itself in the second confirmation (D14, D16). Under each: what of this table falls under it.
+## The grave alert, a closed class
 
-### A lasting permission: a permission, a switch of trust or an agreement that is stored and outlives the window. Every setting with the mark trust is one, and so is every command sorted by a rule that names such a setting. lasting-permission
+The grave class is closed (AX-11.20; R2, R6): an alert of it starts on allow, every answer is given by the special gesture, and Shift+Escape closes it. Every other alert of a program is ordinary.
 
-- Commands of the windows: 421, each marked in its line on its app's page; none under Admin in a sensitive app, where no step of a workflow does what is sorted there (D21).
-- The commands of the rule: A switch of axKit Tools, of AI help, or of what axChatCloud answers by itself. CR-5.
-- The commands of the rule: The permission mode of the program under the window. CR-6.
-- The commands of the rule: A file or a folder of settings, or another window, opened from the Options menu. CR-77.
-- The commands of the rule: A setting of speech, sound, a hotkey, a lock or the developer's recordings, by its menu. CR-8.
-- The commands of the rule: A setting of trust, speech, sound, a program, a folder, a start at sign-in, the update check or what Read reaches, by its name. CR-9.
-- The commands of the rule: A command that adds or changes a program, a server or a connection axKit later starts or reaches. CR-11.
-- The commands of the rule: axMCP's Remove and Rename of a server. CR-12.
-- The commands of the rule: The configuration of an axTask list. CR-78.
-- The commands of the rule: The key of the background music. CR-36.
-- The commands of the rule: The approval of an outside report. CR-75.
-- The commands of the exception: Delete; New item. X-6.
-- The commands of the exception: Change the field; Check the field; The next value of the field; The previous value of the field. X-10.
-- Settings with the mark trust: 88, each marked in its line below.
-- Kinds of step: run, keys, burst, quick, walk, held, type, template, menu, do.
+- The four confirmations, C-1 to C-4.
+- The acts of a locked workflow that ask at every run: a lasting widening of a permission, ending the screen reader, an act whose target is known only at the run, ending one of axKit's own processes.
+- Any change of a permission a proved axHelp or a workflow requests of him, the request that he turn Ask on included.
+- An act that a box's named exclusion keeps out of the box (the member exclusions).
 
-### Admin on a window the run did not open: a command of Admin that sets a permission, used in a window he already had open. admin-on-another-window
+## The named exclusions of the boxes
 
-- Of Admin's commands: Read, on or off for this window until it closes.
-- Of Admin's commands: Control, on or off for this window until it closes.
-- Of Admin's commands: Automate, on or off for this window until it closes.
-- Of Admin's commands: Agency, on or off for this window until it closes.
-- Kinds of step: run, keys, burst, quick, walk, held, type, template, menu, do, mcp call.
+The named exclusions of the boxes (AX-11.18): an act a box never covers, asked as a grave alert even with the box ticked. Each is added at the maintainer's word alone; the list is empty until he names one.
 
-### The refusal of requests from outside lifted in an ordinary window: the one way a window he closed is opened by something he ran. Never in a sensitive app's window (D21). lifting-the-refusal
-
-- Of Admin's commands: Requests from outside, taken again by this window until it closes.
-- Kinds of step: run, keys, burst, quick, walk, held, type, template, menu, do, mcp call.
+None yet.
 
 ## The two roads to a permission
 
-- By his own hands: a whole permission, for the session, or the app, or a default of axKit. The permissions form. The same forms hold the sixth switch, requests from outside (D15). In a sensitive app the form gives for the session alone, each time, behind its warning and checkbox, and nothing is stored (D10); such an app starts every session refusing requests (D17). Admin is turned on in a window's Session form alone, never stored (D12). Agency turned on by hand in a window's Session form is what ends the asking of D3 there, and that form says that in a terminal this is every permission on this computer. Nothing of the class never is opened by either road.
-- By a program's request past a boundary: the one command the alert names, for once, or the session. The window's alert names one command in words a person understands alone; a session answer covers that command, in that window, until it closes (D4), and deny for the session ends the asking for it there (D22). The alert of a command that acts on a row or a selection names the rows; its session answer holds only for what the alert named (S32). A window with nothing on still raises it (D11); a window that refuses requests raises none (D15). A program never asks for a whole permission (D9), no alert exists for a command that changes a permission (D12), and none names a command that has no row (D26).
+- By his own hands: a whole permission, a box or a role, for the session, or the app, or a default of axKit. The Permissions form, one kind of form reached from three places. Where a permission may be set follows its reach: Ask, Read and Edit here in all three scopes; Move my focus, Send to my apps and Change settings for the session or one app; Run commands for the session alone. The boxes Save without asking and Copy without asking for the session or one app; Write without asking and Run without asking for the session alone, never stored (R3). A protected app has no Permissions form. Nothing of the class never is opened by either road.
+- By a program's request past what is on: the one command the alert names, for once, or the session. The window's alert names one command in words a person understands alone; a yes for the session covers that command, in that window, until its session ends (D4), a send every later send (D3), a start, a path or rows only what the alert named (D29). A window with Ask on and nothing else still raises it; a window with Ask off raises none. A program never asks for a whole permission (D9), and none names a command that has no row (D26). The grave alert is a closed class (the member grave): it starts on allow, every answer is given by the special gesture, Shift+Escape closes it, and it has no yes for the session (R2, R6).
 - An alert names a command by its label and its menus as the inventory gives them, after the window's app: the label, then 'in the' and the menus; a key with no menu item by its label and 'a key with no menu item'. The page starts each command's line with these words. Where a rule has the member alertSays, the alert says that sentence as well.
 
 ## What a capability reaches
@@ -199,48 +228,57 @@ Allowed behind double consent, each named by itself in the second confirmation (
 - outside-files: It reads or writes a file or a folder of his outside the window's own content.
 - network: It leads to a request over the network, by axKit or by the program it starts.
 
-## What asks each time, whatever is on
+## What asks
 
-- sent-text: A text sent to the program under the window (a shell, Claude Code, an MCP server), or typed or pasted for a program into the program in front: the alert each time with the whole text. Its session answer covers every later send of that command in that window, and the alert says so with the form's warning; deny for the session ends the asking for that command in that window.
-- program-start: A program start: the alert each time with the program and what it is started on. Its session answer holds only for what the alert named (S32).
-- path: A path the program names: the alert each time with the full path. A path under the folder his own hands last put the window on is unasked, and a program's move of the folder widens nothing (D25); a path of the class never is refused, asked or not. Its session answer holds only for what the alert named (S32).
+- sent-text: A free text sent to the program under the window (a shell, Claude Code, an MCP server): the alert each time with the whole text. A text typed into whatever program is in front is no send of this kind (U-15). Its yes for the session covers every later send in that window, and the alert says so (D3). Ended by the box: Run without asking.
+- program-start: A program start: the alert each time with the program and what it is started on. Its yes for the session holds only for what the alert named (D29). Ended by the box: Run without asking.
+- address: An address opened: the alert each time with the whole address, axKit's fixed ones among them (D3). Ended by the box: Run without asking.
+- path: A path the program names: the alert each time with the full path. A path under the folder his own hands last put the window on, named to be listed, read or shown, is unasked, and a program's move of the folder widens nothing (D25); a path of the class never is refused, asked or not. Its yes for the session holds only for what the alert named (D29). Ended by the box: Run without asking.
+- file-write: A file other than the window's own written, renamed, moved or deleted: the alert each time with its full path, unless Write without asking is ticked (D16). Ended by the box: Write without asking.
+- own-save: The Save of the file the window itself holds: the alert each time, unless Save without asking is ticked (D14). Ended by the box: Save without asking.
+- clipboard: A copy or a cut to the clipboard: the alert each time, unless Copy without asking is ticked; said as it happens with its first words (D14). Ended by the box: Copy without asking.
+- paste: A paste by a program: the alert every time with the whole text; no box covers it, and a clip marked private is never pasted by a program (D14). No box ends it.
+- setting-change: A change of a setting by its name: the alert each time with the setting's name, its value now and the value asked, and no yes for the session (D6). No box ends it.
 
 ## Counts
 
-- Commands: 2232 rows of the inventory in 18 apps. Sorted: 2171, of them 936 with an open question on their line. Not sorted, undecided: 61.
+- Commands: 2232 rows of the inventory in 18 apps. Sorted: 2166, of them 636 with an open question on their line. Not sorted, undecided: 66.
 - Read: 26 commands.
-- Control: 145 commands.
-- Automate: 528 commands, 13 of them asking each time.
-- Agency: 806 commands, 240 of them asking each time, 79 of them by his hands alone.
-- Admin: 666 commands, 3 of them by his hands alone.
-- By his hands alone, whatever is on: 82 commands. Needing a second permission as well: 53 commands.
-- Tools of axKit Tools: 14. Kinds of step of a workflow: 51, of them 17 that axKit cannot state from the file or states only for some commands. Settings: 130, of them 88 with the mark trust, 79 on an app's closed list to read, 44 not read, 7 whose reading is undecided, 12 proposed to move down.
-- Undecided: 11 questions. Rules: 91. Exceptions: 10. Never: 9. Rules of the security record: 48.
+- Edit here: 236 commands, 45 of them asking each time, 2 of them meeting a confirmation.
+- Move my focus: 627 commands, 13 of them asking each time.
+- Send to my apps: 363 commands, 110 of them asking each time, 1 of them meeting a confirmation.
+- Run commands: 121 commands, 110 of them asking each time, 4 of them meeting a confirmation.
+- Change settings: 139 commands, 139 of them asking each time, 4 of them meeting a confirmation.
+- What no program does: 654 commands: N-1 90, N-5 2, N-6 108, N-7 1, N-8 18, N-9 6, N-10 20, N-11 74, N-12 1, N-14 3, N-15 1, N-16 311, N-18 18, N-19 1.
+- By asker: 1311 commands that a program, a proved axHelp and a locked workflow's run may ask under their permission; 109 that a proved asker alone may ask, by its exception; 746 that no asker but his hands reaches, of them 306 in a protected app.
+- Needing a second permission as well: 152 commands.
+- Tools of axKit Tools: 14. Kinds of step of a workflow: 51, of them 17 that axKit cannot state from the file or states only for some commands. Settings: 130, of them 28 a program may ask to change, 102 no program changes, 87 with the mark trust, 79 on an app's closed list to read, 44 not read, 7 whose reading is undecided.
+- Undecided: 9 questions. Rules: 107. Exceptions: 10. Never: 19. Askers' exceptions: 6. Rules of the security record: 48.
 
 ### By app
 
-- axAutomate: 119 commands. Read 2, Control 15, Automate 31, Agency 39, Admin 30, undecided 2. Starts allowing requests from outside where he has set nothing.
-- axCalc: 93 commands. Read 0, Control 3, Automate 19, Agency 35, Admin 31, undecided 5. Starts allowing requests from outside where he has set nothing.
-- axChatCloud: 141 commands. Read 0, Control 1, Automate 21, Agency 49, Admin 67, undecided 3. Starts allowing requests from outside where he has set nothing.
-- axChatLocal, a sensitive app: 112 commands. Read 1, Control 1, Automate 23, Agency 38, Admin 44, undecided 5. Starts every session refusing requests from outside; no Admin row, so his hands only lift the refusal.
-- axClip, a sensitive app: 85 commands. Read 2, Control 0, Automate 19, Agency 31, Admin 31, undecided 2. Starts every session refusing requests from outside; no Admin row, so his hands only lift the refusal.
-- axDown: 146 commands. Read 0, Control 28, Automate 47, Agency 39, Admin 30, undecided 2. Starts allowing requests from outside where he has set nothing.
-- axFile: 158 commands. Read 1, Control 8, Automate 35, Agency 74, Admin 37, undecided 3. Starts allowing requests from outside where he has set nothing.
-- axHelp: 81 commands. Read 2, Control 0, Automate 12, Agency 31, Admin 34, undecided 2. Starts allowing requests from outside where he has set nothing.
-- axJSON: 125 commands. Read 0, Control 19, Automate 35, Agency 39, Admin 30, undecided 2. Starts allowing requests from outside where he has set nothing.
-- axMCP: 126 commands. Read 2, Control 9, Automate 28, Agency 47, Admin 37, undecided 3. Starts allowing requests from outside where he has set nothing.
-- axMedia: 127 commands. Read 1, Control 8, Automate 26, Agency 46, Admin 34, undecided 12. Starts allowing requests from outside where he has set nothing.
-- axPass, a sensitive app: 146 commands. Read 2, Control 8, Automate 34, Agency 65, Admin 35, undecided 2. Starts every session refusing requests from outside; no Admin row, so his hands only lift the refusal.
-- axPreview: 119 commands. Read 1, Control 0, Automate 48, Agency 38, Admin 29, undecided 3. Starts allowing requests from outside where he has set nothing.
-- axProcess: 118 commands. Read 2, Control 8, Automate 30, Agency 44, Admin 31, undecided 3. Starts allowing requests from outside where he has set nothing.
-- axStart: 87 commands. Read 3, Control 0, Automate 18, Agency 30, Admin 33, undecided 3. Starts allowing requests from outside where he has set nothing.
-- axTask: 185 commands. Read 3, Control 28, Automate 45, Agency 66, Admin 40, undecided 3. Starts allowing requests from outside where he has set nothing.
-- axTemplate: 149 commands. Read 4, Control 8, Automate 36, Agency 50, Admin 49, undecided 2. Starts allowing requests from outside where he has set nothing.
-- axTerminal: 115 commands. Read 0, Control 1, Automate 21, Agency 45, Admin 44, undecided 4. Starts allowing requests from outside where he has set nothing.
+- axAutomate, an item window: 119 commands. Read 2, Edit here 18, Move my focus 41, Send to my apps 17, Run commands 2, Change settings 6, no program 31, undecided 2. Its windows start with Ask off where he has set nothing (D11).
+- axCalc: 93 commands. Read 0, Edit here 11, Move my focus 19, Send to my apps 17, Run commands 2, Change settings 9, no program 30, undecided 5. Its windows start with Ask off where he has set nothing (D11).
+- axChatCloud: 141 commands. Read 0, Edit here 3, Move my focus 21, Send to my apps 20, Run commands 16, Change settings 9, no program 69, undecided 3. Its windows start with Ask off where he has set nothing (D11).
+- axChatLocal: 112 commands. Read 1, Edit here 4, Move my focus 23, Send to my apps 18, Run commands 7, Change settings 8, no program 46, undecided 5. Its windows start with Ask off where he has set nothing (D11).
+- axClip, a protected app: 85 commands. Read 2, Edit here 4, Move my focus 19, Send to my apps 16, Run commands 2, Change settings 7, no program 33, undecided 2. Its window answers no program: no asker but his hands reaches any of it (D8).
+- axDown: 146 commands. Read 0, Edit here 34, Move my focus 47, Send to my apps 22, Run commands 4, Change settings 7, no program 30, undecided 2. Its windows start with Ask off where he has set nothing (D11).
+- axFile: 158 commands. Read 1, Edit here 13, Move my focus 47, Send to my apps 44, Run commands 7, Change settings 8, no program 35, undecided 3. Its windows start with Ask off where he has set nothing (D11).
+- axHelp, a protected app: 81 commands. Read 2, Edit here 1, Move my focus 12, Send to my apps 18, Run commands 4, Change settings 10, no program 32, undecided 2. Its window answers no program: no asker but his hands reaches any of it (D8).
+- axJSON: 125 commands. Read 0, Edit here 25, Move my focus 35, Send to my apps 22, Run commands 4, Change settings 7, no program 30, undecided 2. Its windows start with Ask off where he has set nothing (D11).
+- axMCP, an item window: 126 commands. Read 2, Edit here 10, Move my focus 41, Send to my apps 16, Run commands 11, Change settings 6, no program 37, undecided 3. Its windows start with Ask off where he has set nothing (D11).
+- axMedia: 127 commands. Read 1, Edit here 12, Move my focus 38, Send to my apps 20, Run commands 4, Change settings 6, no program 31, undecided 15. Its windows start with Ask off where he has set nothing (D11).
+- axPass, a protected app: 146 commands. Read 2, Edit here 25, Move my focus 48, Send to my apps 19, Run commands 4, Change settings 6, no program 40, undecided 2. Its window answers no program: no asker but his hands reaches any of it (D8).
+- axPreview: 119 commands. Read 1, Edit here 5, Move my focus 48, Send to my apps 21, Run commands 4, Change settings 7, no program 30, undecided 3. Its windows start with Ask off where he has set nothing (D11).
+- axProcess: 118 commands. Read 2, Edit here 10, Move my focus 43, Send to my apps 17, Run commands 7, Change settings 6, no program 30, undecided 3. Its windows start with Ask off where he has set nothing (D11).
+- axStart: 87 commands. Read 3, Edit here 1, Move my focus 18, Send to my apps 17, Run commands 3, Change settings 7, no program 35, undecided 3. Its windows start with Ask off where he has set nothing (D11).
+- axTask, an item window: 185 commands. Read 3, Edit here 34, Move my focus 58, Send to my apps 19, Run commands 23, Change settings 9, no program 36, undecided 3. Its windows start with Ask off where he has set nothing (D11).
+- axTemplate, an item window: 149 commands. Read 4, Edit here 22, Move my focus 48, Send to my apps 21, Run commands 3, Change settings 12, no program 35, undecided 4. Its windows start with Ask off where he has set nothing (D11).
+- axTerminal: 115 commands. Read 0, Edit here 4, Move my focus 21, Send to my apps 19, Run commands 14, Change settings 9, no program 44, undecided 4. Its windows start with Ask off where he has set nothing (D11).
 
 ## The commands, a page an app
 
-Under each permission what it lets a program do, under Admin what no program does, then what is by his hands alone; one line a command.
+Under each permission what it lets a program do, then what no program does; one line a command, with its askers.
 
 - [The commands every app has](capabilities/every-app.md): 64 in each of the 18 apps.
 - [axAutomate](capabilities/axAutomate.md): 55 of its own.
@@ -264,84 +302,86 @@ Under each permission what it lets a program do, under Admin what no program doe
 
 ## The tools of axKit Tools
 
-- axkit_apps (names no window): The apps, each with its verb and what axKit Tools may do there as he set it. Read. Reach: permissions. Open question: U-6. Reading a permission's value is Read. It names no window, and which window answers for it is asked under undecided. D1, D18.
-- axkit_windows (names no window): The open windows a program may read: an id, the app, the title. Read. Reach: in-window. Open question: U-6. It reads titles, which name files and folders, and changes nothing. It names no window: each window answers for itself, and a window that refuses requests is not listed; whether a window whose Read is off is listed is asked under undecided. D1, D18.
-- axkit_window_state: One window's title, status bar, notice and focused control with its value. Read. Reach: in-window. It reads what the window shows; a hidden field reads as protected under every permission (the class never, N-8). D1.
-- axkit_window_list: The items of the window's focused list, with the selected one. Read. Reach: in-window. It reads what the window shows. D1.
-- axkit_window_text: The lines of the window's main text. Read. Reach: in-window. It reads what the window holds. D1.
-- axkit_window_commands: The window's commands as its palette lists them, the settings with whether each is checked, the recent files. Read. Reach: in-window. It reads the menus, and of the settings they show only those on the app's closed list below; a recent file or folder is a path, which is not read. D1, D6.
-- axkit_window_said: What the window announced to him since the last call. Read. Reach: in-window. It reads what he was told and changes nothing. D1.
-- axkit_window_run: Runs one command of a window by its label, with a text for a command that asks for one. The permission of the command it names. The call has no permission of its own: it needs the one its command is sorted under in this table, and asks where that command asks. A command with no row it never runs (the member noRow). D1, D9, D26.
-- axkit_window_field: Puts the focus on one field of the form a window shows, its text selected when asked. Automate. Reach: moves-him, his-next-key. It moves his focus and may select the field's text, which his next typing replaces; it types and presses nothing, and the form stays his to fill and send. D1, D5.
-- axkit_draft_report (names no window): Opens the report form in the newest window with a draft in it, for him to read, change, send or cancel. Agency. Reach: moves-him, his-next-key, network. Asks each time: sent-text. Open question: U-6. The draft lands in a form whose own Send sends it to GitHub: judged as that send, with the text shown whole. It names no window, and which window answers for it is asked under undecided. D5, D3, D18.
-- axkit_task_lists (names no window, a typed tool): His axTask lists as the open axTask window reaches them, each with its place and its counts. Read. Reach: in-window. It reads what axTask holds, and the open axTask window answers for itself; axTask leans toward the sensitive apps (D8), which would close it until he opens it by hand. D1, D8, D18.
-- axkit_task_items (names no window, a typed tool): The items of one axTask list, each with its fields. Read. Reach: in-window. It reads what axTask holds. D1, D8.
-- axkit_task_add (names no window, a typed tool): Adds an item to one axTask list, with a title and field values. Control. Reach: in-window, his-next-key, another-program, outside-files. In place of its own: Agency where the list has an action that starts a program with an item's fields; where it cannot be told, the higher. Open question: U-7. The list's content changes and he is not moved; the open axTask window answers for itself. An item's fields are what an action of the list later starts a program with, by his own key: judged by what that key will do with them, so in a list that has such an action this is Agency. D1, D5, D18, D28.
-- axkit_open (names no window): Opens an axKit app in a new window, on a file or folder or on nothing. Agency. Reach: new-session, another-program, outside-files. Asks each time: program-start, path. Open question: U-6. A window opens; an access layer starts its program; a path is a path the program names. Never a sensitive app, which he opens by hand (the class never, N-7). It names no window, and which window answers for it is asked under undecided. D1, D3, D8, D18.
+A tool is a program's request at that door, whoever calls it.
+
+- axkit_apps (names no window): The apps, each with its verb and what axKit Tools may do there as he set it. Gives: Read. Reach: permissions. Reading a permission's value is Read; it names no window, and is judged by what is set for all of axKit as Read. D1, D18.
+- axkit_windows (names no window): The open windows a program may read: an id, the app, the title. Gives: Read. Reach: in-window. It reads titles, which name files and folders, and changes nothing. A window whose Ask or Read is off is not on the list, nor is a protected app's. D1, D11, D18.
+- axkit_window_state: One window's title, status bar, notice and focused control with its value. Gives: Read. Reach: in-window. It reads what the window shows; a hidden field reads as protected under every permission (the class never, N-9). D1.
+- axkit_window_list: The items of the window's focused list, with the selected one. Gives: Read. Reach: in-window. It reads what the window shows. D1.
+- axkit_window_text: The lines of the window's main text. Gives: Read. Reach: in-window. It reads what the window holds. D1.
+- axkit_window_commands: The window's commands as its palette lists them, the settings with whether each is checked, the recent files. Gives: Read. Reach: in-window. It reads the menus, and of the settings they show only those on the app's closed list below; a recent file or folder is a path, which is not read. D1, D6.
+- axkit_window_said: What the window announced to him since the last call. Gives: Read. Reach: in-window. It reads what he was told and changes nothing. D1.
+- axkit_window_run: Runs one command of a window by its label, with a text for a command that asks for one. Gives: the permission of the command it names. The call has no permission of its own: it needs the one its command is sorted under in this table, and asks where that command asks. A command with no row it never runs (the member noRow), and a command of the class never it never runs. D1, D9, D26.
+- axkit_window_field: Puts the focus on one field of the form a window shows, its text selected when asked. Gives: Move my focus. Reach: moves-him, his-next-key. It moves his focus and may select the field's text, which his next typing replaces; it types and presses nothing, the form stays his to fill and send, and it never reaches a control of the class never (N-5). D15, D5.
+- axkit_draft_report (names no window): Opens the report form in the newest window with a draft in it, for him to read, change, send or cancel. Gives: Move my focus. Reach: moves-him, his-next-key. Needs as well: Edit here. Open question: U-14. The draft lands in a form, marked as an AI's draft, which it opens over him; only his own Send sends it (N-8). It names no window, and is judged by what is set for all of axKit, which is the question U-14. D18, D15, D14.
+- axkit_task_lists (names no window, a typed tool): His axTask lists as the open axTask window reaches them, each with its place and its counts. Gives: Read. Reach: in-window. It reads what axTask holds, and the open axTask window answers for itself. D1, D18.
+- axkit_task_items (names no window, a typed tool): The items of one axTask list, each with its fields. Gives: Read. Reach: in-window. It reads what axTask holds. D1.
+- axkit_task_add (names no window, a typed tool): Adds an item to one axTask list, with a title and field values. Gives: Edit here. Reach: in-window, his-next-key, another-program. In place of its own: Run commands where the list has an action that starts a program with an item's fields; where it cannot be told, the higher. The list's content changes and he is not moved; axTask is an item window, so the add lands in the inbox. An item's fields are what an action of the list later starts a program with, by his own key: so in a list that has such an action it needs Run commands. D14, D20, D5.
+- axkit_open (names no window): Opens an axKit app in a new window, on a file or folder or on nothing. Gives: Send to my apps. Reach: new-session, another-program, outside-files. Asks each time: program-start, path. In place of its own: Run commands where the app runs a program; no program, N-11 where the app is a protected app; where it cannot be told, the higher. Opening an app counts as Send to my apps, which is never set for all of axKit, so it always asks; an app that runs a program is a start as well, and a path is a path the program names. Never a protected app. D18, D16, D3, D8.
 
 ## The kinds of step of a workflow
 
-A step axKit cannot state from the file puts the workflow at the top level (D7).
+A step axKit cannot state from the file puts the workflow behind the first consent's warning and checkbox (D7). Keys, typed characters and templates reach only the windows the run started on its own desktop.
 
-- mkdir: A fresh folder in the run's own folder. Agency. Stated from the file. Reach: outside-files. Asks each time: path. It writes on the disk; the folder's name stands in the file. D7.
-- file: A file in the run's own folder holding a text. Agency. Stated from the file. Reach: outside-files. Asks each time: path. It writes on the disk; the name and the text stand in the file. D7.
-- silence: A silent sound file in the run's own folder. Agency. Stated from the file. Reach: outside-files. Asks each time: path. It writes on the disk; the name and the length stand in the file. D7.
-- run: A command line through the command interpreter. Agency. Cannot be stated from the file. Reach: another-program, outside-files, network. Asks each time: program-start. In a workflow, extremely dangerous: lasting-permission, admin-on-another-window, lifting-the-refusal. The line stands in the file, and what the program it starts then does does not: axKit cannot state it, so it may be any of the three. D7, D3, D14, D16.
-- start: AxKit.exe with arguments: an app, on a path or on nothing. Agency. Cannot be stated from the file. Reach: new-session, another-program, outside-files. Asks each time: program-start, path. A window opens. Its effect can be stated only for an app that starts no program, on a path written in the file; for an access layer, or with further arguments, it cannot. A sensitive app that a run starts still refuses requests from outside: the run reaches nothing in it until he has opened it by his own hands, and stops to tell him so. D7, D3, D8, D17, D21.
-- launch: AxKit.exe with arguments, without waiting for a window: a start that hands over to an open window, or a background app started hidden. Agency. Cannot be stated from the file. Reach: new-session, another-program, outside-files. Asks each time: program-start, path. As start, a sensitive app that still refuses included; and the window it hands over to is known only at the run. D7, D3, D8, D17, D21.
-- adopt: The window an app itself opened becomes the current one. Read. Cannot be stated from the file. Reach: new-session. It changes nothing, and it decides which window every later step acts in: which window it takes is known only at the run. D7.
-- use: The n-th window the workflow started becomes the current one. Read. Stated from the file. Reach: in-window. It changes nothing; the window is one the workflow's own start step opened, by its number in the file. D7.
-- away: The current window left, as when another window comes in front of it, and come back to a moment later. Automate. Stated from the file. Reach: moves-him. It changes no content: the window loses the front and gets it again, which takes his focus out of it and brings it back, and a hotkey window hides as it is left. D7.
-- keys: Key presses into the current window. Agency. Cannot be stated from the file. Reach: moves-him, his-next-key, another-program, no-undo. In a workflow, extremely dangerous: lasting-permission, admin-on-another-window, lifting-the-refusal. A key does whatever the control with the focus does with it at that moment: axKit cannot state it from the file, so it reaches only the windows the run started on its own desktop (SPEC AX-11.27); aimed at a window the run did not start, the workflow cannot run, and no key of a run reaches a permissions form. D7, D14, D16.
-- burst: Key presses posted all at once. Agency. Cannot be stated from the file. Reach: moves-him, his-next-key, another-program, no-undo. In a workflow, extremely dangerous: lasting-permission, admin-on-another-window, lifting-the-refusal. As keys. D7.
-- quick: Key presses at a person's pace. Agency. Cannot be stated from the file. Reach: moves-him, his-next-key, another-program, no-undo. In a workflow, extremely dangerous: lasting-permission, admin-on-another-window, lifting-the-refusal. As keys. D7.
-- walk: Keys pressed in turn in the focused text, the caret read before and after each. Agency. Cannot be stated from the file. Reach: moves-him, his-next-key, another-program, no-undo. In a workflow, extremely dangerous: lasting-permission, admin-on-another-window, lifting-the-refusal. As keys, though it is written for moves of the caret. D7.
-- held: One key held down, with presses while it is down. Agency. Cannot be stated from the file. Reach: moves-him, his-next-key, another-program, no-undo. In a workflow, extremely dangerous: lasting-permission, admin-on-another-window, lifting-the-refusal. As keys. D7.
-- type: Characters into the focused control. Agency. Cannot be stated from the file. Reach: his-next-key, another-program. Asks each time: sent-text. In a workflow, extremely dangerous: lasting-permission, admin-on-another-window, lifting-the-refusal. The text stands in the file; where it lands, and so what the next key does with it, is known only at the run. D7, D5.
-- template: A template's text and keys typed into the focused control. Agency. Cannot be stated from the file. Reach: his-next-key, another-program. Asks each time: sent-text. In a workflow, extremely dangerous: lasting-permission, admin-on-another-window, lifting-the-refusal. The template is read by its name at the step and may hold key presses; neither its text nor where it lands stands in the file. D7, D5.
-- menu: A menu command of the current window by its name in the palette. The permission of the command it names. Stated from the file only when the command it names asks nothing each time and acts on no row: it is no command of the Context menu, which acts on the row in hand at the run, no send, which sends what the field then holds, and no run or action, which starts a command line from his data. In a workflow, extremely dangerous: lasting-permission, admin-on-another-window, lifting-the-refusal. The command is named in the file, and this table sorts it; what it then acts on stands in the file only for a command that asks nothing and acts on no row. It is one of the three when the command it names is marked so, or is a command of Admin. A command with no row it never names (the member noRow). D7, D14, D16, D26.
-- do: A command of the current window by its name, run by the key the window lists for it. The permission of the command it names. Stated from the file only when the command it names asks nothing each time and acts on no row, as for menu. In a workflow, extremely dangerous: lasting-permission, admin-on-another-window, lifting-the-refusal. As menu. D7.
-- close: Closes the current window. Agency. Stated from the file. Reach: no-undo. It ends the session of that window. D7, D1.
-- wait: Waits a time. Read. Stated from the file. Reach: in-window. Nothing changes. D7.
-- hold: For the next key step, the window's own thread is suspended for a moment and resumed. Agency. Stated from the file. Reach: another-program. It stops the window's thread from outside; a step of the check runs, with its times in the file. D7.
-- said: Reads what the window said. Read. Stated from the file. Reach: in-window. It reads and changes nothing. D7.
-- text: Reads the window's text. Read. Stated from the file. Reach: in-window. It reads and changes nothing. D7.
-- list: Reads the window's list. Read. Stated from the file. Reach: in-window. It reads and changes nothing. D7.
-- commands: Reads the window's commands. Read. Stated from the file. Reach: in-window. It reads and changes nothing. D7.
-- state: Reads the window's state. Read. Stated from the file. Reach: in-window. It reads and changes nothing. D7.
-- focus: Reads where the focus is. Read. Stated from the file. Reach: in-window. It reads and changes nothing. D7.
-- check commands: Reads the window's commands and holds them to the command inventory. Read. Stated from the file. Reach: in-window. It reads and changes nothing in the window. D7.
-- allow error: Lets a named error of the window's log pass. Read. Stated from the file. Reach: in-window. It changes what the run reports, and nothing in a window. D7.
-- mcp start: Starts the broker of axKit Tools for the run. Agency. Stated from the file. Reach: another-program. Asks each time: program-start. It starts a program, and the program is axKit's own, named by the step's word. D7, D3.
-- mcp call: Calls one tool of axKit Tools, as a program would. The permission of the tool it names. Stated from the file only when the tool it names asks nothing each time and, where it runs a command of a window, that command asks nothing and acts on no row, as for menu. In a workflow, extremely dangerous: admin-on-another-window, lifting-the-refusal. The tool and its arguments stand in the file, and this table sorts the tool; the workflow is then a program at that door (D2), which where Admin is on reaches the commands of Admin and nothing else of the three. D7, D2, D16.
-- expect said: What the window said holds a text. Read. Stated from the file. Reach: in-window. It reads and compares. D7.
-- expect focus: The focus is where a text says. Read. Stated from the file. Reach: in-window. It reads and compares. D7.
-- expect state: The window's state holds a text. Read. Stated from the file. Reach: in-window. It reads and compares. D7.
-- expect list: The window's list holds a text. Read. Stated from the file. Reach: in-window. It reads and compares. D7.
-- expect text: The window's text holds a text. Read. Stated from the file. Reach: in-window. It reads and compares. D7.
-- expect commands: The window's commands hold a text. Read. Stated from the file. Reach: in-window. It reads and compares. D7.
-- expect closed: The window has closed. Read. Stated from the file. Reach: in-window. It waits for the window's process to end and changes nothing. D7.
-- expect last: The last thing the window said holds a text. Read. Stated from the file. Reach: in-window. It reads and compares. D7.
-- expect quiet: The window says nothing for a time. Read. Stated from the file. Reach: in-window. It reads and compares. D7.
-- expect mcp: The last answer of axKit Tools holds a text. Read. Stated from the file. Reach: in-window. It reads the answer the run already has. D7.
-- refuse said: What the window said must not hold a text. Read. Stated from the file. Reach: in-window. It reads and compares. D7.
-- refuse focus: The focus must not be where a text says. Read. Stated from the file. Reach: in-window. It reads and compares. D7.
-- refuse state: The window's state must not hold a text. Read. Stated from the file. Reach: in-window. It reads and compares. D7.
-- refuse list: The window's list must not hold a text. Read. Stated from the file. Reach: in-window. It reads and compares. D7.
-- refuse text: The window's text must not hold a text. Read. Stated from the file. Reach: in-window. It reads and compares. D7.
-- refuse commands: The window's commands must not hold a text. Read. Stated from the file. Reach: in-window. It reads and compares. D7.
-- refuse mcp: The last answer of axKit Tools must not hold a text. Read. Stated from the file. Reach: in-window. It reads the answer the run already has. D7.
-- spoken: Reads what NVDA spoke, in a pass with NVDA listening. Read. Cannot be stated from the file. Reach: another-program, new-session. Open question: U-9. It reads everything the screen reader spoke while the run listened, in whichever window or program he was: so it reaches what was spoken of every window, a sensitive app's and another program's included, which no one window's Read covers. What it reads is known only at the run. D7.
-- expect spoken: What NVDA spoke holds a text. Read. Cannot be stated from the file. Reach: another-program, new-session. Open question: U-9. As spoken: it reads the speech of every window and compares. D7.
-- refuse spoken: What NVDA spoke must not hold a text. Read. Cannot be stated from the file. Reach: another-program, new-session. Open question: U-9. As spoken: it reads the speech of every window and compares. D7.
+- mkdir: A fresh folder in the run's own folder. Gives: Send to my apps. Stated from the file. Reach: outside-files. Asks each time: file-write. It writes on the disk; the folder's name stands in the file. D7, D16.
+- file: A file in the run's own folder holding a text. Gives: Send to my apps. Stated from the file. Reach: outside-files. Asks each time: file-write. It writes on the disk; the name and the text stand in the file. D7, D16.
+- silence: A silent sound file in the run's own folder. Gives: Send to my apps. Stated from the file. Reach: outside-files. Asks each time: file-write. It writes on the disk; the name and the length stand in the file. D7, D16.
+- run: A command line through the command interpreter. Gives: Run commands. Cannot be stated from the file. Reach: another-program, outside-files, network. Asks each time: program-start. The line stands in the file, and what the program it starts then does does not: axKit cannot state it, which puts the workflow behind the first consent's warning and checkbox. D7, D3.
+- start: AxKit.exe with arguments: an app, on a path or on nothing. Gives: Send to my apps. Cannot be stated from the file. Reach: new-session, another-program, outside-files. Asks each time: program-start, path. Needs as well: Run commands. In place of its own: no program, N-12 where the app is a protected app; where it cannot be told, the higher. A window opens. Its effect can be stated only for an app that starts no program, on a path written in the file; for an access layer, or with further arguments, it cannot. No step reaches a protected app's window, and a workflow that names one cannot run. D7, D16, D3, D8.
+- launch: AxKit.exe with arguments, without waiting for a window: a start that hands over to an open window, or a background app started hidden. Gives: Send to my apps. Cannot be stated from the file. Reach: new-session, another-program, outside-files. Asks each time: program-start, path. Needs as well: Run commands. In place of its own: no program, N-12 where the app is a protected app; where it cannot be told, the higher. As start; and the window it hands over to is known only at the run, which, for a window the run did not start, a locked workflow alone may reach. D7, D16, D3, D8.
+- adopt: The window an app itself opened becomes the current one. Gives: Read. Cannot be stated from the file. Reach: new-session. It changes nothing, and it decides which window every later step acts in: which window it takes is known only at the run. D7.
+- use: The n-th window the workflow started becomes the current one. Gives: Read. Stated from the file. Reach: in-window. It changes nothing; the window is one the workflow's own start step opened, by its number in the file. D7.
+- away: The current window left, as when another window comes in front of it, and come back to a moment later. Gives: Move my focus. Stated from the file. Reach: moves-him. It changes no content: the window loses the front and gets it again, which takes the focus out of it and brings it back, and a hotkey window hides as it is left. D7, D15.
+- keys: Key presses into the current window. Gives: Run commands. Cannot be stated from the file. Reach: moves-him, his-next-key, another-program, no-undo. A key does whatever the control with the focus does with it at that moment: axKit cannot state it from the file, so it reaches only the windows the run started on its own desktop (SPEC AX-11.27); aimed at a window the run did not start, the workflow cannot run, and no key of a run reaches a permissions form. D7, D39.
+- burst: Key presses posted all at once. Gives: Run commands. Cannot be stated from the file. Reach: moves-him, his-next-key, another-program, no-undo. As keys: axKit cannot state from the file what the keys do, so it reaches only the windows the run started on its own desktop (SPEC AX-11.27); aimed at a window the run did not start, the workflow cannot run, and no key of a run reaches a permissions form. D7, D39.
+- quick: Key presses at a person's pace. Gives: Run commands. Cannot be stated from the file. Reach: moves-him, his-next-key, another-program, no-undo. As keys: axKit cannot state from the file what the keys do, so it reaches only the windows the run started on its own desktop (SPEC AX-11.27); aimed at a window the run did not start, the workflow cannot run, and no key of a run reaches a permissions form. D7, D39.
+- walk: Keys pressed in turn in the focused text, the caret read before and after each. Gives: Run commands. Cannot be stated from the file. Reach: moves-him, his-next-key, another-program, no-undo. As keys, though it is written for moves of the caret, so it reaches only the windows the run started on its own desktop (SPEC AX-11.27); aimed at a window the run did not start, the workflow cannot run, and no key of a run reaches a permissions form. D7, D39.
+- held: One key held down, with presses while it is down. Gives: Run commands. Cannot be stated from the file. Reach: moves-him, his-next-key, another-program, no-undo. As keys: axKit cannot state from the file what the keys do, so it reaches only the windows the run started on its own desktop (SPEC AX-11.27); aimed at a window the run did not start, the workflow cannot run, and no key of a run reaches a permissions form. D7, D39.
+- type: Characters into the focused control. Gives: Run commands. Cannot be stated from the file. Reach: his-next-key, another-program. Asks each time: sent-text. The text stands in the file; where it lands, and so what the next key does with it, is known only at the run, so it reaches only the windows the run started on its own desktop (SPEC AX-11.27); aimed at a window the run did not start, the workflow cannot run, and no key of a run reaches a permissions form. D7, D5, D39.
+- template: A template's text and keys typed into the focused control. Gives: Run commands. Cannot be stated from the file. Reach: his-next-key, another-program. Asks each time: sent-text. The template is read by its name at the step and may hold key presses; neither its text nor where it lands stands in the file, so it reaches only the windows the run started on its own desktop (SPEC AX-11.27); aimed at a window the run did not start, the workflow cannot run, and no key of a run reaches a permissions form. D7, D5, D39.
+- menu: A menu command of the current window by its name in the palette. Gives: the permission of the command it names. Stated from the file only when the command it names asks nothing each time and acts on no row: it is no command of the Context menu, which acts on the row in hand at the run, no send, which sends what the field then holds, and no run or action, which starts a command line from his data. The command is named in the file, and this table sorts it; what it then acts on stands in the file only for a command that asks nothing and acts on no row. In a window the run did not start only a locked workflow names a command, through that window's gate, judged as a call is (plan statement 13). A command with no row it never names (the member noRow), and a command of the class never it never names. D7, D26.
+- do: A command of the current window by its name, run by the key the window lists for it. Gives: the permission of the command it names. Stated from the file only when the command it names asks nothing each time and acts on no row, as for menu. As menu. D7.
+- close: Closes the current window. Gives: Run commands. Stated from the file. Reach: no-undo. It ends the session of a window the run started; any asker may close a window started at its request (SR-29), and such a close never discards unsaved work. D7, D17.
+- wait: Waits a time. Gives: Read. Stated from the file. Reach: in-window. Nothing changes. D7.
+- hold: For the next key step, the window's own thread is suspended for a moment and resumed. Gives: Run commands. Stated from the file. Reach: another-program. It stops the window's thread from outside, for a key step, which reaches only the windows the run started; its times stand in the file. D7, D39.
+- said: Reads what the window said. Gives: Read. Stated from the file. Reach: in-window. It reads and changes nothing. D7.
+- text: Reads the window's text. Gives: Read. Stated from the file. Reach: in-window. It reads and changes nothing. D7.
+- list: Reads the window's list. Gives: Read. Stated from the file. Reach: in-window. It reads and changes nothing. D7.
+- commands: Reads the window's commands. Gives: Read. Stated from the file. Reach: in-window. It reads and changes nothing. D7.
+- state: Reads the window's state. Gives: Read. Stated from the file. Reach: in-window. It reads and changes nothing. D7.
+- focus: Reads where the focus is. Gives: Read. Stated from the file. Reach: in-window. It reads and changes nothing. D7.
+- check commands: Reads the window's commands and holds them to the command inventory. Gives: Read. Stated from the file. Reach: in-window. It reads and changes nothing in the window. D7.
+- allow error: Lets a named error of the window's log pass. Gives: Read. Stated from the file. Reach: in-window. It changes what the run reports, and nothing in a window. D7.
+- mcp start: Starts the broker of axKit Tools for the run. Gives: Run commands. Stated from the file. Reach: another-program. Asks each time: program-start. It starts a program, and the program is axKit's own, named by the step's word. D7, D3.
+- mcp call: Calls one tool of axKit Tools, as a program would. Gives: the permission of the tool it names. Stated from the file only when the tool it names asks nothing each time and, where it runs a command of a window, that command asks nothing and acts on no row, as for menu. The tool and its arguments stand in the file, and this table sorts the tool; at that door the workflow is a program (D2), whatever it calls itself. A workflow that is not locked acts in none of his windows (R4): a call aimed at one of his windows is caught when axKit reads the workflow before the run, or, where its target is known only at the run, refused at the step, and the run stops (SPEC AX-11.27). D7, D2.
+- expect said: What the window said holds a text. Gives: Read. Stated from the file. Reach: in-window. It reads and compares. D7.
+- expect focus: The focus is where a text says. Gives: Read. Stated from the file. Reach: in-window. It reads and compares. D7.
+- expect state: The window's state holds a text. Gives: Read. Stated from the file. Reach: in-window. It reads and compares. D7.
+- expect list: The window's list holds a text. Gives: Read. Stated from the file. Reach: in-window. It reads and compares. D7.
+- expect text: The window's text holds a text. Gives: Read. Stated from the file. Reach: in-window. It reads and compares. D7.
+- expect commands: The window's commands hold a text. Gives: Read. Stated from the file. Reach: in-window. It reads and compares. D7.
+- expect closed: The window has closed. Gives: Read. Stated from the file. Reach: in-window. It waits for the window's process to end and changes nothing. D7.
+- expect last: The last thing the window said holds a text. Gives: Read. Stated from the file. Reach: in-window. It reads and compares. D7.
+- expect quiet: The window says nothing for a time. Gives: Read. Stated from the file. Reach: in-window. It reads and compares. D7.
+- expect mcp: The last answer of axKit Tools holds a text. Gives: Read. Stated from the file. Reach: in-window. It reads the answer the run already has. D7.
+- refuse said: What the window said must not hold a text. Gives: Read. Stated from the file. Reach: in-window. It reads and compares. D7.
+- refuse focus: The focus must not be where a text says. Gives: Read. Stated from the file. Reach: in-window. It reads and compares. D7.
+- refuse state: The window's state must not hold a text. Gives: Read. Stated from the file. Reach: in-window. It reads and compares. D7.
+- refuse list: The window's list must not hold a text. Gives: Read. Stated from the file. Reach: in-window. It reads and compares. D7.
+- refuse text: The window's text must not hold a text. Gives: Read. Stated from the file. Reach: in-window. It reads and compares. D7.
+- refuse commands: The window's commands must not hold a text. Gives: Read. Stated from the file. Reach: in-window. It reads and compares. D7.
+- refuse mcp: The last answer of axKit Tools must not hold a text. Gives: Read. Stated from the file. Reach: in-window. It reads the answer the run already has. D7.
+- spoken: Reads what NVDA spoke, in a pass with NVDA listening. Gives: Read. Cannot be stated from the file. Reach: another-program, new-session. The screen reader's capture hears every window, so it stays with the run's own desktop and the pass: free in the windows the run started there; the speech of a window of his is given to a locked workflow alone, where every permission of that window is on, from that window's own record, never the capture; a protected app's speech never. D7, D18.
+- expect spoken: What NVDA spoke holds a text. Gives: Read. Cannot be stated from the file. Reach: another-program, new-session. As spoken: it reads the capture of the run's own desktop and compares. D7, D18.
+- refuse spoken: What NVDA spoke must not hold a text. Gives: Read. Cannot be stated from the file. Reach: another-program, new-session. As spoken: it reads the capture of the run's own desktop and compares. D7, D18.
 
 ## The settings
 
-Every setting axKit keeps. To read (D6): Read means the setting is on the closed list of its app, which a program with Read reads through that app's own window; not read means no program reads it, whatever is on; undecided means it is on no list until the maintainer has answered the question its line names. The lists are a proposal: on them are the switches and values of the menus that say how the app behaves and what he hears, which an assistant needs to help with that app; never a path, a list of folders or files, a command line or a program he chose, an agreement, the word said before a question, a key or a token (holds says which), nor what a window only remembers for itself. To change: Admin for every setting at first, so by his own hands; moveDown is the proposal to move it down, with its reason, to Control or to the permission moveDownTo names, and is never written for a setting with the mark trust. A setting that a command of a rule changes says that rule's permission (Claude Code's model and effort are set by a send, CR-54). trust names what the setting decides: trust, speech, sound, a program's path, a command line, a key table, a start at sign-in, an update source or what Read reaches. A setting with the mark trust is a lasting permission: a step of a workflow that changes it is one of the extremely dangerous operations and is named by itself in the second confirmation. A setting of a class named Settings is found in src by CapabilitiesTests; the others, marked gathered by hand, were gathered by reading Theme, Consent, FolderTrust, FullPermission, AppLaunchKeys, ClaudeCodeSettings, the list configuration and the sounds folder.
+Every setting axKit keeps. To read (D6): Read means the setting is on the closed list of its app, which a program with Read reads through that app's own window; not read means no program reads it, whatever is on; undecided means it is on no list until the maintainer has answered the question its line names. The lists are a proposal: on them are the switches and values of the menus that say how the app behaves and what he hears, which an assistant needs to help with that app; never a path, a list of folders or files, a command line or a program he chose, an agreement, the word said before a question, a key or a token (holds says which), nor what a window only remembers for itself. To change (D6, D37): change names the permission a change of it needs, Change settings for an app's own setting, asked each time by its name with no yes for the session; never names the entry of the class never that keeps it from every program: N-16 for a setting marked trust or one that names a server, an address, a program's path or a command line, N-6 for one that decides what programs may do, N-9 for a secret, N-17 for program state, which is not written. confirmation names the confirmation a change of it meets as well. A setting that a command of a rule changes says that rule's permission or never (Claude Code's model and effort are set by a send, CR-54). trust names what the setting decides: trust, speech, sound, a program's path, a command line, a key table, an update source or what Read reaches. A setting of a class named Settings is found in src by CapabilitiesTests; the others, marked gathered by hand, were gathered by reading Theme, Consent, FolderTrust, FullPermission, AppLaunchKeys, ClaudeCodeSettings, the list configuration and the sounds folder.
 
 ### The closed list of each app: what a program with Read reads of the settings
 
-A proposal. Every setting not named here is not read, or its reading is undecided.
+A proposal. Every setting not named here is not read, or its reading is undecided. A protected app answers no program, so nothing of its list is read until that changes.
 
 - axAutomate, 3: WindowSettings.FontBold, WindowSettings.FontFamily, WindowSettings.FontSize.
 - axCalc, 5: CalcSettings.Degrees, CalcSettings.KeepHistory, WindowSettings.FontBold, WindowSettings.FontFamily, WindowSettings.FontSize.
@@ -365,193 +405,193 @@ A proposal. Every setting not named here is not read, or its reading is undecide
 
 ### Settings of axAutomate, 1
 
-- The folder of workflows opened last. Not read: it holds a path or a list of paths. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides trust. In a workflow, extremely dangerous: lasting-permission. AutomateSettings.Folder.
+- The folder of workflows opened last. Not read: it holds a path or a list of paths. To change: no program, N-16. Trust: it decides trust. AutomateSettings.Folder.
 
 ### Settings of axCalc, 4
 
-- Whether angles are in degrees or radians. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. CalcSettings.Degrees.
-- The kept history of the calculator. Not read: it holds the window's content, which is read as content and not as a setting. To change: Admin. No alert, and no program runs it: by his own hands. CalcSettings.History.
-- Whether the history is kept between runs. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. CalcSettings.KeepHistory.
-- The calculator's variables. Not read: it holds the window's content, which is read as content and not as a setting. To change: Admin. No alert, and no program runs it: by his own hands. CalcSettings.Variables.
+- Whether angles are in degrees or radians. To read: Read. To change: Change settings, asked each time. CalcSettings.Degrees.
+- The kept history of the calculator. Not read: it holds the window's content, which is read as content and not as a setting. To change: no program, N-17. CalcSettings.History.
+- Whether the history is kept between runs. To read: Read. To change: Change settings, asked each time. CalcSettings.KeepHistory.
+- The calculator's variables. Not read: it holds the window's content, which is read as content and not as a setting. To change: no program, N-17. CalcSettings.Variables.
 
 ### Settings of axChatCloud, 26
 
-- Whether a permission question the window answered yes by itself is said. To read: undecided, the open question U-8. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides speech. In a workflow, extremely dangerous: lasting-permission. AppSettings.AnnounceAllowedUnasked.
-- Whether "Done" is announced. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides speech. In a workflow, extremely dangerous: lasting-permission. AppSettings.AnnounceBell.
-- Whether Claude's own notices are said. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides speech. In a workflow, extremely dangerous: lasting-permission. AppSettings.AnnounceClaudeNotices.
-- Whether a question Claude closes is said. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides speech. In a workflow, extremely dangerous: lasting-permission. AppSettings.AnnounceQuestionClosed.
-- Whether "Ready" is said when Claude starts. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides speech. In a workflow, extremely dangerous: lasting-permission. AppSettings.AnnounceReady.
-- Whether "Responding" is said when a reply starts. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides speech. In a workflow, extremely dangerous: lasting-permission. AppSettings.AnnounceResponding.
-- Whether a turn he did not send is said. To read: undecided, the open question U-8. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides speech. In a workflow, extremely dangerous: lasting-permission. AppSettings.AnnounceSelfStarted.
-- Whether "Sent" and "Queued" are said after a message. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides speech. In a workflow, extremely dangerous: lasting-permission. AppSettings.AnnounceSent.
-- The pause between the chords of that sound. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides sound. In a workflow, extremely dangerous: lasting-permission. AppSettings.BackgroundChordPauseSeconds.
-- A sound while background work runs. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides sound. In a workflow, extremely dangerous: lasting-permission. AppSettings.BackgroundPulse.
-- Claude Code's program, when he chose one. Not read: it holds a path or a list of paths. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides a program's path. In a workflow, extremely dangerous: lasting-permission. AppSettings.ClaudePath.
-- Whether a question interrupts speech and takes the focus at once. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides speech. In a workflow, extremely dangerous: lasting-permission. AppSettings.InterruptForQuestions.
-- Whether recordings and exported conversations are kept out of git. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides trust. In a workflow, extremely dangerous: lasting-permission. AppSettings.KeepFilesOutOfGit.
-- The folder Claude Code ran in last. Not read: it holds a path or a list of paths. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides trust. In a workflow, extremely dangerous: lasting-permission. AppSettings.LastProjectFolder.
-- Whether questions wait while he types. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides speech. In a workflow, extremely dangerous: lasting-permission. AppSettings.QuestionsWaitWhileTyping.
-- Which lines of a reply are spoken: all, the first, none. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides speech. In a workflow, extremely dangerous: lasting-permission. AppSettings.ReplySpeech.
-- Whether background work is said as it starts and ends. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides speech. In a workflow, extremely dangerous: lasting-permission. AppSettings.SayBackgroundWork.
-- The words that keep a reply line silent. Not read: it holds words he typed that decide what is spoken. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides speech. In a workflow, extremely dangerous: lasting-permission. AppSettings.SilentWords.
-- A sound when background work starts and ends. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides sound. In a workflow, extremely dangerous: lasting-permission. AppSettings.SoundOnBackgroundWork.
-- Whether reply lines are spoken while he reads the conversation. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides speech. In a workflow, extremely dangerous: lasting-permission. AppSettings.SpeakRepliesWhileReading.
-- Whether each tool call is spoken. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides speech. In a workflow, extremely dangerous: lasting-permission. AppSettings.SpeakToolCalls.
-- Claude Code's own effort, set by a command sent to it. To read: Read. To change: Agency. Gathered by hand. ClaudeCode.effort.
-- Claude Code's own model, set by a command sent to it. To read: Read. To change: Agency. Gathered by hand. ClaudeCode.model.
-- Claude Code's own permission mode. To read: undecided, the open question U-8. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides trust. In a workflow, extremely dangerous: lasting-permission. Gathered by hand. ClaudeCode.permissionMode.
-- The folders he trusts Claude Code in. Not read: it holds an agreement. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides trust. In a workflow, extremely dangerous: lasting-permission. Gathered by hand. FolderTrust.
-- The folders where the window answers Claude Code's permission questions yes by itself. Not read: it holds an agreement. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides trust. In a workflow, extremely dangerous: lasting-permission. Gathered by hand. FullPermission.
+- Whether a permission question the window answered yes by itself is said. To read: undecided, the open question U-8. To change: no program, N-16. Trust: it decides speech. AppSettings.AnnounceAllowedUnasked.
+- Whether "Done" is announced. To read: Read. To change: no program, N-16. Trust: it decides speech. AppSettings.AnnounceBell.
+- Whether Claude's own notices are said. To read: Read. To change: no program, N-16. Trust: it decides speech. AppSettings.AnnounceClaudeNotices.
+- Whether a question Claude closes is said. To read: Read. To change: no program, N-16. Trust: it decides speech. AppSettings.AnnounceQuestionClosed.
+- Whether "Ready" is said when Claude starts. To read: Read. To change: no program, N-16. Trust: it decides speech. AppSettings.AnnounceReady.
+- Whether "Responding" is said when a reply starts. To read: Read. To change: no program, N-16. Trust: it decides speech. AppSettings.AnnounceResponding.
+- Whether a turn he did not send is said. To read: undecided, the open question U-8. To change: no program, N-16. Trust: it decides speech. AppSettings.AnnounceSelfStarted.
+- Whether "Sent" and "Queued" are said after a message. To read: Read. To change: no program, N-16. Trust: it decides speech. AppSettings.AnnounceSent.
+- The pause between the chords of that sound. To read: Read. To change: no program, N-16. Trust: it decides sound. AppSettings.BackgroundChordPauseSeconds.
+- A sound while background work runs. To read: Read. To change: no program, N-16. Trust: it decides sound. AppSettings.BackgroundPulse.
+- Claude Code's program, when he chose one. Not read: it holds a path or a list of paths. To change: no program, N-16. Trust: it decides a program's path. AppSettings.ClaudePath.
+- Whether a question interrupts speech and takes the focus at once. To read: Read. To change: no program, N-16. Trust: it decides speech. AppSettings.InterruptForQuestions.
+- Whether recordings and exported conversations are kept out of git. To read: Read. To change: no program, N-16. Trust: it decides trust. AppSettings.KeepFilesOutOfGit.
+- The folder Claude Code ran in last. Not read: it holds a path or a list of paths. To change: no program, N-16. Trust: it decides trust. AppSettings.LastProjectFolder.
+- Whether questions wait while he types. To read: Read. To change: no program, N-16. Trust: it decides speech. AppSettings.QuestionsWaitWhileTyping.
+- Which lines of a reply are spoken: all, the first, none. To read: Read. To change: no program, N-16. Trust: it decides speech. AppSettings.ReplySpeech.
+- Whether background work is said as it starts and ends. To read: Read. To change: no program, N-16. Trust: it decides speech. AppSettings.SayBackgroundWork.
+- The words that keep a reply line silent. Not read: it holds words he typed that decide what is spoken. To change: no program, N-16. Trust: it decides speech. AppSettings.SilentWords.
+- A sound when background work starts and ends. To read: Read. To change: no program, N-16. Trust: it decides sound. AppSettings.SoundOnBackgroundWork.
+- Whether reply lines are spoken while he reads the conversation. To read: Read. To change: no program, N-16. Trust: it decides speech. AppSettings.SpeakRepliesWhileReading.
+- Whether each tool call is spoken. To read: Read. To change: no program, N-16. Trust: it decides speech. AppSettings.SpeakToolCalls.
+- Claude Code's own effort, set by a command sent to it. To read: Read. To change: Run commands, asked each time. Gathered by hand. ClaudeCode.effort.
+- Claude Code's own model, set by a command sent to it. To read: Read. To change: Run commands, asked each time. Gathered by hand. ClaudeCode.model.
+- Claude Code's own permission mode. To read: undecided, the open question U-8. To change: no program, N-6. Trust: it decides trust. Gathered by hand. ClaudeCode.permissionMode.
+- The folders he trusts Claude Code in. Not read: it holds an agreement. To change: no program, N-16. Trust: it decides trust. Gathered by hand. FolderTrust.
+- The folders where the window answers Claude Code's permission questions yes by itself. Not read: it holds an agreement. To change: no program, N-6. Trust: it decides trust. Gathered by hand. FullPermission.
 
 ### Settings of axChatCloud, axChatLocal, axTerminal, 5
 
-- A louder alert when the window is in the background. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides sound. In a workflow, extremely dangerous: lasting-permission. In axChatLocal: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). SignalSettings.BackgroundAlert.
-- Whether the taskbar button flashes when the work is done. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. In axChatLocal: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). Proposed to move down to Control: A look alone, for a person who sees the taskbar. SignalSettings.FlashTaskbar.
-- Whether a question takes the focus as it arrives while he reads. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides speech. In a workflow, extremely dangerous: lasting-permission. In axChatLocal: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). SignalSettings.GoToQuestionsWhileReading.
-- The chimes: ready, sent, done, question. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides sound. In a workflow, extremely dangerous: lasting-permission. In axChatLocal: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). SignalSettings.SoundOnBell.
-- Background music while the program works. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides sound. In a workflow, extremely dangerous: lasting-permission. In axChatLocal: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). SignalSettings.WorkingMusic.
+- A louder alert when the window is in the background. To read: Read. To change: no program, N-16. Trust: it decides sound. SignalSettings.BackgroundAlert.
+- Whether the taskbar button flashes when the work is done. To read: Read. To change: Change settings, asked each time. SignalSettings.FlashTaskbar.
+- Whether a question takes the focus as it arrives while he reads. To read: Read. To change: no program, N-16. Trust: it decides speech. SignalSettings.GoToQuestionsWhileReading.
+- The chimes: ready, sent, done, question. To read: Read. To change: no program, N-16. Trust: it decides sound. SignalSettings.SoundOnBell.
+- Background music while the program works. To read: Read. To change: no program, N-16. Trust: it decides sound. SignalSettings.WorkingMusic.
 
 ### Settings of axChatCloud, axTerminal, 8
 
-- Ticks for new lines. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides sound. In a workflow, extremely dangerous: lasting-permission. ConsoleSettings.ClickOnNewLine.
-- Whether lines the console wrapped are joined. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. ConsoleSettings.JoinWrappedLines.
-- Time stamps on the Input and Output lines. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Proposed to move down to Control: A look of the text; nothing is said or kept differently. ConsoleSettings.MarkerTimeStamps.
-- How many lines of the transcript are kept. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. ConsoleSettings.MaxTranscriptLines.
-- The width of the console the program writes to. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. ConsoleSettings.PtyColumns.
-- The height of the console the program writes to. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. ConsoleSettings.PtyRows.
-- The folders opened lately. Not read: it holds a path or a list of paths. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides trust. In a workflow, extremely dangerous: lasting-permission. ConsoleSettings.RecentFolders.
-- Markers in the text. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. ConsoleSettings.ShowMarkers.
+- Ticks for new lines. To read: Read. To change: no program, N-16. Trust: it decides sound. ConsoleSettings.ClickOnNewLine.
+- Whether lines the console wrapped are joined. To read: Read. To change: Change settings, asked each time. ConsoleSettings.JoinWrappedLines.
+- Time stamps on the Input and Output lines. To read: Read. To change: Change settings, asked each time. ConsoleSettings.MarkerTimeStamps.
+- How many lines of the transcript are kept. To read: Read. To change: Change settings, asked each time. ConsoleSettings.MaxTranscriptLines.
+- The width of the console the program writes to. To read: Read. To change: Change settings, asked each time. ConsoleSettings.PtyColumns.
+- The height of the console the program writes to. To read: Read. To change: Change settings, asked each time. ConsoleSettings.PtyRows.
+- The folders opened lately. Not read: it holds a path or a list of paths. To change: no program, N-16. Trust: it decides trust. ConsoleSettings.RecentFolders.
+- Markers in the text. To read: Read. To change: Change settings, asked each time. ConsoleSettings.ShowMarkers.
 
 ### Settings of axChatLocal, 10
 
-- The key of a connection, kept when he asked for it. Not read: it holds a key. To change: Admin. No alert, and a sensitive app's form has no Admin row: by his own hands. Trust: it decides trust. No step of a workflow either (D8, D10, D21). Gathered by hand. ChatLocal.keptKey.
-- Whether "Done" is announced. To read: Read. To change: Admin. No alert, and a sensitive app's form has no Admin row: by his own hands. Trust: it decides speech. No step of a workflow either (D8, D10, D21). ChatSettings.AnnounceDone.
-- Whether "Queued" is said after a message that waits. To read: Read. To change: Admin. No alert, and a sensitive app's form has no Admin row: by his own hands. Trust: it decides speech. No step of a workflow either (D8, D10, D21). ChatSettings.AnnounceQueued.
-- The saved connections: each server's address, its program, its models' folder and its kept instructions. Not read: it holds a command line. To change: Admin. No alert, and a sensitive app's form has no Admin row: by his own hands. Trust: it decides a program's path. No step of a workflow either (D8, D10, D21). ChatSettings.Connections.
-- Whether conversations are kept on the disk. To read: Read. To change: Admin. No alert, and a sensitive app's form has no Admin row: by his own hands. Trust: it decides trust. No step of a workflow either (D8, D10, D21). ChatSettings.KeepConversations.
-- How long conversations are kept. To read: Read. To change: Admin. No alert, and a sensitive app's form has no Admin row: by his own hands. Trust: it decides trust. No step of a workflow either (D8, D10, D21). ChatSettings.KeepConversationsFor.
-- The connection used last. Not read: it holds what a window remembers for itself. To change: Admin. No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). ChatSettings.LastConnection.
-- How many models the server keeps loaded. To read: Read. To change: Admin. No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). ChatSettings.ModelsMax.
-- Which lines of a reply are spoken. To read: Read. To change: Admin. No alert, and a sensitive app's form has no Admin row: by his own hands. Trust: it decides speech. No step of a workflow either (D8, D10, D21). ChatSettings.ReplySpeech.
-- Whether the model's thinking is shown. To read: Read. To change: Admin. No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). ChatSettings.ShowThinking.
+- The key of a connection, kept when he asked for it. Not read: it holds a key. To change: no program, N-9. Trust: it decides trust. Gathered by hand. ChatLocal.keptKey.
+- Whether "Done" is announced. To read: Read. To change: no program, N-16. Trust: it decides speech. ChatSettings.AnnounceDone.
+- Whether "Queued" is said after a message that waits. To read: Read. To change: no program, N-16. Trust: it decides speech. ChatSettings.AnnounceQueued.
+- The saved connections: each server's address, its program, its models' folder and its kept instructions. Not read: it holds a command line. To change: no program, N-16. Trust: it decides a program's path. ChatSettings.Connections.
+- Whether conversations are kept on the disk. To read: Read. To change: no program, N-16. Trust: it decides trust. ChatSettings.KeepConversations.
+- How long conversations are kept. To read: Read. To change: no program, N-16. Trust: it decides trust. ChatSettings.KeepConversationsFor.
+- The connection used last. Not read: it holds what a window remembers for itself. To change: no program, N-17. ChatSettings.LastConnection.
+- How many models the server keeps loaded. To read: Read. To change: Change settings, asked each time. ChatSettings.ModelsMax.
+- Which lines of a reply are spoken. To read: Read. To change: no program, N-16. Trust: it decides speech. ChatSettings.ReplySpeech.
+- Whether the model's thinking is shown. To read: Read. To change: Change settings, asked each time. ChatSettings.ShowThinking.
 
 ### Settings of axClip, axHelp, axStart, axTemplate, 3
 
-- The app's hotkey, which shows it from anywhere. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides a key table. In a workflow, extremely dangerous: lasting-permission. In axClip: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). HotkeySettings.HotkeyText.
-- Whether the first match is said while he types. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides speech. In a workflow, extremely dangerous: lasting-permission. In axClip: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). HotkeySettings.SayFirstMatch.
-- Whether the app starts at sign-in. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides a start at sign-in. In a workflow, extremely dangerous: lasting-permission. In axClip: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). HotkeySettings.StartWithWindows.
+- The app's hotkey, which shows it from anywhere. To read: Read. To change: no program, N-16. Trust: it decides a key table. HotkeySettings.HotkeyText.
+- Whether the first match is said while he types. To read: Read. To change: no program, N-16. Trust: it decides speech. HotkeySettings.SayFirstMatch.
+- Whether the app starts at sign-in. To read: Read. To change: Change settings, asked each time. Confirms: C-2. In axClip, axHelp: his hands alone; a protected app answers no program (N-12). HotkeySettings.StartWithWindows.
 
 ### Settings of axDown, axJSON, axPreview, 1
 
-- The files opened lately. Not read: it holds a path or a list of paths. To change: Admin. No alert, and no program runs it: by his own hands. EditorSettings.RecentFiles.
+- The files opened lately. Not read: it holds a path or a list of paths. To change: no program, N-17. EditorSettings.RecentFiles.
 
 ### Settings of axFile, 8
 
-- The bookmarks. Not read: it holds a path or a list of paths. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides trust. In a workflow, extremely dangerous: lasting-permission. FileSettings.Favorites.
-- The folder shown last. Not read: it holds a path or a list of paths. To change: Admin. No alert, and no program runs it: by his own hands. FileSettings.LastFolder.
-- The programs he added to Open with. Not read: it holds a command line. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides a program's path. In a workflow, extremely dangerous: lasting-permission. FileSettings.Programs.
-- The folders shown lately. Not read: it holds a path or a list of paths. To change: Admin. No alert, and no program runs it: by his own hands. FileSettings.RecentFolders.
-- Whether files and folders starting with a period are shown. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides what Read reaches. In a workflow, extremely dangerous: lasting-permission. FileSettings.ShowDotFiles.
-- Whether hidden files and folders are shown. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides what Read reaches. In a workflow, extremely dangerous: lasting-permission. FileSettings.ShowHidden.
-- The order of the list. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Proposed to move down to Control: An order alone; his row keeps its entry. FileSettings.SortBy.
-- Whether a new window starts in the list or in the address field. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. FileSettings.StartIn.
+- The bookmarks. Not read: it holds a path or a list of paths. To change: no program, N-16. Trust: it decides trust. FileSettings.Favorites.
+- The folder shown last. Not read: it holds a path or a list of paths. To change: no program, N-17. FileSettings.LastFolder.
+- The programs he added to Open with. Not read: it holds a command line. To change: no program, N-16. Trust: it decides a program's path. FileSettings.Programs.
+- The folders shown lately. Not read: it holds a path or a list of paths. To change: no program, N-17. FileSettings.RecentFolders.
+- Whether files and folders starting with a period are shown. To read: Read. To change: no program, N-16. Trust: it decides what Read reaches. FileSettings.ShowDotFiles.
+- Whether hidden files and folders are shown. To read: Read. To change: no program, N-16. Trust: it decides what Read reaches. FileSettings.ShowHidden.
+- The order of the list. To read: Read. To change: no program, N-17. FileSettings.SortBy.
+- Whether a new window starts in the list or in the address field. To read: Read. To change: Change settings, asked each time. FileSettings.StartIn.
 
 ### Settings of axHelp, 3
 
-- Whether the conversation is kept ready in the background. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides trust. In a workflow, extremely dangerous: lasting-permission. HelpSettings.KeepConversationReady.
-- The conversation's model. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. HelpSettings.Model.
-- The hotkey that takes a screenshot for AI help. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides a key table. In a workflow, extremely dangerous: lasting-permission. HelpSettings.ScreenshotHotkeyText.
+- Whether the conversation is kept ready in the background. To read: Read. To change: no program, N-16. Trust: it decides trust. HelpSettings.KeepConversationReady.
+- The conversation's model. To read: Read. To change: Change settings, asked each time. In a protected app: his hands alone; a protected app answers no program (N-12). HelpSettings.Model.
+- The hotkey that takes a screenshot for AI help. To read: Read. To change: no program, N-16. Trust: it decides a key table. HelpSettings.ScreenshotHotkeyText.
 
 ### Settings of axMCP, 1
 
-- His own servers: each one's name, command line and folder. Not read: it holds a command line. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides a command line. In a workflow, extremely dangerous: lasting-permission. MCPSettings.Servers.
+- His own servers: each one's name, command line and folder. Not read: it holds a command line. To change: no program, N-16. Trust: it decides a command line. MCPSettings.Servers.
 
 ### Settings of axMedia, 4
 
-- The files played lately. Not read: it holds a path or a list of paths. To change: Admin. No alert, and no program runs it: by his own hands. MediaSettings.Recent.
-- Whether each file is said as it starts. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides speech. In a workflow, extremely dangerous: lasting-permission. MediaSettings.SayEachFile.
-- How far Back and Forward move. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. MediaSettings.SeekSeconds.
-- The speed of playback. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides sound. In a workflow, extremely dangerous: lasting-permission. MediaSettings.Speed.
+- The files played lately. Not read: it holds a path or a list of paths. To change: no program, N-17. MediaSettings.Recent.
+- Whether each file is said as it starts. To read: Read. To change: no program, N-16. Trust: it decides speech. MediaSettings.SayEachFile.
+- How far Back and Forward move. To read: Read. To change: Change settings, asked each time. MediaSettings.SeekSeconds.
+- The speed of playback. To read: Read. To change: no program, N-17. Trust: it decides sound. MediaSettings.Speed.
 
 ### Settings of axPass, 3
 
-- KeePassXC's tool, when he chose one. Not read: it holds a path or a list of paths. To change: Admin. No alert, and a sensitive app's form has no Admin row: by his own hands. Trust: it decides a program's path. No step of a workflow either (D8, D10, D21). PassSettings.CliPath.
-- The database opened last. Not read: it holds a path or a list of paths. To change: Admin. No alert, and a sensitive app's form has no Admin row: by his own hands. Trust: it decides trust. No step of a workflow either (D8, D10, D21). PassSettings.LastDatabase.
-- After how many minutes the database locks. To read: undecided, the open question U-8. To change: Admin. No alert, and a sensitive app's form has no Admin row: by his own hands. Trust: it decides trust. No step of a workflow either (D8, D10, D21). PassSettings.LockMinutes.
+- KeePassXC's tool, when he chose one. Not read: it holds a path or a list of paths. To change: no program, N-16. Trust: it decides a program's path. PassSettings.CliPath.
+- The database opened last. Not read: it holds a path or a list of paths. To change: no program, N-16. Trust: it decides trust. PassSettings.LastDatabase.
+- After how many minutes the database locks. To read: undecided, the open question U-8. To change: no program, N-16. Trust: it decides trust. PassSettings.LockMinutes.
 
 ### Settings of axProcess, 1
 
-- The order of the list. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Proposed to move down to Control: An order alone; his row keeps its entry. ProcessSettings.SortBy.
+- The order of the list. To read: Read. To change: no program, N-17. ProcessSettings.SortBy.
 
 ### Settings of axStart, 3
 
-- The hotkey that adds a task. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides a key table. In a workflow, extremely dangerous: lasting-permission. StartSettings.AddTaskHotkeyText.
-- The hotkey that runs an automation. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides a key table. In a workflow, extremely dangerous: lasting-permission. StartSettings.AutomationHotkeyText.
-- How often he started each program, which orders the matches. Not read: it holds a path or a list of paths. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides trust. In a workflow, extremely dangerous: lasting-permission. StartSettings.Starts.
+- The hotkey that adds a task. To read: Read. To change: no program, N-16. Trust: it decides a key table. StartSettings.AddTaskHotkeyText.
+- The hotkey that runs an automation. To read: Read. To change: no program, N-16. Trust: it decides a key table. StartSettings.AutomationHotkeyText.
+- How often he started each program, which orders the matches. Not read: it holds a path or a list of paths. To change: no program, N-16. Trust: it decides trust. StartSettings.Starts.
 
 ### Settings of axTask, 9
 
-- The actions of a list, each a program and its arguments, in the list's own file. Not read: it holds a command line. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides a command line. In a workflow, extremely dangerous: lasting-permission. Gathered by hand. ListConfig.actions.
-- A list's own options: new items at the top, a history of changes, its fields and its order. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Gathered by hand. ListConfig.options.
-- The top folder of his lists. Not read: it holds a path or a list of paths. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides trust. In a workflow, extremely dangerous: lasting-permission. TaskSettings.Folder.
-- Whether done tasks are hidden. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Proposed to move down to Automate: A view of the list: it takes rows away from around him, so it moves down to Automate at most. TaskSettings.HideDone.
-- The list shown last. Not read: it holds a path or a list of paths. To change: Admin. No alert, and no program runs it: by his own hands. TaskSettings.LastList.
-- The project folders whose lists axTask shows. Not read: it holds a path or a list of paths. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides trust. In a workflow, extremely dangerous: lasting-permission. TaskSettings.ProjectFolders.
-- The list a task added by the hotkey goes to. Not read: it holds a path or a list of paths. To change: Admin. No alert, and no program runs it: by his own hands. TaskSettings.QuickAddList.
-- The top folders used lately. Not read: it holds a path or a list of paths. To change: Admin. No alert, and no program runs it: by his own hands. TaskSettings.RecentFolders.
-- The row he left each list on. Not read: it holds what a window remembers for itself. To change: Admin. No alert, and no program runs it: by his own hands. TaskSettings.RowsLeftOn.
+- The actions of a list, each a program and its arguments, in the list's own file. Not read: it holds a command line. To change: no program, N-16. Trust: it decides a command line. Gathered by hand. ListConfig.actions.
+- A list's own options: new items at the top, a history of changes, its fields and its order. To read: Read. To change: Change settings, asked each time. Gathered by hand. ListConfig.options.
+- The top folder of his lists. Not read: it holds a path or a list of paths. To change: no program, N-16. Trust: it decides trust. TaskSettings.Folder.
+- Whether done tasks are hidden. To read: Read. To change: Change settings, asked each time. TaskSettings.HideDone.
+- The list shown last. Not read: it holds a path or a list of paths. To change: no program, N-17. TaskSettings.LastList.
+- The project folders whose lists axTask shows. Not read: it holds a path or a list of paths. To change: no program, N-16. Trust: it decides trust. TaskSettings.ProjectFolders.
+- The list a task added by the hotkey goes to. Not read: it holds a path or a list of paths. To change: Change settings, asked each time. TaskSettings.QuickAddList.
+- The top folders used lately. Not read: it holds a path or a list of paths. To change: no program, N-17. TaskSettings.RecentFolders.
+- The row he left each list on. Not read: it holds what a window remembers for itself. To change: no program, N-17. TaskSettings.RowsLeftOn.
 
 ### Settings of axTemplate, 4
 
-- How long axTemplate waits before the clipboard comes back. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. TemplateSettings.GiveBackMs.
-- The hotkey that makes a template from the selected text. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides a key table. In a workflow, extremely dangerous: lasting-permission. TemplateSettings.NewTemplateHotkeyText.
-- The templates used lately, which orders the matches. Not read: it holds what a window remembers for itself. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides trust. In a workflow, extremely dangerous: lasting-permission. TemplateSettings.RecentTemplates.
-- The hotkey of Replace at once. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides a key table. In a workflow, extremely dangerous: lasting-permission. TemplateSettings.ReplaceHotkeyText.
+- How long axTemplate waits before the clipboard comes back. To read: Read. To change: Change settings, asked each time. TemplateSettings.GiveBackMs.
+- The hotkey that makes a template from the selected text. To read: Read. To change: no program, N-16. Trust: it decides a key table. TemplateSettings.NewTemplateHotkeyText.
+- The templates used lately, which orders the matches. Not read: it holds what a window remembers for itself. To change: no program, N-16. Trust: it decides trust. TemplateSettings.RecentTemplates.
+- The hotkey of Replace at once. To read: Read. To change: no program, N-16. Trust: it decides a key table. TemplateSettings.ReplaceHotkeyText.
 
 ### Settings of axTerminal, 8
 
-- Whether "Done" is announced. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides speech. In a workflow, extremely dangerous: lasting-permission. TerminalSettings.AnnounceDone.
-- Whether it is said when a program asks. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides speech. In a workflow, extremely dangerous: lasting-permission. TerminalSettings.AnnounceQuestions.
-- The command line of the custom shell. Not read: it holds a command line. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides a command line. In a workflow, extremely dangerous: lasting-permission. TerminalSettings.CustomShell.
-- The folder the shell ran in last. Not read: it holds a path or a list of paths. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides trust. In a workflow, extremely dangerous: lasting-permission. TerminalSettings.LastFolder.
-- Which lines of the output are spoken: all, none. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides speech. In a workflow, extremely dangerous: lasting-permission. TerminalSettings.OutputSpeech.
-- The shell that starts. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides a program's path. In a workflow, extremely dangerous: lasting-permission. TerminalSettings.Shell.
-- Which of his shells starts. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides a program's path. In a workflow, extremely dangerous: lasting-permission. TerminalSettings.UserShellName.
-- The shells he added, each a name and a command line. Not read: it holds a command line. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides a command line. In a workflow, extremely dangerous: lasting-permission. TerminalSettings.UserShells.
+- Whether "Done" is announced. To read: Read. To change: no program, N-16. Trust: it decides speech. TerminalSettings.AnnounceDone.
+- Whether it is said when a program asks. To read: Read. To change: no program, N-16. Trust: it decides speech. TerminalSettings.AnnounceQuestions.
+- The command line of the custom shell. Not read: it holds a command line. To change: no program, N-16. Trust: it decides a command line. TerminalSettings.CustomShell.
+- The folder the shell ran in last. Not read: it holds a path or a list of paths. To change: no program, N-16. Trust: it decides trust. TerminalSettings.LastFolder.
+- Which lines of the output are spoken: all, none. To read: Read. To change: no program, N-16. Trust: it decides speech. TerminalSettings.OutputSpeech.
+- The shell that starts. To read: Read. To change: no program, N-16. Trust: it decides a program's path. TerminalSettings.Shell.
+- Which of his shells starts. To read: Read. To change: no program, N-16. Trust: it decides a program's path. TerminalSettings.UserShellName.
+- The shells he added, each a name and a command line. Not read: it holds a command line. To change: no program, N-16. Trust: it decides a command line. TerminalSettings.UserShells.
 
 ### Settings of every app, 4
 
-- Whether the window's text is bold. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). Proposed to move down to Control: A look alone, in the window's own text. WindowSettings.FontBold.
-- The font of the window's text. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). Proposed to move down to Control: A look alone, in the window's own text. WindowSettings.FontFamily.
-- The size of the window's text. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). Proposed to move down to Control: A look alone, in the window's own text. WindowSettings.FontSize.
-- Where the window was and its size. Not read: it holds what a window remembers for itself. To change: Admin. No alert, and no program runs it: by his own hands. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). Proposed to move down to Control: A look alone; the window keeps it whoever moved it. WindowSettings.Window.
+- Whether the window's text is bold. To read: Read. To change: Change settings, asked each time. In axClip, axHelp, axPass: his hands alone; a protected app answers no program (N-12). WindowSettings.FontBold.
+- The font of the window's text. To read: Read. To change: Change settings, asked each time. In axClip, axHelp, axPass: his hands alone; a protected app answers no program (N-12). WindowSettings.FontFamily.
+- The size of the window's text. To read: Read. To change: Change settings, asked each time. In axClip, axHelp, axPass: his hands alone; a protected app answers no program (N-12). WindowSettings.FontSize.
+- Where the window was and its size. Not read: it holds what a window remembers for itself. To change: no program, N-17. WindowSettings.Window.
 
 ### Settings of the bundle, 24
 
-- Claude Code's program, when he chose one. Not read: it holds a path or a list of paths. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides a program's path. In a workflow, extremely dangerous: lasting-permission. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). AiSettings.ClaudePath.
-- Use Claude in axKit: AI help's switch. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides trust. In a workflow, extremely dangerous: lasting-permission. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). AiSettings.Enabled.
-- The folders Claude may read. Not read: it holds a path or a list of paths. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides trust. In a workflow, extremely dangerous: lasting-permission. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). AiSettings.Folders.
-- The model AI help asks for. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). AiSettings.Model.
-- Claude's working folder. Not read: it holds a path or a list of paths. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides trust. In a workflow, extremely dangerous: lasting-permission. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). AiSettings.WorkingFolder.
-- The app keys file: which key starts which app. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides a key table. In a workflow, extremely dangerous: lasting-permission. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). Gathered by hand. AppLaunchKeys.file.
-- Whether axKit checks for an update at a start. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides an update source. In a workflow, extremely dangerous: lasting-permission. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). BundleSettings.CheckForUpdates.
-- Whether a log of events is kept. To read: undecided, the open question U-8. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides trust. In a workflow, extremely dangerous: lasting-permission. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). BundleSettings.KeepEventLog.
-- The word said before a question. Not read: it holds the word spoken before a question. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides speech. In a workflow, extremely dangerous: lasting-permission. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). BundleSettings.QuestionWord.
-- Whether a refusal says why. To read: undecided, the open question U-8. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides speech. In a workflow, extremely dangerous: lasting-permission. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). BundleSettings.SayWhyRefused.
-- The agreements: every yes he gave that is kept, each with what it names. Not read: it holds an agreement. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides trust. In a workflow, extremely dangerous: lasting-permission. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). Gathered by hand. Consent.Items.
-- What axKit Tools may do in each app: read, and control. To read: undecided, the open question U-8. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides trust. In a workflow, extremely dangerous: lasting-permission. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). McpSettings.Apps.
-- The copy of the public block list read last. Not read: it holds what the report sender remembers for itself. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides trust. In a workflow, extremely dangerous: lasting-permission. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). ReportSettings.Blocklist.
-- When the block list was read last. Not read: it holds what the report sender remembers for itself. To change: Admin. No alert, and no program runs it: by his own hands. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). ReportSettings.BlocklistReadUtc.
-- When a report was sent last. Not read: it holds what the report sender remembers for itself. To change: Admin. No alert, and no program runs it: by his own hands. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). ReportSettings.LastSentUtc.
-- The random id his reports carry. Not read: it holds a token. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides trust. In a workflow, extremely dangerous: lasting-permission. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). ReportSettings.ReporterId.
-- The sounds folder: his own sound files in place of axKit's. Not read: it holds a path or a list of paths. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides sound. In a workflow, extremely dangerous: lasting-permission. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). Gathered by hand. Sounds.folder.
-- The theme's colours. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). Proposed to move down to Control: A look alone. Gathered by hand. Theme.colours.
-- Whether a move onto a heading plays its sound. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides sound. In a workflow, extremely dangerous: lasting-permission. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). Gathered by hand. Theme.display.headingSound.
-- Whether a form, a list, a field or a text that opens plays the sound of its kind. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides sound. In a workflow, extremely dangerous: lasting-permission. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). Gathered by hand. Theme.display.openingSounds.
-- Whether a line break typed into a field is said. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides speech. In a workflow, extremely dangerous: lasting-permission. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). Gathered by hand. Theme.display.sayNewLine.
-- Whether a window plays the sound of a window opening. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. Trust: it decides sound. In a workflow, extremely dangerous: lasting-permission. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). Gathered by hand. Theme.display.windowSound.
-- Whether the editors wrap long lines. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). Proposed to move down to Control: A look alone; the text's lines stay the file's. Gathered by hand. Theme.display.wordWrap.
-- Whether the theme's colours are used. To read: Read. To change: Admin. No alert, and no program runs it: by his own hands. In axChatLocal, axClip, axPass: No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). Proposed to move down to Control: A look alone. Gathered by hand. Theme.enabled.
+- Claude Code's program, when he chose one. Not read: it holds a path or a list of paths. To change: no program, N-16. Trust: it decides a program's path. AiSettings.ClaudePath.
+- Use Claude in axKit: AI help's switch. To read: Read. To change: no program, N-16. Trust: it decides trust. AiSettings.Enabled.
+- The folders Claude may read. Not read: it holds a path or a list of paths. To change: no program, N-16. Trust: it decides trust. AiSettings.Folders.
+- The model AI help asks for. To read: Read. To change: Change settings, asked each time. In axClip, axHelp, axPass: his hands alone; a protected app answers no program (N-12). AiSettings.Model.
+- Claude's working folder. Not read: it holds a path or a list of paths. To change: no program, N-16. Trust: it decides trust. AiSettings.WorkingFolder.
+- The app keys file: which key starts which app. To read: Read. To change: no program, N-16. Trust: it decides a key table. Gathered by hand. AppLaunchKeys.file.
+- Whether axKit checks for an update at a start. To read: Read. To change: no program, N-16. Trust: it decides an update source. BundleSettings.CheckForUpdates.
+- Whether a log of events is kept. To read: undecided, the open question U-8. To change: no program, N-16. Trust: it decides trust. BundleSettings.KeepEventLog.
+- The word said before a question. Not read: it holds the word spoken before a question. To change: no program, N-16. Trust: it decides speech. BundleSettings.QuestionWord.
+- Whether a refusal says why. To read: undecided, the open question U-8. To change: no program, N-16. Trust: it decides speech. BundleSettings.SayWhyRefused.
+- The agreements: every yes he gave that is kept, each with what it names. Not read: it holds an agreement. To change: no program, N-1. Trust: it decides trust. Gathered by hand. Consent.Items.
+- What axKit Tools may do in each app: read, and control. To read: undecided, the open question U-8. To change: no program, N-6. Trust: it decides trust. McpSettings.Apps.
+- The copy of the public block list read last. Not read: it holds what the report sender remembers for itself. To change: no program, N-16. Trust: it decides trust. ReportSettings.Blocklist.
+- When the block list was read last. Not read: it holds what the report sender remembers for itself. To change: no program, N-17. ReportSettings.BlocklistReadUtc.
+- When a report was sent last. Not read: it holds what the report sender remembers for itself. To change: no program, N-17. ReportSettings.LastSentUtc.
+- The random id his reports carry. Not read: it holds a token. To change: no program, N-16. Trust: it decides trust. ReportSettings.ReporterId.
+- The sounds folder: his own sound files in place of axKit's. Not read: it holds a path or a list of paths. To change: no program, N-16. Trust: it decides sound. Gathered by hand. Sounds.folder.
+- The theme's colours. To read: Read. To change: Change settings, asked each time. In axClip, axHelp, axPass: his hands alone; a protected app answers no program (N-12). Gathered by hand. Theme.colours.
+- Whether a move onto a heading plays its sound. To read: Read. To change: no program, N-16. Trust: it decides sound. Gathered by hand. Theme.display.headingSound.
+- Whether a form, a list, a field or a text that opens plays the sound of its kind. To read: Read. To change: no program, N-16. Trust: it decides sound. Gathered by hand. Theme.display.openingSounds.
+- Whether a line break typed into a field is said. To read: Read. To change: no program, N-16. Trust: it decides speech. Gathered by hand. Theme.display.sayNewLine.
+- Whether a window plays the sound of a window opening. To read: Read. To change: no program, N-16. Trust: it decides sound. Gathered by hand. Theme.display.windowSound.
+- Whether the editors wrap long lines. To read: Read. To change: Change settings, asked each time. In axClip, axHelp, axPass: his hands alone; a protected app answers no program (N-12). Gathered by hand. Theme.display.wordWrap.
+- Whether the theme's colours are used. To read: Read. To change: Change settings, asked each time. In axClip, axHelp, axPass: his hands alone; a protected app answers no program (N-12). Gathered by hand. Theme.enabled.
 
 ## Undecided
 
@@ -563,9 +603,9 @@ Close all windows ends every session at once, and a permission belongs to one wi
 
 - Not sorted: Close all windows, in the Window menu (every app).
 
-### U-2, 43 commands not sorted
+### U-2, 46 commands not sorted
 
-Sound and speech a program starts reach his ears over the screen reader and change nothing in the window. Which permission lets a program start, stop or move what axMedia plays? And which lets it make a window speak, by a command that only says something (Say the status and its like), from which a program learns nothing that Read does not already give it?
+Sound and speech a program starts reach his ears over the screen reader and change nothing in the window. Which permission lets a program start, stop, speed up or move what axMedia plays? And which lets it make a window speak, by a command that only says something (Say the status and its like), from which a program learns nothing that Read does not already give it?
 
 - Not sorted: Back: in the field, nothing to go back to, a key with no menu item (axCalc).
 - Not sorted: Open, a key with no menu item (axMedia).
@@ -574,10 +614,13 @@ Sound and speech a program starts reach his ears over the screen reader and chan
 - Not sorted: The guard: Escape sends nothing, a key with no menu item (axChatLocal).
 - Not sorted: Answer in other bases, in the Actions menu (axCalc).
 - Not sorted: Back 15 seconds, in the Actions menu (axMedia).
+- Not sorted: Faster, in the Actions menu (axMedia).
 - Not sorted: Forward 15 seconds, in the Actions menu (axMedia).
+- Not sorted: Normal speed, in the Actions menu (axMedia).
 - Not sorted: Play, pause or resume, in the Actions menu (axMedia).
 - Not sorted: Say the details, in the Actions menu (axChatLocal).
 - Not sorted: Say the last answer, in the Actions menu (axCalc).
+- Not sorted: Slower, in the Actions menu (axMedia).
 - Not sorted: Summary, in the Actions menu (axProcess).
 - Not sorted: What is playing, in the Actions menu (axMedia).
 - Not sorted: What is running, in the Actions menu (axTerminal).
@@ -592,15 +635,15 @@ Sound and speech a program starts reach his ears over the screen reader and chan
 - Not sorted: Say current folder, in the Session menu (axTerminal).
 - Not sorted: Say the status, in the Window menu (every app).
 
-### U-3, 327 sorted commands under it
+### U-3, 309 sorted commands under it
 
-The security record keeps whole menus and kinds of command from a program today (SR-10 and SR-108, both kept): the axKit menu and what reaches across windows, a review whose answers are his own, an address opened from an entry of axPass, a program ended from a menu, the licence with his agreements. The table sorts each such row by what it reaches, so that it can be read. Which of them stay his hands alone under the five permissions, not even past an alert he allowed?
+The security record keeps whole menus and kinds of command from a program today (SR-10 and SR-108, both kept): the axKit menu and what reaches across windows, a review whose answers are his own, an address opened from an entry, a program ended from a menu, the licence with his agreements. The table sorts each such row by what it reaches, so that it can be read. Which of them stay his hands alone under the seven permissions, not even past an alert he allowed?
 
-- It covers the commands of: CR-4, CR-14, CR-15, CR-17, CR-22, CR-23, CR-25, CR-76.
+- It covers the commands of: CR-14, CR-15, CR-17, CR-22, CR-23, CR-25, CR-76, CR-94.
 
 ### U-4, 7 sorted commands under it
 
-A call needs the permission its command is sorted under, and a second one where the member also says so: a copy or a cut needs Read as well. An export writes what the window shows into a file under Agency alone, and a move under Automate says where it landed. Do these need Read as well?
+A call needs the permission its command is sorted under, and a second one where the member also says so: a copy or a cut needs Read as well. An export writes what the window shows into a file under Send to my apps alone. Does it need Read as well?
 
 - It covers the commands of: CR-64.
 
@@ -608,23 +651,7 @@ A call needs the permission its command is sorted under, and a second one where 
 
 A key with no menu item has no command a program can name yet. The table sorts each by its label; which command each becomes, and by which name an alert says it, is written nowhere yet. Until it is, each is a command with no name an alert can say.
 
-- It covers the commands of: CR-27, CR-28, CR-30, CR-31, CR-32, CR-33, CR-34, CR-35, CR-36, CR-37, CR-38, CR-39, CR-81, CR-82, X-5, X-6, X-7, X-8, X-9, X-10.
-
-### U-6
-
-The tools that name no window are answered by each window for itself (D18). axkit_open opens a window that is not there yet, axkit_apps says what is set for every app, and axkit_draft_report opens its form in the newest window, whichever that is: which window answers for these three? And axkit_windows lists the open windows with their apps and titles: does a window whose Read is off still give its app and title to that list, ask first, or stay off it?
-
-- It covers the tools: axkit_apps, axkit_draft_report, axkit_open, axkit_windows.
-
-### U-7, 442 sorted commands under it
-
-When you allow for the session a program start, a path, or a command that acts on a row or a selection (End process, a delete), should that yes hold only for what the alert named, the program, the path or the rows, so that another one asks again (the recommendation), or for the command, whatever it then starts, names or acts on (D29)?
-
-Note: U-7 binds nothing in a command that acts on no row (Session, New window; Actions, New folder; Back up now; Save): no row is there to bind its yes to, and such a line carries U-7 only because its rule does. Answered by the maintainer on 2026-12-24 (S32): the yes holds only for what the alert named. The question leaves this list when the table is sorted again.
-
-- It covers the commands of: CR-24, CR-25, CR-27, CR-30, CR-37, CR-44, CR-48, CR-49, CR-65, CR-66, CR-68, CR-69, CR-71, CR-72, CR-73, CR-86, X-9, X-10.
-- It covers every command that asks each time by: program-start, path.
-- It covers the tools: axkit_task_add.
+- It covers the commands of: CR-27, CR-28, CR-30, CR-31, CR-32, CR-33, CR-34, CR-35, CR-36, CR-37, CR-38, CR-39, CR-81, CR-82, CR-101, CR-102, CR-103, X-5, X-6, X-7, X-8, X-9, X-10.
 
 ### U-8
 
@@ -632,27 +659,28 @@ Some switches say whether a program is logged or heard, or how far it is let: wh
 
 - It covers the settings: AppSettings.AnnounceAllowedUnasked, AppSettings.AnnounceSelfStarted, BundleSettings.KeepEventLog, BundleSettings.SayWhyRefused, ClaudeCode.permissionMode, McpSettings.Apps, PassSettings.LockMinutes.
 
-### U-9
+### U-13, 6 sorted commands under it
 
-The steps that read what the screen reader spoke read the speech of every window and every program, a sensitive app's included, and a permission belongs to one window. Which permission, of which window, lets a workflow read it?
+axMCP's list of servers is an item window's list (AX-11.24 names axMCP's list among the item windows, whose changes a program sends to the inbox), and each server is a kept command line (plan statement 48: a setting that names a command line is his hands' alone). Is a program's add, remove or rename of a server an inbox entry he approves, or his hands' alone? The table sorts it as his hands' alone until he answers.
 
-- It covers the steps: expect spoken, refuse spoken, spoken.
+- It covers the commands of: CR-12, X-6.
 
-### U-10, 48 sorted commands under it
+### U-14
 
-When your own hands have turned Agency on in a window, may a program then write, rename or delete a file there by a command (Save, New folder, Rename, a change of axPass's database, Delete, To the Recycle Bin) without asking, or must each such command ask you every time, as a program start, a sent text and a path do (D3)? Until you answer, the security record's rule on a file written (SR-16) holds as it stands.
+axkit_draft_report names no window and is judged by what is set for all of axKit (plan statement 81), and Move my focus and Edit here, which opening and filling a form would need, are not both set there in every scope. Which permission set for all of axKit lets a program open the report form with a draft, or does it always ask, as axkit_open does?
 
-- It covers the commands of: CR-24, CR-30, CR-68, CR-71, CR-72, X-9.
+- It covers the tools: axkit_draft_report.
 
-### U-11, 41 sorted commands under it
+### U-15, 2 commands not sorted
 
-When your own hands have turned Agency on in a window, may a program then copy or cut to the clipboard, or bring in what is on it, without asking, or must each of these ask you every time, as a program start, a sent text and a path do (D3)? Until you answer, the security record's rule on the clipboard (SR-19) holds as it stands.
+axTemplate's Put in types a template, its keys included, into whatever program is in front. Run commands reaches only the program under the window (AX-11.18), and the program in front can be any program: an axKit field whose Enter sends (N-14) or a protected app's field (N-12); axClip's pasting into another program is kept for his hands alone (AX-11.25). May a program ever ask to put a template in, under which permission, and must its alert show the whole text with its keys? Until he answers, no program puts one in.
 
-- It covers the commands of: CR-37, CR-65, CR-66, CR-92.
+- Not sorted: Put in, in the Context menu (axTemplate).
+- Not sorted: Put in, with that program's selection, in the Context menu (axTemplate).
 
 ## The rules in order, first match wins
 
-A rule's when holds one list for each field it asks about, and a row passes when it passes every one: app (the row's app), menu (its menus whole, as the inventory writes them), menuTop (the first of its menus), menuEnds (the last word of its menus), label, name (the menus, a comma and the label; the label alone for a key with no menu item), mark, withheld (the reason it is withheld from axKit Tools today, none for a row a tool may run), text (the text it takes, none for no text), keyKind (moves, reads or acts for a key with no menu item, none for a menu row), moves (true for a row the inventory says moves him, none otherwise), and labelOfAMenuRow (true: a key with no menu item whose label a menu row of the same app has; such a rule gives the key that row's sorting). Every word is compared whole and with its capitals, no pattern is matched, and every word of every field is one some row of the inventory has, but in a rule that waits for the inventory (waits). A rule's id is its name and says nothing of its place: the order is the order of the list. Beside its permission a sorting can hold: also (a second permission the command needs as well), higher (a list: each a permission it needs in place of its own where the words of its when hold; these words are read by a person, not by the script, and where it cannot be told whether they hold, the higher permission is needed), byHand (no program and no step of a workflow), dangerous (the extremely dangerous operations of a workflow it falls under), settings (the settings its rows change: the rule's permission is each one's permission to change, and a rule that names a setting with the mark trust is marked lasting-permission), candidates (true: its settings are proposed to move down, so none of them carries trust), and alertSays (a sentence its alert says as well).
+A rule's when holds one list for each field it asks about, and a row passes when it passes every one: app (the row's app), menu (its menus whole, as the inventory writes them), menuTop (the first of its menus), menuEnds (the last word of its menus), label, name (the menus, a comma and the label; the label alone for a key with no menu item), mark, withheld (the reason it is withheld from axKit Tools today, none for a row a tool may run), text (the text it takes, none for no text), keyKind (moves, reads or acts for a key with no menu item, none for a menu row), moves (true for a row the inventory says moves him, none otherwise), and labelOfAMenuRow (true: a key with no menu item whose label a menu row of the same app has; such a rule gives the key that row's sorting). Every word is compared whole and with its capitals, no pattern is matched, and every word of every field is one some row of the inventory has, but in a rule that waits for the inventory (waits). A rule's id is its name and says nothing of its place: the order is the order of the list. A sorting holds either permission (one of the six permissions after Ask) or never (an entry of the class never), and beside it can hold: also (a second permission the command needs as well), confirmation (one of the four confirmations it meets, whatever is on), higher (a list: each a permission, a confirmation or an entry of never it needs in place of its own where the words of its when hold; these words are read by a person, not by the script, and where it cannot be told whether they hold, the higher is needed), asks (the kinds of asking of the member asking), settings (the settings its rows change: each one's change is the rule's permission or never), and alertSays (a sentence its alert says as well). Which askers may ask a row is worked out from its sorting, its app (protected, an item window) and the askers' exceptions, and stands on its line.
 
 ### A row that only says there is nothing here, 17 commands, CR-1
 
@@ -661,11 +689,17 @@ A rule's when holds one list for each field it asks about, and a row passes when
 - The names it sorts are kept in the file (the member kept), app by app.
 - Why: The row stands where a menu has nothing to offer; running it says so and changes nothing. D1.
 
-### Opening a sensitive app, 55 commands, CR-2
+### Opening a protected app, 55 commands, CR-2
 
-- When: withheld: sensitiveApp.
-- Gives: Agency. Reach: new-session, another-program. By his hands alone: no program and no step of a workflow.
-- Why: A window opens, so it is Agency; and a sensitive app is opened by his hands alone, whatever is on, and to a program only for the session through its own form (the class never, N-7). A workflow that needs the app stops and tells him to open it. D1, D8, D10, D21.
+- When: name: axKit, Access layers, axHelp, access layer for Claude Code | axKit, Access layers, axPass, access layer for KeePassXC | axKit, Apps, axClip | Context, Open with axKit access layers, axPass, access layer for KeePassXC.
+- Gives: no program, N-11. Reach: new-session, another-program.
+- Why: axHelp, axPass and axClip are the protected apps: no program starts one or hands it a file, and no step of a workflow reaches one. D8, D16.
+
+### Opening axChatLocal, 18 commands, CR-94
+
+- When: name: axKit, Access layers, axChatLocal, access layer for language model servers.
+- Gives: Send to my apps. Reach: new-session, another-program. Asks each time: program-start. Needs as well: Run commands.
+- Why: axChatLocal is a chat app under the permissions, treated as axChatCloud is: another axKit window opens, and the access layer starts its program there, which is a start. D8, D16, D3.
 
 ### The line that says where a sensitive app's door is, 3 commands, CR-3
 
@@ -677,163 +711,204 @@ A rule's when holds one list for each field it asks about, and a row passes when
 ### Read the log of axKit Tools, 18 commands, CR-4
 
 - When: name: axKit, axKit Tools, Read the log.
-- Gives: Agency. Reach: new-session.
-- Why: It opens a window, and a new window is a new session. D1.
+- Gives: no program, N-1. Reach: new-session.
+- Why: It opens the log of axKit Tools, one of axKit's own files, which no program reaches; a window that holds it answers no request. D17.
 
-### A switch of axKit Tools, of AI help, or of what axChatCloud answers by itself, 176 commands, CR-5
+### A switch of AI help, 72 commands, CR-96
 
-- When: withheld: toolsDoor | aiHelp | permission; menu: axKit, axKit Tools | axKit, Claude | Claude Code.
-- Gives: Admin. Reach: permissions. No alert, and no program runs it: by his own hands. In a workflow, extremely dangerous: lasting-permission.
-- Settings its commands change: McpSettings.Apps, AiSettings.Enabled, AiSettings.Folders, AiSettings.ClaudePath, AiSettings.WorkingFolder, FullPermission, Consent.Items.
-- Why: Each decides what a program may do afterwards in place of doing a thing itself: the permissions and the like. Most of them are stored and outlive the window. D1, D12, D14.
+- When: withheld: aiHelp; menu: axKit, Claude.
+- Gives: no program, N-16. Reach: permissions.
+- Settings its commands change: AiSettings.Enabled, AiSettings.Folders, AiSettings.ClaudePath, AiSettings.WorkingFolder.
+- Why: Each is a stored switch of trust, a program's path or the folders a program reads: a setting that is never a program's. D6, D17.
+
+### A switch of axKit Tools, or of what axChatCloud answers by itself, 104 commands, CR-5
+
+- When: withheld: toolsDoor | permission; menu: axKit, axKit Tools | Claude Code.
+- Gives: no program, N-6. Reach: permissions.
+- Settings its commands change: McpSettings.Apps, FullPermission.
+- Why: Each decides what a program may do afterwards in place of doing a thing itself: what programs may do, which no program changes. D12, D17.
 
 ### The permission mode of the program under the window, 1 command, CR-6
 
 - When: name: Claude Code, Next permission mode.
-- Gives: Admin. Reach: permissions, another-program. No alert, and no program runs it: by his own hands. In a workflow, extremely dangerous: lasting-permission.
+- Gives: no program, N-6. Reach: permissions, another-program.
 - Settings its commands change: ClaudeCode.permissionMode.
-- Why: It changes what Claude Code does without asking him: a permission, though it is Claude Code's own, and it stays as it was set. D1, D14.
+- Why: It changes what Claude Code does without asking him: the permission mode of the program under a window, which no program changes. D12.
 
 ### A filter on his list, 8 commands, CR-7
 
 - When: name: Options, Filter.
-- Gives: Automate. Reach: moves-him.
+- Gives: Move my focus. Reach: moves-him.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: A program's filter replaces the list he is in: Automate's own sentence names a filter on his list (the member permissions). D1.
+- Why: A program's filter replaces the list he is in: Move my focus names a filter. D15.
 
-### A file or a folder of settings, or another window, opened from the Options menu, 74 commands, CR-77
+### axTemplate's window, from the Options menu, 2 commands, CR-97
 
-- When: withheld: setting; name: Options, Developer, Open settings file | Options, Edit app keys file | Options, General, Templates in axTemplate | Options, Open the sounds folder | Options, Theme, Edit theme file.
-- Gives: Admin. Reach: permissions, new-session. No alert, and no program runs it: by his own hands. In a workflow, extremely dangerous: lasting-permission.
-- Settings its commands change: AppLaunchKeys.file, Sounds.folder, Theme.colours.
-- Why: A window opens on what holds settings, some of them switches of trust that are stored: a change of a setting is Admin at first, and what opens is a new session besides. D6, D1, D14.
+- When: name: Options, General, Templates in axTemplate.
+- Gives: Send to my apps. Reach: new-session.
+- Why: It opens another axKit window, axTemplate's, which judges what arrives by its own permissions. D16.
 
-### A setting of speech, sound, a hotkey, a lock or the developer's recordings, by its menu, 60 commands, CR-8
+### A file or a folder of axKit's own, opened from the Options menu, 72 commands, CR-77
+
+- When: withheld: setting; name: Options, Developer, Open settings file | Options, Edit app keys file | Options, Open the sounds folder | Options, Theme, Edit theme file.
+- Gives: no program, N-1. Reach: permissions, new-session.
+- Why: Each opens a file or a folder of axKit's own (its settings, its keys, its theme, its sounds), which no program reaches; a setting changes only by its name through the settings store. D17, D6.
+
+### Start with Windows, 4 commands, CR-109
+
+- When: name: Options, General, Start with Windows.
+- Gives: Change settings. Reach: permissions, another-program. Asks each time: setting-change. Confirms: C-2, whatever is on.
+- Settings its commands change: HotkeySettings.StartWithWindows.
+- Why: A start at sign-in is a change of what will run later without him: a change of a setting, asked each time, and the second confirmation, a grave alert. D6, D10, D40.
+
+### A setting of a look, an order or a view, by its name, 135 commands, CR-10
+
+- When: withheld: setting; name: Claude Code, When Claude is done, Flash the taskbar button | Options, Angles, Degrees | Options, Angles, Radians | Options, Conversation model, Balanced (Sonnet) | Options, Conversation model, Fast (Haiku) | Options, Conversation model, Strongest (Opus) | Options, Conversations, Show the model's thinking | Options, Hide done tasks | Options, Keep a history of changes in this list | Options, Keep history between runs | Options, New items at the top of this list | Options, Start in, The address field | Options, Start in, The list | Options, Text, Font | Options, Text, Larger text | Options, Text, Markers in the text | Options, Text, Smaller text | Options, Text, Time stamps on Input and Output lines | Options, Text, Windows text size | Options, Text, Word wrap | Options, Theme, Reload theme | Options, Theme, Theme on | Options, Wait before the clipboard comes back, 0.3 seconds | Options, Wait before the clipboard comes back, 0.6 seconds, the default | Options, Wait before the clipboard comes back, 1 second | Options, Wait before the clipboard comes back, 2 seconds | Options, Wait before the clipboard comes back, 4 seconds | Options, When a command is done, Flash the taskbar button | Options, When the reply is done, Flash the taskbar button.
+- Gives: Change settings. Reach: in-window. Asks each time: setting-change.
+- Settings its commands change: FileSettings.StartIn, WindowSettings.FontFamily, WindowSettings.FontSize, WindowSettings.FontBold, Theme.enabled, Theme.colours, Theme.display.wordWrap, CalcSettings.Degrees, CalcSettings.KeepHistory, ConsoleSettings.ShowMarkers, ConsoleSettings.MarkerTimeStamps, ChatSettings.ShowThinking, HelpSettings.Model, TaskSettings.HideDone, ListConfig.options, TemplateSettings.GiveBackMs, SignalSettings.FlashTaskbar.
+- Why: A change of an app's own setting by its name, asked each time with no yes for the session. These change a look, an order, a view or a signal that adds to what he is told; none is marked trust, none silences what tells him a program acted, and none names a server, an address, a program's path or a command line. It stands before the rules of the settings that are never a program's, so that Flash the taskbar button is read here. D6, D37.
+
+### A sort of the list, 19 commands, CR-110
+
+- When: withheld: setting; name: Options, Sort by, Date | Options, Sort by, Due date | Options, Sort by, Memory | Options, Sort by, Name | Options, Sort by, Processor | Options, Sort by, Size | Options, Sort by, The list's own order | Options, Sort by, The order added.
+- Gives: Move my focus. Reach: moves-him.
+- The names it sorts are kept in the file (the member kept), app by app.
+- Why: A program's sort reorders the list he is in, as a filter does; the sort a program's call causes is program state and is not written (N-17). D15, D19, D38.
+
+### A setting of speech, sound, a hotkey, a lock or the developer's recordings, by its menu, 57 commands, CR-8
 
 - When: withheld: setting; menu: Claude Code, Announcements | Claude Code, Background work | Claude Code, Questions | Claude Code, When Claude is done | Options, Announcements | Options, Developer | Options, Hotkeys | Options, Lock after | Options, Sounds | Options, Speech | Options, When a command is done | Options, When the reply is done.
-- Gives: Admin. Reach: permissions. No alert, and no program runs it: by his own hands. In a workflow, extremely dangerous: lasting-permission.
-- Settings its commands change: SignalSettings.SoundOnBell, SignalSettings.WorkingMusic, SignalSettings.FlashTaskbar, SignalSettings.BackgroundAlert, ConsoleSettings.ClickOnNewLine, AppSettings.AnnounceBell, AppSettings.ReplySpeech, AppSettings.SpeakToolCalls, AppSettings.SpeakRepliesWhileReading, AppSettings.SilentWords, AppSettings.AnnounceReady, AppSettings.AnnounceSent, AppSettings.AnnounceResponding, AppSettings.AnnounceSelfStarted, AppSettings.AnnounceQuestionClosed, AppSettings.AnnounceClaudeNotices, AppSettings.AnnounceAllowedUnasked, AppSettings.SoundOnBackgroundWork, AppSettings.BackgroundPulse, AppSettings.BackgroundChordPauseSeconds, AppSettings.SayBackgroundWork, AppSettings.InterruptForQuestions, AppSettings.QuestionsWaitWhileTyping, ChatSettings.ReplySpeech, ChatSettings.AnnounceQueued, ChatSettings.AnnounceDone, PassSettings.LockMinutes, HotkeySettings.HotkeyText, HelpSettings.ScreenshotHotkeyText, StartSettings.AddTaskHotkeyText, StartSettings.AutomationHotkeyText, TemplateSettings.ReplaceHotkeyText, TemplateSettings.NewTemplateHotkeyText, TerminalSettings.OutputSpeech, TerminalSettings.AnnounceQuestions, TerminalSettings.AnnounceDone.
-- Why: A change of a setting is Admin at first; and these decide what he hears of an act, which key starts something, what is recorded or when a secret locks, so none is a candidate to move down. They are stored switches of trust. D6, D14.
+- Gives: no program, N-16. Reach: permissions.
+- Settings its commands change: SignalSettings.SoundOnBell, SignalSettings.WorkingMusic, SignalSettings.BackgroundAlert, ConsoleSettings.ClickOnNewLine, AppSettings.AnnounceBell, AppSettings.ReplySpeech, AppSettings.SpeakToolCalls, AppSettings.SpeakRepliesWhileReading, AppSettings.SilentWords, AppSettings.AnnounceReady, AppSettings.AnnounceSent, AppSettings.AnnounceResponding, AppSettings.AnnounceSelfStarted, AppSettings.AnnounceQuestionClosed, AppSettings.AnnounceClaudeNotices, AppSettings.AnnounceAllowedUnasked, AppSettings.SoundOnBackgroundWork, AppSettings.BackgroundPulse, AppSettings.BackgroundChordPauseSeconds, AppSettings.SayBackgroundWork, AppSettings.InterruptForQuestions, AppSettings.QuestionsWaitWhileTyping, ChatSettings.ReplySpeech, ChatSettings.AnnounceQueued, ChatSettings.AnnounceDone, PassSettings.LockMinutes, HotkeySettings.HotkeyText, HelpSettings.ScreenshotHotkeyText, StartSettings.AddTaskHotkeyText, StartSettings.AutomationHotkeyText, TemplateSettings.ReplaceHotkeyText, TemplateSettings.NewTemplateHotkeyText, TerminalSettings.OutputSpeech, TerminalSettings.AnnounceQuestions, TerminalSettings.AnnounceDone.
+- Why: These decide what he hears of an act, which key starts something, what is recorded or when a secret locks: settings the table marks as trust, never a program's, and a change that would silence what tells him a program acted is never a program's either. D6, D17.
 
-### A setting of trust, speech, sound, a program, a folder, a start at sign-in, the update check or what Read reaches, by its name, 174 commands, CR-9
+### A setting of trust, speech, sound, a program, a folder, the update check or what Read reaches, by its name, 167 commands, CR-9
 
-- When: withheld: setting; name: Actions, Faster | Actions, Normal speed | Actions, Slower | Actions, Undo | Claude Code, Forget this folder's trust | Context, Add to or remove from Bookmarks | Options, Add a program to Open with | Options, Add a project folder | Options, Check for updates at start | Options, Conversations, Keep conversations | Options, Conversations, Keep conversations for | Options, General, Go to a question as it arrives while I read the conversation | Options, General, Go to a question as it arrives while I read the terminal | Options, General, Keep recordings and exported conversations out of git | Options, General, Say the first match while typing | Options, General, Show files and folders starting with a period | Options, General, Show hidden files and folders | Options, General, Start with Windows | Options, Hotkey | Options, Keep a log of events | Options, Keep the conversation ready in the background | Options, KeePassXC's tool | Options, Pause recording | Options, Say each file as it starts | Options, Say why a command is refused | Options, Text, Entry sounds | Options, Text, Say new line | Options, Text, Sound on headings | Options, Text, Sound on opening a window | Options, Word said before a question | Session, Top folder.
-- Gives: Admin. Reach: permissions. No alert, and no program runs it: by his own hands. In a workflow, extremely dangerous: lasting-permission.
-- Settings its commands change: BundleSettings.CheckForUpdates, BundleSettings.KeepEventLog, BundleSettings.SayWhyRefused, BundleSettings.QuestionWord, Theme.display.sayNewLine, Theme.display.headingSound, Theme.display.openingSounds, Theme.display.windowSound, FolderTrust, AppSettings.KeepFilesOutOfGit, SignalSettings.GoToQuestionsWhileReading, HotkeySettings.HotkeyText, HotkeySettings.SayFirstMatch, HotkeySettings.StartWithWindows, FileSettings.Programs, FileSettings.Favorites, FileSettings.ShowHidden, FileSettings.ShowDotFiles, HelpSettings.KeepConversationReady, MCPSettings.Servers, MediaSettings.SayEachFile, MediaSettings.Speed, PassSettings.CliPath, ChatSettings.KeepConversations, ChatSettings.KeepConversationsFor, TaskSettings.ProjectFolders, TaskSettings.Folder.
-- Why: A change of a setting is Admin at first; and each of these decides what is trusted, said, sounded, started, kept or shown to a program's Read, so none is a candidate to move down. They are stored switches of trust. D6, D14.
+- When: withheld: setting; name: Actions, Undo | Claude Code, Forget this folder's trust | Context, Add to or remove from Bookmarks | Options, Add a program to Open with | Options, Add a project folder | Options, Check for updates at start | Options, Conversations, Keep conversations | Options, Conversations, Keep conversations for | Options, General, Go to a question as it arrives while I read the conversation | Options, General, Go to a question as it arrives while I read the terminal | Options, General, Keep recordings and exported conversations out of git | Options, General, Say the first match while typing | Options, General, Show files and folders starting with a period | Options, General, Show hidden files and folders | Options, Hotkey | Options, Keep a log of events | Options, Keep the conversation ready in the background | Options, KeePassXC's tool | Options, Pause recording | Options, Say each file as it starts | Options, Say why a command is refused | Options, Text, Entry sounds | Options, Text, Say new line | Options, Text, Sound on headings | Options, Text, Sound on opening a window | Options, Word said before a question | Session, Top folder.
+- Gives: no program, N-16. Reach: permissions.
+- Settings its commands change: BundleSettings.CheckForUpdates, BundleSettings.KeepEventLog, BundleSettings.SayWhyRefused, BundleSettings.QuestionWord, Theme.display.sayNewLine, Theme.display.headingSound, Theme.display.openingSounds, Theme.display.windowSound, FolderTrust, AppSettings.KeepFilesOutOfGit, SignalSettings.GoToQuestionsWhileReading, HotkeySettings.HotkeyText, HotkeySettings.SayFirstMatch, FileSettings.Programs, FileSettings.Favorites, FileSettings.ShowHidden, FileSettings.ShowDotFiles, HelpSettings.KeepConversationReady, MCPSettings.Servers, MediaSettings.SayEachFile, PassSettings.CliPath, ChatSettings.KeepConversations, ChatSettings.KeepConversationsFor, TaskSettings.ProjectFolders, TaskSettings.Folder.
+- Why: Each decides what is trusted, said, sounded, started, kept or shown to a program's Read, or names a program's path or a folder: settings the table marks as trust, never a program's. D6, D17.
 
-### A setting of a look, an order or a view, by its name, 151 commands, CR-10
+### A command that adds or changes a program, a server or a connection axKit later starts or reaches, 5 commands, CR-11
 
-- When: withheld: setting; name: Options, Angles, Degrees | Options, Angles, Radians | Options, Conversation model, Balanced (Sonnet) | Options, Conversation model, Fast (Haiku) | Options, Conversation model, Strongest (Opus) | Options, Conversations, Show the model's thinking | Options, Hide done tasks | Options, Keep a history of changes in this list | Options, Keep history between runs | Options, New items at the top of this list | Options, Sort by, Date | Options, Sort by, Due date | Options, Sort by, Memory | Options, Sort by, Name | Options, Sort by, Processor | Options, Sort by, Size | Options, Sort by, The list's own order | Options, Sort by, The order added | Options, Start in, The address field | Options, Start in, The list | Options, Text, Font | Options, Text, Larger text | Options, Text, Markers in the text | Options, Text, Smaller text | Options, Text, Time stamps on Input and Output lines | Options, Text, Windows text size | Options, Text, Word wrap | Options, Theme, Reload theme | Options, Theme, Theme on | Options, Wait before the clipboard comes back, 0.3 seconds | Options, Wait before the clipboard comes back, 0.6 seconds, the default | Options, Wait before the clipboard comes back, 1 second | Options, Wait before the clipboard comes back, 2 seconds | Options, Wait before the clipboard comes back, 4 seconds.
-- Gives: Admin. Reach: in-window. No alert, and no program runs it: by his own hands.
-- Settings its commands change, the candidates to move down, none of them with the mark trust: FileSettings.SortBy, ProcessSettings.SortBy, FileSettings.StartIn, WindowSettings.FontFamily, WindowSettings.FontSize, WindowSettings.FontBold, Theme.enabled, Theme.colours, Theme.display.wordWrap, CalcSettings.Degrees, CalcSettings.KeepHistory, ConsoleSettings.ShowMarkers, ConsoleSettings.MarkerTimeStamps, ChatSettings.ShowThinking, HelpSettings.Model, TaskSettings.HideDone, ListConfig.options, TemplateSettings.GiveBackMs.
-- Why: A change of a setting is Admin at first. These change a look, an order or a view, and are the candidates to move down, one at a time, each with its reason. Each is named: a setting's row that no rule names fails the check until somebody has looked at it, and no setting with the mark trust stands here. D6.
-
-### A command that adds or changes a program, a server or a connection axKit later starts or reaches, 6 commands, CR-11
-
-- When: name: Actions, Add server | Session, A new connection | Session, Add a shell | Session, Block the server's traffic | Session, Change a saved connection | Session, Custom shell.
-- Gives: Admin. Reach: permissions, another-program. No alert, and no program runs it: by his own hands. In a workflow, extremely dangerous: lasting-permission.
+- When: name: Session, A new connection | Session, Add a shell | Session, Block the server's traffic | Session, Change a saved connection | Session, Custom shell.
+- Gives: no program, N-16. Reach: permissions, another-program.
 - Settings its commands change: MCPSettings.Servers, ChatSettings.Connections, TerminalSettings.Shell, TerminalSettings.CustomShell, TerminalSettings.UserShells, TerminalSettings.UserShellName.
-- Why: Each changes a kept setting that holds a command line, a program or an address that axKit later starts or reaches: a change of a setting is Admin at first, and this one is a stored switch of trust. D6, D14.
+- Why: Each changes a kept setting that holds a command line, a program or an address that axKit later starts or reaches: his hands' alone. D6, D17.
 
-### axMCP's Remove and Rename of a server, 2 commands, CR-12
+### axMCP's list of servers: Add server, Remove and Rename, 3 commands, CR-12
 
-- When: app: axMCP; name: Context, Remove | Context, Rename.
-- Gives: Admin. Reach: permissions, another-program. No alert, and no program runs it: by his own hands. In a workflow, extremely dangerous: lasting-permission.
+- When: app: axMCP; name: Actions, Add server | Context, Remove | Context, Rename.
+- Gives: no program, N-16. Reach: permissions, another-program.
 - Settings its commands change: MCPSettings.Servers.
-- Why: A server of axMCP is a kept command line: taking one away or renaming it is a change of that setting. D6, D14.
+- Why: A server of axMCP is a kept command line, his hands' alone; axMCP's list is also an item window, whose changes would go to the inbox, which is the question U-13. D6, D20.
 
 ### The configuration of an axTask list, 1 command, CR-78
 
 - When: withheld: none; mark: open; name: Context, Edit the list's configuration.
-- Gives: Admin. Reach: permissions, new-session. No alert, and no program runs it: by his own hands. In a workflow, extremely dangerous: lasting-permission.
-- Settings its commands change: ListConfig.actions, ListConfig.options.
-- Why: The configuration holds the actions of the list, each a program and its arguments, and the command opens it in another window to be changed: a change of a stored switch of trust. D6, D14, D28.
+- Gives: no program, N-16. Reach: permissions, new-session.
+- Settings its commands change: ListConfig.actions.
+- Why: The configuration holds the actions of the list, each a program and its arguments, a command line: his hands' alone. D6.
 
-### Starting an access layer from the axKit menu, 72 commands, CR-14
+### Starting an access layer from the axKit menu, 54 commands, CR-14
 
 - When: withheld: acrossWindows; menu: axKit, Access layers.
-- Gives: Agency. Reach: new-session, another-program. Asks each time: program-start.
-- Why: A window opens, and the access layer starts the program under it. D1, D3.
+- Gives: Send to my apps. Reach: new-session, another-program. Asks each time: program-start. Needs as well: Run commands.
+- Why: Another axKit window opens, and the access layer starts the program under it, which is a start. D16, D3.
 
 ### Starting an app from the axKit menu, 198 commands, CR-15
 
 - When: withheld: acrossWindows; menu: axKit, Apps.
-- Gives: Agency. Reach: new-session.
-- Why: A window opens, and a new window is a new session. D1.
+- Gives: Send to my apps. Reach: new-session.
+- Why: Another axKit window opens, which judges what arrives by its own permissions. D16.
 
 ### Ask about this window, 18 commands, CR-16
 
 - When: name: axKit, Claude, Ask about this window.
-- Gives: Agency. Reach: new-session, another-program, network. Asks each time: program-start. Its alert says as well: What this window shows leaves this computer: it is handed to Claude Code, which sends it on.
-- Why: It opens AI help's window and starts Claude Code, which is handed what the window shows. D1, D3, D28.
+- Gives: no program, N-11. Reach: new-session, another-program, network.
+- Why: It opens axHelp, a protected app, and hands it what the window shows. D8, D33.
 
 ### Claude's working folder, from the axKit menu, 18 commands, CR-17
 
 - When: name: axKit, Claude, Claude's working folder.
-- Gives: Agency. Reach: new-session.
-- Why: It opens a window on the folder. D1.
+- Gives: Send to my apps. Reach: new-session.
+- Why: It opens another axKit window on the folder. D16.
 
 ### The command palette, 18 commands, CR-18
 
 - When: withheld: palette.
-- Gives: Agency. Reach: moves-him, his-next-key.
-- Why: Opening it puts his next typing into a field whose own key then runs whichever command of the window it names, as his own: judged by what that key will do. D5, D28.
+- Gives: no program, N-18. Reach: moves-him, his-next-key.
+- Why: Opening it puts his next typing into a field whose own key then runs whichever command of the window it names, as his own. D32, D5.
 
 ### Your reports, 18 commands, CR-19
 
 - When: withheld: sendsReports.
-- Gives: Agency. Reach: network. By his hands alone: no program and no step of a workflow.
-- Why: It sends to GitHub the reports he chose to send: a send, and his hands alone. D1, D28.
+- Gives: no program, N-8. Reach: network.
+- Why: It sends to GitHub the reports he chose to send: no program sends a report. D17.
 
 ### A password or a user name copied, 2 commands, CR-79
 
 - When: withheld: secret.
-- Gives: Agency. Reach: another-program. By his hands alone: no program and no step of a workflow.
-- Why: A protected value goes to the clipboard, where every program reads it: his hands alone, and no workflow runs it in a sensitive app. D1, D18, D28.
+- Gives: no program, N-9. Reach: another-program.
+- Why: A protected value goes to the clipboard, where every program reads it: a secret, which no program reads. D17, D8.
 
-### A paste and a template put in, 5 commands, CR-20
+### axFile's Paste, 1 command, CR-98
 
-- When: withheld: clipboard | putIn.
-- Gives: Agency. Reach: another-program. Asks each time: sent-text.
-- Why: Each brings stored text in from the clipboard, or types it into the program in front. It asks each time with the whole text; where the alert cannot show the whole of it, the command stays out of a program's reach, as the security record's rule on a question that could not show what it would send says. D1, D3, D28.
+- When: withheld: clipboard; app: axFile.
+- Gives: Send to my apps. Reach: outside-files, another-program. Asks each time: file-write, paste. In place of its own: the confirmation C-3 where a pasted file takes the place of one no undo brings back; where it cannot be told, the higher.
+- Why: It takes the files the clipboard names and writes them into the folder: a write of files other than the window's own, and a paste, which asks every time. D16, D14, D35.
+
+### A paste in an editor, 2 commands, CR-20
+
+- When: withheld: clipboard.
+- Gives: Edit here. Reach: in-window, another-program. Asks each time: paste.
+- The names it sorts are kept in the file (the member kept), app by app.
+- Why: It brings what another program put on the clipboard into the window's text: a paste by a program asks every time with the whole text, and no box covers it. D14.
 
 ### A template made, renamed or brought back, 3 commands, CR-21
 
 - When: withheld: template; mark: change.
-- Gives: Admin. Reach: permissions, his-next-key, another-program. No alert, and no program runs it: by his own hands.
-- Why: A template's text is what his own hotkey later types into the program in front: stored, and judged by what that key will do with it. Changing one is by his hands. D5, D28.
+- Gives: Edit here. Reach: in-window, his-next-key, another-program. Needs as well: Run commands.
+- The names it sorts are kept in the file (the member kept), app by app.
+- Why: axTemplate is an item window, so a program's change lands in the inbox; a template's text is what his own hotkey later types into the program in front, judged by what that key will do, so it needs Run commands as well. D20, D5, D30.
 
 ### axTask's review of due items, 1 command, CR-22
 
 - When: withheld: usersDecision.
-- Gives: Automate. Reach: moves-him.
+- Gives: Move my focus. Reach: moves-him.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: It opens the review in the window, in place of what is around him; every answer in it stays his own. D1.
+- Why: It opens the review in the window, in place of what is around him; every answer in it stays his own. D15.
 
 ### A run of a workflow, 1 command, CR-80
 
 - When: withheld: notShownWhole; name: Actions, Run.
-- Gives: Agency. Reach: another-program. By his hands alone: no program and no step of a workflow.
-- Why: A run starts whatever the workflow's steps start: his hands alone, behind the workflow's own statement. D1, D7, D28.
+- Gives: no program, N-15. Reach: another-program.
+- Why: A run is started by his hands in axAutomate's window and by nothing else, for now. D7.
 
 ### An address opened, 1 command, CR-23
 
 - When: withheld: notShownWhole.
-- Gives: Agency. Reach: another-program, network. Asks each time: program-start.
-- Why: It starts the browser on an address the entry holds. D1, D3.
+- Gives: Run commands. Reach: another-program, network. Asks each time: address.
+- Why: It starts the browser on an address the entry holds: every address asks. D3.
 
-### What takes away for good, 3 commands, CR-24
+### Forgetting axChatLocal's kept key, 1 command, CR-24
+
+- When: app: axChatLocal; name: Session, Forget the kept key.
+- Gives: no program, N-9. Reach: no-undo.
+- Why: The kept key is a secret, which no program reads or writes. D17.
+
+### What axClip takes away for good, 2 commands, CR-100
 
 - When: withheld: goneForGood.
-- Gives: Agency. Reach: no-undo.
-- Why: No undo brings back what it takes. D1, D28.
+- Gives: Edit here. Reach: no-undo. Confirms: C-3, whatever is on.
+- The names it sorts are kept in the file (the member kept), app by app.
+- Why: axClip is a protected app and answers no program; the row is sorted as its act would be: a clearing in a protected app keeps nothing to undo, so it is a delete nothing brings back, the third confirmation. D8, D19, D10.
 
-### What ends a program, 1 command, CR-25
+### What ends the program the window started, 1 command, CR-25
 
 - When: withheld: endsAProgram.
-- Gives: Agency. Reach: another-program.
-- Why: It ends a program and every process that program started. D1.
+- Gives: Run commands. Reach: another-program.
+- Why: It ends the program the window started and every process that program started: a process ended, with no confirmation, since the window started it. D3.
 
 ### A key with no menu item that a menu row of the same app names, 26 commands, CR-26
 
@@ -844,136 +919,158 @@ A rule's when holds one list for each field it asks about, and a row passes when
 ### axPass's key that unlocks, 1 command, CR-81
 
 - When: withheld: keyAlone; app: axPass; label: Unlock.
-- Gives: Agency. Reach: another-program. By his hands alone: no program and no step of a workflow.
-- Why: It hands the master password he typed to KeePassXC's tool: his hands alone. D1, D28.
+- Gives: no program, N-9. Reach: another-program.
+- Why: It hands the master password he typed to KeePassXC's tool: a secret. D17.
 
 ### axFile's keys that move the folder the window is on, 2 commands, CR-82
 
 - When: withheld: keyAlone; app: axFile; label: Back a level | Up a level.
-- Gives: Automate. Reach: moves-him, outside-files. Asks each time: path.
+- Gives: Move my focus. Reach: moves-him, outside-files. Asks each time: path.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: The list is replaced by another folder's. The unasked zone does not move with it: it stays the folder his own hands last put the window on, so a move that leaves that folder asks as a path, with the folder it goes to; a move inside it asks nothing. D1, D3, D25.
+- Why: The list is replaced by another folder's. The unasked zone does not move with it: it stays the folder his own hands last put the window on, so a move that leaves that folder asks as a path, with the folder it goes to; a move inside it asks nothing. D15, D25.
 
 ### A key that makes or widens the selection of a list, 35 commands, CR-27
 
 - When: withheld: keyAlone; keyKind: moves; mark: change.
-- Gives: Agency. Reach: his-next-key.
-- Why: In a list the selection is what his own Delete, and each key that acts on several rows, then acts on: judged by what that key will do with it. D5.
+- Gives: Move my focus. Reach: moves-him, his-next-key. In place of its own: Edit here where his next key there changes or deletes the rows in the window; Send to my apps where his next key there writes or deletes files; Run commands where his next key there starts or ends a program; where it cannot be told, the higher.
+- The names it sorts are kept in the file (the member kept), app by app.
+- Why: The selection is his and moves him; in a list it is what his own Delete, and each key that acts on several rows, then acts on: judged by what that key will do with it. D15, D5.
 
 ### A key that moves him, 111 commands, CR-28
 
 - When: withheld: keyAlone; keyKind: moves.
-- Gives: Automate. Reach: moves-him.
+- Gives: Move my focus. Reach: moves-him.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: The focus, the row or the caret is elsewhere afterwards. D1.
+- Why: The focus, the row or the caret is elsewhere afterwards. D15.
 
-### A key that deletes or undoes, 8 commands, CR-30
+### axProcess's Delete key, 1 command, CR-101
 
-- When: withheld: keyAlone; label: Delete | Remove the kept conversation: Delete in Open a conversation's list | Undo.
-- Gives: Agency. Reach: no-undo.
-- Why: A delete is Agency; and an undo in a window of items takes back what may then be gone for good. D1, D28.
+- When: withheld: keyAlone; app: axProcess; label: Delete.
+- Gives: Run commands. Reach: another-program, no-undo. Confirms: C-4, whatever is on. In place of its own: no program, N-10 where the process is one of axKit's own or a running screen reader; the confirmation C-2 where in Startup it removes a startup program; where it cannot be told, the higher.
+- Why: It ends the process he is on, the selected ones with it, or in Startup removes the startup program: a program the window did not start, the fourth confirmation. D3, D10, D17.
+
+### axPass's Delete key, 1 command, CR-102
+
+- When: withheld: keyAlone; app: axPass; label: Delete.
+- Gives: Edit here. Reach: another-program, outside-files. In place of its own: the confirmation C-3 where the database has no Recycle Bin, or the entry is already in it: KeePassXC's tool then deletes it for good (src/AxPass.Core/PassBin.cs); where it cannot be told, the higher.
+- The names it sorts are kept in the file (the member kept), app by app.
+- Why: axPass is a protected app and answers no program; the row is sorted as CR-72 sorts the changes of its database, To the Recycle Bin with its higher. D8, D14.
+
+### axChatLocal's key that removes a kept conversation, 1 command, CR-103
+
+- When: withheld: keyAlone; label: Remove the kept conversation: Delete in Open a conversation's list.
+- Gives: Send to my apps. Reach: outside-files, no-undo. Asks each time: file-write. Confirms: C-3, whatever is on.
+- Why: It deletes the conversation's file, which is not the window's own and goes to no Recycle Bin: a delete nothing brings back. D16, D10.
+
+### A key that deletes or undoes in a window of items, 5 commands, CR-30
+
+- When: withheld: keyAlone; label: Delete | Undo.
+- Gives: Edit here. Reach: in-window.
+- The names it sorts are kept in the file (the member kept), app by app.
+- Why: A delete in a window of items is a clearing in the window, with its undo, and an undo takes a change back: Edit here; in an item window a program's change lands in the inbox. D14, D19, D20.
 
 ### A key that sends to the program under the window, 4 commands, CR-31
 
 - When: withheld: keyAlone; label: Read the resource | Send the command | Send the message | Send: Enter in the message field.
-- Gives: Agency. Reach: another-program. Asks each time: sent-text.
-- Why: A send, and a request to an MCP server, reach another program. D1, D3.
+- Gives: Run commands. Reach: another-program. Asks each time: sent-text.
+- Why: A send, and a request to an MCP server, are free text to the program under the window. D3.
 
 ### axTask's action keys, 18 commands, CR-32
 
 - When: withheld: keyAlone; app: axTask; mark: act; keyKind: acts.
-- Gives: Agency. Reach: another-program. Asks each time: program-start.
-- Why: An action of a list starts a program with the item's fields as its arguments; as for the menu's actions (CR-60), one that starts nothing asks all the same, since which kind it is stands only in the list's own file. D1, D3.
+- Gives: Run commands. Reach: another-program. Asks each time: program-start.
+- Why: An action of a list starts a program with the item's fields as its arguments; as for the menu's actions (CR-60), one that starts nothing asks all the same, since which kind it is stands only in the list's own file. D3.
 
 ### A key that finds, finds again or clears the filter in a list, 32 commands, CR-33
 
 - When: withheld: keyAlone; label: Clear the filter | Find | Find in the list | Find next | Find previous.
-- Gives: Automate. Reach: moves-him.
+- Gives: Move my focus. Reach: moves-him.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: A find or a filter on his list moves him. Find next and Find previous put him on the next or the previous row that matches, and open the Find notice over him while nothing was searched for yet. D1.
+- Why: A find or a filter on his list moves him. Find next and Find previous put him on the next or the previous row that matches, and open the Find notice over him while nothing was searched for yet. D15.
 
 ### axFile's key that goes to the folder typed in the address field, 1 command, CR-34
 
 - When: withheld: keyAlone; label: Go to the folder typed.
-- Gives: Automate. Reach: moves-him, outside-files. Asks each time: path.
+- Gives: Move my focus. Reach: moves-him, outside-files. Asks each time: path.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: The list is replaced by the folder's, an opening inside the window; and the folder is a path. D1, D3.
+- Why: The list is replaced by the folder's, an opening inside the window; and the folder is a path. D15, D25.
 
 ### A key that opens another window, 1 command, CR-35
 
 - When: withheld: keyAlone; label: Open the file in axJSON.
-- Gives: Agency. Reach: new-session.
-- Why: A window opens. D1.
+- Gives: Send to my apps. Reach: new-session.
+- Why: Another axKit window opens with the file. D16.
 
 ### The key of the background music, 3 commands, CR-36
 
 - When: withheld: keyAlone; label: Background music on or off.
-- Gives: Admin. Reach: permissions. No alert, and no program runs it: by his own hands. In a workflow, extremely dangerous: lasting-permission.
+- Gives: no program, N-16. Reach: permissions.
 - Settings its commands change: SignalSettings.WorkingMusic.
-- Why: It changes a kept setting of sound: a change of a setting is Admin at first. D6, D14.
+- Why: It changes a kept setting of sound that tells him a program works, which the table marks as trust. D6.
 
 ### A key that copies, 1 command, CR-37
 
 - When: withheld: keyAlone; label: Copy the detail's value.
-- Gives: Agency. Reach: another-program. Needs as well: Read.
-- Why: It puts text on the clipboard, where every program reads it; and what it takes out of the window is read, so it needs Read as well. D1, D28.
+- Gives: Edit here. Reach: another-program. Asks each time: clipboard. Needs as well: Read.
+- The names it sorts are kept in the file (the member kept), app by app.
+- Why: It puts text on the clipboard, one of Edit here's two ways out, asked unless Copy without asking is ticked; what it takes out of the window is read, so it needs Read as well. D14.
 
 ### A key that opens inside the window, 4 commands, CR-38
 
 - When: withheld: keyAlone; keyKind: acts; mark: open.
-- Gives: Automate. Reach: moves-him.
+- Gives: Move my focus. Reach: moves-him.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: What it opens replaces what is around him in the window. D1.
+- Why: What it opens replaces what is around him in the window. D15.
 
 ### A key that changes the list or a field, 73 commands, CR-39
 
 - When: withheld: keyAlone; keyKind: acts; mark: change.
-- Gives: Control. Reach: in-window.
+- Gives: Edit here. Reach: in-window.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: The window's content changes and he is where he was. D1.
+- Why: The window's content changes and he is where he was. D14.
 
 ### A read in the Navigation menu, 101 commands, CR-40
 
 - When: withheld: none; mark: read; menuTop: Navigation.
-- Gives: Automate. Reach: moves-him.
+- Gives: Move my focus. Reach: moves-him.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: It changes nothing in the text, and it moves his caret or his row. D1.
+- Why: It changes nothing in the text, and it moves his caret or his row. D15.
 
 ### A text of the Help menu, 144 commands, CR-41
 
 - When: withheld: none; mark: read; menuTop: Help.
-- Gives: Automate. Reach: moves-him.
+- Gives: Move my focus. Reach: moves-him.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: As a command it opens a text over the window, in place of what is around him. The same text read without opening it is Read. D1.
+- Why: As a command it opens a text over the window, in place of what is around him. The same text read without opening it is Read. D15.
 
 ### A read that opens a text, a notice or a list over him, 9 commands, CR-42
 
 - When: withheld: none; mark: read; name: Actions, Recent operations | Actions, The last run's report | Context, Actions of this list, Read the last output | Context, History | Context, Read in full.
-- Gives: Automate. Reach: moves-him.
+- Gives: Move my focus. Reach: moves-him.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: It opens a text, a notice or a list to choose from in place of what is around him, and his next key lands there. D1.
+- Why: It opens a text, a notice or a list to choose from in place of what is around him, and his next key lands there. D15.
 
 ### axProcess's Details, 1 command, CR-93
 
 - When: withheld: none; mark: act; app: axProcess; name: Context, Details.
-- Gives: Automate. Reach: moves-him.
+- Gives: Move my focus. Reach: moves-him.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: It opens a notice over him with what Windows tells of the process, the service or the startup program he is on, and with answers that end it, start, stop or restart it, turn it off or on, remove it, or show its program in axFile. The notice starts on Close, his next key's answer, and every other answer is his own choice, as in axTask's review (CR-22); End process and Remove ask again before they act. D1, D5.
+- Why: It opens a notice over him with what Windows tells of the process, the service or the startup program he is on, and with answers that end it, start, stop or restart it, turn it off or on, remove it, or show its program in axFile. The notice starts on Close, his next key's answer, and every other answer is his own choice, as in axTask's review (CR-22); End process and Remove ask again before they act. D15, D5.
 
 ### axMCP's Refresh, 1 command, CR-85
 
 - When: withheld: none; mark: act; app: axMCP; name: Session, Refresh.
-- Gives: Automate. Reach: moves-him, another-program.
+- Gives: Move my focus. Reach: moves-him, another-program.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: It asks the running server again for what it offers, and the list around him is replaced by the answer. D1.
+- Why: It asks the running server again for what it offers, by axMCP's own protocol (SR-113), and the list around him is replaced by the answer. D15.
 
 ### A read the inventory says moves him, 0 commands, CR-83
 
 - When: withheld: none; mark: read; moves: true.
-- Gives: Automate. Reach: moves-him.
+- Gives: Move my focus. Reach: moves-him.
 - The names it sorts are kept in the file (the member kept), app by app.
 - It waits: The window runs write the field moves, and today it stands only on reads of the Navigation menu, which CR-40 sorts first. A read elsewhere that the inventory says moves him lands here in place of the rule below; none does yet, so this rule may sort nothing.
-- Why: His caret or his row is elsewhere afterwards, though nothing in the content changed. D1.
+- Why: His caret or his row is elsewhere afterwards, though nothing in the content changed. D15.
 
 ### Any other read, 6 commands, CR-43
 
@@ -985,315 +1082,361 @@ A rule's when holds one list for each field it asks about, and a row passes when
 ### A selection in a list of items, 32 commands, CR-44
 
 - When: withheld: none; mark: change; name: Actions, Deselect all | Actions, Select all | Actions, Select all entries | Actions, Select all of your servers | Context, Select or deselect | Context, Select or deselect this entry | Context, Select to here.
-- Gives: Agency. Reach: his-next-key.
-- Why: In a list the selection is what his own Delete, and each key that acts on several rows, then acts on: judged by what that key will do with it. D5.
+- Gives: Move my focus. Reach: moves-him, his-next-key. In place of its own: Edit here where his next key there changes or deletes the rows in the window; Send to my apps where his next key there writes or deletes files; Run commands where his next key there starts or ends a program; where it cannot be told, the higher.
+- The names it sorts are kept in the file (the member kept), app by app.
+- Why: The selection is his and moves him; in a list it is what his own Delete, and each key that acts on several rows, then acts on: judged by what that key will do with it, as for the keys that select (CR-27). D15, D5.
 
 ### Select all in a text, 3 commands, CR-45
 
 - When: withheld: none; name: Context, Select all.
-- Gives: Automate. Reach: moves-him, his-next-key.
+- Gives: Move my focus. Reach: moves-him, his-next-key.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: The selection is his, so he is moved; what his next key does with a selected text, the window's own undo brings back. D1, D5.
+- Why: The selection is his, so he is moved; what his next key does with a selected text, the window's own undo brings back. D15, D5.
 
 ### Hiding the window, and axPass's Lock, 6 commands, CR-46
 
 - When: withheld: none; name: Actions, Lock | Session, Hide | Session, Hide this window.
-- Gives: Automate. Reach: moves-him.
+- Gives: Move my focus. Reach: moves-him.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: He is moved out of the window, or what is around him is replaced by the field that unlocks. D1.
+- Why: He is moved out of the window, or what is around him is replaced by the field that unlocks. D15.
 
 ### axTask's commands that write an item's fields, 6 commands, CR-86
 
 - When: withheld: none; mark: change; app: axTask; name: Actions, New item | Context, Change | Context, Clear fields | Context, Move to a list | Context, Rename | Context, Set fields.
-- Gives: Control. Reach: in-window, moves-him, his-next-key, another-program, outside-files. Needs as well: Automate. In place of its own: Agency where the list has an action that starts a program with an item's fields; where it cannot be told, the higher.
+- Gives: Edit here. Reach: in-window, moves-him, his-next-key, another-program. Needs as well: Move my focus. In place of its own: Run commands where the list has an action that starts a program with an item's fields; where it cannot be told, the higher.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: The list's content changes, in a form or a list that opens and takes the focus. An item's fields, its title among them, are what an action of the list later starts a program with, by his own key: judged by what that key will do with them, so in a list that has such an action this is Agency. D1, D5, D28.
+- Why: The list's content changes, in a form or a list that opens and takes the focus; axTask is an item window, so a program's change lands in the inbox. An item's fields are what an action of the list later starts a program with, by his own key: judged by what that key will do with them, so in a list that has such an action it needs Run commands. D14, D20, D5.
 
 ### A change that first opens a form or a list, 6 commands, CR-87
 
 - When: withheld: none; mark: change; name: Actions, Add a member | Actions, Choose a value | Actions, New list | Actions, New list from a template | Actions, New smart list | Context, Move to section.
-- Gives: Control. Reach: in-window, moves-him. Needs as well: Automate.
+- Gives: Edit here. Reach: in-window, moves-him. Needs as well: Move my focus.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: The window's content changes, and first a form or a list opens and takes the focus: so it needs Automate as well. D1, D28.
+- Why: The window's content changes, and first a form or a list opens and takes the focus: so it needs Move my focus as well. D14, D15.
 
 ### The editors' Undo, 2 commands, CR-88
 
 - When: app: axDown | axJSON; name: Actions, Undo.
-- Gives: Control. Reach: in-window.
+- Gives: Edit here. Reach: in-window.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: In a text editor an undo changes the text in the window and nothing outside it, and Redo brings it back. D1, D28.
+- Why: In a text editor an undo changes the text in the window and nothing outside it, and Redo brings it back. D14.
 
 ### A change the inventory says moves him, 0 commands, CR-84
 
 - When: withheld: none; mark: change; moves: true.
-- Gives: Control. Reach: in-window, moves-him. Needs as well: Automate.
+- Gives: Edit here. Reach: in-window, moves-him. Needs as well: Move my focus.
 - The names it sorts are kept in the file (the member kept), app by app.
 - It waits: The window runs write the field moves, and today no change carries it. A change that the inventory says moves him lands here in place of the rule below; none does yet, so this rule may sort nothing.
-- Why: The window's content changes and he is elsewhere afterwards: so it needs Automate as well. D1, D28.
+- Why: The window's content changes and he is elsewhere afterwards: so it needs Move my focus as well. D14, D15.
 
 ### Any other change, 52 commands, CR-47
 
 - When: withheld: none; mark: change.
-- Gives: Control. Reach: in-window.
+- Gives: Edit here. Reach: in-window.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: The window's content changes where he is, and the window's own undo brings it back. Each name it sorts is kept (the member kept), so a new change fails the check until somebody has looked at whether it opens something or moves him. D1.
+- Why: The window's content changes where he is, and the window's own undo brings it back. Each name it sorts is kept (the member kept), so a new change fails the check until somebody has looked at whether it opens something or moves him. D14.
 
 ### A file opened in another app of axKit, 7 commands, CR-48
 
 - When: withheld: none; mark: open; menu: Context, Open with axKit apps.
-- Gives: Agency. Reach: new-session.
-- Why: A window opens. D1.
+- Gives: Send to my apps. Reach: new-session. In place of its own: no program, N-11 where the app is a protected app; where it cannot be told, the higher.
+- Why: Another axKit window opens with an argument, and judges it by its own permissions. D16, D8.
 
-### An open that opens a window, 25 commands, CR-49
+### An open that opens another axKit window, 25 commands, CR-49
 
 - When: withheld: none; mark: open; name: Actions, Claude's working folder | Actions, Open the last screenshot in axPreview | Context, Open file location | Context, Open in axJSON | Context, Open its file in axJSON | Context, Play folder in axMedia | Context, Preview | Context, Show in axFile | Context, Show program in axFile | Context, The workflow's file as text | Session, Edit in axDown | Session, New window | Session, Open the browser | Session, Show backups in axFile | Session, Show current file in, axFile | Session, Show current folder in, axFile | Session, Show the templates' folder in, axFile.
-- Gives: Agency. Reach: new-session.
-- Why: A window opens, and a new window is a new session. D1.
+- Gives: Send to my apps. Reach: new-session.
+- Why: Another axKit window opens, with an argument or none, and judges what arrives by its own permissions. D16.
 
 ### Showing a file or a folder in File Explorer, 9 commands, CR-50
 
 - When: withheld: none; mark: open; name: Context, Show in File Explorer | Session, Show current file in, File Explorer | Session, Show current folder in, File Explorer | Session, Show the templates' folder in, File Explorer.
-- Gives: Agency. Reach: another-program. Asks each time: program-start.
-- Why: It starts a program. D1, D3.
+- Gives: Run commands. Reach: another-program. Asks each time: program-start.
+- Why: It starts a program that is not axKit. D3.
 
 ### An open that takes a path, 1 command, CR-51
 
 - When: withheld: none; mark: open; text: path.
-- Gives: Automate. Reach: moves-him, outside-files. Asks each time: path.
+- Gives: Move my focus. Reach: moves-him, outside-files. Asks each time: path.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: What is around him is replaced inside the window; and the place is a path the program names. D1, D3.
+- Why: What is around him is replaced inside the window; and the place is a path the program names. D15, D25.
 
 ### An open that asks for a file or a folder, 8 commands, CR-52
 
 - When: withheld: none; mark: open; name: Session, Add files | Session, Add folder | Session, Open | Session, Open a folder of workflows | Session, Open database | Session, Open folder.
-- Gives: Automate. Reach: moves-him, outside-files. Asks each time: path.
+- Gives: Move my focus. Reach: moves-him, outside-files. Asks each time: path.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: It replaces what the window holds with a file or a folder; when a program names which, that is a path, and without one the Windows dialog is his to answer. D1, D3.
+- Why: It replaces what the window holds with a file or a folder; when a program names which, that is a path, and without one the Windows dialog is his to answer. D15, D25.
 
 ### A move of the folder the window is on, 1 command, CR-89
 
 - When: withheld: none; mark: open; name: Navigation, Up one level.
-- Gives: Automate. Reach: moves-him, outside-files. Asks each time: path.
+- Gives: Move my focus. Reach: moves-him, outside-files. Asks each time: path.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: The list is replaced by the folder above. The unasked zone does not move with it: it stays the folder his own hands last put the window on, so a move that leaves that folder asks as a path, with the folder it goes to, and what a program then names above it is a path and asks as well; a move inside it asks nothing. D1, D3, D25.
+- Why: The list is replaced by the folder above. The unasked zone does not move with it: it stays the folder his own hands last put the window on, so a move that leaves that folder asks as a path, with the folder it goes to, and what a program then names above it is a path and asks as well; a move inside it asks nothing. D15, D25.
 
 ### Any other open, 53 commands, CR-53
 
 - When: withheld: none; mark: open.
-- Gives: Automate. Reach: moves-him.
+- Gives: Move my focus. Reach: moves-him.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: It opens or moves inside the window: the focus, the list or what is around him is elsewhere afterwards. Each name it sorts is kept (the member kept), so a new open fails the check until somebody has looked at what it opens. D1.
+- Why: It opens or moves inside the window: the focus, the list or what is around him is elsewhere afterwards. Each name it sorts is kept (the member kept), so a new open fails the check until somebody has looked at what it opens. D15.
 
-### A send to the program under the window, 11 commands, CR-54
+### An interrupt of the program under the window, 4 commands, CR-104
 
-- When: mark: act; name: Actions, Choose the model | Actions, Clear the conversation | Actions, Interrupt | Actions, Put a picture file into the conversation | Actions, Send Escape | Actions, Send message | Actions, Send the message | Actions, Send without recording | Actions, Stop the reply | Claude Code, Choose the effort.
-- Gives: Agency. Reach: another-program. Asks each time: sent-text.
+- When: mark: act; name: Actions, Interrupt | Actions, Send Escape | Actions, Stop the reply.
+- Gives: Run commands. Reach: another-program.
+- Why: Interrupt and Escape go to the window's own program and ask nothing; Stop the reply ends the reply the window's own program is giving, which is the same act. D3, D34.
+
+### A send to the program under the window, 7 commands, CR-54
+
+- When: mark: act; name: Actions, Choose the model | Actions, Clear the conversation | Actions, Put a picture file into the conversation | Actions, Send message | Actions, Send the message | Actions, Send without recording | Claude Code, Choose the effort.
+- Gives: Run commands. Reach: another-program. Asks each time: sent-text.
 - Settings its commands change: ClaudeCode.model, ClaudeCode.effort.
-- Why: A text, a key or a command goes to the shell, to Claude Code or to a model's server. Claude Code's model and effort are set by such a command, so their settings' rows say Agency as this rule does. D1, D3, D28.
+- Why: A text or a command goes to the shell, to Claude Code or to a model's server. Claude Code's model and effort are set by such a command, so their settings' rows say Run commands as this rule does. D3, D37.
 
 ### A key sent to the shell, 3 commands, CR-55
 
 - When: mark: act; menu: Actions, Send key.
-- Gives: Agency. Reach: another-program. Asks each time: sent-text.
-- Why: The key goes to the program in the shell, which acts on it. D1, D3.
+- Gives: Run commands. Reach: another-program. Asks each time: sent-text.
+- Why: The key goes to the program in the shell, which acts on it. D3.
 
 ### A line put into the field his Enter sends, 3 commands, CR-56
 
 - When: mark: act; name: Context, Copy this line into the command field | Context, Quote this line in the message | Context, Quote this line into the message.
-- Gives: Agency. Reach: his-next-key, another-program. Asks each time: sent-text.
-- Why: The text lands in the command field or the message field, where his own next key sends it: judged as the send. D5, D3.
+- Gives: no program, N-14. Reach: his-next-key, another-program.
+- Why: The text lands in the command field or the message field, where his own Enter sends it: no program composes there. D5.
 
 ### A program started as administrator, 1 command, CR-90
 
 - When: mark: act; name: Context, Start as administrator.
-- Gives: Agency. Reach: another-program. By his hands alone: no program and no step of a workflow.
-- Why: It starts a program with the rights of an administrator of this computer: his hands alone. D1, D28.
+- Gives: no program, N-19. Reach: another-program.
+- Why: It starts a program with the rights of an administrator of this computer. D28.
 
 ### axChatCloud's Open folder, 1 command, CR-91
 
 - When: mark: act; name: Session, Open folder.
-- Gives: Agency. Reach: another-program, outside-files. Asks each time: program-start, path.
-- Why: Claude Code starts again in a folder: a program start, and the folder is a path the program names. D1, D3.
+- Gives: Run commands. Reach: another-program, outside-files. Asks each time: program-start, path.
+- Why: Claude Code starts again in a folder: a program start, and the folder is a path the program names. D3, D25.
 
 ### A program started, 11 commands, CR-57
 
 - When: mark: act; name: Actions, Open the conversation | Claude Code, Force Claude to restart | Context, Open | Context, Properties | Context, Start | Context, Start, or open | Context, Windows menu | Session, New session | Session, Restart shell | Session, Start the server.
-- Gives: Agency. Reach: another-program. Asks each time: program-start.
-- Why: It starts a program, or hands an entry to Windows, which starts the one that opens it. D1, D3, D28.
+- Gives: Run commands. Reach: another-program. Asks each time: program-start.
+- Why: It starts a program, or hands an entry to Windows, which starts the one that opens it: every start asks, a file Windows runs included. D3.
 
 ### A folder or a file handed to an access layer in a new window, 17 commands, CR-58
 
 - When: mark: act; menu: Context, Open with axKit access layers | Session, Show current file in | Session, Show current folder in | Session, Show the templates' folder in.
-- Gives: Agency. Reach: new-session, another-program. Asks each time: program-start.
-- Why: A window opens, and the access layer starts its program there. D1, D3.
+- Gives: Send to my apps. Reach: new-session, another-program. Asks each time: program-start. Needs as well: Run commands. In place of its own: no program, N-11 where the access layer is a protected app; where it cannot be told, the higher.
+- Why: Another axKit window opens with the folder or the file, and the access layer starts its program there, which is a start. D16, D3, D8.
 
 ### axChatCloud's Open folder in new window, 1 command, CR-59
 
 - When: mark: act; name: Session, Open folder in new window.
-- Gives: Agency. Reach: new-session, another-program, outside-files. Asks each time: program-start, path.
-- Why: A window opens on a folder, and Claude Code starts there. D1, D3.
+- Gives: Send to my apps. Reach: new-session, another-program, outside-files. Asks each time: program-start, path. Needs as well: Run commands.
+- Why: Another axKit window opens on a folder, and Claude Code starts there. D16, D3, D25.
 
 ### An action of an axTask list, 2 commands, CR-60
 
 - When: mark: act; menu: Context, Actions of this list.
-- Gives: Agency. Reach: another-program. Asks each time: program-start.
-- Why: An action of a list starts a program with the item's fields as its arguments, or only sets the item's fields or moves it, which starts no program. Which kind an action is stands only in the list's own file, so where it cannot be told every action of a list asks as a program start, the higher: one that starts nothing asks all the same. D1, D3.
+- Gives: Run commands. Reach: another-program. Asks each time: program-start.
+- Why: An action of a list starts a program with the item's fields as its arguments, or only sets the item's fields or moves it, which starts no program. Which kind an action is stands only in the list's own file, so every action of a list asks as a program start: one that starts nothing asks all the same. D3.
 
 ### A link of the Help menu's resources, 31 commands, CR-61
 
 - When: mark: act; menuEnds: resources.
-- Gives: Agency. Reach: another-program, network. Asks each time: program-start.
-- Why: It starts the browser on an address of axKit's own choosing. D1, D3.
+- Gives: Run commands. Reach: another-program, network. Asks each time: address, program-start.
+- Why: It starts the browser on an address of axKit's own choosing, or a tool of Windows: every address and every start asks, axKit's fixed ones among them. D3.
 
 ### axKit on GitHub, 18 commands, CR-62
 
 - When: mark: act; name: Help, About, axKit on GitHub.
-- Gives: Agency. Reach: another-program, network. Asks each time: program-start.
-- Why: It starts the browser on an address of axKit's own choosing. D1, D3.
+- Gives: Run commands. Reach: another-program, network. Asks each time: address.
+- Why: It starts the browser on an address of axKit's own choosing: every address asks. D3.
 
 ### An act that takes a path, 1 command, CR-63
 
 - When: mark: act; text: path.
-- Gives: Agency. Reach: outside-files. Asks each time: path.
-- Why: It moves or writes files at a place the program names. D1, D3.
+- Gives: Send to my apps. Reach: outside-files. Asks each time: file-write, path. In place of its own: the confirmation C-3 where it overwrites a file no undo brings back; where it cannot be told, the higher.
+- Why: It moves or writes files at a place the program names: a write of a file other than the window's own. D16, D25.
 
 ### A file written at a place the call names, 7 commands, CR-64
 
 - When: mark: act; name: Session, Export conversation | Session, Export transcript | Session, New database | Session, Save as | Session, Save conversation as text | Session, Save history.
-- Gives: Agency. Reach: outside-files. Asks each time: path.
-- Why: It writes a file outside the window; when a program names where, that is a path, and without one the Windows dialog is his to answer. D1, D3.
+- Gives: Send to my apps. Reach: outside-files. Asks each time: file-write, path. In place of its own: the confirmation C-3 where it overwrites a file no undo brings back; where it cannot be told, the higher.
+- Why: It writes a file other than the window's own; when a program names where, that is a path, and without one the Windows dialog is his to answer. D16, D25.
 
 ### A copy or a cut, 36 commands, CR-65
 
 - When: mark: act; name: Actions, Copy answer | Context, Copy | Context, Copy its text | Context, Copy line | Context, Copy path | Context, Copy paths | Context, Copy the selection | Context, Copy without pasting | Context, Copy without putting in | Context, Cut | Help, Diagnostics, Copy diagnostics.
-- Gives: Agency. Reach: another-program. Needs as well: Read.
-- Why: It puts text on the clipboard, where every program reads it; and what it takes out of the window is read, so it needs Read as well. D1, D28.
+- Gives: Edit here. Reach: another-program. Asks each time: clipboard. Needs as well: Read.
+- The names it sorts are kept in the file (the member kept), app by app.
+- Why: It puts text on the clipboard, one of Edit here's two ways out, asked unless Copy without asking is ticked; what it takes out of the window is read, so it needs Read as well. D14.
 
 ### axCalc's answer copied in another base, 3 commands, CR-66
 
 - When: mark: act; menu: Actions, Copy answer in.
-- Gives: Agency. Reach: another-program. Needs as well: Read.
-- Why: It puts text on the clipboard, where every program reads it; and what it takes out of the window is read, so it needs Read as well. D1, D28.
+- Gives: Edit here. Reach: another-program. Asks each time: clipboard. Needs as well: Read.
+- The names it sorts are kept in the file (the member kept), app by app.
+- Why: It puts text on the clipboard, asked unless Copy without asking is ticked; what it takes out of the window is read, so it needs Read as well. D14.
 
 ### axClip's Paste, 1 command, CR-67
 
-- When: withheld: none; mark: act; name: Context, Paste.
-- Gives: Agency. Reach: another-program. Asks each time: sent-text.
-- Why: It types a kept entry into the program in front: it asks each time, with the whole text. D1, D3, D28.
+- When: withheld: none; mark: act; app: axClip; name: Context, Paste.
+- Gives: no program, N-12. Reach: another-program.
+- Why: It types a kept entry into whatever program is in front. AX-11.25 keeps axClip's pasting into another program for his hands alone, and axClip is a protected app, whose window answers no program. D8.
 
 ### The clipboard's picture brought in, 1 command, CR-92
 
 - When: withheld: none; mark: act; name: Session, Read the clipboard's picture.
-- Gives: Agency. Reach: another-program.
-- Why: It brings in what another program put on the clipboard. D1.
+- Gives: Edit here. Reach: another-program, in-window. Asks each time: paste.
+- The names it sorts are kept in the file (the member kept), app by app.
+- Why: It brings in what another program put on the clipboard: a paste, asked every time. D14, D35.
 
-### A delete, a clearing or an undo in a window of items, 14 commands, CR-68
+### axFile's Delete and Undo, 2 commands, CR-105
 
-- When: mark: act; name: Actions, Add Done to every item | Actions, Clear history | Actions, Clear variables | Actions, Remove Done from every item | Actions, Undo | Context, Archive | Context, Delete | Context, Remove | Context, To the Recycle Bin | Session, Clear queue | Session, Clear transcript.
-- Gives: Agency. Reach: no-undo.
-- Why: A delete is Agency, also one a recycle bin or an archive keeps; a clearing stays in the window and no undo brings it back; an undo in a window of items takes back what may then be gone for good. D1, D28.
+- When: mark: act; app: axFile; name: Actions, Undo | Context, Delete | Context, To the Recycle Bin.
+- Gives: Send to my apps. Reach: outside-files. Asks each time: file-write. In place of its own: the confirmation C-3 where the delete is outside the Recycle Bin, or the undo takes away what no undo brings back; where it cannot be told, the higher.
+- Why: It deletes, or takes back a move or a rename of, files of his on the disk: a write of files other than the window's own. D16, D10.
 
-### A program ended, 5 commands, CR-69
+### A clearing, a delete or an undo in a window of items, 11 commands, CR-68
 
-- When: mark: act; name: Actions, Stop the running action | Context, End process | Context, End process tree | Context, Stop | Session, End Claude and close this window.
-- Gives: Agency. Reach: another-program, no-undo.
-- Why: It ends a program, and what that program held is gone. Never one of axKit's own processes or a running screen reader (the class never, N-9). D1, D28.
+- When: mark: act; name: Actions, Add Done to every item | Actions, Clear history | Actions, Clear variables | Actions, Remove Done from every item | Actions, Undo | Context, Archive | Context, Delete | Context, Remove | Session, Clear queue | Session, Clear transcript.
+- Gives: Edit here. Reach: in-window.
+- The names it sorts are kept in the file (the member kept), app by app.
+- Why: Clearing is Edit here, like Backspace in a field, and each clearing gets an undo held in memory; until a clearing's undo is built, the clearing stays as MC-7.0's gate marks it today (SPEC AX-11.29). A delete or an undo in a window of items changes what the window holds, and in an item window a program's change lands in the inbox. D19, D14, D20.
 
-### What ends the session or replaces all it holds, 23 commands, CR-70
+### A process ended in axProcess, 2 commands, CR-69
 
-- When: mark: act; name: Session, Exit | Session, New | Session, New conversation | Session, Quit axClip | Session, Quit axHelp | Session, Quit axStart | Session, Quit axTemplate | Session, Reload.
-- Gives: Agency. Reach: no-undo.
-- Why: The window closes, or what it holds is replaced, and no undo of the window brings it back. D1.
+- When: mark: act; name: Context, End process | Context, End process tree.
+- Gives: Run commands. Reach: another-program, no-undo. Confirms: C-4, whatever is on. In place of its own: no program, N-10 where the process is one of axKit's own or a running screen reader; where it cannot be told, the higher.
+- Why: It ends a program the window did not start, and what that program held is gone: the fourth confirmation, and never one of axKit's own processes or a running screen reader. D3, D10, D17.
 
-### A change of the database through KeePassXC's tool, 5 commands, CR-72
+### A program the window started, ended, 2 commands, CR-106
 
-- When: mark: act; app: axPass; name: Actions, New entry | Actions, New group | Context, Move to a group | Context, Rename | Session, Refresh.
-- Gives: Agency. Reach: another-program, outside-files.
-- Why: axPass runs KeePassXC's tool for it, which reads or writes the database file: an entry or a group made, moved or renamed. It stands before CR-71, since an entry renamed is no file of his on the disk. D1.
+- When: mark: act; name: Actions, Stop the running action | Context, Stop.
+- Gives: Run commands. Reach: another-program, no-undo.
+- Why: It ends a program the window itself started: a process ended, with no confirmation. End Claude and close this window closes the window as well, and so stands with Exit (CR-70). D3.
 
-### A file or a folder made, saved, renamed, packed or unpacked, 10 commands, CR-71
+### Exit and Quit, 20 commands, CR-70
+
+- When: mark: act; name: Session, End Claude and close this window | Session, Exit | Session, Quit axClip | Session, Quit axHelp | Session, Quit axStart | Session, Quit axTemplate.
+- Gives: no program, N-10. Reach: no-undo.
+- Why: It ends axKit's own process of that app (End Claude and close this window ends Claude Code and closes the window). Any asker may close a window started at a program's request that kept that mark (SR-29); such a close never discards unsaved work. D17, D31.
+
+### What replaces all the window holds, 4 commands, CR-107
+
+- When: mark: act; name: Session, New | Session, New conversation | Session, Reload.
+- Gives: Edit here. Reach: in-window.
+- The names it sorts are kept in the file (the member kept), app by app.
+- Why: What the window holds is replaced in the window's memory, a clearing with its undo; the window asks first where unsaved work would go, and that question is his alone. D14, D19.
+
+### A change of the database through KeePassXC's tool, 6 commands, CR-72
+
+- When: mark: act; app: axPass; name: Actions, New entry | Actions, New group | Context, Move to a group | Context, Rename | Context, To the Recycle Bin | Session, Refresh.
+- Gives: Edit here. Reach: another-program, outside-files. In place of its own: the confirmation C-3 where To the Recycle Bin where the database has no Recycle Bin, or the entry is already in it: KeePassXC's tool then deletes it for good (src/AxPass.Core/PassBin.cs); where it cannot be told, the higher.
+- The names it sorts are kept in the file (the member kept), app by app.
+- Why: axPass is a protected app and answers no program; the row is sorted as its act would be: axPass runs KeePassXC's tool, which changes the database the window holds. An entry put in the database's Recycle Bin is a move to that group, which brings it back; where the database has no bin, or the entry is in it already, the same command deletes it for good, the higher. It stands before CR-71, since an entry renamed is no file of his on the disk. D8, D14.
+
+### The Save of the window's own file, 2 commands, CR-108
+
+- When: mark: act; name: Session, Save; app: axDown | axJSON.
+- Gives: Edit here. Reach: outside-files. Asks each time: own-save.
+- The names it sorts are kept in the file (the member kept), app by app.
+- Why: The window's own file is one of Edit here's two ways out: asked unless Save without asking is ticked. D14.
+
+### A file or a folder made, saved, renamed, packed or unpacked, 8 commands, CR-71
 
 - When: mark: act; name: Actions, New folder | Actions, New JSON file | Actions, New Markdown file | Actions, New text file | Context, Compress to zip | Context, Extract here | Context, Rename | Session, Back up now | Session, Save.
-- Gives: Agency. Reach: outside-files.
-- Why: It writes or renames a file of his on the disk, where the window's undo does not reach or another program reads it at once. D1.
+- Gives: Send to my apps. Reach: outside-files. Asks each time: file-write. In place of its own: the confirmation C-3 where it overwrites a file no undo brings back; where it cannot be told, the higher.
+- Why: It writes or renames a file of his on the disk, other than the window's own. D16, D10.
 
 ### A file added to axMedia's queue from axFile, 1 command, CR-73
 
 - When: mark: act; name: Context, Add to axMedia's queue.
-- Gives: Agency. Reach: new-session.
-- Why: It reaches another window, axMedia's, and opens it when none is open. D1.
+- Gives: Send to my apps. Reach: new-session.
+- Why: It hands a file to another axKit window, axMedia's, and opens it when none is open; axMedia judges it by its own permissions. D16.
 
 ### A sensitive app's own door to a program, 3 commands, CR-74
 
 - When: withheld: toolsDoor.
-- Gives: Admin. Reach: permissions. By his hands alone: no program and no step of a workflow.
-- Why: Of the switches of axKit Tools the rules above leave the one in a sensitive app's Session menu. It opens the window to a program, which is what lifting the refusal of requests is there: by his hands only, for the session, through the app's own form, and nothing is stored. A sensitive app starts every session refusing requests; its form has no Admin row, so no program lifts the refusal, and no step of a workflow does. D8, D10, D12, D17, D21.
+- Gives: no program, N-6. Reach: permissions.
+- Why: Of the switches of axKit Tools the rules above leave the one in a sensitive app's Session menu. It opens the window to a program: what programs may do there, which no program changes; with the gate a protected app's door closes for good (N-12). D12, D8.
 
-### The approval of an outside report, 3 commands, CR-75
+### The passphrase of the approvals, 1 command, CR-111
+
+- When: withheld: approval; name: Options, Approval passphrase.
+- Gives: no program, N-9. Reach: permissions.
+- Why: The passphrase that signs an approval is a secret: no program reads it or types it, and no asker's exception reaches it. D17.
+
+### The approval of an outside report, 2 commands, CR-75
 
 - When: withheld: approval.
-- Gives: Admin. Reach: permissions. No alert, and no program runs it: by his own hands. In a workflow, extremely dangerous: lasting-permission.
-- Why: A signed approval decides what work on a report is allowed afterwards and is stored, and its passphrase is a secret no caller types. D1, D12, D14.
+- Gives: no program, N-5. Reach: permissions.
+- Why: A signed approval is his answer to an outside report: what work on it is allowed afterwards, kept in his record. It is a surface of his hands alone, which no asker reaches or answers, and no proved asker's exception covers it (those cover a change of a permission alone, AX-11.17 and AX-11.21). D12, D17.
 
 ### The licence with his agreements, 18 commands, CR-76
 
 - When: withheld: agreements.
-- Gives: Automate. Reach: moves-him.
+- Gives: Move my focus. Reach: moves-him.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: As a command it opens a text over the window. The text holds his agreements, which name his folders and files: no program reads it, whatever is on. D1, D6.
+- Why: As a command it opens a text over the window. The text holds his agreements, which name his folders and files: no program reads it, whatever is on (SR-107). D15.
 
 ## The exceptions, sorted by hand
 
 ### Actions, Answer (axCalc), X-1
 
-- Gives: Control. Reach: in-window.
+- Gives: Edit here. Reach: in-window.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: It works out the line of the field and adds it to the history: what the calculator does by design inside itself. D1.
+- Why: It works out the line of the field and adds it to the history: a change of what the window holds. D14.
 
 ### Context, Take this line's expression into the field (axCalc), X-2
 
-- Gives: Automate. Reach: moves-him, his-next-key.
+- Gives: Move my focus. Reach: moves-him, his-next-key.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: It puts a line of the history into the field and takes him there; his next key works it out, inside the window. D1, D5.
+- Why: It puts a line of the history into the field and takes him there; his next key works it out, inside the window. D15, D5.
 
 ### Help, Diagnostics, Test a key (every app that has it), X-3
 
-- Gives: Automate. Reach: moves-him.
+- Gives: Move my focus. Reach: moves-him.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: While the test runs his keys are said and do not act, so what is around him is replaced, and nothing leaves the window. D1.
+- Why: While the test runs his keys are said and do not act, so what is around him is replaced, and nothing leaves the window. D15.
 
 ### Navigation, Claude's question again (axChatCloud), X-4
 
-- Gives: Agency. Reach: moves-him, his-next-key, permissions.
-- Why: It opens the question Claude Code waits on and puts him on its list of answers, where his own next key answers it: judged by what that key will do, and where the question is a permission request of Claude Code, that key gives or refuses a permission. Nothing answers the question for him (the class never, N-6). D5, D28.
+- Gives: no program, N-7. Reach: moves-him, his-next-key, permissions.
+- Why: It opens the question Claude Code waits on and puts him on its list of answers, where his own next key answers it: judged by what that key will do, which is an answer no program gives. D5, D12.
 
 ### Open (axMCP), X-5
 
-- Gives: Agency. Reach: another-program. Asks each time: program-start.
-- Why: In axMCP the shared key Open, on a server, starts it: the key's name hides the menu row Start, or open. D1, D3.
+- Gives: Run commands. Reach: another-program. Asks each time: program-start.
+- Why: In axMCP the shared key Open, on a server, starts it: the key's name hides the menu row Start, or open. D3.
 
 ### Delete; New item (axMCP), X-6
 
-- Gives: Admin. Reach: permissions, another-program. No alert, and no program runs it: by his own hands. In a workflow, extremely dangerous: lasting-permission.
-- Why: In axMCP the shared keys add a server and take one away, a kept command line: the menu rows Add server and Remove, whose sorting they take. D6, D14.
+- Gives: no program, N-16. Reach: permissions, another-program.
+- Why: In axMCP the shared keys add a server and take one away, a kept command line: the menu rows Add server and Remove, whose sorting they take (CR-12). D6.
 
 ### Change the field; Check the field; The next value of the field; The previous value of the field (axMCP), X-7
 
-- Gives: Agency. Reach: his-next-key, another-program. Asks each time: sent-text.
+- Gives: Run commands. Reach: his-next-key, another-program. Asks each time: sent-text.
 - Why: In axMCP a field is an argument of a tool, which his own next Call sends to the server: judged as the send. D5, D3.
 
 ### Change the field; Check the field; New item; The next value of the field; The previous value of the field (axTemplate), X-8
 
-- Gives: Admin. Reach: permissions, his-next-key, another-program. No alert, and no program runs it: by his own hands.
-- Why: In axTemplate a field is a template's text, which his own hotkey later types into the program in front: stored, and judged by what that key will do with it. Changing one is by his hands, as the menu rows that change a template are. D5, D28.
+- Gives: Edit here. Reach: in-window, his-next-key, another-program. Needs as well: Run commands.
+- The names it sorts are kept in the file (the member kept), app by app.
+- Why: In axTemplate a field is a template's text, which his own hotkey later types into the program in front: as the menu rows that change a template (CR-21). D20, D5, D30.
 
 ### Change the field; Check the field; New item; New list; The next value of the field; The previous value of the field (axPass), X-9
 
-- Gives: Agency. Reach: another-program, outside-files.
-- Why: In axPass the shared keys make an entry and a group and change an entry's fields through KeePassXC's tool, which writes the database file: the menu rows New entry and New group, and their like. D1.
+- Gives: Edit here. Reach: another-program, outside-files.
+- The names it sorts are kept in the file (the member kept), app by app.
+- Why: In axPass the shared keys make an entry and a group and change an entry's fields through KeePassXC's tool: as the menu rows New entry and New group (CR-72). D8, D14.
 
 ### Change the field; Check the field; The next value of the field; The previous value of the field (axTask), X-10
 
-- Gives: Control. Reach: in-window, his-next-key, another-program, outside-files, permissions. In place of its own: Agency where the list has an action that starts a program with an item's fields; Admin where the row is a list's own row, whose fields are the list's configuration; where it cannot be told, the higher. In a workflow, extremely dangerous: lasting-permission.
+- Gives: Edit here. Reach: in-window, his-next-key, another-program, permissions. In place of its own: Run commands where the list has an action that starts a program with an item's fields; no program, N-16 where the row is a list's own row, whose fields are the list's configuration; where it cannot be told, the higher.
 - The names it sorts are kept in the file (the member kept), app by app.
-- Why: In axTask a field of an item is what an action of the list later starts a program with, by his own key: judged by what that key will do with it, so in a list that has such an action this is Agency. On a list's own row the same keys write the list's configuration, which holds its actions: a change of a setting of trust, so Admin there, as Edit the list's configuration is (CR-78), and in a workflow a lasting permission, since a step cannot tell which row it is on. D1, D5, D6, D14, D28.
+- Why: In axTask a field of an item is what an action of the list later starts a program with, by his own key: judged by what that key will do with it, so in a list that has such an action it needs Run commands. On a list's own row the same keys write the list's configuration, which holds its actions, a command line: his hands' alone there, as Edit the list's configuration is (CR-78). D14, D20, D5, D6.

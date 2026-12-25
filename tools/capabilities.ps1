@@ -1,26 +1,30 @@
 <#
 .SYNOPSIS
 Writes docs\axKit\capabilities.md and the pages of docs\axKit\capabilities, every capability of axKit sorted under the
-five permissions of a window, from docs\axKit\capabilities.json and the command inventory; or checks that they are
-current (-Check).
+seven permissions of a window, with the askers who may ask each, from docs\axKit\capabilities.json and the command
+inventory; or checks that they are current (-Check).
 
 .DESCRIPTION
-A proposal, built into no window (docs\axKit\plan.md, the framework's layer a; the maintainer, 2026-12-23: every
-permission and capability in one data structure that a critic can read whole). docs\axKit\capabilities.json holds what
-stands before every row (the switch of requests from outside, the class never, the rules of the security record under
-the tools' door, each kept, replaced in part or replaced, and the rule for a command with no row), the decisions with who made each, the
-five permissions, the five commands of Admin, the three extremely dangerous operations of a workflow, the closed list
-of what a capability reaches, the rules that sort a command (first match wins), the exceptions sorted by hand, what is
-undecided with its question, and three kinds listed by hand: the tools of axKit Tools, the kinds of step of a
-workflow, and the settings. This script applies the rules to every row of docs\axKit\window-commands.json, the command
-inventory the window runs write, and writes the main page: a head, what stands before every row, the decisions, the
-counts by permission and by app, the tools, the kinds of step and the settings (with the closed list of each app that
-Read reads), the undecided with their questions, and the rules in order with their reasons. The commands themselves
-are too many for one page: under docs\axKit\capabilities stands one page an app (for each permission what it lets a
-program do there, then what no program does, one line a command) and every-app.md, the commands every app has alike,
-which stand once. A page of that folder that no app of the inventory has any more is removed by a write and named by
--Check. Headings and short lines, no tables; the words first and the ids last. A line or a group of settings that
-stands for a sensitive app among others says the ordinary words and then, for those apps by name, what holds there.
+A proposal, built into no window (docs\axKit\SPEC.md AX-11.16 to AX-11.29, docs\axKit\plan.md, the framework's layer
+a; the maintainer, 2026-12-23: every permission and capability in one data structure that a critic can read whole).
+docs\axKit\capabilities.json holds what stands before every row (Ask, the door; the closed list of askers with the
+exceptions of the proved ones; the class never; the rules of the security record under the tools' door, each kept,
+replaced in part or replaced; and the rule for a command with no row), the decisions with who made each, the seven
+permissions with their boxes and scopes, the seven roles, the four confirmations, the grave class, the named
+exclusions of the boxes, the closed list of what a capability reaches and of what asks, the rules that sort a command
+(first match wins), the exceptions sorted by hand, what is undecided with its question, and three kinds listed by
+hand: the tools of axKit Tools, the kinds of step of a workflow, and the settings. This script applies the rules to
+every row of docs\axKit\window-commands.json, the command inventory the window runs write, and writes the main page: a
+head, what stands before every row, the decisions, the permissions, roles and confirmations, the counts by
+permission, by never, by confirmation, by asker and by app, the tools, the kinds of step and the settings (with the
+closed list of each app that Read reads), the undecided with their questions, and the rules in order with their
+reasons. The commands themselves are too many for one page: under docs\axKit\capabilities stands one page an app (for
+each permission what it lets a program do there, then what no program does, one line a command) and every-app.md, the
+commands every app has alike, which stand once. Every line of a command says which askers may ask it, under which
+permission or confirmation, worked out from its sorting, its app (a protected app, an item window) and the askers'
+exceptions; a line no asker but his hands reaches says so. A page of that folder that no app of the inventory has any
+more is removed by a write and named by -Check. Headings and short lines, no tables; the words first and the ids
+last.
 
 A rule's condition is plain data (the file's member "conditions" says each field): lists of whole words compared with
 their capitals, over what the inventory holds on a row. The order of sorting: a row an undecided entry names is not
@@ -29,21 +33,24 @@ has takes that row's sorting. A row that is sorted while a question still covers
 a kind of asking the row has) carries the question's id on its line.
 
 Before anything is written the file is held to the inventory and to the security record, and every fault is named,
-one line each, exit code 1: a permission, a reach, a kind of asking or a word of a condition outside its closed list;
-a name in a rule, an exception or an undecided entry that no row of the inventory has; a row no rule sorts; a row two
-exceptions name; a rule that sorts no row; a kind of call that asks each time with no rule; a rule of the security
-record under the tools' door that the file does not name, or one it drops or replaces without the maintainer's word;
-a setting with the mark trust in the rule of the candidates to move down; and a name that a rule or an exception
-sorts into Read, Control or Automate without the file's kept list holding it for that app (so a new command, and a
-name a second app gains, fail until somebody has looked at them). tests\AxKit.Tests\CapabilitiesTests holds the same, the file to the code (the settings classes, the
-engine's kinds of step, the tools) and the pages to its own sorting.
+one line each, exit code 1: a permission, a never, a confirmation, a reach, a kind of asking or a word of a condition
+outside its closed list; a sorting with both a permission and a never, or neither; a box, a role or a scope that does
+not add up; an asker's exception for an asker that is not proved; a name in a rule, an exception or an undecided entry
+that no row of the inventory has; a row no rule sorts; a row two exceptions name; a rule that sorts no row; a kind of
+asking no rule asks by; a confirmation nothing meets; a setting whose change disagrees with the rule that names it, or
+a setting of trust a program could change; a rule of the security record under the tools' door that the file does not
+name, or one it drops or replaces without the maintainer's word; and a name that a rule or an exception sorts into
+Read, Edit here or Move my focus without the file's kept list holding it for that app (so a new command, and a name a
+second app gains, fail until somebody has looked at them). tests\AxKit.Tests\CapabilitiesTests holds the same, the
+file to the code (the settings classes, the engine's kinds of step, the tools) and the pages to its own sorting.
 
 -Check writes nothing and exits with 1 when a page on disk is not what the files give; then run the script without
 -Check and commit the pages. tools\pages.ps1 runs it with the other pages. -Rows writes nothing either: it prints
-every row of the inventory with its sorting, one a line, tab between the fields (app, name, permission or the
-undecided entry, reach, asks, what sorted it, the second permission it needs, the open questions that cover it), for
-reading the sorting with another tool. -Kept prints the member "kept" as the file should hold it now (a list for each rule and each exception that
-gives Read, Control or Automate), for pasting into the file after a look at each new name. The script stays ASCII.
+every row of the inventory with its sorting, one a line, tab between the fields (app, name, permission, never or the
+undecided entry, reach, asks, what sorted it, the second permission it needs, the open questions that cover it, the
+confirmation), for reading the sorting with another tool. -Kept prints the member "kept" as the file should hold it
+now (a list for each rule and each exception that gives Read, Edit here or Move my focus), for pasting into the file
+after a look at each new name. The script stays ASCII.
 
 .EXAMPLE
   .\tools\capabilities.ps1          write the page
@@ -87,26 +94,30 @@ function Get-Member-Or($object, [string]$name, $otherwise) {
     return $property.Value
 }
 
+# The seven permissions: the door, Ask, sorts no command; a sorting gives one of the six others.
+$scopeWords = @("axKit's default", 'this app', 'this session')
 $permissionIds = @($data.permissions | ForEach-Object { [string]$_.id })
-$permissionSet = New-WordSet $permissionIds
+$doors = @($data.permissions | Where-Object { (Get-Member-Or $_ 'door' $false) -eq $true })
+$doorId = if ($doors.Count -eq 1) { [string]$doors[0].id } else { '' }
+$sortingIds = @($permissionIds | Where-Object { $_ -cne $doorId })
+$sortingSet = New-WordSet $sortingIds
+$permissionById = New-Map
+foreach ($permission in @($data.permissions)) { $permissionById[[string]$permission.id] = $permission }
 $reachSet = New-WordSet @($data.reach | ForEach-Object { $_.id })
 $askSet = New-WordSet @($data.asking | ForEach-Object { $_.id })
-$dangerSet = New-WordSet @($data.dangerous | ForEach-Object { $_.id })
 $decisionSet = New-WordSet @($data.decisions | ForEach-Object { $_.id })
 $decisionBy = New-Map
 foreach ($decision in @($data.decisions)) { $decisionBy[[string]$decision.id] = [string](Get-Member-Or $decision 'by' '') }
-$admin = @($data.permissions | Where-Object { $_.id -ceq 'Admin' })[0]
-$adminMark = [string](Get-Member-Or $admin 'mark' '')
-$adminMarkSensitive = [string](Get-Member-Or $admin 'markSensitive' '')
-$adminWorkflowSensitive = [string](Get-Member-Or $admin 'workflowSensitive' '')
-$adminSectionSensitive = [string](Get-Member-Or $admin 'sectionSensitive' '')
-$adminSection = [string](Get-Member-Or $admin 'section' '')
-# What heads the sensitive sentences where a line or a group covers a sensitive app together with others.
-$adminInSensitive = [string](Get-Member-Or $admin 'inSensitiveApps' '')
-$byHandWords = 'By his hands alone: no program and no step of a workflow.'
+$never = Get-Member-Or $data 'never' $null
+$neverSet = New-WordSet @(Get-Member-Or $never 'entries' @() | ForEach-Object { $_.id })
+$confirmationSet = New-WordSet @(Get-Member-Or $data 'confirmations' @() | ForEach-Object { $_.id })
 $settingById = New-Map
 foreach ($setting in @($data.settings)) { $settingById[[string]$setting.id] = $setting }
-$sensitive = New-WordSet @($data.apps | Where-Object { $_.sensitive } | ForEach-Object { $_.app })
+$protectedSet = New-WordSet @($data.apps | Where-Object { (Get-Member-Or $_ 'protected' $false) -eq $true } | ForEach-Object { $_.app })
+$itemSet = New-WordSet @($data.apps | Where-Object { (Get-Member-Or $_ 'itemWindow' $false) -eq $true } | ForEach-Object { $_.app })
+$askerById = New-Map
+foreach ($asker in @(Get-Member-Or $data.askers 'list' @())) { $askerById[[string]$asker.id] = $asker }
+$exceptionRows = @(Get-Member-Or $data.askerExceptions 'rows' @())
 
 # Every row of the inventory, a missing field read as "none"; the name is the menus, a comma and the label.
 $rowList = New-Object System.Collections.Generic.List[object]
@@ -153,13 +164,23 @@ foreach ($field in $fields.Keys) {
     $wordsOfField[$field] = New-WordSet @($rowList | ForEach-Object { $_.$member })
 }
 
-# A sorting held to the closed lists: its permission, its reach, its kinds of asking and what else it may hold.
-function Test-Sorting($entry, [string]$where, [bool]$needsPermission) {
+# A sorting held to the closed lists: a permission or a never, its confirmation, its reach, its kinds of asking and
+# what else it may hold. $needsSorting is false for an entry that takes the permission of what it names.
+function Test-Sorting($entry, [string]$where, [bool]$needsSorting) {
     $permission = Get-Member-Or $entry 'permission' $null
-    if ($null -eq $permission) {
-        if ($needsPermission) { $problems.Add("$where has no permission.") }
-    } elseif (-not $permissionSet.Contains([string]$permission)) {
-        $problems.Add("$where has the permission $permission, which is none of the five.")
+    $neverId = Get-Member-Or $entry 'never' $null
+    if ($null -ne $permission -and $null -ne $neverId) { $problems.Add("$where has a permission and a never: one of the two.") }
+    elseif ($null -eq $permission -and $null -eq $neverId) {
+        if ($needsSorting) { $problems.Add("$where has neither a permission nor a never.") }
+    } elseif ($null -ne $permission -and -not $sortingSet.Contains([string]$permission)) {
+        $problems.Add("$where has the permission $permission, which is none of the six that sort a command.")
+    } elseif ($null -ne $neverId -and -not $neverSet.Contains([string]$neverId)) {
+        $problems.Add("$where has the never $neverId, which is no entry of the class never.")
+    }
+    $confirmation = Get-Member-Or $entry 'confirmation' $null
+    if ($null -ne $confirmation) {
+        if (-not $confirmationSet.Contains([string]$confirmation)) { $problems.Add("$where meets $confirmation, which is none of the four confirmations.") }
+        if ($null -eq $permission) { $problems.Add("$where meets a confirmation and gives no permission: a never needs none.") }
     }
     foreach ($one in @(Get-Member-Or $entry 'reach' @())) {
         if (-not $reachSet.Contains([string]$one)) { $problems.Add("$where has the reach $one, which is not of the closed list.") }
@@ -167,34 +188,32 @@ function Test-Sorting($entry, [string]$where, [bool]$needsPermission) {
     foreach ($one in @(Get-Member-Or $entry 'asks' @())) {
         if (-not $askSet.Contains([string]$one)) { $problems.Add("$where asks by $one, which is not of the closed list.") }
     }
-    $marks = @(Get-Member-Or $entry 'dangerous' @())
-    foreach ($one in $marks) {
-        if (-not $dangerSet.Contains([string]$one)) { $problems.Add("$where is marked $one, which is none of the extremely dangerous operations.") }
-    }
     foreach ($one in @(Get-Member-Or $entry 'from' @())) {
         if (-not $decisionSet.Contains([string]$one)) { $problems.Add("$where follows $one, which is no decision of the file.") }
     }
     foreach ($one in @(Get-Member-Or $entry 'also' @())) {
-        if (-not $permissionSet.Contains([string]$one) -or [string]$one -ceq [string]$permission) { $problems.Add("$where needs $one as well, which is none of the four other permissions.") }
+        if (-not $sortingSet.Contains([string]$one) -or [string]$one -ceq [string]$permission) { $problems.Add("$where needs $one as well, which is none of the five other permissions that sort a command.") }
     }
-    # The higher permissions: a list, each one of the five with the words that say when.
+    # The higher: a list, each a permission, a confirmation or a never, with the words that say when.
     # Read straight from the member: a function's return would unroll a list of one.
     $higherMember = $entry.PSObject.Properties['higher']
     if ($null -ne $higherMember -and -not ($higherMember.Value -is [System.Array])) { $problems.Add("$where has higher as one entry: it is a list.") }
     foreach ($one in @(Get-Member-Or $entry 'higher' @())) {
-        if (-not $permissionSet.Contains([string](Get-Member-Or $one 'permission' '')) -or -not (Get-Member-Or $one 'when' $null)) {
-            $problems.Add("$where has a higher permission that is none of the five, or does not say when.")
+        $kinds = @(@('permission', 'confirmation', 'never') | Where-Object { $null -ne (Get-Member-Or $one $_ $null) })
+        $valid = $kinds.Count -eq 1 -and (Get-Member-Or $one 'when' $null)
+        if ($valid) {
+            $value = [string](Get-Member-Or $one $kinds[0] '')
+            $valid = switch ($kinds[0]) { 'permission' { $sortingSet.Contains($value) } 'confirmation' { $confirmationSet.Contains($value) } default { $neverSet.Contains($value) } }
         }
+        if (-not $valid) { $problems.Add("$where has a higher that is not one permission, one confirmation or one never of the closed lists, or does not say when.") }
     }
-    # The settings its rows change: the entry's permission is each one's, a setting of trust makes it a lasting
-    # permission, and the candidates to move down hold no setting of trust.
+    # The settings its rows change: each one's change is the entry's permission, or its never the entry's never.
     foreach ($one in @(Get-Member-Or $entry 'settings' @())) {
         if (-not $settingById.ContainsKey([string]$one)) { $problems.Add("$where names the setting $one, which the member settings does not have."); continue }
         $setting = $settingById[[string]$one]
-        if ([string]$setting.change -cne [string]$permission) { $problems.Add("$where gives $permission and names the setting $one, which is changed under $($setting.change): one of the two is wrong.") }
-        $trust = Get-Member-Or $setting 'trust' $null
-        if ($trust -and $marks -cnotcontains 'lasting-permission') { $problems.Add("$where names the setting $one, which carries trust, and is not marked lasting-permission.") }
-        if ($trust -and (Get-Member-Or $entry 'candidates' $false)) { $problems.Add("$where holds the candidates to move down and names the setting $one, which carries trust: its command belongs in a rule of trust.") }
+        $settingSays = if (Get-Member-Or $setting 'never' $null) { "never $($setting.never)" } else { [string](Get-Member-Or $setting 'change' '') }
+        $entrySays = if ($null -ne $neverId) { "never $neverId" } else { [string]$permission }
+        if ($settingSays -cne $entrySays) { $problems.Add("$where gives $entrySays and names the setting $one, which says $($settingSays): one of the two is wrong.") }
     }
     if (-not (Get-Member-Or $entry 'reason' $null)) { $problems.Add("$where has no reason.") }
 }
@@ -203,8 +222,9 @@ function Test-Sorting($entry, [string]$where, [bool]$needsPermission) {
 # waits for the inventory.
 $rules = New-Object System.Collections.Generic.List[object]
 $sorterIds = New-WordSet @()
-# A rule or an exception that gives one of these keeps the names it sorts, app by app (the member kept).
-$lowPermissions = @('Read', 'Control', 'Automate')
+# A rule or an exception that gives one of these, the permissions that act with no question once on, keeps the names
+# it sorts, app by app (the member kept).
+$keptPermissions = @('Read', 'Edit here', 'Move my focus')
 foreach ($rule in @($data.rules)) {
     $sets = @{}
     $sameLabel = $false
@@ -221,7 +241,7 @@ foreach ($rule in @($data.rules)) {
     }
     $asRow = [bool](Get-Member-Or $rule 'as' $null)
     if (-not $asRow) { Test-Sorting $rule $rule.id $true }
-    $low = (-not $asRow -and $lowPermissions -ccontains [string]$rule.permission)
+    $low = (-not $asRow -and $keptPermissions -ccontains [string](Get-Member-Or $rule 'permission' ''))
     $rules.Add([pscustomobject]@{ Rule = $rule; Sets = $sets; SameLabel = $sameLabel; AsRow = $asRow; Waits = $waits; KeepsNames = $low; Count = 0 })
 }
 
@@ -240,17 +260,22 @@ function Get-Named($entry, [string]$where) {
     return , $found
 }
 
-# The higher permissions in words: each where its words hold, and where it cannot be told, the higher.
+# The higher in words: each where its words hold, and where it cannot be told, the higher.
 function Format-Higher($entry) {
     $higher = @(Get-Member-Or $entry 'higher' @())
     if ($higher.Count -eq 0) { return '' }
-    return "In place of its own: $(@($higher | ForEach-Object { "$($_.permission) where $($_.when)" }) -join '; '); where it cannot be told, the higher"
+    $each = @(foreach ($one in $higher) {
+        $what = if (Get-Member-Or $one 'permission' $null) { [string]$one.permission } elseif (Get-Member-Or $one 'confirmation' $null) { "the confirmation $($one.confirmation)" } else { "no program, $($one.never)" }
+        "$what where $($one.when)"
+    })
+    return "In place of its own: $($each -join '; '); where it cannot be told, the higher"
 }
 
 function New-Sorted($entry, [string]$by, $ids) {
     return [pscustomobject]@{
-        Undecided = $null; Permission = [string]$entry.permission; Reach = @(Get-Member-Or $entry 'reach' @()); Asks = @(Get-Member-Or $entry 'asks' @())
-        ByHand = [bool](Get-Member-Or $entry 'byHand' $false); Dangerous = @(Get-Member-Or $entry 'dangerous' @()); Also = @(Get-Member-Or $entry 'also' @())
+        Undecided = $null; Permission = [string](Get-Member-Or $entry 'permission' ''); Never = [string](Get-Member-Or $entry 'never' '')
+        Confirmation = [string](Get-Member-Or $entry 'confirmation' '')
+        Reach = @(Get-Member-Or $entry 'reach' @()); Asks = @(Get-Member-Or $entry 'asks' @()); Also = @(Get-Member-Or $entry 'also' @())
         Higher = (Format-Higher $entry)
         AlertSays = [string](Get-Member-Or $entry 'alertSays' ''); By = $by; Ids = @($ids); Open = @()
     }
@@ -261,7 +286,7 @@ foreach ($question in @($data.undecided)) {
     foreach ($group in @(Get-Member-Or $question 'commands' @())) {
         foreach ($row in (Get-Named $group $question.id)) {
             if ($null -ne $row.Sorted) { $problems.Add("$($row.App), $($row.Name) stands under undecided twice.") ; continue }
-            $row.Sorted = [pscustomobject]@{ Undecided = [string]$question.id; Permission = $null; Reach = @(); Asks = @(); ByHand = $false; Dangerous = @(); Also = @(); Higher = ''; AlertSays = ''; By = [string]$question.id; Ids = @(); Open = @() }
+            $row.Sorted = [pscustomobject]@{ Undecided = [string]$question.id; Permission = ''; Never = ''; Confirmation = ''; Reach = @(); Asks = @(); Also = @(); Higher = ''; AlertSays = ''; By = [string]$question.id; Ids = @(); Open = @() }
         }
     }
 }
@@ -370,60 +395,126 @@ foreach ($row in $rowList) {
     $row.Sorted.Open = @($open)
 }
 
+# The settings: each changed under a permission, or kept from every program by a never; a setting of trust is never
+# a program's; a confirmation only beside a permission.
 $ownerSet = New-WordSet (@($appNames) + @('every app', 'the bundle'))
 foreach ($setting in @($data.settings)) {
-    if (-not $permissionSet.Contains([string](Get-Member-Or $setting 'change' ''))) { $problems.Add("The setting $($setting.id) has no permission of the five to change it.") }
+    $change = Get-Member-Or $setting 'change' $null
+    $neverId = Get-Member-Or $setting 'never' $null
+    if (($null -eq $change) -eq ($null -eq $neverId)) { $problems.Add("The setting $($setting.id) has both a permission to change it and a never, or neither.") }
+    elseif ($null -ne $change -and -not $sortingSet.Contains([string]$change)) { $problems.Add("The setting $($setting.id) is changed under $change, which is none of the six permissions that sort.") }
+    elseif ($null -ne $neverId -and -not $neverSet.Contains([string]$neverId)) { $problems.Add("The setting $($setting.id) names the never $neverId, which is no entry of the class never.") }
+    if ((Get-Member-Or $setting 'trust' $null) -and $null -eq $neverId) { $problems.Add("The setting $($setting.id) has the mark trust and a program could change it: a setting of trust is never a program's.") }
+    $confirmation = Get-Member-Or $setting 'confirmation' $null
+    if ($null -ne $confirmation -and (-not $confirmationSet.Contains([string]$confirmation) -or $null -eq $change)) { $problems.Add("The setting $($setting.id) meets $confirmation, which is no confirmation, or it is no program's to change.") }
     $read = [string](Get-Member-Or $setting 'read' '')
     if ($read -cne 'Read' -and $read -cne 'not read' -and $read -cne 'undecided') { $problems.Add("The setting $($setting.id) is neither Read, not read nor undecided.") }
     if (($read -ceq 'not read') -ne [bool](Get-Member-Or $setting 'holds' $null)) { $problems.Add("The setting $($setting.id): a setting that is not read says what it holds, and only such a one.") }
     if (($read -ceq 'undecided') -ne $openOfSetting.ContainsKey([string]$setting.id)) { $problems.Add("The setting $($setting.id): a setting whose reading is undecided stands under a question of the member undecided, and only such a one.") }
-    if ((Get-Member-Or $setting 'trust' $null) -and (Get-Member-Or $setting 'moveDown' $null)) { $problems.Add("The setting $($setting.id) has the mark trust and a proposal to move down: one of the two.") }
-    $downTo = Get-Member-Or $setting 'moveDownTo' $null
-    if ($downTo -and (-not (Get-Member-Or $setting 'moveDown' $null) -or -not $permissionSet.Contains([string]$downTo) -or [string]$downTo -ceq 'Admin')) { $problems.Add("The setting $($setting.id) moves down to $downTo with no reason, or to no permission below Admin.") }
     foreach ($owner in @([string]$setting.of -split ', ')) {
         if (-not $ownerSet.Contains($owner)) { $problems.Add("The setting $($setting.id) is of $owner, which is no app of the inventory, nor every app, nor the bundle.") }
     }
 }
-# Admin's closed list: one command for each of the other permissions, and the one that lifts the refusal of requests.
-$adminSets = @($data.adminCommands.commands | Where-Object { Get-Member-Or $_ 'sets' $null } | ForEach-Object { [string]$_.sets })
-$adminLifts = @($data.adminCommands.commands | Where-Object { Get-Member-Or $_ 'lifts' $null })
-$others = @($permissionIds | Where-Object { $_ -cne 'Admin' })
-if ($adminSets.Count -ne $others.Count -or @($others | Where-Object { $adminSets -cnotcontains $_ }).Count -gt 0 -or $adminLifts.Count -ne 1 -or @($data.adminCommands.commands).Count -ne $others.Count + 1) {
-    $problems.Add("Admin's commands are a closed list: one for each of the other permissions ($($others -join ', ')), and the one that lifts the refusal of requests from outside.")
-}
-foreach ($command in @($data.adminCommands.commands)) {
-    $marks = @(Get-Member-Or $command 'dangerous' @())
-    if ($marks.Count -eq 0) { $problems.Add("Admin's command '$($command.name)' is marked as none of the extremely dangerous operations of a workflow.") }
-    foreach ($one in $marks) {
-        if (-not $dangerSet.Contains([string]$one)) { $problems.Add("Admin's command '$($command.name)' is marked $one, which is none of the extremely dangerous operations.") }
+
+# The seven permissions: one door, which is first; each with its heard name, its sentence and its scopes; each box
+# ends kinds of asking, is placed at a role and has that role's scopes.
+$boxById = New-Map
+if ($doors.Count -ne 1 -or $permissionIds[0] -cne $doorId) { $problems.Add('The permissions have one door, Ask, and it stands first.') }
+foreach ($permission in @($data.permissions)) {
+    if (-not (Get-Member-Or $permission 'heard' $null) -or -not (Get-Member-Or $permission 'sentence' $null)) { $problems.Add("The permission $($permission.id) does not say what he hears or its sentence.") }
+    $scopes = @(Get-Member-Or $permission 'scopes' @())
+    if ($scopes.Count -eq 0 -or @($scopes | Where-Object { $scopeWords -cnotcontains $_ }).Count -gt 0) { $problems.Add("The permission $($permission.id) has scopes that are not of: $($scopeWords -join ', ').") }
+    foreach ($box in @(Get-Member-Or $permission 'boxes' @())) {
+        if ($boxById.ContainsKey([string]$box.id)) { $problems.Add("The box $($box.id) stands twice."); continue }
+        $boxById[[string]$box.id] = [pscustomobject]@{ Box = $box; Permission = $permission }
+        foreach ($one in @(Get-Member-Or $box 'ends' @())) {
+            if (-not $askSet.Contains([string]$one)) { $problems.Add("The box $($box.id) ends the asking by $one, which is not of the closed list.") }
+        }
+        foreach ($one in @(Get-Member-Or $box 'scopes' @())) {
+            if ($scopes -cnotcontains $one) { $problems.Add("The box $($box.id) is given $one, where its permission is not.") }
+        }
     }
 }
-if (-not $adminMark -or -not $adminMarkSensitive) { $problems.Add('Admin has no mark, or none for a sensitive app.') }
-if (-not $adminSection -or -not $adminSectionSensitive -or -not $adminWorkflowSensitive) { $problems.Add("Admin does not say what heads its rows (section), what heads them in a sensitive app (sectionSensitive), or that no step of a workflow does them there (workflowSensitive).") }
-if (-not $adminInSensitive.Contains('{apps}')) { $problems.Add("Admin does not say how a line shared with a sensitive app names those apps (inSensitiveApps, with {apps}).") }
-# The apps: those of the inventory, each with how its windows start; a sensitive app starts refusing and has no Admin row.
+# The roles: each adds permissions and boxes, each of them added once, the first role the door; a role's scopes are
+# where everything it holds may be set.
+$added = New-WordSet @()
+$held = $null
+$roleIds = New-WordSet @()
+foreach ($role in @(Get-Member-Or $data 'roles' @())) {
+    if (-not $roleIds.Add([string]$role.id)) { $problems.Add("The role $($role.id) stands twice.") }
+    foreach ($one in @(Get-Member-Or $role 'adds' @())) {
+        if (-not $permissionById.ContainsKey([string]$one) -and -not $boxById.ContainsKey([string]$one)) { $problems.Add("The role $($role.id) adds $one, which is no permission and no box."); continue }
+        if (-not $added.Add([string]$one)) { $problems.Add("$one is added by two roles.") }
+        $ofOne = if ($permissionById.ContainsKey([string]$one)) { @($permissionById[[string]$one].scopes) } else { @($boxById[[string]$one].Box.scopes) }
+        $held = if ($null -eq $held) { @($ofOne) } else { @($held | Where-Object { $ofOne -ccontains $_ }) }
+    }
+    $roleScopes = @(Get-Member-Or $role 'scopes' @())
+    if ($null -eq $held -or (@($roleScopes) -join "`t") -cne (@($scopeWords | Where-Object { $held -ccontains $_ }) -join "`t")) { $problems.Add("The role $($role.id) is given in $($roleScopes -join ', '), not where everything it holds may be set.") }
+}
+foreach ($id in @($permissionIds) + @($boxById.Keys)) {
+    if (-not $added.Contains([string]$id)) { $problems.Add("No role adds $id.") }
+}
+$firstRole = @(Get-Member-Or $data 'roles' @())
+if ($firstRole.Count -eq 0 -or @($firstRole[0].adds) -cnotcontains $doorId) { $problems.Add('The first role adds the door, Ask.') }
+foreach ($entry in $boxById.Values) {
+    $role = @(Get-Member-Or $data 'roles' @() | Where-Object { $_.id -ceq [string]$entry.Box.role })
+    if ($role.Count -ne 1) { $problems.Add("The box $($entry.Box.id) is placed at $($entry.Box.role), which is no role."); continue }
+    if (@($role[0].adds) -cnotcontains [string]$entry.Box.id) { $problems.Add("The box $($entry.Box.id) is placed at $($entry.Box.role), which does not add it.") }
+    if ((@($entry.Box.scopes) -join "`t") -cne (@($role[0].scopes) -join "`t")) { $problems.Add("The box $($entry.Box.id) is given in $(@($entry.Box.scopes) -join ', '), not in the scopes of its role.") }
+}
+
+# The four confirmations: each met by a rule, a higher, a setting or an asker's exception.
+foreach ($one in @(Get-Member-Or $data 'confirmations' @())) {
+    $id = [string]$one.id
+    $met = @(@($data.rules) + @($data.exceptions) + @($data.tools) + @($data.steps) | Where-Object { [string](Get-Member-Or $_ 'confirmation' '') -ceq $id -or @(Get-Member-Or $_ 'higher' @() | Where-Object { [string](Get-Member-Or $_ 'confirmation' '') -ceq $id }).Count -gt 0 }).Count
+    $met += @($data.settings | Where-Object { [string](Get-Member-Or $_ 'confirmation' '') -ceq $id }).Count
+    $met += @($exceptionRows | Where-Object { @(Get-Member-Or $_ 'covers' @()) -ccontains $id }).Count
+    if ($met -eq 0) { $problems.Add("Nothing meets the confirmation $id.") }
+    if (-not (Get-Member-Or $one 'what' $null)) { $problems.Add("The confirmation $id does not say what it is.") }
+}
+if (@(Get-Member-Or $data 'confirmations' @()).Count -ne 4) { $problems.Add('The confirmations are a closed list of four.') }
+if (@(Get-Member-Or $data.grave 'list' @()).Count -eq 0) { $problems.Add('The grave class is not described (the member grave).') }
+foreach ($one in @(Get-Member-Or $data.exclusions 'entries' @())) {
+    if (-not $boxById.ContainsKey([string](Get-Member-Or $one 'box' '')) -or -not (Get-Member-Or $one 'what' $null)) { $problems.Add("The exclusion $($one.id) names no box, or does not say what it keeps out.") }
+}
+
+# The askers: a closed list, two of them proved; an exception is a proved asker's, and covers an entry of never, a
+# confirmation or the inbox.
+$proved = @($askerById.Values | Where-Object { $_.proved -eq $true })
+if ($askerById.Count -ne 4 -or $proved.Count -ne 2) { $problems.Add('The askers are a closed list of four: his hands, a program and the two proved askers.') }
+$exceptionIds = New-WordSet @()
+foreach ($one in $exceptionRows) {
+    if (-not $exceptionIds.Add([string]$one.id)) { $problems.Add("The id $($one.id) stands twice.") }
+    if (-not $askerById.ContainsKey([string]$one.asker) -or $askerById[[string]$one.asker].proved -ne $true) { $problems.Add("$($one.id) is an exception of $($one.asker), which is no proved asker.") }
+    foreach ($cover in @(Get-Member-Or $one 'covers' @())) {
+        if ($cover -cne 'inbox' -and -not $neverSet.Contains([string]$cover) -and -not $confirmationSet.Contains([string]$cover)) { $problems.Add("$($one.id) covers $cover, which is no entry of never, no confirmation and not the inbox.") }
+    }
+    if (-not (Get-Member-Or $one 'says' $null)) { $problems.Add("$($one.id) does not say what it allows.") }
+    foreach ($source in @(Get-Member-Or $one 'from' @())) {
+        if (-not $decisionSet.Contains([string]$source)) { $problems.Add("$($one.id) follows $source, which is no decision of the file.") }
+    }
+}
+
+# The apps: those of the inventory, each saying whether it is protected and whether it is an item window.
 foreach ($app in $appNames) {
     if (@($data.apps | Where-Object { $_.app -ceq $app }).Count -ne 1) { $problems.Add("The app $app of the inventory stands in the member apps $(@($data.apps | Where-Object { $_.app -ceq $app }).Count) times, not once.") }
 }
 foreach ($entry in @($data.apps)) {
-    $wanted = if ($entry.sensitive) { 'refuses' } else { 'allows' }
-    if ([string](Get-Member-Or $entry 'requestsAtStart' '') -cne $wanted) { $problems.Add("$($entry.app): requestsAtStart is not '$wanted': an ordinary window starts allowing requests and a sensitive app starts refusing.") }
-    if ([bool](Get-Member-Or $entry 'adminRow' $false) -eq [bool]$entry.sensitive) { $problems.Add("$($entry.app): adminRow is not $(-not [bool]$entry.sensitive): a sensitive app's form has no Admin row, and every other window's has one.") }
+    foreach ($member in 'sensitive', 'protected', 'itemWindow', 'overAProgram') {
+        if (-not ((Get-Member-Or $entry $member $null) -is [bool])) { $problems.Add("$($entry.app) does not say $member, true or false.") }
+    }
+    if ($entry.protected -eq $true -and $entry.itemWindow -eq $true) { $problems.Add("$($entry.app) is protected and an item window: a protected app answers no program.") }
 }
-if (-not (Get-Member-Or $data 'requests' $null) -or -not $data.requests.about) { $problems.Add('The switch of requests from outside is not described (the member requests).') }
+if (-not (Get-Member-Or $data 'ask' $null) -or -not $data.ask.about) { $problems.Add('Ask, the door, is not described (the member ask).') }
 else {
-    $ofHands = @(Get-Member-Or $data.requests 'byHisHandsOnly' @())
-    if ($ofHands.Count -eq 0) { $problems.Add('The switch of requests from outside has no command of his hands only.') }
+    if ([string](Get-Member-Or $data.ask 'atStart' '') -cne 'off') { $problems.Add('Ask does not start off where he has set nothing (atStart).') }
+    $ofHands = @(Get-Member-Or $data.ask 'byHisHandsOnly' @())
+    if ($ofHands.Count -eq 0) { $problems.Add('Ask has no command of his hands only.') }
     foreach ($command in $ofHands) {
         # A key is named nowhere before the bundle's key table holds it.
         if ($command.status -cne 'decided, not built' -and $command.status -cne 'built') { $problems.Add("'$($command.name)' is neither decided, not built nor built.") }
         if (Get-Member-Or $command 'key' $null) { $problems.Add("'$($command.name)' names a key: a key is read from the bundle's key table, never written here.") }
     }
-}
-foreach ($one in @($data.dangerous)) {
-    $marked = @(@($data.rules) + @($data.exceptions) + @($data.steps) + @($data.adminCommands.commands) | Where-Object { @(Get-Member-Or $_ 'dangerous' @()) -ccontains $one.id })
-    if ($marked.Count -eq 0) { $problems.Add("Nothing is marked $($one.id).") }
-    if (@(@($data.steps) | Where-Object { @(Get-Member-Or $_ 'dangerous' @()) -ccontains $one.id }).Count -eq 0) { $problems.Add("No kind of step is marked $($one.id).") }
 }
 
 # Who made each decision: the maintainer, or the assistant's reading, which is his to refuse.
@@ -434,7 +525,7 @@ foreach ($decision in @($data.decisions)) {
 
 # A command with no row: by his hands only, and no alert names one.
 $noRow = Get-Member-Or $data 'noRow' $null
-if ($null -eq $noRow -or -not (Get-Member-Or $noRow 'says' $null) -or (Get-Member-Or $noRow 'byHand' $false) -ne $true -or (Get-Member-Or $noRow 'alert' $true) -ne $false) {
+if ($null -eq $noRow -or -not (Get-Member-Or $noRow 'says' $null) -or (Get-Member-Or $noRow 'alert' $true) -ne $false) {
     $problems.Add('The member noRow does not say that a command with no row is by his hands only and that no alert names one.')
 } else {
     foreach ($one in @(Get-Member-Or $noRow 'from' @())) {
@@ -476,13 +567,12 @@ else {
 }
 
 # The class never: each entry follows a kept rule of the security record, or a decision.
-$never = Get-Member-Or $data 'never' $null
 if ($null -eq $never -or -not (Get-Member-Or $never 'about' $null) -or @(Get-Member-Or $never 'entries' @()).Count -eq 0) { $problems.Add('The class never is not described (the member never).') }
 else {
     $neverIds = New-WordSet @()
     foreach ($one in @($never.entries)) {
         if (-not $neverIds.Add([string]$one.id)) { $problems.Add("The id $($one.id) stands twice.") }
-        if (-not (Get-Member-Or $one 'what' $null)) { $problems.Add("$($one.id) does not say what is never reached.") }
+        if (-not (Get-Member-Or $one 'what' $null)) { $problems.Add("$($one.id) does not say what no program does.") }
         $from = @(Get-Member-Or $one 'from' @())
         if ($from.Count -eq 0) { $problems.Add("$($one.id) follows nothing: a never follows a rule of the security record or a decision.") }
         foreach ($source in $from) {
@@ -493,12 +583,12 @@ else {
     }
 }
 
-# The kept lists: what each rule and each exception sorts into Read, Control or Automate, name by name and app by
-# app, whether it names its commands or not, so that a new command of any mark, and a name a second app gains, fail
-# here until somebody has looked at them. In the order of the file: the rules, then the exceptions.
+# The kept lists: what each rule and each exception sorts into Read, Edit here or Move my focus, name by name and
+# app by app, whether it names its commands or not, so that a new command of any mark, and a name a second app gains,
+# fail here until somebody has looked at them. In the order of the file: the rules, then the exceptions.
 $keepers = New-Object System.Collections.Generic.List[string]
 foreach ($compiled in $rules) { if ($compiled.KeepsNames) { $keepers.Add([string]$compiled.Rule.id) } }
-foreach ($exception in @($data.exceptions)) { if ($lowPermissions -ccontains [string]$exception.permission) { $keepers.Add([string]$exception.id) } }
+foreach ($exception in @($data.exceptions)) { if ($keptPermissions -ccontains [string](Get-Member-Or $exception 'permission' '')) { $keepers.Add([string]$exception.id) } }
 $sortedByRule = New-Map
 foreach ($id in $keepers) { $sortedByRule[$id] = New-Map }
 foreach ($row in $rowList) {
@@ -548,27 +638,27 @@ $keptRules = New-WordSet @()
 foreach ($entry in @(Get-Member-Or $data 'kept' @())) {
     $id = [string]$entry.rule
     if (-not $keptRules.Add($id)) { $problems.Add("The member kept names $id twice."); continue }
-    if (-not $sortedByRule.ContainsKey($id)) { $problems.Add("The member kept names $id, which is no rule and no exception that sorts into Read, Control or Automate."); continue }
+    if (-not $sortedByRule.ContainsKey($id)) { $problems.Add("The member kept names $id, which is no rule and no exception that sorts into Read, Edit here or Move my focus."); continue }
     $ofRule = $sortedByRule[$id]
-    $held = New-WordSet @()
+    $heldNames = New-WordSet @()
     foreach ($group in @(Get-Member-Or $entry 'sorts' @())) {
         $apps = @(Get-Member-Or $group 'apps' @())
         if ($apps.Count -eq 0) { $apps = @($appNames) }
         foreach ($name in @($group.names)) {
             foreach ($app in $apps) {
-                [void]$held.Add("$app`t$name")
+                [void]$heldNames.Add("$app`t$name")
                 if (-not $ofRule.ContainsKey([string]$name) -or -not $ofRule[[string]$name].Contains([string]$app)) { $problems.Add("The member kept says $id sorts $app, $name, and it does not: take the name out of the kept list.") }
             }
         }
     }
     foreach ($name in @(Sort-Ordinal @($ofRule.Keys))) {
         foreach ($app in @(Sort-Ordinal @($ofRule[$name]))) {
-            if (-not $held.Contains("$app`t$name")) { $problems.Add("$id sorts $app, $name, which its kept list does not hold: a new command, or a name another app already had. Look at what it does, then name it in a rule or an exception, or add it to the member kept (tools\capabilities.ps1 -Kept prints the lists).") }
+            if (-not $heldNames.Contains("$app`t$name")) { $problems.Add("$id sorts $app, $name, which its kept list does not hold: a new command, or a name another app already had. Look at what it does, then name it in a rule or an exception, or add it to the member kept (tools\capabilities.ps1 -Kept prints the lists).") }
         }
     }
 }
 foreach ($id in @(Sort-Ordinal @($sortedByRule.Keys))) {
-    if (-not $keptRules.Contains($id)) { $problems.Add("$id sorts into Read, Control or Automate, and the member kept has no list for it (tools\capabilities.ps1 -Kept prints the lists).") }
+    if (-not $keptRules.Contains($id)) { $problems.Add("$id sorts into Read, Edit here or Move my focus, and the member kept has no list for it (tools\capabilities.ps1 -Kept prints the lists).") }
 }
 
 if ($problems.Count -gt 0) {
@@ -579,34 +669,73 @@ if ($problems.Count -gt 0) {
 
 function Format-Line([string]$text) { return ($text -replace '\s*\r?\n\s*', ' ') }
 
-# What stands after a sorting's words: its reach, where it asks each time, what else it needs, by whose hands, the
-# open questions that cover it. The mark of Admin says that no program runs the row; in a sensitive app it says why.
-# A line that stands for a sensitive app together with others ($alsoSensitive names those sensitive apps) says both:
-# the ordinary words, then for the sensitive apps by name what holds there.
-function Format-Sorting($sorted, [bool]$inSensitiveApp, [string]$alsoSensitive) {
+# The askers' exceptions that cover an entry of never, a confirmation or the inbox, in their own words.
+function Get-ExceptionWords([string]$cover) {
+    return , @($exceptionRows | Where-Object { @(Get-Member-Or $_ 'covers' @()) -ccontains $cover } | ForEach-Object { [string]$_.says })
+}
+
+$protectedWords = 'his hands alone; a protected app answers no program (N-12)'
+
+# Which askers may ask a sorted row, and under which permission or confirmation (AX-11.17). $alsoProtected and
+# $alsoItem name the protected apps and the item windows a line stands for together with others (every-app.md).
+function Format-Askers($sorted, [bool]$protected, [bool]$itemWindow, [string]$alsoProtected, [string]$alsoItem) {
+    if ($protected) { return "Askers: $protectedWords." }
+    if ($sorted.Never) {
+        $words = Get-ExceptionWords $sorted.Never
+        if ($words.Count -eq 0) { return "Askers: his hands alone ($($sorted.Never))." }
+        return "Askers: no program; $($words -join '; ').$(if ($alsoProtected) { " In $($alsoProtected): $protectedWords." })"
+    }
+    $text = "Askers: a program, a proved axHelp and a locked workflow's run, under $($sorted.Permission)"
+    if (@($sorted.Also).Count -gt 0) { $text += " and $(@($sorted.Also) -join ' and ')" }
+    if ($sorted.Confirmation) {
+        $text += ", with the confirmation $($sorted.Confirmation) as a grave alert"
+        $words = Get-ExceptionWords $sorted.Confirmation
+        if ($words.Count -gt 0) { $text += "; $($words -join '; ')" }
+    }
+    $inbox = "a program's change goes to the inbox, and $((Get-ExceptionWords 'inbox') -join ' and ')"
+    if ($itemWindow -and $sorted.Permission -ceq 'Edit here') { $text += "; $inbox" }
+    $text += '.'
+    if ($alsoItem -and $sorted.Permission -ceq 'Edit here') { $text += " In $($alsoItem): $inbox." }
+    if ($alsoProtected) { $text += " In $($alsoProtected): $protectedWords." }
+    return $text
+}
+
+# What stands after a sorting's words: its reach, where it asks each time, what else it needs, its confirmation, the
+# higher, what its alert says, who may ask it and the open questions that cover it.
+function Format-Sorting($sorted, [bool]$protected, [bool]$itemWindow, [string]$alsoProtected, [string]$alsoItem) {
     $parts = New-Object System.Collections.Generic.List[string]
-    $underAdmin = [string]$sorted.Permission -ceq 'Admin'
     if (@($sorted.Reach).Count -gt 0) { $parts.Add("Reach: $(@($sorted.Reach) -join ', ').") }
     if (@($sorted.Asks).Count -gt 0) { $parts.Add("Asks each time: $(@($sorted.Asks) -join ', ').") }
     if (@($sorted.Also).Count -gt 0) { $parts.Add("Needs as well: $(@($sorted.Also) -join ', ').") }
+    if ($sorted.Confirmation) { $parts.Add("Confirms: $($sorted.Confirmation), whatever is on.") }
     if ($sorted.Higher) { $parts.Add("$($sorted.Higher).") }
-    if ($sorted.ByHand) { $parts.Add($byHandWords) }
-    elseif ($underAdmin) { $parts.Add($(if ($inSensitiveApp) { $adminMarkSensitive } else { $adminMark })) }
-    # In a sensitive app no step of a workflow does what is sorted under Admin: there it says so in place of the
-    # extremely dangerous operations, which no workflow reaches; a row by his hands alone has said so already.
-    if ($inSensitiveApp -and $underAdmin) { if (-not $sorted.ByHand) { $parts.Add($adminWorkflowSensitive) } }
-    elseif (@($sorted.Dangerous).Count -gt 0) { $parts.Add("In a workflow, extremely dangerous: $(@($sorted.Dangerous) -join ', ').") }
-    if ($alsoSensitive -and $underAdmin -and -not $sorted.ByHand) { $parts.Add("$($adminInSensitive.Replace('{apps}', $alsoSensitive)) $adminMarkSensitive $adminWorkflowSensitive") }
     if ($sorted.AlertSays) { $parts.Add("Its alert says as well: $(Format-Line $sorted.AlertSays)") }
+    $parts.Add((Format-Askers $sorted $protected $itemWindow $alsoProtected $alsoItem))
     if (@($sorted.Open).Count -gt 0) { $parts.Add("Open question: $(@($sorted.Open) -join ', ').") }
     return ($parts -join ' ')
 }
 
-# The same for an entry of the file: a rule, an exception, a tool or a kind of step.
+# The same for an entry of the file: a rule, an exception, a tool or a kind of step, with no askers.
 function Format-Entry($entry, [string]$open) {
     $sorted = New-Sorted $entry '' @()
-    if ($open) { $sorted.Open = @($open) }
-    return (Format-Sorting $sorted $false '')
+    $parts = New-Object System.Collections.Generic.List[string]
+    if (@($sorted.Reach).Count -gt 0) { $parts.Add("Reach: $(@($sorted.Reach) -join ', ').") }
+    if (@($sorted.Asks).Count -gt 0) { $parts.Add("Asks each time: $(@($sorted.Asks) -join ', ').") }
+    if (@($sorted.Also).Count -gt 0) { $parts.Add("Needs as well: $(@($sorted.Also) -join ', ').") }
+    if ($sorted.Confirmation) { $parts.Add("Confirms: $($sorted.Confirmation), whatever is on.") }
+    if ($sorted.Higher) { $parts.Add("$($sorted.Higher).") }
+    if ($sorted.AlertSays) { $parts.Add("Its alert says as well: $(Format-Line $sorted.AlertSays)") }
+    if ($open) { $parts.Add("Open question: $open.") }
+    return ($parts -join ' ')
+}
+
+# What an entry gives, in words: its permission, or the entry of never that keeps it from every program.
+function Format-Gives($entry) {
+    $neverId = Get-Member-Or $entry 'never' $null
+    if ($neverId) { return "no program, $neverId" }
+    $permission = Get-Member-Or $entry 'permission' $null
+    if ($permission) { return [string]$permission }
+    return "the permission of $(Get-Member-Or $entry 'permissionFrom' '')"
 }
 
 # The words an alert names a command by, which start its line (the file's member alertName).
@@ -617,8 +746,8 @@ function Format-Alert($row) {
 
 if ($Rows) {
     foreach ($row in $rowList) {
-        $what = if ($row.Sorted.Undecided) { "undecided $($row.Sorted.Undecided)" } else { $row.Sorted.Permission }
-        Write-Output (@($row.App, $row.Name, $what, (@($row.Sorted.Reach) -join ', '), (@($row.Sorted.Asks) -join ', '), $row.Sorted.By, (@($row.Sorted.Also) -join ', '), (@($row.Sorted.Open) -join ', ')) -join "`t")
+        $what = if ($row.Sorted.Undecided) { "undecided $($row.Sorted.Undecided)" } elseif ($row.Sorted.Never) { "never $($row.Sorted.Never)" } else { $row.Sorted.Permission }
+        Write-Output (@($row.App, $row.Name, $what, (@($row.Sorted.Reach) -join ', '), (@($row.Sorted.Asks) -join ', '), $row.Sorted.By, (@($row.Sorted.Also) -join ', '), (@($row.Sorted.Open) -join ', '), $row.Sorted.Confirmation) -join "`t")
     }
     exit 0
 }
@@ -626,9 +755,18 @@ if ($Rows) {
 $sortedRows = @($rowList | Where-Object { -not $_.Sorted.Undecided })
 $undecidedRows = @($rowList | Where-Object { $_.Sorted.Undecided })
 $flaggedRows = @($sortedRows | Where-Object { @($_.Sorted.Open).Count -gt 0 })
+$protectedNames = @(Sort-Ordinal @($protectedSet)) -join ', '
+$itemNames = @(Sort-Ordinal @($itemSet)) -join ', '
+
+# Who may ask a sorted row, as one word for the counts: every asker, a proved asker alone, or his hands alone.
+function Get-AskerKind($row) {
+    if ($protectedSet.Contains($row.App)) { return 'hands' }
+    if ($row.Sorted.Never) { if ((Get-ExceptionWords $row.Sorted.Never).Count -gt 0) { return 'proved' } else { return 'hands' } }
+    return 'every'
+}
 
 $lines = New-Object System.Collections.Generic.List[string]
-$lines.Add('# The capabilities of axKit, sorted under the five permissions')
+$lines.Add('# The capabilities of axKit, sorted under the seven permissions')
 $lines.Add('')
 $lines.Add('A proposal: how the commands will be sorted when the gate of phase 3 is built. Nothing here is built into a window,')
 $lines.Add('and it changes nothing an app does today.')
@@ -641,20 +779,32 @@ $lines.Add((Format-Line $data.about))
 $lines.Add('')
 $lines.Add('The commands stand on pages of their own under `docs/axKit/capabilities/`, one an app. Each command''s line starts')
 $lines.Add('with the words an alert would name it by: its label and its menus as the inventory gives them. Then what it')
-$lines.Add('reaches, whether it asks each time whatever is on, an open question that covers it, and last the rule or the')
-$lines.Add('exception that sorted it.')
+$lines.Add('reaches, whether it asks each time, the confirmation it meets, which askers may ask it and under what, an open')
+$lines.Add('question that covers it, and last the rule or the exception that sorted it.')
 $lines.Add('')
-$lines.Add("## First: $($data.requests.name), the switch that decides whether any row applies")
+$lines.Add("## First: $($data.ask.name), the door")
 $lines.Add('')
-$lines.Add((Format-Line $data.requests.about))
+$lines.Add((Format-Line $data.ask.about))
 $lines.Add('')
 $lines.Add('By his hands only:')
 $lines.Add('')
-foreach ($command in @($data.requests.byHisHandsOnly)) {
+foreach ($command in @($data.ask.byHisHandsOnly)) {
     $lines.Add("- $($command.name) ($($command.status)). $(Format-Line $command.what) $(Format-Line $command.program) $(@($command.from) -join ', ').")
 }
 $lines.Add('')
-$lines.Add("## Never: what no program reaches, whatever is on, $(@($never.entries).Count) entries")
+$lines.Add("## The askers, a closed list of $($askerById.Count)")
+$lines.Add('')
+$lines.Add((Format-Line $data.askers.about))
+$lines.Add('')
+foreach ($asker in @($data.askers.list)) { $lines.Add("- $($asker.name)$(if ($asker.proved) { ', a proved asker' }): $(Format-Line $asker.says) $(@($asker.from) -join ', ').") }
+$lines.Add('')
+$lines.Add("### The exceptions of the proved askers, $($exceptionRows.Count)")
+$lines.Add('')
+$lines.Add((Format-Line $data.askerExceptions.about))
+$lines.Add('')
+foreach ($one in $exceptionRows) { $lines.Add("- Past $(@($one.covers) -join ', '): $(Format-Line $one.says). $(@($one.from) -join ', ').") }
+$lines.Add('')
+$lines.Add("## Never: what no asker but his hands does, whatever is on, $(@($never.entries).Count) entries")
 $lines.Add('')
 $lines.Add((Format-Line $never.about))
 $lines.Add('')
@@ -690,44 +840,37 @@ foreach ($decision in @($data.decisions)) {
     $lines.Add("- $(Format-Line $decision.decision) $who $($decision.id).")
 }
 $lines.Add('')
-$lines.Add('## The five permissions')
+$lines.Add("## The seven permissions")
 $lines.Add('')
 foreach ($permission in @($data.permissions)) {
-    $covers = Get-Member-Or $permission 'covers' $null
-    if ($permission.id -ceq 'Agency') { $lines.Add("- Agency, in the maintainer's words: ""$($permission.sentence)"". $covers") }
-    elseif ($permission.id -ceq 'Admin') { $lines.Add("- $($permission.sentence) $covers Every row sorted here carries the mark: $adminMark In a sensitive app: $adminMarkSensitive") }
-    else { $lines.Add("- $($permission.sentence)") }
+    $boxes = @(Get-Member-Or $permission 'boxes' @())
+    $boxWords = if ($boxes.Count -eq 0) { 'No boxes.' } else { "Boxes: $(@($boxes | ForEach-Object { "$($_.name), at the role $($_.role), for $(@($_.scopes) -join ' or '), ending the asking by $(@($_.ends) -join ', ')" }) -join '; ')." }
+    $lines.Add("- ""$($permission.heard)"", in short $($permission.id)$(if ($permission.door) { ', the door' }). $(Format-Line $permission.sentence) Set for: $(@($permission.scopes) -join ', or '). $boxWords")
 }
 $lines.Add('')
-$lines.Add("## The commands of Admin, a closed list of $(@($data.adminCommands.commands).Count)")
+$lines.Add("## The roles, each holding the one before")
 $lines.Add('')
-$lines.Add((Format-Line $data.adminCommands.about))
+foreach ($role in @($data.roles)) { $lines.Add("- $($role.id): adds $(@($role.adds) -join ', '). Given for: $(@($role.scopes) -join ', or ').") }
 $lines.Add('')
-foreach ($command in @($data.adminCommands.commands)) {
-    $neverHere = Get-Member-Or $command 'never' $null
-    $lines.Add("- $($command.name). In a workflow, extremely dangerous: $(@($command.dangerous) -join ', ').$(if ($neverHere) { " Never: $(Format-Line $neverHere)" })")
+$lines.Add("## The four confirmations, whatever is on")
+$lines.Add('')
+foreach ($one in @($data.confirmations)) {
+    $ofRows = @($sortedRows | Where-Object { $_.Sorted.Confirmation -ceq [string]$one.id }).Count
+    $lines.Add("- $(Format-Line $one.what) Commands that meet it always: $ofRows. $($one.id), from $(@($one.from) -join ', ').")
 }
 $lines.Add('')
-$lines.Add("## The extremely dangerous operations of a workflow, a closed list of $(@($data.dangerous).Count)")
+$lines.Add('## The grave alert, a closed class')
 $lines.Add('')
-$lines.Add('Allowed behind double consent, each named by itself in the second confirmation (D14, D16). Under each: what of this table falls under it.')
-foreach ($one in @($data.dangerous)) {
-    $ofRules = @(@($data.rules) | Where-Object { @(Get-Member-Or $_ 'dangerous' @()) -ccontains $one.id })
-    $ofExceptions = @(@($data.exceptions) | Where-Object { @(Get-Member-Or $_ 'dangerous' @()) -ccontains $one.id })
-    $ofSteps = @(@($data.steps) | Where-Object { @(Get-Member-Or $_ 'dangerous' @()) -ccontains $one.id })
-    # A row under Admin in a sensitive app is no workflow's at all, and its line says so in place of the mark.
-    $ofRows = @($rowList | Where-Object { @($_.Sorted.Dangerous) -ccontains $one.id -and -not ($sensitive.Contains($_.App) -and [string]$_.Sorted.Permission -ceq 'Admin') })
-    $ofAdmin = @(@($data.adminCommands.commands) | Where-Object { @(Get-Member-Or $_ 'dangerous' @()) -ccontains $one.id })
-    $lines.Add('')
-    $lines.Add("### $(Format-Line $one.meaning) $($one.id)")
-    $lines.Add('')
-    if ($ofRows.Count -gt 0) { $lines.Add("- Commands of the windows: $($ofRows.Count), each marked in its line on its app's page; none under Admin in a sensitive app, where no step of a workflow does what is sorted there (D21).") }
-    foreach ($command in $ofAdmin) { $lines.Add("- Of Admin's commands: $($command.name).") }
-    foreach ($rule in $ofRules) { $lines.Add("- The commands of the rule: $($rule.says). $($rule.id).") }
-    foreach ($exception in $ofExceptions) { $lines.Add("- The commands of the exception: $(@($exception.names) -join '; '). $($exception.id).") }
-    if ($one.id -ceq 'lasting-permission') { $lines.Add("- Settings with the mark trust: $(@($data.settings | Where-Object { Get-Member-Or $_ 'trust' $null }).Count), each marked in its line below.") }
-    $lines.Add("- Kinds of step: $(@($ofSteps | ForEach-Object { $_.step }) -join ', ').")
-}
+$lines.Add((Format-Line $data.grave.about))
+$lines.Add('')
+foreach ($one in @($data.grave.list)) { $lines.Add("- $(Format-Line $one)") }
+$lines.Add('')
+$lines.Add('## The named exclusions of the boxes')
+$lines.Add('')
+$lines.Add((Format-Line $data.exclusions.about))
+$lines.Add('')
+if (@($data.exclusions.entries).Count -eq 0) { $lines.Add('None yet.') }
+foreach ($one in @($data.exclusions.entries)) { $lines.Add("- Kept out of $($one.box): $(Format-Line $one.what) $($one.id).") }
 $lines.Add('')
 $lines.Add('## The two roads to a permission')
 $lines.Add('')
@@ -740,33 +883,40 @@ $lines.Add('## What a capability reaches')
 $lines.Add('')
 foreach ($one in @($data.reach)) { $lines.Add("- $($one.id): $(Format-Line $one.meaning)") }
 $lines.Add('')
-$lines.Add('## What asks each time, whatever is on')
+$lines.Add('## What asks')
 $lines.Add('')
-foreach ($one in @($data.asking)) { $lines.Add("- $($one.id): $(Format-Line $one.meaning)") }
+foreach ($one in @($data.asking)) {
+    $ending = @($boxById.Values | Where-Object { @($_.Box.ends) -ccontains [string]$one.id } | ForEach-Object { [string]$_.Box.name })
+    $lines.Add("- $($one.id): $(Format-Line $one.meaning)$(if ($ending.Count -gt 0) { " Ended by the box: $(@(Sort-Ordinal $ending) -join ', ')." } else { ' No box ends it.' })")
+}
 $lines.Add('')
 $lines.Add('## Counts')
 $lines.Add('')
 $lines.Add("- Commands: $($rowList.Count) rows of the inventory in $appCount apps. Sorted: $($sortedRows.Count), of them $($flaggedRows.Count) with an open question on their line. Not sorted, undecided: $($undecidedRows.Count).")
-foreach ($id in $permissionIds) {
+foreach ($id in $sortingIds) {
     $of = @($sortedRows | Where-Object { $_.Sorted.Permission -ceq $id })
     $asking = @($of | Where-Object { @($_.Sorted.Asks).Count -gt 0 }).Count
-    $hands = @($of | Where-Object { $_.Sorted.ByHand }).Count
-    $lines.Add("- $($id): $($of.Count) commands$(if ($asking -gt 0) { ", $asking of them asking each time" })$(if ($hands -gt 0) { ", $hands of them by his hands alone" }).")
+    $confirming = @($of | Where-Object { $_.Sorted.Confirmation }).Count
+    $lines.Add("- $($id): $($of.Count) commands$(if ($asking -gt 0) { ", $asking of them asking each time" })$(if ($confirming -gt 0) { ", $confirming of them meeting a confirmation" }).")
 }
-$lines.Add("- By his hands alone, whatever is on: $(@($sortedRows | Where-Object { $_.Sorted.ByHand }).Count) commands. Needing a second permission as well: $(@($sortedRows | Where-Object { @($_.Sorted.Also).Count -gt 0 }).Count) commands.")
-$lines.Add("- Tools of axKit Tools: $(@($data.tools).Count). Kinds of step of a workflow: $(@($data.steps).Count), of them $(@($data.steps | Where-Object { -not $_.stated }).Count) that axKit cannot state from the file or states only for some commands. Settings: $(@($data.settings).Count), of them $(@($data.settings | Where-Object { Get-Member-Or $_ 'trust' $null }).Count) with the mark trust, $(@($data.settings | Where-Object { $_.read -ceq 'Read' }).Count) on an app's closed list to read, $(@($data.settings | Where-Object { $_.read -ceq 'not read' }).Count) not read, $(@($data.settings | Where-Object { $_.read -ceq 'undecided' }).Count) whose reading is undecided, $(@($data.settings | Where-Object { Get-Member-Or $_ 'moveDown' $null }).Count) proposed to move down.")
-$lines.Add("- Undecided: $(@($data.undecided).Count) questions. Rules: $(@($data.rules).Count). Exceptions: $(@($data.exceptions).Count). Never: $(@($never.entries).Count). Rules of the security record: $(@($security.rules).Count).")
+$ofNever = @($sortedRows | Where-Object { $_.Sorted.Never })
+$neverCounts = @(foreach ($one in @($never.entries)) { $count = @($ofNever | Where-Object { $_.Sorted.Never -ceq [string]$one.id }).Count; if ($count -gt 0) { "$($one.id) $count" } })
+$lines.Add("- What no program does: $($ofNever.Count) commands$(if ($neverCounts.Count -gt 0) { ': ' + ($neverCounts -join ', ') }).")
+$lines.Add("- By asker: $(@($sortedRows | Where-Object { (Get-AskerKind $_) -ceq 'every' }).Count) commands that a program, a proved axHelp and a locked workflow's run may ask under their permission; $(@($sortedRows | Where-Object { (Get-AskerKind $_) -ceq 'proved' }).Count) that a proved asker alone may ask, by its exception; $(@($sortedRows | Where-Object { (Get-AskerKind $_) -ceq 'hands' }).Count) that no asker but his hands reaches, of them $(@($sortedRows | Where-Object { $protectedSet.Contains($_.App) }).Count) in a protected app.")
+$lines.Add("- Needing a second permission as well: $(@($sortedRows | Where-Object { @($_.Sorted.Also).Count -gt 0 }).Count) commands.")
+$lines.Add("- Tools of axKit Tools: $(@($data.tools).Count). Kinds of step of a workflow: $(@($data.steps).Count), of them $(@($data.steps | Where-Object { -not $_.stated }).Count) that axKit cannot state from the file or states only for some commands. Settings: $(@($data.settings).Count), of them $(@($data.settings | Where-Object { Get-Member-Or $_ 'change' $null }).Count) a program may ask to change, $(@($data.settings | Where-Object { Get-Member-Or $_ 'never' $null }).Count) no program changes, $(@($data.settings | Where-Object { Get-Member-Or $_ 'trust' $null }).Count) with the mark trust, $(@($data.settings | Where-Object { $_.read -ceq 'Read' }).Count) on an app's closed list to read, $(@($data.settings | Where-Object { $_.read -ceq 'not read' }).Count) not read, $(@($data.settings | Where-Object { $_.read -ceq 'undecided' }).Count) whose reading is undecided.")
+$lines.Add("- Undecided: $(@($data.undecided).Count) questions. Rules: $(@($data.rules).Count). Exceptions: $(@($data.exceptions).Count). Never: $(@($never.entries).Count). Askers' exceptions: $($exceptionRows.Count). Rules of the security record: $(@($security.rules).Count).")
 $lines.Add('')
 $lines.Add('### By app')
 $lines.Add('')
 foreach ($app in @(Sort-Ordinal $appNames)) {
     $ofApp = @($rowList | Where-Object { $_.App -ceq $app })
-    $counts = @(foreach ($id in $permissionIds) { "$id $(@($ofApp | Where-Object { $_.Sorted.Permission -ceq $id }).Count)" })
+    $counts = @(foreach ($id in $sortingIds) { "$id $(@($ofApp | Where-Object { $_.Sorted.Permission -ceq $id }).Count)" })
+    $nevers = @($ofApp | Where-Object { $_.Sorted.Never }).Count
     $open = @($ofApp | Where-Object { $_.Sorted.Undecided }).Count
-    $entry = @($data.apps | Where-Object { $_.app -ceq $app })[0]
-    $kind = if ($sensitive.Contains($app)) { ', a sensitive app' } else { '' }
-    $start = if ($entry.requestsAtStart -ceq 'refuses') { 'Starts every session refusing requests from outside; no Admin row, so his hands only lift the refusal.' } else { 'Starts allowing requests from outside where he has set nothing.' }
-    $lines.Add("- $app$($kind): $($ofApp.Count) commands. $($counts -join ', '), undecided $open. $start")
+    $kind = if ($protectedSet.Contains($app)) { ', a protected app' } elseif ($itemSet.Contains($app)) { ', an item window' } else { '' }
+    $start = if ($protectedSet.Contains($app)) { 'Its window answers no program: no asker but his hands reaches any of it (D8).' } else { 'Its windows start with Ask off where he has set nothing (D11).' }
+    $lines.Add("- $app$($kind): $($ofApp.Count) commands. $($counts -join ', '), no program $nevers, undecided $open. $start")
 }
 
 # A row's line, and the key that tells two rows of one line apart: rows that every app has alike stand once.
@@ -780,11 +930,11 @@ foreach ($row in $rowList) {
 
 function Test-EveryApp($row) { return $appsOfLine[(Get-LineKey $row)].Count -eq $appCount }
 
-# One page of commands under docs\axKit\capabilities: under each permission what it lets a program do of the rows
-# given, under Admin what no program does, then what is by his hands alone whatever its permission, one line a
-# command, and last the rows that are undecided.
-# $alsoSensitive names the sensitive apps a page's lines stand for together with others (every-app.md).
-function Get-CommandPage([string]$title, [string]$intro, $ofRows, [bool]$inSensitiveApp, [string]$alsoSensitive) {
+# One page of commands under docs\axKit\capabilities: under each permission but the door what it lets a program do of
+# the rows given, then what no program does, one line a command, and last the rows that are undecided.
+# $alsoProtected and $alsoItem name the protected apps and the item windows a page's lines stand for together with
+# others (every-app.md).
+function Get-CommandPage([string]$title, [string]$intro, $ofRows, [bool]$protected, [bool]$itemWindow, [string]$alsoProtected, [string]$alsoItem) {
     $list = New-Object System.Collections.Generic.List[string]
     $list.Add("# $title")
     $list.Add('')
@@ -792,39 +942,31 @@ function Get-CommandPage([string]$title, [string]$intro, $ofRows, [bool]$inSensi
     $list.Add('and it changes nothing an app does today.')
     $list.Add('')
     $list.Add('Written by `tools/capabilities.ps1`, never by hand: a part of [the capabilities of axKit](../capabilities.md),')
-    $list.Add('which holds what stands before every row (the switch of requests, the class never, the rules of the security')
-    $list.Add('record), the decisions, what each word here means, the rules by their ids and the undecided questions.')
+    $list.Add('which holds what stands before every row (Ask, the askers, the class never, the rules of the security record),')
+    $list.Add('the decisions, what each word here means, the rules by their ids and the undecided questions.')
     $list.Add('')
     $list.Add($intro)
-    foreach ($permission in @($data.permissions)) {
-        $of = @($ofRows | Where-Object { $_.Sorted.Permission -ceq $permission.id -and -not $_.Sorted.ByHand })
+    foreach ($id in $sortingIds) {
+        $permission = $permissionById[$id]
+        $of = @($ofRows | Where-Object { $_.Sorted.Permission -ceq $id })
         $plural = if ($of.Count -ne 1) { 's' } else { '' }
         $list.Add('')
-        if ($permission.id -ceq 'Admin') {
-            $list.Add("## Admin: what no program does, $($of.Count) command$plural")
-            $list.Add('')
-            if ($inSensitiveApp) { $list.Add($adminSectionSensitive) }
-            elseif ($alsoSensitive) { $list.Add("$adminSection $($adminInSensitive.Replace('{apps}', $alsoSensitive)) $adminSectionSensitive") }
-            else { $list.Add($adminSection) }
-        } else {
-            $list.Add("## $($permission.id): what it lets a program do, $($of.Count) command$plural")
-        }
+        $list.Add("## $($id): what ""$($permission.heard)"" lets a program do, $($of.Count) command$plural")
         $list.Add('')
         if ($of.Count -eq 0) { $list.Add('None.') }
         foreach ($row in @(Sort-Ordinal $of { "$($_.Menu)`t$($_.Label)`t$($_.Mark)`t$($_.Sorted.By)" })) {
-            $list.Add("- $(Format-Alert $row). $(Format-Sorting $row.Sorted $inSensitiveApp $alsoSensitive) $($row.Sorted.By).".Replace('  ', ' '))
+            $list.Add("- $(Format-Alert $row). $(Format-Sorting $row.Sorted $protected $itemWindow $alsoProtected $alsoItem) $($row.Sorted.By).".Replace('  ', ' '))
         }
     }
-    $hands = @($ofRows | Where-Object { $_.Sorted.ByHand })
-    if ($hands.Count -gt 0) {
-        $list.Add('')
-        $list.Add("## By his hands alone, $($hands.Count) command$(if ($hands.Count -ne 1) { 's' })")
-        $list.Add('')
-        $list.Add('No program runs these, no alert names them and no step of a workflow does them, whatever is on. Each says the permission it is sorted under.')
-        $list.Add('')
-        foreach ($row in @(Sort-Ordinal $hands { "$($_.Menu)`t$($_.Label)`t$($_.Mark)`t$($_.Sorted.By)" })) {
-            $list.Add("- $(Format-Alert $row). Under $($row.Sorted.Permission). $(Format-Sorting $row.Sorted $inSensitiveApp $alsoSensitive) $($row.Sorted.By).".Replace('  ', ' '))
-        }
+    $nevers = @($ofRows | Where-Object { $_.Sorted.Never })
+    $list.Add('')
+    $list.Add("## What no program does, $($nevers.Count) command$(if ($nevers.Count -ne 1) { 's' })")
+    $list.Add('')
+    $list.Add('No program runs these and no alert names them, whatever is on; each names its entry of the class never, and where a proved asker''s exception covers that entry, its line says so.')
+    $list.Add('')
+    if ($nevers.Count -eq 0) { $list.Add('None.') }
+    foreach ($row in @(Sort-Ordinal $nevers { "$($_.Menu)`t$($_.Label)`t$($_.Mark)`t$($_.Sorted.By)" })) {
+        $list.Add("- $(Format-Alert $row). No program: $($row.Sorted.Never). $(Format-Sorting $row.Sorted $protected $itemWindow $alsoProtected $alsoItem) $($row.Sorted.By).".Replace('  ', ' '))
     }
     $open = @($ofRows | Where-Object { $_.Sorted.Undecided })
     if ($open.Count -gt 0) {
@@ -840,21 +982,21 @@ function Get-CommandPage([string]$title, [string]$intro, $ofRows, [bool]$inSensi
 $commandPages = [ordered]@{}
 $firstApp = @(Sort-Ordinal $appNames)[0]
 $everyApp = @($rowList | Where-Object { $_.App -ceq $firstApp -and (Test-EveryApp $_) })
-$sensitiveNames = @(Sort-Ordinal @($sensitive)) -join ', '
-$commandPages['capabilities/every-app.md'] = Get-CommandPage 'The commands every app has, under the five permissions' "Every app of axKit has these $($everyApp.Count) commands alike, so they stand here once and on no app's page. In a sensitive app ($sensitiveNames) nothing of this page is reached by a program until he has opened the window to requests himself. $($adminInSensitive.Replace('{apps}', $sensitiveNames)) $adminSectionSensitive" $everyApp $false $sensitiveNames
+$commandPages['capabilities/every-app.md'] = Get-CommandPage 'The commands every app has, under the seven permissions' "Every app of axKit has these $($everyApp.Count) commands alike, so they stand here once and on no app's page. In a protected app ($protectedNames) none of them answers a program, and in an item window ($itemNames) a program's change goes to the inbox: each line says so where it holds." $everyApp $false $false $protectedNames $itemNames
 foreach ($app in @(Sort-Ordinal $appNames)) {
     $ofApp = @($rowList | Where-Object { $_.App -ceq $app })
     $own = @($ofApp | Where-Object { -not (Test-EveryApp $_) })
     $intro = "$app has $($ofApp.Count) commands in the inventory: the $($own.Count) of its own below, and $($ofApp.Count - $own.Count) that every app has alike, which stand once in [the commands every app has](every-app.md)."
-    if ($sensitive.Contains($app)) { $intro += ' A sensitive app: it starts every session refusing requests from outside and is opened to a program only by his own hands, for the session, through its own form, which has no Admin row; no program and no step of a workflow lifts the refusal (D8, D10, D17, D21). So nothing below is reached by a program until he has opened the window to requests himself.' }
-    else { $intro += ' Where he has set nothing, its windows start allowing requests from outside: a program''s request raises the alert (D20).' }
-    $commandPages["capabilities/$app.md"] = Get-CommandPage "$($app): its commands under the five permissions" $intro $own $sensitive.Contains($app) ''
+    if ($protectedSet.Contains($app)) { $intro += ' A protected app: its window answers no program, by no form and no key; Ask cannot be turned on there, and no step of a workflow reaches it (D8). Each command is sorted below as its act would be, so that the table is whole, and each line says that no asker but his hands reaches it.' }
+    elseif ($itemSet.Contains($app)) { $intro += ' An item window: a program''s change waits in the inbox for his approval (D20). Its windows start with Ask off where he has set nothing (D11).' }
+    else { $intro += ' Its windows start with Ask off where he has set nothing: while Ask is off a program''s request is refused with no alert (D11).' }
+    $commandPages["capabilities/$app.md"] = Get-CommandPage "$($app): its commands under the seven permissions" $intro $own $protectedSet.Contains($app) $itemSet.Contains($app) '' ''
 }
 
 $lines.Add('')
 $lines.Add('## The commands, a page an app')
 $lines.Add('')
-$lines.Add('Under each permission what it lets a program do, under Admin what no program does, then what is by his hands alone; one line a command.')
+$lines.Add('Under each permission what it lets a program do, then what no program does; one line a command, with its askers.')
 $lines.Add('')
 $lines.Add("- [The commands every app has](capabilities/every-app.md): $($everyApp.Count) in each of the $appCount apps.")
 foreach ($app in @(Sort-Ordinal $appNames)) {
@@ -865,26 +1007,24 @@ foreach ($app in @(Sort-Ordinal $appNames)) {
 $lines.Add('')
 $lines.Add('## The tools of axKit Tools')
 $lines.Add('')
+$lines.Add('A tool is a program''s request at that door, whoever calls it.')
+$lines.Add('')
 foreach ($tool in @($data.tools)) {
-    $permission = Get-Member-Or $tool 'permission' $null
-    $needs = if ($permission) { $permission } else { "The permission of $($tool.permissionFrom)" }
     $kind = @($(if (-not $tool.namesWindow) { 'names no window' }), $(if ($tool.typed) { 'a typed tool' })) | Where-Object { $_ }
     $open = if ($openOfTool.ContainsKey([string]$tool.tool)) { $openOfTool[[string]$tool.tool] } else { '' }
-    $lines.Add("- $($tool.tool)$(if ($kind) { ' (' + ($kind -join ', ') + ')' }): $(Format-Line $tool.what) $($needs). $(Format-Entry $tool $open) $(Format-Line $tool.reason) $(@($tool.from) -join ', ').".Replace('  ', ' '))
+    $lines.Add("- $($tool.tool)$(if ($kind) { ' (' + ($kind -join ', ') + ')' }): $(Format-Line $tool.what) Gives: $(Format-Gives $tool). $(Format-Entry $tool $open) $(Format-Line $tool.reason) $(@($tool.from) -join ', ').".Replace('  ', ' '))
 }
 
 $lines.Add('')
 $lines.Add('## The kinds of step of a workflow')
 $lines.Add('')
-$lines.Add('A step axKit cannot state from the file puts the workflow at the top level (D7).')
+$lines.Add('A step axKit cannot state from the file puts the workflow behind the first consent''s warning and checkbox (D7). Keys, typed characters and templates reach only the windows the run started on its own desktop.')
 $lines.Add('')
 foreach ($step in @($data.steps)) {
-    $permission = Get-Member-Or $step 'permission' $null
-    $needs = if ($permission) { $permission } else { "The permission of $($step.permissionFrom)" }
     $when = Get-Member-Or $step 'statedWhen' $null
     $stated = if ($step.stated) { 'Stated from the file.' } elseif ($when) { "Stated from the file only when $(Format-Line $when)." } else { 'Cannot be stated from the file.' }
     $open = if ($openOfStep.ContainsKey([string]$step.step)) { $openOfStep[[string]$step.step] } else { '' }
-    $lines.Add("- $($step.step): $(Format-Line $step.what) $($needs). $stated $(Format-Entry $step $open) $(Format-Line $step.reason) $(@($step.from) -join ', ').".Replace('  ', ' '))
+    $lines.Add("- $($step.step): $(Format-Line $step.what) Gives: $(Format-Gives $step). $stated $(Format-Entry $step $open) $(Format-Line $step.reason) $(@($step.from) -join ', ').".Replace('  ', ' '))
 }
 
 $lines.Add('')
@@ -894,7 +1034,7 @@ $lines.Add((Format-Line $data.settingsAbout))
 $lines.Add('')
 $lines.Add('### The closed list of each app: what a program with Read reads of the settings')
 $lines.Add('')
-$lines.Add('A proposal. Every setting not named here is not read, or its reading is undecided.')
+$lines.Add('A proposal. Every setting not named here is not read, or its reading is undecided. A protected app answers no program, so nothing of its list is read until that changes.')
 $lines.Add('')
 $readable = @($data.settings | Where-Object { $_.read -ceq 'Read' })
 foreach ($app in @(Sort-Ordinal $appNames)) {
@@ -907,10 +1047,10 @@ $owners = New-Object System.Collections.Generic.List[string]
 foreach ($setting in @($data.settings)) { if (-not $owners.Contains([string]$setting.of)) { $owners.Add([string]$setting.of) } }
 foreach ($owner in @(Sort-Ordinal $owners)) {
     $ofOwner = @($data.settings | Where-Object { [string]$_.of -ceq $owner })
-    $ownerSensitive = @([string]$owner -split ', ' | Where-Object { -not $sensitive.Contains($_) }).Count -eq 0
-    # A group of every app, of the bundle (changed through any window) or of several apps that holds a sensitive
-    # app among others names those sensitive apps in each line under Admin.
-    $ownerAlso = if ($ownerSensitive) { '' } elseif ($owner -ceq 'every app' -or $owner -ceq 'the bundle') { $sensitiveNames } else { @(Sort-Ordinal @([string]$owner -split ', ' | Where-Object { $sensitive.Contains($_) })) -join ', ' }
+    $ownerProtected = @([string]$owner -split ', ' | Where-Object { -not $protectedSet.Contains($_) }).Count -eq 0
+    # A group of every app, of the bundle (changed through any window) or of several apps that holds a protected app
+    # among others names those protected apps in each line a program may ask to change.
+    $ownerAlso = if ($ownerProtected) { '' } elseif ($owner -ceq 'every app' -or $owner -ceq 'the bundle') { $protectedNames } else { @(Sort-Ordinal @([string]$owner -split ', ' | Where-Object { $protectedSet.Contains($_) })) -join ', ' }
     $lines.Add('')
     $lines.Add("### Settings of $owner, $($ofOwner.Count)")
     $lines.Add('')
@@ -920,14 +1060,17 @@ foreach ($owner in @(Sort-Ordinal $owners)) {
         if ($setting.read -ceq 'Read') { $parts.Add('To read: Read.') }
         elseif ($setting.read -ceq 'undecided') { $parts.Add("To read: undecided, the open question $($openOfSetting[[string]$setting.id]).") }
         else { $parts.Add("Not read: it holds $($setting.holds).") }
-        $parts.Add("To change: $($setting.change).")
-        if ($setting.change -ceq 'Admin') { $parts.Add($(if ($ownerSensitive) { $adminMarkSensitive } else { $adminMark })) }
+        $neverId = Get-Member-Or $setting 'never' $null
+        if ($neverId) { $parts.Add("To change: no program, $neverId.") }
+        else {
+            $parts.Add("To change: $($setting.change), asked each time.")
+            $confirmation = Get-Member-Or $setting 'confirmation' $null
+            if ($confirmation) { $parts.Add("Confirms: $confirmation.") }
+            if ($ownerProtected) { $parts.Add("In a protected app: $protectedWords.") }
+            elseif ($ownerAlso) { $parts.Add("In $($ownerAlso): $protectedWords.") }
+        }
         $trust = Get-Member-Or $setting 'trust' $null
-        if ($trust) { $parts.Add("Trust: it decides $trust.$(if ($ownerSensitive -and $setting.change -ceq 'Admin') { '' } else { ' In a workflow, extremely dangerous: lasting-permission.' })") }
-        if ($ownerSensitive -and $setting.change -ceq 'Admin') { $parts.Add($adminWorkflowSensitive) }
-        if ($ownerAlso -and $setting.change -ceq 'Admin') { $parts.Add("$($adminInSensitive.Replace('{apps}', $ownerAlso)) $adminMarkSensitive $adminWorkflowSensitive") }
-        $down = Get-Member-Or $setting 'moveDown' $null
-        if ($down) { $parts.Add("Proposed to move down to $(Get-Member-Or $setting 'moveDownTo' 'Control'): $(Format-Line $down)") }
+        if ($trust) { $parts.Add("Trust: it decides $trust.") }
         if (Get-Member-Or $setting 'gathered' $null) { $parts.Add('Gathered by hand.') }
         $lines.Add("- $($parts -join ' ') $($setting.id).")
     }
@@ -980,9 +1123,9 @@ foreach ($compiled in $rules) {
     $when = @(foreach ($property in $rule.when.PSObject.Properties) { "$($property.Name): $(@($property.Value) -join ' | ')" })
     $lines.Add("- When: $($when -join '; ').")
     if ($compiled.AsRow) { $lines.Add("- Gives: the sorting of $($rule.as).") }
-    else { $lines.Add("- Gives: $($rule.permission). $(Format-Entry $rule '')") }
+    else { $lines.Add("- Gives: $(Format-Gives $rule). $(Format-Entry $rule '')".TrimEnd()) }
     $ofSettings = @(Get-Member-Or $rule 'settings' @())
-    if ($ofSettings.Count -gt 0) { $lines.Add("- Settings its commands change$(if (Get-Member-Or $rule 'candidates' $false) { ', the candidates to move down, none of them with the mark trust' }): $($ofSettings -join ', ').") }
+    if ($ofSettings.Count -gt 0) { $lines.Add("- Settings its commands change: $($ofSettings -join ', ').") }
     if ($compiled.KeepsNames) { $lines.Add('- The names it sorts are kept in the file (the member kept), app by app.') }
     if ($compiled.Waits) { $lines.Add("- It waits: $(Format-Line $rule.waits)") }
     $lines.Add("- Why: $(Format-Line $rule.reason) $(@($rule.from) -join ', ').")
@@ -995,7 +1138,7 @@ foreach ($exception in @($data.exceptions)) {
     $lines.Add('')
     $lines.Add("### $(@($exception.names) -join '; ') ($(if ($apps.Count -gt 0) { $apps -join ', ' } else { 'every app that has it' })), $($exception.id)")
     $lines.Add('')
-    $lines.Add("- Gives: $($exception.permission). $(Format-Entry $exception '')")
+    $lines.Add("- Gives: $(Format-Gives $exception). $(Format-Entry $exception '')".TrimEnd())
     if ($sortedByRule.ContainsKey([string]$exception.id)) { $lines.Add('- The names it sorts are kept in the file (the member kept), app by app.') }
     $lines.Add("- Why: $(Format-Line $exception.reason) $(@($exception.from) -join ', ').")
 }

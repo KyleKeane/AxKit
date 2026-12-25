@@ -1,80 +1,81 @@
-# axChatLocal: its commands under the five permissions
+# axChatLocal: its commands under the seven permissions
 
 A proposal: how the commands will be sorted when the gate of phase 3 is built. Nothing here is built into a window,
 and it changes nothing an app does today.
 
 Written by `tools/capabilities.ps1`, never by hand: a part of [the capabilities of axKit](../capabilities.md),
-which holds what stands before every row (the switch of requests, the class never, the rules of the security
-record), the decisions, what each word here means, the rules by their ids and the undecided questions.
+which holds what stands before every row (Ask, the askers, the class never, the rules of the security record),
+the decisions, what each word here means, the rules by their ids and the undecided questions.
 
-axChatLocal has 112 commands in the inventory: the 48 of its own below, and 64 that every app has alike, which stand once in [the commands every app has](every-app.md). A sensitive app: it starts every session refusing requests from outside and is opened to a program only by his own hands, for the session, through its own form, which has no Admin row; no program and no step of a workflow lifts the refusal (D8, D10, D17, D21). So nothing below is reached by a program until he has opened the window to requests himself.
+axChatLocal has 112 commands in the inventory: the 48 of its own below, and 64 that every app has alike, which stand once in [the commands every app has](every-app.md). Its windows start with Ask off where he has set nothing: while Ask is off a program's request is refused with no alert (D11).
 
-## Read: what it lets a program do, 1 command
+## Read: what "Programs may read" lets a program do, 1 command
 
-- This app is sensitive: its door to axKit Tools is in the Session menu, in the axKit, axKit Tools menu. Reach: in-window. CR-3.
+- This app is sensitive: its door to axKit Tools is in the Session menu, in the axKit, axKit Tools menu. Reach: in-window. Askers: a program, a proved axHelp and a locked workflow's run, under Read. CR-3.
 
-## Control: what it lets a program do, 1 command
+## Edit here: what "Programs may edit here" lets a program do, 3 commands
 
-- Bookmark this line, in the Context menu. Reach: in-window. CR-47.
+- Bookmark this line, in the Context menu. Reach: in-window. Askers: a program, a proved axHelp and a locked workflow's run, under Edit here. CR-47.
+- Copy the selection, in the Context menu. Reach: another-program. Asks each time: clipboard. Needs as well: Read. Askers: a program, a proved axHelp and a locked workflow's run, under Edit here and Read. CR-65.
+- New conversation, in the Session menu. Reach: in-window. Askers: a program, a proved axHelp and a locked workflow's run, under Edit here. CR-107.
 
-## Automate: what it lets a program do, 12 commands
+## Move my focus: what "Programs may move my focus" lets a program do, 12 commands
 
-- Switch between the view and the field, a key with no menu item. Reach: moves-him. Open question: U-5. CR-28.
-- Conversation, in the Navigation menu. Reach: moves-him. CR-53.
-- Find, in the Navigation menu. Reach: moves-him. CR-40.
-- Find next, in the Navigation menu. Reach: moves-him. CR-40.
-- Find previous, in the Navigation menu. Reach: moves-him. CR-40.
-- Latest response, in the Navigation menu. Reach: moves-him. CR-53.
-- Message field, in the Navigation menu. Reach: moves-him. CR-53.
-- Next bookmark, in the Navigation menu. Reach: moves-him. CR-53.
-- Previous bookmark, in the Navigation menu. Reach: moves-him. CR-53.
-- Choose the model, in the Session menu. Reach: moves-him. CR-53.
-- Models, in the Session menu. Reach: moves-him. CR-53.
-- Open a conversation, in the Session menu. Reach: moves-him. CR-53.
+- Switch between the view and the field, a key with no menu item. Reach: moves-him. Askers: a program, a proved axHelp and a locked workflow's run, under Move my focus. Open question: U-5. CR-28.
+- Conversation, in the Navigation menu. Reach: moves-him. Askers: a program, a proved axHelp and a locked workflow's run, under Move my focus. CR-53.
+- Find, in the Navigation menu. Reach: moves-him. Askers: a program, a proved axHelp and a locked workflow's run, under Move my focus. CR-40.
+- Find next, in the Navigation menu. Reach: moves-him. Askers: a program, a proved axHelp and a locked workflow's run, under Move my focus. CR-40.
+- Find previous, in the Navigation menu. Reach: moves-him. Askers: a program, a proved axHelp and a locked workflow's run, under Move my focus. CR-40.
+- Latest response, in the Navigation menu. Reach: moves-him. Askers: a program, a proved axHelp and a locked workflow's run, under Move my focus. CR-53.
+- Message field, in the Navigation menu. Reach: moves-him. Askers: a program, a proved axHelp and a locked workflow's run, under Move my focus. CR-53.
+- Next bookmark, in the Navigation menu. Reach: moves-him. Askers: a program, a proved axHelp and a locked workflow's run, under Move my focus. CR-53.
+- Previous bookmark, in the Navigation menu. Reach: moves-him. Askers: a program, a proved axHelp and a locked workflow's run, under Move my focus. CR-53.
+- Choose the model, in the Session menu. Reach: moves-him. Askers: a program, a proved axHelp and a locked workflow's run, under Move my focus. CR-53.
+- Models, in the Session menu. Reach: moves-him. Askers: a program, a proved axHelp and a locked workflow's run, under Move my focus. CR-53.
+- Open a conversation, in the Session menu. Reach: moves-him. Askers: a program, a proved axHelp and a locked workflow's run, under Move my focus. CR-53.
 
-## Agency: what it lets a program do, 13 commands
+## Send to my apps: what "Programs may send to my apps" lets a program do, 2 commands
 
-- Remove the kept conversation: Delete in Open a conversation's list, a key with no menu item. Reach: no-undo. Open question: U-5, U-7, U-10. CR-30.
-- Send: Enter in the message field, a key with no menu item. Reach: another-program. Asks each time: sent-text. Open question: U-5. CR-31.
-- Send the message, in the Actions menu. Reach: another-program. Asks each time: sent-text. CR-54.
-- Stop the reply, in the Actions menu. Reach: another-program. Asks each time: sent-text. CR-54.
-- Copy the selection, in the Context menu. Reach: another-program. Needs as well: Read. Open question: U-7, U-11. CR-65.
-- Quote this line into the message, in the Context menu. Reach: his-next-key, another-program. Asks each time: sent-text. CR-56.
-- llama.cpp's server, in the Help, Chat resources menu. Reach: another-program, network. Asks each time: program-start. Open question: U-7. CR-61.
-- Exit, in the Session menu. Reach: no-undo. CR-70.
-- Forget the kept key, in the Session menu. Reach: no-undo. Open question: U-7, U-10. CR-24.
-- New conversation, in the Session menu. Reach: no-undo. CR-70.
-- Save conversation as text, in the Session menu. Reach: outside-files. Asks each time: path. Open question: U-4, U-7. CR-64.
-- Start the server, in the Session menu. Reach: another-program. Asks each time: program-start. Open question: U-7. CR-57.
-- Stop the server, in the Session menu. Reach: another-program. Open question: U-3, U-7. CR-25.
+- Remove the kept conversation: Delete in Open a conversation's list, a key with no menu item. Reach: outside-files, no-undo. Asks each time: file-write. Confirms: C-3, whatever is on. Askers: a program, a proved axHelp and a locked workflow's run, under Send to my apps, with the confirmation C-3 as a grave alert; a locked workflow's run has the confirmation in its second consent; an act whose target is known only at the run is a grave alert at every run (AE-6). Open question: U-5. CR-103.
+- Save conversation as text, in the Session menu. Reach: outside-files. Asks each time: file-write, path. In place of its own: the confirmation C-3 where it overwrites a file no undo brings back; where it cannot be told, the higher. Askers: a program, a proved axHelp and a locked workflow's run, under Send to my apps. Open question: U-4. CR-64.
 
-## Admin: what no program does, 17 commands
+## Run commands: what "Programs may run commands" lets a program do, 6 commands
 
-A sensitive app's form has no Admin row: no program and no step of a workflow does any of these, and none of the commands of Admin exists there. Each is his own hands', where the command or the setting stands (D8, D10, D21).
+- Send: Enter in the message field, a key with no menu item. Reach: another-program. Asks each time: sent-text. Askers: a program, a proved axHelp and a locked workflow's run, under Run commands. Open question: U-5. CR-31.
+- Send the message, in the Actions menu. Reach: another-program. Asks each time: sent-text. Askers: a program, a proved axHelp and a locked workflow's run, under Run commands. CR-54.
+- Stop the reply, in the Actions menu. Reach: another-program. Askers: a program, a proved axHelp and a locked workflow's run, under Run commands. CR-104.
+- llama.cpp's server, in the Help, Chat resources menu. Reach: another-program, network. Asks each time: address, program-start. Askers: a program, a proved axHelp and a locked workflow's run, under Run commands. CR-61.
+- Start the server, in the Session menu. Reach: another-program. Asks each time: program-start. Askers: a program, a proved axHelp and a locked workflow's run, under Run commands. CR-57.
+- Stop the server, in the Session menu. Reach: another-program. Askers: a program, a proved axHelp and a locked workflow's run, under Run commands. Open question: U-3. CR-25.
 
-- Background music on or off, a key with no menu item. Reach: permissions. No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). Open question: U-5. CR-36.
-- "Queued" after a message that waits its turn, in the Options, Announcements menu. Reach: permissions. No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). CR-8.
-- Keep conversations, in the Options, Conversations menu. Reach: permissions. No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). CR-9.
-- Keep conversations for, in the Options, Conversations menu. Reach: permissions. No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). CR-9.
-- Show the model's thinking, in the Options, Conversations menu. Reach: in-window. No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). CR-10.
-- Go to a question as it arrives while I read the conversation, in the Options, General menu. Reach: permissions. No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). CR-9.
-- Background music while a reply is on its way, in the Options, Sounds menu. Reach: permissions. No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). CR-8.
-- Chimes: ready, sent, replying, done, in the Options, Sounds menu. Reach: permissions. No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). CR-8.
-- Speak replies: all lines, in the Options, Speech menu. Reach: permissions. No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). CR-8.
-- Speak replies: first lines, in the Options, Speech menu. Reach: permissions. No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). CR-8.
-- Speak replies: none, in the Options, Speech menu. Reach: permissions. No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). CR-8.
-- Announce "Done", in the Options, When the reply is done menu. Reach: permissions. No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). CR-8.
-- Flash the taskbar button, in the Options, When the reply is done menu. Reach: permissions. No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). CR-8.
-- Louder alert when the window is in the background, in the Options, When the reply is done menu. Reach: permissions. No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). CR-8.
-- A new connection, in the Session menu. Reach: permissions, another-program. No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). CR-11.
-- Block the server's traffic, in the Session menu. Reach: permissions, another-program. No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). CR-11.
-- Change a saved connection, in the Session menu. Reach: permissions, another-program. No alert, and a sensitive app's form has no Admin row: by his own hands. No step of a workflow either (D8, D10, D21). CR-11.
+## Change settings: what "Programs may change settings" lets a program do, 2 commands
 
-## By his hands alone, 1 command
+- Show the model's thinking, in the Options, Conversations menu. Reach: in-window. Asks each time: setting-change. Askers: a program, a proved axHelp and a locked workflow's run, under Change settings. CR-10.
+- Flash the taskbar button, in the Options, When the reply is done menu. Reach: in-window. Asks each time: setting-change. Askers: a program, a proved axHelp and a locked workflow's run, under Change settings. CR-10.
 
-No program runs these, no alert names them and no step of a workflow does them, whatever is on. Each says the permission it is sorted under.
+## What no program does, 19 commands
 
-- Open this window to axKit Tools, in the Session menu. Under Admin. Reach: permissions. By his hands alone: no program and no step of a workflow. CR-74.
+No program runs these and no alert names them, whatever is on; each names its entry of the class never, and where a proved asker's exception covers that entry, its line says so.
+
+- Background music on or off, a key with no menu item. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). Open question: U-5. CR-36.
+- Quote this line into the message, in the Context menu. No program: N-14. Reach: his-next-key, another-program. Askers: his hands alone (N-14). CR-56.
+- "Queued" after a message that waits its turn, in the Options, Announcements menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-8.
+- Keep conversations, in the Options, Conversations menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
+- Keep conversations for, in the Options, Conversations menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
+- Go to a question as it arrives while I read the conversation, in the Options, General menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
+- Background music while a reply is on its way, in the Options, Sounds menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-8.
+- Chimes: ready, sent, replying, done, in the Options, Sounds menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-8.
+- Speak replies: all lines, in the Options, Speech menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-8.
+- Speak replies: first lines, in the Options, Speech menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-8.
+- Speak replies: none, in the Options, Speech menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-8.
+- Announce "Done", in the Options, When the reply is done menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-8.
+- Louder alert when the window is in the background, in the Options, When the reply is done menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-8.
+- A new connection, in the Session menu. No program: N-16. Reach: permissions, another-program. Askers: his hands alone (N-16). CR-11.
+- Block the server's traffic, in the Session menu. No program: N-16. Reach: permissions, another-program. Askers: his hands alone (N-16). CR-11.
+- Change a saved connection, in the Session menu. No program: N-16. Reach: permissions, another-program. Askers: his hands alone (N-16). CR-11.
+- Exit, in the Session menu. No program: N-10. Reach: no-undo. Askers: no program; a locked workflow's run with the privileges it needs, a grave alert at every run (AE-5). CR-70.
+- Forget the kept key, in the Session menu. No program: N-9. Reach: no-undo. Askers: his hands alone (N-9). CR-24.
+- Open this window to axKit Tools, in the Session menu. No program: N-6. Reach: permissions. Askers: no program; a proved axHelp only requests each change of him, a grave alert in the window whose permission changes, which names who asks, and may request that he turn Ask on; its design is his to review, and its row is not written in code before (AE-2); a locked workflow's run never makes the change itself: it requests of him each change its second consent listed, the request that he turn Ask on among them, each a grave alert at the run (AE-4). CR-74.
 
 ## Undecided, 3 commands
 

@@ -242,10 +242,11 @@ and the pages it wrote are committed.
   `-BuiltRunnerFolder <folder>` is as for `workflows.ps1`. `tools/pages.ps1` runs it.
 - `tools/capabilities.ps1 [-Check] [-Rows] [-Kept]` writes `capabilities.md` and the pages of `capabilities/` from
   `capabilities.json` and `window-commands.json`: a proposal, built into no window, of how every command, tool, kind of
-  step and setting is sorted under the five permissions of a window. It applies the file's rules to every row of the
-  inventory (first match wins) and, while a row is sorted by nothing, a name fits no row, a rule of the security
-  record under the tools' door is not named in the file, or a rule or an exception that gives Read, Control or
-  Automate sorts a name its kept list does not hold for that app, names each fault and writes nothing; `-Check` fails
+  step and setting is sorted under the seven permissions of a window (SPEC AX-11.16 to AX-11.29), with the askers who
+  may ask each. It applies the file's rules to every row of the inventory (first match wins) and, while a row is
+  sorted by nothing, a name fits no row, a rule of the security record under the tools' door is not named in the
+  file, or a rule or an exception that gives Read, Edit here or Move my focus sorts a name its kept list does not hold
+  for that app, names each fault and writes nothing; `-Check` fails
   on a stale page; `-Rows` prints every row with its sorting, one a line; `-Kept` prints the kept lists as the file
   should hold them, for pasting after a look at each new name. `tools/pages.ps1` runs it.
 - `tools/cases.ps1` writes `cases.md` from `cases.json`, the table of how each unexpected situation is handled (SPEC

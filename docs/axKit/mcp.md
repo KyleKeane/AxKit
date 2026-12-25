@@ -1479,12 +1479,10 @@ asked.
   becomes **Read**; what control allows (MC-7.2), and the level Automate of MC-11.4, are spread over **Edit here**,
   **Move my focus**, **Send to my apps** and **Run commands**, by the table of capabilities; the switches themselves
   stay the user's hands' alone, and an app's own settings are under **Change settings**. The permissions are seven.
-  The table of capabilities still uses the working names of the first decision of 2026-12-23 until it is sorted
-  again; the plan's first paragraph says how they map.
+  The table of capabilities is sorted under these seven names.
 - MC-12.3 **The gate.** The gate of layer a judges each call by the seven permissions and their boxes, reading the
   permission each command, tool, kind of workflow step and setting needs from the table of capabilities
-  (`docs/axKit/capabilities.json`, written for the five permissions of 2026-12-23 and to be sorted again under the
-  seven), which comes first; the marks of MC-3.1 and the list of what runs unasked
+  (`docs/axKit/capabilities.json`, sorted under the seven, its undecided rows settled first), which comes first; the marks of MC-3.1 and the list of what runs unasked
   (MC-7.0) are the table's inputs until then. Until layer b brings the alert, a call past what is on is refused or
   asked as MC-7.3 says. From layer a until layer d's forms a window's permissions come from today's two switches and
   from nothing else, and `axkit_apps`, `axkit_open` and `axkit_draft_report` are judged as today (AX-11.29).
