@@ -176,8 +176,10 @@ The decisions at that level, each with who took it (the eighth came later the sa
    **Taken back on 2026-12-25, decided and not built**: the rule "axKit does not encrypt its own data" no longer
    stands. What a protected app keeps rests in a protected store of axKit's own sealed format, unlocked by one
    master password, axPass's own; it is built in layer d of phase 3, and axKit's own handling of the KeePass
-   format takes the place of KeePassXC's program after phase 4 (`plan.md`, statement 79; bundle SPEC.md
-   AX-11.25). And there are two kinds of app, protected and ordinary, sorted by whether what the app holds is a
+   format takes the place of KeePassXC's program after 6 (`plan.md`, statement 79; bundle SPEC.md
+   AX-11.25). The store's one unit is the database, encrypted or not, locked or unlocked, with no state on a
+   folder or an item; an ordinary app may keep encrypted databases too, and the password is asked only after his
+   own key (his answers of the evening of that day; `plan.md`, statements 76a and 79). And there are two kinds of app, protected and ordinary, sorted by whether what the app holds is a
    secret; the one list of the protected apps is `docs/axKit/trust.json`, which replaces the sensitive apps named
    above when the gate of phase 3 is built. Until then the code is as this decision says.
    What stays of the apps' grouping in the menus and the main axKit app: apps and access layers, with the sensitive

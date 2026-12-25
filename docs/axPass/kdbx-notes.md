@@ -16,7 +16,7 @@ KeePass client. There is no formal standard; the specification page, KeePass's s
 
 Decided and not built (the maintainer, 2026-12-23 to 2026-12-25; `docs/axPass/SPEC.md` section 10): the tool
 described here stays the engine of a `.kdbx` only until axKit's own handling of the format takes its place, after
-phase 4, in stages, aimed at compatibility with KeePassium Pro on a phone. These notes are then the record that
+6 (his answer of 2026-12-25), in stages, aimed at compatibility with KeePassium Pro on a phone. These notes are then the record that
 handling is written and tested from, against files KeePassXC wrote. axKit's own protected store, of layer d, is
 not in this format: it is a sealed format of axKit's own, and a KeePass database keeps its own password.
 

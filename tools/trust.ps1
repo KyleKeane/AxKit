@@ -6,7 +6,8 @@ current (-Check).
 .DESCRIPTION
 The source is docs\axKit\trust.json (the maintainer, 2026-12-25: the decisions written down, the list of protected
 apps kept clear, and the handling of axHelp and of locked workflows over the secure channel, in one place): the
-protected apps, each with its state; the apps that are not protected by a decision; the proved askers; the secure
+protected apps, each with its state; the apps that are not protected by a decision; stored data, whose one unit is
+the database (the member databases; his answers of the evening of 2026-12-25); the proved askers; the secure
 channel that proves them; the acts kept for proved askers; the proposals and the ordinary apps with an inbox. Every
 entry names where it was decided. One more list stands apart: what is proposed and under analysis, which is not
 decided and is never written as decided; each of its entries names where it was said.
@@ -126,6 +127,18 @@ foreach ($entry in @($data.protected.notProtected)) {
     if (-not ((Get-Word $entry 'stillSensitiveInCode') -is [bool])) { $problems.Add("$($entry.app) does not say stillSensitiveInCode, true or false.") }
 }
 
+# Stored data: the database as the one unit, in parts.
+Test-Words 'Stored data' $data.databases @('means')
+Test-State 'Stored data' $data.databases
+Test-Decisions 'Stored data' $data.databases
+$seenData = @{}
+foreach ($part in @($data.databases.parts)) {
+    if ($seenData.ContainsKey("$($part.id)")) { $problems.Add("The part '$($part.id)' of the stored data is written twice.") }
+    $seenData["$($part.id)"] = $true
+    Test-Words "The part '$($part.id)' of the stored data" $part @('id', 'what')
+}
+if ($seenData.Count -eq 0) { $problems.Add('The stored data has no parts.') }
+
 # The proved askers, the channel and the acts.
 $askerNames = @{}
 Test-Words 'The proved askers' $data.askers @('means')
@@ -227,6 +240,7 @@ $lines.Add("- Protected apps, built: $(Join-Names @($built | ForEach-Object { $_
 $lines.Add("- Protected apps, decided and not built: $(Join-Names @($decidedApps | ForEach-Object { $_.app })).")
 $lines.Add("- His decision pending: $(Join-Names @($data.protected.pending | ForEach-Object { $_.app })).")
 $lines.Add("- Not protected, by a decision: $(Join-Names @($data.protected.notProtected | ForEach-Object { "$($_.app) ($($_.why))" })).")
+$lines.Add("- Stored data, one unit, the database, encrypted or not, locked or unlocked: $($data.databases.state), in $(@($data.databases.parts).Count) parts.")
 $lines.Add("- Proved askers, each decided and not built until the secure channel is built: $(Join-Names @($data.askers.proved | ForEach-Object { $_.name })).")
 $lines.Add("- The secure channel: $($data.channel.state), in $(@($data.channel.parts).Count) parts.")
 $lines.Add("- Acts kept for proved askers: $(@($data.acts.reserved).Count).")
@@ -270,6 +284,14 @@ foreach ($entry in @($data.protected.notProtected)) {
     if (Get-Word $entry 'note') { $lines.Add("- Note: $($entry.note)") }
     Add-Decisions $entry
 }
+$lines.Add('')
+$lines.Add('## Stored data')
+$lines.Add('')
+$lines.Add("$($data.databases.means)")
+$lines.Add('')
+$lines.Add("- State: $($data.databases.state).")
+foreach ($part in @($data.databases.parts)) { $lines.Add("- $($part.what)") }
+Add-Decisions $data.databases
 $lines.Add('')
 $lines.Add('## The proved askers')
 $lines.Add('')
@@ -348,7 +370,7 @@ foreach ($entry in @($data.proposed.entries)) {
 }
 
 $text = ($lines -join "`r`n") + "`r`n"
-$summary = "$(@($data.protected.apps).Count) protected apps ($($built.Count) built), $(@($data.protected.pending).Count) pending, $(@($data.protected.notProtected).Count) not protected, $(@($data.askers.proved).Count) proved askers, $(@($data.channel.parts).Count) parts of the channel, $(@($data.acts.reserved).Count) acts, $(@($data.proposals.inboxApps).Count) apps with an inbox, $(@($data.proposed.entries).Count) proposed and not decided"
+$summary = "$(@($data.protected.apps).Count) protected apps ($($built.Count) built), $(@($data.protected.pending).Count) pending, $(@($data.protected.notProtected).Count) not protected, $(@($data.databases.parts).Count) parts of the stored data, $(@($data.askers.proved).Count) proved askers, $(@($data.channel.parts).Count) parts of the channel, $(@($data.acts.reserved).Count) acts, $(@($data.proposals.inboxApps).Count) apps with an inbox, $(@($data.proposed.entries).Count) proposed and not decided"
 if ($Check) {
     $current = if (Test-Path $documentPath) { [IO.File]::ReadAllText($documentPath) } else { '' }
     # Line endings aside: the checkout's are native, LF on CI.

@@ -563,3 +563,21 @@ keys in place of its words on a line:
 - The user's own workflows beyond the tests, and what they may drive (AU-D4), are for later (the user, 2026-11-11).
 - Changing steps (AU-4.3), with the blocks' editing (AU-D5).
 - Playing `otherwise` blocks and steps other than `expect said` that go on when they fail (AU-D7).
+
+**Decided and not built** (the maintainer, 2026-12-24 and 2026-12-25; bundle SPEC.md AX-11.25 and AX-11.27;
+`docs/axKit/trust.json`). Nothing above changes until it is built.
+
+1. axAutomate becomes a protected app: its window answers no program.
+2. His stored workflows rest in an encrypted database of axAutomate's own, on the protected store of layer d.
+   The master password is asked only after his own key, typed in axAutomate, once a session; after that one
+   unlock the stored workflows run unasked until the session ends, and before it none runs. A locked workflow
+   is one that rests there (his words: "treat these as workflows locked in protected private workflow store").
+   Nothing is signed: the signed lock and its public key, decided on 2026-12-24, are dropped. Only his hands
+   change a stored workflow, in this window.
+3. A plain JSON workflow file still runs as today: unlocked, acting only in the windows its own run started, so
+   the window scripts of the repository keep running as they do.
+4. While another encrypted database is unlocked, axAutomate may read it, after his password typed in axAutomate,
+   for that session; it changes none. AU-6b.10 stands: no step reaches a protected app's window.
+5. A workflow's run step is a kept command line (AX-11.21).
+6. Moved out of 6 on 2026-12-25 (`docs/axKit/plan.md`): private workflows that run at sign-in, and the analysis
+   of a workflow under each role beyond the mapping of every step kind to its permissions.

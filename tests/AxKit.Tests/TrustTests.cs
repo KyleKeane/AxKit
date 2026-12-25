@@ -6,7 +6,8 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// The table of trust (docs/axKit/trust.json, written into docs/axKit/trust.md by tools/trust.ps1): the protected
-/// apps with their states, the proved askers, the secure channel, the acts kept for proved askers and the proposals
+/// apps with their states, the stored data (the database as the one unit, the member databases), the proved askers,
+/// the secure channel, the acts kept for proved askers and the proposals
 /// (the maintainer, 2026-12-25: the decisions written down and the list of protected apps kept clear). This class
 /// holds the documents and the code to the table. The specification: SPEC AX-11.25 names the protected apps that are
 /// built, those decided and not built, and the apps whose decision is pending ("none" for an empty list), in three
@@ -15,7 +16,7 @@ namespace AxKit.Tests;
 /// and the item windows there are the table's ordinary apps with an inbox and its pending apps. The code: an app is a
 /// sensitive app (<see cref="App.Sensitive"/>) exactly when the table marks it built or says that it left
 /// the list and is still sensitive in code, and an app is of the bundle exactly when the table says so. The
-/// decisions: every protected app, proved asker, part of the channel, act, the proposals and every app with an inbox
+/// decisions: every protected app, the stored data, every proved asker, part of the channel, act, the proposals and every app with an inbox
 /// names at least one decision, and each is there: a statement of the plan's permissions, a section of the
 /// specification, an id of the table of capabilities, or an answer or a design with its date and its words. What
 /// is proposed and under analysis (the table's seventh list, which the maintainer may take back) is never written as
@@ -151,9 +152,12 @@ public sealed class TrustTests
         var channel = Changed(table => table["channel"]!["state"] = Proposed);
         Assert.Contains("The secure channel has the state 'proposed, under analysis': what is only proposed stands in the list of what is proposed, never among what is decided.", ProposedProblems(channel));
 
+        var data = Changed(table => table["databases"]!["state"] = Proposed);
+        Assert.Contains("The stored data has the state 'proposed, under analysis': what is only proposed stands in the list of what is proposed, never among what is decided.", ProposedProblems(data));
+
         // An act that names a proposal as the decision it comes from.
-        var rests = Changed(table => Act(table, "RA-7")["decided"] = Decisions("""{ "in": "proposed", "at": "PR-1" }"""));
-        Assert.Contains("The act 'RA-7' names a decision of the kind 'proposed': the kinds are plan, spec, capabilities, answer and design.", DecisionProblems(rests, Spec, Plan, Capabilities));
+        var rests = Changed(table => Act(table, "RA-10")["decided"] = Decisions("""{ "in": "proposed", "at": "PR-1" }"""));
+        Assert.Contains("The act 'RA-10' names a decision of the kind 'proposed': the kinds are plan, spec, capabilities, answer and design.", DecisionProblems(rests, Spec, Plan, Capabilities));
     }
 
     [Fact]
@@ -196,6 +200,10 @@ public sealed class TrustTests
 
         var act = Changed(table => Act(table, "RA-3").AsObject().Remove("decided"));
         Assert.Contains("The act 'RA-3' names no decision.", DecisionProblems(act, Spec, Plan, Capabilities));
+
+        // The stored data, the database as the one unit, without its decisions.
+        var data = Changed(table => table["databases"]!.AsObject().Remove("decided"));
+        Assert.Contains("The stored data names no decision.", DecisionProblems(data, Spec, Plan, Capabilities));
 
         // A decision of each kind that is not there.
         var statement = Changed(table => Act(table, "RA-2")["decided"] = Decisions("""{ "in": "plan", "at": "450" }"""));
@@ -430,7 +438,7 @@ public sealed class TrustTests
     /// <summary>
     /// Where the table writes what is proposed as decided, or the reverse: an entry of the list of what is proposed
     /// whose state is not <see cref="Proposed"/>, that names a decision, or that does not name where it was said; and
-    /// a protected app, a proved asker, the secure channel, the proposals to a protected app or an app with an inbox
+    /// a protected app, the stored data, a proved asker, the secure channel, the proposals to a protected app or an app with an inbox
     /// whose state is the state of a proposal. (An act has no state: it rests on a proposal only by naming one as its
     /// decision, which <see cref="DecisionProblems"/> refuses as a kind that is none of the five.)
     /// </summary>
@@ -459,6 +467,7 @@ public sealed class TrustTests
 
         var decided = new List<(string Name, JsonNode? Entry)>();
         decided.AddRange(Items(table["protected"]?["apps"]).Select(app => (Word(app, "app"), (JsonNode?)app)));
+        decided.Add(("The stored data", table["databases"]));
         decided.AddRange(Items(table["askers"]?["proved"]).Select(asker => ($"The asker '{Word(asker, "id")}'", (JsonNode?)asker)));
         decided.Add(("The secure channel", table["channel"]));
         decided.Add(("The proposals", table["proposals"]));
@@ -546,6 +555,7 @@ public sealed class TrustTests
             }
         }
 
+        Hold("The stored data", table["databases"]);
         Hold("The proved askers", table["askers"]);
         var askers = Items(table["askers"]?["proved"]);
         foreach (var asker in askers)

@@ -1120,6 +1120,22 @@ now: "Build it now". Code: `src/AxTask/TaskForm.QuickAdd.cs`, the pure half `AxT
   level goes between those headings, as Ctrl+1 does between its own. All tasks is Alt+0 (bundle AX-8.18, a place of
   the window on Alt and a digit).
 
+**Decided and not built** (the maintainer, 2026-12-25; bundle SPEC.md AX-11.24 and AX-11.25;
+`docs/axKit/trust.json`). Nothing above changes until it is built.
+
+1. axTask is an ordinary app under the permissions of phase 3. A program's change of a list is to wait in the
+   standard inbox; that inbox moved out of 6, to 7, and until it is built a program's change is taken as section
+   7c says.
+2. A list may be an encrypted database, a sealed list (his words of that day: "can we have a split of encrypted
+   lists and decrypted lists ... the full api and just the data access is locked for encrypted lists"; his answer
+   of that evening: yes). A list is encrypted or it is not, and an encrypted one is locked or unlocked. No item
+   has a state of its own: an item that needs the password is moved to a sealed list. Programs have the full API
+   on the plain lists. A sealed list is invisible to them: no name, no count. While one is unlocked and open in
+   a window, that window is closed to programs whole, and a second window on plain lists keeps answering. The
+   master password is asked only after his own key. Built in layer e.
+3. An action of a list is a kept command line (AX-11.21): its yes rests in an encrypted database of the main
+   axKit app, which this window asks; while that database is locked, the window asks him for that one start.
+
 ## 9. Open questions
 
 - Reminders (TK-6) need a process that runs when the window is closed. axStart's is the candidate, which would make

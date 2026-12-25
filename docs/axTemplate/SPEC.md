@@ -615,9 +615,14 @@ must never do by `TakeInHandSourceTests`, and their taking of a text in another 
 **Decided and not built** (the maintainer, 2026-12-25; `docs/axKit/plan.md`, the permissions' statement 75 and "The
 decisions of 2026-12-25"; `docs/axKit/trust.json`). Nothing above changes until it is built.
 
-1. axTemplate folds into axPass, under the name axPass, after phase 4: the merge waits for the protected store
-   and is designed first, for his review. Its templates then become a database of axPass in the protected store,
-   and its command, its Start menu entry, its settings file, its documents, its window scripts and its row of
+1. axTemplate folds into axPass, under the name axPass, after phase 4 and inside 6, before the KeePass format,
+   which is after 6: the merge waits for the protected store
+   and is designed first, for his review. Its templates then become databases of axPass, each encrypted or not
+   (his answers of the evening of 2026-12-25: the database is the one unit of stored data, bundle SPEC.md
+   AX-11.25): one that is not encrypted works from sign-in with no password, his everyday texts, and an
+   encrypted one he opted in gives no rows until it is unlocked. No template and no folder has a state of its
+   own, and the toggle on one template that was thought of that morning is dropped: a template that needs the
+   password is moved into an encrypted database. Its command, its Start menu entry, its settings file, its documents, its window scripts and its row of
    `Dispatch.Apps` go into axPass's in one change, the three keys kept as they are.
 2. Until that fold axTemplate is an ordinary app, and its templates stay plain files in `Documents\axKit\Templates`
    (TP-2.1): his answer "Ordinary until the merge", given twice against the recommendation, which takes back until
@@ -627,11 +632,12 @@ decisions of 2026-12-25"; `docs/axKit/trust.json`). Nothing above changes until 
 3. Insert template leaves the other apps' menus in layer a of phase 3 (his yes of 2026-12-25, given after
    "Ordinary until the merge"): the editors' Insert template and the conversation windows' Actions, Insert
    template go, and a template is put in only through axTemplate's own launcher and its keys (TP-4.9 to TP-4.11).
-   Not his word, the assistant's reading, his to refuse (the table of trust, PR-6): his two other answers of
-   that morning, given for a protected axTemplate, take effect with the fold: the windows left out of pictures of
-   the screen, and no program changing a template.
-4. Not decided: how a secret reaches a template. A query language of axPass is proposed and under analysis, and
-   he may take it back (the table of trust, PR-1); three questions on the one app's rules for a password are not
+   His two other answers of that morning, given for a protected axTemplate, take effect only at the fold into
+   axPass, by his yes of the evening of 2026-12-25: the windows left out of pictures of the screen, and no program
+   changing a template.
+4. Not decided: how a secret reaches a template. A query language of axPass is proposed, never decided, and
+   moved out of 6 on 2026-12-25 (the table of trust, PR-1): the fold does not need it, and the clipboard serves
+   until then; three questions on the one app's rules for a password are not
    answered (PR-7).
 5. The put-in is named once as a contract in phase 3, in layer c with the hotkey window's start, shaped to take
    rows from more than one source, so that the fold does not build it again (the assistant's plan, from the

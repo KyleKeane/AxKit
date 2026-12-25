@@ -213,16 +213,19 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   `docs/axKit/trust.json`; axHelp itself is one since 2026-12-24, and axChatLocal is a chat app like
   axChatCloud since the same day): the proposal of 2026-12-19, "axHelp steers, it never reads", is taken back by the
   maintainer's answers of 2026-12-24 (bundle SPEC.md AX-11.17, AX-11.25). A protected app answers no program: axHelp
-  starts none, reads nothing there and runs no command there, and tells the user how he opens the app himself. One
-  exception, decided and not built: the local axHelp, proved by the handshake of LH-6.5, reaches what axPass or
-  axClip holds only by a consent given for that pair inside the protected app, by the user's hands, and for a
-  secret with his authentication as well; the three hold equal boundaries, and none reveals anything of another,
-  its content, whether an entry exists or its state, that the other has not consented to. The design of that
-  consent is still to write and is reviewed by him before anything of it is built. Decision D5.
+  starts none, reads nothing there and runs no command there, and tells the user how he opens the app himself.
+  Beside that, decided on the evening of 2026-12-25 and not built, in place of the consent for each pair of
+  protected apps that stood here: while an encrypted database is unlocked, the local axHelp may read it, only
+  after the user's master password is typed in axHelp itself, for that session. It reads and never changes, it
+  reads the database and never a protected app's window, and a field of the type password stays hidden from
+  its text. The password is asked only after the user's own key in axHelp, never at its start, so questions
+  about documents, keys and the window need none. axHelp reads no KeePass database until axKit handles that
+  format itself, after 6. Decision D5.
   Decided on 2026-12-25 and not built (bundle SPEC.md AX-11.21, AX-11.24, AX-11.25; `plan.md`, statements 8, 48a
   and 74a). What axHelp itself keeps, its conversation and a screenshot taken into it, rests in the protected
   store of layer d when its own phase reaches it. What a program asks of a protected app reaches it only as a
-  secure request, and a proved axHelp writes past a protected app's secure requests, a kept command line apart:
+  secure request, and a proved axHelp writes past none of them (the maintainer's answer of the evening of
+  2026-12-25, which takes back that morning's: only the user's hands change a database, in its own app's window):
   axHelp, proved or not, changes no kept command line (a shell, a server of axMCP, an Open with program, an
   action of a list, a workflow's run step, Start with Windows) past the user's own answer. And axHelp adds no MCP
   server and no other outside thing for now (the maintainer's words: "i think axhelp should not allow mcps or any
@@ -300,6 +303,11 @@ so that Shift+F1 never stands without an answer.
   access layers; privacy, security, the data map, the outside calls, the Store's texts.
 - **Stage 5, the hearing.** His ear on every new sentence, the pass with NVDA, the exam's result, the release.
 
+In 6, axHelp is these stages and no more (the maintainer's word of 2026-12-25 on the scope of 6). Moved out of 6,
+to 7 (`plan.md`, "Moved out of 6 on 2026-12-25"): the escalation to a network service by its name as the first
+word, the request templates filled in a discussion, a rule tree he edits himself, the recent activity of the apps
+as context, and parsing a plain question about a list.
+
 ## 7. The risks, each with what answers it
 
 - A request worded in a way no table knows finds nothing. Answered by the table of other words and the mending of
@@ -327,9 +335,10 @@ Asked one at a time through the question form, the recommended answer first.
   user has set up, axChatLocal first when both are.
 - **D4 What axHelp may do without asking.** Recommended: exactly what a tool may today (read and change run, open
   and act ask, settings never). Or: settings too, each asked.
-- **D5 The protected apps.** Settled by his answers of 2026-12-24: a protected app answers no program, and the
-  local, proved axHelp reaches axPass or axClip only by the consent given for that pair inside the app (LH-6.4).
-  Open: his review of that consent's design.
+- **D5 The protected apps.** Settled by his answers of 2026-12-24 and of the evening of 2026-12-25: a protected
+  app's window answers no program, and the local axHelp reads an unlocked encrypted database only after his
+  master password typed in axHelp itself, for that session (LH-6.4). The consent for each pair of apps, and the
+  review of its design that was open here, are dropped.
 - **D6 The channel.** Decided, 2026-12-24: the handshake of bundle SPEC.md AX-11.17, and the plain statement of
   LH-6.5. Its protocol decided, 2026-12-25, after his review: a fresh key for each connection, put into the process
   Windows names at the other end and proved by challenge and answer both ways, and from layer c the background

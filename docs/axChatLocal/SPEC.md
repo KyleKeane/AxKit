@@ -1110,6 +1110,10 @@ terms). The design is made now, each layer of phase 3 writes its table once for 
 at layer e; nothing is merged by a patch before the framework. Neither kind of connection is trusted, and a
 connection to a local model least of all (his words: "it is running a model that cannot be trusted"): the model
 runs no tools (CH-6.3), and a server given to a model would be given by the user's own hands, with an agreement of
-its own. The server program of a connection is a kept command line (bundle SPEC.md AX-11.21). A kept
-conversation goes into the protected store when its layer reaches it, which makes this app no protected app
-(`docs/axKit/trust.json`). Until the merge, this app, its folders and this document are as written above.
+its own. The server program of a connection is a kept command line (bundle SPEC.md AX-11.21). The kept local
+conversations may rest in an encrypted database (his answer of the evening of 2026-12-25; bundle SPEC.md
+AX-11.25; built in layer e), which makes this app no protected app (`docs/axKit/trust.json`): a kept
+conversation is saved into the encrypted database or as a plain file, by one setting and never by a state on a
+message. Programs have the full API on the plain conversations; the encrypted database is invisible to them,
+with no name and no count; and while it is unlocked and open in a window, that window is closed to programs
+whole. The password is asked only after the user's own key. Until the merge, this app, its folders and this document are as written above.

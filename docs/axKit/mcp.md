@@ -1510,8 +1510,12 @@ asked.
   goes under the permissions and is treated as axChatCloud is in every rule (AX-11.25). A protected app's window
   answers no program and is on no list: Ask cannot be turned on there, and no form opens it. `axkit_open` of a
   protected app stays refused (SR-5), axHelp's too; axChatLocal's, refused today, is judged as any app's under Send
-  to my apps (MC-12.7). The one way anything of axPass or axClip reaches another asker is the consent between the
-  protected apps, for a proved axHelp alone (AX-11.25), which passes through no door of axKit Tools. Decided on
+  to my apps (MC-12.7). No tool of axKit Tools reaches an encrypted database, ever, locked or unlocked: while one
+  is unlocked, only axHelp and axAutomate read it, each after the user's master password typed in that program,
+  which passes through no door of axKit Tools (AX-11.25; the maintainer's answer of the evening of 2026-12-25,
+  which takes the place of the consent between the protected apps). An ordinary app's encrypted database, a
+  sealed list of axTask or axChat's local conversations, is invisible to every tool, with no name and no count,
+  and a window in which one is unlocked is closed to programs whole (decided, not built, layer e). Decided on
   2026-12-25 and not built: what a program asks of a protected app waits as a secure request inside that app
   (AX-11.24), and a server of axMCP, like every kept command line, is changed only by the user's hands or by a
   secure request that nobody writes past (AX-11.21); axMCP stays an ordinary app.
