@@ -35,6 +35,24 @@ public sealed class FrontTests
     }
 
     [Fact]
+    public void After_away_a_window_is_brought_back_only_while_it_shows()
+    {
+        Assert.True(Front.BringsBackAfterAway(windowShows: true));
+        Assert.False(Front.BringsBackAfterAway(windowShows: false));
+        Assert.Contains("not brought back", Front.AwayHidden);
+    }
+
+    [Fact]
+    public void Away_with_NVDA_leaves_for_a_window_of_the_runner_and_on_the_hidden_desktop_does_not()
+    {
+        Assert.True(Front.LeavesToRunnersWindow(nvda: true));
+        Assert.False(Front.LeavesToRunnersWindow(nvda: false));
+        Assert.Equal("axKit test run, another window", RunnerWindow.Title);
+        Assert.True(Front.LeftForRunner(foregroundProcess: 7, runnerProcess: 7));
+        Assert.False(Front.LeftForRunner(foregroundProcess: 8, runnerProcess: 7));
+    }
+
+    [Fact]
     public void After_a_start_a_use_or_an_adopt_the_window_made_current_must_itself_be_in_front()
     {
         // Another window of the run is in front, the current one shows: not in front yet, or the keys of the next

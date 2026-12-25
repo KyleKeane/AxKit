@@ -61,6 +61,25 @@ public static class Front
     /// </summary>
     public static bool StopsRun(bool inFront, bool everInFront, bool windowShows) => !inFront && !everInFront && windowShows;
 
+    /// <summary>
+    /// After the step <c>away</c>: whether the window is brought back to the front. Only while it still shows a window;
+    /// one that hid as it was left (a hotkey window) is not brought back, since taking the front for it would show it
+    /// again, which the user's leaving it never does (with NVDA, where the user's own window got the front as it hid).
+    /// </summary>
+    public static bool BringsBackAfterAway(bool windowShows) => windowShows;
+
+    /// <summary>
+    /// The step <c>away</c> with NVDA: the window is left for a window of the runner's own process, which is another
+    /// program in front of it; on the hidden desktop the channel's own window leaves it, and no foreground is taken.
+    /// </summary>
+    public static bool LeavesToRunnersWindow(bool nvda) => nvda;
+
+    /// <summary>After the take of the step <c>away</c> with NVDA: the window was left when the runner's own process has the foreground.</summary>
+    public static bool LeftForRunner(int foregroundProcess, int runnerProcess) => foregroundProcess == runnerProcess;
+
+    /// <summary>The detail of the step <c>away</c> for a window that hid as it was left.</summary>
+    public const string AwayHidden = "left; it hid as it was left, so it is not brought back";
+
     /// <summary>The one line a stopped run says; <paramref name="inFront"/> names the program whose window stayed in front.</summary>
     public static string CannotTake(string inFront) =>
         $"The NVDA tier could not bring its window to the front: the window in front stayed {inFront}'s, after the run's window asked for the foreground and the runner took it twice with an Alt key press. No other key was sent, and the run stops here: bring any window but the desktop to the front, or unlock the session, and start the pass again.";

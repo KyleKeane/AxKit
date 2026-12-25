@@ -1351,22 +1351,54 @@ public sealed class Run(string exe, string temp, bool hosted = false)
     /// another window comes in front of it (the channel's <c>leave</c>: a window of the channel's own is activated on
     /// its thread, so the window gets its deactivation and its control loses the focus, as at Alt+Tab away), then, <see cref="AwayMs"/>
     /// later, come back to as the user's switching to it would, by the one activation of a start, a use and an adopt
-    /// (<see cref="BringToFront"/>). A script then expects the focus where it was. The step fails when the window could
+    /// (<see cref="BringToFront"/>), unless it shows no window then. A script then expects the focus where it was. The step fails when the window could
     /// not be left (a window put away, or one from before the request); a window that hides as it is left (a hotkey
-    /// window, docs/axStart/SPEC.md AS-3.5) stays hidden, which the script expects with <c>expect state</c>.
+    /// window, docs/axStart/SPEC.md AS-3.5) stays hidden, on either desktop and with NVDA too, since it is not brought back, which the script expects with <c>expect state</c>.
     /// </summary>
     private (bool Ok, string? Detail) Away()
     {
         var window = Current;
-        var left = window.Send("leave");
-        if (!left.Contains("\"ok\":true", StringComparison.Ordinal))
+        // With NVDA the desktop is the user's, where a window of the window's own process taking the activation is not
+        // another program in front (a hotkey window hides only for another program, AS-3.5, and only at its one
+        // deactivation): the channel's own window is not made at all, and the runner takes the foreground straight from
+        // the window for a window of its own process, as Alt+Tab to another program does. On the hidden desktop the
+        // channel's window alone leaves it, as it always did.
+        using var other = Front.LeavesToRunnersWindow(Nvda) ? new RunnerWindow() : null;
+        if (other is not null)
         {
-            return (false, "the window could not be left: " + left);
+            if (window.Send("state").Contains("\"visible\":false", StringComparison.Ordinal) || other.Handle == 0)
+            {
+                return (false, "the window could not be left: it shows no window, or the runner's own window could not be made");
+            }
+
+            // The right to the foreground is the runner's own, given by its process id inside TakeForeground. Its Alt
+            // press reaches the window under test as a key down alone, which opens no menu; the window then loses the front.
+            Native.TakeForeground(other.Handle, Environment.ProcessId);
+            if (!Front.LeftForRunner(Native.ForegroundProcess(), Environment.ProcessId))
+            {
+                return (false, "the window could not be left: the runner's own window did not get the foreground");
+            }
+        }
+        else
+        {
+            var left = window.Send("leave");
+            if (!left.Contains("\"ok\":true", StringComparison.Ordinal))
+            {
+                return (false, "the window could not be left: " + left);
+            }
         }
 
         // What the leaving set going on the window's thread (a hotkey window's hide, a deactivation's own work) is
         // handled before the return, as a person away for a moment gives it the time.
         Thread.Sleep(AwayMs);
+        // The window's own state says whether it shows (the channel's "visible", as a script's expect state reads it):
+        // it holds on either desktop, where the windows of a process are listed for the user's desktop only.
+        var hid = window.Send("state").Contains("\"visible\":false", StringComparison.Ordinal);
+        if (!Front.BringsBackAfterAway(windowShows: !hid))
+        {
+            return (true, Front.AwayHidden);
+        }
+
         BringToFront(window);
         return (true, $"left, and activated again {AwayMs} ms later");
     }

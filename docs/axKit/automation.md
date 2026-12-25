@@ -323,7 +323,12 @@ including while the user works, because nothing takes the foreground.
     focus` (and `expect state` for a caret's line and column) where it was. The step fails when the window could not
     be left (a window put away). A hotkey window hides as it is left (docs/axStart/SPEC.md AS-3.5) and stays hidden:
     its script expects `"visible":false` and shows it again by a second start, a fresh showing by that window's own
-    rule. With NVDA the window leaves the front the same way and is brought back as a `use` brings it (section 3).
+    rule. With NVDA the channel's `leave` is not sent: the runner takes the foreground straight from the window, with the
+    right it holds for its own process only, for a small window of its own (`RunnerWindow`, titled "axKit test run,
+    another window"), so that the window sees another program come in front, as at Alt+Tab to another program (a hotkey window
+    hides only for another program); the runner's window ends with the step. The window is brought back as a `use` brings it (section 3),
+    only while it still shows a window: one that hid as it was left is not brought back on either desktop, so that
+    taking the front does not show it again (the step's detail says "it hid as it was left").
     The scripts named `90-focus-comes-back` use it, one in each app's folder (axChatCloud's are `126-focus-comes-back`
     and `127-focus-comes-back-in-a-question`, the choice in the field's place); axDown's also reads in the window's log
     that the window was activated a second time, so that the step is known to leave the window and not only to ask.
