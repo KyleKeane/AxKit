@@ -216,7 +216,9 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   starts none, reads nothing there and runs no command there, and tells the user how he opens the app himself.
   Beside that, decided on the evening of 2026-12-25 and not built, in place of the consent for each pair of
   protected apps that stood here: while an encrypted database is unlocked, the local axHelp may read it, only
-  after the user's master password is typed in axHelp itself, for that session. It reads and never changes, it
+  after the user's master password is typed in axHelp itself, for as long as the unlock's type says (his words of
+  the night of 2026-12-25: for this operation, for the session, or one of a few timed choices; bundle SPEC.md
+  AX-11.25; "for that session" stood here). It reads and never changes, it
   reads the database and never a protected app's window, and a field of the type password stays hidden from
   its text. The password is asked only after the user's own key in axHelp, never at its start, so questions
   about documents, keys and the window need none. axHelp reads no KeePass database until axKit handles that
@@ -337,7 +339,7 @@ Asked one at a time through the question form, the recommended answer first.
   and act ask, settings never). Or: settings too, each asked.
 - **D5 The protected apps.** Settled by his answers of 2026-12-24 and of the evening of 2026-12-25: a protected
   app's window answers no program, and the local axHelp reads an unlocked encrypted database only after his
-  master password typed in axHelp itself, for that session (LH-6.4). The consent for each pair of apps, and the
+  master password typed in axHelp itself, for as long as the unlock's type says (LH-6.4). The consent for each pair of apps, and the
   review of its design that was open here, are dropped.
 - **D6 The channel.** Decided, 2026-12-24: the handshake of bundle SPEC.md AX-11.17, and the plain statement of
   LH-6.5. Its protocol decided, 2026-12-25, after his review: a fresh key for each connection, put into the process

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: the bundle's specification, the plan, the roads, the command language, the events, local help, automation, user workflows and the tables of trust and capabilities held to the decisions of 2026-12-25, and each decided sentence tied to its item.
 - For developers: the fifteen app specifications held, sentence by sentence, to the decisions of 2026-12-25, and each decided sentence tied to its item.
 - For developers: the answers of the night of 2026-12-25 written into the plan, the specification and the tables: the main app is axHome, one editor at a time, a window in use, a database's shape and place, Session and Actions, the place picker, the six designs, the unlock's types and the test door; nothing a user hears changes.
 - For developers: the plan, the specification and the table of trust say stored data by its one unit, the database, encrypted or not, locked or unlocked; nothing is signed; a protected app is changed by his hands alone; and one list says what moved out of 6 (documents and tables only, nothing built).

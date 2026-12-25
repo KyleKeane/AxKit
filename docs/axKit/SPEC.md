@@ -1555,8 +1555,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     it takes the window's keys until the user ends it.
   - **What the key test does not hold: the automation channel's `menu`.** It clicks a menu item by the start of its
     palette line and sends no key, so a command sent that way runs while the test is on; the scripts use it so (a
-    notice opened through the menu ends the test). Only a test run has the channel (its own secret,
-    docs/axKit/automation.md); no user and no program through axKit Tools can reach it. The channel's `choose` is held
+    notice opened through the menu ends the test). Only a run has the channel, a test's or one of axAutomate's (its own secret,
+    docs/axKit/automation.md; AX-11.17 for the Test build, decided and not built); no user and no program through axKit Tools can reach it. The channel's `choose` is held
     (the maintainer's decision, 2026-11-25, docs/axKit/command-language.md section 8 (a) 4): `AxKitForm.Choose` asks the gate
     (`CommandGate.Window`) and refuses in the key test, "the window is in its key test: nothing is carried out until
     it ends"; a script's `do` step never sends it there anyway, since the listing gives no key that acts
@@ -3346,7 +3346,8 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     the user in any axKit window. A program's own question is listed and answered there; a grave alert is answered
     there, to allow and to deny, by the same special gesture as in its window; the inbox carries his answer as a
     third proved role of the handshake, shipped all at once (AX-11.17, AX-11.21); it lists the answers that stand
-    for a session, each of which he can end; and of a secure request it says only that one waits, from whom and in
+    for a session, each of which he can end (that view moved out of 6, to 7.0, on the evening of 2026-12-25; the
+    one command of AX-11.19 still ends them all); and of a secure request it says only that one waits, from whom and in
     which app, never its content, and Enter there opens that app's own list. A request that waits has no timer:
     it ends by his answer, by his command that ends every answer, by the session's end or by the asker leaving.
     Its id, the window's id and a count, is in the log, in the alert's record and in the answer, and is not

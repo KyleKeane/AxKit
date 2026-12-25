@@ -57,15 +57,17 @@ AX-11.12 (AI content says so), `user-workflows.md` WF-1 (names), WF-2 (the inven
 
 ## 2. Where an action can come from
 
-- CL-2.1 **The origins, as built.** Three are the user's own hands, two are the automated checks', one is an AI's:
+- CL-2.1 **The origins, as built.** Three are the user's own hands, two are a run's (a check's or one of axAutomate's), one is an AI's:
   1. **The key**: the user presses the command's key in the window.
   2. **The menu**: the user chooses the menu item.
   3. **The command palette** (F1 and Ctrl+Comma, `SPEC.md` AX-10): the user types words, picks a line, presses Enter.
   4. **A window script's `do` step** (`user-workflows.md` WF-4): the runner names a command; the window says which
      key runs it now; the runner presses that key, or chooses the menu item of a command that has no key.
   5. **The automation channel's `choose`** (and its older `menu`): the runner names a menu item and the window
-     clicks it. The channel exists only in a window the test runner started with its secret (`AXKIT_AUTOMATION`,
-     security rule SR-35), on a desktop of its own; never in the user's windows.
+     clicks it. The channel exists only in a window a runner started with its secret (`AXKIT_AUTOMATION`,
+     security rule SR-35), on a desktop of its own; never in the user's windows. It ships, for axAutomate's runs:
+     a run is a test's or one of axAutomate's (condition 5, below). Decided on 2026-12-25 and not built: a test
+     run that is counted as the user's hands exists only in a Test build (`SPEC.md` AX-11.17).
   6. **A program through axKit Tools**, `axkit_window_run` (`mcp.md` MC-7): an AI assistant names a command of a window, while the user's two switches are on (no client is paired, MC-6.4).
 - CL-2.2 **Not built: speech.** No origin takes spoken or typed sentences. Section 8 (e) says where it would join.
 - CL-2.3 **Tools of axKit Tools that are not a window's command**, named here so that the table is not read as covering them;
@@ -425,7 +427,8 @@ Each origin, by function and file, down to the code that runs the command.
      decision and not a consolidation): a pick is written by the menu that holds it, before the item's own click,
      whoever clicks; the keys of the whole window by `WriteKey`; an entry of a numbered list of the user's things by
      its menus and its number (CL-4.7).
-  4. Built: `choose` is held by the key test (**decided on 2026-11-25**; only a test run reaches it):
+  4. Built: `choose` is held by the key test (**decided on 2026-11-25**; only a run reaches it, a test's or one
+     of axAutomate's):
      `AxKitForm.Choose` asks `CommandGate.Window`. The channel's `menu` step stays unheld, since the scripts open a
      notice through it to end a key test (`tests/scripts/axDown/15-key-test.txt`).
   5. The second checks of a run through axKit Tools (CL-4.8, 2) keep their own function: their words and their order differ from the

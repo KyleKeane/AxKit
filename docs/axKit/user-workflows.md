@@ -61,7 +61,7 @@ working folder with rules for answering from them (WF-8).
   could follow).
 - Non-goal: window checks in CI. CI has no desktop; it checks what can be read from files (WF-11).
 - Non-goal: any change to what an app's window says or does. The additions are to the automation channel, which is
-  open only in a test run, and to the files axHelp receives.
+  open only in a run, a test's or one of axAutomate's, and to the files axHelp receives.
 
 ## 3. Words
 
@@ -182,7 +182,7 @@ working folder with rules for answering from them (WF-8).
   there as it does at a notice, and a test fails on a `do` step
   between a script's `menu Test a key` and the Escape that ends it. The channel's
   `choose` refuses in the key test itself (`AxKitForm.Choose` asks the gate); its `menu` is not held,
-  and only a test run has the channel (`SPEC.md` AX-8.12).
+  and only a run has the channel, a test's or one of axAutomate's (`SPEC.md` AX-8.12).
 - WF-2.6 **The inventory**, `docs/axKit/window-commands.json` (section 5.3): by app, the rows the windows listed,
   without what is state (`checked`, `now`). It is produced from live windows by a run of the automation on a
   desktop of its own, never by constructing a form in a test (a hotkey window's handle registers a system hotkey

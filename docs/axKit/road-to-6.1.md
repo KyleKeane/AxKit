@@ -15,9 +15,10 @@ the maintainer's word alone.
 - **Development speed is absolutely the first priority.** His words: "even tiny edits take hours". Nothing else of 6.1
   starts before the first cuts of stage 1 are in.
 - **6.x closes faults and makes the existing system stable. New features are weighed for 7.0.** One of them has
-  moved since, by his sitting of 2026-12-24: the events sent as JSON to a program on this computer, a route of
-  events, are built at the end of layer d of phase 3 (`docs/axKit/events.md`, section 9, point 17;
-  `docs/axKit/plan.md`, phase 3).
+  moved since, and moved back: by his sitting of 2026-12-24 the events sent as JSON to a program on this computer,
+  a route of events, were to be built at the end of layer d of phase 3, and by his answer of 2026-12-25 the route
+  is built after 6, while the bus, the router, axKit's own handler and the sorting stay in 6
+  (`docs/axKit/events.md`, section 9, points 17 and 30; `docs/axKit/plan.md`, phase 3, layers b and d).
 - **Right after 6.0.0**: "a testing and development inventory and prune for speed unless things are absolutely
   essential for security or privacy or performance".
 - **The release after 6.1 is for stability**: the remaining faults. He agreed to it; its number is set when the
@@ -236,8 +237,8 @@ Each is asked once, through the question form, when its stage begins. The assist
 ## 4. What left 6.1
 
 - **For 7.0 or later**, new features, most with his own answer on the item: the events file (the events sent as JSON
-  left this list on 2026-12-24: a route of events is built at the end of layer d of phase 3, `docs/axKit/events.md`
-  section 9, point 17); the settings bundle; the
+  left this list on 2026-12-24 for the end of layer d of phase 3 and came back to it on 2026-12-25: the route of
+  events is built after 6, `docs/axKit/events.md` section 9, points 17 and 30); the settings bundle; the
   refactor onto one framework; localization; the learning and automation bundle; the queue of waiting questions; a refused step
   offered to the user; the stream's missing operations; the second interrupt with the list of messages; AI help
   offline; axSettings; Agreements; background apps on demand; permissions given ahead; the summary line of a turn;

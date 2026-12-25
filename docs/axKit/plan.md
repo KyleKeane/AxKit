@@ -658,8 +658,9 @@ Store's text and every document read once.
 core axKit is said to stand.
 
 **7** gets a creature of its own, named when it is planned; it starts with new apps, and localization follows
-when a language is asked for. The app for axKit's own settings is no longer among them: it is the main axKit
-app, built in phase 3 view by view, the inbox first (his answer of 2026-12-25 on the inbox's design). The names
+when a language is asked for. The app for axKit's own settings is no longer among them: it is axHome, the main
+app, built in phase 3 part by part, the window with its priority inbox in layer c and its one-page forms with
+layer d (his answers of 2026-12-25 on the inbox's design and of that night on the main app). The names
 of the apps by the keyboard's ergonomics, one app a letter, are a matter of 7 as well ("Still to come").
 
 **How a phase closes.** No release is made. The tests of what the phase changed have passed on GitHub; the window
@@ -1482,7 +1483,9 @@ built ("What waits", at the end).
     for him in any axKit window. His answers on its design: a program's own question is listed and answered
     there; a grave alert is answered there, to allow and to deny, by the same special gesture as in its window;
     the inbox carries his answer as a third proved role of the handshake, all at once (statements 10a and 65);
-    it lists the answers that stand for a session, each of which he can end; and of a secure request it says only
+    it lists the answers that stand for a session, each of which he can end (that view moved out of 6 on the
+    evening of that day, "Moved out of 6 on 2026-12-25", above; layer b's one command still ends them all); and of
+    a secure request it says only
     that one waits, from whom and in which app, never its content, and Enter there opens that app's own list.
     axHome is a protected app (statement 75): closed to every program and left out of pictures of the
     screen. It is built in phase 3, part by part, and no longer after 6: the gate's side in layer b, the window
@@ -1947,7 +1950,8 @@ plan or reading is his to change.
      bullet below). Only his hands change it, in its own app's window. Nothing else
      reaches it, ever. A password field stays hidden from axHelp's text. The password is asked only after his
      own key in the app he is in, never at an app's start.
-  3. Stored workflows rest in axAutomate's encrypted database and run unasked after one unlock a session. The
+  3. Stored workflows rest in axAutomate's encrypted database and run unasked after one unlock a session (since
+     that night: for as long as the unlock's type says, statement 12). The
      signed lock and its public key are dropped. A plain JSON workflow runs as decided before. The yes of each
      kept command line rests in an encrypted database of axHome, the main app, which an ordinary window asks
      over the proved connection: unlocked, the line starts with no question; locked, the window asks him for

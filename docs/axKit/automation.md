@@ -103,14 +103,20 @@ plays axAutomate's window inside a check run, and the runs that window starts ar
 For the windows' own behaviour: keys, focus, announcements, notices, menus, the control area. Runs any time,
 including while the user works, because nothing takes the foreground.
 
-- **On only for a test run, and only for the runner** (security rule SR-35). The runner makes a secret of
+- **On only for a run, and only for the runner** (security rule SR-35). A run is a check run or a workflow's run
+  from axAutomate's window: the channel ships, for axAutomate's runs, and is no part of a test run alone. Decided on
+  2026-12-25 and not built (`docs/axKit/SPEC.md` AX-11.17; `docs/axKit/plan.md`, "The designs owed before layer
+  a", the first design): a test run that is counted as the user's hands exists only in a Test build, decided when
+  the program is compiled; the shipped build judges a run's step as a program's, or a locked workflow's by its proof
+  (AX-11.27); the tests and the window scripts move to that build, and the shipped window refuses the
+  channel in a protected window and in a run whose settings folder is not a run's own. The runner makes a secret of
   256 random bits for each run and gives it to the windows it starts as `AXKIT_AUTOMATION`; a window opens its channel
   only with a secret of 32 characters or more, and the client's first line must be that secret (compared in constant
   time), or the client is let go; the window answers it with its app's name, `{"ok":true,"app":"axDown"}`, which a run
   in axAutomate's window holds to the rule of the sensitive apps before any step reaches the window. `AxKit.Core/AutomationEnvironment` reads the variables once, as the process starts,
   and takes them out of its environment: a shell in axTerminal, Claude, git or the user's own programs never inherit
   them; only a new axKit window of the same run gets them (`WindowMenu.StartWith`). Without a secret, no pipe exists and
-  nothing is recorded. A window in a test run is shown without activation, so it never takes the keyboard from the
+  nothing is recorded. A window in a run is shown without activation, so it never takes the keyboard from the
   user, and focus moves inside it with the thread's own active window.
 - **Its own files.** The runner sets `AXKIT_HOME` to a folder of the run's, under which the windows keep their
   settings, their logs and the recently closed list (`AppPaths`), so that a run neither reads nor writes the user's;
@@ -134,7 +140,7 @@ including while the user works, because nothing takes the foreground.
   itself. Not covered, by choice: axProcess lists every process of the computer, as it is for (its scripts end only
   what they started), and a window that hides gives the foreground back to the window that had it.
 - **Its own start-up places** (docs/axProcess/SPEC.md PR-5.8). axProcess's Startup view turns entries off
-  and removes them, so in a test run it reads and changes a stand-in and never what starts with Windows on the
+  and removes them, so in a run it reads and changes a stand-in and never what starts with Windows on the
   computer: the registry key `HKEY_CURRENT_USER\Software\AxKit\Runs\<the run's mark>\Startup` (`AppPaths.RunMark`) and
   the folders `AxKit\startup\yours` and `everyone` under the run's folder (`AxProcess.Core/StartupPlaces`). A script
   seeds it (a `file` step for a folder entry, a PowerShell `run` step for the registry, which first deletes any key of

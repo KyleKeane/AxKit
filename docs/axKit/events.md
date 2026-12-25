@@ -912,7 +912,9 @@ contract first, then its parts.
   as decided on 2026-11-25 (section 9, point 5; section 10): the local time and the kind's id, one kind once in a
   turn, off until the user turns it on, on this computer alone, never a word, a window, an app or a `seq`.
   Proposed: the handler gives a `log` output, and `EventLogger` writes it on the pool, as today.
-- EV-13.10 **The automation channel**, in a test run alone (SR-35). Proposed: it is no client of the router. It
+- EV-13.10 **The automation channel**, in a run alone, a test's or one of axAutomate's, for which the channel
+  ships (SR-35; decided on 2026-12-25 and not built: a test run that is counted as the user's hands exists only in
+  a Test build, SPEC AX-11.17). Proposed: it is no client of the router. It
   reads the handler's outputs, every one, as one timeline, each with its kind, beside the focus and the values it
   watches; a script can expect an event by its kind (EV-5.5). In a test run it is also given each outside view,
   so that a script can expect what would leave a window (EV-17.14).

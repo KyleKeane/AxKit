@@ -141,7 +141,8 @@ The decisions at that level, each with who took it (the eighth came later the sa
    becomes "axKit Tools" everywhere. The explanation, said wherever a switch is: axKit Tools let programs running as
    you read or control this window through axKit; axKit cannot speak for other ways a program might watch your screen.
    The category is one field of the one list of apps (`Dispatch.Apps`), a closed list; the axKit menu's grouping in
-   every window, the main axKit app's grouping, the documents and the tests are written from it. It is the table of
+   every window, the grouping of the main app (named axHome since 2026-12-25), the documents and the tests are
+   written from it. It is the table of
    the small stage C.
 
    Withdrawn by the revision below: the first version's four groups (private apps that no program can ever read,
@@ -182,7 +183,7 @@ The decisions at that level, each with who took it (the eighth came later the sa
    own key (his answers of the evening of that day; `plan.md`, statements 76a and 79). And there are two kinds of app, protected and ordinary, sorted by whether what the app holds is a
    secret; the one list of the protected apps is `docs/axKit/trust.json`, which replaces the sensitive apps named
    above when the gate of phase 3 is built. Until then the code is as this decision says.
-   What stays of the apps' grouping in the menus and the main axKit app: apps and access layers, with the sensitive
+   What stays of the apps' grouping in the menus and in axHome, the main app: apps and access layers, with the sensitive
    ones marked. What axKit's own logs, recent lists, reports and AI help may hold of a sensitive app does not change:
    nothing of its content, whatever the door's state. The never-read list and its special cases in the code go.
 
@@ -311,9 +312,11 @@ manages items:
   by its date.
 - A date is the last day, not the plan (the maintainer, 2026-12-03: "push localization after the other core
   infrastructure such as the main app ... yes it needs to happen by then, but we have a long time between then and
-  now"). After 6.0.0 the order is the core infrastructure first (the main axKit app with its list of which apps start
-  automatically, the background apps started on demand) as 6.1, then the localization as 6.2 ("so localization can
-  be 6.2 for example"), which still ends before its date.
+  now"). As it stood that day, after 6.0.0 the order was the core infrastructure first (the main app, named axHome
+  since 2026-12-25, with its list of which apps start automatically, and the background apps started on demand) as
+  6.1, then the localization as 6.2 ("so localization can be 6.2 for example"), which still ended before its date.
+  The order of the work now is the five phases of `plan.md`: axHome and the one background process are built in
+  phase 3, and localization follows in 7, its date dropped (below).
 
 The tool is built in parts, the item "Target dates". A date is written on an item with
 `tools\item.ps1 set -Name <words of the title> -Field Due -Value 2027-01-31`, the one way of setting a value of an
