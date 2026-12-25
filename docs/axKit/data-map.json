@@ -1,5 +1,5 @@
 {
-  "about": "Every place axKit writes on the computer (docs/axKit/road-to-6.1.md stage 2 point 2): each place with what it holds, where it is in words and by the code's own name, its kind of a closed list, the apps that write it, whether it can hold personal content, what guards the write and how long it stays. tools/data-map.ps1 writes docs/axKit/data-map.md from this file, and tests/AxKit.Tests/DataMapTests holds the code of src to it: every write (a line WriteSites finds, the notion ToolDoorTests uses, or a call of a shared writer whose place is its caller's: SafeFile's writes, SettingsFile.Change, Changes.Apply and Changes.Undo, ListConversion.Apply) carries a 'Data written, <place>:' comment, at the end of its line or in the comment lines right above it, that names a place below; the shared writers' own lines and the lines that write to a pipe are a short named list in the test, each with its reason; and every place below is written somewhere. In src/AxChatLocal and src/AxChatLocal.Core a comment names its place by axChatLocal's own key of docs/axChatLocal/data-flow.json, which the place's member axChatLocal gives. Not in the map, since no line of src writes them: what install.ps1 writes (the program's folder under %LOCALAPPDATA%\\Programs\\AxKit, the Start menu's shortcuts, the PATH and the Open with and file type keys under HKEY_CURRENT_USER, the Run values of the background apps), what release and development scripts write on the maintainer's computer, the Windows Firewall rule axChatLocal's Add the rule now asks Windows PowerShell to add (an outside call, docs/axKit/outside-calls.md and docs/axChatLocal/data-flow.md), and what the programs axKit starts write themselves (Claude Code, git, KeePassXC's tool, a shell, llama-server, an MCP server). The clipboard is no place on the disk: its doors are in AxKit.Forms/AxClipboard.",
+  "about": "Every place axKit writes on the computer (docs/axKit/road-to-6.1.md stage 2 point 2): each place with what it holds, where it is in words and by the code's own name, its kind of a closed list, its class of the closed list of five that an app's window has (Dispatch.DataClass: secret, personal, user content, settings, nothing personal; the maintainer's answer of 2026-12-25 to the data audit, question 1), the class of the most sensitive thing the place can hold, the apps that write it, whether it can hold personal content, what guards the write and how long it stays. tools/data-map.ps1 writes docs/axKit/data-map.md from this file, and tests/AxKit.Tests/DataMapTests holds the code of src to it: every write (a line WriteSites finds, the notion ToolDoorTests uses, or a call of a shared writer whose place is its caller's: SafeFile's writes, SettingsFile.Change, Changes.Apply and Changes.Undo, ListConversion.Apply) carries a 'Data written, <place>:' comment, at the end of its line or in the comment lines right above it, that names a place below; the shared writers' own lines and the lines that write to a pipe are a short named list in the test, each with its reason; every place below is written somewhere; and every place has one class of the list, the list being DataClass's members. In src/AxChatLocal and src/AxChatLocal.Core a comment names its place by axChatLocal's own key of docs/axChatLocal/data-flow.json, which the place's member axChatLocal gives. Not in the map, since no line of src writes them: what install.ps1 writes (the program's folder under %LOCALAPPDATA%\\Programs\\AxKit, the Start menu's shortcuts, the PATH and the Open with and file type keys under HKEY_CURRENT_USER, the Run values of the background apps), what release and development scripts write on the maintainer's computer, the Windows Firewall rule axChatLocal's Add the rule now asks Windows PowerShell to add (an outside call, docs/axKit/outside-calls.md and docs/axChatLocal/data-flow.md), and what the programs axKit starts write themselves (Claude Code, git, KeePassXC's tool, a shell, llama-server, an MCP server). The clipboard is no place on the disk: its doors are in AxKit.Forms/AxClipboard.",
   "kinds": [
     { "id": "settings", "what": "a file of settings in axKit's settings folder or a template of one the user edits" },
     { "id": "consent", "what": "the list of what the user agreed to" },
@@ -14,9 +14,16 @@
     { "id": "program", "what": "the program's own files and the upkeep of its folders at a start" },
     { "id": "registry", "what": "a value of the Windows registry" }
   ],
+  "classes": [
+    { "id": "secret", "what": "a password, a key, a token, the clipboard's history or a private conversation with a local model" },
+    { "id": "personal", "what": "the user's documents and records and whatever names them: a path, a file's name, what a program under an access layer showed, a picture of the screen, a report, a log line that names a file" },
+    { "id": "user-content", "what": "what the user wrote for an axKit app itself: lists, templates, workflows" },
+    { "id": "settings", "what": "switches, sizes, keys and colours: values that name nothing of the user's" },
+    { "id": "nothing-personal", "what": "axKit's own files: a downloaded update, a model, a script, a marker, a program's path" }
+  ],
   "places": [
     {
-      "id": "app-settings", "kind": "settings",
+      "id": "app-settings", "kind": "settings", "class": "personal",
       "what": "Each app's settings: the window's place and size, its options, the folders, files and repositories it opened lately.",
       "path": "%APPDATA%\\AxKit\\<app>.json, AppPaths.SettingsFile(app)",
       "apps": ["every app"],
@@ -26,7 +33,7 @@
       "axChatLocal": "the settings"
     },
     {
-      "id": "bundle-settings", "kind": "settings",
+      "id": "bundle-settings", "kind": "settings", "class": "settings",
       "what": "The settings of the whole bundle, four members: the check for updates at a start, the log of events, whether the words of a refusal are said (sayWhyRefused), and the word said before a question (wordBeforeQuestion; the former member questionWord, 2026-12-15 to 2026-12-20, is kept in the file as it is and only read).",
       "path": "%APPDATA%\\AxKit\\bundle.json, AppPaths.BundleSettingsFile",
       "apps": ["every app"],
@@ -35,7 +42,7 @@
       "kept": "until the user deletes it"
     },
     {
-      "id": "recently-closed", "kind": "settings",
+      "id": "recently-closed", "kind": "settings", "class": "personal",
       "what": "The bundle's list of the windows closed lately, for the Window menu.",
       "path": "%APPDATA%\\AxKit\\recently-closed.json, AppPaths.RecentlyClosedFile",
       "apps": ["every app"],
@@ -44,7 +51,7 @@
       "kept": "the newest entries alone, a bounded list; until the user deletes the file"
     },
     {
-      "id": "ai-help-settings", "kind": "settings",
+      "id": "ai-help-settings", "kind": "settings", "class": "personal",
       "what": "AI help's settings: its switch, Claude's working folder, the folders Claude may read, the model.",
       "path": "%APPDATA%\\AxKit\\ai-help.json, AppPaths.AiHelpFile",
       "apps": ["every app"],
@@ -53,7 +60,7 @@
       "kept": "until the user deletes it"
     },
     {
-      "id": "ai-folder-snapshot", "kind": "settings",
+      "id": "ai-folder-snapshot", "kind": "settings", "class": "personal",
       "what": "What AI help's last yes for a working folder covered: each file Claude Code obeys there, by its path in the folder and its hash.",
       "path": "%APPDATA%\\AxKit\\ai-folder-files.json, AppPaths.AiFolderFilesFile",
       "apps": ["axHelp"],
@@ -62,7 +69,7 @@
       "kept": "until the next yes writes it again, or the user deletes it"
     },
     {
-      "id": "tools-settings", "kind": "settings",
+      "id": "tools-settings", "kind": "settings", "class": "settings",
       "what": "The two switches of axKit Tools: reading and opening, and running commands.",
       "path": "%APPDATA%\\AxKit\\mcp.json, AppPaths.McpFile",
       "apps": ["every app"],
@@ -71,7 +78,7 @@
       "kept": "until the user deletes it"
     },
     {
-      "id": "app-keys", "kind": "settings",
+      "id": "app-keys", "kind": "settings", "class": "settings",
       "what": "The user's own app keys: the template written once at Options, Edit app keys file, for him to change in axJSON.",
       "path": "%APPDATA%\\AxKit\\app-keys.json, AppPaths.AppKeysFile",
       "apps": ["every app"],
@@ -80,7 +87,7 @@
       "kept": "until the user deletes it"
     },
     {
-      "id": "theme", "kind": "settings",
+      "id": "theme", "kind": "settings", "class": "settings",
       "what": "The theme: a colour for every class of object the windows draw; the template written once at Theme, Edit theme file, and a colour chosen in the Theme menu.",
       "path": "%APPDATA%\\AxKit\\theme.json, AppPaths.ThemeFile",
       "apps": ["every app"],
@@ -89,7 +96,7 @@
       "kept": "until the user deletes it"
     },
     {
-      "id": "sounds-names", "kind": "settings",
+      "id": "sounds-names", "kind": "settings", "class": "nothing-personal",
       "what": "The list of the names a sound file may have, written into the user's sounds folder at Options, Open the sounds folder.",
       "path": "%APPDATA%\\AxKit\\sounds\\sound names.txt, AppPaths.SoundsFolder with CustomSounds.NamesFile",
       "apps": ["every app"],
@@ -98,7 +105,7 @@
       "kept": "written again at each Open the sounds folder; until the user deletes it"
     },
     {
-      "id": "unreadable-settings-copy", "kind": "backup",
+      "id": "unreadable-settings-copy", "kind": "backup", "class": "personal",
       "what": "A settings file that could not be read, copied or moved beside itself as .bad, for mending; axClip deletes such a copy when it holds the clipboard history an earlier version kept.",
       "path": "<settings file>.bad beside the file, made by SettingsFile.KeepBadCopy and AiFolderCheck.MovedAside",
       "apps": ["every app"],
@@ -107,7 +114,7 @@
       "kept": "until the user deletes it; a newer bad copy never writes over an older one: when .bad is there, the new copy is named .bad-yyyyMMddTHHmmssZ (UTC), with -2, -3 after it if that name is taken too"
     },
     {
-      "id": "consent", "kind": "consent",
+      "id": "consent", "kind": "consent", "class": "personal",
       "what": "Every yes the user gave that an app keeps: an access layer's first connection, an update's terms, a folder, a repository, an action of a list, the files of Claude's working folder.",
       "path": "%APPDATA%\\AxKit\\consent.json, AppPaths.ConsentFile",
       "apps": ["every app"],
@@ -116,7 +123,7 @@
       "kept": "a bounded list of the newest agreements; until the user withdraws one or deletes the file"
     },
     {
-      "id": "reports", "kind": "report",
+      "id": "reports", "kind": "report", "class": "personal",
       "what": "The user's reports as a list axTask reads: one item per report, sent or not, and the list's configuration.",
       "path": "%APPDATA%\\AxKit\\reports, AppPaths.ReportsFolder (ReportFiles)",
       "apps": ["every app"],
@@ -125,7 +132,7 @@
       "kept": "until the user deletes a report; a sent report is marked so and kept"
     },
     {
-      "id": "reports-settings", "kind": "settings",
+      "id": "reports-settings", "kind": "settings", "class": "settings",
       "what": "The reports' own settings: this install's reporter id and the block list last read.",
       "path": "%APPDATA%\\AxKit\\reports.json, AppPaths.ReportsFile",
       "apps": ["every app"],
@@ -134,7 +141,7 @@
       "kept": "until the user deletes it"
     },
     {
-      "id": "log", "kind": "log",
+      "id": "log", "kind": "log", "class": "personal",
       "what": "Each app's log: fixed words and numbers of what it did and what failed.",
       "path": "%LOCALAPPDATA%\\AxKit\\logs\\<app>.log, AppPaths.LogsFolder (Log)",
       "apps": ["every app"],
@@ -144,7 +151,7 @@
       "axChatLocal": "the log"
     },
     {
-      "id": "event-log", "kind": "log",
+      "id": "event-log", "kind": "log", "class": "nothing-personal",
       "what": "The time and the kind of each event a window raised, never a word of what was said; nothing while its switch is off.",
       "path": "%LOCALAPPDATA%\\AxKit\\logs\\events.log, AppPaths.EventLogFile (EventLogger)",
       "apps": ["every app"],
@@ -154,7 +161,7 @@
       "axChatLocal": "the log of events"
     },
     {
-      "id": "tools-log", "kind": "log",
+      "id": "tools-log", "kind": "log", "class": "personal",
       "what": "One line for every call through axKit Tools: the time, the client, the tool, a short hash of the arguments and the result.",
       "path": "%LOCALAPPDATA%\\AxKit\\mcp-audit.log, AppPaths.McpAuditFile (McpAudit)",
       "apps": ["every app"],
@@ -163,7 +170,7 @@
       "kept": "past a megabyte the file becomes mcp-audit.old.log, over the older one; until the user deletes them"
     },
     {
-      "id": "chat-keys", "kind": "key",
+      "id": "chat-keys", "kind": "key", "class": "secret",
       "what": "axChatLocal's key for each server address whose server took it.",
       "path": "%LOCALAPPDATA%\\AxKit\\axChatLocal-keys, one file per address named by a hash, AppPaths.ChatKeysFolder (ChatKeys)",
       "apps": ["axChatLocal"],
@@ -173,7 +180,7 @@
       "axChatLocal": "the connections' keys"
     },
     {
-      "id": "chat-conversations", "kind": "user-content",
+      "id": "chat-conversations", "kind": "user-content", "class": "secret",
       "what": "axChatLocal's kept conversations, one file each, only while Options, Conversations, Keep conversations is on.",
       "path": "Documents\\axKit\\axChatLocal\\conversations, AppPaths.ChatConversationsFolder (KeptConversations)",
       "apps": ["axChatLocal"],
@@ -183,7 +190,7 @@
       "axChatLocal": "the kept conversations"
     },
     {
-      "id": "chat-models-preset", "kind": "cache",
+      "id": "chat-models-preset", "kind": "cache", "class": "nothing-personal",
       "what": "axChatLocal's preset for llama-server's router: which file of the model folder is the chat model, with its context size.",
       "path": "%APPDATA%\\AxKit\\axChatLocal-models.ini, written by ChatForm.Launch",
       "apps": ["axChatLocal"],
@@ -193,7 +200,7 @@
       "axChatLocal": "the models' preset"
     },
     {
-      "id": "chat-model", "kind": "cache",
+      "id": "chat-model", "kind": "cache", "class": "nothing-personal",
       "what": "The model axChatLocal downloads at the user's Download the model, and its partial file while it comes.",
       "path": "the model folder of axChatLocal's page of llama.cpp, or Documents\\axKit\\Models (ModelDownload)",
       "apps": ["axChatLocal"],
@@ -203,7 +210,7 @@
       "axChatLocal": "the downloaded model"
     },
     {
-      "id": "saved-as-text", "kind": "user-content",
+      "id": "saved-as-text", "kind": "user-content", "class": "personal",
       "what": "A window's text saved as a file the user names in Windows' save dialog: axCalc's history, axChatLocal's conversation, a console's transcript.",
       "path": "the file the user chooses (CalcForm.SaveHistory, ChatForm.SaveConversation, ConsoleForm.Export)",
       "apps": ["axCalc", "axChatLocal", "axTerminal", "axChatCloud"],
@@ -213,7 +220,7 @@
       "axChatLocal": "a saved conversation"
     },
     {
-      "id": "text-documents", "kind": "user-content",
+      "id": "text-documents", "kind": "user-content", "class": "personal",
       "what": "The document an editor saves: the file it opened, or the one the user names at Save as.",
       "path": "the user's file (TextDocument.Write, from TextEditorForm)",
       "apps": ["axDown", "axJSON"],
@@ -222,7 +229,7 @@
       "kept": "the user's file"
     },
     {
-      "id": "item-lists", "kind": "user-content",
+      "id": "item-lists", "kind": "user-content", "class": "user-content",
       "what": "The item lists: axTask's items and lists with their configurations, axTemplate's templates with their configuration and their Archive.",
       "path": "axTask's top folder (AppPaths.TasksFolder, Documents\\axKit\\Tasks, or the folder the user chose) and its project folders; axTemplate's folder (AppPaths.TemplatesRoot, Documents\\axKit\\Templates); written by Changes and TemplateStore",
       "apps": ["axTask", "axTemplate"],
@@ -231,7 +238,7 @@
       "kept": "the user's files; an archived item moves to the Archive, never deleted by axTask"
     },
     {
-      "id": "list-history", "kind": "user-content",
+      "id": "list-history", "kind": "user-content", "class": "user-content",
       "what": "A list's history of changes, one line for each change of an item, only while the list's Keep history is on.",
       "path": "history.jsonl beside a list's list.json (ItemHistory.FileName)",
       "apps": ["axTask"],
@@ -240,7 +247,7 @@
       "kept": "until the user deletes it; it only grows"
     },
     {
-      "id": "list-copies", "kind": "backup",
+      "id": "list-copies", "kind": "backup", "class": "user-content",
       "what": "The copy of a list kept before its conversion from the earlier format, and its removal when the conversion did not happen.",
       "path": "\"<list>, before conversion\" in the Archive beside axTask's lists, or beside the reports folder (ListConversion.KeepCopy)",
       "apps": ["every app"],
@@ -249,7 +256,7 @@
       "kept": "until the user deletes it"
     },
     {
-      "id": "approval-key", "kind": "key",
+      "id": "approval-key", "kind": "key", "class": "secret",
       "what": "The maintainer's approval key for outside reports, its public half and the line that records a change of it.",
       "path": "approval-key.json, approval-key.pub and approval-key-change.txt in the folder above the outside reports list (OutsideReports.KeyFileOf)",
       "apps": ["axTask"],
@@ -258,7 +265,7 @@
       "kept": "until the passphrase is changed again or the maintainer deletes it"
     },
     {
-      "id": "pass-database", "kind": "user-content",
+      "id": "pass-database", "kind": "user-content", "class": "secret",
       "what": "The file the user names for a new KeePass database, deleted before KeePassXC's tool makes the database there.",
       "path": "the file the user chooses in Windows' save dialog (PassForm.NewDatabase)",
       "apps": ["axPass"],
@@ -267,7 +274,7 @@
       "kept": "the user's file"
     },
     {
-      "id": "pass-backups", "kind": "backup",
+      "id": "pass-backups", "kind": "backup", "class": "secret",
       "what": "A copy of the KeePass database made before the first change after an unlock.",
       "path": "\"<database> backups\" beside the database (Backups.Make)",
       "apps": ["axPass"],
@@ -276,7 +283,7 @@
       "kept": "the newest copies alone (Backups.Keep); older ones are deleted"
     },
     {
-      "id": "user-files", "kind": "user-content",
+      "id": "user-files", "kind": "user-content", "class": "personal",
       "what": "What axFile does to the user's files and folders: a new file or folder, a rename, a move, a copy, a deletion and their undo, a zip made or unpacked, and the mark of a downloaded file on what it unpacks.",
       "path": "the user's paths (FileOperations, Archives)",
       "apps": ["axFile"],
@@ -285,7 +292,7 @@
       "kept": "the user's files"
     },
     {
-      "id": "git-exclude", "kind": "user-content",
+      "id": "git-exclude", "kind": "user-content", "class": "nothing-personal",
       "what": "axChatCloud's own patterns added to a project's list of files git leaves out, so that its files are never committed.",
       "path": "<project>\\.git\\info\\exclude (GitExclude.Update)",
       "apps": ["axChatCloud"],
@@ -294,7 +301,7 @@
       "kept": "until the user takes the lines out"
     },
     {
-      "id": "ai-working-folder", "kind": "user-content",
+      "id": "ai-working-folder", "kind": "user-content", "class": "nothing-personal",
       "what": "Claude's working folder for AI help and axHelp: made before a question, axKit's guides and their marker kept current there, and axHelp's two files (CLAUDE.md and the agent) written where missing.",
       "path": "Documents\\axKit\\Claude, or the folder AI help's settings name (AiSettings.EnsureWorkingFolder, AiDocumentation.Write, WorkingFolderFiles.WriteMissing)",
       "apps": ["every app"],
@@ -303,7 +310,7 @@
       "kept": "until the user deletes it; axKit's guides of an earlier version are deleted when it writes the new ones"
     },
     {
-      "id": "screenshots", "kind": "user-content",
+      "id": "screenshots", "kind": "user-content", "class": "personal",
       "what": "axHelp's pictures of a window, taken by its screenshot hotkey for Claude to read.",
       "path": "screenshots in Claude's working folder (ScreenPicture.Capture, from HelpForm.TakeScreenshot)",
       "apps": ["axHelp"],
@@ -312,7 +319,7 @@
       "kept": "the newest HelpSettings.ScreenshotsKept alone; older ones are deleted"
     },
     {
-      "id": "recordings", "kind": "recording",
+      "id": "recordings", "kind": "recording", "class": "personal",
       "what": "A console's raw stream and its index, recorded at Options, Developer, Record raw stream, for a fixture.",
       "path": "%LOCALAPPDATA%\\AxKit\\recordings, or the file the user chooses (ConsoleForm.RecordingsFolder, StreamRecorder)",
       "apps": ["axTerminal", "axChatCloud"],
@@ -321,7 +328,7 @@
       "kept": "until the user deletes it"
     },
     {
-      "id": "claude-code-files", "kind": "temporary",
+      "id": "claude-code-files", "kind": "temporary", "class": "nothing-personal",
       "what": "The files Claude Code reads at its start: the configuration that names axKit Tools, and the settings that turn hooks off for a question of AI help.",
       "path": "%TEMP%\\AxKit\\claude-mcp.json and claude-no-hooks.json, AppPaths.ClaudeCodeFilesFolder",
       "apps": ["every app"],
@@ -330,7 +337,7 @@
       "kept": "written again when missing or different; until the temporary folder is cleaned"
     },
     {
-      "id": "workflow-runs", "kind": "temporary",
+      "id": "workflow-runs", "kind": "temporary", "class": "user-content",
       "what": "A workflow run's own folder: the home of its windows and the files and folders its steps make.",
       "path": "a folder of its own under the temporary folder (Run.StepOf, Run.WriteSilence, AutomateForm.RunJobs)",
       "apps": ["axAutomate"],
@@ -339,7 +346,7 @@
       "kept": "deleted after the run, unless it was asked to be kept"
     },
     {
-      "id": "failed-workflow-logs", "kind": "temporary",
+      "id": "failed-workflow-logs", "kind": "temporary", "class": "nothing-personal",
       "what": "The logs of a window script that failed, kept although the run's folder is deleted, by the command line over axAutomate's engine (tools/AxAutomate).",
       "path": "%TEMP%\\axkit-automate-failed\\<run>\\<script>, FailedLogs.Folder",
       "apps": ["axAutomate"],
@@ -348,7 +355,7 @@
       "kept": "the newest ten runs' folders alone (FailedLogs.RunsKept)"
     },
     {
-      "id": "clipboard-picture", "kind": "temporary",
+      "id": "clipboard-picture", "kind": "temporary", "class": "personal",
       "what": "The picture on the clipboard, saved for the viewer to read at Read the clipboard's picture.",
       "path": "%LOCALAPPDATA%\\AxKit\\axPreview\\clipboard-<time>.png (TextEditorForm.ReadClipboardPicture)",
       "apps": ["axDown", "axJSON", "axPreview"],
@@ -357,7 +364,7 @@
       "kept": "until the window that read it closes; what a window that ended badly left is deleted when a window next starts"
     },
     {
-      "id": "tools-last-result", "kind": "temporary",
+      "id": "tools-last-result", "kind": "temporary", "class": "personal",
       "what": "axMCP's last answer of a server, whole, written for axJSON at Ctrl+J.",
       "path": "%LOCALAPPDATA%\\AxKit\\axMCP\\last-result.json (MCPForm.OpenLastResult)",
       "apps": ["axMCP"],
@@ -366,7 +373,7 @@
       "kept": "written over by the next Ctrl+J"
     },
     {
-      "id": "preview-script", "kind": "cache",
+      "id": "preview-script", "kind": "cache", "class": "nothing-personal",
       "what": "axPreview's script that reads the text of a picture with Windows' own recognition.",
       "path": "%LOCALAPPDATA%\\AxKit\\axPreview\\ocr.ps1, PictureText.ScriptPath",
       "apps": ["axPreview"],
@@ -375,7 +382,7 @@
       "kept": "written again when it is missing or holds another text"
     },
     {
-      "id": "updates", "kind": "cache",
+      "id": "updates", "kind": "cache", "class": "nothing-personal",
       "what": "A downloaded update: its zip and the folder it is unpacked into.",
       "path": "%LOCALAPPDATA%\\AxKit\\updates, AppPaths.UpdatesFolder (Updater)",
       "apps": ["every app"],
@@ -384,7 +391,7 @@
       "kept": "an older download is deleted when the next one starts"
     },
     {
-      "id": "old-program-files", "kind": "program",
+      "id": "old-program-files", "kind": "program", "class": "nothing-personal",
       "what": "The program files an update in place renamed aside, deleted at the next start.",
       "path": "AxKit.old*.exe and <app>.old.*.exe beside AxKit.exe (Program.DeleteOldProgramFiles)",
       "apps": ["every app"],
@@ -393,7 +400,7 @@
       "kept": "until the next start"
     },
     {
-      "id": "store-first-start", "kind": "program",
+      "id": "store-first-start", "kind": "program", "class": "nothing-personal",
       "what": "The mark of the first start of the Store's copy after an install or an update.",
       "path": "%LOCALAPPDATA%\\AxKit\\store-first-start.done, StoreFirstStart.MarkerFile",
       "apps": ["every app"],
@@ -402,7 +409,7 @@
       "kept": "written again after the next update"
     },
     {
-      "id": "earlier-folders", "kind": "program",
+      "id": "earlier-folders", "kind": "program", "class": "personal",
       "what": "What an earlier version kept moved into today's folders at a start: the Axit folders into AxKit, Documents\\Tasks and Documents\\axKit Claude into Documents\\axKit; and an app's settings file kept under its earlier name copied to its new one.",
       "path": "%APPDATA%\\Axit and %LOCALAPPDATA%\\Axit into the AxKit folders, Documents\\Tasks and Documents\\axKit Claude into AppPaths.UserFolder (AppPaths.TakeOverFolder); an earlier settings file into AppPaths.SettingsFile(app) (SettingsFile.TakeOver)",
       "apps": ["every app"],
@@ -411,7 +418,7 @@
       "kept": "once: the old folder goes when it is empty"
     },
     {
-      "id": "sign-in-start", "kind": "registry",
+      "id": "sign-in-start", "kind": "registry", "class": "nothing-personal",
       "what": "The Run value that starts a background app at sign-in, written and removed by its Start with Windows.",
       "path": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run, one value per app (SignInStart.Apply)",
       "apps": ["axStart", "axClip", "axHelp", "axTemplate"],
@@ -420,7 +427,7 @@
       "kept": "until the user turns Start with Windows off"
     },
     {
-      "id": "run-registry-stand-in", "kind": "registry",
+      "id": "run-registry-stand-in", "kind": "registry", "class": "nothing-personal",
       "what": "The registry stand-in a window script's run seeds for a window to read in place of the computer's own (axProcess's Startup view), deleted by the command line over axAutomate's engine when the script's run ends.",
       "path": "HKEY_CURRENT_USER\\Software\\AxKit\\Runs\\<the run's mark> (RunRegistryKey.Delete)",
       "apps": ["axAutomate"],
@@ -429,7 +436,7 @@
       "kept": "deleted when the script's run ends"
     },
     {
-      "id": "startup-entries", "kind": "registry",
+      "id": "startup-entries", "kind": "registry", "class": "nothing-personal",
       "what": "A startup program turned on or off (its StartupApproved value, or a Store app's task's State), or removed (its Run value or its file in a Startup folder), at the user's command in axProcess.",
       "path": "the Run keys and StartupApproved keys under HKEY_CURRENT_USER and HKEY_LOCAL_MACHINE, the user's and everyone's Startup folders, and the value State of a Store app's startup task's existing key under HKEY_CURRENT_USER\\Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\CurrentVersion\\AppModel\\SystemAppData (StartupList.Apply, StartupPlaces)",
       "apps": ["axProcess"],

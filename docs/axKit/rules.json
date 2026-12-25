@@ -141,6 +141,14 @@
       ]
     },
     {
+      "id": "data-classes", "value": "privacy", "kind": "privacy", "stated": "the maintainer's answer of 2026-12-25 to the data audit, question 1; docs/axKit/threat-model.md",
+      "layers": { "tables": [ "docs/axKit/data-map.json" ], "code": [ "src/AxKit.Core/Dispatch.cs" ] },
+      "rule": "Every place axKit keeps on the disk has one class of the closed list of five that an app's window has (secret, personal, user content, settings, nothing personal; DataClass), the class of the most sensitive thing it can hold, and no place is added without it.",
+      "others": [
+        { "kind": "script", "name": "tools/data-map.ps1", "when": "push", "what": "every place of the data map has a class of the file's list, and the page lists the classes with their places" }
+      ]
+    },
+    {
       "id": "local-first", "value": "local-first", "kind": "privacy", "stated": "CLAUDE.md rule 8; docs/axKit/SPEC.md G6, B-15, B-17, AX-11.11",
       "layers": { "tables": [ "docs/axKit/data-flows.json", "docs/axKit/security.json" ], "code": [ "src/AxKit.Core/AxKitHttp.cs", "src/AxChatLocal.Core", "src/AxKit.Core/Updates", "src/AxKit.Core/Reports" ] },
       "rule": "Every standalone app works with the network off; axKit's own code reaches the network in the places the rule names and nowhere else; every outside call carries its comment.",

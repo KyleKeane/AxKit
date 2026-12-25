@@ -8,7 +8,9 @@ namespace AxKit.Tests;
 /// The map of every place axKit writes (docs/axKit/data-map.json; road-to-6.1.md stage 2 point 2): every write in src
 /// carries its <c>Data written, &lt;place&gt;:</c> comment, at the end of its line or in the comment lines right above
 /// it, naming a place the map declares; every place the map declares is written somewhere; and the map is whole: each
-/// place with every field, a kind of the closed list, the apps by their names, one place an id.
+/// place with every field, a kind of the closed list, a class of the closed list of five (the members of
+/// <see cref="DataClass"/>, the maintainer's answer of 2026-12-25 to the data audit, question 1), the apps by their
+/// names, one place an id.
 /// <para>
 /// A write is what <see cref="WriteSites"/> finds, the notion <c>ToolDoorTests</c> uses, and a call of a shared writer
 /// whose place is its caller's (<see cref="SharedWriterCall"/>). The rule of where the comment stands: where the place
@@ -20,6 +22,7 @@ namespace AxKit.Tests;
 /// </para>
 /// </summary>
 [Trait("Holds", "user-privacy")]
+[Trait("Holds", "data-classes")]
 public sealed class DataMapTests
 {
     /// <summary>A call of a shared writer whose place is its caller's: SafeFile's writes, the settings' writer, an item's edit and its undo, a converted list, the pruning of the pictures kept by the time.</summary>
@@ -64,11 +67,11 @@ public sealed class DataMapTests
     /// <summary>One place of the map: its id and fields as the file holds them, every field as text, the apps as a list.</summary>
     internal sealed record Place(string Id, IReadOnlyDictionary<string, string> Fields, IReadOnlyList<string> Apps);
 
-    /// <summary>The map: its kinds, its places, and axChatLocal's keys of the places that have one, each to its place's id.</summary>
-    internal sealed record Map(IReadOnlyList<string> Kinds, IReadOnlyList<Place> Places, IReadOnlyDictionary<string, string> ChatLocalKeys);
+    /// <summary>The map: its kinds, its classes, its places, and axChatLocal's keys of the places that have one, each to its place's id.</summary>
+    internal sealed record Map(IReadOnlyList<string> Kinds, IReadOnlyList<string> Classes, IReadOnlyList<Place> Places, IReadOnlyDictionary<string, string> ChatLocalKeys);
 
     /// <summary>The fields every place has.</summary>
-    private static readonly string[] Fields = ["what", "path", "kind", "personal", "protection", "kept"];
+    private static readonly string[] Fields = ["what", "path", "kind", "class", "personal", "protection", "kept"];
 
     /// <summary>The map as docs/axKit/data-map.json holds it; <c>DataFlowsTests</c> reads it here too.</summary>
     internal static Map ReadMap() => ParseMap(File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "docs", "axKit", "data-map.json")));
@@ -78,6 +81,9 @@ public sealed class DataMapTests
         using var document = JsonDocument.Parse(text);
         var root = document.RootElement;
         var kinds = root.GetProperty("kinds").EnumerateArray().Select(kind => kind.GetProperty("id").GetString() ?? string.Empty).ToList();
+        var classes = root.TryGetProperty("classes", out var classesValue) && classesValue.ValueKind == JsonValueKind.Array
+            ? classesValue.EnumerateArray().Select(dataClass => dataClass.GetProperty("id").GetString() ?? string.Empty).ToList()
+            : [];
         var places = new List<Place>();
         var chatLocal = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var place in root.GetProperty("places").EnumerateArray())
@@ -100,7 +106,7 @@ public sealed class DataMapTests
             places.Add(new Place(id, fields, apps));
         }
 
-        return new Map(kinds, places, chatLocal);
+        return new Map(kinds, classes, places, chatLocal);
     }
 
     [Fact]
@@ -154,6 +160,7 @@ public sealed class DataMapTests
 
         Assert.True(problems.Count == 0, "docs/axKit/data-map.json does not hold:\n" + string.Join("\n", problems));
         Assert.Contains("settings", map.Kinds);
+        Assert.Contains("secret", map.Classes);
     }
 
     [Fact]
@@ -162,11 +169,12 @@ public sealed class DataMapTests
         const string text = """
             {
               "kinds": [ { "id": "settings" }, { "id": "log" } ],
+              "classes": [ { "id": "settings" }, { "id": "personal" } ],
               "places": [
-                { "id": "one-place", "what": "w", "path": "p", "kind": "settings", "apps": ["every app"], "personal": "no", "protection": "x", "kept": "k" },
-                { "id": "one-place", "what": "w", "path": "p", "kind": "settings", "apps": ["axDown"], "personal": "no", "protection": "x", "kept": "k" },
-                { "id": "No_Kebab", "what": "", "path": "p", "kind": "cache", "apps": ["axNothing"], "personal": "maybe", "protection": "x", "kept": "k" },
-                { "id": "no-apps", "what": "w", "path": "p", "kind": "log", "apps": [], "personal": "yes: a path", "protection": "x", "kept": "k", "axChatLocal": "a place axChatLocal does not have" }
+                { "id": "one-place", "what": "w", "path": "p", "kind": "settings", "class": "settings", "apps": ["every app"], "personal": "no", "protection": "x", "kept": "k" },
+                { "id": "one-place", "what": "w", "path": "p", "kind": "settings", "class": "settings", "apps": ["axDown"], "personal": "no", "protection": "x", "kept": "k" },
+                { "id": "No_Kebab", "what": "", "path": "p", "kind": "cache", "class": "personal", "apps": ["axNothing"], "personal": "maybe", "protection": "x", "kept": "k" },
+                { "id": "no-apps", "what": "w", "path": "p", "kind": "log", "class": "personal", "apps": [], "personal": "yes: a path", "protection": "x", "kept": "k", "axChatLocal": "a place axChatLocal does not have" }
               ]
             }
             """;
@@ -184,6 +192,48 @@ public sealed class DataMapTests
                 "no-apps: no apps",
                 "no-apps: 'a place axChatLocal does not have' is no place of docs/axChatLocal/data-flow.json",
                 "docs/axChatLocal/data-flow.json's place 'the log' is the axChatLocal of no place",
+            ],
+            problems);
+    }
+
+    [Fact]
+    public void The_classes_are_the_five_of_DataClass_in_its_order()
+    {
+        // One list of classes for an app's window and for a place on the disk (the data audit, question 1): the file's
+        // classes are DataClass's members, each written in lower-case words joined by hyphens.
+        var members = Enum.GetNames<DataClass>().Select(ClassId).ToList();
+
+        Assert.Equal(members, ReadMap().Classes);
+        Assert.Equal(5, members.Count);
+        Assert.Equal("user-content", ClassId(nameof(DataClass.UserContent)));
+    }
+
+    [Fact]
+    public void A_place_without_a_class_or_with_one_outside_the_list_is_found()
+    {
+        const string text = """
+            {
+              "kinds": [ { "id": "settings" } ],
+              "classes": [ { "id": "settings" }, { "id": "secret" } ],
+              "places": [
+                { "id": "has-one", "what": "w", "path": "p", "kind": "settings", "class": "secret", "apps": ["every app"], "personal": "yes: a key", "protection": "x", "kept": "k" },
+                { "id": "no-class", "what": "w", "path": "p", "kind": "settings", "apps": ["every app"], "personal": "no", "protection": "x", "kept": "k" },
+                { "id": "empty-class", "what": "w", "path": "p", "kind": "settings", "class": " ", "apps": ["every app"], "personal": "no", "protection": "x", "kept": "k" },
+                { "id": "other-class", "what": "w", "path": "p", "kind": "settings", "class": "private", "apps": ["every app"], "personal": "no", "protection": "x", "kept": "k" },
+                { "id": "case-class", "what": "w", "path": "p", "kind": "settings", "class": "Secret", "apps": ["every app"], "personal": "no", "protection": "x", "kept": "k" }
+              ]
+            }
+            """;
+
+        var problems = Problems(ParseMap(text), Dispatch.Apps.Select(app => app.Name).ToHashSet(StringComparer.Ordinal), []);
+
+        Assert.Equal(
+            [
+                "no-class: no class",
+                "empty-class: no class",
+                "empty-class: the class ' ' is none of the file's classes",
+                "other-class: the class 'private' is none of the file's classes",
+                "case-class: the class 'Secret' is none of the file's classes",
             ],
             problems);
     }
@@ -306,7 +356,10 @@ public sealed class DataMapTests
         Assert.Equal(["chat-keys"], written);
     }
 
-    /// <summary>The problems of the map: every field there, a known kind and known apps, one place an id, and axChatLocal's keys each the axChatLocal of one place.</summary>
+    /// <summary>A member of <see cref="DataClass"/> as the map writes it: lower-case words joined by hyphens (<c>UserContent</c>, <c>user-content</c>).</summary>
+    private static string ClassId(string member) => Regex.Replace(member, "(?<!^)([A-Z])", "-$1", RegexOptions.CultureInvariant).ToLowerInvariant();
+
+    /// <summary>The problems of the map: every field there, a known kind, a known class and known apps, one place an id, and axChatLocal's keys each the axChatLocal of one place.</summary>
     private static List<string> Problems(Map map, IReadOnlySet<string> apps, IReadOnlyList<string> chatLocalPlaces)
     {
         var problems = new List<string>();
@@ -328,6 +381,11 @@ public sealed class DataMapTests
             if (place.Fields["kind"].Length > 0 && !map.Kinds.Contains(place.Fields["kind"]))
             {
                 problems.Add($"{place.Id}: the kind '{place.Fields["kind"]}' is none of the file's kinds");
+            }
+
+            if (place.Fields["class"].Length > 0 && !map.Classes.Contains(place.Fields["class"]))
+            {
+                problems.Add($"{place.Id}: the class '{place.Fields["class"]}' is none of the file's classes");
             }
 
             if (place.Apps.Count == 0)

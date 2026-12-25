@@ -5,12 +5,14 @@ page is current (-Check).
 
 .DESCRIPTION
 The source is docs\axKit\data-map.json (docs\axKit\road-to-6.1.md stage 2 point 2): every place axKit writes on the
-computer, each with what it holds, where it is, its kind, the apps that write it, whether it can hold personal content,
-what guards the write and how long it stays. The page is for reading with a screen reader: one table for each kind,
-then one table for each app, the places of every app first, so that the question "what does this app leave on my
+computer, each with what it holds, where it is, its kind, its class (one of the five of the file's closed list, the
+members of Dispatch.DataClass), the apps that write it, whether it can hold personal content, what guards the write and
+how long it stays. The page is for reading with a screen reader: the classes with their places, then one table for each
+kind, then one table for each app, the places of every app first, so that the question "what does this app leave on my
 computer" is answered by one table.
 
-The script also holds the file to itself: one place an id, and the kind of each place one of the file's kinds. What
+The script also holds the file to itself: one place an id, the kind of each place one of the file's kinds, and the
+class of each place one of the file's classes. What
 the code must hold to the file (every write in src names a place of it, every place is written somewhere, every field
 there) is tests\AxKit.Tests\DataMapTests.cs.
 
@@ -38,12 +40,15 @@ $documentPath = Join-Path $root 'docs\axKit\data-map.md'
 $data = [IO.File]::ReadAllText($sourcePath, [Text.Encoding]::UTF8) | ConvertFrom-Json
 
 $kindIds = @($data.kinds | ForEach-Object { $_.id })
+$classIds = @($data.classes | ForEach-Object { "$($_.id)" })
 $problems = New-Object System.Collections.Generic.List[string]
 $seen = @{}
 foreach ($place in $data.places) {
     if ($seen.ContainsKey($place.id)) { $problems.Add("'$($place.id)' is the id of two places.") }
     $seen[$place.id] = $true
     if ($kindIds -notcontains $place.kind) { $problems.Add("'$($place.id)' is of the kind '$($place.kind)', which is none of the file's kinds.") }
+    # -ccontains: the class is written as the list writes it, case and all.
+    if ($classIds -cnotcontains "$($place.class)") { $problems.Add("'$($place.id)' is of the class '$($place.class)', which is none of the file's classes.") }
 }
 
 if ($problems.Count -gt 0) {
@@ -67,6 +72,16 @@ $lines.Add('data flows is `docs/axChatLocal/data-flow.md`.')
 $lines.Add('')
 $lines.Add((Format-Cell $data.about))
 $lines.Add('')
+$lines.Add('## The classes')
+$lines.Add('')
+$lines.Add('A place has the class of the most sensitive thing it can hold; the five are the classes an app''s window has (`Dispatch.DataClass`).')
+$lines.Add('')
+foreach ($class in $data.classes) {
+    $ofClass = @($data.places | Where-Object { "$($_.class)" -ceq "$($class.id)" } | ForEach-Object { $_.id })
+    $lines.Add("- $($class.id): $($class.what); $($ofClass.Count) place(s): $($ofClass -join ', ').")
+}
+
+$lines.Add('')
 $lines.Add('## The kinds')
 $lines.Add('')
 foreach ($kind in $data.kinds) {
@@ -84,10 +99,10 @@ foreach ($kind in $data.kinds) {
         continue
     }
 
-    $lines.Add('| Place | What | Where | Apps | Personal | Protection | Kept |')
-    $lines.Add('| --- | --- | --- | --- | --- | --- | --- |')
+    $lines.Add('| Place | Class | What | Where | Apps | Personal | Protection | Kept |')
+    $lines.Add('| --- | --- | --- | --- | --- | --- | --- | --- |')
     foreach ($place in $ofKind) {
-        $lines.Add("| $($place.id) | $(Format-Cell $place.what) | $(Format-Cell $place.path) | $(Format-Cell (@($place.apps) -join ', ')) | $(Format-Cell $place.personal) | $(Format-Cell $place.protection) | $(Format-Cell $place.kept) |")
+        $lines.Add("| $($place.id) | $($place.class) | $(Format-Cell $place.what) | $(Format-Cell $place.path) | $(Format-Cell (@($place.apps) -join ', ')) | $(Format-Cell $place.personal) | $(Format-Cell $place.protection) | $(Format-Cell $place.kept) |")
     }
 }
 
@@ -103,15 +118,15 @@ foreach ($app in $apps) {
     $lines.Add('')
     if ($app -eq 'every app') { $lines.Add('## App: every app') } else { $lines.Add("## App: $app") }
     $lines.Add('')
-    $lines.Add('| Place | Kind | Where | Personal |')
-    $lines.Add('| --- | --- | --- | --- |')
+    $lines.Add('| Place | Kind | Class | Where | Personal |')
+    $lines.Add('| --- | --- | --- | --- | --- |')
     foreach ($place in @($data.places | Where-Object { @($_.apps) -contains $app })) {
-        $lines.Add("| $($place.id) | $($place.kind) | $(Format-Cell $place.path) | $(Format-Cell $place.personal) |")
+        $lines.Add("| $($place.id) | $($place.kind) | $($place.class) | $(Format-Cell $place.path) | $(Format-Cell $place.personal) |")
     }
 }
 
 $text = ($lines -join "`r`n") + "`r`n"
-$summary = "$(@($data.places).Count) places of $(@($data.kinds).Count) kinds"
+$summary = "$(@($data.places).Count) places of $(@($data.kinds).Count) kinds and $(@($data.classes).Count) classes"
 if ($Check) {
     $current = if (Test-Path $documentPath) { [IO.File]::ReadAllText($documentPath) } else { '' }
     # Line endings aside: the checkout's are native, LF on CI.

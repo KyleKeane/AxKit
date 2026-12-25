@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: every place axKit keeps on the disk states its class (secret, personal, user content, settings, nothing personal) in the data map, and a test refuses a place without one.
 - axKit: in a question that arrived by itself (a program's question, an AI's request), Escape now charges as Enter does: the first Escape says "Escape again leaves" with the charging sound, the second leaves with a closing sound of its own (three struck notes down), and Shift+Escape leaves at once; a list you opened yourself still leaves on one Escape.
 - axChatCloud: a question from Claude Code that arrives while you read the conversation now makes its sound alone, again each time you come back to the window, and is read once when the focus reaches it, where NVDA could say it over and over; with chimes off its words are said as before.
 - axTask: after Add a task from another program, "Added to Home" is heard again: the form now gives the front back to that program a moment after the words, where it gave it back at once and NVDA dropped them.
