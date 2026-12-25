@@ -81,8 +81,55 @@ $ErrorActionPreference = 'Stop'
 function Say([string]$text) {
     Write-Host $text
     if ($LogFile) {
-        try { Add-Content -Path $LogFile -Value "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $text" -Encoding utf8 } catch { }
+        try { Add-Content -Path $LogFile -Value "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $(Get-LoggedText $text)" -Encoding utf8 } catch { }
     }
+}
+
+# A path as the log may name it (docs/axKit/SPEC.md AX-5.1a, as AxKit.Core/LogNames writes the apps' logs): the last
+# part's kind and the length of its name, never the folders, which name the account.
+function Get-PathWords([string]$path) {
+    $name = ($path.Trim().TrimEnd('\', '/') -split '[\\/]')[-1]
+    if (-not $name -or $name -match ':$') { return "a drive's top folder" }
+    if ($name -match '(\.[^.]+)$') { return "a $($Matches[1].ToLowerInvariant()) file, its name $($name.Length) characters" }
+    return "a file, its name $($name.Length) characters"
+}
+
+# What update.log holds of a line (AX-5.1a): axKit's program folder by that name, every other full path by
+# Get-PathWords; the profile folder and the Program Files folders are taken whole first, so that a folder name with a
+# space leaves no word behind (a path in quotes goes to its closing quote of the same kind). The console keeps the line
+# as it is.
+function Get-LoggedText([string]$text) {
+    $logged = [regex]::Replace($text, [regex]::Escape((Join-Path $env:LOCALAPPDATA 'Programs\AxKit')), "axKit's program folder", 'IgnoreCase')
+    # The longest first, where one holds another; each becomes a word without spaces, given back before the words.
+    $folders = @(${env:ProgramFiles(x86)}, $env:ProgramFiles, $env:USERPROFILE) | Where-Object { $_ -and $_.Length -gt 3 }
+    $tokens = @{}
+    $n = 0
+    foreach ($folder in $folders) {
+        $n++
+        $token = "<f$n>"
+        $logged = [regex]::Replace($logged, [regex]::Escape($folder.TrimEnd('\')), [IO.Path]::GetPathRoot($folder) + $token, 'IgnoreCase')
+        $tokens[$token] = ($folder.TrimEnd('\') -split '\\')[-1]
+    }
+
+    $restore = {
+        param([string]$found)
+        foreach ($key in $tokens.Keys) { $found = $found.Replace($key, $tokens[$key]) }
+        $found
+    }
+    $pathStart = '(?:\\\\\?\\UNC\\[^\\/\s''"<>|*?:]{1,255}\\|(?:\\\\\?\\)?(?<![A-Za-z0-9])[A-Za-z]:[\\/]|\\\\[^\\/\s''"<>|*?:]{1,255}\\)'
+    # A quote followed by a letter or a digit is the path's own (a folder named John's).
+    $quoted = '(?<q>[''"])(?<p>' + $pathStart + '(?:(?!\k<q>(?![A-Za-z0-9]))[^\r\n]){0,1000})\k<q>(?![A-Za-z0-9])'
+    $plain = $pathStart + '(?:<f\d>|[^\s''"<>|*?:]){0,1000}'
+    $logged = [regex]::Replace($logged, $quoted, [Text.RegularExpressions.MatchEvaluator] {
+        param($match)
+        $match.Groups['q'].Value + (Get-PathWords (& $restore $match.Groups['p'].Value)) + $match.Groups['q'].Value
+    })
+    [regex]::Replace($logged, $plain, [Text.RegularExpressions.MatchEvaluator] {
+        param($match)
+        # A sentence's stop or comma right after a path is the sentence's.
+        $found = $match.Value.TrimEnd('.', ',', ';', ')')
+        (Get-PathWords (& $restore $found)) + $match.Value.Substring($found.Length)
+    })
 }
 
 # Any error that nothing below handles is said and logged: the updater runs this script without a window, so the

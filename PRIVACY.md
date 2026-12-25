@@ -349,9 +349,18 @@ as far as the entry itself says.
 - **A file of earlier versions**: `%APPDATA%\AxKit\reports-written.json`, the names of the reports the report form
   had saved. This version neither reads nor writes it: what waits in your reports folder is sent with your next
   report, so keep nothing there that is not a report of yours. You can delete the file.
-- **Logs**: `%LOCALAPPDATA%\AxKit\logs`. They hold starts, errors and what an update did; never what you type, copy,
-  read or say to Claude, with one thing you typed excepted: the command line of a custom shell or a shell of your
-  own in axTerminal, written at each of its starts. Each rolls over at 1 MB.
+- **Logs**: `%LOCALAPPDATA%\AxKit\logs`. They hold starts, errors and what an update did, in fixed words and numbers;
+  never what you type, copy, read or say to Claude. A file you opened or saved is written as its kind and the length
+  of its name ("a .md file, its name 9 characters"), and so is a folder, the program that took the front from a
+  window, a process, service or startup entry axProcess acted on, and every full path in a line (an error's text),
+  the installer's `update.log` included. A file axKit names itself, directly in its own settings, local or program
+  folder or in its logs folder, keeps its name ("axKit's settings folder, axTask.json"); a recording, a report or a
+  sound you named is written as its folder, kind and length ("axKit's local folder, recordings, a .vt file, its name
+  12 characters"). A failure sentence a window showed you is written as shown, its full
+  paths so treated, so a file's bare name in it stays. Options, Developer, Detailed log (off at first) writes the
+  full paths and names instead, until you turn it off; what was written meanwhile stays. The command line that
+  starts a program (a shell of your own in axTerminal, Claude Code, an MCP server) is written as its program's name
+  alone, and Claude Code's own arguments as their count, whatever that switch says. Each rolls over at 1 MB.
 - **The log of events**, off unless you turn it on (Options, Keep a log of events): `%LOCALAPPDATA%\AxKit\logs\events.log`,
   one line for each thing that reached you (a refusal, a line arriving, a turn done), its time and its kind, never a
   word of what was said, typed, shown or read, and no file name. Nothing is written while it is off: every window, an

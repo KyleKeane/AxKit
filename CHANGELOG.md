@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- axKit: the logs name files, folders and programs by their kind and length, never by their path or name; Options, Developer, Detailed log shows the full names while you need them. A program's starting line and Claude Code's own arguments are never logged, and update.log follows the same rule.
+- axMCP: Add server says that a token belongs in an environment variable, never in the command line.
 - axKit: the Store package carries the licence and the notices, as the zip does.
 - axKit: the uninstall says what it leaves and where; install.cmd -Uninstall -RemoveSettings also removes axKit's settings and logs folders (settings, agreements, your own sounds, saved reports, logs, axChatLocal's keys), never Documents\axKit, and only while no axKit window runs.
 - For developers: every place axKit keeps on the disk states its class (secret, personal, user content, settings, nothing personal) in the data map, and a test refuses a place without one.

@@ -609,12 +609,12 @@ public sealed class ProcessForm : ItemForm
             catch (AggregateException ex)
             {
                 // Some of the tree could not be ended (a process of another user's, a protected one).
-                Log.Info($"Ended {row.Name} ({row.Id}) with its tree, but for {ex.InnerExceptions.Count}");
+                Log.Info($"Ended {LogNames.Program(row.Name)} ({row.Id}) with its tree, but for {ex.InnerExceptions.Count}");
                 return new EndResult(EndOutcome.NotAllEnded, [.. ex.InnerExceptions.Select(inner => inner.Message)]);
             }
 
             process.WaitForExit(5000);
-            Log.Info($"Ended {row.Name} ({row.Id}){(tree ? " with its tree" : string.Empty)}");
+            Log.Info($"Ended {LogNames.Program(row.Name)} ({row.Id}){(tree ? " with its tree" : string.Empty)}");
             return new EndResult(EndOutcome.Ended);
         }
         catch (ArgumentException)
@@ -755,7 +755,7 @@ public sealed class ProcessForm : ItemForm
             return;
         }
 
-        Log.Info($"Service {row.Name} {ServiceChange.Verb(action)}: {(result.Done ? "done" : result.Denied ? "denied" : result.TimedOut ? "timed out" : result.Error)}");
+        Log.Info($"Service {LogNames.Program(row.Name)} {ServiceChange.Verb(action)}: {(result.Done ? "done" : result.Denied ? "denied" : result.TimedOut ? "timed out" : result.Error)}");
         Announce(ServiceChange.Said(action, row.DisplayName, result), true);
         await RefreshAsync(announce: false);
     });
@@ -835,7 +835,7 @@ public sealed class ProcessForm : ItemForm
             return;
         }
 
-        Log.Info($"Startup entry {entry.Name} ({StartupEntry.PlaceText(entry.Place)}) {action}: {result.Outcome}{(result.Error is { } error ? ", " + error : string.Empty)}");
+        Log.Info($"Startup entry {LogNames.Program(entry.Name)} ({StartupEntry.PlaceText(entry.Place)}) {action}: {result.Outcome}{(result.Error is { } error ? ", " + error : string.Empty)}");
         // A Store app's task found held by a policy, or in a state not known, at the write itself (PR-5.9): refused,
         // and the list read again, since its state is no longer the one the row says.
         var refusedAtWrite = StartupChange.IsRefusedKind(result.Outcome);
@@ -909,7 +909,7 @@ public sealed class ProcessForm : ItemForm
 
             foreach (var (entry, result) in results)
             {
-                Log.Info($"Startup entry {entry.Name} ({StartupEntry.PlaceText(entry.Place)}) Remove: {result.Outcome}{(result.Error is { } error ? ", " + error : string.Empty)}");
+                Log.Info($"Startup entry {LogNames.Program(entry.Name)} ({StartupEntry.PlaceText(entry.Place)}) Remove: {result.Outcome}{(result.Error is { } error ? ", " + error : string.Empty)}");
             }
 
             var done = results.Count(one => one.Result.Outcome is StartupOutcome.Done or StartupOutcome.Gone);

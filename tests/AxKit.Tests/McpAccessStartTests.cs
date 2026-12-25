@@ -171,7 +171,8 @@ public sealed class McpAccessStartTests
         var read = McpAccess.Load(file);
         Assert.Empty(read.Apps);
         Assert.False(McpAccess.AnyReadIn(read));
-        Assert.Contains($"{file}: it names \"apps\" twice.", LogText(), StringComparison.Ordinal);
+        // The file's path as a normal log writes every path, its kind and its name's length (bundle AX-5.1a).
+        Assert.Contains($"{LogNames.File(file, detailed: false)}: it names \"apps\" twice.", LogText(), StringComparison.Ordinal);
         Assert.True(File.Exists(file + ".bad"));
         var lines = new[] { NotRead, McpAccess.TakenOutAtStart, McpAccess.NotTakenOutAtStart }.Select(LinesLogged).ToList();
 

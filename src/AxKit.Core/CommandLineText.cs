@@ -3,8 +3,9 @@ namespace AxKit.Core;
 /// <summary>
 /// A command line as the log may hold it (security rule SR-95): the arguments joined by spaces, with the value of
 /// <c>--message</c>, a text that may be a stranger's words, and of <c>--selection</c> and <c>--search-key</c>, words
-/// in place of a selection (the launch sequence's test-run doors), replaced by its length. The log's last lines go into every
-/// F4 report and Copy diagnostics.
+/// in place of a selection (the launch sequence's test-run doors), replaced by its length; what follows <c>--</c>
+/// (Claude Code's own arguments) and <c>--command</c> (a command handed to axTerminal) counted, never written. The
+/// log's last lines go into every F4 report and Copy diagnostics.
 /// </summary>
 public static class CommandLineText
 {
@@ -28,6 +29,13 @@ public static class CommandLineText
             {
                 // A command handed to axTerminal (AT-1.5a) holds an item's values: everything after the option is it.
                 parts.Add($"<command, {args.Count - i - 1} parts>");
+                break;
+            }
+            else if (args[i] == "--")
+            {
+                // Claude Code's own arguments (axChatCloud's -- <claude args>): a session's id, an inline --mcp-config
+                // or anything else the user passed on; counted, never written, whatever Detailed log says (AX-5.1a).
+                parts.Add($"<claude arguments, {args.Count - i - 1} parts>");
                 break;
             }
         }

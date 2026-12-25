@@ -10,8 +10,9 @@ namespace AxKit.Core;
 /// General); the first time the file is not there, the switch starts off if any app had its own turned off, so that no
 /// check the user had refused begins (<see cref="FromApps"/>). Read again at every use, since another window may have
 /// changed it. It holds the second switch of the bundle, Keep a log of events (<see cref="KeepEventLog"/>), the
-/// word said before a list that arrives by itself (<see cref="QuestionWord"/>), and the third switch, Say why a
-/// command is refused (<see cref="SayWhyRefused"/>).
+/// word said before a list that arrives by itself (<see cref="QuestionWord"/>), the third switch, Say why a
+/// command is refused (<see cref="SayWhyRefused"/>), and the fourth, Options, Developer, Detailed log
+/// (<see cref="DetailedLog"/>).
 /// Tested in <c>tests/AxKit.Tests/BundleSettingsTests</c>.
 /// </summary>
 public sealed class BundleSettings
@@ -39,6 +40,18 @@ public sealed class BundleSettings
 
     /// <summary>The name of <see cref="SayWhyRefused"/> in the file.</summary>
     public const string SayWhyRefusedMember = "sayWhyRefused";
+
+    /// <summary>
+    /// Options, Developer, Detailed log (docs/axKit/SPEC.md AX-5.1a; the maintainer's answer of 2026-12-25 to the data
+    /// audit, question 3): on, the logs name files, folders and programs in full, for chasing a fault; off, each is its
+    /// kind and the length of its name (<see cref="LogNames"/>). A starting line is never logged beyond its program's name
+    /// either way. Off by default; a file without the member, or one that does not read, keeps it off.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonPropertyName(DetailedLogMember)]
+    public bool DetailedLog { get; set; }
+
+    /// <summary>The name of <see cref="DetailedLog"/> in the file.</summary>
+    public const string DetailedLogMember = "detailedLog";
 
     /// <summary>
     /// Options, Word said before a question (the maintainer's wishes of 2026-12-15 and 2026-12-20; <see cref="QuestionOpening"/>):

@@ -407,8 +407,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   Windows' version, and the installer's output or the error with its kind), with **Copy details** (D; the details on
   the clipboard, "Copied the details", the notice staying), Open release page and Close. The details are generic:
   the account's folder in every path, the account name and any e-mail address are replaced by `<user>`, `<name>` and
-  `<email>` (`Updater.FailureDetails` over `Redaction`, tested); the app's log and `update.log` keep the whole text on
-  the machine. The installer says where it failed: its last error names the line of `install.ps1` and the
+  `<email>` (`Updater.FailureDetails` over `Redaction`, tested); the app's log and `update.log` keep the text on the
+  machine, its paths written as AX-5.1a says. The installer says where it failed: its last error names the line of `install.ps1` and the
   statement, and its first line names the version installed, in place or not, and Windows' and PowerShell's versions;
   when the new program answers its list of apps (`AxKit.exe apps`) wrongly, it says why and reads the zip's `apps.json`; when
   Windows will not start the new program at all (Smart App Control: "An Application Control policy has
@@ -504,6 +504,28 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   which the Store's copy and Claude Code see alike (AX-13.5), and never roam: `claude-mcp.json`, axKit Tools for every
   axChatCloud window's Claude Code (docs/axKit/mcp.md MC-6.9), and `claude-no-hooks.json`, AI help's
   settings (docs/axKit/ai-help.md AH-2.6); each is written before a start when it is missing or holds another text.
+- AX-5.1a **What a log line holds of a name** (the maintainer's answers of 2026-12-25 to the data audit, questions 3
+  and 11). A normal log names no path and no program: a file is written as its kind and the length of its name ("a
+  .md file, its name 9 characters"), a folder as "a folder, its name 9 characters", a program as "a .exe program, its
+  name 8 characters" (the program that takes the front from a window, a process, service or startup entry axProcess
+  acted on). One plain switch of the bundle, **Options, Developer, Detailed log** (D; `detailedLog` in `bundle.json`,
+  `BundleSettings.DetailedLog`; off at first), turns the full paths and names on, for chasing a fault; the item says
+  "Detailed log, checked" or "not checked", and every window follows it from its next line. A starting line (a
+  shell's in axTerminal, Claude Code's in axChatCloud, a server's in axMCP) is never logged beyond its program's name,
+  whatever the switch: it can hold a token; nor are Claude Code's own arguments after `--` on an app's start line,
+  which are counted ("<claude arguments, 2 parts>": a session's id, an inline `--mcp-config`). One place decides all
+  of it, `AxKit.Core/LogNames`: a line names a file, a folder, a program or a starting line only through it, and `Log`
+  puts every line through it before writing, so that a full path in an exception's text or a failure sentence is
+  written the same way: the profile folder and the Program Files folders are taken whole first, so that a name with a
+  space leaves no word behind; then a path in quotes goes whole to its closing quote of the same kind (a quote
+  followed by a letter is the path's own, as in "John's notes"), one without quotes to its first space, a `\\?\` path
+  like any other. The names axKit gives its own files and the apps' names are no user's data and stay: what is
+  directly in axKit's settings folder, its local folder or its program folder, and a file directly in `logs`, is
+  written as that folder and the name ("axKit's settings folder, axTask.json"); deeper, where the name can be the
+  user's (a recording saved under a name typed, a report named after its title, a sound put in `sounds`), as the
+  folder, its first folder and the last part's kind and length ("axKit's local folder, recordings, a .vt file, its
+  name 12 characters"); a stack frame's path inside axKit's own source keeps its part from `src\`. The installer's `update.log` writes its paths the same way (`install.ps1`'s
+  `Get-LoggedText`); its console keeps them whole.
 - AX-5.2 (Withdrawn.) axClaude 1.x's `%APPDATA%\AxClaude\settings.json` is not taken over; no install of 1.x is
   left to take over.
 - AX-5.2a **The settings of axClaude become axChatCloud's** (the rename of AX-1.1a). axChatCloud
@@ -2024,7 +2046,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     Your reports (Y, docs/axKit/reports.md RP-2.2) and Diagnostics ▸ (D; `CreateDiagnosticsMenu`, the user's
     submenu, 2026-11-15: what finds out why something does not work, the same two items in every window: Test a key, T,
     AX-8.12, and Copy diagnostics, C; Developer keeps Open
-    settings file and the window's own items, such as the consoles' Record raw stream, which are settings and files
+    settings file, Detailed log (D, AX-5.1a) and the window's own items, such as the consoles' Record raw stream, which are settings and files
     of the app and not a diagnosis of the window); Check for updates (U), Update to (T, while a newer release is
     known) and About ▸ (A, AX-9.9).
 

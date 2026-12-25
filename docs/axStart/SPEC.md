@@ -161,7 +161,7 @@ taskbar. It works entirely offline (bundle G6).
   window, or a declined administrator prompt, brings nothing up). When the focus went to another program (AS-3.5),
   the rule finds nothing to do and it stays there. A quarter second after the window shows, it looks at which
   program has the front: when it is another program's window (NVDA's own aside), so that what is typed would go
-  there, the log names that program, the window asks for the front once more, and the log says whether it came
+  there, the log names that program (as the bundle's log names one, AX-5.1a), the window asks for the front once more, and the log says whether it came
   (`TakeTheFrontOnceMore`; the maintainer's report of 2026-12-15, once, with the processor held by other work).
   The text is empty each time the
   window shows, unless the hotkey took a selection (AS-4.5); the selection of the list starts on the first match.
@@ -311,8 +311,9 @@ taskbar. It works entirely offline (bundle G6).
   hotkey taken at start, Keyboard shortcuts, User guide, About, the update notice.
 - AS-5.5 The log is `%LOCALAPPDATA%\AxKit\logs\axStart.log`: the start, the hotkey registered or refused, the count of
   programs read, a start that failed with Windows' message, each showing and each hiding with its reason (Escape, the
-  hotkey, a program started, or the process that came to the front, by its program file's name: the one name logged,
-  for a hide nobody asked for), whether the hotkey took a selection and in how many milliseconds (AS-4.5); never the
+  hotkey, a program started, or the process that came to the front, for a hide nobody asked for, as the bundle's log
+  names a program, bundle AX-5.1a: its kind and its name's length, its program file's name only while Options,
+  Developer, Detailed log is on), whether the hotkey took a selection and in how many milliseconds (AS-4.5); never the
   names of the programs started, nor the text taken.
 
 ## 5. User interface

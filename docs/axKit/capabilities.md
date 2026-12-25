@@ -252,7 +252,7 @@ None yet.
 - What no program does: 654 commands: N-1 90, N-5 2, N-6 108, N-7 1, N-8 18, N-9 6, N-10 20, N-11 74, N-12 1, N-14 3, N-15 1, N-16 311, N-18 18, N-19 1.
 - By asker: 1311 commands that a program, a proved axHelp and a locked workflow's run may ask under their permission; 109 that a proved asker alone may ask, by its exception; 746 that no asker but his hands reaches, of them 306 in a protected app.
 - Needing a second permission as well: 152 commands.
-- Tools of axKit Tools: 14. Kinds of step of a workflow: 51, of them 17 that axKit cannot state from the file or states only for some commands. Settings: 130, of them 28 a program may ask to change, 102 no program changes, 87 with the mark trust, 79 on an app's closed list to read, 44 not read, 7 whose reading is undecided.
+- Tools of axKit Tools: 14. Kinds of step of a workflow: 51, of them 17 that axKit cannot state from the file or states only for some commands. Settings: 131, of them 28 a program may ask to change, 103 no program changes, 88 with the mark trust, 79 on an app's closed list to read, 44 not read, 8 whose reading is undecided.
 - Undecided: 9 questions. Rules: 107. Exceptions: 10. Never: 19. Askers' exceptions: 6. Rules of the security record: 48.
 
 ### By app
@@ -566,7 +566,7 @@ A proposal. Every setting not named here is not read, or its reading is undecide
 - The size of the window's text. To read: Read. To change: Change settings, asked each time. In axClip, axHelp, axPass: his hands alone; a protected app answers no program (N-12). WindowSettings.FontSize.
 - Where the window was and its size. Not read: it holds what a window remembers for itself. To change: no program, N-17. WindowSettings.Window.
 
-### Settings of the bundle, 24
+### Settings of the bundle, 25
 
 - Claude Code's program, when he chose one. Not read: it holds a path or a list of paths. To change: no program, N-16. Trust: it decides a program's path. AiSettings.ClaudePath.
 - Use Claude in axKit: AI help's switch. To read: Read. To change: no program, N-16. Trust: it decides trust. AiSettings.Enabled.
@@ -575,6 +575,7 @@ A proposal. Every setting not named here is not read, or its reading is undecide
 - Claude's working folder. Not read: it holds a path or a list of paths. To change: no program, N-16. Trust: it decides trust. AiSettings.WorkingFolder.
 - The app keys file: which key starts which app. To read: Read. To change: no program, N-16. Trust: it decides a key table. Gathered by hand. AppLaunchKeys.file.
 - Whether axKit checks for an update at a start. To read: Read. To change: no program, N-16. Trust: it decides an update source. BundleSettings.CheckForUpdates.
+- Whether the logs name files, folders and programs in full. To read: undecided, the open question U-8. To change: no program, N-16. Trust: it decides trust. BundleSettings.DetailedLog.
 - Whether a log of events is kept. To read: undecided, the open question U-8. To change: no program, N-16. Trust: it decides trust. BundleSettings.KeepEventLog.
 - The word said before a question. Not read: it holds the word spoken before a question. To change: no program, N-16. Trust: it decides speech. BundleSettings.QuestionWord.
 - Whether a refusal says why. To read: undecided, the open question U-8. To change: no program, N-16. Trust: it decides speech. BundleSettings.SayWhyRefused.
@@ -655,9 +656,9 @@ A key with no menu item has no command a program can name yet. The table sorts e
 
 ### U-8
 
-Some switches say whether a program is logged or heard, or how far it is let: whether a log of events is kept, whether a refusal says why, whether a turn he did not send and a question the window answered by itself are said, Claude Code's permission mode, what axKit Tools may do in each app, and after how long axPass locks. Reading them tells a program when it is watched. Are they on the closed lists that Read reads?
+Some switches say whether a program is logged or heard, or how far it is let: whether a log of events is kept, whether the logs name files, folders and programs in full, whether a refusal says why, whether a turn he did not send and a question the window answered by itself are said, Claude Code's permission mode, what axKit Tools may do in each app, and after how long axPass locks. Reading them tells a program when it is watched. Are they on the closed lists that Read reads?
 
-- It covers the settings: AppSettings.AnnounceAllowedUnasked, AppSettings.AnnounceSelfStarted, BundleSettings.KeepEventLog, BundleSettings.SayWhyRefused, ClaudeCode.permissionMode, McpSettings.Apps, PassSettings.LockMinutes.
+- It covers the settings: AppSettings.AnnounceAllowedUnasked, AppSettings.AnnounceSelfStarted, BundleSettings.KeepEventLog, BundleSettings.DetailedLog, BundleSettings.SayWhyRefused, ClaudeCode.permissionMode, McpSettings.Apps, PassSettings.LockMinutes.
 
 ### U-13, 6 sorted commands under it
 
@@ -779,7 +780,7 @@ A rule's when holds one list for each field it asks about, and a row passes when
 
 - When: withheld: setting; menu: Claude Code, Announcements | Claude Code, Background work | Claude Code, Questions | Claude Code, When Claude is done | Options, Announcements | Options, Developer | Options, Hotkeys | Options, Lock after | Options, Sounds | Options, Speech | Options, When a command is done | Options, When the reply is done.
 - Gives: no program, N-16. Reach: permissions.
-- Settings its commands change: SignalSettings.SoundOnBell, SignalSettings.WorkingMusic, SignalSettings.BackgroundAlert, ConsoleSettings.ClickOnNewLine, AppSettings.AnnounceBell, AppSettings.ReplySpeech, AppSettings.SpeakToolCalls, AppSettings.SpeakRepliesWhileReading, AppSettings.SilentWords, AppSettings.AnnounceReady, AppSettings.AnnounceSent, AppSettings.AnnounceResponding, AppSettings.AnnounceSelfStarted, AppSettings.AnnounceQuestionClosed, AppSettings.AnnounceClaudeNotices, AppSettings.AnnounceAllowedUnasked, AppSettings.SoundOnBackgroundWork, AppSettings.BackgroundPulse, AppSettings.BackgroundChordPauseSeconds, AppSettings.SayBackgroundWork, AppSettings.InterruptForQuestions, AppSettings.QuestionsWaitWhileTyping, ChatSettings.ReplySpeech, ChatSettings.AnnounceQueued, ChatSettings.AnnounceDone, PassSettings.LockMinutes, HotkeySettings.HotkeyText, HelpSettings.ScreenshotHotkeyText, StartSettings.AddTaskHotkeyText, StartSettings.AutomationHotkeyText, TemplateSettings.ReplaceHotkeyText, TemplateSettings.NewTemplateHotkeyText, TerminalSettings.OutputSpeech, TerminalSettings.AnnounceQuestions, TerminalSettings.AnnounceDone.
+- Settings its commands change: BundleSettings.DetailedLog, SignalSettings.SoundOnBell, SignalSettings.WorkingMusic, SignalSettings.BackgroundAlert, ConsoleSettings.ClickOnNewLine, AppSettings.AnnounceBell, AppSettings.ReplySpeech, AppSettings.SpeakToolCalls, AppSettings.SpeakRepliesWhileReading, AppSettings.SilentWords, AppSettings.AnnounceReady, AppSettings.AnnounceSent, AppSettings.AnnounceResponding, AppSettings.AnnounceSelfStarted, AppSettings.AnnounceQuestionClosed, AppSettings.AnnounceClaudeNotices, AppSettings.AnnounceAllowedUnasked, AppSettings.SoundOnBackgroundWork, AppSettings.BackgroundPulse, AppSettings.BackgroundChordPauseSeconds, AppSettings.SayBackgroundWork, AppSettings.InterruptForQuestions, AppSettings.QuestionsWaitWhileTyping, ChatSettings.ReplySpeech, ChatSettings.AnnounceQueued, ChatSettings.AnnounceDone, PassSettings.LockMinutes, HotkeySettings.HotkeyText, HelpSettings.ScreenshotHotkeyText, StartSettings.AddTaskHotkeyText, StartSettings.AutomationHotkeyText, TemplateSettings.ReplaceHotkeyText, TemplateSettings.NewTemplateHotkeyText, TerminalSettings.OutputSpeech, TerminalSettings.AnnounceQuestions, TerminalSettings.AnnounceDone.
 - Why: These decide what he hears of an act, which key starts something, what is recorded or when a secret locks: settings the table marks as trust, never a program's, and a change that would silence what tells him a program acted is never a program's either. D6, D17.
 
 ### A setting of trust, speech, sound, a program, a folder, the update check or what Read reaches, by its name, 167 commands, CR-9

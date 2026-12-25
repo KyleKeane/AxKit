@@ -303,12 +303,12 @@ public static class Updater
             // arguments, so that the user comes back to the same app (Update and restart).
             Process.Start(start)?.Dispose();
             // The arguments are the folder or file the window held: the log gets their number, never a path of the user's.
-            Log.Info($"Started the installed {AppPaths.InstalledExe} with {arguments.Count} argument(s)");
+            Log.Info($"Started the installed {LogNames.File(AppPaths.InstalledExe)} with {arguments.Count} argument(s)");
         }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
         {
             // The program file is missing or blocked (quarantined, a policy): the window is closing and only the log can say.
-            Log.Error($"The installed {AppPaths.InstalledExe} could not be started", ex);
+            Log.Error($"The installed {LogNames.File(AppPaths.InstalledExe)} could not be started", ex);
         }
     }
 

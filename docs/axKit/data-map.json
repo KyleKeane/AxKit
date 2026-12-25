@@ -34,7 +34,7 @@
     },
     {
       "id": "bundle-settings", "kind": "settings", "class": "settings",
-      "what": "The settings of the whole bundle, four members: the check for updates at a start, the log of events, whether the words of a refusal are said (sayWhyRefused), and the word said before a question (wordBeforeQuestion; the former member questionWord, 2026-12-15 to 2026-12-20, is kept in the file as it is and only read).",
+      "what": "The settings of the whole bundle, five members: the check for updates at a start, the log of events, whether the words of a refusal are said (sayWhyRefused), whether the logs name files, folders and programs in full (detailedLog), and the word said before a question (wordBeforeQuestion; the former member questionWord, 2026-12-15 to 2026-12-20, is kept in the file as it is and only read).",
       "path": "%APPDATA%\\AxKit\\bundle.json, AppPaths.BundleSettingsFile",
       "apps": ["every app"],
       "personal": "possible: the word said before a question is text the user typed; the setting is never logged nor sent, and the notice that edits it is withheld from axKit Tools; once said, the word is part of an announcement like every other, and a window that records its announcements can carry it into a report's fuller form (BundleSettings.QuestionWord; AxKitForm.RequestWord, Recent.Add; ReportFlow)",
@@ -142,10 +142,10 @@
     },
     {
       "id": "log", "kind": "log", "class": "personal",
-      "what": "Each app's log: fixed words and numbers of what it did and what failed.",
+      "what": "Each app's log: fixed words and numbers of what it did and what failed; a file, a folder and a program as their kind and their name's length, in full only while Options, Developer, Detailed log is on, and a starting line never beyond its program's name (SPEC AX-5.1a, LogNames).",
       "path": "%LOCALAPPDATA%\\AxKit\\logs\\<app>.log, AppPaths.LogsFolder (Log)",
       "apps": ["every app"],
-      "personal": "possible: an exception's text can hold a path (src/AxPass/CLAUDE.md rule 6), and a line of the log of axKit Tools that could not be written there in time is written here with that line's own words (McpAudit.Append); a standard window's report takes of it today's errors, masked, or in the fuller form the last lines, redacted (ReportFlow), and Copy diagnostics the last 200 lines, redacted (AxKitForm.CopyDiagnostics); a sensitive window's report and Copy diagnostics take none (ReportPrivacy.LogLinesOf)",
+      "personal": "possible: while Options, Developer, Detailed log is on, full paths and programs' names (BundleSettings.DetailedLog); a failure sentence a window showed can hold a file's bare name, its full paths written as their kind and length (LogNames.WithoutPaths); and a line of the log of axKit Tools that could not be written there in time is written here with that line's own words (McpAudit.Append); a standard window's report takes of it today's errors, masked, or in the fuller form the last lines, redacted (ReportFlow), and Copy diagnostics the last 200 lines, redacted (AxKitForm.CopyDiagnostics); a sensitive window's report and Copy diagnostics take none (ReportPrivacy.LogLinesOf)",
       "protection": "none: a named exception of the file door (ToolDoor.Exceptions), so that a run through axKit Tools is logged too; axKit Tools never reach the logs folder (ToolPaths)",
       "kept": "past a megabyte the file becomes <app>.old.log, over the older one; until the user deletes them",
       "axChatLocal": "the log"

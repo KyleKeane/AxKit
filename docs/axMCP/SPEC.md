@@ -69,7 +69,9 @@ with Enter; a prompt is filled and fetched like a tool.
 - MP-1.3 **Your servers**: Ctrl+N at the top level opens one form (bundle AX-8.10), "Add server", with three fields in Tab order: "Type the name of the server", "Type the
   command line that starts it" (split as Windows splits one, `CommandLines`) and "Type the folder to start it in, or
   leave it empty" (the folder in hand filled in; empty means that folder, or the profile folder), then Add and Cancel.
-  Enter or Ctrl+Enter adds it; a missing or taken name, a missing command line or a folder that does not exist is said
+  The form's explanation says, in one sentence, that a token belongs in an environment variable, never on the command
+  line, which axMCP keeps as typed in its settings file (the maintainer's answer of 2026-12-25 to the data audit,
+  question 11; no log line holds more of a starting line than its program's name, bundle AX-5.1a). Enter or Ctrl+Enter adds it; a missing or taken name, a missing command line or a folder that does not exist is said
   with the focus in its field, and the form stays; Delete removes one
   after the bundle's yes-or-cancel question; F2 renames; Ctrl+Z takes the last of these back. When the settings
   refuse the change an undo would make, the step is kept and only the refusal is said. There is no redo, so a step

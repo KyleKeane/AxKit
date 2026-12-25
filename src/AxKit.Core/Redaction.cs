@@ -64,13 +64,6 @@ public static partial class Redaction
     }
 
     /// <summary>
-    /// The text with every session id replaced by <c>&lt;id&gt;</c> and nothing else changed: for a log line that
-    /// names a program's command line, which can hold one (<c>claude --resume &lt;id&gt;</c>). An id is never logged
-    /// (the line that says a program was started would otherwise write it out).
-    /// </summary>
-    public static string WithoutIds(string text) => IdRegex().Replace(text, "<id>");
-
-    /// <summary>
     /// The text with the profile folder's own name replaced by <c>&lt;user&gt;</c> wherever the folder's path stands
     /// in it: with single or doubled backslashes or forward slashes, the drive also as Git Bash and WSL spell it,
     /// without regard to case. The name is taken whole, spaces and all, which the pattern for paths under Users cannot

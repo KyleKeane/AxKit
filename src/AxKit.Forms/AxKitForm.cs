@@ -875,13 +875,39 @@ public abstract partial class AxKitForm : Form
         return menu;
     }
 
-    /// <summary>Options → Developer: Open settings file, the window's own items.</summary>
+    /// <summary>Options → Developer: Open settings file, Detailed log (AX-5.1a), the window's own items.</summary>
     protected ToolStripMenuItem CreateDeveloperMenu(params ToolStripItem[] own)
     {
         var menu = new ToolStripMenuItem("De&veloper");
         menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Open settings &file", null, (_, _) => OpenSettingsFile()), CommandMark.Open));
+        // AX-5.1a (the maintainer's answer of 2026-12-25 to the data audit, question 3): the bundle's switch that has the
+        // logs name files, folders and programs in full, off at first; read as the menu opens, since another window may
+        // have changed it. A change: it writes the bundle's file and reaches nothing outside.
+        var detailed = CommandPalette.AsChoice(CommandPalette.Marked(new ToolStripMenuItem("&Detailed log", null, (_, _) => ToggleDetailedLog()), CommandMark.Change));
+        menu.DropDownItems.Add(detailed);
+        CommandPalette.RefreshedOnOpening(menu, () => detailed.Checked = BundleSettings.Read().DetailedLog);
         menu.DropDownItems.AddRange(own);
         return menu;
+    }
+
+    /// <summary>The name of Options, Developer, Detailed log, said with "checked" or "not checked".</summary>
+    internal const string DetailedLogLabel = "Detailed log";
+
+    /// <summary>
+    /// Options, Developer, Detailed log (AX-5.1a): the bundle's switch turned over and saved, its new state said; every
+    /// window's log follows it from its next line (<see cref="LogNames.Detailed"/> reads the file again when it changed).
+    /// </summary>
+    private void ToggleDetailedLog()
+    {
+        var on = !BundleSettings.Read().DetailedLog;
+        if (!BundleSettings.Change(settings => settings.DetailedLog = on))
+        {
+            Failed(DetailedLogLabel, BundleNotWritten);
+            return;
+        }
+
+        Log.Info(on ? "Detailed log on: files, folders and programs are named in full" : "Detailed log off: files, folders and programs are named by their kind and their name's length");
+        Announce(EventKind.Changed, MenuText.CheckSaid(DetailedLogLabel, on), true);
     }
 
     /// <summary>
@@ -1292,8 +1318,8 @@ public abstract partial class AxKitForm : Form
     }
 
     /// <summary>
-    /// The program whose window has the front now, by its program name only, for the log's lines of a window that lost
-    /// the front and got it again (the maintainer's report of 2026-12-15: the window heard coming to the front again
+    /// The program whose window has the front now, as the log may name a program (<see cref="LogNames.Program(string?)"/>:
+    /// its name only with Options, Developer, Detailed log on), for the log's lines of a window that lost the front and got it again (the maintainer's report of 2026-12-15: the window heard coming to the front again
     /// with nobody at the keyboard, and no line of any log to say what had taken it).
     /// </summary>
     private protected static string FrontProgram()
@@ -1307,7 +1333,8 @@ public abstract partial class AxKitForm : Form
         try
         {
             using var process = System.Diagnostics.Process.GetProcessById((int)owner);
-            return process.ProcessName;
+            // AX-5.1a: the program's name only while Options, Developer, Detailed log is on.
+            return LogNames.Program(process.ProcessName);
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {

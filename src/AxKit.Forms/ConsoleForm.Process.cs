@@ -72,8 +72,9 @@ public abstract partial class ConsoleForm
             return false;
         }
 
-        // The line the caller gives for the log, never the one started; an id on it goes in masked.
-        Log.Info($"Started {Redaction.WithoutIds(logged)} (pid {host.ProcessId}) in {options.WorkingDirectory}, console {options.Columns}x{options.Rows}");
+        // Of the line the caller gives for the log, never the one started, its program alone (bundle AX-5.1a): a custom
+        // shell's line can hold a token, whatever Detailed log says.
+        Log.Info($"Started {LogNames.StartLine(logged)} (pid {host.ProcessId}) in {LogNames.Folder(options.WorkingDirectory)}, console {options.Columns}x{options.Rows}");
         _host = host;
         LastOutputTick = Environment.TickCount64;
         return true;

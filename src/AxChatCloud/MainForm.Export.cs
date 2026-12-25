@@ -28,7 +28,7 @@ internal sealed partial class MainForm
         {
             if (GitExclude.Update(_folder, _settings.KeepFilesOutOfGit) is { } path)
             {
-                Log.Info($"{(_settings.KeepFilesOutOfGit ? "Added axChatCloud's patterns to" : "Removed axChatCloud's patterns from")} {path}");
+                Log.Info($"{(_settings.KeepFilesOutOfGit ? "Added axChatCloud's patterns to" : "Removed axChatCloud's patterns from")} {LogNames.File(path)}");
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

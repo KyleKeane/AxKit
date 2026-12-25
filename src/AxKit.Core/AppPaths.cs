@@ -366,7 +366,7 @@ public static class AppPaths
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Log.Error($"{oldFolder} could not be moved into {folder}; it is tried again at the next start", ex);
+            Log.Error($"{LogNames.Folder(oldFolder)} could not be moved into {LogNames.Folder(folder)}; it is tried again at the next start", ex);
         }
     }
 

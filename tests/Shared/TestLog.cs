@@ -15,8 +15,18 @@ internal static class TestLog
     /// <summary>The folder every test process logs into.</summary>
     public static string Folder { get; } = Path.Combine(Path.GetTempPath(), "axkit-test-logs");
 
+    /// <summary>
+    /// The bundle's settings file the log's switch Detailed log is read from in a test process (<see cref="LogNames.SettingsPath"/>):
+    /// one no test writes, so that the log of a test is the normal one whatever the user's own <c>bundle.json</c> says.
+    /// </summary>
+    public static string SettingsPath { get; } = Path.Combine(Folder, "no-bundle-settings.json");
+
 #pragma warning disable CA2255 // A module initializer in a test assembly is meant: it runs before any test.
     [ModuleInitializer]
-    internal static void UseTestFolder() => Log.UseFolder(Folder);
+    internal static void UseTestFolder()
+    {
+        Log.UseFolder(Folder);
+        LogNames.SettingsPath = SettingsPath;
+    }
 #pragma warning restore CA2255
 }

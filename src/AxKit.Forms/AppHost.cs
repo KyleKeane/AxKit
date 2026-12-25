@@ -29,7 +29,7 @@ public static class AppHost
         // It may be a stranger's words from GitHub, and the log's tail goes into reports.
         // Security rule SR-96: A sensitive app's start line in the log counts its arguments and writes none of them.
         // A sensitive app's arguments by their count alone (MC-4.6): they can name the database it opens.
-        Log.Info($"{name} {BundleInfo.Version} starting on .NET {Environment.Version} from {Environment.ProcessPath ?? "(unknown)"} as process {Environment.ProcessId}, arguments: {CommandLineText.ForStartLine(Dispatch.ByName(name)?.Sensitive == true, args)}");
+        Log.Info($"{name} {BundleInfo.Version} starting on .NET {Environment.Version} from {(Environment.ProcessPath is { } program ? LogNames.File(program) : "(unknown)")} as process {Environment.ProcessId}, arguments: {CommandLineText.ForStartLine(Dispatch.ByName(name)?.Sensitive == true, args)}");
         StartTimes.Mark(StartStage.Logged);
 
         if (args.Length == 1 && Dispatch.IsHelpFlag(args[0]))

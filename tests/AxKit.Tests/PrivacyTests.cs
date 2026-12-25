@@ -40,28 +40,19 @@ public partial class PrivacyTests
     }
 
     /// <summary>
-    /// A command line for the log: the session's id it names is masked and nothing else changes, in both forms of the
-    /// option. Otherwise the line "Started claude ... --resume &lt;id&gt;" would go into the log as it is.
+    /// The lines of the log that say a program was started name its starting line by its program alone (SPEC AX-5.1a,
+    /// <see cref="LogNames.StartLine(string?)"/>), so that neither a session's id nor a token on it is logged: the console
+    /// window's, and axChatCloud's for Claude Code's stream.
     /// </summary>
     [Fact]
-    public void WithoutIds_masks_a_session_id_on_a_command_line_and_nothing_else()
-    {
-        const string id = "e585e125-b63e-4a5e-af77-b2eb1f6ddaa2";
-        Assert.Equal(@"claude.exe --ax-screen-reader --resume <id> --model haiku", Redaction.WithoutIds($"claude.exe --ax-screen-reader --resume {id} --model haiku"));
-        Assert.Equal("claude -p --resume=<id>", Redaction.WithoutIds($"claude -p --resume={id}"));
-        Assert.Equal(@"C:\Tools\claude.exe --continue", Redaction.WithoutIds(@"C:\Tools\claude.exe --continue"));
-    }
-
-    /// <summary>The lines of the log that say a program was started name its command line with the ids masked: the console window's, and axChatCloud's for Claude Code's stream.</summary>
-    [Fact]
-    public void A_program_started_is_logged_with_its_command_line_masked()
+    public void A_program_started_is_logged_by_its_program_alone()
     {
         var root = SourceTexts.RepositoryRoot();
         foreach (var file in new[] { @"src\AxKit.Forms\ConsoleForm.Process.cs", @"src\AxChatCloud\MainForm.Stream.cs" })
         {
             var started = File.ReadLines(Path.Combine(root, file)).Where(line => line.Contains("Log.Info($\"Started ", StringComparison.Ordinal)).ToList();
             Assert.Single(started);
-            Assert.Contains("Redaction.WithoutIds(", started[0], StringComparison.Ordinal);
+            Assert.Contains("LogNames.StartLine(", started[0], StringComparison.Ordinal);
             Assert.DoesNotContain("{options.CommandLine}", started[0], StringComparison.Ordinal);
             Assert.DoesNotContain("{line.CommandLine}", started[0], StringComparison.Ordinal);
         }

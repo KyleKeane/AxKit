@@ -456,9 +456,11 @@ file). The speech of output (AT-5.3) and the texts of the notices are the rest.
   backup included; the `seal` an earlier version wrote into the file is passed over. The first start of a custom
   shell or a shell of the user's asks for its command line (AT-1.6b). `TerminalSettings`, tested in
   `TerminalSettingsTests`.
-- AT-8.2 The log is `%LOCALAPPDATA%\AxKit\logs\axTerminal.log`: the shell's start with its command line and folder
-  (PowerShell's line ends at `-EncodedCommand`: the snippet after it holds the start's secret, which the log never
-  holds, `ShellLauncher.LoggedCommandLine`; a custom shell's line is the one the user typed for it),
+- AT-8.2 The log is `%LOCALAPPDATA%\AxKit\logs\axTerminal.log`: the shell's start with its program and its folder,
+  each as the bundle's log names a name (bundle AX-5.1a: its kind and its name's length, the full name only while
+  Options, Developer, Detailed log is on; of the command line, never more than its program, whatever the switch,
+  since a custom shell's line is the one the user typed and can hold a token; the line handed to the log is
+  `ShellLauncher.LoggedCommandLine`, which ends PowerShell's at `-EncodedCommand`, before the start's secret),
   its exit code, restarts, errors; never a command or a line of output (a command can hold a secret). Options →
   Developer → Record raw stream writes the console stream to a `.vt` file in the PtyCapture format for a fixture
   (axChatCloud FR-13), read back only through the redacting dump (bundle rule 6).

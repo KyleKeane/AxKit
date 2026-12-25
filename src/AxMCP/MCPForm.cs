@@ -581,7 +581,7 @@ public sealed class MCPForm : ItemForm
         var command = form.AddText("Type the command line that starts it");
         var folder = form.AddText("Type the folder to start it in, or leave it empty", _folder ?? string.Empty);
         ShowForm("Add server",
-            $"A server of your own: a name for the list, the command line that starts it, as a terminal would run it, and the folder to start it in; an empty folder means the folder axMCP was started on, or your profile folder. Tab moves between the fields; Enter or {BundleKeys.Text(BundleKeys.MainAction)} adds the server.",
+            $"A server of your own: a name for the list, the command line that starts it, as a terminal would run it, and the folder to start it in; an empty folder means the folder axMCP was started on, or your profile folder. A token belongs in an environment variable, never on the command line, which axMCP keeps as typed in its settings file. Tab moves between the fields; Enter or {BundleKeys.Text(BundleKeys.MainAction)} adds the server.",
             form, "&Add",
             () =>
             {

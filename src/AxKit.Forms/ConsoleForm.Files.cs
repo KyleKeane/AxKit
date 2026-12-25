@@ -43,7 +43,7 @@ public abstract partial class ConsoleForm
             return;
         }
 
-        Log.Info($"The {what} was exported to {dialog.FileName}");
+        Log.Info($"The {what} was exported to {LogNames.File(dialog.FileName)}");
         Announce("Exported", true);
     }
 
@@ -130,7 +130,7 @@ public abstract partial class ConsoleForm
         }
 
         RecordItem.Text = "Stop &recording";
-        Log.Info("Recording raw stream to " + path);
+        Log.Info("Recording raw stream to " + LogNames.File(path));
         Model.AddSystemLine("Recording to " + path);
         Announce("Recording started", false);
     }
@@ -146,7 +146,7 @@ public abstract partial class ConsoleForm
         _recorder = null;
         recorder.Dispose();
         RecordItem.Text = RecordItemText;
-        Log.Info($"Recording stopped: {recorder.Length} bytes in {recorder.Path}");
+        Log.Info($"Recording stopped: {recorder.Length} bytes in {LogNames.File(recorder.Path)}");
         if (announce)
         {
             Model.AddSystemLine($"Recording stopped: {recorder.Length} bytes in {recorder.Path}");

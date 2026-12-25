@@ -85,8 +85,9 @@ public sealed class ShellLauncherTests
         var window = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxTerminal", "TerminalForm.Process.cs"));
         Assert.Contains("\"The shell\", ShellLauncher.LoggedCommandLine(_shell, CustomLine)", window);
         var console = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "ConsoleForm.Process.cs"));
-        Assert.Contains("Redaction.WithoutIds(logged)", console);
-        Assert.DoesNotContain("Log.Info($\"Started {Redaction.WithoutIds(options.CommandLine)", console);
+        // Of that line, the log holds the program alone (bundle AX-5.1a): a custom shell's line can hold a token.
+        Assert.Contains("LogNames.StartLine(logged)", console);
+        Assert.DoesNotContain("options.CommandLine)", console);
     }
 
     [Fact]

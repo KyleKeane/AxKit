@@ -158,7 +158,7 @@ public sealed partial class TextEditorForm
         UpdateStatus();
         ReadDetails();
         StartLaterPage(page);
-        Log.Info(path is null ? "New document" : $"Opened {path}: {page?.Kind ?? "text"}, {_document.EncodingName}, {_document.LineEndingName}");
+        Log.Info(path is null ? "New document" : $"Opened {LogNames.File(path)}: {page?.Kind ?? "text"}, {_document.EncodingName}, {_document.LineEndingName}");
     }
 
     private void OnTextChanged(object? sender, EventArgs e)
@@ -398,7 +398,7 @@ public sealed partial class TextEditorForm
         _changed = false;
         UpdateTitle();
         UpdateStatus();
-        Log.Info($"Saved {path}");
+        Log.Info($"Saved {LogNames.File(path)}");
         Announce("Saved", true);
         then?.Invoke();
         return true;

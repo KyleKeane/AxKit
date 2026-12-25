@@ -9,8 +9,25 @@ public sealed class CommandLineTextTests
     public void The_message_is_logged_as_its_length()
     {
         var line = CommandLineText.ForLog([@"C:\work", "--message", "Issue 12: words from a stranger", "--", "--resume"]);
-        Assert.Equal(@"C:\work --message <message, 31 characters> -- --resume", line);
+        Assert.Equal(@"C:\work --message <message, 31 characters> -- <claude arguments, 1 parts>", line);
         Assert.DoesNotContain("stranger", line);
+    }
+
+    /// <summary>
+    /// Claude Code's own arguments after <c>--</c> (a session's id, an inline <c>--mcp-config</c> that can hold a token)
+    /// are counted and never written, whatever follows them (bundle SPEC AX-5.1a).
+    /// </summary>
+    [Fact]
+    public void Claude_Codes_own_arguments_after_the_double_dash_are_counted_never_written()
+    {
+        const string id = "e585e125-b63e-4a5e-af77-b2eb1f6ddaa2";
+        const string config = """{"mcpServers":{"x":{"command":"node","env":{"API_KEY":"planted-token-0000"}}}}""";
+        var line = CommandLineText.ForLog(["chatcloud", @"C:\work", "--", "--resume", id, "--mcp-config", config, "--message", "words"]);
+        Assert.Equal(@"chatcloud C:\work -- <claude arguments, 6 parts>", line);
+        Assert.DoesNotContain(id, line);
+        Assert.DoesNotContain("planted-token", line);
+        Assert.DoesNotContain("words", line);
+        Assert.Equal("chatcloud -- <claude arguments, 0 parts>", CommandLineText.ForLog(["chatcloud", "--"]));
     }
 
     /// <summary>A command handed to axTerminal holds an item's values (axTerminal's SPEC AT-1.5a): its parts are counted, never written.</summary>

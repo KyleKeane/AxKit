@@ -2,7 +2,9 @@ namespace AxKit.Core;
 
 /// <summary>
 /// Rolling diagnostic log in <c>%LOCALAPPDATA%\AxKit\logs\&lt;app&gt;.log</c> (docs/axKit/SPEC.md AX-5.1; axChatCloud's
-/// FR-13.2). Never throws. Each app names its file with <see cref="UseApp"/> as the first thing its Run does.
+/// FR-13.2). Never throws. Each app names its file with <see cref="UseApp"/> as the first thing its Run does. A line
+/// names a file, a folder, a program or a starting line only through <see cref="LogNames"/> (AX-5.1a), and every line
+/// goes through <see cref="LogNames.WithoutPaths(string)"/> before it is written.
 /// </summary>
 public static class Log
 {
@@ -65,6 +67,9 @@ public static class Log
 
     private static void Write(string level, string message)
     {
+        // AX-5.1a: a normal log names no path; a full path left in a line (an exception's text, a failure sentence) is
+        // written as its kind and its name's length, unless Options, Developer, Detailed log is on (LogNames).
+        message = LogNames.WithoutPaths(message);
         try
         {
             lock (Gate)

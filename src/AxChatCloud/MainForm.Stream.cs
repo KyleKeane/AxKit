@@ -603,8 +603,9 @@ internal sealed partial class MainForm
             return;
         }
 
-        // The session's id on the line (--resume <id>) is never logged: the line goes in with it masked.
-        Log.Info($"Started {Redaction.WithoutIds(line.CommandLine)} (pid {host.ProcessId}) in {folder}, over its stream");
+        // Nothing of the line but its program is logged (bundle AX-5.1a): neither the session's id (--resume <id>) nor
+        // anything else it carries.
+        Log.Info($"Started {LogNames.StartLine(line.CommandLine)} (pid {host.ProcessId}) in {LogNames.Folder(folder)}, over its stream");
         KeepFilesOutOfGit();
         model.WorksIn(folder);
         _stream = host;

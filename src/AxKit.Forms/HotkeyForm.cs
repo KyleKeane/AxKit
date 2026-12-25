@@ -987,14 +987,23 @@ public abstract class HotkeyForm : AxKitForm
             return;
         }
 
-        Log.Info($"Shown, but {name} has the front; the front asked for once more");
+        Log.Info($"Shown, but {Logged(name)} has the front; the front asked for once more");
         WindowMenu.Activate(Handle);
         GetWindowThreadProcessId(GetForegroundWindow(), out owner);
-        Log.Info(owner == (uint)Environment.ProcessId ? "The front taken at the second asking" : $"The front not given: {FrontName(owner)} keeps it");
+        Log.Info(owner == (uint)Environment.ProcessId ? "The front taken at the second asking" : $"The front not given: {Logged(FrontName(owner))} keeps it");
     }
 
     /// <summary>Who has the front, by its program name only; no window at all has it between two programs and on a desktop nobody sees.</summary>
-    private static string FrontName(uint owner) => owner == 0 ? "no window" : ProcessName(owner);
+    private static string FrontName(uint owner) => owner == 0 ? NoWindow : ProcessName(owner);
+
+    /// <summary>What <see cref="FrontName"/> says when no window has the front.</summary>
+    private const string NoWindow = "no window";
+
+    /// <summary>What <see cref="ProcessName"/> says of a process that ended before it was asked.</summary>
+    private const string EndedProgram = "a program that has ended";
+
+    /// <summary>A program's name as the log may hold it (bundle AX-5.1a, <see cref="LogNames.Program(string?)"/>); the fixed words for no window and an ended program as they are.</summary>
+    private static string Logged(string name) => name is NoWindow or EndedProgram ? name : LogNames.Program(name);
 
     /// <summary>
     /// The window hidden, and the foreground given back by the rule of <see cref="GiveForegroundBack"/>, unless
@@ -1079,11 +1088,11 @@ public abstract class HotkeyForm : AxKitForm
         if (step == AnotherProgramInFront.KeepUp)
         {
             _front.Remember();
-            Log.Info($"{name} came to the front; the window stays up while its door to axKit Tools is open");
+            Log.Info($"{Logged(name)} came to the front; the window stays up while its door to axKit Tools is open");
             return;
         }
 
-        Log.Info($"Hidden: {name} came to the front");
+        Log.Info($"Hidden: {Logged(name)} came to the front");
         HideWindow();
     }
 
@@ -1096,7 +1105,7 @@ public abstract class HotkeyForm : AxKitForm
         }
         catch (ArgumentException)
         {
-            return "a program that has ended";
+            return EndedProgram;
         }
     }
 

@@ -78,6 +78,53 @@ public sealed class InstallScriptTests
         Assert.DoesNotContain("axDescribe", text, StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>
+    /// What update.log holds of a line (bundle SPEC AX-5.1a): install.ps1's Get-LoggedText, its two functions read off
+    /// the script and run by Windows PowerShell under a planted profile whose folder has two words, writes axKit's
+    /// program folder by that name and every other path as its kind and its name's length, the account's folder never.
+    /// </summary>
+    [Fact]
+    public void The_update_log_names_no_path_of_the_account()
+    {
+        var profile = @"C:\" + @"Users\First Last";
+        var programs = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        using var temp = new TempFolder("axkit-install-log");
+        var lines = temp.File("lines.txt", string.Join("\n",
+            $@"Installing into {profile}\AppData\Local\Programs\AxKit.",
+            $@"Copied {profile}\Desktop\plan.md, done",
+            $"Started \"{programs}\\nodejs\\node.exe\" in {profile}\\work",
+            "Could not write \"\\\\?\\C:\\temp\\it's.txt\": denied",
+            @"Could not find file 'C:\work\John's notes\plan.md'."));
+        var output = Path.Combine(temp.Path, "logged.txt");
+        var probe = temp.File("probe.ps1", """
+            param([string]$Script, [string]$Lines, [string]$Out)
+            $tree = [System.Management.Automation.Language.Parser]::ParseFile($Script, [ref]$null, [ref]$null)
+            $found = $tree.FindAll({ param($a) $a -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $a.Name -in @('Get-PathWords', 'Get-LoggedText') }, $true)
+            foreach ($one in $found) { . ([scriptblock]::Create($one.Extent.Text)) }
+            Get-Content -LiteralPath $Lines | ForEach-Object { Get-LoggedText $_ } | Set-Content -LiteralPath $Out -Encoding UTF8
+            """);
+        var start = new ProcessStartInfo(SystemPrograms.PowerShell);
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", probe, "-Script", Path.Combine(SourceTexts.RepositoryRoot(), "install.ps1"), "-Lines", lines, "-Out", output })
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        start.Environment["USERPROFILE"] = profile;
+        start.Environment["LOCALAPPDATA"] = profile + @"\AppData\Local";
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+        Assert.False(result.TimedOut, "the probe of install.ps1 did not end");
+        Assert.True(result.ExitCode == 0, result.Error + result.Printed);
+
+        Assert.Equal(
+            [
+                "Installing into axKit's program folder.",
+                "Copied a .md file, its name 7 characters, done",
+                "Started \"a .exe file, its name 8 characters\" in a file, its name 4 characters",
+                "Could not write \"a .txt file, its name 8 characters\": denied",
+                "Could not find file 'a .md file, its name 7 characters'.",
+            ],
+            File.ReadAllLines(output));
+    }
     /// <summary>The licence and the notices every kind of distribution carries beside AxKit.exe (store-distribution.md 3.1).</summary>
     private static readonly string[] Notices = ["LICENSE", "NOTICE.md", "PRIVACY.md", "THIRD-PARTY-NOTICES.md"];
 

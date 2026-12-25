@@ -59,7 +59,7 @@ public static class KeePassCli
             return true;
         }
 
-        Log.Error($"{ExeName} at {file} is signed by {signer ?? "an unnamed publisher"}, not by KeePassXC's publisher: the master password is not given to it.");
+        Log.Error($"{ExeName} at {LogNames.File(file)} is signed by {signer ?? "an unnamed publisher"}, not by KeePassXC's publisher: the master password is not given to it.");
         return false;
     }
 

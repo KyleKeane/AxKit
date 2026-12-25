@@ -117,8 +117,9 @@ forgets the master password and shows only the notice that asks for it.
   (`SensitiveRecordTests`). When KeePassXC's tool fails, axPass's log holds fixed words and the tool's exit code,
   never the tool's own words, which can name an entry: "An entry could not be read: KeePassXC's tool ended with
   code 1", "A new database could not be made: KeePassXC's tool ended with code 1"; the tool's words are shown in the
-  window alone. The log can still hold a path in an exception's text (a backup or the clipboard that failed, through
-  the window's error notice) and in the updater's line of a restart, which names the arguments the app starts again
+  window alone. A full path in an exception's text (a backup or the clipboard that failed, through the window's error
+  notice) is written as its kind and its name's length, as the bundle's log writes every path, unless Options,
+  Developer, Detailed log is on (bundle AX-5.1a); the log can still hold a file's bare name there and in the updater's line of a restart, which names the arguments the app starts again
   with; its start line counts the arguments without writing them ("arguments: 1, not written"), and a command line
   it cannot start on is logged without its message,
   so the database's path given at the start stays out. No line of axPass's log goes into a report, in either form,
