@@ -1632,6 +1632,8 @@ public sealed class CapabilitiesTests
         named.RemoveAt(2);
         named.Add(JsonNode.Parse(named[0]!.ToJsonString()));
         named.Add(JsonNode.Parse("""{ "id": "SR-9999", "status": "kept", "about": "planted" }"""));
+        // Every reading has been answered, so one decision is turned into a reading for the plant.
+        Items(file["decisions"]).First(decision => Word(decision, "by") == "the maintainer")!["by"] = "the assistant's reading";
         var readings = Items(file["decisions"]).First(decision => Word(decision, "by") != "the maintainer");
         var kept = named.Where(rule => Word(rule, "status") == "kept").Take(5).ToList();
         kept[0]!["status"] = "replaced";

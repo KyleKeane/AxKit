@@ -301,7 +301,11 @@ redundant changes").
   no code of their own beside it; axKit Tools is the wrapper for a language model, with the context a model needs,
   and the command line the plain door for a person or a script; the lock is the window's, under the API, the same
   for every door; and a check of parity fails when a command can be reached through one door and not another
-  without a reason from the closed list. Read a second time in full, since it is trust. The sitting on the menus and the framework's work on menus are one job: every window's
+  without a reason from the closed list. **A program reaches a window only through the API** (his answer of
+  2026-12-25, D32, which extended the palette's rule to the menus): a command by name, through the gate; no door
+  opens a menu, types into the palette or sends a key for a program, so that the menus and the palette stay away from
+  every program, and a check holds it; a program running as him that sends keys at the operating system level is
+  the threat model's line (AX-11.13). Read a second time in full, since it is trust. The sitting on the menus and the framework's work on menus are one job: every window's
   menus gone through with him, axFile first as the model, and axTask's long context menu gathered into submenus
   one level deep. **His sitting of 2026-12-24 settled it**: no fixed length, each long menu decided by ear; every
   command has a menu item, the keys that only move or select gathered in a submenu "Move and select" at the end of
@@ -912,7 +916,9 @@ built ("What waits", at the end).
     (statement 45a).
 48. Each setting's row in the table says what a change of it is. A change that would switch off or silence what
     tells him a program acted is never a program's (statement 65). A setting the table marks as trust is never a
-    program's. Start with Windows is the second confirmation. A setting that names a server, a network address, a
+    program's. Start with Windows is never an ordinary program's and keeps the mark trust (his answer of 2026-12-25, which
+    refused the assistant's reading that it be the second confirmation); only a locked, signed workflow's run and a
+    proved axHelp over the trusted path, under password protection, may change it (table of capabilities N-20, AE-7, AE-8). A setting that names a server, a network address, a
     program's path or a command line is his hands' alone (root rule 8). The question shows the setting's name, its
     value now and the value asked, the program's text as data (SR-114, SR-121) (S65, S80).
 49. Change settings has no boxes, since it always asks. It may be set for the session or one app, never as axKit's
@@ -1048,8 +1054,8 @@ built ("What waits", at the end).
     JAWS). What the table records as ending it includes stopping, turning off or restarting it, stopping the sound
     service it speaks through, and muting the device it speaks on. Installing an update and restarting axKit end
     axKit's own processes and are never a program's. axKit's own network contacts are made as root rule 8 says and
-    never by a program's call: the update's check and download and the model's download by his hands alone. Any
-    asker may close a window that was started at a program's request and has kept that mark
+    never by a program's call: the update's check and download and the model's download by his hands alone. Only the
+    program that asked for it, besides his hands, may close a window that was started at a program's request and has kept that mark (his answer of 2026-12-25; the code lets any asker, to be changed)
     (`ToolDoor.StartedForTool`, SR-29); closing it is not ending axKit's process. Such a close never discards
     unsaved work: the window asks as it asks him, and that question is his alone (S65).
 
@@ -1293,7 +1299,10 @@ Still open, and what each waits for from him:
   whether he can lock a workflow before its first run, since a workflow that is not locked does not run with a
   step in his windows (statement 13); and the request's says whether a lasting widening a locked workflow
   requests is one grave alert, the first confirmation (the proposal), or that confirmation and a request's alert
-  beside it.
+  beside it. Two more points, from his answers of 2026-12-25: which password guards a locked workflow's or a proved
+  axHelp's change of Start with Windows (N-20, AE-7, AE-8) is not designed, beside the signed lock's design; and how
+  a window opened at a program's request is known again as that same program's, which alone may close it (D31), is
+  not designed.
 - His word on each named exclusion of a box (statement 17), as the table of capabilities is sorted again and names
   them.
 - The route by which a program fills a secret field where nothing is lost, and any further row of exceptions for

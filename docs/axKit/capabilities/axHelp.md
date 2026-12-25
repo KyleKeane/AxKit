@@ -33,14 +33,13 @@ None.
 - Put a picture file into the conversation, in the Actions menu. Reach: another-program. Asks each time: sent-text. Askers: his hands alone; a protected app answers no program (N-12). CR-54.
 - Claude Code, in the Help, Claude resources menu. Reach: another-program, network. Asks each time: address, program-start. Askers: his hands alone; a protected app answers no program (N-12). CR-61.
 
-## Change settings: what "Programs may change settings" lets a program do, 4 commands
+## Change settings: what "Programs may change settings" lets a program do, 3 commands
 
 - Balanced (Sonnet), in the Options, Conversation model menu. Reach: in-window. Asks each time: setting-change. Askers: his hands alone; a protected app answers no program (N-12). CR-10.
 - Fast (Haiku), in the Options, Conversation model menu. Reach: in-window. Asks each time: setting-change. Askers: his hands alone; a protected app answers no program (N-12). CR-10.
 - Strongest (Opus), in the Options, Conversation model menu. Reach: in-window. Asks each time: setting-change. Askers: his hands alone; a protected app answers no program (N-12). CR-10.
-- Start with Windows, in the Options, General menu. Reach: permissions, another-program. Asks each time: setting-change. Confirms: C-2, whatever is on. Askers: his hands alone; a protected app answers no program (N-12). CR-109.
 
-## What no program does, 5 commands
+## What no program does, 6 commands
 
 No program runs these and no alert names them, whatever is on; each names its entry of the class never, and where a proved asker's exception covers that entry, its line says so.
 
@@ -48,4 +47,5 @@ No program runs these and no alert names them, whatever is on; each names its en
 - axKit Tools can read this app, in the axKit, axKit Tools menu. No program: N-6. Reach: permissions. Askers: his hands alone; a protected app answers no program (N-12). CR-5.
 - Hotkey, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone; a protected app answers no program (N-12). CR-9.
 - Keep the conversation ready in the background, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone; a protected app answers no program (N-12). CR-9.
+- Start with Windows, in the Options, General menu. No program: N-20. Reach: permissions, another-program. Askers: his hands alone; a protected app answers no program (N-12). CR-109.
 - Quit axHelp, in the Session menu. No program: N-10. Reach: no-undo. Askers: his hands alone; a protected app answers no program (N-12). CR-70.

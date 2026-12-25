@@ -38,11 +38,11 @@ None.
 - Start, in the Context menu. Reach: another-program. Asks each time: program-start. Askers: a program, a proved axHelp and a locked workflow's run, under Run commands. CR-57.
 - Keyboard shortcuts in Windows, in the Help, Windows resources menu. Reach: another-program, network. Asks each time: address, program-start. Askers: a program, a proved axHelp and a locked workflow's run, under Run commands. CR-61.
 
-## Change settings: what "Programs may change settings" lets a program do, 1 command
+## Change settings: what "Programs may change settings" lets a program do, 0 commands
 
-- Start with Windows, in the Options, General menu. Reach: permissions, another-program. Asks each time: setting-change. Confirms: C-2, whatever is on. Askers: a program, a proved axHelp and a locked workflow's run, under Change settings, with the confirmation C-2 as a grave alert; a locked workflow's run has the confirmation in its second consent; an act whose target is known only at the run is a grave alert at every run (AE-6). CR-109.
+None.
 
-## What no program does, 8 commands
+## What no program does, 9 commands
 
 No program runs these and no alert names them, whatever is on; each names its entry of the class never, and where a proved asker's exception covers that entry, its line says so.
 
@@ -50,6 +50,7 @@ No program runs these and no alert names them, whatever is on; each names its en
 - axKit Tools can read this app, in the axKit, axKit Tools menu. No program: N-6. Reach: permissions. Askers: no program; a proved axHelp only requests each change of him, a grave alert in the window whose permission changes, which names who asks, and may request that he turn Ask on; its design is his to review, and its row is not written in code before (AE-2); a locked workflow's run never makes the change itself: it requests of him each change its second consent listed, the request that he turn Ask on among them, each a grave alert at the run (AE-4). CR-5.
 - Start as administrator, in the Context menu. No program: N-19. Reach: another-program. Askers: his hands alone (N-19). CR-90.
 - Say the first match while typing, in the Options, General menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
+- Start with Windows, in the Options, General menu. No program: N-20. Reach: permissions, another-program. Askers: no program; a locked, signed workflow's run may change Start with Windows, so that a start-up set-up script the user locks and runs can do it, under password protection (his answer of 2026-12-25); it has the second confirmation, C-2; which password guards it is not designed (AE-7); a proved axHelp may change Start with Windows over the trusted path, under password protection, with the other operations that only axHelp and axAutomate can do (his answer of 2026-12-25); it has the second confirmation, C-2; which password guards it is not designed (AE-8). CR-109.
 - Add a task, in the Options, Hotkeys menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-8.
 - Run an automation, in the Options, Hotkeys menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-8.
 - Search programs, in the Options, Hotkeys menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-8.

@@ -39,11 +39,11 @@ None.
 
 - Clipboard in Windows, in the Help, Windows resources menu. Reach: another-program, network. Asks each time: address, program-start. Askers: his hands alone; a protected app answers no program (N-12). CR-61.
 
-## Change settings: what "Programs may change settings" lets a program do, 1 command
+## Change settings: what "Programs may change settings" lets a program do, 0 commands
 
-- Start with Windows, in the Options, General menu. Reach: permissions, another-program. Asks each time: setting-change. Confirms: C-2, whatever is on. Askers: his hands alone; a protected app answers no program (N-12). CR-109.
+None.
 
-## What no program does, 6 commands
+## What no program does, 7 commands
 
 No program runs these and no alert names them, whatever is on; each names its entry of the class never, and where a proved asker's exception covers that entry, its line says so.
 
@@ -51,5 +51,6 @@ No program runs these and no alert names them, whatever is on; each names its en
 - Hotkey, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone; a protected app answers no program (N-12). CR-9.
 - Pause recording, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone; a protected app answers no program (N-12). CR-9.
 - Say the first match while typing, in the Options, General menu. No program: N-16. Reach: permissions. Askers: his hands alone; a protected app answers no program (N-12). CR-9.
+- Start with Windows, in the Options, General menu. No program: N-20. Reach: permissions, another-program. Askers: his hands alone; a protected app answers no program (N-12). CR-109.
 - Open this window to axKit Tools, in the Session menu. No program: N-6. Reach: permissions. Askers: his hands alone; a protected app answers no program (N-12). CR-74.
 - Quit axClip, in the Session menu. No program: N-10. Reach: no-undo. Askers: his hands alone; a protected app answers no program (N-12). CR-70.

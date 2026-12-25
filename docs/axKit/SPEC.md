@@ -2993,7 +2993,7 @@ waits for the maintainer's ear (AX-11.20).
     what a program may do there is set by the user's hands alone (AX-11.21), and no question offers a program a
     change of a permission. Each setting's row in the table says what a change of it is. A change that would switch
     off or silence what tells the user a program acted is never a program's (AX-11.21). A setting the table marks as
-    trust is never a program's. Start with Windows is the second confirmation. A setting that names a server, a
+    trust is never a program's. Start with Windows is never an ordinary program's and keeps the mark trust; only a locked workflow's run and a proved axHelp over the trusted path, under password protection, may change it (which password guards it is not designed). A setting that names a server, a
     network address, a program's path or a command line is the user's hands' alone (root rule 8; AX-11.22). The
     question shows the setting's name, its value now and the value asked, the program's text as data (SR-114,
     SR-121). No boxes, since it always asks; the session or one app, never as axKit's default.
@@ -3126,8 +3126,8 @@ waits for the maintainer's ear (AX-11.20).
     table records as ending it includes stopping, turning off or restarting it, stopping the sound service it
     speaks through, and muting the device it speaks on. Installing an update and restarting axKit end axKit's own
     processes and are never a program's. axKit's own network contacts are made as root rule 8 says and never by a
-    program's call: the update's check and download and the model's download by the user's hands alone. Any asker
-    may close a window that was started at a program's request and has kept that mark (`ToolDoor.StartedForTool`,
+    program's call: the update's check and download and the model's download by the user's hands alone. Only the program that asked for it, besides his hands,
+    may close a window that was started at a program's request and has kept that mark (the maintainer's answer of 2026-12-25; the code lets any asker, to be changed) (`ToolDoor.StartedForTool`,
     SR-29); closing it is not ending axKit's process. Such a close never discards unsaved work: the window asks as
     it asks the user, and that question is his alone.
   - **One limit**, said plainly here and in the form: a text sent to a shell or an agent with Run without asking
