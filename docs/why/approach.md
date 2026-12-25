@@ -89,10 +89,27 @@ app by hand after each change.
 
 - **Local first.** Every standalone app keeps its full use with the network off. The few places where axKit
   itself contacts the network are listed publicly. [What axKit reaches outside](../axKit/outside-calls.md).
+- **No AI inside.** axKit's own code holds no neural network and runs no AI model. AI reaches it only through
+  optional access layers over programs the user installs: Claude Code, or a chat server the user runs or names. The
+  user manages those programs and decides what they may do.
+  [What is AI here, and what is not](https://github.com/KyleKeane/AxKit/blob/main/NOTICE.md).
 - **AI is optional and labelled.** No feature depends on AI. Wherever text written by an AI is shown, or
   something an AI asked for could happen, axKit says in plain words who wrote it, that it can be wrong, and that
   acting on it is the user's own choice. Running a command an AI suggests is never the default answer.
 - **Private by default.** A convenience that costs privacy is off until the user turns it on.
+
+## Security, privacy and reasons
+
+- **Rules with their reasons.** Each security and privacy rule is written as data, with its reason and the code and
+  test that hold it. [The security record](../axKit/security.md).
+- **Boundaries for AI assistants.** axKit Tools, through which an AI assistant can read a window and, with a second
+  switch, run its commands, are closed for every app until the user opens one. A sensitive app, such as the password
+  list, serves them only while the user has opened that one window. [axKit Tools](../axKit/mcp.md).
+- **Data on the computer.** How the data axKit keeps on the computer is protected is the next part to be decided.
+  What is kept, and where, is in
+  [the privacy page](https://github.com/KyleKeane/AxKit/blob/main/PRIVACY.md).
+- **Who stands behind it.** One person, in his own time, with his own resources, and no university or employer.
+  [Independence and funding](https://github.com/KyleKeane/AxKit/blob/main/GOVERNANCE.md).
 
 ## Long-term maintenance
 

@@ -76,3 +76,13 @@ an AI coding assistant, a list over a password database, and more ([the list of 
 window is read reliably by the NVDA screen reader and works wholly from the keyboard. The same keys mean the
 same things in every window. These are personal tools, not a product: free software, with no support and no
 warranty. The code is in [the repository](https://github.com/KyleKeane/AxKit).
+
+- axKit is its author's personal project, built in his own time with his own resources. No grant or other funder
+  pays for it, no employer gives time to it, and it is not affiliated with any university or employer. Any future
+  support will be stated with its scope and purpose
+  ([Governance, Independence and funding](https://github.com/KyleKeane/AxKit/blob/main/GOVERNANCE.md)).
+- axKit's own code holds no neural network and runs no AI model. AI reaches it only through optional access layers
+  over programs the user installs and manages, such as Claude Code
+  ([What is AI here, and what is not](https://github.com/KyleKeane/AxKit/blob/main/NOTICE.md)).
+- Its security and privacy rules are written with their reasons, as the rest of its rules are
+  ([Rationale, section 9](why/rationale.md)).

@@ -14,6 +14,22 @@ over a network gives its source under the same licence and carries a name of its
 copies are the releases on this repository's releases page. Contributions come under the contributor licence in
 `CONTRIBUTING.md`, which lets the copyright holder offer the project under other terms as well.
 
+## Independence and funding
+
+This section is the one statement of who pays for axKit and who stands behind it; the other pages point here.
+
+1. axKit is the personal project of Dr. Kyle Keane. He builds it in his own time, with his own computer, accounts and
+   money.
+2. No grant, sponsor or other funder has paid for any of it, and no employer has given working time or resources to
+   it.
+3. axKit is not affiliated with, sponsored or endorsed by any university or employer, his own included. None of them
+   is a party to axKit, its licence, its releases or its contributions, and nothing in axKit speaks for any of them.
+4. He uses these tools to do his own work as a computer scientist and to take part in activities as an individual,
+   and shares them as a public service.
+5. If axKit ever receives money, time or other resources from a funder, a university or an employer, a line here says
+   so before that support is used: who gives it, its scope and its purpose, and from when. While no such line is here,
+   there is none.
+
 ## People and roles
 
 | Person | Roles |
@@ -52,6 +68,8 @@ checks (`docs/axKit/SPEC.md` AX-3.4). Nothing in a release is built anywhere els
 - Keep `PRIVACY.md` true: axKit sends nothing anywhere on its own but the update check, which can be turned off; any new
   network contact is added there before it ships.
 - Never add telemetry, advertising, tracking, a paid tier, or a dependency on a service of the maintainer's.
+- Disclose any funding, sponsorship or resources of an employer or a university in "Independence and funding" above,
+  with its scope and purpose, before it is used.
 - Keep the repository buildable for years with nothing but the .NET SDK (`docs/axKit/longevity.md`), so that anyone can
   build exactly what is released.
 - If the maintainer can no longer maintain axKit, say so at the top of `README.md` and archive the repository rather

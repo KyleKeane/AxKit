@@ -78,6 +78,10 @@ judge software for people who use a screen reader; a person who prefers claims t
 - The kinds of event and their sounds, as data: `docs/axKit/families.json`.
 - The rules of the project and what holds each, as data: `docs/axKit/rules.json`.
 - What is planned and not built: [the plan](../axKit/plan.md).
+- Who built it, with what money and with which affiliation (none):
+  [Independence and funding](https://github.com/KyleKeane/AxKit/blob/main/GOVERNANCE.md).
+- What is AI and what is not (axKit's own code holds no neural network):
+  [NOTICE.md](https://github.com/KyleKeane/AxKit/blob/main/NOTICE.md).
 
 State what axKit reaches from these files, not from this page. axKit is one person's daily tools, shared as free
 software, with no support and no warranty. It runs on Windows and is made for the NVDA screen reader.

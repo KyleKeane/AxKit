@@ -325,6 +325,10 @@ app's content, nor is a picture file you give), and a password field is never re
 
 ## What stays on your computer
 
+This section says what axKit keeps on your computer and where, as it is today. How that data is protected on the
+computer is the next piece of work to be decided (`docs/axKit/plan.md`); until it is built, an entry is protected only
+as far as the entry itself says.
+
 - **Settings**: `%APPDATA%\AxKit`, one file per app.
 - **Two key files of earlier versions**: `%LOCALAPPDATA%\AxKit\settings-seal.key` and `mcp.key` beside it, made by
   5.9.0 to 5.10.0 for a seal on the settings. This version neither reads nor writes them; you can delete them, and

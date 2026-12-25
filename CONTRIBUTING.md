@@ -42,6 +42,10 @@ Small commits with imperative subject lines; `main` is released only from a buil
   4. You give it "as is", without warranty or support.
   These terms let the project be offered later in other forms, such as a service, without asking every contributor
   again. A pull request whose author does not agree is not merged.
+- **A contribution is a person's own.** It is taken from its contributor as an individual. It makes no employer or
+  university a party to axKit, the contributor's or the maintainer's, and brings no funding or sponsorship with it;
+  item 3 asks only that an employer who could claim the work has agreed to its being given. Who stands behind axKit:
+  `GOVERNANCE.md`, Independence and funding.
 - No third-party package, no binary and no code whose licence is not open source enters the repository.
 - Every change from someone other than the maintainer is reviewed before it is merged; the roles are in
   `GOVERNANCE.md`.

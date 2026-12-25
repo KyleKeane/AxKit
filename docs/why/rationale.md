@@ -84,8 +84,9 @@ A tool that has not shown this is compatible with a screen reader. That is a nar
    grow.
 6. Where axKit sits in front of another program, what the user hears and presses stays the same when that
    program changes.
-7. Every app that stands alone works without a network. AI help is optional, is labelled as AI, and acts only
-   when the user chooses.
+7. Every app that stands alone works without a network. axKit's own code holds no neural network. AI reaches it
+   only through optional access layers over programs the user installs, is labelled as AI, and acts only when the
+   user chooses.
 
 [More on this](approach.md).
 
@@ -94,3 +95,18 @@ A tool that has not shown this is compatible with a screen reader. That is a nar
 1. axKit does not yet reach most of the tasks on the list.
 2. The list is public. Each task is marked as reached, reached in part, or not yet.
 3. Any tool can publish the same list for itself.
+
+## 9. Security, privacy and reasons in the open
+
+1. A tool that reads a person's screen, files and passwords is trusted with all of them. Its limits should be
+   written where anyone can read them.
+2. Each security and privacy rule of axKit is written with its reason and with the test or check that holds it.
+3. Everything axKit reaches outside its own process is listed, written from the code.
+4. An access layer passes work to a program the user installs. That program, and what the user lets it do, stays
+   the user's. axKit's own tools for AI assistants are closed for every app until the user opens one.
+5. How the data axKit keeps on the computer is protected is the next part to be decided. It will be written the
+   same way.
+6. axKit is one person's project, built in his own time with his own resources, with no funding and no affiliation
+   with any university or employer. Any future support will be stated with its scope and purpose.
+
+[How this is done](approach.md#security-privacy-and-reasons).

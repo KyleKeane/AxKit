@@ -16,6 +16,10 @@ your own backups.
   pass on the work of a program you install yourself, under that program's own terms. The reminders below say, tool
   by tool, what axKit does, what the other program does, and what is yours.
 - My copies are the ones on <https://github.com/KyleKeane/AxKit/releases>.
+- I build axKit in my own time and with my own resources. No grant or other funder pays for it, no employer gives time
+  or resources to it, and it is not affiliated with, sponsored or endorsed by any university or employer, mine
+  included. `GOVERNANCE.md`, Independence and funding, is where any future support would be stated, with its scope
+  and purpose.
 
 The licence and its additional terms come next, because the licence needs them in full words; the reminders after
 them are notes to myself, as the main user, and to anyone who uses these tools too.
@@ -111,6 +115,18 @@ These tools work on my own computer, files, programs and accounts, and on yours 
 The tools come in two kinds: standalone tools, which need nothing but Windows and work with the network off, and
 access layers, which work through another program or service.
 
+## What is AI here, and what is not
+
+- axKit's own code holds no neural network and runs no AI model.
+- One standalone tool asks a part of Windows: axPreview's text in a picture is Windows' own text recognition, which
+  runs on the computer and which Microsoft makes.
+- AI reaches axKit only through optional access layers, each over a program you install and run yourself: axChatCloud,
+  axHelp and AI help through Claude Code, Anthropic's program, under your own Anthropic account; axChatLocal through a
+  chat server you run or name, such as llama.cpp's server, which runs the model you give it. axChatLocal downloads one
+  model file only when you press Download the model and say yes.
+- Those programs are yours to install, manage and allow. Where an AI's words reach you, or something an AI asked for
+  could happen, axKit says so and that it checked none of it.
+
 ## Standalone apps: axKit and Windows only
 
 These apps use only Windows' own parts. Nothing they do leaves your computer, except a link you choose to open in your
@@ -190,7 +206,9 @@ include it.
   or emergency use, nor as an assistive technology on which access to anything essential depends; have another way
   to reach anything you cannot do without.
 - **Your use is yours.** You are responsible for using axKit in line with the law, your employer's rules and the terms
-  of every program and service you reach with it.
+  of every program and service you reach with it. The program under an access layer is yours to manage: what you let
+  Claude Code, a shell, a chat server, an MCP server or KeePassXC read, change or run is your decision, and what it does
+  with that is between you and its maker.
 
 ## Other programs and names
 
