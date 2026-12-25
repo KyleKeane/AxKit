@@ -20,7 +20,7 @@ Every place axKit writes on the computer (docs/axKit/road-to-6.1.md stage 2 poin
 - temporary: a file axKit makes for a moment or for a program it starts, under the temporary folder or its own local folder; 5 place(s).
 - cache: a file axKit downloads or makes again as it needs it; 4 place(s).
 - program: the program's own files and the upkeep of its folders at a start; 3 place(s).
-- registry: a value of the Windows registry; 2 place(s).
+- registry: a value of the Windows registry; 3 place(s).
 
 ## Kind: settings
 
@@ -125,6 +125,7 @@ Every place axKit writes on the computer (docs/axKit/road-to-6.1.md stage 2 poin
 | Place | What | Where | Apps | Personal | Protection | Kept |
 | --- | --- | --- | --- | --- | --- | --- |
 | sign-in-start | The Run value that starts a background app at sign-in, written and removed by its Start with Windows. | HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run, one value per app (SignInStart.Apply) | axStart, axClip, axHelp, axTemplate | no: the program file's path | the settings door (ToolDoor.SettingsCheck) before the key is opened; the Store's copy uses its startup task instead | until the user turns Start with Windows off |
+| run-registry-stand-in | The registry stand-in a window script's run seeds for a window to read in place of the computer's own (axProcess's Startup view), deleted by the command line over axAutomate's engine when the script's run ends. | HKEY_CURRENT_USER\Software\AxKit\Runs\<the run's mark> (RunRegistryKey.Delete) | axAutomate | no: a stand-in of the run's own | judged in ToolDoorTests: only the key of the run's own mark is deleted, never the key above it | deleted when the script's run ends |
 | startup-entries | A startup program turned on or off (its StartupApproved value, or a Store app's task's State), or removed (its Run value or its file in a Startup folder), at the user's command in axProcess. | the Run keys and StartupApproved keys under HKEY_CURRENT_USER and HKEY_LOCAL_MACHINE, the user's and everyone's Startup folders, and the value State of a Store app's startup task's existing key under HKEY_CURRENT_USER\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData (StartupList.Apply, StartupPlaces) | axProcess | no | the file door (ToolDoor.WriteFile) with the entry's file or key; the computer's entries refused without administrator rights (StartupChange.Refusal); a Store app's task only switched, 1 or 2, in its own key that already holds a known State, never a key made, never removed, and a policy's state left (StoreTasks.Decide) | the user's choice |
 
 ## App: every app
@@ -160,6 +161,7 @@ Every place axKit writes on the computer (docs/axKit/road-to-6.1.md stage 2 poin
 | --- | --- | --- | --- |
 | workflow-runs | temporary | a folder of its own under the temporary folder (Run.StepOf, Run.WriteSilence, AutomateForm.RunJobs) | possible: what a workflow's own steps write |
 | failed-workflow-logs | temporary | %TEMP%\axkit-automate-failed\<run>\<script>, FailedLogs.Folder | no: the logs of a run's own windows, never the user's |
+| run-registry-stand-in | registry | HKEY_CURRENT_USER\Software\AxKit\Runs\<the run's mark> (RunRegistryKey.Delete) | no: a stand-in of the run's own |
 
 ## App: axCalc
 

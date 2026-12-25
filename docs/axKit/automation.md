@@ -137,8 +137,9 @@ including while the user works, because nothing takes the foreground.
   and removes them, so in a test run it reads and changes a stand-in and never what starts with Windows on the
   computer: the registry key `HKEY_CURRENT_USER\Software\AxKit\Runs\<the run's mark>\Startup` (`AppPaths.RunMark`) and
   the folders `AxKit\startup\yours` and `everyone` under the run's folder (`AxProcess.Core/StartupPlaces`). A script
-  seeds it (a `file` step for a folder entry, a PowerShell `run` step for the registry) and deletes the key at its
-  end. A view of a run therefore lists the stand-in's entries and no other.
+  seeds it (a `file` step for a folder entry, a PowerShell `run` step for the registry, which first deletes any key of
+  the run's mark) and deletes the key at its end; the runner deletes the run's own key when the script's run ends,
+  passed or failed (`AxAutomate.Core/RunRegistryKey.cs`), so a step that fails before the last leaves none. A view of a run therefore lists the stand-in's entries and no other.
 - **One named pipe per window**, `\\.\pipe\axkit-auto-<process id>`, for the current user alone and refused to
   clients over the network (its access list); the runner connects through `AxKit.Core/UserPipe.Connect`, as every
   client of an axKit pipe does, so a pipe another account or a program below Medium integrity made under the name is

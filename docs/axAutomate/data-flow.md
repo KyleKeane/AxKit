@@ -26,6 +26,15 @@ every place in full: `docs/axKit/data-map.md`; every call in full: `docs/axKit/o
 - Protection: judged in ToolDoorTests: a run's own logs under the temporary folder.
 - Kept: the newest ten runs' folders alone (FailedLogs.RunsKept).
 
+### run-registry-stand-in
+
+- What: The registry stand-in a window script's run seeds for a window to read in place of the computer's own (axProcess's Startup view), deleted by the command line over axAutomate's engine when the script's run ends.
+- Where: HKEY_CURRENT_USER\Software\AxKit\Runs\<the run's mark> (RunRegistryKey.Delete)
+- Kind: registry, a value of the Windows registry.
+- Personal: no: a stand-in of the run's own.
+- Protection: judged in ToolDoorTests: only the key of the run's own mark is deleted, never the key above it.
+- Kept: deleted when the script's run ends.
+
 Besides, axAutomate writes what every app writes: app-settings, bundle-settings, recently-closed, ai-help-settings, tools-settings, app-keys, theme, sounds-names, unreadable-settings-copy, consent, reports, reports-settings, log, event-log, tools-log, list-copies, ai-working-folder, claude-code-files, updates, old-program-files, store-first-start and earlier-folders.
 
 ## What axAutomate reaches outside itself
@@ -71,6 +80,7 @@ flowchart LR
     app["axAutomate"]
     app -->|writes| p1[("workflow-runs")]
     app -->|writes| p2[("failed-workflow-logs")]
+    app -->|writes| p3[("run-registry-stand-in")]
     app -->|reaches| t1(["axKit, program"])
     app -->|reaches| t2(["Workflow commands, program"])
     app -->|reaches| t3(["Test automation, pipe"])

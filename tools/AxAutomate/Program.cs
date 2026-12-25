@@ -749,6 +749,8 @@ internal static class Program
         finally
         {
             chat?.Dispose();
+            // The run's own stand-in registry key (RunRegistryKey), left by a step that failed before the script's last one.
+            RunRegistryKey.Delete(Path.Combine(temp, ScriptLines.HomeFolder));
         }
     }
 

@@ -9,7 +9,7 @@ folders or the shared folders write or reach it. Every app is the shared code ev
 Every place in full: `docs/axKit/data-map.md`; every call in full: `docs/axKit/outside-calls.md`. A fault of privacy or
 security is looked for here first: what an app writes or reaches that its purpose does not explain.
 
-Today: 45 places written and 17 targets reached, by 18 apps.
+Today: 46 places written and 17 targets reached, by 18 apps.
 
 ## What every app writes and reaches
 
@@ -181,6 +181,7 @@ Writes, listed by its name (and what every app writes):
 
 - workflow-runs, temporary; personal: possible: what a workflow's own steps write.
 - failed-workflow-logs, temporary; personal: no: the logs of a run's own windows, never the user's.
+- run-registry-stand-in, registry; personal: no: a stand-in of the run's own.
 
 Reaches, listed by its name (and what every app reaches):
 
@@ -319,6 +320,7 @@ Reaches, listed by its name (and what every app reaches):
 | store-first-start | program | every app | no: the version |
 | earlier-folders | program | every app | yes: the user's settings, lists and Claude's folder, moved whole |
 | sign-in-start | registry | axStart, axClip, axHelp, axTemplate | no: the program file's path |
+| run-registry-stand-in | registry | axAutomate | no: a stand-in of the run's own |
 | startup-entries | registry | axProcess | no |
 
 ## Each target and its apps
@@ -469,8 +471,10 @@ flowchart LR
     a3 -->|writes| p44
     a17 -->|writes| p44
     a4 -->|writes| p44
-    p45[("startup-entries")]
-    a11 -->|writes| p45
+    p45[("run-registry-stand-in")]
+    a12 -->|writes| p45
+    p46[("startup-entries")]
+    a11 -->|writes| p46
     t1(["GitHub, network"])
     all -->|reaches| t1
     t2(["Chat servers, network"])

@@ -420,6 +420,15 @@
       "kept": "until the user turns Start with Windows off"
     },
     {
+      "id": "run-registry-stand-in", "kind": "registry",
+      "what": "The registry stand-in a window script's run seeds for a window to read in place of the computer's own (axProcess's Startup view), deleted by the command line over axAutomate's engine when the script's run ends.",
+      "path": "HKEY_CURRENT_USER\\Software\\AxKit\\Runs\\<the run's mark> (RunRegistryKey.Delete)",
+      "apps": ["axAutomate"],
+      "personal": "no: a stand-in of the run's own",
+      "protection": "judged in ToolDoorTests: only the key of the run's own mark is deleted, never the key above it",
+      "kept": "deleted when the script's run ends"
+    },
+    {
       "id": "startup-entries", "kind": "registry",
       "what": "A startup program turned on or off (its StartupApproved value, or a Store app's task's State), or removed (its Run value or its file in a Startup folder), at the user's command in axProcess.",
       "path": "the Run keys and StartupApproved keys under HKEY_CURRENT_USER and HKEY_LOCAL_MACHINE, the user's and everyone's Startup folders, and the value State of a Store app's startup task's existing key under HKEY_CURRENT_USER\\Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\CurrentVersion\\AppModel\\SystemAppData (StartupList.Apply, StartupPlaces)",
