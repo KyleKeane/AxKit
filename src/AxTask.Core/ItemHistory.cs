@@ -37,6 +37,64 @@ public static class ItemHistory
     /// <summary>The configuration with the history kept or not; not kept takes the member away.</summary>
     public static ListConfig With(ListConfig config, bool on) => config.WithExtra(Key, on ? JsonValue.Create(true) : null);
 
+    /// <summary>The refusal of Clear the history of changes in this list outside a list or the Archive (the top, a smart list, the search).</summary>
+    public const string ClearOutsideList = "Open a list of yours first: the history of changes is the list's own";
+
+    /// <summary>
+    /// The step of Options, Clear the history of changes in this list (TK-4.11, bundle AX-5.12): the list's history file
+    /// removed, which Ctrl+Z puts back as it was; null when the list has no history file. The history's switch is left
+    /// as it is: a list that keeps one starts a new file at its next change, and a list whose history was turned off
+    /// clears what it kept. Reads the file through <see cref="Changes.ReadOrNull"/>, so it throws what that read throws:
+    /// <see cref="IOException"/>, <see cref="UnauthorizedAccessException"/>, and <see cref="InvalidOperationException"/>
+    /// for a file that is no text or too large; and <see cref="IOException"/> for a folder of the file's name, which the
+    /// read would take for an empty text. The window catches the three and offers <see cref="RemoveUnread"/> instead.
+    /// </summary>
+    public static Step? ClearStep(string folder)
+    {
+        var path = Path.Combine(folder, FileName);
+        if (Directory.Exists(path))
+        {
+            throw new IOException($"{FileName} is a folder, not a file.");
+        }
+
+        return Changes.ReadOrNull(path) is { } text ? new Step([new FileChange(path, text, null)], Cleared(Path.GetFileName(folder))) : null;
+    }
+
+    /// <summary>
+    /// The clear of a history file that could not be read (too large, no text, held or refused): removed after the
+    /// question, with no step and so no undo, since what it held is not known (TK-4.11). Throws what
+    /// <see cref="File.Delete"/> throws (<see cref="IOException"/>, <see cref="UnauthorizedAccessException"/>, a folder of
+    /// the file's name among them), which the window says as a failure. The Options menu, where the clear is, is never
+    /// run through axKit Tools.
+    /// </summary>
+    public static void RemoveUnread(string folder)
+    {
+        var path = Path.Combine(folder, FileName);
+        ToolDoor.WriteFile(path);
+        File.Delete(path); // Data written, list-history: a history file that could not be read, removed at the user's Clear.
+    }
+
+    /// <summary>The question's title: "Clear the history of changes of Home?".</summary>
+    public static string ClearQuestion(string list) => $"Clear the history of changes of {list}?";
+
+    /// <summary>The question's text when the file was read: what goes and the way back.</summary>
+    public const string ClearText = "Every change kept in the list's history file is removed. Undo puts it back until the window closes.";
+
+    /// <summary>The question's text when the file could not be read: the reason, and no way back.</summary>
+    public static string ClearUnreadText(string reason) => $"The history file could not be read: {reason} Clear removes it, and nothing brings it back: Undo cannot.";
+
+    /// <summary>What the clear says: "The history of changes of Home is cleared".</summary>
+    public static string Cleared(string list) => $"The history of changes of {list} is cleared";
+
+    /// <summary>What the clear of a file that could not be read says: "The history of changes of Home is cleared for good".</summary>
+    public static string ClearedForGood(string list) => $"The history of changes of {list} is cleared for good";
+
+    /// <summary>The failure of the clear of a file that could not be read, before the system's words.</summary>
+    public const string NotCleared = "The list's history could not be cleared: ";
+
+    /// <summary>The refusal of the clear for a list with no history file: "Home has no history of changes to clear".</summary>
+    public static string NothingToClear(string list) => $"{list} has no history of changes to clear";
+
     /// <summary>
     /// The lines a step's parts add, each with the folder of the list it belongs to, for the lists <paramref name="keeps"/>
     /// says keep a history (it is asked with a list's folder). Only items count: a file of a list's folder that ends in

@@ -1,3 +1,4 @@
+using AxKit.Core;
 using AxKit.Forms;
 using AxTerminal.Core;
 
@@ -22,7 +23,11 @@ public static class AxTerminalApp
           --help, --version this text, or the version
         """;
 
-    public static void Run(string[] args) =>
+    public static void Run(string[] args)
+    {
+        // Security rule SR-124: Every other app that holds a secret in memory asks Windows to leave the heap out of its crash report.
+        // First, before AppHost.Run makes anything: a passphrase sent without recording and a shell's command line can be in memory (AX-11.14a).
+        CrashReport.LeaveHeapOut();
         AppHost.Run(Name, "axTerminal", Usage, args, arguments =>
         {
             var (folder, command, problem) = HandedCommand.Parse(arguments);
@@ -35,4 +40,5 @@ public static class AxTerminalApp
             var settings = TerminalSettings.Load(TerminalSettings.DefaultPath, out var settingsError);
             return new TerminalForm(folder is null ? null : Path.GetFullPath(folder), settings, settingsError, command);
         });
+    }
 }

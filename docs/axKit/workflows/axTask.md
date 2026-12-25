@@ -1118,6 +1118,16 @@ Starts with: Open axTask with the folder tasks.
 2. Press Enter.
     You hear: Added to Home.
 
+## Clear a list's history of changes
+
+Starts with: Open axTask with the folder tasks.
+
+### Clear the history of a list
+
+1. Choose Clear the history of changes in this list in the Options menu.
+2. Press Alt+L.
+    You hear: The history of changes of Home is cleared.
+
 ## Query a list of axTask
 
 Starts with: Open axTask with the folder tasks.

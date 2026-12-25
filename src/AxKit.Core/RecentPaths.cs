@@ -20,6 +20,27 @@ public static class RecentPaths
     }
 
     /// <summary>
+    /// <see cref="Remember(List{string}, string, int)"/> only while the recent lists are kept (<see cref="Kept"/>): a
+    /// list that is not kept is left as it is, neither added to nor emptied (docs/axKit/SPEC.md AX-5.12).
+    /// </summary>
+    public static void Remember(List<string> paths, string path, bool kept, int max = Max)
+    {
+        if (kept)
+        {
+            Remember(paths, path, max);
+        }
+    }
+
+    /// <summary>
+    /// Whether the recent lists are kept (docs/axKit/SPEC.md AX-5.12, the maintainer's answer of 2026-12-25: the recent
+    /// files, folders and recently closed windows are histories, off at first, each with a clear command): the switch
+    /// as the user set it, or, where it was never set, on for an install that already keeps a list (an existing user's
+    /// state, kept as axCalc's history was) and off for a fresh one. The shared rule of the switch, which the windows'
+    /// wiring is still to follow.
+    /// </summary>
+    public static bool Kept(bool? setting, bool keptAlready) => setting ?? keptAlready;
+
+    /// <summary>
     /// A list as loaded from the file: null becomes empty, every entry that is not a whole path goes
     /// (<see cref="IsWhole"/>), and the list is kept to <paramref name="max"/>. Returns the list to assign back. Only
     /// whole paths are kept so that an entry written into the file by hand or by another program can never be read

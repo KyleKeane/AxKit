@@ -34,7 +34,11 @@ public static class AxTaskApp
     /// </summary>
     public const string SelectionRequest = "--selection";
 
-    public static void Run(string[] args) =>
+    public static void Run(string[] args)
+    {
+        // Security rule SR-124: Every other app that holds a secret in memory asks Windows to leave the heap out of its crash report.
+        // First, before AppHost.Run makes anything: the approval passphrase and a list action's hidden field (AX-11.14a).
+        CrashReport.LeaveHeapOut();
         AppHost.Run(Name, "axTask", Usage, args, arguments =>
         {
             if (arguments is [Dispatch.TaskQuickAdd] || (AutomationEnvironment.Requested && arguments is [Dispatch.TaskQuickAdd, SelectionRequest, _]))
@@ -57,4 +61,5 @@ public static class AxTaskApp
             var settings = TaskSettings.Load(TaskSettings.DefaultPath, out var settingsError);
             return new TaskForm(path, settings, settingsError);
         });
+    }
 }

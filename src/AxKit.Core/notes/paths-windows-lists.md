@@ -19,7 +19,9 @@
 - `RecentPaths` (AX-9.5): what every settings class does to its recent-path list, `Remember` (the newest first, once
   whatever the case, ten at most) and `Sanitize` after loading, which keeps whole paths only (`IsWhole`:
   an entry is handed to an app as an argument and must never read as an option); the list property stays in each
-  class so that its file keeps its shape.
+  class so that its file keeps its shape. `Kept` is the rule of the recent lists' switch (AX-5.12: off at first, an
+  existing user's lists kept on) and `Remember` with `kept` adds only while it is on; the windows do not follow it
+  yet (the switch, its clear and the window scripts are the wiring still owed).
 - `RecentlyClosed` (AX-9.4): the bundle's list of the last ten files and folders the windows held when they closed or
   swapped them, in `%APPDATA%\AxKit\recently-closed.json` through `SettingsFile`: `Remember` from a window (through the window base's `KeepClosed` alone, which leaves out a place the user's own hands did not name, docs/axKit/mcp.md MC-7.0), `Load` for
   the menu (entries whose path still exists), `Title` as a window's title is made, "notes.md, axDown, C:\notes\notes.md" (`AxKitWindows.Title`, AX-9.6). Besides:

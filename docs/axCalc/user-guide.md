@@ -36,7 +36,7 @@ When an AI assistant asks through axKit Tools to answer what the field holds, to
 
 ## The history
 
-The newest line is at the bottom, so Up from the end reads back from the latest. axCalc keeps the history and your variables between runs, in plain text in its settings file (`%APPDATA%\AxKit\axCalc.json`); Session, Clear history empties it. In the history:
+The newest line is at the bottom, so Up from the end reads back from the latest. While Options, Keep history between runs is on (it is off at first), axCalc keeps the history and your variables between runs, in plain text in its settings file (`%APPDATA%\AxKit\axCalc.json`); Actions, Clear history empties it. In the history:
 
 - **Enter** puts the line's expression back in the field, to change it and press Enter again.
 - **Ctrl+Shift+C** copies the line's answer. In the field, it copies the last answer.
@@ -47,7 +47,7 @@ The newest line is at the bottom, so Up from the end reads back from the latest.
 - Shift with the arrows selects text, and Ctrl+C copies the selection.
 - One line cannot be removed alone any more: the history is a text. Clear history empties it.
 
-**Ctrl+S** saves the whole history as a text file, one line per answer. Session, Clear history (Ctrl+Shift+Delete) empties it after a question. The history and your variables are kept until next time, unless you turn off Options, Keep history between runs.
+**Ctrl+S** saves the whole history as a text file, one line per answer. Actions, Clear history (Ctrl+Shift+Delete) empties it after a question. The history and your variables are kept until next time only while Options, Keep history between runs is on. It is off at first: a history is a record of what you did, and axKit keeps none until you ask. If you had it on before, it stays on, with the history you kept.
 
 ## Menus
 
@@ -65,7 +65,7 @@ Each menu with its commands and their keys, as the window lists them:
 
 ## Settings
 
-Everything axCalc keeps is in `%APPDATA%\AxKit\axCalc.json`: the font and text size, the angle unit, the update check, and the history and variables while Keep history is on. Options, Developer, Open settings file opens it in axJSON.
+Everything axCalc keeps is in `%APPDATA%\AxKit\axCalc.json`: the font and text size, the angle unit, the update check, and the history and variables while Keep history is on (off at first). Options, Developer, Open settings file opens it in axJSON.
 
 ## Updates
 

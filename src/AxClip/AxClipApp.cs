@@ -35,7 +35,11 @@ public static class AxClipApp
     /// <summary>Whether <see cref="SearchKeyRequest"/> is taken: in a test run alone (<see cref="AutomationEnvironment.Requested"/>), as axStart's doors are.</summary>
     public static bool Requests => AutomationEnvironment.Requested;
 
-    public static void Run(string[] args) =>
+    public static void Run(string[] args)
+    {
+        // Security rule SR-124: Every other app that holds a secret in memory asks Windows to leave the heap out of its crash report.
+        // First, before AppHost.Run makes anything: the history in memory can hold passwords (AX-11.14a).
+        CrashReport.LeaveHeapOut();
         AppHost.Run(Name, "axClip", Usage, args, arguments =>
         {
             var hidden = false;
@@ -74,4 +78,5 @@ public static class AxClipApp
             HotkeyForm.RegisterAtStart(settings, []);
             return new ClipForm(hidden, settings, settingsError);
         });
+    }
 }

@@ -10,10 +10,10 @@ Written by `tools/taxonomy.ps1` from [`docs/axKit/taxonomy.json`](../axKit/taxon
 ## The totals
 
 - Activities: 20. Goals: 112. Tasks: 300: reaches 105, stated 3, in part 12, not yet 180.
-- Goals of the window scripts placed: 893.
+- Goals of the window scripts placed: 894.
 - By way, of those goals: Keyboard navigation alone 199, A shortcut 487, A menu 442, The command palette 442, axHelp step by step 83.
-- On a workflow page, which AI help reads: 893. That is no way of its own: AI help is switched on by the user and needs Claude Code and the network today, and every answer of it carries the caution of the bundle's SPEC AX-11.12.
-- By the lowest rung of help that needs no AI: The keys of the window alone 287, The menu bar 492, The command palette 94, a step the walk does not match to a row of the inventory 20.
+- On a workflow page, which AI help reads: 894. That is no way of its own: AI help is switched on by the user and needs Claude Code and the network today, and every answer of it carries the caution of the bundle's SPEC AX-11.12.
+- By the lowest rung of help that needs no AI: The keys of the window alone 287, The menu bar 493, The command palette 94, a step the walk does not match to a row of the inventory 20.
 - With a step the walk does not match to a row of the inventory: 20. A gap of the reading, not of the person: such a goal is given no way and no rung, AI help's included, and is named with its cause under "Goals with a step the walk does not match to a row of the inventory" below.
 - On no rung at all, without such a step: 0.
 
@@ -730,7 +730,7 @@ Each moment with the rungs that answer it today, from the lowest.
 
 ## Plan my time and my work
 
-8 goals, 20 tasks: reaches 9, stated 0, in part 0, not yet 11. Goals of the window scripts: 99.
+8 goals, 20 tasks: reaches 9, stated 0, in part 0, not yet 11. Goals of the window scripts: 100.
 
 ### Keep notes
 
@@ -798,9 +798,9 @@ Each moment with the rungs that answer it today, from the lowest.
     - [Hear a damaged item in its list](../axKit/workflows/axTask.md#hear-a-damaged-item-in-its-list)
     - [Open a damaged item's file in axJSON](../axKit/workflows/axTask.md#open-a-damaged-items-file-in-axjson)
     - [Hear how many items a gathering list could not read](../axKit/workflows/axTask.md#hear-how-many-items-a-gathering-list-could-not-read)
-- Add items and change them: reaches. 14 goals of the scripts.
+- Add items and change them: reaches. 15 goals of the scripts.
   - Ways: Keyboard navigation alone 1, A shortcut 10, A menu 13, The command palette 13, axHelp step by step 2.
-  - Lowest rung: The keys of the window alone 1, The menu bar 13.
+  - Lowest rung: The keys of the window alone 1, The menu bar 14.
   - Its goals:
     - [Give a task a date and time in words](../axKit/workflows/axTask.md#give-a-task-a-date-and-time-in-words)
     - [Add an item with its list's fields](../axKit/workflows/axTask.md#add-an-item-with-its-lists-fields)
@@ -816,6 +816,7 @@ Each moment with the rungs that answer it today, from the lowest.
     - [Put new items at the top of a list](../axKit/workflows/axTask.md#put-new-items-at-the-top-of-a-list)
     - [Turn on the history of a list](../axKit/workflows/axTask.md#turn-on-the-history-of-a-list)
     - [Read what changed in an item](../axKit/workflows/axTask.md#read-what-changed-in-an-item)
+    - [Clear the history of a list](../axKit/workflows/axTask.md#clear-the-history-of-a-list)
 - Act on several items at once: reaches. 10 goals of the scripts.
   - Ways: Keyboard navigation alone 2, A shortcut 6, A menu 6, The command palette 6, axHelp step by step 0.
   - Lowest rung: The keys of the window alone 2, The menu bar 6, The command palette 2.

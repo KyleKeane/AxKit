@@ -20,12 +20,12 @@ every place in full: `docs/axKit/data-map.md`; every call in full: `docs/axKit/o
 
 ### list-history
 
-- What: A list's history of changes, one line for each change of an item, only while the list's Keep history is on.
+- What: A list's history of changes, one line for each change of an item, only while the list's Keep history is on (off at first, SPEC AX-5.12).
 - Where: history.jsonl beside a list's list.json (ItemHistory.FileName)
 - Kind: user-content, what the user wrote or chose: his documents, lists, files and the files axKit writes into a folder of his for him.
 - Personal: yes: the values of the items as they changed.
 - Protection: a named exception of the file door, written with an item's edit (ToolDoor.Exceptions).
-- Kept: until the user deletes it; it only grows.
+- Kept: until the user clears it (Options, Clear the history of changes in this list, after a question, one step Ctrl+Z takes back, ItemHistory.ClearStep; a file that could not be read removed with no undo, ItemHistory.RemoveUnread) or deletes it; it grows until then.
 
 ### approval-key
 

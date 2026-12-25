@@ -1956,6 +1956,7 @@
         {"label": "Add a project folder", "menu": "Options", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false, "text": "path", "withheld": "setting"},
         {"label": "Approval passphrase", "menu": "Options", "key": "", "also": [], "keyText": "", "mark": "act", "keyOnly": false, "ai": false, "withheld": "approval"},
         {"label": "Check for updates at start", "menu": "Options", "key": "", "also": [], "keyText": "", "mark": "act", "keyOnly": false, "ai": false, "withheld": "setting", "choice": true},
+        {"label": "Clear the history of changes in this list", "menu": "Options", "key": "", "also": [], "keyText": "", "mark": "act", "keyOnly": false, "ai": false, "withheld": "setting"},
         {"label": "Edit app keys file", "menu": "Options", "key": "", "also": [], "keyText": "", "mark": "open", "keyOnly": false, "ai": false, "withheld": "setting"},
         {"label": "Filter", "menu": "Options", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false, "text": "free", "withheld": "setting"},
         {"label": "Hide done tasks", "menu": "Options", "key": "ctrl+h", "also": [], "keyText": "Ctrl+H", "mark": "change", "keyOnly": false, "ai": false, "withheld": "setting", "choice": true},

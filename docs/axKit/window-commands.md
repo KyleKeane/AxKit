@@ -962,6 +962,7 @@ every window" or under a heading that names the windows without it; under an app
 - Query this list. Menu: Navigation. Key: none. Mark: read.
 - Add a project folder. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Approval passphrase. Menu: Options. Key: none. Mark: act. Never run through axKit Tools.
+- Clear the history of changes in this list. Menu: Options. Key: none. Mark: act. Never run through axKit Tools.
 - Filter. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Hide done tasks. Menu: Options. Key: Ctrl+H. Mark: change. Never run through axKit Tools.
 - Keep a history of changes in this list. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.

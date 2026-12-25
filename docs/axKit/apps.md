@@ -121,7 +121,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxTask` (the window), `src/AxTask.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxTask.Tests`.
 - Documents: `docs/axTask/` (`data-flow.md`, `forms-framework.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axTask/`, 41 scripts (their workflows are in `docs/axKit/workflows/axTask.md`).
+- Automated checks: `tests/scripts/axTask/`, 42 scripts (their workflows are in `docs/axKit/workflows/axTask.md`).
 - Run from the sources: `run.ps1 -App task`.
 
 ### axCalc

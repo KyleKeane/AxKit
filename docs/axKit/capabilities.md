@@ -245,15 +245,15 @@ None yet.
 
 ## Counts
 
-- Commands: 2232 rows of the inventory in 18 apps. Sorted: 2166, of them 636 with an open question on their line. Not sorted, undecided: 66.
+- Commands: 2233 rows of the inventory in 18 apps. Sorted: 2167, of them 636 with an open question on their line. Not sorted, undecided: 66.
 - Read: 26 commands.
 - Edit here: 236 commands, 45 of them asking each time, 2 of them meeting a confirmation.
 - Move my focus: 627 commands, 13 of them asking each time.
 - Send to my apps: 363 commands, 110 of them asking each time, 1 of them meeting a confirmation.
 - Run commands: 121 commands, 110 of them asking each time, 4 of them meeting a confirmation.
 - Change settings: 135 commands, 135 of them asking each time.
-- What no program does: 658 commands: N-1 90, N-5 2, N-6 108, N-7 1, N-8 18, N-9 6, N-10 20, N-11 74, N-12 1, N-14 3, N-15 1, N-16 311, N-18 18, N-19 1, N-20 4.
-- By asker: 1114 commands that a program, a proved axHelp and a locked workflow's run may ask under their permission; 95 that a proved asker alone may ask, by its exception; 957 that no asker but his hands reaches, of them 568 in a protected app.
+- What no program does: 659 commands: N-1 90, N-5 2, N-6 108, N-7 1, N-8 18, N-9 6, N-10 20, N-11 74, N-12 1, N-14 3, N-15 1, N-16 312, N-18 18, N-19 1, N-20 4.
+- By asker: 1114 commands that a program, a proved axHelp and a locked workflow's run may ask under their permission; 95 that a proved asker alone may ask, by its exception; 958 that no asker but his hands reaches, of them 568 in a protected app.
 - Needing a second permission as well: 152 commands.
 - Tools of axKit Tools: 14. Kinds of step of a workflow: 51, of them 17 that axKit cannot state from the file or states only for some commands. Settings: 131, of them 27 a program may ask to change, 104 no program changes, 89 with the mark trust, 79 on an app's closed list to read, 44 not read, 8 whose reading is undecided.
 - Undecided: 9 questions. Rules: 107. Exceptions: 10. Never: 20. Askers' exceptions: 8. Rules of the security record: 48.
@@ -275,7 +275,7 @@ None yet.
 - axPreview: 119 commands. Read 1, Edit here 5, Move my focus 48, Send to my apps 21, Run commands 4, Change settings 7, no program 30, undecided 3. Its windows start with Ask off where he has set nothing (D11).
 - axProcess: 118 commands. Read 2, Edit here 10, Move my focus 43, Send to my apps 17, Run commands 7, Change settings 6, no program 30, undecided 3. Its windows start with Ask off where he has set nothing (D11).
 - axStart: 87 commands. Read 3, Edit here 1, Move my focus 18, Send to my apps 17, Run commands 3, Change settings 6, no program 36, undecided 3. Its windows start with Ask off where he has set nothing (D11).
-- axTask, an item window: 185 commands. Read 3, Edit here 34, Move my focus 58, Send to my apps 19, Run commands 23, Change settings 9, no program 36, undecided 3. Its windows start with Ask off where he has set nothing (D11).
+- axTask, an item window: 186 commands. Read 3, Edit here 34, Move my focus 58, Send to my apps 19, Run commands 23, Change settings 9, no program 37, undecided 3. Its windows start with Ask off where he has set nothing (D11).
 - axTemplate, a protected app: 149 commands. Read 4, Edit here 22, Move my focus 48, Send to my apps 21, Run commands 3, Change settings 11, no program 36, undecided 4. Its window answers no program: no asker but his hands reaches any of it (D8).
 - axTerminal: 115 commands. Read 0, Edit here 4, Move my focus 21, Send to my apps 19, Run commands 14, Change settings 9, no program 44, undecided 4. Its windows start with Ask off where he has set nothing (D11).
 
@@ -299,7 +299,7 @@ Under each permission what it lets a program do, then what no program does; one 
 - [axPreview](capabilities/axPreview.md): 55 of its own.
 - [axProcess](capabilities/axProcess.md): 54 of its own.
 - [axStart](capabilities/axStart.md): 23 of its own.
-- [axTask](capabilities/axTask.md): 121 of its own.
+- [axTask](capabilities/axTask.md): 122 of its own.
 - [axTemplate](capabilities/axTemplate.md): 85 of its own.
 - [axTerminal](capabilities/axTerminal.md): 51 of its own.
 
@@ -786,9 +786,9 @@ A rule's when holds one list for each field it asks about, and a row passes when
 - Settings its commands change: HotkeySettings.StartWithWindows.
 - Why: A start at sign-in is a change of what will run later without him: never an ordinary program's. A locked workflow's run and a proved axHelp over the trusted path, under password protection, are the two askers that may, with the second confirmation, C-2 (AE-7, AE-8). D6, D10, D40.
 
-### A setting of trust, speech, sound, a program, a folder, the update check or what Read reaches, by its name, 167 commands, CR-9
+### A setting of trust, speech, sound, a program, a folder, the update check or what Read reaches, by its name, 168 commands, CR-9
 
-- When: withheld: setting; name: Actions, Undo | Claude Code, Forget this folder's trust | Context, Add to or remove from Bookmarks | Options, Add a program to Open with | Options, Add a project folder | Options, Check for updates at start | Options, Conversations, Keep conversations | Options, Conversations, Keep conversations for | Options, General, Go to a question as it arrives while I read the conversation | Options, General, Go to a question as it arrives while I read the terminal | Options, General, Keep recordings and exported conversations out of git | Options, General, Say the first match while typing | Options, General, Show files and folders starting with a period | Options, General, Show hidden files and folders | Options, Hotkey | Options, Keep a log of events | Options, Keep the conversation ready in the background | Options, KeePassXC's tool | Options, Pause recording | Options, Say each file as it starts | Options, Say why a command is refused | Options, Text, Entry sounds | Options, Text, Say new line | Options, Text, Sound on headings | Options, Text, Sound on opening a window | Options, Word said before a question | Session, Top folder.
+- When: withheld: setting; name: Actions, Undo | Claude Code, Forget this folder's trust | Context, Add to or remove from Bookmarks | Options, Add a program to Open with | Options, Add a project folder | Options, Check for updates at start | Options, Clear the history of changes in this list | Options, Conversations, Keep conversations | Options, Conversations, Keep conversations for | Options, General, Go to a question as it arrives while I read the conversation | Options, General, Go to a question as it arrives while I read the terminal | Options, General, Keep recordings and exported conversations out of git | Options, General, Say the first match while typing | Options, General, Show files and folders starting with a period | Options, General, Show hidden files and folders | Options, Hotkey | Options, Keep a log of events | Options, Keep the conversation ready in the background | Options, KeePassXC's tool | Options, Pause recording | Options, Say each file as it starts | Options, Say why a command is refused | Options, Text, Entry sounds | Options, Text, Say new line | Options, Text, Sound on headings | Options, Text, Sound on opening a window | Options, Word said before a question | Session, Top folder.
 - Gives: no program, N-16. Reach: permissions.
 - Settings its commands change: BundleSettings.CheckForUpdates, BundleSettings.KeepEventLog, BundleSettings.SayWhyRefused, BundleSettings.QuestionWord, Theme.display.sayNewLine, Theme.display.headingSound, Theme.display.openingSounds, Theme.display.windowSound, FolderTrust, AppSettings.KeepFilesOutOfGit, SignalSettings.GoToQuestionsWhileReading, HotkeySettings.HotkeyText, HotkeySettings.SayFirstMatch, FileSettings.Programs, FileSettings.Favorites, FileSettings.ShowHidden, FileSettings.ShowDotFiles, HelpSettings.KeepConversationReady, MCPSettings.Servers, MediaSettings.SayEachFile, PassSettings.CliPath, ChatSettings.KeepConversations, ChatSettings.KeepConversationsFor, TaskSettings.ProjectFolders, TaskSettings.Folder.
 - Why: Each decides what is trusted, said, sounded, started, kept or shown to a program's Read, or names a program's path or a folder: settings the table marks as trust, never a program's. D6, D17.

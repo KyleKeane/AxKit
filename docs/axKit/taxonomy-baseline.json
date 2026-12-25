@@ -511,6 +511,7 @@
     { "workflow": "Choose the model of the conversation", "goals": 2 },
     { "workflow": "Choose whether axClip's history stays when you open it to axKit Tools", "goals": 2 },
     { "workflow": "Clear a conversation taken up from before and go on", "goals": 2 },
+    { "workflow": "Clear a list's history of changes", "goals": 1 },
     { "workflow": "Clear or compact the conversation over Claude Code's stream and go on", "goals": 2 },
     { "workflow": "Clear the conversation at a clear point, run for the assistant after your yes", "goals": 1 },
     { "workflow": "Close axAutomate and come back to the folder you had", "goals": 1 },

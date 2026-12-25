@@ -47,8 +47,9 @@ of the lines `1920*1080*4 = 8294400`, read as the conversation in axChatCloud an
   calculator opens nothing. A path or any other argument is reported with the usage text (`AppHost`).
 - AC-1.2 `AxCalcApp.Run(args)` is the entry point (AX-1.7): the host's log (`axCalc.log`), crash handling, `--help`
   and `--version`, the settings (`axCalc.json`), then `CalcForm`.
-- AC-1.3 Several windows may be open; each keeps its own history while it runs, and writes it whole into the settings
-  file with each answer and each clear, so the file holds the history of the window that answered last (AC-D4).
+- AC-1.3 Several windows may be open; each keeps its own history while it runs. While Keep history between runs is on
+  (off at first, AC-9.1), each writes its history whole into the settings file with each answer and each clear, so the
+  file holds the history of the window that answered last (AC-D4); while it is off, nothing of the history is written.
 
 ### AC-2 The window
 
@@ -119,8 +120,8 @@ of the lines `1920*1080*4 = 8294400`, read as the conversation in axChatCloud an
   of the app's own, a bookmark) it says "No answer on this line". Ctrl+Shift+C copies the answer of the line you are
   on ("Copied 8294400"), and F8 says it in other bases; Escape goes back to the field. Delete does not remove
   one entry (the framework's decision 2): the history is a text, and Clear history empties it.
-- AC-5.3 Session, Clear history (Ctrl+Shift+Delete) asks "Clear the history? The N entries cannot be brought back."
-  with Clear and Cancel; Clear empties the history, its bookmarks with it, and says "History cleared". The variables stay; Session, Clear
+- AC-5.3 Actions, Clear history (Ctrl+Shift+Delete) asks "Clear the history? The N entries cannot be brought back."
+  with Clear and Cancel; Clear empties the history, its bookmarks with it, and says "History cleared". The variables stay; Actions, Clear
   variables removes them after the same kind of question.
 - AC-5.4 Session, Variables shows a notice listing each variable as "name = value", one per line, or "No
   variables. Set one with name = value".
@@ -159,7 +160,7 @@ of the lines `1920*1080*4 = 8294400`, read as the conversation in axChatCloud an
   Previous bookmark Shift+K in the history. **Context (C)**, what acts on the history's line: Take this line's
   expression into the field Enter in the history | Bookmark this line Ctrl+K | Copy the selection Ctrl+C in the
   history. **Options (O):** Angles ▸ (Degrees ✓ |
-  Radians) | Keep history between runs ✓ | Text ▸ | General ▸ | Developer ▸. **Window (W)**, **axKit (K)** (AX-9.1). **Help (H):**
+  Radians) | Keep history between runs (off at first, AC-9.1) | Text ▸ | General ▸ | Developer ▸. **Window (W)**, **axKit (K)** (AX-9.1). **Help (H):**
   Command palette… F1 | Keyboard shortcuts | User guide | ─ | Calculator resources ▸ (Floating point explained). Every
   item has a mnemonic (AX-7.4).
 - AC-7.2 Keys (AX-8). Bundle-wide: F1 and Ctrl+Comma, the command palette with the keys, the control keys, Ctrl+F, F3, Shift+F3, F7 (the last answer),
@@ -184,9 +185,14 @@ diagnostics announcements. Nothing is spoken on an arrow key.
 ### AC-9 Settings
 
 - AC-9.1 `%APPDATA%\AxKit\axCalc.json` (AX-5.3; `CalcSettings`): `fontFamily`, `fontSize`, `fontBold`,
-  `checkForUpdates`, `window`, `degrees` (true), `keepHistory` (true), `history` (the entries, oldest first, at most
+  `checkForUpdates`, `window`, `degrees` (true), `keepHistory` (false), `history` (the entries, oldest first, at most
   500: `expression` and `answer`), `variables` (name to value). With Keep history off the file holds no history and no
-  variables, and the window starts empty.
+  variables, and the window starts empty. Keep history between runs is off at first (bundle AX-5.12, the maintainer's
+  answer of 2026-12-25; it was on at first until then): a file that holds `keepHistory` true keeps it on and its
+  history, since every file axCalc wrote names the member, and only a fresh file starts with it off. Clear history
+  and Clear variables (AC-5.3) clear what is kept. A file without the member, written by hand, is read as off, and the
+  history it holds is dropped at the next save; a value that is no true or false is read as on, as it was before
+  (`KeepHistoryReader`), and written back as true.
 - AC-9.2 The log is `%LOCALAPPDATA%\AxKit\logs\axCalc.log`: the start, the exit and errors; never an expression or an
   answer.
 

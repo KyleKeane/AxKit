@@ -53,10 +53,10 @@ The exceptions to the result of a mark:
 
 ## The counts
 
-- 2232 commands in 18 apps.
-- Takes: none 1868, path 3, name 7, free 52, choice 302.
-- Gives: words 880, place 703, state 347, setting 302.
-- Through: menu 1885, key 1180, palette 1885, tools 745, commandLine 0.
+- 2233 commands in 18 apps.
+- Takes: none 1869, path 3, name 7, free 52, choice 302.
+- Gives: words 881, place 703, state 347, setting 302.
+- Through: menu 1886, key 1180, palette 1886, tools 745, commandLine 0.
 - Exceptions: 1, over 1 apps' commands.
 
 ## axAutomate, 119 commands
@@ -1887,7 +1887,7 @@ The exceptions to the result of a mark:
 - Page up. Takes none; gives place; read. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 - Previous match. Takes none; gives place; read. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 
-## axTask, 185 commands
+## axTask, 186 commands
 
 - Add Done to every item, Actions. Takes none; gives words; act. Through menu, palette, tools. Not through key: noKey; commandLine: notBuilt.
 - Deselect all, Actions. Takes none; gives state; change. Through menu, key, palette, tools. Not through commandLine: notBuilt.
@@ -1983,6 +1983,7 @@ The exceptions to the result of a mark:
 - Add a project folder, Options. Takes path; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Approval passphrase, Options. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: approval; commandLine: approval.
 - Check for updates at start, Options. Takes choice; gives setting; act. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Clear the history of changes in this list, Options. Takes none; gives words; act. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Edit app keys file, Options. Takes none; gives place; open. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Filter, Options. Takes free; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Hide done tasks, Options. Takes choice; gives setting; change. Through menu, key, palette. Not through tools: setting; commandLine: setting.

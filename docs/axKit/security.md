@@ -120,7 +120,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - SR-118: A consent file that is missing or does not read means nothing was agreed, and an agreement in it that does not read is asked again while its other agreements count.
 - SR-119: Input from outside is bounded where it could take the stack or grow without end: axCalc nests at most 200 deep, a JSON document 512, a terminal's escape sequence runs to 4096 characters with 64 parameters and 16 intermediates, a terminal cell holds 16 characters, a window's answer to the broker is read to eight times a window's longest text, and the redaction's e-mail pattern runs without backtracking.
 
-### Under secrets, 13 rule(s)
+### Under secrets, 14 rule(s)
 
 - SR-81: A hidden field's text (a password) is never read out to a program: it is read as "protected", as NVDA reads it, and so is a password or user name field of an item through the typed tools.
 - SR-82: axPass's master password and a new password reach KeePassXC's tool only on its standard input, never on a command line.
@@ -135,6 +135,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - SR-104: The keys that take the text in hand, axTemplate's three (Search, Replace at once, and New template from the selected text or word, under Options, Hotkeys in its launcher), axStart's Search programs, axClip's Hotkey, axHelp's Hotkey (the conversation's), and axTask's Add a task through axStart's Add a task, send no key, take nothing through the clipboard (axTemplate's keys note its text for a template's {clipboard} alone), and take nothing from a console, a password field or a sensitive app's window. Each takes through the one launch sequence (AxKit.Forms/LaunchSelection over AxKit.Forms/SelectionInFront, docs/axKit/framework.md FW-6.5), and only at its key's press, never at a start by a program. Each reads only the window it judged: UI Automation's focused element is read only when its top-level window is the window that was in front as the key was pressed (AxKit.Forms/FocusedText), so that a focus in any other window gives nothing. In a test run each takes only from a window of the run's own: its process carries the run's mark (AxKit.Core/RunMembership) and runs the run's program file (the same full path); a window of any other process gives nothing, the user's own axKit among them, run from the same file or another. A text in hand is pasted over only after its window is in front again and its place, selected, reads back as it was taken. One other reader is left, a stated limit that no refusal of this rule covers: axTemplate's launcher's Put in (docs/axTemplate/SPEC.md TP-4.2), the user's own key in the launcher each time, reads the selection of the program in front again for a template's {selection} after the launcher hides, through UI Automation at Enter (from the focused field of the window it gives the front back to, alone; in a test run that window only when it is the run's own, by the same rule) and by sending that program the copy key at Ctrl+Enter (in a test run to such a window alone), and passes none of the refusals of TP-4.9: not a console's, a password field's nor a sensitive app's window's.
 - SR-120: A password typed into a notice's hidden field goes with the notice, whichever way it closed, and a notice without a field never holds what was typed into the last one.
 - SR-123: The window scripts' command line reads no text of a copy marked private, or of a clipboard it cannot open, never writes such a copy back, and takes off what is on the clipboard at the end when such a copy was there before or is there at the end.
+- SR-124: Every other app that holds a secret in memory asks Windows to leave the heap out of its crash report.
 
 ### Under user-privacy, 6 rule(s)
 
@@ -1352,6 +1353,16 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Turn back: The maintainer's to decide. A password on the clipboard could be read by a run and put back as plain text.
 - Held by: ClipboardTextTests
 - Where: src/AxAutomate.Core/ClipboardText.cs, ClipboardText.Read; src/AxAutomate.Core/ClipboardText.cs, ClipboardText.StepOf
+
+### SR-124
+
+- Rule: Every other app that holds a secret in memory asks Windows to leave the heap out of its crash report.
+- Under: secrets
+- Why: As axPass does (SR-85), through the same shared piece, AxKit.Core/CrashReport, as the first statement of the app's Run, before AppHost.Run makes anything: axClip's memory holds up to 200 copies that can be passwords, axChatLocal's the conversation and a server's key, axTask's the approval passphrase and key while a report is signed and a list action's hidden field, axMCP's the values of a server's environment variables and its command line, which can be tokens, axTerminal's a passphrase or token sent without recording (AT-3.4) and a shell's own command line; a crash report with the heap can be kept on the disk by Windows and sent to Microsoft's error reporting (docs/axKit/SPEC.md AX-11.14a; the data audit of 2026-12-25, D-5). The apps are those whose line of Dispatch.Apps is sensitive or states its SecretInMemory; axTask, axMCP and axTerminal are the assistant's addition, the maintainer's to refuse. axChatCloud, axHelp and axTemplate are left out: their memory holds what Claude Code or the user typed for an AI, which is not kept from it, and templates the user's own text, not a secret.
+- Cost: A crash of those apps is reported to Windows without its memory, so it is harder to diagnose.
+- Turn back: The maintainer's to decide. A crash could send a password, a key or a private conversation off the computer.
+- Held by: CrashReportTests
+- Where: src/AxChatLocal/AxChatLocalApp.cs, AxChatLocalApp.Run; src/AxClip/AxClipApp.cs, AxClipApp.Run; src/AxMCP/AxMCPApp.cs, AxMCPApp.Run; src/AxTask/AxTaskApp.cs, AxTaskApp.Run; src/AxTerminal/AxTerminalApp.cs, AxTerminalApp.Run
 
 ## Retired ids
 

@@ -610,6 +610,7 @@ public class CommandPayloadTests
         ("src/AxTask/TaskForm.cs", "Add &Done to every item"), // R, the list named
         ("src/AxTask/TaskForm.cs", "Remove Do&ne from every item"), // R, the same
         ("src/AxTask/TaskForm.cs", "Sto&p the running action"), // ends an action
+        ("src/AxTask/TaskForm.cs", "C&lear the history of changes in this list..."), // R, the list shown in its question; never run through axKit Tools, Options withheld (TK-4.11, AX-5.12)
         ("src/AxTask/TaskForm.cs", "Ar&chive"), // R, the selected list
         ("src/AxTask/TaskForm.cs", "Ar&chive"), // R, the selected item
         ("src/AxTemplate/LauncherForm.cs", "&Copy without putting in"), // S, the filled template onto the clipboard, where no program acts on it

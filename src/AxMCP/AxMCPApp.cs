@@ -1,4 +1,5 @@
 using AxMCP.Core;
+using AxKit.Core;
 using AxKit.Forms;
 
 namespace AxMCP;
@@ -20,7 +21,11 @@ public static class AxMCPApp
           --help, --version  this text, or the version
         """;
 
-    public static void Run(string[] args) =>
+    public static void Run(string[] args)
+    {
+        // Security rule SR-124: Every other app that holds a secret in memory asks Windows to leave the heap out of its crash report.
+        // First, before AppHost.Run makes anything: a server's environment values and command line, which can be tokens (AX-11.14a).
+        CrashReport.LeaveHeapOut();
         AppHost.Run(Name, "axMCP", Usage, args, arguments =>
         {
             if (!AppHost.OnePath(Name, "folder", Usage, arguments, out var path))
@@ -31,4 +36,5 @@ public static class AxMCPApp
             var settings = MCPSettings.Load(MCPSettings.DefaultPath, out var settingsError);
             return new MCPForm(path, settings, settingsError);
         });
+    }
 }

@@ -356,7 +356,8 @@
             { "workflow": "Add an item to a list without going into it" },
             { "workflow": "Keep the day each item was made" },
             { "workflow": "Put a list in your own order" },
-            { "workflow": "Keep a history of a list's changes and read an item's" }] },
+            { "workflow": "Keep a history of a list's changes and read an item's" },
+            { "workflow": "Clear a list's history of changes" }] },
           { "id": "time.lists.many", "title": "Act on several items at once", "reach": "reaches", "scripts": [
             { "workflow": "Select several items and act on all of them" },
             { "workflow": "Set or clear fields of several items at once" }] },

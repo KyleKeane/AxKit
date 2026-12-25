@@ -125,6 +125,23 @@ public sealed record App(string Name, string Verb, string Project, AppGroup Grou
     /// </summary>
     public bool Sensitive => Holds is not null || Data?.Class == DataClass.Secret;
 
+    /// <summary>
+    /// The secret a standard app holds in memory for a moment or while it runs, as words ("the approval passphrase and
+    /// key while a report is signed"); null for an app that holds none and for a sensitive app, whose whole content is
+    /// secret (<see cref="Sensitive"/>). It makes the app ask Windows to leave its memory out of a crash report
+    /// (<see cref="LeavesMemoryOutOfCrashReport"/>, docs/axKit/SPEC.md AX-11.14a) and changes nothing else: the app
+    /// stays a standard app for axKit Tools, reports and pictures of the screen.
+    /// </summary>
+    public string? SecretInMemory { get; init; }
+
+    /// <summary>
+    /// Whether the app's process asks Windows to leave its memory out of a crash report (security rules SR-85 and SR-124,
+    /// AX-11.14a): a sensitive app, or one that states the secret it holds in memory. Such an app's <c>Run</c> calls
+    /// <see cref="CrashReport.LeaveHeapOut"/> as its first statement; <c>CrashReportTests</c> holds the code to this
+    /// line.
+    /// </summary>
+    public bool LeavesMemoryOutOfCrashReport => Sensitive || SecretInMemory is not null;
+
     /// <summary>AI help's refusal where AI help is not offered in the app's windows (axChatLocal); null where it is offered.</summary>
     public string? NoAiHelp { get; init; }
 
@@ -374,6 +391,7 @@ public static class Dispatch
         {
             Data = new(DataClass.UserContent, "the user's task lists, which axKit Tools read and add to on purpose (MC-8); a passphrase field is secret by its control"),
             Description = "axTask, tasks and lists", Icon = new("Ak", 30, 120, 80), StoreEntry = true, Window = WindowType.Navigator,
+            SecretInMemory = "the approval passphrase and key while a report is signed, and a list action's hidden field",
         },
         new("axCalc", AxCalc, "AxCalc", AppGroup.Tools, Opens.Nothing)
         {
@@ -394,6 +412,7 @@ public static class Dispatch
         {
             Data = new(DataClass.Personal, "a shell's commands and output, which hold whatever a command prints"),
             AccessLayerFor = "your shell", Description = "axTerminal, access layer for your shell: PowerShell, Command Prompt or Git Bash as a transcript", Icon = new("At", 40, 40, 40), StoreEntry = true, Window = WindowType.Conversation,
+            SecretInMemory = "a passphrase or token sent without recording (AT-3.4), and a shell's own command line, which can hold a token",
         },
         new("axPass", AxPass, "AxPass", AppGroup.Programs, Opens.Files)
         {
@@ -425,6 +444,7 @@ public static class Dispatch
         {
             Data = new(DataClass.Personal, "the MCP servers the user added and what their tools answer"),
             Description = "axMCP, access layer for MCP servers: the tools, resources and prompts of any MCP server on this computer, started and run by hand", AccessLayerFor = "MCP servers", Icon = new("Mc", 70, 60, 110), Window = WindowType.Navigator,
+            SecretInMemory = "the values of an MCP server's environment variables and its command line, which can be tokens",
         },
     ];
 

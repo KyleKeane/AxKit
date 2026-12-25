@@ -15,7 +15,7 @@ Today: 46 places written and 17 targets reached, by 18 apps.
 
 Writes:
 
-- app-settings, settings; personal: possible: the folders, files and repositories an app opened lately, the user's hotkeys; axChatLocal's system prompts, encrypted.
+- app-settings, settings; personal: possible: the folders, files and repositories an app opened lately, the user's hotkeys; axChatLocal's system prompts, encrypted; axCalc's history and variables only while Keep history between runs is on (off at first since 2026-12-25, SPEC AX-5.12; Clear history and Clear variables clear them).
 - bundle-settings, settings; personal: possible: the word said before a question is text the user typed; the setting is never logged nor sent, and the notice that edits it is withheld from axKit Tools; once said, the word is part of an announcement like every other, and a window that records its announcements can carry it into a report's fuller form (BundleSettings.QuestionWord; AxKitForm.RequestWord, Recent.Add; ReportFlow).
 - recently-closed, settings; personal: yes: the paths of the files and folders the closed windows held; a sensitive app's entry keeps the app alone (RecentlyClosed.PathKept).
 - ai-help-settings, settings; personal: possible: the paths of the folders the user lets Claude read.
@@ -276,7 +276,7 @@ Reaches, listed by its name (and what every app reaches):
 
 | Place | Kind | Apps | Personal |
 | --- | --- | --- | --- |
-| app-settings | settings | every app | possible: the folders, files and repositories an app opened lately, the user's hotkeys; axChatLocal's system prompts, encrypted |
+| app-settings | settings | every app | possible: the folders, files and repositories an app opened lately, the user's hotkeys; axChatLocal's system prompts, encrypted; axCalc's history and variables only while Keep history between runs is on (off at first since 2026-12-25, SPEC AX-5.12; Clear history and Clear variables clear them) |
 | bundle-settings | settings | every app | possible: the word said before a question is text the user typed; the setting is never logged nor sent, and the notice that edits it is withheld from axKit Tools; once said, the word is part of an announcement like every other, and a window that records its announcements can carry it into a report's fuller form (BundleSettings.QuestionWord; AxKitForm.RequestWord, Recent.Add; ReportFlow) |
 | recently-closed | settings | every app | yes: the paths of the files and folders the closed windows held; a sensitive app's entry keeps the app alone (RecentlyClosed.PathKept) |
 | ai-help-settings | settings | every app | possible: the paths of the folders the user lets Claude read |

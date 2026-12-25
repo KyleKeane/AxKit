@@ -662,7 +662,7 @@
       "concern": "axPass's master password, or a password typed into a hidden field, reaches another program: a planted tool, a command line, a crash report, the next notice's field.",
       "who": [ "program-as-him", "axkit-fault" ],
       "decision": "refused",
-      "why": "The master password opens the whole database. So it is handed only to KeePassXC's tool from its install folder, or to one signed by KeePassXC's publisher, and only on the tool's standard input, never on a command line; axPass asks Windows to leave the heap out of its crash report; and a password typed into a notice's hidden field goes with the notice.",
+      "why": "The master password opens the whole database. So it is handed only to KeePassXC's tool from its install folder, or to one signed by KeePassXC's publisher, and only on the tool's standard input, never on a command line; axPass, like every app that holds a secret in memory, asks Windows to leave the heap out of its crash report; and a password typed into a notice's hidden field goes with the notice.",
       "decidedBy": "the design, docs/axKit/threat-model.md axPass",
       "rules": [ "SR-70", "SR-82", "SR-85", "SR-120" ],
       "confirmation": null,
@@ -1309,6 +1309,19 @@
       "cost": "Today: none, since a workflow reaches only the windows its run starts.",
       "remains": "Once it is built: the consent of a workflow he locked is spent in a later run in a window the user may be using for something else, with no question at that moment but the grave alerts of the acts that ask at every run.",
       "where": [ "docs/axKit/SPEC.md AX-11.27", "docs/axKit/SPEC.md AX-11.17" ]
+    },
+    {
+      "id": "SC-99",
+      "concern": "A secret another app than axPass holds in memory (axClip's history, axChatLocal's conversation and a server's key, axTask's approval passphrase and a list action's hidden field, axMCP's server values, axTerminal's passphrase sent without recording) is kept on the disk or sent to Microsoft in a crash report.",
+      "who": [ "axkit-fault" ],
+      "decision": "refused",
+      "why": "Each such app asks Windows, as the first statement of its Run, to leave its heap out of a crash report, through the shared piece axPass uses (the data audit of 2026-12-25, D-5). axTask, axMCP and axTerminal are the assistant's addition to the audit's list, the maintainer's to refuse.",
+      "decidedBy": "the data audit of 2026-12-25, docs/axKit/SPEC.md AX-11.14a",
+      "rules": [ "SR-124" ],
+      "confirmation": null,
+      "cost": "A crash of those apps is reported to Windows without its memory, so it is harder to diagnose.",
+      "remains": "What the process holds can still be read by a program running as the user while it runs (AX-11.13), and a secret in a .NET string cannot be wiped; the flag covers Windows' own error report, not a dump a debugging setting asks for (DOTNET_DbgEnableMiniDump) and possibly not a full dump that Windows' LocalDumps setting keeps, as for SR-85.",
+      "where": [ "docs/axKit/SPEC.md AX-11.14a" ]
     }
   ]
 }

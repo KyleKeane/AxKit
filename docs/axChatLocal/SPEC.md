@@ -578,7 +578,9 @@ Non-goals:
   refuses AI help, Shift+F1
   and every other ask, with "AI help is not offered in axChatLocal: what this window holds stays on this computer"
   (ai-help.md AH-1.5); and its report form says "Nothing of the conversation is in this report: axChatLocal adds its
-  commands and the titles of its notices alone." as it opens. `PrivateWindowsTests` keeps the next app of the kind
+  commands and the titles of its notices alone." as it opens; and, as every sensitive app, its process asks Windows
+  to leave its memory, the conversation and a server's key, out of a crash report, the first statement of its `Run`
+  (bundle AX-11.14a, security rule SR-124, since 2026-12-25). `PrivateWindowsTests` keeps the next app of the kind
   from being missed.
 
 ### CH-8 Menus, keys, texts, settings

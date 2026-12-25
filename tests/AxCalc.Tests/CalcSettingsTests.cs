@@ -15,9 +15,76 @@ public sealed class CalcSettingsTests : IDisposable
         var settings = CalcSettings.Load(Path.Combine(_folder.Path, "axCalc.json"), out var error);
         Assert.Null(error);
         Assert.True(settings.Degrees);
-        Assert.True(settings.KeepHistory);
+        // Bundle AX-5.12: a history is off at first (the maintainer's answer of 2026-12-25).
+        Assert.False(settings.KeepHistory);
+        Assert.False(new CalcSettings().KeepHistory);
         Assert.Empty(settings.History);
         Assert.Empty(settings.Variables);
+    }
+
+    [Fact]
+    public void A_fresh_file_keeps_no_history_until_the_switch_is_turned_on()
+    {
+        // The window's way after an answer with the switch as it starts: nothing of the history reaches the file.
+        var path = Path.Combine(_folder.Path, "axCalc.json");
+        Assert.True(new CalcSettings().Change(path, changed => ((CalcSettings)changed).Keep([new CalcEntry("2+3", "5", 5)], [new("rate", 1.25)])));
+        var loaded = CalcSettings.Load(path, out var error);
+        Assert.Null(error);
+        Assert.False(loaded.KeepHistory);
+        Assert.Empty(loaded.History);
+        Assert.Empty(loaded.Variables);
+        Assert.Contains("\"keepHistory\": false", File.ReadAllText(path), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_file_that_holds_the_switch_on_keeps_it_on_and_its_history()
+    {
+        // An existing user's file, as every axCalc before 2026-12-25 wrote it with the switch on: on stays on, and the
+        // history on the disk is kept through a change of something else (AX-5.12: only the default for a fresh setting changed).
+        var path = Path.Combine(_folder.Path, "axCalc.json");
+        File.WriteAllText(path, """
+            {
+              "degrees": true,
+              "keepHistory": true,
+              "history": [ { "expression": "6*7", "answer": "42", "value": 42 } ],
+              "variables": { "rate": 2 }
+            }
+            """);
+        var loaded = CalcSettings.Load(path, out var error);
+        Assert.Null(error);
+        Assert.True(loaded.KeepHistory);
+        Assert.Equal(["6*7 = 42"], loaded.History.Select(entry => entry.Label));
+
+        Assert.True(loaded.Change(path, changed => ((CalcSettings)changed).Degrees = false));
+        var again = CalcSettings.Load(path, out error);
+        Assert.Null(error);
+        Assert.True(again.KeepHistory);
+        Assert.Equal(["6*7 = 42"], again.History.Select(entry => entry.Label));
+        Assert.Equal(2, again.Variables["rate"]);
+    }
+
+    [Theory]
+    [InlineData("\"yes\"")]
+    [InlineData("1")]
+    [InlineData("null")]
+    [InlineData("{ \"on\": false }")]
+    public void A_switch_that_does_not_read_is_on_as_before_and_its_history_stays(string value)
+    {
+        // AC-9.1: only a missing member is the fresh default, off; a value present and no true or false read as on, as
+        // the default read it before 2026-12-25, so that neither the load nor a change drops the history it kept.
+        var path = Path.Combine(_folder.Path, "axCalc.json");
+        File.WriteAllText(path, "{ \"keepHistory\": " + value + ", \"history\": [ { \"expression\": \"6*7\", \"answer\": \"42\", \"value\": 42 } ] }");
+        var loaded = CalcSettings.Load(path, out var error);
+        Assert.Null(error);
+        Assert.True(loaded.KeepHistory);
+        Assert.Equal(["6*7 = 42"], loaded.History.Select(entry => entry.Label));
+
+        Assert.True(loaded.Change(path, changed => ((CalcSettings)changed).Degrees = false));
+        var again = CalcSettings.Load(path, out error);
+        Assert.Null(error);
+        Assert.True(again.KeepHistory);
+        Assert.Equal(["6*7 = 42"], again.History.Select(entry => entry.Label));
+        Assert.Contains("\"keepHistory\": true", File.ReadAllText(path), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -29,6 +96,7 @@ public sealed class CalcSettingsTests : IDisposable
         {
             var settings = (CalcSettings)changed;
             settings.Degrees = false;
+            settings.KeepHistory = true;
             settings.Keep([new CalcEntry("2+3", "5", 5), new CalcEntry("rate = 1.25", "1.25", 1.25, "rate")], [new("rate", 1.25)]);
         }));
 
@@ -59,6 +127,7 @@ public sealed class CalcSettingsTests : IDisposable
         var path = Path.Combine(_folder.Path, "axCalc.json");
         File.WriteAllText(path, """
             {
+              "keepHistory": true,
               "history": [ { "expression": "1+1", "answer": "2", "value": 2 }, { "expression": null, "answer": "3", "value": 3 } ],
               "variables": { "rate": 2, "pi": 3, "2x": 1 }
             }

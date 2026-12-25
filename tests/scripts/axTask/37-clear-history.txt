@@ -1,0 +1,79 @@
+# Workflow: Clear a list's history of changes
+# axTask, docs/axTask/SPEC.md TK-4.11 and the bundle's AX-5.12 (the maintainer's answer of 2026-12-25: every history off
+# at first, with a clear command): Options, Clear the history of changes in this list asks first, Cancel the default,
+# and Clear removes history.jsonl as one step, which Ctrl+Z puts back; without the file it says there is nothing to
+# clear; outside a list it says why; a history file that cannot be read is offered with no undo, and a failure said.
+file tasks\Home\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false}],"actions":[],"keep history":true}
+file "tasks\Home\Fix the tap.json" {"schema":"list.json","Title":"Fix the tap","Done":false}
+start task {temp}\tasks
+expect focus Your lists, heading level 1
+
+# Check: Outside a list the clear says why
+do Clear the history of changes in this list
+expect said Open a list of yours first: the history of changes is the list's own
+keys down
+keys right
+expect focus Fix the tap
+
+# Check: A change of the list kept in its history
+keys ctrl+enter
+expect said ! Done: Fix the tap
+run findstr /l /c:"\"field\":\"Done\",\"from\":false,\"to\":true" tasks\Home\history.jsonl
+
+# Goal: Clear the history of a list
+do Clear the history of changes in this list
+expect state "notice":"Clear the history of changes of Home?"
+# A notice holds its keys for a moment (bundle AX-6.4); Cancel is the default, Alt+L clears.
+wait 1100
+keys alt+l
+expect said ! The history of changes of Home is cleared
+run cmd /c if exist tasks\Home\history.jsonl (exit 1) else (exit 0)
+run findstr /l /c:"\"keep history\":true" tasks\Home\list.json
+
+# Check: The item's history reads no change after the clear
+do History
+expect state "notice":"History of Fix the tap, 0 changes"
+wait 1100
+keys escape
+expect state "notice":null
+expect focus Fix the tap
+
+# Check: Undo puts the history back as it was
+do Undo
+expect said ! Undone: The history of changes of Home is cleared
+run findstr /l /c:"\"field\":\"Done\",\"from\":false,\"to\":true" tasks\Home\history.jsonl
+
+# Check: Enter at the question keeps the history
+do Clear the history of changes in this list
+expect state "notice":"Clear the history of changes of Home?"
+wait 1100
+keys enter
+expect state "notice":null
+run findstr /l /c:"\"field\":\"Done\",\"from\":false,\"to\":true" tasks\Home\history.jsonl
+
+# Check: With the switch off the history kept is still cleared
+do Keep a history of changes in this list
+expect said ! No history of changes is kept for Home; what was kept stays in its file
+do Clear the history of changes in this list
+expect state "notice":"Clear the history of changes of Home?"
+wait 1100
+keys alt+l
+expect said ! The history of changes of Home is cleared
+run cmd /c if exist tasks\Home\history.jsonl (exit 1) else (exit 0)
+
+# Check: A list with no history file has nothing to clear
+do Clear the history of changes in this list
+expect said Home has no history of changes to clear
+
+# Check: A history that cannot be read is offered with no undo, and a removal that fails is said
+run cmd /c mkdir tasks\Home\history.jsonl
+allow error The list's history could not be cleared
+do Clear the history of changes in this list
+expect state "notice":"Clear the history of changes of Home?"
+wait 1100
+keys alt+l
+expect state "notice":"Error"
+wait 1100
+keys escape
+expect state "notice":null
+run cmd /c if exist tasks\Home\history.jsonl\ (exit 0) else (exit 1)

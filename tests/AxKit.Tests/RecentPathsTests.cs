@@ -34,6 +34,23 @@ public sealed class RecentPathsTests
     }
 
     [Fact]
+    public void The_recent_lists_are_off_at_first_and_an_existing_user_s_stay_kept()
+    {
+        // AX-5.12 (2026-12-25): the switch as set wins; never set, a fresh install keeps none and one that keeps a list keeps it.
+        Assert.False(RecentPaths.Kept(null, keptAlready: false));
+        Assert.True(RecentPaths.Kept(null, keptAlready: true));
+        Assert.False(RecentPaths.Kept(false, keptAlready: true));
+        Assert.True(RecentPaths.Kept(true, keptAlready: false));
+
+        // A list that is not kept is neither added to nor emptied.
+        var paths = new List<string> { @"C:\work\a.md" };
+        RecentPaths.Remember(paths, @"C:\work\b.md", kept: false);
+        Assert.Equal([@"C:\work\a.md"], paths);
+        RecentPaths.Remember(paths, @"C:\work\b.md", kept: true);
+        Assert.Equal([@"C:\work\b.md", @"C:\work\a.md"], paths);
+    }
+
+    [Fact]
     public void Sanitize_cleans_what_the_file_held()
     {
         Assert.Empty(RecentPaths.Sanitize(null));

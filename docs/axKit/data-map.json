@@ -27,7 +27,7 @@
       "what": "Each app's settings: the window's place and size, its options, the folders, files and repositories it opened lately.",
       "path": "%APPDATA%\\AxKit\\<app>.json, AppPaths.SettingsFile(app)",
       "apps": ["every app"],
-      "personal": "possible: the folders, files and repositories an app opened lately, the user's hotkeys; axChatLocal's system prompts, encrypted",
+      "personal": "possible: the folders, files and repositories an app opened lately, the user's hotkeys; axChatLocal's system prompts, encrypted; axCalc's history and variables only while Keep history between runs is on (off at first since 2026-12-25, SPEC AX-5.12; Clear history and Clear variables clear them)",
       "protection": "SettingsFile.Change: the settings door (ToolDoor.SettingsCheck) refuses every change in a run through axKit Tools but the window's place, and the file is written whole by SafeFile under a mutex; axKit Tools never reach the settings folder (ToolPaths); axChatLocal's system prompts are encrypted with DPAPI for the Windows account (UserSecret)",
       "kept": "until the user deletes it; no app removes its own",
       "axChatLocal": "the settings"
@@ -239,12 +239,12 @@
     },
     {
       "id": "list-history", "kind": "user-content", "class": "user-content",
-      "what": "A list's history of changes, one line for each change of an item, only while the list's Keep history is on.",
+      "what": "A list's history of changes, one line for each change of an item, only while the list's Keep history is on (off at first, SPEC AX-5.12).",
       "path": "history.jsonl beside a list's list.json (ItemHistory.FileName)",
       "apps": ["axTask"],
       "personal": "yes: the values of the items as they changed",
       "protection": "a named exception of the file door, written with an item's edit (ToolDoor.Exceptions)",
-      "kept": "until the user deletes it; it only grows"
+      "kept": "until the user clears it (Options, Clear the history of changes in this list, after a question, one step Ctrl+Z takes back, ItemHistory.ClearStep; a file that could not be read removed with no undo, ItemHistory.RemoveUnread) or deletes it; it grows until then"
     },
     {
       "id": "list-copies", "kind": "backup", "class": "user-content",

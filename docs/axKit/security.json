@@ -1204,6 +1204,16 @@
       "turnBack": "The maintainer's to decide. A password on the clipboard could be read by a run and put back as plain text.",
       "heldBy": [ "ClipboardTextTests" ],
       "places": [ "src/AxAutomate.Core/ClipboardText.cs (2)" ]
+    },
+    {
+      "id": "SR-124",
+      "under": "secrets",
+      "rule": "Every other app that holds a secret in memory asks Windows to leave the heap out of its crash report.",
+      "why": "As axPass does (SR-85), through the same shared piece, AxKit.Core/CrashReport, as the first statement of the app's Run, before AppHost.Run makes anything: axClip's memory holds up to 200 copies that can be passwords, axChatLocal's the conversation and a server's key, axTask's the approval passphrase and key while a report is signed and a list action's hidden field, axMCP's the values of a server's environment variables and its command line, which can be tokens, axTerminal's a passphrase or token sent without recording (AT-3.4) and a shell's own command line; a crash report with the heap can be kept on the disk by Windows and sent to Microsoft's error reporting (docs/axKit/SPEC.md AX-11.14a; the data audit of 2026-12-25, D-5). The apps are those whose line of Dispatch.Apps is sensitive or states its SecretInMemory; axTask, axMCP and axTerminal are the assistant's addition, the maintainer's to refuse. axChatCloud, axHelp and axTemplate are left out: their memory holds what Claude Code or the user typed for an AI, which is not kept from it, and templates the user's own text, not a secret.",
+      "cost": "A crash of those apps is reported to Windows without its memory, so it is harder to diagnose.",
+      "turnBack": "The maintainer's to decide. A crash could send a password, a key or a private conversation off the computer.",
+      "heldBy": [ "CrashReportTests" ],
+      "places": [ "src/AxChatLocal/AxChatLocalApp.cs", "src/AxClip/AxClipApp.cs", "src/AxMCP/AxMCPApp.cs", "src/AxTask/AxTaskApp.cs", "src/AxTerminal/AxTerminalApp.cs" ]
     }
   ]
 }

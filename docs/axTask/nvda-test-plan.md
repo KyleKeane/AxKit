@@ -330,6 +330,12 @@ The runner's script is `tests/scripts/axTask/20-selection.txt`.
     of changes in this list turns it on". Turn it on there: "A history of changes is kept for Home". Ctrl+Enter, then
     Ctrl+Z, then Context, History: "History of Fix the tap, 2 changes", the newest first, "Done: from checked to not
     checked"; Escape back to the item (TK-4.11).
+16. Options, Clear the history of changes in this list: the question "Clear the history of changes of Home?", Enter
+    cancels and the history stays; again, Alt+L: "The history of changes of Home is cleared"; Context, History on the
+    item: "No change of Fix the tap is in the history yet". Ctrl+Z: "Undone: The history of changes of Home is
+    cleared", and History reads the two changes again. Clear it again, and once more: "Home has no history of changes
+    to clear". At the top level: "Open a list of yours first: the history of changes is the list's own" (bundle
+    AX-5.12).
 
 ## 12. What opens says its kind (bundle AX-7.11)
 

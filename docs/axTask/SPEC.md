@@ -422,7 +422,19 @@ selected ones (TK-4.4, TK-4.7).
   copy of a list's configuration that Delete leaves in its folder under the Archive keeps no history. A change made outside axTask
   (axJSON, a sync) is not in it. Context, Item, History reads the item's lines, newest first, followed back through
   its renames, in a notice: "History of Fix the tap, 2 changes", each line "2026-11-24 18:30, Done: from not checked
-  to checked". Turned off, nothing more is written and the file stays. The shape is kept plain for the long-term item
+  to checked". Turned off, nothing more is written and the file stays. Options, Clear the history of changes in this
+  list... (bundle AX-5.12, 2026-12-25: every history off at first, with a clear command) asks "Clear the history of
+  changes of Home?" with Clear and Cancel, Cancel the default (Enter keeps the history; Alt+L clears), as Delete in
+  axPass asks; Clear removes `history.jsonl` as one step, "The history of changes of Home is cleared", which Ctrl+Z
+  puts back as it was, unless a line was added since. A history file that could not be read (too large, no text, a
+  folder of its name, held or refused) has no step: the question says so with the reason and that nothing brings it
+  back, Clear removes it with no undo, "The history of changes of Home is cleared for good", and a removal that fails
+  says "The list's history could not be cleared: " with the system's words. It is offered whether the history is kept
+  now or not, so that a history turned off can be cleared; the switch stays as it is, and a list that keeps one
+  starts a new file at its next change. It works in a list and in the Archive, where an archived list keeps its
+  history file. Without the file it says "Home has no history of changes to clear"; at the top, in a smart list or
+  in the search's results, "Open a list of yours first: the history of changes is the list's own". It is never run
+  through axKit Tools: the Options menu is withheld from them as settings, and the clear is marked act. The shape is kept plain for the long-term item
   of ids and history (`AxTask.Core/ItemHistory`). `history.jsonl` is the list's own file, like `list.json`, and is
   not counted among the files not shown; a move's lines name the item by its Title, as every other line does and as the reading finds them,
   not by its file's name, which differs for a Title with a character a file name cannot hold and for an item kept
@@ -921,6 +933,11 @@ The process is `docs/axKit/outside-reports.md` (OR-n.m); axTask's part of it:
   ("The last change of the approval passphrase is not pinned in the code repository yet").
 - **TK-9.3 Never for axKit Tools.** The three items are withheld from them (`CommandPalette.NeverForAxKitTools`) and
   marked act; the passphrase field is hidden, and nothing of it is kept (OR-5.4, OR-5.5).
+- **TK-9.4 Out of a crash report.** While a report is signed the passphrase and the opened key are in axTask's memory,
+  and so is the value typed into a list action's hidden field while it runs (TK-7a), so axTask's process asks Windows,
+  in the first statement of its `Run`, to leave its memory out of a crash report (bundle AX-11.14a, security rule
+  SR-124; `SecretInMemory` in `Dispatch.Apps`, the data audit of 2026-12-25; the assistant's addition to the audit's
+  list, the maintainer's to refuse). axTask stays a standard app in every other rule.
 
 ## 7e. Add a task from anywhere
 

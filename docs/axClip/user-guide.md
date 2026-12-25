@@ -26,7 +26,7 @@ An item reads as its first line, cut at 120 characters, and says how many lines 
 
 ## Privacy
 
-The history is kept in memory only: it is gone when axClip ends, and axClip writes nothing you copied to disk. Password managers that mark a copy as private (most do) are respected: such a copy is never kept. axClip keeps only text, never pictures or files, and its log never holds what you copied.
+The history is kept in memory only: it is gone when axClip ends, and axClip writes nothing you copied to disk. Password managers that mark a copy as private (most do) are respected: such a copy is never kept. axClip keeps only text, never pictures or files, and its log never holds what you copied. axClip asks Windows to leave its memory out of a crash report, so that a crash never sends the history to Microsoft.
 
 Windows leaves the axClip window out of every picture of the screen: a screenshot, screen sharing and a recording of the screen show what lies behind it (a black area on Windows before version 2004), so a sighted helper who looks at a shared screen does not see what it shows. NVDA reads it as before. Its title is "axClip" alone, but its menus still show while open, and NVDA's Speech Viewer, if it is open, shows what NVDA says, a clip included. Windows Magnifier's lens and docked views, NVDA's text recognition (NVDA+R) and anything else that reads the picture of the window show nothing of it either; whether Magnifier's full-screen view shows it is not yet known. Should Windows refuse, axClip says once, the first time it shows: "This window can be seen in pictures of the screen: Windows refused to leave it out".
 

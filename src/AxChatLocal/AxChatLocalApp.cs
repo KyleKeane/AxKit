@@ -1,4 +1,5 @@
 using AxChatLocal.Core;
+using AxKit.Core;
 using AxKit.Forms;
 
 namespace AxChatLocal;
@@ -24,7 +25,11 @@ public static class AxChatLocalApp
           --help, --version  this text, or the version
         """;
 
-    public static void Run(string[] args) =>
+    public static void Run(string[] args)
+    {
+        // Security rule SR-124: Every other app that holds a secret in memory asks Windows to leave the heap out of its crash report.
+        // First, before AppHost.Run makes anything: the conversation and a server's key (AX-11.14a).
+        CrashReport.LeaveHeapOut();
         AppHost.Run(Name, "axChatLocal", Usage, args, arguments =>
         {
             if (arguments.Length > 1 || (arguments.Length == 1 && arguments[0].StartsWith('-')))
@@ -36,4 +41,5 @@ public static class AxChatLocalApp
             var settings = ChatSettings.Load(ChatSettings.DefaultPath, out var settingsError);
             return new ChatForm(settings, settingsError, arguments.Length == 1 ? arguments[0] : null);
         });
+    }
 }

@@ -281,6 +281,11 @@ since. Nothing is said when a line arrives. The log holds, for each line, the se
 its length: "fake: error line 3, 41 characters". Tested in `StdioServerTests`, the second test through a real
 process.
 
+axMCP holds in memory the values of a server's environment variables and its command line, which can be tokens, so
+it asks Windows, in the first statement of its `Run`, to leave its memory out of a crash report (bundle AX-11.14a,
+security rule SR-124; `SecretInMemory` in `Dispatch.Apps`, the data audit of 2026-12-25; the assistant's addition to
+the audit's list, the maintainer's to refuse). It stays a standard app in every other rule.
+
 ## 5. Architecture
 
 - `src/AxMCP.Core` (net10.0, references `AxKit.Core` alone): `McpServer` (the record of MP-1.1 with its source and

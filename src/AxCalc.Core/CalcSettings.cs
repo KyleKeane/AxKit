@@ -14,8 +14,15 @@ public sealed class CalcSettings : WindowSettings
     /// <summary>The trigonometric functions in degrees; radians when false (AC-3.3).</summary>
     public bool Degrees { get; set; } = true;
 
-    /// <summary>Options → Keep history between runs (AC-9.1): off, the file holds no history and no variables.</summary>
-    public bool KeepHistory { get; set; } = true;
+    /// <summary>
+    /// Options → Keep history between runs (AC-9.1): off, the file holds no history and no variables. Off at first (bundle
+    /// AX-5.12, the maintainer's answer of 2026-12-25): a file that holds it on keeps it on, since every file axCalc
+    /// wrote names the member, and only a fresh file starts without the history. A value the file holds that is no
+    /// true or false is read as on (<see cref="KeepHistoryReader"/>), as it was read before the default changed, so that
+    /// the history it kept is not dropped.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(KeepHistoryReader))]
+    public bool KeepHistory { get; set; }
 
     /// <summary>The history, oldest first, at most <see cref="MaxHistory"/>.</summary>
     public List<CalcEntry> History { get; set; } = [];
@@ -52,4 +59,27 @@ public sealed class CalcSettings : WindowSettings
             Variables = [];
         }
     }
+}
+
+/// <summary>
+/// Keep history as the file holds it (<see cref="CalcSettings.KeepHistory"/>, AC-9.1): true and false as they are;
+/// anything else, a text, a number, a list or an object, is read as on, which was the default when it was written, so
+/// that a later change writes it back as true and keeps the history. Written as true or false.
+/// </summary>
+public sealed class KeepHistoryReader : System.Text.Json.Serialization.JsonConverter<bool>
+{
+    public override bool Read(ref System.Text.Json.Utf8JsonReader reader, Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
+    {
+        if (reader.TokenType == System.Text.Json.JsonTokenType.False)
+        {
+            return false;
+        }
+
+        // An object or a list: passed over whole.
+        reader.Skip();
+        return true;
+    }
+
+    public override void Write(System.Text.Json.Utf8JsonWriter writer, bool value, System.Text.Json.JsonSerializerOptions options) =>
+        writer.WriteBooleanValue(value);
 }

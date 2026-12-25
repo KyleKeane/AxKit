@@ -1,3 +1,4 @@
+using AxKit.Core;
 using AxKit.Forms;
 using AxPass.Core;
 
@@ -23,8 +24,8 @@ public static class AxPassApp
     public static void Run(string[] args)
     {
         // Security rule SR-85: axPass asks Windows to leave the heap out of its crash report.
-        // A crash report of this process never carries its memory, which can hold a password.
-        WerSetFlags(WerFaultReportingFlagNoHeap);
+        // A crash report of this process never carries its memory, which can hold a password (AxKit.Core/CrashReport).
+        CrashReport.LeaveHeapOut();
         AppHost.Run(Name, "axPass", Usage, args, arguments =>
         {
             if (!AppHost.OnePath(Name, "database", Usage, arguments, out var path))
@@ -36,9 +37,4 @@ public static class AxPassApp
             return new PassForm(path, settings, settingsError);
         });
     }
-
-    private const uint WerFaultReportingFlagNoHeap = 0x1;
-
-    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
-    private static extern int WerSetFlags(uint flags);
 }

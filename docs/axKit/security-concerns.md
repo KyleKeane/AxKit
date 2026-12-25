@@ -81,7 +81,7 @@ A confirmation every time, 9 concerns. A confirmation is raised every time.
 - The user deletes a file or a folder in axFile by a key pressed for something else (SC-60)
 - Claude, in plan mode, asks to carry out its plan, and a yes also sets the mode the work goes on in (SC-84)
 
-Refused at axKit's doors; what still passes is under Remains, 33 concerns. It is refused at axKit's doors, and what still passes is said under Remains.
+Refused at axKit's doors; what still passes is under Remains, 34 concerns. It is refused at axKit's doors, and what still passes is said under Remains.
 
 - A program starts a sensitive app, or brings its window up at a moment of its choosing and asks the user to unlock it (SC-5)
 - A program reads through axKit Tools a password in a hidden field, the message the user is typing, or a question meant for him alone (SC-6)
@@ -116,6 +116,7 @@ Refused at axKit's doors; what still passes is under Remains, 33 concerns. It is
 - axKit, at its start, deletes a file that is another program's (SC-62)
 - A test run of axKit's windows acts for real: it starts the user's Claude Code, runs an installer or checks for an update (SC-63)
 - A damaged or half-written consent file or switches' file stands for a yes the user never gave (SC-64)
+- A secret another app than axPass holds in memory (axClip's history, axChatLocal's conversation and a server's key, axTask's approval passphrase and a list action's hidden field, axMCP's server values, axTerminal's passphrase sent without recording) is kept on the disk or sent to Microsoft in a crash report (SC-99)
 
 Outside the threat model: not defended, 10 concerns. It is outside what axKit defends against, by decision.
 
@@ -890,7 +891,7 @@ Open: not decided or not yet built, 7 concerns. It is not decided, or decided an
 ### axPass's master password, or a password typed into a hidden field, reaches another program: a planted tool, a command line, a crash report, the next notice's field (SC-49)
 
 - Who: Any program already running under the user's account; A fault of axKit's own, or of a program under an access layer
-- Why: The master password opens the whole database. So it is handed only to KeePassXC's tool from its install folder, or to one signed by KeePassXC's publisher, and only on the tool's standard input, never on a command line; axPass asks Windows to leave the heap out of its crash report; and a password typed into a notice's hidden field goes with the notice.
+- Why: The master password opens the whole database. So it is handed only to KeePassXC's tool from its install folder, or to one signed by KeePassXC's publisher, and only on the tool's standard input, never on a command line; axPass, like every app that holds a secret in memory, asks Windows to leave the heap out of its crash report; and a password typed into a notice's hidden field goes with the notice.
 - Decided by: the design, docs/axKit/threat-model.md axPass
 - Cost: A copy of the tool that KeePassXC's publisher did not sign is refused, and a crash of axPass is reported to Windows without its memory, so it is harder to diagnose.
 - Remains: The master password is a .NET string in memory from unlock to lock, which cannot be wiped, and a program running as the user can read a process's memory. The tool's command line still holds the database's path, entry paths and changed field values.
@@ -996,6 +997,16 @@ Open: not decided or not yet built, 7 concerns. It is not decided, or decided an
 - Remains: A file that reads counts, whoever wrote it: no settings or consent file is sealed.
 - Stated in: docs/axKit/SPEC.md AX-11.5, AX-11.5a; docs/axKit/mcp.md MC-6.1
 - Rules: SR-1, SR-118
+
+### A secret another app than axPass holds in memory (axClip's history, axChatLocal's conversation and a server's key, axTask's approval passphrase and a list action's hidden field, axMCP's server values, axTerminal's passphrase sent without recording) is kept on the disk or sent to Microsoft in a crash report (SC-99)
+
+- Who: A fault of axKit's own, or of a program under an access layer
+- Why: Each such app asks Windows, as the first statement of its Run, to leave its heap out of a crash report, through the shared piece axPass uses (the data audit of 2026-12-25, D-5). axTask, axMCP and axTerminal are the assistant's addition to the audit's list, the maintainer's to refuse.
+- Decided by: the data audit of 2026-12-25, docs/axKit/SPEC.md AX-11.14a
+- Cost: A crash of those apps is reported to Windows without its memory, so it is harder to diagnose.
+- Remains: What the process holds can still be read by a program running as the user while it runs (AX-11.13), and a secret in a .NET string cannot be wiped; the flag covers Windows' own error report, not a dump a debugging setting asks for (DOTNET_DbgEnableMiniDump) and possibly not a full dump that Windows' LocalDumps setting keeps, as for SR-85.
+- Stated in: docs/axKit/SPEC.md AX-11.14a
+- Rules: SR-124
 
 ## Outside the threat model: not defended
 
@@ -1218,10 +1229,10 @@ Open: not decided or not yet built, 7 concerns. It is not decided, or decided an
 - outside: SC-68, SC-71
 - open: SC-75, SC-76, SC-89, SC-95, SC-96, SC-98
 
-### A fault of axKit's own, or of a program under an access layer, 11 concerns
+### A fault of axKit's own, or of a program under an access layer, 12 concerns
 
 - asked: SC-35, SC-36
-- refused: SC-10, SC-38, SC-46, SC-47, SC-49, SC-52, SC-57, SC-61, SC-64
+- refused: SC-10, SC-38, SC-46, SC-47, SC-49, SC-52, SC-57, SC-61, SC-64, SC-99
 
 ### Another Windows account, someone with the disk, or the network, 3 concerns
 
@@ -1360,3 +1371,4 @@ Each rule in full, with its reason, its cost and its places in the code, is in `
 - SR-121, under SC-11: The headings of the explanation of a program's request, and of its question's text, are axKit's own: a line that starts with a text not axKit's own starts no heading, no heading's underline, no code block and no comment, in the explanation of Claude Code's permission question in axChatCloud too.
 - SR-122, under SC-12: An app is started for a program's request to open it only when the user has pressed no key and moved no mouse for three seconds, whichever window is in front; the window and the broker each ask just before starting, and a window's answer that the user is working is final.
 - SR-123, under SC-50: The window scripts' command line reads no text of a copy marked private, or of a clipboard it cannot open, never writes such a copy back, and takes off what is on the clipboard at the end when such a copy was there before or is there at the end.
+- SR-124, under SC-99: Every other app that holds a secret in memory asks Windows to leave the heap out of its crash report.

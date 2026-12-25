@@ -285,7 +285,9 @@ gets its page shown in place of the transcript while it holds the screen, and no
   command exactly as Enter does): the text goes as on
   Enter, with no block, no entry in the recent commands and nothing in the log; "Sent, not recorded"; while it runs,
   the status bar and F7 say "a command sent without recording" in the command's place. For passphrases and tokens
-  that a program asks for (AT-D3).
+  that a program asks for (AT-D3). Since such a text and a shell's own command line can be in memory, axTerminal
+  asks Windows, in the first statement of its `Run`, to leave its memory out of a crash report (bundle AX-11.14a,
+  security rule SR-124; the assistant's addition, the maintainer's to refuse).
 - AT-3.5 **Keys to the shell.** Ctrl+I sends Ctrl+C, the interrupt ("Interrupt sent"; Actions → Interrupt);
   Shift+Escape sends Escape ("Escape sent"); Actions → Send key ▸ Up, Down, Ctrl+D, from the menu only. Plain Escape in
   the field sends nothing and announces "Shift+Escape sends Escape, Ctrl+I interrupts" (axChatCloud D20). Nothing

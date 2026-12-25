@@ -180,6 +180,9 @@ public sealed partial class TaskForm : ItemForm
         // TK-4.11: the list's history of changes, the list's own switch, off until turned on.
         var keepHistory = CommandPalette.AsChoice(CommandPalette.Marked(new ToolStripMenuItem("&Keep a history of changes in this list", null, (_, _) => ToggleKeepHistory()), CommandMark.Change));
         options.DropDownItems.Add(keepHistory);
+        // TK-4.11, bundle AX-5.12: every history has a clear command; act, since it removes a file after its question.
+        // Always offered: outside a list it says why it cannot clear (ClearListHistory).
+        options.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("C&lear the history of changes in this list...", null, (_, _) => ClearListHistory()), CommandMark.Act));
         CommandPalette.RefreshedOnOpening(options, () =>
         {
             var inList = InAList();

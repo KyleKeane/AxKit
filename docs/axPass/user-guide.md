@@ -23,6 +23,8 @@ installed; axPass never decrypts the file itself.
 - A wrong password says "The password does not open mine" and asks again.
 - Ctrl+L locks: axPass forgets the master password and everything it read, and asks again. It also locks after ten
   minutes without a key or a mouse move anywhere in Windows (Options, Lock after), when you lock Windows (Windows+L) or switch user, when the computer goes to sleep, and when the window closes. A lock that comes while the database is still being unlocked wins: the database stays locked, and the unlock notice says "Not unlocked: the window was locked while KeePassXC's tool was answering".
+- axPass asks Windows to leave its memory out of a crash report, so that a crash never sends the master password or
+  an entry to Microsoft.
 
 ## The window
 

@@ -42,7 +42,8 @@ Run with NVDA before a release, after `.\run.ps1 -App calc`. No files are needed
 
 ## 5. Kept between runs (AC-9)
 
-1. Make two answers, close axCalc, start it again: the history holds them; F7 says the last.
+0. With no `axCalc.json` (a fresh start): Options shows Keep history between runs unchecked (off at first, bundle AX-5.12); make an answer, close axCalc, start it again: the history is empty.
+1. Options, Keep history between runs (checked). Make two answers, close axCalc, start it again: the history holds them; F7 says the last.
 2. Options, Keep history between runs (unchecked), close and start again: the history is empty.
 
 ## 6. Text, notices, the Window, axKit and Help menus (AC-7)

@@ -118,7 +118,9 @@ keys enter
 expect said Variables cleared
 
 # Check: The history and the last answer come back after a restart
-# 5.1 Two answers kept between runs: the history and the last answer come back.
+# 5.1 Two answers kept between runs: the history and the last answer come back. Keep history between runs is off at
+# first (bundle AX-5.12, 2026-12-25): turned on here.
+menu Keep history between runs
 keys f6
 type 6*7
 keys enter

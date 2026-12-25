@@ -85,7 +85,9 @@ forgets the master password and shows only the notice that asks for it.
   backup opens like any database (Ctrl+O), with the master password it had then.
 - **PW-4.6 A sensitive app** (`Dispatch.App.Holds`, the bundle's `mcp.md` MC-4.6): axPass records no
   announcement for a report, so a report from it carries its commands and notices alone, nothing opens it through axKit
-  Tools, and a field it marks secret is never shown through them. Its door to axKit Tools is in the window's memory, closed at every start: Session,
+  Tools, and a field it marks secret is never shown through them. Its process asks Windows to leave its memory,
+  the master password among it, out of a crash report, the first statement of its `Run` (security rule SR-85),
+  through the shared piece every app that holds a secret in memory calls since 2026-12-25 (bundle AX-11.14a). Its door to axKit Tools is in the window's memory, closed at every start: Session,
   Open this window to axKit Tools (T) asks first, a list over the window as every question is ("Open this window to
   axKit Tools?", Read, Read and control, Read the details, Cancel (Escape)), and only then does the window serve the
   tools; Session, Close this window to axKit Tools (T), or closing the window, closes it again. The window's title

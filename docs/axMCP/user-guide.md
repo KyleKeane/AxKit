@@ -93,6 +93,9 @@ Your servers (`servers`) are plain settings in that file: add, rename and remove
 Delete) or in the file by hand, and a file put back from a backup counts as it stands. A server's first start asks
 you, with the whole command line and the folder.
 
+A server's command line and the values of its environment variables can be tokens, so axMCP asks Windows to leave its
+memory out of a crash report: a crash never sends them to Microsoft.
+
 ## Updates
 
 Help, Check for updates says whether a newer axKit exists.

@@ -566,6 +566,7 @@ public sealed partial class NoticeHoldTests : IDisposable
         [Path.Combine("src", "AxTask", "TaskForm.Conversion.cs")] = (1, "Enter on a list of the earlier format: Convert it?"),
         [Path.Combine("src", "AxTask", "TaskForm.Approvals.cs")] = (3, "Approve or Decline this report and Options, Approval passphrase: their passphrase fields (the passphrase typed again follows a button, and holds)"),
         [Path.Combine("src", "AxTask", "TaskForm.ManyFields.cs")] = (2, "Set fields and Clear fields: their forms"),
+        [Path.Combine("src", "AxTask", "TaskForm.History.cs")] = (1, "Options, Clear the history of changes in this list: Clear the history of changes of Home? (Cancel the default)"),
         [Path.Combine("src", "AxTask", "TaskForm.Projects.cs")] = (2, "Add a project folder and Find in every list: their fields"),
         [Path.Combine("src", "AxTask", "TaskForm.Query.cs")] = (1, "Query this list: its field"),
         [Path.Combine("src", "AxTemplate", "BrowserForm.cs")] = (1, "Delete: Archive it?, its command's own question; nothing is lost: the Archive folder keeps the file, and Ctrl+Z brings it back"),

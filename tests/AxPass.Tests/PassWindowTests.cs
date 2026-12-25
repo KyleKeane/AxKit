@@ -429,18 +429,29 @@ public sealed class PassWindowTests
     }
 
     /// <summary>
-    /// The problems of axPass's entry point against security rule SR-85: its first statement asks Windows, with the flag
-    /// that leaves the heap out, before anything of the window or the settings is made; the flag is Windows' value; the
-    /// call goes to kernel32.
+    /// The problems of axPass's entry point against security rule SR-85: its first statement asks the shared piece
+    /// (<c>AxKit.Core/CrashReport</c>, moved there unchanged from this entry point), before anything of the window or the
+    /// settings is made.
     /// </summary>
     private static List<string> NoHeapProblems(string source)
     {
-        var problems = new List<string>();
-        var run = System.Text.RegularExpressions.Regex.Replace(SourceTexts.MemberOfText(source, "public static void Run(string[] args)", bodyOnly: true), @"//[^\n]*", string.Empty);
+        var run = System.Text.RegularExpressions.Regex.Replace(SourceTexts.MemberOfText(source.ReplaceLineEndings("\n"), "public static void Run(string[] args)", bodyOnly: true), @"//[^\n]*", string.Empty);
         var first = run.Split('\n').Select(line => line.Trim()).FirstOrDefault(line => line.Length > 0 && line != "{");
-        if (first != "WerSetFlags(WerFaultReportingFlagNoHeap);")
+        return first == "CrashReport.LeaveHeapOut();" ? [] : ["Run does not ask CrashReport.LeaveHeapOut() first"];
+    }
+
+    /// <summary>
+    /// The problems of the shared piece: its one statement asks WerSetFlags with the flag that leaves the heap out, the
+    /// flag is Windows' value, the call goes to kernel32.
+    /// </summary>
+    private static List<string> PieceProblems(string source)
+    {
+        source = source.ReplaceLineEndings("\n");
+        var problems = new List<string>();
+        var body = System.Text.RegularExpressions.Regex.Replace(SourceTexts.MemberOfText(source, "public static void LeaveHeapOut()", bodyOnly: true), @"//[^\n]*", string.Empty);
+        if (!body.Split('\n').Select(line => line.Trim()).Where(line => line.Length > 0 && line != "{" && line != "}").SequenceEqual(["WerSetFlags(WerFaultReportingFlagNoHeap);"]))
         {
-            problems.Add("Run does not ask WerSetFlags(WerFaultReportingFlagNoHeap) first");
+            problems.Add("LeaveHeapOut does not ask WerSetFlags(WerFaultReportingFlagNoHeap) alone");
         }
 
         if (!source.Contains("private const uint WerFaultReportingFlagNoHeap = 0x1;", StringComparison.Ordinal))
@@ -448,7 +459,7 @@ public sealed class PassWindowTests
             problems.Add("WerFaultReportingFlagNoHeap is not WER_FAULT_REPORTING_FLAG_NOHEAP, 0x1");
         }
 
-        if (!System.Text.RegularExpressions.Regex.IsMatch(source.ReplaceLineEndings("\n"), @"\[System\.Runtime\.InteropServices\.DllImport\(""kernel32\.dll""\)\]\n\s*private static extern int WerSetFlags\(uint flags\);"))
+        if (!System.Text.RegularExpressions.Regex.IsMatch(source, @"\[System\.Runtime\.InteropServices\.DllImport\(""kernel32\.dll""\)\]\n\s*private static extern int WerSetFlags\(uint flags\);"))
         {
             problems.Add("WerSetFlags is not kernel32's");
         }
@@ -459,15 +470,22 @@ public sealed class PassWindowTests
     [Fact]
     public void AxPass_asks_Windows_to_leave_its_heap_out_of_a_crash_report()
     {
-        var problems = NoHeapProblems(File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxPass", "AxPassApp.cs")));
-        Assert.True(problems.Count == 0, "Security rule SR-85: axPass asks Windows to leave the heap out of its crash report: " + string.Join("; ", problems));
+        const string rule = "Security rule SR-85: axPass asks Windows to leave the heap out of its crash report";
+        var problems = NoHeapProblems(File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxPass", "AxPassApp.cs")))
+            .Concat(PieceProblems(File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Core", "CrashReport.cs")))).ToList();
+        Assert.True(problems.Count == 0, rule + ": " + string.Join("; ", problems));
 
-        // Planted: the call gone, the call after the window's start, another flag.
-        const string declared = "\n    private const uint WerFaultReportingFlagNoHeap = 0x1;\n\n    [System.Runtime.InteropServices.DllImport(\"kernel32.dll\")]\n    private static extern int WerSetFlags(uint flags);\n}\n";
-        Assert.Empty(NoHeapProblems("public static class A\n{\n    public static void Run(string[] args)\n    {\n        // why\n        WerSetFlags(WerFaultReportingFlagNoHeap);\n        AppHost.Run(args);\n    }\n" + declared));
-        Assert.Equal(["Run does not ask WerSetFlags(WerFaultReportingFlagNoHeap) first"], NoHeapProblems("public static class A\n{\n    public static void Run(string[] args)\n    {\n        AppHost.Run(args);\n    }\n" + declared));
-        Assert.Equal(["Run does not ask WerSetFlags(WerFaultReportingFlagNoHeap) first"], NoHeapProblems("public static class A\n{\n    public static void Run(string[] args)\n    {\n        AppHost.Run(args);\n        WerSetFlags(WerFaultReportingFlagNoHeap);\n    }\n" + declared));
-        Assert.Equal(["WerFaultReportingFlagNoHeap is not WER_FAULT_REPORTING_FLAG_NOHEAP, 0x1"], NoHeapProblems("public static class A\n{\n    public static void Run(string[] args)\n    {\n        WerSetFlags(WerFaultReportingFlagNoHeap);\n    }\n" + declared.Replace("0x1;", "0x4;", StringComparison.Ordinal)));
+        // Planted: the call gone, the call after the window's start.
+        Assert.Empty(NoHeapProblems("public static class A\n{\n    public static void Run(string[] args)\n    {\n        // why\n        CrashReport.LeaveHeapOut();\n        AppHost.Run(args);\n    }\n}\n"));
+        Assert.Equal(["Run does not ask CrashReport.LeaveHeapOut() first"], NoHeapProblems("public static class A\n{\n    public static void Run(string[] args)\n    {\n        AppHost.Run(args);\n    }\n}\n"));
+        Assert.Equal(["Run does not ask CrashReport.LeaveHeapOut() first"], NoHeapProblems("public static class A\n{\n    public static void Run(string[] args)\n    {\n        AppHost.Run(args);\n        CrashReport.LeaveHeapOut();\n    }\n}\n"));
+
+        // Planted in the piece: another flag, another statement first, another library.
+        const string piece = "public static class CrashReport\n{\n    public static void LeaveHeapOut()\n    {\n        // why\n        WerSetFlags(WerFaultReportingFlagNoHeap);\n    }\n\n    private const uint WerFaultReportingFlagNoHeap = 0x1;\n\n    [System.Runtime.InteropServices.DllImport(\"kernel32.dll\")]\n    private static extern int WerSetFlags(uint flags);\n}\n";
+        Assert.Empty(PieceProblems(piece));
+        Assert.Equal(["WerFaultReportingFlagNoHeap is not WER_FAULT_REPORTING_FLAG_NOHEAP, 0x1"], PieceProblems(piece.Replace("0x1;", "0x4;", StringComparison.Ordinal)));
+        Assert.Equal(["LeaveHeapOut does not ask WerSetFlags(WerFaultReportingFlagNoHeap) alone"], PieceProblems(piece.Replace("        WerSetFlags(", "        Log.Info(\"a\");\n        WerSetFlags(", StringComparison.Ordinal)));
+        Assert.Equal(["WerSetFlags is not kernel32's"], PieceProblems(piece.Replace("kernel32.dll", "wer.dll", StringComparison.Ordinal)));
     }
 
     // ---- What axKit Tools may do in the window, and what the log keeps (PW-4.6) ----

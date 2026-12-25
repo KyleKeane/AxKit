@@ -17,7 +17,7 @@ guide `docs/axPass/user-guide.md` is embedded by `AxPass.csproj`; the manual tes
 
 ## Where things are
 
-- `AxPassApp`: the entry point `Run`, one call into `AxKit.Forms/AppHost.Run` with the one database of the command line.
+- `AxPassApp`: the entry point `Run`, one call into `AxKit.Forms/AppHost.Run` with the one database of the command line. Its first statement asks for the crash report without the heap (security rule SR-85, `AxKit.Core/CrashReport.LeaveHeapOut`, bundle AX-11.14a): nothing comes before it.
 - `PassForm.cs`: the window on `ItemForm`: the menus (the bundle's eight through `PlaceMenuBar`, AX-9.1: Session; Actions with New entry, New group, Lock and Undo; Context over the Group, Entry and Field menus, never on the bar, from `ItemForm.CreateContextMenu`, "Locked: Enter unlocks the database" while `SelectionMenusAvailable` is false; Options with Lock after and the tool's place), axPass's own keys
   as commands of the window's one command list (`Add`, `AddKey`; docs/axKit/app-kit.md AK-2; each before
   `ItemForm`'s shared keys, so that Enter unlocks a locked window before it opens; a command that acts anywhere has

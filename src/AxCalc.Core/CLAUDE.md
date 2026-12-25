@@ -15,7 +15,7 @@ Everything of axCalc that needs no window. Unit tested in `tests/AxCalc.Tests`. 
 - `CalcEntry` (AC-5.1): one history line, the expression, the answer's text and value, and the variable's name for an assignment; `Label` is the line's text.
 - `CalcTranscript` (AC-2.1; `CalcTranscriptTests`): the history's lines for the bundle's conversation window, on `AxKit.Core`'s `LineStore` without a console: `AddAnswer` and `Load` (an answer is a plain line), `RemoveOldestAnswer` (with the bookmark in front of it), `ClearAnswers` (answers and bookmarks; the app's system lines stay), `AddSystemLine` ("System: …" at the end), `Answers`. It holds lines alone; which entry a line is stays the window's.
 - `CalcWords` (AC-2.3, AC-4, AC-5; `CalcWordsTests`): the sentences the window says in more than one place, each once: `NoAnswer`, `HistoryEmpty`, `LastAnswer`, `Angle` and the status bar's two parts (`Status`, the variables counted by `MenuText.Count`, `NoVariables` for none). The window calls them and never types them again.
-- `CalcSettings` (AC-9.1): the settings file with the angle unit, Keep history, the history (500 at most) and the variables; `Keep` takes the window's state, or nothing of it with Keep history off; `Sanitize` drops entries and variables a hand-edited file got wrong.
+- `CalcSettings` (AC-9.1): the settings file with the angle unit, Keep history (off at first since 2026-12-25, bundle AX-5.12; a file that names it on keeps it on, and a value no true or false reads as on through `KeepHistoryReader`, as it read before), the history (500 at most) and the variables; `Keep` takes the window's state, or nothing of it with Keep history off; `Sanitize` drops entries and variables a hand-edited file got wrong.
 
 ## Gotchas
 

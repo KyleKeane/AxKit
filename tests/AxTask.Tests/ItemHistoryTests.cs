@@ -24,6 +24,56 @@ public class ItemHistoryTests
     }
 
     [Fact]
+    public void Clearing_a_list_s_history_removes_its_file_as_one_step_that_undo_puts_back()
+    {
+        // Bundle AX-5.12, TK-4.11: every history has a clear command; the step removes the file and Ctrl+Z puts it back.
+        using var folder = new TempFolder("axtask-history-clear");
+        var list = Path.Combine(folder.Path, "Home");
+        Directory.CreateDirectory(list);
+        Assert.Null(ItemHistory.ClearStep(list));
+
+        var file = Path.Combine(list, ItemHistory.FileName);
+        var kept = "{\"time\":\"2026-11-24T18:30:05\",\"item\":\"Fix the tap\",\"field\":\"Done\",\"from\":false,\"to\":true}\r\n";
+        File.WriteAllText(file, kept);
+        var step = ItemHistory.ClearStep(list);
+        Assert.NotNull(step);
+        Assert.Equal(ItemHistory.Cleared("Home"), step.Said);
+        Assert.Empty(ItemHistory.Lines(step.Parts, Now, _ => true));
+
+        Changes.Apply(step.Parts);
+        Assert.False(File.Exists(file));
+        Assert.Null(Changes.CheckUndo(step));
+        Changes.Undo(step);
+        Assert.Equal(kept, File.ReadAllText(file));
+
+        // A line added since the clear (the list keeps its history on) is never lost to an undo.
+        Changes.Apply(step.Parts);
+        File.WriteAllText(file, "{}\r\n");
+        Assert.NotNull(Changes.CheckUndo(step));
+    }
+
+    [Fact]
+    public void A_history_file_that_does_not_read_is_refused_as_a_step_and_removed_without_one()
+    {
+        // TK-4.11: no step for a file whose text is not known; the window asks, then removes it with no undo.
+        using var folder = new TempFolder("axtask-history-unread");
+        var list = Path.Combine(folder.Path, "Home");
+        Directory.CreateDirectory(list);
+        var file = Path.Combine(list, ItemHistory.FileName);
+
+        File.WriteAllText(file, "{\"time\":\"a\0b\"}\r\n");
+        Assert.Throws<InvalidOperationException>(() => ItemHistory.ClearStep(list));
+        ItemHistory.RemoveUnread(list);
+        Assert.False(File.Exists(file));
+
+        // A folder of the file's name is no empty history: refused as a read, and its removal fails, said by the window.
+        Directory.CreateDirectory(file);
+        Assert.Throws<IOException>(() => ItemHistory.ClearStep(list));
+        Assert.Throws<UnauthorizedAccessException>(() => ItemHistory.RemoveUnread(list));
+        Assert.True(Directory.Exists(file));
+    }
+
+    [Fact]
     public void A_write_gives_a_line_for_each_field_that_changed_and_none_for_a_list_without_history()
     {
         var path = Path.Combine(Home, "Fix the tap.json");

@@ -65,6 +65,82 @@ public sealed partial class TaskForm
         Commit(new Step([FileChange.Write(Path.Combine(folder, ItemDocument.ListFile), list.Text, written)], on ? $"A history of changes is kept for {Path.GetFileName(folder)}" : $"No history of changes is kept for {Path.GetFileName(folder)}; what was kept stays in its file"), SelectedKey());
     }
 
+    /// <summary>
+    /// Options → Clear the history of changes in this list... (TK-4.11, bundle AX-5.12), in a list or in the Archive
+    /// (an archived list keeps its history file): asks first, Cancel the default, as Delete in axPass asks; Clear removes
+    /// the list's history file as one step through <see cref="Commit"/>, which Ctrl+Z takes back. Offered whether the
+    /// history is kept now or not, since a history turned off stays in its file. A file that could not be read is
+    /// removed after a question that says there is no way back (<see cref="ItemHistory.RemoveUnread"/>), and a failure of
+    /// that removal is said. The Options menu is never run through axKit Tools.
+    /// </summary>
+    private void ClearListHistory()
+    {
+        if (AtTop || _smart is not null || Gathered)
+        {
+            Refuse(ItemHistory.ClearOutsideList);
+            return;
+        }
+
+        var folder = _folder;
+        var list = Path.GetFileName(folder);
+        Step? step = null;
+        string? unread = null;
+        try
+        {
+            step = ItemHistory.ClearStep(folder);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            unread = ex.Message;
+        }
+
+        if (step is null && unread is null)
+        {
+            Refuse(ItemHistory.NothingToClear(list));
+            return;
+        }
+
+        var text = unread is null ? ItemHistory.ClearText : ItemHistory.ClearUnreadText(unread);
+        ShowNotice(Notice.Ask(ItemHistory.ClearQuestion(list), text, "C&lear", () =>
+        {
+            if (step is not null)
+            {
+                // Taken again at the answer: a line another window added while the question showed is in the undo too.
+                Step? fresh;
+                try
+                {
+                    fresh = ItemHistory.ClearStep(folder);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+                {
+                    Fail(ItemHistory.NotCleared + ex.Message);
+                    return;
+                }
+
+                if (fresh is null)
+                {
+                    Refuse(ItemHistory.NothingToClear(list));
+                    return;
+                }
+
+                Commit(fresh, SelectedKey());
+                return;
+            }
+
+            try
+            {
+                ItemHistory.RemoveUnread(folder);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Fail(ItemHistory.NotCleared + ex.Message);
+                return;
+            }
+
+            Announce(ItemHistory.ClearedForGood(list), true);
+        }, cancelIsDefault: true).ByUser());
+    }
+
     /// <summary>Item → History: the changes of the current item, newest first, in a notice; read off the UI thread.</summary>
     private void ShowItemHistory()
     {

@@ -186,7 +186,7 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
 - CP-6.3 The log is `%LOCALAPPDATA%\AxKit\logs\axClip.log`: the start, the hotkey, the showing and hiding, a paste or a
   paste left undone, errors; never a copied text.
 - CP-6.4 **A sensitive app** (`Dispatch.App.Holds`, the bundle's `mcp.md` MC-4.6): axClip records no
-  announcement for a report, so a report from it carries its commands and notices alone, and nothing opens it through axKit Tools. Its door to axKit Tools is in
+  announcement for a report, so a report from it carries its commands and notices alone, and nothing opens it through axKit Tools. Its process asks Windows to leave its memory, the history, out of a crash report, the first statement of its `Run` (bundle AX-11.14a, security rule SR-124, since 2026-12-25). Its door to axKit Tools is in
   the window's memory, closed at every start: Session, Open this window to axKit Tools (T) asks first, a list over
   the window as every question is ("Open this window to axKit Tools?", Read, Read and control, Read the details,
   Cancel (Escape); Enter takes the row, Escape cancels, a letter typed reads the question again), and only then does

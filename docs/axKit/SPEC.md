@@ -724,6 +724,24 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     which Windows removes with an uninstall; Documents is never redirected and never removed. Where the user's
     Documents is synced by OneDrive, this folder is synced with it, by the user's own setup; axKit itself makes
     no network request for it (rule 8).
+- AX-5.12 **A history is off at first, with a clear command** (the maintainer's answer of 2026-12-25 to the data
+  audit's question 5: "axCalc's history off by default, and every other app's history the same"). A record of what
+  the user did that an app keeps between runs is off until the user turns it on, and the app has a command that
+  clears it. The histories: axCalc's history and variables (Options, Keep history between runs, off at first since
+  2026-12-25; Clear history, Clear variables; axCalc AC-9.1), a list's history of changes in axTask (Options, Keep a
+  history of changes in this list, off at first; Clear the history of changes in this list, in a list and in the
+  Archive, after a question; axTask TK-4.11) and axChatLocal's kept conversations (Keep conversations, off at first;
+  Delete in Open a conversation; CH-5.3). Only the default for a fresh setting changed: a settings file that holds the
+  switch on keeps it on, and a history kept on the disk stays as it is until the user clears it. Not histories in this
+  sense: axClip's history, which lives in memory alone and is the app (CP-3.4); and axStart's count of starts, which
+  orders its list and is to be cleared from the data page (plan.md, phase 3). The recent lists are histories too (the
+  maintainer's answer of 2026-12-25): the apps' recent files and folders (axDown, axJSON, axPreview, axFile,
+  axTerminal, axChatCloud, axMedia, axTask's recent top folders) and the Window menu's Recently closed (AX-9.4) are off
+  at first, each with a clear command; a switch never set keeps them on for an install that already keeps a list, so
+  an existing user's lists stay, and off for a fresh one (`RecentPaths.Kept`, with `RecentPaths.Remember`'s `kept`).
+  Built so far: that shared rule alone. Still to build, in one piece for every window: the bundle's switch and its
+  clear in the Options menu of every window, the recent lists and `RecentlyClosed` following it, and the window
+  scripts that use a recent list turning it on first; until then the lists are kept as before.
 
 ### AX-6 Shared pieces
 
@@ -2685,6 +2703,22 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   and axChatLocal's window alone says otherwise; every other app's window stays in the pictures. No setting turns it
   on or off (`PrivateWindowsTests`). Like every protection here it is not one against code running as the user
   (AX-11.13), which reads the windows through accessibility as NVDA does.
+- AX-11.14a **Left out of a crash report** (security rules SR-85 and SR-124; the data audit of 2026-12-25, finding
+  D-5). Every app that holds a secret in memory asks Windows to leave its memory out of a crash report (`WerSetFlags`
+  with `WER_FAULT_REPORTING_FLAG_NOHEAP`), so that a crash report Windows keeps on the disk or sends to Microsoft
+  carries no password, key or private text the process held. The apps: every sensitive app
+  (`Dispatch.App.Sensitive`: axClip, axPass, axChatLocal), and every other app that states the secret it holds in
+  memory (`Dispatch.App.SecretInMemory`: axTask, the approval passphrase and key while a report is signed and a
+  list action's hidden field; axMCP, the values of an MCP server's environment variables and its command line,
+  which can be tokens; axTerminal, a passphrase or token sent without recording, AT-3.4, and a shell's own command
+  line). axTask, axMCP and axTerminal are the assistant's addition to the audit's list, the maintainer's to refuse;
+  axChatCloud, axHelp and axTemplate are left out, since what they hold is what the user typed for an AI or his own
+  text, not a secret. One shared piece asks (`AxKit.Core/CrashReport`, moved unchanged from axPass), as the first statement of
+  each such app's `Run`, before `AppHost.Run` sets up the log, the settings or the window; nothing else calls it
+  (`PassWindowTests` for axPass and the piece, `CrashReportTests` for the others and the list). What `Program` does
+  before it calls the app's `Run` (choosing the app from the command line) holds no secret. A crash of those apps is
+  reported to Windows without its memory, so it is harder to diagnose. It is not a defence
+  against code running as the user (AX-11.13), which reads a process's memory while it runs.
 - AX-11.15 **The forms of a first start** (plan.md phase 2, point 11; the maintainer's word of 2026-12-21, "build the
   consent and we will fix things later", with the limits: no two forms joined where a yes allows different things, no
   form that starts on yes, no agreement asked again or taken for more than it said, AX-11.12's caution never part of a

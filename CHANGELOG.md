@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- axKit: axClip, axPass, axChatLocal, axTask, axMCP and axTerminal keep their memory out of Windows' crash reports.
+- axCalc: Keep history between runs is off at first; if you had it on, it stays on.
+- axTask: Options, Clear the history of changes in this list, after a question (Cancel first); Ctrl+Z still undoes it.
 - For developers: one page, `docs/axKit/trust.md`, written by `tools/trust.ps1` from `trust.json`, says which apps are protected, who may ask past a question, and what is only decided or proposed; a test holds the table of capabilities and the specification to it.
 - axKit: the logs name files, folders and programs by their kind and length, never by their path or name; Options, Developer, Detailed log shows the full names while you need them. A program's starting line and Claude Code's own arguments are never logged, and update.log follows the same rule.
 - axMCP: Add server says that a token belongs in an environment variable, never in the command line.

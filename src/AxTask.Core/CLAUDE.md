@@ -52,7 +52,10 @@ The window is `src/AxTask`, with its own `CLAUDE.md`.
   configuration's `keep history` is true (`On`, `With`), in `history.jsonl` beside list.json: `Lines` (a step's
   parts as lines, per list folder: a field changed with from and to, made, removed, moved to or from another list;
   only item files), `Undone` (an undo's parts as the change it makes), `Of` (one item's lines newest first, followed
-  back through its Title's changes) and `Said`; `ListNamed` gives "Archive" for a folder of the Archive (the top
+  back through its Title's changes) and `Said`; `ClearStep` (the step that removes the history file, null without one,
+  throwing for a file that does not read or a folder of its name) and `RemoveUnread` (such a file removed with no step;
+  the question's words `ClearQuestion`, `ClearText`, `ClearUnreadText`, and `Cleared`, `ClearedForGood`, `NotCleared`,
+  `NothingToClear`, `ClearOutsideList`, bundle AX-5.12); `ListNamed` gives "Archive" for a folder of the Archive (the top
   one or a list's own under it), which the window passes to `Lines` as its `listName`. Tested in `ItemHistoryTests`.
 - `Links` (IA-D3): `AfterMove` (the writes that keep every link pointing where it did when a file or a folder moves,
   both the links to it and the links it holds), `Spoken` ("missing: name"), `Remap`.
