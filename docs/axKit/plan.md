@@ -1147,7 +1147,23 @@ built ("What waits", at the end).
 
 *The protected apps.*
 
-75. axPass, axClip and axHelp are the protected apps. axChatLocal is a chat app under the permissions, treated as
+75. axPass, axClip and axHelp are the protected apps. Three more join them, decided 2026-12-25 and not built:
+    axAutomate; the main axKit app, which holds the inbox and the management of all of axKit and is closed to
+    every program (his answers on the inbox's design); and axTemplate, protected like axClip (his answers on its
+    analysis: its templates go into the encrypted store of statement 79 and are no plain files; Insert template
+    leaves the other eight apps, so that a template is put in only through axTemplate's own launcher; its windows
+    are left out of pictures of the screen; the reading D30 of the table of capabilities is retired; a secret is
+    named in a template by a mark and filled in at his own Enter, after phase 4). axTask is
+    not protected: an ordinary app with its inbox (his answer of 2026-12-25). Proposed and under analysis, not
+    decided: a query language of axPass by which axTemplate, axAutomate and axHelp ask for a password's value only
+    at the moment needed, each request an alert stronger than a grave one, Shift and three Enters with its own
+    sound; it is a design to analyse, which he may take back (his words: "it needs to be handled with extreme
+    care"), and nothing is built on it. What is proposed to a protected app
+    waits inside that app, in one proposal component they all share, and only a locked workflow and a proved axHelp
+    write past it; the inbox of the main app lists only that a proposal waits, never its content. The one list of
+    the protected apps, each with its state, with the proved askers, the secure channel and the acts kept for
+    proved askers, is the table of trust (`docs/axKit/trust.json`, its page `trust.md`), which `TrustTests` holds
+    this statement, SPEC AX-11.25 and the code to. axChatLocal is a chat app under the permissions, treated as
     axChatCloud is in every rule: the privacy rules it held as a sensitive app go (S59, S61). (Q16: "Like
     axChatCloud", his choice against the recommendation that it stay protected. Its implication, heard: a cloud
     agent he gives Read in that window reads the local conversation.)

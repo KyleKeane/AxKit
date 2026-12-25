@@ -115,10 +115,14 @@ public sealed class CapabilitiesTests
     /// <summary>The scopes a permission, a box or a role is set in.</summary>
     private static readonly string[] Scopes = ["axKit's default", "this app", "this session"];
 
-    /// <summary>The protected apps (SPEC AX-11.25) and the item windows, whose changes go to the inbox (AX-11.24).</summary>
-    private static readonly string[] Protected = ["axClip", "axHelp", "axPass"];
+    /// <summary>
+    /// The protected apps of the bundle (SPEC AX-11.25, built or decided; docs/axKit/trust.json is the one list, which
+    /// TrustTests holds this file's flags to) and the item windows, whose changes go to the inbox (AX-11.24).
+    /// axAutomate and axTemplate are protected and no item windows since the maintainer's answers of 2026-12-25.
+    /// </summary>
+    private static readonly string[] Protected = ["axAutomate", "axClip", "axHelp", "axPass", "axTemplate"];
 
-    private static readonly string[] ItemWindows = ["axAutomate", "axMCP", "axTask", "axTemplate"];
+    private static readonly string[] ItemWindows = ["axMCP", "axTask"];
 
     /// <summary>What the table may do with a rule of the security record: the meaning of each is this class's, not the file's.</summary>
     private static readonly string[] Statuses = ["kept", "replaced in part", "replaced", "dropped"];

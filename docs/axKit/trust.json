@@ -1,0 +1,229 @@
+{
+  "about": "The table of trust: who and what axKit trusts past an ordinary program, in one place (the maintainer, 2026-12-25: \"we should make sure to write down these decisions and keep the list of protected apps clear, and the handling of all this stuff like the axHelp and axAutomate locked workflows going along the secure channel. This is getting to be too much for me to keep in my mind\"). Six closed lists of what is decided: the protected apps, each with its state; the apps that are not protected by a decision; the proved askers, each with how it is proved and what it may do that an ordinary program may not; the secure channel that proves them; the acts kept for proved askers; and the proposals, with the ordinary apps that have an inbox. A seventh list stands apart, what is proposed and under analysis: nothing of it is decided, and it is never written as decided. Every entry names where it was decided, or for the seventh list where it was said: a statement of docs/axKit/plan.md under \"The permissions\" (plan), a section of docs/axKit/SPEC.md (spec), a decision or a row of docs/axKit/capabilities.json (capabilities), an answer of the maintainer's with its date and its question (answer), or a design he reviewed, with its date (design). Where this table and an older sentence of the plan or the specification differ, the later decision stands and this table says it. tools/trust.ps1 writes docs/axKit/trust.md from it; tests/AxKit.Tests/TrustTests holds SPEC AX-11.25, plan statement 75, the flags of capabilities.json and the code's sensitive apps (Dispatch.App.Sensitive) to it.",
+  "states": [
+    { "id": "built", "what": "The code treats the app so today: it is a sensitive app of mcp.md MC-4.6 (Dispatch.App.Sensitive), whose door of axKit Tools opens only by his own command in its window. The door that never opens comes with the gate of phase 3's layer a (plan statement 90)." },
+    { "id": "decided, not built", "what": "Decided by the maintainer and written here; the code does not do it yet. Until it is built, nothing of it holds and nothing is weaker than today (plan statement 90)." },
+    { "id": "proposed, under analysis", "what": "Not decided. A design to analyse, which he may take back once it is designed and analysed for security. Nothing of it is built, and no other entry of this table rests on it. Only the list of what is proposed has this state." }
+  ],
+  "protected": {
+    "means": "A protected app's window answers no program. Ask cannot be turned on there, by the key, a form, a stored value or any asker. The window is on no list, takes no request and raises no alert. It has no Permissions form and no role. No program starts it or hands it a file, and no step of a workflow reaches it. Its window is left out of pictures of the screen. It says in one sentence what this does not protect against: a program running as him reads an unlocked app.",
+    "decided": [
+      { "in": "plan", "at": "76" },
+      { "in": "plan", "at": "88" },
+      { "in": "spec", "at": "AX-11.25" },
+      { "in": "spec", "at": "AX-11.14" }
+    ],
+    "apps": [
+      {
+        "app": "axPass", "inBundle": true, "state": "built",
+        "holds": "Passwords: the entries of a KeePass database while the master password holds it open.",
+        "decided": [ { "in": "plan", "at": "75" }, { "in": "spec", "at": "AX-11.25" }, { "in": "capabilities", "at": "D8" } ]
+      },
+      {
+        "app": "axClip", "inBundle": true, "state": "built",
+        "holds": "The clipboard's history, which can hold a password, in memory alone.",
+        "decided": [ { "in": "plan", "at": "75" }, { "in": "spec", "at": "AX-11.25" }, { "in": "capabilities", "at": "D8" } ]
+      },
+      {
+        "app": "axHelp", "inBundle": true, "state": "decided, not built",
+        "holds": "His conversation with the assistant and a screenshot he took into it.",
+        "note": "In code an ordinary app today. It joins the code's list before the gate of layer a ships, in the same change that takes axChatLocal out (plan statement 91).",
+        "decided": [ { "in": "plan", "at": "75" }, { "in": "plan", "at": "91" }, { "in": "spec", "at": "AX-11.25" }, { "in": "capabilities", "at": "D8" } ]
+      },
+      {
+        "app": "axAutomate", "inBundle": true, "state": "decided, not built",
+        "holds": "His workflows, their consents and their locks: what a locked workflow may do in his windows.",
+        "note": "In code an ordinary app today, and an item window. As a protected app it leaves the item windows whose changes go to the inbox; what is proposed to it waits in its own proposals.",
+        "decided": [ { "in": "answer", "at": "2026-12-25", "question": "With his answers on the inbox's design: does axAutomate become a protected app too?", "answer": "Yes." } ]
+      },
+      {
+        "app": "the main axKit app", "inBundle": false, "state": "decided, not built",
+        "holds": "The inbox of every window's requests, and the permissions, the settings and the management of all of axKit.",
+        "note": "It is built in phase 3, view by view, the inbox first (his answer to question 6 of the same design).",
+        "decided": [ { "in": "answer", "at": "2026-12-25", "question": "The inbox's design, question 4: is the axKit app closed to every program?", "answer": "Closed to every program, left out of pictures of the screen, and protected, with axClip, axPass and axHelp." } ]
+      },
+      {
+        "app": "axTemplate", "inBundle": true, "state": "decided, not built",
+        "holds": "His templates, which will hold addresses and other important things.",
+        "note": "In code an ordinary app today, and an item window. Protected like axClip. Decided with it: its templates go into the encrypted protected store of phase 4, which axPass's master password unlocks; Insert template leaves the other eight apps, so that a template is put in only through axTemplate's own launcher; its windows are left out of pictures of the screen; the reading D30 of the table of capabilities, a program's change of a template under Edit here and Run commands, is retired; and a secret is named in a template by a mark and filled in at his own Enter, after phase 4.",
+        "decided": [
+          { "in": "answer", "at": "2026-12-25", "question": "The analysis of axTemplate, question 1: should axTemplate become a protected app held to axClip's standards, which retires D30?", "answer": "Protected, like axClip; D30 retired." },
+          { "in": "answer", "at": "2026-12-25", "question": "The analysis of axTemplate, question 2: where are its templates kept?", "answer": "In the encrypted protected store of phase 4, unlocked by axPass's master password; not plain files in Documents." },
+          { "in": "answer", "at": "2026-12-25", "question": "The analysis of axTemplate, question 4: does Insert template stay in the eight other apps?", "answer": "Removed from the other eight apps; templates are put in only through axTemplate's own launcher." },
+          { "in": "answer", "at": "2026-12-25", "question": "The analysis of axTemplate, question 5: are its windows left out of pictures of the screen?", "answer": "Yes." }
+        ]
+      }
+    ],
+    "pending": [],
+    "notProtected": [
+      {
+        "app": "axChatLocal", "inBundle": true, "why": "left the list",
+        "says": "A chat app under the permissions, treated as axChatCloud is in every rule (his choice of 2026-12-24, against the recommendation). A cloud agent he gives Read in that window reads the local conversation.",
+        "stillSensitiveInCode": true,
+        "note": "The code still treats it as a sensitive app. It leaves the code's list before the gate of layer a ships (plan statement 91).",
+        "decided": [ { "in": "plan", "at": "75" }, { "in": "plan", "at": "91" }, { "in": "spec", "at": "AX-11.25" } ]
+      },
+      {
+        "app": "axTask", "inBundle": true, "why": "ordinary, with an inbox",
+        "says": "An ordinary app under the permissions. A program's change waits in its inbox for his approval.",
+        "stillSensitiveInCode": false,
+        "decided": [ { "in": "answer", "at": "2026-12-25", "question": "Whether axTask is a protected app.", "answer": "Not protected: an ordinary app, with its inbox." }, { "in": "plan", "at": "73" } ]
+      }
+    ]
+  },
+  "askers": {
+    "means": "A proved asker is known by the proof of the secure channel alone, never by a name or by anything a request carries. A caller without the proof is a program. The proof by itself gives a name and nothing else: each thing a proved asker may do past a program is a row of the acts below, added one at a time at his word. Until the secure channel is built and tested there are two askers, his hands and a program, and the list of exceptions is empty in code.",
+    "decided": [
+      { "in": "plan", "at": "5" },
+      { "in": "plan", "at": "6" },
+      { "in": "plan", "at": "10" },
+      { "in": "spec", "at": "AX-11.17" }
+    ],
+    "proved": [
+      {
+        "id": "proved-axhelp", "name": "a proved axHelp", "state": "decided, not built",
+        "provedBy": "The secure channel, in the role axHelp. Only axHelp's own code gives that proof, for something his hands began in axHelp's own window.",
+        "otherwise": "Still a program, judged by each window's permissions like any other; Ask off refuses it. Until axHelp is local (phase 4), what its conversation's Claude Code asks is an outside program's request.",
+        "decided": [ { "in": "plan", "at": "8" }, { "in": "plan", "at": "10a" }, { "in": "spec", "at": "AX-11.17" }, { "in": "capabilities", "at": "D2" } ]
+      },
+      {
+        "id": "locked-workflow", "name": "a locked workflow's run", "state": "decided, not built",
+        "provedBy": "The secure channel, in the role of a run, which says: this is axAutomate, playing a run his hands started. And the workflow's signed lock, which the window verifies against the workflow's content as it is. A proved run of a workflow that is not locked gets nothing.",
+        "otherwise": "A workflow that is not locked is a program and acts only in the windows its own run started, never in his open windows.",
+        "decided": [ { "in": "plan", "at": "9" }, { "in": "plan", "at": "12" }, { "in": "plan", "at": "13" }, { "in": "spec", "at": "AX-11.27" }, { "in": "capabilities", "at": "D7" } ]
+      },
+      {
+        "id": "inbox", "name": "the inbox of the main axKit app", "state": "decided, not built",
+        "provedBy": "The secure channel, in a third role, the inbox. Only the inbox's own code gives that proof, for an answer his own key gave in the inbox's window in that turn. It ships all at once, an allow from the inbox with everything else.",
+        "otherwise": "It is no asker of a program's. It asks no window to do anything of a program's: it carries his hands from the inbox to the window that asked.",
+        "decided": [ { "in": "answer", "at": "2026-12-25", "question": "The inbox's design, question 3: may the inbox carry his answer to another window, as a third proved role of the handshake?", "answer": "Yes, a third proved role, all at once: allow from the inbox ships together with everything, not split between two layers." } ]
+      }
+    ]
+  },
+  "channel": {
+    "name": "the secure channel",
+    "state": "decided, not built",
+    "means": "The handshake by which a window knows a proved asker, and the asker knows the window. It runs on the window's existing pipe; a connection that does not begin with the proof is a program's, exactly as today. It is built and tested with the gate of layer a.",
+    "notAgainst": "It does not hold against code already running as him (SPEC AX-11.13).",
+    "parts": [
+      {
+        "id": "key", "what": "The window makes a fresh key for each connection and puts it into the process Windows names at the other end. The key is never sent on the pipe, and it ends with its connection: each request is proved afresh.",
+        "decided": [ { "in": "answer", "at": "2026-12-25", "question": "The handshake's design, question 1: where does the key come from?", "answer": "Per connection plus a run key." }, { "in": "plan", "at": "10a" } ]
+      },
+      {
+        "id": "run-key", "what": "From layer c, the background process's run key is a second key. Every start goes through that process, and a window or an axHelp that the background process did not start knows no one.",
+        "decided": [ { "in": "answer", "at": "2026-12-25", "question": "The handshake's design, question 1: where does the key come from?", "answer": "Per connection plus a run key." } ]
+      },
+      {
+        "id": "same-program", "what": "The process at the other end must run the same program file as the window's own. A copy of axKit from anywhere else is a program.",
+        "decided": [ { "in": "answer", "at": "2026-12-25", "question": "The handshake's design, question 2: what is axKit's own program?", "answer": "The same program file as the window's." } ]
+      },
+      {
+        "id": "both-ways", "what": "Challenge and answer, both ways: the asker proves that it holds the key, and the window proves the same key back before the asker sends anything.",
+        "decided": [ { "in": "plan", "at": "10a" }, { "in": "design", "at": "2026-12-25", "what": "The handshake's design, which he reviewed and settled with five answers that day; the design itself is kept outside the repository." } ]
+      },
+      {
+        "id": "sealed", "what": "Sealed: the request and its answer each travel under the connection's key, so that a line changed on the way is seen.",
+        "decided": [ { "in": "design", "at": "2026-12-25", "what": "The handshake's design, which he reviewed and settled with five answers that day; the design itself is kept outside the repository." } ]
+      },
+      {
+        "id": "failed-proof", "what": "A failed proof is an ordinary program: judged, answered and logged as any program is. The window says nothing, ever. axHelp tells him in one sentence when he asked it for something that needs the proof.",
+        "decided": [ { "in": "answer", "at": "2026-12-25", "question": "The handshake's design, question 3: when a window does not know a true axHelp, does he hear it?", "answer": "The window says nothing ever; axHelp tells him in one sentence." } ]
+      },
+      {
+        "id": "tested", "what": "At layer a it is built and tested with the tests' own console programs and with window scripts for the refusal alone. The list of exceptions stays empty until a row is added at his word.",
+        "decided": [ { "in": "answer", "at": "2026-12-25", "question": "The handshake's design, question 5: what counts as built and tested at layer a?", "answer": "The tests' own console programs and the refusal window scripts; the list of exceptions stays empty." }, { "in": "plan", "at": "6" } ]
+      }
+    ]
+  },
+  "acts": {
+    "means": "What a proved asker may do that an ordinary program may not. Each works only with its proof, once the secure channel is built and tested. A program that asks for one is refused or asked as any program is.",
+    "reserved": [
+      {
+        "id": "RA-1", "act": "Answering a command's own question beforehand.",
+        "askers": [ "proved-axhelp", "locked-workflow" ],
+        "how": "Over the trusted path alone. It is the one policy for every exception of this kind; no outside door carries an answer given beforehand.",
+        "decided": [ { "in": "answer", "at": "2026-12-25", "question": "The review of the API, question 2: who may answer a command's own question beforehand?", "answer": "Only axHelp and a signed, locked workflow, over the trusted path: the one policy for every such exception." }, { "in": "plan", "at": "2" } ]
+      },
+      {
+        "id": "RA-2", "act": "Requesting a change of a permission, the request that he turn Ask on among them.",
+        "askers": [ "proved-axhelp", "locked-workflow" ],
+        "how": "Each request is a grave alert that he answers, in the window whose permission changes; a locked workflow's is raised at the run, for a change its second consent listed. Neither ever makes the change itself: the strict reading, decided.",
+        "decided": [ { "in": "plan", "at": "45a" }, { "in": "plan", "at": "23" }, { "in": "answer", "at": "2026-12-25", "question": "The security review: does a locked workflow change a permission its consent listed itself, or only request it?", "answer": "The strict reading: a locked workflow never changes a permission itself; each change is a grave-alert request." }, { "in": "capabilities", "at": "AE-2" }, { "in": "capabilities", "at": "AE-4" } ]
+      },
+      {
+        "id": "RA-3", "act": "Turning Start with Windows on or off.",
+        "askers": [ "proved-axhelp", "locked-workflow" ],
+        "how": "A locked workflow: a start-up set-up workflow he locks and runs. axHelp: over a protected path, under password protection. Never an ordinary program.",
+        "decided": [ { "in": "answer", "at": "2026-12-25", "question": "The reading D40 of the table of capabilities, as he corrected it the same morning: who may change Start with Windows?", "answer": "A signed and locked workflow, and axHelp over a protected path under password protection; never an ordinary program." } ]
+      },
+      {
+        "id": "RA-4", "act": "Writing past a protected app's proposals.",
+        "askers": [ "proved-axhelp", "locked-workflow" ],
+        "how": "What either adds goes in directly. Everything else that is proposed to a protected app waits in that app's proposals for him.",
+        "decided": [ { "in": "answer", "at": "2026-12-25", "question": "With his answers on the inbox's design: how does a protected app take what is proposed to it?", "answer": "One shared proposal component inside each protected app; only locked workflows and a proved axHelp bypass it." } ]
+      },
+      {
+        "id": "RA-5", "act": "Writing past the inbox of an ordinary app, axTask's among them.",
+        "askers": [ "proved-axhelp", "locked-workflow" ],
+        "how": "What either adds goes in directly, past the inbox. Every program's change lands in the inbox, whatever box is ticked. Who writes past it is this list, never a setting.",
+        "decided": [ { "in": "plan", "at": "74" }, { "in": "capabilities", "at": "AE-1" }, { "in": "capabilities", "at": "AE-3" } ]
+      },
+      {
+        "id": "RA-6", "act": "Ending one of axKit's own processes, or a running screen reader.",
+        "askers": [ "locked-workflow" ],
+        "how": "With the privileges the workflow needs, each a grave alert at every run. A workflow that ends the screen reader starts it again. For axHelp it is a possible later row, not decided.",
+        "decided": [ { "in": "plan", "at": "9" }, { "in": "plan", "at": "12" }, { "in": "plan", "at": "67" }, { "in": "capabilities", "at": "AE-5" } ]
+      },
+      {
+        "id": "RA-7", "act": "Reaching what another protected app holds.",
+        "askers": [ "proved-axhelp" ],
+        "how": "Only by a consent given for that pair, axHelp and that one app, inside the protected app, by his hands; for a secret, with his authentication as well. The consent's design is still to write and is his to review first.",
+        "decided": [ { "in": "plan", "at": "76a" }, { "in": "spec", "at": "AX-11.25" } ]
+      },
+      {
+        "id": "RA-8", "act": "Carrying his answer from the inbox to the window that asked.",
+        "askers": [ "inbox" ],
+        "how": "An ordinary alert, a grave alert and a program's own question are each answered from the inbox; a grave alert takes the same special gesture there as in its window, to allow and to deny. The inbox also lists the answers that stand for a session, each of which he can end.",
+        "decided": [ { "in": "answer", "at": "2026-12-25", "question": "The inbox's design, question 1: do a program's own questions stand in the inbox?", "answer": "Listed and answered in the inbox." }, { "in": "answer", "at": "2026-12-25", "question": "The inbox's design, question 2: may a grave alert be answered from the inbox?", "answer": "Yes, allow and deny, with the same special gesture." }, { "in": "answer", "at": "2026-12-25", "question": "The inbox's design, question 5: does the inbox also list the answers that stand?", "answer": "Yes, each endable." } ]
+      }
+    ]
+  },
+  "proposals": {
+    "state": "decided, not built",
+    "means": "What is proposed to a protected app waits inside that app, where he reads it and accepts or refuses, as a workflow's additions wait in axTask's inbox.",
+    "parts": [
+      { "id": "component", "what": "One proposal component, shared by every protected app: one code and one experience, used inside each protected app." },
+      { "id": "central", "what": "The inbox of the main axKit app lists only that a proposal waits, from whom and in which app. It never shows the proposal's content. Enter there opens that app's proposals." },
+      { "id": "past", "what": "Only a locked workflow's run and a proved axHelp write past it (the act RA-4)." }
+    ],
+    "decided": [ { "in": "answer", "at": "2026-12-25", "question": "With his answers on the inbox's design: how does a protected app take what is proposed to it?", "answer": "Protected apps share one proposal-handling component, used inside each protected app; the central inbox lists that a proposal waits, from whom and in which app, never its content, and Enter opens that app's proposals." } ],
+    "inboxApps": [
+      {
+        "app": "axTask", "state": "decided, not built",
+        "says": "An ordinary app with an inbox: a program's change to a task list waits there for his approval.",
+        "decided": [ { "in": "answer", "at": "2026-12-25", "question": "Whether axTask is a protected app.", "answer": "Not protected: an ordinary app, with its inbox." }, { "in": "plan", "at": "73" }, { "in": "plan", "at": "74" } ]
+      },
+      {
+        "app": "axMCP", "state": "decided, not built",
+        "says": "An ordinary app with an inbox: a program's change to its list of servers waits there for his approval.",
+        "decided": [ { "in": "plan", "at": "74" }, { "in": "capabilities", "at": "D20" } ]
+      }
+    ]
+  },
+  "proposed": {
+    "means": "What is proposed and under analysis. Nothing here is decided, and nothing here is read as a decision anywhere: each entry is a design to analyse, which he may take back after the analysis.",
+    "entries": [
+      {
+        "id": "PR-1", "state": "proposed, under analysis",
+        "what": "A query language of axPass, by which axTemplate, axAutomate and axHelp ask for a password's value only at the moment it is needed, so that a secret of axPass is never copied or kept in a second place.",
+        "how": "Each request would raise an alert stronger than a grave alert: Shift held and three Enters, with a sound of its own.",
+        "mayBeTakenBack": "Yes. It is to be designed and analysed for security first, and he may revoke it then. It needs to be handled with extreme care.",
+        "said": [
+          { "in": "answer", "at": "2026-12-25", "question": "The analysis of axTemplate, question 3: how does a secret reach a template?", "answer": "Secrets of axPass are never duplicated or stored in several places; axTemplate, axAutomate and axHelp request a password's value with the same query language only at the moment needed; even their request raises an alert stronger than grave, Shift plus three Enters, with its own sound." },
+          { "in": "answer", "at": "2026-12-25", "question": "The same morning, on that query language of axPass.", "answer": "\"we can consider whether to revoke that axPass query language in the future once it is designed and analyzed for security; not sure how best to handle it; it needs to be handled with extreme care.\"" }
+        ]
+      }
+    ]
+  }
+}

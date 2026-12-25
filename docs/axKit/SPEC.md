@@ -3178,7 +3178,25 @@ waits for the maintainer's ear (AX-11.20).
   data file by any other command (a Save as over it, a file operation) is judged at the door by the path written and
   is an inbox entry too: a write over a task list, a template, a workflow or a list of servers arrives as inbox
   entries. Until the inbox is built, an outside program's change in an item window is taken as MC-7.0 and MC-8 say.
-- AX-11.25 **The protected apps** (75 to 79, 88). axPass, axClip and axHelp are the protected apps. axChatLocal is a
+- AX-11.25 **The protected apps** (75 to 79, 88). The one list of them, each with its state, is the table of trust
+  (`docs/axKit/trust.json`, its page `docs/axKit/trust.md`), which also holds the proved askers (AX-11.17), the
+  secure channel that proves them and the acts kept for them; `TrustTests` holds the three sentences that follow, and
+  the code's sensitive apps, to that table. The protected apps that are built: axPass and axClip. Each of the two is
+  built as a sensitive app of MC-4.6, whose door closes for good with the gate of layer a. The protected apps that
+  are decided and not built: axHelp, axAutomate, axTemplate and the main axKit app. axHelp joined by the maintainer's
+  answer of 2026-12-24; axAutomate, and the main app that holds the inbox and the management of all of axKit, by his
+  answers of 2026-12-25 on the inbox's design; axTemplate by his answers of the same day on its analysis: protected
+  like axClip, its templates kept in the encrypted store of the protected apps below and not as plain files, Insert
+  template taken out of the other eight apps so that a template is put in only through axTemplate's own launcher,
+  its windows left out of pictures of the screen (AX-11.14), and no program reading, changing or putting in a
+  template (the reading D30 of the table of capabilities is retired); a secret is named in a template by a mark and
+  filled in at the user's own Enter, after phase 4. Until each is built, the app is what the code makes it today. The
+  decision of the maintainer that is pending: none. axTask is not protected: it is an ordinary app with its inbox
+  (his answer of 2026-12-25). Proposed and under analysis, not decided, and never built on as if it were: a query
+  language of axPass by which axTemplate, axAutomate and axHelp ask for a password's value only at the moment it is
+  needed, each request an alert stronger than a grave one (the table of trust, PR-1; the maintainer may take it back
+  once it is designed and analysed for security).
+  axChatLocal is a
   chat app under the permissions, treated as axChatCloud is in every rule: the privacy rules it held as a sensitive
   app go (the maintainer's choice of 2026-12-24, "Like axChatCloud", against the recommendation that it stay
   protected; its implication: a cloud agent the user gives Read in that window reads the local conversation). This
@@ -3219,6 +3237,12 @@ waits for the maintainer's ear (AX-11.20).
     as the user. axClip keeps no history on the drive, encrypted or not (CP-D5 stands). axKit's own handling of the
     KeePass format comes in stages, aimed at compatibility with the KeePass apps of a phone, and nothing of it is
     started before the local axHelp is done.
+  - **Proposals** (the maintainer's answer of 2026-12-25, decided and not built). What is proposed to a protected app
+    waits inside that app, in one proposal component that every protected app shares, one code and one experience,
+    where the user reads it and accepts or refuses. Only a locked workflow's run and a proved axHelp write past it,
+    each with its proof. The inbox of the main axKit app lists only that a proposal waits, from whom and in which
+    app, never its content, and Enter there opens that app's proposals. Still to design, for his review: by which
+    road a proposal reaches an app whose window takes no request.
 - AX-11.26 **The caution of root rule 11** (80). The caution of root rule 11 (`AiCaution`, AX-11.12) stands in full
   beside Run commands and its box when the user turns them on, and on the role Delegate; it comes first in every
   confirmation and every question of Run commands; and each act is said as a program's as it happens, where the user

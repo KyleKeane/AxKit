@@ -143,6 +143,7 @@ public sealed class AiDocumentationTests
             ["docs/axKit/data-flows.md"] = "what each app writes and reaches outside itself, by the code's names and its tests, for developers and reviewers; the privacy statement covers a user's questions",
             ["docs/axKit/security.md"] = "every security rule with its reason, its cost and what holds it, by the code's names and its tests, for developers and reviewers; SECURITY.md and the privacy statement cover a user's questions",
             ["docs/axKit/security-concerns.md"] = "the security concerns by decision, each with the code's member that raises its confirmation and the rules of the record, for the maintainer, developers and reviewers; SECURITY.md and the privacy statement cover a user's questions",
+            ["docs/axKit/trust.md"] = "the table of trust (the protected apps, the proved askers, the secure channel and the acts kept for proved askers, each with its decision, and what is only proposed), most of it decided and not built, a page written from trust.json for the maintainer, developers and reviewers; what a program may do today is in the guides",
             ["docs/axKit/reports.md"] = "the specification of the reports",
             ["docs/axKit/outside-reports.md"] = "the maintainer's process for reports from outside, with its approval",            ["docs/axKit/automation.md"] = "the specification of the automated checks",
             ["docs/axKit/user-workflows.md"] = "the specification of the workflow pages",

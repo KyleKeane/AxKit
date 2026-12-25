@@ -203,6 +203,11 @@ and the pages it wrote are committed.
   line, then each with its reason, its cost, what remains, how a lasting yes is taken back and the ids of its rules,
   then the ids by who, then every rule named, once, with its sentence; `SecurityConcernsTests` holds the file to the
   record and to the code.
+- `tools/trust.ps1` writes `docs/axKit/trust.md` from `docs/axKit/trust.json`: the table of trust, each list in one
+  line first (the protected apps built, those decided and not built, the pending, the not protected, the proved
+  askers, the secure channel, the acts kept for proved askers, the apps with an inbox, and what is only proposed),
+  then every entry under its own heading with where it was decided or said; `-Check` says whether the page is current and the file holds to itself;
+  `TrustTests` holds the specification, the plan, the table of capabilities and the code to the file.
 - `tools/benchmark.ps1 [-Check] [-Task <id>]` writes `docs/why/benchmark.json` and `docs/why/benchmark.md` from
   `docs/axKit/benchmark.json`, the tasks of `taxonomy.json`, `goal-counts.json` and `workflow-record.json`: for each
   task a level and, where
