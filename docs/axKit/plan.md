@@ -1507,6 +1507,11 @@ title in the line. An idea comes back by a new item that points here.
   do that for themselves"): a list the user keeps, in the shape of a `.gitignore`, of files no program may write
   through axKit; axKit itself guards only its own program files (the permissions, statement 68). Not designed; no
   item.
+- **An audit trail, after 6** (2026-12-25, "at some point after 6 we should do a big push on adding logging that
+  will serve as an audit trail"): a log of the decisions made and the actions taken, kept so they can be studied
+  later, balancing the person's privacy and security against a record that shows who did what. An option; turning it
+  off tells the user that, with no audit trail, they might be held responsible for actions taken by a malicious actor.
+  Not designed; no item.
 - **A mark of an answer's charge for the eye** (2026-12-24, "we will also want to add a pie next to each item or
   something visual down the road to help sighted people or others who are not able to hear the sound; but this
   will be figured out later since we are going with audio first"): beside an answer of an alert, a mark that shows
