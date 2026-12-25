@@ -386,6 +386,33 @@ public sealed class BringScriptTests
         Assert.False(PickNoted(repository), "a note of a pick is left behind");
     }
 
+    /// <summary>The record of planted faults, as the repository's is shaped (an entry a line), with the holders given.</summary>
+    private static string Planted(params string[] holders) =>
+        "{\n  \"about\": \"The planted faults.\",\n  \"entries\": [\n"
+        + string.Join(",\n", holders.Select(holder => "    { \"rule\": \"procedure\", \"holder\": \"" + holder + "\", \"proof\": \"not yet\", \"why\": \"a test\" }"))
+        + "\n  ]\n}\n";
+
+    /// <summary>
+    /// A builder's new check comes with its planted fault (the inventory of the errors of 2026-12-23: every entry of
+    /// the record was the coordinator's at the bring): the record is a list both sides add to, settled entry by entry.
+    /// </summary>
+    [Fact]
+    public void Planted_faults_both_sides_added_are_kept_in_the_record()
+    {
+        using var repository = Repository(("docs/axKit/planted-faults.json", Planted("AxKit.Tests/OneTests")));
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Commit(repository.Path, "Here", ("docs/axKit/planted-faults.json", Planted("AxKit.Tests/OneTests", "AxKit.Tests/HereTests")));
+        Write(worktree, "docs/axKit/planted-faults.json", Planted("AxKit.Tests/OneTests", "AxKit.Tests/BuilderTests"));
+
+        var result = Bring(repository, worktree);
+
+        Assert.True(result.ExitCode == 0, result.Output + result.Error);
+        Assert.Contains("Settled: docs/axKit/planted-faults.json, the entries of both sides kept (1 new here, 1 new from the work brought).", result.Output);
+        Assert.Equal(Planted("AxKit.Tests/OneTests", "AxKit.Tests/HereTests", "AxKit.Tests/BuilderTests"), Text(repository.Path, "docs/axKit/planted-faults.json"));
+        Assert.False(PickNoted(repository), "a note of a pick is left behind");
+    }
+
     [Fact]
     public void An_entry_taken_out_here_that_the_work_brought_left_alone_stays_out_beside_the_entry_it_added()
     {

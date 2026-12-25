@@ -367,10 +367,10 @@ $missingLines = @($missingNames | ForEach-Object { "# Not in the repository: $_ 
 ) + $standing + @(
     'Your tools, in the order of your work, each with one line that runs as written from your worktree''s root: .\tools\toolbox.ps1 -For builder prints them; read that page before your first change.'
     'Each command in its plain form, the script alone in the command, from your worktree''s root: .\test.ps1 <Project> -Class <words> with nothing before or after it (no Set-Location, no pipe, no redirection, no second statement, no variable). The same for every tool of that page.'
-    'Run the test classes of what you changed, never whole projects: the commit step is the one full run. Two test runs go on at once on the computer, one in a checkout, and window runs take turns among themselves beside them, so a run can wait some minutes before it starts.'
+    'Run the test classes of what you changed and the lines .\tools\touches.ps1 gives for it, never another whole project: .\test.ps1 AxKit whole only where touches.ps1 gives that line; the commit step is the one full run. Two test runs go on at once on the computer, one in a checkout, and window runs take turns among themselves beside them, so a run can wait some minutes before it starts.'
     $windowLine
     'Do not commit: the coordinator brings your work as it stands in your worktree.'
-    'Before you change a sentence a window speaks, search tests\nvda-scripts for its words: a script there holds a spoken sentence word for word, and a change that leaves it unmended fails a pass with NVDA. Before your tests, run .\tools\touches.ps1 on each file you change: it names the test classes that read that file''s source, and those are run too, the slow classes and the other projects'' classes it names among them, each by the .\test.ps1 -Class line it gives.'
+    'Before you change a sentence a window speaks, search tests\nvda-scripts for its words: a script there holds a spoken sentence word for word, and a change that leaves it unmended fails a pass with NVDA. Before your tests, run .\tools\touches.ps1 on each file you change: it names the test classes that read that file''s source, and those are run too, the slow classes and the other projects'' classes it names among them, each by the .\test.ps1 line it gives; where it names the classes of axKit''s tests that read every file of src or tests, that line is .\test.ps1 AxKit, the whole project, which reads the repository in about a minute.'
     ''
     $reportLine
 )

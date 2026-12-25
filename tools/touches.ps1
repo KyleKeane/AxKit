@@ -19,11 +19,16 @@ own test project and, for a shared file, the test project of each app reached wh
 Beside them, from every test project: the slow classes that hold a file (marked [Trait("Speed", "Slow")], which a
 plain test.ps1 leaves out, found by the file's name in their source or, for a file of src, its type), and the other
 classes that name a file by name in a project the tests above do not take (a ratchet list such as HandKeyTests', a
-script test of a tool), each project's with the test.ps1 -Class line that runs them. commit.ps1 does not run them (the
-maintainer's word of 2026-12-24): GitHub's build is their first run unless they are run here. The parts, in order, each only
-when it has a line: Belongs to, Security rules here, Data written here, Outside calls here, Tests to run, Slow classes
-that hold it, Classes that name it, Window scripts owed, Documents, Open items that name it. Where the priorities list is not beside the repository, the last
-part is left out.
+script test of a tool), each project's with the test.ps1 -Class line that runs them; and, for a file under src or
+tests, the classes of a project the tests above do not take that read every file of that folder (a ratchet over all
+the code such as HandKeyTests', a check of words or notes such as CasesTests and NotesTests, a check of every test
+such as TempFolderTests: a source that walks all the folder's files, found by what it reads), one line a project with
+their names and the line that runs them: .\test.ps1 AxKit for axKit's own tests, which read the repository in about a
+minute, else the project's -Class line. commit.ps1 does not run them (the maintainer's word of 2026-12-24): GitHub's
+build is their first run unless they are run here. The parts, in order, each only when it has a line: Belongs to,
+Security rules here, Data written here, Outside calls here, Tests to run, Slow classes that hold it, Classes that name
+it, Classes that read every file of its folder, Window scripts owed, Documents, Open items that name it. Where the
+priorities list is not beside the repository, the last part is left out.
 
 -Changed takes the files changed against origin/main, committed or not, and the untracked ones (bin, obj and the
 generated pages left out, those that tools\pages.ps1 -Written names), and prints one page for all of them.
@@ -283,11 +288,28 @@ function Read-OpenItems {
 # out of a plain test.ps1 run, so a change to a file only it holds reached GitHub's build untested (2026-12-22: tools\
 # pages.ps1 and PagesScriptTests); a class of another project that lists a file by name (a ratchet, HandKeyTests'
 # count of PictureText.cs, 2026-12-23) was not named by the type search of the file's own project.
+# With them, the classes that read every file of src or of tests ($classReads, class to the top folders read): a
+# ratchet over all the code, a check of words or notes, a check of every test. Such a class names no file, so a change
+# to a file it reads was not named for it (2026-12-23: a builder's new test made a temp folder TempFolderTests does not
+# allow, and a rename failed CasesTests at the commit, each after the builder's own project's tests had passed).
 $allTestsRead = $false
 $classProject = @{}
 $classSlow = @{}
 $namedBy = @{}
 $leafCount = @{}
+$classReads = @{}
+
+# The top folders, src and tests, whose every file a test source reads: a walk of all of a folder's files
+# (SearchOption.AllDirectories, SourceTexts.LiteralsUnder or WriteSites.Sources in the source), the folder named as the
+# last part of its path ("src") or, for WriteSites.Sources, given by no second value (src). A source that walks another
+# folder and names "src" for one file is counted too: a class too many is named, never one too few.
+function Get-FoldersRead([string]$Text) {
+    $found = @()
+    if (-not [regex]::IsMatch($Text, 'AllDirectories|LiteralsUnder\(|WriteSites\.Sources\(')) { return $found }
+    if ([regex]::IsMatch($Text, '"src"\s*\)|WriteSites\.Sources\(\s*[\w.]+(?:\(\))?\s*\)')) { $found += 'src' }
+    if ([regex]::IsMatch($Text, '"tests"\s*\)')) { $found += 'tests' }
+    return $found
+}
 function Read-AllTests {
     if ($script:allTestsRead) { return }
     $script:allTestsRead = $true
@@ -306,6 +328,12 @@ function Read-AllTests {
             if ($classes.Count -eq 0) { continue }
             foreach ($class in $classes) { if (-not $script:classProject.ContainsKey($class)) { $script:classProject[$class] = $projectFolder.Name } }
             foreach ($slow in [regex]::Matches($text, '\[Trait\("Speed",\s*"Slow"\)\][^{;]*?\bclass (\w+Tests)\b')) { $script:classSlow[$slow.Groups[1].Value] = $true }
+            foreach ($folder in @(Get-FoldersRead $text)) {
+                foreach ($class in $classes) {
+                    if (-not $script:classReads.ContainsKey($class)) { $script:classReads[$class] = @() }
+                    if ($script:classReads[$class] -notcontains $folder) { $script:classReads[$class] += $folder }
+                }
+            }
             foreach ($name in $fileNamePattern.Matches($text)) {
                 $path = ($name.Value -replace '\\\\', '/') -replace '\\', '/'
                 foreach ($key in @($path, ($path -split '/')[-1])) {
@@ -349,7 +377,7 @@ function Get-TestProjectOf([string]$Project) {
 function Get-Page($Sources, [string[]]$Files) {
     $belongs = [ordered]@{}; $rules = [ordered]@{}; $data = [ordered]@{}; $calls = [ordered]@{}
     $tests = [ordered]@{}; $scripts = [ordered]@{}; $docs = [ordered]@{}; $items = [ordered]@{}
-    $slowPart = [ordered]@{}; $namedPart = [ordered]@{}
+    $slowPart = [ordered]@{}; $namedPart = [ordered]@{}; $readPart = [ordered]@{}
     $reachedAll = @{}
     $testProjects = @{}
     $hits = @{}
@@ -515,6 +543,41 @@ function Get-Page($Sources, [string[]]$Files) {
         Add-Line $namedPart (Get-ClassRunLine $project $namedOf[$project])
     }
 
+    # 5c. The classes that read every file of the top folder a file is in (src or tests), in a test project the run
+    # above does not take, those already named in 5a or 5b aside: one line a project with their names, then the line
+    # that runs them. For axKit's own tests the line is the whole project, which reads the repository in about a minute
+    # (commit.ps1 runs it first whenever tests run), and its slow readers by -Class; for another project, -Class.
+    $tops = @{}
+    foreach ($file in $Files) {
+        $top = $file.Split('\')[0]
+        if ($top -eq 'src' -or $top -eq 'tests') { $tops[$top] = $true }
+    }
+    $readOf = @{}
+    $readTops = @{}
+    foreach ($class in @($classReads.Keys)) {
+        if (-not $classProject.ContainsKey($class)) { continue }
+        $project = $classProject[$class]
+        if ($testProjects.ContainsKey($project)) { continue }
+        if (($slowOf.ContainsKey($project) -and $slowOf[$project] -contains $class) -or ($namedOf.ContainsKey($project) -and $namedOf[$project] -contains $class)) { continue }
+        $read = @($classReads[$class] | Where-Object { $tops.ContainsKey($_) })
+        if ($read.Count -eq 0) { continue }
+        if (-not $readOf.ContainsKey($project)) { $readOf[$project] = @(); $readTops[$project] = @() }
+        $readOf[$project] += $class
+        foreach ($one in $read) { if ($readTops[$project] -notcontains $one) { $readTops[$project] += $one } }
+    }
+    foreach ($project in Sort-Ordinal @($readOf.Keys)) {
+        $names = @(Sort-Ordinal $readOf[$project])
+        $where = (@(Sort-Ordinal $readTops[$project]) | ForEach-Object { "under $_" }) -join ' and '
+        Add-Line $readPart ("the classes of $project that read every file ${where} ($($names.Count)): " + ($names -join ', '))
+        if ($project -eq 'AxKit.Tests') {
+            Add-Line $readPart '.\test.ps1 AxKit'
+            $slowNames = @($names | Where-Object { $classSlow.ContainsKey($_) })
+            if ($slowNames.Count -gt 0) { Add-Line $readPart (Get-ClassRunLine $project $slowNames) }
+        } else {
+            Add-Line $readPart (Get-ClassRunLine $project $names)
+        }
+    }
+
     # 6. Window scripts
     $apps = @($reachedAll.Values)
     if ($apps.Count -gt 6) { Add-Line $scripts 'a window pass of every app is owed: .\tools\window-passes.ps1 -Run' }
@@ -559,6 +622,7 @@ function Get-Page($Sources, [string[]]$Files) {
         [pscustomobject]@{ Title = 'Tests to run'; Lines = @($tests.Keys) },
         [pscustomobject]@{ Title = 'Slow classes that hold it (a plain test.ps1 leaves them out: run them)'; Lines = @($slowPart.Keys) },
         [pscustomobject]@{ Title = 'Classes that name it, in a project not run above (a ratchet list, a script test: run them)'; Lines = @($namedPart.Keys) },
+        [pscustomobject]@{ Title = 'Classes that read every file of its folder, in a project not run above (a ratchet over all the code, a check of words, notes or tests: run them)'; Lines = @($readPart.Keys) },
         [pscustomobject]@{ Title = 'Window scripts owed'; Lines = @($scripts.Keys) },
         [pscustomobject]@{ Title = 'Documents'; Lines = @($docs.Keys) },
         [pscustomobject]@{ Title = 'Open items that name it'; Lines = @($items.Keys) }

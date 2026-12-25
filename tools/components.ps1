@@ -18,7 +18,8 @@ hold beyond that (an app's type is the one of Dispatch.Apps, its window derives 
 the bundle is listed once) is tests\AxKit.Tests\ComponentsTests.cs.
 
 -Members <type> prints what one window type gives an app, read from the sources of its class (base for the window
-base under every type; conversation, editor, navigator, hotkey): what an app must write, what it may write in place
+base under every type; conversation, editor, navigator, hotkey), the type named by its id or by one of its classes
+(navigator or ItemForm): what an app must write, what it may write in place
 of a default and what it may use, each member with the first sentence of its summary. It is the page to read before
 an app is built or changed on a type, in place of the class's files. -Check also fails on a member an app can reach
 that has no summary.
@@ -558,15 +559,17 @@ if ($Shape) {
 }
 
 if ($Members) {
-    $asked =@($bases | Where-Object { $_.Id -eq $Members })
+    # A type by its id (navigator) or by its class (ItemForm), which is how a brief or a note names it (2026-12-23: a
+    # brief named the class, and the builder stood on the refusal).
+    $asked =@($bases | Where-Object { $_.Id -eq $Members -or @($_.Classes) -contains $Members })
     if ($asked.Count -eq 0) {
-        Write-Host "No window type '$Members'. The types: $(@($bases | ForEach-Object { $_.Id }) -join ', ')."
+        Write-Host "No window type '$Members'. The types: $(@($bases | ForEach-Object { "$($_.Id) ($(@($_.Classes) -join ', '))" }) -join ', ')."
         exit 1
     }
     $page = New-Object System.Collections.Generic.List[string]
     $page.Add("# $($asked[0].Title): what it gives an app")
     $page.Add('')
-    $page.Add("Printed by ``tools/components.ps1 -Members $Members`` from the sources: every protected member of the class, with the")
+    $page.Add("Printed by ``tools/components.ps1 -Members $($asked[0].Id)`` from the sources: every protected member of the class, with the")
     $page.Add('first sentence of its summary. What an app must write, what it may write in place of a default, and what it may')
     $page.Add('use. The whole summary, and the reasons, are at the member in its file. A type an app sets up with a record in place')
     $page.Add('of deriving from it (the editor, with `EditorApp`) has few members here.')

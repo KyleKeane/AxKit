@@ -178,7 +178,8 @@ and the pages it wrote are committed.
   what a new app of each window type must write itself.
 - `tools/components.ps1` prints the page of `components.json`: the window types, their components and which app is
   on which; `-Check` holds the file to itself, and every member of a window type that an app can reach to a summary.
-  `-Members <type>` (`base`, `conversation`, `editor`, `navigator`, `hotkey`) prints what that type gives an app, read
+  `-Members <type>` (`base`, `conversation`, `editor`, `navigator`, `hotkey`, or one of the type's classes, as
+  `ItemForm` for `navigator`) prints what that type gives an app, read
   from its class: what an app must write, may write and may use, each with the first sentence of its summary. Read
   it before building or changing an app on the type, in place of the class's files. `-Overrides <type>[.<member>]` says
   the reverse: for each member an app may or must replace, which apps replace it (file and line, and whether the
@@ -453,7 +454,11 @@ made up for the occasion.
   `AxKit.Forms`), the `Security rule`, `Data written` and `Outside call` comments of the files with their records
   (`security.json`, `data-map.json`), the tests to run with the ready `test.ps1` line (for a shared file also the
   test project of each app reached whose tests name the file's type, with the ready `-Test` list of the commit
-  step; `TouchesScriptTests`), the window scripts owed (when six apps or fewer are reached, also each app's scripts
+  step; `TouchesScriptTests`), the classes a plain run of those leaves out, each with its `test.ps1 -Class` line: the
+  slow classes that hold a file, another project's classes that name it, and, for a file under `src` or `tests`,
+  another project's classes that read every file of that folder (a ratchet over all the code, a check of words, notes
+  or tests, such as `HandKeyTests`, `CasesTests` and `TempFolderTests`; for axKit's own tests the line is
+  `.\test.ps1 AxKit`, the whole project), the window scripts owed (when six apps or fewer are reached, also each app's scripts
   under `tests\nvda-scripts` as owed a pass with NVDA; an app is reached by its second window type as well, as
   `components.json` names it, so a change to the hotkey window reaches axTemplate), the
   documents and the open items that name the file. Read before a change; `-Changed` takes the files changed against
@@ -512,8 +517,9 @@ made up for the occasion.
   the guard's table (`tools/hooks/claude-guard.json`, read at each run) keeps for the maintainer (ask rows) or for
   the coordinator (deny rows for a subagent) are left out and named with their row, since the guard sees paths of
   the main checkout only; a commit of the worktree that holds one is not brought (exit 1). These kinds of conflict
-  are settled by the script, each file named in one line with how: in `owed.json`, `quiet-keys.json` and the
-  changelog's Unreleased section the entries both sides put in are kept, in the list's own order, an entry already
+  are settled by the script, each file named in one line with how: in `owed.json`, `quiet-keys.json`,
+  `planted-faults.json` (so that a builder's new check comes with its planted fault) and the changelog's Unreleased
+  section the entries both sides put in are kept, in the list's own order, an entry already
   there once (one side's change to an entry the other side left alone is taken too); a page a script writes (one
   `tools/pages.ps1 -Written` names) is taken from this checkout first, then written again by `tools/pages.ps1`, run
   once then (some minutes), and every page that run changed is staged with it; a document (`.md`) both sides

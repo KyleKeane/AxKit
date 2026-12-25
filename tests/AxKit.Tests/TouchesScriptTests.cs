@@ -90,6 +90,30 @@ public sealed class TouchesScriptTests
         Assert.DoesNotContain(picture, line => line.Contains("class KnownTests", StringComparison.Ordinal));
     }
 
+    /// <summary>
+    /// A change to any file of src owes the classes of axKit's tests that read every file of src, though none of them
+    /// names it, and a change to a test owes those that read every test (2026-12-23: a builder's new test made a temp
+    /// folder TempFolderTests does not allow, and a rename failed CasesTests at the commit, each after the builder's own
+    /// project's tests had passed). Where axKit's tests run already, as for a shared file, they are not named again.
+    /// </summary>
+    [Fact]
+    public void A_change_owes_the_classes_of_another_project_that_read_every_file_of_its_folder()
+    {
+        var app = Page(@"src\AxPass\PassForm.cs");
+        Assert.Contains(app, line => line.StartsWith("the classes of AxKit.Tests that read every file under src (", StringComparison.Ordinal)
+            && line.Contains("CasesTests", StringComparison.Ordinal) && line.Contains("NotesTests", StringComparison.Ordinal) && line.Contains("KeyTests", StringComparison.Ordinal));
+        Assert.Contains(@".\test.ps1 AxKit", app);
+        Assert.DoesNotContain(app, line => line.Contains("TempFolderTests", StringComparison.Ordinal));
+
+        var test = Page(@"tests\AxPass.Tests\PassTests.cs");
+        Assert.Contains(test, line => line.StartsWith("the classes of AxKit.Tests that read every file under tests (", StringComparison.Ordinal)
+            && line.Contains("TempFolderTests", StringComparison.Ordinal) && line.Contains("PoolWaitTests", StringComparison.Ordinal));
+        Assert.DoesNotContain(test, line => line.Contains("CasesTests", StringComparison.Ordinal));
+
+        var shared = Page(@"src\AxKit.Core\ToolDoor.cs");
+        Assert.DoesNotContain(shared, line => line.StartsWith("the classes of AxKit.Tests that read", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void A_name_that_is_no_path_and_no_app_is_refused_and_a_file_the_commit_takes_out_is_not()
     {

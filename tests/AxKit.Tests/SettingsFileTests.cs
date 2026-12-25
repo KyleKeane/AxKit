@@ -749,7 +749,7 @@ public sealed class SettingsFileTests
     [InlineData("""{ "name": "mine", "newer": { "deep": 1, "deep": 2 } }""", "deep")]
     [InlineData("""{ "name": "mine", "newer": [ { "ok": 1 }, { "deep": 1, "deep": 2 } ] }""", "deep")]
     [InlineData("""{ "size": 1, "size": 2 }""", "size")]
-    // A name written with an escape is the name it reads as.
+    // Written escape: a name written with an escape is the name it reads as.
     [InlineData("""{ "name": "first", "\u006eame": "second" }""", "name")]
     // Comments and a trailing comma, which the reading allows, change nothing.
     [InlineData("""{ "size": 1, /* the user's note */ "size": 2, }""", "size")]
