@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: `tools/trace.ps1` traces the open items of 6 to their spec ids and Done when; `-Check` names every gap, and `-Gate` says whether a stage may close.
 - For developers: the priorities list's writes take turns through one lock; an item of 6.1 to 6.5 is written with its Stage, Component and Done when, takes its stage's next free Order, and done reads its Done when back.
 - For developers: the bundle's specification, the plan, the roads, the command language, the events, local help, automation, user workflows and the tables of trust and capabilities held to the decisions of 2026-12-25, and each decided sentence tied to its item.
 - For developers: the fifteen app specifications held, sentence by sentence, to the decisions of 2026-12-25, and each decided sentence tied to its item.

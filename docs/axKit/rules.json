@@ -236,6 +236,7 @@
         { "kind": "script", "name": "tools/push-check.ps1", "when": "push", "what": "every commit of the push has its item line" },
         { "kind": "script", "name": "tools/outside-check.ps1", "when": "push", "what": "no item from an outside report without a signed approval" },
         { "kind": "script", "name": "tools/reports-check.ps1", "when": "push", "what": "the reports and the list agree" },
+        { "kind": "script", "name": "tools/trace.ps1", "when": "by hand, and at a layer's close (-Gate); at the push once the quick checks run its -Check", "what": "every open item of 6.1 to 6.5 whole (Release, Stage, Order, Next step, Component, a spec id show.ps1 finds, a Done when), no Order twice in a stage and no wait on a later stage, and every decided and not built sentence of the documents named by an open item (-Check); a stage closes only with its items closed, its window passes current and every commit of it at a security rule read a second time (-Gate)" },
         { "kind": "script", "name": "tools/sync-repos.ps1", "when": "push", "what": "the lists, the working notes and the copy of the assistant's memory are committed and pushed with the code" }
       ]
     },
