@@ -1507,6 +1507,11 @@ title in the line. An idea comes back by a new item that points here.
   do that for themselves"): a list the user keeps, in the shape of a `.gitignore`, of files no program may write
   through axKit; axKit itself guards only its own program files (the permissions, statement 68). Not designed; no
   item.
+- **The method as templates for others, after 6** (2026-12-25, "when we finish and get to the stable mature point"):
+  a reflection on how the project could have reached its contracts sooner, by filling in every contract and table
+  first (the key table, the sound table, the workflow contracts), and each of those components made a template
+  someone else fills in for a project of their own, with the narrative of how they were found pointing to each. The
+  timeline it starts from is an item: "a timeline of how the guiding principles were sequenced".
 - **An audit trail, after 6** (2026-12-25, "at some point after 6 we should do a big push on adding logging that
   will serve as an audit trail"): a log of the decisions made and the actions taken, kept so they can be studied
   later, balancing the person's privacy and security against a record that shows who did what. An option; turning it
