@@ -171,6 +171,25 @@ command list per window (section 2) and one place for an app (section 4).
   under a name of its own, reflection) is not seen by it. Not built, phase 3's (layer a): the command line of
   `AxKit.exe`, the doors that call the API by its name, and the check that the doors stay in parity.
 
+  Decided on 2026-12-25 and not built (the maintainer's answers on the API's reach, `plan.md`, "The API's reach, his
+  answers of 2026-12-25", where each stands in full; the page `api.md` is written from the inventory and `api.json`
+  and says what is built, so it takes each of these when its part is built):
+  - *Commands first, the menus inherit* (layer a's governing principle): a command's row is pure data in a `.Core`
+    project, the window binds each row to what runs, and the menus, the keys, the palette, axKit Tools and the
+    command line are made from the rows; nothing reads a command back from a built menu.
+  - *An answer given beforehand* to the question a command itself raises: only a proved axHelp and a locked workflow
+    of axAutomate, over the trusted path (the handshake, bundle `SPEC.md` AX-11.17), never a plain script and never
+    an AI; that path is the one policy for every exception of this kind.
+  - *A setting's value* is read by a program by the setting's name, the settings of consent and of access
+    excepted; changing a setting stays withheld, and the Options menu stays closed to programs, whole, until the
+    settings store (layer d).
+  - *Say the status, Filter and Clear the filter*, withheld today for the menu they stand in, open to programs
+    under Read.
+  - *No functions*: a read has no count and no sum, and the query language none either; whether anything built is
+    bundled into a function is looked at from time to time, far later (`plan.md`, "Far future, not to build yet").
+  - *What local help produces*: each command tagged with the path that produced it and the consent it carries, a
+    router for each path (`local-help.md` LH-6.3).
+
 ## 3. Window types
 
 The window types, and which app is on which, are `framework.md` section 4 and `components.json`; each type takes its

@@ -201,6 +201,14 @@ They run from today through phase 4 and the encryption after it, in this order.
    workflow and every setting, each with the permission it needs, on one page, held by a test that fails on a
    command with no row. At its end nothing he hears changes; the page holds it, and it is what the gate of layer a
    reads.
+   3a. **The shared code in its folders** (his answers of 2026-12-25 on the refactor plan of the shared code).
+   Before layer a, only the moves that change no behaviour: the tree of the shared window code as a table with its
+   check; the files of `AxKit.Core` into its twelve folders (his decision of 2026-12-25: "Core's folders: move now,
+   the twelve names"), Core first, the foundation before the framing; then the files of `AxKit.Forms` into its
+   twelve folders; and the notice's records into a file of their own. In both projects a folder is a namespace.
+   Every other move waits for the layer that rewrites its code (below, "The shared code is moved with the
+   layers"). At its end nothing he hears changes, and every app's window scripts, recorded once after the last
+   move, are the baseline layer a is measured against.
 4. **Layer a built**: commands, menus and keys, as its text below says. At its end he hears every window's menus
    in the order his sitting decided, axFile first and axTask's Context menu in submenus one level deep; and in
    every window one key turns Ask (whether programs may ask that window at all) on and off and says the new state.
@@ -254,10 +262,41 @@ what holds it.
 A layer is closed in the code before the next is opened; the audit of the next may run beside it, since it only
 reads.
 
+*The shared code is moved with the layers* (his answers of 2026-12-25). The two shared projects, `AxKit.Core` and
+`AxKit.Forms`, are put in order by the refactor plan of the shared code, fifteen steps written for his review that
+day: a private working paper, the source of the steps, which is not copied here. Its order as he decided it:
+before layer a go only the steps that change no behaviour, in which nothing he hears changes. The tree of the
+shared window code is written first as a table in `components.json`, with its page and its check, before any file
+of `AxKit.Forms` moves (root rule 14). Core's folders move now, and not at the close of phase 3 (his decision of
+2026-12-25: "Core's folders: move now, the twelve names"): the files of `AxKit.Core` go into twelve folders, Apps,
+Files, Settings, Commands, KeyPresses, Lists, Items, Markdown, Text, Programs, Trust, Starting, and Core moves
+before the folders of `AxKit.Forms`, the foundation before the framing. Then the files of `AxKit.Forms` go into
+twelve folders, under the names he chose: Window, Services, Commands, Notices, Events, Controls, Conversation,
+Editor, Navigator, Launcher, Doors, Win32. In both shared projects a folder is a namespace (his answer of
+2026-12-25, his choice against the recommendation that the namespace of `AxKit.Forms` stay as it is): every window
+file of every app gains its `using` lines. The folder of the hotkey window was first named Hotkey, which clashed
+with Core's type `Hotkey`; his decision of 2026-12-25: the folder is Launcher, its namespace
+`AxKit.Forms.Launcher`, and Core's type `Hotkey` keeps its name. Then the
+notice's records go into a file of their own. Every other
+move goes with the layer that rewrites its code, so that nothing a check pins is moved once and rewritten after: a
+program's requests out of the window base, the command rows, the one builder of menus and the gate as one function
+with layer a; the speech queue, the hold on the answering keys and the request area with layer b; the global keys
+and the command line with layer c; the table of settings and one row a sound with layer d; what exists for one app
+alone with layer e; and the rest of the clarity refactor at the close of phase 3. The order follows his principle
+of sequencing: phase 3 is built like a house, with no shortcut on the foundation or the framing and no rush, in
+whichever order avoids redundant work and gives the most solid foundations, by parallel builders in a planned
+sequence ("do whichever avoids redundant work and gives us the most solid foundations ... building a house ... no
+shortcuts on the foundation or framing ... no rush ... parallel agents and strategic sequenced planning to avoid
+redundant changes").
+
 *The layers, and why in this order.*
 
 - **a. Commands, menus and keys.** First, because it is what he touches most and because its data, the catalogue,
-  is locked in phase 2. **The API's doors** (his decision of 2026-12-22, phase 2's lock 1): a menu item, a key, the
+  is locked in phase 2. **Its governing principle: commands first, and the menus inherit** (his words of
+  2026-12-25: "refactor to have commands sorted and designed first and then menu inherit rather than the menu first
+  way"). The commands are sorted and designed first. A command's row is pure data in a `.Core` project, there before
+  any window exists, and the window binds each row to what runs; the menus, the keys, the palette, axKit Tools and
+  the command line are made from the rows, and nothing reads a command back from a built menu. **The API's doors** (his decision of 2026-12-22, phase 2's lock 1): a menu item, a key, the
   palette, a tool of axKit Tools and a command line of `AxKit.exe` each become a thin caller of the same call, with
   no code of their own beside it; axKit Tools is the wrapper for a language model, with the context a model needs,
   and the command line the plain door for a person or a script; the lock is the window's, under the API, the same
@@ -281,7 +320,9 @@ reads.
   answer of 2026-12-24; below, "The permissions, decided 2026-12-23 and reshaped 2026-12-24"; they take the place of the one key with a
   level and a duration that was planned here, which falls away). With the gate, and tested with it: the handshake
   by which a window knows axHelp and a workflow's run from every other program (statement 10a there), its protocol
-  designed and reviewed by him first; until it is built and tested every asker but his hands is a program. From
+  decided by his answers of 2026-12-25: at this layer it is built and tested with the tests' own console programs
+  and the window scripts of the refusal, the list of exceptions empty, and the background process's run key joins
+  it at layer c; until it is built and tested every asker but his hands is a program. From
   this layer until layer d's forms a window's permissions come from today's two switches and from nothing else, so
   that no build between the layers is weaker than today's (statement 90 there). Alt+F1 to Alt+F12, never Alt+F4 (Windows' Close),
   are one family of toggles and cycles, the same in every axKit window and inside axKit's windows alone, never
@@ -321,7 +362,8 @@ reads.
   sub-item in axTask, blocks in axAutomate); and the reach of the API he asked for: every action a key performs
   as a named command, reading and writing at the caret by units of text, direct queries of the data an app holds,
   events a program can listen for, with parity between a script, an AI and the user's own doors as the goal (the
-  measurement of 2026-12-23 counts what is missing). **The attention alert** for a program's request past a
+  measurement of 2026-12-23 counts what is missing; his answers on it are below, "The API's reach, his answers of
+  2026-12-25"). **The attention alert** for a program's request past a
   boundary is built in this layer, after the element, and ships with the command of his that ends every answer
   given for a session (below, "The permissions, decided 2026-12-23 and reshaped 2026-12-24"); layer a closes with the gate and no alert.
   **The grave alert** is built with it (statement 56a there; his answers of 2026-12-24): the alert of the most
@@ -332,7 +374,9 @@ reads.
   chosen by his ear on the bench; the confirmations come with it, and until then each act they cover keeps
   today's rule.
 - **c. Starting and global keys.** One small background process holds every key that works in any program and is
-  the one Startup entry; axStart, axClip, axHelp and axTemplate's launcher come up from it. The launch sequence of
+  the one Startup entry; axStart, axClip, axHelp and axTemplate's launcher come up from it. With it comes the run
+  key of the handshake (the permissions, statement 10a; SPEC AX-11.17; `local-help.md` LH-6.5), which means that
+  from this layer every start of axKit goes through the background process. The launch sequence of
   phase 2 is its contract and that sequence's scripts, unchanged, its proof. The time of every start is measured
   before and after. It is read a second time in full, since it runs at sign-in.
 - **d. Settings as one store.** A small API by which any setting is changed by its name, a sound among them, so
@@ -514,7 +558,9 @@ built ("What waits", at the end).
    judged by them (S3, S35).
 2. There is one actor at every outside door: a program. A script and an AI program are the same thing and get the
    same questions. No outside door carries an answer given beforehand; such an answer belongs only to a workflow
-   whose content he agreed to in axAutomate, by its consent and its lock (statements 11 and 12) (S1, Q4).
+   whose content he agreed to in axAutomate, by its consent and its lock (statements 11 and 12) (S1, Q4), and,
+   for the question a command itself raises, to a proved axHelp as well, each over the trusted path alone (his
+   answer of 2026-12-25; below, "The API's reach, his answers of 2026-12-25").
 3. The design says, on its consent screens too, against whom it holds: a program that reaches axKit only through
    axKit Tools or the API; not a program that runs as him with leave to write files, run a shell or
    send keys. The consent screens also say that a program running as him can read any window (S2, S44). axKit Tools,
@@ -591,16 +637,27 @@ built ("What waits", at the end).
 
     10a. *The handshake* (Q1, decided and not built; his words: "we should handle this through some secure
     handshake ... the project is opensource so cannot rely on secrets ... a salted and hashed key derived by some
-    mechanism that knowing the protocol would not allow someone to fake"). axKit makes a random key at each run,
-    holds it in memory only and hands it only to the processes axKit starts itself, by an inherited handle, never by
-    a file, a command line, an environment variable or a message on a pipe. The asker proves that it holds the key
-    by challenge and answer, a salted hash, the key itself never sent. And the window asks Windows which process is
-    at the other end: it must be axKit's own program, from its installed folder. Both must hold, and an asker is
-    axHelp or a workflow's run only by that proof. It is built with the gate, in layer a, and read a second time in
-    full, since it is trust. What it does not hold against, accepted: code already running as him that reads
-    axKit's memory (the threat model; SPEC AX-11.13 gains the handshake as its one exception). Still to design,
-    for his review before the gate: the protocol itself (the challenge, the salt and the hash; how the key reaches
-    a hotkey window that lives from sign-in to sign-out; what ends a key).
+    mechanism that knowing the protocol would not allow someone to fake"). Its protocol he decided on 2026-12-25,
+    in his answers on the design written for his review (a private working paper; what he decided is here). The
+    window makes a fresh random key for each connection, and a connection carries one request. It asks Windows
+    which process is at the other end of the pipe: that process must run the same program file as the window's
+    own, and a copy of axKit anywhere else is a program. The window puts the key into that process and nowhere
+    else: never on the pipe, in a file, a command line, an environment variable or a window message. The asker
+    proves that it holds the key by challenge and answer, the key itself never sent, and the window proves the
+    same key back, so that each end knows the other; the request and its answer then travel sealed under the key,
+    and the key ends with the connection. Both must hold, Windows' word about the process and the proof of the
+    key, and an asker is axHelp or a workflow's run only by that proof. From layer c a second key stands beside
+    the first: the run key of the one background process, made at its start, held in memory only and handed only
+    to the processes that process starts itself, by an inherited handle, so that a proof needs both keys. (His
+    answer: "Per connection plus a run key", his choice against the recommendation that the key of one connection
+    stand alone. Its implication, heard: from layer c every start goes through the background process, and a
+    window or an axHelp that the background process did not start knows no one.) A proof that fails is an
+    ordinary program's request: the window says nothing of it, ever, and judges the request as any program's;
+    axHelp tells him in one sentence. It is built with the gate, in layer a, and read a second time in full, since
+    it is trust: at layer a it is built and tested with the tests' own console programs and with the window
+    scripts of the refusal, and the list of exceptions stays empty. What it does not hold against, accepted: code
+    already running as him that reads axKit's memory (the threat model; SPEC AX-11.13 gains the handshake as its
+    one exception).
 11. The second consent of a workflow lists each act of it that a confirmation covers (plan statements 57 to 61),
     and each change of a permission it will request of him in a window the run did not start, a lasting
     permission and Ask turned on there among them (statement 23), each with a checkbox of its own, so that he
@@ -742,8 +799,10 @@ built ("What waits", at the end).
 
 28. Heard: "Programs may read". Nothing changes; the program sees what the window shows and holds, its state and
     what it said, and a closed list of the app's switches and values, through that app's own window, each app's
-    list in the table of capabilities. Command lines he typed, folder lists, agreements, the word said before a
-    question and a secret (statement 66) are never read (S15, S65).
+    list in the table of capabilities. A setting's value is read by the setting's name, and the settings of
+    consent and of access are never read (his answer of 2026-12-25: yes, with that one exception; below, "The
+    API's reach, his answers of 2026-12-25"). Command lines he typed, folder lists, agreements, the
+    word said before a question and a secret (statement 66) are never read (S15, S65).
 29. While Read is off, the window is not on the list of windows a program reads, and a read raises the alert (S7,
     S40).
 30. Read hands the text to the program, which may send it on by its own ways; so asking about a window, or sending
@@ -1226,8 +1285,8 @@ Still open, and what each waits for from him:
   of statement 18; how today's read and control are read into the permissions, with nothing given that control
   does not give today; and the words of the first start's form that asks about Ask (statement 25).
 - His ear, at layer d's bench: the words under each box that say its implications.
-- His review of four designs that are the assistant's to write first, none built before it: the handshake's
-  protocol (statement 10a), before the gate of layer a; the signed lock of a workflow, its key unlocked by axPass's
+- His review of three designs that are the assistant's to write first, none built before it (the fourth, the
+  handshake's protocol, he reviewed and decided on 2026-12-25: statement 10a): the signed lock of a workflow, its key unlocked by axPass's
   master password and what its content mark covers (statement 12); how a proved axHelp asks for a change of a
   permission, and how it and a locked workflow request that he turn Ask on (statements 23 and 45a); and the
   consent between axPass, axClip and axHelp (statement 76a). Two points for those designs: the signed lock's says
@@ -1243,6 +1302,52 @@ Still open, and what each waits for from him:
 - His yes on the root notes, for the caution's sentence in rule 11 and AX-11.12 (statement 80), and for the grave
   alert's start on allow (statement 56a), which rule 11's "running is never the default answer or where a list
   starts" does not yet say.
+
+### The API's reach, his answers of 2026-12-25
+
+The proposal of one API of commands under every door (phase 2's lock 1 and "The API's doors" of layer a, above;
+the item "one API of commands under every door") put eight decisions to him on 2026-12-23. The first, whether a
+program may move his caret, his row or his focus, he answered that day, and it became the permission Move my focus
+(the permissions, statements 31 and 35). The others he answered on 2026-12-25, with a word on the Options menu.
+None is built; each is built with the layer that holds its part, and the API's contract keeps them in
+`app-kit.md` AK-2.7.
+
+- **Question 2, an answer given beforehand to a command's own question** (the confirmation a Delete asks, a name
+  a command asks for). Only a proved axHelp and a workflow he signed, a locked workflow of axAutomate, may give
+  one, and only over the trusted path: the handshake of statement 10a, and for a workflow its lock as well
+  (statement 12). No plain script does, and no AI (his words: "axhelp and axautomate with signed workflow only.
+  and this is that same trusted path policy that needs to get hardened and then we start enforcing this path for
+  anything like this"). The trusted path is the one policy for every exception of this kind: it is hardened
+  first, and then every such exception goes by it and by no second way. It turns back the proposal, by which a
+  script of his own would have answered beforehand. The assistant's reading, his to refuse: this concerns the
+  question a command itself raises, and what arrives by itself (an alert, a grave alert and so each
+  confirmation, a consent, a program's question) stays as statements 50, 57 to 65 say.
+- **Question 3, a workflow acting in the windows he has open.** Settled by his answers of the security and the
+  readings sittings of 2026-12-24 (statement 13; R4: "Unlocked acts in none"): a locked workflow acts in his
+  windows, a workflow that is not locked in none.
+- **Question 4, reading a setting.** A program may read a setting's value by the setting's name, the settings of
+  consent and of access excepted, which no program reads; changing a setting stays withheld from every program
+  (statement 28; until the settings store, statement 45). Which settings are of consent and of access is to be
+  named row by row in the table of capabilities, when it is sorted again.
+- **Question 5, three commands closed only by the menu they stand in.** Say the status, Filter and Clear the
+  filter open to programs under Read. Statement 35 counts a filter with what moves him; for these two commands
+  this later answer stands, and the table of capabilities, where Say the status still stands under its undecided
+  question U-2, takes it when it is sorted again. With the same answer he gave layer a its governing principle,
+  commands first and the menus inherit (above).
+- **Question 6, a count and a sum.** No functions now ("functions eventually, not until things are mature enough
+  ... not a priority"): the count and the sum he had asked for are not built either, and the query language
+  stays without functions. What he asked for in their place is a line under "Far future, not to build yet",
+  "Functions bundled from what is built".
+- **Question 7, whose command a sentence typed to local help is.** Finer than the two kinds proposed (his own
+  when fixed rules resolved it, an AI's when a model chose it): every command local help produces is tagged with
+  what produced it, the path, and with the consent it carries, and each path is handled by a router of its own
+  (his words: "go even more granular with the tagging and consent indication of what happened to produce the
+  command and we will handle them with a router for each path"). The closed list of paths is still to design
+  (`local-help.md` LH-6.3).
+- **Question 8, an app's stored data read with no window of that app open.** Settled by his answer to the data
+  audit's eighth question, of the same day: only through a window, which is the unit at which a boundary is
+  enforced.
+- **The Options menu** stays closed to programs, whole, until the settings store of layer d.
 
 ### The procedure held by code
 
@@ -1518,6 +1623,12 @@ title in the line. An idea comes back by a new item that points here.
   later, balancing the person's privacy and security against a record that shows who did what. An option; turning it
   off tells the user that, with no audit trail, they might be held responsible for actions taken by a malicious actor.
   Not designed; no item.
+- **Functions bundled from what is built** (2026-12-25, "functions eventually, not until things are mature enough
+  ... add a reflection to the far future to occasionally look through what we have built and decide if anything
+  should be bundled into a function ... not a priority"): from time to time, a look through what is built, to
+  decide whether anything should be bundled into a function for other things to use. Until then the query language
+  has no functions, and the count and the sum of a read are not built ("The API's reach, his answers of
+  2026-12-25", question 6). Not designed; no item of its own.
 - **A mark of an answer's charge for the eye** (2026-12-24, "we will also want to add a pie next to each item or
   something visual down the road to help sighted people or others who are not able to hear the sound; but this
   will be figured out later since we are going with audio first"): beside an answer of an alert, a mark that shows

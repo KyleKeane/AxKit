@@ -1469,9 +1469,12 @@ asked.
   exceptions. A script and an AI program are the same asker. Every request on a pipe of axKit Tools is a program's,
   whatever name the client gives (MC-6.4): none is judged as axHelp's or a workflow's by anything it carries, and
   until axHelp is local its conversation's Claude Code is an outside program. axHelp and a workflow's run become
-  askers of their own only by the handshake of AX-11.17, a proof no client of these doors can give: a key of one run
-  held in memory and handed only to the processes axKit starts itself, proved by challenge and answer, with the
-  process at the other end checked. It is decided and not built, its protocol still to design; until it is built and
+  askers of their own only by the handshake of AX-11.17, a proof no client of these doors can give: a fresh key for
+  each connection, made by the window and put into the process Windows names at the other end of the pipe, which
+  must run the same program file as the window's own, proved by challenge and answer both ways, the request sealed
+  under it, and from layer c the background process's run key as a second key. A proof that fails is an ordinary
+  program's request, and the window says nothing of it. It is decided and not built, its protocol decided by the
+  maintainer's answers of 2026-12-25; until it is built and
   tested there are two askers, the user's hands and a program, and the list of exceptions is empty. Of a
   workflow's runs only a locked workflow's asks a window the run did not start: one that is not locked acts only in
   the windows its own run started (AX-11.27).

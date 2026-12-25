@@ -195,9 +195,20 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   turns nothing on itself: each such request is a grave alert in that window, which names who asks, starts on allow
   and is answered, to allow or to deny, only by the grave alert's own gesture (AX-11.18, AX-11.20, AX-11.21). It
   reaches no protected app. How axHelp asks is still to design and is reviewed by him first.
+  Decided on 2026-12-25 and not built (`plan.md`, "The API's reach, his answers of 2026-12-25", question 2): the
+  question a command itself raises, such as the confirmation a Delete asks, may be answered beforehand only by the
+  local axHelp, proved, and by a locked workflow of axAutomate, each over the trusted path, the handshake of
+  LH-6.5; never by a plain script and never by an AI. That path is the one policy for every exception of this
+  kind, hardened first and then enforced for anything like it.
 - LH-6.3 An action is the user's own command, found from his own words: one exact match runs by its mark, as a
   command chosen in the palette does; several are a list he chooses from; a sentence that was mended (LH-4.2) or
   matched through the table of other words never runs at once, it is shown first, "Rename, in axFile: Enter runs it".
+  Decided on 2026-12-25 and not built (the same place, question 7; his words: "go even more granular with the
+  tagging and consent indication of what happened to produce the command and we will handle them with a router for
+  each path"): every command local help produces is tagged with what produced it, the path, and with the consent
+  it carries, and each path is handled by a router of its own. This is finer than the two kinds proposed, the
+  user's own command where fixed rules resolved it and an AI's where a model chose it. The closed list of paths is
+  still to design.
 - LH-6.4 **The protected apps** (axPass, axClip and axHelp itself since 2026-12-24; axChatLocal is a chat app like
   axChatCloud since the same day): the proposal of 2026-12-19, "axHelp steers, it never reads", is taken back by the
   maintainer's answers of 2026-12-24 (bundle SPEC.md AX-11.17, AX-11.25). A protected app answers no program: axHelp
@@ -207,16 +218,21 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   secret with his authentication as well; the three hold equal boundaries, and none reveals anything of another,
   its content, whether an entry exists or its state, that the other has not consented to. The design of that
   consent is still to write and is reviewed by him before anything of it is built. Decision D5.
-- LH-6.5 **The channel.** Decided on 2026-12-24 as the handshake of bundle SPEC.md AX-11.17, not built: a window
-  knows axHelp from every other program by a proof, never by a name. axKit makes a random key at each run, holds it
-  in memory only and hands it only to the processes it starts itself, by an inherited handle; axHelp proves that it
-  holds the key by challenge and answer, a salted hash, the key never sent; and the window asks Windows which
-  process is at the other end, which must be axKit's own program from its installed folder (the check this clause
-  proposed on 2026-12-19, now one half of the proof). What this holds and what it does not, said plainly: it keeps
+- LH-6.5 **The channel.** Decided on 2026-12-24 as the handshake of bundle SPEC.md AX-11.17, and its protocol by
+  his answers of 2026-12-25; not built: a window knows axHelp from every other program by a proof, never by a
+  name. The window makes a fresh key for each connection and asks Windows which process is at the other end of the
+  pipe, which must run the same program file as the window's own (the check this clause proposed on 2026-12-19,
+  now one half of the proof); it puts the key into that process and nowhere else; axHelp proves that it holds the
+  key by challenge and answer, the key never sent, the window proves the same key back, and the request travels
+  sealed under it. From layer c the background process's run key is a second key in the proof, so that every
+  start goes through that process, and an axHelp or a window it did not start knows no one (his choice, against
+  the recommendation). When a proof fails the window says nothing and judges axHelp's request as any program's,
+  and axHelp tells the user in one sentence. What this holds and what it does not, said plainly: it keeps
   every other program's ordinary use out, an agent or an MCP client that talks to the documented pipe; it does not
   hold against code that already runs as the user and reads axKit's memory, axKit's threat model since 2026-12-02.
-  It is built with the gate of the framework's layer a; the protocol is still to design and is reviewed by him
-  first; until it is built and tested axHelp is judged as every program and has no exception. Decision D6.
+  It is built with the gate of the framework's layer a, tested there with the tests' own console programs and the
+  window scripts of the refusal, since no true axHelp exists before phase 4; until it is built and tested, and a
+  row of exceptions is added at his word, axHelp is judged as every program and has no exception. Decision D6.
 
 ### LH-7 The hand-over to a model, optional
 
@@ -303,9 +319,10 @@ Asked one at a time through the question form, the recommended answer first.
 - **D5 The protected apps.** Settled by his answers of 2026-12-24: a protected app answers no program, and the
   local, proved axHelp reaches axPass or axClip only by the consent given for that pair inside the app (LH-6.4).
   Open: his review of that consent's design.
-- **D6 The channel.** Decided, 2026-12-24: the handshake of bundle SPEC.md AX-11.17, a key of one run proved by
-  challenge and answer, with the process at the other end checked, and the plain statement of LH-6.5. Open: his
-  review of its protocol, before the gate of layer a.
+- **D6 The channel.** Decided, 2026-12-24: the handshake of bundle SPEC.md AX-11.17, and the plain statement of
+  LH-6.5. Its protocol decided, 2026-12-25, after his review: a fresh key for each connection, put into the process
+  Windows names at the other end and proved by challenge and answer both ways, and from layer c the background
+  process's run key as a second key.
 - **D7 What is kept of a conversation.** Recommended: nothing past the window. The log of questions asked for on
   2026-11-17 would be a switch of its own, off at first; it is also what would feed the exam from other users.
 - **D8 The release.** Decided, 2026-12-19: a release of its own in 6 ("i think the local axhelp that is self

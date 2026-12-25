@@ -2654,9 +2654,11 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   windows), no client of axKit Tools is paired (the two switches are the permission, MC-6.4), and what waits in the
   reports folder is sent (`docs/axKit/reports.md` RP-6.9). This has one exception, decided on 2026-12-24 and not
   built, which tells askers apart and is no defence against code running as the user: the handshake by which a
-  window knows axHelp and a workflow's run from every other program (AX-11.17), a key of one run held in memory and
-  handed only to the processes axKit starts, proved by challenge and answer and checked against the process Windows
-  reports at the other end; code running as the user that reads axKit's memory passes it, which is accepted. Until
+  window knows axHelp and a workflow's run from every other program (AX-11.17; its protocol decided on 2026-12-25):
+  a fresh key for each connection, made by the window and put into the process Windows names at the other end of
+  the pipe, which must run the same program file as the window's own, proved by challenge and answer both ways, the
+  request sealed under it, and from layer c the background process's run key as a second key; code running as the
+  user that reads axKit's memory passes it, which is accepted. Until
   it is built there is none. The one there was before, the relay of
   Claude Code's questions checking its window's process (the maintainer's decision of 2026-12-13), went with the
   relay on 2026-12-16, when axChatCloud's questions moved onto Claude Code's own stream
@@ -2765,8 +2767,9 @@ built.** Until each part is built, what is built stands as it is written: the do
 switches, read and control (`docs/axKit/mcp.md` MC-6.1, MC-7.2), a sensitive window's door in its Session menu
 (MC-4.6), the gate and the questions of MC-7.0 and MC-7.3, the window's title (AX-9.6), and the rules of the security
 record that hold them (`docs/axKit/security.md`). Each section below says what it takes the place of; AX-11.29 says
-the order of the build. Four mechanisms are decided here and still to be designed, each reviewed by the maintainer
-before it is built: the handshake (AX-11.17), how a proved axHelp asks for a change of a permission and how a
+the order of the build. Three mechanisms are decided here and still to be designed, each reviewed by the maintainer
+before it is built (a fourth, the handshake, he reviewed on 2026-12-25, and its protocol is decided: AX-11.17): how
+a proved axHelp asks for a change of a permission and how a
 proved asker requests that Ask be turned on (AX-11.18, AX-11.21), the
 consent between the protected apps (AX-11.25) and the signed lock of a workflow (AX-11.27); the grave alert's sound
 waits for the maintainer's ear (AX-11.20).
@@ -2775,7 +2778,10 @@ waits for the maintainer's ear (AX-11.20).
   user's own keys, menus, command palette and forms are never judged by them. At every outside door there is one
   kind of actor, a program: a script and an AI program are the same thing and get the same questions, and no outside
   door carries an answer given beforehand (such an answer belongs only to a workflow whose content the user agreed
-  to, by its consent and its lock, AX-11.27). The permissions hold against a program that reaches axKit only through axKit Tools or its API; both, and
+  to, by its consent and its lock, AX-11.27, and, for the question a command itself raises, to a proved axHelp as
+  well: each over the trusted path alone, the handshake of AX-11.17 and for a workflow its lock, never a plain
+  script and never an AI, and that path is the one policy for every exception of this kind; the maintainer's
+  answer of 2026-12-25, `docs/axKit/plan.md`, "The API's reach, his answers of 2026-12-25"). The permissions hold against a program that reaches axKit only through axKit Tools or its API; both, and
   the API's command line, reach a window only through its pipe (`AxKit.Core/UserPipe`), and axKit opens no listening
   port; not against a program that runs as the user with leave to write files, run a shell or send keys (AX-11.13),
   and the consent screens say so, and that a program running as the user can read any window. Every request names one
@@ -2819,15 +2825,24 @@ waits for the maintainer's ear (AX-11.20).
     doors is judged as another asker.
   - **The handshake** (10a; the maintainer's answer of 2026-12-24: "the project is opensource so cannot rely on
     secrets ... a salted and hashed key derived by some mechanism that knowing the protocol would not allow someone
-    to fake"). axKit makes a random key at each run, holds it in memory only and hands it only to the processes
-    axKit starts itself, by an inherited handle, never by a file, a command line, an environment variable or a
-    message on a pipe. The asker proves that it holds the key by challenge and answer, a salted hash, the key itself
-    never sent; and the window asks Windows which process is at the other end, which must be axKit's own program
-    from its installed folder. Both must hold. It is built with the gate, in layer a, and read a second time in
-    full. It does not hold against code already running as the user that reads axKit's memory, which is accepted
-    (AX-11.13, which gains the handshake as its one exception). Still to design, and reviewed by the maintainer
-    before the gate: the protocol itself (the challenge, the salt and the hash; how the key reaches a hotkey window
-    that lives from sign-in to sign-out; what ends a key).
+    to fake"; its protocol decided by his answers of 2026-12-25 on the design written for his review). The window
+    makes a fresh random key for each connection, and a connection carries one request. It asks Windows which
+    process is at the other end of the pipe: that process must run the same program file as the window's own, and
+    a copy of axKit anywhere else is a program. The window puts the key into that process and nowhere else: never
+    on the pipe, in a file, a command line, an environment variable or a window message. The asker proves that it
+    holds the key by challenge and answer, the key itself never sent, and the window proves the same key back, so
+    that each end knows the other; the request and its answer then travel sealed under the key, and the key ends
+    with the connection. Both must hold, Windows' word about the process and the proof of the key. From layer c a
+    second key stands beside the first: the run key of the one background process, made at its start, held in
+    memory only and handed only to the processes that process starts itself, by an inherited handle, so that a
+    proof needs both keys (the maintainer's choice against the recommendation that the key of one connection stand
+    alone; its implication, heard: from layer c every start goes through the background process, and a window or
+    an axHelp that the background process did not start knows no one). A proof that fails is an ordinary
+    program's request: the window says nothing of it, ever, and judges the request as any program's; axHelp tells
+    the user in one sentence. It is built with the gate, in layer a, and read a second time in full: at layer a it
+    is built and tested with the tests' own console programs and with the window scripts of the refusal, and the
+    list of exceptions stays empty. It does not hold against code already running as the user that reads axKit's
+    memory, which is accepted (AX-11.13, which gains the handshake as its one exception).
   - axHelp is a program (the threat model of an on-device AI, 2026-12-03), and Ask off refuses it as it refuses
     every program, the one request of AX-11.18 apart. Until axHelp is local (phase 4), what its conversation's
     Claude Code asks through axKit Tools is
@@ -2914,7 +2929,8 @@ waits for the maintainer's ear (AX-11.20).
     user turn it on, as above. No boxes; all three scopes.
   - **Read**, "Programs may read" (28 to 30): the program sees what the window shows and holds, its state and what it
     said, and a closed list of the app's switches and values through that app's own window, each app's list in the
-    table of capabilities. Command lines the user typed, folder lists, agreements, the word said before a question
+    table of capabilities. A setting's value is read by the setting's name, and the settings of consent and of
+    access are never read (the maintainer's answer of 2026-12-25). Command lines the user typed, folder lists, agreements, the word said before a question
     and a secret (AX-11.21) are never read. While Read is off, the window is not on the list of windows a program
     reads, and a read raises the alert. Read hands the text to the program, which may send it on by its own ways, so
     asking about a window or sending its text to an agent takes no confirmation; that holds because what a protected
@@ -3362,8 +3378,8 @@ waits for the maintainer's ear (AX-11.20).
   place of AX-9.6's "(axKit Tools: ...)"; which values, beside the most secure default, an app's setting for what
   ends a session offers; whether a permission may also be given for a limited time, beside the three scopes; how
   today's read and control are read into the permissions at layer d, with nothing given that control does not give
-  today; the words of the first start's form about Ask and of each box's implications; his review of the four
-  designs still to write (the handshake's protocol, the signed lock and its content
+  today; the words of the first start's form about Ask and of each box's implications; his review of the three
+  designs still to write (the handshake's protocol is decided, AX-11.17: the signed lock and its content
   mark, how a proved axHelp asks for a change of a permission and how a proved asker requests that Ask be turned
   on, the consent between the protected apps); each named
   exclusion of a box; the route by which a program fills a secret
