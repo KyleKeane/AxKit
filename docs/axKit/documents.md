@@ -134,11 +134,16 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   event schema of axKit's own, the kinds of `families.json`; each outside program behind an adapter that may only
   raise events of it; one door through which a window raises an event and by which each kind gets its sound and its
   words; the tests of the boundary (EV-6.2 and EV-6.4 are held; the adapters' three, EV-6.1, EV-6.3 and EV-6.5,
-  are not yet); the path in four steps (section 7); what is his to decide (section 9).
+  are not yet); the path in seven steps (section 7); what is his to decide and what he decided (section 9); and,
+  not built (sections 11 to 17; SPEC.md AX-7.16, AX-7.17), the event as one record, the bus with its closed list of
+  five subscribers, what of an event leaves its window, and the route to a program on this computer: each
+  requirement marked as decided in his sitting of 2026-12-24, as proposed and still to settle at the sitting of
+  layer b or d, or as open (two decisions of the route).
 - `event-record.md` (a proposal of 2026-12-18, nothing built; for whoever builds a sound and speech engine that
   axKit could feed): the JSON record of one event, field by field, with an example for each class, what is never
   sent, how it would travel (off by default, to a port of this computer the user names) and the questions whose
-  answers decide the rest. The sending itself is weighed for 7.0 or later (`road-to-6.1.md`, section 4).
+  answers decide the rest. What was decided of the record and of the sending on 2026-12-24 is `events.md`, sections
+  11 to 17, which stands where the two differ.
 - `framework.md` (FW-n.m; the maintainer's direction of 2026-11-22; every app is on one of the types, and
   `components.json` and `ComponentsTests` hold it): the smallest set of window types (the conversation window, the
   editor, the navigator, the hotkey window; a graph much later), the canonical components each is made of with their

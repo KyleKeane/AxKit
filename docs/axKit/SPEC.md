@@ -3923,6 +3923,67 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
   and `127-focus-comes-back-in-a-question.txt`),
   each of which moves a row or the caret, leaves the window and comes back with the step `away`, and expects the focus
   where it was (docs/axKit/automation.md section 2).
+- AX-7.16 **Everything a window tells the user is one record on one bus** (not built; `docs/axKit/events.md`,
+  sections 11 to 14, where each requirement says whether it is decided or proposed). A window raises a kind of event
+  at the door (root rule 13). **Decided**, in the maintainer's sitting of 2026-12-24 (`events.md` section 9, points
+  8, 17 and 18): there is one bus, one function that gives each event to a closed list of five subscribers written
+  in code, the sounds, the speech queue, the speech record, the log of events and the route (AX-7.17), with no
+  subscriber added at run time, by a setting, by an app or by a file; one bus a process, on the window's thread;
+  every event carries its window, its asker, its time, its id and whether it is private or an AI's; a window's
+  speech record holds only what that window said; and the bus is built as the first step of layer b of the
+  framework (`docs/axKit/plan.md`, phase 3), with nothing sent to any program until the route is built. This takes
+  back "No message bus, no subscribers" of the decision of 2026-11-17 (`events.md` section 8). **Proposed**, the
+  design around those decisions, which the maintainer has not decided and which is settled at layer b's sitting
+  before it is built: the event as one record and the record's fields, with their names and values; the speech
+  queue as one a window and the one place words reach the screen reader, joining what is said at one moment and
+  holding what a window says before it is in front, each as it is heard today (AX-7.3); that what the screen reader
+  reads by itself (the focus, a name, a value, a menu, a typed character, a title) is no event and is never recorded
+  as said, routed or silenced, with one exception, a list's resting row sent again after a burst of keys (AX-7.14),
+  which is an event of the kind `landed`; and that the move to the bus changes nothing a user hears. Until it is
+  built, the door stands as `events.md` section 10 says it.
+- AX-7.17 **A route of events to a program on this computer** (not built, and built at the end of layer d;
+  `docs/axKit/events.md`, sections 14 to 16, where each requirement says whether it is decided, proposed or open).
+  axKit sends no event to any program today, and none until a route is built, made by the user and turned on by the
+  user. A route sends events to a program the user named, the engine.
+  - **Decided**, in the maintainer's sitting of 2026-12-24 (`events.md` section 9, points 9, 10, 13 to 17 and 19).
+    The engine listens; axKit connects out to 127.0.0.1 on the port the user names and opens no listening port. A
+    route has its own list of apps, apart from the permissions of AX-11.18: a window sends on a route only while its
+    app is on that route's list, and each app is put on the list by the user's hands. Each route has a file of its
+    own in axKit's settings folder, never written by a program through axKit, whose template names the fields of
+    the event's record that are slotted into the message sent: only the fields the template names leave, a new
+    route's template sends kinds and sounds and no words, the template language, still to design, is kept plain
+    (named fields, no code) and checked against the record's fields, and private, protected and AI-marked fields
+    obey their bounds whatever the template asks. The engine may send back only its hello: any other message ends the route. As that point
+    is read here, to be confirmed at layer d's sitting: it is the route itself that ends and not one window's
+    connection, and a route so ended is not tried again; only the user's hands turn it on again. A route runs no command, answers no question and changes no setting. How long a route stays on is a
+    setting of the route, whose default ends it at sign-out. The first route is in parallel only: the screen reader
+    is given everything as with no route; a route as a separate channel comes after, built once the maintainer has
+    heard the first. One command in every window turns every route off, its key given out from the Alt+F family at
+    layer d's sitting. The route is built at the end of layer d, and nothing is sent until then. That a route is
+    JSON over a WebSocket, on this computer alone, is his choice of the same morning, about 11:50, made before the
+    sitting.
+  - **Open, decided before the route is built**: what of a protected app (axPass, axClip, axHelp) may go on a route,
+    and how axKit knows the real engine (the route's key). Until both are decided, no route sends at all. Until the
+    first is decided, AX-11.25 stands as it is written, what a protected app holds, shows and says reaches no
+    program, and the engine is a program: nothing of a protected app goes on a route, a protected app cannot be put
+    on a route's list, which is the whole of the enforcement since a template names fields and never an app, and a
+    protected app's window opens no connection. The decision changes AX-11.25 in the same commit.
+  - **Proposed**, the design around those decisions, which the maintainer has not decided and which is settled at
+    layer d's sitting before it is built (`events.md` EV-15.7 lists what is still to design). The bound on words,
+    which until that sitting is the least a route withholds, whatever a list or a template says: the word said
+    before a question; a secret or anything read from one; a withheld notice's words; words raised while a notice
+    withheld from programs is open or while the window is on a place of axKit's own folders; the shorter words kept
+    for the recent actions; what Read never gives a program (AX-11.18: command lines the user typed, folder lists,
+    agreements); and anything raised before the route was sending. Words that may be an AI's are marked as an AI's
+    and leave only with the mark (root rule 11). The words of a question and of a notice, an answer of AI help in
+    any window among them, are data of their event and obey the same bounds, the private, the protected and the
+    AI-marked, whatever a template asks; an answer of AI help said in the window of a listed app does not go on a
+    route until the first open decision is made. A window whose app is on no route's list opens no connection.
+    Making a route, taking an app off its list and turning a route on or off are the user's hands' alone, withheld
+    from every outside door, and each change is said in its window and written in that app's log. The separate
+    channel's detail is `events.md` EV-15.13.
+  - When the route is built it joins the places where axKit's own code opens a connection (root rule 8; AX-11.11),
+    and the documents of that rule change in the same commit.
 
 ## 5. Architecture
 

@@ -208,7 +208,8 @@ They run from today through phase 4 and the encryption after it, in this order.
    knows axHelp and a workflow's run from every other program is built and tested with the gate; until layer b
    brings the alert, a call past a boundary is refused or asked as it is today, and no build between two layers
    lets a program do what the build before it refused or asked (the permissions, statement 90).
-5. **Layer b**: notices and forms, the read-only Markdown element first. At its end he hears a form or a notice
+5. **Layer b**: notices and forms, after the event bus as the layer's first step, which changes nothing he hears;
+   of its components the read-only Markdown element first. At its end he hears a form or a notice
    that arrives by itself land on its read-only text, which he reads with the arrows; a program's request past a
    boundary raises an alert in its window, with four answers and its text in the same element, starting on a deny;
    the most dangerous acts raise a grave alert, which starts on allow and is answered, allow or deny, only by a
@@ -281,7 +282,13 @@ reads.
   time in full since it is trust; the source files that still type key names by hand, until the list of `HandKeyTests` is empty; the keys
   of the conversation window in one shared table. The component is the furniture: the menu bar, the Context menu,
   the palette, the status bar, F1.
-- **b. Notices and forms.** Second, because every later layer asks him through them. Notices stay standard forms
+- **b. Notices and forms.** Second, because every later layer asks him through them. **The layer's first step is
+  the event bus inside the process** (his sitting of 2026-12-24; `docs/axKit/events.md`, sections 11 to 14), before
+  the element below, since every notice and alert arrives through it: every event one record with its window, its
+  asker, its time, its id and whether it is private or an AI's, given by one function to a closed list of five
+  subscribers written in code (the sounds, the speech queue, the speech record, the log of events, the route).
+  Nothing he hears changes by it, which every app's window scripts, unchanged, hold, and nothing is sent to any
+  program by it. Notices stay standard forms
   whose text he arrows through (his decision of 2026-12-21; "every question a list of answers", planned on
   2026-11-27, is dropped), and for what an AI asks, No stays where the answers start (root rule 11). With it: the
   notice shown while something long runs as one component (Escape cancels, Tab reads on, any other key says so,
@@ -335,6 +342,14 @@ reads.
   Permissions form, in the same three places, the bundle's value the default, the app's a tweak over it and the
   session's for one window until it closes. The menus sitting of the same day put the settings of all of axKit
   into one submenu, "All of axKit", at the end of Options: the first step, which the page later takes over.
+  **At the layer's end, the route of events** (his sitting of 2026-12-24; `docs/axKit/events.md`, sections 15 and
+  16): a route to a program on this computer that he names, built after the gate (layer a), the forms (layer b) and
+  this store, with the one command that turns every route off, its key given out from the Alt+F family at this
+  layer's sitting. axKit connects out to 127.0.0.1 on the port he names and opens no port. Two of its decisions
+  are open, what of a protected app may go on a route and how axKit knows the real engine: until both are decided
+  nothing of a protected app goes on a route (none can be put on a route's list, and SPEC AX-11.25 stands as it
+  is written) and no route sends at all, and until the route is built nothing is sent. What the sitting decided
+  and what is still proposed for this layer's sitting is marked requirement by requirement in `events.md`.
 - **e. The windows themselves.** The code consolidation and audit first, then the rest of the component library:
   the list, the text to read, the Markdown view, the details pane; every app a composition; the steps of the
   scripts typed and the workflows checked by composition; the words into tables; the tests pruned; a new

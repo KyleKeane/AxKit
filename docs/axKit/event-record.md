@@ -7,6 +7,12 @@ with the settings for sounds and words (`docs/axKit/road-to-6.1.md`, section 4);
 record can be agreed on before either side writes code. The design of the events inside axKit is
 `docs/axKit/events.md`.
 
+Since the maintainer's sitting of 2026-12-24, `docs/axKit/events.md`, sections 11 to 17, holds what he decided of the
+record and of the sending and, marked as proposed, the design around it; nothing of it is built. Where this page
+differs from it (the record's fields, the three apps of section 5, what is sent of them, how the sending travels
+and when it is built), that document stands. This page is written again from the record's data when the record is
+built.
+
 ## 1. What axKit is, in three sentences
 
 axKit is a set of Windows apps for a blind user of the NVDA screen reader. Everything an app tells its user is
@@ -145,14 +151,16 @@ axKit's waves as files is question 3.
   own, so an axKit that listened would need a port for each window or a further program between them. As the one
   that connects, axKit opens no port that another program could come to.
 - **One connection for each window**, each starting with its `hello` (question 4).
-- **One way.** axKit sends and reads nothing back (question 5).
+- **One way.** axKit sends. The engine may send only its hello, and any other message ends the route
+  (`docs/axKit/events.md` EV-15.8; question 5).
 - **The window never waits.** A record goes into a queue of 1,000; when the queue is full or the connection is
   gone, records are dropped and counted, and the next record that gets through says how many in `dropped`. axKit
-  tries the connection again at the next record, no sooner than five seconds after it failed, and says nothing to
-  the user about it.
-- **Its limit, said plainly.** Any program on the computer can listen on a port of this computer. If another
-  program takes the port while the engine is not running, it receives what axKit says. That is why the private
-  apps' words are never sent, and why the sending is off until the user turns it on.
+  tries the connection again at the next record, no sooner than five seconds after it failed. Whether and how the
+  user is told that a route ended is `docs/axKit/events.md` EV-16.4, a proposal.
+- **Nothing is sent until axKit knows the engine.** How axKit knows the real engine is decided before the route is
+  built (`docs/axKit/events.md` EV-15.4), and no route sends before then. What of the protected apps may be sent is
+  decided before the route is built as well (EV-14.5); until then nothing of them is sent. The sending is off until
+  the user turns it on.
 
 ## 7. The questions
 
