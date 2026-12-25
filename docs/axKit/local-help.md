@@ -65,7 +65,9 @@ we get there"); nothing of it is built before:
   from, acts in that window and opens on that app's conversation; nothing is built into the apps. It works in a
   window by that window's permissions, as any program does, with the exceptions of bundle SPEC.md AX-11.17 (the
   permissions decided 2026-12-23 and reshaped 2026-12-24, AX-11.16 onward, not built; `mcp.md` section 11 is
-  replaced).
+  replaced). The exceptions are the local axHelp's alone and work only once a window knows it by the handshake
+  of AX-11.17 (LH-6.5); until axHelp is local, its conversation's Claude Code is an outside program like any
+  other.
 
 What follows from the bundle's rules, for that scoping (the assistant's reading, not his words): each service is a
 new network contact and his decision, one service at a time, with its lines in `PRIVACY.md`, `SECURITY.md` and
@@ -187,18 +189,29 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   two reference tools added.
 - LH-6.2 Every action goes through the same judging as a tool's call today (LH-3.4): the command's mark decides
   whether it runs at once or asks, and what is never run for a tool is never run for axHelp either, unless decision D4
-  widens one of them on purpose.
+  widens one of them on purpose. Ask off refuses axHelp as it refuses every program (bundle SPEC.md AX-11.18).
 - LH-6.3 An action is the user's own command, found from his own words: one exact match runs by its mark, as a
   command chosen in the palette does; several are a list he chooses from; a sentence that was mended (LH-4.2) or
   matched through the table of other words never runs at once, it is shown first, "Rename, in axFile: Enter runs it".
-- LH-6.4 **The sensitive apps** (axPass, axClip, axChatLocal): the proposal is "axHelp steers, it never reads". It can
-  open the app and run a command there by name, the result is said by that window itself, and nothing the window
-  holds or says comes back to axHelp or into a log. Decision D5.
-- LH-6.5 **The channel.** A channel of axHelp's own beside the pipe of axKit Tools: the window answers only a caller
-  that is this same AxKit.exe (asked of Windows by the pipe's client process), started as axHelp. What this holds and
-  what it does not, said plainly: it keeps every other program's ordinary use out, an agent or an MCP client that
-  talks to the documented pipe; it does not hold against code that already runs as the user, which can drive any
-  program of his, axKit's threat model since 2026-12-02. Decision D6.
+- LH-6.4 **The protected apps** (axPass, axClip and axHelp itself since 2026-12-24; axChatLocal is a chat app like
+  axChatCloud since the same day): the proposal of 2026-12-19, "axHelp steers, it never reads", is taken back by the
+  maintainer's answers of 2026-12-24 (bundle SPEC.md AX-11.17, AX-11.25). A protected app answers no program: axHelp
+  starts none, reads nothing there and runs no command there, and tells the user how he opens the app himself. One
+  exception, decided and not built: the local axHelp, proved by the handshake of LH-6.5, reaches what axPass or
+  axClip holds only by a consent given for that pair inside the protected app, by the user's hands, and for a
+  secret with his authentication as well; the three hold equal boundaries, and none reveals anything of another,
+  its content, whether an entry exists or its state, that the other has not consented to. The design of that
+  consent is still to write and is reviewed by him before anything of it is built. Decision D5.
+- LH-6.5 **The channel.** Decided on 2026-12-24 as the handshake of bundle SPEC.md AX-11.17, not built: a window
+  knows axHelp from every other program by a proof, never by a name. axKit makes a random key at each run, holds it
+  in memory only and hands it only to the processes it starts itself, by an inherited handle; axHelp proves that it
+  holds the key by challenge and answer, a salted hash, the key never sent; and the window asks Windows which
+  process is at the other end, which must be axKit's own program from its installed folder (the check this clause
+  proposed on 2026-12-19, now one half of the proof). What this holds and what it does not, said plainly: it keeps
+  every other program's ordinary use out, an agent or an MCP client that talks to the documented pipe; it does not
+  hold against code that already runs as the user and reads axKit's memory, axKit's threat model since 2026-12-02.
+  It is built with the gate of the framework's layer a; the protocol is still to design and is reviewed by him
+  first; until it is built and tested axHelp is judged as every program and has no exception. Decision D6.
 
 ### LH-7 The hand-over to a model, optional
 
@@ -247,7 +260,7 @@ so that Shift+F1 never stands without an answer.
 - **Stage 1, the reference.** The kinds, the tables, the mending of words, the index and the answers with their
   sources, pure code in `AxKit.Core` with the exam in the tests; Shift+F1 and axHelp's window on it.
 - **Stage 2, the actions.** The closed tools through the judging of today, the patterns of LH-4.3, the channel of
-  LH-6.5, the sensitive apps as decided, the lists to choose from.
+  LH-6.5, the protected apps as decided, the lists to choose from.
 - **Stage 3, the hand-over.** LH-7: the request and its passages given to axChatLocal or axChatCloud at the user's
   word.
 - **Stage 4, the removal and the documents.** Section 5; `ai-help.md` and axHelp's specification rewritten as the
@@ -282,9 +295,12 @@ Asked one at a time through the question form, the recommended answer first.
   user has set up, axChatLocal first when both are.
 - **D4 What axHelp may do without asking.** Recommended: exactly what a tool may today (read and change run, open
   and act ask, settings never). Or: settings too, each asked.
-- **D5 The sensitive apps.** Recommended: it steers and never reads (LH-6.4).
-- **D6 The channel.** Recommended: its own, answered only to AxKit.exe started as axHelp, with the plain statement of
-  LH-6.5.
+- **D5 The protected apps.** Settled by his answers of 2026-12-24: a protected app answers no program, and the
+  local, proved axHelp reaches axPass or axClip only by the consent given for that pair inside the app (LH-6.4).
+  Open: his review of that consent's design.
+- **D6 The channel.** Decided, 2026-12-24: the handshake of bundle SPEC.md AX-11.17, a key of one run proved by
+  challenge and answer, with the process at the other end checked, and the plain statement of LH-6.5. Open: his
+  review of its protocol, before the gate of layer a.
 - **D7 What is kept of a conversation.** Recommended: nothing past the window. The log of questions asked for on
   2026-11-17 would be a switch of its own, off at first; it is also what would feed the exam from other users.
 - **D8 The release.** Decided, 2026-12-19: a release of its own in 6 ("i think the local axhelp that is self

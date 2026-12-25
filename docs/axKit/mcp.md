@@ -18,8 +18,9 @@ Requirements are numbered MC-n.m.
   user, with its Session menu, until that window closes or hides. Every change heard as it happens, a command that acts outside its window asked of
   the user first, every call in an audit log the user can read in a window, written by the window that answered with
   the program that asked. Decided, not built (section 12; bundle SPEC.md AX-11.16 to AX-11.29): the two switches
-  become eight permissions held by each window, Ask the door among them, with boxes, an alert of four answers,
-  five confirmations and seven roles; until the gate of layer a is built, G2 stands as written.
+  become seven permissions held by each window, Ask the door among them and off until the user turns it on, with
+  boxes, an alert of four answers that starts on a deny, four confirmations raised as grave alerts, and seven roles;
+  until the gate of layer a is built, G2 stands as written.
 - G3. One definition: a tool is a window's command (`app-kit.md`), so a new app's commands are tools without a line of
   MCP code, and a command the user cannot see in a menu cannot be called.
 - Non-goal: raw keys, typed characters or screen reading as tools (the test channel's `keys` and `type`). They make
@@ -164,10 +165,11 @@ in each:
   recognition of the screen (OCR) gets nothing of it; the maintainer runs Magnifier at times.
 
   Decided, not built (bundle SPEC.md AX-11.25, MC-12.6): the sensitive apps become the protected apps, axPass, axClip
-  and axHelp, and axChatLocal becomes a chat app under the permissions like axChatCloud; the door's question (Read,
-  Read and control) gives way to the protected app's own form for the session, with its warning and checkbox. The
-  change is made in the code, the specifications, the security rules and the table of capabilities together; until
-  then MC-4.6 stands as written.
+  and axHelp, and axChatLocal becomes a chat app under the permissions, treated as axChatCloud is in every rule, so
+  that the privacy rules it holds here as a sensitive app go; a protected app's window answers no program and is on
+  no list, and the door and its question (Read, Read and control) go with the gate of layer a, nothing taking their
+  place. The change is made in the code, the specifications, the security rules and the table of capabilities
+  together; until then MC-4.6 stands as written.
 
 The doors, the pipes and the tools:
 
@@ -262,10 +264,10 @@ The doors, the pipes and the tools:
   nothing written and the start going on. A file that names a setting twice gets no line of the start's own: the
   reading's line, written once as the `.bad` copy is kept, names the setting there twice (bundle AX-5.3), and the
   start goes on. What another window wrote meanwhile is kept (bundle AX-5.7).
-  Decided, not built (bundle SPEC.md AX-11.18, MC-12.2): the two switches of each app give way to the eight
+  Decided, not built (bundle SPEC.md AX-11.18, MC-12.2): the two switches of each app give way to the seven
   permissions, set in the Permissions form of the axKit menu, the Options menu and the Session menu, each scope
-  inheriting from the one before, with the settings store (layer d); until then the switches, `mcp.json` and the
-  title's words stay as written here.
+  inheriting from the one before and each permission only in the scopes its reach allows, with the settings store
+  (layer d); until then the switches, `mcp.json` and the title's words stay as written here.
 - MC-6.2 **The windows' pipes**: every window serves its own pipe, `\\.\pipe\AxKit-mcp-<user SID>-<random>`, for the
   current user alone and refused over the network (the access list of SR-30). The broker finds them by listing the
   pipes with that prefix, so no file names them. A standard window serves its pipe from its first showing and
@@ -360,9 +362,11 @@ The doors, the pipes and the tools:
   characters made visible (`DisplayText`). What a window
   announces is kept for `axkit_window_said` only from the first call answered while the access is on, never from before
   the file last changed, and in a sensitive window never from before its door opened.
-  Decided, not built (bundle SPEC.md AX-11.16 to AX-11.19): the permission stays the user's switch and no program is
-  paired; what changes is that each window holds eight permissions in place of an app's two switches, and that a
-  request past them raises an alert in its window, four answers for that one command, in place of a refusal.
+  Decided, not built (bundle SPEC.md AX-11.16 to AX-11.19): the permission stays the user's switch and no client of
+  axKit Tools is paired; what changes is that each window holds seven permissions in place of an app's two switches,
+  and that a request past them raises an alert in its window, four answers for that one command, in place of a
+  refusal. The handshake of AX-11.17 is no pairing of a client: it tells axKit's own axHelp and a workflow's run
+  from every other program, and every request on these pipes stays a program's.
 - MC-6.5 **The tools** (all `read` but the last): `axkit_apps` (the apps, each with its verb, its name, what it opens,
   `tools`, its door as the file holds it, "none", "read" or "read and control", or for a sensitive app "sensitive: only
   the user opens it, in its window (Session, Open this window to axKit Tools)", and `asksFirst`), `axkit_windows` (the
@@ -574,7 +578,7 @@ when he works himself: every door below passes his own work unchanged, and the t
     what the user sends next (MC-7.0).
 - MC-7.0 **How the rule is held**: each piece below is a rule of the security record, `docs/axKit/security.md`
   (SR-1 to SR-37 under tools-door), with its reason, its cost and the code and tests that hold it. Decided, not
-  built (MC-12.3): the gate of layer a judges each call by the eight permissions and their boxes, from the table of
+  built (MC-12.3): the gate of layer a judges each call by the seven permissions and their boxes, from the table of
   capabilities, in place of the marks alone; until it is built, the pieces below stand as written.
   - *The gate*: a command marked read or change runs at once; one marked open asks first, as act does
     (`CommandGate.AsksTool`). A command that stays in its window but takes away what no Ctrl+Z brings back is marked
@@ -711,9 +715,8 @@ when he works himself: every door below passes his own work unchanged, and the t
     axChatCloud's `SendInput` asks the door in that case too; axTerminal's sends ask the gate alone, at the request
     and at the user's Yes, so a line that goes out after the first of several is not asked about again. The tool reads: "The program in this window waits on the user's answer to a question of its own:
     commands run once the user has answered it, and axKit Tools never answer it."
-    Decided, not built (bundle SPEC.md AX-11.18, MC-12.5): a window with the permission Answer the program's questions
-    lets a program answer what the program under it asks, said as it happens, an answer that makes the program's own
-    permission last being the first confirmation; without it, this refusal stands.
+    Asked again on 2026-12-24, after the security review, and kept (bundle SPEC.md AX-11.21, MC-12.5): no permission
+    lets a program answer what the program under a window asks the user.
   - *What passes every door*, each with its reason, and nothing else (`ToolDoor.Exceptions`): an item's edit in an item
     window, which Ctrl+Z undoes, and `axkit_task_add`; the log; the log of events; the log of axKit Tools; a window's
     place and size. The item's edit passes the file door alone: in every run through the tools, allowed or not, each
@@ -751,9 +754,10 @@ when he works himself: every door below passes his own work unchanged, and the t
     top folder and one of its recent top folders (its TK-4.5a), and on an item's file outside its top folder makes that file's
     folder its top folder, after the user's yes, which is his own work; that top folder is the one Recently closed names as the window closes.
     Decided, not built (bundle SPEC.md AX-11.18, AX-11.23): an app's own settings are changed by a program only under
-    Change switches, by the setting's name through the settings store, asking each time; program state a call causes
-    (a recent list, a place remembered) is not written. Until the store is built, settings stay the user's alone, as
-    here.
+    Change settings, by the setting's name through the settings store, asking each time, never a permission, a
+    setting marked as trust or one that names a server, an address, a program's path or a command line; program
+    state a call causes (a recent list, a place remembered) is not written. Until the store is built, settings stay
+    the user's alone, as here.
   - *A path a tool gives is asked about every time*: `axkit_open` with a path ("Claude, an AI model, asks to open
     C:\work\notes.md in axDown." before the caution's other sentences, which name who asks again, "Claude can be
     wrong, ...", No first and the default, MC-6.5a), and a command whose text is a
@@ -778,7 +782,10 @@ when he works himself: every door below passes his own work unchanged, and the t
     Decided, not built (bundle SPEC.md AX-11.21, AX-11.22): only axKit's own program files are guarded beyond the
     permissions; the files Claude Code obeys and Git's settings, hooks and history become ordinary files under the
     permissions, a loss nothing brings back being the third confirmation, and a list the user keeps for himself, in
-    the shape of a `.gitignore`, may come later. Until the gate is built the list above stands, those files in it.
+    the shape of a `.gitignore`, may come later. Asked again on 2026-12-24, after the security review, and kept, with
+    its implication said plainly: a program that may write files through axKit can then change what Claude Code,
+    Git, a shell or the screen reader runs at its next start. Until the gate is built the list above stands, those
+    files in it.
   - *The judgement of a place* (`ToolPaths.Judge`, the one function every check calls): a path is made full and must then have one of two shapes, a drive's (`C:\...`) or a share's
     (`\\host\share\...`); every other shape (a device, `\??\`, a volume's name, a prefix not known) is refused, and an
     alternate data stream (`notes.md::$DATA`) too. A share, and a mapped drive of the network, is refused in every
@@ -810,10 +817,10 @@ when he works himself: every door below passes his own work unchanged, and the t
   - *Another app opened from a menu* goes through `WindowMenu.StartKept`, which asks `ToolDoor.AppStart`: in a run the
     user was not asked about only what `axkit_open` starts without a question, an app whose door is open, that runs no
     program and is given no path. Which apps run a program is a field of `Dispatch.Apps`, `App.RunsAProgram`: every
-    access layer. Decided, not built (bundle SPEC.md AX-11.18, AX-11.20): opening another axKit window is Send to my
-    apps, the opened window taking a request only through its own Ask; starting a protected app or handing it a file is
-    a confirmation each time, in place of today's refusal, and the app's permissions stay off until the user opens
-    them.
+    access layer. Decided, not built (bundle SPEC.md AX-11.18): opening another axKit window is Send to my
+    apps, the opened window judging what arrives by its own permissions; every start of a program asks under Run
+    commands, an access layer on the user's own folder among them; and no program starts a protected app or hands
+    it a file, as today (SR-5).
 - MC-7.0a **A window on axKit's own folders serves no tool**: a window that holds a file or folder in axKit's own
   folders (the judgement's first rule, `ToolDoor.IsAxKitPlace`) answers nothing through axKit Tools, whatever its
   app's switches say: an axTask window on the saved reports (Help, Your reports opens one on
@@ -905,12 +912,11 @@ when he works himself: every door below passes his own work unchanged, and the t
   before the yes says "axKit Tools can no longer control this app". The app's read (MC-6.1) applies first, as for
   every tool. The switch is an item of the bundle's menu, withheld from the tools, so that no program can run it, nor
   any switch of axKit Tools. Decided, not built (bundle SPEC.md AX-11.18, MC-12.2): what control allows is spread
-  over Edit here, Move my focus, Send to my apps and Run commands, each with its boxes, by the table of capabilities;
-  a program may ask to change a switch only under Change switches, a confirmation each time, never Change switches
-  itself and never a protected app's access. Until then this switch stands.
-- MC-7.3 **What it never does** (decided, not built, MC-12.4 and MC-12.5: a call past the window's permissions raises
-  the alert of bundle SPEC.md AX-11.19, four answers for the one command, and a program answers the program's
-  question where the window gives it that permission; until then this section stands): it never answers a question for the user. While the window shows a notice (a
+  over Edit here, Move my focus, Send to my apps and Run commands, with their boxes, by the table of capabilities;
+  no program changes a switch. Until then this switch stands.
+- MC-7.3 **What it never does** (decided, not built, MC-12.4: a call past the window's permissions raises
+  the alert of bundle SPEC.md AX-11.19, four answers for the one command, starting on a deny and keeping the guards
+  of this section; until then this section stands, and that no program answers a program's question stands after it too, MC-12.5): it never answers a question for the user. While the window shows a notice (a
   question, an error, the palette) or a Windows dialog, every run is refused ("The window shows the user a
   notice, <title>: commands run once the user has answered it, and axKit Tools never answer it"), and so while the list of an act command's question (below) waits for the user's answer, over the window or in its place at the bottom, which the gate takes for a notice, so that no further run goes on in the window under the question (`AxKitForm.McpGateState`; "The window asks the user about a command an AI assistant asked to run: commands run once the user has answered it, and axKit Tools never answer it", `McpRun.RequestWaits`; axChatCloud's own line of offers, which shows such a request in its control area by its own code, reports its list the same way, `AxKitForm.OfferedRequestShownIn`), and while the window's key test runs (bundle AX-8.12: the user is trying keys and nothing is carried out, "The window is in its key test: ... Commands run once the user has ended it"; Test a key itself is act, so it is asked of the user); a command that asks
   (delete, discard, close with changes, New folder's name) shows its question as for the user and the answer says the
@@ -1012,8 +1018,8 @@ when he works himself: every door below passes his own work unchanged, and the t
   it said (`McpRun.GoneAnswer`). The posted halves of a run, the click and the user's Yes, ask the door first too
   (`AxKitForm.WhyNotRunForMcp`). Opened to Read, a run is refused as control off (MC-7.2); opened to Read and control, a command runs as
   in a standard window. Decided, not built (bundle SPEC.md AX-11.25, MC-12.6): a protected app (axPass, axClip,
-  axHelp) starts every session with Ask off, takes requests only after the user's hands open its form for the session,
-  and offers Ask, Read, Edit here, Move my focus and Send to my apps alone; until then this section stands.
+  axHelp) answers no program and is on no list, and this door goes with the gate of layer a; until then this section
+  stands.
 - MC-7.5 **Heard**: as the command runs, the window says who ran it, "Claude ran Word wrap" ("Claude" for Claude Code
   by one of its own client names, `claude-code`, `Claude Code` or `claude` in any case, matched whole, so that
   "Claudette" is said as Claudette; otherwise the name the client gave, its hidden characters made visible,
@@ -1420,7 +1426,8 @@ MC-11.7 are kept below with what replaced or changed each, for the documents tha
 
 - MC-11.1 **Everything the user can do in a window, a tool can do there while he allows it** ("axhelp become the main
   operation hub that can in theory do absolutely everything i can do within the app, but only with my permission",
-  given for one window and for a controlled time during the session; to do things himself he switches the tools
+  given for one window and for a controlled time during the session (whether a limited time returns is open, bundle
+  SPEC.md AX-11.29); to do things himself he switches the tools
   off and runs the program by hand). What stays withheld is short and each has its reason (his word: to be "very
   strategic and essential" about any operation the tools are refused, "since that will become a point of
   friction").
@@ -1428,13 +1435,15 @@ MC-11.7 are kept below with what replaced or changed each, for the documents tha
   state, "Programs may ask this window: on" or "off", in place of opening a list of levels (bundle SPEC.md AX-11.18,
   the maintainer's answer of 2026-12-24); it joins the bundle's key table with layer a.
 - MC-11.3 **A list of seven rows, the level and the duration together** (replaced): the seven roles of the Permissions
-  form, each a set of the eight permissions and their boxes, with "Set one by one" after them (bundle SPEC.md
+  form, each a set of the seven permissions and their boxes, with "Set one by one" after them (bundle SPEC.md
   AX-11.28).
-- MC-11.4 **The levels Read, Control and Automate** (replaced): eight independent permissions with no ladder among
+- MC-11.4 **The levels Read, Control and Automate** (replaced): seven independent permissions with no ladder among
   them (bundle SPEC.md AX-11.18; MC-12.2 says where Read, Control and Automate went).
 - MC-11.5 **The durations** (replaced): a permission is set for this session, for one app across its sessions, or as
-  axKit's default, the three scopes of the Permissions form; the plan names these three scopes and no limited time,
-  and whether a limited time returns is the maintainer's to say (bundle SPEC.md AX-11.29).
+  axKit's default, the three scopes of the Permissions form, each permission only in the scopes its reach allows
+  (Run commands for the session alone); what ends a session is a setting of each app, its default the most secure
+  value; the plan names these scopes and no limited time, and whether a limited time returns is the maintainer's
+  to say (bundle SPEC.md AX-11.16, AX-11.18, AX-11.29).
 - MC-11.6 **The catalogue, built first** (built 2026-12-20: MC-7.0, *The catalogue*, and `tools/withheld.ps1`).
   Every command has a generated row that says its mark, whether it takes a
   text and of which kind, and whether it is withheld from the tools and why, from a closed list of reasons; a key
@@ -1442,50 +1451,66 @@ MC-11.7 are kept below with what replaced or changed each, for the documents tha
   hold each of these for every app. The page of the withheld commands, by reason, is what the maintainer goes
   through to decide which commands each permission opens (the table of capabilities, MC-12.3).
 - MC-11.7 **The switch itself is never a tool's** (changed): the Permissions form and the key of Ask are the user's
-  own; a program may ask to change a switch only under Change switches, a confirmation each time, and never turns
-  Change switches on, never in a protected app (bundle SPEC.md AX-11.18, AX-11.25).
+  own, and no program changes a switch: a permission, Ask, a box or a role, in any window (bundle SPEC.md AX-11.21,
+  the maintainer's answer of 2026-12-24). The two exceptions AX-11.21 names, a workflow the user locked as approved
+  and a proved axHelp, come through no door of axKit Tools.
 
 ## 12. Decided, not built: the permissions as axKit Tools meet them
 
 The model is the bundle's, bundle SPEC.md AX-11.16 to AX-11.29 (the maintainer's decisions of 2026-12-23 and
-2026-12-24, `docs/axKit/plan.md`, "The permissions, decided 2026-12-23 and reshaped 2026-12-24"). This section says
-what it changes at the doors of axKit Tools. **Nothing of it is built**: sections 1 to 10 say what is, and each part
-of them stands until the part that replaces it is built, in the order of AX-11.29.
+2026-12-24 and his answers in the security sitting of 2026-12-24, `docs/axKit/plan.md`, "The permissions, decided
+2026-12-23 and reshaped 2026-12-24"). This section says what it changes at the doors of axKit Tools. **Nothing of it
+is built**: sections 1 to 10 say what is, and each part of them stands until the part that replaces it is built, in
+the order of AX-11.29, where no build between two layers lets a program do what the build before it refused or
+asked.
 
-- MC-12.1 **One asker among four.** axKit Tools and the API are the doors of the fourth asker, an outside program
-  (AX-11.17): judged by the window's permissions and their boxes, and past them by the alert, with no exceptions. A
-  script and an AI program are the same asker. axHelp and a workflow of axAutomate are askers of their own, with the
-  exceptions AX-11.17 names.
+- MC-12.1 **One asker at these doors.** axKit Tools, the API and the API's command line are the doors of one asker,
+  a program (AX-11.17): judged by the window's permissions and their boxes, and past them by the alert, with no
+  exceptions. A script and an AI program are the same asker. Every request on a pipe of axKit Tools is a program's,
+  whatever name the client gives (MC-6.4): none is judged as axHelp's or a workflow's by anything it carries, and
+  until axHelp is local its conversation's Claude Code is an outside program. axHelp and a workflow's run become
+  askers of their own only by the handshake of AX-11.17, a proof no client of these doors can give: a key of one run
+  held in memory and handed only to the processes axKit starts itself, proved by challenge and answer, with the
+  process at the other end checked. It is decided and not built, its protocol still to design; until it is built and
+  tested there are two askers, the user's hands and a program, and the list of exceptions is empty.
 - MC-12.2 **The names.** The door of an app (MC-6.1) becomes the permission **Ask**, held by each window; the app's read
   becomes **Read**; what control allows (MC-7.2), and the level Automate of MC-11.4, are spread over **Edit here**,
   **Move my focus**, **Send to my apps** and **Run commands**, by the table of capabilities; the switches themselves
-  are under **Change switches**; and what MC-7.0's *A program's question is the user's* refuses is given by **Answer
-  the program's questions**. The names of the first decision of 2026-12-23 map as the plan says: Read stays Read,
-  Control is Edit here, Automate is Move my focus, Agency is split into Send to my apps and Run commands, Admin is
-  Change switches.
-- MC-12.3 **The gate.** The gate of layer a judges each call by the eight permissions and their boxes, reading the
+  stay the user's hands' alone, and an app's own settings are under **Change settings**. The permissions are seven.
+  The table of capabilities still uses the working names of the first decision of 2026-12-23 until it is sorted
+  again; the plan's first paragraph says how they map.
+- MC-12.3 **The gate.** The gate of layer a judges each call by the seven permissions and their boxes, reading the
   permission each command, tool, kind of workflow step and setting needs from the table of capabilities
   (`docs/axKit/capabilities.json`, written for the five permissions of 2026-12-23 and to be sorted again under the
-  eight), which comes first; the marks of MC-3.1 and the list of what runs unasked
+  seven), which comes first; the marks of MC-3.1 and the list of what runs unasked
   (MC-7.0) are the table's inputs until then. Until layer b brings the alert, a call past what is on is refused or
-  asked as MC-7.3 says.
-- MC-12.4 **Ask off, and the alert.** While a window's Ask is off, every request to it is refused with no alert, the
+  asked as MC-7.3 says. From layer a until layer d's forms a window's permissions come from today's two switches and
+  from nothing else, and `axkit_apps`, `axkit_open` and `axkit_draft_report` are judged as today (AX-11.29).
+- MC-12.4 **Ask off, and the alert.** Where the user has set nothing, every window starts with Ask off, as every
+  door starts closed today (SR-1). While a window's Ask is off, every request to it is refused with no alert, the
   answer saying only that the window takes no requests, and `axkit_windows` does not list it (as a closed door is left
   out today, MC-6.2). While Ask is on, a request past the other permissions raises the alert in its window (AX-11.19):
-  four answers for that one command, a yes for the session never a whole permission.
-- MC-12.5 **The program's questions.** In a window over an agent with Answer the program's questions on, a program may
-  answer what the agent asks the user (in axChatCloud, Claude Code's permission requests, plans and questions), said
-  as it happens; an answer that makes the agent's own permission last is the first confirmation (AX-11.20). Without
-  the permission, MC-7.0's refusal stands.
+  four answers for that one command, a yes for the session never a whole permission, but that a yes for the session
+  to a send covers every later send in that window, which the alert says in plain words. The alert starts on a deny
+  and keeps the guards of MC-7.3's question (AX-11.19). The acts of the most dangerous class raise a grave alert,
+  allowed only by a gesture of its own (AX-11.20).
+- MC-12.5 **The program's questions.** Unchanged: no program answers what the agent under a window asks the user
+  (MC-7.0, SR-22; the maintainer's answer of 2026-12-24, "Never", which took the permission Answer the program's
+  questions away).
 - MC-12.6 **The protected apps.** axPass, axClip and axHelp take the place of MC-4.6's sensitive apps, and axChatLocal
-  goes under the permissions like axChatCloud (AX-11.25). A protected app's window starts every session with Ask off;
-  only the user's hands open it, in its own form, for the session, with a warning and a checkbox; it offers Ask,
-  Read, Edit here, Move my focus and Send to my apps, never Run commands, Change switches, Answer the program's
-  questions or Copy without asking. `axkit_open` of axPass or axClip, refused today (SR-5), becomes a confirmation,
-  and so does axHelp's; axChatLocal's, refused today, is judged as any app's under Send to my apps (MC-12.7).
+  goes under the permissions and is treated as axChatCloud is in every rule (AX-11.25). A protected app's window
+  answers no program and is on no list: Ask cannot be turned on there, and no form opens it. `axkit_open` of a
+  protected app stays refused (SR-5), axHelp's too; axChatLocal's, refused today, is judged as any app's under Send
+  to my apps (MC-12.7). The one way anything of axPass or axClip reaches another asker is the consent between the
+  protected apps, for a proved axHelp alone (AX-11.25), which passes through no door of axKit Tools.
 - MC-12.7 **The tools that name no window.** `axkit_apps`, `axkit_open` and `axkit_draft_report` are judged by the
-  permissions set for all of axKit (AX-11.28): listing the apps by Read, opening an app by Send to my apps, and a
-  drafted report's Send by the fifth confirmation, as only the user's Send sends today (MC-9.11).
+  permissions set for all of axKit (AX-11.28): listing the apps by Read, opening an app by Send to my apps, which is
+  never set for all of axKit, so that `axkit_open` always asks, and a drafted report is sent only by the user's own
+  Send, as today (MC-9.11). A start of an access layer and a path a program names ask as today (SR-6, SR-105,
+  SR-122).
 - MC-12.8 **Still heard and logged.** Every act of a program is said in its window as it happens (MC-7.5) and written in
   the log (MC-6.6), whatever is on; no asker but the user's hands switches either off (AX-11.21). The caution of root
-  rule 11 comes first in every confirmation and every question of Run commands (AX-11.26).
+  rule 11 comes first in every confirmation and every question of Run commands (AX-11.26). MC-7.5a stands: an act
+  that is not a read, in a window that is not in front, is said in the axKit window in front, or is not done. Every
+  change of a permission, of Ask or of a role is said in its window and written in the log, whoever made it, the
+  user's hands among them.
