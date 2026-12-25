@@ -216,7 +216,8 @@ They run from today through phase 4 and the encryption after it, in this order.
    knows axHelp and a workflow's run from every other program is built and tested with the gate; until layer b
    brings the alert, a call past a boundary is refused or asked as it is today, and no build between two layers
    lets a program do what the build before it refused or asked (the permissions, statement 90).
-5. **Layer b**: notices and forms, after the event bus as the layer's first step, which changes nothing he hears;
+5. **Layer b**: notices and forms, after the event bus, its router and axKit's own handler behind it as the
+   layer's first step, which changes nothing he hears;
    of its components the read-only Markdown element first. At its end he hears a form or a notice
    that arrives by itself land on its read-only text, which he reads with the arrows; a program's request past a
    boundary raises an alert in its window, with four answers and its text in the same element, starting on a deny;
@@ -335,12 +336,26 @@ redundant changes").
   of the conversation window in one shared table. The component is the furniture: the menu bar, the Context menu,
   the palette, the status bar, F1.
 - **b. Notices and forms.** Second, because every later layer asks him through them. **The layer's first step is
-  the event bus inside the process** (his sitting of 2026-12-24; `docs/axKit/events.md`, sections 11 to 14), before
-  the element below, since every notice and alert arrives through it: every event one record with its window, its
-  asker, its time, its id and whether it is private or an AI's, given by one function to a closed list of five
-  subscribers written in code (the sounds, the speech queue, the speech record, the log of events, the route).
-  Nothing he hears changes by it, which every app's window scripts, unchanged, hold, and nothing is sent to any
-  program by it. Notices stay standard forms
+  the event bus inside the process** (his sitting of 2026-12-24 and his direction of 2026-12-25;
+  `docs/axKit/events.md`, sections 11 to 14 and 17), before the element below, since every notice and alert
+  arrives through it. Every event is one record with its window, its asker, its time, its id, whether it is
+  private or an AI's, and, by his direction, what produced it, one or more of ten steps, and one of seven consents.
+  By the same direction and his decisions of that day (`events.md` section 9, points 20 to 29) the bus is
+  separated from what receives its events, in three parts. The bus stamps each record, applies the base
+  sanitizing, what no client at all may have, and makes one canonical packet. A router, still inside axKit,
+  filters the packet for each client of a closed list written in code and gives it; its one table has a row for
+  each path, and a protected app's events take a path of their own. The first client, the only one in this layer,
+  is axKit's own augmentation handler, the component that plays and speaks alongside the screen reader: the
+  sounds, the speech queue, the speech record and the log of events, with a contract of its own, its deciding
+  pure code that is tested alone with a clock. The second client, an outside engine on a route, comes at the end
+  of layer d, and is never given what the handler alone may have. The contract is data first (four tables and
+  their checks, root rule 14), and the build is in small steps (`events.md` EV-17.16), of which the first four go
+  before this layer's sitting (his decision of 2026-12-25): the tables, the speech queue as a plain class with a
+  clock, the record made at the door, and the sanitizing with its cases. Each layer of this phase also sorts the
+  places it rewrites, so that each says what produced its event, and no place is edited once to be sorted and
+  again to be rewritten (the assistant's plan, built on his words of the same day, "sort them first", "not
+  urgent; sequence strategically to avoid redundant work"; the sequence is his to change). Nothing he hears changes by it, which every app's window
+  scripts, unchanged, hold, and nothing is sent to any program by it. Notices stay standard forms
   whose text he arrows through (his decision of 2026-12-21; "every question a list of answers", planned on
   2026-11-27, is dropped), and for what an AI asks, No stays where the answers start (root rule 11). With it: the
   notice shown while something long runs as one component (Escape cancels, Tab reads on, any other key says so,
@@ -397,14 +412,27 @@ redundant changes").
   Permissions form, in the same three places, the bundle's value the default, the app's a tweak over it and the
   session's for one window until it closes. The menus sitting of the same day put the settings of all of axKit
   into one submenu, "All of axKit", at the end of Options: the first step, which the page later takes over.
-  **At the layer's end, the route of events** (his sitting of 2026-12-24; `docs/axKit/events.md`, sections 15 and
-  16): a route to a program on this computer that he names, built after the gate (layer a), the forms (layer b) and
-  this store, with the one command that turns every route off, its key given out from the Alt+F family at this
-  layer's sitting. axKit connects out to 127.0.0.1 on the port he names and opens no port. Two of its decisions
-  are open, what of a protected app may go on a route and how axKit knows the real engine: until both are decided
-  nothing of a protected app goes on a route (none can be put on a route's list, and SPEC AX-11.25 stands as it
-  is written) and no route sends at all, and until the route is built nothing is sent. What the sitting decided
-  and what is still proposed for this layer's sitting is marked requirement by requirement in `events.md`.
+  **At the layer's end, the route of events** (his sitting of 2026-12-24 and his direction of 2026-12-25;
+  `docs/axKit/events.md`, sections 15 and 16): a route to a program on this computer that he names, the engine,
+  built after the gate (layer a), the forms (layer b) and this store, with the one command that turns every route
+  off, its key given out from the Alt+F family at this layer's sitting. The route is the router's second client
+  and the only one outside the process. By his direction the engine is the sibling of axKit's own handler and
+  takes the raw packets: it is given the view that the router's filter for an outside client makes of the
+  canonical packet, never what the handler made of an event and never what the handler alone may have, and the
+  route's file, a plain list of fields, says which of them go. axKit connects out to 127.0.0.1 on the port he
+  names and opens no port, each window for itself. axKit knows the real engine by a key he carries to it once,
+  proved by both sides, by the program Windows reports at the other end, and by sealing every message after the
+  proof (his decisions of 2026-12-25). **The route is not built before every place that raises an event has said
+  what produced it** (his decision of the same day: only sorted words are ever sent): what the layers before left
+  unsorted is sorted here, before the route's first step. One decision is not made, what of a protected app may
+  be rendered beyond axKit's own handler: until it is, its events take a path of their own that reaches no route
+  (none can be put on a route's list, and SPEC AX-11.25 stands as it is written), with three futures he keeps
+  open: it stays so, a second rendering path within axKit, or an outside program that proves itself a trusted
+  handler and that he adds himself. Until that decision is made no route sends at all (the line of his sitting of
+  2026-12-24, which stands), and until the route is built nothing is sent. As it is read here, the assistant's
+  reading of his words of 2026-12-25, his to refuse and to be confirmed at this layer's sitting: the route may be
+  built before he decides, since a protected app's events reach no route whichever way he decides. What he decided, what he directed and what is still proposed for this layer's sitting is
+  marked requirement by requirement in `events.md`.
 - **e. The windows themselves.** The code consolidation and audit first, then the rest of the component library:
   the list, the text to read, the Markdown view, the details pane; every app a composition; the steps of the
   scripts typed and the workflows checked by composition; the words into tables; the tests pruned; a new
@@ -1349,10 +1377,10 @@ None is built; each is built with the layer that holds its part, and the API's c
   "Functions bundled from what is built".
 - **Question 7, whose command a sentence typed to local help is.** Finer than the two kinds proposed (his own
   when fixed rules resolved it, an AI's when a model chose it): every command local help produces is tagged with
-  what produced it, the path, and with the consent it carries, and each path is handled by a router of its own
-  (his words: "go even more granular with the tagging and consent indication of what happened to produce the
-  command and we will handle them with a router for each path"). The closed list of paths is still to design
-  (`local-help.md` LH-6.3).
+  what produced it, the path, and with the consent it carries (his words: "go even more granular with the tagging
+  and consent indication of what happened to produce the command and we will handle them with a router for each
+  path"); his event answers of the same day made each path a row of the one router's table (`events.md` EV-12.18),
+  with the steps and consents of EV-11.11 (`local-help.md` LH-6.3).
 - **Question 8, an app's stored data read with no window of that app open.** Settled by his answer to the data
   audit's eighth question, of the same day: only through a window, which is the unit at which a boundary is
   enforced.
@@ -1411,7 +1439,7 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   builders at work, so that he hears that something waits with no word spoken; it goes with the mend of the
   attention alert, and the sound is chosen by his ear. Far: a sound pack as a place (his example: a forest, with
   alerts as wolves), and every event of the closed list (`docs/axKit/events.md`) sent out of axKit as OSC or JSON
-  to a spatial sound engine a friend of his builds. It waits for the one framework by which events leave the
+  to a spatial sound engine another developer builds. It waits for the one framework by which events leave the
   program; a sending off the computer is a network contact of root rule 8, off until he turns it on. Farther
   still, and only once the sound is mature: the same events drive what is seen (the screen flashed in a colour for
   very low vision, a visual world made in a game engine). So an event sent out says what happened, never which

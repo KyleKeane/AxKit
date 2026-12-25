@@ -187,8 +187,8 @@ command list per window (section 2) and one place for an app (section 4).
     under Read.
   - *No functions*: a read has no count and no sum, and the query language none either; whether anything built is
     bundled into a function is looked at from time to time, far later (`plan.md`, "Far future, not to build yet").
-  - *What local help produces*: each command tagged with the path that produced it and the consent it carries, a
-    router for each path (`local-help.md` LH-6.3).
+  - *What local help produces*: each command tagged with the path that produced it and the consent it carries, each
+    path a row of the one router's table (`events.md` EV-12.18; `local-help.md` LH-6.3).
 
 ## 3. Window types
 

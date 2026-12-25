@@ -3985,28 +3985,63 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
   and `127-focus-comes-back-in-a-question.txt`),
   each of which moves a row or the caret, leaves the window and comes back with the step `away`, and expects the focus
   where it was (docs/axKit/automation.md section 2).
-- AX-7.16 **Everything a window tells the user is one record on one bus** (not built; `docs/axKit/events.md`,
-  sections 11 to 14, where each requirement says whether it is decided or proposed). A window raises a kind of event
-  at the door (root rule 13). **Decided**, in the maintainer's sitting of 2026-12-24 (`events.md` section 9, points
-  8, 17 and 18): there is one bus, one function that gives each event to a closed list of five subscribers written
-  in code, the sounds, the speech queue, the speech record, the log of events and the route (AX-7.17), with no
-  subscriber added at run time, by a setting, by an app or by a file; one bus a process, on the window's thread;
-  every event carries its window, its asker, its time, its id and whether it is private or an AI's; a window's
-  speech record holds only what that window said; and the bus is built as the first step of layer b of the
-  framework (`docs/axKit/plan.md`, phase 3), with nothing sent to any program until the route is built. This takes
-  back "No message bus, no subscribers" of the decision of 2026-11-17 (`events.md` section 8). **Proposed**, the
-  design around those decisions, which the maintainer has not decided and which is settled at layer b's sitting
-  before it is built: the event as one record and the record's fields, with their names and values; the speech
-  queue as one a window and the one place words reach the screen reader, joining what is said at one moment and
-  holding what a window says before it is in front, each as it is heard today (AX-7.3); that what the screen reader
-  reads by itself (the focus, a name, a value, a menu, a typed character, a title) is no event and is never recorded
-  as said, routed or silenced, with one exception, a list's resting row sent again after a burst of keys (AX-7.14),
-  which is an event of the kind `landed`; and that the move to the bus changes nothing a user hears. Until it is
-  built, the door stands as `events.md` section 10 says it.
+- AX-7.16 **Everything a window tells the user is one record, broadcast by one bus and given out by one router**
+  (not built; `docs/axKit/events.md`, sections 11 to 14 and 17, where each requirement says whether it is decided,
+  directed or proposed). A window raises a kind of event at the door (root rule 13).
+  - **Decided**, in the maintainer's sitting of 2026-12-24 (`events.md` section 9, points 8, 17 and 18): there is
+    one bus, one a process, on the window's thread; what receives its events is a closed list written in code,
+    with nothing added at run time, by a setting, by an app or by a file; every event carries its window, its
+    asker, its time, its id and whether it is private or an AI's; a window's speech record holds only what that
+    window said; and the bus is built as the first step of layer b of the framework (`docs/axKit/plan.md`, phase
+    3), with nothing sent to any program until the route is built. This takes back "No message bus, no
+    subscribers" of the decision of 2026-11-17 (`events.md` section 8).
+  - **Directed and decided**, by the maintainer on 2026-12-25 (`events.md` section 9, points 20 to 22, 26 and 29),
+    which refines the sitting's "five subscribers" and wins where the two differ. The bus is separated from what
+    receives its events. The bus is a single thing that makes one canonical packet of each event and applies the
+    base sanitizing, what no client at all may have, with the marks. It gives to a router, still inside axKit,
+    which applies a filter for each client before it gives the packet: axKit's own handler, the component that
+    plays and speaks alongside the screen reader, is given more than an outside engine (AX-7.17), its sibling,
+    which takes the raw packets; a receiver may filter further by itself. No outside client is given what the
+    handler alone may have: that guarantee is the router's filter, held by a test. Every event carries what
+    produced it, one or more of ten steps, and one of seven consents, and one router table has a row for each
+    path. The first four steps of the build, the tables, the speech queue as a plain class with a clock, the
+    record made at the door and the sanitizing with its cases, go before layer b's sitting.
+  - **Proposed**, the design around those, which the maintainer has not decided and which is settled at layer b's
+    sitting before it is built. The event as one record, with its fields. The marks the bus sets and the filters
+    read, so that no filter and no client works out an event's facts for itself. The router as one function with
+    its two clients written in its body, and two paths, the plain one and the protected one, on which a protected
+    app's event (AX-11.25) reaches the handler and no route: the handler first and at once, a route through a
+    queue of its own, and no client holding the window's thread or another client (root rule 3). The augmentation
+    handler as a component of its own with a contract, its inputs,
+    its outputs, its states and what it never does: pure code in `AxKit.Core/Events`, with the record, the bus and
+    the router, tested alone with a clock, and only
+    what touches the devices and the screen reader in `AxKit.Forms`; its four parts are the sounds, the speech
+    queue, the speech record and the log of events. The speech queue as one a window and the one place words reach
+    the screen reader, joining what is said at one moment and holding what a window says before it is in front,
+    each as it is heard today (AX-7.3). That what the screen reader reads by itself (the focus, a name, a value, a
+    menu, a typed character, a title) is no event and is never recorded as said, routed or silenced, with one
+    exception, a list's resting row sent again after a burst of keys (AX-7.14), which is an event of the kind
+    `landed`. The contract as data, four tables with the checks that hold the code to them (root rule 14), and the
+    build in small steps. And that the move changes nothing a user hears.
+  - Until it is built, the door stands as `events.md` section 10 says it.
 - AX-7.17 **A route of events to a program on this computer** (not built, and built at the end of layer d;
-  `docs/axKit/events.md`, sections 14 to 16, where each requirement says whether it is decided, proposed or open).
-  axKit sends no event to any program today, and none until a route is built, made by the user and turned on by the
-  user. A route sends events to a program the user named, the engine.
+  `docs/axKit/events.md`, sections 14 to 17, where each requirement says whether it is decided, directed, proposed
+  or open). axKit sends no event to any program today, and none until a route is built, made by the user and
+  turned on by the user. A route sends packets to a program the user named, the engine: the router's second
+  client (AX-7.16), and the only one outside the process.
+  - **Directed and decided**, by the maintainer on 2026-12-25 (`events.md` section 9, points 20, 22 to 25, 27 and
+    28). The engine is the sibling of axKit's own handler and takes the raw packets. A route is given the outside
+    view, which the router's filter for an outside client makes of the canonical packet, and nothing else: the
+    engine is given events, never what axKit's handler made of them, and never what the handler alone may have.
+    Where this changes the text of the sitting below, it wins: the message is the packet itself, and the route's
+    file, a text with slots in the sitting's picture, is a plain list of the packet's fields that this route
+    sends; its rule stands, that only what the file names leaves. How axKit knows the real engine is decided: a
+    key the user carries to the engine once, proved by both sides; the program Windows reports at the other end,
+    agreed to by him once; and every message sealed after the proof. Each window connects for itself. Only sorted
+    words are sent: every place that raises an event says what produced it before any route is built, the route's
+    build waits for that, and no `unsorted` value ever leaves a window. The assistant's plan built on his words
+    "not urgent; sequence strategically to avoid redundant work", not his decision: the sorting is done with each
+    layer of the framework as it rewrites a place, never as a pass of its own.
   - **Decided**, in the maintainer's sitting of 2026-12-24 (`events.md` section 9, points 9, 10, 13 to 17 and 19).
     The engine listens; axKit connects out to 127.0.0.1 on the port the user names and opens no listening port. A
     route has its own list of apps, apart from the permissions of AX-11.18: a window sends on a route only while its
@@ -4024,23 +4059,32 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
     layer d's sitting. The route is built at the end of layer d, and nothing is sent until then. That a route is
     JSON over a WebSocket, on this computer alone, is his choice of the same morning, about 11:50, made before the
     sitting.
-  - **Open, decided before the route is built**: what of a protected app (axPass, axClip, axHelp) may go on a route,
-    and how axKit knows the real engine (the route's key). Until both are decided, no route sends at all. Until the
-    first is decided, AX-11.25 stands as it is written, what a protected app holds, shows and says reaches no
-    program, and the engine is a program: nothing of a protected app goes on a route, a protected app cannot be put
-    on a route's list, which is the whole of the enforcement since a template names fields and never an app, and a
-    protected app's window opens no connection. The decision changes AX-11.25 in the same commit.
+  - **Not decided**: what of a protected app (axPass, axClip, axHelp) may be rendered beyond axKit's own handler.
+    The maintainer's word of 2026-12-25 (`events.md` section 9, point 24) gives a protected app's events a path of
+    their own in the router, which reaches the handler and no route, and keeps three futures open, none built or
+    designed: it stays so; a second rendering path managed within axKit, with security of its own; or an outside
+    program that becomes a trusted handler by an authentication protocol, proving that the data is protected
+    there as much as inside axKit, and only where the user adds that connection himself. Until he decides,
+    AX-11.25 stands as it is written, what a protected app holds, shows and says reaches no program, and the
+    engine is a program: nothing of a protected app goes on a route, held three times, since the router's
+    protected path gives its events to no route, a protected app cannot be put on a route's list, and a protected
+    app's window opens no connection. The decision changes AX-11.25 in the same commit. Until it is made, no route
+    sends at all: the line of the sitting of 2026-12-24, which stands. As it is read here, the assistant's reading
+    of point 24, his to refuse and to be confirmed at layer d's sitting: the route may be built before the
+    decision, since a protected app's events reach no route whichever way he decides.
   - **Proposed**, the design around those decisions, which the maintainer has not decided and which is settled at
     layer d's sitting before it is built (`events.md` EV-15.7 lists what is still to design). The bound on words,
-    which until that sitting is the least a route withholds, whatever a list or a template says: the word said
-    before a question; a secret or anything read from one; a withheld notice's words; words raised while a notice
-    withheld from programs is open or while the window is on a place of axKit's own folders; the shorter words kept
-    for the recent actions; what Read never gives a program (AX-11.18: command lines the user typed, folder lists,
+    which is applied by the router's outside filter from the marks the bus set, and until that sitting is the
+    least an outside view withholds, whatever a list or a route's file says: the word said before a question; a
+    secret or anything read from one; a withheld notice's words; words raised while a notice withheld from
+    programs is open or while the window is on a place of axKit's own folders; the shorter words kept for the
+    recent actions; what Read never gives a program (AX-11.18: command lines the user typed, folder lists,
     agreements); and anything raised before the route was sending. Words that may be an AI's are marked as an AI's
-    and leave only with the mark (root rule 11). The words of a question and of a notice, an answer of AI help in
-    any window among them, are data of their event and obey the same bounds, the private, the protected and the
-    AI-marked, whatever a template asks; an answer of AI help said in the window of a listed app does not go on a
-    route until the first open decision is made. A window whose app is on no route's list opens no connection.
+    in the bus and leave only with the mark (root rule 11). The words of a question and of a notice are data of
+    their event and obey the same bounds, the private and the AI-marked, whatever a route's file asks; an answer
+    of AI help, in whatever window it is said, is axHelp's and takes the protected path. A window whose app is on
+    no route's list opens no connection, and while no route is sending in a window no outside view is made there.
+    The packet's format has a number, and a packet says what happened, never what to play or to say.
     Making a route, taking an app off its list and turning a route on or off are the user's hands' alone, withheld
     from every outside door, and each change is said in its window and written in that app's log. The separate
     channel's detail is `events.md` EV-15.13.

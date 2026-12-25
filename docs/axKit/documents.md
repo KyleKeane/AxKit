@@ -135,10 +135,13 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   raise events of it; one door through which a window raises an event and by which each kind gets its sound and its
   words; the tests of the boundary (EV-6.2 and EV-6.4 are held; the adapters' three, EV-6.1, EV-6.3 and EV-6.5,
   are not yet); the path in seven steps (section 7); what is his to decide and what he decided (section 9); and,
-  not built (sections 11 to 17; SPEC.md AX-7.16, AX-7.17), the event as one record, the bus with its closed list of
-  five subscribers, what of an event leaves its window, and the route to a program on this computer: each
-  requirement marked as decided in his sitting of 2026-12-24, as proposed and still to settle at the sitting of
-  layer b or d, or as open (two decisions of the route).
+  not built (sections 11 to 17; SPEC.md AX-7.16, AX-7.17), the event as one record and its one canonical packet,
+  the bus with its base sanitizing, the router with its filter for each of a closed list of two clients, axKit's
+  own augmentation handler (the sounds, the speech queue, the speech record, the log of events), the route to an
+  engine on this computer, and the tables, checks and build steps that hold them: each requirement marked as
+  decided in his sitting of 2026-12-24 or on 2026-12-25 (section 9, points 22 to 29), as directed by him on
+  2026-12-25, as proposed and still to settle at the sitting of layer b or d, or as not decided (a protected
+  app's events beyond axKit's own handler).
 - `event-record.md` (a proposal of 2026-12-18, nothing built; for whoever builds a sound and speech engine that
   axKit could feed): the JSON record of one event, field by field, with an example for each class, what is never
   sent, how it would travel (off by default, to a port of this computer the user names) and the questions whose

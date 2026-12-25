@@ -10,8 +10,11 @@ record can be agreed on before either side writes code. The design of the events
 Since the maintainer's sitting of 2026-12-24, `docs/axKit/events.md`, sections 11 to 17, holds what he decided of the
 record and of the sending and, marked as proposed, the design around it; nothing of it is built. Where this page
 differs from it (the record's fields, the three apps of section 5, what is sent of them, how the sending travels
-and when it is built), that document stands. This page is written again from the record's data when the record is
-built.
+and when it is built), that document stands. Since his direction of 2026-12-25 it also says that an engine is given
+the events themselves, as packets sanitized inside axKit, and never what axKit's own speech queue joined or said, so
+the `joined` field of section 2 and its sentence "exactly what the speakers and the screen reader were given" no
+longer hold; what an engine receives is that document's EV-15.15, and what is asked of its builder EV-15.18. This
+page is written again from the record's data when the record is built.
 
 ## 1. What axKit is, in three sentences
 
@@ -159,7 +162,8 @@ axKit's waves as files is question 3.
   user is told that a route ended is `docs/axKit/events.md` EV-16.4, a proposal.
 - **Nothing is sent until axKit knows the engine.** How axKit knows the real engine is decided before the route is
   built (`docs/axKit/events.md` EV-15.4), and no route sends before then. What of the protected apps may be sent is
-  decided before the route is built as well (EV-14.5); until then nothing of them is sent. The sending is off until
+  decided before any route sends (EV-14.5; that the route may be built before it is the assistant's reading of
+  point 24, his to refuse); until then no route sends at all. The sending is off until
   the user turns it on.
 
 ## 7. The questions

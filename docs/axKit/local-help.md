@@ -206,9 +206,9 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   Decided on 2026-12-25 and not built (the same place, question 7; his words: "go even more granular with the
   tagging and consent indication of what happened to produce the command and we will handle them with a router for
   each path"): every command local help produces is tagged with what produced it, the path, and with the consent
-  it carries, and each path is handled by a router of its own. This is finer than the two kinds proposed, the
-  user's own command where fixed rules resolved it and an AI's where a model chose it. The closed list of paths is
-  still to design.
+  it carries, and each path is a row of the one router's table (`events.md` EV-12.18). This is finer than the two
+  kinds proposed, the user's own command where fixed rules resolved it and an AI's where a model chose it. The
+  steps and consents are `events.md` EV-11.11, decided on 2026-12-25.
 - LH-6.4 **The protected apps** (axPass, axClip and axHelp itself since 2026-12-24; axChatLocal is a chat app like
   axChatCloud since the same day): the proposal of 2026-12-19, "axHelp steers, it never reads", is taken back by the
   maintainer's answers of 2026-12-24 (bundle SPEC.md AX-11.17, AX-11.25). A protected app answers no program: axHelp
