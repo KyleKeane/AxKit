@@ -1101,3 +1101,15 @@ Ollama protocols, Ollama's preset, and the user's own dialects (CH-3.1, CH-3.2).
 The local system around it (model management, collections of records, the intake check, the custody record), as the
 maintainer set it on 2026-11-30, is designed in `local-system.md`; the order of the work is `docs/axKit/road-to-6.1.md`.
 The priorities list's item "axChatLocal (name to settle)" holds the analysis this specification came from.
+
+**Decided and not built** (the maintainer, 2026-12-25; `docs/axKit/plan.md`, "The decisions of 2026-12-25"):
+axChatLocal and axChatCloud become **one axChat**. Claude Code is one kind of connection beside a local server; a
+conversation never moves between a local and a cloud connection; the two backends stay two projects that never
+reference each other, and this app's backend alone holds an HTTP client (root rule 8 keeps its count and its
+terms). The design is made now, each layer of phase 3 writes its table once for axChat, and the two windows merge
+at layer e; nothing is merged by a patch before the framework. Neither kind of connection is trusted, and a
+connection to a local model least of all (his words: "it is running a model that cannot be trusted"): the model
+runs no tools (CH-6.3), and a server given to a model would be given by the user's own hands, with an agreement of
+its own. The server program of a connection is a kept command line (bundle SPEC.md AX-11.21). A kept
+conversation goes into the protected store when its layer reaches it, which makes this app no protected app
+(`docs/axKit/trust.json`). Until the merge, this app, its folders and this document are as written above.

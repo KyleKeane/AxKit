@@ -164,8 +164,8 @@ in each:
   screen, as Windows Magnifier's lens and docked views and SuperNova do, show such a window black or empty, and NVDA's
   recognition of the screen (OCR) gets nothing of it; the maintainer runs Magnifier at times.
 
-  Decided, not built (bundle SPEC.md AX-11.25, MC-12.6): the sensitive apps become the protected apps, axPass, axClip
-  and axHelp, and axChatLocal becomes a chat app under the permissions, treated as axChatCloud is in every rule, so
+  Decided, not built (bundle SPEC.md AX-11.25, MC-12.6): the sensitive apps become the protected apps, whose one
+  list is the table of trust (`docs/axKit/trust.json`), and axChatLocal becomes a chat app under the permissions, treated as axChatCloud is in every rule, so
   that the privacy rules it holds here as a sensitive app go; a protected app's window answers no program and is on
   no list, and the door and its question (Read, Read and control) go with the gate of layer a, nothing taking their
   place. The change is made in the code, the specifications, the security rules and the table of capabilities
@@ -1017,8 +1017,8 @@ when he works himself: every door below passes his own work unchanged, and the t
   text, a Windows dialog, so that the log of axKit Tools writes "done: ran Hide" and not "refused or failed" (`McpRun.RunAnswer`); a sensitive window that closed while the answer listened gives nothing
   it said (`McpRun.GoneAnswer`). The posted halves of a run, the click and the user's Yes, ask the door first too
   (`AxKitForm.WhyNotRunForMcp`). Opened to Read, a run is refused as control off (MC-7.2); opened to Read and control, a command runs as
-  in a standard window. Decided, not built (bundle SPEC.md AX-11.25, MC-12.6): a protected app (axPass, axClip,
-  axHelp) answers no program and is on no list, and this door goes with the gate of layer a; until then this section
+  in a standard window. Decided, not built (bundle SPEC.md AX-11.25, MC-12.6): a protected app (the
+  table of trust, `docs/axKit/trust.json`) answers no program and is on no list, and this door goes with the gate of layer a; until then this section
   stands.
 - MC-7.5 **Heard**: as the command runs, the window says who ran it, "Claude ran Word wrap" ("Claude" for Claude Code
   by one of its own client names, `claude-code`, `Claude Code` or `claude` in any case, matched whole, so that
@@ -1505,12 +1505,16 @@ asked.
 - MC-12.5 **The program's questions.** Unchanged: no program answers what the agent under a window asks the user
   (MC-7.0, SR-22; the maintainer's answer of 2026-12-24, "Never", which took the permission Answer the program's
   questions away).
-- MC-12.6 **The protected apps.** axPass, axClip and axHelp take the place of MC-4.6's sensitive apps, and axChatLocal
+- MC-12.6 **The protected apps.** The protected apps take the place of MC-4.6's sensitive apps; the one list of
+  them, each with its state, is the table of trust (`docs/axKit/trust.json`), and this page keeps none. axChatLocal
   goes under the permissions and is treated as axChatCloud is in every rule (AX-11.25). A protected app's window
   answers no program and is on no list: Ask cannot be turned on there, and no form opens it. `axkit_open` of a
   protected app stays refused (SR-5), axHelp's too; axChatLocal's, refused today, is judged as any app's under Send
   to my apps (MC-12.7). The one way anything of axPass or axClip reaches another asker is the consent between the
-  protected apps, for a proved axHelp alone (AX-11.25), which passes through no door of axKit Tools.
+  protected apps, for a proved axHelp alone (AX-11.25), which passes through no door of axKit Tools. Decided on
+  2026-12-25 and not built: what a program asks of a protected app waits as a secure request inside that app
+  (AX-11.24), and a server of axMCP, like every kept command line, is changed only by the user's hands or by a
+  secure request that nobody writes past (AX-11.21); axMCP stays an ordinary app.
 - MC-12.7 **The tools that name no window.** `axkit_apps`, `axkit_open` and `axkit_draft_report` are judged by the
   permissions set for all of axKit (AX-11.28): listing the apps by Read, opening an app by Send to my apps, which is
   never set for all of axKit, so that `axkit_open` always asks, and a drafted report is sent only by the user's own

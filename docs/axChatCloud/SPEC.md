@@ -635,6 +635,13 @@ Claude Code is on the owed page (`tools\owed.ps1`, from `docs/axKit/owed.json` a
 `docs/axKit/nvda-test-record.md`); what is put off on purpose is `docs/axKit/plan.md` (Claude Code's own screens,
 which are not shown over the stream, `stream-mode.md` section 6, among them).
 
+Decided and not built (the maintainer, 2026-12-25; `docs/axKit/plan.md`, "The decisions of 2026-12-25"):
+axChatCloud and axChatLocal become one axChat. Claude Code is one kind of connection beside a local server, read
+through its adapter as today (root rules 12 and 13); a conversation never moves between a local and a cloud
+connection; the two backends stay two projects that never reference each other; the design is made now, each
+layer of phase 3 writes its table once for axChat, and the two windows merge at layer e. Until then this app, its
+folders and this document are as written above.
+
 ## Appendix A — Control sequences
 
 Retired: the window reads no control sequence of Claude Code's.

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: the decisions of 2026-12-25 written into the plan, the specification and the tables: two kinds of app, the protected store in layer d, the kept command lines, two inboxes, one axChat, axReader, the fold of axTemplate into axPass, the route after 6.
 - axKit: axClip, axPass, axChatLocal, axTask, axMCP and axTerminal keep their memory out of Windows' crash reports.
 - axCalc: Keep history between runs is off at first; if you had it on, it stays on.
 - axTask: Options, Clear the history of changes in this list, after a question (Cancel first); Ctrl+Z still undoes it.

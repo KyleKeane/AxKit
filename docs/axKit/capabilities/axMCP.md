@@ -7,7 +7,7 @@ Written by `tools/capabilities.ps1`, never by hand: a part of [the capabilities 
 which holds what stands before every row (Ask, the askers, the class never, the rules of the security record),
 the decisions, what each word here means, the rules by their ids and the undecided questions.
 
-axMCP has 126 commands in the inventory: the 62 of its own below, and 64 that every app has alike, which stand once in [the commands every app has](every-app.md). An item window: a program's change waits in the inbox for his approval (D20). Its windows start with Ask off where he has set nothing (D11).
+axMCP has 126 commands in the inventory: the 62 of its own below, and 64 that every app has alike, which stand once in [the commands every app has](every-app.md). Its windows start with Ask off where he has set nothing: while Ask is off a program's request is refused with no alert (D11).
 
 ## Read: what "Programs may read" lets a program do, 2 commands
 
@@ -16,15 +16,15 @@ axMCP has 126 commands in the inventory: the 62 of its own below, and 64 that ev
 
 ## Edit here: what "Programs may edit here" lets a program do, 9 commands
 
-- Move the item down, a key with no menu item. Reach: in-window. Askers: a program, a proved axHelp and a locked workflow's run, under Edit here; a program's change goes to the inbox, and a proved axHelp writes past the inbox (AE-1) and a locked workflow's run writes past the inbox (AE-3). Open question: U-5. CR-39.
-- Move the item to the bottom of its section, a key with no menu item. Reach: in-window. Askers: a program, a proved axHelp and a locked workflow's run, under Edit here; a program's change goes to the inbox, and a proved axHelp writes past the inbox (AE-1) and a locked workflow's run writes past the inbox (AE-3). Open question: U-5. CR-39.
-- Move the item to the top of its section, a key with no menu item. Reach: in-window. Askers: a program, a proved axHelp and a locked workflow's run, under Edit here; a program's change goes to the inbox, and a proved axHelp writes past the inbox (AE-1) and a locked workflow's run writes past the inbox (AE-3). Open question: U-5. CR-39.
-- Move the item up, a key with no menu item. Reach: in-window. Askers: a program, a proved axHelp and a locked workflow's run, under Edit here; a program's change goes to the inbox, and a proved axHelp writes past the inbox (AE-1) and a locked workflow's run writes past the inbox (AE-3). Open question: U-5. CR-39.
-- Move the section down, a key with no menu item. Reach: in-window. Askers: a program, a proved axHelp and a locked workflow's run, under Edit here; a program's change goes to the inbox, and a proved axHelp writes past the inbox (AE-1) and a locked workflow's run writes past the inbox (AE-3). Open question: U-5. CR-39.
-- Move the section first, a key with no menu item. Reach: in-window. Askers: a program, a proved axHelp and a locked workflow's run, under Edit here; a program's change goes to the inbox, and a proved axHelp writes past the inbox (AE-1) and a locked workflow's run writes past the inbox (AE-3). Open question: U-5. CR-39.
-- Move the section last, a key with no menu item. Reach: in-window. Askers: a program, a proved axHelp and a locked workflow's run, under Edit here; a program's change goes to the inbox, and a proved axHelp writes past the inbox (AE-1) and a locked workflow's run writes past the inbox (AE-3). Open question: U-5. CR-39.
-- Move the section up, a key with no menu item. Reach: in-window. Askers: a program, a proved axHelp and a locked workflow's run, under Edit here; a program's change goes to the inbox, and a proved axHelp writes past the inbox (AE-1) and a locked workflow's run writes past the inbox (AE-3). Open question: U-5. CR-39.
-- New list, a key with no menu item. Reach: in-window. Askers: a program, a proved axHelp and a locked workflow's run, under Edit here; a program's change goes to the inbox, and a proved axHelp writes past the inbox (AE-1) and a locked workflow's run writes past the inbox (AE-3). Open question: U-5. CR-39.
+- Move the item down, a key with no menu item. Reach: in-window. Askers: a program, a proved axHelp and a locked workflow's run, under Edit here. Open question: U-5. CR-39.
+- Move the item to the bottom of its section, a key with no menu item. Reach: in-window. Askers: a program, a proved axHelp and a locked workflow's run, under Edit here. Open question: U-5. CR-39.
+- Move the item to the top of its section, a key with no menu item. Reach: in-window. Askers: a program, a proved axHelp and a locked workflow's run, under Edit here. Open question: U-5. CR-39.
+- Move the item up, a key with no menu item. Reach: in-window. Askers: a program, a proved axHelp and a locked workflow's run, under Edit here. Open question: U-5. CR-39.
+- Move the section down, a key with no menu item. Reach: in-window. Askers: a program, a proved axHelp and a locked workflow's run, under Edit here. Open question: U-5. CR-39.
+- Move the section first, a key with no menu item. Reach: in-window. Askers: a program, a proved axHelp and a locked workflow's run, under Edit here. Open question: U-5. CR-39.
+- Move the section last, a key with no menu item. Reach: in-window. Askers: a program, a proved axHelp and a locked workflow's run, under Edit here. Open question: U-5. CR-39.
+- Move the section up, a key with no menu item. Reach: in-window. Askers: a program, a proved axHelp and a locked workflow's run, under Edit here. Open question: U-5. CR-39.
+- New list, a key with no menu item. Reach: in-window. Askers: a program, a proved axHelp and a locked workflow's run, under Edit here. Open question: U-5. CR-39.
 
 ## Move my focus: what "Programs may move my focus" lets a program do, 30 commands
 
@@ -84,15 +84,15 @@ None.
 
 No program runs these and no alert names them, whatever is on; each names its entry of the class never, and where a proved asker's exception covers that entry, its line says so.
 
-- Delete, a key with no menu item. No program: N-16. Reach: permissions, another-program. Askers: his hands alone (N-16). Open question: U-5, U-13. X-6.
-- New item, a key with no menu item. No program: N-16. Reach: permissions, another-program. Askers: his hands alone (N-16). Open question: U-5, U-13. X-6.
-- Rename, a key with no menu item. No program: N-16. Reach: permissions, another-program. Askers: his hands alone (N-16). Open question: U-13. CR-26, as CR-12.
-- Add server, in the Actions menu. No program: N-16. Reach: permissions, another-program. Askers: his hands alone (N-16). Open question: U-13. CR-12.
+- Delete, a key with no menu item. No program: N-16. Reach: permissions, another-program. Askers: his hands alone (N-16). Open question: U-5. X-6.
+- New item, a key with no menu item. No program: N-16. Reach: permissions, another-program. Askers: his hands alone (N-16). Open question: U-5. X-6.
+- Rename, a key with no menu item. No program: N-16. Reach: permissions, another-program. Askers: his hands alone (N-16). CR-26, as CR-12.
+- Add server, in the Actions menu. No program: N-16. Reach: permissions, another-program. Askers: his hands alone (N-16). CR-12.
 - Undo, in the Actions menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
 - axKit Tools can control this app, in the axKit, axKit Tools menu. No program: N-6. Reach: permissions. Askers: no program; a proved axHelp only requests each change of him, a grave alert in the window whose permission changes, which names who asks, and may request that he turn Ask on; its design is his to review, and its row is not written in code before (AE-2); a locked workflow's run never makes the change itself: it requests of him each change its second consent listed, the request that he turn Ask on among them, each a grave alert at the run (AE-4). CR-5.
 - axKit Tools can read this app, in the axKit, axKit Tools menu. No program: N-6. Reach: permissions. Askers: no program; a proved axHelp only requests each change of him, a grave alert in the window whose permission changes, which names who asks, and may request that he turn Ask on; its design is his to review, and its row is not written in code before (AE-2); a locked workflow's run never makes the change itself: it requests of him each change its second consent listed, the request that he turn Ask on among them, each a grave alert at the run (AE-4). CR-5.
-- Remove, in the Context menu. No program: N-16. Reach: permissions, another-program. Askers: his hands alone (N-16). Open question: U-13. CR-12.
-- Rename, in the Context menu. No program: N-16. Reach: permissions, another-program. Askers: his hands alone (N-16). Open question: U-13. CR-12.
+- Remove, in the Context menu. No program: N-16. Reach: permissions, another-program. Askers: his hands alone (N-16). CR-12.
+- Rename, in the Context menu. No program: N-16. Reach: permissions, another-program. Askers: his hands alone (N-16). CR-12.
 - Exit, in the Session menu. No program: N-10. Reach: no-undo. Askers: no program; a locked workflow's run with the privileges it needs, a grave alert at every run (AE-5). CR-70.
 
 ## Undecided, 1 command

@@ -365,7 +365,8 @@ details' lines, AP-6), and the shell's read-only mode adds the Details list unde
 
 - The caret handed to the editor on Ctrl+E (a line argument for axDown and axJSON on the command line).
 - JSON's navigation keys in the viewer, once axJSON's outline is shared on this second use.
-- Other kinds: a PDF's text (Windows has no text API for PDF; a reader of its own is a larger piece), an Excel
+- Other kinds: a PDF's text (Windows has no text API for PDF; a reader of its own is a larger piece; by the
+  maintainer's decision of 2026-12-25 it is part of axReader, section 10), an Excel
   workbook's sheets, an e-book's chapters (an EPUB is a zip of XHTML).
 - Rendering on a task of its own: a renderer runs on the UI thread, as the text read always has; a large binary's
   readable text (up to 32 MB scanned) holds the window for a moment.
@@ -379,3 +380,11 @@ details' lines, AP-6), and the shell's read-only mode adds the Details list unde
   in `tests/scripts/axPreview`.
 - Heard under NVDA by `docs/axPreview/nvda-test-plan.md` and `nvda-pass.ps1 axPreview`; the record by step is
   `docs/axKit/nvda-test-record.md`, and what is owed a hearing is what `tools\owed.ps1` prints.
+- Decided and not built (the maintainer, 2026-12-25; `docs/axKit/plan.md`, "The decisions of 2026-12-25"):
+  axPreview becomes **axReader**, a tool that extracts a file's text into structured Markdown, a PDF's text
+  included (the plan's "Not planned: a PDF reader" changed with it). Two steps, each its own: the rename, alone
+  and changing no behaviour, with the folder moves before layer a of phase 3 (the code folders, the row of
+  `Dispatch.Apps`, the documents, the scripts and the test files, the settings file still read under the old
+  name); and the extraction, the first work of 7 and no part of 6, built on layer e's Markdown view, its
+  specification written during 6 (his later answer of the same day). Until the rename this app, its
+  folders and this document keep the name axPreview, and nothing above changes.

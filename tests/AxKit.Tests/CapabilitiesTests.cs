@@ -117,12 +117,14 @@ public sealed class CapabilitiesTests
 
     /// <summary>
     /// The protected apps of the bundle (SPEC AX-11.25, built or decided; docs/axKit/trust.json is the one list, which
-    /// TrustTests holds this file's flags to) and the item windows, whose changes go to the inbox (AX-11.24).
-    /// axAutomate and axTemplate are protected and no item windows since the maintainer's answers of 2026-12-25.
+    /// TrustTests holds this file's flags to) and the item windows of the ordinary apps, whose changes go to the
+    /// standard inbox (AX-11.24). By the maintainer's answers of 2026-12-25: axAutomate is protected and no item
+    /// window; axTemplate is ordinary, and an item window, until it folds into axPass; axMCP left the item windows,
+    /// since a server is a kept command line, whose change is a secure request.
     /// </summary>
-    private static readonly string[] Protected = ["axAutomate", "axClip", "axHelp", "axPass", "axTemplate"];
+    private static readonly string[] Protected = ["axAutomate", "axClip", "axHelp", "axPass"];
 
-    private static readonly string[] ItemWindows = ["axMCP", "axTask"];
+    private static readonly string[] ItemWindows = ["axTask", "axTemplate"];
 
     /// <summary>What the table may do with a rule of the security record: the meaning of each is this class's, not the file's.</summary>
     private static readonly string[] Statuses = ["kept", "replaced in part", "replaced", "dropped"];

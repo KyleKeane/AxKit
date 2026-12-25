@@ -8,12 +8,15 @@ are numbered EV-n.m; decisions left to him are in section 9.
 Sections 11 to 17 are the architecture behind the door, in four separated parts: the emitter (the bus), the router,
 axKit's own client (the augmentation handler, which plays and speaks alongside the screen reader) and the route to
 an outside engine. They hold three things. What the maintainer decided in his sitting of 2026-12-24 (section 9,
-points 8 to 19). What he directed and decided on 2026-12-25 (section 9, points 20 to 29): the bus is separated from
+points 8 to 19). What he directed and decided on 2026-12-25 (section 9, points 20 to 30): the bus is separated from
 what receives its events; the bus makes one canonical packet and applies the base sanitizing, and the router,
 inside axKit, filters that packet for each client before it is given; and every event carries what produced it and
 the consent it carries. Where that changes what the sitting's text said, the later word wins, and section 11 lists
 each such change. And, marked as proposed, the design around both, which he has not decided: each requirement says
-which it is, and what is proposed is settled at the sittings of layer b and layer d before it is built. **Nothing
+which it is, and what is proposed is settled at the sittings of layer b and layer d before it is built. By his
+answer of 2026-12-25 (section 9, point 30) the route to an outside engine is not of 6: it is built after 6, and
+the bus, the router, the handler and the sorting of every place stay in 6. Where a sentence below says "the end
+of layer d" or "layer d's sitting" of the route, read the route's own sitting, after 6. **Nothing
 of them is built, and axKit sends no event to any program today.** Until each part is built, what is built stands
 as section 10 says it. Of the route's two decisions left open on 2026-12-24 (section 9, points 11 and 12), one is
 made (point 25) and one is not (points 11 and 24). The line of that sitting stands: until both are made, nothing of
@@ -71,7 +74,10 @@ The words of sections 11 to 17, which are not built:
 - **The router**: the one function, inside axKit, that filters the packet for each client and gives it.
 - **Client**: one of the closed list of places the router gives a view to: the augmentation handler, and the
   routes.
-- **The protected path**: the path in the router of a protected app's events. It reaches the handler and no route.
+- **The protected apps' path** (written "the protected path" until 2026-12-25): the path in the router of a
+  protected app's events. It reaches the handler and no route. It is not the secure channel of the handshake,
+  which the maintainer's answers also call the trusted path and once a protected path (`docs/axKit/trust.json`).
+- **A protected app**: an app of the one list in `docs/axKit/trust.json` (SPEC AX-11.25). This page names none.
 - **The augmentation handler**: axKit's own client, the component that plays and speaks alongside the screen
   reader: the sounds, the speech queue, the speech record and the log of events.
 - **Subscriber**: the word of the sitting of 2026-12-24 for what are now the handler's four parts and the route.
@@ -189,8 +195,8 @@ Each line is a test over the sources, of the kind the repository has (`LayoutTes
    the first four go before layer b's sitting (point 29). It is the first step of layer b of the framework
    (`docs/axKit/plan.md`, phase 3). Nothing a user hears changes, and nothing is sent to any program.
 6. **A route out** (sections 15 and 16; the route decided on 2026-12-24, its detail proposed; not built), in
-   parallel with the screen reader. It is built at the end of layer d, and only after every place that raises an
-   event has said what produced it (point 27). Until then nothing is sent. An event of a protected app goes on no
+   parallel with the screen reader. It is built after 6 (point 30; it stood at the end of layer d before), and
+   only after every place that raises an event has said what produced it (point 27). Until then nothing is sent. An event of a protected app goes on no
    route until the maintainer decides its path (point 24), and until he has decided no route sends at all
    (EV-14.5).
 7. **A route as a separate channel** (EV-15.13, a proposal), settled at a sitting of its own and built only after
@@ -253,7 +259,8 @@ until he has settled it.
 11. Protected apps on a route. **Open**, in his words: "let us come back to this since it is a very important
     question that we need to ensure is thoroughly considered. i will be using it as a screenreader, but it is true
     that i want to be very careful about data in these apps." Until it is decided, nothing of a protected app goes
-    on a route: SPEC AX-11.25 stands as it is written, and a protected app (axPass, axClip, axHelp) cannot be put on
+    on a route: SPEC AX-11.25 stands as it is written, and a protected app (the apps of `docs/axKit/trust.json`;
+    axPass, axClip and axHelp at that sitting) cannot be put on
     a route's list. To weigh at that sitting: with a separate channel (point 14), the engine would then say nothing
     in those apps. Taken up again on 2026-12-25 and still not decided: point 24 gives a protected event a path of
     its own, which reaches no route, and names the three futures he keeps open.
@@ -275,7 +282,7 @@ until he has settled it.
     whatever the template asks.
 16. What the engine may send back. **Only its hello**: any other message ends the route.
 17. When it is built. **The bus in layer b, the route at the end of layer d** (`docs/axKit/plan.md`, phase 3):
-    nothing is sent until then.
+    nothing is sent until then. Changed by point 30 of 2026-12-25: the route is built after 6.
 18. Whether a window's speech record holds only what that window said. **Yes, its own words.**
 19. Whether one command turns every route off. **Yes**: in every window, its key from the Alt+F family, given out at
     layer d's sitting; what a window's title says of a route is settled with the open question of how a title says
@@ -283,7 +290,8 @@ until he has settled it.
 
 The separation, his direction of 2026-12-25. Nothing of it is built. Points 20 and 21 are his words. Points 22 to
 29 were eight questions put to him the same day, and each now holds his decision of 2026-12-25; where he decided
-against the recommendation, the point says so. Sections 11 to 17 are written to these decisions.
+against the recommendation, the point says so. Sections 11 to 17 are written to these decisions. Point 30 was
+asked later the same day; the sentences it changes are named there and at the head of each section.
 
 20. How the bus and what receives its events are separated. **His direction**, in his words: "our event emission
     system is a single bus and … we should have a clean separation of that from the receiving handler, which for
@@ -345,6 +353,12 @@ against the recommendation, the point says so. Sections 11 to 17 are written to 
 29. Whether the first steps go before layer b's sitting. **Yes** (his decision of 2026-12-25, as recommended):
     steps 1 to 4 of EV-17.16, the tables, the speech queue as a plain class with a clock, the record made at the
     door, and the sanitizing with its cases.
+30. Whether the route to an outside engine leaves 6, asked later the same day with the review of the architecture,
+    since a route may send nothing until he decides what of a protected app may be heard (point 24). **After 6**
+    (his decision of 2026-12-25, as recommended): the outside engine's route, steps 10 to 13 of EV-17.16, is built
+    after 6; the bus, the router, the handler and the sorting stay in 6. This changes point 17 and every sentence
+    of sections 15 to 17 that places the route at the end of layer d or settles its detail at layer d's sitting:
+    the route has a sitting of its own, after 6.
 
 ## 10. As built
 
@@ -471,9 +485,10 @@ same moment, by the same switch.
 
 Sections 11 to 17 are not built. They hold four kinds of statement, and each requirement says which it is.
 **Decided**: what the maintainer decided, with its point of section 9: in his sitting of 2026-12-24 (points 8 to
-19) or on 2026-12-25 (points 22 to 29). **Directed**: what he directed on 2026-12-25 (points 20 and 21).
+19) or on 2026-12-25 (points 22 to 30). **Directed**: what he directed on 2026-12-25 (points 20 and 21).
 **Proposed**: the design written around those, which he has not decided; it is settled at layer b's sitting
-(sections 11 to 14) or at layer d's sitting (sections 15 and 16) before it is built, and this page changes then.
+(sections 11 to 14) or, for the route (sections 15 and 16), at the route's own sitting after 6 (point 30; it was
+layer d's sitting before) before it is built, and this page changes then.
 **Open**: a question he has yet to decide. In a requirement that holds both a decision and a proposal, the word
 "Proposed" stands where the proposal begins, and everything after it in that requirement is proposed. The names of
 code are proposed throughout: the code that builds a part fixes its names, and this page follows. The maintainer
@@ -667,7 +682,7 @@ What his words of 2026-12-25 changed in these sections, against the text of the 
   counts its clients, changes a record, keeps a record or a packet, or carries anything back to the place that
   raised it.
 - EV-12.8 **The move changes nothing a user hears, and sends nothing.** Nothing is sent to any program until the
-  route is built, at the end of layer d (decided, point 17): the bus and the router by themselves send nothing.
+  route is built, after 6 (decided, points 17 and 30): the bus and the router by themselves send nothing.
   Proposed: the sounds play where they played and the words go when they went; every app's window scripts,
   unchanged, and a pass with NVDA hold it.
 - EV-12.9 **Sanitizing in three places, each with its own job** (decided, point 22, which takes the place of "any
@@ -695,7 +710,7 @@ What his words of 2026-12-25 changed in these sections, against the text of the 
      every app's run fails on an outside view that holds what a bound withholds (EV-17.14).
   4. Root rule 11 holds in the bus: the mark of an AI's words is set there, on the canonical packet, so that the
      handler can say what is an AI's, and the outside filter lets an AI's words through only with it (EV-14.6).
-  5. SPEC AX-11.25 holds in the router: a protected app's event takes the protected path, which reaches no route,
+  5. SPEC AX-11.25 holds in the router: a protected app's event takes the protected apps' path, which reaches no route,
      so that not even the moment of the event reaches a program (EV-14.5).
 - EV-12.11 **What the bus does with one event, in order.** Proposed. One: it stamps it, `seq` from its count,
   `time` from the clock, `moment` from the door's count of turns. Two: it applies the base sanitizing and makes
@@ -713,8 +728,8 @@ What his words of 2026-12-25 changed in these sections, against the text of the 
 - EV-12.13 **A closed list of clients, two, written in that function's body, and two paths** (decided, point 8,
   that the list is closed and in code; directed, point 20, that axKit's handler is one client and the engine
   another; decided, point 24, that a protected event takes a path of its own). One: the augmentation handler. Two:
-  the routes. The plain path gives a packet to the handler, and then to the routes. The protected path, for a
-  packet whose `privacy` is `protected`, gives it to the handler and to no route. Proposed: the protected path has
+  the routes. The plain path gives a packet to the handler, and then to the routes. The protected apps' path, for a
+  packet whose `privacy` is `protected`, gives it to the handler and to no route. Proposed: the protected apps' path has
   a place in the table for a class of client of its own, a trusted handler, and that place is empty: no code
   fills it until the maintainer decides which of the three futures of EV-14.5 it is. No client is added at run
   time, by a setting, by an app or by a file; a third is a line someone wrote there, with its row in
@@ -926,19 +941,20 @@ giving, and each rule says in which of the two places it runs.
   words, and says `withheld`.
 - EV-14.5 **A protected app's events take a path of their own, which reaches no route** (decided, point 24, that
   the path is a differentiated one and that its end is decided later; points 11 and 24, not decided, what that end
-  is). Until he decides, SPEC AX-11.25 stands as it is written: what a protected app (axPass, axClip, axHelp)
+  is). Until he decides, SPEC AX-11.25 stands as it is written: what a protected app (the one list of them is
+  `docs/axKit/trust.json`)
   holds, shows and says reaches no program, and the engine is a program (EV-15.5). So nothing of a protected app's
   window goes on any route: no kind, no sound, no word and no moment. And until he decides, no route sends at
   all: the line of the sitting of 2026-12-24, which stands. Proposed, how it is held, three times: the
-  bus marks such a packet `protected`, and the router's protected path gives it to the handler and to no route
+  bus marks such a packet `protected`, and the router's protected apps' path gives it to the handler and to no route
   (EV-12.13); a protected app cannot be put on a route's list; and its window opens no connection (EV-15.3). The
   three futures he keeps open, none of them built or designed:
   1. It stays so: a protected event is rendered by axKit's own handler and nowhere else.
   2. A second rendering path managed within axKit, with security of its own: a further client inside the process,
-     on the protected path.
+     on the protected apps' path.
   3. An outside program that becomes a trusted handler: it engages in an authentication protocol and proves that
      the data is protected there as much as inside axKit, and only where the user, at his own discretion, adds
-     that connection himself. It would be a class of client of its own on the protected path, never a route.
+     that connection himself. It would be a class of client of its own on the protected apps' path, never a route.
 
   The decision, when it is made, changes AX-11.25 in the same commit. What a protected app gives a program through
   axKit Tools is AX-11.25's, and until that is built MC-4.6's.
@@ -951,7 +967,7 @@ giving, and each rule says in which of the two places it runs.
   this rule is the last hold and not the working one. The words of a question and of a notice are data of their
   event (EV-13.6) and obey the same bounds as all other words, the private and the AI-marked. Proposed as well: an
   answer of AI help, in whatever window it is said, is axHelp's and is marked `protected`, so that it takes the
-  protected path with the rest of point 24's question.
+  protected apps' path with the rest of point 24's question.
 - EV-14.7 **To a report.** Proposed: the mark `reportKeeps`, as RP-4.2 and SR-91 say; this section moves their rule
   into the one function and does not change it.
 - EV-14.8 **A new client, or a new reader.** Proposed: it is a new filter and new rows of the table, with their
@@ -975,7 +991,7 @@ giving, and each rule says in which of the two places it runs.
   6. SZ-6. Nothing is taken out.
 
   The router's filter for a route, the strictest first:
-  7. SZ-7. `protected`: no view. The packet is on the protected path (EV-14.5).
+  7. SZ-7. `protected`: no view. The packet is on the protected apps' path (EV-14.5).
   8. SZ-8. `unsorted` anywhere in it: no view (decided, point 27).
   9. SZ-9. `private`: the words, and a question's or a notice's data, are taken out; `withheld` is set.
   10. SZ-10. `ai`: the words stay only with the mark.
@@ -1000,8 +1016,9 @@ A route sends packets to a program on this computer that the user named: the eng
 client, and the only one outside the process. The first engine is a sound and speech engine another developer
 builds; by the direction of 2026-12-25 it is the sibling of axKit's own handler and takes the raw
 packets (point 20). That there is a route, and points 9, 10, 14 to 17, 23, 25, 27 and 28 of section 9, are
-decided; the rest of this section is proposed, for layer d's sitting. Nothing of it is built. It is built at the
-end of layer d (`docs/axKit/plan.md`, phase 3), and until then axKit sends nothing (decided, point 17). It is not
+decided; the rest of this section is proposed, for the route's own sitting (written below as layer d's sitting,
+which it was before point 30). Nothing of it is built. It is built after 6 (decided, point 30; `docs/axKit/plan.md`,
+phase 3, layer d), and until then axKit sends nothing (decided, point 17). It is not
 built before every place that raises an event has said what produced it (decided, point 27). Of the two decisions
 the sitting left open, EV-15.4 is made and EV-14.5 is not. The sitting's line stands: until both are made, nothing
 of a protected app goes on a route and no route sends at all. Until then an event of a protected app takes a path
@@ -1040,7 +1057,7 @@ that reaches no route.
   route is no door for a request: it runs no command, answers no question and changes no setting (EV-15.8).
 - EV-15.6 **A route has its own list of apps** (decided, point 10), apart from the permissions. A window sends on a
   route only while its app is on that route's list, and an app is put on the list by the user's hands alone
-  (EV-16.1). A protected app (axPass, axClip, axHelp) cannot be put on a route's list until point 11 is decided
+  (EV-16.1). A protected app (`docs/axKit/trust.json` is the one list of them) cannot be put on a route's list until point 11 is decided
   (EV-14.5). An app that is not on the list sends nothing on that route, whatever its permissions; an app that is on
   it sends as EV-14.3 to EV-14.6 bound it, whether or not programs may read its windows through axKit Tools.
   Proposed: a new route's list is empty, and an app is taken off the list by the user's hands alone as well.
@@ -1348,9 +1365,10 @@ with the part it holds.
   once to be sorted and again to be rewritten. What is still `unsorted` when layer d's store is done is sorted
   then, and the count of EV-17.6 is zero before step 10 begins.
 
-  The route, at the end of layer d, after the sorting. No route sends at all until the decision on protected apps
+  The route, after 6 and after the sorting (decided, point 30; it stood at the end of layer d before). Steps 10
+  to 13 are not of 6. No route sends at all until the decision on protected apps
   is made (EV-14.5), the hearing of step 13 included. As it is read here, the assistant's reading of point 24, his
-  to refuse and to be confirmed at layer d's sitting: steps 10 to 12 do not wait for that decision, since a
+  to refuse and to be confirmed at the route's own sitting: steps 10 to 12 do not wait for that decision, since a
   protected app's events are on a path that reaches no route whichever way he decides.
   10. The route's pure pieces from kept files, with no socket: the file, the message, the queue, the sealing.
   11. The stand-in engine of the test runner. Every app's run is recorded with its outside views (EV-17.14).

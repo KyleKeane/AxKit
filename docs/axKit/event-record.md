@@ -165,6 +165,9 @@ axKit's waves as files is question 3.
   decided before any route sends (EV-14.5; that the route may be built before it is the assistant's reading of
   point 24, his to refuse); until then no route sends at all. The sending is off until
   the user turns it on.
+- **When.** The route is not of 6: by the maintainer's answer of 2026-12-25 it is built after 6, while the bus,
+  the router, axKit's own handler and the sorting of every place that raises an event stay in 6
+  (`docs/axKit/events.md` section 9, point 30).
 
 ## 7. The questions
 

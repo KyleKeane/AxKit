@@ -209,7 +209,8 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   it carries, and each path is a row of the one router's table (`events.md` EV-12.18). This is finer than the two
   kinds proposed, the user's own command where fixed rules resolved it and an AI's where a model chose it. The
   steps and consents are `events.md` EV-11.11, decided on 2026-12-25.
-- LH-6.4 **The protected apps** (axPass, axClip and axHelp itself since 2026-12-24; axChatLocal is a chat app like
+- LH-6.4 **The protected apps** (the one list of them, each with its state, is the table of trust,
+  `docs/axKit/trust.json`; axHelp itself is one since 2026-12-24, and axChatLocal is a chat app like
   axChatCloud since the same day): the proposal of 2026-12-19, "axHelp steers, it never reads", is taken back by the
   maintainer's answers of 2026-12-24 (bundle SPEC.md AX-11.17, AX-11.25). A protected app answers no program: axHelp
   starts none, reads nothing there and runs no command there, and tells the user how he opens the app himself. One
@@ -218,6 +219,16 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   secret with his authentication as well; the three hold equal boundaries, and none reveals anything of another,
   its content, whether an entry exists or its state, that the other has not consented to. The design of that
   consent is still to write and is reviewed by him before anything of it is built. Decision D5.
+  Decided on 2026-12-25 and not built (bundle SPEC.md AX-11.21, AX-11.24, AX-11.25; `plan.md`, statements 8, 48a
+  and 74a). What axHelp itself keeps, its conversation and a screenshot taken into it, rests in the protected
+  store of layer d when its own phase reaches it. What a program asks of a protected app reaches it only as a
+  secure request, and a proved axHelp writes past a protected app's secure requests, a kept command line apart:
+  axHelp, proved or not, changes no kept command line (a shell, a server of axMCP, an Open with program, an
+  action of a list, a workflow's run step, Start with Windows) past the user's own answer. And axHelp adds no MCP
+  server and no other outside thing for now (the maintainer's words: "i think axhelp should not allow mcps or any
+  other things to be added for now. we can give a single path for parsers and external things to be added at a
+  later point"). His thought of the same moment, no decision: since axHelp will run things in axTerminal, that
+  may become the mechanism by which a command reaches an outside handler.
 - LH-6.5 **The channel.** Decided on 2026-12-24 as the handshake of bundle SPEC.md AX-11.17, and its protocol by
   his answers of 2026-12-25; not built: a window knows axHelp from every other program by a proof, never by a
   name. The window makes a fresh key for each connection and asks Windows which process is at the other end of the

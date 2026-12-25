@@ -611,3 +611,28 @@ and its words, said by a launcher on view and recorded as a notification's by a 
 was, shown or hidden, a match never pasted where the words have no place, Options, Hotkeys), what the window's code
 must never do by `TakeInHandSourceTests`, and their taking of a text in another program in the NVDA pass
 (`axTemplate-put-in.txt`), with Replace at once's notifications heard there (`axTemplate-background-words.txt`).
+
+**Decided and not built** (the maintainer, 2026-12-25; `docs/axKit/plan.md`, the permissions' statement 75 and "The
+decisions of 2026-12-25"; `docs/axKit/trust.json`). Nothing above changes until it is built.
+
+1. axTemplate folds into axPass, under the name axPass, after phase 4: the merge waits for the protected store
+   and is designed first, for his review. Its templates then become a database of axPass in the protected store,
+   and its command, its Start menu entry, its settings file, its documents, its window scripts and its row of
+   `Dispatch.Apps` go into axPass's in one change, the three keys kept as they are.
+2. Until that fold axTemplate is an ordinary app, and its templates stay plain files in `Documents\axKit\Templates`
+   (TP-2.1): his answer "Ordinary until the merge", given twice against the recommendation, which takes back until
+   the fold his answer of the same morning that axTemplate be a protected app like axClip. Under the permissions
+   of phase 3 a program's change of a template is Edit here and Run commands and waits in the standard inbox
+   (`docs/axKit/capabilities.json` D20, D30).
+3. Insert template leaves the other apps' menus in layer a of phase 3 (his yes of 2026-12-25, given after
+   "Ordinary until the merge"): the editors' Insert template and the conversation windows' Actions, Insert
+   template go, and a template is put in only through axTemplate's own launcher and its keys (TP-4.9 to TP-4.11).
+   Not his word, the assistant's reading, his to refuse (the table of trust, PR-6): his two other answers of
+   that morning, given for a protected axTemplate, take effect with the fold: the windows left out of pictures of
+   the screen, and no program changing a template.
+4. Not decided: how a secret reaches a template. A query language of axPass is proposed and under analysis, and
+   he may take it back (the table of trust, PR-1); three questions on the one app's rules for a password are not
+   answered (PR-7).
+5. The put-in is named once as a contract in phase 3, in layer c with the hotkey window's start, shaped to take
+   rows from more than one source, so that the fold does not build it again (the assistant's plan, from the
+   analysis of the fold).

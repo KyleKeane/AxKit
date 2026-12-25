@@ -25,7 +25,9 @@ forgets the master password and shows only the notice that asks for it.
   its URL.
 - **G2 Change them.** Add, rename, edit and archive entries and groups; generate a password.
 - **G3 Never reimplement the format.** KeePassXC's command-line tool reads and writes the file (PW-D1); axPass never
-  decrypts it itself.
+  decrypts it itself. This is what is built. It is superseded by the maintainer's decisions of 2026-12-23 to
+  2026-12-25, not built (section 10, "Decided and not built"): axKit's own handling of the KeePass format takes
+  the place of KeePassXC's program after phase 4, in stages.
 - **G4 Keep the secret secret.** The password is never spoken, never shown, never written to a file by axPass, and
   never passed on a command line.
 - **Non-goals for the first version.** Key files and hardware keys, attachments, one-time codes (TOTP), entry history,
@@ -347,7 +349,9 @@ On top of IA-3, in `AxPassKeys`:
 ## 8. Decisions
 
 - **PW-D1 KeePassXC's command-line tool is the engine** (plan, B-10): Argon2, ChaCha20 and the format stay KeePassXC's.
-  The cost: KeePassXC must be installed, with the Visual C++ runtime its installer brings (kdbx-notes 7).
+  The cost: KeePassXC must be installed, with the Visual C++ runtime its installer brings (kdbx-notes 7). Superseded,
+  not built (section 10, "Decided and not built"): KeePassXC's tool stays the engine of a `.kdbx` only until axKit's
+  own handling of the format replaces it, after phase 4; the engine stays one place of its own (root rule 12).
 - **PW-D2 The master password lives in the window's memory while unlocked**, as a .NET string, which cannot be wiped
   on demand; it goes when the window locks or closes and the garbage collector runs. Said plainly here rather than
   promised away. It reaches the tool through a pipe, never a command line, a file or an environment variable. An
@@ -370,3 +374,27 @@ On top of IA-3, in `AxPassKeys`:
 Built: everything sections 4 to 7 describe, on the item window `AxKit.Forms/ItemForm` and the item format of
 `AxKit.Core` (IA-D5), against KeePassXC's tool as tried with KeePassXC 2.8.0 (kdbx-notes 8). What every NVDA pass
 found is `docs/axKit/nvda-test-record.md`; what is owed a hearing is what `tools\owed.ps1` prints.
+
+**Decided and not built** (the maintainer's decisions of 2026-12-23 to 2026-12-25; `docs/axKit/plan.md`, the
+permissions' statement 79 and "The decisions of 2026-12-25"; bundle SPEC.md AX-11.25). Nothing above changes until
+each is built; each is designed first, for his review.
+
+1. axPass is a protected app (`docs/axKit/trust.json`), and its master password becomes the one master password of
+   all of axKit: it unlocks the protected store, which is built in layer d of phase 3 in axKit's own sealed format
+   (one sealed file for each database, the items in today's JSON item format, an export to plain JSON by the
+   user's hands). The store itself checks that password, so the unlock needs neither KeePassXC nor a KeePass
+   database. A KeePass database keeps its own password. Not decided, under analysis at his request: the moment
+   that master password is asked (at the moment something marked private is used, answered for this once or for
+   the session, the apps starting freely) and whether a database is switched between private and plain (the
+   table of trust, PR-2).
+2. After phase 4: axKit's own handling of the KeePass format, which takes the place of KeePassXC's program (G3 and
+   PW-D1 above are superseded by it), aimed at compatibility with KeePassium Pro on a phone, in stages and not
+   started before the local axHelp is done. A `.kdbx` is then one kind of database in axPass.
+3. After phase 4, with the store: axTemplate folds into axPass, under the name axPass ("it is about passing
+   data"). The merge waits for the protected store and is designed first; until then axTemplate is an ordinary
+   app and its templates are plain files (`docs/axTemplate/SPEC.md`, section 9). The analysis written for that
+   merge assumed that KeePassXC's program stays the engine of a KeePass database; point 2 replaces that
+   assumption wherever it is read. Its rule that nothing of axKit's own goes into a `.kdbx` file stays, as a rule
+   of the format. Three of its questions are not answered (the table of trust, PR-7).
+4. This takes back the rule of 2026-12-02 that axKit does not encrypt its own data (`docs/axKit/road-to-6.md`,
+   section 4, decision 8).

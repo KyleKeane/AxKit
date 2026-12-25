@@ -114,8 +114,8 @@ public sealed class TrustTests
         Assert.Contains("axCalc is pending or not protected in the table, and plan statement 75 does not name it.", found);
 
         // An item window the table does not have as an app with an inbox, and an inbox app that is no item window.
-        var closed = Changed(table => table["proposals"]!["inboxApps"]!.AsArray().RemoveAt(IndexOf(table["proposals"]!["inboxApps"]!.AsArray(), "axMCP")));
-        Assert.Contains("axMCP is an item window in docs/axKit/capabilities.json, and the table has it neither as an ordinary app with an inbox nor as pending.", DocumentProblems(closed, Spec, Plan, Capabilities));
+        var closed = Changed(table => table["proposals"]!["inboxApps"]!.AsArray().RemoveAt(IndexOf(table["proposals"]!["inboxApps"]!.AsArray(), "axTask")));
+        Assert.Contains("axTask is an item window in docs/axKit/capabilities.json, and the table has it neither as an ordinary app with an inbox nor as pending.", DocumentProblems(closed, Spec, Plan, Capabilities));
 
         var inbox = Changed(table => table["proposals"]!["inboxApps"]!.AsArray().Add(JsonNode.Parse("""{ "app": "axCalc", "state": "decided, not built", "says": "Sums.", "decided": [ { "in": "plan", "at": "74" } ] }""")));
         Assert.Contains("axCalc is an ordinary app with an inbox in the table, and no item window in docs/axKit/capabilities.json.", DocumentProblems(inbox, Spec, Plan, Capabilities));
@@ -142,8 +142,8 @@ public sealed class TrustTests
         Assert.Contains("The proposal 'PR-1' does not name where it was said.", ProposedProblems(unsaid));
 
         // An entry of the decided lists given the state of a proposal: a protected app, an asker, the channel.
-        var app = Changed(table => ProtectedApp(table, "axTemplate")["state"] = Proposed);
-        Assert.Contains("axTemplate has the state 'proposed, under analysis': what is only proposed stands in the list of what is proposed, never among what is decided.", ProposedProblems(app));
+        var app = Changed(table => ProtectedApp(table, "axAutomate")["state"] = Proposed);
+        Assert.Contains("axAutomate has the state 'proposed, under analysis': what is only proposed stands in the list of what is proposed, never among what is decided.", ProposedProblems(app));
 
         var asker = Changed(table => Asker(table, "inbox")["state"] = Proposed);
         Assert.Contains("The asker 'inbox' has the state 'proposed, under analysis': what is only proposed stands in the list of what is proposed, never among what is decided.", ProposedProblems(asker));

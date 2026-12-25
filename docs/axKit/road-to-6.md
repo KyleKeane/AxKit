@@ -70,7 +70,10 @@ window). Proposed by the assistant beside these, and not in decisions 1 to 4 as 
    computer and the local network alone and refuses every other address. **axChatCloud** is axClaude, renamed once its
    screen source was deleted: Claude Code over its stream, and later remote servers and other cloud agents. Both sit
    on the one conversation window of the shared code, where the keys, the reading and the speech live once; neither
-   references the other (rule 4).
+   references the other (rule 4). **Changed on 2026-12-25, decided and not built**: the two apps become one axChat,
+   merged at layer e of phase 3, and the two pathways stay apart inside it: two backends that never reference
+   each other, and a conversation that never moves between local and cloud (`plan.md`, "The decisions of
+   2026-12-25").
 3. **axChatLocal pruned before it ships**: the server started plainly in a job, with its exact options, clean
    environment and random key; no watchdog and no suspended start from held files; the firewall rule the control, its
    state said on F7; plain http to this computer, and no https machinery, pins or certificate of its own, since it
@@ -170,6 +173,13 @@ The decisions at that level, each with who took it (the eighth came later the sa
    becomes sensitive while the file is open. His second thought keeps the rule whole: an access layer over
    Cryptomator, perhaps named axEncrypt, beside axPass, with a vault as an optional encrypted folder for axKit's plain
    files; `plan.md`, AxCryptomator.)
+   **Taken back on 2026-12-25, decided and not built**: the rule "axKit does not encrypt its own data" no longer
+   stands. What a protected app keeps rests in a protected store of axKit's own sealed format, unlocked by one
+   master password, axPass's own; it is built in layer d of phase 3, and axKit's own handling of the KeePass
+   format takes the place of KeePassXC's program after phase 4 (`plan.md`, statement 79; bundle SPEC.md
+   AX-11.25). And there are two kinds of app, protected and ordinary, sorted by whether what the app holds is a
+   secret; the one list of the protected apps is `docs/axKit/trust.json`, which replaces the sensitive apps named
+   above when the gate of phase 3 is built. Until then the code is as this decision says.
    What stays of the apps' grouping in the menus and the main axKit app: apps and access layers, with the sensitive
    ones marked. What axKit's own logs, recent lists, reports and AI help may hold of a sensitive app does not change:
    nothing of its content, whatever the door's state. The never-read list and its special cases in the code go.
