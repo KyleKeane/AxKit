@@ -121,8 +121,17 @@ public sealed class WindowSnapshotScriptTests(BuiltRunner runner)
         Assert.Equal(0, Git(folder, "commit", "-q", "-m", message).ExitCode);
     }
 
-    /// <summary>A script of the repository run by Windows PowerShell, with the child's TEMP the folder given, so that its snapshots are made there.</summary>
-    private static ProcessResult Run(string repository, string temp, string script, params string[] arguments)
+    /// <summary>The window runner's lock (tools/AxAutomate/RunLock.cs, Name): one window run at a time on the computer.</summary>
+    private const string WindowRunLock = "AxKit.AxAutomate.WindowRun";
+
+    /// <summary>The folder of the locks' holder files under the temporary folder (RunLock.cs, HolderFolder).</summary>
+    private const string HolderFolder = "axkit-locks";
+
+    /// <summary>How often a run that plays the real runner is looked at for its lock.</summary>
+    private static readonly TimeSpan Look = TimeSpan.FromMilliseconds(250);
+
+    /// <summary>The start of a script of the repository by Windows PowerShell, with the child's TEMP the folder given, so that its snapshots are made there.</summary>
+    private static ProcessStartInfo StartOf(string repository, string temp, string script, string[] arguments)
     {
         var start = new ProcessStartInfo(SystemPrograms.PowerShell);
         foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(repository, "tools", script) }.Concat(arguments))
@@ -132,9 +141,79 @@ public sealed class WindowSnapshotScriptTests(BuiltRunner runner)
 
         start.Environment["TEMP"] = temp;
         start.Environment["TMP"] = temp;
-        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+        return start;
+    }
+
+    /// <summary>A script of the repository run by Windows PowerShell, with the child's TEMP the folder given, so that its snapshots are made there.</summary>
+    private static ProcessResult Run(string repository, string temp, string script, params string[] arguments)
+    {
+        var result = ProcessRun.Run(StartOf(repository, temp, script, arguments), [], ScriptLimit.ForOneStart);
         Assert.False(result.TimedOut, $"{script} did not end");
         return result;
+    }
+
+    /// <summary>
+    /// A script that plays the real runner, whose time limit starts when the runner has taken the window runs' lock
+    /// (RunLock, one window run at a time on the computer), not when the test asked for it: a window run of another
+    /// worktree may hold the lock for many minutes, and that wait is no fault of the script. The runner's holder file,
+    /// in the child's TEMP, says when it took the lock; from then the limit is whole. Before it, the limit counts only
+    /// the time the lock was free of any other run, so that a script that never reaches the lock still ends. Once the
+    /// run has ended, the holder file is gone: the runner let it go with the lock.
+    /// </summary>
+    private static ProcessResult RunAfterTheLock(string repository, string temp, string script, params string[] arguments)
+    {
+        var holder = Path.Combine(temp, HolderFolder, WindowRunLock + ".json");
+        using var limit = new CancellationTokenSource();
+        var run = ProcessRun.RunAsync(StartOf(repository, temp, script, arguments), [], limit.Token, CancellationToken.None, started: null);
+        var beforeTheLock = Stopwatch.StartNew();
+        while (!run.Wait(Look))
+        {
+            if (File.Exists(holder))
+            {
+                limit.CancelAfter(ScriptLimit.ForOneStart);
+                break;
+            }
+
+            if (HeldByAnotherRun())
+            {
+                beforeTheLock.Stop();
+            }
+            else
+            {
+                beforeTheLock.Start();
+            }
+
+            if (beforeTheLock.Elapsed > ScriptLimit.ForOneStart)
+            {
+                limit.Cancel();
+                break;
+            }
+        }
+
+        var result = run.GetAwaiter().GetResult();
+        Assert.False(result.TimedOut, $"{script} did not end");
+        Assert.False(File.Exists(holder), "The runner's holder file was left after its run ended.");
+        return result;
+    }
+
+    /// <summary>Whether a run holds the window runs' lock now: taken without waiting and given back at once, on this thread.</summary>
+    private static bool HeldByAnotherRun()
+    {
+        using var probe = new Mutex(false, WindowRunLock);
+        try
+        {
+            if (!probe.WaitOne(0))
+            {
+                return true;
+            }
+        }
+        catch (AbandonedMutexException)
+        {
+            // Its holder ended without letting it go: this wait owns it now, and gives it back below.
+        }
+
+        probe.ReleaseMutex();
+        return false;
     }
 
     private static ProcessResult Driven(string repository, string temp, params string[] arguments) =>
@@ -351,7 +430,7 @@ public sealed class WindowSnapshotScriptTests(BuiltRunner runner)
         Write(run, "program/AxKit.exe", "a stand-in that no step starts\n");
         Write(run, "built", other + "\n");
         var trial = Path.Combine(temp.Path, "other-record.json");
-        result = Run(repository.Path, temp.Path, "run-scripts.ps1", "tests\\scripts\\axCalc\\01-basics.txt", "-Record", "-Commit", other, "-RecordFile", trial, "-Inventory", "off");
+        result = RunAfterTheLock(repository.Path, temp.Path, "run-scripts.ps1", "tests\\scripts\\axCalc\\01-basics.txt", "-Record", "-Commit", other, "-RecordFile", trial, "-Inventory", "off");
         Assert.True(File.Exists(trial), result.Printed + result.Error);
         var goal = Assert.Single(WorkflowRecord.Read(File.ReadAllText(trial)));
         Assert.Equal("Add", goal.Goal);
@@ -506,6 +585,16 @@ public sealed class WindowSnapshotScriptTests(BuiltRunner runner)
         result = Run(repository.Path, temp.Path, "window-passes.ps1", "-Check");
         Assert.Equal(1, result.ExitCode);
         Assert.Contains("recorded at a commit this branch does not hold", result.Printed, StringComparison.Ordinal);
+    }
+
+    /// <summary>The run that plays the real runner watches the lock and the holder file the runner names, or its limit would start at the ask again.</summary>
+    [Fact]
+    public void The_run_after_the_lock_watches_the_lock_and_the_holder_file_the_runner_names()
+    {
+        var runLock = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "tools", "AxAutomate", "RunLock.cs"));
+        Assert.Contains($"private const string Name = \"{WindowRunLock}\";", runLock, StringComparison.Ordinal);
+        Assert.Contains($"public const string HolderFolder = \"{HolderFolder}\";", runLock, StringComparison.Ordinal);
+        Assert.Contains("Path.Combine(Path.GetTempPath(), HolderFolder, name + \".json\")", runLock, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -141,6 +141,9 @@ function Get-TestFolderCount {
 $checkoutMark = -join ([System.Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($root.ToUpperInvariant())) | Select-Object -First 6 | ForEach-Object { $_.ToString('x2') })
 $checkoutLock = New-Object System.Threading.Mutex($false, ('AxKit.TestRun.Checkout.' + $checkoutMark))
 $slots = @(1..$testRuns | ForEach-Object { New-Object System.Threading.Mutex($false, ('AxKit.TestRun.' + $_)) })
+# The slot taken keeps its holder file while held (who, from which folder, since when; tools\slots.ps1 prints them).
+$slotNames = @(1..$testRuns | ForEach-Object { Get-TestSlotName $_ })
+$slotHolder = New-LockHolder (Format-HolderCommand 'test.ps1' $PSBoundParameters) $root
 $limit = [TimeSpan]::FromMinutes(180)
 # The time of the run, for the log of times (tools\time-log.ps1, printed by tools\times.ps1): the wait at the locks is
 # counted apart from the run itself.
@@ -161,10 +164,10 @@ if ((Wait-AnyLock @($checkoutLock) ([TimeSpan]::Zero)) -lt 0) {
         exit 1
     }
 }
-$slot = Wait-AnyLock $slots ([TimeSpan]::Zero)
+$slot = Wait-AnyLock $slots ([TimeSpan]::Zero) $slotNames $slotHolder
 if ($slot -lt 0) {
     Write-Host "Waiting for a test run on this computer to end, or a pass with NVDA: $testRuns test runs go on at once."
-    $slot = Wait-AnyLock $slots $limit
+    $slot = Wait-AnyLock $slots $limit $slotNames $slotHolder
     if ($slot -lt 0) {
         $checkoutLock.ReleaseMutex()
         Write-Host "Not run: none of the $testRuns test runs on this computer ended within 180 minutes."
@@ -221,6 +224,7 @@ try {
     # several hundred megabytes, whichever way the run ended (Directory.Build.rsp).
     dotnet build-server shutdown | Out-Null
     Remove-Item Env:AXKIT_TEST_RUN -ErrorAction SilentlyContinue
+    Remove-LockHolder $slotNames[$slot]
     $slots[$slot].ReleaseMutex()
     $checkoutLock.ReleaseMutex()
     $slots | ForEach-Object { $_.Dispose() }

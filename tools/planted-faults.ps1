@@ -486,12 +486,15 @@ $slot = -1
 $withinTestRun = [bool]$env:AXKIT_TEST_RUN
 if (-not $withinTestRun) {
     $slots = [System.Threading.Mutex[]]@(1..$testRuns | ForEach-Object { New-Object System.Threading.Mutex($false, ('AxKit.TestRun.' + $_)) })
+    # The slot taken keeps its holder file while held (tools\test-slot.ps1; tools\slots.ps1 prints them).
+    $slotNames = @(1..$testRuns | ForEach-Object { Get-TestSlotName $_ })
+    $slotHolder = New-LockHolder 'planted-faults.ps1' $root
 }
 try {
-    if (-not $withinTestRun) { $slot = Wait-AnyLock $slots ([TimeSpan]::Zero) }
+    if (-not $withinTestRun) { $slot = Wait-AnyLock $slots ([TimeSpan]::Zero) $slotNames $slotHolder }
     if (-not $withinTestRun -and $slot -lt 0) {
         Write-Host "Waiting for a test run on this computer to end: $testRuns test runs go on at once."
-        $slot = Wait-AnyLock $slots ([TimeSpan]::FromMinutes(180))
+        $slot = Wait-AnyLock $slots ([TimeSpan]::FromMinutes(180)) $slotNames $slotHolder
         if ($slot -lt 0) { Write-Host 'Not run: no test run on this computer ended within 180 minutes.'; exit 1 }
     }
 
@@ -588,7 +591,7 @@ try {
         else { $notProved.Add($label); Write-Host "NOT PROVED: $label`: $said" }
     }
 } finally {
-    if ($slot -ge 0) { $slots[$slot].ReleaseMutex() }
+    if ($slot -ge 0) { Remove-LockHolder $slotNames[$slot]; $slots[$slot].ReleaseMutex() }
     $slots | ForEach-Object { $_.Dispose() }
     & dotnet build-server shutdown 2>&1 | Out-Null
     if ($Copy) { Write-Host "The run folder: $runFolder" }

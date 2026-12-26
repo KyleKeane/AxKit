@@ -196,6 +196,14 @@ public sealed class FrontTests
         Assert.True(checkout >= 0, "test.ps1 does not take the checkout's own lock");
         Assert.DoesNotContain(windowLock.Groups[1].Value, script, StringComparison.Ordinal);
 
+        // The slot taken keeps its holder file, named as the slots are, and loses it before the slot is let go.
+        Assert.Contains($"return '{slot.Groups[1].Value}' + $Number", slotFile, StringComparison.Ordinal);
+        Assert.Contains("$slotNames = @(1..$testRuns | ForEach-Object { Get-TestSlotName $_ })", script, StringComparison.Ordinal);
+        Assert.Contains("$slot = Wait-AnyLock $slots ([TimeSpan]::Zero) $slotNames $slotHolder", script, StringComparison.Ordinal);
+        Assert.Contains("$slot = Wait-AnyLock $slots $limit $slotNames $slotHolder", script, StringComparison.Ordinal);
+        var unheld = script.IndexOf("Remove-LockHolder $slotNames[$slot]", StringComparison.Ordinal);
+        Assert.True(unheld >= 0 && unheld < script.IndexOf("$slots[$slot].ReleaseMutex()", StringComparison.Ordinal), "test.ps1 does not take its holder file away before it lets its slot go");
+
         var planted = File.ReadAllText(Path.Combine(root, "tools", "planted-faults.ps1"));
         Assert.Contains(". (Join-Path $root 'tools\\test-slot.ps1')", planted, StringComparison.Ordinal);
         Assert.Contains($"@(1..$testRuns | ForEach-Object {{ New-Object System.Threading.Mutex($false, ('{slot.Groups[1].Value}' + $_)) }})", planted, StringComparison.Ordinal);
@@ -230,5 +238,158 @@ public sealed class FrontTests
         var given = program.IndexOf("RunLock.Release(testRuns);", StringComparison.Ordinal);
         var released = program.LastIndexOf("runLock.ReleaseMutex();", StringComparison.Ordinal);
         Assert.True(given > slots && given < released, "The runner does not give the slots back before the window runs' lock");
+    }
+
+    /// <summary>
+    /// The runner and tools/test-slot.ps1 keep their holder files alike (2026-12-25): in one folder under the temporary
+    /// folder, a file a lock named by it; the runner writes its lock's file once it took it and each slot's once taken,
+    /// takes a slot's away before it lets the slot go and its lock's when it ends, says whom a wait waits for, and
+    /// tools/slots.ps1 reads the locks by the same names.
+    /// </summary>
+    [Fact]
+    public void The_runner_and_the_test_runs_keep_their_holder_files_alike()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var runLock = File.ReadAllText(Path.Combine(root, "tools", "AxAutomate", "RunLock.cs"));
+        var folder = System.Text.RegularExpressions.Regex.Match(runLock, "public const string HolderFolder = \"([^\"]+)\";");
+        Assert.True(folder.Success, "The holder files' folder was not found in tools/AxAutomate/RunLock.cs");
+        var windowLock = System.Text.RegularExpressions.Regex.Match(runLock, "private const string Name = \"([^\"]+)\";");
+        Assert.True(windowLock.Success, "The window runs' lock was not found in tools/AxAutomate/RunLock.cs");
+        Assert.Contains("Path.Combine(Path.GetTempPath(), HolderFolder, name + \".json\")", runLock, StringComparison.Ordinal);
+
+        var slotFile = File.ReadAllText(Path.Combine(root, "tools", "test-slot.ps1"));
+        Assert.Contains($"$lockHolderFolder = Join-Path ([IO.Path]::GetTempPath()) '{folder.Groups[1].Value}'", slotFile, StringComparison.Ordinal);
+        Assert.Contains($"$windowRunLock = '{windowLock.Groups[1].Value}'", slotFile, StringComparison.Ordinal);
+        Assert.Contains("return (Join-Path $lockHolderFolder ($Name + '.json'))", slotFile, StringComparison.Ordinal);
+
+        // The runner: the lock's file once taken, gone with the process; each slot's once taken, gone before its release.
+        var take = runLock.IndexOf("public static Mutex? Take(", StringComparison.Ordinal);
+        var written = runLock.IndexOf("WriteHolder(Name);", take, StringComparison.Ordinal);
+        Assert.True(take >= 0 && written > take, "The runner does not write its lock's holder file once it took the lock");
+        Assert.Contains("AppDomain.CurrentDomain.ProcessExit += (_, _) => RemoveHolder(Name);", runLock, StringComparison.Ordinal);
+        Assert.Contains("WriteHolder(TestRunSlot(number));", runLock, StringComparison.Ordinal);
+        var removed = runLock.IndexOf("RemoveHolder(TestRunSlot(index + 1));", StringComparison.Ordinal);
+        Assert.True(removed >= 0 && removed < runLock.IndexOf("slots[index].ReleaseMutex();", StringComparison.Ordinal), "The runner does not take a slot's holder file away before it lets the slot go");
+        Assert.Contains("say(WaitingFor([Name]));", runLock, StringComparison.Ordinal);
+        Assert.Contains("File.Move(temporary, path, overwrite: true);", runLock, StringComparison.Ordinal);
+
+        var slots = File.ReadAllText(Path.Combine(root, "tools", "slots.ps1"));
+        Assert.Contains("$lockNames = @(1..$testRuns | ForEach-Object { Get-TestSlotName $_ }) + @($windowRunLock)", slots, StringComparison.Ordinal);
+        Assert.DoesNotContain("[switch]$Check", slots, StringComparison.Ordinal);
+    }
+
+    /// <summary>A driver of tools/test-slot.ps1's holder files, run by Windows PowerShell with the child's TEMP a folder of the test's own.</summary>
+    private const string HolderDriver = """
+        param([string]$Helper, [string]$Held, [string]$Free)
+        $ErrorActionPreference = 'Stop'
+        . $Helper
+        # Held by the test, which wrote its holder file: the wait says whom it waits for, takes nothing, and the file of
+        # another process stays.
+        $heldLock = New-Object System.Threading.Mutex($false, $Held)
+        $at = Wait-AnyLock @($heldLock) ([TimeSpan]::FromMilliseconds(300)) @($Held) (New-LockHolder 'driver.ps1' 'C:\work\agent-one')
+        "waited: $at"
+        Remove-LockHolder $Held
+        "kept: $(Test-Path -LiteralPath (Get-LockHolderPath $Held))"
+        # Free: taken, its file written whole and read back, taken away before the lock is let go.
+        $freeLock = New-Object System.Threading.Mutex($false, $Free)
+        $at = Wait-AnyLock @($freeLock) ([TimeSpan]::Zero) @($Free) (New-LockHolder 'driver.ps1 -Only AxKit' 'C:\work\agent-one')
+        "taken: $at"
+        $holder = Read-LockHolder $Free
+        "who: $($holder.who)"
+        "ours: $($holder.process -eq $PID)"
+        "stale: $($holder.stale)"
+        "line: $(Format-LockHolder $holder)"
+        "temporary: $(@(Get-ChildItem -LiteralPath $lockHolderFolder -Filter '*.tmp').Count)"
+        Remove-LockHolder $Free
+        $freeLock.ReleaseMutex()
+        "gone: $(-not (Test-Path -LiteralPath (Get-LockHolderPath $Free)))"
+        # Stale: a process that has ended, and a process id that now names a later process.
+        [IO.File]::WriteAllText((Get-LockHolderPath 'Ended'), '{"lock":"Ended","who":"test.ps1","where":"C:\\work\\agent-two","process":2147483647,"since":"2026-12-25T10:00:00Z"}')
+        "ended: $((Read-LockHolder 'Ended').stale)"
+        [IO.File]::WriteAllText((Get-LockHolderPath 'Reused'), ('{"lock":"Reused","who":"test.ps1","where":"C:\\work\\agent-two","process":' + $PID + ',"since":"2000-01-01T00:00:00Z"}'))
+        "reused: $((Read-LockHolder 'Reused').stale)"
+        "command: $(Format-HolderCommand 'test.ps1' ([ordered]@{ Only = 'AxKit'; All = [switch]$true; Class = @('GuardTests', 'ItemScript') }))"
+        exit 0
+        """;
+
+    /// <summary>
+    /// tools/test-slot.ps1's holder files, run: a wait for a held lock says once whom it waits for, from the holder's
+    /// file; a lock taken gets its file, whole, naming who, the folder by its last part, this process and since when;
+    /// the file goes before the lock is let go, and a file of another process is left; a file whose process has ended,
+    /// or whose process id names a later process, is stale.
+    /// </summary>
+    [Fact]
+    public void The_test_slots_holder_file_names_who_holds_it_and_goes_with_the_lock()
+    {
+        using var temp = new TempFolder("axautomate-holders");
+        var driver = temp.File("driver.ps1", HolderDriver);
+        var held = "AxKit.Test.Held." + Guid.NewGuid().ToString("N");
+        var free = "AxKit.Test.Free." + Guid.NewGuid().ToString("N");
+        temp.File(Path.Combine("axkit-locks", held + ".json"), $"{{\"lock\":\"{held}\",\"who\":\"the test\",\"where\":\"C:\\\\work\\\\agent-three\",\"process\":{Environment.ProcessId},\"since\":\"{DateTime.UtcNow.AddMinutes(1).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", System.Globalization.CultureInfo.InvariantCulture)}\"}}");
+        using var heldLock = new Mutex(false, held);
+        Assert.True(heldLock.WaitOne(0));
+        AxKit.Core.ProcessResult result;
+        try
+        {
+            result = RunPowerShell(temp.Path, driver, "-Helper", Path.Combine(SourceTexts.RepositoryRoot(), "tools", "test-slot.ps1"), "-Held", held, "-Free", free);
+        }
+        finally
+        {
+            heldLock.ReleaseMutex();
+        }
+
+        Assert.True(result.ExitCode == 0, result.Printed + result.Error);
+        var lines = result.Printed.ReplaceLineEndings("\n").Split('\n');
+        var waiting = Assert.Single(lines, line => line.StartsWith("Waiting for: ", StringComparison.Ordinal));
+        Assert.StartsWith($"Waiting for: {held} held by the test, from agent-three, process {Environment.ProcessId}, since ", waiting, StringComparison.Ordinal);
+        Assert.Contains("waited: -1", lines);
+        Assert.Contains("kept: True", lines);
+        Assert.Contains("taken: 0", lines);
+        Assert.Contains("who: driver.ps1 -Only AxKit", lines);
+        Assert.Contains("ours: True", lines);
+        Assert.Contains("stale: False", lines);
+        var line = Assert.Single(lines, text => text.StartsWith("line: ", StringComparison.Ordinal));
+        Assert.Matches(@"^line: driver\.ps1 -Only AxKit, from agent-one, process \d+, since \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$", line);
+        Assert.Contains("temporary: 0", lines);
+        Assert.Contains("gone: True", lines);
+        Assert.Contains("ended: True", lines);
+        Assert.Contains("reused: True", lines);
+        Assert.Contains("command: test.ps1 -Only AxKit -All -Class GuardTests,ItemScript", lines);
+    }
+
+    /// <summary>tools/slots.ps1 prints one line a slot and one for the window runs' lock, free or held, and names a holder file whose process has ended stale.</summary>
+    [Fact]
+    public void Slots_prints_one_line_a_lock_and_names_a_stale_holder_file()
+    {
+        using var temp = new TempFolder("axautomate-slots");
+        temp.File(Path.Combine("axkit-locks", "AxKit.AxAutomate.WindowRun.json"), "{\"lock\":\"AxKit.AxAutomate.WindowRun\",\"who\":\"AxAutomate, a window run on the hidden desktop\",\"where\":\"C:\\\\work\\\\agent-two\",\"process\":2147483647,\"since\":\"2026-12-25T10:00:00Z\"}");
+        var result = RunPowerShell(temp.Path, Path.Combine(SourceTexts.RepositoryRoot(), "tools", "slots.ps1"));
+        Assert.True(result.ExitCode == 0, result.Printed + result.Error);
+        var lines = result.Printed.ReplaceLineEndings("\n").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        var runLock = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "tools", "AxAutomate", "RunLock.cs"));
+        var count = int.Parse(System.Text.RegularExpressions.Regex.Match(runLock, @"public const int TestRuns = (\d+);").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(count + 1, lines.Length);
+        for (var number = 1; number <= count; number++)
+        {
+            Assert.Matches($@"^AxKit\.TestRun\.{number}: (free|held)", lines[number - 1]);
+        }
+
+        Assert.True(System.Text.RegularExpressions.Regex.IsMatch(lines[count], @"^AxKit\.AxAutomate\.WindowRun: (free; a stale holder file names |held; its holder file is stale \()AxAutomate, a window run on the hidden desktop, from agent-two, process 2147483647, since 2026-12-25T10:00:00Z"), "slots.ps1 printed: " + lines[count]);
+    }
+
+    /// <summary>A script run by Windows PowerShell with the child's TEMP the folder given, so that its holder files are the test's own.</summary>
+    private static AxKit.Core.ProcessResult RunPowerShell(string temp, string script, params string[] arguments)
+    {
+        var start = new System.Diagnostics.ProcessStartInfo(AxKit.Core.SystemPrograms.PowerShell);
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script }.Concat(arguments))
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        start.Environment["TEMP"] = temp;
+        start.Environment["TMP"] = temp;
+        var result = AxKit.Core.ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+        Assert.False(result.TimedOut, $"{Path.GetFileName(script)} did not end");
+        return result;
     }
 }
