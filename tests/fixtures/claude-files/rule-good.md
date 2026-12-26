@@ -1,0 +1,3 @@
+# A small rule
+
+Short.
