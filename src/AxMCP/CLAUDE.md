@@ -6,7 +6,7 @@ The WinForms side of axMCP: the item apps' window (`AxKit.Forms/ItemForm`, docs/
 
 ```
 .\run.ps1 -App mcpclient [<folder>]   # build axKit and start axMCP
-.\test.ps1 AxMCP                 # the tests in Release, as CI runs them
+.\test.ps1 AxMCP                 # the tests in the Test build (tools\build-kind.ps1)
 dotnet run --project tools\AxAutomate -c Release -- tests\scripts\axMCP --build   # the window driven against the fake server
 ```
 

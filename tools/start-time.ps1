@@ -8,7 +8,8 @@
   milliseconds after the process started at each stage (main, prepared, host, logged, opening, made, loaded, shown,
   idle; docs/axKit/SPEC.md AX-1.7b, AxKit.Core/StartTimes). This script reads those lines.
 
-  The program: -Exe names an AxKit.exe; otherwise src\AxKit is built in -Configuration (Release by default) into
+  The program: -Exe names an AxKit.exe; otherwise src\AxKit is built in -Configuration (by default the Test build the
+  window scripts play, tools\build-kind.ps1; Release, the shipped build's settings without the symbol, or Debug) into
   %TEMP%\axkit-work\start-time\<configuration>, again when that build is missing or older than the code under src.
   -Fresh builds into a new folder of its own instead, so that the first start is the first start of files nobody has
   read yet (what the antivirus and a cold disk cost shows as the first start against the second).
@@ -49,7 +50,7 @@ param(
     [Parameter(Position = 0, ValueFromRemainingArguments = $true)][string[]]$App = @(),
     [int]$Times = 5,
     [string]$Exe = '',
-    [ValidateSet('Release', 'Debug')][string]$Configuration = 'Release',
+    [ValidateSet('Test', 'Release', 'Debug')][string]$Configuration,
     [switch]$Fresh,
     [switch]$Stages,
     [switch]$Hidden,
@@ -58,6 +59,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+# The configuration when none is given: the Test build the window scripts play (tools\build-kind.ps1).
+. (Join-Path $PSScriptRoot 'build-kind.ps1')
+if (-not $Configuration) { $Configuration = Get-BuildKind 'play' }
 $root = Split-Path -Parent $PSScriptRoot
 $work = Join-Path $env:TEMP 'axkit-work\start-time'
 $stageNames = @('main', 'prepared', 'host', 'logged', 'opening', 'made', 'loaded', 'shown', 'idle')

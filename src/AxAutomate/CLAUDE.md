@@ -6,7 +6,7 @@ The WinForms side of axAutomate: the item apps' window (`AxKit.Forms/ItemForm`) 
 
 ```
 .\run.ps1 -App automate               # build axKit and start axAutomate
-.\test.ps1 AxAutomate                 # the tests in Release, as CI runs them
+.\test.ps1 AxAutomate                 # the tests in the Test build (tools\build-kind.ps1)
 ```
 
 ## Where things are

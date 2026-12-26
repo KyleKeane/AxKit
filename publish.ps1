@@ -96,6 +96,41 @@ function Get-AppsListing([string]$program) {
     return $listing
 }
 
+# The scan for the Test build (docs/axKit/test-build.json, docs/axKit/SPEC.md AX-11.17): the tests and the window
+# scripts build the Test configuration, whose one difference from Release is a symbol under which every reading of the
+# window scripts' switches is compiled, with the marker the list names; none of it is compiled into Release. Before
+# anything is packed, every assembly of the published folder and every assembly this Release build compiled (each
+# project's obj\Release, where the single file's assemblies come from, since the single file itself is compressed) is
+# searched for that name, and a find refuses the publish: a program with the test door never ships. A search that did
+# not reach the assembly of each project that defines the symbol refuses too, so that a scan of the wrong folder (an
+# obj\Release that holds nothing of this build, with -ZipOnly) never passes. NoTestDoorTests holds the scan before
+# every pack.
+. (Join-Path $root 'tools\build-kind.ps1')
+function Assert-NoTestBuild([string]$folder) {
+    $assemblies = @(Get-ChildItem -LiteralPath $folder -Recurse -File -Filter '*.dll' | ForEach-Object { $_.FullName })
+    # Each project's folder by itself: a wildcard before a recursive search finds nothing in Windows PowerShell 5.1.
+    foreach ($compiled in @(Get-ChildItem -LiteralPath (Join-Path $root 'src') -Directory | ForEach-Object { Join-Path $_.FullName 'obj\Release' } | Where-Object { Test-Path -LiteralPath $_ })) {
+        $assemblies += @(Get-ChildItem -LiteralPath $compiled -Recurse -File -Filter '*.dll' | ForEach-Object { $_.FullName })
+    }
+    if ($assemblies.Count -eq 0) {
+        Write-Host "No assembly to search for the Test build's marker in $folder or the projects' obj\Release; nothing was packed."
+        exit 1
+    }
+    $searched = @($assemblies | ForEach-Object { Split-Path -Leaf $_ })
+    $unreached = @(Get-TestBuildAssemblies | Where-Object { $searched -notcontains $_ })
+    if ($unreached.Count -gt 0) {
+        Write-Host "Refused: the search for the Test build's marker did not reach $($unreached -join ', '), of the projects that define its symbol (docs/axKit/test-build.json); nothing was packed."
+        exit 1
+    }
+    $found = @(Find-TestBuildMarker $assemblies)
+    if ($found.Count -gt 0) {
+        Write-Host "Refused: $($found.Count) assembly(ies) hold the Test build's marker (docs/axKit/test-build.json), a build with the test door, which never ships; nothing was packed:"
+        $found | ForEach-Object { Write-Host "  $(if ($_.StartsWith($root + '\', [StringComparison]::OrdinalIgnoreCase)) { $_.Substring($root.Length + 1) } else { Split-Path -Leaf $_ })" }
+        exit 1
+    }
+    Write-Host "Searched $($assemblies.Count) assemblies for the Test build's marker: none holds it."
+}
+
 # The bundle's version as the program file carries it, major.minor.patch.
 function Get-ProgramVersion([string]$program) {
     $version = (Get-Item $program).VersionInfo.FileVersion
@@ -134,6 +169,7 @@ if ($Msix) {
         exit $published
     }
     Get-ChildItem $package -Filter '*.pdb' | Remove-Item -Force
+    Assert-NoTestBuild $package
     $packageExe = Join-Path $package 'AxKit.exe'
     $version = Get-ProgramVersion $packageExe
     $appsFile = Join-Path $root 'publish\msix\apps.json'
@@ -159,6 +195,7 @@ if ($ZipOnly) {
         Write-Host "Nothing to zip: $exe is not there. Run publish.ps1 -NoInstall -NoZip first."
         exit 1
     }
+    Assert-NoTestBuild $out
 } else {
     # A fresh output folder: an earlier publish may have left files behind (AxClaude.exe from before the bundle), and
     # everything in the folder goes into the zip.
@@ -180,6 +217,7 @@ if ($ZipOnly) {
         Write-Host "Publish failed."
         exit $published
     }
+    Assert-NoTestBuild $out
 
     # The apps' icons for their Start menu and File Explorer entries, next to the executable (a project item would be
     # bundled into the single file): every .ico of src\AxKit, so that a new app's icon is never left out (a list kept

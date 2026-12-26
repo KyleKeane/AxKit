@@ -14,7 +14,8 @@
 //   AxAutomate --api [--check] [--repository <folder>]
 //   AxAutomate --taxonomy [--check | --confirm] [--repository <folder>]
 //   AxAutomate --lint <script or folder> [<script or folder> ...] [--repository <folder>]
-//   --build   builds src\AxKit in Release into the run's own folder first (the running app's bin is never touched)
+//   --build   builds src\AxKit in the Test build into the run's own folder first (the running app's bin is never
+//             touched; docs/axKit/test-build.json)
 //   --exe        the AxKit.exe to drive; there is no default: a run names its program or builds it
 //   --report     writes every script's steps and its whole timeline, with times, to a Markdown file
 //   --nvda       the NVDA tier (tier 3): the windows open on the user's own desktop and come to the front, the keys go
@@ -391,7 +392,7 @@ internal static class Program
             }
         }
 
-        // No default program: a default such as src\AxKit\bin\Release would be whatever build happened to lie there,
+        // No default program: a default such as src\AxKit\bin\Test would be whatever build happened to lie there,
         // and a run against a stale one would read exactly like a real one (measured 2026-11-13: twice in one week).
         // The run names the program it drives, or builds it.
         if (exe is null)
@@ -776,11 +777,18 @@ internal static class Program
         }
     }
 
-    /// <summary>src\AxKit in Release into a folder of the run's, never into the running app's bin.</summary>
+    /// <summary>
+    /// The configuration <c>--build</c> builds: the Test build the window scripts play, whose window scripts' switches
+    /// the shipped Release does not take (docs/axKit/test-build.json's play, tools/build-kind.ps1's; NoTestDoorTests
+    /// holds the three together).
+    /// </summary>
+    private const string PlayConfiguration = "Test";
+
+    /// <summary>src\AxKit in the Test build into a folder of the run's, never into the running app's bin.</summary>
     private static string? Build(string repository, string output)
     {
         Console.WriteLine($"Building axKit into {output} ...");
-        var start = new ProcessStartInfo("dotnet", ["build", Path.Combine(repository, "src", "AxKit", "AxKit.csproj"), "-c", "Release", "-o", output, "--nologo", "-v", "q"])
+        var start = new ProcessStartInfo("dotnet", ["build", Path.Combine(repository, "src", "AxKit", "AxKit.csproj"), "-c", PlayConfiguration, "-o", output, "--nologo", "-v", "q"])
         {
             UseShellExecute = false,
             RedirectStandardOutput = true,

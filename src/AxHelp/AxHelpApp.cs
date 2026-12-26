@@ -31,24 +31,29 @@ public static class AxHelpApp
           --help, --version this text, or the version
         """;
 
+#if AXKIT_TEST_BUILD
     /// <summary>
     /// The window scripts' door to the conversation's hotkey with a selection taken (HE-2.10), as axStart's (AS-4.5):
     /// followed by words, a second start hands them to the running axHelp, which brings up its conversation with them in
     /// its message field, selected whole, not sent. The door reads nothing from any program (a system-wide key
     /// cannot be pressed on the hidden desktop, and in a test run the hotkey takes only from a window of the run's own program). Taken only in a test run
-    /// (<see cref="Requests"/>); any other start refuses it as an unknown argument.
+    /// (<see cref="Requests"/>), and compiled into the Test build alone (docs/axKit/test-build.json): any other start,
+    /// and every start of Release, refuses it as an unknown argument.
     /// </summary>
     public const string SelectionRequest = "--selection";
 
-    /// <summary>Whether <see cref="SelectionRequest"/> is taken: in a test run alone (<see cref="AutomationEnvironment.Requested"/>), as axStart's doors are.</summary>
-    public static bool Requests => AutomationEnvironment.Requested;
+    /// <summary>Whether <see cref="SelectionRequest"/> is taken: in a test run (<see cref="AutomationEnvironment.TestSwitchesTaken"/>), as axStart's doors are.</summary>
+    public static bool Requests => AutomationEnvironment.TestSwitchesTaken;
+#endif
 
     public static void Run(string[] args) =>
         AppHost.Run(Name, "axHelp", Usage, args, arguments =>
         {
             var hidden = false;
             string? picture = null;
+#if AXKIT_TEST_BUILD
             string? words = null;
+#endif
             for (var i = 0; i < arguments.Length; i++)
             {
                 var argument = arguments[i];
@@ -56,11 +61,13 @@ public static class AxHelpApp
                 {
                     hidden = true;
                 }
+#if AXKIT_TEST_BUILD
                 else if (Requests && argument == SelectionRequest && words is null && i + 1 < arguments.Length)
                 {
                     // HE-2.10 in a test run: the hotkey with these words as the selection taken, for a running axHelp.
                     words = arguments[++i];
                 }
+#endif
                 else if (argument.StartsWith("--", StringComparison.Ordinal))
                 {
                     AppHost.BadCommandLine(Name, $"Unknown argument {argument}.", Usage);
@@ -86,11 +93,17 @@ public static class AxHelpApp
 
             // One axHelp: the running one takes the picture or shows its window, unless this start only wanted it
             // running. A running one that does not answer is asked about (bundle AX-1.9).
-            if (!AppHost.OneCopy(Name, "AxHelp", Dispatch.AxHelp, WindowTitle, hidden,
-                running => picture is not null ? AppMessage.SendTo(running, Name, AppMessage.Open, [picture])
-                    : words is not null ? AppMessage.SendTo(running, Name, AppMessage.Show, [SelectionRequest, words])
-                    : hidden ? AppMessage.Answers(running)
-                    : AppMessage.SendTo(running, Name, AppMessage.Show, [])))
+            Func<nint, bool> handOver = running => picture is not null ? AppMessage.SendTo(running, Name, AppMessage.Open, [picture])
+                : hidden ? AppMessage.Answers(running)
+                : AppMessage.SendTo(running, Name, AppMessage.Show, []);
+#if AXKIT_TEST_BUILD
+            if (picture is null && words is { } taken)
+            {
+                // A test run's words go with the "show".
+                handOver = running => AppMessage.SendTo(running, Name, AppMessage.Show, [SelectionRequest, taken]);
+            }
+#endif
+            if (!AppHost.OneCopy(Name, "AxHelp", Dispatch.AxHelp, WindowTitle, hidden, handOver))
             {
                 return null;
             }

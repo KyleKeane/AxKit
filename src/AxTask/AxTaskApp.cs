@@ -25,14 +25,17 @@ public static class AxTaskApp
           --help, --version this text, or the version
         """;
 
+#if AXKIT_TEST_BUILD
     /// <summary>
     /// The window scripts' door to Add a task started with a selection (SPEC.md TK-10.2): after
     /// <see cref="Dispatch.TaskQuickAdd"/>, followed by words, the form comes up with them as the text selected in the
     /// program in front. The door reads nothing from any program (in a test run the start takes only from a window of the
-    /// run's own program). Taken only in a test run
-    /// (<see cref="AutomationEnvironment.Requested"/>), as axStart's <c>--search-key</c>; any other start refuses it.
+    /// run's own program). Taken only in a test run (<see cref="AutomationEnvironment.TestSwitchesTaken"/>), as axStart's
+    /// <c>--search-key</c>, and compiled into the Test build alone (docs/axKit/test-build.json): any other start, and
+    /// every start of Release, is no start of Add a task and is refused as the command line it is.
     /// </summary>
     public const string SelectionRequest = "--selection";
+#endif
 
     public static void Run(string[] args)
     {
@@ -41,15 +44,23 @@ public static class AxTaskApp
         CrashReport.LeaveHeapOut();
         AppHost.Run(Name, "axTask", Usage, args, arguments =>
         {
-            if (arguments is [Dispatch.TaskQuickAdd] || (AutomationEnvironment.Requested && arguments is [Dispatch.TaskQuickAdd, SelectionRequest, _]))
+#if AXKIT_TEST_BUILD
+            if (arguments is [Dispatch.TaskQuickAdd] || (AutomationEnvironment.TestSwitchesTaken && arguments is [Dispatch.TaskQuickAdd, SelectionRequest, _]))
+#else
+            if (arguments is [Dispatch.TaskQuickAdd])
+#endif
             {
                 // TK-10.1: the program in front as the key was pressed, which gets the front back as the form ends; in a
                 // test run only a window of the run's own program.
                 var back = LaunchSelection.FrontToTakeFrom(shown: false);
                 var quickSettings = TaskSettings.Load(TaskSettings.DefaultPath, out var quickError);
                 // TK-10.2: the selection of that program, taken before this window is made, by the launch sequence's
-                // take; in a test run the door's words in its place.
+                // take; in a test run of the Test build the door's words in its place.
+#if AXKIT_TEST_BUILD
                 var selection = arguments is [_, _, var words] ? words : LaunchSelection.Take(back);
+#else
+                var selection = LaunchSelection.Take(back);
+#endif
                 return new TaskForm(null, quickSettings, quickError, TaskForm.ReadForQuickAdd(quickSettings.TopFolder, back, selection));
             }
 

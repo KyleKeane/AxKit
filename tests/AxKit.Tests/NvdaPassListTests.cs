@@ -22,6 +22,9 @@ public sealed class NvdaPassListTests
         var root = SourceTexts.RepositoryRoot();
         repository.File("nvda-pass.ps1", File.ReadAllText(Path.Combine(root, "nvda-pass.ps1")));
         repository.File("tools/spoken-countdown.ps1", File.ReadAllText(Path.Combine(root, "tools", "spoken-countdown.ps1")));
+        // The list of the scripts the pass leaves out (docs/axKit/test-build.json's testAlone), read through build-kind.ps1.
+        repository.File("tools/build-kind.ps1", File.ReadAllText(Path.Combine(root, "tools", "build-kind.ps1")));
+        repository.File("docs/axKit/test-build.json", File.ReadAllText(Path.Combine(root, "docs", "axKit", "test-build.json")));
         repository.File("tests/scripts/axOne/01-open.txt", "# Workflow: Open one\nstart one\n");
         repository.File("tests/scripts/axOne/message.txt", "What a script sends.\n");
         repository.File("tests/scripts/axTwo/01-open.txt", "# Workflow: Open two\nstart two\n");
@@ -206,6 +209,78 @@ public sealed class NvdaPassListTests
         var both = Run(repository, "-Build", "-NoBuild", "-List");
         Assert.Equal(2, both.Code);
         Assert.Equal(["Not started: -Build and -NoBuild say the opposite; give one of them."], both.Lines);
+    }
+
+    /// <summary>
+    /// The pass plays the published Release, which has none of the window scripts' switches (docs/axKit/test-build.json;
+    /// the maintainer's decision of 2026-12-26): each script the list's testAlone names is left out by name, with one
+    /// line, whatever -Only or -Class asks, and the parts are cut from what is left.
+    /// </summary>
+    [Fact]
+    public void A_script_the_list_plays_in_Test_alone_is_left_out_with_one_line()
+    {
+        using var repository = Repository();
+        repository.File("tests/scripts/axOne/02-switch.txt", "# Workflow: Switch one\nlaunch one --door words\n");
+        repository.File("tests/nvda-scripts/axTwo-switch.txt", "# Workflow: Switch two\n# Class: workflow\nlaunch two --door words\n");
+        repository.File("docs/axKit/test-build.json", """
+            { "play": "Test", "ship": "Release", "marker": "Marker", "testAlone": [ "tests/scripts/axOne/02-switch.txt", "tests/nvda-scripts/axTwo-switch.txt" ] }
+            """);
+
+        var (code, lines) = Run(repository, "-List");
+
+        Assert.Equal(0, code);
+        Assert.Equal(
+            [
+                @"Left out of the pass: axOne\02-switch.txt starts a window with a switch the published Release does not have (docs/axKit/test-build.json); it is played in Test before a release.",
+                @"Left out of the pass: zz-nvda\axTwo-switch.txt starts a window with a switch the published Release does not have (docs/axKit/test-build.json); it is played in Test before a release.",
+                @"axOne\01-open.txt: workflow",
+                @"axTwo\01-open.txt: workflow",
+                @"zz-nvda\axOne-enter-twice.txt: refinement",
+                @"zz-nvda\axOne-send.txt: workflow",
+                @"zz-nvda\axTwo-edge.txt: refinement",
+                "5 script(s) a pass would play; nothing was started.",
+            ],
+            lines);
+
+        var asked = Run(repository, "-Only", "*switch*", "-List");
+        Assert.Equal(1, asked.Code);
+        Assert.Equal("No script matching *switch*.", asked.Lines[^1]);
+    }
+
+    /// <summary>
+    /// The list's testAlone is every window script that starts a window with one of the list's switches, and no other
+    /// (finding 3 of the reading of 2026-12-26): a line that starts or launches the switch's app with the switch, in
+    /// tests/scripts or tests/nvda-scripts. A new script with a switch that the list does not name fails here, before a
+    /// pass leaves a refusal on the screen; a listed script that holds no switch fails too.
+    /// </summary>
+    [Fact]
+    public void The_scripts_the_pass_leaves_out_are_those_that_take_a_switch()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var list = AxKit.Core.JsonText.Parse(File.ReadAllText(Path.Combine(root, "docs", "axKit", "test-build.json")))!;
+        var switches = list["switches"]!.AsArray()
+            .Select(entry => (Verb: entry!["app"]!.GetValue<string>()[2..].ToLowerInvariant(), Switch: entry!["switch"]!.GetValue<string>()))
+            .ToList();
+        var scripts = Directory.EnumerateFiles(Path.Combine(root, "tests", "scripts"), "*.txt", SearchOption.AllDirectories)
+            .Concat(Directory.EnumerateFiles(Path.Combine(root, "tests", "nvda-scripts"), "*.txt"));
+        var found = new List<string>();
+        foreach (var script in scripts)
+        {
+            var takes = File.ReadLines(script).Select(line => line.Trim()).Where(line => !line.StartsWith('#')).Any(line => switches.Any(entry =>
+                System.Text.RegularExpressions.Regex.Match(line, $@"^(?:start|launch)\s+{entry.Verb}\b(?<rest>.*)$") is { Success: true } start
+                && System.Text.RegularExpressions.Regex.IsMatch(start.Groups["rest"].Value, $@"(?:^|\s){System.Text.RegularExpressions.Regex.Escape(entry.Switch)}(?:\s|$)")));
+            if (takes)
+            {
+                found.Add(Path.GetRelativePath(root, script).Replace('\\', '/'));
+            }
+        }
+
+        var listed = list["testAlone"]!.AsArray().Select(entry => entry!.GetValue<string>()).ToList();
+        var missing = found.Except(listed, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+        var extra = listed.Except(found, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+        Assert.True(missing.Count == 0 && extra.Count == 0,
+            $"docs/axKit/test-build.json's testAlone differs from the scripts that take a switch: not listed {string.Join(", ", missing)}; listed and taking none {string.Join(", ", extra)}.");
+        Assert.True(found.Count > 10, $"{found.Count} script(s) were found taking a switch: the reading looks at nothing.");
     }
 
     /// <summary>

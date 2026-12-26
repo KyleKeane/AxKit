@@ -205,6 +205,8 @@ if ($Check) {
 
 # ---- the run ----
 . (Join-Path $root 'tools\own-desktop.ps1')
+# The tests are built and run in the Test build, as test.ps1 runs them (tools\build-kind.ps1).
+. (Join-Path $root 'tools\build-kind.ps1')
 . (Join-Path $root 'tools\run-folder.ps1')
 . (Join-Path $root 'tools\test-slot.ps1')
 $started = Get-Date
@@ -412,7 +414,7 @@ function Get-TestHolder([string]$Name) {
 }
 
 function Build-TestProject([string]$Project) {
-    $result = Invoke-Program 'dotnet' @('build', "tests\$Project\$Project.csproj", '--configuration', 'Release', '--nologo', '-v', 'q') $copyRoot '' 3600
+    $result = Invoke-Program 'dotnet' @('build', "tests\$Project\$Project.csproj", '--configuration', (Get-BuildKind 'play'), '--nologo', '-v', 'q') $copyRoot '' 3600
     if ($result.Code -ne 0) { return "the build of $Project in the copy failed: $((("$($result.Output)" -split "`n") | Where-Object { $_ -match 'error' } | Select-Object -First 3) -join ' | ')" }
     $script:built[$Project] = $true
     return ''
@@ -424,7 +426,7 @@ function Invoke-TestClasses([string]$Project, [string[]]$Classes) {
     Push-Location -LiteralPath $copyRoot
     try {
         $env:AXKIT_TEST_RUN = $testRun
-        $lines = @(Invoke-OnOwnDesktop dotnet test "tests\$Project\$Project.csproj" --configuration Release --no-build --nologo -v q --filter $filter --logger "trx;LogFileName=$name" --results-directory $resultsFolder)
+        $lines = @(Invoke-OnOwnDesktop dotnet test "tests\$Project\$Project.csproj" --configuration (Get-BuildKind 'play') --no-build --nologo -v q --filter $filter --logger "trx;LogFileName=$name" --results-directory $resultsFolder)
         $code = $LASTEXITCODE
     } finally {
         if ($outerTestRun) { $env:AXKIT_TEST_RUN = $outerTestRun } else { Remove-Item Env:AXKIT_TEST_RUN -ErrorAction SilentlyContinue }

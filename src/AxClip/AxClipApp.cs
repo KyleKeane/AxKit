@@ -23,17 +23,20 @@ public static class AxClipApp
           --help, --version this text, or the version
         """;
 
+#if AXKIT_TEST_BUILD
     /// <summary>
     /// The window scripts' door to the hotkey with a selection taken (CP-2.6), as axStart's (AS-4.5): followed by words,
     /// a second start hands them to the running axClip, which comes up with them as the text selected in the program in
     /// front, in its field, selected whole. The door reads nothing from any program (a system-wide key
     /// cannot be pressed on the hidden desktop, and in a test run the hotkey takes only from a window of the run's own program). Taken only in a test run
-    /// (<see cref="Requests"/>); any other start refuses it as an unknown argument.
+    /// (<see cref="Requests"/>), and compiled into the Test build alone (docs/axKit/test-build.json): any other start,
+    /// and every start of Release, refuses it as an unknown argument.
     /// </summary>
     public const string SearchKeyRequest = "--search-key";
 
-    /// <summary>Whether <see cref="SearchKeyRequest"/> is taken: in a test run alone (<see cref="AutomationEnvironment.Requested"/>), as axStart's doors are.</summary>
-    public static bool Requests => AutomationEnvironment.Requested;
+    /// <summary>Whether <see cref="SearchKeyRequest"/> is taken: in a test run (<see cref="AutomationEnvironment.TestSwitchesTaken"/>), as axStart's doors are.</summary>
+    public static bool Requests => AutomationEnvironment.TestSwitchesTaken;
+#endif
 
     public static void Run(string[] args)
     {
@@ -43,7 +46,9 @@ public static class AxClipApp
         AppHost.Run(Name, "axClip", Usage, args, arguments =>
         {
             var hidden = false;
+#if AXKIT_TEST_BUILD
             string? words = null;
+#endif
             for (var i = 0; i < arguments.Length; i++)
             {
                 var argument = arguments[i];
@@ -51,11 +56,13 @@ public static class AxClipApp
                 {
                     hidden = true;
                 }
+#if AXKIT_TEST_BUILD
                 else if (Requests && argument == SearchKeyRequest && words is null && i + 1 < arguments.Length)
                 {
                     // CP-2.6 in a test run: the hotkey with these words as the selection taken, for a running axClip.
                     words = arguments[++i];
                 }
+#endif
                 else
                 {
                     AppHost.BadCommandLine(Name, $"Unknown argument {argument}.", Usage);
@@ -64,11 +71,16 @@ public static class AxClipApp
             }
 
             // One axClip; the running one shows its field, unless this start only wanted it running. A running one
-            // that does not answer is asked about (bundle AX-1.9). A test run's words go with the "show".
-            if (!AppHost.OneCopy(Name, "AxClip", Dispatch.AxClip, Name, hidden,
-                running => words is not null ? AppMessage.SendTo(running, Name, AppMessage.Show, [SearchKeyRequest, words])
-                    : hidden ? AppMessage.Answers(running)
-                    : AppMessage.SendTo(running, Name, AppMessage.Show, [])))
+            // that does not answer is asked about (bundle AX-1.9).
+            Func<nint, bool> handOver = running => hidden ? AppMessage.Answers(running) : AppMessage.SendTo(running, Name, AppMessage.Show, []);
+#if AXKIT_TEST_BUILD
+            if (words is { } taken)
+            {
+                // A test run's words go with the "show".
+                handOver = running => AppMessage.SendTo(running, Name, AppMessage.Show, [SearchKeyRequest, taken]);
+            }
+#endif
+            if (!AppHost.OneCopy(Name, "AxClip", Dispatch.AxClip, Name, hidden, handOver))
             {
                 return null;
             }

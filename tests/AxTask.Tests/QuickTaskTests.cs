@@ -98,14 +98,16 @@ public sealed class QuickTaskTests
     }
 
     /// <summary>
-    /// The test-run door to a taken selection (<c>--quick-add --selection &lt;words&gt;</c>) opens only in a test run and
-    /// only in its one exact shape; every other start takes the selection by the launch sequence. No other place names it.
+    /// The test-run door to a taken selection (<c>--quick-add --selection &lt;words&gt;</c>) opens only in a test run of the
+    /// Test build (<c>AutomationEnvironment.TestSwitchesTaken</c>, docs/axKit/test-build.json) and only in its one exact
+    /// shape; every other start takes the selection by the launch sequence. No other place names it.
     /// </summary>
     [Fact]
     public void The_selection_door_opens_only_in_a_test_run_and_in_its_one_shape()
     {
         var app = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxTask", "AxTaskApp.cs")).ReplaceLineEndings("\n");
-        Assert.Contains("if (arguments is [Dispatch.TaskQuickAdd] || (AutomationEnvironment.Requested && arguments is [Dispatch.TaskQuickAdd, SelectionRequest, _]))", app, StringComparison.Ordinal);
+        Assert.Contains("if (arguments is [Dispatch.TaskQuickAdd] || (AutomationEnvironment.TestSwitchesTaken && arguments is [Dispatch.TaskQuickAdd, SelectionRequest, _]))", app, StringComparison.Ordinal);
+        Assert.DoesNotContain("AutomationEnvironment.Requested", app, StringComparison.Ordinal);
         Assert.Contains("var selection = arguments is [_, _, var words] ? words : LaunchSelection.Take(back);", app, StringComparison.Ordinal);
         var code = string.Join("\n", app.Split('\n').Where(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal)));
         Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(code, @"\bSelectionRequest\b").Count);

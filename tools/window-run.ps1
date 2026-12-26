@@ -60,6 +60,10 @@ $script:LiveNeed = 'Claude Code signed in|the network|GitHub'
 # (SnapshotMarker), and WindowSnapshotScriptTests holds the two to each other.
 $script:SnapshotMarker = '.axkit-snapshot'
 
+# The program and the runner of a snapshot are built in the Test build, the one the window scripts play
+# (tools\build-kind.ps1).
+. (Join-Path $PSScriptRoot 'build-kind.ps1')
+
 function Get-WindowScripts([string]$Root, [string]$AppName) {
     $folder = Join-Path $Root "tests\scripts\$AppName"
     $run = @()
@@ -181,7 +185,7 @@ function Write-UnbroughtRecords([string]$Folder, [string]$After = '') {
     foreach ($file in $records) {
         if ($file.Name -match '^played-(\d+)\.json$' -and [long]$Matches[1] -ne $PID -and [long]$Matches[1] -le [int]::MaxValue -and
             (Get-Process -Id ([int]$Matches[1]) -ErrorAction SilentlyContinue)) { continue }
-        Write-Host "Kept: the snapshot $(Split-Path -Leaf $Folder) holds a record a stopped run never brought home, $(Get-ShownPath $file.FullName): bring it with dotnet run --project tools\AxAutomate -c Release -- --bring-record <that file>, then delete it$After."
+        Write-Host "Kept: the snapshot $(Split-Path -Leaf $Folder) holds a record a stopped run never brought home, $(Get-ShownPath $file.FullName): bring it with dotnet run --project tools\AxAutomate -c $(Get-BuildKind 'play') -- --bring-record <that file>, then delete it$After."
     }
     return $records.Count
 }
@@ -338,10 +342,10 @@ function Build-SnapshotRun($Snapshot) {
             return [pscustomobject]@{ Exe = $exe; Runner = $runner }
         }
         Remove-Item -LiteralPath $built -Force -ErrorAction SilentlyContinue
-        $output = @(& dotnet build (Join-Path $Snapshot.Folder 'src\AxKit\AxKit.csproj') -c Release -o (Join-Path $run 'program') --nologo -v q 2>&1 | ForEach-Object { "$_" })
+        $output = @(& dotnet build (Join-Path $Snapshot.Folder 'src\AxKit\AxKit.csproj') -c (Get-BuildKind 'play') -o (Join-Path $run 'program') --nologo -v q 2>&1 | ForEach-Object { "$_" })
         $ok = $LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $exe)
         if ($ok) {
-            $output = @(& dotnet build (Join-Path $Snapshot.Folder 'tools\AxAutomate\AxAutomate.Runner.csproj') -c Release -o (Join-Path $run 'runner') --nologo -v q 2>&1 | ForEach-Object { "$_" })
+            $output = @(& dotnet build (Join-Path $Snapshot.Folder 'tools\AxAutomate\AxAutomate.Runner.csproj') -c (Get-BuildKind 'play') -o (Join-Path $run 'runner') --nologo -v q 2>&1 | ForEach-Object { "$_" })
             $ok = $LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $runner)
         }
         # The build servers end with the builds, so that none is left idle behind them.
@@ -472,10 +476,10 @@ function Send-WindowRecord([string]$Runner, [string]$Checkout, [string]$Played, 
             $code = 5
             # The played file goes only once its copy is there whole: a copy that failed leaves it where it is, named.
             if (-not (Test-Path -LiteralPath $copy -PathType Leaf) -or (Get-Item -LiteralPath $copy).Length -ne (Get-Item -LiteralPath $Played).Length) {
-                $lines += "Not brought: the bringing ended with exit code $ended, and the run's own record could not be copied beside either: it stays at $(Get-ShownPath $Played): bring it with dotnet run --project tools\AxAutomate -c Release -- --bring-record <that file>, then delete it."
+                $lines += "Not brought: the bringing ended with exit code $ended, and the run's own record could not be copied beside either: it stays at $(Get-ShownPath $Played): bring it with dotnet run --project tools\AxAutomate -c $(Get-BuildKind 'play') -- --bring-record <that file>, then delete it."
                 return [pscustomobject]@{ Code = $code; Lines = $lines }
             }
-            $lines += "Not brought: the bringing ended with exit code $ended. The run's own record is copied beside, %TEMP%\axkit-work\${name}: bring it with dotnet run --project tools\AxAutomate -c Release -- --bring-record <that file>."
+            $lines += "Not brought: the bringing ended with exit code $ended. The run's own record is copied beside, %TEMP%\axkit-work\${name}: bring it with dotnet run --project tools\AxAutomate -c $(Get-BuildKind 'play') -- --bring-record <that file>."
         }
         Remove-Item -LiteralPath $Played -Force -ErrorAction SilentlyContinue
         return [pscustomobject]@{ Code = $code; Lines = $lines }

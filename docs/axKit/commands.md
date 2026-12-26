@@ -19,7 +19,8 @@ points here. Each app's own commands are in its `CLAUDE.md`.
   holds one of the words, slow or not, and nothing else: the tests of the one thing changed, in place of the whole
   slow set; a word no test class holds is refused, since the runner passes when its filter matches nothing) runs every test
   project in one `dotnet test` over a solution filter of the test projects, written for the run, or one app's
-  project, in Release; no test project references `src/AxKit`, so a running axKit's `bin` is never touched. After
+  project, in the Test build (`tools/build-kind.ps1`'s play: Release's settings plus the one symbol of
+  `docs/axKit/test-build.json`, under which alone a test run takes the window scripts' switches); no test project references `src/AxKit`, so a running axKit's `bin` is never touched. After
   the run it counts the tests' own folders in the temporary folder (the table `$testFolderPrefixes`; every
   `TempFolder` starts with `axkit-test-`) and fails when there are more than before: a test that leaves its folder
   shows at once. It is what `run.ps1 -Test` calls. Two test runs at once on the computer, one in a checkout: a run
@@ -27,12 +28,14 @@ points here. Each app's own commands are in its `CLAUDE.md`.
   `obj`), and waits, with one line, while both slots are taken or its checkout's other run goes on; a window run on the
   hidden desktop goes on beside the tests, and a pass with NVDA takes both slots and plays alone. The number and its
   measured reason are `RunLock.TestRuns` (`tools/AxAutomate/RunLock.cs`, measured 2026-12-20: two runs and a window run
-  beside them passed; a third only slowed the others), held to `tools/test-slot.ps1`, which `test.ps1` and the other scripts that run tests read, by `FrontTests`. Each slot taken, and the window runner's lock, keeps a small holder file while it is held, `%TEMP%\axkit-locks\<the lock's name>.json`: who holds it (the script with its parameters, or the runner and its kind of run), from which worktree or checkout, the process id and since when (UTC). The file is information only: the mutex alone decides, a file a crash left behind blocks no one, and a file whose process has ended is named stale. A run that has to wait says once whom it waits for. `tools\slots.ps1` prints one line a slot and one for the window runner's lock: free, or held by whom, from where, since when, or stale; it changes nothing and always ends with 0. The slow set, the test classes marked `[Trait("Speed", "Slow")]`, which start programs and scripts many times and test what changes rarely, is left out unless `-All` is given, and the run's last line says so. When to run which is `process.json`, the moment "work" (`tools\process.ps1` prints it): the tests of what changed, and no full run before a commit or a push, since GitHub's build runs every test at every push (the maintainer's decision, 2026-12-16). The quick checks are no part of it: `tools/pages.ps1 -Check`. The workflows `build.yml` and `release.yml` run `dotnet test AxKit.sln`, the solution,
-  in Release, and `build.yml` also builds the Store package (`publish.ps1 -Msix`); `test.ps1` does neither.
+  beside them passed; a third only slowed the others), held to `tools/test-slot.ps1`, which `test.ps1` and the other scripts that run tests read, by `FrontTests`. Each slot taken, and the window runner's lock, keeps a small holder file while it is held, `%TEMP%\axkit-locks\<the lock's name>.json`: who holds it (the script with its parameters, or the runner and its kind of run), from which worktree or checkout, the process id and since when (UTC). The file is information only: the mutex alone decides, a file a crash left behind blocks no one, and a file whose process has ended is named stale. A run that has to wait says once whom it waits for. `tools\slots.ps1` prints one line a slot and one for the window runner's lock: free, or held by whom, from where, since when, or stale; it changes nothing and always ends with 0. The slow set, the test classes marked `[Trait("Speed", "Slow")]`, which start programs and scripts many times and test what changes rarely, is left out unless `-All` is given, and the run's last line says so. When to run which is `process.json`, the moment "work" (`tools\process.ps1` prints it): the tests of what changed, and no full run before a commit or a push, since GitHub's build runs every test at every push (the maintainer's decision, 2026-12-16). The quick checks are no part of it: `tools/pages.ps1 -Check`. The workflow `build.yml` runs `dotnet test AxKit.sln` in Test and builds the solution in
+  Release, and also builds the Store package (`publish.ps1 -Msix`); `release.yml` still tests in Release until it is
+  changed the same way; `test.ps1` does neither.
   Never `dotnet test AxKit.sln` while axKit runs: it builds into the running program's `bin`. Debug alone misses
-  what Release treats as errors. On the computer that has the management lists beside the
+  what Release and Test treat as errors. On the computer that has the management lists beside the
   repository, it first refuses a clone whose hooks are not installed and names the command
   (`git config core.hooksPath tools/hooks`).
+- `tools/build-kind.ps1` (dot-sourced): `Get-BuildKind 'play'` is the configuration every build for the tests and the window scripts takes (Test), `Get-BuildKind 'ship'` the one `publish.ps1` ships (Release), both read from `docs/axKit/test-build.json`, the closed list of the Test build; `Find-TestBuildMarker <files>` gives the files that hold the list's marker, which `publish.ps1` asks of every published assembly and every assembly its build compiled before it packs anything, refusing a find. The pass with NVDA plays the program `publish.ps1 -NoInstall -NoZip` makes, and leaves out by name the scripts of the list's `testAlone`, which need a switch the published Release does not have. `NoTestDoorTests` holds the list, the projects, the scripts and the scan.
 - `tools/script-lint.ps1 -Check`: every `.ps1` is ASCII, parses, and assigns no
   local variable named like one of its parameters, and a script that takes `-Check` (the page scripts) sorts with
   `Sort-Ordinal` of `tools/ordinal.ps1`, never with `Sort-Object`, whose order differs between Windows PowerShell and
@@ -662,7 +665,7 @@ made up for the occasion.
   A `do` step gives the inventory the one row it ran; only a `check commands` step gives the window's whole listing,
   so after a new menu item the script to run with `-Inventory write` is one that has `check commands` (every app's
   first script; in axChatCloud's stream window, script 57), or "nothing written" is the answer.
-- `tools/start-time.ps1 [<apps>] [-Times <n>] [-Exe <AxKit.exe>] [-Configuration Release|Debug] [-Fresh] [-Stages]
+- `tools/start-time.ps1 [<apps>] [-Times <n>] [-Exe <AxKit.exe>] [-Configuration Test|Release|Debug] (Test by default, the build the window scripts play) [-Fresh] [-Stages]
   [-Hidden] [-Limit <s>]`: where the time of a start goes (bundle SPEC AX-1.7b). Starts each app (all of `Dispatch.Apps` by
   default, or those named by verb or name) `-Times` times (5) on a desktop of its own, with a test run's scratch
   settings and logs and no sound, from a build in `%TEMP%\axkit-work\start-time` (`-Fresh`: a new folder, so that

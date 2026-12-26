@@ -38,6 +38,8 @@ $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 . (Join-Path $root 'tools\run-folder.ps1')
 # The tests run on a desktop of their own, where no window of theirs can take the front (tools\own-desktop.ps1).
 . (Join-Path $root 'tools\own-desktop.ps1')
+# The program and the tests are built in the Test build, as test.ps1 builds them (tools\build-kind.ps1).
+. (Join-Path $root 'tools\build-kind.ps1')
 $copy =Get-RunFolder $root 'axkit-newapp'
 $output = Get-RunFolder $root 'axkit-newapp-build'
 & git -C $root worktree prune 2>&1 | Out-Null
@@ -63,11 +65,11 @@ try {
     # Outside call, program, powershell: the new-app script of the copy, which writes only into the copy.
     if (-not (Invoke-Step 'tools\new-app.ps1 axZeta' { & $engine -NoProfile -ExecutionPolicy Bypass -File (Join-Path $copy 'tools\new-app.ps1') axZeta zeta Tools Nothing -Description 'axZeta, a check of the new-app script' })) { $failed = 'the new-app script' }
     # Outside call, program, dotnet: builds the copy with the new app.
-    elseif (-not (Invoke-Step 'dotnet build src\AxKit' { & dotnet build (Join-Path $copy 'src\AxKit') -c Release -o $output -nologo -v q })) { $failed = 'the build' }
-    elseif (-not (Invoke-Step 'dotnet test tests\AxZeta.Tests' { Invoke-OnOwnDesktop dotnet test (Join-Path $copy 'tests\AxZeta.Tests') -c Release -nologo })) { $failed = 'the new app''s tests' }
+    elseif (-not (Invoke-Step 'dotnet build src\AxKit' { & dotnet build (Join-Path $copy 'src\AxKit') -c (Get-BuildKind 'play') -o $output -nologo -v q })) { $failed = 'the build' }
+    elseif (-not (Invoke-Step 'dotnet test tests\AxZeta.Tests' { Invoke-OnOwnDesktop dotnet test (Join-Path $copy 'tests\AxZeta.Tests') -c (Get-BuildKind 'play') -nologo })) { $failed = 'the new app''s tests' }
     else {
         $filter = 'FullyQualifiedName~ComponentsTests|FullyQualifiedName~DispatchTests|FullyQualifiedName~InventoryTests|FullyQualifiedName~KeyTests|FullyQualifiedName~LayoutTests|FullyQualifiedName~MenuTests|FullyQualifiedName~CommandMarkTests|FullyQualifiedName~HandKeyTests|FullyQualifiedName~NotesTests'
-        if (-not (Invoke-Step 'dotnet test tests\AxKit.Tests (the places of every app)' { Invoke-OnOwnDesktop dotnet test (Join-Path $copy 'tests\AxKit.Tests') -c Release -nologo --filter $filter })) { $failed = 'the bundle tests' }
+        if (-not (Invoke-Step 'dotnet test tests\AxKit.Tests (the places of every app)' { Invoke-OnOwnDesktop dotnet test (Join-Path $copy 'tests\AxKit.Tests') -c (Get-BuildKind 'play') -nologo --filter $filter })) { $failed = 'the bundle tests' }
     }
 } catch {
     $failed = "$_"

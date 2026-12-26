@@ -269,7 +269,8 @@ agreement (AX-11.4) asked the first time.
   text, a draft selected in its field among it, would come back doubled), or a test run: the conversation as before,
   with nothing added. A start by a program (a second start, axKit Tools) never takes a selection; the commands Open
   the conversation take none either. In a test run alone, a second start's `--selection <words>` hands the words as
-  the hotkey would (`tests/scripts/axHelp/04-the-selection-in-the-message.txt`).
+  the hotkey would (`tests/scripts/axHelp/04-the-selection-in-the-message.txt`); the switch is compiled into the
+  Test build alone (`docs/axKit/test-build.json`), and Release has none of it.
 
 ### HE-3 Screenshots and pictures
 

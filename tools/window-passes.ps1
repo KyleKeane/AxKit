@@ -85,6 +85,8 @@ $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
 . (Join-Path $root 'tools\apps.ps1')
 . (Join-Path $root 'tools\ordinal.ps1')
 . (Join-Path $root 'tools\window-run.ps1')
+# What a run builds and plays: the Test build (the runs themselves are window-run.ps1's, which builds through it too).
+. (Join-Path $root 'tools\build-kind.ps1')
 
 # Whether a commit is HEAD or a commit before it, in this repository: a pass anywhere else counts for nothing here.
 # --quiet and the exit codes: nothing on the error stream, which Windows PowerShell would turn into an error under Stop.
@@ -336,7 +338,7 @@ if ($Run) {
 }
 
 $named | ForEach-Object { Write-Host $_.Line }
-if ($named.Count -gt 0) { Write-Host 'To run them all with --record: tools\window-passes.ps1 -Run. One app''s: dotnet run --project tools\AxAutomate -c Release -- tests\scripts\<app> --build --record. The live scripts, never run by either: tools\run-scripts.ps1 <scripts> -Live -Record' }
+if ($named.Count -gt 0) { Write-Host ('To run them all with --record: tools\window-passes.ps1 -Run. One app''s: dotnet run --project tools\AxAutomate -c ' + (Get-BuildKind 'play') + ' -- tests\scripts\<app> --build --record. The live scripts, never run by either: tools\run-scripts.ps1 <scripts> -Live -Record') }
 Write-Host "Window checks against docs/axKit/workflow-record.json: $($apps.Count - $named.Count) app(s) current, $($named.Count) changed since the last recorded pass or with a goal behind."
 if ($Check -and $named.Count -gt 0) { exit 1 }
 exit 0

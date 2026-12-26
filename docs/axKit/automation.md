@@ -27,8 +27,16 @@ dotnet run --project tools\AxAutomate -c Release -- tests\scripts --build --repo
 
 The run names the program it drives: `--build` builds the sources as they are into the run's own folder, `--exe
 <AxKit.exe>` names a built one (to run several folders against one build, build once with `dotnet build
-src\AxKit\AxKit.csproj -c Release -o <folder>` and give `--exe <folder>\AxKit.exe`). There is no default, not even
-whatever lies in `src\AxKit\bin\Release`: a pass or a failure against a stale build would read like a real one. The
+src\AxKit\AxKit.csproj -c Test -o <folder>` and give `--exe <folder>\AxKit.exe`). What a run plays is the Test build
+(`docs/axKit/test-build.json`, `docs/axKit/SPEC.md` AX-11.17): Release's settings plus one compile symbol, under which
+alone a window takes the scripts' switches (axStart's `--task-key`, `--automation-key` and `--search-key`, axClip's
+`--search-key`, axHelp's `--selection`, axTask's `--quick-add --selection`, axTemplate's `--search`, `--replace` and
+`--new`); the shipped Release has none of their code and refuses each, as an unknown argument in axStart, axClip,
+axHelp and axTemplate, and in axTask as a command line of more than one path, "axTask opens one folder or item." `--build`, `test.ps1` and every script that builds
+for the tests or the scripts take the configuration from `tools/build-kind.ps1`, never typed in; the pass with NVDA
+plays the program `publish.ps1` makes, the Release that ships, and `publish.ps1` refuses to pack an assembly that
+holds the Test build's marker (`NoTestDoorTests`). There is no default, not even
+whatever lies in `src\AxKit\bin\Test`: a pass or a failure against a stale build would read like a real one. The
 console and the report's first lines say the program's version and when it was
 built. Exit code 0 when every script passed and nothing is stale, 1 when one failed, 2 when the run could not start,
 3 when every script passed and the command inventory is stale, 4 when every script passed and a write dropped rows
@@ -105,10 +113,12 @@ including while the user works, because nothing takes the foreground.
 
 - **On only for a run, and only for the runner** (security rule SR-35). A run is a check run or a workflow's run
   from axAutomate's window: the channel ships, for axAutomate's runs, and is no part of a test run alone. Decided on
-  2026-12-25 and not built (`docs/axKit/SPEC.md` AX-11.17; `docs/axKit/plan.md`, "The designs owed before layer
+  2026-12-25 (`docs/axKit/SPEC.md` AX-11.17; `docs/axKit/plan.md`, "The designs owed before layer
   a", the first design): a test run that is counted as the user's hands exists only in a Test build, decided when
-  the program is compiled; the shipped build judges a run's step as a program's, or a locked workflow's by its proof
-  (AX-11.27); the tests and the window scripts move to that build, and the shipped window refuses the
+  the program is compiled. Built (2026-12-26): the Test configuration, Release's settings with the symbol
+  `AXKIT_TEST_BUILD`, alone compiles the window scripts' switches (`docs/axKit/test-build.json`), and the tests
+  and the window scripts play it. Not yet built: the shipped build judges a run's step as a program's, or a locked
+  workflow's by its proof (AX-11.27), and the shipped window refuses the
   channel in a protected window and in a run whose settings folder is not a run's own. The runner makes a secret of
   256 random bits for each run and gives it to the windows it starts as `AXKIT_AUTOMATION`; a window opens its channel
   only with a secret of 32 characters or more, and the client's first line must be that secret (compared in constant

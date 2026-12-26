@@ -6,7 +6,7 @@ The WinForms side of axCalc: the history as a text, the expression field under i
 
 ```
 .\run.ps1 -App calc               # build AxKit and start axCalc
-.\test.ps1 AxCalc                 # the tests in Release, as CI runs them
+.\test.ps1 AxCalc                 # the tests in the Test build (tools\build-kind.ps1)
 ```
 
 ## Where things are

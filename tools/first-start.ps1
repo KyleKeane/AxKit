@@ -19,7 +19,7 @@
   (WM_CLOSE) and ended by its process id with the processes it started. Then the second pass, the same on the
   profiles the first pass left. axChatCloud is given a folder of the run's own, as tools\start-time.ps1 gives it.
 
-  The program: -Exe names an AxKit.exe; otherwise src\AxKit is built in Release into
+  The program: -Exe names an AxKit.exe; otherwise src\AxKit is built in the Test build (tools\build-kind.ps1) into
   %TEMP%\axkit-work\first-start\build-<the checkout's folder name>, again when it is missing or older than the code under src.
 
   The output: a page printed (each form, then the count by app and kind for each pass, and the forms that start on
@@ -52,6 +52,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'first-start-rows.ps1')
+# The program is built in the Test build, the one the window scripts play (tools\build-kind.ps1).
+. (Join-Path $PSScriptRoot 'build-kind.ps1')
 $work = Join-Path $env:TEMP 'axkit-work\first-start'
 
 if (-not ('AxKitTools.FirstStartDesktop' -as [type])) {
@@ -338,8 +340,8 @@ if ($Exe) {
     $sourceFiles = @(Get-ChildItem (Join-Path $root 'src') -Recurse -File -Include *.cs, *.csproj, *.json, *.resx | Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' })
     $newest = ($sourceFiles | Measure-Object -Property LastWriteTimeUtc -Maximum).Maximum
     if (-not (Test-Path -LiteralPath $program) -or (Get-Item -LiteralPath $program).LastWriteTimeUtc -lt $newest) {
-        "Building AxKit (Release) into $buildFolder ..." | & (Join-Path $PSScriptRoot 'redact.ps1')
-        & dotnet build (Join-Path $root 'src\AxKit') -c Release -o $buildFolder --nologo -v q 2>&1 | Where-Object { $_ -match ' error ' } | ForEach-Object { "$_" } | & (Join-Path $PSScriptRoot 'redact.ps1')
+        "Building AxKit ($(Get-BuildKind 'play')) into $buildFolder ..." | & (Join-Path $PSScriptRoot 'redact.ps1')
+        & dotnet build (Join-Path $root 'src\AxKit') -c (Get-BuildKind 'play') -o $buildFolder --nologo -v q 2>&1 | Where-Object { $_ -match ' error ' } | ForEach-Object { "$_" } | & (Join-Path $PSScriptRoot 'redact.ps1')
         $built = $LASTEXITCODE
         & dotnet build-server shutdown | Out-Null
         if ($built -ne 0 -or -not (Test-Path -LiteralPath $program)) { Write-Host 'AxKit did not build.'; exit 2 }

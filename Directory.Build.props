@@ -12,7 +12,12 @@
     <!-- The style rules of .editorconfig (braces, file-scoped namespaces, using order) are checked by every build;
          a Release build, which is what release.ps1 and the workflows run, fails on them. -->
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    <TreatWarningsAsErrors Condition="'$(Configuration)' == 'Release'">true</TreatWarningsAsErrors>
+    <TreatWarningsAsErrors Condition="'$(Configuration)' == 'Release' Or '$(Configuration)' == 'Test'">true</TreatWarningsAsErrors>
+    <!-- The Test build (docs/axKit/test-build.json), the configuration the tests and the window scripts build: Release's
+         settings, which the SDK gives Release alone by its name (Optimize) and the line above gives both; its one
+         difference, the compile symbol, is set by the projects the list names (AxKit.Core.csproj), held by
+         NoTestDoorTests. -->
+    <Optimize Condition="'$(Configuration)' == 'Test'">true</Optimize>
     <!-- NuGet's audit could not fetch the vulnerability data (NU1900, an error fetching it; NU1905, a source that
          gave none, which is what an unreachable source gives): said, never an error, so that a Release build works
          offline (local first, SPEC G6); a vulnerability it does find (NU1901 to NU1904) stays an error in Release. -->

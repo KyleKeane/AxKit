@@ -5,6 +5,14 @@
     <RootNamespace>AxKit.Core</RootNamespace>
   </PropertyGroup>
 
+  <!-- The Test build (docs/axKit/test-build.json): the configuration the tests and the window scripts build, Release's
+       settings plus this one symbol, which each project that reads a window scripts' switch sets for itself, so that
+       none of that code is compiled into Release; every file and member where the symbol stands is in that list, the
+       marker the publish scan looks for among them. No other configuration sets it (NoTestDoorTests). -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Test'">
+    <DefineConstants>$(DefineConstants);AXKIT_TEST_BUILD</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup>
     <!-- ProcessRun's run with a limit the test ends itself (ProcessRunTests, 2026-12-03). -->
     <InternalsVisibleTo Include="AxKit.Tests" />

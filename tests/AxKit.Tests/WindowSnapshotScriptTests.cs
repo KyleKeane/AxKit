@@ -86,10 +86,13 @@ public sealed class WindowSnapshotScriptTests(BuiltRunner runner)
         Git(path, "config", "user.email", "test");
         Git(path, "config", "core.autocrlf", "false");
         var tools = Path.Combine(SourceTexts.RepositoryRoot(), "tools");
-        foreach (var tool in new[] { "window-run.ps1", "run-scripts.ps1", "redact.ps1", "window-passes.ps1", "apps.ps1", "ordinal.ps1" })
+        foreach (var tool in new[] { "window-run.ps1", "run-scripts.ps1", "redact.ps1", "window-passes.ps1", "apps.ps1", "ordinal.ps1", "build-kind.ps1" })
         {
             Write(path, "tools/" + tool, File.ReadAllText(Path.Combine(tools, tool)));
         }
+
+        // The list build-kind.ps1 reads the configuration the snapshot is built in from.
+        Write(path, "docs/axKit/test-build.json", File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "docs", "axKit", "test-build.json")));
 
         Write(path, "tools/snapshot-driver.ps1", Driver);
         Write(path, "tools/send-driver.ps1", SendDriver);

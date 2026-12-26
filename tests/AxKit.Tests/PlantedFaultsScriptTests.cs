@@ -74,10 +74,13 @@ public sealed class PlantedFaultsScriptTests
         Git(repository.Path, "config", "user.email", "test");
         Git(repository.Path, "config", "core.autocrlf", "false");
         var tools = Path.Combine(SourceTexts.RepositoryRoot(), "tools");
-        foreach (var real in new[] { "planted-faults.ps1", "ordinal.ps1", "own-desktop.ps1", "run-folder.ps1", "test-slot.ps1" })
+        foreach (var real in new[] { "planted-faults.ps1", "ordinal.ps1", "own-desktop.ps1", "run-folder.ps1", "test-slot.ps1", "build-kind.ps1" })
         {
             repository.File("tools/" + real, File.ReadAllText(Path.Combine(tools, real)));
         }
+
+        // The list build-kind.ps1 reads the configuration the checks are built in from.
+        repository.File("docs/axKit/test-build.json", File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "docs", "axKit", "test-build.json")));
 
         repository.File("tools/rules.ps1", RulesStandIn);
         repository.File("tools/check-reads.ps1", ReadingCheck);

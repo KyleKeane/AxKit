@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: the tests and the window scripts now build a Test configuration, the only build that compiles the window scripts' start switches (Release holds none of their code); publish.ps1 refuses to pack an assembly built that way, and the pass with NVDA plays the published Release and leaves out the scripts that need a switch.
 - For developers: four agent types (builder, writer, reviewer, surveyor) carry the standing rules and a closed list of tools; a builder or writer cannot stop before its hand-back holds; the guard keeps the web and axKit Tools from every agent type and a writer to documents and tables, and waits 30 seconds in place of 15; commit.ps1 refuses a test project that does not exist before anything runs.
 - For developers: the development procedure now states the start of a wave, a builder's hand-back, the bring and a stage's close, each step with the script that holds it, and every new tool of the builders is documented and mapped to its rule.
 - For developers: a commit that changes code is refused while its item waits or runs ahead of the stage's critical path, or while another unit works alone; `plan -Check` holds the plan's tags to their closed list; `plan -Unit` prints one unit; a gate item closes only when `trace -Gate` passes.

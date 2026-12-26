@@ -337,14 +337,27 @@ public sealed class HelpForm : HotkeyForm
 
     /// <summary>
     /// A second start (HE-1.2): "show" shows this window; "open" with a picture puts it into the conversation. In a test
-    /// run alone, "show" with <see cref="AxHelpApp.SelectionRequest"/> and its words is the hotkey with them as the
-    /// selection taken (HE-2.10), the window scripts' door: a test run's hotkey takes nothing.
+    /// run alone, "show" with the window scripts' switch and its words is the hotkey with them as the selection taken
+    /// (HE-2.10), the window scripts' door: a test run's hotkey takes nothing. The door is compiled into the Test build
+    /// alone (docs/axKit/test-build.json).
     /// </summary>
-    protected override Action? TakeHandOver(HandOver message) =>
-        message.Verb == AppMessage.Open && message.Paths.Count == 1 ? () => PutPicture(message.Paths[0])
-        : AxHelpApp.Requests && message.Verb == AppMessage.Show && message.Paths is [AxHelpApp.SelectionRequest, var words] && LaunchText.From(words) is var line
-            ? () => OpenConversation(line.Length > 0 ? line : null, selected: line.Length > 0)
-        : base.TakeHandOver(message);
+    protected override Action? TakeHandOver(HandOver message)
+    {
+        if (message.Verb == AppMessage.Open && message.Paths.Count == 1)
+        {
+            return () => PutPicture(message.Paths[0]);
+        }
+
+#if AXKIT_TEST_BUILD
+        if (AxHelpApp.Requests && message.Verb == AppMessage.Show && message.Paths is [AxHelpApp.SelectionRequest, var words])
+        {
+            var line = LaunchText.From(words);
+            return () => OpenConversation(line.Length > 0 ? line : null, selected: line.Length > 0);
+        }
+
+#endif
+        return base.TakeHandOver(message);
+    }
 
     private void FillText() =>
         _text.Text = HelpText.Window(_settings.Key.ToString(), _settings.ScreenshotKey.ToString(), ExtraHotkeyRegistered(0) || !IsHandleCreated,

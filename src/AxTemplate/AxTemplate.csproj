@@ -9,6 +9,13 @@
     <AssemblyName>axTemplate</AssemblyName>
   </PropertyGroup>
 
+  <!-- The Test build (docs/axKit/test-build.json): this symbol under the Test configuration alone, for the window
+       scripts' switches of the search, Replace at once and New template (the list's switches), their reading and
+       their hand-over, compiled into no other build. No other configuration sets it (NoTestDoorTests). -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Test'">
+    <DefineConstants>$(DefineConstants);AXKIT_TEST_BUILD</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\AxTemplate.Core\AxTemplate.Core.csproj" />
     <ProjectReference Include="..\AxKit.Core\AxKit.Core.csproj" />

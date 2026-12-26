@@ -232,7 +232,8 @@ taskbar. It works entirely offline (bundle G6).
   of AS-4.3 by its own name. Period and Slash were axHelp's until the same day (docs/axHelp/SPEC.md HE-4.2), which
   takes a file that still holds them over to its new keys before it registers anything, so the two apps never ask
   for one key. In a test run neither default is registered (`HotkeyForm.RegisterKey`, `BundleKeys.SystemWide`), and
-  a second start's `--task-key` or `--automation-key`, taken only in a test run (`AxStartApp.Requests`), does
+  a second start's `--task-key` or `--automation-key`, taken only in a test run (`AxStartApp.Requests`) and compiled into the Test build alone
+  (`docs/axKit/test-build.json`; Release has none of it), does
   what the key does, the window scripts' door (`tests/scripts/axStart/07-keys-that-come-soon.txt`, and for Add a task
   `tests/scripts/axTask/33-add-a-task-from-anywhere.txt`); a first start with one runs hidden and has the key pressed
   right after its keys are registered and before its window is made (`HotkeyForm.PressAtStart`), the press that waits
@@ -275,7 +276,7 @@ taskbar. It works entirely offline (bundle G6).
     meanwhile, or closed by Quit or an update, shows nothing, and a window shown keeps what was typed in it; nothing
     is taken when a window of axStart's own process is in front, nor by a second start's showing, nor in a test run
     from a window that is not the run's own (as Add a task's). In a test run `--search-key <words>`
-    (`AxStartApp.Requests`), as a second start's hand-over or as a first start, which runs hidden and comes up with
+    (`AxStartApp.Requests`, compiled into the Test build alone, `docs/axKit/test-build.json`), as a second start's hand-over or as a first start, which runs hidden and comes up with
     them once its window is made, brings the window up with those words as if the key had taken them, the window
     scripts' door
     (`tests/scripts/axStart/10-the-selection-searched.txt`); the taking itself is the NVDA plan's, by ear.

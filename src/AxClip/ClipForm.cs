@@ -154,15 +154,17 @@ public sealed class ClipForm : HotkeyForm
     /// </summary>
     protected override bool OnHotkey() => ShowWithSelection(ClipHistory.SearchFrom);
 
+#if AXKIT_TEST_BUILD
     /// <summary>
     /// A second start's "show" (CP-1.1): in a test run alone, with <see cref="AxClipApp.SearchKeyRequest"/> and its
-    /// words, the hotkey with them as the selection taken (CP-2.6), the window scripts' door; otherwise the window's own
-    /// showing.
+    /// words, the hotkey with them as the selection taken (CP-2.6), the window scripts' door, compiled into the Test build
+    /// alone (docs/axKit/test-build.json); otherwise the window's own showing, the base's, which Release has alone.
     /// </summary>
     protected override Action? TakeHandOver(HandOver message) =>
         AxClipApp.Requests && message.Verb == AppMessage.Show && message.Paths is [AxClipApp.SearchKeyRequest, var words]
             ? () => ShowTaken(ClipHistory.SearchFrom(words))
             : base.TakeHandOver(message);
+#endif
 
     /// <summary>CP-2.6: the field emptied as the window hides, so that a selection taken (or anything typed) is not kept in the hidden window until the next showing; nothing is heard of it.</summary>
     protected override void OnVisibleChanged(EventArgs e)

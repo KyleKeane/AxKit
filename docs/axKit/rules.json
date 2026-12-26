@@ -87,11 +87,12 @@
     },
     {
       "id": "tools-door", "value": "security", "kind": "security", "stated": "docs/axKit/SPEC.md AX-11; docs/axKit/mcp.md",
-      "layers": { "tables": [ "docs/axKit/security.json", "docs/axKit/unasked-commands.json", "docs/axKit/api.json", "docs/axKit/window-commands.json" ], "code": [ "src/AxMCP", "src/AxMCP.Core" ] },
+      "layers": { "tables": [ "docs/axKit/security.json", "docs/axKit/unasked-commands.json", "docs/axKit/api.json", "docs/axKit/window-commands.json", "docs/axKit/test-build.json" ], "code": [ "src/AxMCP", "src/AxMCP.Core" ] },
       "rule": "A program reaches axKit's windows only through axKit Tools: closed by default, the title says what is open, sensitive apps and commands are withheld, a command that acts outside the window asks the user first, and what runs unasked is a closed list, each command judged a view, an undo or harmless (docs/axKit/unasked-commands.json).",
       "others": [
         { "kind": "script", "name": "tools/security.ps1", "when": "push", "what": "the page of the security record, every rule with its reason and the places its comments name, is current" },
-        { "kind": "script", "name": "tools/api-page.ps1", "when": "push", "what": "the page of every command's contract is current, and docs/axKit/api.json agrees with the command inventory" }
+        { "kind": "script", "name": "tools/api-page.ps1", "when": "push", "what": "the page of every command's contract is current, and docs/axKit/api.json agrees with the command inventory" },
+        { "kind": "script", "name": "publish.ps1", "when": "release", "what": "every published assembly and every assembly the Release build compiled is searched for the Test build's marker (docs/axKit/test-build.json) before anything is packed, and a find refuses the publish, as does a scan that did not search the assembly of each project that defines the symbol; none of the switches' code is compiled into Release (the maintainer's decision of 2026-12-26)" }
       ]
     },
     {

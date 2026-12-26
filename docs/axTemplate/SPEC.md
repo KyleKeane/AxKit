@@ -61,7 +61,8 @@ answer to a key.
   brought up by its hotkey, hidden by Escape, Alt+F4 and the focus going to another program; only Quit ends it.
   `axKit template --launcher` shows its field (a second start hands "show" to the running one);
   `axKit template --hidden` runs it hidden, which is what a sign-in start and the browser's start of it are.
-  In a test run alone (`AxTemplateApp.Requests`, the condition under which the hotkey window registers no default
+  In a test run alone (`AxTemplateApp.Requests`, compiled into the Test build alone, `docs/axKit/test-build.json`,
+  and the condition under which the hotkey window registers no default
   key, TP-1.3), `--search <words>` shows the launcher with the words in its field, selected, as the search key does
   with a selection it took (TP-4.9), and `--replace <words>` does what Replace at once does with them
   (TP-4.10); the words are the start's own, never a text taken from a program, and a running launcher gets them with

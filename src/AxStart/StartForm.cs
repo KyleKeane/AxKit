@@ -28,15 +28,19 @@ public sealed class StartForm : HotkeyForm
     /// <summary>Whether the hide under way is a start's, after which a start that fails shows the field as it was; every other hide empties it (<see cref="OnVisibleChanged"/>).</summary>
     private bool _keepTextHidden;
 
-    /// <summary>The words of a first start's <see cref="AxStartApp.SearchKeyRequest"/>, a test run's door alone, shown once the window is made; null otherwise.</summary>
+#if AXKIT_TEST_BUILD
+    /// <summary>The words of a first start's <c>--search-key</c>, a test run's door alone, shown once the window is made; null otherwise. The Test build's alone (docs/axKit/test-build.json).</summary>
     private string? _wordsAtStart;
+#endif
 
-    /// <param name="wordsAtStart">A test run's door alone (<see cref="AxStartApp.SearchKeyRequest"/>): the words the window comes up with as a selection taken, once it is made.</param>
+    /// <param name="wordsAtStart">A test run's door of the Test build alone (<c>--search-key</c>): the words the window comes up with as a selection taken, once it is made; Release gives none.</param>
     public StartForm(bool hidden, StartSettings settings, string? settingsError, string? wordsAtStart = null)
         : base(AxStartApp.Name, settings, StartSettings.DefaultPath, settingsError, hidden)
     {
         _settings = settings;
+#if AXKIT_TEST_BUILD
         _wordsAtStart = wordsAtStart;
+#endif
 
         // ---- menus and keys (AS-3.3, AS-5.2, AS-5.3): one command list (docs/axKit/app-kit.md AK-2), each key from the
         // table; the match keys first, as the switch had them ----
@@ -168,17 +172,20 @@ public sealed class StartForm : HotkeyForm
         EventDoor.Raise(EventKind.AutomationSoon);
     }
 
+#if AXKIT_TEST_BUILD
     /// <summary>
     /// A second start's "show" (AS-1.2): in a test run alone, with <see cref="AxStartApp.AddTaskRequest"/> or
     /// <see cref="AxStartApp.AutomationRequest"/>, what that key does, the window scripts' door to the two keys
     /// (Windows' hotkeys cannot be pressed on the hidden desktop), and with <see cref="AxStartApp.SearchKeyRequest"/> and
-    /// its words, the search field's key with them as the selection taken (AS-4.5); otherwise the window's own showing.
+    /// its words, the search field's key with them as the selection taken (AS-4.5); otherwise the window's own showing,
+    /// the base's, which Release has alone: the doors are compiled into the Test build alone (docs/axKit/test-build.json).
     /// </summary>
     protected override Action? TakeHandOver(HandOver message) =>
         !AxStartApp.Requests || message.Verb != AppMessage.Show ? base.TakeHandOver(message)
         : message.Paths is [AxStartApp.AddTaskRequest or AxStartApp.AutomationRequest] ? () => PressedByRequest(message.Paths[0])
         : message.Paths is [AxStartApp.SearchKeyRequest, var words] ? () => ShowTaken(ProgramMatch.SearchFrom(words))
         : base.TakeHandOver(message);
+#endif
 
     /// <summary>
     /// The search field's key (AS-4.5, the maintainer's decision of 2026-12-21), pressed while the window is not in
@@ -195,7 +202,8 @@ public sealed class StartForm : HotkeyForm
     /// </summary>
     protected override bool OnHotkey() => ShowWithSelection(ProgramMatch.SearchFrom);
 
-    /// <summary>A start's request of a test run (<see cref="AxStartApp.Requests"/>): the key it names, as if pressed.</summary>
+#if AXKIT_TEST_BUILD
+    /// <summary>A start's request of a test run (<see cref="AxStartApp.Requests"/>): the key it names, as if pressed; the Test build's alone.</summary>
     private void PressedByRequest(string request)
     {
         if (request == AxStartApp.AddTaskRequest)
@@ -207,6 +215,7 @@ public sealed class StartForm : HotkeyForm
             SayAutomationSoon();
         }
     }
+#endif
 
     /// <summary>The field emptied (unless a start failed, or a selection was taken, which is selected whole) and the window centred on the screen of the program that had the focus (AS-3.4, AS-4.5).</summary>
     protected override void PrepareShowing(Rectangle area, bool keepText)
@@ -253,12 +262,14 @@ public sealed class StartForm : HotkeyForm
     {
         base.OnHandleCreated(e);
         Do(() => RefreshAsync(announce: false));
+#if AXKIT_TEST_BUILD
         if (_wordsAtStart is { } words)
         {
             // A test run's first start with the search key's words (AS-4.5): posted, as the base's own showing is; once.
             _wordsAtStart = null;
             BeginInvoke(() => ShowTaken(ProgramMatch.SearchFrom(words)));
         }
+#endif
     }
 
     // ---- the matches (AS-2.2, AS-3.2, AS-3.3) ----

@@ -1556,7 +1556,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   - **What the key test does not hold: the automation channel's `menu`.** It clicks a menu item by the start of its
     palette line and sends no key, so a command sent that way runs while the test is on; the scripts use it so (a
     notice opened through the menu ends the test). Only a run has the channel, a test's or one of axAutomate's (its own secret,
-    docs/axKit/automation.md; AX-11.17 for the Test build, decided and not built); no user and no program through axKit Tools can reach it. The channel's `choose` is held
+    docs/axKit/automation.md; AX-11.17 for the Test build, `docs/axKit/test-build.json`); no user and no program through axKit Tools can reach it. The channel's `choose` is held
     (the maintainer's decision, 2026-11-25, docs/axKit/command-language.md section 8 (a) 4): `AxKitForm.Choose` asks the gate
     (`CommandGate.Window`) and refuses in the key test, "the window is in its key test: nothing is carried out until
     it ends"; a script's `do` step never sends it there anyway, since the listing gives no key that acts
@@ -2877,10 +2877,14 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   (`docs/axKit/trust.json`) lists the four with the acts kept for each. The record of a call's origin (the door,
   the proved role, the path and the consent, from which the asker is worked out and which no request states) and
   the closed list of a call's outcomes are tables of layer a, decided that night and not built
-  (`docs/axKit/plan.md`, "The designs owed before layer a"). The test door is decided with them and not built (his
-  answer of the same night, on the analysis he asked for): a test run that is counted as the user's hands exists
-  only in a Test build, decided when the program is compiled; the tests and the window scripts move to that
-  build, and three checks prove that the shipped Release has none of it; and the shipped window itself refuses
+  (`docs/axKit/plan.md`, "The designs owed before layer a"). The test door was decided with them (his
+  answer of the same night, on the analysis he asked for) and its first half is built (2026-12-26): a test run that
+  is counted as the user's hands exists only in a Test build, decided when the program is compiled; every reading
+  of a window script's switch is compiled into that build alone and into no other (`docs/axKit/test-build.json`,
+  his answer of 2026-12-26); the tests and the window scripts play that build, and three checks prove that the
+  shipped Release has none of it (`NoTestDoorTests` on the code, the projects and the scripts; the marker search
+  of `publish.ps1` before every pack; and `NoTestDoorTests`' fact that `publish.ps1` and `release.ps1` name no
+  configuration but Release). Not yet built: the shipped window itself refuses
   the automation channel in a protected window, and in a run whose settings folder is not a run's own. The
   channel itself ships, for axAutomate's runs. A workflow's run asks
   a window it did not start only where the workflow is locked: a workflow that is not locked acts only in the

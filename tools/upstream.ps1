@@ -237,7 +237,7 @@ function Invoke-Check([string]$kind, [string]$target) {
         $failedCases = New-Object System.Collections.Generic.List[string]
         $code = 2
         try {
-            & dotnet build (Join-Path $checkRoot 'tools\ClaudeProbe\ClaudeProbe.csproj') -c Release -v q -nologo -o $probeFolder | Out-Null
+            & dotnet build (Join-Path $checkRoot 'tools\ClaudeProbe\ClaudeProbe.csproj') -c (Get-BuildKind 'play') -v q -nologo -o $probeFolder | Out-Null
             if ($LASTEXITCODE -eq 0) {
                 $current = ''
                 # The shape is written into this checkout, never into the clean copy the checks may run in ($checkRoot):
@@ -267,7 +267,7 @@ function Invoke-Check([string]$kind, [string]$target) {
         $current = ''
         $steps = New-Object System.Collections.Generic.List[string]
         try {
-            & dotnet run --project (Join-Path $checkRoot 'tools\AxAutomate') -c Release -- (Join-Path $checkRoot (Join-Path 'tests\scripts' $target)) --build --inventory off --live | ForEach-Object {
+            & dotnet run --project (Join-Path $checkRoot 'tools\AxAutomate') -c (Get-BuildKind 'play') -- (Join-Path $checkRoot (Join-Path 'tests\scripts' $target)) --build --inventory off --live | ForEach-Object {
                 Write-Host $_
                 if ($_ -match '^== (.+)$') { $current = $Matches[1] }
                 elseif ($_ -match '^FAIL') { $steps.Add("$(if ($current) { $current } else { $target }): $_") }
@@ -388,6 +388,8 @@ $ErrorActionPreference = 'Continue'
 # The copy is this run's own, named by the checkout and this process (tools\run-folder.ps1), so that two sessions in
 # one checkout do not take each other's away; what a stopped run left is removed first, and git forgets it.
 . (Join-Path $root 'tools\run-folder.ps1')
+# The probe, the runner and the program the scripts play are built in the Test build (tools\build-kind.ps1).
+. (Join-Path $root 'tools\build-kind.ps1')
 $worktree = $null
 if ($File -eq '' -and @(& git -C $root status --porcelain --untracked-files=no).Count -gt 0) {
     $worktree = Get-RunFolder $root 'axkit-upstream'

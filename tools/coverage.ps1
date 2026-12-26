@@ -49,6 +49,8 @@ $runnerProject = Join-Path $root 'tools\AxAutomate\AxAutomate.Runner.csproj'
 # (tools\run-folder.ps1; workflows.ps1 says why the runner is not run in place): two sessions in one checkout do not
 # share it. It is removed at the end.
 . (Join-Path $root 'tools\run-folder.ps1')
+# The runner is built in the Test build, as every window run's (tools\build-kind.ps1).
+. (Join-Path $root 'tools\build-kind.ps1')
 $runnerFolder = Get-RunFolder $root 'axkit-reference-runner'
 $runnerArguments = @('--coverage', '--repository', $root)
 if ($App) { $runnerArguments += @('--app', $App) }
@@ -60,12 +62,12 @@ if ($Check) { $runnerArguments += '--check' }
 $ErrorActionPreference = 'Continue'
 $exitCode = 2
 try {
-    & dotnet build $runnerProject -c Release -v q -nologo -o $runnerFolder | Out-Null
+    & dotnet build $runnerProject -c (Get-BuildKind 'play') -v q -nologo -o $runnerFolder | Out-Null
     if ($LASTEXITCODE -eq 0) {
         & (Join-Path $runnerFolder 'AxAutomate.exe') @runnerArguments
         $exitCode = $LASTEXITCODE
     } else {
-        Write-Host "The runner could not be built (dotnet build $runnerProject -c Release -o $runnerFolder)."
+        Write-Host "The runner could not be built (dotnet build $runnerProject -c $(Get-BuildKind 'play') -o $runnerFolder)."
     }
 } finally {
     # The build servers end with the run instead of idling on several hundred megabytes (Directory.Build.rsp).

@@ -6,7 +6,7 @@ The WinForms side of axProcess: one list, a status bar, the bundle's notices. Th
 
 ```
 .\run.ps1 -App process            # build AxKit and start axProcess
-.\test.ps1 AxProcess              # the tests in Release, as CI runs them
+.\test.ps1 AxProcess              # the tests in the Test build (tools\build-kind.ps1)
 ```
 
 ## Where things are

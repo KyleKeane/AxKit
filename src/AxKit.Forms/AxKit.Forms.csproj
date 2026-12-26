@@ -9,6 +9,13 @@
     <RootNamespace>AxKit.Forms</RootNamespace>
   </PropertyGroup>
 
+  <!-- The Test build (docs/axKit/test-build.json): this symbol under the Test configuration alone, for the hotkey
+       window's press of a key at a start (HotkeyForm.PressAtStart), the window scripts' door, compiled into no other
+       build. No other configuration sets it (NoTestDoorTests). -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Test'">
+    <DefineConstants>$(DefineConstants);AXKIT_TEST_BUILD</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\AxKit.Core\AxKit.Core.csproj" />
   </ItemGroup>

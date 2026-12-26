@@ -987,7 +987,9 @@ now: "Build it now". Code: `src/AxTask/TaskForm.QuickAdd.cs`, the pure half `AxT
   `ItemFiles.MaxStem` (120) characters (the Title's own length, under the sequence's 200), between two characters as
   seen and never inside a code; the Title is selected whole when one was taken. In a test run alone, `--quick-add --selection <words>` (`AxTaskApp.SelectionRequest`) brings the form up
   with the words as if the key had taken them, the window scripts' door
-  (`tests/scripts/axTask/36-add-a-task-with-the-selection.txt`); any other start refuses it. The window judged is the one in front when axTask's process starts, some hundreds of milliseconds after the key, the same gap the launcher has; List, one answer among the lists of the top folder (not the
+  (`tests/scripts/axTask/36-add-a-task-with-the-selection.txt`); the switch is compiled into the Test build
+  alone (`docs/axKit/test-build.json`), and any other start, every start of Release among them, is no start of Add a
+  task: its command line is refused as one of more than one path, "axTask opens one folder or item." The window judged is the one in front when axTask's process starts, some hundreds of milliseconds after the key, the same gap the launcher has; List, one answer among the lists of the top folder (not the
   projects' nor the Archive), starting on the list the last task added by this key went to (kept by its folder's name
   in axTask's settings, `quickAddList`; a name that is no plain folder name is dropped as the file is read), and on the
   first list at the first use or when that list is gone; Start and Due, the two dates every task has

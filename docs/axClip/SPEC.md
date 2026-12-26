@@ -83,7 +83,8 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   in front, or a press while the window shows: the window as before, the field empty. The field is emptied as the
   window hides, so that no selection stays in the hidden window. A start by a program (a second start, axKit Tools)
   never takes a selection. In a test run alone, a second start's `--search-key <words>` brings the words as the key
-  would (`tests/scripts/axClip/06-the-selection-searched.txt`).
+  would (`tests/scripts/axClip/06-the-selection-searched.txt`); the switch is compiled into the Test build alone
+  (`docs/axKit/test-build.json`), and Release has none of it.
 
 ### CP-3 What is kept
 

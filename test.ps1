@@ -1,14 +1,19 @@
 <#
 .SYNOPSIS
-  Runs every test project of axKit in the Release configuration, the configuration GitHub Actions builds.
+  Runs every test project of axKit in the Test configuration, Release's settings with the window scripts' switches.
 
 .DESCRIPTION
+  The configuration is tools\build-kind.ps1's play, the Test build of docs\axKit\test-build.json (docs/axKit/SPEC.md
+  AX-11.17): Release's settings plus one compile symbol, under which alone a test run takes the window scripts'
+  switches; what ships is Release, built by publish.ps1 alone, and NoTestDoorTests holds the difference to its list.
+
   The test projects are found under tests\ (every *.Tests.csproj), so a new app's tests are included without an edit
   here. They run in one dotnet test over a solution filter of the test projects alone, written for the run (no test
   project references src\AxKit, so the bin\Debug a running axKit holds open is never touched; one run was 17 per cent
   faster than one project at a time on the development computer, with the same free memory, 2026-11-25); one app's
-  tests run alone. Never through the whole solution: it would build src\AxKit into that bin\Debug. Release is what the workflows build, and only Release treats warnings as errors
-  (Directory.Build.props), so a test that passes in Debug can still stop a release; 3.3.0 was lost that way.
+  tests run alone. Never through the whole solution: it would build src\AxKit into that bin\Debug. Never Debug either:
+  only Release and Test treat warnings as errors (Directory.Build.props), so a test that passes in Debug can still stop
+  a release; 3.3.0 was lost that way.
   run.ps1 -Test calls this script. Exit code 0 when every project passed, otherwise the first failure's.
 
   The slow set is left out unless -All is given (docs/axKit/process.json, the maintainer's decision of 2026-12-16):
@@ -89,6 +94,10 @@ if (Test-Path -LiteralPath (Get-BesideFolder 'axkit-management')) {
 # The tests run on a desktop of their own (tools\own-desktop.ps1): a window a test makes can then never take the
 # front from the window the user works in, which NVDA would read as that window arriving again.
 . (Join-Path $root 'tools\own-desktop.ps1')
+
+# The configuration the tests build: the Test build, asked of tools\build-kind.ps1 on each dotnet line, never one
+# typed here or carried in a variable (NoTestDoorTests).
+. (Join-Path $root 'tools\build-kind.ps1')
 
 # The slow set is left out by its trait unless -All is given; the runner takes the filter as two arguments.
 $speed = if ($All) { @() } else { @('--filter', 'Speed!=Slow') }
@@ -194,7 +203,7 @@ try {
         try {
             # The runner's console logger at minimal: a failing test with its message and stack trace, no line for a
             # test that passed (at -v q alone the runner would print a failure's name and no word of why).
-            Invoke-OnOwnDesktop dotnet test $filter --configuration Release --nologo -v q --logger 'console;verbosity=minimal' @speed
+            Invoke-OnOwnDesktop dotnet test $filter --configuration (Get-BuildKind 'play') --nologo -v q --logger 'console;verbosity=minimal' @speed
             $code = $LASTEXITCODE
         } finally {
             Remove-Item -LiteralPath $filter -ErrorAction SilentlyContinue
@@ -206,7 +215,7 @@ try {
     } else {
         foreach ($project in $projects) {
             Write-Host "Testing $($project.BaseName)..."
-            Invoke-OnOwnDesktop dotnet test $project.FullName --configuration Release --nologo -v q --logger 'console;verbosity=minimal' @speed
+            Invoke-OnOwnDesktop dotnet test $project.FullName --configuration (Get-BuildKind 'play') --nologo -v q --logger 'console;verbosity=minimal' @speed
             if ($LASTEXITCODE -ne 0) {
                 Write-Host "$($project.BaseName) failed."
                 exit $LASTEXITCODE

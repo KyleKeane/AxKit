@@ -9,6 +9,14 @@
     <AssemblyName>axClip</AssemblyName>
   </PropertyGroup>
 
+  <!-- The Test build (docs/axKit/test-build.json): this symbol under the Test configuration alone, for the window
+       scripts' switch of the search key (the list's switches), its reading and its hand-over, compiled into no other
+       build. No other
+       configuration sets it (NoTestDoorTests). -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Test'">
+    <DefineConstants>$(DefineConstants);AXKIT_TEST_BUILD</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\AxClip.Core\AxClip.Core.csproj" />
     <ProjectReference Include="..\AxKit.Core\AxKit.Core.csproj" />

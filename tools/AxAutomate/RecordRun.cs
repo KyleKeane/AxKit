@@ -217,7 +217,7 @@ internal static class RecordRun
         Directory.CreateDirectory(folder);
         var name = $"workflow-record-{commit.TrimEnd('+')}-{DateTime.Now:yyyyMMdd-HHmmss-fff}.json";
         System.IO.File.Copy(played, Path.Combine(folder, name), overwrite: false);
-        say($"Not brought: {why}. The run's own record is written beside it, %TEMP%\\axkit-work\\{name}: bring it with dotnet run --project tools\\AxAutomate -c Release -- --bring-record <that file>, once the record reads.");
+        say($"Not brought: {why}. The run's own record is written beside it, %TEMP%\\axkit-work\\{name}: bring it with dotnet run --project tools\\AxAutomate -c Test -- --bring-record <that file>, once the record reads.");
         return WrittenBeside;
     }
 

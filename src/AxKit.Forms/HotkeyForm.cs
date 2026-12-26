@@ -498,20 +498,22 @@ public abstract class HotkeyForm : AxKitForm
         _startKeys = keys;
     }
 
+#if AXKIT_TEST_BUILD
     /// <summary>
-    /// The window scripts' door to a key pressed before the window was ready (AS-1.1, AS-4.4): in a test run alone
-    /// (<see cref="AutomationEnvironment.Requested"/>, where the bundle's own keys are not registered and a system-wide key
-    /// cannot be pressed on the hidden desktop), the press of the key <paramref name="which"/> (-1 the app's own, else its
+    /// The window scripts' door to a key pressed before the window was ready (AS-1.1, AS-4.4), compiled into the Test
+    /// build alone (docs/axKit/test-build.json): in a test run (<see cref="AutomationEnvironment.TestSwitchesTaken"/>,
+    /// where the bundle's own keys are not registered and a system-wide key cannot be pressed on the hidden desktop), the press of the key <paramref name="which"/> (-1 the app's own, else its
     /// place in <see cref="ExtraHotkeys"/>) put in the start's queue as Windows puts it, after <see cref="RegisterAtStart"/>
     /// and before the window is made. Anywhere else it does nothing.
     /// </summary>
     public static void PressAtStart(int which)
     {
-        if (AutomationEnvironment.Requested && _startKeys is not null)
+        if (AutomationEnvironment.TestSwitchesTaken && _startKeys is not null)
         {
             PostMessage(_startKeys.Handle, WM_HOTKEY, which < 0 ? HotkeyId : ExtraHotkeyId(which), 0);
         }
     }
+#endif
 
     /// <summary>
     /// The keys of a start whose window was never made, or whose making threw, let go (AS-1.1): no key stays registered

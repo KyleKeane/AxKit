@@ -4,7 +4,9 @@
   section 3).
 
 .DESCRIPTION
-  Builds AxKit.exe and the runner into %TEMP%\axkit-nvda (never the running app's bin), gathers the scripts of
+  Plays the published program, the Release that ships (publish.ps1 -NoInstall -NoZip, its folder copied into
+  %TEMP%\axkit-nvda; docs/axKit/test-build.json: the tests and the other window runs play the Test build), builds the
+  runner there in the Test build (tools\build-kind.ps1; never the running app's bin), gathers the scripts of
   tests\scripts\<app> and tests\nvda-scripts (all apps, or the one named), and runs them with tools\AxAutomate --nvda:
   the windows come to the front of the user's desktop, the keys go through SendInput, and every announcement and focus
   move a script expects must also be spoken by NVDA, read from the axkitCapture add-on (tools\nvda-capture).
@@ -214,6 +216,20 @@ foreach ($file in @(Get-ChildItem (Join-Path $root 'tests\nvda-scripts') -Filter
         Where-Object { $App -eq '' -or $_.Name.StartsWith($App, [StringComparison]::OrdinalIgnoreCase) })) {
     $gathered += [pscustomobject]@{ File = $file; NvdaOnly = $true; Place = "zz-nvda\$($file.Name)"; Named = "zz-nvda\$($file.Name)"; Folder = 'zz-nvda' }
 }
+
+# The scripts that start a window with a switch of the Test build alone are left out, each by name with one line,
+# whatever -Only or -Class asks: the pass plays the published Release, which has none of those switches and would
+# answer each with a refusal on the screen (docs/axKit/test-build.json's testAlone, the maintainer's decision of
+# 2026-12-26). They are played in the Test build once before a full release. NvdaPassListTests holds the list to the
+# scripts and this filter to the list.
+. (Join-Path $root 'tools\build-kind.ps1')
+$testAlone = @(Get-TestAloneScripts)
+$gathered = @($gathered | Where-Object {
+    $relative = $_.File.FullName.Substring($root.TrimEnd('\').Length + 1).Replace('\', '/')
+    if ($testAlone -notcontains $relative) { return $true }
+    Write-Host "Left out of the pass: $($_.Named) starts a window with a switch the published Release does not have (docs/axKit/test-build.json); it is played in Test before a release."
+    return $false
+})
 
 # -Class and -Only: of what was gathered, the scripts of another class or that match no pattern are left out; the
 # other files stay.
@@ -439,18 +455,24 @@ foreach ($left in @(Get-Process AxKit -ErrorAction SilentlyContinue | Where-Obje
 }
 
 if ($building) {
-    Write-Host 'Building axKit and the runner into the scratch folder...'
-    # Two builds, the program and then the runner, each into its own folder; the build servers (the compiler's, any
-    # MSBuild node) end with them whichever way they ended, instead of idling on several hundred megabytes through a
-    # pass of two hours (the development computer has 7 GB).
+    Write-Host 'Publishing axKit and building the runner into the scratch folder...'
+    # The program is the one that ships (the maintainer's decision of 2026-12-25, docs/axKit/SPEC.md AX-11.17): the
+    # folder publish.ps1 makes, scanned there for the Test build's marker, copied whole into the scratch folder; then
+    # the runner, a tool, in the Test build as every other window run's (tools\build-kind.ps1). The build servers (the
+    # compiler's, any MSBuild node) end with them whichever way they ended, instead of idling on several hundred
+    # megabytes through a pass of two hours (the development computer has 7 GB).
     $built = 0
-    $what = 'axKit'
+    $what = 'The published axKit'
     try {
-        dotnet build (Join-Path $root 'src\AxKit\AxKit.csproj') -c Release -o (Join-Path $work 'axkit') --nologo -v q | Out-Null
+        & (Join-Path $root 'publish.ps1') -NoInstall -NoZip
         $built = $LASTEXITCODE
         if ($built -eq 0) {
+            $program = Join-Path $work 'axkit'
+            if (Test-Path -LiteralPath $program) { Remove-Item -LiteralPath $program -Recurse -Force }
+            New-Item -ItemType Directory -Force $program | Out-Null
+            Copy-Item -Path (Join-Path $root 'publish\win-x64\*') -Destination $program -Recurse -Force
             $what = 'The runner'
-            dotnet build (Join-Path $root 'tools\AxAutomate\AxAutomate.Runner.csproj') -c Release -o (Join-Path $work 'runner') --nologo -v q | Out-Null
+            dotnet build (Join-Path $root 'tools\AxAutomate\AxAutomate.Runner.csproj') -c (Get-BuildKind 'play') -o (Join-Path $work 'runner') --nologo -v q | Out-Null
             $built = $LASTEXITCODE
         }
     } finally {

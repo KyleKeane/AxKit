@@ -63,6 +63,22 @@ public static class AutomationEnvironment
     /// <summary>Whether this process is a window of a test run.</summary>
     public static bool Requested => Secret is not null;
 
+#if AXKIT_TEST_BUILD
+    /// <summary>The name the publish scan looks for in every published assembly (docs/axKit/test-build.json, publish.ps1): a Release assembly that holds it is refused.</summary>
+    internal const bool AxKitTestBuildMarker = true;
+
+    /// <summary>
+    /// Whether the window scripts' switches are taken (axStart's <c>--task-key</c>, <c>--automation-key</c> and
+    /// <c>--search-key</c>, axClip's <c>--search-key</c>, axHelp's <c>--selection</c>, axTask's <c>--quick-add
+    /// --selection</c>, axTemplate's <c>--search</c>, <c>--replace</c> and <c>--new</c>, each as an argument and as a
+    /// second start's hand-over): in a test run. This member and every reading of a switch are compiled into the Test
+    /// build alone (docs/axKit/test-build.json, the maintainer's decision of 2026-12-26): Release has none of them, and
+    /// refuses each switch, as an unknown argument in axStart, axClip, axHelp and axTemplate, and in axTask as a
+    /// command line of more than one path ("axTask opens one folder or item.").
+    /// </summary>
+    public static bool TestSwitchesTaken => AxKitTestBuildMarker && Requested;
+#endif
+
     /// <summary>Reads the two variables and takes them out of the process's environment; the first call does it, the program's <c>Main</c> makes that call before anything else.</summary>
     public static void Capture()
     {

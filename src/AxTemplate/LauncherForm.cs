@@ -61,14 +61,18 @@ public sealed class LauncherForm : HotkeyForm
     /// <summary>Whether a key that takes the text in hand noted the clipboard's text before anything was copied: the next showing keeps that note.</summary>
     private bool _clipboardNoted;
 
-    /// <summary>A request of the start that made this window (<c>--search</c> or <c>--replace</c> with its words), carried out once the window is made; null for none.</summary>
+#if AXKIT_TEST_BUILD
+    /// <summary>A request of the start that made this window (<c>--search</c> or <c>--replace</c> with its words), carried out once the window is made; null for none. The Test build's alone (docs/axKit/test-build.json).</summary>
     private readonly (string Kind, string Words)? _firstRequest;
+#endif
 
     public LauncherForm(bool hidden, TemplateSettings settings, string? settingsError, (string Kind, string Words)? request = null)
         : base(AxTemplateApp.Name, settings, TemplateSettings.DefaultPath, settingsError, hidden)
     {
         _settings = settings;
+#if AXKIT_TEST_BUILD
         _firstRequest = request;
+#endif
 
         // ---- menus and keys (TP-7.1): one command list (docs/axKit/app-kit.md AK-2), each key from the table; the
         // match keys first, as in axClip ----
@@ -205,12 +209,14 @@ public sealed class LauncherForm : HotkeyForm
         }
     }
 
-    /// <summary>A second start's "show" (TP-1.2): with <c>--search</c> or <c>--replace</c> and its words, that request; otherwise the window's own showing, nothing taken.</summary>
+#if AXKIT_TEST_BUILD
+    /// <summary>A second start's "show" (TP-1.2): with <c>--search</c> or <c>--replace</c> and its words, that request; otherwise the window's own showing, nothing taken, the base's, which Release has alone (docs/axKit/test-build.json).</summary>
     protected override Action? TakeHandOver(HandOver message) =>
         AxTemplateApp.Requests && message.Verb == AppMessage.Show && message.Paths.Count == 2 && message.Paths[0] is AxTemplateApp.SearchRequest or AxTemplateApp.ReplaceRequest
             ? () => Do(() => TakeRequestAsync(message.Paths[0], message.Paths[1]))
             : base.TakeHandOver(message);
 
+    /// <summary>The first start's request carried out once the window is made; the Test build's alone.</summary>
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
@@ -220,6 +226,7 @@ public sealed class LauncherForm : HotkeyForm
             BeginInvoke(() => Do(() => TakeRequestAsync(request.Kind, request.Words)));
         }
     }
+#endif
 
     /// <summary>
     /// The field emptied, the clipboard's text taken for <c>{clipboard}</c> (TP-2.3), the folder read again off the
@@ -904,8 +911,9 @@ public sealed class LauncherForm : HotkeyForm
         WindowMenu.Activate(browser.Handle);
     }
 
+#if AXKIT_TEST_BUILD
     /// <summary>
-    /// A start's request in a test run alone (TP-1.2, <see cref="AxTemplateApp.Requests"/>): <c>--search</c> with words
+    /// A start's request in a test run of the Test build alone (TP-1.2, <see cref="AxTemplateApp.Requests"/>): <c>--search</c> with words
     /// shows the launcher as the search key does with a selection taken, the words that selection (a plain second
     /// start is the key with none); <c>--replace</c> with words does what Replace at once does with them: the sound of
     /// nothing found and why, no window shown, and a launcher on view left with its field and its list as they were,
@@ -933,6 +941,7 @@ public sealed class LauncherForm : HotkeyForm
         _taken = null;
         ShowWindowInFront();
     }
+#endif
 
     /// <summary>
     /// The other program's selection (TP-4.2): the copy key sent to it, and what it then puts on the clipboard, told

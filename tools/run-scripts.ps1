@@ -137,6 +137,8 @@ if ($Record -or $Commit) {
     $into = if ($RecordFile) { $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($RecordFile) } else { Join-Path $root 'docs\axKit\workflow-record.json' }
     if ($Record) { Write-Host "Each script's record is written into %TEMP%\axkit-scratch\snapshot-$($snapshot.Short)\.axkit-run\played-$PID.json and brought home when the script or folder ends." }
 } else {
+    # The program and the runner are built in the Test build, the one the window scripts play (tools\build-kind.ps1).
+    . (Join-Path $PSScriptRoot 'build-kind.ps1')
     $named = [bool]$Exe
     if (-not $Exe) {
         # A worktree has a scratch build of its own, named after it: with one folder for all (until 2026-12-20) a builder's
@@ -171,7 +173,7 @@ if ($Record -or $Commit) {
     # files, and the build then fails: said in one line, and nothing is played on the older build.
     if ($buildFirst) {
         Write-Host 'Building AxKit into the scratch folder (it was missing or older than the code under src)...'
-        & dotnet build (Join-Path $root 'src\AxKit') -c Release -o (Split-Path $Exe -Parent) --nologo -v q 2>&1 | Where-Object { $_ -match ' error ' } | ForEach-Object { "$_" } | & (Join-Path $PSScriptRoot 'redact.ps1')
+        & dotnet build (Join-Path $root 'src\AxKit') -c (Get-BuildKind 'play') -o (Split-Path $Exe -Parent) --nologo -v q 2>&1 | Where-Object { $_ -match ' error ' } | ForEach-Object { "$_" } | & (Join-Path $PSScriptRoot 'redact.ps1')
         $scratchBuilt = $LASTEXITCODE
         & dotnet build-server shutdown | Out-Null
         if ($scratchBuilt -ne 0 -or -not (Test-Path -LiteralPath $Exe)) { Write-Host "The scratch AxKit.exe did not build (a scratch program still running holds its files: end it, then run this again)."; exit 2 }
@@ -186,7 +188,7 @@ if ($Record -or $Commit) {
     $runner = Join-Path $runnerFolder 'AxAutomate.exe'
     if (-not (Test-Path -LiteralPath $runner)) {
         Write-Host 'Building the runner into a folder of its own...'
-        & dotnet build (Join-Path $root 'tools\AxAutomate') -c Release -o $runnerFolder --nologo -v q 2>&1 | Where-Object { $_ -match ' error ' } | ForEach-Object { "$_" }
+        & dotnet build (Join-Path $root 'tools\AxAutomate') -c (Get-BuildKind 'play') -o $runnerFolder --nologo -v q 2>&1 | Where-Object { $_ -match ' error ' } | ForEach-Object { "$_" }
         $built = $LASTEXITCODE
         & dotnet build-server shutdown | Out-Null
         if ($built -ne 0 -or -not (Test-Path -LiteralPath $runner)) { Write-Host 'The runner did not build.'; exit 2 }

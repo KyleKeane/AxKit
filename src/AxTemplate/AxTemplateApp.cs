@@ -21,10 +21,12 @@ public static class AxTemplateApp
 
     private const string HiddenArgument = "--hidden";
 
+#if AXKIT_TEST_BUILD
     /// <summary>
     /// The window scripts' door to the search key with a selection taken (TP-1.2, TP-4.9): the launcher with these words
     /// as that selection, in its field and selected; a plain second start is the key with none. Taken only in a test run
-    /// (<see cref="Requests"/>); any other start refuses it as an unknown argument.
+    /// (<see cref="Requests"/>); any other start refuses it as an unknown argument. The three doors are compiled into the
+    /// Test build alone (docs/axKit/test-build.json): every start of Release refuses them.
     /// </summary>
     public const string SearchRequest = "--search";
 
@@ -45,11 +47,12 @@ public static class AxTemplateApp
 
     /// <summary>
     /// Whether <see cref="SearchRequest"/>, <see cref="ReplaceRequest"/> and <see cref="NewRequest"/> are taken, as an argument and as a second
-    /// start's hand-over: in a test run alone (<see cref="AutomationEnvironment.Requested"/>, the condition under which
-    /// the hotkey window registers no default key), so that no program of the user's session can make the launcher
-    /// act on words of its choosing.
+    /// start's hand-over: in a test run (<see cref="AutomationEnvironment.TestSwitchesTaken"/>; a test run is the
+    /// condition under which the hotkey window registers no default key), so that no program of the user's session can
+    /// make the launcher act on words of its choosing.
     /// </summary>
-    public static bool Requests => AutomationEnvironment.Requested;
+    public static bool Requests => AutomationEnvironment.TestSwitchesTaken;
+#endif
 
     public const string Usage = """
         Usage: axKit template [--launcher | --hidden]
@@ -66,7 +69,9 @@ public static class AxTemplateApp
         {
             var launcher = false;
             var hidden = false;
+#if AXKIT_TEST_BUILD
             (string Kind, string Words)? request = null;
+#endif
             var list = arguments.ToList();
             for (var i = 0; i < list.Count; i++)
             {
@@ -79,11 +84,13 @@ public static class AxTemplateApp
                 {
                     hidden = true;
                 }
+#if AXKIT_TEST_BUILD
                 else if (Requests && (argument == SearchRequest || argument == ReplaceRequest || argument == NewRequest) && i + 1 < list.Count && request is null)
                 {
                     // TP-1.2: the words are the start's own, never a text taken from a program; a test run's alone.
                     request = (argument, list[++i]);
                 }
+#endif
                 else
                 {
                     AppHost.BadCommandLine(Name, $"Unknown argument {argument}.", Usage);
@@ -91,6 +98,7 @@ public static class AxTemplateApp
                 }
             }
 
+#if AXKIT_TEST_BUILD
             if (request is { Kind: NewRequest } asNew)
             {
                 // TP-4.11 in a test run: the folder read before the window is made, as the launcher reads it, here on the
@@ -99,17 +107,29 @@ public static class AxTemplateApp
                 return new BrowserForm(newSettings, newError, BrowserForm.ReadForQuickAdd(asNew.Words, 0));
             }
 
+#endif
+
             // --hidden alone is the launcher too: the browser is never hidden, and the bundle's sign-in start writes
             // "<verb> --hidden" for every background app (AxKit.Core/SignInStart). A search or a replace is the
-            // launcher's as well.
-            if (launcher || hidden || request is not null)
+            // launcher's as well (a test run's of the Test build alone).
+            var toLauncher = launcher || hidden;
+#if AXKIT_TEST_BUILD
+            toLauncher = toLauncher || request is not null;
+            hidden = hidden && request is null;
+#endif
+            if (toLauncher)
             {
-                hidden = hidden && request is null;
                 // One launcher; the running one shows its field, unless this start only wanted it running. A running
-                // one that does not answer is asked about (bundle AX-1.9). A request goes with the "show".
-                IReadOnlyList<string> lines = request is { } asked ? [asked.Kind, asked.Words] : [];
-                if (!AppHost.OneCopy(Name, "AxTemplateLauncher", Dispatch.AxTemplate, Name, hidden,
-                    running => hidden ? AppMessage.Answers(running) : AppMessage.SendTo(running, Name, AppMessage.Show, lines)))
+                // one that does not answer is asked about (bundle AX-1.9).
+                Func<nint, bool> handOver = running => hidden ? AppMessage.Answers(running) : AppMessage.SendTo(running, Name, AppMessage.Show, []);
+#if AXKIT_TEST_BUILD
+                if (request is { } asked)
+                {
+                    // A request goes with the "show".
+                    handOver = running => AppMessage.SendTo(running, Name, AppMessage.Show, [asked.Kind, asked.Words]);
+                }
+#endif
+                if (!AppHost.OneCopy(Name, "AxTemplateLauncher", Dispatch.AxTemplate, Name, hidden, handOver))
                 {
                     return null;
                 }
@@ -118,7 +138,11 @@ public static class AxTemplateApp
                 // As axStart's (docs/axStart/SPEC.md AS-1.1): the three keys registered before the window is made, the
                 // two beside the search in the order of LauncherForm.ExtraHotkeys, so that a press waits for the window.
                 HotkeyForm.RegisterAtStart(launcherSettings, [launcherSettings.ReplaceKey, launcherSettings.NewTemplateKey]);
+#if AXKIT_TEST_BUILD
                 return new LauncherForm(hidden, launcherSettings, launcherError, request);
+#else
+                return new LauncherForm(hidden, launcherSettings, launcherError);
+#endif
             }
 
             // TP-1.1: the hotkey works from the first plain start on. The launcher's window is the one titled with
