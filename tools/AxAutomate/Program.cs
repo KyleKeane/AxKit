@@ -13,7 +13,8 @@
 //   AxAutomate --coverage [--app <app>] [--unreached] [--check] [--repository <folder>]
 //   AxAutomate --api [--check] [--repository <folder>]
 //   AxAutomate --taxonomy [--check | --confirm] [--repository <folder>]
-//   --build    builds src\AxKit in Release into the run's own folder first (the running app's bin is never touched)
+//   AxAutomate --lint <script or folder> [<script or folder> ...] [--repository <folder>]
+//   --build   builds src\AxKit in Release into the run's own folder first (the running app's bin is never touched)
 //   --exe        the AxKit.exe to drive; there is no default: a run names its program or builds it
 //   --report     writes every script's steps and its whole timeline, with times, to a Markdown file
 //   --nvda       the NVDA tier (tier 3): the windows open on the user's own desktop and come to the front, the keys go
@@ -75,6 +76,14 @@
 //     --check    writes nothing: exit 0 when the file holds and the page is current, 1 naming each fault.
 //     --confirm  besides the page, writes docs/axKit/taxonomy-baseline.json: new ids taken in, the goals' count of
 //                each workflow placed whole confirmed. Never passed by tools\pages.ps1: a person looks first.
+//   --lint       plays nothing and writes nothing (LintRun, AxAutomate.Core ScriptLint): reads each script named and
+//                every *.txt under each folder named, and prints one line a fault, "<script>, line <n>: <kind>: <what to
+//                do>": a step the runner does not know or would refuse, a number another script of the folder has, a
+//                check inside a goal (or a goal with no step), a section title twice, a do step naming no command of
+//                the inventory, a start of the real Claude Code in a script not marked live, and in a live or NVDA
+//                script a key that answers a notice less than 1100 ms of wait after it was seen. The last line says
+//                "lint: clean" or the counts; exit 0 clean, 1 a fault, 2 a path that names no script.
+//                tools\lint-scripts.ps1 runs it.
 //   --record    the workflow record (RecordRun, WF-6): after the last script every section the run played is entered
 //                into the repository's docs/axKit/workflow-record.json for the run's tier (desktop, nvda under
 //                --nvda) with its result, the version, the commit and the date; one line says how many. In a snapshot
@@ -335,6 +344,19 @@ internal static class Program
             }
 
             return TaxonomyRun.Run(repository, check, confirm, Console.WriteLine);
+        }
+
+        // The lint (LintRun.cs, AxAutomate.Core ScriptLint): window scripts read for faults; plays nothing.
+        if (args[0] == RunOptions.LintOption)
+        {
+            var (targets, repository, refused) = RunOptions.ReadLint(args);
+            if (targets is null || repository is null)
+            {
+                Console.Error.WriteLine($"{refused} {Usage}");
+                return CannotStart;
+            }
+
+            return LintRun.Run(repository, targets, Console.WriteLine);
         }
 
         // Every option read once (Options.cs, docs/axKit/user-workflows.md section 6.4).
@@ -686,7 +708,7 @@ internal static class Program
         return Run.Stopped is not null ? CannotStart : failed.Count > 0 ? ScriptsFailed : inventory.Stale ? InventoryStale : inventory.Dropped ? InventoryDropped : 0;
     }
 
-    private const string Usage = "Usage: AxAutomate <script or folder> (--exe <AxKit.exe> | --build) [--report <file.md>] [--keep] [--nvda] [--repository <folder>] [--inventory check|write|rewrite|off] [--record [--record-file <file>]] [--live] [--no-replay], AxAutomate --bring-record <file> [--into <file>] [--repository <folder>], AxAutomate --reference [--check] [--repository <folder>], AxAutomate --bounds [--check | --write | --page] [--repository <folder>], AxAutomate --coverage [--app <app>] [--unreached] [--check] [--repository <folder>], AxAutomate --api [--check] [--repository <folder>], or AxAutomate --taxonomy [--check | --confirm] [--repository <folder>]. See docs/axKit/automation.md.";
+    private const string Usage = "Usage: AxAutomate <script or folder> (--exe <AxKit.exe> | --build) [--report <file.md>] [--keep] [--nvda] [--repository <folder>] [--inventory check|write|rewrite|off] [--record [--record-file <file>]] [--live] [--no-replay], AxAutomate --bring-record <file> [--into <file>] [--repository <folder>], AxAutomate --reference [--check] [--repository <folder>], AxAutomate --bounds [--check | --write | --page] [--repository <folder>], AxAutomate --coverage [--app <app>] [--unreached] [--check] [--repository <folder>], AxAutomate --api [--check] [--repository <folder>], AxAutomate --taxonomy [--check | --confirm] [--repository <folder>], or AxAutomate --lint <script or folder> [...] [--repository <folder>]. See docs/axKit/automation.md.";
 
     /// <summary>
     /// The exit codes (docs/axKit/user-workflows.md WF-11.5): 0 every script passed and nothing is stale, 1 a script

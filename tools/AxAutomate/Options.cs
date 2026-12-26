@@ -311,6 +311,51 @@ internal sealed record RunOptions(string Target, string? Exe, bool Build, string
             : (repository, app, unreached, check, string.Empty);
     }
 
+    /// <summary>The first word of the lint's form: window scripts read for faults, nothing played (LintRun, AxAutomate.Core ScriptLint).</summary>
+    public const string LintOption = "--lint";
+
+    /// <summary>
+    /// The lint's form read: <c>AxAutomate --lint &lt;script or folder&gt; [&lt;script or folder&gt; ...] [--repository
+    /// &lt;folder&gt;]</c>, the repository read as the reference's form reads it (<see cref="ReadReference"/>): its
+    /// command inventory and goals' baseline are what the lint holds the scripts to. Null with why it cannot run: no
+    /// script or folder named, an option not known or without its value, a repository without <c>AxKit.sln</c>, none
+    /// found; every refusal ends the run with exit code 2.
+    /// </summary>
+    public static (IReadOnlyList<string>? Targets, string? Repository, string Refusal) ReadLint(IReadOnlyList<string> args)
+    {
+        var targets = new List<string>();
+        var rest = new List<string> { args[0] };
+        for (var i = 1; i < args.Count; i++)
+        {
+            if (args[i] == "--repository")
+            {
+                rest.Add(args[i]);
+                if (i + 1 < args.Count)
+                {
+                    rest.Add(args[++i]);
+                }
+            }
+            else if (args[i].StartsWith("--", StringComparison.Ordinal))
+            {
+                return (null, null, $"{LintOption} takes scripts and folders and --repository <folder> alone, not {args[i]}.");
+            }
+            else
+            {
+                targets.Add(args[i]);
+            }
+        }
+
+        if (targets.Count == 0)
+        {
+            return (null, null, $"{LintOption} needs a script or a folder of scripts: {LintOption} <script or folder> [...] [--repository <folder>].");
+        }
+
+        var (repository, _, refused) = ReadReference(rest);
+        return repository is null
+            ? (null, null, refused.Replace(ReferenceOption, LintOption, StringComparison.Ordinal))
+            : (targets, repository, string.Empty);
+    }
+
     /// <summary>
     /// The folder above the program that holds <c>AxKit.sln</c>, or null when none does (6.4): a runner built into
     /// <c>%TEMP%</c>, as <c>nvda-pass.ps1</c> builds it, never reads or writes the files of whatever folder it was
