@@ -998,7 +998,7 @@ public sealed class BringScriptTests
         Assert.Equal(2, recorded.ExitCode);
         Assert.Contains("Nothing brought: this checkout holds only the passes a run of the windows recorded (docs/axKit/workflow-record.json). The one commit that frees it (its body written): "
             + ".\\tools\\commit.ps1 -Subject 'axKit: the window passes recorded' -BodyFile \"$env:TEMP\\axkit-work\\bring-passes-body-", recorded.Output);
-        Assert.Contains("\" -ItemNone 'the window passes a run recorded' -Paths docs/axKit/workflow-record.json", recorded.Output);
+        Assert.Contains("\" -ItemNone 'the window passes a run recorded' -Paths docs/axKit/workflow-record.json -By 'Claude <the model of this session>'", recorded.Output);
         var leaf = System.Text.RegularExpressions.Regex.Match(recorded.Output ?? string.Empty, @"bring-passes-body-[0-9-]+\.txt").Value;
         var body = Path.Combine(Path.GetTempPath(), "axkit-work", leaf);
         Assert.True(File.Exists(body), "no body file: " + recorded.Output);

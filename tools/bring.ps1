@@ -28,7 +28,7 @@
   tools\AxAutomate\RecordRun.cs, read from that source: docs\axKit\workflow-record.json) is told, in place of the
   general refusal, the one commit that frees it, its body written in %TEMP%\axkit-work: .\tools\commit.ps1 -Subject
   'axKit: the window passes recorded' -BodyFile <that file> -ItemNone 'the window passes a run recorded' -Paths <the
-  record> (exit 2).
+  record> -By 'Claude <the model of this session>' (exit 2).
 
   The hand-back's gate (the tooling plan of 2026-12-25, section 2): before anything of the worktree is committed or
   brought, Test-HandBack of tools\hand-back-record.ps1 must find the worktree's hand-back record there
@@ -1181,7 +1181,7 @@ if (-not $Look) {
             [void][IO.Directory]::CreateDirectory((Split-Path -Parent $bodyFile))
             $bodyText = "The passes a run of the windows recorded in $($ownPaths -join ' and '), committed alone so that a builder's work may be brought after them.`n"
             [IO.File]::WriteAllText($bodyFile, $bodyText, (New-Object Text.UTF8Encoding($false)))
-            Write-Host "Nothing brought: this checkout holds only the passes a run of the windows recorded ($($ownPaths -join ', ')). The one commit that frees it (its body written): .\tools\commit.ps1 -Subject 'axKit: the window passes recorded' -BodyFile `"`$env:TEMP\axkit-work\$bodyLeaf`" -ItemNone 'the window passes a run recorded' -Paths $($ownPaths -join ', ')"
+            Write-Host "Nothing brought: this checkout holds only the passes a run of the windows recorded ($($ownPaths -join ', ')). The one commit that frees it (its body written): .\tools\commit.ps1 -Subject 'axKit: the window passes recorded' -BodyFile `"`$env:TEMP\axkit-work\$bodyLeaf`" -ItemNone 'the window passes a run recorded' -Paths $($ownPaths -join ', ') -By 'Claude <the model of this session>'"
             exit 2
         }
         Stop-Bring "Nothing brought: this checkout holds $($own.Count) change(s) of its own. Commit them first." 2
@@ -1249,7 +1249,7 @@ function Write-LeftOut([string]$folder) {
     if ($keptChanged.Count -gt 0) {
         Write-Host ("Read each with: git -C $folder diff -- <path>. The maintainer's wait for his yes (an ask on the item); the coordinator's own are made again by hand here.")
     }
-    Write-Host 'Next: .\tools\touches.ps1 -Changed, then .\tools\commit.ps1 -All -Pages -Test <apps>.'
+    Write-Host 'Next: .\tools\touches.ps1 -Changed, then .\tools\commit.ps1 -All -Pages -Test <apps> -By ''Claude <the model of this session>''.'
 }
 
 # --- 6. -Look: the page as it would be, nothing written.

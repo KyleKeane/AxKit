@@ -647,13 +647,29 @@ AF-13.3), and nothing of the window knows them: it shows and changes each by its
   words of a title and refuses a circle, new and set take a Stage by the words of one of its options) and say what is
   missing before a release (`tools\open-work.ps1`); they are `docs/axKit/working-process.md`'s, section 6. A list
   without these fields is not touched by any of it.
-- **TK-5a.4 The order of work, checked.** Four checks hold the order, over a release's open items (`tools\items.ps1`
+- **TK-5a.4 The order of work, checked.** Five checks hold the order, over a release's open items (`tools\items.ps1`
   Get-OrderFaults, one function): an open item without a Stage in a release that has stages; an open item whose Waits
   on names an open item of a later stage; a Next step Build while the item it waits on is open; two open items of one
-  stage with the same Order. `tools\item.ps1 plan` prints them under the plan, `tools\open-work.ps1 -Release` among the
+  stage with the same Order. Where the list has the field Tags, the fifth holds every open item of 6.1 to 6.5 to the
+  closed list of the plan's tags (sequencing pass one of 2026-12-25, the list itself in `tools\items.ps1` Get-KindTags
+  and Get-FlagTags, nowhere else): exactly one kind (#design, #table, #build, #rename, #measure, #decision, #hearing,
+  #gate), exactly one place (a unit tag #unit-<stage>-<n> of its own stage, the stage the first word of its Stage
+  option without its full stops; #carried; or the kind #gate), and no tag outside the list (the flags #critical-path,
+  #parallel, #solo, #carried, #trust, #private). `tools\item.ps1 plan` prints them under the plan, `tools\open-work.ps1 -Release` among the
   plan's fields, `tools\item.ps1 plan -Check` ends with 1 while one is there, and the session's start says
   "order of work: ok" or their count in one line that never fails it. Waits on holds one link, so the checks read one
   item waited on.
+- **TK-5a.5 The order of work, held at the commit.** The commit-msg hook (`tools\item-of-commit.ps1`) asks the
+  commit's own index what it changes under src before it writes anything. A commit that changes code there (every
+  file but a note, .md) is refused, with the item that stands in its way, when an item it names waits on an open item,
+  or holds a Stage later than the earliest stage that still holds an open item tagged #critical-path and is not tagged
+  #parallel. A commit of documents and data alone is never refused for the order. While an open item tagged #solo has
+  a Started date, a commit that changes anything under src is refused unless it names that item or an item of its
+  unit, "Item: none" included. An item tagged #gate is closed, by `tools\item.ps1 done` or by a commit's "Item
+  done:", only while `tools\trace.ps1 -Gate <its Stage>` passes, the gate item itself not counted. A closing item says
+  each item it frees with its kind tag ("Waited on it, now free (#build, Next step Waits): <title>"), and
+  `tools\item.ps1 plan -Unit <unit tag>` prints one unit's items in the order of work, which is what a builder's brief
+  is written from.
 - **Planned, not built:** a key that goes from a link to the item it names; a list shown under headings by the
   options of one of its choice fields (Release, Next step).
 
