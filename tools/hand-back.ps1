@@ -154,7 +154,7 @@ $added = @(Sort-Ordinal @(@(Get-GitLines @('diff', '--name-only', '--no-renames'
 $present = @($changed | Where-Object { Test-Path -LiteralPath (Join-Path $root ($_ -replace '/', '\')) -PathType Leaf })
 
 # ---- files ----
-$entryLists = @('docs/axKit/owed.json', 'docs/axKit/quiet-keys.json', 'docs/axKit/planted-faults.json')
+$entryLists = Get-EntryListPaths
 $pagePatterns = @()
 $written = Invoke-Child @('-File', (Join-Path $root 'tools\pages.ps1'), '-Written')
 if ($written.Code -eq 0) {
@@ -167,12 +167,8 @@ function Test-AnyMatch([string]$Path, [string[]]$Patterns) {
 if ($null -eq $unitData) {
     Add-Check 'files' $false 'not held: there is no unit file to hold the changed files to.' @($changed)
 } else {
-    # A unit's file line: its first word, backticks and a closing comma aside; a folder ending in / is all under it.
-    $unitPatterns = @(@($unitData.files) | ForEach-Object {
-        $word = ("$_".Trim() -split '\s+')[0].Trim('`', ',', ';').Replace('\', '/')
-        if ($word.EndsWith('/')) { $word += '**' }
-        if ($word) { ConvertTo-PathRegex $word }
-    })
+    # A unit's file lines as paths (tools\hand-back-record.ps1, the same reading tools\wave.ps1 makes).
+    $unitPatterns = @(Get-UnitPaths $unitData | ForEach-Object { ConvertTo-PathRegex $_ })
     $outside = @($changed | Where-Object { -not (Test-AnyMatch $_ $unitPatterns) -and -not (Test-AnyMatch $_ $pagePatterns) -and ($entryLists -inotcontains $_) })
     $notes = @()
     if ($written.Code -ne 0) { $notes += 'tools\pages.ps1 -Written did not answer: no changed file was taken for a generated page.' }

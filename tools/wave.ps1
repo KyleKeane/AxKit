@@ -98,8 +98,8 @@ $root = Split-Path -Parent $PSScriptRoot
 
 # The states of a unit, in their order: a unit's state is the last that holds.
 $stateWords = @('briefed', 'running', 'handed back', 'brought', 'committed', 'pushed')
-# The lists every builder adds one entry to, which the bring joins entry by entry (tools\hand-back.ps1's own list).
-$entryLists = @('docs/axKit/owed.json', 'docs/axKit/quiet-keys.json', 'docs/axKit/planted-faults.json')
+# The lists every builder adds one entry to, which the bring joins entry by entry (tools\hand-back-record.ps1).
+$entryLists = Get-EntryListPaths
 
 # git in a folder, its lines; the exit code in $script:gitCode. The setting is this function's own.
 function Invoke-GitAt([string]$Where, [string[]]$Words) {
@@ -115,22 +115,6 @@ function Test-SameCommit([string]$One, [string]$Two) {
     $second = $Two.Trim()
     if (-not $first -or -not $second) { return $true }
     return $first.StartsWith($second, [StringComparison]::OrdinalIgnoreCase) -or $second.StartsWith($first, [StringComparison]::OrdinalIgnoreCase)
-}
-
-# A unit file's lines as paths of the repository, with forward slashes: each line's first word, backticks and a closing
-# comma aside, when it names a path (it holds a slash or a dot, and no drive); a folder ending in / is all under it.
-# The entry lists are passed over.
-function Get-UnitPaths($UnitData) {
-    $paths = @()
-    foreach ($line in @($UnitData.files)) {
-        $word = ("$line".Trim() -split '\s+')[0].Trim('`', ',', ';').Replace('\', '/')
-        if (-not $word -or $word.Contains(':') -or $word.StartsWith('/')) { continue }
-        if (-not ($word.Contains('/') -or $word.Contains('.'))) { continue }
-        if ($entryLists -icontains $word) { continue }
-        if ($word.EndsWith('/')) { $word += '**' }
-        $paths += $word
-    }
-    return $paths
 }
 
 # Whether a path (or pattern) names a file another names: two plain paths the same, a plain path the other's pattern
@@ -395,26 +379,6 @@ function Write-BuildsList($States, [string]$Where) {
         Exit-ListLock $lock
     }
     Write-Host "builds list: $written entr$(if ($written -eq 1) { 'y' } else { 'ies' }) written, $unchanged unchanged, in $Where."
-}
-
-# Whether a lock is free now: taken without waiting and given back at once (tools\slots.ps1's way). An abandoned one
-# is free too.
-function Test-LockFree([string]$LockName) {
-    $mutex = New-Object System.Threading.Mutex($false, $LockName)
-    try {
-        $free = $false
-        try {
-            $free = $mutex.WaitOne(0)
-        } catch {
-            $abandoned = if ($_.Exception -is [System.Threading.AbandonedMutexException]) { $_.Exception } else { $_.Exception.InnerException }
-            if ($abandoned -isnot [System.Threading.AbandonedMutexException]) { throw }
-            $free = $true
-        }
-        if ($free) { $mutex.ReleaseMutex() }
-        return $free
-    } finally {
-        $mutex.Dispose()
-    }
 }
 
 # ---- the call ----

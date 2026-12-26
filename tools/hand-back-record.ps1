@@ -36,6 +36,11 @@
   it (Read-NotesLimit, Test-NotesPath; they read $root of the script that dot-sources this one) and a window script's
   number (Get-ScriptNumber).
 
+  And what tools\hand-back.ps1 and tools\wave.ps1 both read of a unit (moved here on that second use, 2026-12-26):
+  Get-EntryListPaths, the JSON lists every builder adds an entry to (bring.ps1 keeps its own fuller table of them,
+  the changelog included, for settling them), and Get-UnitPaths <unit data>, a unit file's lines as paths of the
+  repository.
+
 .ROLE
   Group: helper
   For: scripts
@@ -192,6 +197,30 @@ function Read-KeptEntries([string]$file) {
     }
     if ($withPaths -eq 0) { throw 'no row with paths' }
     return $found.ToArray()
+}
+
+# ---- shared with tools\hand-back.ps1 and tools\wave.ps1: a unit's paths ----
+
+# The JSON lists every builder adds an entry to: a unit need not name them, and the bring settles them entry by entry.
+function Get-EntryListPaths {
+    return @('docs/axKit/owed.json', 'docs/axKit/quiet-keys.json', 'docs/axKit/planted-faults.json')
+}
+
+# A unit file's lines as paths of the repository, with forward slashes: each line's first word, backticks and a closing
+# comma aside, when it names a path (it holds a slash or a dot, and no drive); a folder ending in / is all under it.
+# The entry lists are passed over.
+function Get-UnitPaths($UnitData) {
+    $lists = Get-EntryListPaths
+    $paths = @()
+    foreach ($line in @($UnitData.files)) {
+        $word = ("$line".Trim() -split '\s+')[0].Trim('`', ',', ';').Replace('\', '/')
+        if (-not $word -or $word.Contains(':') -or $word.StartsWith('/')) { continue }
+        if (-not ($word.Contains('/') -or $word.Contains('.'))) { continue }
+        if ($lists -icontains $word) { continue }
+        if ($word.EndsWith('/')) { $word += '**' }
+        $paths += $word
+    }
+    return $paths
 }
 
 # ---- shared with tools\bring.ps1, which dot-sources this file: the notes' limit and a window script's number ----

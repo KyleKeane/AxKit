@@ -35,26 +35,6 @@ param()
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'test-slot.ps1')
 
-# Whether a lock is free now: taken without waiting and given back at once. An abandoned one (its holder ended
-# without letting it go) is free too, and this wait owns it until it gives it back.
-function Test-LockFree([string]$LockName) {
-    $mutex = New-Object System.Threading.Mutex($false, $LockName)
-    try {
-        $free = $false
-        try {
-            $free = $mutex.WaitOne(0)
-        } catch {
-            $abandoned = if ($_.Exception -is [System.Threading.AbandonedMutexException]) { $_.Exception } else { $_.Exception.InnerException }
-            if ($abandoned -isnot [System.Threading.AbandonedMutexException]) { throw }
-            $free = $true
-        }
-        if ($free) { $mutex.ReleaseMutex() }
-        return $free
-    } finally {
-        $mutex.Dispose()
-    }
-}
-
 $lockNames = @(1..$testRuns | ForEach-Object { Get-TestSlotName $_ }) + @($windowRunLock)
 foreach ($lockName in $lockNames) {
     if (Test-LockFree $lockName) {

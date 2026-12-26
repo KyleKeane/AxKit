@@ -26,8 +26,12 @@
   its own lock's file the same way, in the same folder (HolderFolder). Any error of the file is swallowed: a run never
   stops for its holder file.
 
+  Test-LockFree <name> says whether a lock is free now: taken without waiting and given back at once; an abandoned one
+  is free too. tools\slots.ps1 and tools\wave.ps1 ask it.
+
   Until 2026-12-23 test.ps1 and tools\planted-faults.ps1 each kept a copy of the wait, and the second typed the count
-  where no test read it. The script stays ASCII.
+  where no test read it; until 2026-12-26 slots.ps1 and wave.ps1 each kept a copy of Test-LockFree. The script stays
+  ASCII.
 
 .ROLE
   Group: helper
@@ -41,6 +45,26 @@ $lockHolderFolder = Join-Path ([IO.Path]::GetTempPath()) 'axkit-locks'
 
 function Get-TestSlotName([int]$Number) {
     return 'AxKit.TestRun.' + $Number
+}
+
+# Whether a lock is free now: taken without waiting and given back at once. An abandoned one (its holder ended
+# without letting it go) is free too, and this wait owns it until it gives it back.
+function Test-LockFree([string]$LockName) {
+    $mutex = New-Object System.Threading.Mutex($false, $LockName)
+    try {
+        $free = $false
+        try {
+            $free = $mutex.WaitOne(0)
+        } catch {
+            $abandoned = if ($_.Exception -is [System.Threading.AbandonedMutexException]) { $_.Exception } else { $_.Exception.InnerException }
+            if ($abandoned -isnot [System.Threading.AbandonedMutexException]) { throw }
+            $free = $true
+        }
+        if ($free) { $mutex.ReleaseMutex() }
+        return $free
+    } finally {
+        $mutex.Dispose()
+    }
 }
 
 # Who a holder is, for its file: the script or command and the folder it runs from (a worktree or the checkout).
