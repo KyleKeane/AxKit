@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: `show.ps1 -Spec` finds the ids of events, local help, MCP, the app kit and the security rules in their own documents, and `trace.ps1 -Check` no longer calls them missing.
 - For developers: `tools/bring.ps1` refuses a builder's work whose hand-back does not hold, naming why and the command that mends it (`-NoHandBack <why>` lets it through and keeps the why); `-Look` names the files another worktree also changes.
 - For developers: `tools/commit.ps1` refuses a commit that does not name the model that wrote it (`-By`); its default once signed for another model.
 - For developers: six skills of the assistant's procedure in `.claude/skills`: starting a builder, the hand-back, bringing and committing, writing items, the alignment pass, and the push with its clear point.

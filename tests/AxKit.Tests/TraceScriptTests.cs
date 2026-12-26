@@ -202,6 +202,39 @@ public sealed class TraceScriptTests
     }
 
     [Fact]
+    public void An_id_of_a_prefix_in_show_s_table_is_found_in_the_one_document_that_defines_it_a_markdown_bullet_or_a_json_entry()
+    {
+        var (parent, repository) = Plant();
+        using (parent)
+        {
+            parent.File(Path.Combine("axkit", "docs", "axKit", "events.md"), "# Events\n\n- EV-1.1 **A kind.** Its words.\n");
+            parent.File(Path.Combine("axkit", "docs", "axKit", "security.json"), "{\n  \"rules\": [\n    {\n      \"id\": \"SR-2\",\n      \"why\": \"Because.\"\n    }\n  ]\n}\n");
+            Beta(parent, where: "EV-1.1; docs/axKit/SPEC.md section 4");
+            Gamma(parent, where: "SR-2");
+
+            var check = Trace(repository, "-Check");
+
+            Assert.True(check.ExitCode == 0, check.Printed + check.Error);
+
+            // An id of such a prefix defined in a SPEC.md only, or in its document under another id, is not found.
+            parent.File(Path.Combine("axkit", "docs", "axKit", "SPEC.md"), Spec + "\n- EV-5.5 Defined in the wrong document.\n- SR-3 Likewise.\n");
+            Beta(parent, where: "EV-5.5; docs/axKit/SPEC.md section 4");
+            Gamma(parent, where: "SR-3");
+
+            var wrong = Trace(repository, "-Check");
+
+            Assert.Equal(1, wrong.ExitCode);
+            Assert.Equal(
+                [
+                    "Where it is written has no spec id that tools\\show.ps1 -Spec finds (names EV-5.5): Beta",
+                    "Where it is written has no spec id that tools\\show.ps1 -Spec finds and no path that exists (names SR-3): Gamma tools",
+                    "trace: 2 fault(s): 2 no spec id.",
+                ],
+                Lines(wrong));
+        }
+    }
+
+    [Fact]
     public void An_item_without_a_done_when_line_is_a_fault()
     {
         var (parent, repository) = Plant();

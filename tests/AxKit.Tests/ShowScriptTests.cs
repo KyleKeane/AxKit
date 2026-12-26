@@ -41,6 +41,28 @@ public sealed class ShowScriptTests
     }
 
     [Fact]
+    public void An_id_of_a_prefix_in_the_one_table_is_found_in_its_own_document_alone_a_markdown_bullet_or_a_json_entry()
+    {
+        using var repository = Repository();
+        repository.File("docs/axKit/events.md", "# Events\n\n- EV-3.1 **Plain data.** The first.\n  More of it.\n- EV-3.10 Another.\n");
+        repository.File("docs/axKit/security.json", "{\n  \"rules\": [\n    {\n      \"id\": \"SR-1\",\n      \"why\": \"One.\"\n    },\n    { \"id\": \"SR-10\", \"why\": \"Ten.\" }\n  ]\n}\n");
+        repository.File("docs/axKit/SPEC.md", "- AX-7.2 The second window.\n- EV-9.9 In a SPEC, where an EV id is not looked for.\n");
+
+        var bullet = TrackingScriptRun.Run(repository, "show.ps1", "-Spec", "EV-3.1");
+        Assert.Equal(["docs/axKit/events.md:3: - EV-3.1 **Plain data.** The first.", "docs/axKit/events.md:4:   More of it."], bullet.Printed.ReplaceLineEndings("\n").TrimEnd().Split('\n'));
+
+        var entry = TrackingScriptRun.Run(repository, "show.ps1", "-Spec", "SR-1");
+        Assert.Equal(
+            ["docs/axKit/security.json:3:     {", "docs/axKit/security.json:4:       \"id\": \"SR-1\",", "docs/axKit/security.json:5:       \"why\": \"One.\"", "docs/axKit/security.json:6:     },"],
+            entry.Printed.ReplaceLineEndings("\n").TrimEnd().Split('\n'));
+        Assert.Contains("SR-10", TrackingScriptRun.Run(repository, "show.ps1", "-Spec", "SR-10").Printed, StringComparison.Ordinal);
+
+        Assert.Equal(1, TrackingScriptRun.Run(repository, "show.ps1", "-Spec", "EV-9.9").ExitCode);
+        Assert.Equal(1, TrackingScriptRun.Run(repository, "show.ps1", "-Spec", "SR-2").ExitCode);
+        Assert.Contains("EV\tdocs/axKit/events.md", TrackingScriptRun.Run(repository, "show.ps1", "-Prefixes").Printed, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_heading_gives_its_section_through_the_deeper_ones_and_chosen_lines_come_whole()
     {
         using var repository = Repository();

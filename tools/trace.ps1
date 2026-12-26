@@ -24,8 +24,9 @@ not looked up), and the words after "Done when:" in its Notes. Exit code 0.
   - an item lacks Release, Stage, Order, Next step or Component ("Missing <fields>: <title>");
   - one Order is held twice in a stage, and an item waits on an open item of a later stage: these two sentences are
     tools\items.ps1 Get-OrderFaults's own, never a copy of its checks;
-  - its "Where it is written" names no spec id that tools\show.ps1 -Spec finds (an id that starts no line of a SPEC.md
-    under docs is not asked of show.ps1, which could not find it; the first id found ends the asking for that item); for
+  - its "Where it is written" names no spec id that tools\show.ps1 -Spec finds (an id that is not defined where show.ps1's one
+    table of prefixes puts it, or in a SPEC.md under docs for a prefix not in the table, is not asked of show.ps1,
+    which could not find it; the first id found ends the asking for that item); for
     the component development-tools a path in the repository that exists does as well;
   - its Notes hold no "Done when:" with words after it;
   - a sentence of a markdown file under docs that says "decided and not built" or "decided, not built" (the
@@ -268,14 +269,36 @@ foreach ($sentence in @(Get-OrderFaults $every $config $traced)) {
 # 3. Where it is written: a spec id that show.ps1 -Spec finds (development-tools: or a path that exists).
 # The ids that start a line of a SPEC under docs (after a bullet, a heading's marks or a table's bar): an id that is
 # none of them is defined nowhere, and show.ps1 is not asked; a narrowing, never a finding of its own.
+$showScript = Join-Path $PSScriptRoot 'show.ps1'
+$idBody = $idPattern.Substring('(?<![A-Za-z0-9-])'.Length)
+$markdownStart = '(?m)^[ \t]*(?:[-*][ \t]+|#{1,6}[ \t]+|\|[ \t]*)\**(' + $idBody + ')'
+function Add-StartsLine($Set, [string]$Text, [bool]$Json) {
+    $pattern = $markdownStart
+    if ($Json) { $pattern = '"id"\s*:\s*"(' + $idBody + ')"' }
+    foreach ($found in [regex]::Matches($Text, $pattern)) { [void]$Set.Add($found.Groups[1].Value) }
+}
+# The prefixes whose ids are defined in one document other than a SPEC.md: show.ps1's own table, never a copy.
+$prefixTable = @{}
+foreach ($line in @(& $showScript -Prefixes -Repository $root)) {
+    $parts = "$line".Split("`t")
+    if ($parts.Count -eq 2) { $prefixTable[$parts[0]] = $parts[1] }
+}
 $specText = (@(Get-ChildItem -LiteralPath (Join-Path $root 'docs') -Recurse -Filter 'SPEC.md' -File) | ForEach-Object { [IO.File]::ReadAllText($_.FullName) }) -join "`n"
 $startsLine = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
-foreach ($found in [regex]::Matches($specText, '(?m)^[ \t]*(?:[-*][ \t]+|#{1,6}[ \t]+|\|[ \t]*)\**(' + $idPattern.Substring('(?<![A-Za-z0-9-])'.Length) + ')')) { [void]$startsLine.Add($found.Groups[1].Value) }
-$showScript = Join-Path $PSScriptRoot 'show.ps1'
+Add-StartsLine $startsLine $specText $false
+foreach ($prefix in @($prefixTable.Keys)) {
+    $set = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
+    $file = Join-Path $root $prefixTable[$prefix].Replace('/', '\')
+    if (Test-Path -LiteralPath $file -PathType Leaf) { Add-StartsLine $set ([IO.File]::ReadAllText($file)) ($file -like '*.json') }
+    $prefixTable[$prefix] = $set
+}
 $foundId = @{}
 function Test-SpecFound([string]$Id) {
     if (-not $foundId.ContainsKey($Id)) {
-        if (-not $startsLine.Contains($Id)) {
+        $defined = $startsLine
+        $prefix = ($Id -split '-')[0]
+        if ($prefixTable.ContainsKey($prefix)) { $defined = $prefixTable[$prefix] }
+        if (-not $defined.Contains($Id)) {
             $foundId[$Id] = $false
         } else {
             $null = & $showScript -Spec $Id -Repository $root *>&1

@@ -13,6 +13,10 @@
                                     that belong to it (the bullet's more indented lines, a heading's section, a table
                                     row alone). An id is found where it is defined, at the start of a bullet, a
                                     heading or a table row, never where another decision names it.
+                                    The ids of a prefix in the script's one table (EV-, LH-, MC-, AK-, SR-) are looked
+                                    for in the one document that table names (a JSON file by its entry, "id": "SR-1"),
+                                    and only there; every other prefix in the SPEC.md files.
+    -Prefixes                       the table itself, one line a prefix: the prefix, a tab, the document.
     -Heading <file> <words>         the section of a markdown file whose heading holds the words (without regard to
                                     case), through the line before the next heading of its level or above; every
                                     heading that holds them when there are several.
@@ -41,6 +45,7 @@ param(
     [string]$Heading = '',
     [string]$Lines = '',
     [string]$Entry = '',
+    [switch]$Prefixes,
     [Parameter(Position = 0, ValueFromRemainingArguments = $true)][string[]]$Words = @(),
     [string]$Repository = ''
 )
@@ -91,15 +96,92 @@ function Remove-TrailingBlank($Text, [int]$From, [int]$To) {
     return $To
 }
 
+# The entries (objects) of a JSON file's lines that a line matches the regex: the line, or the object spread over
+# lines that holds it (cut at 60 lines); returns how many were printed.
+function Write-Entries([string]$Name, $Text, [string]$Pattern) {
+    $count = 0
+    # How many objects a line opens (positive) or closes (negative), outside its strings.
+    $delta = @()
+    foreach ($line in $Text) {
+        $depth = 0
+        $inside = $false
+        for ($k = 0; $k -lt $line.Length; $k++) {
+            $c = $line[$k]
+            if ($inside) {
+                if ($c -eq '\') { $k++ } elseif ($c -eq '"') { $inside = $false }
+            } elseif ($c -eq '"') { $inside = $true } elseif ($c -eq '{') { $depth++ } elseif ($c -eq '}') { $depth-- }
+        }
+        $delta += $depth
+    }
+    $shown = @{}
+    for ($n = 0; $n -lt $Text.Count; $n++) {
+        if ($Text[$n] -notmatch $Pattern) { continue }
+        $first = $n
+        $sum = 0
+        if ($delta[$n] -gt 0 -or $Text[$n].TrimStart().StartsWith('{')) { $first = $n } else {
+            # Up to the line where the enclosing object opens.
+            $sum = $delta[$n]
+            $first = -1
+            for ($m = $n - 1; $m -ge 0; $m--) {
+                if ($sum + $delta[$m] -gt 0 -and $sum -le 0) { $first = $m; break }
+                $sum += $delta[$m]
+            }
+            if ($first -le 0) { $first = $n }
+        }
+        $last = $n
+        if ($first -ne $n -or $delta[$n] -gt 0) {
+            # The object's own lines, through the line that closes it.
+            $sum = 0
+            for ($m = $first; $m -lt $Text.Count; $m++) { $sum += $delta[$m]; $last = $m; if ($sum -le 0) { break } }
+        }
+        if ($shown.ContainsKey($first)) { continue }
+        $shown[$first] = $true
+        $cut = $false
+        if ($last - $first -ge 60) { $last = $first + 59; $cut = $true }
+        Write-Span $Name $Text $first $last
+        if ($cut) { Write-Output "$Name`: (cut at 60 lines)" }
+        $count++
+    }
+    # The lines are the function's output; the count goes by the script's own variable.
+    $script:entriesPrinted = $count
+}
+
+# The one table of prefix to document: where the ids that begin with a prefix are defined, when it is not a SPEC.md
+# (an app's or the bundle's SPEC.md holds every prefix not in this table). A JSON file defines an id by its entry,
+# `"id": "<id>"`; a markdown file by a bullet, heading or table row that starts with the id. A generated page is never
+# a defining document. tools\trace.ps1 reads this table through -Prefixes, never a copy.
+$prefixDocuments = [ordered]@{
+    'EV' = 'docs/axKit/events.md'
+    'LH' = 'docs/axKit/local-help.md'
+    'MC' = 'docs/axKit/mcp.md'
+    'AK' = 'docs/axKit/app-kit.md'
+    'SR' = 'docs/axKit/security.json'
+}
+
 $found = 0
 
+if ($Prefixes) {
+    foreach ($key in $prefixDocuments.Keys) { Write-Output ("{0}`t{1}" -f $key, $prefixDocuments[$key]) }
+    exit 0
+}
+
 if ($Spec) {
-    $folders = @(Join-Path $base 'docs\axKit\SPEC.md') + @(Get-ChildItem -LiteralPath (Join-Path $base 'docs') -Directory | Where-Object { $_.Name -ne 'axKit' } | ForEach-Object { Join-Path $_.FullName 'SPEC.md' })
+    $prefix = ($Spec -split '-')[0]
+    if ($prefixDocuments.Contains($prefix)) {
+        $folders = @(Join-Path $base $prefixDocuments[$prefix].Replace('/', '\'))
+    } else {
+        $folders = @(Join-Path $base 'docs\axKit\SPEC.md') + @(Get-ChildItem -LiteralPath (Join-Path $base 'docs') -Directory | Where-Object { $_.Name -ne 'axKit' } | ForEach-Object { Join-Path $_.FullName 'SPEC.md' })
+    }
     $definition = '^(\s*)(?:([-*]\s+)|(#{1,6})\s+|(\|\s*))\**' + [regex]::Escape($Spec) + '(?![A-Za-z0-9]|\.[0-9])'
     foreach ($file in $folders) {
         if (-not (Test-Path -LiteralPath $file)) { continue }
         $text = [IO.File]::ReadAllLines($file, [Text.Encoding]::UTF8)
         $name = Get-ShortName $file
+        if ($file -like '*.json') {
+            Write-Entries $name $text ('"id"\s*:\s*"' + [regex]::Escape($Spec) + '"')
+            $found += $script:entriesPrinted
+            continue
+        }
         for ($n = 0; $n -lt $text.Count; $n++) {
             if ($text[$n] -notmatch $definition) { continue }
             $indent = $Matches[1].Length
@@ -116,7 +198,7 @@ if ($Spec) {
             $found++
         }
     }
-    if ($found -eq 0) { Write-Host "show: no SPEC defines $Spec (a bullet, heading or table row that starts with it)."; exit 1 }
+    if ($found -eq 0) { Write-Host "show: no SPEC defines $Spec (a bullet, heading or table row that starts with it, or a JSON entry with that id)."; exit 1 }
     exit 0
 }
 
@@ -157,51 +239,11 @@ if ($Entry) {
     if (-not $wanted) { Write-Host 'show: -Entry <json file> needs the words to look for.'; exit 1 }
     $text = Get-FileLines $Entry
     $name = Get-ShortName $Entry
-    # How many objects a line opens (positive) or closes (negative), outside its strings.
-    $delta = @()
-    foreach ($line in $text) {
-        $depth = 0
-        $inside = $false
-        for ($k = 0; $k -lt $line.Length; $k++) {
-            $c = $line[$k]
-            if ($inside) {
-                if ($c -eq '\') { $k++ } elseif ($c -eq '"') { $inside = $false }
-            } elseif ($c -eq '"') { $inside = $true } elseif ($c -eq '{') { $depth++ } elseif ($c -eq '}') { $depth-- }
-        }
-        $delta += $depth
-    }
-    $shown = @{}
-    for ($n = 0; $n -lt $text.Count; $n++) {
-        if ($text[$n].IndexOf($wanted, [StringComparison]::OrdinalIgnoreCase) -lt 0) { continue }
-        $first = $n
-        $sum = 0
-        if ($delta[$n] -gt 0 -or $text[$n].TrimStart().StartsWith('{')) { $first = $n } else {
-            # Up to the line where the enclosing object opens.
-            $sum = $delta[$n]
-            $first = -1
-            for ($m = $n - 1; $m -ge 0; $m--) {
-                if ($sum + $delta[$m] -gt 0 -and $sum -le 0) { $first = $m; break }
-                $sum += $delta[$m]
-            }
-            if ($first -le 0) { $first = $n }
-        }
-        $last = $n
-        if ($first -ne $n -or $delta[$n] -gt 0) {
-            # The object's own lines, through the line that closes it.
-            $sum = 0
-            for ($m = $first; $m -lt $text.Count; $m++) { $sum += $delta[$m]; $last = $m; if ($sum -le 0) { break } }
-        }
-        if ($shown.ContainsKey($first)) { continue }
-        $shown[$first] = $true
-        $cut = $false
-        if ($last - $first -ge 60) { $last = $first + 59; $cut = $true }
-        Write-Span $name $text $first $last
-        if ($cut) { Write-Output "$name`: (cut at 60 lines)" }
-        $found++
-    }
+    Write-Entries $name $text ('(?i)' + [regex]::Escape($wanted))
+    $found = $script:entriesPrinted
     if ($found -eq 0) { Write-Host "show: no entry of $name holds '$wanted'."; exit 1 }
     exit 0
 }
 
-Write-Host 'show: say what to read: -Spec <id>, -Heading <file> <words>, -Lines <file> <n>[,<n>], or -Entry <json file> <words>.'
+Write-Host 'show: say what to read: -Spec <id>, -Heading <file> <words>, -Lines <file> <n>[,<n>], -Entry <json file> <words>, or -Prefixes.'
 exit 1
