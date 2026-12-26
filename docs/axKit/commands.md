@@ -481,7 +481,8 @@ made up for the occasion.
   line at the end and exit 0 (success), 1 (refused or failed) or 2 (no build in time). Run as one tracked background
   task, committing nothing meanwhile.
 - `tools/commit.ps1 -Subject <line> -Body <text> -Item <words> | -ItemDone <words> | -ItemNone <reason> -Paths
-  <paths> | -All`: a commit with the item line of rule 9 and the attribution, the message as UTF-8 without a byte
+  <paths> | -All -By '<model>'`: a commit with the item line of rule 9 and the attribution (`-By`, the model that
+  wrote it as the session's attribution names it, is required: a default once signed for another model), the message as UTF-8 without a byte
   order mark, only the paths named staged; the commit-msg hook still runs. The whole step in one call, in place of
   a script written around it: `-BodyFile <file>` reads the body from a text file written with the Write tool (no
   shell touches a quote, a dollar sign or a backslash of it); `-Pages` writes every generated page again first and

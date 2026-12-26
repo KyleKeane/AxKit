@@ -94,7 +94,7 @@ public sealed class CommitScriptTests
     private static ProcessResult CommitOf(TempFolder repository, string path, params string[] arguments)
     {
         var start = new ProcessStartInfo(SystemPrograms.PowerShell);
-        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(repository.Path, "tools", "commit.ps1"), "-Subject", "Say more", "-ItemNone", "upkeep", "-Paths", path }.Concat(arguments))
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(repository.Path, "tools", "commit.ps1"), "-Subject", "Say more", "-ItemNone", "upkeep", "-Paths", path, "-By", "Claude Test 1.0" }.Concat(arguments))
         {
             start.ArgumentList.Add(argument);
         }
@@ -109,6 +109,26 @@ public sealed class CommitScriptTests
     private static string[] Ran(TempFolder repository) =>
         File.Exists(Path.Combine(repository.Path, "ran.txt")) ? File.ReadAllLines(Path.Combine(repository.Path, "ran.txt")) : [];
 
+    /// <summary>A commit that does not name the model that wrote it is refused before anything is staged: a default
+    /// model's name signed commits of a session on another model twice.</summary>
+    [Fact]
+    public void A_commit_without_its_model_is_refused()
+    {
+        using var repository = Repository();
+        var start = new ProcessStartInfo(SystemPrograms.PowerShell);
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(repository.Path, "tools", "commit.ps1"), "-Subject", "Say more", "-ItemNone", "upkeep", "-Paths", "a.txt" })
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+
+        Assert.False(result.TimedOut, "commit.ps1 did not end");
+        Assert.Equal(2, result.ExitCode);
+        Assert.Contains("-By 'Claude <model>'", result.Output);
+        Assert.Equal("1", Commits(repository));
+    }
+
     [Fact]
     public void A_body_from_a_file_reaches_the_message_with_every_character_it_holds()
     {
@@ -120,7 +140,7 @@ public sealed class CommitScriptTests
 
         Assert.True(result.ExitCode == 0, result.Output + result.Error);
         var message = Git(repository.Path, "log", "-1", "--format=%B").Printed.ReplaceLineEndings("\n");
-        Assert.StartsWith("Say more\n\n" + body + "\n\nItem: none, upkeep\n\nCo-Authored-By: ", message);
+        Assert.StartsWith("Say more\n\n" + body + "\n\nItem: none, upkeep\n\nCo-Authored-By: Claude Test 1.0 <noreply", message);
         Assert.Equal("2", Commits(repository));
         Assert.True(File.Exists(file), "the body's file is the caller's and stays");
         // What the working tree still holds is said in one line: here the stand-ins and the body's file.

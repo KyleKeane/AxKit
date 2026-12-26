@@ -28,7 +28,7 @@ Nothing of a builder's comes to `main` another way (`docs/axKit/working-process.
 
 9. Write the body to a file with the Write tool (UTF-8, under `%TEMP%\axkit-work\body-<name>.txt`), naming what was found and fixed.
 10. One call, as a background task with a time limit of an hour, its output to a file whose last line is read:
-    `.\tools\commit.ps1 -Subject '<app>: <what, imperative>' -BodyFile <file> -Item '<words of the item>' -All -Pages -Test <apps>`
+    `.\tools\commit.ps1 -Subject '<app>: <what, imperative>' -BodyFile <file> -Item '<words of the item>' -All -Pages -Test <apps> -By '<this session's model, as its attribution names it>'`
     - Exactly one of `-Item`, `-ItemDone '<words>'` (the commit that finishes the item) or `-ItemNone '<reason>'`.
     - `-Pages` writes the generated pages again and runs the quick checks before the tests.
     - `-Class <words>` adds the test classes of the one script changed, `-Slow` the slow set.

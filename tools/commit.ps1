@@ -44,15 +44,15 @@
     "No changelog line: <why>" (the maintainer's yes of 2026-12-22; until then the practice was held by care).
 
 .EXAMPLE
-  .\tools\commit.ps1 -Subject 'axTask: the history of a list' -Body $body -Item 'the day each item was made' -Paths src\AxTask, docs\axTask
-  .\tools\commit.ps1 -Subject 'axTask: the history of a list' -BodyFile $env:TEMP\axkit-work\body-history.txt -Item 'the day each item was made' -All -Pages -Test axTask, axKit
-  .\tools\commit.ps1 -Subject 'axKit: the guard sees a worktree' -BodyFile $env:TEMP\axkit-work\body-guard.txt -Item 'development tools' -All -Pages -Test axKit -Class GuardTests, CommitScript
+  .\tools\commit.ps1 -Subject 'axTask: the history of a list' -Body $body -Item 'the day each item was made' -Paths src\AxTask, docs\axTask -By 'Claude Opus 5.5'
+  .\tools\commit.ps1 -Subject 'axTask: the history of a list' -BodyFile $env:TEMP\axkit-work\body-history.txt -Item 'the day each item was made' -All -Pages -Test axTask, axKit -By 'Claude Opus 5.5'
+  .\tools\commit.ps1 -Subject 'axKit: the guard sees a worktree' -BodyFile $env:TEMP\axkit-work\body-guard.txt -Item 'development tools' -All -Pages -Test axKit -Class GuardTests, CommitScript -By 'Claude Opus 5.5'
 
 .ROLE
   Group: coordinator
   For: coordinator
   Why: the commit and the one full run of the projects, made in the checkout after your work is brought
-  Example: .\tools\commit.ps1 -Subject 'axTask: the history of a list' -BodyFile $env:TEMP\axkit-work\body.txt -Item 'the day each item was made' -All -Pages -Test axTask, axKit
+  Example: .\tools\commit.ps1 -Subject 'axTask: the history of a list' -BodyFile $env:TEMP\axkit-work\body.txt -Item 'the day each item was made' -All -Pages -Test axTask, axKit -By '<the model>'
 #>
 [CmdletBinding()]
 param(
@@ -80,9 +80,10 @@ param(
     # Why a change of the apps' code has no line in CHANGELOG.md (nothing changed for the user: a comment, a test's
     # door, a refactoring): the message's line "No changelog line: <why>".
     [string]$NoChangelog = '',
-    # The model named in the attribution line: the one the session runs on (it was written into the script as one
-    # model's name until 2026-11-27, and a session on another model signed with it).
-    [string]$By = 'Claude Fable 5.2',
+    # The model named in the attribution line: the one the session runs on, as the session's attribution reminder
+    # names it. Required, with no default: a model's name written into the script signed commits of a session on
+    # another model twice (until 2026-11-27, and again on 2026-12-25 with a default put back).
+    [string]$By = '',
     # The session's address, written as a line of its own after the attribution when the session has one to name
     # (a session the maintainer follows from elsewhere); never kept in this file.
     [string]$Session = ''
@@ -119,6 +120,7 @@ if ($lines.Count -ne 1) { Write-Host 'Give exactly one of -Item, -ItemDone or -I
 if ($Subject -match '[\r\n]') { Write-Host 'The subject is one line.'; exit 2 }
 if ($TestsLeftOut -match '[\r\n]' -or $SecondReader -match '[\r\n]' -or $NoChangelog -match '[\r\n]') { Write-Host '-TestsLeftOut, -SecondReader and -NoChangelog are one line each.'; exit 2 }
 if (-not $All -and $Paths.Count -eq 0) { Write-Host 'Name the -Paths to commit, or give -All.'; exit 2 }
+if (-not $By.Trim() -or $By -match '[\r\n]') { Write-Host "Name the model that wrote the commit, as the session's attribution names it: -By 'Claude <model>'."; exit 2 }
 if ($BodyFile) {
     if ($Body.Trim()) { Write-Host 'Give the body once: -Body or -BodyFile.'; exit 2 }
     if (-not (Test-Path -LiteralPath $BodyFile -PathType Leaf)) { Write-Host "No file $BodyFile (-BodyFile)."; exit 2 }
