@@ -46,7 +46,8 @@
         { "kind": "script", "name": "tools/map.ps1", "when": "push", "what": "the graph file gives the map" },
         { "kind": "script", "name": "tools/cases.ps1", "when": "push", "what": "every case names its proof" },
         { "kind": "script", "name": "tools/owed.ps1", "when": "push", "what": "the sources of what is owed a hearing hold" },
-        { "kind": "script", "name": "tools/coverage.ps1", "when": "by hand", "what": "every app of the command inventory has its scripts, and every do step names a command of its window" }
+        { "kind": "script", "name": "tools/coverage.ps1", "when": "by hand", "what": "every app of the command inventory has its scripts, and every do step names a command of its window" },
+        { "kind": "script", "name": "tools/lint-scripts.ps1", "when": "hand-back, through tools/hand-back.ps1; by hand at will", "what": "a window script a work changed is read for faults before it is played or brought: steps the runner knows, a free number, no check inside a goal, titles once, do steps the inventory finds, the real Claude Code only in a live script, a wait before the key that answers a notice in a live or NVDA script" }
       ]
     },
     {
@@ -211,7 +212,8 @@
         { "kind": "script", "name": "tools/doc-menus.ps1", "when": "push", "what": "every menu path a document names is one the windows have" },
         { "kind": "script", "name": "tools/benchmark.ps1", "when": "push", "what": "the benchmark's table and page are current, and its paths name tasks of the hierarchy that axKit reaches and goals that are counted" },
         { "kind": "script", "name": "tools/taxonomy.ps1", "when": "push", "what": "the hierarchy of the goals places every goal of the window scripts once, from closed lists of ways, rungs and reaches, keeps every id of its baseline, and its page is current" },
-        { "kind": "script", "name": "tools/release-notes.ps1", "when": "release", "what": "the changelog section of the release is not empty" }
+        { "kind": "script", "name": "tools/release-notes.ps1", "when": "release", "what": "the changelog section of the release is not empty" },
+        { "kind": "script", "name": "tools/show.ps1", "when": "by hand; tools/trace.ps1 asks it for every spec id an item names", "what": "a spec id is found only where it is defined, at the start of a bullet, a heading or a table row, and the ids of a prefix of its one table (-Prefixes) only in the one document that table names, so that an id a document no longer defines is said not found" }
       ]
     },
     {
@@ -223,7 +225,8 @@
         { "kind": "script", "name": "tools/push-check.ps1", "when": "push", "what": "the item lines, the privacy scan, the quick checks, the packages" },
         { "kind": "github", "name": ".github/workflows/build.yml", "when": "push", "what": "the whole solution built and every test run" },
         { "kind": "guard", "name": "G6", "when": "every tool call", "what": "a bare commit or push, --no-verify, the hooks path, a hard reset" },
-        { "kind": "script", "name": "tools/session-start.ps1", "when": "session", "what": "main against origin/main and GitHub's build, said at the start" }
+        { "kind": "script", "name": "tools/session-start.ps1", "when": "session", "what": "main against origin/main and GitHub's build, said at the start" },
+        { "kind": "script", "name": "tools/bring.ps1", "when": "bring", "what": "a builder's work comes to the checkout only when its hand-back record is there, ok and of the worktree's state now, or with a why the record of brings keeps; the kept files, notes and script numbers judged again; a file changed here since the base, or by a worktree not yet brought, named by -Look" }
       ]
     },
     {
@@ -232,7 +235,8 @@
       "rule": "Open work has one place; every commit names its item; a report from outside is data and nothing is done on it until the maintainer has signed its scope.",
       "others": [
         { "kind": "hook", "name": "tools/hooks/commit-msg", "when": "commit", "what": "the item line of the message" },
-        { "kind": "script", "name": "tools/item-of-commit.ps1", "when": "commit", "what": "the item line names exactly one item, with its approval when it came from outside" },
+        { "kind": "script", "name": "tools/item-of-commit.ps1", "when": "commit", "what": "the item line names exactly one item, with its approval when it came from outside; the order of work: code under src is refused while its item waits on an open item or stands in a stage after the earliest one holding an open item tagged #critical-path (and not #parallel), and anything under src while an item tagged #solo is started, unless it names an item of that unit; Item done: of an item tagged #gate is refused while tools/trace.ps1 -Gate of its stage fails" },
+        { "kind": "script", "name": "tools/item.ps1", "when": "every write of the lists; plan -Check at a session's start and at a release", "what": "every writing form takes the lists' one lock, so that two writers take turns; a new item of 6.1 to 6.5 is refused without its Stage, Component and Done when, and takes its stage's next free Order; done prints the item's Done when, and is refused for an item tagged #gate while tools/trace.ps1 -Gate of its stage fails; plan -Check holds the order of work and, where the list has Tags, every open item of 6.1 to 6.5 to the plan's closed list of tags" },
         { "kind": "script", "name": "tools/push-check.ps1", "when": "push", "what": "every commit of the push has its item line" },
         { "kind": "script", "name": "tools/outside-check.ps1", "when": "push", "what": "no item from an outside report without a signed approval" },
         { "kind": "script", "name": "tools/reports-check.ps1", "when": "push", "what": "the reports and the list agree" },
@@ -250,7 +254,11 @@
         { "kind": "script", "name": "tools/planted-faults.ps1", "when": "push; the whole run at a release", "what": "every check that holds a rule has its planted fault in docs/axKit/planted-faults.json (-Check), and at a release each is seen to fail on its fault in a copy of the repository" },
         { "kind": "script", "name": "tools/new-computer.ps1", "when": "session", "what": "the computer's setup: the script policy, the programs, the sign-in, git's identity and hooks, the repositories beside the code, NVDA's add-on, the assistant's memory" },
         { "kind": "script", "name": "tools/script-lint.ps1", "when": "push", "what": "every script is ASCII, parses, and names no local like a parameter" },
-        { "kind": "hook", "name": "tools/hooks/claude-powershell-check.ps1", "when": "every tool call", "what": "a command that does not parse in Windows PowerShell 5.1" }
+        { "kind": "hook", "name": "tools/hooks/claude-powershell-check.ps1", "when": "every tool call", "what": "a command that does not parse in Windows PowerShell 5.1" },
+        { "kind": "script", "name": "tools/brief.ps1", "when": "the start of a builder, and in tools/wave.ps1", "what": "a builder's brief is refused without its lines Unit, Item, Model, Class, Files, Tests, Done when and Not in this round; the unit file the hand-back is judged against is written, and the prompt ends with the hand-back command" },
+        { "kind": "script", "name": "tools/wave.ps1", "when": "the start of a wave of builders; -Status at will", "what": "a wave starts only from briefs with their required lines, a pushed commit, a clean checkout, no file in two units at once or in a worktree's work not brought, and a free test slot; -Status says each unit's state from the records and keeps the list builds" },
+        { "kind": "script", "name": "tools/hand-back.ps1", "when": "hand-back", "what": "a builder's work is handed back only when its files are its unit's, none is kept, the page checks and every test line touches names pass on that state, its window scripts lint and play, its new holders' planted faults are seen to fail, and its report has its parts; the record says so for the bring" },
+        { "kind": "script", "name": "tools/hand-back-record.ps1", "when": "bring, and wave.ps1 -Status (Test-HandBack)", "what": "the hand-back record and Test-HandBack: a record is ok only when it is there, reads, says ok and its head and state are the worktree's now, so that work changed after its checks is not brought on them" }
       ]
     },
     {
@@ -285,7 +293,8 @@
         { "kind": "guard", "name": "G11", "when": "every tool call", "what": "an agent writing to git, the lists or the records" },
         { "kind": "guard", "name": "G12", "when": "every tool call", "what": "a reviewing agent writing or building in the checkout" },
         { "kind": "guard", "name": "G13", "when": "every tool call", "what": "a bare dotnet test in the checkout or a worktree, where test.ps1 runs the tests on a desktop of their own" },
-        { "kind": "guard", "name": "G14", "when": "every tool call", "what": "PowerShell started through the Bash tool" }
+        { "kind": "guard", "name": "G14", "when": "every tool call", "what": "PowerShell started through the Bash tool" },
+        { "kind": "script", "name": "tools/slots.ps1", "when": "by hand, before a wave and while a run waits", "what": "each test-run slot and the window runner's lock said free, held by whom, from which folder and since when, or stale, so that a run that waits is seen waiting on a named holder and no process is ended to free it" }
       ]
     },
     {
@@ -297,7 +306,8 @@
         { "kind": "script", "name": "tools/toolbox.ps1", "when": "push", "what": "every script says in its own header what it is for, so the page of the standing tools is printed from the scripts and has a line for each" },
         { "kind": "script", "name": "tools/measure.ps1", "when": "push", "what": "the measurements phase 3 is judged by are kept as dated data that is only appended, and its -Check holds the file's form, so that a layer is measured against the one before it" },
         { "kind": "script", "name": "tools/touches.ps1", "when": "push", "what": "the page of what a change touches and owes is joined from the pages that exist, and its -Check holds that it can be printed for every project folder under src" },
-        { "kind": "script", "name": "tools/inventory.ps1", "when": "push", "what": "the inventory page of every app (its counts and its window's controls against the components) can be made, so the list of decisions for the component library is read from code" }
+        { "kind": "script", "name": "tools/inventory.ps1", "when": "push", "what": "the inventory page of every app (its counts and its window's controls against the components) can be made, so the list of decisions for the component library is read from code" },
+        { "kind": "script", "name": "tools/proposals.ps1", "when": "by hand: -List and -Stale at a wave's close, apply at the maintainer's word", "what": "a change to a file a builder may not change is kept as a proposal folder with its target, why, item and test, listed until applied, named stale when main no longer holds its old text, and applied one replace.ps1 call a file" }
       ]
     }
   ]

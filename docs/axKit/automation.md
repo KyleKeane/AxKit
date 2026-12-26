@@ -530,6 +530,23 @@ holds no row the inventory never keeps and no account path, and every `do` step 
 it under the app of the window the step reaches (a step whose app has no rows yet is passed over). That the file is
 current is the window runs' check, not this one.
 
+### The lint, before a script is played
+
+`tools\lint-scripts.ps1` reads window scripts for the faults that were found late, in a run of the windows or in a
+four-hour pass with NVDA, and plays nothing: `AxAutomate --lint` (`AxAutomate.Core` `ScriptLint`, run by
+`tools/AxAutomate/LintRun.cs`) needs no window, takes no lock and writes nothing. One line a fault, `<script>, line
+<n>: <kind>: <what to do>`: a step the runner does not know or would refuse before a run (step); a number another
+script of the folder has (number); a goal with no step of its own before a check, or a goal of `goal-counts.json`
+the script now counts at no action or has no more (check in a goal); a goal that only looks (goal without a step); a
+goal or check title twice (title); a `do` step naming no command of its app in `window-commands.json` (do); a start
+of axChatCloud without the stand-in's `--claude` in a script that is not live (live); and in a live script or one of
+`tests/nvda-scripts`, the first key that answers a notice that arrived by itself with less than 1100 ms of wait since
+it was seen (notice wait). Each rule is one the tests or the runner already hold (`ScriptReader`, `GoalCounts`, the
+bring's numbers), called and never written twice. With no path it reads the scripts this checkout changed; `-All`
+every script of both folders; the last line is `lint: clean, <n> scripts` or the counts, exit 0, 1 for a fault, 2
+when a path names no script or the runner does not build. `tools\hand-back.ps1` runs it on a builder's changed
+scripts before it plays them; `ScriptLintTests` holds it.
+
 ### What the scripts cover, and what stays manual
 
 The NVDA test plans of axDown, axJSON, axPreview, axFile, axTerminal, axMedia and axProcess (the

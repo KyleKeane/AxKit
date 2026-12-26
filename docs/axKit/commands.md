@@ -27,7 +27,7 @@ points here. Each app's own commands are in its `CLAUDE.md`.
   `obj`), and waits, with one line, while both slots are taken or its checkout's other run goes on; a window run on the
   hidden desktop goes on beside the tests, and a pass with NVDA takes both slots and plays alone. The number and its
   measured reason are `RunLock.TestRuns` (`tools/AxAutomate/RunLock.cs`, measured 2026-12-20: two runs and a window run
-  beside them passed; a third only slowed the others), held to `tools/test-slot.ps1`, which `test.ps1` and the other scripts that run tests read, by `FrontTests`. The slow set, the test classes marked `[Trait("Speed", "Slow")]`, which start programs and scripts many times and test what changes rarely, is left out unless `-All` is given, and the run's last line says so. When to run which is `process.json`, the moment "work" (`tools\process.ps1` prints it): the tests of what changed, and no full run before a commit or a push, since GitHub's build runs every test at every push (the maintainer's decision, 2026-12-16). The quick checks are no part of it: `tools/pages.ps1 -Check`. The workflows `build.yml` and `release.yml` run `dotnet test AxKit.sln`, the solution,
+  beside them passed; a third only slowed the others), held to `tools/test-slot.ps1`, which `test.ps1` and the other scripts that run tests read, by `FrontTests`. Each slot taken, and the window runner's lock, keeps a small holder file while it is held, `%TEMP%\axkit-locks\<the lock's name>.json`: who holds it (the script with its parameters, or the runner and its kind of run), from which worktree or checkout, the process id and since when (UTC). The file is information only: the mutex alone decides, a file a crash left behind blocks no one, and a file whose process has ended is named stale. A run that has to wait says once whom it waits for. `tools\slots.ps1` prints one line a slot and one for the window runner's lock: free, or held by whom, from where, since when, or stale; it changes nothing and always ends with 0. The slow set, the test classes marked `[Trait("Speed", "Slow")]`, which start programs and scripts many times and test what changes rarely, is left out unless `-All` is given, and the run's last line says so. When to run which is `process.json`, the moment "work" (`tools\process.ps1` prints it): the tests of what changed, and no full run before a commit or a push, since GitHub's build runs every test at every push (the maintainer's decision, 2026-12-16). The quick checks are no part of it: `tools/pages.ps1 -Check`. The workflows `build.yml` and `release.yml` run `dotnet test AxKit.sln`, the solution,
   in Release, and `build.yml` also builds the Store package (`publish.ps1 -Msix`); `test.ps1` does neither.
   Never `dotnet test AxKit.sln` while axKit runs: it builds into the running program's `bin`. Debug alone misses
   what Release treats as errors. On the computer that has the management lists beside the
@@ -236,6 +236,19 @@ and the pages it wrote are committed.
   for all apps. A step's command is found as the workflow pages find it. `-App` prints one app (its name or verb),
   `-Unreached` lists the commands no step reaches under their first menu; `-Check` prints no page and fails on an app
   without scripts or a `do` step its window's app does not have. It writes nothing and holds no number.
+- `tools/lint-scripts.ps1 [<script or folder> ...] [-All]` reads window scripts for faults and plays none, through
+  `AxAutomate --lint` (`AxAutomate.Core` `ScriptLint`): one line a fault, `<script>, line <n>: <kind>: <what to do>`,
+  the kinds step (a step the runner does not know or would refuse before a run), number (a number another script of
+  the folder has), check in a goal (a goal with no step of its own before a check, or a goal of `goal-counts.json` the
+  script now counts at no action or has no more), goal without a step, title (a goal or check title twice), do (a
+  command its window's app does not find once in `window-commands.json`), live (a start of axChatCloud without the
+  stand-in's `--claude` in a script whose `# Needs:` line is not live) and notice wait (in a live or NVDA script, the
+  first key that answers a notice that arrived by itself with less than 1100 ms of wait since it was seen). Each rule
+  is one the tests or the runner already hold, called and not written again. With no path it reads the scripts this
+  checkout changed under `tests/scripts` and `tests/nvda-scripts` (untracked included, deletions left out); `-All`
+  every script. The runner is built into a run folder of its own, removed at the end. The last line is `lint: clean,
+  <n> scripts` or the counts; exit 0 clean, 1 a fault, 2 a path that names no script or a runner that does not build.
+  `ScriptLintTests` holds the lint; `tools/hand-back.ps1` runs it on a unit's changed scripts, each given by its path.
 - `tools/withheld.ps1 [-Reason <id>] [-App <app>]` prints the catalogue of `mcp.md` MC-7.0 from `window-commands.json`
   and `src/AxKit.Core/WithheldReason.cs`: the rows a tool may run and those withheld, every withheld command under its
   reason (the reason's words, the menus, the key and the apps, "every app" for a row all of them have), and by app the
@@ -451,10 +464,16 @@ made up for the occasion.
   lacks, two sounds without their `heardWhen`). It names, and never edits, the lines of the code the change needs:
   the value of `EventKind.cs` and its place, the row of `EventPresenter.Given()`, and the pages to write again.
   Without `add` or `set` it writes the page or checks it, as before. Its own options are in `tools/families-write.ps1`.
-- `tools/show.ps1 -Spec <id> | -Heading <file> <words> | -Lines <file> <n>[,<n>|a-b] | -Entry <json file> <words>`:
+- `tools/show.ps1 -Spec <id> | -Prefixes | -Heading <file> <words> | -Lines <file> <n>[,<n>|a-b] | -Entry <json file> <words>`:
   reading without whole files, every line with its file and line number and whole however long: the one decision of
   whichever SPEC defines the id (`AX-7.2`, `FR-2.10`, `TK-5a.1`), one section of a document or a notes file, chosen
-  lines, or the entries of a tracking file that hold the words (the line, or the object spread over lines).
+  lines, or the entries of a tracking file that hold the words (the line, or the object spread over lines). An id is
+  found only where it is defined, at the start of a bullet, a heading or a table row, never where another decision
+  names it; the ids of a prefix in the script's one table (EV-, LH-, MC-, AK-, SR-) are looked for in the one
+  document that table names (a JSON file by its entry, `"id": "SR-1"`), and only there, every other prefix in the
+  `SPEC.md` files. `-Prefixes` prints that table, one line a prefix and its document: `tools/trace.ps1` reads it, so
+  that the trace asks for no id show.ps1 could not find. An id not found exits 1, with the words that say what was
+  looked for.
 - `tools/touches.ps1 <path or app>... | -Changed | -Check`: the page of what a change to a file, a folder or an app
   touches and owes, joined from pages that exist: the apps reached (by window type for a shared file of
   `AxKit.Forms`), the `Security rule`, `Data written` and `Outside call` comments of the files with their records
@@ -513,14 +532,76 @@ made up for the occasion.
   worktree or of that commit, read only, with the brief's section "For the second reader" in its own words, ending
   in one plain line; `-Round 2` (and on) with `-Findings <file>` asks a reading of the mends alone, each finding of
   the file closed, not closed or made worse. The first line, starting with `#`, says how to start the agent (its
-  model, a worktree or none). It refuses a brief that is not there or names no model (exit 2) and a commit not
-  pushed (exit 1). `-Built <name>` removes a built brief from its folder only when the folder's git holds it as it
+  model, a worktree or none, and the agent type: the brief's optional `Type: <name>` when `.claude/agents/<name>.md`
+  is there, else general-purpose), and under it, for the coordinator, one line `# Not in the repository: ...` for
+  each path, test class or commit the brief names that is not there (said, never refused). A builder's brief must
+  have each of the lines `Unit:`, `Item:`, `Model:` (Opus or Sonnet), `Class:` (trust or ordinary), `Files:`,
+  `Tests:`, `Done when:` and `Not in this round:` at the start of a line, or it is refused (exit 2), each missing line
+  named; the unit file, the record the hand-back is judged against, is written to `%TEMP%\axkit-work\units\<unit>.json`
+  (unit, item, model, type, class, files, tests, scripts, doneWhen, base; `-UnitsFolder` names another folder), and
+  the prompt ends with the hand-back command, which names the unit file and the report file beside it
+  (`reports\<unit>.md`). It also refuses a brief that is not there (exit 2) and a commit not pushed (exit 1).
+  `-Built <name>` removes a built brief from its folder only when the folder's git holds it as it
   is (else it keeps it and says why, exit 1); with `-Worktree <path>` it also says whether the record of brings
   holds the worktree's commit and nothing is left uncommitted there ("free to go"), and removes neither the
   worktree nor its branch. `BriefScriptTests` holds it.
-- `tools/bring.ps1 <worktree> [-Item <words>] [-Look]`: a builder's work brought from its worktree
+- `tools/wave.ps1 <brief> [<brief> ...] | -Status`: the start of a wave of builders, from the checkout's root,
+  before they start; every check runs whatever the one before said, one line a check: brief (each brief has its
+  required lines: `tools/brief.ps1` is run on it, its unit file written to a scratch folder and taken away again; its
+  "# Not in the repository" lines said as notes), pushed (the commit in hand is origin/main's), clean (the checkout
+  holds no change not committed), files (no file in two briefs given, in a brief and a unit in flight, briefed,
+  running or handed back, or in a brief and the changes not committed of any worktree; `owed.json`,
+  `quiet-keys.json` and `planted-faults.json` passed over), slots (at least one test-run slot free now, else each
+  holder named); then the builders in flight against the test slots; the last line `wave: ok, <n> brief(s) may
+  start.` or `wave: refused, <n> to mend.` It does not read the command inventory or GitHub's build: those two
+  conditions of a wave's start are steps by hand (`process.json`, the moment "wave"). `-Status`: one line a unit of
+  `%TEMP%\axkit-work\units`, `<unit>: <state>` with its worktree and commit, the state the last that holds of
+  briefed (its unit file), running (its worktree, with no hand-back that holds), handed back (`Test-HandBack` ok),
+  brought (the record of brings holds its worktree at its head), committed (the first commit of main since its base
+  whose message names the unit, or that follows its bring and changes one of its files) and pushed (origin/main
+  holds that commit); each unit is kept as an entry of the list `builds` beside the checkout
+  (`..\axkit-management\builds`), through `tools/items.ps1` inside the lists' one lock, written only when a value
+  changed; a folder with no `list.json` of the lists' format is said and left alone. Exit 0 when every check passed
+  (always for `-Status`), 1 when one did not, 2 on a usage error. It takes no switch named `-Check`.
+  `WaveScriptTests` holds it.
+- `tools/hand-back.ps1 -Unit <name> -Report <file>`: a builder's hand-back, from its worktree's root (the main
+  checkout is refused, exit 2), as one background task, since it runs the tests and plays the changed window
+  scripts. It holds the conditions of the moment hand-back (`process.json`), every check run whatever the one before
+  said: unit (the unit file `%TEMP%\axkit-work\units\<name>.json` is there and reads); files (every file changed since
+  the unit's base, committed or not, untracked included, is the unit's, a generated page or an entry of `owed.json`,
+  `quiet-keys.json` or `planted-faults.json`); kept (none is kept by the guard's table); pages (`tools/pages.ps1
+  -Check` passes); touches and test-1, test-2, ... (each test line of `tools/touches.ps1 -Changed` runs green, its
+  window lines named and not played); lint (the changed window scripts through `tools/lint-scripts.ps1`, each by its
+  path); play (each changed script of `tests/scripts` plays once through `tools/run-scripts.ps1`, one of
+  `tests/nvda-scripts` named and not played); notes (within NotesTests' limit); numbers (each added window script's
+  number free here and on origin/main); faults and fault-1, fault-2, ... (each test class the work gave a `Holds`
+  trait has its entry in `planted-faults.json`, proved by a run, and each entry added or changed, for a unit of class
+  trust each over its files, is tried by `tools/planted-faults.ps1 -Try`); report (the report has its four headed
+  parts, "Decisions the brief did not make", "Not verified", "Looks wrong, not touched" and "Changelog"); state (the
+  worktree did not change under the checks). It writes the record `%TEMP%\axkit-work\hand-back\<worktree>.json`
+  (unit, worktree, base, head, state, at, verdict, checks, report) and each check's output beside it, in
+  `hand-back\<worktree>\<id>.txt`; its last line is `hand-back: ok` or `hand-back: refused, <n> to mend`. Exit 0, 1
+  or 2 (usage). `tools/hand-back-record.ps1`, dot-sourced, holds the record: `Test-HandBack <worktree>` says whether
+  it is there, ok and still the worktree's head and state (the SHA-256 of git's status, its diff against HEAD and each
+  untracked file's bytes), and names the first condition that fails (no record, does not read, refused, other head,
+  state not read, stale state); the bring and `wave.ps1 -Status` ask it, and the hook that keeps a builder from
+  stopping will. It also holds the guard's kept paths, the notes' limit and a script's number, which the bring judges
+  again. `HandBackScriptTests` holds both.
+- `tools/bring.ps1 <worktree> [-Item <words>] [-Look] [-NoHandBack <why>]`: a builder's work brought from its worktree
   (`.claude/worktrees/<name>`) to this checkout: what the worktree has not committed is committed there, then
-  `git cherry-pick -n` stages every commit since the common base here, one after the other, uncommitted. The files
+  `git cherry-pick -n` stages every commit since the common base here, one after the other, uncommitted. Before
+  anything of the worktree is committed or brought, the hand-back's gate: `Test-HandBack` of
+  `tools/hand-back-record.ps1` must find the worktree's record (`%TEMP%\axkit-work\hand-back\<worktree>.json`) there,
+  ok, and of its head and state now; else nothing is brought (exit 2), one line naming the condition (no record, does
+  not read, refused, other head, state not read, stale state) and one the command that mends it, `.\tools\hand-back.ps1
+  -Unit <unit> -Report <report>` run from the worktree's root. `-NoHandBack '<why>'` passes it, the why printed and
+  kept in the bring's entry of the record of brings (`"noHandBack"`). The record is trusted for the tests alone: the
+  kept files, the notes' limit and the window scripts' numbers are judged by the bring again. A checkout dirty only
+  with the passes a run of the windows recorded (`docs/axKit/workflow-record.json`) is told the one commit that frees
+  it, `.\tools\commit.ps1 -Subject 'axKit: the window passes recorded' -BodyFile <its body, written> -ItemNone 'the
+  window passes a run recorded' -Paths docs/axKit/workflow-record.json`, to which the commit step's required `-By` is added. `-Look` also says whether the
+  hand-back holds, each file this checkout changed since the work's base (marked where the work changes it too) and,
+  for each other worktree not yet brought, the files it changes that this work changes too. The files
   the guard's table (`tools/hooks/claude-guard.json`, read at each run) keeps for the maintainer (ask rows) or for
   the coordinator (deny rows for a subagent) are left out and named with their row, since the guard sees paths of
   the main checkout only; a commit of the worktree that holds one is not brought (exit 1). These kinds of conflict
@@ -549,6 +630,18 @@ made up for the occasion.
   `BringScriptTests` holds it on a repository of its own. A worktree is read with `git -C <worktree> ...` and the
   file tools, never after a `cd` into it: the shell's folder stays there for the calls that follow, and the next
   script then runs against the worktree.
+- `tools/proposals.ps1 -List | -Stale | apply <name> [-Folder <folder>]`: the changes of files a builder may not
+  change (the guard's settings, the hooks, the root `CLAUDE.md`, `commit.ps1`) kept until the maintainer applies them,
+  each one a folder under `..\axkit-management\.process\proposals` (or `-Folder`): `proposal.json` with its target,
+  why, item (or the reason it has none) and test, and either `"pairs": "pairs.json"` (a file of `replace.ps1`'s form),
+  `"whole": "<file>"` (a whole new file put at the target) or `"files"` (several new files, each with its target);
+  `applied.json` is written by `apply`, and a proposal with it is no longer open. A folder without `proposal.json`
+  (the skills, the agents, the hooks, read by the maintainer as files) is named, never judged. `-List` prints the
+  open ones with their target, item, test and why, a broken one as BROKEN; `-Stale` names each open one whose old
+  text the repository no longer has once (or has several times without `all`), or whose new file is already there;
+  `apply <name>` checks every pair first, then makes one `replace.ps1 -Pairs` call a file, so that the guard asks the
+  maintainer once a file, and refuses a whole file whose target is there. Nothing is written when a pair is not found.
+  Exit 0, 1 (stale, broken or refused) or 2 (usage). `ProposalsScriptTests` holds it.
 - `tools/run-scripts.ps1 <scripts or folders>... [-Exe <AxKit.exe>] [-Live] [-Record [-RecordFile <file>]] [-Commit <id>] [-Inventory <mode>] [-Full] [-NoReplay]`:
   with `-Record` (or `-Commit <id>`, another commit than HEAD) the scripts named are played from a snapshot of the
   commit, with AxKit and the runner built inside it, never from the working tree; a script not in the commit is
@@ -640,8 +733,9 @@ made up for the occasion.
   `PrivacyTests.cs`, so the tests and the scan cannot disagree. An address one commit adds and a later one takes out
   is found, which the tests over the files cannot see. `PrivacyScanTests` holds it.
 - `tools/process.ps1 [-Moment <id>] [-Check]`: the development procedure as a page, from `docs/axKit/process.json`:
-  the moments of a change, the steps of each with its script, where it runs, its time and what enforces it, and what
-  was removed with its reason. `-Check` (in the quick checks) holds the file to the repository: every script a step
+  the moments of a change (a session's start, a wave of builders, the work, a builder's hand-back, the bring, the push,
+  the close of a stage, the release), the steps of each with its script, where it runs, its time and what enforces
+  it, and what was removed with its reason. `-Check` (in the quick checks) holds the file to the repository: every script a step
   names exists, and every script a push starts is a step of the moment "push".
 - `tools/rules.ps1 [-Value <id>] [-Gaps] [-Kind <kind>] [-Rule <id>] [-Holder <words>] [-Check]`: the rules of axKit
   and what holds each, from `docs/axKit/rules.json` and the test classes' own `[Trait("Holds", "<id>")]` lines, as a
@@ -720,7 +814,13 @@ made up for the occasion.
   What passes without a line: git's own revert and fixup messages, the release script's "Release 1.2.3", and "Merge
   ..." only while git has a merge to commit (the hook asks for `MERGE_HEAD`). Its guard on the pinned approval key
   asks the index the commit is made from, which the hook hands on, so that `git commit -a` and `git commit --
-  <path>` are seen as a staged change is.
+  <path>` are seen as a staged change is. The same index is asked for the order of work (the tooling plan of
+  2026-12-25, unit 11; the order itself is `docs/axTask/SPEC.md` TK-5a.4): code under `src` (every file there but a note, `.md`) is refused while an item the message names waits on
+  an open item, or is of a stage later than the earliest stage holding an open item tagged #critical-path and not
+  tagged #parallel; anything under `src` is refused while an open item tagged #solo is started, unless the message
+  names an item of its unit; documents and data alone are never refused for the order. `Item done:` of an item tagged
+  #gate is refused while `tools/trace.ps1 -Gate <its Stage>` fails. A done item's line is followed by one line for
+  each item it frees, with its kind tag. Its writes take the lists' one lock.
   `-Check` says what it would mark and writes nothing; `-Lists <folder>` names another list.
 - `tools/item.ps1`: an item of the priorities list written, noted and finished, in place of a script made up for the
   occasion. `from -EntriesFile <file.json>` runs several of its forms in one call, from an array of entries written with
@@ -733,12 +833,25 @@ made up for the occasion.
   notes, place, app or tags, and prints two lines each (the second the stretch of the notes around the word; with
   `-Titles` the first line alone, for common words), the commits that name the item on an Item line with `-Commits`;
   it lists the open ones alone and counts the closed ones in its last line, unless `-Closed` (or `-Only closed`) lists
-  them too; it changes nothing. `new -Title -App -Priority -Where -Notes -Component [-Release] [-Order] [-Next] [-WaitsOn]` writes a new item with the list's own fields, its file named
+  them too; it changes nothing. Every writing form (new, note, done, set, release, archive, ask, answered, from,
+  components -Write) takes the lists' one lock first (`tools/items.ps1` Enter-ListLock, a mutex named from the folder
+  that holds the lists), so that two writers take turns: the second says "Waiting: another writer of the lists holds
+  their lock; ..." and writes when the first ends, refused after 120 seconds; from holds it through its trial and its
+  run. `new -Title -App -Priority -Where -Notes -Component [-Release] [-Stage] [-Order] [-Next] [-WaitsOn] [-DoneWhen]` writes a new item with the list's own fields, its file named
   from the title as axTask names it, and refuses a name that exists, a priority the list does not have, and, where the list has the field Component, a missing component or one that is no option (`component` in an entry of `from`);
+  an item of a phase of 6 (`-Release 6.1` to `6.5`) also needs `-Stage` and `-Component` where the list has them and
+  `-DoneWhen <one line>`, written as the Notes' last line "Done when: ..." (a line "Done when:" already in `-Notes`
+  stands for it; both are refused), every missing one named in one refusal; an entry `new` of `from` takes
+  `doneWhen` or that line; with a Stage and no `-Order` a new item takes the stage's next free Order (one more than
+  the highest of its open items) and says it ("Priorities list, new item, Order 4 of stage 3.a ... (its next free
+  one): <title>");
   `components -From <data.json> [-Write]` adds the field Component to the list and the Archive and writes each item's from the data, matched by file name and checked by title (a dry run without `-Write`, with the counts), and `components -Check` names every item without a component or with one off the list, ends with "components: ok" or "components: N missing" (the session start's line) and exits 1 in the second case; `note
   -Name <words of the title> -Text` puts the text, stamped with the day and the time from the clock (`2026-12-19 14:05:`, never typed by hand), in front of the item's Notes; `done -Name <words> [-Outcome <outcome>]`
-  checks its Done, with the Outcome where the list has that field (required there, refused elsewhere), and names in
-  one line each the open items whose Waits on pointed at it; `set -Name <words> -Field <key> -Value <value>` sets one value by its field's name, with the
+  checks its Done, with the Outcome where the list has that field (required there, refused elsewhere), prints the
+  item's "Done when: ..." line above the line of its outcome, and names in one line each the open items whose Waits
+  on pointed at it, with its kind tag and Next step where it has them ("Waited on it, now free (#build, Next step
+  Waits): <title>"); `done` of an item tagged #gate is refused while `tools/trace.ps1 -Gate <its Stage>` fails, the
+  gate item itself not counted; `set -Name <words> -Field <key> -Value <value>` sets one value by its field's name, with the
   checks and words of axTask's one way of changing an item (`docs/axTask/forms-framework.md` AF-15: a choice one of
   its options, a date 2027-01-31, a check true or false, a number a number; a link the words of another item's title,
   written as the path to it, and for Waits on neither the item itself nor a circle; a level below a field after a full stop,
@@ -747,7 +860,12 @@ made up for the occasion.
   is its short way for Release; `plan -Release <release>` prints the release's open items in work order (Order,
   Priority, title), each with its Next step and the item it waits on, then "Next for the assistant" and "Next for the
   maintainer" (the fields of a list for a project's work, `docs/axTask/SPEC.md` section 5a, and `working-process.md`
-  section 6: which form sets each); `list -Field <field> -Value <text>` prints the open items whose field holds the text,
+  section 6: which form sets each); `plan -Stage <words>` and `plan -Unit <unit tag>` (#unit-3a-7, the # may be left
+  out) print one stage's or one unit's open items in the order of work, alone or with `-Release`, a unit's being what
+  a builder's brief is written from; `plan -Check` prints the checks of the order of work alone, ending "order of work:
+  ok" or the count of its faults (exit 1), and where the list has the field Tags holds every open item of 6.1 to 6.5
+  to the closed list of the plan's tags (`tools/items.ps1` Get-TagFaults: one kind, one place, a unit tag of its own
+  stage, #carried or #gate, and no tag outside the list); `list -Field <field> -Value <text>` prints the open items whose field holds the text,
   and `list -Field Due`, without a value, on a date field, the open items that have a date, the earliest first, each
   with its date, the days left or past, its Release and its Priority ("2027-01-31 (59 days), Release 6.0.0, Priority
   High: <title>"), and where the list's timeline has its hours a day, the day each is expected ("expected 2027-01-14,
@@ -769,6 +887,25 @@ made up for the occasion.
   <step>]` checks its Done and writes Confirmed, the date and the -How, which is required, and carries the item's Next
   step on (the oldest ask still open; with the last, `-Next` or empty, said in one line). `done` refuses an item while an ask of it is
   open, naming the asks, with the same words as the commit hook's `Item done:`.
+- `tools/trace.ps1 [-Check | -Gate <stage>] [-Lists <folder>]`: the open work of 6 traced to its decisions, for the
+  coordinator. Without a switch it prints, stage by stage in the order of the list's Stage options (those without one
+  last), each open item of the releases 6.1 to 6.5 in its Order: its Order and title, the spec ids its "Where it is
+  written" names, and the words after "Done when:" in its Notes. `-Check` prints one line a fault and a last line
+  that counts them by kind, exit 1 when there is one: an item without Release, Stage, Order, Next step or Component;
+  one Order twice in a stage, or a wait on an open item of a later stage (`tools/items.ps1` Get-OrderFaults's own
+  sentences); a "Where it is written" that names no spec id `tools/show.ps1 -Spec` finds (an id a prefix of
+  show.ps1's table puts in another document is not asked; for the component development-tools a path that exists
+  does as well); Notes without "Done when:" and words after it; a sentence of a markdown file under `docs` that says
+  "decided and not built" or "decided, not built" (the generated pages and code fences passed over) under a spec id
+  or heading no open item's "Where it is written" names, by the spec id, or by the file's path followed by the
+  heading's words or "section <n>". `-Gate <stage>` (an option of the Stage field, or its first word, `3.a`) says
+  whether a stage may close, exit 1 when not: an item of the stage still open; `tools/window-passes.ps1 -Check`
+  failing; a commit whose item line names an item of the stage, changed at a line that holds a security rule or an
+  outside call, without its line "Second reader:". With no list beside the clone (GitHub's build) it says so and
+  passes under each switch; a list that does not read is a fault (exit 1), a usage error exit 2. Nothing is written.
+  `tools/item.ps1 done` and the commit's `Item done:` of an item tagged #gate ask `-Gate`. `-Check` is not yet among
+  the quick checks: it joins `tools/pages.ps1 -Check` once the alignment pass leaves it clean on the real list
+  (`process.json`, the moment "push", the step "trace"). `TraceScriptTests` holds it.
 - `tools/reports-check.ps1`: the reports on GitHub (the issues of `KyleKeane/AxKit-reports`) against the items of the
   priorities list (the root `CLAUDE.md`, rule 9). An item points at its reports in Where it is written with
   `KyleKeane/AxKit-reports issue 8` or `issues 8 and 9`, up to the next semicolon. One line per disagreement: "new" (an

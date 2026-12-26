@@ -31,7 +31,8 @@ date, and the road wins.
    (the maintainer's words quoted, the assistant's own named as its own), the tests and window checks that hold it, and
    the rules of work (section 3). A finding from a second look goes in with its file and line and the reviewer's probe.
 2. **Several builders at once, each on a piece no other touches** (the maintainer's word of 2026-12-20, said again
-   on 2026-12-21, in place of his limit of two of 2026-12-03; a file two briefs would both change is named in both,
+   on 2026-12-21, in place of his limit of two of 2026-12-03; up to ten at once, his answer of 2026-12-26, raised only
+   by measurement; a file two briefs would both change is named in both,
    with which of them leaves it alone), each an agent started from the brief in a git
    worktree of its own, made from the pushed commit the brief names: push first. The checkout stays the
    coordinator's; read-only looks may run beside the builders. Their runs share the computer by locks of their own: two
@@ -413,6 +414,12 @@ move on to the next stage", without slowing the work). The steps are as large as
 
 Each stage's last line below, "Closed when", is its test of the fifth step.
 
+A stage of a layer of 6 is closed by its gate item, tagged #gate: it is closed only while `tools\trace.ps1 -Gate
+<stage>` passes (every item of the stage closed or given another stage, the window passes current, every commit of the
+stage at a security rule with its second reader): **enforced** (`tools\item.ps1 done` and the commit's `Item done:`
+through the commit-msg hook refuse it otherwise; `process.json`, the moment "layer"). The five steps themselves are
+by hand.
+
 ### 9.1 Every session
 
 - `tools/session-start.ps1` and acting on each line that is not ok: **enforced** (Claude Code's SessionStart hook in
@@ -433,15 +440,28 @@ Each stage's last line below, "Closed when", is its test of the fifth step.
 
 ### 9.2 Every batch, before its commit
 
-- The brief written, with the maintainer's decisions quoted: **by hand**.
-- Two builders at most, each in a worktree; agents never commit or touch the lists: **by hand** (the rules of
+- The brief written, with the maintainer's decisions quoted: **by hand**. Its lines Unit, Item, Model, Class, Files,
+  Tests, Done when and Not in this round: **enforced** (`tools\brief.ps1` refuses a brief without one, exit 2).
+- A wave of builders starts from a pushed commit and a clean checkout, no file in two units at once or in a
+  worktree's work not brought, a test slot free: **enforced** (`tools\wave.ps1`, the moment "wave" of `process.json`);
+  GitHub's build of that commit green and the command inventory written once before the first builder: **by hand**.
+- Up to ten builders at once (section 3), each in a worktree; agents never commit or touch the lists: **by hand** (the rules of
   section 3). A file the guard keeps never comes to `main` with a builder's work: **enforced** (`tools\bring.ps1`,
   `BringScriptTests`). Two test runs at once on the computer, one in a checkout, and one window run beside them; a
-  pass with NVDA alone: **enforced** (the locks of `test.ps1` and `RunLock`, `FrontTests`).
-- The tests of what the batch changed (`docs/axKit/process.json`, the moment "work"): **by hand**; every test runs
-  on GitHub at the push.
-- Window scripts of the apps that use what changed, on the hidden desktop: **by hand** at the batch; every app's
-  pass recorded: **enforced** at a release (`tools/window-passes.ps1 -Check` in `release.ps1`).
+  pass with NVDA alone: **enforced** (the locks of `test.ps1` and `RunLock`, `FrontTests`); who holds each lock is
+  said by `tools\slots.ps1` and by a run that waits.
+- The tests of what the batch changed (`docs/axKit/process.json`, the moment "work"): for a builder **enforced**
+  (`tools\hand-back.ps1` runs every test line `tools\touches.ps1 -Changed` names, and the bring refuses work whose
+  hand-back does not hold); for the coordinator, a test project touches names and the commit leaves out unsaid is
+  refused (`tools\commit.ps1`); every test runs on GitHub at the push.
+- A builder's work comes to the checkout only from a hand-back that holds on the state brought (its files its
+  unit's, none kept, the quick checks, its tests, its window scripts linted and played, its new holders' planted
+  faults seen to fail, its report with its parts): **enforced** (`tools\hand-back.ps1` writes the record,
+  `tools\bring.ps1` refuses without it unless `-NoHandBack <why>` is given and kept); a builder kept from stopping
+  before it holds: **by hand** until the hook proposed for it is installed.
+- Window scripts of the apps that use what changed, on the hidden desktop: **by hand** at the batch, but a builder's
+  own changed scripts, linted and played once: **enforced** (`tools\hand-back.ps1`, `tools\lint-scripts.ps1`); every
+  app's pass recorded: **enforced** at a release (`tools/window-passes.ps1 -Check` in `release.ps1`).
 - The accessibility review of a window change (the `accessibility-review` skill): **by hand**.
 - The spec, the guide and the F1 text changed with the behaviour: **partly enforced** (`KeyTests` for the F1 text and
   the keys, `doc-checks`); the rest by hand.
@@ -449,13 +469,21 @@ Each stage's last line below, "Closed when", is its test of the fifth step.
 - Generated pages current (`tools/pages.ps1`): **enforced** (the push check's quick checks and GitHub's build).
 - Closed when: the builder's report is read whole, each of its lines "looks wrong, not touched" and each thing it
   left out is an item or dropped with its reason, what is owed a hearing is in `owed.json`, and the batch's own item
-  is marked: **by hand**.
+  is marked: **by hand**; that the report is a file with its four headed parts: **enforced** (`tools\hand-back.ps1`).
+  Each unit's state, briefed to pushed, is read from the records (`tools\wave.ps1 -Status`), never from a list kept
+  by hand.
 
 ### 9.3 Every commit
 
 - Through `tools/commit.ps1`, naming its item: **enforced** (the commit-msg hook, `tools/item-of-commit.ps1`).
 - No item done while a step of the maintainer's for it is open: **enforced** (the commit-msg hook and `tools/item.ps1
   done`, section 4); writing the step as an ask before it is put to him: **by hand**.
+- The work in its order: a commit of code under `src` whose item waits on an open item or is ahead of the earliest
+  stage that holds an open #critical-path item, or any change under `src` while a #solo item is started outside its
+  unit: **enforced** (the commit-msg hook, `tools/item-of-commit.ps1`). An item of 6.1 to 6.5 written whole (Stage,
+  Component, Done when): **enforced** at its writing (`tools/item.ps1 new`).
+- The tests it owes, its second reader, its changelog line: **enforced** (`tools/commit.ps1` refuses each unsaid), and
+  the model that wrote it (`-By`, required).
 - No personal data, no secret: **enforced** before the push (`tools/privacy-scan.ps1` reads every pushed commit, its
   message and each line it adds) and on GitHub (`PrivacyTests`, over the files).
 - The rules of the bundle (keys, lists, no second window, references, outside calls, events): **enforced** on GitHub
@@ -471,6 +499,9 @@ Each stage's last line below, "Closed when", is its test of the fifth step.
 - Every commit of the push names its item: **enforced** (`tools/push-check.ps1`).
 - The lists synced to the repositories beside this one: **enforced** (the pre-push hook, `tools/sync-repos.ps1`).
 - Reports and the list agree: **enforced** (`tools/reports-check.ps1` in the push).
+- Every open item of 6 whole and every decided and not built sentence tied to an open item: **by hand**
+  (`tools/trace.ps1 -Check`, the worklist of the alignment pass); it joins the quick checks, and is then enforced at
+  every push, once the alignment pass leaves it clean on the real list.
 - GitHub's build read and a red build mended with the next commit: **by hand** (`tools/push-and-watch.ps1` waits for
   it; session-start's build line names a red one; `release.ps1` refuses it).
 - A second reader for a change to settings, secrets, trust, the network or a program start, and its chain run until
@@ -594,6 +625,17 @@ without its tool is a defect of this list.
 | With NVDA the walk judges a key that reached the window late as a key that did not move | The read after a real key waits for the window's count of key-downs taken (`CaretWalk.Handled`, `CaretWalkTests`) |
 | A find over the items prints two lines and a stretch of notes for forty items, read to learn one title | `tools/item.ps1 find -Titles` |
 | A time written into the notes from memory runs ahead of the clock, by as much as an hour in one night | A time is read from the clock (`Get-Date`) in the turn it is written, or is left out |
+| A commit fails on a test class its builder never ran (NotesTests in 18 failed runs of two days), and the brief's "run them" held nothing (2026-12-25) | `tools/hand-back.ps1` runs every test line `tools/touches.ps1 -Changed` names and writes its record; `tools/bring.ps1` refuses work without a record that holds on its state (`HandBackScriptTests`, `BringScriptTests`) |
+| A builder's report is lost when the conversation is cleared (2026-12-25) | The report is a file with its four headed parts, refused by `tools/hand-back.ps1` without them |
+| Tests that cannot fail are found by second readers, four in one night (2026-12-25) | `tools/hand-back.ps1` tries each planted fault a work added (`tools/planted-faults.ps1 -Try`) and refuses a new holder whose entry is not proved by a run |
+| Two mends in two worktrees contradict each other, and the second is taken back (2026-12-25) | Every brief has its `Files:` line (`tools/brief.ps1`); `tools/wave.ps1` refuses a file in two units or in a worktree's work not brought; `tools/bring.ps1 -Look` names a file changed here or by another worktree since the base |
+| 22 builders share two test slots: runs wait 30 minutes and are ended unrun, and nobody knows who holds a slot (2026-12-25) | Each lock keeps a holder file; a run that waits says whom it waits for; `tools/slots.ps1` prints every lock; `tools/wave.ps1` says the builders in flight against the slots before a start (`FrontTests`) |
+| Changes to the maintainer's files written into a report die there (P1 to P7 of 2026-12-24) | `tools/proposals.ps1`: each one a folder with its target, why, item and test, listed until applied and named when it goes stale (`ProposalsScriptTests`) |
+| Window scripts found wrong late: one number taken by two builders, a check inside a goal, a stale NVDA script found in the four-hour pass (2026-12-25) | `tools/lint-scripts.ps1` reads a script for those faults in seconds, and `tools/hand-back.ps1` runs it on every changed script (`ScriptLintTests`) |
+| Two writers of the priorities list at once are kept apart by memory alone, and items of 6 lack their Order or say nowhere when they are done (2026-12-25) | Every write of `tools/item.ps1` takes the lists' one lock; a new item of 6.1 to 6.5 is refused without its Stage, Component and Done when and takes its stage's next free Order (`ItemScriptTests`); `tools/trace.ps1 -Check` names every item that is not whole |
+| Work is done out of its order, read from a text file found by care (2026-12-25) | The commit-msg hook refuses code under `src` whose item waits or is ahead of the critical path, and a #gate item closed while `tools/trace.ps1 -Gate` fails (`tools/item-of-commit.ps1`, `HookTests`) |
+| `tools/trace.ps1` asks `tools/show.ps1` for spec ids no SPEC.md defines, since some prefixes are defined in one document of their own (2026-12-26) | `tools/show.ps1` has one table of such prefixes (`-Prefixes`), each looked for in its one document alone, and the trace reads that table |
+| `tools/commit.ps1` signs a commit with its default model while another model wrote it (2026-12-25) | `-By '<model>'` is required, with no default (2026-12-26) |
 
 ## 11. The hearing checkpoint
 
