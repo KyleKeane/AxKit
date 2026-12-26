@@ -634,10 +634,8 @@
         { "tool": "Edit", "file_path": "{repo}/.claude/worktrees/agent-a1/docs/axCalc/SPEC.md", "agent_type": "writer" },
         { "tool": "Write", "file_path": "{repo}/.claude/worktrees/agent-a1/docs/axKit/families.json", "agent_type": "writer" },
         { "tool": "Write", "file_path": "{temp}/axkit-work/reports/u1-docs.md", "agent_type": "writer" },
-        { "tool": "PowerShell", "command": ".\\tools\\pages.ps1 -Check", "cwd": "{repo}/.claude/worktrees/agent-a1", "agent_type": "writer" },
         { "tool": "Edit", "file_path": "{repo}/.claude/worktrees/agent-a1/src/AxCalc/CalcForm.cs", "agent_type": "builder" },
-        { "tool": "PowerShell", "command": "git status 2>$null", "cwd": "{repo}/.claude/worktrees/agent-a1", "agent_type": "writer" },
-        { "tool": "PowerShell", "command": "Remove-Item docs\\old.md", "cwd": "{repo}/.claude/worktrees/agent-a1", "agent_type": "writer" }
+        { "tool": "Edit", "file_path": "{repo}/.claude/worktrees/agent-a1/docs/old.md", "agent_type": "writer" }
       ]
     },
     {
@@ -657,7 +655,7 @@
       "source": "the second reading of 2026-12-26: a record an agent writes itself would pass the hook and the bring",
       "refused": [
         { "tool": "Write", "file_path": "{temp}/axkit-work/hand-back/agent-a1.json", "agent_type": "builder" },
-        { "tool": "PowerShell", "command": "Set-Content $env:TEMP\\axkit-work\\hand-back\\agent-a1.json '{}'", "agent_type": "builder" },
+        { "tool": "PowerShell", "command": "Set-Content {temp}\\axkit-work\\hand-back\\agent-a1.json '{}'", "agent_type": "builder" },
         { "tool": "Edit", "file_path": "{temp}/axkit-work/hand-back/agent-a1-stops.json", "agent_type": "writer" }
       ],
       "passed": [

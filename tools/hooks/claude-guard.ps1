@@ -1070,7 +1070,7 @@ try {
             if ($who -ne 'everyone' -and $who -ne 'subagent' -and (-not $subagent -or @($who -split '[ ,]+') -notcontains $agentType)) { continue }
             # A row for every subagent may leave out named types (exceptWho), so that a type new or unknown to the
             # table is held, never let through by its absence from a list (the second reading of 2026-12-26).
-            if ($subagent -and $row.PSObject.Properties['exceptWho'] -and @("$($row.exceptWho)" -split '[ ,]+') -contains $agentType) { continue }
+            if ($subagent -and "$($row.exceptWho)".Trim() -and @("$($row.exceptWho)".Trim() -split '[ ,]+') -contains $agentType) { continue }
             if (-not (Test-Row $row)) { continue }
             $asks = "$($row.decision)" -eq 'ask'
             $said = "axKit's guard ($($row.id)): $($row.sentence)"
