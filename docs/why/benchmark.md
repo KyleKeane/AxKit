@@ -37,8 +37,8 @@ The formula: seconds = keys x secondsPerKey + announcements x secondsToTakeIn + 
 - Level 0, No path: 180 tasks. The task cannot be done with the tool by keyboard and speech alone.
 - Level 1, A part: 12 tasks. A named part of the task can be done.
 - Level 2, The whole task: 106 tasks. The tool's own specification states the task end to end.
-- Level 3, Written and counted: 0 tasks. The path is written as goals, step by step, and its keys and words are counted.
-- Level 4, Tested: 2 tasks. Every goal on the path passed its window script in the last recorded pass.
+- Level 3, Written and counted: 1 task. The path is written as goals, step by step, and its keys and words are counted.
+- Level 4, Tested: 1 task. Every goal on the path passed its window script in the last recorded pass.
 - Level 5, Done by a person: 0 tasks. A blind user did the whole task with a screen reader, and the time taken is recorded beside the estimate.
 
 Runs by a person: none yet.
@@ -67,12 +67,12 @@ Runs by a person: none yet.
 
 ### files.organise.many: Select several files and act on them at once
 
-- Level: 4, Tested.
+- Level: 3, Written and counted.
 - Path: Open a folder in axFile (axFile); then Compress selected files into one zip file (axFile).
 - Keys pressed: 30.
 - Heard: 1 announcement, 3 words at the least.
 - Estimated time: about 10 seconds.
-- What is missing: A timed run by a person (level 5).
+- What is missing: A pass of every goal on the path in its last recorded run (level 4), and a timed run by a person (level 5).
 
 ### files.recover.bin: Undo the last delete, which brings the files back from the Recycle Bin to their folder
 
