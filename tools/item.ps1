@@ -54,8 +54,13 @@
         with Done; where it has not, -Outcome is refused. The item's Done when comes first, so that what it promised
         is read as it closes: one line "Done when: <words>" for each such line of its Notes, above the line
         "Priorities list, marked done ...: <title>" (an item without one prints that line alone, as before). Then one
-        line for each open item whose Waits on names this one: "Waited on it, now free: <title>", with its Next step
-        where it has one.
+        line for each open item whose Waits on names this one: "Waited on it, now free: <title>", with its kind tag
+        and its Next step where it has them ("Waited on it, now free (#build, Next step Waits): <title>"), so that its
+        Next step is set from its kind (tools\items.ps1 Get-FreedLines; the commit's "Item done:" prints the same).
+        An item tagged #gate, the close of a stage, is done only while tools\trace.ps1 -Gate <its Stage> passes, the
+        gate item itself not counted: refused otherwise, with trace's faults one a line ("Not marked done: '<title>'
+        is tagged #gate, and tools\trace.ps1 -Gate 2 locks says its stage may not close yet:"); the commit's "Item
+        done:" of one is refused the same way.
 
     ask -Text <the sentence> [-Name <words of an item's title>] [-Kind <kind>] [-Command <line>]
         writes a step only the maintainer takes into the asks list, the folder "asks" beside the priorities
@@ -106,9 +111,10 @@
         own Release field in its list.json (the maintainer's decision of 2026-12-02: each item says which release it
         belongs to, and axTask shows a smart list per release). `new` takes -Release too.
 
-    plan -Release <release> [-Stage <words>]
-    plan -Stage <words>
-        the open items of the release, of the stage, or of both, in the order of work: by Stage (the order of the
+    plan -Release <release> [-Stage <words>] [-Unit <unit tag>]
+    plan -Stage <words> [-Unit <unit tag>]
+    plan -Unit <unit tag>
+        the open items of the release, of the stage, of the unit, or of those together, in the order of work: by Stage (the order of the
         field's options in list.json; those without one after), then Order (those without one after), then Priority
         (the list's first option first), then title. One line each: the place, its Stage, its Order, its Next step,
         its Priority (each where the list has the field), and, while it waits on an open item, "waits on" with the
@@ -120,14 +126,21 @@
         waits on nothing open, and "Next for the maintainer:", every one whose Next step is Your decision, Your hearing
         or Your step (each where the list has Next step), and a last line with the counts (those without a Stage,
         without an Order, without a Next step, and the faults while there is one). It changes nothing. A form of its
-        own, not list: list's two meanings hang on -Field and -Value already.
+        own, not list: list's two meanings hang on -Field and -Value already. -Unit <unit tag> (#unit-3a-7, the #
+        may be left out) keeps the open items whose Tags hold that tag: one unit's items in order, which is what a
+        builder's brief is written from; refused for words that are no unit tag, and where the list has no field Tags.
 
-    plan -Check [-Release <release>] [-Stage <words>]
-        the checks of the order of work alone, over the open items of the release, the stage, or with neither every
-        open item: one line "Out of order: ..." for each fault, then the last line, "order of work: ok" (", release
-        6.3" before the colon where one is named), or "order of work: 3 fault(s): ...", and then the exit code is 1,
-        so that a release's sweep holds it. tools\session-start.ps1 prints that last line, over every open item, and
-        is not failed by it.
+    plan -Check [-Release <release>] [-Stage <words>] [-Unit <unit tag>]
+        the checks of the order of work alone, over the open items of the release, the stage, the unit, or with none
+        of them every open item: one line "Out of order: ..." for each fault, then the last line, "order of work: ok"
+        (", release 6.3" before the colon where one is named), or "order of work: 3 fault(s): ...", and then the exit
+        code is 1, so that a release's sweep holds it. tools\session-start.ps1 prints that last line, over every open
+        item, and is not failed by it. Where the list has the field Tags, a fifth check holds every open item of 6.1
+        to 6.5 to the closed list of the plan's tags (tools\items.ps1 Get-TagFaults; sequencing pass one of
+        2026-12-25): exactly one kind tag (#design, #table, #build, #rename, #measure, #decision, #hearing, #gate),
+        exactly one of a unit tag #unit-<stage>-<n> of its own stage, #carried, or the kind #gate, and no tag
+        outside the list (the flags #critical-path, #parallel, #solo, #carried, #trust, #private): "Out of order: No
+        kind tag (...): <title>", "Out of order: Tag outside the closed list (#soon): <title>".
 
     list -Field <field> -Value <text>
         prints the titles of the open items whose field holds the text, without regard to case, each with its
@@ -248,6 +261,7 @@
   .\tools\item.ps1 plan -Release 6.1
   .\tools\item.ps1 plan -Release 6.3 -Stage 3.a
   .\tools\item.ps1 plan -Check -Release 6.3
+  .\tools\item.ps1 plan -Unit '#unit-3a-7'
   .\tools\item.ps1 set -Name 'history says its length' -Stage 'settings store'
   .\tools\item.ps1 list -Field Due
   .\tools\item.ps1 timeline
@@ -293,6 +307,8 @@ param(
     [string]$Order,
     [string]$WaitsOn,
     [string]$Stage,
+    # plan's one unit: a unit tag of the plan's closed list (#unit-3a-7).
+    [string]$Unit,
     # new's Done when: one line, written as the last line of the Notes.
     [string]$DoneWhen,
     [switch]$Summary,
@@ -350,6 +366,7 @@ if (-not (Test-Path -LiteralPath $Lists) -and $Form -ne 'query' -and -not ($Form
     Refuse 'the priorities list is not beside this repository (..\axkit-management\priorities). The lists are on the maintainer''s computer alone.'
 }
 
+if ("$Unit".Trim() -and $Form -ne 'plan') { Refuse '-Unit goes with plan alone: plan -Unit <unit tag> prints one unit''s items in order.' }
 if ("$DoneWhen".Trim() -and $Form -ne 'new') { Refuse '-DoneWhen goes with new alone (and "doneWhen" with an entry "new" of from): an item''s Done when is written as it is made, and changed in its Notes.' }
 
 # The lists' one lock (tools\items.ps1 Enter-ListLock): a writing form runs again as a call of this script while it
@@ -1764,7 +1781,15 @@ if ($Form -eq 'plan') {
         $stageOfList = Get-NeededField $fieldStage 'Stage'
         $spelledStage = Get-StageOption $stageOfList $Stage
     }
-    if (-not "$Release".Trim() -and -not $spelledStage -and -not $Checking) {
+    # One unit: a unit tag of the plan's closed list (tools\items.ps1), the # before it written or not.
+    $spelledUnit = ''
+    if ("$Unit".Trim()) {
+        $null = Get-NeededField 'Tags' 'Unit'
+        $spelledUnit = "$Unit".Trim().ToLowerInvariant()
+        if (-not $spelledUnit.StartsWith('#')) { $spelledUnit = '#' + $spelledUnit }
+        if ($spelledUnit -notmatch '^#unit-[0-9a-z]+-[1-9][0-9]*$') { Refuse "-Unit: '$($Unit.Trim())' is no unit tag; a unit tag is #unit-<stage>-<n>, for example #unit-3a-7." }
+    }
+    if (-not "$Release".Trim() -and -not $spelledStage -and -not $spelledUnit -and -not $Checking) {
         if ($null -ne $stageOfList) { Refuse 'say which release with -Release <release>, or which stage with -Stage <words of it>.' }
         Refuse 'say which release with -Release <release>.'
     }
@@ -1775,15 +1800,20 @@ if ($Form -eq 'plan') {
     $priorityOfList = Get-ConfigField 'Priority'
     $priorities = @(if ($null -ne $priorityOfList) { @($priorityOfList.options) | ForEach-Object { "$_" } })
     $stageCount = if ($null -ne $stageOfList) { @($stageOfList.options).Count } else { 0 }
-    # What the plan covers, in its lines' words: a release, a stage, both, or (-Check alone) every open item.
-    $scope = @(@($(if ($spelledRelease) { "release $spelledRelease" }), $(if ($spelledStage) { "stage $spelledStage" })) | Where-Object { $_ }) -join ', '
-    $scopeShort = if ($spelledRelease -and -not $spelledStage) { $spelledRelease } elseif ($scope) { $scope } else { 'the open items' }
+    # What the plan covers, in its lines' words: a release, a stage, a unit, some of them, or (-Check alone) every open item.
+    $scopeParts = @()
+    if ($spelledRelease) { $scopeParts += "release $spelledRelease" }
+    if ($spelledStage) { $scopeParts += "stage $spelledStage" }
+    if ($spelledUnit) { $scopeParts += "unit $spelledUnit" }
+    $scope = $scopeParts -join ', '
+    $scopeShort = if ($spelledRelease -and -not $spelledStage -and -not $spelledUnit) { $spelledRelease } elseif ($scope) { $scope } else { 'the open items' }
 
     $every = @(Get-ListItems $Lists)
     $inRelease = [object[]]@($every | Where-Object {
             -not (Get-ItemValue $_.Document 'Done') -and
             (-not $spelledRelease -or "$(Get-ItemValue $_.Document 'Release')".Trim() -ieq $spelledRelease) -and
-            (-not $spelledStage -or (Get-FieldText $_.Document $stageOfList) -ieq $spelledStage)
+            (-not $spelledStage -or (Get-FieldText $_.Document $stageOfList) -ieq $spelledStage) -and
+            (-not $spelledUnit -or (Test-ItemTag $_.Document $spelledUnit))
         })
 
     # By name first, as axTask sorts names (the last key, the title), then by Stage, the field's first option first,
@@ -2337,6 +2367,12 @@ if ($openSteps) {
     Write-Host $openSteps
     exit 1
 }
+# A gate item closes its stage: only while tools\trace.ps1 -Gate passes (the same refusal as the commit hook's).
+$gateRefusal = Get-GateRefusal $Lists $item $listConfig $PSScriptRoot
+if ($gateRefusal) {
+    Write-Host $gateRefusal
+    exit 1
+}
 $document = Set-ItemValue $item.Document 'Done' $true $listConfig
 if ($outcomeChosen) { $document = Set-ItemValue $document "$($outcomeOfList.title)" $outcomeChosen $listConfig }
 Save-ListItem $item.File $document
@@ -2344,15 +2380,6 @@ Save-ListItem $item.File $document
 foreach ($promised in @(Get-DoneWhenLines "$(Get-ItemValue $item.Document 'Notes')")) { Write-Host "Done when: $promised" }
 Write-Host "Priorities list, marked done$(if ($outcomeChosen) { ", $($outcomeOfList.title) $outcomeChosen" }): $($item.Title)"
 
-# The open items that waited on it, each in one line: nothing open stands before them now.
-$waitsOfList = Get-ConfigField $fieldWaits
-if ($null -ne $waitsOfList) {
-    $nextOfList = Get-ConfigField $fieldNext
-    foreach ($one in @(Get-ListItems $Lists | Where-Object { -not (Get-ItemValue $_.Document 'Done') })) {
-        $awaited = Resolve-ItemLink $one.File (Get-ItemValue $one.Document "$($waitsOfList.title)")
-        if (-not $awaited -or $awaited -ine $item.File) { continue }
-        $stepHeld = if ($null -ne $nextOfList) { "$(Get-ItemValue $one.Document "$($nextOfList.title)")".Trim() } else { '' }
-        Write-Host "Waited on it, now free$(if ($stepHeld) { " ($($nextOfList.title) $stepHeld)" }): $($one.Title)"
-    }
-}
+# The open items that waited on it, each in one line with its kind tag: nothing open stands before them now.
+foreach ($freed in @(Get-FreedLines @(Get-ListItems $Lists) $listConfig $item.File)) { Write-Host $freed }
 exit 0

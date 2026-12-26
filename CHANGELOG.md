@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: a commit that changes code is refused while its item waits or runs ahead of the stage's critical path, or while another unit works alone; `plan -Check` holds the plan's tags to their closed list; `plan -Unit` prints one unit; a gate item closes only when `trace -Gate` passes.
 - For developers: `tools\wave.ps1` checks a wave's briefs before its builders start; with `-Status` it says each unit's state, from briefed to pushed, and keeps the list "builds" current for axTask.
 - For developers: the Claude skill, agent and rule files are held to Claude Code's own limits by a test, with one fixture for each fault.
 - For developers: `show.ps1 -Spec` finds the ids of events, local help, MCP, the app kit and the security rules in their own documents, and `trace.ps1 -Check` no longer calls them missing.

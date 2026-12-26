@@ -51,6 +51,61 @@ public sealed class HookTests
         Assert.Contains("item-of-commit", File.ReadAllText(Path.Combine(root, "CLAUDE.md")), StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// The order of work held at the commit (the tooling plan of 2026-12-25, unit 11): the hook asks the commit's own
+    /// index what it changes under src before it writes anything, and the tags, the close of a stage and the items a
+    /// closing frees are tools/items.ps1's, one function each, which tools/item.ps1 uses too. Its behaviour is
+    /// <see cref="ItemScriptTests"/>'s, against stand-in lists.
+    /// </summary>
+    [Fact]
+    public void The_commit_hook_holds_the_order_of_work_and_the_close_of_a_stage_through_the_lists_one_reading()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var script = File.ReadAllText(Path.Combine(root, "tools", "item-of-commit.ps1"));
+        var items = File.ReadAllText(Path.Combine(root, "tools", "items.ps1"));
+        var item = File.ReadAllText(Path.Combine(root, "tools", "item.ps1"));
+
+        // Asked of the commit's own index (Get-StagedAnswer, AXKIT_COMMIT_INDEX), and before the first write.
+        Assert.Contains("Get-StagedAnswer @('-c', 'core.quotepath=false', 'diff', '--cached', '--name-only')", script, StringComparison.Ordinal);
+        var order = script.IndexOf("# ---- The order of work, asked before anything is written ----", StringComparison.Ordinal);
+        Assert.True(order > 0 && order < script.IndexOf("Save-ListItem $item.File", StringComparison.Ordinal), "the order of work is asked after the first write");
+        // Code under src is every file there but a note; the solo unit holds everything there.
+        Assert.Contains("$srcCode = @($underSrc | Where-Object { $_ -notmatch '\\.md$' })", script, StringComparison.Ordinal);
+
+        // One function each, in tools/items.ps1, used by the hook and by item.ps1.
+        foreach (var used in new[] { "Test-ItemTag", "Get-UnitTags", "Get-GateRefusal", "Get-FreedLines", "Enter-ListLock" })
+        {
+            Assert.Contains(used, script, StringComparison.Ordinal);
+        }
+
+        foreach (var used in new[] { "Test-ItemTag", "Get-GateRefusal", "Get-FreedLines" })
+        {
+            Assert.Contains(used, item, StringComparison.Ordinal);
+        }
+
+        Assert.Contains("(Join-Path $Tools 'trace.ps1') -Gate $stage -Lists $Lists", items, StringComparison.Ordinal);
+
+        // The closed list of tags is written once, in tools/items.ps1.
+        const string kinds = "'#design', '#table', '#build', '#rename', '#measure', '#decision', '#hearing', '#gate'";
+        const string flags = "'#critical-path', '#parallel', '#solo', '#carried', '#trust', '#private'";
+        Assert.Contains(kinds, items, StringComparison.Ordinal);
+        Assert.Contains(flags, items, StringComparison.Ordinal);
+        foreach (var other in Directory.GetFiles(Path.Combine(root, "tools"), "*.ps1", SearchOption.AllDirectories))
+        {
+            if (Path.GetFileName(other).Equals("items.ps1", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var text = File.ReadAllText(other);
+            Assert.False(text.Contains(kinds, StringComparison.Ordinal) || text.Contains(flags, StringComparison.Ordinal), $"{other} writes the closed list of tags a second time");
+        }
+
+        // Windows PowerShell 5.1 reads a script without a byte order mark as ANSI: the scripts stay ASCII.
+        Assert.DoesNotContain(items, c => c > 127);
+        Assert.DoesNotContain(item, c => c > 127);
+    }
+
     [Fact]
     public void Every_push_says_where_the_reports_and_the_list_disagree()
     {

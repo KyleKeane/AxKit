@@ -33,6 +33,26 @@
   index on in the variable AXKIT_COMMIT_INDEX (git's GIT_INDEX_FILE, a temporary index for "git commit -a" and "git
   commit -- <path>"), and the questions are asked of it.
 
+  The order of work (the item "the commit hook holds the order of work"; sequencing pass one of 2026-12-25), asked of
+  the same index, before anything is written. A commit that changes code under src (a file there that is not a note,
+  .md) is refused, with the item that stands in its way, when an item it names
+
+    waits on an open item (its Waits on), or
+    holds a Stage later than the earliest stage that still holds an open item tagged #critical-path, and is not
+    tagged #parallel.
+
+  A commit of documents and data alone (nothing under src, or only notes there) is never refused for the order: the
+  principle and the table come before the code (CLAUDE.md rule 14). And while an open item tagged #solo has a Started
+  date, a commit that changes anything under src is refused unless it names that item or an item of its unit (a tag
+  #unit-<stage>-<n> they share): "Item: none" included. Where the list has no such fields or tags, nothing is
+  refused for order. The tags are tools\items.ps1's closed list.
+
+  "Item done:" of an item tagged #gate, the close of a stage, is refused while tools\trace.ps1 -Gate <its Stage> fails,
+  with its faults, as tools\item.ps1 done refuses it (tools\items.ps1 Get-GateRefusal). A done item's line is followed,
+  as item.ps1 done's, by one line for each open item that waited on it, with its kind tag ("Waited on it, now free
+  (#build, Next step Waits): <title>"). The writes take the lists' one lock (tools\items.ps1 Enter-ListLock), as every
+  writer of the lists does; -Check writes nothing and takes none.
+
 .EXAMPLE
   .\tools\item-of-commit.ps1 .git\COMMIT_EDITMSG
   .\tools\item-of-commit.ps1 message.txt -Lists C:\temp\priorities -Check     say what would happen, write nothing
@@ -105,6 +125,17 @@ if ($named.Count -eq 0) {
 if (Test-EarlierList $Lists) {
     Refuse 'the priorities list is written in axTask''s earlier format, which the scripts no longer read. Open the list in axTask and convert it (Enter on the list), then commit again.'
 }
+# The lists' one lock, taken before the items are read so that nothing is written between the reading and the
+# writing; the end of this process frees it in any case (a lock whose writer ended is taken as free).
+$listLock = $null
+if (-not $Check) {
+    $listLock = Enter-ListLock $Lists
+    if ($null -eq $listLock) {
+        Write-Host ''
+        Write-Host 'Commit refused: another writer of the lists held their lock for 120 seconds (a tools\item.ps1 or another commit still running). Let it end, then commit again.'
+        exit 1
+    }
+}
 $items = @(Get-ListItems $Lists)
 $listConfig = Get-ListConfig $Lists
 
@@ -154,6 +185,93 @@ if ($keyStaged) {
     }
 }
 
+# ---- The order of work, asked before anything is written ----
+# What the commit changes under src, from its own index: everything there, and its code (every file but a note, .md).
+$staged = @(Get-StagedAnswer @('-c', 'core.quotepath=false', 'diff', '--cached', '--name-only') | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
+$underSrc = @($staged | Where-Object { $_.StartsWith('src/', [StringComparison]::OrdinalIgnoreCase) })
+$srcCode = @($underSrc | Where-Object { $_ -notmatch '\.md$' })
+
+function Get-ChangedText($paths) {
+    $all = @($paths)
+    $said = $all[0]
+    if ($all.Count -gt 1) { $said += " and $($all.Count - 1) more" }
+    return $said
+}
+
+function Stop-ForOrder([string]$why) {
+    Write-Host ''
+    Write-Host "Commit refused: $why"
+    Write-Host 'A commit of documents and data alone (nothing under src but notes, .md) is never refused for the order of work: the principle and the table come before the code (CLAUDE.md rule 14). tools\item.ps1 plan -Stage <words of a stage> prints a stage in its order.'
+    exit 1
+}
+
+if ($underSrc.Count -gt 0) {
+    # The items the message names (words that name none or several are refused below, as before).
+    $namedItems = @(foreach ($one in $named) {
+            if ($one.Words -match '^none\b') { continue }
+            $found = @(Find-ListItems $items $one.Words.TrimEnd('.'))
+            if ($found.Count -eq 1) { $found[0] }
+        })
+    $openItems = @($items | Where-Object { -not [bool](Get-ItemValue $_.Document 'Done') })
+    $stageField = Get-StageField $listConfig
+    $waitsField = @(@($listConfig.'item fields') | Where-Object { $null -ne $_ -and "$($_.title)" -ieq 'Waits on' }) | Select-Object -First 1
+
+    if ($srcCode.Count -gt 0) {
+        # The earliest stage that still holds an open item tagged #critical-path, and those items, the lowest Order first.
+        $critical = @($openItems | Where-Object { (Test-ItemTag $_.Document '#critical-path') -and (Get-StageRank $stageField $_.Document) -ge 0 })
+        $earliest = -1
+        foreach ($one in $critical) {
+            $rank = Get-StageRank $stageField $one.Document
+            if ($earliest -lt 0 -or $rank -lt $earliest) { $earliest = $rank }
+        }
+        $blockers = @()
+        if ($earliest -ge 0) {
+            . (Join-Path $PSScriptRoot 'ordinal.ps1')
+            $invariant = [Globalization.CultureInfo]::InvariantCulture
+            $keyed = foreach ($one in @($critical | Where-Object { (Get-StageRank $stageField $_.Document) -eq $earliest })) {
+                $number = [decimal]0
+                $orderKey = '1'
+                if ([decimal]::TryParse((Get-PlainValue (Get-ItemValue $one.Document 'Order')).Trim(), [Globalization.NumberStyles]::Float, $invariant, [ref]$number)) { $orderKey = '0' + ($number + 100000000).ToString('000000000.0000', $invariant) }
+                [pscustomobject]@{ Item = $one; Key = $orderKey + "`t" + $one.Title }
+            }
+            $blockers = @(Sort-Ordinal @($keyed) { $_.Key } | ForEach-Object { $_.Item })
+        }
+
+        foreach ($it in $namedItems) {
+            # (1) It waits on an open item.
+            if ($null -ne $waitsField) {
+                $target = Resolve-ItemLink $it.File (Get-ItemValue $it.Document "$($waitsField.title)")
+                $awaited = if ($target) { @($openItems | Where-Object { $_.File -ieq $target }) | Select-Object -First 1 } else { $null }
+                if ($null -ne $awaited) {
+                    Stop-ForOrder "it changes code under src ($(Get-ChangedText $srcCode)), and its item '$($it.Title)' waits on the open item '$($awaited.Title)'. Close that one first, or take the link away (tools\item.ps1 set -Field 'Waits on' -Value '') where it no longer holds."
+                }
+            }
+            # (2) It runs ahead of the earliest stage that still holds an open item tagged #critical-path.
+            $own = Get-StageRank $stageField $it.Document
+            if ($earliest -ge 0 -and $own -gt $earliest -and -not (Test-ItemTag $it.Document '#parallel')) {
+                $more = if ($blockers.Count -gt 1) { " (and $($blockers.Count - 1) more)" } else { '' }
+                $ownName = Get-FieldText $it.Document $stageField
+                $earliestName = "$(@($stageField.options)[$earliest])"
+                Stop-ForOrder "it changes code under src ($(Get-ChangedText $srcCode)), and its item '$($it.Title)' is of stage $ownName, later than stage $earliestName, which still holds the open item tagged #critical-path '$($blockers[0].Title)'$more. Work that stage first, or tag the item #parallel where its files are disjoint from that stage's work."
+            }
+        }
+    }
+
+    # (3) While an open item tagged #solo is in hand, no other unit changes anything under src.
+    foreach ($solo in @($openItems | Where-Object { (Test-ItemTag $_.Document '#solo') -and "$(Get-ItemValue $_.Document 'Started')".Trim() })) {
+        $soloUnits = @(Get-UnitTags $solo.Document)
+        $ofIt = @($namedItems | Where-Object {
+                $other = $_
+                $other.File -ieq $solo.File -or @(Get-UnitTags $other.Document | Where-Object { $soloUnits -contains $_ }).Count -gt 0
+            })
+        if ($ofIt.Count -gt 0) { continue }
+        $unitSaid = if ($soloUnits.Count -gt 0) { "an item of its unit, $($soloUnits -join ', ')" } else { 'that item' }
+        Write-Host ''
+        Write-Host "Commit refused: it changes files under src ($(Get-ChangedText $underSrc)), and the open item '$($solo.Title)' tagged #solo is in hand (Started $("$(Get-ItemValue $solo.Document 'Started')".Trim())): while it is, no other unit changes anything under src. Name $unitSaid, or commit this when it is done."
+        exit 1
+    }
+}
+
 $today = (Get-Date).ToString('yyyy-MM-dd')
 foreach ($one in $named) {
     if ($one.Words -match '^none\b[\s,:.-]*(.*)$') {
@@ -190,6 +308,13 @@ foreach ($one in $named) {
             Write-Host "Commit refused. $openSteps"
             exit 1
         }
+        # A gate item closes its stage only while tools\trace.ps1 -Gate passes: the same refusal as tools\item.ps1 done.
+        $gateRefusal = Get-GateRefusal $Lists $item $listConfig $PSScriptRoot
+        if ($gateRefusal) {
+            Write-Host ''
+            Write-Host "Commit refused. $gateRefusal"
+            exit 1
+        }
     }
 
     # The item is its values (docs/axTask/forms-framework.md section 13): Started is written where the list's
@@ -221,7 +346,10 @@ foreach ($one in $named) {
     if ($changed) {
         Save-ListItem $item.File $document
         Write-Host "Priorities list, marked ${what}: $($item.Title)"
+        # The open items that waited on it, each with its kind tag, as tools\item.ps1 done says them.
+        if ($one.Done) { foreach ($freed in @(Get-FreedLines $items $listConfig $item.File)) { Write-Host $freed } }
     }
 }
 
+Exit-ListLock $listLock
 exit 0

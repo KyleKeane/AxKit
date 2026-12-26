@@ -50,8 +50,23 @@
   place among the options, -1 for none. Get-OrderFaults <every item> <config> <the open items checked> gives the
   checks of the order of work, one sentence each: an open item without a Stage in a release one of whose open items
   holds one; an open item waiting on an open item of a later stage; a Next step Build while the item waited on is
-  open; two open items of one stage with the same Order. tools\item.ps1 plan (and its -Check) and tools\open-work.ps1
+  open; two open items of one stage with the same Order; and, where the list has the field Tags, the fifth: an open
+  item of 6.1 to 6.5 whose tags are not one kind, one place (a unit tag of its own stage, #carried, or the kind #gate)
+  and flags of the closed list (Get-TagFaults). tools\item.ps1 plan (and its -Check) and tools\open-work.ps1
   -Release print them alike.
+
+  The plan's tags (sequencing pass one of 2026-12-25, section 3; the item "the commit hook holds the order of work"):
+  a closed list of fourteen words and one pattern, in this file alone. Get-KindTags gives the eight kinds of work
+  (exactly one on every open item of 6: it names what closes the item), Get-FlagTags the six flags (none, one or
+  several); a unit tag is #unit-<stage>-<n>, its stage the first word of a Stage option without its full stops (Get-StageCode:
+  "3.a commands, menus and keys" gives 3a, "3.0 before layer a" 30). Get-ItemTags <document> gives the words of an
+  item's field Tags in lower case, each once; Test-ItemTag <document> <tag> whether it holds one; Get-UnitTags and
+  Get-KindTag its unit tags and its first kind. Get-TagFaults <config> <the open items checked> gives the fifth check's
+  sentences. Get-FreedLines <every item> <config> <the closed item's file> gives the lines of the open items that waited on
+  an item now closed, each with its kind tag and its Next step, as tools\item.ps1 done and the commit hook's "Item done:"
+  print them. Get-GateRefusal <list folder> <item> <config> <tools folder> asks tools\trace.ps1 -Gate <its stage> for an
+  item tagged #gate, and gives the refusal of its Done while the stage may not close (the gate item itself, open until
+  this Done, is not counted); an empty text when it may, and for an item that is no gate.
 
   The phases of 6 (docs/axKit/plan.md; the tooling plan of 2026-12-25): Test-PhaseRelease <release> says whether a
   release is one of 6.1 to 6.5, whose items say their Stage, their Component and when they are done. When an item is
@@ -504,7 +519,148 @@ function Get-OrderFaults($Items, $Config, $Selected) {
             $faults.Add("Order $($parts[1]) held by $($members.Count) items of stage $($stages[[int]$parts[0]]): $(($members | ForEach-Object { $_.Title }) -join '; ')")
         }
     }
+
+    # (5) The tags of the open items of 6 held to the closed list.
+    foreach ($sentence in @(Get-TagFaults $Config $chosen)) { $faults.Add($sentence) }
     return [string[]]$faults.ToArray()
+}
+
+# ---- The plan's tags: a closed list (sequencing pass one of 2026-12-25, section 3) ----
+
+# The kinds of work, exactly one on every open item of 6: what closes the item. A design closes with a page; a table
+# (documents and data, with the check that holds it) with no line of an app's code; a build changes code or tools; a
+# rename moves files or names, nothing he hears changes; a measure closes with a finding; a decision with his answer
+# alone; a hearing with his ear alone; a gate is the close of a stage.
+function Get-KindTags {
+    return @('#design', '#table', '#build', '#rename', '#measure', '#decision', '#hearing', '#gate')
+}
+
+# The flags, none, one or several. critical-path: the gate of its stage stays shut while it is open. parallel: it may
+# be worked before its stage opens, or beside the stage's serial work (its files are disjoint). solo: while it is in
+# hand, nobody else changes src. carried: it spans stages and is staged again at each gate, no builder's unit. trust:
+# read a second time in full before it is pushed. private: its reasons stay in the private list.
+function Get-FlagTags {
+    return @('#critical-path', '#parallel', '#solo', '#carried', '#trust', '#private')
+}
+
+# The words of an item's field Tags, in lower case, each once, in their order (blanks, commas and semicolons part
+# them); none for an item without tags. The caller takes them with @( ).
+function Get-ItemTags($Document) {
+    $seen = New-Object System.Collections.Generic.List[string]
+    foreach ($word in ((Get-PlainValue (Get-ItemValue $Document 'Tags')) -split '[\s,;]+')) {
+        $tag = $word.Trim().ToLowerInvariant()
+        if ($tag -and -not $seen.Contains($tag)) { $seen.Add($tag) }
+    }
+    return [string[]]$seen.ToArray()
+}
+
+function Test-ItemTag($Document, [string]$Tag) {
+    return @(Get-ItemTags $Document) -contains $Tag.Trim().ToLowerInvariant()
+}
+
+# The unit tags an item holds (#unit-<stage>-<n>), in their order; the caller takes them with @( ).
+function Get-UnitTags($Document) {
+    return [string[]]@(Get-ItemTags $Document | Where-Object { $_ -match '^#unit-' })
+}
+
+# An item's first kind tag, or an empty text.
+function Get-KindTag($Document) {
+    $kinds = Get-KindTags
+    $first = @(Get-ItemTags $Document | Where-Object { $kinds -contains $_ }) | Select-Object -First 1
+    return "$first"
+}
+
+# The stage a unit tag writes: the first word of the Stage option without its full stops, in lower case.
+function Get-StageCode([string]$Stage) {
+    return "$Stage".Trim().Split(' ')[0].Replace('.', '').ToLowerInvariant()
+}
+
+# The fifth check of the order of work, over the open items given of the releases 6.1 to 6.5, where the list has the
+# field Tags: exactly one kind tag; exactly one place, that is one unit tag, #carried, or the kind #gate; no tag
+# outside the closed list (a unit tag is #unit-<the stage of a Stage option>-<a number>, and for an item that holds a
+# Stage, of its own stage). One sentence each, in the order of the items given.
+function Get-TagFaults($Config, $Selected) {
+    $faults = New-Object System.Collections.Generic.List[string]
+    if ($null -eq $Config) { return [string[]]$faults.ToArray() }
+    $tagsField = @(@($Config.'item fields') | Where-Object { $null -ne $_ -and "$($_.title)" -ieq 'Tags' }) | Select-Object -First 1
+    if ($null -eq $tagsField) { return [string[]]$faults.ToArray() }
+    $releaseField = @(@($Config.'item fields') | Where-Object { $null -ne $_ -and "$($_.title)" -ieq 'Release' }) | Select-Object -First 1
+    $stageField = Get-StageField $Config
+    $codes = @(if ($null -ne $stageField) { @($stageField.options) | Where-Object { $null -ne $_ } | ForEach-Object { Get-StageCode "$_" } })
+    $kinds = Get-KindTags
+    $flags = Get-FlagTags
+    foreach ($one in @($Selected)) {
+        if ([bool](Get-ItemValue $one.Document 'Done')) { continue }
+        if (-not (Test-PhaseRelease (Get-FieldText $one.Document $releaseField))) { continue }
+        $tags = @(Get-ItemTags $one.Document)
+        $ownStage = Get-FieldText $one.Document $stageField
+        $ownCode = if ($ownStage -and (Get-StageRank $stageField $one.Document) -ge 0) { Get-StageCode $ownStage } else { '' }
+
+        $ofKind = @($tags | Where-Object { $kinds -contains $_ })
+        if ($ofKind.Count -eq 0) { $faults.Add("No kind tag (one of $($kinds -join ', ')): $($one.Title)") }
+        elseif ($ofKind.Count -gt 1) { $faults.Add("More than one kind tag ($($ofKind -join ', ')): $($one.Title)") }
+
+        $units = @($tags | Where-Object { $_ -match '^#unit-' })
+        $places = @($units) + @($tags | Where-Object { $_ -eq '#carried' -or $_ -eq '#gate' })
+        if ($places.Count -eq 0) { $faults.Add("No unit tag, #carried or #gate: $($one.Title)") }
+        elseif ($places.Count -gt 1) { $faults.Add("More than one of a unit tag, #carried and #gate ($($places -join ', ')): $($one.Title)") }
+
+        $outside = @($tags | Where-Object {
+                if ($kinds -contains $_ -or $flags -contains $_) { return $false }
+                if ($_ -notmatch '^#unit-([0-9a-z]+)-[1-9][0-9]*$') { return $true }
+                return ($codes.Count -gt 0 -and $codes -notcontains $Matches[1])
+            })
+        if ($outside.Count -gt 0) { $faults.Add("Tag outside the closed list ($($outside -join ', ')): $($one.Title)") }
+
+        if ($ownCode) {
+            foreach ($unit in @($units | Where-Object { $outside -notcontains $_ -and $_ -notmatch ('^#unit-' + [regex]::Escape($ownCode) + '-') })) {
+                $faults.Add("Unit tag $unit is not of its stage $ownStage (#unit-$ownCode-<n>): $($one.Title)")
+            }
+        }
+    }
+    return [string[]]$faults.ToArray()
+}
+
+# The lines of the open items that waited on an item now closed (its file): nothing open stands before them, and each
+# says its kind tag and its Next step where it has them, so that its Next step is set from its kind. One line each,
+# "Waited on it, now free (#build, Next step Waits): <title>", in the order of the list's files.
+function Get-FreedLines($Items, $Config, [string]$ClosedFile) {
+    $lines = New-Object System.Collections.Generic.List[string]
+    $waitsField = @(@($Config.'item fields') | Where-Object { $null -ne $_ -and "$($_.title)" -ieq 'Waits on' }) | Select-Object -First 1
+    if ($null -eq $waitsField) { return [string[]]$lines.ToArray() }
+    $nextField = @(@($Config.'item fields') | Where-Object { $null -ne $_ -and "$($_.title)" -ieq 'Next step' }) | Select-Object -First 1
+    foreach ($one in @($Items | Where-Object { -not (Get-ItemValue $_.Document 'Done') })) {
+        $awaited = Resolve-ItemLink $one.File (Get-ItemValue $one.Document "$($waitsField.title)")
+        if (-not $awaited -or $awaited -ine $ClosedFile) { continue }
+        $said = @()
+        $kind = Get-KindTag $one.Document
+        if ($kind) { $said += $kind }
+        $stepHeld = Get-FieldText $one.Document $nextField
+        if ($stepHeld) { $said += "$($nextField.title) $stepHeld" }
+        $lines.Add("Waited on it, now free$(if ($said.Count -gt 0) { ' (' + ($said -join ', ') + ')' }): $($one.Title)")
+    }
+    return [string[]]$lines.ToArray()
+}
+
+# A gate item closes only when its stage may close: tools\trace.ps1 -Gate <its Stage> asked over the list, the gate
+# item itself not counted (it stays open until this Done). The refusal, one fault a line, or an empty text when the
+# stage may close and for an item that is not tagged #gate. $Tools is the folder of trace.ps1 (the caller's own).
+function Get-GateRefusal([string]$Lists, $Item, $Config, [string]$Tools) {
+    if (-not (Test-ItemTag $Item.Document '#gate')) { return '' }
+    $stage = Get-FieldText $Item.Document (Get-StageField $Config)
+    if (-not $stage) { return "Not marked done: '$($Item.Title)' is tagged #gate and holds no Stage, so tools\trace.ps1 -Gate cannot ask whether its stage may close. Give it its Stage first." }
+    $powershell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    # What trace.ps1 writes on its error stream must not end the caller under Stop (Windows PowerShell 5.1).
+    $ErrorActionPreference = 'Continue'
+    $said = @(& $powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Tools 'trace.ps1') -Gate $stage -Lists $Lists 2>&1 | ForEach-Object { "$_" })
+    $code = $LASTEXITCODE
+    if ($code -eq 0) { return '' }
+    $itself = "Open in stage ${stage}: $($Item.Title)"
+    $faults = @($said | Where-Object { $_.Trim() -and -not $_.StartsWith('trace: ') -and $_.Trim() -ine $itself })
+    if ($code -eq 1 -and $faults.Count -eq 0) { return '' }
+    if ($faults.Count -eq 0) { $faults = @($said | Where-Object { $_.Trim() }) }
+    if ($faults.Count -eq 0) { $faults = @("tools\trace.ps1 ended with $code") }
+    return "Not marked done: '$($Item.Title)' is tagged #gate, and tools\trace.ps1 -Gate $stage says its stage may not close yet:`n" + (($faults | ForEach-Object { '    ' + $_.Trim() }) -join "`n")
 }
 
 # ---- The phases of 6: an item's Stage, Component and when it is done (the tooling plan of 2026-12-25, unit 4) ----

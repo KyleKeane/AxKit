@@ -1595,4 +1595,232 @@ public sealed class ItemScriptTests
         // Free again, a write takes the lock at once and says nothing of it.
         Assert.Equal(["Priorities list, Priority High: " + Title], Lines(Script("item.ps1", lists, "set", "-Name", "says its length", "-Field", "Priority", "-Value", "High")));
     }
+
+    // ---- The order of work held at the commit, and the plan's tags a closed list (the tooling plan of 2026-12-25, unit 11) ----
+
+    private const string Keys = "3.a commands, menus and keys";
+    private const string Notices = "3.b notices and forms";
+
+    /// <summary>The list of <see cref="StageList"/> with Started and Tags, as the priorities list has them.</summary>
+    private static void TagList(string lists)
+    {
+        Directory.CreateDirectory(lists);
+        static System.Text.Json.Nodes.JsonNode Text(string text) => System.Text.Json.Nodes.JsonValue.Create(text);
+        File.WriteAllText(Path.Combine(lists, ListConfig.FileName), ListConfig.New(
+        [
+            new("Done", FieldTypes.Check, System.Text.Json.Nodes.JsonValue.Create(false), []),
+            new("Started", FieldTypes.Date, Text(string.Empty), []),
+            new("Priority", FieldTypes.Choice, Text(string.Empty), ["High", "Normal", "Low"]),
+            new("Release", FieldTypes.Choice, Text(string.Empty), ["6.1", "6.2", "Later"]),
+            new("Stage", FieldTypes.Choice, Text(string.Empty), [.. StageOptions.Split("; ")]),
+            new("Order", FieldTypes.Number, Text(string.Empty), []),
+            new("Next step", FieldTypes.Choice, Text(string.Empty), ["Build", "Measure", "Design together", "Your decision", "Your hearing", "Your step", "Waits"]),
+            new("Waits on", FieldTypes.Link, Text(string.Empty), []),
+            new("Outcome", FieldTypes.Choice, Text(string.Empty), ["Built", "Dropped", "Not a fault", "Merged"]),
+            new("Tags", FieldTypes.Text, Text(string.Empty), []),
+            new("Notes", FieldTypes.LongText, Text(string.Empty), []),
+        ]).ToText());
+    }
+
+    /// <summary>An open item of <see cref="TagList"/>, written as one JSON object; its Waits on is the link to the item of that title.</summary>
+    private static void TagItem(string lists, string title, string stage, int order, string tags, string waitsOn = "", string next = "Build", string release = "6.1")
+    {
+        var file = WorkFile(lists, title);
+        var item = new System.Text.Json.Nodes.JsonObject
+        {
+            ["schema"] = ListConfig.FileName,
+            ["Title"] = title,
+            ["Done"] = false,
+            ["Started"] = string.Empty,
+            ["Priority"] = "Normal",
+            ["Release"] = release,
+            ["Stage"] = stage,
+            ["Order"] = order,
+            ["Next step"] = next,
+            ["Waits on"] = waitsOn.Length == 0 ? string.Empty : AxTask.Core.ItemFolder.LinkTo(file, WorkFile(lists, waitsOn)),
+            ["Outcome"] = string.Empty,
+            ["Tags"] = tags,
+            ["Notes"] = "Small.\nDone when: " + WorkDoneWhen,
+        };
+        File.WriteAllText(file, item.ToJsonString());
+    }
+
+    private static ProcessResult Git(string repository, params string[] arguments)
+    {
+        var start = new ProcessStartInfo("git");
+        foreach (var argument in new[] { "-C", repository }.Concat(arguments))
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+        Assert.False(result.TimedOut, $"git {string.Join(' ', arguments)} did not end");
+        return result;
+    }
+
+    /// <summary>A repository whose index stages the files named: what a commit made there would change.</summary>
+    private static string StagedRepository(TempFolder temp, string name, params string[] files)
+    {
+        var repository = Path.Combine(temp.Path, name);
+        Directory.CreateDirectory(repository);
+        Assert.Equal(0, Git(repository, "init", "-q").ExitCode);
+        foreach (var file in files)
+        {
+            temp.File(Path.Combine(name, file), "x\n");
+            Assert.Equal(0, Git(repository, "add", "--", file).ExitCode);
+        }
+
+        return repository;
+    }
+
+    /// <summary>The line every refusal for the order of work ends with.</summary>
+    private const string OrderNote = "A commit of documents and data alone (nothing under src but notes, .md) is never refused for the order of work: the principle and the table come before the code (CLAUDE.md rule 14). tools\\item.ps1 plan -Stage <words of a stage> prints a stage in its order.";
+
+    private static string SoloRefusal(string changed) =>
+        $"Commit refused: it changes files under src ({changed}), and the open item 'Epsilon moves' tagged #solo is in hand (Started {Today}): while it is, no other unit changes anything under src. Name an item of its unit, #unit-2-2, or commit this when it is done.";
+
+    [Fact]
+    public void The_commit_hook_refuses_code_under_src_out_of_order_or_beside_a_solo_unit_in_hand_and_never_documents_alone()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        TagList(lists);
+        TagItem(lists, "Gate 2 closed", "2 locks", 90, "#gate #critical-path");
+        TagItem(lists, "Alpha locks", "2 locks", 10, "#build #critical-path #unit-2-1");
+        TagItem(lists, "Beta keys", Keys, 10, "#build #unit-3a-1");
+        TagItem(lists, "Gamma keys", Keys, 20, "#build #parallel #unit-3a-2");
+        TagItem(lists, "Delta waits", "2 locks", 20, "#build #unit-2-1", waitsOn: "Alpha locks", next: "Waits");
+        TagItem(lists, "Epsilon moves", "2 locks", 30, "#rename #solo #unit-2-2");
+        TagItem(lists, "Zeta moves too", "2 locks", 40, "#table #unit-2-2");
+        TagItem(lists, "Eta after the move", "2 locks", 50, "#build #unit-2-3", waitsOn: "Epsilon moves", next: "Waits");
+
+        // A commit that changes code under src, and one of documents and data alone: a note under src is a document.
+        var code = StagedRepository(temp, "code", "src/Code.cs", "docs/a.md");
+        var documents = StagedRepository(temp, "documents", "docs/a.md", "src/CLAUDE.md");
+        ProcessResult Commit(string repository, string itemLine) =>
+            Script("item-of-commit.ps1", lists, temp.File("messages/" + Guid.NewGuid().ToString("N") + ".txt", "Work on it\n\n" + itemLine + "\n"), "-PinnedFrom", repository);
+        string Started(string title) => FlatItem.Parse(File.ReadAllText(WorkFile(lists, title))).Text("Started");
+
+        // (1) Ahead of the earliest stage that holds an open item tagged #critical-path: refused, the blocker named,
+        // nothing written; the same item's documents pass; an item tagged #parallel passes.
+        var ahead = Commit(code, "Item: Beta keys");
+        Assert.Equal(1, ahead.ExitCode);
+        Assert.Equal(["Commit refused: it changes code under src (src/Code.cs), and its item 'Beta keys' is of stage 3.a commands, menus and keys, later than stage 2 locks, which still holds the open item tagged #critical-path 'Alpha locks' (and 1 more). Work that stage first, or tag the item #parallel where its files are disjoint from that stage's work.", OrderNote], Lines(ahead));
+        Assert.Equal(string.Empty, Started("Beta keys"));
+        Assert.Equal(["Priorities list, marked started: Beta keys"], Lines(Commit(documents, "Item: Beta keys")));
+        Assert.Equal(["Priorities list, marked started: Gamma keys"], Lines(Commit(code, "Item: Gamma keys")));
+
+        // Waiting on an open item: refused with it, #parallel or not.
+        var waiting = Commit(code, "Item: Delta waits");
+        Assert.Equal(1, waiting.ExitCode);
+        Assert.Equal(["Commit refused: it changes code under src (src/Code.cs), and its item 'Delta waits' waits on the open item 'Alpha locks'. Close that one first, or take the link away (tools\\item.ps1 set -Field 'Waits on' -Value '') where it no longer holds.", OrderNote], Lines(waiting));
+        Assert.Equal(string.Empty, Started("Delta waits"));
+
+        // (2) A unit tagged #solo in hand (its Started written by its first commit): another unit's commit under src is
+        // refused, a note there and "Item: none" too; a commit of its own unit passes.
+        Assert.Equal(["Priorities list, marked started: Epsilon moves"], Lines(Commit(code, "Item: Epsilon moves")));
+        Assert.Equal([SoloRefusal("src/Code.cs")], Lines(Commit(code, "Item: Alpha locks")));
+        Assert.Equal([SoloRefusal("src/CLAUDE.md")], Lines(Commit(documents, "Item: Alpha locks")));
+        Assert.Equal([SoloRefusal("src/Code.cs")], Lines(Commit(code, "Item: none, a typo")));
+        Assert.Equal(string.Empty, Started("Alpha locks"));
+        Assert.Equal(["Priorities list, marked started: Zeta moves too"], Lines(Commit(code, "Item: Zeta moves too")));
+
+        // (4) Done by the commit: the item it frees is said with its kind tag; the solo unit no longer holds src.
+        var moved = Commit(code, "Item done: Epsilon moves");
+        Assert.Equal(0, moved.ExitCode);
+        Assert.Equal(["Priorities list, marked done: Epsilon moves", "Waited on it, now free (#build, Next step Waits): Eta after the move"], Lines(moved));
+        Assert.Equal(["Priorities list, marked started: Alpha locks"], Lines(Commit(code, "Item: Alpha locks")));
+    }
+
+    [Fact]
+    public void Plan_check_holds_every_open_item_of_6_to_the_closed_list_of_tags_and_plan_unit_prints_one_unit_in_order()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        TagList(lists);
+        TagItem(lists, "Alpha locks", "2 locks", 10, "#build #critical-path #unit-2-1");
+        TagItem(lists, "Delta waits", "2 locks", 20, "#build #unit-2-1", waitsOn: "Alpha locks", next: "Waits");
+        TagItem(lists, "Carried audit", "2 locks", 50, "#measure #carried");
+        TagItem(lists, "Gate 2 closed", "2 locks", 90, "#gate #critical-path");
+        TagItem(lists, "Eta wrong tags", Notices, 10, "#build #table #unit-3a-9 #soon");
+        TagItem(lists, "Theta no tags", Notices, 20, string.Empty);
+        TagItem(lists, "Iota two places", Notices, 30, "#design #unit-3b-1 #carried");
+        TagItem(lists, "Kappa no such stage", Notices, 40, "#build #unit-9q-1");
+        // An item of another release than 6.1 to 6.5 needs no tags.
+        TagItem(lists, "Later untagged", "7 after 6", 10, string.Empty, release: "Later");
+
+        // (3) The fifth check: one line a fault, in the order of the plan.
+        string[] faults =
+        [
+            "Out of order: More than one kind tag (#build, #table): Eta wrong tags",
+            "Out of order: Tag outside the closed list (#soon): Eta wrong tags",
+            "Out of order: Unit tag #unit-3a-9 is not of its stage 3.b notices and forms (#unit-3b-<n>): Eta wrong tags",
+            "Out of order: No kind tag (one of #design, #table, #build, #rename, #measure, #decision, #hearing, #gate): Theta no tags",
+            "Out of order: No unit tag, #carried or #gate: Theta no tags",
+            "Out of order: More than one of a unit tag, #carried and #gate (#unit-3b-1, #carried): Iota two places",
+            "Out of order: Tag outside the closed list (#unit-9q-1): Kappa no such stage",
+        ];
+        var check = Script("item.ps1", lists, "plan", "-Check");
+        Assert.Equal(1, check.ExitCode);
+        Assert.Equal([.. faults, "order of work: 7 fault(s): tools\\item.ps1 plan -Check names them, and tools\\item.ps1 set mends each"], Lines(check));
+
+        // Mended with set, the check is ok.
+        Assert.Equal(0, Script("item.ps1", lists, "set", "-Name", "Eta wrong", "-Field", "Tags", "-Value", "#build #unit-3b-2").ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "set", "-Name", "Theta", "-Field", "Tags", "-Value", "#design #trust #unit-3b-3").ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "set", "-Name", "Iota", "-Field", "Tags", "-Value", "#design #unit-3b-1").ExitCode);
+        Assert.Equal(0, Script("item.ps1", lists, "set", "-Name", "Kappa", "-Field", "Tags", "-Value", "#build #unit-3b-4").ExitCode);
+        Assert.Equal(["order of work, release 6.1: ok"], Lines(Script("item.ps1", lists, "plan", "-Check", "-Release", "6.1")));
+
+        // (5) One unit's items in order, the # written or not; words that are no unit tag, another form, and a list
+        // without Tags refuse it.
+        string[] unit =
+        [
+            "1. 2 locks, Order 10, Build, Normal: Alpha locks",
+            "2. 2 locks, Order 20, Waits, Normal, waits on Alpha locks: Delta waits",
+            "Next for the assistant: Build: Alpha locks",
+            "Next for the maintainer: none.",
+            "Priorities list, unit #unit-2-1: 2 open item(s) in the order of work, 0 without a Stage, 0 without an Order, 0 without a Next step",
+        ];
+        Assert.Equal(unit, Lines(Script("item.ps1", lists, "plan", "-Unit", "#unit-2-1")));
+        Assert.Equal(unit, Lines(Script("item.ps1", lists, "plan", "-Unit", "UNIT-2-1")));
+        Assert.Equal(["Not written: -Unit: 'locks' is no unit tag; a unit tag is #unit-<stage>-<n>, for example #unit-3a-7."], Lines(Script("item.ps1", lists, "plan", "-Unit", "locks")));
+        Assert.Equal(["Not written: -Unit goes with plan alone: plan -Unit <unit tag> prints one unit's items in order."], Lines(Script("item.ps1", lists, "list", "-Field", "Stage", "-Value", "locks", "-Unit", "#unit-2-1")));
+        var plain = Path.Combine(temp.Path, "plain", "priorities");
+        StageList(plain);
+        Assert.Equal(["Not written: the list's items have no field 'Tags' (list.json, \"item fields\"), so -Unit is not taken here."], Lines(Script("item.ps1", plain, "plan", "-Unit", "#unit-2-1")));
+
+        // (4) A closing item says each item it frees with its kind tag.
+        Assert.Equal(["Done when: " + WorkDoneWhen, "Priorities list, marked done, Outcome Built: Alpha locks", "Waited on it, now free (#build, Next step Waits): Delta waits"], Lines(Script("item.ps1", lists, "done", "-Name", "Alpha locks", "-Outcome", "Built")));
+    }
+
+    [Fact]
+    public void A_gate_item_is_done_only_while_trace_gate_passes_by_the_form_and_by_the_commit()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        TagList(lists);
+        TagItem(lists, "Gate 2 closed", "2 locks", 90, "#gate #critical-path");
+        TagItem(lists, "Alpha locks", "2 locks", 10, "#build #critical-path #unit-2-1");
+        TagItem(lists, "Gate without a stage", string.Empty, 10, "#gate #critical-path");
+        var gate = WorkFile(lists, "Gate 2 closed");
+        var before = File.ReadAllBytes(gate);
+
+        // (6) done asks tools\trace.ps1 -Gate <its Stage>: the open item of the stage is named, the gate item itself is
+        // not (it is open until this Done), and nothing is written.
+        var refused = Script("item.ps1", lists, "done", "-Name", "Gate 2", "-Outcome", "Built");
+        Assert.Equal(1, refused.ExitCode);
+        var lines = Lines(refused);
+        Assert.Equal("Not marked done: 'Gate 2 closed' is tagged #gate, and tools\\trace.ps1 -Gate 2 locks says its stage may not close yet:", lines[0]);
+        Assert.Contains("    Open in stage 2 locks: Alpha locks", lines);
+        Assert.DoesNotContain(lines, line => line.Contains("Gate 2 closed", StringComparison.Ordinal) && line != lines[0]);
+        Assert.Equal(before, File.ReadAllBytes(gate));
+
+        // The commit's "Item done:" asks the same through the same function; a gate without its Stage is refused there
+        // before trace.ps1 is asked. (A repository with nothing staged: the commit changes nothing under src.)
+        var empty = StagedRepository(temp, "empty");
+        var commit = Script("item-of-commit.ps1", lists, temp.File("done.txt", "Close it\n\nItem done: Gate without a stage\n"), "-PinnedFrom", empty);
+        Assert.Equal(1, commit.ExitCode);
+        Assert.Equal(["Commit refused. Not marked done: 'Gate without a stage' is tagged #gate and holds no Stage, so tools\\trace.ps1 -Gate cannot ask whether its stage may close. Give it its Stage first."], Lines(commit));
+        Assert.False(FieldTypes.IsTrue(FlatItem.Parse(File.ReadAllText(WorkFile(lists, "Gate without a stage"))).Value("Done")));
+    }
 }
