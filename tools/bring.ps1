@@ -21,12 +21,36 @@
   this script: every row that has paths, whose tools hold Edit and whose who is everyone or subagent, with its
   {repo}/ paths and its **/ paths. An ask row, or a deny row for everyone, makes its paths the maintainer's; a deny
   row for a subagent makes them the coordinator's own. If the table cannot be read, nothing is brought (exit 2).
+  The kept paths, the notes' limit and a window script's number are read by functions of tools\hand-back-record.ps1,
+  which this script dot-sources (nothing is brought without it, exit 2).
+
+  A checkout that holds only the passes a run of the windows recorded (the record AxAutomate names, RecordRun.File in
+  tools\AxAutomate\RecordRun.cs, read from that source: docs\axKit\workflow-record.json) is told, in place of the
+  general refusal, the one commit that frees it, its body written in %TEMP%\axkit-work: .\tools\commit.ps1 -Subject
+  'axKit: the window passes recorded' -BodyFile <that file> -ItemNone 'the window passes a run recorded' -Paths <the
+  record> (exit 2).
+
+  The hand-back's gate (the tooling plan of 2026-12-25, section 2): before anything of the worktree is committed or
+  brought, Test-HandBack of tools\hand-back-record.ps1 must find the worktree's hand-back record there
+  (%TEMP%\axkit-work\hand-back\<worktree>.json, or in -HandBackFolder, this script's tests), its verdict ok, and its
+  head and state the worktree's now. Else nothing is brought (exit 2): one line names the condition that failed (no
+  record, does not read, refused, other head, state not read, stale state) with why, and one line the command that
+  mends it, the hand-back run from the worktree's root (.\tools\hand-back.ps1 -Unit <unit> -Report <report>, the unit
+  and the report of its record when it has them). -NoHandBack '<why>' passes the gate; the why is printed and kept in
+  the bring's entry of the record of brings ("noHandBack"), and a -NoHandBack with no why is a usage error (exit 2).
+  The record is trusted for the tests alone: the kept files, the notes' limit and the window scripts' numbers are
+  judged here again, as below. A bring after -TakeBack meets the gate again with the worktree's head moved by the
+  first bring's own commit, so it needs a new hand-back or -NoHandBack.
 
   A commit of the worktree that holds a kept file is not brought at all (exit 1, each file named with its row): the
   coordinator settles that by hand. What the worktree has not committed is committed there, without the kept files
   (the item line is -Item, or none), and then git cherry-pick -n stages every commit since the common base here,
   uncommitted, one after the other. The kept files the worktree changed stay as they are there and are named, each
-  with its row. -Look prints the same page as it would be and changes nothing, in the checkout or in the worktree.
+  with its row. -Look prints the same page as it would be and changes nothing, in the checkout or in the worktree; it
+  also says whether the hand-back holds (and the command that mends it when it does not, refusing nothing), each file
+  this checkout changed since the work's base (git diff --name-only <base> HEAD, marked "(the work changes it too)"
+  where it does), and, for each other worktree git names that is not yet brought (the record of brings holds no entry
+  of its name at the commit it stands on), the files it changes, committed or not, that this work changes too.
 
   Several builders work at once, so every bring after the first met conflicts in the same files, each settled by hand
   (2026-12-20). A conflict of five kinds is settled here, each file named in one line with how:
@@ -119,11 +143,13 @@
   in %TEMP%\axkit-work), for the maintainer to run; no branch is deleted here (the guard's G6).
 
   Exit 0 when the work is brought (or nothing was to be), 1 when a commit holds a kept file, a conflict is not
-  settled or git refused (-TakeBack: a commit after the bring; -Clear: a removal git refused), 2 on a usage error.
+  settled or git refused (-TakeBack: a commit after the bring; -Clear: a removal git refused), 2 on a usage error, a
+  checkout not clean or a hand-back that does not hold.
 
 .EXAMPLE
   .\tools\bring.ps1 agent-a4fdc329e77dc7c4f -Look
   .\tools\bring.ps1 agent-a4fdc329e77dc7c4f -Item 'the page of what a change touches'
+  .\tools\bring.ps1 agent-a4fdc329e77dc7c4f -Item 'the page of what a change touches' -NoHandBack 'started before the hand-back existed'
   .\tools\bring.ps1 agent-a4fdc329e77dc7c4f -TakeBack -Look
   .\tools\bring.ps1 -Clear
   .\tools\bring.ps1 -Clear -Write
@@ -143,7 +169,9 @@ param(
     [switch]$Clear,
     [switch]$Write,
     [string]$BranchFile = '',
-    [string]$BriefFolder = ''
+    [string]$BriefFolder = '',
+    [string]$NoHandBack = '',
+    [string]$HandBackFolder = ''
 )
 
 # From the first git call on, a line git writes as an error must not end the script (Windows PowerShell 5.1 turns
@@ -151,63 +179,25 @@ param(
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'ordinal.ps1')
+if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'hand-back-record.ps1') -PathType Leaf)) {
+    Write-Host 'Nothing brought: tools\hand-back-record.ps1 is not beside this script, so neither the hand-back nor the kept paths can be read.'
+    exit 2
+}
+. (Join-Path $PSScriptRoot 'hand-back-record.ps1')
+$passedOver = $PSBoundParameters.ContainsKey('NoHandBack')
+if ($passedOver -and -not $NoHandBack.Trim()) {
+    Write-Host "Give the why with it: -NoHandBack '<why the work comes without its hand-back>'; it is kept in the record of brings."
+    exit 2
+}
 
 # A path as git and the folder list write it, for comparing: forward slashes, no end slash, case aside.
 function Format-FolderPath([string]$text) {
     return ($text -replace '\\', '/').TrimEnd('/').ToLowerInvariant()
 }
 
-# One pattern of the guard's table as a regular expression: **/ at the start or after a slash is any number of
-# folders (none included), ** elsewhere any characters, * any characters but a slash, every other character itself.
-function ConvertTo-PathRegex([string]$pattern) {
-    $text = New-Object Text.StringBuilder
-    $at = 0
-    while ($at -lt $pattern.Length) {
-        $rest = $pattern.Substring($at)
-        $startsFolder = ($at -eq 0) -or ($pattern[$at - 1] -eq '/')
-        if ($startsFolder -and $rest.StartsWith('**/')) { [void]$text.Append('(?:.*/)?'); $at += 3 }
-        elseif ($rest.StartsWith('**')) { [void]$text.Append('.*'); $at += 2 }
-        elseif ($pattern[$at] -eq '*') { [void]$text.Append('[^/]*'); $at++ }
-        else { [void]$text.Append([regex]::Escape([string]$pattern[$at])); $at++ }
-    }
-    return '^' + $text.ToString() + '$'
-}
-
-# The first entry of the list that keeps the path (a path with forward slashes, relative to the repository), or
-# $null. Pure: nothing is read from disk.
-function Test-KeptPath([string]$path, $entries) {
-    foreach ($entry in @($entries)) {
-        if ([regex]::IsMatch($path, $entry.Regex, [Text.RegularExpressions.RegexOptions]::IgnoreCase)) { return $entry }
-    }
-    return $null
-}
-
-# The entries of the guard's table: for each, Row (the id), Kind (whose it is), Regex.
-function Read-KeptEntries([string]$file) {
-    $found = New-Object System.Collections.ArrayList
-    $table = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8) | ConvertFrom-Json
-    $withPaths = 0
-    foreach ($row in @($table.rows)) {
-        if (-not $row.PSObject.Properties['paths']) { continue }
-        $withPaths++
-        if (@($row.tools) -notcontains 'Edit') { continue }
-        if ($row.who -ne 'everyone' -and $row.who -ne 'subagent') { continue }
-        $kind = ''
-        if ($row.decision -eq 'ask') { $kind = "the maintainer's" }
-        elseif ($row.decision -eq 'deny' -and $row.who -eq 'everyone') { $kind = "the maintainer's" }
-        elseif ($row.decision -eq 'deny' -and $row.who -eq 'subagent') { $kind = "the coordinator's own" }
-        if (-not $kind) { continue }
-        foreach ($pattern in @($row.paths)) {
-            $relative = ''
-            if ($pattern.StartsWith('{repo}/')) { $relative = $pattern.Substring(7) }
-            elseif ($pattern.StartsWith('**/')) { $relative = $pattern }
-            else { continue }
-            [void]$found.Add([pscustomobject]@{ Row = [string]$row.id; Kind = $kind; Regex = (ConvertTo-PathRegex $relative) })
-        }
-    }
-    if ($withPaths -eq 0) { throw 'no row with paths' }
-    return $found.ToArray()
-}
+# The guard's kept paths (ConvertTo-PathRegex, Test-KeptPath, Read-KeptEntries), the notes' limit as NotesTests has it
+# (Read-NotesLimit, Test-NotesPath) and a window script's number (Get-ScriptNumber) are in tools\hand-back-record.ps1,
+# dot-sourced at the top, with Test-HandBack, the hand-back's gate.
 
 # The paths a worktree changed and has not committed, from git status; of a rename both names.
 function Get-UncommittedPaths([string]$folder) {
@@ -573,54 +563,8 @@ function Write-BroughtRecord([bool]$settledHere) {
         $helpers = @('tracking-lines.ps1', 'bring-record.ps1')
         foreach ($helper in $helpers) { if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot $helper))) { return } }
         foreach ($helper in $helpers) { . (Join-Path $PSScriptRoot $helper) }
-        Write-BroughtLine $root $name $base $wtHead $Item $settledHere
+        Write-BroughtLine $root $name $base $wtHead $Item $settledHere $NoHandBack
     } catch { }
-}
-
-# The notes' limit as tests\AxKit.Tests\NotesTests.cs has it, read from the test's source and never typed
-# again here: AtMost (its constant NotesAtMost), and Rules, the files that count (each a top folder, a folder name
-# the file must be in or '', and a name pattern); Why says what could not be read.
-function Read-NotesLimit {
-    $source = Join-Path $root 'tests\AxKit.Tests\NotesTests.cs'
-    if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { return [pscustomobject]@{ Why = 'tests\AxKit.Tests\NotesTests.cs is not there'; AtMost = 0; Rules = @() } }
-    $text = [IO.File]::ReadAllText($source)
-    $constant = [regex]::Match($text, 'const\s+int\s+NotesAtMost\s*=\s*([0-9][0-9\s\*]*);')
-    if (-not $constant.Success) { return [pscustomobject]@{ Why = 'its constant NotesAtMost does not read in tests\AxKit.Tests\NotesTests.cs'; AtMost = 0; Rules = @() } }
-    $atMost = 1
-    foreach ($factor in ($constant.Groups[1].Value -split '\*')) { $atMost *= [int]$factor.Trim() }
-    $rules = @()
-    $method = [regex]::Match($text, '(?s)void\s+The_notes_stay_small_enough_to_hold\(\).*?Assert\.')
-    if ($method.Success) {
-        $body = $method.Value
-        foreach ($found in [regex]::Matches($body, 'Directory\.GetFiles\(Path\.Combine\(root,\s*"([^"]+)"\),\s*"([^"]+)",\s*SearchOption\.AllDirectories\)')) {
-            $rules += [pscustomobject]@{ Top = $found.Groups[1].Value; Folder = ''; Pattern = $found.Groups[2].Value }
-        }
-        foreach ($found in [regex]::Matches($body, 'Directory\.GetDirectories\(Path\.Combine\(root,\s*"([^"]+)"\),\s*"([^"]+)",\s*SearchOption\.AllDirectories\)\.SelectMany\(\w+\s*=>\s*Directory\.GetFiles\(\w+,\s*"([^"]+)"\)\)')) {
-            $rules += [pscustomobject]@{ Top = $found.Groups[1].Value; Folder = $found.Groups[2].Value; Pattern = $found.Groups[3].Value }
-        }
-    }
-    if ($rules.Count -eq 0) { return [pscustomobject]@{ Why = 'which files count does not read in tests\AxKit.Tests\NotesTests.cs (The_notes_stay_small_enough_to_hold)'; AtMost = $atMost; Rules = @() } }
-    return [pscustomobject]@{ Why = ''; AtMost = $atMost; Rules = $rules }
-}
-
-# Whether a path (forward slashes, from the repository's top) is a notes file by the rules NotesTests reads.
-function Test-NotesPath([string]$path, $rules) {
-    $parts = $path -split '/'
-    if ($parts.Count -lt 2) { return $false }
-    foreach ($rule in @($rules)) {
-        if ($parts[0] -ine $rule.Top) { continue }
-        if ($parts[-1] -notlike $rule.Pattern) { continue }
-        if (-not $rule.Folder) { return $true }
-        if ($parts.Count -ge 3 -and $parts[-2] -like $rule.Folder) { return $true }
-    }
-    return $false
-}
-
-# A window script's number as its folder has it, '' for another file: 19 of 19-name.txt, 3b of 03b-name.txt.
-function Get-ScriptNumber([string]$path) {
-    $found = [regex]::Match($path, '^tests/scripts/[^/]+/0*(\d+)([a-z]?)-[^/]*\.txt$', [Text.RegularExpressions.RegexOptions]::IgnoreCase)
-    if (-not $found.Success) { return '' }
-    return ($found.Groups[1].Value + $found.Groups[2].Value.ToLowerInvariant())
 }
 
 # What the commit step will meet, said before it: the notes files the work brought changed, each against the limit of
@@ -668,6 +612,89 @@ function Write-CommitMeets([string[]]$changed, [string[]]$added, [string]$readFr
     if ($lines.Count -eq 0) { return }
     Write-Host 'What the commit will meet:'
     foreach ($text in $lines) { Write-Host "  $text" }
+}
+
+# The files a run of the windows records its passes in, as AxAutomate has it (RecordRun.File in
+# tools\AxAutomate\RecordRun.cs, the record tools\run-scripts.ps1 -Record and tools\window-passes.ps1 write), read from
+# that source and never typed here; none when it does not read.
+function Get-RunRecordFiles {
+    $source = Join-Path $root 'tools\AxAutomate\RecordRun.cs'
+    if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { return @() }
+    $found = [regex]::Match([IO.File]::ReadAllText($source), 'public\s+const\s+string\s+File\s*=\s*"([^"]+)"')
+    if (-not $found.Success) { return @() }
+    return @($found.Groups[1].Value)
+}
+
+# The one command that mends a hand-back that does not hold, run from the worktree's root: the unit and the report of
+# its record when it has them. A path under the temporary folder is written from $env:TEMP, so that no account's path
+# is printed.
+function Get-MendCommand($said) {
+    $unitWords = '<unit>'
+    $reportWords = '<report file>'
+    if ($null -ne $said.Record) {
+        if ([string]$said.Record.unit) { $unitWords = [string]$said.Record.unit }
+        if ([string]$said.Record.report) {
+            $reportWords = [string]$said.Record.report
+            $temp = [IO.Path]::GetTempPath()
+            if ($reportWords.StartsWith($temp, [StringComparison]::OrdinalIgnoreCase)) { $reportWords = '$env:TEMP\' + $reportWords.Substring($temp.Length) }
+            if ($reportWords -match '\s') { $reportWords = '"' + $reportWords + '"' }
+        }
+    }
+    return ".\tools\hand-back.ps1 -Unit $unitWords -Report $reportWords"
+}
+
+# For -Look, what else touches the files of the work: each file this checkout changed since the work's base (git diff
+# --name-only <base> HEAD), marked when the work changes it too; and, for each other worktree of git's not yet brought
+# (the record of brings holds no entry of its name at the commit it stands on), the files it changes, committed or
+# not, that this work changes too.
+function Write-Overlaps([string[]]$workFiles) {
+    $short = $base.Substring(0, [Math]::Min(8, $base.Length))
+    $here = @(& git -C $root -c core.quotepath=false diff --name-only $base $checkoutHead | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ })
+    if ($here.Count -eq 0) { Write-Host "Changed here since the work's base ${short}: nothing." }
+    else {
+        Write-Host "Changed here since the work's base ${short}: $($here.Count) file(s)."
+        foreach ($path in @(Sort-Ordinal $here)) {
+            if (@($workFiles) -contains $path) { Write-Host "  $path (the work changes it too)" } else { Write-Host "  $path" }
+        }
+    }
+    $brought = @()
+    try {
+        if ((Test-Path -LiteralPath (Join-Path $PSScriptRoot 'tracking-lines.ps1')) -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'bring-record.ps1'))) {
+            . (Join-Path $PSScriptRoot 'tracking-lines.ps1')
+            . (Join-Path $PSScriptRoot 'bring-record.ps1')
+            $brought = @((Read-BroughtEntries $root).Entries)
+        }
+    } catch { $brought = @() }
+    $trees = New-Object System.Collections.ArrayList
+    $current = $null
+    foreach ($text in @(& git -C $root worktree list --porcelain)) {
+        $lineText = [string]$text
+        if ($lineText.StartsWith('worktree ')) {
+            $current = [pscustomobject]@{ Path = $lineText.Substring(9); Head = '' }
+            [void]$trees.Add($current)
+        } elseif ($null -ne $current -and $lineText.StartsWith('HEAD ')) {
+            $current.Head = $lineText.Substring(5).Trim()
+        }
+    }
+    $said = 0
+    foreach ($tree in $trees) {
+        $key = Format-FolderPath $tree.Path
+        if ($key -eq $checkoutTop -or $key -eq $wtKey -or -not $tree.Head) { continue }
+        $folder = $tree.Path -replace '/', '\'
+        if (-not (Test-Path -LiteralPath $folder -PathType Container)) { continue }
+        $treeName = Split-Path -Leaf $folder
+        if (@($brought | Where-Object { $_.Worktree -ieq $treeName -and $_.Head -ieq $tree.Head }).Count -gt 0) { continue }
+        $otherBase = [string](@(& git -C $root merge-base $checkoutHead $tree.Head 2>$null))[0]
+        $theirs = @()
+        if ($otherBase) { $theirs = @(& git -C $folder -c core.quotepath=false diff --name-only $otherBase $tree.Head | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ }) }
+        $theirs += @(Get-UncommittedPaths $folder)
+        $shared = @(Sort-Ordinal @($theirs | Where-Object { @($workFiles) -contains $_ } | Select-Object -Unique))
+        if ($shared.Count -eq 0) { continue }
+        if ($said -eq 0) { Write-Host 'Worktrees not yet brought that change files this work changes:' }
+        $said++
+        Write-Host "  ${treeName}: $($shared -join ', ')"
+    }
+    if ($said -eq 0) { Write-Host 'No worktree not yet brought changes a file this work changes.' }
 }
 
 # The paths a worktree added and has not committed, from git status: untracked, or staged as added.
@@ -1140,10 +1167,25 @@ if ($TakeBack) {
     exit 0
 }
 
-# --- 1. The checkout is clean.
+# --- 1. The checkout is clean. A checkout that holds only the passes a run of the windows recorded is told the one
+# commit that frees it.
 if (-not $Look) {
     $own = @(& git -C $root status --porcelain)
-    if ($own.Count -gt 0) { Stop-Bring "Nothing brought: this checkout holds $($own.Count) change(s) of its own. Commit them first." 2 }
+    if ($own.Count -gt 0) {
+        $ownPaths = @(Get-UncommittedPaths $root)
+        $recordFiles = @(Get-RunRecordFiles)
+        $notRecords = @($ownPaths | Where-Object { $recordFiles -notcontains $_ })
+        if ($recordFiles.Count -gt 0 -and $ownPaths.Count -gt 0 -and $notRecords.Count -eq 0) {
+            $bodyLeaf = 'bring-passes-body-' + (Get-Date).ToString('yyyyMMdd-HHmmss') + '.txt'
+            $bodyFile = Join-Path ([IO.Path]::GetTempPath()) ('axkit-work\' + $bodyLeaf)
+            [void][IO.Directory]::CreateDirectory((Split-Path -Parent $bodyFile))
+            $bodyText = "The passes a run of the windows recorded in $($ownPaths -join ' and '), committed alone so that a builder's work may be brought after them.`n"
+            [IO.File]::WriteAllText($bodyFile, $bodyText, (New-Object Text.UTF8Encoding($false)))
+            Write-Host "Nothing brought: this checkout holds only the passes a run of the windows recorded ($($ownPaths -join ', ')). The one commit that frees it (its body written): .\tools\commit.ps1 -Subject 'axKit: the window passes recorded' -BodyFile `"`$env:TEMP\axkit-work\$bodyLeaf`" -ItemNone 'the window passes a run recorded' -Paths $($ownPaths -join ', ')"
+            exit 2
+        }
+        Stop-Bring "Nothing brought: this checkout holds $($own.Count) change(s) of its own. Commit them first." 2
+    }
     # A bring that ended in conflicts, settled by hand and committed with commit.ps1, leaves git's note of a
     # cherry-pick in progress behind, and the next cherry-pick refuses (2026-12-20). The checkout is clean here, so
     # the note holds nothing: it is let go, which changes no file.
@@ -1151,6 +1193,23 @@ if (-not $Look) {
     if ($gitFolder -and ((Test-Path -LiteralPath (Join-Path $gitFolder 'CHERRY_PICK_HEAD')) -or (Test-Path -LiteralPath (Join-Path $gitFolder 'sequencer')))) {
         & git -C $root cherry-pick --quit
         Write-Host 'A cherry-pick settled earlier had left its note in git; let go (the checkout is clean).'
+    }
+}
+
+# --- 1b. The hand-back's gate, before anything of the worktree is committed or brought: its record is there, ok, and
+# of the worktree as it stands now (Test-HandBack). -NoHandBack '<why>' passes it, the why kept in the record of brings.
+$gate = Test-HandBack $wt $HandBackFolder
+if (-not $Look) {
+    if ($gate.Ok -and $passedOver) {
+        Write-Host "Hand-back: ok, its record holds this worktree's state; -NoHandBack was not needed, and its why is kept in the record of brings all the same: $($NoHandBack.Trim())"
+    } elseif ($gate.Ok) {
+        Write-Host "Hand-back: ok, its record holds this worktree's state (unit $([string]$gate.Record.unit)); its tests are taken from it, the kept files, the notes and the script numbers are judged here again."
+    } elseif ($passedOver) {
+        Write-Host "Hand-back passed over ($($gate.Condition)), by -NoHandBack: $($NoHandBack.Trim()). The why is kept in the record of brings."
+    } else {
+        Write-Host "Nothing brought: the hand-back of $name does not hold ($($gate.Condition)): $($gate.Why)."
+        Write-Host "The one command that mends it, from the root of the worktree $name, as one background task: $(Get-MendCommand $gate)"
+        exit 2
     }
 }
 
@@ -1198,6 +1257,10 @@ if ($Look) {
     $all = @(@($committed | Where-Object { -not (Test-KeptPath $_ $entries) }) + $others | Select-Object -Unique)
     if ($all.Count -gt 0) { Write-Host "From $name, $($all.Count) path(s) would be brought, staged and not committed here." }
     else { Write-Host "Nothing would be brought from $name." }
+    if ($gate.Ok) { Write-Host "Hand-back: ok, its record holds this worktree's state (unit $([string]$gate.Record.unit))." }
+    elseif ($passedOver) { Write-Host "Hand-back: does not hold ($($gate.Condition)): $($gate.Why); -NoHandBack would pass it, its why kept: $($NoHandBack.Trim())" }
+    else { Write-Host "Hand-back: does not hold ($($gate.Condition)): $($gate.Why); a bring refuses it. The one command that mends it, from the root of the worktree ${name}: $(Get-MendCommand $gate)" }
+    Write-Overlaps @(@($committed) + @($uncommitted) | Select-Object -Unique)
     $addedThere = @(@(& git -C $wt -c core.quotepath=false diff --name-only --diff-filter=A $base HEAD | ForEach-Object { ([string]$_).Trim() }) + @(Get-UncommittedAdded $wt) |
         Where-Object { $_ -and -not (Test-KeptPath $_ $entries) } | Select-Object -Unique)
     Write-CommitMeets $all $addedThere $wt

@@ -88,6 +88,7 @@ public sealed class BringScriptTests
         Write(path, "d.txt", "to be deleted\n");
         Write(path, "tools/bring.ps1", File.ReadAllText(Path.Combine(tools, "bring.ps1")));
         Write(path, "tools/ordinal.ps1", File.ReadAllText(Path.Combine(tools, "ordinal.ps1")));
+        Write(path, "tools/hand-back-record.ps1", File.ReadAllText(Path.Combine(tools, "hand-back-record.ps1")));
         Write(path, "tools/hooks/claude-guard.json", GuardStandIn);
         foreach (var (name, text) in files)
         {
@@ -129,12 +130,22 @@ public sealed class BringScriptTests
         return (folder, path);
     }
 
+    /// <summary>The why every bring of these tests gives the hand-back's gate, but the tests of the gate itself.</summary>
+    private const string PassedOver = "a test of the bring itself";
+
+    /// <summary>The hand-back records of a made-up repository: inside its .git, where git sees no change.</summary>
+    private static string Records(string repository) => Path.Combine(repository, ".git", "hand-back");
+
     private static ProcessResult Bring(TempFolder repository, params string[] arguments) => Bring(repository.Path, arguments);
 
-    private static ProcessResult Bring(string repository, params string[] arguments)
+    /// <summary>A bring past the hand-back's gate, by -NoHandBack with <see cref="PassedOver"/>.</summary>
+    private static ProcessResult Bring(string repository, params string[] arguments) => Gated(repository, [.. arguments, "-NoHandBack", PassedOver]);
+
+    /// <summary>A bring that meets the hand-back's gate, the records read from <see cref="Records"/>.</summary>
+    private static ProcessResult Gated(string repository, params string[] arguments)
     {
         var start = new ProcessStartInfo(SystemPrograms.PowerShell);
-        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(repository, "tools", "bring.ps1") }.Concat(arguments))
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(repository, "tools", "bring.ps1") }.Concat(arguments).Concat(["-HandBackFolder", Records(repository)]))
         {
             start.ArgumentList.Add(argument);
         }
@@ -853,7 +864,7 @@ public sealed class BringScriptTests
         var lines = File.ReadAllLines(record);
         var entry = Assert.Single(lines, line => line.Contains("\"worktree\"", StringComparison.Ordinal));
         Assert.Matches("^    \\{\"worktree\": \"builder\", \"stood\": \"" + stood + "\", \"head\": \"" + head
-            + "\", \"time\": \"\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d[+-]\\d\\d:\\d\\d\", \"item\": \"the record of brings\", \"settled\": \"here\"\\}$", entry);
+            + "\", \"time\": \"\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d[+-]\\d\\d:\\d\\d\", \"item\": \"the record of brings\", \"settled\": \"here\", \"noHandBack\": \"" + PassedOver + "\"\\}$", entry);
 
         // Every worktree with work main lacks is brought or older: the line says so in one, and asks for nothing.
         var listFile = Path.Combine(folder.Path, "list", "worktrees.txt");
@@ -872,5 +883,172 @@ public sealed class BringScriptTests
         Assert.Equal(
             ["worktrees: 3 with work main lacks: 2 not yet brought (builder, second): bring each with tools\\bring.ps1 once its checks pass; 1 made before the record of brings began; every name in LIST", "True"],
             WorktreesLine(repository.Path, listFile));
+    }
+
+    /// <summary>
+    /// A hand-back record of the worktree, written by the made-up repository's tools/hand-back-record.ps1 as
+    /// tools/hand-back.ps1 writes one: its state the worktree's now, its head the worktree's or the one given, its
+    /// verdict the one given, its unit u9 and its report R:\u9.md.
+    /// </summary>
+    private static void HandBackRecord(string repository, string worktree, string verdict, string head = "")
+    {
+        var tools = Path.Combine(repository, "tools");
+        var headWords = head.Length > 0 ? $"'{head}'" : $"(Get-WorktreeHead '{worktree}')";
+        var command = $". '{Path.Combine(tools, "ordinal.ps1")}'; . '{Path.Combine(tools, "hand-back-record.ps1")}'; "
+            + $"$record = [ordered]@{{ unit = 'u9'; worktree = 'builder'; base = 'b'; head = {headWords}; state = (Get-WorktreeState '{worktree}'); at = 'now'; verdict = '{verdict}'; "
+            + $"checks = @([ordered]@{{ id = 'pages'; ok = ('{verdict}' -eq 'ok'); file = 'p.txt' }}); report = 'R:\\u9.md' }}; "
+            + $"Write-HandBackRecord (Get-HandBackPath '{worktree}' '{Records(repository)}') $record";
+        var start = new ProcessStartInfo(SystemPrograms.PowerShell);
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", command })
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+        Assert.False(result.TimedOut, "the hand-back record was not written");
+        Assert.True(result.ExitCode == 0, result.Output + result.Error);
+    }
+
+    private const string Mend = @"The one command that mends it, from the root of the worktree builder, as one background task: .\tools\hand-back.ps1 -Unit ";
+
+    /// <summary>
+    /// The hand-back's gate (the tooling plan of 2026-12-25, section 2): a worktree whose record is missing, refused,
+    /// of another head or of another state brings nothing, exit 2, the condition named with the command that mends it
+    /// and nothing committed in the worktree; a record that holds lets the bring through, and its entry in the record
+    /// of brings carries no why.
+    /// </summary>
+    [Fact]
+    public void A_worktree_whose_hand_back_does_not_hold_brings_nothing_and_each_condition_is_named_with_its_mend()
+    {
+        using var repository = Repository(Tool("tracking-lines.ps1"), Tool("bring-record.ps1"));
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Write(worktree, "n.txt", "new\n");
+
+        var none = Gated(repository.Path, worktree);
+        HandBackRecord(repository.Path, worktree, "refused");
+        var refused = Gated(repository.Path, worktree);
+        HandBackRecord(repository.Path, worktree, "ok", "0123456789012345678901234567890123456789");
+        var otherHead = Gated(repository.Path, worktree);
+        HandBackRecord(repository.Path, worktree, "ok");
+        Write(worktree, "n.txt", "new, and changed since\n");
+        var stale = Gated(repository.Path, worktree);
+
+        Assert.Equal(2, none.ExitCode);
+        Assert.Contains("Nothing brought: the hand-back of builder does not hold (no record): no hand-back record (", none.Output);
+        Assert.Contains(Mend + "<unit> -Report <report file>", none.Output);
+        Assert.Equal(2, refused.ExitCode);
+        Assert.Contains("Nothing brought: the hand-back of builder does not hold (refused): the hand-back was refused (1 to mend: pages)", refused.Output);
+        Assert.Contains(Mend + @"u9 -Report R:\u9.md", refused.Output);
+        Assert.Equal(2, otherHead.ExitCode);
+        Assert.Contains("does not hold (other head): the worktree stands on ", otherHead.Output);
+        Assert.Equal(2, stale.ExitCode);
+        Assert.Contains("does not hold (stale state): the worktree changed since its hand-back", stale.Output);
+        Assert.Equal("", Status(repository.Path));
+        Assert.Equal("1", Commits(worktree));
+
+        HandBackRecord(repository.Path, worktree, "ok");
+        var held = Gated(repository.Path, worktree, "-Item", "the gate");
+
+        Assert.True(held.ExitCode == 0, held.Output + held.Error);
+        Assert.Contains("Hand-back: ok, its record holds this worktree's state (unit u9)", held.Output);
+        Assert.Equal("A  n.txt\n", Status(repository.Path));
+        var entry = Assert.Single(File.ReadAllLines(Path.Combine(repository.Path, ".git", "axkit-brought.json")), line => line.Contains("\"worktree\"", StringComparison.Ordinal));
+        Assert.EndsWith("\"settled\": \"here\"}", entry);
+    }
+
+    [Fact]
+    public void No_hand_back_passes_the_gate_only_with_a_why_and_says_it()
+    {
+        using var repository = Repository();
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Write(worktree, "n.txt", "new\n");
+
+        var blank = Gated(repository.Path, worktree, "-NoHandBack", "  ");
+        var passed = Gated(repository.Path, worktree, "-NoHandBack", "the hand-back came after the work");
+
+        Assert.Equal(2, blank.ExitCode);
+        Assert.Contains("Give the why with it: -NoHandBack", blank.Output);
+        Assert.True(passed.ExitCode == 0, passed.Output + passed.Error);
+        Assert.Contains("Hand-back passed over (no record), by -NoHandBack: the hand-back came after the work. The why is kept in the record of brings.", passed.Output);
+        Assert.Equal("A  n.txt\n", Status(repository.Path));
+    }
+
+    /// <summary>
+    /// A checkout that holds only the passes a run of the windows recorded (the file AxAutomate's RecordRun names, read
+    /// from its source) is told the one commit that frees it, with its body written; with any other change beside it,
+    /// the refusal is the general one.
+    /// </summary>
+    [Fact]
+    public void A_checkout_dirty_only_with_the_runs_record_is_told_the_one_commit_that_frees_it()
+    {
+        using var repository = Repository(
+            ("tools/AxAutomate/RecordRun.cs", File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "tools", "AxAutomate", "RecordRun.cs"))),
+            ("docs/axKit/workflow-record.json", "{}\n"));
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Write(worktree, "n.txt", "new\n");
+        Write(repository.Path, "docs/axKit/workflow-record.json", "{ \"passes\": 1 }\n");
+
+        var recorded = Bring(repository, worktree);
+        Write(repository.Path, "a.txt", "changed here\n");
+        var mixed = Bring(repository, worktree);
+
+        Assert.Equal(2, recorded.ExitCode);
+        Assert.Contains("Nothing brought: this checkout holds only the passes a run of the windows recorded (docs/axKit/workflow-record.json). The one commit that frees it (its body written): "
+            + ".\\tools\\commit.ps1 -Subject 'axKit: the window passes recorded' -BodyFile \"$env:TEMP\\axkit-work\\bring-passes-body-", recorded.Output);
+        Assert.Contains("\" -ItemNone 'the window passes a run recorded' -Paths docs/axKit/workflow-record.json", recorded.Output);
+        var leaf = System.Text.RegularExpressions.Regex.Match(recorded.Output ?? string.Empty, @"bring-passes-body-[0-9-]+\.txt").Value;
+        var body = Path.Combine(Path.GetTempPath(), "axkit-work", leaf);
+        Assert.True(File.Exists(body), "no body file: " + recorded.Output);
+        Assert.Contains("docs/axKit/workflow-record.json", File.ReadAllText(body));
+        File.Delete(body);
+        Assert.Equal(2, mixed.ExitCode);
+        Assert.Contains("Nothing brought: this checkout holds 2 change(s) of its own. Commit them first.", mixed.Output);
+        Assert.Equal("1", Commits(worktree));
+    }
+
+    /// <summary>
+    /// -Look names each file this checkout changed since the work's base, marked where the work changes it too, and
+    /// for each other worktree not yet brought the files it changes that this work changes too: a worktree the record
+    /// of brings holds at its commit, and one that shares no file, are not named.
+    /// </summary>
+    [Fact]
+    public void Look_names_the_files_changed_here_since_the_base_and_those_another_worktree_not_yet_brought_changes_too()
+    {
+        using var repository = Repository(Tool("tracking-lines.ps1"), Tool("bring-record.ps1"));
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Write(worktree, "a.txt", "plain, from the builder\n");
+        Write(worktree, "n.txt", "new\n");
+        var (otherFolder, other) = Worktree(repository, "other");
+        using var _other = otherFolder;
+        Commit(other, "Other work", ("a.txt", "plain, from the other\n"));
+        Write(other, "n.txt", "new there too\n");
+        Write(other, "o.txt", "its own\n");
+        var (doneFolder, done) = Worktree(repository, "done");
+        using var _done = doneFolder;
+        Commit(done, "Done work", ("n.txt", "brought already\n"));
+        var (aloneFolder, alone) = Worktree(repository, "alone");
+        using var _alone = aloneFolder;
+        Write(alone, "z.txt", "nothing shared\n");
+        var doneHead = Git(done, "rev-parse", "HEAD").Printed.Trim();
+        File.WriteAllText(Path.Combine(repository.Path, ".git", "axkit-brought.json"),
+            "{\n  \"about\": \"The brings.\",\n  \"brought\": [\n    {\"worktree\": \"done\", \"stood\": \"s\", \"head\": \"" + doneHead + "\", \"time\": \"2026-12-25T10:00:00+01:00\", \"item\": \"done\", \"settled\": \"here\"}\n  ]\n}\n");
+        var baseCommit = Git(repository.Path, "rev-parse", "HEAD").Printed.Trim();
+        Commit(repository.Path, "Here", ("a.txt", "plain, from here\n"), ("h.txt", "here alone\n"));
+
+        var look = Gated(repository.Path, worktree, "-Look");
+
+        Assert.True(look.ExitCode == 0, look.Output + look.Error);
+        var printed = look.Printed.ReplaceLineEndings("\n");
+        Assert.Contains("Hand-back: does not hold (no record): ", printed);
+        Assert.Contains(@"a bring refuses it. The one command that mends it, from the root of the worktree builder: .\tools\hand-back.ps1 -Unit <unit> -Report <report file>", printed);
+        Assert.Contains("Changed here since the work's base " + baseCommit[..8] + ": 2 file(s).\n  a.txt (the work changes it too)\n  h.txt\n", printed);
+        Assert.Contains("Worktrees not yet brought that change files this work changes:\n  other: a.txt, n.txt\n", printed);
+        Assert.DoesNotContain("  done:", printed);
+        Assert.DoesNotContain("alone", printed);
+        Assert.Equal("1", Commits(worktree));
     }
 }

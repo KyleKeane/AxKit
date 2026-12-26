@@ -23,11 +23,15 @@
   Get-WorktreeState <worktree>        the state's SHA-256, as lower-case hexadecimal.
   Get-WorktreeHead <worktree>         the commit the worktree stands on.
   Write-HandBackRecord <path> <rec>   writes a record (an ordered table of the fields above) as JSON.
-  Test-HandBack <worktree> [<f>]      Ok, Why and Record: ok only when the record is there, reads, says ok, and its
-                                      head and state are the worktree's now; Why says the first condition that fails.
+  Test-HandBack <worktree> [<f>]      Ok, Why, Condition and Record: ok only when the record is there, reads, says ok,
+                                      and its head and state are the worktree's now; Why says the first condition that
+                                      fails, Condition names it in a few words ('no record', 'does not read',
+                                      'refused', 'other head', 'state not read', 'stale state'; '' when ok), which
+                                      tools\bring.ps1 says in its refusal.
 
   It also holds what tools\hand-back.ps1 judges a second time from the repository and tools\bring.ps1 judges too,
-  copied from bring.ps1 unchanged so that the bring can take them from here (shared code moves on its second use):
+  moved here from bring.ps1 unchanged, and bring.ps1 dot-sources this file for them (shared code moves on its second
+  use):
   the guard's kept paths (ConvertTo-PathRegex, Test-KeptPath, Read-KeptEntries), the notes' limit as NotesTests has
   it (Read-NotesLimit, Test-NotesPath; they read $root of the script that dot-sources this one) and a window script's
   number (Get-ScriptNumber).
@@ -115,28 +119,28 @@ function Write-HandBackRecord([string]$Path, $Record) {
 function Test-HandBack([string]$Worktree, [string]$Folder = '') {
     $path = Get-HandBackPath $Worktree $Folder
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
-        return [pscustomobject]@{ Ok = $false; Why = "no hand-back record ($path): run .\tools\hand-back.ps1 -Unit <name> -Report <file> from the worktree's root"; Record = $null }
+        return [pscustomobject]@{ Ok = $false; Why = "no hand-back record ($path): run .\tools\hand-back.ps1 -Unit <name> -Report <file> from the worktree's root"; Condition = 'no record'; Record = $null }
     }
     $record = $null
     try { $record = [IO.File]::ReadAllText($path, [Text.Encoding]::UTF8) | ConvertFrom-Json -ErrorAction Stop }
-    catch { return [pscustomobject]@{ Ok = $false; Why = "the hand-back record $path does not read: $($_.Exception.Message)"; Record = $null } }
+    catch { return [pscustomobject]@{ Ok = $false; Why = "the hand-back record $path does not read: $($_.Exception.Message)"; Condition = 'does not read'; Record = $null } }
     if ([string]$record.verdict -ne 'ok') {
         $failed = @(@($record.checks) | Where-Object { $null -ne $_ -and -not $_.ok } | ForEach-Object { [string]$_.id })
-        return [pscustomobject]@{ Ok = $false; Why = "the hand-back was refused ($($failed.Count) to mend: $($failed -join ', ')): mend them and run .\tools\hand-back.ps1 again"; Record = $record }
+        return [pscustomobject]@{ Ok = $false; Why = "the hand-back was refused ($($failed.Count) to mend: $($failed -join ', ')): mend them and run .\tools\hand-back.ps1 again"; Condition = 'refused'; Record = $record }
     }
     $head = Get-WorktreeHead $Worktree
     if ([string]$record.head -ne $head) {
-        return [pscustomobject]@{ Ok = $false; Why = "the worktree stands on $head, the hand-back was of $($record.head): run .\tools\hand-back.ps1 again"; Record = $record }
+        return [pscustomobject]@{ Ok = $false; Why = "the worktree stands on $head, the hand-back was of $($record.head): run .\tools\hand-back.ps1 again"; Condition = 'other head'; Record = $record }
     }
     $state = ''
-    try { $state = Get-WorktreeState $Worktree } catch { return [pscustomobject]@{ Ok = $false; Why = "the worktree's state cannot be read: $($_.Exception.Message)"; Record = $record } }
+    try { $state = Get-WorktreeState $Worktree } catch { return [pscustomobject]@{ Ok = $false; Why = "the worktree's state cannot be read: $($_.Exception.Message)"; Condition = 'state not read'; Record = $record } }
     if ([string]$record.state -ne $state) {
-        return [pscustomobject]@{ Ok = $false; Why = 'the worktree changed since its hand-back: run .\tools\hand-back.ps1 again'; Record = $record }
+        return [pscustomobject]@{ Ok = $false; Why = 'the worktree changed since its hand-back: run .\tools\hand-back.ps1 again'; Condition = 'stale state'; Record = $record }
     }
-    return [pscustomobject]@{ Ok = $true; Why = ''; Record = $record }
+    return [pscustomobject]@{ Ok = $true; Why = ''; Condition = ''; Record = $record }
 }
 
-# ---- copied from tools\bring.ps1 unchanged: the guard's kept paths ----
+# ---- shared with tools\bring.ps1, which dot-sources this file: the guard's kept paths ----
 
 # One pattern of the guard's table as a regular expression: **/ at the start or after a slash is any number of
 # folders (none included), ** elsewhere any characters, * any characters but a slash, every other character itself.
@@ -190,7 +194,7 @@ function Read-KeptEntries([string]$file) {
     return $found.ToArray()
 }
 
-# ---- copied from tools\bring.ps1 unchanged: the notes' limit and a window script's number ----
+# ---- shared with tools\bring.ps1, which dot-sources this file: the notes' limit and a window script's number ----
 
 # The notes' limit as tests\AxKit.Tests\NotesTests.cs has it, read from the test's source and never typed
 # again here: AtMost (its constant NotesAtMost), and Rules, the files that count (each a top folder, a folder name

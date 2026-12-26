@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: `tools/bring.ps1` refuses a builder's work whose hand-back does not hold, naming why and the command that mends it (`-NoHandBack <why>` lets it through and keeps the why); `-Look` names the files another worktree also changes.
 - For developers: `tools/commit.ps1` refuses a commit that does not name the model that wrote it (`-By`); its default once signed for another model.
 - For developers: six skills of the assistant's procedure in `.claude/skills`: starting a builder, the hand-back, bringing and committing, writing items, the alignment pass, and the push with its clear point.
 - For developers: each test slot and the window runner's lock keep a holder file saying who holds it, from which folder and since when; a wait says whom it waits for, and `tools\slots.ps1` prints them.

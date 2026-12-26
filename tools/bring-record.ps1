@@ -16,10 +16,12 @@
     {"worktree": "agent-a1b2", "stood": "<the commit the worktree stood on>", "head": "<the worktree's commit brought>",
      "time": "2026-12-22T10:00:00+01:00", "item": "<the -Item words>", "settled": "here"}
   "settled" is "here" when the bring settled every conflict itself, "by hand" when it stopped on one and left the rest
-  to the coordinator (the work was staged all the same; an abort that follows is not written down).
+  to the coordinator (the work was staged all the same; an abort that follows is not written down). An entry of a
+  bring that passed the hand-back's gate by bring.ps1 -NoHandBack ends with "noHandBack": "<the why given>"; an entry
+  of a bring the hand-back's record let through has no such field.
 
-  Write-BroughtLine <root> <worktree> <stood> <head> <item> <settledHere> adds one entry; tools\bring.ps1 calls it,
-  inside a try, when commits were brought.
+  Write-BroughtLine <root> <worktree> <stood> <head> <item> <settledHere> [<noHandBack>] adds one entry;
+  tools\bring.ps1 calls it, inside a try, when commits were brought.
 
   Get-WorktreesSummary <root> <list file> <shown as> gives the line of tools\session-start.ps1 about the worktrees
   (Line) and whether it asks for something (Asked), and writes the full list of names to the list file. Each worktree
@@ -47,7 +49,7 @@ function Get-BroughtFile([string]$Root) {
     return (Join-Path $common.Trim() 'axkit-brought.json')
 }
 
-function Write-BroughtLine([string]$Root, [string]$Worktree, [string]$Stood, [string]$Head, [string]$Item, [bool]$SettledHere) {
+function Write-BroughtLine([string]$Root, [string]$Worktree, [string]$Stood, [string]$Head, [string]$Item, [bool]$SettledHere, [string]$NoHandBack = '') {
     $file = Get-BroughtFile $Root
     if (-not $file) { return }
     $open = '^\s*"brought":\s*\[\s*$'
@@ -63,7 +65,10 @@ function Write-BroughtLine([string]$Root, [string]$Worktree, [string]$Stood, [st
     $words = ($Item -replace '[\x00-\x1F]', ' ').Trim()
     $entry = '    {"worktree": ' + (ConvertTo-JsonText ($Worktree -replace '[\x00-\x1F]', '')) + ', "stood": ' + (ConvertTo-JsonText $Stood) +
         ', "head": ' + (ConvertTo-JsonText $Head) + ', "time": "' + $time + '", "item": ' + (ConvertTo-JsonText $words) +
-        ', "settled": "' + $settled + '"}'
+        ', "settled": "' + $settled + '"'
+    $passedOver = ($NoHandBack -replace '[\x00-\x1F]', ' ').Trim()
+    if ($passedOver) { $entry += ', "noHandBack": ' + (ConvertTo-JsonText $passedOver) }
+    $entry += '}'
     $entries = @(Get-TrackingEntries $record | Where-Object { $_.Trim() }) + @($entry)
     Save-TrackingFile $record ([string[]]$entries)
 }
