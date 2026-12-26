@@ -53,13 +53,59 @@ public sealed class HandBackScriptTests
         exit 0
         """;
 
-    /// <summary>A stand-in for <c>tools/planted-faults.ps1 -Try</c>: says which holder; fails for the expect "never-fails".</summary>
+    /// <summary>
+    /// A stand-in for <c>tools/planted-faults.ps1 -Try</c>: says which holder; fails for the expect "never-fails"; and
+    /// for <c>-Proofs</c> (what <c>tools/test-proofs.ps1 -Try</c> runs), says each proof's test, failing for the why
+    /// "never-fails".
+    /// </summary>
     private const string FaultsStandIn = """
-        param([string]$Try = '')
+        param([string]$Try = '', [string]$Proofs = '')
+        if ($Proofs) {
+            $all = @(([IO.File]::ReadAllText($Proofs) | ConvertFrom-Json).entries)
+            $all | ForEach-Object { "tried proof $($_.test)" }
+            if (@($all | Where-Object { "$($_.why)" -eq 'never-fails' }).Count -gt 0) { exit 1 }
+            exit 0
+        }
         $entry = [IO.File]::ReadAllText($Try) | ConvertFrom-Json
         "tried $($entry.holder)"
         if ("$($entry.expect)" -eq 'never-fails') { exit 1 }
         exit 0
+        """;
+
+    private const string EmptyProofs = "{\n  \"about\": \"x\",\n  \"entries\": [\n  ]\n}\n";
+
+    /// <summary>A new test class whose one case holds, with nothing on the refusing side.</summary>
+    private const string NewTestsHolding = """
+        namespace Some;
+
+        public sealed class NewTests
+        {
+            [Fact]
+            public void Holds_one()
+            {
+                Assert.Equal(1, Count());
+            }
+        }
+        """;
+
+    /// <summary>The same class with its counterexample.</summary>
+    private const string NewTestsWithCounterexample = """
+        namespace Some;
+
+        public sealed class NewTests
+        {
+            [Fact]
+            public void Holds_one()
+            {
+                Assert.Equal(1, Count());
+            }
+
+            [Fact]
+            public void Refuses_two()
+            {
+                Assert.NotEqual(2, Count());
+            }
+        }
         """;
 
     /// <summary>A stand-in for <c>tools/run-scripts.ps1</c>: says what it played.</summary>
@@ -106,11 +152,12 @@ public sealed class HandBackScriptTests
         var root = SourceTexts.RepositoryRoot();
         var tools = Path.Combine(root, "tools");
         Write(repository, "src.txt", "one\n");
-        foreach (var script in new[] { "hand-back.ps1", "hand-back-record.ps1", "ordinal.ps1" })
+        foreach (var script in new[] { "hand-back.ps1", "hand-back-record.ps1", "ordinal.ps1", "test-proofs.ps1" })
         {
             Write(repository, "tools/" + script, File.ReadAllText(Path.Combine(tools, script)));
         }
 
+        Write(repository, "docs/axKit/test-proofs.json", EmptyProofs);
         Write(repository, "tests/AxKit.Tests/NotesTests.cs", File.ReadAllText(Path.Combine(root, "tests", "AxKit.Tests", "NotesTests.cs")));
         Write(repository, "tools/hooks/claude-guard.json", GuardStandIn);
         Write(repository, "tools/pages.ps1", PagesStandIn);
@@ -204,7 +251,7 @@ public sealed class HandBackScriptTests
         Assert.Equal(64, record.GetProperty("state").GetString()!.Length);
         Assert.Equal(report, record.GetProperty("report").GetString());
         var ids = record.GetProperty("checks").EnumerateArray().Select(check => check.GetProperty("id").GetString()).ToList();
-        Assert.Equal(new[] { "unit", "files", "kept", "pages", "touches", "test-1", "lint", "play", "notes", "numbers", "faults", "report", "state" }, ids);
+        Assert.Equal(new[] { "unit", "files", "kept", "pages", "touches", "test-1", "lint", "play", "notes", "numbers", "faults", "proofs", "counter", "report", "state" }, ids);
         Assert.Equal("ok", TestHandBack(folder, worktree));
 
         Write(worktree, "tools/new-one.ps1", "exit 1\n");
@@ -264,6 +311,42 @@ public sealed class HandBackScriptTests
         Assert.Contains("tried Some.Tests/NewTests", CheckOutput(folder, "fault-1"));
         Assert.Contains("refused: fault-2: procedure / tools/other.ps1 was not seen to fail", with.Printed);
         Assert.Equal("hand-back: refused, 1 to mend", LastLine(with));
+    }
+
+    /// <summary>
+    /// Every test seen to fail (the rule tests-real): a test method the work added without its entry in
+    /// test-proofs.json, and a class it extended with no counterexample, are refused, each named; with their entries and
+    /// a refusing case, each new entry is tried (tools/test-proofs.ps1 -Try), and the table, an entry list, need not be
+    /// named in the unit.
+    /// </summary>
+    [Fact]
+    public void A_test_method_added_without_its_proof_or_its_counterexample_is_refused_and_its_proof_is_tried()
+    {
+        using var folder = new TempFolder("hand-back-script");
+        var (_, worktree) = Make(folder);
+        Unit(folder, "ordinary", "tests/Some.Tests/");
+        Write(worktree, "tests/Some.Tests/NewTests.cs", NewTestsHolding);
+        var report = folder.File("report.md", ReportWhole);
+
+        var without = HandBack(folder, worktree, report);
+
+        Write(worktree, "tests/Some.Tests/NewTests.cs", NewTestsWithCounterexample);
+        Write(worktree, "docs/axKit/test-proofs.json", "{\n  \"about\": \"x\",\n  \"entries\": [\n"
+            + "    { \"kind\": \"fixed\", \"test\": \"Some.Tests/NewTests.Holds_one\", \"fault\": [{ \"file\": \"src.txt\", \"find\": \"one\", \"put\": \"two\" }], \"why\": \"a count of two breaks it\" },\n"
+            + "    { \"kind\": \"fixed\", \"test\": \"Some.Tests/NewTests.Refuses_two\", \"fault\": [{ \"file\": \"src.txt\", \"find\": \"one\", \"put\": \"two\\nthree\" }], \"why\": \"a count of three breaks it\" }\n  ]\n}\n");
+
+        var with = HandBack(folder, worktree, report);
+
+        Assert.True(without.ExitCode == 1, without.Printed + without.Error);
+        Assert.Contains("refused: proofs: 1 test method(s) added or changed without a proof entry: Some.Tests/NewTests.Holds_one;", without.Printed);
+        Assert.Contains("refused: counter: 1 thing(s) to mend: class Some.Tests/NewTests: none of its 1 new case(s) holds a counterexample", without.Printed);
+        Assert.Equal("hand-back: refused, 2 to mend", LastLine(without));
+        Assert.True(with.ExitCode == 0, with.Printed + with.Error);
+        Assert.Contains("ok: files: all 2 changed file(s)", with.Printed);
+        Assert.Contains("ok: proofs: 2 test method(s) added or changed, each named by an entry", with.Printed);
+        Assert.Contains("ok: proofs-try: 2 test proof(s) planted in a copy", with.Printed);
+        Assert.Contains("tried proof Some.Tests/NewTests.Refuses_two", CheckOutput(folder, "proofs-try"));
+        Assert.Equal("hand-back: ok", LastLine(with));
     }
 
     [Fact]

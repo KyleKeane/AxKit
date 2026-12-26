@@ -18,6 +18,8 @@ public sealed class PlantedFaultsScriptTests
 {
     private const string RecordFile = "docs/axKit/planted-faults.json";
 
+    private const string ProofsFile = "docs/axKit/test-proofs.json";
+
     /// <summary>The map of the rules, as tools/rules.ps1 -List prints it: two checks that hold the rule procedure.</summary>
     private const string RulesStandIn = """
         param([switch]$List)
@@ -74,10 +76,13 @@ public sealed class PlantedFaultsScriptTests
         Git(repository.Path, "config", "user.email", "test");
         Git(repository.Path, "config", "core.autocrlf", "false");
         var tools = Path.Combine(SourceTexts.RepositoryRoot(), "tools");
-        foreach (var real in new[] { "planted-faults.ps1", "ordinal.ps1", "own-desktop.ps1", "run-folder.ps1", "test-slot.ps1", "build-kind.ps1" })
+        foreach (var real in new[] { "planted-faults.ps1", "ordinal.ps1", "own-desktop.ps1", "run-folder.ps1", "test-slot.ps1", "build-kind.ps1", "test-proofs.ps1", "hand-back-record.ps1" })
         {
             repository.File("tools/" + real, File.ReadAllText(Path.Combine(tools, real)));
         }
+
+        // The table of test proofs, empty: -Check holds it through tools/test-proofs.ps1, and the whole run runs it.
+        repository.File(ProofsFile, "{\n  \"about\": \"The test proofs of a test.\",\n  \"entries\": [\n  ]\n}\n");
 
         // The list build-kind.ps1 reads the configuration the checks are built in from.
         repository.File("docs/axKit/test-build.json", File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "docs", "axKit", "test-build.json")));
@@ -236,5 +241,30 @@ public sealed class PlantedFaultsScriptTests
         Assert.Contains("procedure / tools/check-blind.ps1 changes notes/gone.txt, which is not in the repository", refused.Printed);
         Assert.True(named.ExitCode == 0, named.Printed + named.Error);
         Assert.Contains("procedure / tools/check-reads.ps1 finds 'good' 2 times in data.txt: the run replaces the first, on line 1.", named.Printed);
+    }
+
+    /// <summary>
+    /// The test proofs (docs/axKit/test-proofs.json, the rule tests-real) are planted by this script, the one reader of
+    /// a fault: -Proofs with -Check holds each proof's fault to the repository as the record's are held, a find the file
+    /// lacks refused before anything is copied, and neither the record nor the map of the rules is read for it (this
+    /// repository's map names no test).
+    /// </summary>
+    [Fact]
+    public void Proofs_check_holds_each_proof_fault_to_the_repository_and_refuses_a_find_its_file_lacks()
+    {
+        using var repository = Repository(BlindNotYet);
+        using var proofs = new TempFolder("planted-faults-proofs");
+        var proof = """{ "kind": "fixed", "test": "Some.Tests/SomeTests.Reads_good", "fault": [{ "file": "data.txt", "find": "good", "put": "bad" }], "why": "bad data breaks what the test reads" }""";
+        var held = proofs.File("held.json", "{ \"entries\": [ " + proof + " ] }");
+        var stale = proofs.File("stale.json", "{ \"entries\": [ " + proof.Replace("\"find\": \"good\"", "\"find\": \"fine\"", StringComparison.Ordinal) + " ] }");
+
+        var passed = Planted(repository, "-Proofs", held, "-Check");
+        var refused = Planted(repository, "-Proofs", stale, "-Check");
+
+        Assert.True(passed.ExitCode == 0, passed.Printed + passed.Error);
+        Assert.Contains("held.json holds: 1 test proof(s), every fault where its file has it.", passed.Printed);
+        Assert.Equal(1, refused.ExitCode);
+        Assert.Contains("test-proof Some.Tests/SomeTests.Reads_good (bad data breaks what the test reads) finds in data.txt a text it no longer holds, 'fine'", refused.Printed);
+        Assert.DoesNotContain("Copying the repository", refused.Printed);
     }
 }

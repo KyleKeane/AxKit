@@ -52,6 +52,22 @@ written. When the holder fails as expected, the last line gives the entry as JSO
 fault tried by hand (the inventory of the errors of 2026-12-23: a planted fault tried by hand each time) and for a
 builder's new check, whose entry is handed over as that file, as data, since a builder changes no shared record.
 
+The test proofs (docs\axKit\test-proofs.json, tools\test-proofs.ps1; the rule "tests-real"): each entry names test
+methods, "<Project>.Tests/<Class>.<Method>", and a fault in the same form, planted outside tests/. This script is the
+one reader and planter of a fault, for both tables:
+  - the whole run (no -Rule, -Holder, -Try or -Proofs) runs every entry of test-proofs.json after the record's, one
+    line for each, keyed by the entry's tests (and its why), so that every fact a test-proofs entry names is proved at
+    every release, not only the one fact of a holder's entry;
+  - -Proofs <file> runs the entries of that file alone (a table, or one entry; the record is neither read nor run):
+    the form tools\test-proofs.ps1 -Try uses;
+  - -Proofs <file> -Check runs nothing: each fault of the file held to the repository as -Check holds the record's
+    (every find in its file, every file to append to or remove there); tools\test-proofs.ps1 -Check asks it;
+  - -Check (of the record) runs tools\test-proofs.ps1 -Check as well, and fails when it fails, so that the table is
+    held among the quick checks.
+A proof entry is run as a test holder is: its project built in the copy once (again for an entry marked "build"),
+its tests run without the fault first, then with it; it passes only when every test it names passed without the
+fault and failed with it (a theory fails when one of its cases fails).
+
 -Record <file> and -Copy are for this script's own tests (PlantedFaultsScriptTests): another record, and the run
 folder kept and named at the end.
 
@@ -59,7 +75,8 @@ folder kept and named at the end.
   .\tools\planted-faults.ps1 -Check                    the record against the map of the rules
   .\tools\planted-faults.ps1 -Holder SecondWindowTests one holder's faults planted and run
   .\tools\planted-faults.ps1 -Try $env:TEMP\axkit-work\fault-handkey.json   one fault from a file, tried alone
-  .\tools\planted-faults.ps1                           every fault, at a release (most of an hour)
+  .\tools\planted-faults.ps1                           every fault and every test proof, at a release (most of an hour)
+  .\tools\planted-faults.ps1 -Proofs $env:TEMP\axkit-work\proofs.json   a file's test proofs planted and run
 
 .ROLE
   Group: check
@@ -67,15 +84,61 @@ folder kept and named at the end.
   Example: .\tools\planted-faults.ps1 -Holder SecondWindowTests
 #>
 [CmdletBinding()]
-param([switch]$Check, [string]$Rule = '', [string[]]$Holder = @(), [string]$Record = '', [switch]$Copy, [string]$Try = '')
+param([switch]$Check, [string]$Rule = '', [string[]]$Holder = @(), [string]$Record = '', [switch]$Copy, [string]$Try = '', [string]$Proofs = '')
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
 . (Join-Path $root 'tools\ordinal.ps1')
 
 $recordPath = if ($Record -ne '') { [IO.Path]::GetFullPath($Record) } else { Join-Path $root 'docs\axKit\planted-faults.json' }
-$data = [IO.File]::ReadAllText($recordPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
-$entries = @($data.entries)
+# -Proofs: the entries of a test-proofs file alone; the record is neither read nor run.
+$proofsAlone = $Proofs -ne ''
+if ($proofsAlone -and $Try -ne '') { Write-Host 'Give -Proofs or -Try: -Proofs runs the entries of a test-proofs file, -Try one entry of the record''s form.'; exit 2 }
+$data = $null
+$entries = @()
+if (-not $proofsAlone) {
+    $data = [IO.File]::ReadAllText($recordPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
+    $entries = @($data.entries)
+}
+
+# The test proofs: with -Proofs the file given, in the whole run every entry of docs\axKit\test-proofs.json; each is
+# marked as a proof, so that the run knows it from a holder's entry.
+$proofsPath = ''
+if ($proofsAlone) {
+    if (-not (Test-Path -LiteralPath $Proofs -PathType Leaf)) { Write-Host "No file $Proofs with the test proofs."; exit 2 }
+    $proofsPath = [IO.Path]::GetFullPath($Proofs)
+} elseif (-not $Check -and $Try -eq '' -and $Rule -eq '' -and $Holder.Count -eq 0) {
+    $proofsPath = Join-Path $root 'docs\axKit\test-proofs.json'
+    if (-not (Test-Path -LiteralPath $proofsPath -PathType Leaf)) { $proofsPath = '' }
+}
+$proofEntries = @()
+if ($proofsPath) {
+    try { $proofDocument = [IO.File]::ReadAllText($proofsPath, [Text.Encoding]::UTF8) | ConvertFrom-Json }
+    catch { Write-Host "The file $proofsPath does not read as JSON: $($_.Exception.Message)"; exit 2 }
+    if ($null -ne $proofDocument.PSObject.Properties['entries']) { $proofEntries = @(@($proofDocument.entries) | Where-Object { $null -ne $_ }) }
+    else { $proofEntries = @($proofDocument) }
+    foreach ($proof in $proofEntries) { $proof | Add-Member -NotePropertyName isTestProof -NotePropertyValue $true -Force }
+}
+
+# A proof's tests: "<Project>/<Class>.<Method>" each, read into Project, Class, Method and Name.
+function Get-ProofTests($Entry) {
+    $names = @()
+    if ($null -ne $Entry.PSObject.Properties['test']) { $names += @($Entry.test) }
+    if ($null -ne $Entry.PSObject.Properties['tests']) { $names += @($Entry.tests) }
+    return @($names | ForEach-Object { "$_".Trim() } | Where-Object { $_ -match '^[^/]+/\w+\.\w+$' } | ForEach-Object {
+        $rest = $_.Split('/')[1]
+        [pscustomobject]@{ Project = $_.Split('/')[0]; Class = $rest.Split('.')[0]; Method = $rest.Split('.')[1]; Name = $_ }
+    })
+}
+
+# A proof's label in the run's lines: its tests, then its why, so that one test's entries for several behaviours each
+# have a line of their own.
+function Get-ProofLabel($Entry) {
+    $names = @()
+    if ($null -ne $Entry.PSObject.Properties['test']) { $names += @($Entry.test) }
+    if ($null -ne $Entry.PSObject.Properties['tests']) { $names += @($Entry.tests) }
+    return "test-proof $((@($names | ForEach-Object { "$_".Trim() } | Where-Object { $_ })) -join ', ') ($($Entry.why))"
+}
 
 # -Try: one entry read from a file, in the record's own form, planted and run alone; the record is not read for it.
 $tryEntry = $null
@@ -97,18 +160,21 @@ function Get-Changes($Entry) {
 
 # ---- the record against the map of the rules ----
 # The holders, from the map: "<rule><tab><kind><tab><holder>", care aside (no fault can be planted in care).
+# The test proofs alone need no map: they name test methods, not holders.
 $kindOf = @{}
 $pairs = @{}
-foreach ($line in @(& (Join-Path $root 'tools\rules.ps1') -List)) {
-    $parts = "$line".Split("`t")
-    if ($parts.Count -ne 3) { continue }
-    if ($parts[1] -eq 'care') { continue }
-    $kindOf[$parts[2]] = $parts[1]
-    $pairs["$($parts[0])`t$($parts[2])"] = $true
-}
-if ($pairs.Count -eq 0) {
-    Write-Host 'tools\rules.ps1 -List named no holder: the record cannot be held to the map.'
-    exit 1
+if (-not $proofsAlone) {
+    foreach ($line in @(& (Join-Path $root 'tools\rules.ps1') -List)) {
+        $parts = "$line".Split("`t")
+        if ($parts.Count -ne 3) { continue }
+        if ($parts[1] -eq 'care') { continue }
+        $kindOf[$parts[2]] = $parts[1]
+        $pairs["$($parts[0])`t$($parts[2])"] = $true
+    }
+    if ($pairs.Count -eq 0) {
+        Write-Host 'tools\rules.ps1 -List named no holder: the record cannot be held to the map.'
+        exit 1
+    }
 }
 
 # An entry's changes held to the repository as it is, in their order, as the run would make them (a change reads the
@@ -149,9 +215,24 @@ function Get-ChangeProblems([string]$Name, $Entry) {
     return $said.ToArray()
 }
 
+# An entry's changes held to their form: a fault, each change to a path from the top in one way. The record's entries
+# and the test proofs are held by this one reading.
+function Get-ChangeForm([string]$Name, $Entry) {
+    $said = New-Object System.Collections.Generic.List[string]
+    if (@(Get-Changes $Entry).Count -eq 0) { $said.Add("$Name has no fault.") }
+    foreach ($change in @(Get-Changes $Entry)) {
+        $file = "$($change.file)"
+        if (-not $file.Trim() -or $file.Contains('..') -or [IO.Path]::IsPathRooted($file)) { $said.Add("$Name changes the file '$file': a path from the repository's top, without '..'."); continue }
+        $ways = @(@('find', 'append', 'write', 'remove') | Where-Object { $null -ne $change.PSObject.Properties[$_] })
+        if ($ways.Count -ne 1) { $said.Add("$Name changes $file in $($ways.Count) ways: one of find (with put), append, write and remove.") }
+        if ($ways -contains 'find' -and ($null -eq $change.PSObject.Properties['put'] -or -not "$($change.find)")) { $said.Add("$Name finds an empty text or puts nothing in $file.") }
+    }
+    return $said.ToArray()
+}
+
 $problems = New-Object System.Collections.Generic.List[string]
 $notes = New-Object System.Collections.Generic.List[string]
-if ($null -eq $tryEntry -and -not "$($data.about)".Trim()) { $problems.Add('The record has no about.') }
+if ($null -eq $tryEntry -and -not $proofsAlone -and -not "$($data.about)".Trim()) { $problems.Add('The record has no about.') }
 $seen = @{}
 foreach ($entry in $entries) {
     $name = "$($entry.rule) / $($entry.holder)"
@@ -174,29 +255,50 @@ foreach ($entry in $entries) {
         if ($null -eq $entry.input) { $problems.Add("$name is a hook and has no input, the call it reads.") }
         continue
     }
-    if (@(Get-Changes $entry).Count -eq 0) { $problems.Add("$name has no fault.") }
-    foreach ($change in @(Get-Changes $entry)) {
-        $file = "$($change.file)"
-        if (-not $file.Trim() -or $file.Contains('..') -or [IO.Path]::IsPathRooted($file)) { $problems.Add("$name changes the file '$file': a path from the repository's top, without '..'."); continue }
-        $ways = @(@('find', 'append', 'write', 'remove') | Where-Object { $null -ne $change.PSObject.Properties[$_] })
-        if ($ways.Count -ne 1) { $problems.Add("$name changes $file in $($ways.Count) ways: one of find (with put), append, write and remove.") }
-        if ($ways -contains 'find' -and ($null -eq $change.PSObject.Properties['put'] -or -not "$($change.find)")) { $problems.Add("$name finds an empty text or puts nothing in $file.") }
-    }
+    foreach ($said in @(Get-ChangeForm $name $entry)) { $problems.Add($said) }
 }
 foreach ($key in @(Sort-Ordinal @($pairs.Keys))) {
-    if ($null -ne $tryEntry) { break }
+    if ($null -ne $tryEntry -or $proofsAlone) { break }
     if (-not $seen.ContainsKey($key)) { $problems.Add("$($key.Replace("`t", ' / ')) has no entry in the record: write its fault, or 'not yet' with the reason.") }
 }
 if ($null -ne $tryEntry -and "$($tryEntry.proof)" -ne 'run') { $problems.Add("The entry to try has the proof '$($tryEntry.proof)': an entry is tried only to be run.") }
+# The test proofs' faults, held to the repository as the record's are (their form and tests are tools\test-proofs.ps1's).
+foreach ($proof in $proofEntries) {
+    $name = Get-ProofLabel $proof
+    if (@(Get-ProofTests $proof).Count -eq 0) { $problems.Add("$name names no test as <Project>.Tests/<Class>.<Method>.") }
+    foreach ($said in @(Get-ChangeForm $name $proof)) { $problems.Add($said) }
+    foreach ($said in @(Get-ChangeProblems $name $proof)) { if ($said.StartsWith('note: ')) { $notes.Add($said.Substring(6)) } else { $problems.Add($said) } }
+}
+if ($proofsAlone -and -not $Check -and $proofEntries.Count -eq 0) { $problems.Add("$Proofs holds no test proof to run.") }
+# The quick checks hold the table of test proofs through this check: tools\test-proofs.ps1 -Check, its own lines.
+$proofsHeld = ''
+if ($Check -and -not $proofsAlone -and $Record -eq '') {
+    $proofScript = Join-Path $root 'tools\test-proofs.ps1'
+    if (-not (Test-Path -LiteralPath $proofScript -PathType Leaf)) { $problems.Add('tools\test-proofs.ps1 is not there: the table of test proofs is held by it.') }
+    else {
+        $ErrorActionPreference = 'Continue'
+        $proofLines = @(& (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') -NoProfile -ExecutionPolicy Bypass -File $proofScript -Check 2>&1 | ForEach-Object { "$_" } | Where-Object { $_.Trim() })
+        $proofCode = $LASTEXITCODE
+        $ErrorActionPreference = 'Stop'
+        if ($proofCode -ne 0) { foreach ($line in $proofLines) { $problems.Add("test-proofs: $line") } }
+        elseif ($proofLines.Count -gt 0) { $proofsHeld = $proofLines[-1] }
+    }
+}
 $notes | ForEach-Object { Write-Host $_ }
+$heldLeaf = if ($proofsAlone) { Split-Path -Leaf $proofsPath } else { Split-Path -Leaf $recordPath }
 if ($problems.Count -gt 0) {
     $problems | ForEach-Object { Write-Host $_ }
-    Write-Host "$(Split-Path -Leaf $recordPath) does not hold: $($problems.Count) thing(s) to correct."
+    Write-Host "$heldLeaf does not hold: $($problems.Count) thing(s) to correct."
     exit 1
+}
+if ($proofsAlone -and $Check) {
+    Write-Host "$heldLeaf holds: $($proofEntries.Count) test proof(s), every fault where its file has it."
+    exit 0
 }
 $byProof = @{ 'run' = 0; 'by hand' = 0; 'not yet' = 0 }
 foreach ($entry in $entries) { $byProof["$($entry.proof)"]++ }
 if ($Check) {
+    if ($proofsHeld) { Write-Host $proofsHeld }
     Write-Host "$(Split-Path -Leaf $recordPath) holds: $($entries.Count) entries for the holders of the rules, $($byProof['run']) proved by the whole run, $($byProof['by hand']) by hand, $($byProof['not yet']) not yet proved."
     # The count for the close of phase 2 (docs/axKit/plan.md): one check is one entry, a holder for one rule.
     Write-Host "$($entries.Count) checks, $($byProof['run']) proved by a run, $($byProof['by hand']) by hand, $($byProof['not yet']) not yet"
@@ -216,7 +318,7 @@ $chosen = @($entries | Where-Object {
     $name = "$($_.holder)"
     ($Rule -eq '' -or "$($_.rule)" -eq $Rule) -and ($words.Count -eq 0 -or @($words | Where-Object { $name -like "*$_*" }).Count -gt 0)
 })
-if ($chosen.Count -eq 0) { Write-Host 'No entry of the record is chosen.'; exit 1 }
+if ($chosen.Count -eq 0 -and $proofEntries.Count -eq 0) { Write-Host 'No entry of the record is chosen.'; exit 1 }
 
 $runFolder = Get-RunFolder $root 'axkit-planted'
 $copyRoot = Join-Path $runFolder 'axkit'
@@ -421,12 +523,30 @@ function Build-TestProject([string]$Project) {
 }
 
 function Invoke-TestClasses([string]$Project, [string[]]$Classes) {
+    return (Invoke-TestFilter $Project ((@($Classes) | ForEach-Object { "FullyQualifiedName~.$_." }) -join '|'))
+}
+
+# The test methods of the proofs given, by their class and name (a longer name that starts like one runs as well, and
+# is not read).
+function Invoke-TestMethods([string]$Project, $Tests) {
+    return (Invoke-TestFilter $Project ((@($Tests) | ForEach-Object { "FullyQualifiedName~.$($_.Class).$($_.Method)" } | Select-Object -Unique) -join '|'))
+}
+
+# A test's outcome in a run: failed (one of its cases failed), passed (it ran and none failed) or absent.
+function Get-TestOutcome($Run, $Test) {
+    $pattern = '(^|\.)' + [regex]::Escape("$($Test.Class).$($Test.Method)") + '(\(|$)'
+    if (@($Run.Failed | Where-Object { [regex]::IsMatch("$_", $pattern) }).Count -gt 0) { return 'failed' }
+    if (@($Run.Passed | Where-Object { [regex]::IsMatch("$_", $pattern) }).Count -gt 0) { return 'passed' }
+    return 'absent'
+}
+
+function Invoke-TestFilter([string]$Project, [string]$Filter) {
     $name = 'r' + [Guid]::NewGuid().ToString('N').Substring(0, 12) + '.trx'
-    $filter = (@($Classes) | ForEach-Object { "FullyQualifiedName~.$_." }) -join '|'
+    $filterText = $Filter
     Push-Location -LiteralPath $copyRoot
     try {
         $env:AXKIT_TEST_RUN = $testRun
-        $lines = @(Invoke-OnOwnDesktop dotnet test "tests\$Project\$Project.csproj" --configuration (Get-BuildKind 'play') --no-build --nologo -v q --filter $filter --logger "trx;LogFileName=$name" --results-directory $resultsFolder)
+        $lines = @(Invoke-OnOwnDesktop dotnet test "tests\$Project\$Project.csproj" --configuration (Get-BuildKind 'play') --no-build --nologo -v q --filter $filterText --logger "trx;LogFileName=$name" --results-directory $resultsFolder)
         $code = $LASTEXITCODE
     } finally {
         if ($outerTestRun) { $env:AXKIT_TEST_RUN = $outerTestRun } else { Remove-Item Env:AXKIT_TEST_RUN -ErrorAction SilentlyContinue }
@@ -434,6 +554,7 @@ function Invoke-TestClasses([string]$Project, [string[]]$Classes) {
     }
     $trx = Join-Path $resultsFolder $name
     $failed = New-Object System.Collections.Generic.List[string]
+    $passed = New-Object System.Collections.Generic.List[string]
     $ran = 0
     if (Test-Path -LiteralPath $trx) {
         $xml = New-Object System.Xml.XmlDocument
@@ -441,10 +562,11 @@ function Invoke-TestClasses([string]$Project, [string[]]$Classes) {
         foreach ($result in @($xml.GetElementsByTagName('UnitTestResult'))) {
             $ran++
             if ($result.GetAttribute('outcome') -eq 'Failed') { $failed.Add($result.GetAttribute('testName')) }
+            elseif ($result.GetAttribute('outcome') -eq 'Passed') { $passed.Add($result.GetAttribute('testName')) }
         }
         Remove-Item -LiteralPath $trx -Force
     }
-    return [pscustomobject]@{ Code = $code; Ran = $ran; Failed = @($failed); Lines = $lines }
+    return [pscustomobject]@{ Code = $code; Ran = $ran; Failed = @($failed); Passed = @($passed); Lines = $lines }
 }
 
 # Whether the names of failed tests hold the test expected: "<class>.<expect>", a theory's cases with it.
@@ -504,18 +626,24 @@ try {
     $notProved = New-Object System.Collections.Generic.List[string]
     $skipped = 0
     $baseline = @{}
-    # The order: what needs no build of the tests, then the test classes by project, a fault in code that is built
-    # last of all, so that each such build follows the one before it.
-    $ordered = @(Sort-Ordinal $chosen {
-        $kind = $kindOf["$($_.holder)"]
-        $stage = if ("$($_.proof)" -ne 'run') { 0 } elseif ($kind -ne 'test') { 1 } elseif ($_.build -eq $true) { 3 } else { 2 }
-        "{0}`t{1}`t{2}" -f $stage, "$($_.holder)", "$($_.rule)"
+    # The order: what needs no build of the tests, then the test classes and the test proofs by project, a fault in
+    # code that is built last of all, so that each such build follows the one before it.
+    $ordered = @(Sort-Ordinal (@($chosen) + @($proofEntries)) {
+        if ($_.isTestProof -eq $true) {
+            $stage = if ($_.build -eq $true) { 3 } else { 2 }
+            "{0}`t{1}`t{2}" -f $stage, (Get-ProofLabel $_), 'proof'
+        } else {
+            $kind = $kindOf["$($_.holder)"]
+            $stage = if ("$($_.proof)" -ne 'run') { 0 } elseif ($kind -ne 'test') { 1 } elseif ($_.build -eq $true) { 3 } else { 2 }
+            "{0}`t{1}`t{2}" -f $stage, "$($_.holder)", "$($_.rule)"
+        }
     })
     $buildStale = $false
     foreach ($entry in $ordered) {
-        $label = "$($entry.rule) / $($entry.holder)"
-        $kind = $kindOf["$($entry.holder)"]
-        if ("$($entry.proof)" -ne 'run') {
+        $isProof = $entry.isTestProof -eq $true
+        $label = if ($isProof) { Get-ProofLabel $entry } else { "$($entry.rule) / $($entry.holder)" }
+        $kind = if ($isProof) { 'proof' } else { $kindOf["$($entry.holder)"] }
+        if (-not $isProof -and "$($entry.proof)" -ne 'run') {
             $skipped++
             Write-Host "$($entry.proof): $label ($($entry.why))"
             continue
@@ -577,6 +705,42 @@ try {
                     $ok = Test-Expected $result.Failed $test.Class "$($entry.expect)"
                     $said = if ($ok) { "$($entry.expect) failed" } elseif ($result.Ran -eq 0) { "no test ran (exit $($result.Code))" } elseif ($result.Failed.Count -eq 0) { "every test of $($test.Class) passed with the fault planted" } else { "other tests failed: $((@($result.Failed) | Select-Object -First 3) -join ', ')" }
                 }
+            } elseif ($kind -eq 'proof') {
+                # A test proof: its methods run alone, first in the copy as it is (all the proofs' methods of the
+                # project in one run), then with the fault; every method it names must have passed, and must fail.
+                $named = @(Get-ProofTests $entry)
+                $projects = @($named | ForEach-Object { $_.Project } | Select-Object -Unique)
+                if ($projects.Count -ne 1) { throw "its tests are in $($projects.Count) projects: one entry names the tests of one project" }
+                $project = $projects[0]
+                $cleanKey = "proofs:$project"
+                $buildsItself = $entry.build -eq $true -and $baseline.ContainsKey($cleanKey)
+                if (-not $buildsItself -and (-not $built.ContainsKey($project) -or $buildStale)) {
+                    if ($buildStale) { $built.Clear(); $buildStale = $false }
+                    $broken = Build-TestProject $project
+                    if ($broken) { throw $broken }
+                }
+                if (-not $baseline.ContainsKey($cleanKey)) {
+                    $all = @($proofEntries | ForEach-Object { @(Get-ProofTests $_) } | Where-Object { $_.Project -eq $project })
+                    $baseline[$cleanKey] = Invoke-TestMethods $project $all
+                }
+                $clean = $baseline[$cleanKey]
+                $absent = @($named | Where-Object { (Get-TestOutcome $clean $_) -eq 'absent' } | ForEach-Object { $_.Name })
+                $failing = @($named | Where-Object { (Get-TestOutcome $clean $_) -eq 'failed' } | ForEach-Object { $_.Name })
+                if ($absent.Count -gt 0) { $said = "$($absent -join ', ') did not run in the copy (exit $($clean.Code)): no such test, or its project did not run" }
+                elseif ($failing.Count -gt 0) { $said = "$($failing -join ', ') fails without its fault" }
+                else {
+                    Set-Fault $entry $saved
+                    Invoke-Git @('add', '-A')
+                    if ($entry.build -eq $true) {
+                        $buildStale = $true
+                        $broken = Build-TestProject $project
+                        if ($broken) { throw $broken }
+                    }
+                    $result = Invoke-TestMethods $project $named
+                    $standing = @($named | Where-Object { (Get-TestOutcome $result $_) -ne 'failed' } | ForEach-Object { $_.Name })
+                    $ok = $result.Ran -gt 0 -and $standing.Count -eq 0
+                    $said = if ($ok) { "every test it names failed: $(@($named | ForEach-Object { $_.Name }) -join ', ')" } elseif ($result.Ran -eq 0) { "no test ran (exit $($result.Code))" } else { "passed with the fault planted: $($standing -join ', ')" }
+                }
             } else {
                 $said = "a holder of the kind '$kind' is not run by this script"
             }
@@ -601,7 +765,11 @@ try {
 }
 
 $minutes = [Math]::Round(((Get-Date) - $started).TotalMinutes, 1)
-Write-Host "Planted faults: $($chosen.Count) entries, $proved proved, $($notProved.Count) not proved, $skipped not run (by hand or not yet); $minutes minutes."
+Write-Host "Planted faults: $($chosen.Count + $proofEntries.Count) entries, $proved proved, $($notProved.Count) not proved, $skipped not run (by hand or not yet); $minutes minutes."
+if ($proofEntries.Count -gt 0) {
+    $proofsNotProved = @($notProved | Where-Object { $_.StartsWith('test-proof ') }).Count
+    Write-Host "Test proofs: $($proofEntries.Count) entries of $(Split-Path -Leaf $proofsPath), $($proofEntries.Count - $proofsNotProved) proved, $proofsNotProved not proved."
+}
 if ($null -ne $tryEntry -and $notProved.Count -eq 0) {
     # The entry as data, for the record: a builder hands it over in its report or a file, and the coordinator puts it
     # into docs\axKit\planted-faults.json (one entry for a rule and a holder).

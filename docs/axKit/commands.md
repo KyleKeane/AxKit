@@ -572,14 +572,18 @@ made up for the occasion.
   scripts. It holds the conditions of the moment hand-back (`process.json`), every check run whatever the one before
   said: unit (the unit file `%TEMP%\axkit-work\units\<name>.json` is there and reads); files (every file changed since
   the unit's base, committed or not, untracked included, is the unit's, a generated page or an entry of `owed.json`,
-  `quiet-keys.json` or `planted-faults.json`); kept (none is kept by the guard's table); pages (`tools/pages.ps1
+  `quiet-keys.json`, `planted-faults.json` or `test-proofs.json`); kept (none is kept by the guard's table); pages (`tools/pages.ps1
   -Check` passes); touches and test-1, test-2, ... (each test line of `tools/touches.ps1 -Changed` runs green, its
   window lines named and not played); lint (the changed window scripts through `tools/lint-scripts.ps1`, each by its
   path); play (each changed script of `tests/scripts` plays once through `tools/run-scripts.ps1`, one of
   `tests/nvda-scripts` named and not played); notes (within NotesTests' limit); numbers (each added window script's
   number free here and on origin/main); faults and fault-1, fault-2, ... (each test class the work gave a `Holds`
   trait has its entry in `planted-faults.json`, proved by a run, and each entry added or changed, for a unit of class
-  trust each over its files, is tried by `tools/planted-faults.ps1 -Try`); report (the report has its four headed
+  trust each over its files, is tried by `tools/planted-faults.ps1 -Try`); proofs (each test method added or changed
+  has its entry in `test-proofs.json`, `tools/test-proofs.ps1 -Changed`); counter (each test class added or extended
+  has its counterexample, and no test asserts nothing or literals alone, `-Counter`); proofs-try (each entry of
+  `test-proofs.json` added or changed, and each that names a test method added or changed, planted in one copy and
+  its tests seen to fail, `-Try`; present only when there is one); report (the report has its four headed
   parts, "Decisions the brief did not make", "Not verified", "Looks wrong, not touched" and "Changelog"); state (the
   worktree did not change under the checks). It writes the record `%TEMP%\axkit-work\hand-back\<worktree>.json`
   (unit, worktree, base, head, state, at, verdict, checks, report) and each check's output beside it, in
@@ -609,7 +613,8 @@ made up for the occasion.
   the coordinator (deny rows for a subagent) are left out and named with their row, since the guard sees paths of
   the main checkout only; a commit of the worktree that holds one is not brought (exit 1). These kinds of conflict
   are settled by the script, each file named in one line with how: in `owed.json`, `quiet-keys.json`,
-  `planted-faults.json` (so that a builder's new check comes with its planted fault) and the changelog's Unreleased
+  `planted-faults.json` (so that a builder's new check comes with its planted fault), `test-proofs.json` (and its new
+  tests with their proofs) and the changelog's Unreleased
   section the entries both sides put in are kept, in the list's own order, an entry already
   there once (one side's change to an entry the other side left alone is taken too); a page a script writes (one
   `tools/pages.ps1 -Written` names) is taken from this checkout first, then written again by `tools/pages.ps1`, run
@@ -759,7 +764,27 @@ made up for the occasion.
   and runs its holder (a test class, a script, a hook, a row of the guard); an entry passes only when the holder fails
   as expected, and fails when it passes, fails without its fault, or the fault cannot be applied. The checkout is
   never written. 43 minutes in its first whole run: a step of the release (`process.json`). `-Check` (in the quick checks) runs nothing: every
-  holder of the map has its entry, and every entry names a holder.
+  holder of the map has its entry, and every entry names a holder; it runs `tools/test-proofs.ps1 -Check` too. It is
+  the one reader and planter of a fault for both tables: the whole run also plants every entry of
+  `docs/axKit/test-proofs.json`, one line an entry keyed by its tests and its why; `-Proofs <file>` runs the test
+  proofs of a file alone (what `test-proofs.ps1 -Try` uses), and `-Proofs <file> -Check` holds their faults to the
+  repository.
+- `tools/test-proofs.ps1 -Check | -Changed [-Counter] [-Base <commit>] | -Counter | -Try <file> | -Inventory |
+  -Random <test> [-Count <n>]`: every test seen to fail, with its counterexample (the rule `tests-real`). The table
+  `docs/axKit/test-proofs.json`, an entry list like `planted-faults.json`: for each test method
+  (`<Project>.Tests/<Class>.<Method>`, or several in `tests`), `kind` (always `fixed`), the `fault` in
+  `planted-faults.json`'s own form, never under `tests/`, `build` where the test runs the code, and `why`. `-Check`:
+  every entry in form, its tests real `[Fact]` or `[Theory]` methods, no fault under `tests/`, none written twice, every
+  find in its file (`planted-faults.ps1 -Proofs -Check`). `-Changed`: the test methods the work added or whose text
+  changed since the base, each with whether an entry names it, exit 1 when one has none. `-Counter`: each class added
+  or extended with a counterexample among its new cases (a refusing assertion, an exit code other than 0, an
+  assertion that a thing is refused) or `// No counterexample: <why>` above it, and no method that asserts nothing or
+  literals alone, exit 1 otherwise. `-Try <file>`: the file's entries held to their form, then planted in a copy and
+  their tests seen to fail (`planted-faults.ps1 -Proofs`). `-Inventory`: the test classes without any proof, by
+  project, with their method counts, gating nothing. `-Random`: the placeholder of the random class, n small changes
+  (a comparison turned, a number or a string changed, a line removed) planted one at a time in the files of the test's
+  fixed entries, the ones not caught printed; it gates nothing and keeps no record. `tools/hand-back.ps1` runs
+  `-Changed`, `-Counter` and `-Try`. `TestProofsScriptTests` holds it.
 - `tools/pages.ps1`: every generated page written again in one run, the same scripts the checks run; run it before a
   commit that changed a script, a command, a key or a document. With `-Check` it is the one list of the quick checks,
   for the push check and `build.yml`. With `-Written` it runs nothing and prints the files the page scripts write,

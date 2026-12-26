@@ -21,7 +21,8 @@
     unit      the unit file is there and reads, with its files.
     files     every changed file is one of the unit's files (a path, a pattern with * and **, or a folder ending in
               /), a generated page (tools\pages.ps1 -Written) or a list every builder adds one entry to
-              (docs\axKit\owed.json, quiet-keys.json, planted-faults.json, which the bring joins entry by entry).
+              (docs\axKit\owed.json, quiet-keys.json, planted-faults.json, test-proofs.json, which the bring joins
+              entry by entry).
     kept      no changed file is one the guard's table keeps (tools\hooks\claude-guard.json, read as the bring reads
               it: an ask, a deny for everyone, a deny for a subagent).
     pages     tools\pages.ps1 -Check passes.
@@ -39,7 +40,15 @@
               proved by a run; then fault-1, fault-2, ...: each entry the work added or changed, and for a unit of
               class trust each entry over its files (its holder or its fault in a changed file) always, tried by
               tools\planted-faults.ps1 -Try, which plants it in a copy and must see the holder fail.
-    report    the report file is there with the headed parts "Decisions the brief did not make", "Not verified",
+    proofs    each test method the work added or changed has its entry in docs\axKit\test-proofs.json
+              (tools\test-proofs.ps1 -Changed -Base <base>); the refusal names each method without one.
+    counter   each test class the work added or extended pairs its new cases with a counterexample, and no method it
+              added or changed asserts nothing or literals alone (tools\test-proofs.ps1 -Counter -Base <base>).
+    proofs-try  each entry of test-proofs.json the work added or changed, and each entry that names a test method it
+              added or changed, planted in one copy and its tests seen to fail (tools\test-proofs.ps1 -Try, a file of
+              them in this run's folder); present only when there is one to try. An entry whose fault lies under
+              tests/ is refused there, before anything is copied.
+    report   the report file is there with the headed parts "Decisions the brief did not make", "Not verified",
               "Looks wrong, not touched" and "Changelog".
     state     the worktree's state is the same at the end as at the start: nothing changed under the checks.
   Each check's output is a file in %TEMP%\axkit-work\hand-back\<worktree>\<id>.txt. The record,
@@ -399,6 +408,49 @@ foreach ($entry in $toTry) {
     $label = "$($entry.rule) / $($entry.holder)"
     if ($tried.Code -eq 0) { Add-Check "fault-$faultNumber" $true "$label failed on its planted fault, as it must." $tried.Lines }
     else { Add-Check "fault-$faultNumber" $false "$label was not seen to fail on its planted fault (exit $($tried.Code)): its file says how." $tried.Lines }
+}
+
+# ---- proofs, counter and proofs-try: every test seen to fail, with its counterexample ----
+# tools\test-proofs.ps1 (the rule tests-real): each test method the work added or changed has its entry in
+# docs\axKit\test-proofs.json; each class it extended pairs a case that holds with its counterexample; and each entry
+# the work added or changed, and each entry that names a test method the work added or changed, is planted in a copy
+# and its tests seen to fail (-Try, all of them in one copy).
+$proofScript = Join-Path $root 'tools\test-proofs.ps1'
+$proofsRun = Invoke-Child @('-File', $proofScript, '-Changed', '-Base', $base)
+$workTests = @($proofsRun.Lines | ForEach-Object { [regex]::Match($_, '^(?:new|changed): (\S+): ') } | Where-Object { $_.Success } | ForEach-Object { $_.Groups[1].Value })
+$unproved = @($proofsRun.Lines | ForEach-Object { [regex]::Match($_, '^(?:new|changed): (\S+): no entry') } | Where-Object { $_.Success } | ForEach-Object { $_.Groups[1].Value })
+$proofsLast = "$(@($proofsRun.Lines | Where-Object { "$_".Trim() } | Select-Object -Last 1))"
+if ($proofsRun.Code -eq 0) { Add-Check 'proofs' $true "$($workTests.Count) test method(s) added or changed, each named by an entry of docs\axKit\test-proofs.json." $proofsRun.Lines }
+elseif ($unproved.Count -gt 0) { Add-Check 'proofs' $false "$($unproved.Count) test method(s) added or changed without a proof entry: $($unproved -join ', '); write each one's fault in docs\axKit\test-proofs.json, planted outside tests/." $proofsRun.Lines }
+else { Add-Check 'proofs' $false "tools\test-proofs.ps1 -Changed failed (exit $($proofsRun.Code)): $proofsLast" $proofsRun.Lines }
+
+$counterRun = Invoke-Child @('-File', $proofScript, '-Counter', '-Base', $base)
+$counterRefused = @($counterRun.Lines | Where-Object { "$_".StartsWith('refused: ') } | ForEach-Object { "$_".Substring(9) })
+$counterLast = "$(@($counterRun.Lines | Where-Object { "$_".Trim() } | Select-Object -Last 1))"
+if ($counterRun.Code -eq 0) { Add-Check 'counter' $true "every class the work extended pairs its cases with a counterexample, and every test asserts: $counterLast" $counterRun.Lines }
+elseif ($counterRefused.Count -gt 0) { Add-Check 'counter' $false "$($counterRefused.Count) thing(s) to mend: $($counterRefused -join ' ')" $counterRun.Lines }
+else { Add-Check 'counter' $false "tools\test-proofs.ps1 -Counter failed (exit $($counterRun.Code)): $counterLast" $counterRun.Lines }
+
+$proofsFile = Join-Path $root 'docs\axKit\test-proofs.json'
+$proofsNow = Read-FaultEntries $(if (Test-Path -LiteralPath $proofsFile -PathType Leaf) { [IO.File]::ReadAllText($proofsFile, [Text.Encoding]::UTF8) } else { '' })
+$proofsWas = Read-FaultEntries (Get-BaseText 'docs/axKit/test-proofs.json')
+$wasProofs = @{}
+foreach ($entry in @($proofsWas.Entries)) { $wasProofs[(ConvertTo-Json -InputObject $entry -Depth 10 -Compress)] = $true }
+$proofsToTry = New-Object System.Collections.ArrayList
+foreach ($entry in @($proofsNow.Entries)) {
+    $names = @(@($entry.test) + @($entry.tests) | Where-Object { $null -ne $_ } | ForEach-Object { "$_".Trim() })
+    $isNew = -not $wasProofs.ContainsKey((ConvertTo-Json -InputObject $entry -Depth 10 -Compress))
+    $namesWork = @($names | Where-Object { $workTests -contains $_ }).Count -gt 0
+    if ($isNew -or $namesWork) { [void]$proofsToTry.Add($entry) }
+}
+if (-not $proofsNow.Reads) {
+    Add-Check 'proofs-try' $false 'docs\axKit\test-proofs.json does not read as JSON.' @()
+} elseif ($proofsToTry.Count -gt 0) {
+    $proofsTryFile = Join-Path $outFolder 'proofs.json'
+    [IO.File]::WriteAllText($proofsTryFile, (ConvertTo-Json -InputObject ([ordered]@{ entries = @($proofsToTry.ToArray()) }) -Depth 10), (New-Object Text.UTF8Encoding($false)))
+    $proofsTried = Invoke-Child @('-File', $proofScript, '-Try', $proofsTryFile)
+    if ($proofsTried.Code -eq 0) { Add-Check 'proofs-try' $true "$($proofsToTry.Count) test proof(s) planted in a copy: every test each names failed on its fault, as it must." $proofsTried.Lines }
+    else { Add-Check 'proofs-try' $false "$($proofsToTry.Count) test proof(s) tried, not all proved (exit $($proofsTried.Code)): its file names each, and why." $proofsTried.Lines }
 }
 
 # ---- report ----
