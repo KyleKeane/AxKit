@@ -12,7 +12,10 @@
       "Bash(git show:*)",
       "Bash(git add:*)",
       "Bash(git branch:*)",
-      "Bash(git switch:*)"
+      "Bash(git switch:*)",
+      "PowerShell(.\\tools\\commit.ps1 *)",
+      "PowerShell(.\\tools\\bring.ps1 *)",
+      "PowerShell(.\\tools\\push-and-watch.ps1 *)"
     ],
     "deny": [
       "Read(/.claude/settings.local.json)",
@@ -108,6 +111,12 @@
             "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/toolbox.ps1 || true",
             "timeout": 60,
             "statusMessage": "Printing the page of the standing tools"
+          },
+          {
+            "type": "command",
+            "command": "test -f tools/wave.ps1 && powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/wave.ps1 -Status || true",
+            "timeout": 60,
+            "statusMessage": "Printing where each unit of the wave stands"
           }
         ]
       }
@@ -124,14 +133,27 @@
         ]
       },
       {
-        "matcher": "Bash|Monitor|PowerShell|Read|Edit|NotebookEdit|Write|Grep|Glob|Agent",
+        "matcher": "^(Bash|Monitor|PowerShell|Read|Edit|NotebookEdit|Write|Grep|Glob|Agent|WebFetch|WebSearch|mcp__axkit__.*)$",
         "hooks": [
           {
             "type": "command",
             "command": "powershell.exe",
             "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${CLAUDE_PROJECT_DIR}/tools/hooks/claude-guard.ps1"],
-            "timeout": 15,
+            "timeout": 30,
             "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "builder|writer",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe",
+            "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${CLAUDE_PROJECT_DIR}/tools/hooks/claude-hand-back.ps1"],
+            "timeout": 30
           }
         ]
       }

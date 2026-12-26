@@ -162,6 +162,15 @@ finally { Remove-Item -LiteralPath $asked -ErrorAction SilentlyContinue }
 $Test = @($Test | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $Class = @($Class | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 
+# Each -Test name is a test project, asked before anything runs (2026-12-23: -Test axDown, whose tests are axKit's,
+# failed only after the other projects' tests had run).
+foreach ($name in @($Test | Where-Object { $_ -ne 'all' })) {
+    if (-not (Test-Path -LiteralPath (Join-Path $root "tests\$name.Tests") -PathType Container)) {
+        Write-Host "No test project tests\$name.Tests (-Test): name the project whose tests hold the change (touches.ps1 says which). Nothing committed."
+        exit 2
+    }
+}
+
 # What the change owes, asked before anything runs (the header says why). Git and the page of touches.ps1 are read
 # under Continue: under Stop a line either writes as an error would end this script here.
 $ErrorActionPreference = 'Continue'

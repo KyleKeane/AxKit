@@ -84,6 +84,12 @@ public sealed class CommitScriptTests
         repository.File("tools/item-of-commit.ps1", ItemStandIn);
         repository.File("tools/touches.ps1", TouchesStandIn);
         repository.File("test.ps1", TestStandIn);
+        // The test projects the tests name, each a folder as commit.ps1 asks before anything runs (P1).
+        foreach (var project in new[] { "One", "Two", "Broken" })
+        {
+            repository.File($"tests/{project}.Tests/.keep", string.Empty);
+        }
+
         repository.File("a.txt", "plain, and more\n");
         return repository;
     }
@@ -348,6 +354,27 @@ public sealed class CommitScriptTests
         Assert.Contains("No test class has 'Nowhere' in its name", result.Output);
         Assert.Empty(Ran(repository));
         Assert.Equal("1", Commits(repository));
+    }
+
+    /// <summary>P1 of 2026-12-24: on 2026-12-23 -Test axDown, whose tests are axKit's, failed only after the other
+    /// projects' tests had run. A name with no test project is refused before any step; its counterexample, a name
+    /// whose project is there, passes the same check.</summary>
+    [Fact]
+    public void A_test_name_with_no_test_project_is_refused_before_any_step_and_one_with_its_project_passes()
+    {
+        using var repository = Repository();
+
+        var refused = Commit(repository, "-Test", "one,nosuch", "-Pages");
+
+        Assert.Equal(2, refused.ExitCode);
+        Assert.Contains("No test project tests\\nosuch.Tests (-Test)", refused.Output);
+        Assert.Empty(Ran(repository));
+        Assert.Equal("1", Commits(repository));
+
+        var passed = Commit(repository, "-Test", "one");
+
+        Assert.Equal(0, passed.ExitCode);
+        Assert.Equal("2", Commits(repository));
     }
 
     [Fact]

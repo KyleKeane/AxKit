@@ -28,7 +28,7 @@
   out, but not silently: one line on the error output, and tools\session-start.ps1 says so every session.
 
   How a shell command is read: a command longer than the table's longestCommand is not read at all and is refused
-  with a sentence that names the number (reading takes time, and a hook that runs past its 15 seconds refuses with no
+  with a sentence that names the number (reading takes time, and a hook that runs past its 30 seconds refuses with no
   reason); else it is split into its simple commands on ; | & && || newlines and brackets outside quotes; a quoted
   word, a here-string and a Bash heredoc's body are one word, never a command (a heredoc given to a shell is read as
   that shell's commands); in PowerShell a statement that starts with a quoted string, or assigns one, is an
@@ -1068,6 +1068,9 @@ try {
             $who = "$($row.who)"
             if ($who -eq 'subagent' -and -not $subagent) { continue }
             if ($who -ne 'everyone' -and $who -ne 'subagent' -and (-not $subagent -or @($who -split '[ ,]+') -notcontains $agentType)) { continue }
+            # A row for every subagent may leave out named types (exceptWho), so that a type new or unknown to the
+            # table is held, never let through by its absence from a list (the second reading of 2026-12-26).
+            if ($subagent -and $row.PSObject.Properties['exceptWho'] -and @("$($row.exceptWho)" -split '[ ,]+') -contains $agentType) { continue }
             if (-not (Test-Row $row)) { continue }
             $asks = "$($row.decision)" -eq 'ask'
             $said = "axKit's guard ($($row.id)): $($row.sentence)"

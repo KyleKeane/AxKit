@@ -294,6 +294,10 @@
         { "kind": "guard", "name": "G12", "when": "every tool call", "what": "a reviewing agent writing or building in the checkout" },
         { "kind": "guard", "name": "G13", "when": "every tool call", "what": "a bare dotnet test in the checkout or a worktree, where test.ps1 runs the tests on a desktop of their own" },
         { "kind": "guard", "name": "G14", "when": "every tool call", "what": "PowerShell started through the Bash tool" },
+        { "kind": "guard", "name": "G15", "when": "every tool call", "what": "an agent reaching the web or axKit Tools, every agent type but the built-in web-fetch agent" },
+        { "kind": "guard", "name": "G16", "when": "every tool call", "what": "a writer's Edit or Write of anything but documents and tables" },
+        { "kind": "guard", "name": "G17", "when": "every tool call", "what": "an agent writing a hand-back record or the hand-back hook's counts itself" },
+        { "kind": "hook", "name": "tools/hooks/claude-hand-back.ps1", "when": "a builder or writer stops", "what": "the stop while its worktree's hand-back record is not ok, two refusals at most" },
         { "kind": "script", "name": "tools/slots.ps1", "when": "by hand, before a wave and while a run waits", "what": "each test-run slot and the window runner's lock said free, held by whom, from which folder and since when, or stale, so that a run that waits is seen waiting on a named holder and no process is ended to free it" }
       ]
     },

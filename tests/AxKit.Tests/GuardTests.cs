@@ -19,8 +19,11 @@ namespace AxKit.Tests;
 [Trait("Speed", "Slow")]
 public sealed class GuardTests
 {
-    /// <summary>The tools the guard looks at: Monitor runs a shell command as Bash does, NotebookEdit writes a file as Edit does.</summary>
-    private static readonly string[] Tools = ["Bash", "Monitor", "PowerShell", "Read", "Edit", "NotebookEdit", "Write", "Grep", "Glob", "Agent"];
+    /// <summary>The tools the guard looks at: Monitor runs a shell command as Bash does, NotebookEdit writes a file as Edit does; WebFetch and WebSearch reach the web.</summary>
+    private static readonly string[] Tools = ["Bash", "Monitor", "PowerShell", "Read", "Edit", "NotebookEdit", "Write", "Grep", "Glob", "Agent", "WebFetch", "WebSearch"];
+
+    /// <summary>The start of axKit Tools' names as Claude Code gives them (mcp__&lt;server&gt;__&lt;tool&gt;): the entry's matcher takes them all by this start, a row names each tool.</summary>
+    private const string AxKitTools = "mcp__axkit__";
 
     private static string Root => SourceTexts.RepositoryRoot();
 
@@ -92,7 +95,7 @@ public sealed class GuardTests
     private static string Call(JsonObject example, Places places)
     {
         var input = new JsonObject();
-        foreach (var name in new[] { "command", "file_path", "notebook_path", "new_source", "path", "pattern", "glob", "subagent_type", "prompt" })
+        foreach (var name in new[] { "command", "file_path", "notebook_path", "new_source", "path", "pattern", "glob", "subagent_type", "prompt", "url", "query" })
         {
             if (example[name] is JsonValue value)
             {
@@ -147,9 +150,9 @@ public sealed class GuardTests
             var id = row["id"]?.GetValue<string>() ?? "(no id)";
             ids.Add(id);
             var tools = row["tools"]?.AsArray().Select(tool => tool!.GetValue<string>()).ToList() ?? [];
-            if (tools.Count == 0 || tools.Any(tool => !Tools.Contains(tool)))
+            if (tools.Count == 0 || tools.Any(tool => !Tools.Contains(tool) && !tool.StartsWith(AxKitTools, StringComparison.Ordinal)))
             {
-                problems.Add($"{id}: tools must be some of {string.Join(", ", Tools)}");
+                problems.Add($"{id}: tools must be some of {string.Join(", ", Tools)} or a tool of axKit Tools ({AxKitTools}...)");
             }
 
             // A tool read as another is named wherever that one is, so that no row is open through it (the look at caa14c2f, M2).
@@ -324,8 +327,13 @@ public sealed class GuardTests
     {
         var entry = Entry();
         var hook = entry["hook"]!.AsObject();
-        var matched = hook["matcher"]!.GetValue<string>().Split('|').ToHashSet(StringComparer.Ordinal);
-        Assert.True(matched.SetEquals(Tools), "the matcher names exactly the tools " + string.Join(", ", Tools));
+        // Any character but a letter, a digit, _ , - and | makes Claude Code read a matcher as a regular expression,
+        // unanchored (code.claude.com/docs/en/hooks): axKit Tools' .* does, so the whole is anchored, or Read would
+        // also run the guard for every tool whose name holds Read.
+        var matcher = hook["matcher"]!.GetValue<string>();
+        Assert.True(matcher.StartsWith("^(", StringComparison.Ordinal) && matcher.EndsWith(")$", StringComparison.Ordinal), "the matcher is a regular expression anchored at both ends, ^(...)$: " + matcher);
+        var matched = matcher[2..^2].Split('|').ToHashSet(StringComparer.Ordinal);
+        Assert.True(matched.SetEquals(Tools.Append(AxKitTools + ".*")), "the matcher names exactly the tools " + string.Join(", ", Tools) + " and " + AxKitTools + ".*");
         var handler = Assert.Single(hook["hooks"]!.AsArray())!.AsObject();
         Assert.Equal("command", handler["type"]!.GetValue<string>());
         Assert.Equal("powershell.exe", handler["command"]!.GetValue<string>());
@@ -333,7 +341,7 @@ public sealed class GuardTests
             new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${CLAUDE_PROJECT_DIR}/tools/hooks/claude-guard.ps1" },
             handler["args"]!.AsArray().Select(argument => argument!.GetValue<string>()));
         Assert.Equal("block", handler["onFailure"]!.GetValue<string>());
-        Assert.Equal(15, handler["timeout"]!.GetValue<int>());
+        Assert.Equal(30, handler["timeout"]!.GetValue<int>());
 
         var deny = entry["deny"]!.AsArray().Select(rule => rule!.GetValue<string>()).ToList();
         foreach (var rule in new[] { "Read(/.claude/settings.local.json)", "Read(**/*.pfx)", "Read(**/*.snk)", "Read(**/.env)" })
@@ -395,5 +403,66 @@ public sealed class GuardTests
         var denied = settings["permissions"]?["deny"]?.AsArray().Select(rule => rule!.GetValue<string>()).ToHashSet(StringComparer.Ordinal) ?? [];
         var missing = entry["deny"]!.AsArray().Select(rule => rule!.GetValue<string>()).Where(rule => !denied.Contains(rule)).ToList();
         Assert.True(missing.Count == 0, "permissions.deny in .claude/settings.json lacks: " + string.Join(", ", missing));
+    }
+
+    [Fact]
+    public void The_hand_back_entry_kept_as_data_runs_for_builders_and_writers_within_its_limit()
+    {
+        // The SubagentStop hook (tools/hooks/claude-hand-back.ps1) keeps a builder or a writer working until its
+        // hand-back record is ok. onFailure has no effect on that event, so the entry has none: the script itself lets
+        // the agent stop on any fault of its own.
+        var hook = Entry()["handBack"]!.AsObject();
+        Assert.Equal("builder|writer", hook["matcher"]!.GetValue<string>());
+        var handler = Assert.Single(hook["hooks"]!.AsArray())!.AsObject();
+        Assert.Equal("command", handler["type"]!.GetValue<string>());
+        Assert.Equal("powershell.exe", handler["command"]!.GetValue<string>());
+        Assert.Equal(
+            new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${CLAUDE_PROJECT_DIR}/tools/hooks/claude-hand-back.ps1" },
+            handler["args"]!.AsArray().Select(argument => argument!.GetValue<string>()));
+        Assert.Equal(30, handler["timeout"]!.GetValue<int>());
+        Assert.Null(handler["onFailure"]);
+        Assert.True(File.Exists(Path.Combine(Hooks, "claude-hand-back.ps1")), "the entry names tools/hooks/claude-hand-back.ps1, which is not there");
+    }
+
+    [Fact]
+    public void Once_the_settings_name_the_hand_back_hook_they_carry_its_entry()
+    {
+        // As for the guard: until the maintainer installs it, .claude/settings.json does not name the hook and this
+        // passes; once it names it, the SubagentStop entry is the data file's, unchanged.
+        var settingsFile = Path.Combine(Root, ".claude", "settings.json");
+        var text = File.Exists(settingsFile) ? File.ReadAllText(settingsFile) : string.Empty;
+        if (!text.Contains("claude-hand-back.ps1", StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        var installed = JsonText.Parse(text)!.AsObject()["hooks"]?["SubagentStop"]?.AsArray()
+            .Select(node => node!.AsObject())
+            .Where(node => node.ToJsonString().Contains("claude-hand-back.ps1", StringComparison.Ordinal))
+            .ToList() ?? [];
+        var one = Assert.Single(installed);
+        Assert.True(JsonNode.DeepEquals(one, Entry()["handBack"]), "the hand-back's SubagentStop entry in .claude/settings.json is not tools/hooks/claude-guard-settings.json's handBack:\n" + one.ToJsonString());
+    }
+
+    [Fact]
+    public void A_row_that_names_axKit_Tools_names_every_tool_of_the_server()
+    {
+        // The entry's matcher takes every tool of axKit Tools by its start, but a row names its tools one by one: a tool
+        // added to the server would reach every agent until the row named it. So each such row is held to the names
+        // McpTools declares, read from its source.
+        var source = File.ReadAllText(Path.Combine(Root, "src", "AxKit.Core", "Mcp", "McpTools.cs"));
+        var names = System.Text.RegularExpressions.Regex.Matches(source, "public const string \\w+ = \"(axkit_[a-z_]+)\";")
+            .Select(found => AxKitTools + found.Groups[1].Value)
+            .ToHashSet(StringComparer.Ordinal);
+        Assert.True(names.Count >= 10, $"McpTools.cs declares {names.Count} tools; the pattern no longer reads it");
+        static HashSet<string> Named(JsonNode? list) => list?.AsArray().Select(tool => tool!.GetValue<string>()).Where(tool => tool.StartsWith(AxKitTools, StringComparison.Ordinal)).ToHashSet(StringComparer.Ordinal) ?? [];
+        var rows = Rows().Where(row => Named(row["tools"]).Count > 0).ToList();
+        Assert.NotEmpty(rows);
+        foreach (var row in rows)
+        {
+            var id = row["id"]!.GetValue<string>();
+            Assert.True(Named(row["tools"]).SetEquals(names), $"{id}'s tools name axKit Tools other than McpTools' {names.Count}: " + string.Join(", ", names.Except(Named(row["tools"]))));
+            Assert.True(Named(row["anyCall"]).SetEquals(names), $"{id}'s anyCall names axKit Tools other than McpTools' {names.Count}: " + string.Join(", ", names.Except(Named(row["anyCall"]))));
+        }
     }
 }

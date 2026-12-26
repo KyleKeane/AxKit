@@ -445,8 +445,8 @@
         "^git branch\\b.*\\s(-f|--force)(\\s|$)",
         "^git stash(?!\\s+(list|show)\\b)",
         "^git worktree\\s+(add|remove|move)\\b",
-        "^(\\S*/)?(commit|push-and-watch|item|sync-repos)\\.ps1\\b",
-        "^(\\S*/)?window-passes\\.ps1\\b.*\\s-run\\b",
+        "^(\\S*/)?(commit|push-and-watch|item|sync-repos|bring)(\\.ps1)?(\\s|$)",
+        "^(\\S*/)?window-passes(\\.ps1)?\\b.*\\s-run\\b",
         { "pattern": "\\s--?record\\b", "bare": true },
         "^(invoke-webrequest|iwr|invoke-restmethod|irm|curl|wget|start-bitstransfer|bitsadmin)\\b",
         "^gh (release|run) download\\b",
@@ -456,10 +456,14 @@
         "{repo}/CHANGELOG.md",
         "{repo}/docs/axKit/for-your-return.md",
         "{repo}/CLAUDE.md",
+        "{repo}/.claude/agents/**",
+        "{repo}/.claude/skills/**",
+        "{repo}/.claude/rules/**",
         "{beside}/axkit-management/**",
         "{appdata}/**",
         "{localappdata}/**",
-        "{documents}/**"
+        "{documents}/**",
+        "{profile}/.claude/**"
       ],
       "exceptPaths": ["{temp}/**"],
       "shellPaths": "writes",
@@ -470,7 +474,7 @@
         "^(\\S*/)?replace\\.ps1\\b",
         "(write|append)all(text|bytes|lines)|::(copy|move|delete|replace)\\b"
       ],
-      "sentence": "Refused for an agent: an agent never commits, pushes, stashes, resets, switches, checks out or restores files, moves a branch, merges, rebases or adds worktrees, never runs the commit, push, item or sync tools or records a pass, never edits or writes, by a tool or a shell command, the changelog, the return page, the root CLAUDE.md, the management lists or the maintainer's own folders, starts no agents and downloads nothing; write what is needed into the final report for the coordinator (docs/axKit/working-process.md section 3).",
+      "sentence": "Refused for an agent: an agent never commits, pushes, stashes, resets, switches, checks out or restores files, moves a branch, merges, rebases or adds worktrees, never runs the commit, bring, push, item or sync tools or records a pass, never edits or writes, by a tool or a shell command, the changelog, the return page, the root CLAUDE.md, the agent types, skills and rules under .claude, the management lists or the maintainer's own folders, starts no agents and downloads nothing; write what is needed into the final report for the coordinator (docs/axKit/working-process.md section 3).",
       "source": "docs/axKit/working-process.md section 3",
       "refused": [
         { "tool": "PowerShell", "command": ".\\tools\\commit.ps1 -Subject 'x' -ItemNone 'y' -All", "agent_type": "builder" },
@@ -488,10 +492,23 @@
         { "tool": "PowerShell", "command": "git switch -c other; git branch -f main HEAD~3; git update-ref refs/heads/main HEAD~3", "agent_type": "builder" },
         { "tool": "PowerShell", "command": "git branch -f work HEAD", "agent_type": "builder" },
         { "tool": "PowerShell", "command": ".\\tools\\native.ps1 git push", "agent_type": "builder" },
-        { "tool": "NotebookEdit", "notebook_path": "{repo}/CHANGELOG.md", "new_source": "x", "agent_type": "builder" }
+        { "tool": "NotebookEdit", "notebook_path": "{repo}/CHANGELOG.md", "new_source": "x", "agent_type": "builder" },
+        { "tool": "PowerShell", "command": ".\\tools\\bring.ps1 -Worktree .claude\\worktrees\\agent-a1", "agent_type": "builder" },
+        { "tool": "Write", "file_path": "{repo}/.claude/agents/builder.md", "agent_type": "builder" },
+        { "tool": "Edit", "file_path": "{repo}/.claude/worktrees/agent-a1/.claude/skills/hand-back/SKILL.md", "agent_type": "writer" },
+        { "tool": "PowerShell", "command": "Set-Content .claude\\rules\\powershell.md 'x'", "agent_type": "builder" },
+        { "tool": "PowerShell", "command": ".\\tools\\bring -Worktree .claude\\worktrees\\agent-a1", "agent_type": "builder" },
+        { "tool": "PowerShell", "command": ".\\tools\\commit -Subject 'x' -ItemNone 'y' -All", "agent_type": "builder" },
+        { "tool": "PowerShell", "command": "tools\\push-and-watch", "agent_type": "builder" },
+        { "tool": "Write", "file_path": "{profile}/.claude/settings.json", "agent_type": "builder" },
+        { "tool": "Write", "file_path": "{profile}/.claude/agents/helper.md", "agent_type": "writer" }
       ],
       "passed": [
         { "tool": "PowerShell", "command": "git stash list", "agent_type": "builder" },
+        { "tool": "Write", "file_path": "{repo}/.claude/agents/builder.md" },
+        { "tool": "Edit", "file_path": "{repo}/.claude/skills/hand-back/SKILL.md" },
+        { "tool": "PowerShell", "command": "Get-Content .claude\\skills\\hand-back\\SKILL.md", "agent_type": "builder" },
+        { "tool": "PowerShell", "command": ".\\tools\\bring.ps1 -Worktree .claude\\worktrees\\agent-a1" },
         { "tool": "Write", "file_path": "{temp}/axkit-look/notes.txt", "agent_type": "builder" },
         { "tool": "Edit", "file_path": "{repo}/src/AxCalc/CalcForm.cs", "agent_type": "builder" },
         { "tool": "PowerShell", "command": ".\\tools\\commit.ps1 -Subject 'x' -ItemNone 'y' -All" },
@@ -570,6 +587,83 @@
         { "tool": "Bash", "command": "grep -rn powershell docs/axKit/commands.md" },
         { "tool": "Bash", "command": "git log --grep 'powershell -File' --oneline" },
         { "tool": "Monitor", "command": "until grep -q '^exit ' /c/Temp/axkit-tools/out.txt; do sleep 5; done" }
+      ]
+    },
+    {
+      "id": "G15",
+      "tools": ["WebFetch", "WebSearch", "mcp__axkit__axkit_apps", "mcp__axkit__axkit_windows", "mcp__axkit__axkit_window_state", "mcp__axkit__axkit_window_list", "mcp__axkit__axkit_window_text", "mcp__axkit__axkit_window_commands", "mcp__axkit__axkit_window_said", "mcp__axkit__axkit_open", "mcp__axkit__axkit_window_run", "mcp__axkit__axkit_task_lists", "mcp__axkit__axkit_task_items", "mcp__axkit__axkit_task_add", "mcp__axkit__axkit_window_field", "mcp__axkit__axkit_draft_report"],
+      "who": "subagent",
+      "exceptWho": "web-fetch",
+      "decision": "deny",
+      "anyCall": ["WebFetch", "WebSearch", "mcp__axkit__axkit_apps", "mcp__axkit__axkit_windows", "mcp__axkit__axkit_window_state", "mcp__axkit__axkit_window_list", "mcp__axkit__axkit_window_text", "mcp__axkit__axkit_window_commands", "mcp__axkit__axkit_window_said", "mcp__axkit__axkit_open", "mcp__axkit__axkit_window_run", "mcp__axkit__axkit_task_lists", "mcp__axkit__axkit_task_items", "mcp__axkit__axkit_task_add", "mcp__axkit__axkit_window_field", "mcp__axkit__axkit_draft_report"],
+      "sentence": "Refused for an agent: an agent reaches neither the web nor axKit Tools (the maintainer's own windows, which he hears as they are read or run): it works from the repository and its brief, and what it needs from outside goes into its final report for the coordinator (docs/axKit/working-process.md section 3).",
+      "source": "the tooling plan of 2026-12-25, unit 15; docs/axKit/working-process.md section 3 (an agent downloads nothing, and no window on his desktop); the second lock of the agent types' closed tool lists (unit 7). The built-in web-fetch agent, the coordinator's reader of a page, is left out by exceptWho and keeps WebFetch; every other agent type, a new or unknown one included, is refused (the second reading of 2026-12-26: a list of names let an unlisted type through).",
+      "refused": [
+        { "tool": "WebFetch", "url": "https://example.org/page", "prompt": "Read it.", "agent_type": "builder" },
+        { "tool": "WebSearch", "query": "claude code hooks", "agent_type": "general-purpose" },
+        { "tool": "mcp__axkit__axkit_window_run", "agent_type": "builder" },
+        { "tool": "mcp__axkit__axkit_window_text", "agent_type": "reviewer" },
+        { "tool": "mcp__axkit__axkit_task_add", "agent_type": "writer" },
+        { "tool": "WebFetch", "url": "https://example.org/page", "prompt": "Read it.", "agent_type": "fork" },
+        { "tool": "mcp__axkit__axkit_window_run", "agent_type": "statusline-setup" }
+      ],
+      "passed": [
+        { "tool": "WebFetch", "url": "https://code.claude.com/docs/en/hooks", "prompt": "Read it." },
+        { "tool": "WebFetch", "url": "https://code.claude.com/docs/en/hooks", "prompt": "Read it.", "agent_type": "web-fetch" },
+        { "tool": "WebSearch", "query": "claude code hooks" },
+        { "tool": "mcp__axkit__axkit_window_said" },
+        { "tool": "mcp__axkit__axkit_windows" }
+      ]
+    },
+    {
+      "id": "G16",
+      "tools": ["Edit", "NotebookEdit", "Write"],
+      "who": "writer",
+      "decision": "deny",
+      "paths": ["**"],
+      "exceptPaths": ["{temp}/**", "**/*.md", "**/*.json"],
+      "sentence": "Refused for a writer: a writer changes documents and tables alone (a .md or a .json file, in its worktree or under the temporary folder), never code, scripts, window scripts or the build; what needs code goes into its final report for the coordinator, who briefs a builder (the agent type writer, .claude/agents/writer.md).",
+      "source": "the tooling plan of 2026-12-25, units 7 and 15 (the agent type writer: documents and tables alone); the kept documents among them (the changelog, CLAUDE.md, .claude, the settings, the guard's tables) stay G10's and G11's; a writer's shell is not judged by this row (the second reading of 2026-12-26: with every path in its table, the words of a harmless command were judged as paths written), a stated limit: the hand-back holds a writer's changed files to its unit",
+      "refused": [
+        { "tool": "Edit", "file_path": "{repo}/.claude/worktrees/agent-a1/src/AxCalc/CalcForm.cs", "agent_type": "writer" },
+        { "tool": "Write", "file_path": "{repo}/.claude/worktrees/agent-a1/tools/new-tool.ps1", "agent_type": "writer" },
+        { "tool": "Write", "file_path": "{repo}/.claude/worktrees/agent-a1/tests/scripts/axCalc/01-basics.txt", "agent_type": "writer" },
+        { "tool": "NotebookEdit", "notebook_path": "{repo}/.claude/worktrees/agent-a1/tools/look.ipynb", "new_source": "x", "agent_type": "writer" }
+      ],
+      "passed": [
+        { "tool": "Edit", "file_path": "{repo}/.claude/worktrees/agent-a1/docs/axCalc/SPEC.md", "agent_type": "writer" },
+        { "tool": "Write", "file_path": "{repo}/.claude/worktrees/agent-a1/docs/axKit/families.json", "agent_type": "writer" },
+        { "tool": "Write", "file_path": "{temp}/axkit-work/reports/u1-docs.md", "agent_type": "writer" },
+        { "tool": "PowerShell", "command": ".\\tools\\pages.ps1 -Check", "cwd": "{repo}/.claude/worktrees/agent-a1", "agent_type": "writer" },
+        { "tool": "Edit", "file_path": "{repo}/.claude/worktrees/agent-a1/src/AxCalc/CalcForm.cs", "agent_type": "builder" },
+        { "tool": "PowerShell", "command": "git status 2>$null", "cwd": "{repo}/.claude/worktrees/agent-a1", "agent_type": "writer" },
+        { "tool": "PowerShell", "command": "Remove-Item docs\\old.md", "cwd": "{repo}/.claude/worktrees/agent-a1", "agent_type": "writer" }
+      ]
+    },
+    {
+      "id": "G17",
+      "tools": ["Bash", "Monitor", "PowerShell", "Edit", "NotebookEdit", "Write"],
+      "who": "subagent",
+      "decision": "deny",
+      "paths": ["{temp}/axkit-work/hand-back/**"],
+      "shellPaths": "writes",
+      "writers": [
+        "^(set-content|sc|add-content|ac|out-file|copy-item|cp|copy|cpi|move-item|mv|move|mi|remove-item|rm|del|erase|ri|rd|rmdir|new-item|ni|rename-item|ren|rni|clear-content|clc|tee|tee-object|xcopy|robocopy|truncate)\\b",
+        "^(sed|perl)\\b.*\\s-i",
+        "^(\\S*/)?replace\\.ps1\\b",
+        "(write|append)all(text|bytes|lines)|::(copy|move|delete|replace)\\b"
+      ],
+      "sentence": "Refused for an agent: the hand-back records and the hook's counts are written by tools/hand-back.ps1 and the hand-back hook alone, never by an agent's own write; run .\\tools\\hand-back.ps1 from the worktree's root (docs/axKit/working-process.md section 3).",
+      "source": "the second reading of 2026-12-26: a record an agent writes itself would pass the hook and the bring",
+      "refused": [
+        { "tool": "Write", "file_path": "{temp}/axkit-work/hand-back/agent-a1.json", "agent_type": "builder" },
+        { "tool": "PowerShell", "command": "Set-Content $env:TEMP\\axkit-work\\hand-back\\agent-a1.json '{}'", "agent_type": "builder" },
+        { "tool": "Edit", "file_path": "{temp}/axkit-work/hand-back/agent-a1-stops.json", "agent_type": "writer" }
+      ],
+      "passed": [
+        { "tool": "Write", "file_path": "{temp}/axkit-work/reports/u1-docs.md", "agent_type": "builder" },
+        { "tool": "PowerShell", "command": ".\\tools\\hand-back.ps1 -Unit u1 -Report $env:TEMP\\axkit-work\\reports\\u1.md", "agent_type": "builder" },
+        { "tool": "Write", "file_path": "{temp}/axkit-work/hand-back/agent-a1.json" }
       ]
     }
   ],
