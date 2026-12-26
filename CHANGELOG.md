@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: six skills of the assistant's procedure in `.claude/skills`: starting a builder, the hand-back, bringing and committing, writing items, the alignment pass, and the push with its clear point.
 - For developers: each test slot and the window runner's lock keep a holder file saying who holds it, from which folder and since when; a wait says whom it waits for, and `tools\slots.ps1` prints them.
 - For developers: the window script lint, `.\tools\lint-scripts.ps1` (AxAutomate `--lint`), reads scripts without playing them and names by file and line an unknown step, a duplicate number, a check inside a goal, a title used twice, a do step the inventory does not find, the real Claude Code in a script not marked live, and a notice answered too soon.
 - For developers: `tools/proposals.ps1` lists, checks for staleness and applies the proposals for the files the guard keeps, each a folder of its own, so that they no longer die in reports.
