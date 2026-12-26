@@ -68,7 +68,7 @@ Each menu with its commands and their keys, as the window lists them:
 - **Actions**: No actions here yet.
 - **Navigation**: Nothing to move to here yet.
 - **Context**: Information (F8); Open file location (Ctrl+O); Start (Enter); Start as administrator (Ctrl+Shift+Enter).
-- **Options**: Check for updates at start; Edit app keys file; Keep a log of events; Open the sounds folder; Say why a command is refused; Word said before a question; Developer (Open settings file); General (Say the first match while typing, Start with Windows); Hotkeys (Add a task, Run an automation, Search programs); Text (Entry sounds, Font, Larger text (Ctrl+Plus), Say new line, Smaller text (Ctrl+Minus), Sound on headings, Sound on opening a window, Windows text size); Theme (Edit theme file, Reload theme, Theme on).
+- **Options**: Check for updates at start; Edit app keys file; Keep a log of events; Open the sounds folder; Say why a command is refused; Word said before a question; Developer (Detailed log, Open settings file); General (Say the first match while typing, Start with Windows); Hotkeys (Add a task, Run an automation, Search programs); Text (Entry sounds, Font, Larger text (Ctrl+Plus), Say new line, Smaller text (Ctrl+Minus), Sound on headings, Sound on opening a window, Windows text size); Theme (Edit theme file, Reload theme, Theme on).
 - Keys without a menu item: Ctrl+Home (First match); Ctrl+End (Last match); Down (Next match); Page Down (Page down); Page Up (Page up); Up (Previous match).
 - **Window**, **axKit** and **Help**: the menus of the bundle, the same in every axKit window; the axKit guide describes them, and F1, the command palette, lists every key and command. Options ends with the settings of all of axKit.
 <!-- end of the menus -->

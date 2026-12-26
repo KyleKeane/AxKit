@@ -7,7 +7,7 @@ Written by `tools/capabilities.ps1`, never by hand: a part of [the capabilities 
 which holds what stands before every row (Ask, the askers, the class never, the rules of the security record),
 the decisions, what each word here means, the rules by their ids and the undecided questions.
 
-Every app of axKit has these 64 commands alike, so they stand here once and on no app's page. In a protected app (axAutomate, axClip, axHelp, axPass) none of them answers a program, and in an item window (axTask, axTemplate) a program's change goes to the inbox: each line says so where it holds.
+Every app of axKit has these 65 commands alike, so they stand here once and on no app's page. In a protected app (axAutomate, axClip, axHelp, axPass) none of them answers a program, and in an item window (axTask, axTemplate) a program's change goes to the inbox: each line says so where it holds.
 
 ## Read: what "Programs may read" lets a program do, 0 commands
 
@@ -62,7 +62,7 @@ None.
 - Reload theme, in the Options, Theme menu. Reach: in-window. Asks each time: setting-change. Askers: a program, a proved axHelp and a locked workflow's run, under Change settings. In axAutomate, axClip, axHelp, axPass: his hands alone; a protected app answers no program (N-12). CR-10.
 - Theme on, in the Options, Theme menu. Reach: in-window. Asks each time: setting-change. Askers: a program, a proved axHelp and a locked workflow's run, under Change settings. In axAutomate, axClip, axHelp, axPass: his hands alone; a protected app answers no program (N-12). CR-10.
 
-## What no program does, 28 commands
+## What no program does, 29 commands
 
 No program runs these and no alert names them, whatever is on; each names its entry of the class never, and where a proved asker's exception covers that entry, its line says so.
 
@@ -88,6 +88,7 @@ No program runs these and no alert names them, whatever is on; each names its en
 - Open the sounds folder, in the Options menu. No program: N-1. Reach: permissions, new-session. Askers: his hands alone (N-1). CR-77.
 - Say why a command is refused, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
 - Word said before a question, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
+- Detailed log, in the Options, Developer menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-8.
 - Open settings file, in the Options, Developer menu. No program: N-1. Reach: permissions, new-session. Askers: his hands alone (N-1). CR-77.
 - Entry sounds, in the Options, Text menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
 - Say new line, in the Options, Text menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.

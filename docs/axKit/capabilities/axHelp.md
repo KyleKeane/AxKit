@@ -7,7 +7,7 @@ Written by `tools/capabilities.ps1`, never by hand: a part of [the capabilities 
 which holds what stands before every row (Ask, the askers, the class never, the rules of the security record),
 the decisions, what each word here means, the rules by their ids and the undecided questions.
 
-axHelp has 81 commands in the inventory: the 17 of its own below, and 64 that every app has alike, which stand once in [the commands every app has](every-app.md). A protected app: its window answers no program, by no form and no key; Ask cannot be turned on there, and no step of a workflow reaches it (D8). Each command is sorted below as its act would be, so that the table is whole, and each line says that no asker but his hands reaches it.
+axHelp has 82 commands in the inventory: the 17 of its own below, and 65 that every app has alike, which stand once in [the commands every app has](every-app.md). A protected app: its window answers no program, by no form and no key; Ask cannot be turned on there, and no step of a workflow reaches it (D8). Each command is sorted below as its act would be, so that the table is whole, and each line says that no asker but his hands reaches it.
 
 ## Read: what "Programs may read" lets a program do, 2 commands
 

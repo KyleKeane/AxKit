@@ -248,45 +248,45 @@ None yet.
 
 ## Counts
 
-- Commands: 2233 rows of the inventory in 18 apps. Sorted: 2167, of them 614 with an open question on their line. Not sorted, undecided: 66.
+- Commands: 2251 rows of the inventory in 18 apps. Sorted: 2185, of them 614 with an open question on their line. Not sorted, undecided: 66.
 - Read: 26 commands.
 - Edit here: 236 commands, 45 of them asking each time, 2 of them meeting a confirmation.
 - Move my focus: 627 commands, 13 of them asking each time.
 - Send to my apps: 345 commands, 110 of them asking each time, 1 of them meeting a confirmation.
 - Run commands: 121 commands, 110 of them asking each time, 4 of them meeting a confirmation.
 - Change settings: 135 commands, 135 of them asking each time.
-- What no program does: 677 commands: N-1 90, N-5 2, N-6 108, N-7 1, N-8 18, N-9 6, N-10 20, N-11 92, N-12 1, N-14 3, N-15 1, N-16 312, N-18 18, N-19 1, N-20 4.
-- By asker: 1209 commands that a program, a proved axHelp and a locked workflow's run may ask under their permission; 104 that a proved asker alone may ask, by its exception; 854 that no asker but his hands reaches, of them 423 in a protected app.
+- What no program does: 695 commands: N-1 90, N-5 2, N-6 108, N-7 1, N-8 18, N-9 6, N-10 20, N-11 92, N-12 1, N-14 3, N-15 1, N-16 330, N-18 18, N-19 1, N-20 4.
+- By asker: 1209 commands that a program, a proved axHelp and a locked workflow's run may ask under their permission; 104 that a proved asker alone may ask, by its exception; 872 that no asker but his hands reaches, of them 427 in a protected app.
 - Needing a second permission as well: 152 commands.
 - Tools of axKit Tools: 14. Kinds of step of a workflow: 51, of them 17 that axKit cannot state from the file or states only for some commands. Settings: 131, of them 27 a program may ask to change, 104 no program changes, 89 with the mark trust, 79 on an app's closed list to read, 44 not read, 8 whose reading is undecided.
 - Undecided: 8 questions. Rules: 107. Exceptions: 10. Never: 20. Askers' exceptions: 8. Rules of the security record: 48.
 
 ### By app
 
-- axAutomate, a protected app: 119 commands. Read 2, Edit here 18, Move my focus 41, Send to my apps 16, Run commands 2, Change settings 6, no program 32, undecided 2. Its window answers no program: no asker but his hands reaches any of it (D8).
-- axCalc: 93 commands. Read 0, Edit here 11, Move my focus 19, Send to my apps 16, Run commands 2, Change settings 9, no program 31, undecided 5. Its windows start with Ask off where he has set nothing (D11).
-- axChatCloud: 141 commands. Read 0, Edit here 3, Move my focus 21, Send to my apps 19, Run commands 16, Change settings 9, no program 70, undecided 3. Its windows start with Ask off where he has set nothing (D11).
-- axChatLocal: 112 commands. Read 1, Edit here 4, Move my focus 23, Send to my apps 17, Run commands 7, Change settings 8, no program 47, undecided 5. Its windows start with Ask off where he has set nothing (D11).
-- axClip, a protected app: 85 commands. Read 2, Edit here 4, Move my focus 19, Send to my apps 15, Run commands 2, Change settings 6, no program 35, undecided 2. Its window answers no program: no asker but his hands reaches any of it (D8).
-- axDown: 146 commands. Read 0, Edit here 34, Move my focus 47, Send to my apps 21, Run commands 4, Change settings 7, no program 31, undecided 2. Its windows start with Ask off where he has set nothing (D11).
-- axFile: 158 commands. Read 1, Edit here 13, Move my focus 47, Send to my apps 43, Run commands 7, Change settings 8, no program 36, undecided 3. Its windows start with Ask off where he has set nothing (D11).
-- axHelp, a protected app: 81 commands. Read 2, Edit here 1, Move my focus 12, Send to my apps 17, Run commands 4, Change settings 9, no program 34, undecided 2. Its window answers no program: no asker but his hands reaches any of it (D8).
-- axJSON: 125 commands. Read 0, Edit here 25, Move my focus 35, Send to my apps 21, Run commands 4, Change settings 7, no program 31, undecided 2. Its windows start with Ask off where he has set nothing (D11).
-- axMCP: 126 commands. Read 2, Edit here 10, Move my focus 41, Send to my apps 15, Run commands 11, Change settings 6, no program 38, undecided 3. Its windows start with Ask off where he has set nothing (D11).
-- axMedia: 127 commands. Read 1, Edit here 12, Move my focus 38, Send to my apps 19, Run commands 4, Change settings 6, no program 32, undecided 15. Its windows start with Ask off where he has set nothing (D11).
-- axPass, a protected app: 146 commands. Read 2, Edit here 25, Move my focus 48, Send to my apps 18, Run commands 4, Change settings 6, no program 41, undecided 2. Its window answers no program: no asker but his hands reaches any of it (D8).
-- axPreview: 119 commands. Read 1, Edit here 5, Move my focus 48, Send to my apps 20, Run commands 4, Change settings 7, no program 31, undecided 3. Its windows start with Ask off where he has set nothing (D11).
-- axProcess: 118 commands. Read 2, Edit here 10, Move my focus 43, Send to my apps 16, Run commands 7, Change settings 6, no program 31, undecided 3. Its windows start with Ask off where he has set nothing (D11).
-- axStart: 87 commands. Read 3, Edit here 1, Move my focus 18, Send to my apps 16, Run commands 3, Change settings 6, no program 37, undecided 3. Its windows start with Ask off where he has set nothing (D11).
-- axTask, an item window: 186 commands. Read 3, Edit here 34, Move my focus 58, Send to my apps 18, Run commands 23, Change settings 9, no program 38, undecided 3. Its windows start with Ask off where he has set nothing (D11).
-- axTemplate, an item window: 149 commands. Read 4, Edit here 22, Move my focus 48, Send to my apps 20, Run commands 3, Change settings 11, no program 37, undecided 4. Its windows start with Ask off where he has set nothing (D11).
-- axTerminal: 115 commands. Read 0, Edit here 4, Move my focus 21, Send to my apps 18, Run commands 14, Change settings 9, no program 45, undecided 4. Its windows start with Ask off where he has set nothing (D11).
+- axAutomate, a protected app: 120 commands. Read 2, Edit here 18, Move my focus 41, Send to my apps 16, Run commands 2, Change settings 6, no program 33, undecided 2. Its window answers no program: no asker but his hands reaches any of it (D8).
+- axCalc: 94 commands. Read 0, Edit here 11, Move my focus 19, Send to my apps 16, Run commands 2, Change settings 9, no program 32, undecided 5. Its windows start with Ask off where he has set nothing (D11).
+- axChatCloud: 142 commands. Read 0, Edit here 3, Move my focus 21, Send to my apps 19, Run commands 16, Change settings 9, no program 71, undecided 3. Its windows start with Ask off where he has set nothing (D11).
+- axChatLocal: 113 commands. Read 1, Edit here 4, Move my focus 23, Send to my apps 17, Run commands 7, Change settings 8, no program 48, undecided 5. Its windows start with Ask off where he has set nothing (D11).
+- axClip, a protected app: 86 commands. Read 2, Edit here 4, Move my focus 19, Send to my apps 15, Run commands 2, Change settings 6, no program 36, undecided 2. Its window answers no program: no asker but his hands reaches any of it (D8).
+- axDown: 147 commands. Read 0, Edit here 34, Move my focus 47, Send to my apps 21, Run commands 4, Change settings 7, no program 32, undecided 2. Its windows start with Ask off where he has set nothing (D11).
+- axFile: 159 commands. Read 1, Edit here 13, Move my focus 47, Send to my apps 43, Run commands 7, Change settings 8, no program 37, undecided 3. Its windows start with Ask off where he has set nothing (D11).
+- axHelp, a protected app: 82 commands. Read 2, Edit here 1, Move my focus 12, Send to my apps 17, Run commands 4, Change settings 9, no program 35, undecided 2. Its window answers no program: no asker but his hands reaches any of it (D8).
+- axJSON: 126 commands. Read 0, Edit here 25, Move my focus 35, Send to my apps 21, Run commands 4, Change settings 7, no program 32, undecided 2. Its windows start with Ask off where he has set nothing (D11).
+- axMCP: 127 commands. Read 2, Edit here 10, Move my focus 41, Send to my apps 15, Run commands 11, Change settings 6, no program 39, undecided 3. Its windows start with Ask off where he has set nothing (D11).
+- axMedia: 128 commands. Read 1, Edit here 12, Move my focus 38, Send to my apps 19, Run commands 4, Change settings 6, no program 33, undecided 15. Its windows start with Ask off where he has set nothing (D11).
+- axPass, a protected app: 147 commands. Read 2, Edit here 25, Move my focus 48, Send to my apps 18, Run commands 4, Change settings 6, no program 42, undecided 2. Its window answers no program: no asker but his hands reaches any of it (D8).
+- axPreview: 120 commands. Read 1, Edit here 5, Move my focus 48, Send to my apps 20, Run commands 4, Change settings 7, no program 32, undecided 3. Its windows start with Ask off where he has set nothing (D11).
+- axProcess: 119 commands. Read 2, Edit here 10, Move my focus 43, Send to my apps 16, Run commands 7, Change settings 6, no program 32, undecided 3. Its windows start with Ask off where he has set nothing (D11).
+- axStart: 88 commands. Read 3, Edit here 1, Move my focus 18, Send to my apps 16, Run commands 3, Change settings 6, no program 38, undecided 3. Its windows start with Ask off where he has set nothing (D11).
+- axTask, an item window: 187 commands. Read 3, Edit here 34, Move my focus 58, Send to my apps 18, Run commands 23, Change settings 9, no program 39, undecided 3. Its windows start with Ask off where he has set nothing (D11).
+- axTemplate, an item window: 150 commands. Read 4, Edit here 22, Move my focus 48, Send to my apps 20, Run commands 3, Change settings 11, no program 38, undecided 4. Its windows start with Ask off where he has set nothing (D11).
+- axTerminal: 116 commands. Read 0, Edit here 4, Move my focus 21, Send to my apps 18, Run commands 14, Change settings 9, no program 46, undecided 4. Its windows start with Ask off where he has set nothing (D11).
 
 ## The commands, a page an app
 
 Under each permission what it lets a program do, then what no program does; one line a command, with its askers.
 
-- [The commands every app has](capabilities/every-app.md): 64 in each of the 18 apps.
+- [The commands every app has](capabilities/every-app.md): 65 in each of the 18 apps.
 - [axAutomate](capabilities/axAutomate.md): 55 of its own.
 - [axCalc](capabilities/axCalc.md): 29 of its own.
 - [axChatCloud](capabilities/axChatCloud.md): 77 of its own.
@@ -769,7 +769,7 @@ A rule's when holds one list for each field it asks about, and a row passes when
 - The names it sorts are kept in the file (the member kept), app by app.
 - Why: A program's sort reorders the list he is in, as a filter does; the sort a program's call causes is program state and is not written (N-17). D15, D19, D38.
 
-### A setting of speech, sound, a hotkey, a lock or the developer's recordings, by its menu, 57 commands, CR-8
+### A setting of speech, sound, a hotkey, a lock or the developer's recordings, by its menu, 75 commands, CR-8
 
 - When: withheld: setting; menu: Claude Code, Announcements | Claude Code, Background work | Claude Code, Questions | Claude Code, When Claude is done | Options, Announcements | Options, Developer | Options, Hotkeys | Options, Lock after | Options, Sounds | Options, Speech | Options, When a command is done | Options, When the reply is done.
 - Gives: no program, N-16. Reach: permissions.
