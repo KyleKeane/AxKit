@@ -342,6 +342,35 @@ public sealed class CommitScriptTests
         Assert.Equal("2", Commits(repository));
     }
 
+    /// <summary>
+    /// 2026-12-26: -Test axKit -Class FrictionsScriptTests ran the project without its slow set, and two slow classes the
+    /// change owed (ReleaseStepsScriptTests) went red on main. The classes touches.ps1 names for the commit's files, on
+    /// its lines ".\test.ps1 &lt;project&gt; -Class &lt;classes&gt;", run after -Class's, each in its project and once;
+    /// with -Slow, those of a project -Test names run with its slow set and are not run again.
+    /// </summary>
+    [Fact]
+    public void The_classes_touches_names_for_the_files_run_after_the_classes_named_and_not_again_with_the_slow_set()
+    {
+        using var repository = Repository();
+        repository.File("tests/One.Tests/SlowThingTests.cs", "public sealed class SlowThingTests { }\n");
+        repository.File("owes.txt", "  tests\\One.Tests\n  class SlowThingTests (One.Tests)\n  .\\test.ps1 One -Class SlowThingTests, OtherSlowTests\n  .\\test.ps1 Two -Class NamingTests\n");
+
+        var result = Commit(repository, "-Test", "one", "-Class", "SlowThing");
+
+        Assert.True(result.ExitCode == 0, result.Output + result.Error);
+        Assert.Equal(["test axKit False", "test one False", "test One False SlowThing", "test One False SlowThingTests,OtherSlowTests", "test Two False NamingTests"], Ran(repository));
+        Assert.Contains("Test classes the change owes, of One: SlowThingTests, OtherSlowTests: ok", result.Output);
+        Assert.Equal("2", Commits(repository));
+
+        repository.File("a.txt", "plain, and more, and more\n");
+        var slow = Commit(repository, "-Test", "one", "-Slow");
+
+        Assert.True(slow.ExitCode == 0, slow.Output + slow.Error);
+        Assert.Equal(["test axKit True", "test one True", "test Two False NamingTests"], Ran(repository)[5..]);
+        Assert.DoesNotContain("test One True SlowThingTests,OtherSlowTests", Ran(repository));
+        Assert.Equal("3", Commits(repository));
+    }
+
     [Fact]
     public void A_class_no_test_project_declares_is_a_usage_error_before_any_test_runs()
     {

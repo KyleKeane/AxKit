@@ -242,6 +242,27 @@ public sealed class TestProofsScriptTests
         Assert.Equal("test-proofs.json does not hold: 1 thing(s) to correct.", LastLine(refused));
     }
 
+    /// <summary>
+    /// A fault in code is built (the friction review of 2026-12-26: an entry whose fault was in a .cs file passed with
+    /// its fault planted, since the test project was not built again): an entry whose fault lies in a .cs or a .csproj
+    /// file and lacks "build": true is refused, the line saying what to add; with it the same entry holds.
+    /// </summary>
+    [Fact]
+    public void Check_refuses_a_fault_in_code_without_build_and_says_what_to_add()
+    {
+        using var without = Repository(OneCase, WholeEntry.Replace(", \"build\": true", string.Empty, StringComparison.Ordinal));
+        using var built = Repository(OneCase, WholeEntry);
+
+        var refused = Proofs(without, "-Check");
+        var held = Proofs(built, "-Check");
+
+        Assert.Equal(1, refused.ExitCode);
+        Assert.Contains("entry 1 (Some.Tests/SomeTests.Adds_two_and_two) plants its fault in code (src/Calc.cs) without \"build\": true: add \"build\": true to the entry, so that the test project is built again with the fault in it.", refused.Printed);
+        Assert.Equal("test-proofs.json does not hold: 1 thing(s) to correct.", LastLine(refused));
+        Assert.True(held.ExitCode == 0, held.Printed + held.Error);
+        Assert.DoesNotContain("without \"build\": true", held.Printed);
+    }
+
     [Fact]
     public void Check_refuses_a_test_that_is_no_test_method()
     {

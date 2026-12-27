@@ -48,7 +48,7 @@
 
 .ROLE
   Group: test
-  For: builder, coordinator
+  For: builder, coordinator, writer
   Example: .\test.ps1 AxKit -Class BriefScriptTests
 #>
 [CmdletBinding()]

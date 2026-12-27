@@ -121,76 +121,34 @@ public sealed class AiDocumentationTests
         }
     }
 
+    /// <summary>The table of the developers' documents, path and why, one entry a line (the bring settles it entry by entry).</summary>
+    private const string DevelopersTable = "docs/axKit/developer-documents.json";
+
     /// <summary>
     /// The guard (the user's ask: "ensure we are feeding all the relevant docs to the built app"): every Markdown
-    /// document of docs/axKit and of the repository's top is either carried into Claude's working folder or named here
-    /// as a developer's, with the reason. A new document fails until it is put in one of the two; a name here whose
-    /// file is gone fails too, so that the list stays true. In an app's own folder (docs/ax&lt;Name&gt;) the user's
-    /// document is user-guide.md, which the first test holds for every app; everything else there (the specification,
-    /// the test plan, notes) is a developer's by that rule.
+    /// document of docs/axKit and of the repository's top is either carried into Claude's working folder or named as a
+    /// developer's, with the reason, in docs/axKit/developer-documents.json (in this test's own code until 2026-12-26,
+    /// so that every unit adding a page widened this file). A new document fails until it is put in one of the two; a
+    /// name there whose file is gone fails too, so that the list stays true. In an app's own folder
+    /// (docs/ax&lt;Name&gt;) the user's document is user-guide.md, which the first test holds for every app; everything
+    /// else there (the specification, the test plan, notes) is a developer's by that rule.
     /// </summary>
     [Fact]
     public void Every_document_of_the_bundle_is_carried_or_named_as_a_developers()
     {
-        var developers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        var root = SourceTexts.RepositoryRoot();
+        var developers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        using (var table = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(root, DevelopersTable.Replace('/', Path.DirectorySeparatorChar)))))
         {
-            // docs/axKit: specifications, designs and proposals.
-            ["docs/axKit/SPEC.md"] = "the bundle's specification",
-            ["docs/axKit/ai-help.md"] = "the specification of AI help",
-            ["docs/axKit/mcp.md"] = "the specification of axKit Tools; what a user needs is in the guides",
-            ["docs/axKit/dev-mcp.md"] = "the specification of the development MCP; never shipped, nothing a user asks about",
-            ["docs/axKit/threat-model.md"] = "the threat model, for developers and reviewers; the privacy statement and the guides cover a user's questions",
-            ["docs/axKit/data-map.md"] = "every place axKit writes, by the code's names and its tests, for developers and reviewers; the privacy statement covers a user's questions",
-            ["docs/axKit/data-flows.md"] = "what each app writes and reaches outside itself, by the code's names and its tests, for developers and reviewers; the privacy statement covers a user's questions",
-            ["docs/axKit/security.md"] = "every security rule with its reason, its cost and what holds it, by the code's names and its tests, for developers and reviewers; SECURITY.md and the privacy statement cover a user's questions",
-            ["docs/axKit/security-concerns.md"] = "the security concerns by decision, each with the code's member that raises its confirmation and the rules of the record, for the maintainer, developers and reviewers; SECURITY.md and the privacy statement cover a user's questions",
-            ["docs/axKit/trust.md"] = "the table of trust (the protected apps, the proved askers, the secure channel and the acts kept for proved askers, each with its decision, and what is only proposed), most of it decided and not built, a page written from trust.json for the maintainer, developers and reviewers; what a program may do today is in the guides",
-            ["docs/axKit/reports.md"] = "the specification of the reports",
-            ["docs/axKit/outside-reports.md"] = "the maintainer's process for reports from outside, with its approval",            ["docs/axKit/automation.md"] = "the specification of the automated checks",
-            ["docs/axKit/user-workflows.md"] = "the specification of the workflow pages",
-            ["docs/axKit/app-kit.md"] = "the design of the window base",
-            ["docs/axKit/item-apps.md"] = "the design of the item apps",
-            ["docs/axKit/access-layers.md"] = "the design of the access layers",
-            ["docs/axKit/theme.md"] = "the specification of themes",
-            ["docs/axKit/command-language.md"] = "the specification of the commands as one language",
-            ["docs/axKit/workflow-graph.md"] = "the specification of the workflow graph",
-            ["docs/axKit/item-query.md"] = "the specification of the query over item files, built in the core and a developer's script only",
-            ["docs/axKit/for-your-return.md"] = "the assistant's record for the maintainer's return, a working page",
-            ["docs/axKit/events.md"] = "the design of the events, built in part",
-            ["docs/axKit/event-record.md"] = "a proposal for whoever builds a sound and speech engine, nothing built",
-            ["docs/axKit/framework.md"] = "the design of the window types and components, for developers",
-            ["docs/axKit/longevity.md"] = "the plan for the years ahead",
-            ["docs/axKit/plan.md"] = "the plan and the apps still to come",
-            ["docs/axKit/road-to-6.md"] = "the order of the work to 6.0.0 and the standard after it",
-            ["docs/axKit/road-to-6.1.md"] = "the plan of release 6.1, the order of the work after 6.0.0",
-            ["docs/axKit/local-help.md"] = "the plan of axHelp as a local assistant, not built yet",
-            ["docs/axKit/inventory.md"] = "the rules and the questions of an inventory of the repository",
-            ["docs/axKit/api.md"] = "the commands as a contract (what each takes, gives back and is reached through), a page written from api.json for developers; a user's question about a command is answered from the command lists",
-            ["docs/axKit/capabilities.md"] = "a proposal, built into no window: every command, tool, kind of step and setting sorted under the seven permissions with the askers who may ask it, a page written from capabilities.json for developers and reviewers; what a program may do today is in the guides",
-            ["docs/axKit/working-process.md"] = "how a session of the assistant and a batch of work run",
-            ["docs/axKit/roles.md"] = "the roles of the work, the interfaces between them and the rules of engagement, a page written from roles.json for developers",
-            // docs/axKit: how the repository is worked on.
-            ["docs/axKit/adding-an-app.md"] = "how a developer adds an app",
-            ["docs/axKit/commands.md"] = "the developer's commands",
-            ["docs/axKit/documents.md"] = "where each thing is written, for developers",
-            ["docs/axKit/development-environment.md"] = "how a development computer is set up",
-            ["docs/axKit/apps.md"] = "the apps with their code and tests",
-            ["docs/axKit/reports-setup.md"] = "how the reports' repository is set up",
-            ["docs/axKit/store-distribution.md"] = "how axKit ships through the Store, and what its copy does differently",
-            ["docs/axKit/store-listing.md"] = "the Store's listing text",
-            ["docs/axKit/store-setup.md"] = "how a Store submission is made",
-            // docs/axKit: records, audits and reviews.
-            ["docs/axKit/nvda-test-record.md"] = "the record of the NVDA passes",
-            // The repository's top.
-            ["README.md"] = "the repository's front page; the bundle's guide says the same for a user",
-            ["CLAUDE.md"] = "the working rules of the repository",
-            ["CONTRIBUTING.md"] = "for contributors",
-            ["CODE_OF_CONDUCT.md"] = "for contributors",
-            ["GOVERNANCE.md"] = "for contributors",
-            ["SECURITY.md"] = "how a vulnerability is reported; the privacy statement and the guide cover a user's questions",
-            ["NOTICE.md"] = "the legal notice, shown by About",
-            ["THIRD-PARTY-NOTICES.md"] = "the legal notices, shown by About",
-        };
+            foreach (var entry in table.RootElement.GetProperty("entries").EnumerateArray())
+            {
+                var path = entry.GetProperty("path").GetString() ?? string.Empty;
+                var why = entry.GetProperty("why").GetString() ?? string.Empty;
+                Assert.False(string.IsNullOrWhiteSpace(why), $"{path} is named in {DevelopersTable} without its why.");
+                Assert.True(developers.TryAdd(path, why), $"{path} is named twice in {DevelopersTable}.");
+            }
+        }
+
         var carried = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "docs/axKit/README.md", "docs/axKit/workflows.md", "docs/axKit/window-commands.md",
@@ -198,7 +156,6 @@ public sealed class AiDocumentationTests
         };
         carried.UnionWith(AiDocumentation.FurtherPages.Select(page => page.Source));
 
-        var root = SourceTexts.RepositoryRoot();
         var found = Directory.GetFiles(Path.Combine(root, "docs", "axKit"), "*.md").Select(file => "docs/axKit/" + Path.GetFileName(file))
             .Concat(Directory.GetFiles(root, "*.md").Select(file => Path.GetFileName(file)))
             .ToList();
@@ -206,13 +163,13 @@ public sealed class AiDocumentationTests
         foreach (var document in found)
         {
             Assert.True(carried.Contains(document) || developers.ContainsKey(document),
-                $"{document} is neither carried into Claude's working folder nor named as a developer's document. If a user's question is answered from it, add it to AiDocumentation.FurtherPages and embed it in src/AxKit.Core/AxKit.Core.csproj; otherwise name it in this test with its reason.");
-            Assert.False(carried.Contains(document) && developers.ContainsKey(document), $"{document} is named both as carried and as a developer's.");
+                $"{document} is neither carried into Claude's working folder nor named as a developer's document. If a user's question is answered from it, add it to AiDocumentation.FurtherPages and embed it in src/AxKit.Core/AxKit.Core.csproj; otherwise add its line to {DevelopersTable}, with its path and why.");
+            Assert.False(carried.Contains(document) && developers.ContainsKey(document), $"{document} is named both as carried and as a developer's in {DevelopersTable}.");
         }
 
         foreach (var named in developers.Keys.Concat(carried))
         {
-            Assert.True(found.Contains(named, StringComparer.OrdinalIgnoreCase), $"{named} is named in this test and is not in the repository any more: take it out.");
+            Assert.True(found.Contains(named, StringComparer.OrdinalIgnoreCase), $"{named} is named in {DevelopersTable} or carried, and is not in the repository any more: take it out.");
         }
     }
 

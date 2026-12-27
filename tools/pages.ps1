@@ -60,7 +60,7 @@
 
 .ROLE
   Group: check
-  For: builder, coordinator
+  For: builder, coordinator, writer
   Example: .\tools\pages.ps1 -Check
 #>
 [CmdletBinding()]

@@ -21,6 +21,9 @@ priorities list turns its manual steps into tools.
 4. One call of `axkit_window_said` on the window the maintainer works in, when axKit Tools may read it: a window keeps
    what it said only from the first call answered (`mcp.md` MC-6.4), so this call starts the keeping, and a later
    call reads what he heard when he reports a spoken moment. The script of step 1 cannot make the call.
+5. `.\tools\proposals.ps1 -List`, then `.\tools\proposals.ps1 -Stale`: each open proposal for a file a builder may not
+   change is applied at the maintainer's word (`apply <name>`) or rewritten where `-Stale` names it (`process.json`,
+   the step proposals of the moment session; held by hand).
 
 Nothing else is the plan: an older handoff, an archived brief or a memory that disagrees with the road is out of
 date, and the road wins.

@@ -19,6 +19,8 @@ The table, docs\axKit\test-proofs.json, an entry a line, which builders add to a
            put (the first find replaced), append, write (a whole file) or remove; never a file under tests/, fixtures
            included: a fault lies in what the test holds, never in the test or what it reads;
   "build"  true when the fault is in code the test runs rather than reads, and the test project is built again;
+           required of a fault in a .cs or a .csproj file (-Check and -Try refuse an entry without it, the line
+           saying what to add: an entry passed with its fault planted on 2026-12-26, its project not built again);
   "why"    one sentence: what the fault breaks that the test claims.
 A fault is the smallest change that breaks the behaviour the test claims to hold, never one that breaks the build or
 deletes the code.
@@ -370,6 +372,10 @@ function Get-EntryProblems($Entry, [string]$Label) {
         if ($ways.Count -ne 1) { $said.Add("$Label changes $file in $($ways.Count) ways: one of find (with put), append, write and remove.") }
         if ($ways -contains 'find' -and ($null -eq $change.PSObject.Properties['put'] -or -not "$($change.find)")) { $said.Add("$Label finds an empty text or puts nothing in $file.") }
     }
+    # A fault in code is built: without "build": true the test project is not built again, and the test runs the code as
+    # it was (an entry passed with its fault planted so on 2026-12-26). A fault under tests/ is refused above already.
+    $code = @($changes | ForEach-Object { "$($_.file)".Replace('\', '/') } | Where-Object { $_ -match '\.(cs|csproj)$' -and -not $_.TrimStart('.', '/').StartsWith('tests/', [StringComparison]::OrdinalIgnoreCase) } | Select-Object -Unique)
+    if ($code.Count -gt 0 -and $Entry.build -ne $true) { $said.Add("$Label plants its fault in code ($($code -join ', ')) without ""build"": true: add ""build"": true to the entry, so that the test project is built again with the fault in it.") }
     return $said.ToArray()
 }
 

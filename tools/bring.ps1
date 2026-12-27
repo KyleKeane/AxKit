@@ -46,7 +46,13 @@
   coordinator settles that by hand. What the worktree has not committed is committed there, without the kept files
   (the item line is -Item, or none), and then git cherry-pick -n stages every commit since the common base here,
   uncommitted, one after the other. The kept files the worktree changed stay as they are there and are named, each
-  with its row. -Look prints the same page as it would be and changes nothing, in the checkout or in the worktree; it
+  with its row. A refusal after the worktree's files were staged (git add or git commit refused there, as the
+  commit-msg hook refuses an item whose words are not found; a pick git stopped; a conflict not settled) leaves the
+  worktree as the bring found it, "Left as the bring found it: ...": its index put back as it was (git read-tree of
+  the tree written before the git add), and its HEAD back on the commit it stood on where the bring committed there
+  (git reset --soft), never a file of it, so that its hand-back record still holds for the next bring (2026-12-26: a
+  refused item left the files staged, and the next bring said "stale state"). The commit the bring made stays in
+  git's objects, so the cherry-picks the refusal names still find it. -Look prints the same page as it would be and changes nothing, in the checkout or in the worktree; it
   also says whether the hand-back holds (and the command that mends it when it does not, refusing nothing), each file
   this checkout changed since the work's base (git diff --name-only <base> HEAD, marked "(the work changes it too)"
   where it does), and, for each other worktree git names that is not yet brought (the record of brings holds no entry
@@ -55,7 +61,7 @@
   Several builders work at once, so every bring after the first met conflicts in the same files, each settled by hand
   (2026-12-20). A conflict of five kinds is settled here, each file named in one line with how:
   - A list every builder adds an entry to (docs\axKit\owed.json, docs\axKit\quiet-keys.json, docs\axKit\planted-faults.json,
-    docs\axKit\test-proofs.json,
+    docs\axKit\test-proofs.json, docs\axKit\developer-documents.json (a new page under docs\axKit is named there),
     whose entries are a line each, so that a builder's new check comes with its planted fault (the inventory of the
     errors of 2026-12-23: every entry was the coordinator's at the bring), and the Unreleased section
     of CHANGELOG.md): the three versions are compared entry by entry (an entry is a line; a JSON entry without its
@@ -230,6 +236,7 @@ $entryLists = @(
     [pscustomobject]@{ Path = 'docs/axKit/quiet-keys.json'; Open = '^\s*"keys":\s*\[\s*$'; Json = $true; NewestFirst = $false },
     [pscustomobject]@{ Path = 'docs/axKit/planted-faults.json'; Open = '^\s*"entries":\s*\[\s*$'; Json = $true; NewestFirst = $false },
     [pscustomobject]@{ Path = 'docs/axKit/test-proofs.json'; Open = '^\s*"entries":\s*\[\s*$'; Json = $true; NewestFirst = $false },
+    [pscustomobject]@{ Path = 'docs/axKit/developer-documents.json'; Open = '^\s*"entries":\s*\[\s*$'; Json = $true; NewestFirst = $false },
     [pscustomobject]@{ Path = 'CHANGELOG.md'; Open = '^## Unreleased\s*$'; Json = $false; NewestFirst = $true }
 )
 
@@ -1270,6 +1277,31 @@ if ($Look) {
     exit 0
 }
 
+# The worktree as the bring found it, kept before its files are staged: the commit it stood on and its index, written
+# as a tree (git write-tree writes an object and changes nothing else; '' when the index cannot be written so, as with
+# a conflict left in it).
+$wtFound = [pscustomobject]@{ Head = $wtHead; Index = ([string](@(& git -C $wt write-tree 2>$null) | Select-Object -First 1)).Trim() }
+if ($LASTEXITCODE -ne 0) { $wtFound.Index = '' }
+
+# A refusal after the worktree's files were staged leaves the worktree as the bring found it (2026-12-26: an item's
+# words not found left them staged, and the next bring said "stale state"): its index put back, and its HEAD back on
+# the commit it stood on where the bring committed there; never its files, so that its hand-back record still holds.
+# The commit the bring made stays in git's objects and the worktree's reflog: the cherry-picks name it.
+$wtStaged = $false
+function Restore-Worktree {
+    if (-not $wtStaged) { return }
+    $now = [string](@(& git -C $wt rev-parse HEAD) | Select-Object -First 1)
+    if ($now.Trim() -ne $wtFound.Head) { & git -C $wt reset -q --soft $wtFound.Head }
+    if ($wtFound.Index) { & git -C $wt read-tree $wtFound.Index } else { & git -C $wt reset -q }
+    if ($LASTEXITCODE -eq 0) { Write-Host "Left as the bring found it: the worktree $name, its files unstaged again and none of them touched, so that its hand-back record still holds." }
+    else { Write-Host "Not left as the bring found it: git could not put back the index of the worktree $name (exit code $LASTEXITCODE); its files are untouched." }
+}
+
+function Stop-BringRestored([string]$sentence, [int]$code) {
+    Restore-Worktree
+    Stop-Bring $sentence $code
+}
+
 # --- 7. What is not committed in the worktree, kept files aside, is committed there.
 if ($others.Count -gt 0) {
     $itemLine = "Item: none, a builder's work on its way to the checkout"
@@ -1284,8 +1316,9 @@ if ($others.Count -gt 0) {
             $addArguments += ":(exclude,literal)$($kept.Path)"
             $keepOut += ":(literal)$($kept.Path)"
         }
+        $wtStaged = $true
         & git -C $wt -c core.safecrlf=false add -- @addArguments
-        if ($LASTEXITCODE -ne 0) { Stop-Bring "Nothing brought: git add in $name ended with exit code $LASTEXITCODE." 1 }
+        if ($LASTEXITCODE -ne 0) { Stop-BringRestored "Nothing brought: git add in $name ended with exit code $LASTEXITCODE." 1 }
         # A kept file the builder had staged itself must not go in with the rest.
         if ($keepOut.Count -gt 0) { & git -C $wt reset -q HEAD -- @keepOut }
         & git -C $wt diff --cached --quiet
@@ -1294,7 +1327,7 @@ if ($others.Count -gt 0) {
             $code = $LASTEXITCODE
             if ($code -ne 0) {
                 foreach ($said_line in $said) { Write-Host $said_line }
-                Stop-Bring "Nothing brought: git commit in $name ended with exit code $code." 1
+                Stop-BringRestored "Nothing brought: git commit in $name ended with exit code $code." 1
             }
         }
     }
@@ -1320,6 +1353,7 @@ for ($at = 0; $at -lt $commits.Count; $at++) {
     if ($unmerged.Count -eq 0) {
         foreach ($said_line in ($said | Select-Object -Last 8)) { Write-Host $said_line }
         Write-Host 'The checkout is left as git left it: settle the conflicts and commit with commit.ps1, or `git cherry-pick --abort`.'
+        Restore-Worktree
         exit 1
     }
     $notSettled = @()
@@ -1387,6 +1421,7 @@ for ($at = 0; $at -lt $commits.Count; $at++) {
         Write-OwedRuns
         Write-BuilderTime $false
         Write-BroughtRecord $false
+        Restore-Worktree
         exit 1
     }
     # Every conflict of this commit is settled: git's note of the pick goes, and the next commit follows.

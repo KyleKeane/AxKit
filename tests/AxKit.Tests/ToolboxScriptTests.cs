@@ -77,6 +77,63 @@ public sealed class ToolboxScriptTests
         }
     }
 
+    /// <summary>
+    /// The writer's page (the friction review of 2026-12-26: the writer had no page, and its brief listed its tools by
+    /// hand): the builder's groups, holding exactly the scripts of the writer's mayRun in docs/axKit/roles.json, a
+    /// builder's own tools such as tools/run-scripts.ps1 left out, and the coordinator's tools named after them.
+    /// </summary>
+    [Fact]
+    public void The_writers_page_holds_the_scripts_of_its_mayRun_and_no_other()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        using var roles = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "docs", "axKit", "roles.json")));
+        var writer = roles.RootElement.GetProperty("actors").EnumerateArray().Single(actor => actor.GetProperty("id").GetString() == "writer");
+        var scripts = writer.GetProperty("mayRun").EnumerateArray().Select(entry => entry.GetString()!)
+            .Where(entry => entry.EndsWith(".ps1", StringComparison.Ordinal))
+            .Select(entry => entry.Replace('/', '\\'))
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+        Assert.NotEmpty(scripts);
+
+        var result = Run(root, "-For", "writer");
+
+        Assert.Equal(0, result.ExitCode);
+        var lines = result.Printed.ReplaceLineEndings("\n").TrimEnd('\n').Split('\n');
+        Assert.StartsWith("# The writer's tools", lines[0], StringComparison.Ordinal);
+        Assert.DoesNotContain(lines, line => line.StartsWith("# Left out:", StringComparison.Ordinal));
+        var notYours = Array.IndexOf(lines, "## Not yours: the coordinator's. What you need of one goes into your report.");
+        Assert.True(notYours > 0, result.Printed);
+        var onPage = lines[..notYours].Where(line => line.StartsWith("- ", StringComparison.Ordinal))
+            .Select(line => line[2..line.IndexOf(':', StringComparison.Ordinal)])
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+        Assert.Equal(scripts, onPage);
+        Assert.DoesNotContain("tools\\run-scripts.ps1", onPage);
+        Assert.Contains(lines[notYours..], line => line.StartsWith("- tools\\bring.ps1: ", StringComparison.Ordinal));
+    }
+
+    /// <summary>A writer's tool stays in the builder's groups, as a builder's does: one in another group is a fault of -Check, and left out of the writer's page.</summary>
+    [Fact]
+    public void The_check_fails_on_a_writers_tool_outside_the_builders_groups()
+    {
+        using var root = new TempFolder("toolbox-script");
+        var tools = Path.Combine(SourceTexts.RepositoryRoot(), "tools");
+        root.File("tools/toolbox.ps1", File.ReadAllText(Path.Combine(tools, "toolbox.ps1")));
+        root.File("tools/ordinal.ps1", File.ReadAllText(Path.Combine(tools, "ordinal.ps1")));
+        root.File("tools/kept.ps1", "<#\n.SYNOPSIS\nA writer's tool in the group of the pages.\n\n.ROLE\n  Group: pages\n  For: writer\n  Example: .\\tools\\kept.ps1\n#>\nexit 0\n");
+        root.File("tools/fit.ps1", "<#\n.SYNOPSIS\nA writer's tool to write with.\n\n.ROLE\n  Group: write\n  For: writer\n  Example: .\\tools\\fit.ps1\n#>\nexit 0\n");
+
+        var check = Run(root.Path, "-Check");
+        var page = Run(root.Path, "-For", "writer");
+
+        Assert.Equal(1, check.ExitCode);
+        Assert.Contains("tools\\kept.ps1: a writer's tool is in one of the builder's groups (find, test, window, check, write), not 'pages'.", check.Printed, StringComparison.Ordinal);
+        Assert.DoesNotContain("tools\\fit.ps1:", check.Printed, StringComparison.Ordinal);
+        Assert.Equal(0, page.ExitCode);
+        Assert.Contains("# Left out: tools\\kept.ps1: a writer's tool", page.Printed, StringComparison.Ordinal);
+        Assert.Contains("- tools\\fit.ps1: A writer's tool to write with.", page.Printed, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void The_check_fails_on_a_script_without_its_role_a_coordinators_tool_without_why_and_an_example_of_another_script()
     {

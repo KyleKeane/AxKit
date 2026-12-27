@@ -21,8 +21,8 @@
     unit      the unit file is there and reads, with its files.
     files     every changed file is one of the unit's files (a path, a pattern with * and **, or a folder ending in
               /), a generated page (tools\pages.ps1 -Written) or a list every builder adds one entry to
-              (docs\axKit\owed.json, quiet-keys.json, planted-faults.json, test-proofs.json, which the bring joins
-              entry by entry).
+              (docs\axKit\owed.json, quiet-keys.json, planted-faults.json, test-proofs.json,
+              developer-documents.json, which the bring joins entry by entry).
     kept      no changed file is one the guard's table keeps (tools\hooks\claude-guard.json, read as the bring reads
               it: an ask, a deny for everyone, a deny for a subagent).
     pages     tools\pages.ps1 -Check passes.
@@ -65,7 +65,7 @@
 
 .ROLE
   Group: check
-  For: builder, coordinator
+  For: builder, coordinator, writer
   Example: .\tools\hand-back.ps1 -Unit unit2 -Report $env:TEMP\axkit-work\tooling\unit2-report.md
 #>
 [CmdletBinding()]

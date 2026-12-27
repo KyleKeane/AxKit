@@ -451,6 +451,35 @@ public sealed class BringScriptTests
         Assert.False(PickNoted(repository), "a note of a pick is left behind");
     }
 
+    /// <summary>The table of the developers' documents, as the repository's is shaped (an entry a line), with the paths given.</summary>
+    private static string Developers(params string[] paths) =>
+        "{\n  \"about\": \"The developers' documents.\",\n  \"entries\": [\n"
+        + string.Join(",\n", paths.Select(path => "    { \"path\": \"" + path + "\", \"why\": \"a test\" }"))
+        + "\n  ]\n}\n";
+
+    /// <summary>
+    /// Every unit that adds a page under docs/axKit names it in the table of the developers' documents (the friction
+    /// review of 2026-12-26: three hand-backs stopped while that list was in a test's code): the table is a list both
+    /// sides add to, settled entry by entry.
+    /// </summary>
+    [Fact]
+    public void Developers_documents_both_sides_added_are_kept_in_the_table()
+    {
+        using var repository = Repository(("docs/axKit/developer-documents.json", Developers("docs/axKit/one.md")));
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Commit(repository.Path, "Here", ("docs/axKit/developer-documents.json", Developers("docs/axKit/one.md", "docs/axKit/here.md")));
+        Write(worktree, "docs/axKit/developer-documents.json", Developers("docs/axKit/one.md", "docs/axKit/built.md"));
+
+        var result = Bring(repository, worktree);
+
+        Assert.True(result.ExitCode == 0, result.Output + result.Error);
+        Assert.Contains("Settled: docs/axKit/developer-documents.json, the entries of both sides kept (1 new here, 1 new from the work brought).", result.Output);
+        Assert.DoesNotContain("Not settled", result.Output);
+        Assert.Equal(Developers("docs/axKit/one.md", "docs/axKit/here.md", "docs/axKit/built.md"), Text(repository.Path, "docs/axKit/developer-documents.json"));
+        Assert.False(PickNoted(repository), "a note of a pick is left behind");
+    }
+
     [Fact]
     public void An_entry_taken_out_here_that_the_work_brought_left_alone_stays_out_beside_the_entry_it_added()
     {
@@ -982,6 +1011,73 @@ public sealed class BringScriptTests
         Assert.Equal("A  n.txt\n", Status(repository.Path));
         var entry = Assert.Single(File.ReadAllLines(Path.Combine(repository.Path, ".git", "axkit-brought.json")), line => line.Contains("\"worktree\"", StringComparison.Ordinal));
         Assert.EndsWith("\"settled\": \"here\"}", entry);
+    }
+
+    /// <summary>
+    /// The bring leaves a worktree as it found it (the friction review of 2026-12-26: a refused item left the files
+    /// staged, and the next bring said "stale state"): a commit the commit-msg hook refuses there, as the repository's
+    /// refuses an item whose words are not found, unstages the files again, none of them touched, and the hand-back
+    /// still holds for the next bring.
+    /// </summary>
+    [Fact]
+    public void A_commit_refused_in_the_worktree_leaves_its_files_unstaged_and_its_hand_back_holding()
+    {
+        using var repository = Repository();
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Write(worktree, "a.txt", "plain, and more\n");
+        Write(worktree, "n.txt", "new\n");
+        var before = Status(worktree);
+        HandBackRecord(repository.Path, worktree, "ok");
+        // The made-up repository's own hooks, outside it, whatever the computer's git says of hooks.
+        var hooks = Path.Combine(folder.Path, "hooks");
+        Assert.Equal(0, Git(repository.Path, "config", "core.hooksPath", hooks.Replace('\\', '/')).ExitCode);
+        var hook = Path.Combine(hooks, "commit-msg");
+        Write(folder.Path, "hooks/commit-msg", "#!/bin/sh\necho 'commit-msg: no item has these words' >&2\nexit 1\n");
+
+        var refused = Gated(repository.Path, worktree, "-Item", "words of no item");
+        var after = Status(worktree);
+        File.Delete(hook);
+        var again = Gated(repository.Path, worktree, "-Item", "the gate");
+
+        Assert.Equal(1, refused.ExitCode);
+        Assert.Contains("Nothing brought: git commit in builder ended with exit code 1.", refused.Output);
+        Assert.Contains("Left as the bring found it: the worktree builder", refused.Output);
+        Assert.Equal(" M a.txt\n?? n.txt\n", before);
+        Assert.Equal(before, after);
+        Assert.Equal("plain, and more\n", Text(worktree, "a.txt"));
+        Assert.True(again.ExitCode == 0, again.Output + again.Error);
+        Assert.Contains("Hand-back: ok, its record holds this worktree's state (unit u9)", again.Output);
+        Assert.Equal("M  a.txt\nA  n.txt\n", Status(repository.Path));
+    }
+
+    /// <summary>
+    /// A conflict the bring cannot settle leaves the checkout as git left it, and the worktree as the bring found it:
+    /// the commit the bring made there taken back off its HEAD, its file unstaged and untouched, its hand-back holding.
+    /// </summary>
+    [Fact]
+    public void A_conflict_not_settled_leaves_the_worktree_as_the_bring_found_it()
+    {
+        using var repository = Repository(("docs/axKit/owed.json", Owed("hearing: one", "hearing: two")));
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Commit(repository.Path, "Here", ("docs/axKit/owed.json", Owed("hearing: one", "hearing: two, changed here")));
+        Write(worktree, "docs/axKit/owed.json", Owed("hearing: one", "hearing: two, changed there", "window: four"));
+        HandBackRecord(repository.Path, worktree, "ok");
+
+        var refused = Gated(repository.Path, worktree, "-Item", "the conflict");
+        var look = Gated(repository.Path, worktree, "-Look");
+
+        Assert.Equal(1, refused.ExitCode);
+        Assert.Contains("Not settled: docs/axKit/owed.json", refused.Output);
+        Assert.Contains("Left as the bring found it: the worktree builder", refused.Output);
+        Assert.Equal("UU docs/axKit/owed.json\n", Status(repository.Path));
+        Assert.Equal(" M docs/axKit/owed.json\n", Status(worktree));
+        Assert.Equal("1", Commits(worktree));
+        Assert.Equal(Owed("hearing: one", "hearing: two, changed there", "window: four"), Text(worktree, "docs/axKit/owed.json"));
+        Assert.True(look.ExitCode == 0, look.Output + look.Error);
+        Assert.Contains("Hand-back: ok, its record holds this worktree's state (unit u9).", look.Output);
+        Assert.DoesNotContain("does not hold", look.Output);
     }
 
     [Fact]

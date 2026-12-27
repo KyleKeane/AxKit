@@ -32,7 +32,7 @@
 
 .ROLE
   Group: write
-  For: builder, coordinator
+  For: builder, coordinator, writer
   Example: .\tools\quiet-keys.ps1 reconcile -LikeOthers
 #>
 [CmdletBinding()]

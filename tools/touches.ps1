@@ -45,7 +45,7 @@ code 0 when all is well, 1 otherwise. Nothing is written to disk. The script sta
 
 .ROLE
   Group: find
-  For: builder, coordinator
+  For: builder, coordinator, writer
   Example: .\tools\touches.ps1 src\AxKit.Core\ToolDoor.cs
 #>
 [CmdletBinding()]

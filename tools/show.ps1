@@ -36,7 +36,7 @@
 
 .ROLE
   Group: find
-  For: builder, coordinator
+  For: builder, coordinator, writer
   Example: .\tools\show.ps1 -Spec AX-7.2
 #>
 [CmdletBinding()]

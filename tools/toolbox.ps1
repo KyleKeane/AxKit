@@ -16,7 +16,7 @@ tools to call and are left out.
 Every script says in its header who uses it and what for, in a .ROLE section of four lines (.ROLE is a keyword
 PowerShell's help knows, so Get-Help still reads the header):
   Group: <one of the groups below>
-  For: <builder, coordinator or scripts; one or more, with commas>
+  For: <builder, coordinator, writer or scripts; one or more, with commas>
   Why: <a few words, for a tool of the group "coordinator": why it is not a builder's>
   Example: <one command line that runs as written from the repository's top or a worktree's>
 "scripts" means that other scripts or a hook start it, nobody by hand. The groups, in a builder's order of work:
@@ -27,7 +27,9 @@ like every other script, since his yes of 2026-12-22.
 
 -For builder prints the page a builder is started with (tools\brief.ps1 names it in one line): the tools it may run,
 by group in the order of its work, each with its sentence and its one example line, and last the tools that are not
-its own with why. -For coordinator prints the same for the coordinator, every group. Both pages are printed from the
+its own with why. -For writer prints the same for a writer, the agent that changes documents and tables alone (its
+mayRun in docs\axKit\roles.json): the builder's groups, the tools whose For line names writer, then the tools that are
+not its own. -For coordinator prints the same for the coordinator, every group. The pages are printed from the
 headers, never kept by hand.
 
 -Starters prints, for every script, who names it, by kind: a hook (tools\hooks, .claude), GitHub (.github),
@@ -41,7 +43,8 @@ scripts so); a word that only looks like a name is counted too, so the list may 
 its forms and its examples. That is the page to read before using a tool for the first time in a session.
 
 -Check prints no page. It fails, with a line for each, when a script has no .SYNOPSIS or no .ROLE, a group or a user
-off the lists, a tool of the coordinator's group without its Why, a builder's tool outside the builder's groups, or
+off the lists, a tool of the coordinator's group without its Why, a builder's or a writer's tool outside the
+builder's groups, or
 an example that does not parse or does not name the script by its own path (.\tools\<name>.ps1); when the
 builder's page is 120 lines or more; and when an example of the group find, which only reads and prints, ends with
 a code other than 0 when run as written from the repository's top (each such example run once, all at the same time,
@@ -52,13 +55,14 @@ run, since a build beside the other quick checks or a test run takes the same fo
 .EXAMPLE
   .\tools\toolbox.ps1                 every tool, one line each
   .\tools\toolbox.ps1 -For builder    the page a builder is started with
+  .\tools\toolbox.ps1 -For writer     the page a writer is started with
   .\tools\toolbox.ps1 -About commit   the whole header of each script that has to do with a commit
   .\tools\toolbox.ps1 -Starters       who starts each script, for the clean-up
   .\tools\toolbox.ps1 -Check          every script has its synopsis and its role
 
 .ROLE
   Group: find
-  For: builder, coordinator
+  For: builder, coordinator, writer
   Example: .\tools\toolbox.ps1 -For builder
 #>
 [CmdletBinding()]
@@ -85,7 +89,9 @@ $headings = @{
     'make' = 'Making things: an app, icons, a package, sounds, pictures'
     'helper' = 'Helpers: what other scripts dot-source or start, and the wrappers of a command''s output'
 }
-$userNames = @('builder', 'coordinator', 'scripts')
+$userNames = @('builder', 'coordinator', 'writer', 'scripts')
+# The readers -For prints a page for: every user but scripts, which nobody starts by hand.
+$readerNames = @($userNames | Where-Object { $_ -ne 'scripts' })
 
 $files = @(Get-ChildItem -LiteralPath $root -Filter *.ps1 -File) + @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter *.ps1 -File)
 $files = @(Sort-Ordinal $files { $_.FullName.Substring($root.Length + 1) })
@@ -147,10 +153,11 @@ function Get-RoleFaults($tool) {
     $where = "$($tool.Path)"
     if (-not $role.Found) { return @("${where}: no .ROLE in its header (Group, For, Example), so the pages for a builder and the coordinator have no place for it (tools\toolbox.ps1).") }
     if ($groupNames -notcontains $role.Group) { $faults += "${where}: its .ROLE names the group '$($role.Group)', not one of $($groupNames -join ', ')." }
-    if ($role.For.Count -eq 0) { $faults += "${where}: its .ROLE has no For line (builder, coordinator or scripts)." }
+    if ($role.For.Count -eq 0) { $faults += "${where}: its .ROLE has no For line (builder, coordinator, writer or scripts)." }
     foreach ($user in $role.For) { if ($userNames -notcontains $user) { $faults += "${where}: its .ROLE names the user '$user', not one of $($userNames -join ', ')." } }
     if ($role.Group -eq 'coordinator' -and -not $role.Why) { $faults += "${where}: a tool of the coordinator's group says Why in its .ROLE: the builder's page names it with that reason." }
     if ($role.For -contains 'builder' -and $builderGroups -notcontains $role.Group) { $faults += "${where}: a builder's tool is in one of the builder's groups ($($builderGroups -join ', ')), not '$($role.Group)'." }
+    if ($role.For -contains 'writer' -and $builderGroups -notcontains $role.Group) { $faults += "${where}: a writer's tool is in one of the builder's groups ($($builderGroups -join ', ')), not '$($role.Group)'." }
     if (-not $role.Example) {
         $faults += "${where}: its .ROLE has no Example line."
     } else {
@@ -196,6 +203,10 @@ function Get-Page([string]$who) {
         $lines.Add('# The builder''s tools, in the order of the work. The line under each runs as written from your worktree''s root.')
         $lines.Add('# Every tool with its options: .\tools\toolbox.ps1. One tool''s whole header, its forms and examples: .\tools\toolbox.ps1 -About <words>.')
         $order = $builderGroups
+    } elseif ($who -eq 'writer') {
+        $lines.Add('# The writer''s tools, in the order of the work: a writer changes documents and tables alone. The line under each runs as written from your worktree''s root.')
+        $lines.Add('# Every tool with its options: .\tools\toolbox.ps1. One tool''s whole header, its forms and examples: .\tools\toolbox.ps1 -About <words>.')
+        $order = $builderGroups
     } else {
         $lines.Add('# The coordinator''s tools, by group. The line under each runs as written from the checkout''s top.')
         $lines.Add('# The builder''s page: .\tools\toolbox.ps1 -For builder. One tool''s whole header: .\tools\toolbox.ps1 -About <words>.')
@@ -211,7 +222,7 @@ function Get-Page([string]$who) {
             $lines.Add("    $($tool.Role.Example)")
         }
     }
-    if ($who -eq 'builder') {
+    if ($who -eq 'builder' -or $who -eq 'writer') {
         $lines.Add('')
         $lines.Add('## Not yours: the coordinator''s. What you need of one goes into your report.')
         foreach ($tool in @($tools | Where-Object { $_.Role.Group -eq 'coordinator' })) {
@@ -279,8 +290,8 @@ if ($Check) {
 
 if ($For) {
     $who = $For.ToLowerInvariant()
-    if ($who -ne 'builder' -and $who -ne 'coordinator') {
-        Write-Output "-For takes builder or coordinator. A second reader runs no tool: it reads with Read, Grep and git diff, status and log alone (tools\brief.ps1 -Reader)."
+    if ($readerNames -notcontains $who) {
+        Write-Output "-For takes $($readerNames -join ', '). A second reader runs no tool: it reads with Read, Grep and git diff, status and log alone (tools\brief.ps1 -Reader)."
         exit 2
     }
     $faulty = @($tools | Where-Object { @(Get-RoleFaults $_).Count -gt 0 })

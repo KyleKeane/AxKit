@@ -349,6 +349,29 @@ public sealed class HandBackScriptTests
         Assert.Equal("hand-back: ok", LastLine(with));
     }
 
+    /// <summary>
+    /// The table of the developers' documents is an entry list (the friction review of 2026-12-26: a unit adding a
+    /// page under docs/axKit had to be widened by a test file): a unit need not name it, as it need not name owed.json;
+    /// a file that is no entry list and not the unit's is still refused.
+    /// </summary>
+    [Fact]
+    public void The_table_of_the_developers_documents_need_not_be_named_in_the_unit()
+    {
+        using var folder = new TempFolder("hand-back-script");
+        var (_, worktree) = Make(folder, ("docs/axKit/developer-documents.json", "{\n  \"about\": \"x\",\n  \"entries\": [\n  ]\n}\n"));
+        Unit(folder, "ordinary", "src.txt");
+        Write(worktree, "src.txt", "one\ntwo\n");
+        Write(worktree, "docs/axKit/developer-documents.json", "{\n  \"about\": \"x\",\n  \"entries\": [\n    { \"path\": \"docs/axKit/new.md\", \"why\": \"a test\" }\n  ]\n}\n");
+        Write(worktree, "docs/axKit/other.json", "{}\n");
+        var report = folder.File("report.md", ReportWhole);
+
+        var result = HandBack(folder, worktree, report);
+
+        Assert.True(result.ExitCode == 1, result.Printed + result.Error);
+        Assert.Contains("refused: files: 1 changed file(s) not the unit's: docs/axKit/other.json;", result.Printed);
+        Assert.DoesNotContain("developer-documents.json;", result.Printed);
+    }
+
     [Fact]
     public void Notes_over_the_limit_and_a_taken_script_number_are_refused_and_the_changed_scripts_are_played()
     {

@@ -414,7 +414,7 @@ and the pages it wrote are committed.
 Each removes a mistake the assistant made again and again: the mistake is in the script's header. The assistant uses these in place of a command
 made up for the occasion.
 
-- `tools/toolbox.ps1 [-About <words>] [-For builder|coordinator] [-Starters] [-Check]`: the page of the standing tools, one line a script (its path, the
+- `tools/toolbox.ps1 [-About <words>] [-For builder|coordinator|writer] [-Starters] [-Check]`: the page of the standing tools, one line a script (its path, the
   first sentence of its synopsis, its options), read from the scripts' own headers with PowerShell's parser, so it
   is never written by hand and never stale; `-About` prints the whole header of each script whose path or synopsis
   holds the words. Printed for the assistant at the start of a session and after a summary of the context by a
@@ -425,7 +425,10 @@ made up for the occasion.
   scripts the guard keeps for the maintainer have theirs in the script's table until their headers carry one.
   `-For builder` prints the builder's page, under 120 lines, in the order of a builder's work (find, test, window,
   check, write), each tool with its sentence and its example, and last the coordinator's tools with why each is
-  not a builder's; `tools/brief.ps1` names it in every builder's prompt. `-For coordinator` prints every group.
+  not a builder's; `tools/brief.ps1` names it in every builder's prompt. `-For writer` prints the same page for a
+  writer, the agent that changes documents and tables alone: the builder's groups, holding the scripts whose `For`
+  line names `writer` (its `mayRun` in `roles.json`, which `RolesTests` holds to the `For` lines both ways).
+  `-For coordinator` prints every group.
   `-Starters` prints, for every script, what starts or names it (hooks, GitHub's build, `process.json`, the rules,
   other scripts, tests, documents), the day of its last change and whether it was written for one occasion: the
   inventory a clean-up of the tools starts from. `-Check`, among the quick checks: every script has its synopsis
@@ -601,7 +604,7 @@ made up for the occasion.
   scripts. It holds the conditions of the moment hand-back (`process.json`), every check run whatever the one before
   said: unit (the unit file `%TEMP%\axkit-work\units\<name>.json` is there and reads); files (every file changed since
   the unit's base, committed or not, untracked included, is the unit's, a generated page or an entry of `owed.json`,
-  `quiet-keys.json`, `planted-faults.json` or `test-proofs.json`); kept (none is kept by the guard's table); pages (`tools/pages.ps1
+  `quiet-keys.json`, `planted-faults.json`, `test-proofs.json` or `developer-documents.json`); kept (none is kept by the guard's table); pages (`tools/pages.ps1
   -Check` passes); touches and test-1, test-2, ... (each test line of `tools/touches.ps1 -Changed` runs green, its
   window lines named and not played); lint (the changed window scripts through `tools/lint-scripts.ps1`, each by its
   path); play (each changed script of `tests/scripts` plays once through `tools/run-scripts.ps1`, one of
@@ -643,7 +646,8 @@ made up for the occasion.
   the main checkout only; a commit of the worktree that holds one is not brought (exit 1). These kinds of conflict
   are settled by the script, each file named in one line with how: in `owed.json`, `quiet-keys.json`,
   `planted-faults.json` (so that a builder's new check comes with its planted fault), `test-proofs.json` (and its new
-  tests with their proofs) and the changelog's Unreleased
+  tests with their proofs), `developer-documents.json` (a new page under `docs/axKit` named as a developer's, read by
+  `AiDocumentationTests`) and the changelog's Unreleased
   section the entries both sides put in are kept, in the list's own order, an entry already
   there once (one side's change to an entry the other side left alone is taken too); a page a script writes (one
   `tools/pages.ps1 -Written` names) is taken from this checkout first, then written again by `tools/pages.ps1`, run
@@ -654,7 +658,10 @@ made up for the occasion.
   the windows writes, this checkout's version is taken whole, never a join of their text, and the window runs of the
   apps the work changed there or in `tests/scripts` are said as owed, with the `run-scripts.ps1 ... -Inventory write`
   line that gives their rows again. Any other conflict stops the bring (exit 1) with the files named
-  and left as git left it. It ends with no note of a pick left in git. The checkout must be clean (exit 2
+  and left as git left it. A refusal after the worktree's files were staged (git add or git commit refused there, as
+  the commit-msg hook refuses an item whose words are not found; a conflict not settled) leaves the worktree as the
+  bring found it: its index put back and its HEAD back on the commit it stood on, never a file of it, so that its
+  hand-back record still holds for the next bring. It ends with no note of a pick left in git. The checkout must be clean (exit 2
   otherwise); `-Look` prints what would be brought and left out and changes nothing. Next: `tools/touches.ps1
   -Changed`, then `tools/commit.ps1`. When commits were brought, one line of kind `builder` goes into the log of
   times (`tools/time-log.ps1`): from the making of the worktree to the bring, named by `-Item` or the worktree; and
@@ -803,7 +810,8 @@ made up for the occasion.
   `docs/axKit/test-proofs.json`, an entry list like `planted-faults.json`: for each test method
   (`<Project>.Tests/<Class>.<Method>`, or several in `tests`), `kind` (always `fixed`), the `fault` in
   `planted-faults.json`'s own form, never under `tests/`, `build` where the test runs the code, and `why`. `-Check`:
-  every entry in form, its tests real `[Fact]` or `[Theory]` methods, no fault under `tests/`, none written twice, every
+  every entry in form, its tests real `[Fact]` or `[Theory]` methods, no fault under `tests/`, `"build": true` on a
+  fault in a `.cs` or `.csproj` file (the line says what to add), none written twice, every
   find in its file (`planted-faults.ps1 -Proofs -Check`). `-Changed`: the test methods the work added or whose text
   changed since the base, each with whether an entry names it, exit 1 when one has none. `-Counter`: each class added
   or extended with a counterexample among its new cases (a refusing assertion, an exit code other than 0, an

@@ -52,7 +52,7 @@ test.ps1 and build.yml. The script stays ASCII.
 
 .ROLE
   Group: write
-  For: builder, coordinator
+  For: builder, coordinator, writer
   Example: .\tools\owed.ps1 add -Type window -Words 'axCalc: the history says its length.'
 #>
 [CmdletBinding()]

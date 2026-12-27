@@ -39,6 +39,12 @@
     "Outside call, <kind>, <what>:", in the changed lines or two lines around them, or anywhere in a new file) is
     refused unless -SecondReader names who read it a second time, or "none, <why>": the message's line
     "Second reader: <words>".
+  - The test classes tools\touches.ps1 names for the files of the commit, on its lines ".\test.ps1 <project> -Class
+    <classes>" (the slow classes that hold them, and the classes that name them in a project not run above), run
+    after -Class's, each in its project and once, as a step of their own: -Test <project> runs the project without
+    its slow set, and a slow class the change owed was met only on GitHub (2026-12-26: two ReleaseStepsScriptTests
+    went red on main after -Test axKit -Class FrictionsScriptTests). With -Slow, the classes of a project -Test names
+    are run with its slow set and not again.
   - A change of the apps' code (a file under src that is not a .md file) without a change of CHANGELOG.md in the
     same commit is refused unless -NoChangelog says why nothing changed for the user: the message's line
     "No changelog line: <why>" (the maintainer's yes of 2026-12-22; until then the practice was held by care).
@@ -211,6 +217,19 @@ if ($missing.Count -gt 0 -and -not $TestsLeftOut.Trim()) {
     exit 2
 }
 
+# 2b. The test classes the commit's files owe, as the page of touches.ps1 gives them (the header says why): each line
+# .\test.ps1 <project> -Class <classes>, kept to run after -Class's, each class once in its project; with -Slow, a
+# project -Test names runs its slow set, and its classes are not kept.
+$owedClasses = [ordered]@{}
+foreach ($line in $page) {
+    if ($line -notmatch '^\s*\.\\test\.ps1\s+([\w.]+)\s+-Class\s+(.+?)\s*$') { continue }
+    $owedProject = $Matches[1]
+    $owedWords = @($Matches[2] -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^\w+$' })
+    if ($Slow -and @($Test | Where-Object { $_ -ieq $owedProject -or $_ -eq 'all' }).Count -gt 0) { continue }
+    if (-not $owedClasses.Contains($owedProject)) { $owedClasses[$owedProject] = @() }
+    $owedClasses[$owedProject] = @(@($owedClasses[$owedProject]) + $owedWords | Select-Object -Unique)
+}
+
 # 3. A change at a line that holds a security rule or an outside call names its second reader.
 $marker = 'Security rule SR-\d+|Outside call, \w'
 $near = @(& git -C $root -c core.quotepath=false diff HEAD -U2 @spec 2>$null | Where-Object { $_ -match "^[ +-].*($marker)" })
@@ -268,6 +287,13 @@ foreach ($project in $Test) {
 }
 foreach ($project in $classesOf.Keys) {
     Invoke-Step "Test classes of ${project}: $($classesOf[$project] -join ', ')" (Join-Path $root 'test.ps1') @{ Only = $project; Class = $classesOf[$project] } 'Failed!|\[FAIL\]|error CS|No test'
+}
+
+# The classes the change owes (2b), after -Class's: each in its project, those -Class already ran left out.
+foreach ($owedProject in $owedClasses.Keys) {
+    $owedWords = @($owedClasses[$owedProject] | Where-Object { @($classesOf[$owedProject]) -notcontains $_ })
+    if ($owedWords.Count -eq 0) { continue }
+    Invoke-Step "Test classes the change owes, of ${owedProject}: $($owedWords -join ', ')" (Join-Path $root 'test.ps1') @{ Only = $owedProject; Class = $owedWords } 'Failed!|\[FAIL\]|error CS|No test'
 }
 
 $itemLine = if ($Item) { "Item: $Item" } elseif ($ItemDone) { "Item done: $ItemDone" } else { "Item: none, $ItemNone" }
