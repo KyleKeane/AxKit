@@ -133,7 +133,7 @@
         ]
       },
       {
-        "matcher": "^(Bash|Monitor|PowerShell|Read|Edit|NotebookEdit|Write|Grep|Glob|Agent|WebFetch|WebSearch|mcp__axkit__.*)$",
+        "matcher": "^(Bash|Monitor|PowerShell|Read|Edit|NotebookEdit|Write|Grep|Glob|Agent|WebFetch|WebSearch|mcp__axkit__.*|mcp__axdev__.*|mcp__axcoord__.*)$",
         "hooks": [
           {
             "type": "command",

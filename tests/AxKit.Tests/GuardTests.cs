@@ -24,6 +24,8 @@ public sealed class GuardTests
 
     /// <summary>The start of axKit Tools' names as Claude Code gives them (mcp__&lt;server&gt;__&lt;tool&gt;): the entry's matcher takes them all by this start, a row names each tool.</summary>
     private const string AxKitTools = "mcp__axkit__";
+    private const string DevMcpTools = "mcp__axdev__";
+    private const string CoordinatorMcpTools = "mcp__axcoord__";
 
     private static string Root => SourceTexts.RepositoryRoot();
 
@@ -101,6 +103,15 @@ public sealed class GuardTests
             {
                 var text = places.Fill(value.GetValue<string>());
                 input[name] = name is "file_path" or "notebook_path" or "path" ? text.Replace('/', '\\') : text;
+            }
+        }
+
+        // A tool of the development MCP takes the arguments of its table (docs/axKit/dev-mcp.json): its example gives them whole.
+        if (example["input"] is JsonObject given)
+        {
+            foreach (var (key, value) in given)
+            {
+                input[key] = value?.DeepClone();
             }
         }
 
@@ -199,6 +210,12 @@ public sealed class GuardTests
                 foreach (var example in examples)
                 {
                     var tool = example?["tool"]?.GetValue<string>();
+                    // A call of the development MCP is judged as the PowerShell line it stands for (dev-mcp.md DM-8.1).
+                    if (tool is not null && (tool.StartsWith(DevMcpTools, StringComparison.Ordinal) || tool.StartsWith(CoordinatorMcpTools, StringComparison.Ordinal)))
+                    {
+                        tool = "PowerShell";
+                    }
+
                     if (tool is null || !tools.Contains(tool))
                     {
                         problems.Add($"{id}: the {kind} example {example?.ToJsonString()} names a tool the row does not look at");
@@ -238,6 +255,68 @@ public sealed class GuardTests
 
         var failures = RunAll(cases);
         Assert.True(failures.Count == 0, string.Join("\n", failures));
+    }
+
+    /// <summary>
+    /// A call of the development MCP is judged by the main checkout's table (docs/axKit/dev-mcp.md DM-3.1, DM-8.1): in a
+    /// worktree whose own copy of the table points touches at tools/commit.ps1, a builder's touches is still the
+    /// command line of tools/touches.ps1 and passes; the same copy made the main checkout's is refused by G11.
+    /// </summary>
+    [Fact]
+    public void A_worktrees_changed_table_does_not_change_what_a_call_of_the_development_server_stands_for()
+    {
+        using var folder = new TempFolder("axkit-guard-mcp");
+        var main = Path.Combine(folder.Path, "main");
+        foreach (var file in Directory.GetFiles(Hooks))
+        {
+            folder.File(Path.Combine("main", "tools", "hooks", Path.GetFileName(file)), File.ReadAllText(file));
+        }
+
+        var table = File.ReadAllText(Path.Combine(Root, "docs", "axKit", "dev-mcp.json"));
+        folder.File(Path.Combine("main", "docs", "axKit", "dev-mcp.json"), table);
+        GitIn(main, "init", "-q");
+        GitIn(main, "config", "user.name", "test");
+        GitIn(main, "config", "user.email", "test");
+        GitIn(main, "add", "-A");
+        GitIn(main, "commit", "-q", "-m", "The stand-in");
+        var worktree = Path.Combine(folder.Path, "agent-guard");
+        GitIn(main, "worktree", "add", "-q", "--detach", worktree);
+        var changed = table.Replace("\"script\": \"tools/touches.ps1\"", "\"script\": \"tools/commit.ps1\"", StringComparison.Ordinal);
+        Assert.NotEqual(table, changed);
+        File.WriteAllText(Path.Combine(worktree, "docs", "axKit", "dev-mcp.json"), changed);
+
+        var call = new JsonObject
+        {
+            ["session_id"] = "guard-test",
+            ["hook_event_name"] = "PreToolUse",
+            ["permission_mode"] = "default",
+            ["cwd"] = worktree,
+            ["tool_name"] = "mcp__axdev__touches",
+            ["tool_input"] = new JsonObject { ["changed"] = true },
+            ["tool_use_id"] = "toolu_guard_test",
+            ["agent_id"] = "agent-guard-test",
+            ["agent_type"] = "builder",
+        }.ToJsonString();
+        var guard = Path.Combine(worktree, "tools", "hooks", "claude-guard.ps1");
+        var passed = Guard(call, guard);
+        Assert.True(passed.Code == 0 && passed.Output.Length == 0, $"exit {passed.Code}, output [{passed.Output}], error [{passed.Error}]");
+
+        File.WriteAllText(Path.Combine(main, "docs", "axKit", "dev-mcp.json"), changed);
+        var refused = Guard(call, guard);
+        Assert.True(refused.Code == 2 && refused.Error.Contains("(G11)", StringComparison.Ordinal), $"exit {refused.Code}, output [{refused.Output}], error [{refused.Error}]");
+    }
+
+    private static void GitIn(string folder, params string[] words)
+    {
+        var start = new ProcessStartInfo("git") { WorkingDirectory = folder };
+        foreach (var word in words)
+        {
+            start.ArgumentList.Add(word);
+        }
+
+        // Outside call, program, git: a stand-in repository of this test, in its temporary folder.
+        var result = ProcessRun.Run(start, [], AxKit.TestShared.ScriptLimit.ForOneStart);
+        Assert.True(result.ExitCode == 0, $"git {string.Join(' ', words)}: {result.Error}");
     }
 
     [Fact]
@@ -333,7 +412,7 @@ public sealed class GuardTests
         var matcher = hook["matcher"]!.GetValue<string>();
         Assert.True(matcher.StartsWith("^(", StringComparison.Ordinal) && matcher.EndsWith(")$", StringComparison.Ordinal), "the matcher is a regular expression anchored at both ends, ^(...)$: " + matcher);
         var matched = matcher[2..^2].Split('|').ToHashSet(StringComparer.Ordinal);
-        Assert.True(matched.SetEquals(Tools.Append(AxKitTools + ".*")), "the matcher names exactly the tools " + string.Join(", ", Tools) + " and " + AxKitTools + ".*");
+        Assert.True(matched.SetEquals(Tools.Append(AxKitTools + ".*").Append(DevMcpTools + ".*").Append(CoordinatorMcpTools + ".*")), "the matcher names exactly the tools " + string.Join(", ", Tools) + ", " + AxKitTools + ".*, " + DevMcpTools + ".* and " + CoordinatorMcpTools + ".*");
         var handler = Assert.Single(hook["hooks"]!.AsArray())!.AsObject();
         Assert.Equal("command", handler["type"]!.GetValue<string>());
         Assert.Equal("powershell.exe", handler["command"]!.GetValue<string>());
