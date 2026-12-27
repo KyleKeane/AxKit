@@ -1,6 +1,6 @@
 ---
 name: write-items
-description: Write, note, change, ask on and finish items of axKit's priorities list with tools\item.ps1 (new, from, note, set, ask, answered, done, plan, find), in the same turn the work is found, asked for, deferred or finished. Use whenever work is found, a decision or deferral is made, a builder's report names a leftover, or a commit needs its item. Never edit the list's files by hand.
+description: Write, note, change, ask on and finish items of axKit's priorities list with tools\item.ps1 (new, from, note, set, ask, answered, done, plan, find), in the same turn the work is found, asked for, deferred or finished. Use whenever work is found, a decision or deferral is made, a builder's report names a leftover, or a commit needs its item. Never edit the list's files by hand. Coordinator only.
 ---
 
 # Write items

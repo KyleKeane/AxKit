@@ -1,6 +1,6 @@
 ---
 name: record-fixture
-description: Record a new fixture and review it for personal data: a stream fixture of Claude Code's non-interactive stream (tests/fixtures/streams) with tools/ClaudeProbe, or a shell recording of axTerminal (tests/fixtures/shell-*.vt) with tools/PtyCapture. Use when a parser bug needs a reproduction or a new Claude Code or shell version needs pinning.
+description: Record a new fixture and review it for personal data: a stream fixture of Claude Code's non-interactive stream (tests/fixtures/streams) with tools/ClaudeProbe, or a shell recording of axTerminal (tests/fixtures/shell-*.vt) with tools/PtyCapture. Use when a parser bug needs a reproduction or a new Claude Code or shell version needs pinning. Coordinator only.
 ---
 
 # Record a fixture

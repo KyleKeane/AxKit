@@ -399,7 +399,9 @@
         "{repo}/tools/push-and-watch.ps1",
         "{repo}/tools/release-key.ps1",
         "{repo}/tools/ReportKey/**",
-        "{repo}/tests/AxKit.Tests/GuardTests.cs"
+        "{repo}/tests/AxKit.Tests/GuardTests.cs",
+        "{repo}/docs/axKit/roles.json",
+        "{repo}/tests/AxKit.Tests/RolesTests.cs"
       ],
       "shellPaths": "writes",
       "writers": [
@@ -409,7 +411,7 @@
         "^(\\S*/)?replace\\.ps1\\b",
         "(write|append)all(text|bytes|lines)|::(copy|move|delete|replace)\\b"
       ],
-      "sentence": "Asked: this changes one of the guards themselves (the hooks, the settings, the package and build configuration, the workflows, the commit and push tools, the tools that read the keys or the guard's own test), so the maintainer decides it (the hard blocks, docs/axKit/working-process.md).",
+      "sentence": "Asked: this changes one of the guards themselves (the hooks, the settings, the package and build configuration, the workflows, the commit and push tools, the tools that read the keys, the guard's own test, or the table of the roles and its test), so the maintainer decides it (the hard blocks, docs/axKit/working-process.md).",
       "source": "the maintainer's ask of 2026-12-03 (the hard blocks); CLAUDE.md rule 7. The root CLAUDE.md left this row at the maintainer's word of 2026-12-05, for the days he is away (to keep it true to work he decided, each edit a commit of its own); an ask on his list puts it back.",
       "refused": [
         { "tool": "Edit", "file_path": "{repo}/global.json" },
@@ -423,6 +425,8 @@
         { "tool": "Edit", "file_path": "{repo}/tests/AxKit.Tests/GuardTests.cs" },
         { "tool": "Edit", "file_path": "{repo}/.claude/worktrees/agent-a1/.github/workflows/build.yml" },
         { "tool": "Write", "file_path": "{repo}/.claude/worktrees/agent-a1/tools/commit.ps1", "agent_type": "builder" },
+        { "tool": "Edit", "file_path": "{repo}/docs/axKit/roles.json" },
+        { "tool": "Write", "file_path": "{repo}/.claude/worktrees/agent-a1/tests/AxKit.Tests/RolesTests.cs", "agent_type": "builder" },
         { "tool": "PowerShell", "command": "Set-Content .github\\workflows\\build.yml 'x'", "cwd": "{repo}/.claude/worktrees/agent-a1", "agent_type": "builder" }
       ],
       "passed": [
@@ -431,7 +435,9 @@
         { "tool": "PowerShell", "command": "Get-Content global.json" },
         { "tool": "PowerShell", "command": "git diff -- global.json" },
         { "tool": "Edit", "file_path": "{repo}/src/AxCalc/CLAUDE.md" },
-        { "tool": "Edit", "file_path": "{repo}/tests/AxKit.Tests/StackTests.cs" }
+        { "tool": "Edit", "file_path": "{repo}/tests/AxKit.Tests/StackTests.cs" },
+        { "tool": "Edit", "file_path": "{repo}/docs/axKit/rules.json" },
+        { "tool": "PowerShell", "command": "Get-Content docs/axKit/roles.json" }
       ]
     },
     {

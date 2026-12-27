@@ -458,6 +458,24 @@ public sealed class RolesTests
         Assert.True(problems.Count == 0, "docs/axKit/roles.json is not whole:\n" + string.Join("\n", problems));
     }
 
+    [Fact]
+    public void Every_skill_names_in_its_description_an_actor_whose_mayRun_holds_it()
+    {
+        var actors = Actors();
+        var problems = new List<string>();
+        foreach (var file in Directory.GetFiles(Path.Combine(Root, ".claude", "skills"), "SKILL.md", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+        {
+            var skill = Path.GetFileName(Path.GetDirectoryName(file)!);
+            var description = FrontMatter(file).Fields.GetValueOrDefault("description", string.Empty);
+            if (!actors.Any(actor => Regex.IsMatch(description, $@"\b{Regex.Escape(actor.Id)}\b", RegexOptions.IgnoreCase) && actor.MayRun.Contains("skill:" + skill)))
+            {
+                problems.Add($".claude/skills/{skill}: its description names no actor whose mayRun holds it");
+            }
+        }
+
+        Assert.True(problems.Count == 0, "The skills' descriptions and docs/axKit/roles.json disagree:\n" + string.Join("\n", problems));
+    }
+
     // ---- Reading the table and what it speaks of ----
 
     private static JsonElement Table()
