@@ -1,5 +1,6 @@
 using AxKit.Core;
 using AxKit.Core.Mcp;
+using AxKit.TestShared;
 
 namespace AxKit.Tests;
 
@@ -8,12 +9,30 @@ namespace AxKit.Tests;
 /// <c>mcp-audit.old.log</c> and a new file begins with the line being written; a roll that cannot be made never loses the
 /// line and never throws. Two windows that write at the same instant take the file's mutex in turn (docs/axKit/mcp.md
 /// MC-6.6): no line is lost, the file is rolled once, and a wait has its end. Each test works in a folder of its own
-/// under the temporary folder; one reads docs/axKit/mcp.md for the longest wait it gives.
+/// under the temporary folder, and the app's own log is in one too; one reads docs/axKit/mcp.md for the longest wait it
+/// gives.
 /// </summary>
 [Trait("Holds", "documents")]
-public sealed class McpAuditRollTests
+[Collection(nameof(LogSwitch))]
+public sealed class McpAuditRollTests : IDisposable
 {
     private const string Invented = "2026-01-02 03:04:05  A client (a program)  axkit_apps  args 0123456789abcdef  done";
+
+    private readonly string _logFolderBefore = Log.Directory;
+    private readonly TempFolder _scratch = new("mcp-audit-roll-tests");
+
+    /// <summary>
+    /// A log of this test's own: one case reads the app's log, and the shared one of the test processes
+    /// (<see cref="TestLog.Folder"/>) is written by every run at the same moment. The LogSwitch collection runs alone
+    /// in its process, so that moving the log is seen by no other test of it.
+    /// </summary>
+    public McpAuditRollTests() => Log.UseFolder(_scratch.Path);
+
+    public void Dispose()
+    {
+        Log.UseFolder(_logFolderBefore);
+        _scratch.Dispose();
+    }
 
     [Fact]
     public void A_full_log_becomes_the_old_one_and_a_new_one_starts_with_the_line()
@@ -167,6 +186,44 @@ public sealed class McpAuditRollTests
         Assert.False(File.Exists(path));
         Assert.InRange(watch.ElapsedMilliseconds, 50, 5000);
         Assert.Contains(line, File.ReadAllText(Log.FilePath));
+    }
+
+    [Fact]
+    public void Another_writer_of_the_shared_log_does_not_reach_the_apps_log_of_this_class()
+    {
+        // What a test run in another worktree does: it writes to the shared log all the while the case that reads the
+        // app's log runs.
+        var shared = Path.Combine(TestLog.Folder, Path.GetFileName(Log.FilePath));
+        Assert.NotEqual(shared, Log.FilePath);
+        Directory.CreateDirectory(TestLog.Folder);
+        using var wrote = new ManualResetEventSlim();
+        using var stop = new ManualResetEventSlim();
+        var writer = new Thread(() =>
+        {
+            do
+            {
+                try
+                {
+                    File.AppendAllText(shared, "2026-01-01 00:00:00.000 INFO  [1] another run's line\r\n");
+                    wrote.Set();
+                }
+                catch (IOException)
+                {
+                }
+            }
+            while (!stop.Wait(1));
+        });
+        writer.Start();
+        try
+        {
+            Assert.True(wrote.Wait(10000));
+            A_wait_that_ends_without_the_mutex_writes_the_line_to_the_apps_own_log_and_goes_on();
+        }
+        finally
+        {
+            stop.Set();
+            writer.Join();
+        }
     }
 
     [Fact]
