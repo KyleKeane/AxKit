@@ -128,6 +128,16 @@ section in place of retyping it, and adds only what is its own:
 - A contributor (a local coding agent started by `tools\contributor.ps1`) works through the development server alone
   (`docs/axKit/dev-mcp.md`): its unit from the queue, its tests, its report, its flags of friction and its hand-back,
   each a tool of that server; it never sees the coordinator's server, never commits and never pushes.
+- A contributor's bounds (the maintainer's decision of 2026-12-27): its own tools write and edit inside its worktree
+  alone, and read its worktree and the plan alone (the folders `priorities` and `builds` of `..\axkit-management`,
+  read-only, so that it can name related work in its report); the coordinator's notes, the other worktrees, the main
+  checkout and `%TEMP%\axkit-work` stay closed, and its brief comes through the server (`read_brief`). It adds to the
+  entry lists and changes no line already there, but in a list its unit names: `tools\hand-back.ps1` refuses a
+  changed or removed line in a contributor's hand-back. Claude Code's own permissions hold the first
+  (`tools\contributor.ps1`: no settings of the user or the project, a settings file in the mode that refuses what no
+  rule allows, the guard's hook from the main checkout, no tool that runs a program), the hand-back the second. Code
+  the contributor writes and runs through the server (its tests, `docs/axKit/dev-mcp.md` DM-10.4) is not held by
+  these bounds.
 - An agent is started with the prompt `tools\brief.ps1 <name>` prints, never one typed by hand: the brief's
   path, the commit its worktree stands on, this section, the builder's page of tools, the window scripts the brief
   names, the form of its commands and of its one report (the brief's length and report section); a second reader's
@@ -163,8 +173,8 @@ section in place of retyping it, and adds only what is its own:
   build): no build by hand comes before a run, and no `-Exe`. Never a live script, `--live`, `-Live`, `--nvda` or `nvda-pass.ps1`.
 - A probe that shows a window runs it on a desktop of its own (CreateDesktop and SetThreadDesktop on a worker thread),
   never on the user's desktop; never Show, Activate, SetForegroundWindow or SetActiveWindow there.
-- Never edit CHANGELOG.md, the return page or the root CLAUDE.md; never touch `..\axkit-management` or run
-  `tools\item.ps1`; never commit, stash, reset or push; never start other agents; download nothing.
+- Never edit CHANGELOG.md, the return page or the root CLAUDE.md; never touch `..\axkit-management` (but for a
+  contributor's reading of the plan, above) or run `tools\item.ps1`; never commit, stash, reset or push; never start other agents; download nothing.
 - No personal data anywhere; never open `..\axkit-keys` or `approval-passphrase.md`; stop only processes it started, by
   id; exactly one final report, with every decision the brief did not make, what could not be verified, a section
   "looks wrong, not touched", and the changelog in a user's words.

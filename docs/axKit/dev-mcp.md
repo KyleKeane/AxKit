@@ -174,12 +174,25 @@ DM-n. The maintainer's decisions of 2026-12-26 (the ecosystem sprint, steps 5, 5
   the main checkout, for an existing worktree the coordinator made: it builds `tools/AxDevMcp` into a scratch folder
   of the contributor's own (`%TEMP%\axkit-scratch\axdevmcp-<agent id>`), so that contributors started one after
   another never build over a server that runs, writes the contributor's MCP configuration (the development server alone, the
-  variables `AXDEV_AGENT` and `AXDEV_ROLE`) to the work folder, and starts `claude -p --model <model>
-  --permission-mode auto --mcp-config <file> --strict-mcp-config --allowedTools Read Edit Write Grep Glob
-  mcp__axdev__* --disallowedTools Bash PowerShell` in the worktree, the prompt on its standard input and its output
-  to the file.
-- DM-7.2 `-Print` writes the configuration and prints the command line, building and starting nothing: the tests use
-  it, and no test starts Claude Code.
+  variables `AXDEV_AGENT`, `AXDEV_ROLE` and `AXKIT_CONTRIBUTOR`) and its settings file to the work folder, and starts
+  `claude -p --model <model> --permission-mode dontAsk --restricted --settings <file> --add-dir <plan>\priorities
+  <plan>\builds --mcp-config <file> --strict-mcp-config --tools Read,Edit,Write,Grep,Glob,ToolSearch --allowedTools
+  mcp__axdev__*` in the worktree, the prompt on its standard input and its output to the file, with
+  `MCP_TOOL_TIMEOUT` (three hours), `AXKIT_CONTRIBUTOR` and `AXDEV_ROLE` in its environment.
+- DM-7.1a The bounds (the maintainer's decision of 2026-12-27: "harden all of these rules to get the contributor
+  tightly constrained and scoped only to do what we want it to be able to do"; the whole plan readable so that a
+  contributor can note related work). `--tools` is an allow-list of the built-in tools: no shell, no agent, no web,
+  no notification, no schedule. `--restricted` loads no user, project or local settings, so no hook and no allow
+  rule of the repository reaches it. The settings file allows Read and Edit of the worktree, Read of the plan's
+  `priorities` and `builds`, and the development server's tools; it denies Edit of the worktree's `.git` and
+  `.claude`, Edit of the whole plan, and Read of the plan's `.process` and of `axkit-keys`; its one hook is the
+  guard's, the main checkout's `tools\hooks\claude-guard.ps1` by its full path. A contributor's hand-back refuses a
+  changed or removed line of an entry list the unit's files do not name (entries are only added to). The code a
+  contributor writes and runs through the server's tools (its tests, DM-10.4) is not held by these bounds. The proof
+  of 2026-12-27 (a stand-in contributor told to try each bound) found each held, and the session offered no tool
+  beyond these.
+- DM-7.2 `-Print` writes the configuration and the settings and prints the command line, building and starting
+  nothing: the tests use it, and no test starts Claude Code (a stand-in `claude` on the PATH holds the start).
 
 ## 8. The guard
 

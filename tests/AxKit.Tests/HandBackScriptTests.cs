@@ -183,12 +183,25 @@ public sealed class HandBackScriptTests
 
     private static string Records(TempFolder folder) => Path.Combine(folder.Path, "records");
 
-    private static ProcessResult HandBack(TempFolder folder, string checkout, params string[] arguments)
+    private static ProcessResult HandBack(TempFolder folder, string checkout, params string[] arguments) => HandBackAs(null, checkout, arguments);
+
+    /// <summary>
+    /// The hand-back with a contributor's mark AXKIT_CONTRIBUTOR (tools/contributor.ps1) when <paramref name="contributor"/>
+    /// is given; without it the mark is taken out of the environment, so that a run inside a contributor's session is a
+    /// builder's.
+    /// </summary>
+    private static ProcessResult HandBackAs(string? contributor, string checkout, params string[] arguments)
     {
         var start = new ProcessStartInfo(SystemPrograms.PowerShell);
         foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(checkout, "tools", "hand-back.ps1") }.Concat(arguments))
         {
             start.ArgumentList.Add(argument);
+        }
+
+        start.Environment.Remove("AXKIT_CONTRIBUTOR");
+        if (contributor is not null)
+        {
+            start.Environment["AXKIT_CONTRIBUTOR"] = contributor;
         }
 
         var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
@@ -370,6 +383,48 @@ public sealed class HandBackScriptTests
         Assert.True(result.ExitCode == 1, result.Printed + result.Error);
         Assert.Contains("refused: files: 1 changed file(s) not the unit's: docs/axKit/other.json;", result.Printed);
         Assert.DoesNotContain("developer-documents.json;", result.Printed);
+    }
+
+    /// <summary>
+    /// A contributor's entry list is only added to (the maintainer's decision of 2026-12-27: no contributor changes or
+    /// drops another unit's entry): an entry added after the last one, which gives that one its comma, is handed back;
+    /// a line of the base changed or removed refuses the files check, naming the list and the line's start. A builder's
+    /// hand-back (no mark), whose own tools change entries, and a list the unit's files name are not held to it.
+    /// </summary>
+    [Fact]
+    public void An_entry_list_is_only_added_to_and_a_changed_or_removed_line_refuses()
+    {
+        const string Owed = "docs/axKit/owed.json";
+        const string AtBase = "{\n  \"about\": \"x\",\n  \"owed\": [\n    \"hearing: one\",\n    \"hearing: two\"\n  ]\n}\n";
+        using var folder = new TempFolder("hand-back-script");
+        var (_, worktree) = Make(folder, (Owed, AtBase));
+        Unit(folder, "ordinary", "src.txt");
+        Write(worktree, "src.txt", "one\ntwo\n");
+        Write(worktree, Owed, "{\n  \"about\": \"x\",\n  \"owed\": [\n    \"hearing: one\",\n    \"hearing: two\",\n    \"hearing: three\"\n  ]\n}\n");
+        var report = folder.File("report.md", ReportWhole);
+        string[] arguments = ["-Unit", "u", "-Report", report, "-UnitFolder", Path.Combine(folder.Path, "units"), "-RecordFolder", Records(folder)];
+
+        var added = HandBackAs("agent-c", worktree, arguments);
+
+        Write(worktree, Owed, "{\n  \"about\": \"x\",\n  \"owed\": [\n    \"hearing: one, changed\",\n    \"hearing: three\"\n  ]\n}\n");
+
+        var changed = HandBackAs("agent-c", worktree, arguments);
+        var byBuilder = HandBackAs(null, worktree, arguments);
+        Unit(folder, "ordinary", "src.txt", Owed);
+        var named = HandBackAs("agent-c", worktree, arguments);
+
+        Assert.True(added.ExitCode == 0, added.Printed + added.Error);
+        Assert.Contains("ok: files: all 2 changed file(s)", added.Printed);
+        Assert.Equal("hand-back: ok", LastLine(added));
+        Assert.True(changed.ExitCode == 1, changed.Printed + changed.Error);
+        Assert.Contains("refused: files: 2 line(s) of an entry list changed or removed, where a unit only adds entries: "
+            + "docs/axKit/owed.json: \"hearing: one\"; docs/axKit/owed.json: \"hearing: two\"; put each back", changed.Printed);
+        Assert.DoesNotContain("hearing: three\"; ", changed.Printed);
+        Assert.Equal("hand-back: refused, 1 to mend", LastLine(changed));
+        Assert.True(byBuilder.ExitCode == 0, byBuilder.Printed + byBuilder.Error);
+        Assert.DoesNotContain("line(s) of an entry list", byBuilder.Printed);
+        Assert.True(named.ExitCode == 0, named.Printed + named.Error);
+        Assert.DoesNotContain("line(s) of an entry list", named.Printed);
     }
 
     [Fact]

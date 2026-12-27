@@ -329,8 +329,15 @@ if (([IO.Path]::GetFullPath($copyRoot) + '\').StartsWith($fullRoot, [StringCompa
 }
 
 # One program run to its end or its limit: exit code and output (its errors after it), with what it reads on its input.
-function Invoke-Program([string]$File, [string[]]$Arguments, [string]$Folder, [string]$Given, [int]$Seconds) {
+# Unmarked: a contributor's marks (AXKIT_CONTRIBUTOR, AXDEV_ROLE, tools\contributor.ps1) are taken out of the program's
+# environment, so that a guard run inside a contributor's session judges the examples as their own callers, as
+# GuardTests does.
+function Invoke-Program([string]$File, [string[]]$Arguments, [string]$Folder, [string]$Given, [int]$Seconds, [bool]$Unmarked = $false) {
     $start = New-Object System.Diagnostics.ProcessStartInfo
+    if ($Unmarked) {
+        [void]$start.EnvironmentVariables.Remove('AXKIT_CONTRIBUTOR')
+        [void]$start.EnvironmentVariables.Remove('AXDEV_ROLE')
+    }
     $line = (@($Arguments) | ForEach-Object { ConvertTo-CommandLineArgument $_ }) -join ' '
     $inputFile = ''
     if ($Given) {
@@ -492,7 +499,7 @@ function Invoke-GuardRow($Entry) {
         $call = [ordered]@{ session_id = 'planted-faults'; hook_event_name = 'PreToolUse'; permission_mode = 'default'; cwd = $cwd; tool_name = "$($example.tool)"; tool_input = $toolInput; tool_use_id = 'toolu_planted_faults' }
         $subagent = $null -ne $example.PSObject.Properties['agent_type']
         if ($subagent) { $call['agent_id'] = 'agent-planted-faults'; $call['agent_type'] = "$($example.agent_type)" }
-        $result = Invoke-Program $powershell @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Get-CopyPath 'tools/hooks/claude-guard.ps1')) $copyRoot ($call | ConvertTo-Json -Depth 6 -Compress) 120
+        $result = Invoke-Program $powershell @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Get-CopyPath 'tools/hooks/claude-guard.ps1')) $copyRoot ($call | ConvertTo-Json -Depth 6 -Compress) 120 $true
         $refused = if ($asks -and -not $subagent) { $result.Code -eq 0 -and "$($result.Output)".Contains('"permissionDecision":"ask"') -and "$($result.Output)".Contains($mark) }
             else { $result.Code -eq 2 -and "$($result.Error)".Contains($mark) }
         if (-not $refused) { return [pscustomobject]@{ Proved = $false; Said = "the example $($example | ConvertTo-Json -Depth 4 -Compress) passed the copy's guard: exit $($result.Code)" } }

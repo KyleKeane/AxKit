@@ -9,8 +9,25 @@ development server's tools and Claude Code's own Read, Edit, Write, Grep and Glo
 lists the development server alone, so that the coordinator server's tools (bring, commit, push, the lists) are not
 there to call, and no role check is needed.
 
+Its bounds (the maintainer's decision of 2026-12-27: "tightly constrained and scoped only to do what we want it to be
+able to do"): Claude Code's own permissions let it write and edit inside its worktree alone, and read, search and list
+its worktree and the plan alone, the folders priorities and builds of the management repository, read-only; the
+coordinator's notes (.process), the other worktrees, the main checkout and the work folder stay closed. They are a
+settings file beside the MCP configuration, <id>.settings.json, given with --settings: allow Read and Edit of the
+worktree, Read of the plan's two folders and the development server's tools; deny Edit of the worktree's .git and
+.claude, Edit of the management repository, Read of its .process and Read of the keys' folder beside it; and the
+guard's one PreToolUse hook (the entry of tools\hooks\claude-guard-settings.json, its script named by its full path
+in the main checkout, never the worktree's copy a contributor could change). --restricted loads no user, project or
+local settings (the project's allow rules and its session hooks, which fetch and read the management repository, stay
+out; --settings still holds), removes the tools that run commands or code, and confines the file tools to the working
+folder and the --add-dir folders, the plan's two; the permission mode dontAsk refuses whatever no rule allows rather
+than asking, since nobody answers; --tools names the built-in tools it has, Read, Edit, Write, Grep, Glob and
+ToolSearch ($builtInTools below), so that no other, now or added later, is there. A path in a rule is written as Claude Code reads one on Windows: //d/work/tree for
+D:\work\tree. What the contributor writes and runs through the server (its tests, DM-10.4) is code these bounds do
+not hold.
+
   .\tools\contributor.ps1 -Worktree <path> -Model <sonnet|opus> -Agent <id> -Prompt <file> -Out <file>
-                          [-Role builder|writer] [-ConfigFolder <folder>] [-Print]
+                          [-Role builder|writer] [-ConfigFolder <folder>] [-Plan <folder>] [-Print]
 
 -Worktree is an existing worktree (its .git a file, git's mark of a linked worktree); the main checkout is refused.
 -Agent is the contributor's id, letters, digits, dots, hyphens and underscores; -Role (builder unless said) and the
@@ -19,16 +36,25 @@ configuration is written to -ConfigFolder (the work folder %TEMP%\axkit-work\con
 <id>.mcp.json: the server axdev alone, AxDevMcp.exe dev built from this repository into
 %TEMP%\axkit-scratch\axdevmcp-<id>, a folder of the contributor's own (never the running app's bin, never another
 contributor's running server), started by Claude Code in the worktree, its working
-folder. Then, in the worktree, Claude Code starts as
+folder. -Plan is the management repository whose priorities and builds the contributor reads (the folder
+axkit-management beside the main checkout unless said; the proof run and the tests give a stand-in). Then, in the
+worktree, Claude Code starts as
 
-  claude -p --model <model> --permission-mode auto --mcp-config <file> --strict-mcp-config
-         --allowedTools Read Edit Write Grep Glob mcp__axdev__* --disallowedTools Bash PowerShell
+  claude -p --model <model> --permission-mode dontAsk --restricted --settings <settings file>
+         --add-dir <plan>\priorities <plan>\builds --tools Read,Edit,Write,Grep,Glob,ToolSearch
+         --mcp-config <file> --strict-mcp-config --allowedTools mcp__axdev__*
 
 with the prompt file on its standard input, its output to -Out and its errors to -Out with .err.txt after it, on
-this console and in no window of its own; the script prints the process's id and ends, the contributor running on.
+this console and in no window of its own, and in its environment MCP_TOOL_TIMEOUT 10800000 (three hours: Claude Code's
+time limit for one tool call covers the longest hand-back), AXKIT_CONTRIBUTOR the id and AXDEV_ROLE the role, so that
+the guard can tell a contributor and judge it as a subagent of that type once the guard's proposal contributor-bounds
+is installed (a flag that only adds limits), and so that the server's scripts (hand-back.ps1) see the mark, which is
+also in the server's own environment in the configuration; the script
+prints the process's id and ends, the contributor running on.
 
--Print writes the configuration and prints the command line, one labelled line each (config, folder, input, output,
-command), and builds and starts nothing: the tests use it (DM-7.2), and no test starts Claude Code.
+-Print writes the configuration and the settings and prints the command line, one labelled line each (config,
+settings, folder, plan, input, output, environment, command), and builds and starts nothing: the tests use it
+(DM-7.2), and no test starts Claude Code.
 
 Exit code 0 when the configuration was written (and Claude Code started), 1 when a path is not what it must be or
 the build or the start failed, 2 on a usage error. It takes no switch named -Check. The script stays ASCII.
@@ -51,6 +77,7 @@ param(
     [string]$Out = '',
     [string]$Role = 'builder',
     [string]$ConfigFolder = '',
+    [string]$Plan = '',
     [switch]$Print
 )
 
@@ -61,6 +88,21 @@ $root = Split-Path -Parent $PSScriptRoot
 function Get-WholePath([string]$Path) {
     if ([IO.Path]::IsPathRooted($Path)) { return [IO.Path]::GetFullPath($Path) }
     return [IO.Path]::GetFullPath((Join-Path (Get-Location).Path $Path))
+}
+
+# A full path as Claude Code's permission rules write one on Windows: //d/work/x for D:\work\x; $null for a path on
+# no drive letter.
+function ConvertTo-RulePath([string]$Path) {
+    if ($Path.TrimEnd('\') -notmatch '^([A-Za-z]):\\(.+)$') { return $null }
+    return '//' + $Matches[1].ToLowerInvariant() + '/' + ($Matches[2] -replace '\\', '/')
+}
+
+# The main checkout of the repository this script is in (a worktree's copy too): the folder of git's common .git.
+function Get-MainCheckout {
+    $ErrorActionPreference = 'Continue'
+    $common = ([string](@(& git -C $root rev-parse --path-format=absolute --git-common-dir 2>$null) | Select-Object -First 1)).Trim()
+    if (-not $common) { return $root }
+    return (Split-Path -Parent ([IO.Path]::GetFullPath($common)))
 }
 
 if (-not $Worktree.Trim() -or -not $Model.Trim() -or -not $Agent.Trim() -or -not $Prompt.Trim() -or -not $Out.Trim()) {
@@ -115,22 +157,65 @@ $configuration = [ordered]@{
             type = 'stdio'
             command = $serverExe
             args = @('dev')
-            env = [ordered]@{ AXDEV_AGENT = $Agent; AXDEV_ROLE = $Role }
+            env = [ordered]@{ AXDEV_AGENT = $Agent; AXDEV_ROLE = $Role; AXKIT_CONTRIBUTOR = $Agent }
         }
     }
 }
 $configPath = Join-Path $cfgFolder ($Agent + '.mcp.json')
 [IO.File]::WriteAllText($configPath, (ConvertTo-Json -InputObject $configuration -Depth 6), (New-Object Text.UTF8Encoding($false)))
 
-$words = @('-p', '--model', $Model, '--permission-mode', 'auto', '--mcp-config', $configPath, '--strict-mcp-config',
-    '--allowedTools', 'Read', 'Edit', 'Write', 'Grep', 'Glob', 'mcp__axdev__*', '--disallowedTools', 'Bash', 'PowerShell')
+# The bounds (the header): what the contributor's own tools may write and read, as Claude Code's permission rules.
+$mainCheckout = Get-MainCheckout
+$besideMain = Split-Path -Parent $mainCheckout
+$planPath = if ($Plan.Trim()) { (Get-WholePath $Plan).TrimEnd('\') } else { Join-Path $besideMain 'axkit-management' }
+$worktreeRule = ConvertTo-RulePath $wtPath
+$planRule = ConvertTo-RulePath $planPath
+$keysRule = ConvertTo-RulePath (Join-Path $besideMain 'axkit-keys')
+if (-not $worktreeRule -or -not $planRule -or -not $keysRule) {
+    Write-Host "contributor: the worktree $wtPath, the plan $planPath and the main checkout $mainCheckout must each be on a drive letter, for Claude Code's rules."
+    exit 1
+}
+# The guard's one PreToolUse entry, as the maintainer installs it, its script the main checkout's by its full path.
+$guardScript = Join-Path $mainCheckout 'tools\hooks\claude-guard.ps1'
+$guardEntry = Join-Path $mainCheckout 'tools\hooks\claude-guard-settings.json'
+if (-not (Test-Path -LiteralPath $guardScript -PathType Leaf) -or -not (Test-Path -LiteralPath $guardEntry -PathType Leaf)) {
+    Write-Host "contributor: the guard $guardScript or its entry $guardEntry is not there; nothing was written."
+    exit 1
+}
+$guardHook = ([IO.File]::ReadAllText($guardEntry, [Text.Encoding]::UTF8) | ConvertFrom-Json).hook
+foreach ($hookCommand in @($guardHook.hooks)) {
+    $hookCommand.args = @(@($hookCommand.args) | ForEach-Object { if ("$_" -like '*/tools/hooks/claude-guard.ps1') { $guardScript } else { "$_" } })
+}
+$settings = [ordered]@{
+    permissions = [ordered]@{
+        allow = @("Read($worktreeRule/**)", "Edit($worktreeRule/**)", "Read($planRule/priorities/**)", "Read($planRule/builds/**)", 'mcp__axdev__*')
+        deny = @("Edit($worktreeRule/.git)", "Edit($worktreeRule/.git/**)", "Edit($worktreeRule/.claude/**)", "Edit($planRule/**)", "Read($planRule/.process/**)", "Read($keysRule/**)")
+    }
+    hooks = [ordered]@{ PreToolUse = @($guardHook) }
+}
+$settingsPath = Join-Path $cfgFolder ($Agent + '.settings.json')
+[IO.File]::WriteAllText($settingsPath, (ConvertTo-Json -InputObject $settings -Depth 6), (New-Object Text.UTF8Encoding($false)))
+
+# Claude Code's time limit for one tool call, in milliseconds: three hours, past the longest hand-back.
+$environment = [ordered]@{ MCP_TOOL_TIMEOUT = '10800000'; AXKIT_CONTRIBUTOR = $Agent; AXDEV_ROLE = $Role }
+
+# The built-in tools of Claude Code the contributor has, an allow-list (--tools): its file tools, and ToolSearch, which
+# loads the server's deferred tools. Every other built-in tool, today's and those Claude Code adds later (a shell, the
+# web, agents, worktrees, notifications, plugins, schedules), is not there at all; a deny list could not keep up.
+$builtInTools = 'Read,Edit,Write,Grep,Glob,ToolSearch'
+$words = @('-p', '--model', $Model, '--permission-mode', 'dontAsk', '--restricted', '--settings', $settingsPath,
+    '--add-dir', (Join-Path $planPath 'priorities'), (Join-Path $planPath 'builds'), '--tools', $builtInTools,
+    '--mcp-config', $configPath, '--strict-mcp-config', '--allowedTools', 'mcp__axdev__*')
 # Start-Process joins its argument list with spaces and quotes nothing: a word with a space is quoted here.
 $quoted = @($words | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } })
 
 Write-Host "config: $configPath"
+Write-Host "settings: $settingsPath"
 Write-Host "folder: $wtPath"
+Write-Host "plan: $planPath"
 Write-Host "input: $promptPath"
 Write-Host "output: $outPath"
+Write-Host ('environment: ' + (@($environment.Keys | ForEach-Object { $_ + '=' + $environment[$_] }) -join ' '))
 Write-Host ('command: claude ' + ($quoted -join ' '))
 if ($Print) { exit 0 }
 
@@ -148,7 +233,18 @@ if ($null -eq $claude) {
     Write-Host 'contributor: Claude Code (claude) is not on the PATH; nothing was started.'
     exit 1
 }
-# Outside call, program, Claude Code: a contributor's session in the worktree, the development server alone.
-$process = Start-Process -FilePath $claude.Source -ArgumentList $quoted -WorkingDirectory $wtPath -RedirectStandardInput $promptPath -RedirectStandardOutput $outPath -RedirectStandardError ($outPath + '.err.txt') -NoNewWindow -PassThru
+# Start-Process of Windows PowerShell takes no environment of its own: the child inherits this process's, set for the
+# start and put back after it.
+$before = @{}
+foreach ($key in $environment.Keys) {
+    $before[$key] = [Environment]::GetEnvironmentVariable($key, 'Process')
+    [Environment]::SetEnvironmentVariable($key, $environment[$key], 'Process')
+}
+try {
+    # Outside call, program, Claude Code: a contributor's session in the worktree, the development server alone.
+    $process = Start-Process -FilePath $claude.Source -ArgumentList $quoted -WorkingDirectory $wtPath -RedirectStandardInput $promptPath -RedirectStandardOutput $outPath -RedirectStandardError ($outPath + '.err.txt') -NoNewWindow -PassThru
+} finally {
+    foreach ($key in $environment.Keys) { [Environment]::SetEnvironmentVariable($key, $before[$key], 'Process') }
+}
 Write-Host "started: process $($process.Id), Claude Code in $wtPath, its output to $outPath."
 exit 0
