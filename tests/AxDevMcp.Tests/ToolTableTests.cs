@@ -131,7 +131,7 @@ public sealed partial class ToolTableTests
     {
         var development = Server(DevServer.Dev);
         var coordinator = Server(DevServer.Coordinator);
-        Assert.Equal(new[] { "next_assignment", "read_brief", "show", "read_item", "touches", "run_tests", "lint_scripts", "run_scripts", "write_report", "hand_back", "flag_friction" }, development.Tools.Select(tool => tool.Name));
+        Assert.Equal(new[] { "next_assignment", "read_brief", "show", "read_item", "touches", "changes", "run_tests", "lint_scripts", "run_scripts", "write_pages", "write_report", "hand_back", "flag_friction" }, development.Tools.Select(tool => tool.Name));
         Assert.Equal(new[] { "bring", "commit", "push", "item_new", "item_note", "item_done", "ask", "assign_status", "assign_release", "assign_expire", "assign_refuse", "proposals" }, coordinator.Tools.Select(tool => tool.Name));
         Assert.Equal(("axdev", "worktree"), (development.Name, development.Place));
         Assert.Equal(("axcoord", "main"), (coordinator.Name, coordinator.Place));

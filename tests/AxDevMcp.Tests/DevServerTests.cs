@@ -44,21 +44,23 @@ public sealed class DevServerTests
             StandIn.CallLine(5, "show", new JsonObject { ["spec"] = "AX-7.2" }),
             StandIn.CallLine(6, "read_item"),
             StandIn.CallLine(7, "touches", new JsonObject { ["changed"] = true }),
-            StandIn.CallLine(8, "run_tests", new JsonObject { ["project"] = "AxKit", ["classes"] = new JsonArray("GuardTests", "StackTests") }),
-            StandIn.CallLine(9, "lint_scripts", new JsonObject { ["paths"] = new JsonArray("tests/scripts/axCalc/01-basics.txt") }),
-            StandIn.CallLine(10, "run_scripts", new JsonObject { ["script"] = "tests/scripts/axCalc/01-basics.txt" }),
-            StandIn.CallLine(11, "write_report", new JsonObject { ["text"] = ReportText }),
-            StandIn.CallLine(12, "hand_back"),
+            StandIn.CallLine(8, "changes", new JsonObject { ["diff"] = "tests/scripts/axCalc/01-basics.txt" }),
+            StandIn.CallLine(9, "run_tests", new JsonObject { ["project"] = "AxKit", ["classes"] = new JsonArray("GuardTests", "StackTests") }),
+            StandIn.CallLine(10, "lint_scripts", new JsonObject { ["paths"] = new JsonArray("tests/scripts/axCalc/01-basics.txt") }),
+            StandIn.CallLine(11, "run_scripts", new JsonObject { ["script"] = "tests/scripts/axCalc/01-basics.txt" }),
+            StandIn.CallLine(12, "write_pages"),
+            StandIn.CallLine(13, "write_report", new JsonObject { ["text"] = ReportText }),
+            StandIn.CallLine(14, "hand_back"),
         };
 
         var answers = StandIn.OverStandardInput(standIn.Path, standIn.LogFile, DevServer.Dev, Agent, lines);
 
-        Assert.Equal(12, answers.Count);
+        Assert.Equal(14, answers.Count);
         var initialized = JsonNode.Parse(answers[0])!["result"]!;
         Assert.Equal("axdev", McpProtocol.Text(initialized["serverInfo"]!["name"]));
         Assert.Equal("2025-06-18", McpProtocol.Text(initialized["protocolVersion"]));
         var listed = JsonNode.Parse(answers[1])!["result"]!["tools"]!.AsArray().Select(tool => McpProtocol.Text(tool!["name"])).ToList();
-        Assert.Equal(["next_assignment", "read_brief", "show", "read_item", "touches", "run_tests", "lint_scripts", "run_scripts", "write_report", "hand_back", "flag_friction"], listed);
+        Assert.Equal(["next_assignment", "read_brief", "show", "read_item", "touches", "changes", "run_tests", "lint_scripts", "run_scripts", "write_pages", "write_report", "hand_back", "flag_friction"], listed);
         for (var i = 2; i < answers.Count; i++)
         {
             var (text, isError) = StandIn.Read(answers[i]);
@@ -70,6 +72,9 @@ public sealed class DevServerTests
         Assert.Equal(["-Spec", "AX-7.2"], standIn.Words("tools/show.ps1"));
         Assert.Equal(["find", "-Words", Item], standIn.Words("tools/item.ps1"));
         Assert.Equal(["-Changed"], standIn.Words("tools/touches.ps1"));
+        Assert.Equal(["-Unit", unitFile, "-Diff", Path.GetRelativePath(standIn.Path, windowScript)], standIn.Words("tools/changes.ps1"));
+        Assert.True(File.Exists(Path.Combine(standIn.Path, "tools", "pages.words.txt")), "write_pages did not reach tools/pages.ps1");
+        Assert.Empty(standIn.Words("tools/pages.ps1"));
         Assert.Equal(["-Only", "AxKit", "-Class", "GuardTests,StackTests"], standIn.Words("test.ps1"));
         Assert.Equal(["tests/scripts/axCalc/01-basics.txt"], standIn.Words("tools/lint-scripts.ps1"));
         Assert.Equal([Path.GetRelativePath(standIn.Path, windowScript)], standIn.Words("tools/run-scripts.ps1"));
@@ -77,9 +82,9 @@ public sealed class DevServerTests
         Assert.Equal(ReportText, File.ReadAllText(report));
         Assert.Contains(brief, StandIn.Read(answers[3]).Text, StringComparison.Ordinal);
 
-        // The built program counted each of the ten calls in the log its variable named (DM-11), and no value of theirs.
+        // The built program counted each of the twelve calls in the log its variable named (DM-11), and no value of theirs.
         var logged = File.ReadAllLines(standIn.LogFile);
-        Assert.Equal(10, logged.Length);
+        Assert.Equal(12, logged.Length);
         Assert.DoesNotContain("Changed files", string.Join("\n", logged), StringComparison.Ordinal);
         Assert.DoesNotContain("GuardTests", string.Join("\n", logged), StringComparison.Ordinal);
     }
@@ -333,6 +338,9 @@ public sealed class DevServerTests
         using var standIn = new StandIn(SourceTexts.RepositoryRoot(), "worktree");
         standIn.File("tests/scripts/axCalc/01-basics.txt", "# goal\n");
         var server = new DevServer(DevServer.Dev, standIn.Path, Agent, null, standIn.LogFile);
+        // changes names the unit file, so a unit is taken first (the others refuse alike with or without one).
+        TakeableUnit(standIn);
+        Assert.False(StandIn.Call(server, "next_assignment").IsError);
         var refusals = new (string Tool, JsonObject Arguments, string Says)[]
         {
             ("show", new JsonObject { ["spec"] = "-Record" }, "starts with a hyphen"),
@@ -349,6 +357,8 @@ public sealed class DevServerTests
             ("run_tests", new JsonObject { ["project"] = "AxKit", ["all"] = true }, "takes no argument all"),
             ("run_tests", new JsonObject { ["project"] = "AxKit", ["classes"] = new JsonArray("GuardTests", "-All") }, "starts with a hyphen"),
             ("touches", new JsonObject { ["changed"] = "yes" }, "true or false"),
+            ("write_pages", new JsonObject { ["check"] = true }, "takes no argument check"),
+            ("changes", new JsonObject { ["diff"] = "src/NoSuchFile.cs" }, "there is no file"),
             ("run_scripts", new JsonObject { ["script"] = "tests/scripts/axCalc" }, "is a folder"),
             ("run_scripts", new JsonObject { ["script"] = "tests/scripts/axCalc/02-missing.txt" }, "there is no file"),
             ("run_scripts", new JsonObject { ["script"] = "docs/axKit/dev-mcp.json" }, "is not a file under tests/scripts"),
@@ -361,7 +371,7 @@ public sealed class DevServerTests
             Assert.Contains(says, text, StringComparison.Ordinal);
         }
 
-        foreach (var script in new[] { "tools/show.ps1", "test.ps1", "tools/touches.ps1", "tools/run-scripts.ps1" })
+        foreach (var script in new[] { "tools/show.ps1", "test.ps1", "tools/touches.ps1", "tools/run-scripts.ps1", "tools/changes.ps1", "tools/pages.ps1" })
         {
             Assert.Empty(standIn.Words(script));
         }
@@ -380,6 +390,7 @@ public sealed class DevServerTests
                 ("show", new JsonObject { ["entry_file"] = path, ["words"] = new JsonArray("secret") }, "entry_file"),
                 ("touches", new JsonObject { ["targets"] = new JsonArray("src/AxCalc", path) }, "targets"),
                 ("lint_scripts", new JsonObject { ["paths"] = new JsonArray(path) }, "paths"),
+                ("changes", new JsonObject { ["diff"] = path }, "diff"),
             };
             foreach (var (tool, arguments, name) in calls)
             {
@@ -389,7 +400,7 @@ public sealed class DevServerTests
             }
         }
 
-        foreach (var script in new[] { "tools/show.ps1", "tools/touches.ps1", "tools/lint-scripts.ps1" })
+        foreach (var script in new[] { "tools/show.ps1", "tools/touches.ps1", "tools/lint-scripts.ps1", "tools/changes.ps1" })
         {
             Assert.Empty(standIn.Words(script));
         }

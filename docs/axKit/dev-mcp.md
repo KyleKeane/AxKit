@@ -132,6 +132,13 @@ DM-n. The maintainer's decisions of 2026-12-26 (the ecosystem sprint, steps 5, 5
   (time, unit, agent, kind, words, steps) appended to the frictions file beside the unit's report (the report's path
   without `.md`, then `.frictions.jsonl`). It writes no list. Its description says to flag in one call and go on, and
   never to build a tool or helper.
+- DM-5.13 `changes` runs `tools/changes.ps1 -Unit <unit file> [-Diff <file>]`, a read of the worktree's own changes
+  for a contributor who has no shell: one line a file changed since the unit's base (added, changed, deleted or
+  renamed, with its lines added and taken), committed or not, untracked ones included; with `diff`, the diff of that
+  one file, which must still be there. It writes nothing.
+- DM-5.14 `write_pages` runs `tools/pages.ps1` with no switch: every generated page written again, the last 40 lines
+  of its answer given. A unit that changes what a page is written from runs it before `hand_back`, whose pages check
+  refuses a stale page; it takes no argument.
 
 ## 6. The coordinator server's tools
 

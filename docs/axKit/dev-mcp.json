@@ -5,7 +5,7 @@
     "dev": {
       "name": "axdev",
       "place": "worktree",
-      "instructions": "The development server of axKit's repository, for a contributor working one unit in a worktree of its own: take the unit (next_assignment), read its brief (read_brief), find what you need (show, read_item, touches), run the tests of what you changed (run_tests) and the window scripts you wrote (lint_scripts, run_scripts), write your report (write_report) and hand back (hand_back). Edit files with Read, Edit and Write. Use these tools where one does the step, before anything of your own; when a step was awkward, repeated, brittle or wanted a tool that is not there, flag it in one call (flag_friction) and go on, and never build a tool or helper yourself. Nothing here commits, pushes, brings or writes the lists: what the coordinator must write goes in your report.",
+      "instructions": "The development server of axKit's repository, for a contributor working one unit in a worktree of its own: take the unit (next_assignment), read its brief (read_brief), find what you need (show, read_item, touches), see what you have changed (changes: the files, and one file's diff), run the tests of what you changed (run_tests) and the window scripts you wrote (lint_scripts, run_scripts), write again the generated pages your change made stale (write_pages), write your report (write_report) and hand back (hand_back). Edit files with Read, Edit and Write. Use these tools where one does the step, before anything of your own; when a step was awkward, repeated, brittle or wanted a tool that is not there, flag it in one call (flag_friction) and go on, and never build a tool or helper yourself. Nothing here commits, pushes, brings or writes the lists: what the coordinator must write goes in your report.",
       "tools": [
         {
           "name": "next_assignment",
@@ -78,6 +78,21 @@
           "output": "whole"
         },
         {
+          "name": "changes",
+          "description": "Lists the files this worktree changed since the unit's base, one line each with its state and its lines (tools/changes.ps1); with diff, the diff of that one file (a file that is still there). Read-only: it writes nothing.",
+          "role": "builder",
+          "kind": "script",
+          "script": "tools/changes.ps1",
+          "fixed": [],
+          "fills": [
+            { "parameter": "-Unit", "from": "unitFile" }
+          ],
+          "args": [
+            { "name": "diff", "type": "file", "required": false, "parameter": "-Diff", "description": "The file whose diff to read, from the repository's top." }
+          ],
+          "output": "whole"
+        },
+        {
           "name": "run_tests",
           "description": "Runs the tests of what you changed (test.ps1), by project and test classes, through its queue: a run can wait for another to end. Run the classes touches names, never a whole project unless touches gives that line.",
           "role": "builder",
@@ -118,6 +133,18 @@
           ],
           "output": "last",
           "lines": 60
+        },
+        {
+          "name": "write_pages",
+          "description": "Writes every generated page again (tools/pages.ps1 with no switch). Run it after a change to what a page is written from, before hand_back, whose pages check refuses a stale page.",
+          "role": "builder",
+          "kind": "script",
+          "script": "tools/pages.ps1",
+          "fixed": [],
+          "fills": [],
+          "args": [],
+          "output": "last",
+          "lines": 40
         },
         {
           "name": "write_report",
@@ -373,7 +400,6 @@
     { "script": "tools/inventory.ps1", "why": "A page of an app's controls; not among the tools of step 5." },
     { "script": "tools/map.ps1", "why": "A page of the map of the windows; not among the tools of step 5." },
     { "script": "tools/owed.ps1", "why": "It writes the owed list; a contributor writes no shared list, and its entries go in its report." },
-    { "script": "tools/pages.ps1", "why": "hand_back runs tools/pages.ps1 -Check itself; a contributor writes no generated page." },
     { "script": "tools/process.ps1", "why": "A page of the procedure; not among the tools of step 5." },
     { "script": "tools/quiet-keys.ps1", "why": "It writes the quiet keys' table; a contributor writes no shared list, and its entries go in its report." },
     { "script": "tools/replace.ps1", "why": "A contributor edits with Claude Code's own Edit and Write." },

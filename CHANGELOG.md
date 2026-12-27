@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: a contributor of the development server can see its own changed files and one file's diff (changes) and write the generated pages again (write_pages), the two gaps of an agent without a shell.
 - For developers: the writer gets its page of tools; a test proof in code must be built; a refused bring leaves the worktree as it was; the developers' documents are a table; commit.ps1 also runs the slow test classes touches.ps1 names for a commit's files.
 - For developers: local coding agents can work a unit through a development MCP server of their own and flag what was awkward in one call, and the coordinator brings, commits and pushes through a second server that agents never see.
 - For developers: the friction review at each phase's close counts what went wrong in the coordinator's and the builders' records; a spot fix between moments is filed only for a named liability; every inventory of the process is named in one table by its moment.

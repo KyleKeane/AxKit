@@ -484,6 +484,12 @@ made up for the occasion.
   `SPEC.md` files. `-Prefixes` prints that table, one line a prefix and its document: `tools/trace.ps1` reads it, so
   that the trace asks for no id show.ps1 could not find. An id not found exits 1, with the words that say what was
   looked for.
+- `tools/changes.ps1 [-Diff <file>] [-Unit <unit file>] [-Repository <folder>]`: a worktree's own changes, read only,
+  for a contributor without a shell (the development server's tool `changes`): one line a file changed since the
+  unit's base (the base of the unit file when it names a commit here, else the common base with origin/main, else
+  with main), committed or not, untracked files included, each as `<state> +<added> -<taken> <path>` (the state added,
+  changed, deleted or renamed, a renamed file's path `old -> new`); with `-Diff`, that one file's diff against the
+  same base. It changes no file, no index and no ref. The main checkout is not refused. `ChangesScriptTests` holds it.
 - `tools/touches.ps1 <path or app>... | -Changed | -Check`: the page of what a change to a file, a folder or an app
   touches and owes, joined from pages that exist: the apps reached (by window type for a shared file of
   `AxKit.Forms`), the `Security rule`, `Data written` and `Outside call` comments of the files with their records
