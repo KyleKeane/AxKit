@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: a long call of the development server sends progress notices, so the client keeps waiting; a cancelled call stops its script there, while on the coordinator server the script finishes and no answer is sent; a refused argument says how to give it instead.
 - For developers: a contributor notes related work of the plan with flag_friction, and the coordinator takes a unit in on one page with tools\intake.ps1, sending each friction to one reflection backlog, or writing an item only for a true blocker; the bring refuses until every flag and note has its answer.
 - For developers: the pilot's scores, one trajectory line per unit with points from a table (tools\scores.ps1, docs\axKit\scores.json: outcomes, never volume); the friction review reads the development MCP's usage log and the contributors' flags, and frictions.ps1 -Pilot prints the pilot's measures.
 - axKit: the site has a page on humanOS (Humanistic Ultrastable Mutual Aid Networks Of Support): how the maintainer, the coordinator and the AI contributors change their tools together, crediting W. Ross Ashby's ultrastability.

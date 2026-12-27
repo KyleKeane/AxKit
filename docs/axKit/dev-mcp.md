@@ -86,10 +86,25 @@ DM-n. The maintainer's decisions of 2026-12-26 (the ecosystem sprint, steps 5, 5
   line break, since `powershell.exe -File` would read the first as a parameter of its own and does not keep the
   others; a value of a list argument (`list`, `joined`) is also refused when it is rooted or holds a colon, so that no
   word of a list names a path; such a call is refused before anything runs, naming the argument. An argument the table does not name, a required one missing, or
-  a value of another type is refused the same way.
+  a value of another type is refused the same way. Each refusal says the argument's name, the rule it broke and how to
+  say it instead (for a double quote: "use single quotes or none"; for an argument the tool does not take, the
+  arguments it does; for a missing one, its description), since a contributor in pilot round one (2026-12-27) had a
+  call refused and found the way only by trying again.
 - DM-4.3 The answer is the script's standard output as it wrote it (all of it, or its last lines with how many were
   left out), then its standard error under "Standard error:", then "Exit code: <n>."; an exit code other than 0 makes
-  the answer an error. A script's refusal comes back word for word.
+  the answer an error. A script's refusal comes back word for word. The output is read as it comes, and while the
+  script runs, a call whose request carries `params._meta.progressToken` is sent MCP's `notifications/progress`
+  (that token, a `progress` number that grows by one with each notice, and a `message`: the script's newest line of
+  output, trimmed, its control characters left out, cut to 200 characters) once for a new line no sooner than 5
+  seconds after the last notice, and at least every 30 seconds whatever the script writes; a request without a token
+  is sent nothing extra. The notices go out on the same standard output as the answers, one JSON line each, through
+  one writer under one lock, so that none falls inside an answer's line, and the answer comes last. The requests are
+  answered one at a time, in order, while the server goes on reading: a `notifications/cancelled` for the running
+  call sends it no answer and no more notices, and on the development server stops its script, with the processes of
+  its tree still running, and logs the call with the exit code -1 (DM-11.1), so that the next request is not held
+  behind work nobody waits for; on the coordinator server the script runs to its end and is logged as any call, since
+  a bring, a commit or a push stopped halfway would leave the main checkout half written; one for a request still
+  waiting its turn drops it unanswered, its script never started; a `ping` is answered at once.
 - DM-4.4 A path the client gives (`file`, `paths`) is refused before anything runs, naming the argument, when it is
   rooted, holds a drive or a colon, or resolves outside the working folder (`..` included): "... is outside the
   working folder: a tool reads only the files of the repository it serves." A `file` argument with `outside` (DM-2.3)
@@ -197,14 +212,24 @@ DM-n. The maintainer's decisions of 2026-12-26 (the ecosystem sprint, steps 5, 5
   changed script, a changed script it dot-sources and a changed table each refuse the call, the table read from the
   main checkout) and DM-5.1's unit given back, on stand-in repositories made with git (a main checkout and a worktree
   of it).
+- DM-9.8 Tests drive the server over its streams with a stand-in script that prints a line, waits and prints another
+  (`ProgressTests`): with a token, notices with growing numbers and the script's lines, then the whole answer last;
+  without one, the answer alone; a cancel stops the script and the program it started, the call unanswered, and the
+  next request answered; a waiting request cancelled is dropped, its script never started; on the coordinator server
+  a cancelled call's script runs to its end; a call cancelled before its start starts nothing; the notices' intervals
+  and their cut message. A test holds the words of a refusal (DM-4.2).
 
 ## 10. Limits
 
 - DM-10.1 A value with a double quote or a line break cannot be given (DM-4.2): a commit's body goes in a file
   (`body_file`), and `commit.ps1 -Paths` takes one path through the server, since that script does not split its
   paths on commas as it does its tests.
-- DM-10.2 A call waits for its script's end, however long: a run of tests or a hand-back can take many minutes, and
-  the client's own time limit for a tool call is the only one.
+- DM-10.2 A call waits for its script's end, however long: a run of tests or a hand-back can take many minutes. The
+  progress notices of DM-4.3 keep such a call alive against a client's idle limit, and the outer limit is the client's
+  own, the variable `MCP_TOOL_TIMEOUT` that `tools/contributor.ps1` sets for the contributor's Claude Code. Why: in
+  pilot round one (2026-12-27) a hand-back ran 33 minutes and sent nothing, and Claude Code ended the call at 30
+  ("hand_back sent no progress for 1800s and aborted with no result"), so the contributor never read the one thing the
+  hand-back refused; the script ran on to its end, and the contributor's next call waited behind it.
 - DM-10.3 The scripts' output is read as UTF-8; they are ASCII (`tools/script-lint.ps1`), and what they print of a
   file is that file's text.
 - DM-10.4 Several tools run the worktree's own code, which the contributor wrote: `run_tests` builds and runs its
@@ -222,8 +247,10 @@ DM-n. The maintainer's decisions of 2026-12-26 (the ecosystem sprint, steps 5, 5
 
 - DM-11.1 Each server appends one JSON line for every tool call, answered or refused: `time` (UTC), `server`, `tool`,
   `agent` (the contributor's id, or null), `unit` (when one is taken, else null), `ms` (the call's milliseconds),
-  `exit` (the script's exit code, or null when no script ran) and `error` (whether the answer is an error); never an
-  argument's value.
+  `exit` (the script's exit code, -1 for a script the client's cancel stopped, or null when no script ran) and
+  `error` (whether the answer is an error, true for a call the development server's cancel stopped); never an argument's value. Two exceptions: a
+  cancelled call's -1 cannot be told from a script that ended with -1 itself, and a request dropped before its turn
+  (DM-4.3) has no line.
 - DM-11.2 The file is `%TEMP%\axkit-work\usage-dev-mcp.jsonl`, the outputs folder, never the management repository,
   which an agent does not touch; the coordinator reads it there. The variable `AXDEV_USAGE_LOG` names another file
   (the tests', on a scratch folder).

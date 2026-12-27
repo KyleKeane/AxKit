@@ -324,7 +324,7 @@ public sealed class DevServerTests
         var elsewhere = Path.Combine(standIn.Path, "elsewhere.md");
         var (refused, isError) = StandIn.Call(server, "write_report", new JsonObject { ["text"] = "x", ["path"] = elsewhere });
         Assert.True(isError);
-        Assert.Equal("The tool write_report takes no argument path.", refused);
+        Assert.Equal("The tool write_report takes no argument path: its arguments are text.", refused);
         Assert.False(File.Exists(elsewhere));
         Assert.False(File.Exists(report));
 
@@ -396,7 +396,7 @@ public sealed class DevServerTests
             {
                 var (text, isError) = StandIn.Call(server, tool, arguments);
                 Assert.True(isError, $"{tool} {arguments.ToJsonString()} ran: {text}");
-                Assert.Equal($"The tool {tool} refuses its argument {name}: the value of {name}, {path}, is outside the working folder: a tool reads only the files of the repository it serves.", text);
+                Assert.Equal($"The tool {tool} refuses its argument {name}: the value of {name}, {path}, is outside the working folder: a tool reads only the files of the repository it serves. Name the file from the worktree's top, with no drive and no .. above it, as tools/show.ps1 is named.", text);
             }
         }
 
@@ -407,5 +407,33 @@ public sealed class DevServerTests
 
         Assert.False(StandIn.Call(server, "touches", new JsonObject { ["changed"] = false, ["targets"] = new JsonArray("src/AxCalc", "tools/show.ps1") }).IsError);
         Assert.Equal(["src/AxCalc", "tools/show.ps1"], standIn.Words("tools/touches.ps1"));
+    }
+
+    /// <summary>
+    /// Pilot round one (2026-12-27): a contributor's flag_friction was refused before its script ran, and its next try
+    /// passed. A refused argument answers with the argument's name, the rule it broke and how to say it instead (DM-4.2).
+    /// </summary>
+    [Fact]
+    public void A_refused_argument_says_its_name_the_rule_it_broke_and_how_to_say_it_instead()
+    {
+        using var standIn = new StandIn(SourceTexts.RepositoryRoot(), "worktree");
+        TakeableUnit(standIn);
+        var server = new DevServer(DevServer.Dev, standIn.Path, Agent, null, standIn.LogFile);
+        Assert.False(StandIn.Call(server, "next_assignment").IsError);
+
+        var (quoted, isError) = StandIn.Call(server, "flag_friction", new JsonObject { ["kind"] = "brittle", ["words"] = "The \"hand_back\" call ended with no result" });
+        Assert.True(isError);
+        Assert.Equal("The tool flag_friction refuses its argument words: the value of words holds a double quote, which powershell.exe -File does not pass as it is (DM-4.2): use single quotes or none.", quoted);
+        Assert.Empty(standIn.Words("tools/flag-friction.ps1"));
+
+        var (missing, _) = StandIn.Call(server, "flag_friction", new JsonObject { ["words"] = "It was slow" });
+        Assert.Equal("The tool flag_friction needs its argument kind: One of awkward, repeated, brittle, missing-tool, related.", missing);
+        var (unknown, _) = StandIn.Call(server, "flag_friction", new JsonObject { ["kind"] = "brittle", ["words"] = "x", ["word"] = "x" });
+        Assert.Equal("The tool flag_friction takes no argument word: its arguments are kind, words, steps, item.", unknown);
+        Assert.Empty(standIn.Words("tools/flag-friction.ps1"));
+
+        // Said as the refusal says, the same flag runs.
+        Assert.False(StandIn.Call(server, "flag_friction", new JsonObject { ["kind"] = "brittle", ["words"] = "The 'hand_back' call ended with no result" }).IsError);
+        Assert.Contains("The 'hand_back' call ended with no result", standIn.Words("tools/flag-friction.ps1"));
     }
 }

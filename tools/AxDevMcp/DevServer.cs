@@ -1,6 +1,9 @@
+using System.Collections.Concurrent;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using AxKit.Core;
@@ -37,6 +40,12 @@ public sealed class DevServer
     /// <summary>What next_assignment says when the server was started without its contributor's id.</summary>
     public const string NoAgent = "This server was started without its contributor's id (the variable AXDEV_AGENT, which tools/contributor.ps1 writes): no unit can be taken.";
 
+    /// <summary>
+    /// What a call the client cancelled gives, for the usage log and a caller in the process alone: the client is sent no
+    /// answer for it (DM-4.3).
+    /// </summary>
+    public const string Cancelled = "The client cancelled the call: its script was stopped, and no answer is sent.";
+
     private readonly string _kind;
     private readonly string _folder;
     private readonly string? _agent;
@@ -46,6 +55,19 @@ public sealed class DevServer
     private readonly string _usageLog;
     private Assignment? _assignment;
     private int? _lastExit;
+
+    // The calls between the reader of the requests and the one worker that answers them (Serve): the ids of the
+    // requests waiting their turn, those the client cancelled before their turn, and the call being answered.
+    private readonly object _gate = new();
+    private readonly HashSet<string> _waitingIds = [];
+    private readonly HashSet<string> _cancelledIds = [];
+    private RunningCall? _running;
+
+    /// <summary>The most time between two progress notices while a script runs (DM-4.3); the tests give a shorter one.</summary>
+    public TimeSpan NoticeEvery { get; init; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>The least time between two progress notices that each say a new line of the script's output (DM-4.3).</summary>
+    public TimeSpan LineNoticeAfter { get; init; } = TimeSpan.FromSeconds(5);
 
     /// <summary>
     /// A server of <paramref name="kind"/> in <paramref name="folder"/>, its table read at once from the main checkout
@@ -125,9 +147,39 @@ public sealed class DevServer
         return Directory.Exists(git) ? "main" : File.Exists(git) ? "worktree" : "none";
     }
 
-    /// <summary>Reads requests from <paramref name="input"/> line by line and writes each answer on a line of <paramref name="output"/>, until the input ends.</summary>
+    /// <summary>
+    /// Reads requests from <paramref name="input"/> line by line and writes each answer on a line of
+    /// <paramref name="output"/>, until the input ends and every request read is answered (DM-4.3). The requests are
+    /// answered one at a time, in order, by one worker, while this thread goes on reading: a
+    /// <c>notifications/cancelled</c> is acted on at once (the running call's script stopped, or a waiting request
+    /// dropped), and a <c>ping</c> is answered at once. Answers and progress notices go out through one writer, under
+    /// one lock, each a whole line.
+    /// </summary>
     public void Serve(TextReader input, TextWriter output)
     {
+        var writing = new object();
+        void Send(string line)
+        {
+            lock (writing)
+            {
+                output.Write(line + "\n");
+                output.Flush();
+            }
+        }
+
+        using var waiting = new BlockingCollection<string>();
+        var worker = new Thread(() =>
+        {
+            foreach (var line in waiting.GetConsumingEnumerable())
+            {
+                Work(line, Send);
+            }
+        })
+        {
+            IsBackground = true,
+            Name = "AxDevMcp calls",
+        };
+        worker.Start();
         while (input.ReadLine() is { } line)
         {
             if (line.Trim().Length == 0)
@@ -135,12 +187,157 @@ public sealed class DevServer
                 continue;
             }
 
-            if (Handle(line) is { } answer)
+            if (!AtOnce(line, Send))
             {
-                output.Write(answer + "\n");
-                output.Flush();
+                waiting.Add(line);
             }
         }
+
+        waiting.CompleteAdding();
+        worker.Join();
+    }
+
+    /// <summary>
+    /// What the reader does with a line itself, true when it did: a cancel acted on, a ping answered. Any other request
+    /// is noted as waiting (so that a cancel can drop it before its turn) and handed to the worker.
+    /// </summary>
+    private bool AtOnce(string line, Action<string> send)
+    {
+        var request = Parsed(line);
+        var method = request is null ? null : McpProtocol.Text(request["method"]);
+        if (method == "notifications/cancelled")
+        {
+            Cancel((request!["params"] as JsonObject)?["requestId"]);
+            return true;
+        }
+
+        if (method == "ping" && request!["id"] is not null)
+        {
+            if (_protocol.Handle(line) is { } answer)
+            {
+                send(answer);
+            }
+
+            return true;
+        }
+
+        if (request?["id"] is { } id)
+        {
+            lock (_gate)
+            {
+                _waitingIds.Add(id.ToJsonString());
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// The client's cancel of a request (MCP's <c>notifications/cancelled</c>): the running call is sent no answer and no
+    /// more notices, and on the development server its script is stopped with its process tree (<see cref="RunTool"/>);
+    /// a request still waiting its turn is dropped unanswered; any other id (a call already answered, one never made)
+    /// changes nothing.
+    /// </summary>
+    private void Cancel(JsonNode? requestId)
+    {
+        if (requestId is null)
+        {
+            return;
+        }
+
+        var key = requestId.ToJsonString();
+        lock (_gate)
+        {
+            if (_running is { } running && running.Id == key)
+            {
+                running.Stop.Cancel();
+            }
+            else if (_waitingIds.Remove(key))
+            {
+                _cancelledIds.Add(key);
+            }
+        }
+    }
+
+    /// <summary>The worker's turn for one request: answered and sent, unless the client cancelled it before or while it ran.</summary>
+    private void Work(string line, Action<string> send)
+    {
+        var request = Parsed(line);
+        var key = request?["id"]?.ToJsonString();
+        using var call = new RunningCall(key, ProgressToken(request), send);
+        lock (_gate)
+        {
+            if (key is not null)
+            {
+                _waitingIds.Remove(key);
+                if (_cancelledIds.Remove(key))
+                {
+                    return;
+                }
+            }
+
+            _running = call;
+        }
+
+        string? answer;
+        try
+        {
+            answer = Handle(line);
+        }
+        finally
+        {
+            lock (_gate)
+            {
+                _running = null;
+            }
+        }
+
+        if (answer is not null && !call.Stop.IsCancellationRequested)
+        {
+            send(answer);
+        }
+    }
+
+    /// <summary>
+    /// The progress token of a <c>tools/call</c> request (<c>params._meta.progressToken</c>, a text or a whole number as
+    /// MCP gives it), or null: a request without one is sent no notice (DM-4.3).
+    /// </summary>
+    public static JsonNode? ProgressToken(JsonObject? request)
+    {
+        if (request is null || McpProtocol.Text(request["method"]) != "tools/call")
+        {
+            return null;
+        }
+
+        var token = ((request["params"] as JsonObject)?["_meta"] as JsonObject)?["progressToken"];
+        return token is JsonValue value && (value.TryGetValue<string>(out _) || value.TryGetValue<long>(out _)) ? value.DeepClone() : null;
+    }
+
+    private static JsonObject? Parsed(string line)
+    {
+        try
+        {
+            return JsonNode.Parse(line) as JsonObject;
+        }
+        catch (JsonException)
+        {
+            // The protocol answers a line that does not read.
+            return null;
+        }
+    }
+
+    /// <summary>The request the worker is answering: its id as JSON, its progress token, the writer and the cancel that stops its script.</summary>
+    private sealed class RunningCall(string? id, JsonNode? token, Action<string> send) : IDisposable
+    {
+        public string? Id { get; } = id;
+
+        public JsonNode? Token { get; } = token;
+
+        public Action<string> Send { get; } = send;
+
+        public CancellationTokenSource Stop { get; } = new();
+
+        public void Dispose() => Stop.Dispose();
     }
 
     /// <summary>One request's line, its answer's line, or null for a notification.</summary>
@@ -280,9 +477,33 @@ public sealed class DevServer
             return new McpResult($"The script {tool.Script} is not in {_folder}.", true);
         }
 
-        var result = ScriptRun.Run(_folder, script, words);
+        var result = RunTool(tool, script, words);
         _lastExit = result.ExitCode;
+        if (result.Stopped)
+        {
+            return new McpResult(Cancelled, true);
+        }
+
         return new McpResult(Answer(result, tool.LastLines), result.ExitCode != 0);
+    }
+
+    /// <summary>
+    /// A tool's script run for the call being answered: with its progress notices when the request asked for them, and
+    /// stopped when the client cancels it (DM-4.3); a call made in the process (<see cref="Handle"/> alone) has neither.
+    /// </summary>
+    private ScriptResult RunTool(DevTool tool, string script, List<string> words)
+    {
+        RunningCall? call;
+        lock (_gate)
+        {
+            call = _running;
+        }
+
+        var notices = call?.Token is { } token ? new ProgressNotices(token, tool.Script!, call.Send, NoticeEvery, LineNoticeAfter, call.Stop.Token) : null;
+        // A cancel stops the script on the development server alone: a coordinator server's script (a bring, a commit,
+        // a push) stopped halfway would leave the main checkout half written, so there it runs to its end unanswered.
+        var stop = _kind == Dev ? call?.Stop.Token ?? CancellationToken.None : CancellationToken.None;
+        return ScriptRun.Run(_folder, script, words, notices, stop);
     }
 
     /// <summary>
@@ -374,8 +595,13 @@ public sealed class DevServer
             return new McpResult($"The script {tool.Script} is not in {_folder}.", true);
         }
 
-        var result = ScriptRun.Run(_folder, script, words);
+        var result = RunTool(tool, script, words);
         _lastExit = result.ExitCode;
+        if (result.Stopped)
+        {
+            return new McpResult(Cancelled, true);
+        }
+
         var answer = Answer(result, tool.LastLines);
         var line = result.Output.LastOrDefault(text => text.Trim().Length > 0)?.Trim() ?? "";
         JsonObject? taken = null;
@@ -466,10 +692,10 @@ public sealed class DevServer
         return new McpResult($"The report is written to {held.Report}, {text.Length} characters.");
     }
 
-    /// <summary>The refusal of an argument the tool does not take, or null.</summary>
+    /// <summary>The refusal of an argument the tool does not take, with the arguments it does take (DM-4.2), or null.</summary>
     private static string? Unknown(DevTool tool, JsonObject arguments) =>
         arguments.Select(pair => pair.Key).FirstOrDefault(key => tool.Args.All(arg => arg.Name != key)) is { } unknown
-            ? $"The tool {tool.Name} takes no argument {unknown}."
+            ? $"The tool {tool.Name} takes no argument {unknown}: " + (tool.Args.Count == 0 ? "it takes none." : $"its arguments are {string.Join(", ", tool.Args.Select(arg => arg.Name))}.")
             : null;
 
     /// <summary>A server's own value for a fill, or null with the refusal.</summary>
@@ -524,7 +750,7 @@ public sealed class DevServer
             {
                 if (arg.Required)
                 {
-                    return $"The tool {tool.Name} needs its argument {arg.Name}.";
+                    return $"The tool {tool.Name} needs its argument {arg.Name}: {arg.Description}";
                 }
 
                 continue;
@@ -607,7 +833,7 @@ public sealed class DevServer
 
                     if (arg.Type != "paths" && (Path.IsPathRooted(value) || value.Contains(':')))
                     {
-                        return $"the value of {arg.Name}, {value}, is rooted or holds a colon, and no word of a list names a path (DM-4.2).";
+                        return $"the value of {arg.Name}, {value}, is rooted or holds a colon, and no word of a list names a path (DM-4.2): give the word without a drive, a colon or a leading backslash.";
                     }
                 }
 
@@ -640,12 +866,12 @@ public sealed class DevServer
                 var full = Path.GetFullPath(Path.Combine(_folder, path));
                 if (Directory.Exists(full))
                 {
-                    return $"{path} is a folder, and it takes one file.";
+                    return $"{path} is a folder, and it takes one file: name one file of it.";
                 }
 
                 if (!File.Exists(full))
                 {
-                    return $"there is no file {path}.";
+                    return $"there is no file {path}: name a file that is there, from the worktree's top.";
                 }
 
                 if (arg.Under is { Length: > 0 } under)
@@ -653,7 +879,7 @@ public sealed class DevServer
                     var folder = Path.GetFullPath(Path.Combine(_folder, under.Replace('/', Path.DirectorySeparatorChar))).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
                     if (!full.StartsWith(folder, StringComparison.OrdinalIgnoreCase))
                     {
-                        return $"{path} is not a file under {under}.";
+                        return $"{path} is not a file under {under}: name a file of that folder.";
                     }
                 }
 
@@ -682,7 +908,7 @@ public sealed class DevServer
     /// </summary>
     private string? Outside(string path, ToolArg arg)
     {
-        var refusal = $"the value of {arg.Name}, {path}, is outside the working folder: a tool reads only the files of the repository it serves.";
+        var refusal = $"the value of {arg.Name}, {path}, is outside the working folder: a tool reads only the files of the repository it serves. Name the file from the worktree's top, with no drive and no .. above it, as tools/show.ps1 is named.";
         string full;
         try
         {
@@ -720,23 +946,34 @@ public sealed class DevServer
 
     /// <summary>
     /// The refusal of a value powershell.exe -File would not pass as it is (DM-4.2): empty, starting with a hyphen (read
-    /// as a parameter), or holding a double quote, a line break or a null character (not kept); null for a value that passes.
+    /// as a parameter), or holding a double quote, a line break or a null character (not kept); each names the value's
+    /// argument, the rule it broke and how to say it instead; null for a value that passes.
     /// </summary>
     public static string? Unsafe(string? value, string what)
     {
         if (value is null || value.Trim().Length == 0)
         {
-            return $"the value of {what} is empty.";
+            return $"the value of {what} is empty: give a value, or leave the argument out.";
         }
 
         if (value.TrimStart()[0] is '-' or '–' or '—' or '―')
         {
-            return $"the value of {what} starts with a hyphen or a dash, which powershell.exe -File would read as a parameter.";
+            return $"the value of {what} starts with a hyphen or a dash, which powershell.exe -File would read as a parameter (DM-4.2): start it with another character; a switch of the script is an argument of the tool's own.";
         }
 
-        if (value.IndexOfAny(['"', '\r', '\n', '\0']) >= 0)
+        if (value.Contains('"'))
         {
-            return $"the value of {what} holds a double quote or a line break, which powershell.exe -File does not pass as it is.";
+            return $"the value of {what} holds a double quote, which powershell.exe -File does not pass as it is (DM-4.2): use single quotes or none.";
+        }
+
+        if (value.IndexOfAny(['\r', '\n']) >= 0)
+        {
+            return $"the value of {what} holds a line break, which powershell.exe -File does not pass as it is (DM-4.2): write it on one line.";
+        }
+
+        if (value.Contains('\0'))
+        {
+            return $"the value of {what} holds a null character, which powershell.exe -File does not pass (DM-4.2): leave it out.";
         }
 
         return null;
@@ -769,5 +1006,121 @@ public sealed class DevServer
 
         text.Append($"Exit code: {result.ExitCode}.");
         return text.ToString();
+    }
+}
+
+/// <summary>
+/// The progress notices of one call whose request asked for them (docs/axKit/dev-mcp.md DM-4.3): while its script
+/// runs, MCP's <c>notifications/progress</c> with the request's token, a number that grows by one with each notice and
+/// the script's newest line of output; one for a new line no sooner than <c>lineAfter</c> after the last, and one at
+/// least every <c>every</c> whatever the script writes, so that a client's idle limit never ends a call whose script
+/// is still working. <see cref="Line"/> is called from the thread that reads the output, <see cref="Tick()"/> from the
+/// one that waits for the script.
+/// </summary>
+public sealed class ProgressNotices
+{
+    /// <summary>The longest message a notice carries, in characters.</summary>
+    public const int Length = 200;
+
+    // As McpProtocol writes its answers: a text stays readable on the wire, and is still valid JSON.
+    private static readonly JsonSerializerOptions Compact = new() { WriteIndented = false, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    private readonly JsonNode _token;
+    private readonly string _script;
+    private readonly Action<string> _send;
+    private readonly TimeSpan _every;
+    private readonly TimeSpan _lineAfter;
+    private readonly CancellationToken _cancelled;
+    private readonly Stopwatch _watch = Stopwatch.StartNew();
+    private readonly object _gate = new();
+    private string? _newest;
+    private bool _fresh;
+    private TimeSpan _sent;
+    private int _progress;
+
+    /// <summary>
+    /// The notices of the request whose token is <paramref name="token"/>, for the script named <paramref name="script"/>,
+    /// each line given to <paramref name="send"/>; none once <paramref name="cancelled"/> is, the client's cancel of the request.
+    /// </summary>
+    public ProgressNotices(JsonNode token, string script, Action<string> send, TimeSpan every, TimeSpan lineAfter, CancellationToken cancelled = default)
+    {
+        _token = token;
+        _script = script;
+        _send = send;
+        _every = every;
+        _lineAfter = lineAfter;
+        _cancelled = cancelled;
+    }
+
+    /// <summary>A line the script wrote on its standard output; a blank one is not said.</summary>
+    public void Line(string line)
+    {
+        if (line.Trim().Length == 0)
+        {
+            return;
+        }
+
+        lock (_gate)
+        {
+            _newest = line;
+            _fresh = true;
+        }
+    }
+
+    /// <summary>The wait's step, at the time the call has run.</summary>
+    public void Tick() => Tick(_watch.Elapsed);
+
+    /// <summary>The wait's step at <paramref name="now"/>, the time since the script started: a notice when one is due.</summary>
+    public void Tick(TimeSpan now)
+    {
+        string? newest;
+        lock (_gate)
+        {
+            if (_cancelled.IsCancellationRequested || !((_fresh && now - _sent >= _lineAfter) || now - _sent >= _every))
+            {
+                return;
+            }
+
+            newest = _newest;
+            _fresh = false;
+        }
+
+        _sent = now;
+        _progress++;
+        var parameters = new JsonObject
+        {
+            ["progressToken"] = _token.DeepClone(),
+            ["progress"] = _progress,
+            ["message"] = newest is null ? NoLineYet(_script) : Clean(newest),
+        };
+        _send(new JsonObject { ["jsonrpc"] = "2.0", ["method"] = "notifications/progress", ["params"] = parameters }.ToJsonString(Compact));
+    }
+
+    /// <summary>What a notice says while the script has written no line.</summary>
+    public static string NoLineYet(string script) => $"{script} runs, and has written no line yet.";
+
+    /// <summary>A line of output as a notice says it: trimmed, a tab a space, other control characters left out, cut to <see cref="Length"/> characters at a whole character.</summary>
+    public static string Clean(string line)
+    {
+        var text = new StringBuilder();
+        foreach (var character in line.Trim())
+        {
+            if (character == '\t')
+            {
+                text.Append(' ');
+            }
+            else if (!char.IsControl(character))
+            {
+                text.Append(character);
+            }
+        }
+
+        if (text.Length <= Length)
+        {
+            return text.ToString();
+        }
+
+        var cut = char.IsHighSurrogate(text[Length - 1]) ? Length - 1 : Length;
+        return text.ToString(0, cut);
     }
 }

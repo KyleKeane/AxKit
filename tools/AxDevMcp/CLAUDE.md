@@ -17,9 +17,18 @@ coordinator` the coordinator server, for the main session in the main checkout. 
   line break; no word of a list that is rooted or holds a colon, DM-4.2), then runs
   the kind: a script, the unit's assignment, the brief, the report. `Answer` is a script's output, all or its last
   lines, its errors and its exit code (DM-4.3).
+- `Serve` (DM-4.3): one reader thread and one worker. The reader acts on `notifications/cancelled` (the running call's
+  `RunningCall.Stop`, or a waiting id dropped) and answers `ping` at once; every other line goes to the worker, which
+  answers in order. Answers and notices go out through one writer under one lock. `Handle` alone, as the tests call
+  it, has no notices and no cancel.
+- `ProgressNotices` (in `DevServer.cs`): a call's `notifications/progress` when its request carried a token; `Line`
+  from the output's reader, `Tick` at each step of the wait; `NoticeEvery` and `LineNoticeAfter` (30 s, 5 s) are the
+  server's, shorter in `ProgressTests`.
 - `ScriptRun.cs`: Windows' own `powershell.exe -NoProfile -ExecutionPolicy Bypass -File <script> <words>` by an
-  argument list, in the working folder, its standard input closed, waited for in finite steps so that a build server
-  the script left running does not hold the answer (DM-4.1).
+  argument list, in the working folder, its standard input closed, its output read as it comes, waited for in steps
+  of 200 ms so that a build server the script left running does not hold the answer (DM-4.1); a cancel on the
+  development server kills the script's process tree, tried again at each step until it has ended (`StoppedExit`,
+  -1), and one before the start starts nothing; on the coordinator server a cancel drops the answer alone (DM-4.3).
 - `UsageLog.cs`: one JSON line for every tool call (time, server, tool, agent, unit, milliseconds, exit code, error;
   never an argument's value) in `%TEMP%\axkit-work\usage-dev-mcp.jsonl`, never the management repository;
   `AXDEV_USAGE_LOG` names another file (the tests' scratch one). A file another server holds is tried again for up to
@@ -48,5 +57,6 @@ coordinator` the coordinator server, for the main session in the main checkout. 
   asks git; a file a test changes after the stand-in's commit refuses the tools that read it.
 - `tools/outside-calls.ps1` reads `src` alone: the `Outside call, program, ...` comment on the start in `ScriptRun.cs`
   follows the form of rule 8 and is not on its page.
-- A call waits for its script's end: a run of tests or a hand-back takes minutes, and the client's time limit for a
-  tool call is the only one (DM-10.2).
+- A call waits for its script's end: a run of tests or a hand-back takes minutes. Progress notices keep it alive only
+  when the client sent a token; the outer limit is the client's `MCP_TOOL_TIMEOUT` (DM-10.2).
+- A refusal of an argument says its name, the rule and how to say it instead (DM-4.2): a new refusal does the same.
