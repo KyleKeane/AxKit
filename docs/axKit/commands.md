@@ -571,6 +571,18 @@ made up for the occasion.
   changed; a folder with no `list.json` of the lists' format is said and left alone. Exit 0 when every check passed
   (always for `-Status`), 1 when one did not, 2 on a usage error. It takes no switch named `-Check`.
   `WaveScriptTests` holds it.
+- `tools/contributor.ps1 -Worktree <path> -Model <sonnet|opus> -Agent <id> -Prompt <file> -Out <file> [-Role
+  builder|writer] [-Print]`: starts a contributor, a local Claude Code (`claude -p`) in a worktree the coordinator
+  made, with the development server alone as its MCP and no shell (`docs/axKit/dev-mcp.md` DM-7); it builds
+  `tools/AxDevMcp` into `%TEMP%\axkit-scratch\axdevmcp-<id>` and refuses the main checkout. `-Print` writes the
+  configuration and prints the command and starts nothing. Coordinator only. `ServerPlaceTests` holds it.
+- `tools/flag-friction.ps1 -Kind <kind> -Words <one line>`: a contributor's flag of an awkward, repeated or brittle
+  step, one line beside its unit's report (`<report>.frictions.jsonl`); the four kinds and the one line are held by
+  the script (exit 2). Reached through the development server's tool `flag_friction`.
+- `tools/AxDevMcp`: the development MCP's two servers (`AxDevMcp.exe dev` for a contributor's worktree, `coordinator`
+  for the main checkout), each refusing every call in the other's place; the tools and the type of each argument are
+  `docs/axKit/dev-mcp.json`; a usage line a call goes to `%TEMP%\axkit-work\usage-dev-mcp.jsonl`, never an argument's
+  value. `tests/AxDevMcp.Tests` holds it.
 - `tools/frictions.ps1`: the friction review and the named inventories. `-Inventory [-Since <ISO date>] [-Moment
   phase-close|pilot-round]` counts, by kind, the frictions in the coordinator's and the builders' records since the
   last release's tag (`docs/axKit/frictions.json`) and writes the page to the notes folder's `frictions` folder;

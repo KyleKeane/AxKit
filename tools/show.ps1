@@ -154,6 +154,7 @@ $prefixDocuments = [ordered]@{
     'EV' = 'docs/axKit/events.md'
     'LH' = 'docs/axKit/local-help.md'
     'MC' = 'docs/axKit/mcp.md'
+    'DM' = 'docs/axKit/dev-mcp.md'
     'AK' = 'docs/axKit/app-kit.md'
     'SR' = 'docs/axKit/security.json'
 }

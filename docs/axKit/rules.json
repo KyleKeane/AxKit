@@ -314,7 +314,7 @@
     },
     {
       "id": "shared-tool", "value": "longevity", "kind": "procedure", "stated": "CLAUDE.md rule 10",
-      "layers": { "tables": [ "docs/axKit/measurements.json" ], "code": [ "src/AxMCP", "src/AxMCP.Core", "tools" ] },
+      "layers": { "tables": [ "docs/axKit/measurements.json", "docs/axKit/dev-mcp.json" ], "code": [ "src/AxMCP", "src/AxMCP.Core", "tools" ] },
       "rule": "axKit is the tool both of us use to work together; coordination done by hand more than once gets its tool.",
       "others": [
         { "kind": "care", "name": "CLAUDE.md", "when": "work", "what": "no check can hold this: it is a direction" },

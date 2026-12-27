@@ -29,6 +29,10 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   `tools\item.ps1 query`) and what waits on the maintainer's reading.
 - `mcp.md` (MC-n): axKit Tools, what an AI assistant may read and run in axKit's windows and how the user stays in
   control.
+- `dev-mcp.md` (DM-n): the development MCP, never shipped: the development server a contributor works a unit
+  through (its tools, the types of their arguments, where each may point, the usage log and the friction flag) and
+  the coordinator's server that brings, commits and pushes; `dev-mcp.json` is its table of tools, held both ways to
+  the toolbox (`tools/AxDevMcp`, `ToolTableTests`).
 - `threat-model.md`: what axKit defends, what it leaves to Windows and what it does not defend, for the bundle and
   for the eight pieces that hold a secret, run outside code or hand something to another program; the rules in full
   stay in `SECURITY.md`, `PRIVACY.md` and each piece's specification.

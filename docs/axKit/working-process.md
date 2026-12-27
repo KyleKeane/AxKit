@@ -121,6 +121,9 @@ section in place of retyping it, and adds only what is its own:
 
 - A builder works in the worktree it was started in and writes nowhere else, but for its report and its scratch
   files under `%TEMP%\axkit-work`.
+- A contributor (a local coding agent started by `tools\contributor.ps1`) works through the development server alone
+  (`docs/axKit/dev-mcp.md`): its unit from the queue, its tests, its report, its flags of friction and its hand-back,
+  each a tool of that server; it never sees the coordinator's server, never commits and never pushes.
 - An agent is started with the prompt `tools\brief.ps1 <name>` prints, never one typed by hand: the brief's
   path, the commit its worktree stands on, this section, the builder's page of tools, the window scripts the brief
   names, the form of its commands and of its one report (the brief's length and report section); a second reader's

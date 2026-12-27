@@ -138,6 +138,7 @@ public sealed class AiDocumentationTests
             ["docs/axKit/SPEC.md"] = "the bundle's specification",
             ["docs/axKit/ai-help.md"] = "the specification of AI help",
             ["docs/axKit/mcp.md"] = "the specification of axKit Tools; what a user needs is in the guides",
+            ["docs/axKit/dev-mcp.md"] = "the specification of the development MCP; never shipped, nothing a user asks about",
             ["docs/axKit/threat-model.md"] = "the threat model, for developers and reviewers; the privacy statement and the guides cover a user's questions",
             ["docs/axKit/data-map.md"] = "every place axKit writes, by the code's names and its tests, for developers and reviewers; the privacy statement covers a user's questions",
             ["docs/axKit/data-flows.md"] = "what each app writes and reaches outside itself, by the code's names and its tests, for developers and reviewers; the privacy statement covers a user's questions",

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: local coding agents can work a unit through a development MCP server of their own and flag what was awkward in one call, and the coordinator brings, commits and pushes through a second server that agents never see.
 - For developers: the friction review at each phase's close counts what went wrong in the coordinator's and the builders' records; a spot fix between moments is filed only for a named liability; every inventory of the process is named in one table by its moment.
 - For developers: agents take their next unit from the builds list with tools\assign.ps1, which never gives the same unit or colliding files twice; a unit past its Hours goes back to the queue.
 - For developers: the roles of the work (the maintainer, the coordinator and each kind of agent), the interfaces between them and the rules of engagement are one table, roles.json, held to the guard, the agent types, the skills, the procedure and the toolbox both ways, with its page roles.md.
