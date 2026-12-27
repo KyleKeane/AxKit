@@ -112,14 +112,69 @@ public sealed class BriefScriptTests
     {
         using var repository = Repository();
         using var briefs = new TempFolder("brief-folder");
-        briefs.File("brief-windows.md", "# Brief: windows\n\n" + Required + "Model: Opus.\n\nRun tests/scripts/axCalc/01-basics.txt and tests\\scripts\\axTask\\26-the-day.txt beside yours.\n\nThe report, under 300 words, as usual.\n");
+        briefs.File("brief-windows.md", "# Brief: windows\n\n" + Required + "Model: Opus.\n\nRun tests/scripts/axCalc/01-basics.txt and tests\\scripts\\axTask\\26-the-day.txt beside yours. Keep the log under 99 words.\n\n## The report\n\nUnder 300 words, as usual.\n\n## After\n\nUnder 7 words.\n");
 
         var result = Run(repository, briefs, "windows");
 
         Assert.Equal(0, result.ExitCode);
         Assert.Contains("and the ones your brief names (tests\\scripts\\axCalc\\01-basics.txt, tests\\scripts\\axTask\\26-the-day.txt), each once, by its file", result.Printed, StringComparison.Ordinal);
-        // No section "The report": the standing form, with the brief's length.
-        Assert.Contains("Your one report, as your last message, under 300 words: what you built, file by file;", result.Printed, StringComparison.Ordinal);
+        // The length is the one of the section "The report" alone: not the 99 before it, not the 7 after it.
+        Assert.Contains("Your one report, as your last message, under 300 words, in the form of the brief's section \"The report\"", result.Printed, StringComparison.Ordinal);
+        Assert.DoesNotContain("under 99 words", result.Printed, StringComparison.Ordinal);
+        Assert.DoesNotContain("under 7 words", result.Printed, StringComparison.Ordinal);
+
+        // An "Under n words" with no section "The report" sets no length (the standing form, none stated).
+        briefs.File("brief-loose.md", "# Brief: loose\n\n" + Required.Replace("Unit: u1", "Unit: loose", StringComparison.Ordinal) + "Model: Opus.\n\nThe report, under 300 words, as usual.\n");
+        var loose = Run(repository, briefs, "loose");
+        Assert.Equal(0, loose.ExitCode);
+        Assert.Contains("Your one report, as your last message: what you built, file by file;", loose.Printed, StringComparison.Ordinal);
+        Assert.DoesNotContain("300 words", loose.Printed, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_writers_prompt_has_a_writers_standing_words_and_a_builders_has_not()
+    {
+        using var repository = Repository();
+        using var briefs = new TempFolder("brief-folder");
+        repository.File(".claude/agents/writer.md", "A writer.\n");
+        briefs.File("brief-docs.md", Brief.Replace("Unit: u1", "Unit: docs", StringComparison.Ordinal) + "Type: writer\n");
+        briefs.File("brief-code.md", Brief.Replace("Unit: u1", "Unit: code", StringComparison.Ordinal) + "Type: nobody\n");
+
+        var writer = Run(repository, briefs, "docs");
+        Assert.Equal(0, writer.ExitCode);
+        Assert.StartsWith("# For the Agent tool: a writer on the model sonnet, in a worktree of its own, in the background, agent type writer;", writer.Printed, StringComparison.Ordinal);
+        Assert.Contains("You are a writer for axKit", writer.Printed, StringComparison.Ordinal);
+        Assert.Contains("You change documents and tables, never code", writer.Printed, StringComparison.Ordinal);
+        Assert.DoesNotContain("You are a builder", writer.Printed, StringComparison.Ordinal);
+
+        var builder = Run(repository, briefs, "code");
+        Assert.Equal(0, builder.ExitCode);
+        Assert.Contains("You are a builder for axKit", builder.Printed, StringComparison.Ordinal);
+        Assert.DoesNotContain("You are a writer", builder.Printed, StringComparison.Ordinal);
+        Assert.DoesNotContain("never code", builder.Printed, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_heading_the_brief_names_after_a_files_path_that_the_file_lacks_is_said_for_the_coordinator()
+    {
+        using var repository = Repository();
+        using var briefs = new TempFolder("brief-folder");
+        repository.File("docs/axKit/commands.md", "# Commands\n\n## The assistant's tools\n\nText.\n");
+        briefs.File(
+            "brief-headings.md",
+            "# Brief: headings\n\n" + Required.Replace("Unit: u1", "Unit: headings", StringComparison.Ordinal) +
+            "Model: Opus.\n\nRead `docs/axKit/commands.md`, \"The assistant's tools\" and docs/axKit/commands.md, \"No such heading\", then docs/axKit/commands.md, `A paragraph that is not there`, and `tools/brief.ps1`, `tools/siblings.ps1`.\n");
+
+        var result = Run(repository, briefs, "headings");
+
+        Assert.Equal(0, result.ExitCode);
+        var lines = result.Printed.ReplaceLineEndings("\n").Split('\n');
+        Assert.Equal("# Not in the repository: docs/axKit/commands.md, heading No such heading", lines[1]);
+        Assert.Equal("# Not in the repository: docs/axKit/commands.md, heading A paragraph that is not there", lines[2]);
+        Assert.Equal(string.Empty, lines[3]);
+        // The heading that is there, and a second path in backquotes, are no finding.
+        Assert.DoesNotContain("heading The assistant's tools", result.Printed, StringComparison.Ordinal);
+        Assert.DoesNotContain("heading tools/", result.Printed, StringComparison.Ordinal);
     }
 
     /// <summary>

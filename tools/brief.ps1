@@ -32,13 +32,17 @@
                                 must be origin/main's as this clone last saw it: a
                                 worktree is made from a pushed commit. The prompt says that the maintainer may be at
                                 the computer (no window on his desktop, no key, no sound, NVDA left alone); where
-                                the brief says "under <n> words", the report's length; where it has a section "The
-                                report ...", that the report takes that section's form; and the window scripts the
+                                the brief's section "The report ..." says "under <n> words", the report's length (an
+                                "under <n> words" elsewhere sets none), and that the report takes that section's form;
+                                with "Type: writer" the words are a writer's (documents and tables, no code), else a
+                                builder's; and the window scripts the
                                 brief names (tests\scripts\<app>\<script>.txt), which the builder may run beside its
                                 own, each once, by its file. Under the first line, for the coordinator, one line
                                 "# Not in the repository: ..." for each name the brief gives that is not there: a
                                 path under src, tests, tools or docs, a test class (a word ending in Tests), a commit
-                                after the word "commit". A new one the brief asks for is one by right; a misspelt one
+                                after the word "commit", and a heading named in backquotes or double quotes right after
+                                a file's path that the file does not hold ("# Not in the repository: <file>, heading
+                                <words>"). A new one the brief asks for is one by right; a misspelt one
                                 is mended before the start. Nothing is refused for it.
     <name> -Reader <target>     the prompt of a second reader: read only, the brief and the diff, its findings by
                                 severity and one plain line at the end, whether the work may come to main. The
@@ -365,10 +369,32 @@ function Get-MissingNames([string]$text) {
     $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
     foreach ($found in [regex]::Matches($text, '(?<![\w./\\-])(?:src|tests|tools|docs)[\\/](?>(?:[\w\\/-]|\.(?=[\w\\/-]))+)')) {
         $path = $found.Value.TrimEnd('\', '/')
-        if (-not $seen.Add($path)) { continue }
+        # A path is said once; each place that names a heading after it is still checked.
+        $firstTime = $seen.Add($path)
         # A pattern (tests\scripts\<app>, src/Ax*) names no one file.
         if ($path.Contains('*') -or $path.Contains('<')) { continue }
-        if (-not (Test-Path -LiteralPath (Join-Path $root ($path -replace '/', '\')))) { $missing.Add("the path $path") }
+        $onDisk = Join-Path $root ($path -replace '/', '\')
+        if (-not (Test-Path -LiteralPath $onDisk)) {
+            if ($firstTime) { $missing.Add("the path $path") }
+            continue
+        }
+        # A heading of the file named right after its path, in backquotes or double quotes ("docs/x.md", "The words"):
+        # the file must hold a heading that starts with those words.
+        if (Test-Path -LiteralPath $onDisk -PathType Leaf) {
+            $after = $text.Substring($found.Index + $found.Length)
+            $named = [regex]::Match($after, '^[`"]?[ \t]*,?[ \t]*(?:"([^"\r\n]+)"|`([^`\r\n]+)`)')
+            if ($named.Success) {
+                $words = $named.Groups[1].Value + $named.Groups[2].Value
+                # Another path or a command in backquotes is no heading.
+                if ($words -notmatch '[\\/]' -and $words -match '^[A-Za-z]') {
+                    $fileText = [IO.File]::ReadAllText($onDisk, [Text.Encoding]::UTF8)
+                    $entry = "$path, heading $words"
+                    if (-not [regex]::IsMatch($fileText, '(?im)^#{1,6}[ \t]+' + [regex]::Escape($words.Trim())) -and -not $script:missingHeadings.Contains($entry)) {
+                        $script:missingHeadings.Add($entry)
+                    }
+                }
+            }
+        }
     }
     $declared = $null
     foreach ($found in [regex]::Matches($text, '\b[A-Z]\w*Tests\b')) {
@@ -396,6 +422,7 @@ function Get-MissingNames([string]$text) {
     }
     return $missing.ToArray()
 }
+$script:missingHeadings = New-Object System.Collections.Generic.List[string]
 $missingNames = @(Get-MissingNames $briefText)
 
 # The window scripts the brief names, each once, as a path from the repository's top.
@@ -407,7 +434,7 @@ if ($namedScripts.Count -gt 0) {
 
 # The report: the brief's own section and length when it states them.
 $length = ''
-$words = [regex]::Match($briefText, '(?i)\bunder\s+(\d+)\s+words\b')
+$words = [regex]::Match((Get-BriefSection 'The report'), '(?i)\bunder\s+(\d+)\s+words\b')
 if ($words.Success) { $length = ", under $($words.Groups[1].Value) words" }
 $reportHeading = [regex]::Match($briefText, '(?m)^#{2,3}[ \t]+(The report[^\r\n]*?)[ \t]*$')
 if ($reportHeading.Success) {
@@ -444,11 +471,20 @@ if ($strandLine) { $unitRecord['strand'] = $strandLine }
 [IO.File]::WriteAllText($unitPath, (($unitRecord | ConvertTo-Json -Depth 4) + "`r`n"), (New-Object Text.UTF8Encoding($false)))
 
 $missingLines = @($missingNames | ForEach-Object { "# Not in the repository: $_ (new by the brief's own words, or mend the brief before the start)." })
+$missingLines += @($script:missingHeadings | ForEach-Object { "# Not in the repository: $_" })
+# A writer (Type: writer, .claude/agents/writer.md) changes documents and tables, never code; every other type is a builder.
+if ($agentType -eq 'writer') {
+    $roleName = 'writer'
+    $roleLine = 'You are a writer for axKit, a bundle of accessible Windows apps for a blind developer who uses the NVDA screen reader. You change documents and tables, never code (the pages under docs, the notes of a folder, the JSON tables under docs/axKit, as your brief names them; never a .cs, .ps1 or .csproj file), alone in the git worktree you were started in; the coordinator reads your report and your diff and brings the work to main. Work that seems to need code is said in your report and left.'
+} else {
+    $roleName = 'builder'
+    $roleLine = 'You are a builder for axKit, a bundle of accessible Windows apps for a blind developer who uses the NVDA screen reader (.NET 10, WinForms, no third-party packages). You work alone in the git worktree you were started in; the coordinator reads your report and your diff and brings the work to main.'
+}
 @(
-    "# For the Agent tool: a builder on the model $model, in a worktree of its own, in the background, agent type $agentType; the prompt is everything below."
+    "# For the Agent tool: a $roleName on the model $model, in a worktree of its own, in the background, agent type $agentType; the prompt is everything below."
 ) + $missingLines + @(
     ''
-    'You are a builder for axKit, a bundle of accessible Windows apps for a blind developer who uses the NVDA screen reader (.NET 10, WinForms, no third-party packages). You work alone in the git worktree you were started in; the coordinator reads your report and your diff and brings the work to main.'
+    $roleLine
     ''
     "Your brief: $briefPath. Read it whole first, and no other file of its folder; then the root CLAUDE.md of your worktree and the notes (CLAUDE.md) of each folder you change."
     "Your worktree should stand on the commit $short of main. Say in your report which commit it stands on; do not fetch, merge or rebase."
