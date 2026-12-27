@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axKit: the site has a page on the AI agents that build axKit, applying the same models of disability to them, and proposing the name participation cluster for a group of connected, mutually supporting participants.
 - For developers: every test and window run now writes its wait, its holder and the number of runs in flight into the log of times; times.ps1 -Queue and queue-trial.ps1 print the waits and the throughput by that number.
 - For developers: every new or changed test must be seen to fail on a planted fault, with its counterexample, before a builder's work is handed back; the release's run of planted faults tries every such proof.
 - For developers: the tests and the window scripts now build a Test configuration, the only build that compiles the window scripts' start switches (Release holds none of their code); publish.ps1 refuses to pack an assembly built that way, and the pass with NVDA plays the published Release and leaves out the scripts that need a switch.

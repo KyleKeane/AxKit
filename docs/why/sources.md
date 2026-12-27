@@ -45,8 +45,15 @@ Neither author is named on these pages. That is a choice made for the moment, no
 - Lore Thaler and Melvyn A. Goodale. "Echolocation in humans: an overview." *WIREs Cognitive Science* 7(6), 2016.
   doi:10.1002/wcs.1408
 
-The last two are about hearing itself, and were added by the project: neither of the two documents above cites
-them. They stand behind the statement that the limit is in how a screen reader presents a screen, not in the ear.
+- Union of the Physically Impaired Against Segregation. *Fundamental Principles of Disability.* London, 1976.
+- Michael Oliver. *The Politics of Disablement.* Basingstoke: Macmillan, 1990.
+
+Cherry and Thaler and Goodale are about hearing itself, and were added by the project: neither of the two
+documents above cites them. They stand behind the statement that the limit is in how a screen reader presents a
+screen, not in the ear.
+
+The Union's statement and Oliver's book are the sources of the social model of disability. They were added by the
+project for [the page on the agents who build axKit](agents.md).
 
 The figures quoted on these pages are as these works report them, read through the two documents above. Check a
 figure against its source before relying on it.

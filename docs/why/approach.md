@@ -130,3 +130,5 @@ app by hand after each change.
    a short, written, tested path by ear, with the places where it falls short shown.
 5. It is one person's tools, and far smaller than the software everyone has to use.
 6. What holds here is evidence that the same can be asked of other software.
+
+Next: [The agents who build axKit: the same model of disability, applied](agents.md).

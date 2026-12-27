@@ -53,6 +53,41 @@ judge software for people who use a screen reader; a person who prefers claims t
     silent change; proof by tests through a real screen reader, run again at every change; and the gaps in
     public. Full text: [The measure](measure.md).
 
+## The agents who build axKit
+
+The models above, applied as definitions to the AI agents that build axKit. Full text:
+[The agents who build axKit](agents.md). No claim is made about what an agent experiences.
+
+- **Participant**: the maintainer, who sets the goals; the coordinator, the AI assistant in the main session; and
+  the agents, each a builder, writer, reviewer or surveyor.
+- **Goal**: what the maintainer sets for the work, written by the coordinator as units.
+- **Unit**: one agent's piece of work: a brief, a unit file of the files it may change, the tests that must pass,
+  and a "Done when" line. Participation, for an agent, is a unit handed back and brought into the main line.
+- **Barrier, facilitator** (for an agent): a part of its environment (the tools, the briefs, the guard, the tables,
+  the procedure) that stops a unit or lets it be finished.
+
+1. An agent's fixed properties (no memory across sessions, a limited context, no sight or hearing of a window,
+   nobody to answer its questions while it works) are the impairment level. A refused command or a wait for a
+   test run is an activity limitation. A unit that cannot be finished or brought is a participation restriction.
+   Source: ICF (WHO, 2001), applied.
+2. The restriction is produced by the environment and removed by changing it. Source: Union of the Physically
+   Impaired Against Segregation (1976); Oliver (1990), applied.
+3. Therefore the coordinator changes the tools, the tables and the procedure, never the agent.
+4. A first count of frictions, 2026-12-24 to 2026-12-26, from the coordinator's records (not published): 264 tool
+   calls retried, 102 waits for a test run, 84 rescues by hand, 63 refusals by the guard, 60 refusals by Claude
+   Code's permission check, 11 refused brings, 7 refused hand-backs, 2 failed builds on GitHub. A baseline, not a
+   verdict.
+5. The process is measure, find the barrier, change the environment, measure again: the same loop as
+   [the benchmark](benchmark.md) asks of software for people. Agents do not build their own tools.
+6. Responsibility has two parts. The agent's: its report's parts "Looks wrong, not touched" and "Decisions the
+   brief did not make", what it could not verify, and the flag of a step (being built). The system's: the
+   coordinator's friction review, the table of named inventories and the closed list of liabilities (being built).
+7. Limits: one maintainer, one coordinator, up to ten agents at once, one repository. Nothing here is built for
+   agents at a larger scale.
+8. The maintainer's proposal, with no source: disability here is a property of a dynamic system with feedback
+   loops, and a group of connected, mutually supporting participants whose participation reinforces itself is a
+   "participation cluster" (alternatives: "mutual-support cluster", "support ecology").
+
 ## If you are helping someone build or judge software
 
 - Ask what tasks its users must finish, and check those from start to end. Do not stop at labels and roles.
