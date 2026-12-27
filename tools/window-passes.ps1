@@ -276,6 +276,13 @@ if ($Run) {
     $broughtLines = @()
     $passStarted = Get-Date
     $passEnded = $false
+    # How many locks are held as the pass starts (the runner takes its window lock later, inside; tools\test-slot.ps1),
+    # for the queue page of tools\times.ps1; -1 where it cannot be counted.
+    $passInFlight = -1
+    try {
+        . (Join-Path $root 'tools\test-slot.ps1')
+        $passInFlight = Get-LocksInFlight
+    } catch { $passInFlight = -1 }
     try {
         # A commit whose runner cannot write a record of its own would play and bring nothing home: refused before any build.
         $refusal = Get-SnapshotRunnerRefusal $snapshot
@@ -314,7 +321,7 @@ if ($Run) {
                 . (Join-Path $root 'tools\siblings.ps1')
                 . (Join-Path $root 'tools\work-folders.ps1')
                 . (Join-Path $root 'tools\time-log.ps1')
-                Write-TimeLine 'window' ($names -join ', ') $passStarted ($passEnded -and $failures -eq 0)
+                Write-TimeLine 'window' ($names -join ', ') $passStarted ($passEnded -and $failures -eq 0) -Holder (Split-Path -Leaf $root) -InFlight $passInFlight
             }
         } catch { }
         Close-WindowSnapshot $snapshot

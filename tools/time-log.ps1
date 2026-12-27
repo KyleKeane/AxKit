@@ -6,10 +6,18 @@
 .DESCRIPTION
   Dot-source it after tools\siblings.ps1 and tools\work-folders.ps1: . (Join-Path $root 'tools\time-log.ps1')
 
-  Write-TimeLine <kind> <what> <started> <passed> [-Waited <seconds>] [-File <path>] appends one JSON line to
+  Write-TimeLine <kind> <what> <started> <passed> [-Waited <seconds>] [-File <path>] [-Holder <name>] [-InFlight <n>]
+  appends one JSON line to
   times.jsonl in the notes folder of the management repository beside this one (<parent>\axkit-management\.process,
   Get-NotesFolder; never this repository). The line, keys in a fixed order:
-    {"kind":"test","what":"axKit; class GuardTests","started":"2026-12-21T10:00:00+01:00","seconds":123,"waited":4,"passed":true}
+    {"kind":"test","what":"axKit; class GuardTests","started":"2026-12-21T10:00:00+01:00","seconds":123,"waited":4,"holder":"agent-one","inFlight":1,"passed":true}
+  holder is the folder of the worktree or checkout the run came from, its last part alone (letters, digits, dots,
+  dashes and underscores; never a path), and inFlight is how many test slots and window locks were held, its own
+  aside, at the moment the run took its lock (Get-LocksInFlight of tools\test-slot.ps1). Each is left out when not
+  given, and a line without them (an older line, the commit step's, the push check's) still reads everywhere: the
+  queue page of tools\times.ps1 counts it as "without inFlight". The commit step and the push check, being
+  protected files, would pass -Holder (Split-Path -Leaf $root) to their Write-TimeLine call; neither holds a lock, so
+  they pass no -InFlight.
   kind is one of: test (test.ps1), window (window-passes.ps1 -Run), commit (the commit step), push (the push check),
   builder (bring.ps1: a builder's worktree from its making to its bring).
   what holds names of projects, classes and apps and nothing else: any other character is dropped, so that no path and
@@ -35,7 +43,14 @@ function ConvertTo-PlainWhat([string]$Text) {
     return (($Text -replace '[^A-Za-z0-9 ,;._+-]', '') -replace '\.\.+', '.').Trim()
 }
 
-function Write-TimeLine([string]$Kind, [string]$What, [datetime]$Started, [bool]$Passed, [double]$Waited = 0, [string]$File = '') {
+# A holder is a folder's last part: letters, digits, dots, dashes and underscores alone, never a path.
+function ConvertTo-PlainHolder([string]$Text) {
+    $last = @($Text -split '[\\/]' | Where-Object { $_.Trim() }) | Select-Object -Last 1
+    if ($null -eq $last) { return '' }
+    return ("$last" -replace '[^A-Za-z0-9._-]', '')
+}
+
+function Write-TimeLine([string]$Kind, [string]$What, [datetime]$Started, [bool]$Passed, [double]$Waited = 0, [string]$File = '', [string]$Holder = '', [int]$InFlight = -1) {
     try {
         if (-not $File) {
             $beside = Get-BesideFolder 'axkit-management'
@@ -46,7 +61,10 @@ function Write-TimeLine([string]$Kind, [string]$What, [datetime]$Started, [bool]
         if ($seconds -lt 0) { $seconds = 0 }
         $line = '{"kind":"' + (ConvertTo-PlainWhat $Kind) + '","what":"' + (ConvertTo-PlainWhat $What) + '","started":"' +
             $Started.ToString('yyyy-MM-ddTHH:mm:sszzz', [Globalization.CultureInfo]::InvariantCulture) + '","seconds":' + $seconds +
-            ',"waited":' + [long][Math]::Round($Waited) + ',"passed":' + $(if ($Passed) { 'true' } else { 'false' }) + '}'
+            ',"waited":' + [long][Math]::Round($Waited) +
+            $(if ((ConvertTo-PlainHolder $Holder)) { ',"holder":"' + (ConvertTo-PlainHolder $Holder) + '"' } else { '' }) +
+            $(if ($InFlight -ge 0) { ',"inFlight":' + $InFlight } else { '' }) +
+            ',"passed":' + $(if ($Passed) { 'true' } else { 'false' }) + '}'
         [IO.Directory]::CreateDirectory((Split-Path -Parent $File)) | Out-Null
         [IO.File]::AppendAllText($File, $line + "`n", (New-Object System.Text.UTF8Encoding $false))
     } catch { }

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: every test and window run now writes its wait, its holder and the number of runs in flight into the log of times; times.ps1 -Queue and queue-trial.ps1 print the waits and the throughput by that number.
 - For developers: every new or changed test must be seen to fail on a planted fault, with its counterexample, before a builder's work is handed back; the release's run of planted faults tries every such proof.
 - For developers: the tests and the window scripts now build a Test configuration, the only build that compiles the window scripts' start switches (Release holds none of their code); publish.ps1 refuses to pack an assembly built that way, and the pass with NVDA plays the published Release and leaves out the scripts that need a switch.
 - For developers: four agent types (builder, writer, reviewer, surveyor) carry the standing rules and a closed list of tools; a builder or writer cannot stop before its hand-back holds; the guard keeps the web and axKit Tools from every agent type and a writer to documents and tables, and waits 30 seconds in place of 15; commit.ps1 refuses a test project that does not exist before anything runs.

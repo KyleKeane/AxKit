@@ -13,6 +13,8 @@
     (PowerShell refuses *> after a statement): here any number of scripts and folders are given at once;
   - the output carries the account path, to be replaced by hand: here it goes through tools\redact.ps1.
   The runner's own lock (RunLock) still keeps two runs of the hidden desktop apart; a run waits for the one before.
+  Each call writes one line of times (kind window; tools\time-log.ps1) with its folder as holder and the number of
+  locks held as it began as inFlight, for tools\times.ps1 -Queue; the runner's wait at its own lock is not seen here.
   -Exe names the AxKit.exe to run (by default the scratch build, %TEMP%\axkit-scratch\program\AxKit.exe, and in a
   worktree a folder of its own beside it, program-<the worktree's name>); -Live adds
   the live scripts; -Inventory passes check, write,
@@ -200,6 +202,15 @@ $failed = $false
 $stale = $false
 $dropped = $false
 $beside = @()
+# One line of times for the log (tools\time-log.ps1), as a window pass writes: the scripts' names, the seconds, the
+# folder it ran from and how many locks were held as it started (the runner takes the window lock inside, so the wait
+# there is not seen from here and is written as 0). Inside a try: nothing here changes the run's answer.
+$scriptsStarted = Get-Date
+$scriptsInFlight = -1
+try {
+    . (Join-Path $PSScriptRoot 'test-slot.ps1')
+    $scriptsInFlight = Get-LocksInFlight
+} catch { $scriptsInFlight = -1 }
 try {
     for ($i = 0; $i -lt $targets.Count; $i++) {
         $arguments = @($targets[$i], '--exe', $Exe, '--inventory', $Inventory, '--repository', $repository)
@@ -245,6 +256,13 @@ try {
         }
     }
 } finally {
+    try {
+        . (Join-Path $PSScriptRoot 'siblings.ps1')
+        . (Join-Path $PSScriptRoot 'work-folders.ps1')
+        . (Join-Path $PSScriptRoot 'time-log.ps1')
+        $scriptNames = @($Scripts | ForEach-Object { [IO.Path]::GetFileNameWithoutExtension("$_") })
+        Write-TimeLine 'window' ($scriptNames -join ', ') $scriptsStarted (-not $failed) -Holder (Split-Path -Leaf $root) -InFlight $scriptsInFlight
+    } catch { }
     if ($snapshot) { Close-WindowSnapshot $snapshot }
 }
 

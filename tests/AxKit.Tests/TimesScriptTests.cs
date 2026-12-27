@@ -92,6 +92,67 @@ public sealed class TimesScriptTests
         Assert.Contains("no line yet", page.Output, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void A_line_gains_its_holder_as_a_last_folder_part_and_its_inFlight_after_the_wait()
+    {
+        using var folder = new TempFolder("times-log");
+        var file = Path.Combine(folder.Path, "times.jsonl");
+        var command = $". '{Tool("time-log.ps1")}'; Write-TimeLine 'test' 'axKit' (Get-Date) $true 3 -File '{file}' -Holder 'C:\\work\\agent-one\\' -InFlight 2; Write-TimeLine 'test' 'axKit' (Get-Date) $true 3 -File '{file}' -Holder 'bad name;\"x' -InFlight 0; Write-TimeLine 'test' 'axKit' (Get-Date) $true 3 -File '{file}'";
+        Assert.Equal(0, Run("-Command", command).ExitCode);
+
+        var lines = File.ReadAllLines(file);
+        Assert.Equal(3, lines.Length);
+        Assert.Contains("\"waited\":3,\"holder\":\"agent-one\",\"inFlight\":2,\"passed\":true}", lines[0], StringComparison.Ordinal);
+        Assert.Contains("\"waited\":3,\"holder\":\"badnamex\",\"inFlight\":0,\"passed\":true}", lines[1], StringComparison.Ordinal);
+        // Counterexample: a call that gives neither writes neither key, as every older caller's line.
+        Assert.EndsWith("\"waited\":3,\"passed\":true}", lines[2], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_queue_page_groups_the_runs_by_inFlight_and_counts_the_lines_without_it()
+    {
+        using var folder = new TempFolder("times-page");
+        var file = folder.File("times.jsonl", string.Join('\n',
+            QueueLine("test", 20, 0, 0),
+            QueueLine("test", 40, 0, 0),
+            QueueLine("test", 100, 10, 1),
+            QueueLine("test", 60, 30, 1),
+            QueueLine("window", 10, 0, 2),
+            QueueLine("test", 5, 0, 10),
+            Line("test", "axKit", 7, 0, true),
+            Line("commit", "commit step", 9, 0, true)) + "\n");
+
+        var page = Times(file, "-Queue");
+        Assert.Equal(0, page.ExitCode);
+        var rows = page.Output!.ReplaceLineEndings("\n").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        Assert.Contains("inFlight 0: 2 run(s)", rows);
+        Assert.Contains("  test: 2 run(s), median wait 0 s, median length 30 s", rows);
+        Assert.Contains("inFlight 1: 2 run(s)", rows);
+        Assert.Contains("  test: 2 run(s), median wait 20 s, median length 80 s", rows);
+        Assert.Contains("inFlight 2: 1 run(s)", rows);
+        Assert.Contains("  window: 1 run(s), median wait 0 s, median length 10 s", rows);
+        Assert.Contains("without inFlight: 2", rows);
+        Assert.Contains("Throughput: 6 run(s) ended in 130 s, 166.2 per hour.", rows);
+        // Counterexample: the levels are in number order (10 after 2, not before it as text), and a line without
+        // inFlight makes no row of its own.
+        Assert.True(Array.IndexOf(rows, "inFlight 2: 1 run(s)") < Array.IndexOf(rows, "inFlight 10: 1 run(s)"));
+        Assert.DoesNotContain(rows, row => row.StartsWith("commit", StringComparison.Ordinal) || row.Contains("commit:", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void The_queue_page_of_a_log_without_any_inFlight_says_so_and_never_fails()
+    {
+        using var folder = new TempFolder("times-page");
+        var file = folder.File("times.jsonl", Line("test", "axKit", 7, 0, true) + "\n");
+        var page = Times(file, "-Queue");
+        Assert.Equal(0, page.ExitCode);
+        Assert.Contains("without inFlight: 1", page.Output, StringComparison.Ordinal);
+        Assert.Contains("Throughput: no run to count.", page.Output, StringComparison.Ordinal);
+    }
+
+    private static string QueueLine(string kind, int seconds, int waited, int inFlight) =>
+        $"{{\"kind\":\"{kind}\",\"what\":\"axKit\",\"started\":\"2026-12-21T10:00:00+01:00\",\"seconds\":{seconds},\"waited\":{waited},\"holder\":\"agent-one\",\"inFlight\":{inFlight},\"passed\":true}}";
+
     private static string Line(string kind, string what, int seconds, int waited, bool passed) =>
         $"{{\"kind\":\"{kind}\",\"what\":\"{what}\",\"started\":\"2026-12-21T10:00:00+01:00\",\"seconds\":{seconds},\"waited\":{waited},\"passed\":{(passed ? "true" : "false")}}}";
 }

@@ -33,6 +33,10 @@
   where no test read it; until 2026-12-26 slots.ps1 and wave.ps1 each kept a copy of Test-LockFree. The script stays
   ASCII.
 
+  Get-LocksInFlight [<own names>] counts the locks held at this moment, the test slots and the window lock, its own
+  aside, each tried without waiting (Test-LockFree): test.ps1 and the window runs write it as inFlight into their
+  line of times.
+
 .ROLE
   Group: helper
   For: scripts
@@ -65,6 +69,18 @@ function Test-LockFree([string]$LockName) {
     } finally {
         $mutex.Dispose()
     }
+}
+
+# How many locks are held at this moment, the names given aside (the caller's own): the test slots and the window
+# lock, each tried without waiting as Test-LockFree does. The caller asks it the moment it has its lock, for the
+# inFlight of its line of times (tools\time-log.ps1).
+function Get-LocksInFlight([string[]]$OwnNames = @()) {
+    $held = 0
+    foreach ($lockName in (@(1..$testRuns | ForEach-Object { Get-TestSlotName $_ }) + @($windowRunLock))) {
+        if ($OwnNames -contains $lockName) { continue }
+        if (-not (Test-LockFree $lockName)) { $held++ }
+    }
+    return $held
 }
 
 # Who a holder is, for its file: the script or command and the folder it runs from (a worktree or the checkout).

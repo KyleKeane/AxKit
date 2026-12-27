@@ -186,6 +186,9 @@ if ($slot -lt 0) {
 
 $runStarted = Get-Date
 $waitedSeconds = ($runStarted - $waitStarted).TotalSeconds
+# How many locks others hold now, this run's own slot aside, for the line of times (queue page of tools\times.ps1).
+$inFlight = -1
+try { $inFlight = Get-LocksInFlight @($slotNames[$slot]) } catch { $inFlight = -1 }
 $runPassed = $false
 try {
     # The runner writes a failing test to stderr; when this script's output is redirected (a log, a gate run), Windows
@@ -228,7 +231,7 @@ try {
     $timeWhat = if ($Only -eq '') { 'all projects' } else { $Only }
     if ($Class.Count -gt 0) { $timeWhat += "; class $($Class -join ', ')" }
     if ($All) { $timeWhat += '; with the slow set' }
-    if ($timeLogged) { try { Write-TimeLine 'test' $timeWhat $runStarted $runPassed $waitedSeconds } catch { } }
+    if ($timeLogged) { try { Write-TimeLine 'test' $timeWhat $runStarted $runPassed $waitedSeconds -Holder (Split-Path -Leaf $root) -InFlight $inFlight } catch { } }
     # The build servers (the compiler server, any MSBuild node) end with the run instead of idling for minutes on
     # several hundred megabytes, whichever way the run ended (Directory.Build.rsp).
     dotnet build-server shutdown | Out-Null
