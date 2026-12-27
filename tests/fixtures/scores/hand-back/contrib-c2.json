@@ -1,0 +1,11 @@
+{
+  "unit": "u2-beta",
+  "worktree": "contrib-c2",
+  "base": "0000000",
+  "head": "2222222",
+  "state": "made-up",
+  "at": "2026-12-20T12:15:00+00:00",
+  "verdict": "ok",
+  "checks": [ { "id": "pages", "ok": true, "file": "pages.txt" }, { "id": "proofs", "ok": true, "file": "proofs.txt" } ],
+  "report": "report.md"
+}

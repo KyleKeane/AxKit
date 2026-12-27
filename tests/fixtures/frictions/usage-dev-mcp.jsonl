@@ -1,0 +1,14 @@
+{"time":"2026-11-20T09:00:00Z","server":"dev","tool":"next_assignment","agent":"c0","unit":"u0-old","ms":900,"exit":0,"error":false}
+{"time":"2026-11-20T09:20:00Z","server":"dev","tool":"run_tests","agent":"c0","unit":"u0-old","ms":90000,"exit":1,"error":true}
+{"time":"2026-12-20T09:00:00Z","server":"dev","tool":"next_assignment","agent":"c5","unit":"u5-made-up","ms":800,"exit":0,"error":false}
+{"time":"2026-12-20T09:01:00Z","server":"dev","tool":"read_brief","agent":"c5","unit":"u5-made-up","ms":20,"exit":null,"error":false}
+{"time":"2026-12-20T09:20:00Z","server":"dev","tool":"run_tests","agent":"c5","unit":"u5-made-up","ms":90000,"exit":1,"error":true}
+{"time":"2026-12-20T09:40:00Z","server":"dev","tool":"run_tests","agent":"c5","unit":"u5-made-up","ms":85000,"exit":0,"error":false}
+{"time":"2026-12-20T09:45:00Z","server":"dev","tool":"write_report","agent":"c5","unit":"u5-made-up","ms":15,"exit":null,"error":false}
+{"time":"2026-12-20T09:50:00Z","server":"dev","tool":"hand_back","agent":"c5","unit":"u5-made-up","ms":400000,"exit":1,"error":true}
+{"time":"2026-12-20T10:10:00Z","server":"dev","tool":"hand_back","agent":"c5","unit":"u5-made-up","ms":400000,"exit":0,"error":false}
+a line that does not read
+{"time":"2026-12-20T11:00:00Z","server":"dev","tool":"next_assignment","agent":"c6","unit":"u6-made-up","ms":700,"exit":0,"error":false}
+{"time":"2026-12-20T11:01:00Z","server":"dev","tool":"read_brief","agent":"c6","unit":"u6-made-up","ms":25,"exit":null,"error":false}
+{"time":"2026-12-20T11:35:00Z","server":"dev","tool":"hand_back","agent":"c6","unit":"u6-made-up","ms":300000,"exit":0,"error":false}
+{"time":"2026-12-20T12:30:00Z","server":"coordinator","tool":"bring","agent":null,"unit":null,"ms":20000,"exit":0,"error":false}

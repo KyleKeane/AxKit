@@ -1,0 +1,1 @@
+{"time":"2026-12-20T09:25:00Z","unit":"u1-alpha","agent":"c1","kind":"awkward","words":"the failing test's name had to be read from the whole run's output","steps":"run_tests, then show on the output file"}

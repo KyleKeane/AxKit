@@ -1,0 +1,1 @@
+{ "unit": "u3-gamma", "item": "a made-up unit", "model": "opus", "type": "builder", "class": "ordinary", "files": [ "docs/made-up.md" ], "tests": [], "scripts": [], "doneWhen": "made up", "base": "0000000" }

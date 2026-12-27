@@ -594,11 +594,23 @@ made up for the occasion.
   value. `tests/AxDevMcp.Tests` holds it.
 - `tools/frictions.ps1`: the friction review and the named inventories. `-Inventory [-Since <ISO date>] [-Moment
   phase-close|pilot-round]` counts, by kind, the frictions in the coordinator's and the builders' records since the
-  last release's tag (`docs/axKit/frictions.json`) and writes the page to the notes folder's `frictions` folder;
-  `-Liability -Kind <id> -Words <one line>` prints the item line of a spot fix, refused for anything not a liability of
-  the table; `-Inventories` prints `docs/axKit/inventories.json` by moment; `-Check` holds both tables, among the quick
-  checks. Coordinator only; the records are read as data and every excerpt is cleaned of paths, names, addresses and
-  tokens. `FrictionsScriptTests` holds it.
+  last release's tag (`docs/axKit/frictions.json`: the development MCP's usage log, where a call whose exit code is not
+  0 is a `tool-failed`, and the contributors' flags among its sources; the tools never called printed apart) and writes
+  the page to the notes folder's `frictions` folder; `-Pilot [-Since <ISO date>]` prints the pilot's measures: the
+  share of each contributor's steps done through the server's tools (`docs/axKit/scores.json`, `serverSteps`), the
+  failures by tool, the flags by kind and those recurring across agents, the tools never called and the hand-backs per
+  unit; `-Liability -Kind <id> -Words <one line>` prints the item line of a spot fix, refused for anything not a
+  liability of the table; `-Inventories` prints `docs/axKit/inventories.json` by moment; `-Check` holds the three
+  tables (`scores.json` too), among the quick checks. Coordinator only; the records are read as data and every excerpt
+  is cleaned of paths, names, addresses and tokens. `FrictionsScriptTests` holds it.
+- `tools/scores.ps1 -Unit <name>` or `-All [-Since <ISO date>]`: the pilot's scores, by the table
+  `docs/axKit/scores.json` (each kind of event with its points and why; a flag's points held back until the
+  coordinator writes its retirement in the table's `retired`). Reads the usage log, the contributors' flags, the
+  hand-back records, the record of brings and the unit files, and writes one trajectory line per unit to
+  `%TEMP%\axkit-work\scores\trajectories.jsonl` (its calls in order, its flags, its hand-backs, brought or not, the
+  events it earned and its score; `-Unit` replaces that unit's line alone), printing one line per unit. Points go to
+  outcomes, never to the number of calls; the lines are for the analysis of the tools, never a judgement of a model.
+  Coordinator only. `ScoresScriptTests` holds it; `tools/frictions.ps1 -Check` holds the table.
 - `tools/assign.ps1`: the queue of the builds list, on the states and the collision check of `tools/wave.ps1`
   (dot-sourced). `-Next -Role <builder|writer> -Agent <id> -Worktree <path>` gives the first ready unit to one agent,
   by the entry's Order and then its name, and prints one JSON line (exit 3 when none is ready, with why); the same
