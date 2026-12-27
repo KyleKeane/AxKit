@@ -571,6 +571,12 @@ made up for the occasion.
   changed; a folder with no `list.json` of the lists' format is said and left alone. Exit 0 when every check passed
   (always for `-Status`), 1 when one did not, 2 on a usage error. It takes no switch named `-Check`.
   `WaveScriptTests` holds it.
+- `tools/assign.ps1`: the queue of the builds list, on the states and the collision check of `tools/wave.ps1`
+  (dot-sourced). `-Next -Role <builder|writer> -Agent <id> -Worktree <path>` gives the first ready unit to one agent,
+  by the entry's Order and then its name, and prints one JSON line (exit 3 when none is ready, with why); the same
+  agent asking again from its worktree gets the same unit. `-Status` shows each unit's state. `-Expire` gives back the
+  taken units past their Hours (a brief's line `Hours:`; without it a unit never expires). `-Release -Unit <name>`
+  gives one back; `-Refuse -Unit <name> -Why <words>` keeps one from the queue. `AssignScriptTests` holds it.
 - `tools/hand-back.ps1 -Unit <name> -Report <file>`: a builder's hand-back, from its worktree's root (the main
   checkout is refused, exit 2), as one background task, since it runs the tests and plays the changed window
   scripts. It holds the conditions of the moment hand-back (`process.json`), every check run whatever the one before

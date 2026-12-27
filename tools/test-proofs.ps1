@@ -91,6 +91,9 @@ if ($modes -ne 1) {
 $declarationPattern = New-Object regex '^\s*(?:(?:public|internal|private|protected|sealed|static|partial|abstract|file|readonly)\s+)*(?:class|record|struct)\s+(\w+)'
 $signaturePattern = New-Object regex '^(\s*)(?:(?:public|internal|private|protected|static|async|override|virtual)\s+)*(?:void|Task|ValueTask)\s+(\w+)\s*\('
 $testAttributePattern = New-Object regex '^\[\s*(?:Xunit\.)?(?:Fact|Theory)\b'
+# An attribute's line starts with its name (after a target such as assembly:); a line of a dictionary's initializer
+# (["class"] = ...) or a collection ([0], [ alone) starts with no name and is code, never an attribute.
+$attributeLinePattern = New-Object regex '^\[\s*(?:\w+\s*:\s*)?[A-Za-z_][\w.]*\s*(?:\(|\]|,|$)'
 $assertPattern = New-Object regex '\bAssert\.(\w+)\s*(?:<[^>()]*>)?\s*\('
 $helperPattern = New-Object regex '(?<![\w.])(Assert\w+)\s*\('
 $refusingPattern = New-Object regex '\bAssert\.(?:False|DoesNotContain|NotEqual|Null|Empty|Throws|ThrowsAny|ThrowsAsync|ThrowsAnyAsync|DoesNotMatch|NotSame|NotStrictEqual)\b'
@@ -144,7 +147,7 @@ function Get-TestMethods([string]$Text) {
             continue
         }
         $class = if ($open.Count -gt 0) { $open[$open.Count - 1].Name } else { '' }
-        if ($trimmed.StartsWith('[')) {
+        if ($attributeLinePattern.IsMatch($trimmed)) {
             if ($attributeStart -lt 0) { $attributeStart = $at }
             if ($testAttributePattern.IsMatch($trimmed)) { $isTest = $true }
             if (-not $trimmed.EndsWith(']')) { $inAttribute = $true }

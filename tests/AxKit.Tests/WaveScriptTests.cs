@@ -9,8 +9,9 @@ namespace AxKit.Tests;
 /// <summary>
 /// The wave of builders (<c>tools/wave.ps1</c>), run by Windows PowerShell in a repository of the test's own, with
 /// worktrees, unit files, hand-back records, a record of brings, a list "builds" and test slots of its own: -Status
-/// says each unit's state, the last of briefed, running, handed back, brought, committed and pushed that holds, and
-/// keeps one entry a unit in the list, written only when a value changed; a wave's start is refused, one line a
+/// says each unit's state, the last of briefed, running, handed back, brought, committed and pushed that holds, a
+/// briefed unit ready or held back by the file it shares, and keeps one entry a unit in the list with the queue's
+/// fields, written only when a value changed; a wave's start is refused, one line a
 /// check, for a brief without its lines, a file in two units at once, no free test slot, a commit not pushed and a
 /// checkout not clean.
 /// </summary>
@@ -130,6 +131,24 @@ public sealed class WaveScriptTests
             @base = commit,
         }));
 
+    /// <summary>A unit file of a brief with the type builder and the optional lines Hours and Strand.</summary>
+    private static void QueueUnit(TempFolder folder, string name, string commit, double hours, string strand, params string[] files) =>
+        folder.File(Path.Combine("units", name + ".json"), JsonSerializer.Serialize(new
+        {
+            unit = name,
+            item = "An item of the test",
+            model = "opus",
+            type = "builder",
+            @class = "ordinary",
+            files,
+            tests = new[] { "SomeTests" },
+            scripts = Array.Empty<string>(),
+            doneWhen = $"the {name} part is built",
+            @base = commit,
+            hours,
+            strand,
+        }));
+
     /// <summary>A hand-back record of the worktree that holds: written by the record's own functions, of its state now.</summary>
     private static void HandedBack(TempFolder folder, string repository, string worktree, string unit, string commit)
     {
@@ -224,6 +243,9 @@ public sealed class WaveScriptTests
         Unit(folder, "u-committed", commit, "tools/e.ps1");
         Unit(folder, "u-pushed", commit, "tools/f.ps1");
         Unit(folder, "u-proposal", commit, "none in the repository", "proposals only");
+        // Briefed and held back: its file is the handed-back unit's, and changed in that unit's worktree.
+        Unit(folder, "u-held", commit, "tools/c.ps1");
+        QueueUnit(folder, "u-queued", commit, 2.5, "spine", "tools/g.ps1");
 
         // Running: work not committed, no hand-back. Handed back: a record that holds.
         Write(running, "tools/b.ps1", "exit 0\n");
@@ -251,16 +273,26 @@ public sealed class WaveScriptTests
 
         Assert.True(first.ExitCode == 0, first.Printed + first.Error);
         var lines = first.Printed.ReplaceLineEndings("\n").Split('\n');
-        Assert.Contains("u-briefed: briefed", lines);
+        Assert.Contains("u-briefed: ready", lines);
         Assert.Contains("u-running: running (worktree wt-run)", lines);
         Assert.Contains("u-handed: handed back (worktree wt-hand)", lines);
         Assert.Contains("u-brought: brought (worktree wt-brought)", lines);
         Assert.Contains($"u-committed: committed (worktree wt-com, commit {laterCommit[..8]})", lines);
         Assert.Contains($"u-pushed: pushed (commit {pushedCommit[..8]})", lines);
-        Assert.Contains("u-proposal: briefed", lines);
-        Assert.Contains("builds list: 7 entries written, 0 unchanged", first.Printed, StringComparison.Ordinal);
+        Assert.Contains("u-proposal: ready", lines);
+        Assert.Contains("u-held: briefed (held back: tools/c.ps1 is in the unit u-held and the unit u-handed, handed back (and 1 more))", lines);
+        Assert.Contains("u-queued: ready", lines);
+        Assert.Contains("builds list: 9 entries written, 0 unchanged", first.Printed, StringComparison.Ordinal);
         var entries = Entries(folder);
-        Assert.Equal(7, entries.Count);
+        Assert.Equal(9, entries.Count);
+        Assert.Equal("briefed", entries["u-held"].Entry.GetProperty("State").GetString());
+        Assert.Equal("ready", entries["u-queued"].Entry.GetProperty("State").GetString());
+        Assert.Equal("builder", entries["u-queued"].Entry.GetProperty("Role").GetString());
+        Assert.Equal(2.5, entries["u-queued"].Entry.GetProperty("Hours").GetDouble());
+        Assert.Equal("spine", entries["u-queued"].Entry.GetProperty("Strand").GetString());
+        Assert.Equal(string.Empty, entries["u-briefed"].Entry.GetProperty("Role").GetString());
+        Assert.Equal(string.Empty, entries["u-briefed"].Entry.GetProperty("Hours").GetString());
+        Assert.Equal(string.Empty, entries["u-briefed"].Entry.GetProperty("Taken by").GetString());
         Assert.Equal("u-briefed: the u-briefed part is built", entries["u-briefed"].Entry.GetProperty("Title").GetString());
         Assert.Equal("list.json", entries["u-briefed"].Entry.GetProperty("schema").GetString());
         Assert.Equal("committed", entries["u-committed"].Entry.GetProperty("State").GetString());
@@ -280,7 +312,7 @@ public sealed class WaveScriptTests
 
         Assert.True(second.ExitCode == 0, second.Printed + second.Error);
         Assert.Contains($"u-committed: pushed (worktree wt-com, commit {laterCommit[..8]})", second.Printed.ReplaceLineEndings("\n").Split('\n'));
-        Assert.Contains("builds list: 1 entry written, 6 unchanged", second.Printed, StringComparison.Ordinal);
+        Assert.Contains("builds list: 1 entry written, 8 unchanged", second.Printed, StringComparison.Ordinal);
         var after = Entries(folder);
         Assert.Equal("pushed", after["u-committed"].Entry.GetProperty("State").GetString());
         Assert.True(after["u-committed"].Entry.GetProperty("Done").GetBoolean());
@@ -309,7 +341,7 @@ public sealed class WaveScriptTests
         Assert.Contains($"ok: pushed: the commit in hand, {commit[..8]}, is origin/main's.", alone.Printed, StringComparison.Ordinal);
         Assert.Contains("ok: files: no file is in two briefs, in a unit in flight (1)", alone.Printed, StringComparison.Ordinal);
         Assert.Contains("ok: slots: 2 of the 2 test slot(s) free now.", alone.Printed, StringComparison.Ordinal);
-        Assert.Contains("builders in flight: 0 running, 0 handed back, 1 briefed and not found running (u-other); with the 1 brief(s) given, 1 builder(s) against 2 test slot(s).", alone.Printed, StringComparison.Ordinal);
+        Assert.Contains("builders in flight: 0 running, 0 taken, 0 handed back, 1 briefed and not found running (u-other); with the 1 brief(s) given, 1 builder(s) against 2 test slot(s).", alone.Printed, StringComparison.Ordinal);
         Assert.Equal("wave: ok, 1 brief(s) may start.", LastLine(alone));
         Assert.False(File.Exists(Path.Combine(Units(folder), "u-ok.json")), "a wave's check writes no unit file");
 
@@ -333,7 +365,7 @@ public sealed class WaveScriptTests
         Assert.Contains("missing: Done when:", all.Printed, StringComparison.Ordinal);
         Assert.Contains("refused: files: 3 file(s) in two units at once", all.Printed, StringComparison.Ordinal);
         Assert.Contains("tools/x.ps1 is in the brief ok (unit u-ok) and the brief clash (unit u-clash)", all.Printed, StringComparison.Ordinal);
-        Assert.Contains("tools/q.ps1 is in the brief flight (unit u-flight) and the unit u-other, briefed", all.Printed, StringComparison.Ordinal);
+        Assert.Contains("tools/q.ps1 is in the brief flight (unit u-flight) and the unit u-other, ready", all.Printed, StringComparison.Ordinal);
         Assert.Contains("tools/r.ps1 is in the brief touched (unit u-touched) and changed, not brought, in the worktree wt-x", all.Printed, StringComparison.Ordinal);
         Assert.DoesNotContain("planted-faults.json is in", all.Printed, StringComparison.Ordinal);
         Assert.Contains("refused: slots: none of the 2 test slot(s) is free now", all.Printed, StringComparison.Ordinal);

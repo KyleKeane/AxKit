@@ -21,7 +21,11 @@
                                 ordinary), "Files:", "Tests:", "Done when:" and "Not in this round:", each at the
                                 start of a line; one without them is refused (exit 2), each missing line named. An
                                 optional "Type: <name>" names the agent type when .claude/agents/<name>.md is there
-                                (the first line says it; else general-purpose). The unit file, the record the
+                                (the first line says it; else general-purpose). Two more are optional, for the
+                                queue (tools\assign.ps1): "Hours: <number>", the unit's time limit in hours
+                                (a number above nought, else refused, exit 2; no default is ever picked), and
+                                "Strand: <name>", the strand it belongs to; each goes into the unit file
+                                (hours, strand) only when the brief has it. The unit file, the record the
                                 hand-back is judged against, is written to %TEMP%\axkit-work\units\<unit>.json (or
                                 -UnitsFolder), and the prompt ends with the hand-back command, which names the
                                 unit file and the report file beside it (reports\<unit>.md). The commit in hand
@@ -310,6 +314,10 @@ $filesLine = Get-BriefLine 'Files'
 $testsLine = Get-BriefLine 'Tests'
 $doneWhen = Get-BriefLine 'Done when'
 $notInRound = Get-BriefLine 'Not in this round'
+# The optional lines of the queue (tools\assign.ps1): the unit's time limit, a plain number of hours the brief writes
+# (no default is picked: a unit without it never expires), and its strand.
+$hoursLine = Get-BriefLine 'Hours'
+$strandLine = (Get-BriefLine 'Strand').TrimEnd('.').Trim()
 $classValue = ''
 if ($classLine -match '^(?i)(trust|ordinary)\b') { $classValue = $Matches[1].ToLowerInvariant() }
 $refused = New-Object System.Collections.Generic.List[string]
@@ -329,6 +337,16 @@ if ($refused.Count -gt 0) {
 if ($unitName -notmatch '^[A-Za-z0-9._-]+$') {
     Write-Host "The brief's line ""Unit:"" is a name of letters, digits, dots, dashes and underscores alone (it names a file): '$unitName'."
     exit 2
+}
+$hoursValue = $null
+if ($hoursLine) {
+    $number = [double]0
+    $hoursText = $hoursLine.TrimEnd('.').Trim()
+    if (-not [double]::TryParse($hoursText, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$number) -or $number -le 0 -or [double]::IsInfinity($number)) {
+        Write-Host "The brief's line ""Hours:"" is a number of hours above nought and nothing else (the unit's time limit, tools\assign.ps1 -Expire): '$hoursLine'."
+        exit 2
+    }
+    $hoursValue = $number
 }
 $pushed = "$(Invoke-Git @('rev-parse', 'origin/main'))".Trim()
 if ($pushed -ne $head) {
@@ -421,6 +439,8 @@ $unitRecord = [ordered]@{
     doneWhen = $doneWhen
     base     = $head
 }
+if ($null -ne $hoursValue) { $unitRecord['hours'] = $hoursValue }
+if ($strandLine) { $unitRecord['strand'] = $strandLine }
 [IO.File]::WriteAllText($unitPath, (($unitRecord | ConvertTo-Json -Depth 4) + "`r`n"), (New-Object Text.UTF8Encoding($false)))
 
 $missingLines = @($missingNames | ForEach-Object { "# Not in the repository: $_ (new by the brief's own words, or mend the brief before the start)." })

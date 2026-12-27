@@ -69,6 +69,26 @@ public sealed class TestProofsScriptTests
         }
         """;
 
+    /// <summary>The one case after a helper whose body has a line of a dictionary's initializer, which starts with a bracket and is no attribute.</summary>
+    private const string CaseAfterAnIndexLine = """
+        namespace Some;
+
+        public sealed class SomeTests
+        {
+            private static Dictionary<string, string> Fields() => new()
+            {
+                ["class"] = "ordinary",
+            };
+
+            [Fact]
+            public void Adds_two_and_two()
+            {
+                Assert.Equal(4, Calc.Add(2, 2));
+                Assert.NotEqual(5, Calc.Add(2, 2));
+            }
+        }
+        """;
+
     /// <summary>A new class whose one case holds and nothing refuses.</summary>
     private const string OtherHoldingOnly = """
         namespace Some;
@@ -231,6 +251,17 @@ public sealed class TestProofsScriptTests
 
         Assert.Equal(1, result.ExitCode);
         Assert.Contains("names Some.Tests/SomeTests.Adds_what_was_never_written, which is no [Fact] or [Theory] method of SomeTests in tests\\Some.Tests.", result.Printed);
+    }
+
+    [Fact]
+    public void Check_sees_a_test_after_a_line_that_starts_with_a_bracket_and_is_no_attribute()
+    {
+        using var repository = Repository(CaseAfterAnIndexLine, WholeEntry);
+
+        var result = Proofs(repository, "-Check");
+
+        Assert.True(result.ExitCode == 0, result.Printed + result.Error);
+        Assert.DoesNotContain("which is no [Fact] or [Theory] method", result.Printed);
     }
 
     [Fact]

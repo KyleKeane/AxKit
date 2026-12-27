@@ -486,7 +486,8 @@ by hand.
   left out is an item or dropped with its reason, what is owed a hearing is in `owed.json`, and the batch's own item
   is marked: **by hand**; that the report is a file with its four headed parts: **enforced** (`tools\hand-back.ps1`).
   Each unit's state, briefed to pushed, is read from the records (`tools\wave.ps1 -Status`), never from a list kept
-  by hand.
+  by hand. An agent takes its unit from the queue (`tools\assign.ps1 -Next`), never two at once and never files
+  another unit holds; a brief's line `Hours:` is the unit's time limit, and without it a unit never expires.
 
 ### 9.3 Every commit
 

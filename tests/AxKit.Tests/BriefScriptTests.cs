@@ -348,6 +348,43 @@ public sealed class BriefScriptTests
         Assert.Contains("agent type general-purpose;", Run(repository, briefs, "plain").Printed, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// The queue's optional lines: "Hours:" goes into the unit file as a number and "Strand:" as its text; a brief
+    /// without them writes neither (no time limit is picked for it); hours that are no number above nought are refused.
+    /// </summary>
+    [Fact]
+    public void The_optional_lines_Hours_and_Strand_go_into_the_unit_file_and_hours_that_are_no_number_are_refused()
+    {
+        using var repository = Repository();
+        using var briefs = new TempFolder("brief-folder");
+        briefs.File("brief-timed.md", Brief.Replace("Unit: u1", "Unit: timed", StringComparison.Ordinal) + "Hours: 2.5\nStrand: spine.\n");
+        briefs.File("brief-untimed.md", Brief.Replace("Unit: u1", "Unit: untimed", StringComparison.Ordinal));
+        briefs.File("brief-vague.md", Brief.Replace("Unit: u1", "Unit: vague", StringComparison.Ordinal) + "Hours: a few\n");
+        briefs.File("brief-nought.md", Brief.Replace("Unit: u1", "Unit: nought", StringComparison.Ordinal) + "Hours: 0\n");
+
+        var timed = Run(repository, briefs, "timed");
+        var untimed = Run(repository, briefs, "untimed");
+        var vague = Run(repository, briefs, "vague");
+        var nought = Run(repository, briefs, "nought");
+
+        Assert.Equal(0, timed.ExitCode);
+        var unit = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(briefs.Path, "units", "timed.json"))).RootElement;
+        Assert.Equal(2.5, unit.GetProperty("hours").GetDouble());
+        Assert.Equal("spine", unit.GetProperty("strand").GetString());
+        Assert.Equal(0, untimed.ExitCode);
+        var plain = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(briefs.Path, "units", "untimed.json"))).RootElement;
+        Assert.False(plain.TryGetProperty("hours", out _), "a brief without Hours is given no time limit");
+        Assert.False(plain.TryGetProperty("strand", out _));
+        foreach (var refused in new[] { vague, nought })
+        {
+            Assert.Equal(2, refused.ExitCode);
+            Assert.Contains("The brief's line \"Hours:\" is a number of hours above nought", refused.Printed, StringComparison.Ordinal);
+            Assert.DoesNotContain("You are a builder", refused.Printed, StringComparison.Ordinal);
+        }
+
+        Assert.False(File.Exists(Path.Combine(briefs.Path, "units", "vague.json")));
+    }
+
     [Fact]
     public void A_readers_prompt_names_the_worktree_and_the_commit_it_started_from_and_changes_nothing()
     {

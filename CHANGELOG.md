@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: agents take their next unit from the builds list with tools\assign.ps1, which never gives the same unit or colliding files twice; a unit past its Hours goes back to the queue.
 - For developers: the roles of the work (the maintainer, the coordinator and each kind of agent), the interfaces between them and the rules of engagement are one table, roles.json, held to the guard, the agent types, the skills, the procedure and the toolbox both ways, with its page roles.md.
 - axKit: the site has a page on the AI agents that build axKit, applying the same models of disability to them, and proposing the name participation cluster for a group of connected, mutually supporting participants.
 - For developers: every test and window run now writes its wait, its holder and the number of runs in flight into the log of times; times.ps1 -Queue and queue-trial.ps1 print the waits and the throughput by that number.
