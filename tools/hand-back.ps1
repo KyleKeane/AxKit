@@ -518,5 +518,16 @@ if ($failedCount -eq 0) {
     Write-Host 'hand-back: ok'
     exit 0
 }
+# Under each refused check the lines of its file that say why (at most 15 a check, 60 in all), for a reader who
+# cannot open the file.
+$budget = 60
+foreach ($failed in @($checks | Where-Object { -not $_.ok })) {
+    if ($budget -le 0) { break }
+    $why = @(Get-RefusedLines $failed.file ([Math]::Min(15, $budget)))
+    if ($why.Count -eq 0) { continue }
+    Write-Host "  $($failed.id):"
+    foreach ($line in $why) { Write-Host "    $line" }
+    $budget -= $why.Count
+}
 Write-Host "hand-back: refused, $failedCount to mend"
 exit 1

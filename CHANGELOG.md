@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: a refused hand-back says why in its own answer, each failing check's lines under it, so a contributor without a shell sees what to mend.
 - For developers: a local contributor has only the file tools and the development server's tools, writes only in its own worktree and reads only that worktree and the plan, so it cannot run a shell, send a notification or schedule anything; a contributor's hand-back that changes or drops a line of a shared list is refused.
 - For developers: a long call of the development server sends progress notices, so the client keeps waiting; a cancelled call stops its script there, while on the coordinator server the script finishes and no answer is sent; a refused argument says how to give it instead.
 - For developers: a contributor notes related work of the plan with flag_friction, and the coordinator takes a unit in on one page with tools\intake.ps1, sending each friction to one reflection backlog, or writing an item only for a true blocker; the bring refuses until every flag and note has its answer.

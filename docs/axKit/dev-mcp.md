@@ -139,7 +139,10 @@ DM-n. The maintainer's decisions of 2026-12-26 (the ecosystem sprint, steps 5, 5
 - DM-5.8 `run_scripts` runs `tools/run-scripts.ps1` on one window script, a file under `tests/scripts`, never a
   folder.
 - DM-5.9 `write_report` writes the text, as UTF-8, to the report path the unit named and nowhere else.
-- DM-5.10 `hand_back` runs `tools/hand-back.ps1 -Unit <unit file> -Report <report>`.
+- DM-5.10 `hand_back` runs `tools/hand-back.ps1 -Unit <unit file> -Report <report>`; its answer, when it refuses,
+  carries under each failing check the lines of that check's file that name the fault (at most 15 a check and 60 in
+  all, each cut to 300 characters, the profile folder as %USERPROFILE%), so that a contributor who cannot read the
+  file sees why.
 - DM-5.11 Every tool but `next_assignment` that needs the unit refuses until one is taken: "Take a unit first:
   next_assignment."
 - DM-5.12 `flag_friction` runs `tools/flag-friction.ps1 -Unit <unit> -Agent <id> -Report <report> -Kind <kind>

@@ -298,6 +298,45 @@ public sealed class HandBackScriptTests
         Assert.StartsWith("no: the hand-back was refused (5 to mend: files, kept, pages, test-1, report)", TestHandBack(folder, worktree));
     }
 
+    /// <summary>
+    /// A contributor has no shell and cannot read each check's file: the refusal prints under the failing check the
+    /// lines of its file that name the fault, among noise, at most 15, each cut to 300 characters, the profile folder as
+    /// %USERPROFILE%, and the last line stays the verdict.
+    /// </summary>
+    [Fact]
+    public void A_refused_check_prints_the_lines_of_its_file_that_say_why_cut_and_masked()
+    {
+        const string Failing = """
+            param([string]$Only = '', [string[]]$Class = @())
+            'noise one'
+            "[FAIL] Some.Tests.Broken at $env:USERPROFILE\work\file.cs"
+            'noise two'
+            'Assert.Equal() Failure: ' + ('x' * 400)
+            1..20 | ForEach-Object { "Expected value $_" }
+            'quiet noise at the end'
+            exit 1
+            """;
+        using var folder = new TempFolder("hand-back-script");
+        var (_, worktree) = Make(folder, ("test.ps1", Failing));
+        Unit(folder, "ordinary", "src.txt");
+        Write(worktree, "src.txt", "one\ntwo\n");
+        var report = folder.File("report.md", ReportWhole);
+
+        var result = HandBack(folder, worktree, report);
+
+        var lines = result.Printed.ReplaceLineEndings("\n").Split('\n');
+        var start = Array.FindIndex(lines, line => line == "  test-1:");
+        Assert.True(start >= 0, result.Printed);
+        var printed = lines.Skip(start + 1).TakeWhile(line => line.StartsWith("    ", StringComparison.Ordinal)).ToList();
+        Assert.Equal("hand-back: refused, 1 to mend", LastLine(result));
+        Assert.Equal(15, printed.Count);
+        Assert.Contains(printed, line => line.Contains("[FAIL] Some.Tests.Broken at %USERPROFILE%", StringComparison.Ordinal));
+        Assert.DoesNotContain(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), string.Join('\n', printed));
+        Assert.DoesNotContain("noise", string.Join('\n', printed));
+        Assert.All(printed, line => Assert.True(line.Length <= 304, line));
+        Assert.Contains(printed, line => line.StartsWith("    Assert.Equal()", StringComparison.Ordinal) && line.Length == 304);
+    }
+
     [Fact]
     public void A_new_holder_needs_its_entry_proved_by_a_run_and_each_new_entry_is_tried()
     {

@@ -123,6 +123,29 @@ function Write-HandBackRecord([string]$Path, $Record) {
     [IO.File]::WriteAllText($Path, $text + "`n", (New-Object Text.UTF8Encoding($false)))
 }
 
+# The lines of a refused check's output file that say why, for the answer of a contributor who cannot read the file:
+# those that name the fault (a failing test and its assertion, a proof to correct, a page to correct), else the file's
+# last lines; the first line (what the check said) is left out, as the answer has it; at most $Max, each cut to 300
+# characters, the profile folder as %USERPROFILE%.
+function Get-RefusedLines([string]$File, [int]$Max = 15) {
+    if (-not (Test-Path -LiteralPath $File -PathType Leaf)) { return @() }
+    $all = @([IO.File]::ReadAllLines($File) | Select-Object -Skip 1 | Where-Object { "$_".Trim() })
+    $pattern = '\[FAIL\]|Assert|Expected|Actual|does not hold|to correct|not proved|without|stale|write |failed'
+    $chosen = @($all | Where-Object { $_ -imatch $pattern })
+    if ($chosen.Count -eq 0) { $chosen = @($all | Select-Object -Last $Max) }
+    $profileFolder = [Environment]::GetFolderPath('UserProfile')
+    $lines = New-Object System.Collections.ArrayList
+    foreach ($line in @($chosen | Select-Object -First $Max)) {
+        $text = "$line".TrimEnd()
+        if ($profileFolder) {
+            $text = $text.Replace($profileFolder, '%USERPROFILE%').Replace($profileFolder.Replace('\', '/'), '%USERPROFILE%')
+        }
+        if ($text.Length -gt 300) { $text = $text.Substring(0, 300) }
+        [void]$lines.Add($text)
+    }
+    return $lines.ToArray()
+}
+
 function Test-HandBack([string]$Worktree, [string]$Folder = '') {
     $path = Get-HandBackPath $Worktree $Folder
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
