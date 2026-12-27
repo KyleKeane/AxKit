@@ -23,6 +23,18 @@ public sealed class LogNamesSourceTests
     }
 
     [Fact]
+    public void The_log_of_axKit_Tools_names_its_program_and_paths_only_through_LogNames()
+    {
+        var source = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Core", "Mcp", "McpAudit.cs"));
+
+        Assert.Contains("LogNames.Program(program, detailed)", source, StringComparison.Ordinal);
+        Assert.Contains("LogNames.WithoutPaths(client, detailed)", source, StringComparison.Ordinal);
+        Assert.Contains("LogNames.WithoutPaths(result, detailed)", source, StringComparison.Ordinal);
+        Assert.Contains("LogNames.Detailed", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("Line(DateTime.Now, client, program, tool, arguments, result))", source, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_log_call_that_names_a_process_name_is_found_over_several_lines_and_one_through_LogNames_is_not()
     {
         string[] planted =

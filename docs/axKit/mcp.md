@@ -476,7 +476,9 @@ The doors, the pipes and the tools:
   line (MC-4.6) holds none of its words: a refusal is "refused or failed" with the gate's own name for it,
   "refused or failed (Notice)" (`McpRun.RefusalKind`: Notice, Dialog, KeyTest, AppNeverRun, RunCommandsOff, UserBusy,
   DeniedLately), or "refused or failed" alone for a reason the gate did not give, and a command that is an entry of
-  a list of the user's things is named by its number ("done: ran entry 1"). **The window that
+  a list of the user's things is named by its number ("done: ran entry 1"). The program that asked, and any path in the
+  client's name or the result, is written by its kind and the length of its name, like every other log ("a .exe program,
+  its name 10 characters"; `LogNames`, SPEC AX-5.1a), the full names only while Options, Developer, Detailed log is on. **The window that
   answers a call writes its line** (`McpChannel.Answer`, before the answer is written, for every request but the
   broker's `hello`, a refusal too), so that a program that asks a window's pipe directly leaves its line too. The client's name is the request's own word (a program
   that names none is "An AI assistant that gave no name", `AiCaution.Unnamed`, in the log and in every word the user

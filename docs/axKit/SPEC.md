@@ -525,7 +525,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   user's (a recording saved under a name typed, a report named after its title, a sound put in `sounds`), as the
   folder, its first folder and the last part's kind and length ("axKit's local folder, recordings, a .vt file, its
   name 12 characters"); a stack frame's path inside axKit's own source keeps its part from `src\`. The installer's `update.log` writes its paths the same way (`install.ps1`'s
-  `Get-LoggedText`); its console keeps them whole.
+  `Get-LoggedText`); its console keeps them whole. The log of axKit Tools (`mcp-audit.log`) holds to the same rule: each line names its caller's program, and any path in the client's word or the result, by kind and length through `LogNames`, the full names only while Detailed log is on.
 - AX-5.2 (Withdrawn.) axClaude 1.x's `%APPDATA%\AxClaude\settings.json` is not taken over; no install of 1.x is
   left to take over.
 - AX-5.2a **The settings of axClaude become axChatCloud's** (the rename of AX-1.1a). axChatCloud

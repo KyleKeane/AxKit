@@ -201,6 +201,35 @@ public sealed class McpAuditRollTests
     }
 
     [Fact]
+    public void A_line_names_its_caller_by_kind_and_length_and_in_full_only_under_Detailed_log()
+    {
+        var when = new DateTime(2026, 1, 2, 3, 4, 5);
+        var program = @"C:\tools\bin\claude.exe";
+        var client = @"Claude (started from C:\work\notes.md)";
+        var result = @"refused or failed: no file C:\work\secret.txt";
+
+        var plain = McpAudit.Line(when, client, program, "axkit_open", "{}", result, detailed: false);
+        Assert.Contains("(a .exe program, its name 10 characters)", plain, StringComparison.Ordinal);
+        Assert.Contains("a .md file, its name 8 characters", plain, StringComparison.Ordinal);
+        Assert.Contains("a .txt file, its name 10 characters", plain, StringComparison.Ordinal);
+        Assert.DoesNotContain(@"C:\", plain, StringComparison.Ordinal);
+        Assert.DoesNotContain("claude.exe", plain, StringComparison.Ordinal);
+
+        var full = McpAudit.Line(when, client, program, "axkit_open", "{}", result, detailed: true);
+        Assert.Contains($"({program})", full, StringComparison.Ordinal);
+        Assert.Contains(@"C:\work\notes.md", full, StringComparison.Ordinal);
+        Assert.Contains(@"C:\work\secret.txt", full, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_line_written_goes_through_the_named_form_with_the_switch()
+    {
+        var source = File.ReadAllText(Path.Combine(AxKit.TestShared.SourceTexts.RepositoryRoot(), "src", "AxKit.Core", "Mcp", "McpAudit.cs"));
+
+        Assert.Contains("Line(DateTime.Now, client, program, tool, arguments, result, LogNames.Detailed)", source, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_lines_form_is_unchanged()
     {
         var line = McpAudit.Line(new DateTime(2026, 1, 2, 3, 4, 5), "A client", "a program", "axkit_apps", "{}", "done");

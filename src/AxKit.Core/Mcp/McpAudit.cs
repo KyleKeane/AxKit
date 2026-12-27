@@ -10,12 +10,21 @@ namespace AxKit.Core.Mcp;
 /// </summary>
 public static class McpAudit
 {
-    /// <summary>One line: "2026-10-24 21:05:03  Claude Code (C:\…\claude.exe)  axkit_open  args 3f2a…  done".</summary>
+    /// <summary>One line of the words as given: "2026-10-24 21:05:03  Claude Code (a .exe program, its name 10 characters)  axkit_open  args 3f2a…  done" when the caller was named by <see cref="LogNames"/> first (<see cref="Write"/> does).</summary>
     public static string Line(DateTime time, string client, string program, string tool, string arguments, string result) =>
         $"{time:yyyy-MM-dd HH:mm:ss}  {Clean(client)} ({Clean(program)})  {Clean(tool)}  args {Hash(arguments)}  {Clean(result)}";
 
+    /// <summary>
+    /// The line as the file holds it (docs/axKit/mcp.md MC-6.6, SPEC AX-5.1a): the program by its kind and the length of
+    /// its name, and a path in the client's own word or in the result written as <see cref="LogNames.File(string?, bool)"/>
+    /// writes it; the full names only when <paramref name="detailed"/> (Options, Developer, Detailed log).
+    /// </summary>
+    public static string Line(DateTime time, string client, string program, string tool, string arguments, string result, bool detailed) =>
+        Line(time, LogNames.WithoutPaths(client, detailed), LogNames.Program(program, detailed), tool, arguments, LogNames.WithoutPaths(result, detailed));
+
+    /// <summary>Writes the call's line, its caller named through <see cref="LogNames"/> as the switch now stands.</summary>
     public static void Write(string client, string program, string tool, string arguments, string result) =>
-        Append(AppPaths.McpAuditFile, Line(DateTime.Now, client, program, tool, arguments, result));
+        Append(AppPaths.McpAuditFile, Line(DateTime.Now, client, program, tool, arguments, result, LogNames.Detailed));
 
     /// <summary>
     /// How long a line waits for another window's line to the same file (docs/axKit/mcp.md MC-6.6): a holder keeps the
