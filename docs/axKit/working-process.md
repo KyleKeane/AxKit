@@ -115,8 +115,9 @@ date, and the road wins.
 
 ## 3. What an agent does and never does
 
-These hold for every builder and reviewer; a brief names this section in place of retyping it, and adds only what
-is its own:
+What each role may run and write, what it never does and what holds that, is one table, `roles.json` (section 14);
+the lines below are its standing words for the agents. These hold for every builder and reviewer; a brief names this
+section in place of retyping it, and adds only what is its own:
 
 - A builder works in the worktree it was started in and writes nowhere else, but for its report and its scratch
   files under `%TEMP%\axkit-work`.
@@ -741,3 +742,15 @@ New work names the values it touches and their tables first. A value missing a l
 before a contract: what exists is listed, then judged, then decided (the security record, the permissions and the
 data audit each went so). The repository reads as a tree, clear at the top and more detailed down each branch, and is
 refactored toward that at the close of each phase. All of it, the method included, is shared openly.
+
+## 14. The roles and the rules of engagement
+
+The maintainer's direction of 2026-12-26: the relationship between him and the assistant, between the assistant and
+its agents, what each may do and must do, and the rules of engagement, locked in like the key table, as barebones as
+possible, so that the procedures are not tweaked again and again. They are one table, `docs/axKit/roles.json`: the
+actors (the owner, the coordinator, each agent type), the interfaces between two of them, and the rules of
+engagement, each with an id that never changes, its source and what holds it; where nothing holds a line yet, it is
+"unheld" with the open item that builds its holder, since care is never a holder. `RolesTests` holds the table to the
+guard's rows, the agent types, the skills, the steps of `process.json` and the toolbox's headers, both ways;
+`tools/roles-page.ps1` writes it as `roles.md`. A change to a role, an interface or a rule of engagement is made in
+the table first, and only there; the rest of this file says how the work runs within it.

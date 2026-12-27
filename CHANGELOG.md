@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: the roles of the work (the maintainer, the coordinator and each kind of agent), the interfaces between them and the rules of engagement are one table, roles.json, held to the guard, the agent types, the skills, the procedure and the toolbox both ways, with its page roles.md.
 - axKit: the site has a page on the AI agents that build axKit, applying the same models of disability to them, and proposing the name participation cluster for a group of connected, mutually supporting participants.
 - For developers: every test and window run now writes its wait, its holder and the number of runs in flight into the log of times; times.ps1 -Queue and queue-trial.ps1 print the waits and the throughput by that number.
 - For developers: every new or changed test must be seen to fail on a planted fault, with its counterexample, before a builder's work is handed back; the release's run of planted faults tries every such proof.

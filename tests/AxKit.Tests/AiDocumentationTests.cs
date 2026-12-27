@@ -167,6 +167,7 @@ public sealed class AiDocumentationTests
             ["docs/axKit/api.md"] = "the commands as a contract (what each takes, gives back and is reached through), a page written from api.json for developers; a user's question about a command is answered from the command lists",
             ["docs/axKit/capabilities.md"] = "a proposal, built into no window: every command, tool, kind of step and setting sorted under the seven permissions with the askers who may ask it, a page written from capabilities.json for developers and reviewers; what a program may do today is in the guides",
             ["docs/axKit/working-process.md"] = "how a session of the assistant and a batch of work run",
+            ["docs/axKit/roles.md"] = "the roles of the work, the interfaces between them and the rules of engagement, a page written from roles.json for developers",
             // docs/axKit: how the repository is worked on.
             ["docs/axKit/adding-an-app.md"] = "how a developer adds an app",
             ["docs/axKit/commands.md"] = "the developer's commands",

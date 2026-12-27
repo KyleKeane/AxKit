@@ -323,6 +323,14 @@
         { "kind": "script", "name": "tools/inventory.ps1", "when": "push", "what": "the inventory page of every app (its counts and its window's controls against the components) can be made, so the list of decisions for the component library is read from code" },
         { "kind": "script", "name": "tools/proposals.ps1", "when": "by hand: -List and -Stale at a wave's close, apply at the maintainer's word", "what": "a change to a file a builder may not change is kept as a proposal folder with its target, why, item and test, listed until applied, named stale when main no longer holds its old text, and applied one replace.ps1 call a file" }
       ]
+    },
+    {
+      "id": "roles", "value": "user-control", "kind": "procedure", "stated": "docs/axKit/working-process.md section 14; the maintainer, 2026-12-26",
+      "layers": { "tables": [ "docs/axKit/roles.json" ], "code": [ "tools/hooks/claude-guard.json", ".claude/agents", ".claude/skills", "tools" ] },
+      "rule": "The roles of the work (the owner, the coordinator and each agent type), the interfaces between them and the rules of engagement are one table, and the guard's rows, the agent types, the skills, the steps of the procedure and the toolbox's headers agree with it; every rule of engagement has its source and its holder, or is unheld with the open item that builds one.",
+      "others": [
+        { "kind": "script", "name": "tools/roles-page.ps1", "when": "push", "what": "roles.md against roles.json" }
+      ]
     }
   ]
 }

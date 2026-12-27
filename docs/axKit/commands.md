@@ -174,6 +174,10 @@ and the pages it wrote are committed.
   `-BuiltRunnerFolder <folder>` hands it a runner already built there (`tools/pages.ps1` builds one for its whole run);
   without it, or when the folder holds no `AxAutomate.exe`, it builds its own.
 - `tools/apps-page.ps1` writes `apps.md`: the apps from `Dispatch.Apps`, each with its command and its folders.
+- `tools/roles-page.ps1 [-Check]` writes `roles.md` from `docs/axKit/roles.json`: each actor of the work (the owner,
+  the coordinator, each agent type) with what it does, decides, may run and write and never does, each line with what
+  holds it; the interfaces between them; the rules of engagement with their sources and holders. `RolesTests` holds
+  the table to the guard's rows, the agent types, the skills, `process.json` and the toolbox's headers.
 - `tools/doc-menus.ps1 -Check` reads every menu path the documents name ("Alt+K, Apps", "the Window menu's Open windows") and fails on one the windows do not have, the names from the command inventory and the window base's code.
 - `tools/guide-menus.ps1` writes the Menus section of each app's user guide, between its two marker lines, from `window-commands.json`: every menu with its commands and keys, so that no guide lists them by hand.
 - `tools/apps.ps1` is the reader of `Dispatch.Apps` the other scripts share.

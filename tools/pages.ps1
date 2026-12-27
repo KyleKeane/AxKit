@@ -75,7 +75,7 @@ $root = Split-Path -Parent $here
 # whether it is current. workflows.ps1 writes the key map and the families page as well, so a write run leaves those
 # two to it and writes each once; -Check runs every script of the list, those two among them. data-flows writes a
 # page in each app's documents folder, which apps-page lists, so apps-page waits for the pages to be written.
-$pages = 'outside-calls', 'data-flows', 'workflows', 'apps-page', 'cases', 'key-map', 'families', 'sounds-page', 'graph-check', 'guide-menus', 'data-flow', 'data-map', 'security', 'security-concerns', 'benchmark', 'api-page', 'capabilities', 'trust', 'taxonomy'
+$pages = 'outside-calls', 'data-flows', 'workflows', 'apps-page', 'cases', 'key-map', 'families', 'sounds-page', 'graph-check', 'guide-menus', 'data-flow', 'data-map', 'security', 'security-concerns', 'benchmark', 'api-page', 'capabilities', 'trust', 'taxonomy', 'roles-page'
 $writtenByWorkflows = 'key-map', 'families'
 
 # The scripts that print their page and write none: in both modes they run with -Check, which holds the page's
@@ -104,6 +104,7 @@ $writtenFiles = [ordered]@{
     'capabilities' = @('docs/axKit/capabilities.md', 'docs/axKit/capabilities/*.md')
     'trust' = @('docs/axKit/trust.md')
     'taxonomy' = @('docs/why/goals.md')
+    'roles-page' = @('docs/axKit/roles.md')
 }
 if ($Written) {
     foreach ($path in @(Sort-Ordinal @($writtenFiles.Values | ForEach-Object { $_ } | Select-Object -Unique))) { Write-Output $path }
