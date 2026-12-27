@@ -204,6 +204,12 @@ $testedTypes = @{}
 # same order ($testJoined, project to an object of Text, Starts and Paths): a type is searched for once in the whole and
 # then only in the files it occurs in, in place of a search of every file for every file of src.
 $testJoined = @{}
+# A test's code with its string literals emptied (a raw string of three or more quotes, a verbatim string, an ordinary
+# string; a char literal is passed over so '"' opens none): a class named inside a stand-in source is no class.
+$stringLiteral = New-Object regex '("{3,})[\s\S]*?\1|@"(?:[^"]|"")*"|"(?:[^"\\\r\n]|\\.)*"|''(?:[^''\\\r\n]|\\.)''', 'Compiled'
+function Remove-StringLiterals([string]$Text) {
+    return $stringLiteral.Replace($Text, { param($m) if ($m.Value.StartsWith("'")) { $m.Value } else { '""' } })
+}
 function Get-TestTexts([string]$Project) {
     if (-not $testCache.ContainsKey($Project)) {
         $texts = @{}
@@ -214,8 +220,9 @@ function Get-TestTexts([string]$Project) {
                 if ($file.FullName -match '\\(bin|obj)\\') { continue }
                 $text = [IO.File]::ReadAllText($file.FullName)
                 $texts[$file.FullName] = $text
-                $testClasses[$file.FullName] = @(foreach ($class in [regex]::Matches($text, 'class (\w+Tests)\b')) { $class.Groups[1].Value })
-                foreach ($class in [regex]::Matches($text, 'class (\w+)Tests\b', 'IgnoreCase')) { [void]$named.Add($class.Groups[1].Value) }
+                $code = Remove-StringLiterals $text
+                $testClasses[$file.FullName] = @(foreach ($class in [regex]::Matches($code, 'class (\w+Tests)\b')) { $class.Groups[1].Value })
+                foreach ($class in [regex]::Matches($code, 'class (\w+)Tests\b', 'IgnoreCase')) { [void]$named.Add($class.Groups[1].Value) }
             }
         }
         $whole = New-Object System.Text.StringBuilder
@@ -324,7 +331,7 @@ function Read-AllTests {
             $text = [IO.File]::ReadAllText($file.FullName)
             # A class declared at a line's start, with its modifiers: one named inside a test's string (a planted
             # source, "public sealed class KnownTests") is none.
-            $classes = @(foreach ($class in [regex]::Matches($text, '(?m)^[ \t]*(?:(?:public|internal|private|sealed|static|partial|abstract|file)[ \t]+)*class (\w+Tests)\b')) { $class.Groups[1].Value })
+            $classes = @(foreach ($class in [regex]::Matches((Remove-StringLiterals $text), '(?m)^[ \t]*(?:(?:public|internal|private|sealed|static|partial|abstract|file)[ \t]+)*class (\w+Tests)\b')) { $class.Groups[1].Value })
             if ($classes.Count -eq 0) { continue }
             foreach ($class in $classes) { if (-not $script:classProject.ContainsKey($class)) { $script:classProject[$class] = $projectFolder.Name } }
             foreach ($slow in [regex]::Matches($text, '\[Trait\("Speed",\s*"Slow"\)\][^{;]*?\bclass (\w+Tests)\b')) { $script:classSlow[$slow.Groups[1].Value] = $true }

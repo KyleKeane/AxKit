@@ -114,6 +114,46 @@ public sealed class TouchesScriptTests
         Assert.DoesNotContain(shared, line => line.StartsWith("the classes of AxKit.Tests that read", StringComparison.Ordinal));
     }
 
+    /// <summary>
+    /// A class named inside a string of a test file (a stand-in source a test builds: a raw string, a verbatim string,
+    /// an ordinary string) is no class: the page asked for NewTests, OtherTests and SomeTests, which are not there
+    /// (2026-12-26). A stand-in test file that declares one real class, named after the type asked for, and holds each
+    /// kind of string with a class in it: the page names the real class alone.
+    /// </summary>
+    [Fact]
+    public void A_class_written_inside_a_string_of_a_test_file_is_not_named_and_a_real_class_is()
+    {
+        var path = Path.Combine(SourceTexts.RepositoryRoot(), "tests", "AxKit.Tests", "AiCautionStandInTouchesFile.cs");
+        var quotes = new string('"', 3);
+        var source = string.Join(
+            "\n",
+            "public sealed class AiCautionStandInTests",
+            "{",
+            "    private const string Raw = " + quotes,
+            "public class SomeRawTests",
+            "{",
+            "}",
+            "    " + quotes + ";",
+            "    private const string Verbatim = @\"",
+            "public class SomeVerbatimTests { }\";",
+            "    private const string Plain = \"public class SomeOrdinaryTests { } and \\\"AiCaution\\\"\";",
+            "}",
+            "");
+        try
+        {
+            File.WriteAllText(path, source);
+            var page = Page(@"src\AxKit.Core\AiCaution.cs");
+            Assert.Contains("class AiCautionStandInTests", page);
+            Assert.DoesNotContain(page, line => line.Contains("SomeRawTests", StringComparison.Ordinal)
+                || line.Contains("SomeVerbatimTests", StringComparison.Ordinal)
+                || line.Contains("SomeOrdinaryTests", StringComparison.Ordinal));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     [Fact]
     public void A_name_that_is_no_path_and_no_app_is_refused_and_a_file_the_commit_takes_out_is_not()
     {
