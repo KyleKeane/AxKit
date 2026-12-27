@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axKit: the site has a page on humanOS (Humanistic Ultrastable Mutual Aid Networks Of Support): how the maintainer, the coordinator and the AI contributors change their tools together, crediting W. Ross Ashby's ultrastability.
 - axKit: the documents say the repository takes no outside pull requests, issues or private advisories; every report, a bug, an idea or a security problem, goes through F4 in any window; the issue forms are gone.
 - For developers: a contributor of the development server can see its own changed files and one file's diff (changes) and write the generated pages again (write_pages), the two gaps of an agent without a shell.
 - For developers: the writer gets its page of tools; a test proof in code must be built; a refused bring leaves the worktree as it was; the developers' documents are a table; commit.ps1 also runs the slow test classes touches.ps1 names for a commit's files.

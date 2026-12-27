@@ -178,4 +178,7 @@ This section is my proposal. No established dynamic-systems account of disabilit
 4. What this page states is what is done for the agents of this system now.
 5. The counts above are a first count from three days. Later counts may change them.
 
+The loop in which the agents' tools and the coordinator's change together is named and described on
+[humanOS](humanos.md).
+
 Next: [Sources](sources.md).

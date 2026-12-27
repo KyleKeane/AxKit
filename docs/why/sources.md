@@ -48,12 +48,19 @@ Neither author is named on these pages. That is a choice made for the moment, no
 - Union of the Physically Impaired Against Segregation. *Fundamental Principles of Disability.* London, 1976.
 - Michael Oliver. *The Politics of Disablement.* Basingstoke: Macmillan, 1990.
 
+- W. Ross Ashby. *Design for a Brain.* London: Chapman & Hall, 1952.
+- W. Ross Ashby. *An Introduction to Cybernetics.* London: Chapman & Hall, 1956.
+
 Cherry and Thaler and Goodale are about hearing itself, and were added by the project: neither of the two
 documents above cites them. They stand behind the statement that the limit is in how a screen reader presents a
 screen, not in the ear.
 
 The Union's statement and Oliver's book are the sources of the social model of disability. They were added by the
 project for [the page on the agents who build axKit](agents.md).
+
+Ashby's two books are the source of the word ultrastable: a system that keeps its essential variables within bounds
+by changing its own structure when a disturbance pushes them out. They were added by the project for
+[the page on humanOS](humanos.md).
 
 The figures quoted on these pages are as these works report them, read through the two documents above. Check a
 figure against its source before relying on it.
