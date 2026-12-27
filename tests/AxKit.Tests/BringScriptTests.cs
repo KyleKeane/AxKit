@@ -878,6 +878,48 @@ public sealed class BringScriptTests
         Assert.Contains("Worktrees under .claude\\worktrees: 4 judged, removed 2, kept 2.", cleared.Output);
     }
 
+    /// <summary>
+    /// A worktree the record of brings holds is judged by the record (2026-12-27: nine brought and pushed were kept for
+    /// lines main changed on purpose): clean at the head brought, its bring on origin/main, it goes though main rewrote
+    /// a brought line. One that committed or wrote after its bring, and one whose bring is not pushed, is judged by its
+    /// lines and stays.
+    /// </summary>
+    [Fact]
+    public void Clear_removes_a_pushed_bring_by_the_record_though_main_rewrote_its_line_and_keeps_one_changed_since()
+    {
+        using var repository = Repository(Tool("tracking-lines.ps1"), Tool("bring-record.ps1"));
+        Git(repository.Path, "branch", "-M", "main");
+        File.AppendAllText(Path.Combine(repository.Path, ".git", "info", "exclude"), ".claude/\n");
+        string Brought(string name)
+        {
+            var path = Path.Combine(repository.Path, ".claude", "worktrees", name);
+            Assert.Equal(0, Git(repository.Path, "worktree", "add", "-q", "-b", "worktree-" + name, path).ExitCode);
+            Commit(path, "Work", (name + ".txt", "brought line\n"));
+            var brought = Bring(repository, path, "-Item", "the work of " + name);
+            Assert.True(brought.ExitCode == 0, brought.Output + brought.Error);
+            Assert.Equal(0, Git(repository.Path, "commit", "-q", "-m", "The bring of " + name).ExitCode);
+            return path;
+        }
+
+        var rewritten = Brought("rewritten");
+        var wentOn = Brought("wenton");
+        var written = Brought("written");
+        Commit(repository.Path, "Main rewrites the brought lines", ("rewritten.txt", "another line\n"), ("wenton.txt", "another line\n"), ("written.txt", "another line\n"));
+        Assert.Equal(0, Git(repository.Path, "update-ref", "refs/remotes/origin/main", "HEAD").ExitCode);
+        var unpushed = Brought("unpushed");
+        Commit(repository.Path, "Main rewrites the line not pushed", ("unpushed.txt", "another line\n"));
+        Commit(wentOn, "Work after the bring", ("after.txt", "after\n"));
+        Write(written, "later.txt", "not committed\n");
+
+        var cleared = Bring(repository, "-Clear", "-Write", "-BranchFile", Path.Combine(repository.Path, ".git", "branches.txt"));
+
+        Assert.True(cleared.ExitCode == 0, cleared.Output + cleared.Error);
+        Assert.Contains("Removed: rewritten (brought as: the work of rewritten): brought: the record holds it at its head, its unit pushed.", cleared.Output);
+        Assert.False(Directory.Exists(rewritten), cleared.Output);
+        Assert.True(Directory.Exists(wentOn) && Directory.Exists(written) && Directory.Exists(unpushed), cleared.Output);
+        Assert.Contains("Worktrees under .claude\\worktrees: 4 judged, removed 1, kept 3.", cleared.Output);
+    }
+
     /// <summary>The session's line about the worktrees, from tools/bring-record.ps1 in the made-up repository: the line, then True or False for whether it asks.</summary>
     private static string[] WorktreesLine(string repository, string listFile)
     {

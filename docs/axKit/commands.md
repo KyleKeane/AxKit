@@ -718,6 +718,12 @@ made up for the occasion.
   `BringScriptTests` holds it on a repository of its own. A worktree is read with `git -C <worktree> ...` and the
   file tools, never after a `cd` into it: the shell's folder stays there for the calls that follow, and the next
   script then runs against the worktree.
+  `tools/bring.ps1 -Clear [-Write]` judges every worktree under `.claude/worktrees` and, with `-Write`, removes the
+  removable ones: a clean one whose head the record of brings holds and whose bring is pushed (a commit on
+  `origin/main`, not older than the bring, changes every file it carried, generated pages aside), even where `main`
+  changed its lines since ("brought: the record holds it at its head, its unit pushed"); any other one only when this
+  checkout holds every line it added. A locked worktree, the one the command runs in and one with changes after its
+  bring that this checkout lacks are kept.
 - `tools/proposals.ps1 -List | -Stale | apply <name> [-Folder <folder>]`: the changes of files a builder may not
   change (the guard's settings, the hooks, the root `CLAUDE.md`, `commit.ps1`) kept until the maintainer applies them,
   each one a folder under `..\axkit-management\.process\proposals` (or `-Folder`): `proposal.json` with its target,

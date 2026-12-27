@@ -73,8 +73,23 @@ function Write-BroughtLine([string]$Root, [string]$Worktree, [string]$Stood, [st
     Save-TrackingFile $record ([string[]]$entries)
 }
 
-# The record's entries, each with Worktree, Head and Time (a DateTimeOffset); Readable is false when the file is there
-# and does not read.
+# Whether a bring of the record is on origin/main: a commit there, past the commit the worktree stood on and not older
+# than the bring, changes every one of the files the bring carried. The record keeps no commit of main (the bring only
+# stages), and a patch-id would not match a bring mended before its commit, so the files are what is compared.
+function Test-BroughtPushed([string]$Root, [string]$Stood, [DateTimeOffset]$Time, [string[]]$Files) {
+    $ErrorActionPreference = 'Continue'
+    if (-not $Stood -or @($Files).Count -eq 0) { return $false }
+    foreach ($line in @(& git -C $Root log --format='%H %cI' "$Stood..refs/remotes/origin/main" 2>$null)) {
+        $commit, $when = ([string]$line) -split ' ', 2
+        if ([DateTimeOffset]::Parse($when, [Globalization.CultureInfo]::InvariantCulture) -lt $Time) { continue }
+        $changed = @(& git -C $Root -c core.quotepath=false diff --no-renames --name-only "$commit^" $commit 2>$null | ForEach-Object { ([string]$_).Trim() })
+        if (@($Files | Where-Object { $changed -cnotcontains $_ }).Count -eq 0) { return $true }
+    }
+    return $false
+}
+
+# The record's entries, each with Worktree, Stood, Head, Item and Time (a DateTimeOffset); Readable is false when the
+# file is there and does not read.
 function Read-BroughtEntries([string]$Root) {
     $file = Get-BroughtFile $Root
     $found = New-Object System.Collections.ArrayList
@@ -84,7 +99,7 @@ function Read-BroughtEntries([string]$Root) {
         foreach ($one in @($document.brought)) {
             if ($null -eq $one) { continue }
             $when = [DateTimeOffset]::Parse([string]$one.time, [Globalization.CultureInfo]::InvariantCulture)
-            [void]$found.Add([pscustomobject]@{ Worktree = [string]$one.worktree; Head = [string]$one.head; Time = $when })
+            [void]$found.Add([pscustomobject]@{ Worktree = [string]$one.worktree; Stood = [string]$one.stood; Head = [string]$one.head; Item = [string]$one.item; Time = $when })
         }
     } catch {
         return [pscustomobject]@{ Readable = $false; Entries = @() }

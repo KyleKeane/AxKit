@@ -147,7 +147,10 @@
 
   -Clear judges every worktree under .claude\worktrees against this checkout's HEAD (the maintainer's words of
   2026-12-22, and his answer of 2026-12-24: the tool removes the worktrees after its check, the branches stay his).
-  Never by git's count of commits ahead, which says nothing once a bring copied the content: for each file the
+  First by the record of brings: a clean worktree the record holds at its head, whose bring is on origin/main (a
+  commit there, not older than the bring, changes every file it carried, generated pages aside), is removable even
+  where main changed its lines since ("brought: the record holds it at its head, its unit pushed"). Every other one
+  is judged by its lines, never by git's count of commits ahead, which says nothing once a bring copied the content: for each file the
   worktree changed since its common base with HEAD, committed or not (the generated pages aside), every line it added
   (a line of the file as the worktree holds it that the base's file lacks) must be in HEAD's file, and a file it took
   out must be gone from HEAD too. A worktree that holds anything HEAD lacks, changes not committed among them, is
@@ -1037,10 +1040,7 @@ if ($Clear) {
         if ((Test-Path -LiteralPath (Join-Path $PSScriptRoot 'tracking-lines.ps1')) -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'bring-record.ps1'))) {
             . (Join-Path $PSScriptRoot 'tracking-lines.ps1')
             . (Join-Path $PSScriptRoot 'bring-record.ps1')
-            $file = Get-BroughtFile $root
-            if ($file -and (Test-Path -LiteralPath $file)) {
-                $record = @(([IO.File]::ReadAllText($file) | ConvertFrom-Json).brought | Where-Object { $null -ne $_ } | ForEach-Object { [pscustomobject]@{ Worktree = [string]$_.worktree; Item = [string]$_.item } })
-            }
+            $record = @((Read-BroughtEntries $root).Entries)
         }
     } catch { $record = @() }
     $script:briefsFolder = ''
@@ -1078,6 +1078,16 @@ if ($Clear) {
         }
         if ($tree.Locked) { Write-Host "Kept: $treeName ($branchWords): locked, a running agent's own."; continue }
         if ($here -eq $key -or $here.StartsWith($key + '/')) { Write-Host "Kept: $treeName ($branchWords): this command runs in it."; continue }
+        # A worktree the record holds at its head, clean, its bring pushed: removable, whatever main changed since.
+        $treeHead = [string](@(& git -C $tree.Path rev-parse HEAD 2>$null))[0]
+        $bring = @($record | Where-Object { $_.Worktree -ieq $treeName -and $_.Head -ieq $treeHead }) | Select-Object -Last 1
+        if ($null -ne $bring -and @(Get-UncommittedPaths $tree.Path).Count -eq 0) {
+            $carried = @(& git -C $root -c core.quotepath=false diff --no-renames --name-only $bring.Stood $bring.Head 2>$null | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ -and -not (Test-GeneratedPage $_) })
+            if (Test-BroughtPushed $root $bring.Stood $bring.Time $carried) {
+                [void]$removable.Add([pscustomobject]@{ Name = $treeName; Path = $tree.Path; Branch = $tree.Branch; Dirty = $false; Label = (Get-WorktreeLabel $treeName $record $carried); Why = 'brought: the record holds it at its head, its unit pushed' })
+                continue
+            }
+        }
         $held = Measure-WorktreeHeld $tree.Path $checkoutHead
         $label = Get-WorktreeLabel $treeName $record $held.Changed
         if ($held.Missing -gt 0) {
@@ -1088,15 +1098,17 @@ if ($Clear) {
             Write-Host "Kept: $treeName ($branchWords; $label): $($held.Missing) line(s) or file(s) this checkout lacks, in $where$notCommitted."
             continue
         }
-        [void]$removable.Add([pscustomobject]@{ Name = $treeName; Path = $tree.Path; Branch = $tree.Branch; Dirty = $held.Dirty; Label = $label })
+        [void]$removable.Add([pscustomobject]@{ Name = $treeName; Path = $tree.Path; Branch = $tree.Branch; Dirty = $held.Dirty; Label = $label; Why = '' })
     }
 
     $branches = New-Object System.Collections.Generic.List[string]
     foreach ($tree in $removable) {
         $how = 'clean'
         if ($tree.Dirty) { $how = 'its changes not committed are all on this checkout' }
+        $judgedBy = "this checkout holds every line of its work ($how)"
+        if ($tree.Why) { $judgedBy = $tree.Why }
         if (-not $Write) {
-            Write-Host "Would remove: $($tree.Name) ($($tree.Label)): this checkout holds every line of its work ($how)."
+            Write-Host "Would remove: $($tree.Name) ($($tree.Label)): $judgedBy."
             if ($tree.Branch) { $branches.Add($tree.Branch) }
             continue
         }
@@ -1109,7 +1121,7 @@ if ($Clear) {
             Write-Host "Not removed: $($tree.Name): git worktree remove said: $(@($said | Select-Object -First 2) -join ' ')"
             continue
         }
-        Write-Host "Removed: $($tree.Name) ($($tree.Label)): this checkout holds every line of its work ($how)."
+        Write-Host "Removed: $($tree.Name) ($($tree.Label)): $judgedBy."
         if ($tree.Branch) { $branches.Add($tree.Branch) }
     }
 
