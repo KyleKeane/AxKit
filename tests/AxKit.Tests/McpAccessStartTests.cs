@@ -1,5 +1,6 @@
 using AxKit.Core;
 using AxKit.Core.Mcp;
+using AxKit.TestShared;
 
 namespace AxKit.Tests;
 
@@ -12,8 +13,25 @@ namespace AxKit.Tests;
 /// it before anything reads a door.
 /// </summary>
 [Trait("Holds", "tools-door")]
-public sealed class McpAccessStartTests
+[Collection(nameof(LogSwitch))]
+public sealed class McpAccessStartTests : IDisposable
 {
+    private readonly string _logFolderBefore = Log.Directory;
+    private readonly TempFolder _scratch = new("axkit-tests");
+
+    /// <summary>
+    /// A log of this test's own: the class counts lines of the log, and the shared one of the test processes
+    /// (<see cref="TestLog.Folder"/>) is written by every run at the same moment. The LogSwitch collection runs alone
+    /// in its process, so that moving the log is seen by no other test of it.
+    /// </summary>
+    public McpAccessStartTests() => Log.UseFolder(_scratch.Path);
+
+    public void Dispose()
+    {
+        Log.UseFolder(_logFolderBefore);
+        _scratch.Dispose();
+    }
+
     /// <summary>A time well before the test, to tell a file that was written from one that was not.</summary>
     private static readonly DateTime Earlier = new(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
 
@@ -128,6 +146,46 @@ public sealed class McpAccessStartTests
 
     [Fact]
     public void A_write_that_fails_changes_nothing_and_is_a_line_of_the_log()
+    {
+        FailedWriteIsALineOfTheLog();
+        Assert.Equal(_scratch.Path, Path.GetDirectoryName(Log.FilePath));
+    }
+
+    [Fact]
+    public async Task Another_writer_of_the_shared_log_does_not_reach_the_assertions()
+    {
+        // What a test run in another worktree does: it writes the very sentences this class counts to the log the class
+        // used to read, all the while the class's own test runs.
+        var shared = Path.Combine(TestLog.Folder, Path.GetFileName(Log.FilePath));
+        Assert.NotEqual(shared, Log.FilePath);
+        using var stop = new CancellationTokenSource();
+        var writer = Task.Run(() =>
+        {
+            while (!stop.IsCancellationRequested)
+            {
+                try
+                {
+                    File.AppendAllText(shared, $"2026-01-01 00:00:00.000 INFO  [1] {McpAccess.NotTakenOutAtStart}\r\n{McpAccess.TakenOutAtStart}\r\n");
+                }
+                catch (IOException)
+                {
+                }
+            }
+        });
+        try
+        {
+            FailedWriteIsALineOfTheLog();
+        }
+        finally
+        {
+            stop.Cancel();
+            await writer;
+        }
+
+        Assert.Contains(McpAccess.NotTakenOutAtStart, File.ReadAllText(shared), StringComparison.Ordinal);
+    }
+
+    private static void FailedWriteIsALineOfTheLog()
     {
         // Another program holds the file open against writing: the start goes on, the file and every door are as they
         // were, and the log says so, with no name out of the file and no count (the file was read before the lock).
