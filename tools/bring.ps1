@@ -42,6 +42,16 @@
   judged here again, as below. A bring after -TakeBack meets the gate again with the worktree's head moved by the
   first bring's own commit, so it needs a new hand-back or -NoHandBack.
 
+  The intake (the maintainer's words of 2026-12-27: the coordinator's protocols for taking in a contributor's work,
+  light and tight): after the gate and before anything is staged, when the report of the worktree's hand-back record
+  (refused, stale or ok) has a frictions file beside it (<report without .md>.frictions.jsonl, the flags and notes of
+  tools\flag-friction.ps1), tools\intake.ps1 <unit> -Report <report> -Answered must find the coordinator's answer to
+  each. Else nothing is brought (exit 2), each flag and note without an answer named, as intake.ps1 says it. A worktree
+  with no record, or a report with no frictions file, meets nothing here. -NoHandBack does not pass it;
+  -Unanswered '<why>' does, the why printed and kept in the bring's entry of the record of brings ("unanswered"); an
+  -Unanswered with no why is a usage error (exit 2). -Look says whether the flags and notes are answered and refuses
+  nothing.
+
   A commit of the worktree that holds a kept file is not brought at all (exit 1, each file named with its row): the
   coordinator settles that by hand. What the worktree has not committed is committed there, without the kept files
   (the item line is -Item, or none), and then git cherry-pick -n stages every commit since the common base here,
@@ -151,12 +161,13 @@
 
   Exit 0 when the work is brought (or nothing was to be), 1 when a commit holds a kept file, a conflict is not
   settled or git refused (-TakeBack: a commit after the bring; -Clear: a removal git refused), 2 on a usage error, a
-  checkout not clean or a hand-back that does not hold.
+  checkout not clean, a hand-back that does not hold or a flag or note not answered.
 
 .EXAMPLE
   .\tools\bring.ps1 agent-a4fdc329e77dc7c4f -Look
   .\tools\bring.ps1 agent-a4fdc329e77dc7c4f -Item 'the page of what a change touches'
   .\tools\bring.ps1 agent-a4fdc329e77dc7c4f -Item 'the page of what a change touches' -NoHandBack 'started before the hand-back existed'
+  .\tools\bring.ps1 agent-a4fdc329e77dc7c4f -Item 'the page of what a change touches' -Unanswered 'the flags are answered on the item already'
   .\tools\bring.ps1 agent-a4fdc329e77dc7c4f -TakeBack -Look
   .\tools\bring.ps1 -Clear
   .\tools\bring.ps1 -Clear -Write
@@ -178,7 +189,8 @@ param(
     [string]$BranchFile = '',
     [string]$BriefFolder = '',
     [string]$NoHandBack = '',
-    [string]$HandBackFolder = ''
+    [string]$HandBackFolder = '',
+    [string]$Unanswered = ''
 )
 
 # From the first git call on, a line git writes as an error must not end the script (Windows PowerShell 5.1 turns
@@ -194,6 +206,11 @@ if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'hand-back-record.ps1'
 $passedOver = $PSBoundParameters.ContainsKey('NoHandBack')
 if ($passedOver -and -not $NoHandBack.Trim()) {
     Write-Host "Give the why with it: -NoHandBack '<why the work comes without its hand-back>'; it is kept in the record of brings."
+    exit 2
+}
+$passedUnanswered = $PSBoundParameters.ContainsKey('Unanswered')
+if ($passedUnanswered -and -not $Unanswered.Trim()) {
+    Write-Host "Give the why with it: -Unanswered '<why the work comes with flags or notes not answered>'; it is kept in the record of brings."
     exit 2
 }
 
@@ -573,7 +590,38 @@ function Write-BroughtRecord([bool]$settledHere) {
         foreach ($helper in $helpers) { if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot $helper))) { return } }
         foreach ($helper in $helpers) { . (Join-Path $PSScriptRoot $helper) }
         Write-BroughtLine $root $name $base $wtHead $Item $settledHere $NoHandBack
+        # The why of -Unanswered goes on the entry just written, as "unanswered", beside a "noHandBack".
+        $why = ($Unanswered -replace '[\x00-\x1F]', ' ').Trim()
+        if (-not $why) { return }
+        $broughtText = Read-TrackingFile (Get-BroughtFile $root) '^\s*"brought":\s*\[\s*$'
+        if ($null -eq $broughtText) { return }
+        $kept = @(Get-TrackingEntries $broughtText | Where-Object { $_.Trim() })
+        if ($kept.Count -eq 0) { return }
+        $last = $kept[$kept.Count - 1].TrimEnd()
+        if (-not $last.EndsWith('}')) { return }
+        $kept[$kept.Count - 1] = $last.Substring(0, $last.Length - 1) + ', "unanswered": ' + (ConvertTo-JsonText $why) + '}'
+        Save-TrackingFile $broughtText ([string[]]$kept)
     } catch { }
+}
+
+# The intake (the maintainer's words of 2026-12-27): when the report of the worktree's hand-back record has a frictions
+# file beside it, tools\intake.ps1 -Answered says whether the coordinator answered each flag and note. Ran is false
+# when there is no record, no report or no frictions file; Ok, whether each has its answer; Lines, what it said.
+function Test-Intake($gateSaid) {
+    $none = [pscustomobject]@{ Ran = $false; Ok = $true; Lines = @() }
+    if ($null -eq $gateSaid.Record -or -not [string]$gateSaid.Record.report) { return $none }
+    $reportFile = [string]$gateSaid.Record.report
+    $reportStem = if ($reportFile.EndsWith('.md', [StringComparison]::OrdinalIgnoreCase)) { $reportFile.Substring(0, $reportFile.Length - 3) } else { $reportFile }
+    if (-not (Test-Path -LiteralPath ($reportStem + '.frictions.jsonl') -PathType Leaf)) { return $none }
+    $intakeScript = Join-Path $PSScriptRoot 'intake.ps1'
+    if (-not (Test-Path -LiteralPath $intakeScript -PathType Leaf)) {
+        return [pscustomobject]@{ Ran = $true; Ok = $false; Lines = @('tools\intake.ps1 is not beside this script, so the flags and notes beside the report cannot be judged.') }
+    }
+    $unitWords = [string]$gateSaid.Record.unit
+    if (-not $unitWords.Trim()) { $unitWords = '<unit>' }
+    $shell = [Diagnostics.Process]::GetCurrentProcess().MainModule.FileName
+    $said = @(& $shell -NoProfile -ExecutionPolicy Bypass -File $intakeScript $unitWords -Report $reportFile -Answered 2>&1 | ForEach-Object { "$_" })
+    return [pscustomobject]@{ Ran = $true; Ok = ($LASTEXITCODE -eq 0); Lines = $said }
 }
 
 # What the commit step will meet, said before it: the notes files the work brought changed, each against the limit of
@@ -1222,6 +1270,22 @@ if (-not $Look) {
     }
 }
 
+# --- 1c. The intake, before anything is staged: each flag and note beside the report answered (tools\intake.ps1
+# -Answered). -NoHandBack does not pass it; -Unanswered '<why>' does, the why kept in the record of brings.
+$intake = Test-Intake $gate
+if (-not $Look -and $intake.Ran) {
+    if ($intake.Ok) {
+        Write-Host 'Flags and notes: each has its answer (tools\intake.ps1).'
+    } elseif ($passedUnanswered) {
+        Write-Host "Flags and notes not all answered, passed by -Unanswered: $($Unanswered.Trim()). The why is kept in the record of brings."
+    } else {
+        Write-Host "Nothing brought: the flags and notes beside the report of $name are not all answered (tools\intake.ps1 -Answered):"
+        foreach ($text in $intake.Lines) { Write-Host "  $text" }
+        Write-Host "Answer each after reading the page of .\tools\intake.ps1 <unit>, or give -Unanswered '<why>', its why kept in the record of brings."
+        exit 2
+    }
+}
+
 # --- 2. The base.
 $checkoutHead = [string](@(& git -C $root rev-parse HEAD))[0]
 $wtHead = [string](@(& git -C $wt rev-parse HEAD))[0]
@@ -1269,6 +1333,11 @@ if ($Look) {
     if ($gate.Ok) { Write-Host "Hand-back: ok, its record holds this worktree's state (unit $([string]$gate.Record.unit))." }
     elseif ($passedOver) { Write-Host "Hand-back: does not hold ($($gate.Condition)): $($gate.Why); -NoHandBack would pass it, its why kept: $($NoHandBack.Trim())" }
     else { Write-Host "Hand-back: does not hold ($($gate.Condition)): $($gate.Why); a bring refuses it. The one command that mends it, from the root of the worktree ${name}: $(Get-MendCommand $gate)" }
+    if ($intake.Ran -and $intake.Ok) { Write-Host 'Flags and notes: each has its answer (tools\intake.ps1).' }
+    elseif ($intake.Ran) {
+        Write-Host "Flags and notes: not all answered; a bring refuses it unless -Unanswered '<why>' is given:"
+        foreach ($text in $intake.Lines) { Write-Host "  $text" }
+    }
     Write-Overlaps @(@($committed) + @($uncommitted) | Select-Object -Unique)
     $addedThere = @(@(& git -C $wt -c core.quotepath=false diff --name-only --diff-filter=A $base HEAD | ForEach-Object { ([string]$_).Trim() }) + @(Get-UncommittedAdded $wt) |
         Where-Object { $_ -and -not (Test-KeptPath $_ $entries) } | Select-Object -Unique)

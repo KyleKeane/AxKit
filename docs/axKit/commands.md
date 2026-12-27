@@ -585,9 +585,13 @@ made up for the occasion.
   made, with the development server alone as its MCP and no shell (`docs/axKit/dev-mcp.md` DM-7); it builds
   `tools/AxDevMcp` into `%TEMP%\axkit-scratch\axdevmcp-<id>` and refuses the main checkout. `-Print` writes the
   configuration and prints the command and starts nothing. Coordinator only. `ServerPlaceTests` holds it.
-- `tools/flag-friction.ps1 -Kind <kind> -Words <one line>`: a contributor's flag of an awkward, repeated or brittle
-  step, one line beside its unit's report (`<report>.frictions.jsonl`); the four kinds and the one line are held by
-  the script (exit 2). Reached through the development server's tool `flag_friction`.
+- `tools/flag-friction.ps1 -Kind <kind> -Words <one line> [-Item <words>]`: a contributor's flag of an awkward,
+  repeated or brittle step, one line beside its unit's report (`<report>.frictions.jsonl`); the four kinds and the one
+  line are held by the script (exit 2). Reached through the development server's tool `flag_friction`. The kind
+  `related`, the same tool with its argument `item`, is a note of related work of the plan: `-Item` names the plan's
+  item by the words of its title (required for related, refused for the other kinds) and `-Words` says what bears on
+  it; its line has the field `item`. The coordinator answers each with `tools/intake.ps1`. `FlagFrictionScriptTests`
+  holds it.
 - `tools/AxDevMcp`: the development MCP's two servers (`AxDevMcp.exe dev` for a contributor's worktree, `coordinator`
   for the main checkout), each refusing every call in the other's place; the tools and the type of each argument are
   `docs/axKit/dev-mcp.json`; a usage line a call goes to `%TEMP%\axkit-work\usage-dev-mcp.jsonl`, never an argument's
@@ -644,7 +648,25 @@ made up for the occasion.
   state not read, stale state); the bring and `wave.ps1 -Status` ask it, and the hook that keeps a builder from
   stopping will. It also holds the guard's kept paths, the notes' limit and a script's number, which the bring judges
   again. `HandBackScriptTests` holds both.
-- `tools/bring.ps1 <worktree> [-Item <words>] [-Look] [-NoHandBack <why>]`: a builder's work brought from its worktree
+- `tools/intake.ps1 <unit> [-Answer <n> -Reflect <improves: spec> | -Item <words> | -Drop <why>] [-Answered] |
+  -Backlog`: the coordinator's intake, the step between a unit's report and its bring. With the unit alone, one page
+  in plain lines: the unit's hand-back verdict and each failing check with its first line, the report's parts
+  "Decisions the brief did not make", "Not verified" and "Looks wrong, not touched", the files changed outside the
+  unit's files, each flag and note beside the report numbered with its answer when it has one, and the unit's tool
+  calls in the development server's usage log (the count by tool, the failures, the longest). Each flag and note is
+  answered once it is read, by one of three (the maintainer's words of 2026-12-27: all the feedback in one place for
+  the reflection phase, only true blockers at once, what exists improved before anything is added): `-Answer <n>
+  -Reflect '<improves>: <spec>'`, the default, sends it to the reflection backlog,
+  `..\axkit-management\reflection\backlog.jsonl` (time, unit, agent, kind, the flag's words, the spec, improves: the
+  existing tool or words it improves, or `new`, which must say `because` and why no existing tool fits, else it is
+  refused); `-Item '<words>'` when an item was written or noted now with `tools/item.ps1`, only for a true blocker, a
+  liability of `frictions.json`'s closed list or a related note that changes the plan; `-Drop '<why>'`. Each answer
+  is also one line of `<report without .md>.answers.jsonl` beside the report, a later one to the same number taking
+  its place on the page; nothing else is written, never the plan. `-Answered` exits 1 naming each flag and note
+  without an answer, which the bring runs. `-Backlog` prints the backlog for the reflection phase, grouped by what
+  each spec improves, the new tools last. Exit 0, 1 or 2 (usage). Coordinator only. `IntakeScriptTests` holds it, on
+  `tests/fixtures/intake`.
+- `tools/bring.ps1 <worktree> [-Item <words>] [-Look] [-NoHandBack <why>] [-Unanswered <why>]`: a builder's work brought from its worktree
   (`.claude/worktrees/<name>`) to this checkout: what the worktree has not committed is committed there, then
   `git cherry-pick -n` stages every commit since the common base here, one after the other, uncommitted. Before
   anything of the worktree is committed or brought, the hand-back's gate: `Test-HandBack` of
@@ -688,7 +710,11 @@ made up for the occasion.
   `tools/session-start.ps1` reads. A bring that ends well, and `-Look`, end with "What the commit will meet": each
   notes file the work changed against `NotesTests`' limit, read from that test's source ("Notes over the limit: ..."
   or "Notes under the limit: <path> is <n> bytes, <left> left of <limit>"), and each window script it added whose
-  number another script of its folder has; neither changes the exit code.
+  number another script of its folder has; neither changes the exit code. After the gate and before anything is
+  staged, when the report of the worktree's hand-back record has a frictions file beside it, `tools/intake.ps1
+  -Answered` must find an answer to each flag and note, else nothing is brought (exit 2), each one without an answer
+  named; `-NoHandBack` does not pass this, `-Unanswered '<why>'` does, the why printed and kept in the bring's entry of
+  the record of brings (`"unanswered"`), and `-Look` says it and refuses nothing.
   `BringScriptTests` holds it on a repository of its own. A worktree is read with `git -C <worktree> ...` and the
   file tools, never after a `cd` into it: the shell's folder stays there for the calls that follow, and the next
   script then runs against the worktree.

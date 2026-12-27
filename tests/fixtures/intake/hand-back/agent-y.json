@@ -1,0 +1,13 @@
+{
+  "unit": "u8",
+  "worktree": "agent-y",
+  "base": "0000000000000000000000000000000000000001",
+  "head": "0000000000000000000000000000000000000003",
+  "state": "made-up",
+  "at": "2026-12-27T11:00:00+00:00",
+  "verdict": "ok",
+  "checks": [
+    { "id": "files", "ok": true, "file": "" }
+  ],
+  "report": "a report of another unit"
+}

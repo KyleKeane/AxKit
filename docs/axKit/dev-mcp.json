@@ -5,7 +5,7 @@
     "dev": {
       "name": "axdev",
       "place": "worktree",
-      "instructions": "The development server of axKit's repository, for a contributor working one unit in a worktree of its own: take the unit (next_assignment), read its brief (read_brief), find what you need (show, read_item, touches), see what you have changed (changes: the files, and one file's diff), run the tests of what you changed (run_tests) and the window scripts you wrote (lint_scripts, run_scripts), write again the generated pages your change made stale (write_pages), write your report (write_report) and hand back (hand_back). Edit files with Read, Edit and Write. Use these tools where one does the step, before anything of your own; when a step was awkward, repeated, brittle or wanted a tool that is not there, flag it in one call (flag_friction) and go on, and never build a tool or helper yourself. Nothing here commits, pushes, brings or writes the lists: what the coordinator must write goes in your report.",
+      "instructions": "The development server of axKit's repository, for a contributor working one unit in a worktree of its own: take the unit (next_assignment), read its brief (read_brief), find what you need (show, read_item, touches), see what you have changed (changes: the files, and one file's diff), run the tests of what you changed (run_tests) and the window scripts you wrote (lint_scripts, run_scripts), write again the generated pages your change made stale (write_pages), write your report (write_report) and hand back (hand_back). Edit files with Read, Edit and Write. Use these tools where one does the step, before anything of your own; when a step was awkward, repeated, brittle or wanted a tool that is not there, flag it in one call (flag_friction) and go on, and never build a tool or helper yourself; when your unit touches work planned or underway elsewhere, note each relation to the plan's item in one call (flag_friction, kind related, with item). Nothing here commits, pushes, brings or writes the lists: what the coordinator must write goes in your report.",
       "tools": [
         {
           "name": "next_assignment",
@@ -176,7 +176,7 @@
         },
         {
           "name": "flag_friction",
-          "description": "Flags in one call a step that was awkward, repeated, brittle, or wanted a tool that is not there, beside your report for the coordinator; then go on with the work. Never build a tool or helper yourself: a flag is how a tool gets made.",
+          "description": "Flags in one call a step that was awkward, repeated, brittle, or wanted a tool that is not there, beside your report for the coordinator; then go on with the work. Never build a tool or helper yourself: a flag is how a tool gets made. The kind related, with item, notes a relation between your unit and an item of the plan (work underway, a dependency, a duplicate, a fact the item lacks): when your unit touches work that may be planned or underway elsewhere, read the plan's items (..\\axkit-management\\priorities, read-only) and note each relation in one call; never edit the plan.",
           "role": "builder",
           "kind": "script",
           "script": "tools/flag-friction.ps1",
@@ -187,9 +187,10 @@
             { "parameter": "-Report", "from": "report" }
           ],
           "args": [
-            { "name": "kind", "type": "text", "required": true, "parameter": "-Kind", "description": "One of awkward, repeated, brittle, missing-tool." },
-            { "name": "words", "type": "text", "required": true, "parameter": "-Words", "description": "What was hard, in one line." },
-            { "name": "steps", "type": "text", "required": false, "parameter": "-Steps", "description": "The steps it took, in one line." }
+            { "name": "kind", "type": "text", "required": true, "parameter": "-Kind", "description": "One of awkward, repeated, brittle, missing-tool, related." },
+            { "name": "words", "type": "text", "required": true, "parameter": "-Words", "description": "What was hard, or for related what bears on the item, in one line." },
+            { "name": "steps", "type": "text", "required": false, "parameter": "-Steps", "description": "The steps it took, in one line." },
+            { "name": "item", "type": "text", "required": false, "parameter": "-Item", "description": "For the kind related alone, and required with it: the words of the plan item's title." }
           ],
           "output": "whole"
         }

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: a contributor notes related work of the plan with flag_friction, and the coordinator takes a unit in on one page with tools\intake.ps1, sending each friction to one reflection backlog, or writing an item only for a true blocker; the bring refuses until every flag and note has its answer.
 - For developers: the pilot's scores, one trajectory line per unit with points from a table (tools\scores.ps1, docs\axKit\scores.json: outcomes, never volume); the friction review reads the development MCP's usage log and the contributors' flags, and frictions.ps1 -Pilot prints the pilot's measures.
 - axKit: the site has a page on humanOS (Humanistic Ultrastable Mutual Aid Networks Of Support): how the maintainer, the coordinator and the AI contributors change their tools together, crediting W. Ross Ashby's ultrastability.
 - axKit: the documents say the repository takes no outside pull requests, issues or private advisories; every report, a bug, an idea or a security problem, goes through F4 in any window; the issue forms are gone.

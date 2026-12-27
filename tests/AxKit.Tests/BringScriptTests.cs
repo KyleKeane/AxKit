@@ -944,15 +944,15 @@ public sealed class BringScriptTests
     /// <summary>
     /// A hand-back record of the worktree, written by the made-up repository's tools/hand-back-record.ps1 as
     /// tools/hand-back.ps1 writes one: its state the worktree's now, its head the worktree's or the one given, its
-    /// verdict the one given, its unit u9 and its report R:\u9.md.
+    /// verdict the one given, its unit u9 and its report R:\u9.md, or the one given.
     /// </summary>
-    private static void HandBackRecord(string repository, string worktree, string verdict, string head = "")
+    private static void HandBackRecord(string repository, string worktree, string verdict, string head = "", string report = @"R:\u9.md")
     {
         var tools = Path.Combine(repository, "tools");
         var headWords = head.Length > 0 ? $"'{head}'" : $"(Get-WorktreeHead '{worktree}')";
         var command = $". '{Path.Combine(tools, "ordinal.ps1")}'; . '{Path.Combine(tools, "hand-back-record.ps1")}'; "
             + $"$record = [ordered]@{{ unit = 'u9'; worktree = 'builder'; base = 'b'; head = {headWords}; state = (Get-WorktreeState '{worktree}'); at = 'now'; verdict = '{verdict}'; "
-            + $"checks = @([ordered]@{{ id = 'pages'; ok = ('{verdict}' -eq 'ok'); file = 'p.txt' }}); report = 'R:\\u9.md' }}; "
+            + $"checks = @([ordered]@{{ id = 'pages'; ok = ('{verdict}' -eq 'ok'); file = 'p.txt' }}); report = '{report}' }}; "
             + $"Write-HandBackRecord (Get-HandBackPath '{worktree}' '{Records(repository)}') $record";
         var start = new ProcessStartInfo(SystemPrograms.PowerShell);
         foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", command })
@@ -1096,6 +1096,72 @@ public sealed class BringScriptTests
         Assert.True(passed.ExitCode == 0, passed.Output + passed.Error);
         Assert.Contains("Hand-back passed over (no record), by -NoHandBack: the hand-back came after the work. The why is kept in the record of brings.", passed.Output);
         Assert.Equal("A  n.txt\n", Status(repository.Path));
+    }
+
+    /// <summary>tools/intake.ps1 of the made-up repository, run with the arguments given.</summary>
+    private static ProcessResult Intake(string repository, params string[] arguments)
+    {
+        var start = new ProcessStartInfo(SystemPrograms.PowerShell);
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(repository, "tools", "intake.ps1") }.Concat(arguments))
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+        Assert.False(result.TimedOut, "intake.ps1 did not end");
+        return result;
+    }
+
+    /// <summary>
+    /// The intake (the maintainer's words of 2026-12-27): a worktree whose report has a note beside it with no answer
+    /// brings nothing (exit 2, the note named), -NoHandBack passing none of it; -Unanswered with no why is a usage
+    /// error, and with a why it passes, kept in the record of brings; -Look says it and refuses nothing; once the
+    /// note is answered by tools/intake.ps1 -Answer the look says each has its answer.
+    /// </summary>
+    [Fact]
+    public void A_flag_or_note_not_answered_brings_nothing_until_it_is_answered_or_passed_with_why()
+    {
+        using var repository = Repository(Tool("tracking-lines.ps1"), Tool("bring-record.ps1"), Tool("intake.ps1"));
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Write(worktree, "n.txt", "new\n");
+        Write(folder.Path, "reports/u9.md", "# Report\n");
+        Write(folder.Path, "reports/u9.frictions.jsonl", "{\"time\":\"2026-12-27T09:00:00Z\",\"unit\":\"u9\",\"agent\":\"agent-x\",\"kind\":\"related\",\"item\":\"the page of what a change touches\",\"words\":\"Unit u4 changes the same script\",\"steps\":\"\"}\n");
+        var report = Path.Combine(folder.Path, "reports", "u9.md");
+        HandBackRecord(repository.Path, worktree, "ok", report: report);
+
+        var refused = Gated(repository.Path, worktree, "-Item", "the intake");
+        var passedOver = Gated(repository.Path, worktree, "-Item", "the intake", "-NoHandBack", "a why that passes the gate alone");
+        var blank = Gated(repository.Path, worktree, "-Unanswered", "  ");
+        var look = Gated(repository.Path, worktree, "-Look");
+
+        const string Named = "Unanswered: 1. Note by agent-x, related to the item 'the page of what a change touches': Unit u4 changes the same script.";
+        Assert.Equal(2, refused.ExitCode);
+        Assert.Contains("Nothing brought: the flags and notes beside the report of builder are not all answered (tools\\intake.ps1 -Answered):", refused.Output);
+        Assert.Contains(Named, refused.Output);
+        Assert.Equal(2, passedOver.ExitCode);
+        Assert.Contains(Named, passedOver.Output);
+        Assert.Equal(2, blank.ExitCode);
+        Assert.Contains("Give the why with it: -Unanswered", blank.Output);
+        Assert.True(look.ExitCode == 0, look.Output + look.Error);
+        Assert.Contains("Flags and notes: not all answered; a bring refuses it unless -Unanswered '<why>' is given:", look.Output);
+        Assert.Equal("", Status(repository.Path));
+        Assert.Equal("1", Commits(worktree));
+
+        var unanswered = Gated(repository.Path, worktree, "-Item", "the intake", "-Unanswered", "the note is on the item already");
+
+        Assert.True(unanswered.ExitCode == 0, unanswered.Output + unanswered.Error);
+        Assert.Contains("Flags and notes not all answered, passed by -Unanswered: the note is on the item already. The why is kept in the record of brings.", unanswered.Output);
+        Assert.Equal("A  n.txt\n", Status(repository.Path));
+        var entry = Assert.Single(File.ReadAllLines(Path.Combine(repository.Path, ".git", "axkit-brought.json")), line => line.Contains("\"worktree\"", StringComparison.Ordinal));
+        Assert.EndsWith("\"settled\": \"here\", \"unanswered\": \"the note is on the item already\"}", entry);
+
+        var answered = Intake(repository.Path, "u9", "-Report", report, "-Answer", "1", "-Item", "the page of what a change touches");
+        var lookAnswered = Gated(repository.Path, worktree, "-Look");
+
+        Assert.True(answered.ExitCode == 0, answered.Output + answered.Error);
+        Assert.Contains("Flags and notes: each has its answer (tools\\intake.ps1).", lookAnswered.Output);
+        Assert.DoesNotContain("not all answered", lookAnswered.Output);
     }
 
     /// <summary>

@@ -1,0 +1,2 @@
+.\test.ps1 AxKit -Class StandInTests failed (exit 1): its file names each failing test.
+Failed AxKit.Tests.StandInTests.A_stand_in_case

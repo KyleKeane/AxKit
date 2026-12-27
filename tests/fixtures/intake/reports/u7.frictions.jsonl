@@ -1,0 +1,3 @@
+{"time":"2026-12-27T09:00:00Z","unit":"u7","agent":"agent-x","kind":"repeated","words":"Three calls of show to find one heading","steps":"show, show, show"}
+{"time":"2026-12-27T09:10:00Z","unit":"u7","agent":"agent-x","kind":"related","item":"the page of what a change touches","words":"Unit u9 changes the same script","steps":""}
+{"time":"2026-12-27T09:20:00Z","unit":"u7","agent":"agent-x","kind":"missing-tool","words":"No tool lists the units in flight","steps":""}

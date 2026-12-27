@@ -32,6 +32,8 @@ coordinator` the coordinator server, for the main session in the main checkout. 
   (`Outside`, DM-4.4). These hold the tools, not the worktree's own code that several tools build and run (DM-10.4).
 - The tool `flag_friction` runs `tools/flag-friction.ps1`, which appends one line to the frictions file beside the
   unit's report and writes nothing else (DM-5.12): the way an agent asks for a tool, in place of building a helper.
+  Its kind related, with `item` (a plan item's title), notes work of the plan the unit touches; the coordinator
+  answers every flag and note with `tools/intake.ps1`, and the bring refuses while one has none.
 
 ## Gotchas
 

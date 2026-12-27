@@ -159,6 +159,30 @@ public sealed partial class ToolTableTests
         }
     }
 
+    /// <summary>
+    /// A note of related work of the plan (the maintainer's words of 2026-12-27: contributors flag related work and add
+    /// notes on its items; the API is not ballooned, what exists is improved first): one tool, flag_friction, takes the
+    /// kind related with an optional item, the words of a plan item's title; its description says when to use it and
+    /// that the plan is read and never edited; no second tool runs tools/flag-friction.ps1.
+    /// </summary>
+    [Fact]
+    public void Flag_friction_takes_the_kind_related_with_an_optional_item_and_no_second_tool_runs_its_script()
+    {
+        var tools = Server(DevServer.Dev).Tools;
+        var flag = Assert.Single(tools, tool => tool.Script == "tools/flag-friction.ps1");
+        Assert.Equal("flag_friction", flag.Name);
+        Assert.Empty(flag.Fixed);
+        Assert.Equal(new[] { "-Unit", "-Agent", "-Report" }, flag.Fills.Select(fill => fill.Parameter));
+        Assert.Equal(
+            new[] { ("kind", "text", true, "-Kind"), ("words", "text", true, "-Words"), ("steps", "text", false, "-Steps"), ("item", "text", false, "-Item") },
+            flag.Args.Select(arg => (arg.Name, arg.Type, arg.Required, arg.Parameter)));
+        Assert.Equal("One of awkward, repeated, brittle, missing-tool, related.", flag.Args.Single(arg => arg.Name == "kind").Description);
+        Assert.Contains("The kind related, with item, notes a relation between your unit and an item of the plan", flag.Description, StringComparison.Ordinal);
+        Assert.Contains(@"..\axkit-management\priorities, read-only", flag.Description, StringComparison.Ordinal);
+        Assert.Contains("never edit the plan", flag.Description, StringComparison.Ordinal);
+        Assert.DoesNotContain(tools, tool => tool.Name == "note_related");
+    }
+
     /// <summary>DM-2.3 over the real table: every argument that names a file or a path is held inside the working folder (DM-4.4).</summary>
     [Fact]
     public void Every_argument_that_names_a_file_is_of_a_type_held_inside_the_working_folder()

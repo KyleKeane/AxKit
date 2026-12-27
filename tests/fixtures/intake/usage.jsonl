@@ -1,0 +1,8 @@
+{"time":"2026-12-27T09:00:00Z","server":"dev","tool":"show","agent":"agent-x","unit":"u7","ms":120,"exit":0,"error":false}
+{"time":"2026-12-27T09:01:00Z","server":"dev","tool":"show","agent":"agent-x","unit":"u7","ms":95,"exit":0,"error":false}
+{"time":"2026-12-27T09:02:00Z","server":"dev","tool":"run_tests","agent":"agent-x","unit":"u7","ms":184250,"exit":1,"error":true}
+{"time":"2026-12-27T09:03:00Z","server":"dev","tool":"show","agent":"agent-x","unit":"u7","ms":80,"exit":0,"error":false}
+{"time":"2026-12-27T09:04:00Z","server":"dev","tool":"touches","agent":"agent-x","unit":"u7","ms":4100,"exit":0,"error":false}
+{"time":"2026-12-27T09:05:00Z","server":"dev","tool":"run_tests","agent":"agent-x","unit":"u7","ms":90000,"exit":0,"error":false}
+{"time":"2026-12-27T09:06:00Z","server":"dev","tool":"hand_back","agent":"agent-y","unit":"u8","ms":900000,"exit":0,"error":false}
+{"time":"2026-12-27T09:07:00Z","server":"dev","tool":"next_assignment","agent":"agent-z","unit":null,"ms":300,"exit":3,"error":true}

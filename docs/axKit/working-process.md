@@ -59,6 +59,7 @@ date, and the road wins.
    runs every test at every push (the maintainer's decision, 2026-12-16), and the push check holds what cannot wait
    for it.
 4. **The work brought to the checkout**, once the report is read whole and the diff of the risky files with it:
+   first the intake, `tools\intake.ps1 <unit>`, one page of the report's parts, the hand-back's verdict, the files outside the unit, each flag and note and the tool calls, each flag and note answered there, sent to the reflection backlog by default, an item only for a true blocker, or dropped with why (the bring refuses while one has no answer); then
    `tools\bring.ps1 <worktree> -Item <words>` stages the builder's work on `main` and leaves out, by name, every file
    the guard keeps. The guard judges a file in a worktree under `.claude\worktrees` as the same file of the
    repository (since 2026-12-18, after a builder had edited `.github` in its worktree unseen), and the script is the
