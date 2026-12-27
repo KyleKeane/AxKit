@@ -40,7 +40,12 @@ public sealed class GuardTests
     /// <summary>One run of the guard on one call: its exit code, what it printed and what it wrote as errors.</summary>
     private sealed record Verdict(int Code, string Output, string Error);
 
-    private static Verdict Guard(string call, string? script = null)
+    /// <summary>
+    /// One run of the guard; <paramref name="contributor"/>, when given, is a contributor's mark AXKIT_CONTRIBUTOR
+    /// (tools/contributor.ps1). Without it the marks are taken out of the guard's environment, so that a run of these
+    /// tests inside a contributor's session judges every other call as the main session's.
+    /// </summary>
+    private static Verdict Guard(string call, string? script = null, string? contributor = null)
     {
         var start = new ProcessStartInfo(SystemPrograms.PowerShell);
         foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script ?? Path.Combine(Hooks, "claude-guard.ps1") })
@@ -49,6 +54,12 @@ public sealed class GuardTests
         }
 
         start.StandardOutputEncoding = System.Text.Encoding.UTF8;
+        start.Environment.Remove("AXKIT_CONTRIBUTOR");
+        start.Environment.Remove("AXDEV_ROLE");
+        if (contributor is not null)
+        {
+            start.Environment["AXKIT_CONTRIBUTOR"] = contributor;
+        }
         // Outside call, program, powershell: the guard of this repository, run on a call written here.
         var result = ProcessRun.Run(start, [call], AxKit.TestShared.ScriptLimit.ForOneStart);
         Assert.False(result.Stopped, "the guard did not end within the limit of a script's start");
@@ -304,6 +315,136 @@ public sealed class GuardTests
         File.WriteAllText(Path.Combine(main, "docs", "axKit", "dev-mcp.json"), changed);
         var refused = Guard(call, guard);
         Assert.True(refused.Code == 2 && refused.Error.Contains("(G11)", StringComparison.Ordinal), $"exit {refused.Code}, output [{refused.Output}], error [{refused.Error}]");
+    }
+
+    /// <summary>
+    /// A contributor (docs/axKit/working-process.md section 3; the maintainer's decision of 2026-12-27) is a session of
+    /// its own in its worktree, marked by AXKIT_CONTRIBUTOR: its file tools write inside that worktree alone, never its
+    /// .git, and read it and the plan's priorities and builds alone; it is judged as a builder, so that a row that asks
+    /// the main session refuses it and a row for subagents holds it; and every builder tool of the development server
+    /// still passes for it. Without the mark the same calls are the main session's: the mark only adds limits.
+    /// </summary>
+    [Fact]
+    public void A_contributor_writes_in_its_worktree_alone_reads_it_and_the_plan_alone_and_is_judged_as_a_builder()
+    {
+        using var folder = new TempFolder("axkit-guard-contributor");
+        var main = Path.Combine(folder.Path, "axkit");
+        foreach (var file in Directory.GetFiles(Hooks))
+        {
+            folder.File(Path.Combine("axkit", "tools", "hooks", Path.GetFileName(file)), File.ReadAllText(file));
+        }
+
+        var devTable = File.ReadAllText(Path.Combine(Root, "docs", "axKit", "dev-mcp.json"));
+        folder.File(Path.Combine("axkit", "docs", "axKit", "dev-mcp.json"), devTable);
+        GitIn(main, "init", "-q");
+        GitIn(main, "config", "user.name", "test");
+        GitIn(main, "config", "user.email", "test");
+        GitIn(main, "add", "-A");
+        GitIn(main, "commit", "-q", "-m", "The stand-in");
+        var worktree = Path.Combine(main, ".claude", "worktrees", "agent-c");
+        GitIn(main, "worktree", "add", "-q", "--detach", worktree);
+        var plan = Path.Combine(folder.Path, "axkit-management");
+        var guard = Path.Combine(worktree, "tools", "hooks", "claude-guard.ps1");
+        string Call(string tool, params (string Name, string Value)[] given)
+        {
+            var input = new JsonObject();
+            foreach (var (name, value) in given)
+            {
+                input[name] = value;
+            }
+
+            return new JsonObject
+            {
+                ["session_id"] = "guard-test",
+                ["hook_event_name"] = "PreToolUse",
+                ["permission_mode"] = "default",
+                ["cwd"] = worktree,
+                ["tool_name"] = tool,
+                ["tool_input"] = input,
+                ["tool_use_id"] = "toolu_guard_test",
+            }.ToJsonString();
+        }
+
+        string[] passing =
+        [
+            Call("Read", ("file_path", Path.Combine(worktree, "src", "a.cs"))),
+            Call("Edit", ("file_path", Path.Combine(worktree, "src", "a.cs"))),
+            Call("Write", ("file_path", "notes.md")),
+            Call("Read", ("file_path", Path.Combine(plan, "priorities", "item.json"))),
+            Call("Glob", ("path", Path.Combine(plan, "builds")), ("pattern", "*.json")),
+            Call("Grep", ("pattern", "word"), ("glob", "*.cs")),
+        ];
+        string[] refused =
+        [
+            Call("Write", ("file_path", Path.Combine(plan, "priorities", "item.json"))),
+            Call("Read", ("file_path", Path.Combine(plan, ".process", "notes.md"))),
+            Call("Read", ("file_path", Path.Combine(main, "src", "a.cs"))),
+            Call("Edit", ("file_path", Path.Combine(main, ".claude", "worktrees", "agent-other", "src", "a.cs"))),
+            Call("Read", ("file_path", Path.Combine(worktree, "..", "agent-other", "report.md"))),
+            Call("Edit", ("file_path", Path.Combine(worktree, ".git"))),
+            Call("Grep", ("pattern", "word"), ("path", folder.Path)),
+            Call("Glob", ("pattern", Path.Combine(main, "**", "*.cs"))),
+        ];
+        foreach (var call in passing)
+        {
+            var verdict = Guard(call, guard, "agent-c");
+            Assert.True(verdict.Code == 0 && verdict.Output.Length == 0, $"must pass {call}: exit {verdict.Code}, output [{verdict.Output}], error [{verdict.Error}]");
+        }
+
+        foreach (var call in refused)
+        {
+            var verdict = Guard(call, guard, "agent-c");
+            Assert.True(verdict.Code == 2 && verdict.Error.Contains("(contributor)", StringComparison.Ordinal), $"must be refused {call}: exit {verdict.Code}, error [{verdict.Error}]");
+            var unmarked = Guard(call, guard);
+            Assert.False(unmarked.Error.Contains("(contributor)", StringComparison.Ordinal), $"refused without the mark {call}: [{unmarked.Error}]");
+        }
+
+        // Every builder tool of the development server passes for a marked contributor, read_item (tools/item.ps1 find,
+        // which G11 lets every subagent run) among them.
+        var builderTools = JsonText.Parse(devTable)!["servers"]!["dev"]!["tools"]!.AsArray().Select(node => node!.AsObject())
+            .Where(tool => tool["role"]?.GetValue<string>() == "builder").ToList();
+        Assert.Contains(builderTools, tool => tool["name"]!.GetValue<string>() == "read_item");
+        foreach (var tool in builderTools)
+        {
+            var input = new JsonObject();
+            foreach (var arg in (tool["args"] as JsonArray ?? []).Select(node => node!.AsObject()).Where(arg => arg["required"]?.GetValue<bool>() == true))
+            {
+                input[arg["name"]!.GetValue<string>()] = arg["type"]!.GetValue<string>() switch
+                {
+                    "list" or "joined" or "paths" => new JsonArray("word"),
+                    "number" => 1,
+                    "switch" => true,
+                    "file" => "docs/axKit/dev-mcp.json",
+                    _ => "word",
+                };
+            }
+
+            var call = new JsonObject
+            {
+                ["session_id"] = "guard-test",
+                ["hook_event_name"] = "PreToolUse",
+                ["permission_mode"] = "default",
+                ["cwd"] = worktree,
+                ["tool_name"] = DevMcpTools + tool["name"]!.GetValue<string>(),
+                ["tool_input"] = input,
+                ["tool_use_id"] = "toolu_guard_test",
+            }.ToJsonString();
+            var verdict = Guard(call, guard, "agent-c");
+            Assert.True(verdict.Code == 0 && verdict.Output.Length == 0, $"must pass {call}: exit {verdict.Code}, output [{verdict.Output}], error [{verdict.Error}]");
+        }
+
+        // Judged as a builder: the asking row G10 refuses it, the subagents' row G11 holds it; unmarked, the main session
+        // is asked, and its edit of the changelog passes.
+        var hooksTable = Call("Edit", ("file_path", Path.Combine(worktree, "tools", "hooks", "claude-guard.json")));
+        var changelog = Call("Edit", ("file_path", Path.Combine(worktree, "CHANGELOG.md")));
+        var tableAsContributor = Guard(hooksTable, guard, "agent-c");
+        var changelogAsContributor = Guard(changelog, guard, "agent-c");
+        var tableUnmarked = Guard(hooksTable, guard);
+        var changelogUnmarked = Guard(changelog, guard);
+        Assert.True(tableAsContributor.Code == 2 && tableAsContributor.Error.Contains("(G10)", StringComparison.Ordinal) && tableAsContributor.Error.Contains("A subagent cannot be asked", StringComparison.Ordinal), $"exit {tableAsContributor.Code}, error [{tableAsContributor.Error}]");
+        Assert.True(changelogAsContributor.Code == 2 && changelogAsContributor.Error.Contains("(G11)", StringComparison.Ordinal), $"exit {changelogAsContributor.Code}, error [{changelogAsContributor.Error}]");
+        Assert.True(tableUnmarked.Code == 0 && tableUnmarked.Output.Contains("\"ask\"", StringComparison.Ordinal), $"exit {tableUnmarked.Code}, output [{tableUnmarked.Output}]");
+        Assert.True(changelogUnmarked.Code == 0 && changelogUnmarked.Output.Length == 0, $"exit {changelogUnmarked.Code}, output [{changelogUnmarked.Output}], error [{changelogUnmarked.Error}]");
     }
 
     private static void GitIn(string folder, params string[] words)

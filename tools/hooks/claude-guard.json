@@ -451,7 +451,8 @@
         "^git branch\\b.*\\s(-f|--force)(\\s|$)",
         "^git stash(?!\\s+(list|show)\\b)",
         "^git worktree\\s+(add|remove|move)\\b",
-        "^(\\S*/)?(commit|push-and-watch|item|sync-repos|bring)(\\.ps1)?(\\s|$)",
+        "^(\\S*/)?(commit|push-and-watch|sync-repos|bring)(\\.ps1)?(\\s|$)",
+        "^(\\S*/)?item(\\.ps1)?(\\s+(?!\\s*find(\\s|$))|$)",
         "^(\\S*/)?window-passes(\\.ps1)?\\b.*\\s-run\\b",
         { "pattern": "\\s--?record\\b", "bare": true },
         "^(invoke-webrequest|iwr|invoke-restmethod|irm|curl|wget|start-bitstransfer|bitsadmin)\\b",
@@ -514,6 +515,8 @@
       ],
       "passed": [
         { "tool": "PowerShell", "command": "git stash list", "agent_type": "builder" },
+        { "tool": "PowerShell", "command": ".\\tools\\item.ps1 find -Words 'local coding agents'", "agent_type": "builder" },
+        { "tool": "mcp__axdev__read_item", "input": {}, "agent_type": "builder" },
         { "tool": "Write", "file_path": "{repo}/.claude/agents/builder.md" },
         { "tool": "Edit", "file_path": "{repo}/.claude/skills/hand-back/SKILL.md" },
         { "tool": "PowerShell", "command": "Get-Content .claude\\skills\\hand-back\\SKILL.md", "agent_type": "builder" },

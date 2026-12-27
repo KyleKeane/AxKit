@@ -15,7 +15,13 @@
   GuardTests, which feeds this script every row's examples and thirty everyday commands.
 
   Claude Code gives the call as JSON on standard input: tool_name, tool_input, cwd, and inside a subagent agent_id and
-  agent_type (no agent_id is the main session). The answer, as code.claude.com/docs/en/hooks gives it:
+  agent_type (no agent_id is the main session). A contributor (tools\contributor.ps1, docs/axKit/working-process.md
+  section 3) is a session of its own in its worktree, with no agent_id; its process carries AXKIT_CONTRIBUTOR and
+  AXDEV_ROLE, a mark that only adds limits, so nobody gains by setting it: it is judged as a subagent of its role's
+  type (builder unless writer), the places beside the repository are those beside the main checkout, and its file
+  tools (Read, Edit, Write, NotebookEdit, Grep, Glob) reach its worktree alone for a write, its worktree and the plan
+  (the folders priorities and builds of the management repository) alone for a read.
+  The answer, as code.claude.com/docs/en/hooks gives it:
     - nothing and exit code 0: the call runs;
     - one sentence per refusing row on the error output and exit code 2: the call is refused, and the sentences go
       to the assistant (what was refused, why, and the right way);
@@ -967,6 +973,62 @@ function Get-McpCommand([string]$server, [string]$name, $arguments) {
     return ($words -join ' ')
 }
 
+# The linked worktree that holds a folder: the first folder upward with a .git, when that .git is a file (git's mark of
+# a linked worktree); '' when it is a folder (a main checkout) or there is none.
+function Get-LinkedWorktree([string]$folder) {
+    $at = $folder
+    for ($up = 0; $up -lt 40 -and $at; $up++) {
+        $mark = Join-Path $at '.git'
+        if (Test-Path -LiteralPath $mark -PathType Leaf) { return $at.TrimEnd('\') }
+        if (Test-Path -LiteralPath $mark -PathType Container) { return '' }
+        $at = Split-Path -Parent $at
+    }
+    return ''
+}
+
+# The main checkout of a linked worktree, from the gitdir its .git file names (<main>\.git\worktrees\<name>); '' when
+# that does not read.
+function Get-MainOfWorktree([string]$tree) {
+    $line = [string](Get-Content -LiteralPath (Join-Path $tree '.git') -TotalCount 1)
+    if ($line -notmatch '^gitdir:\s*(.+)$') { return '' }
+    $gitDir = $Matches[1].Trim()
+    if (-not [IO.Path]::IsPathRooted($gitDir)) { $gitDir = Join-Path $tree $gitDir }
+    $at = New-Object IO.DirectoryInfo ([IO.Path]::GetFullPath($gitDir))
+    while ($null -ne $at -and $at.Name -ne '.git') { $at = $at.Parent }
+    if ($null -eq $at -or $null -eq $at.Parent) { return '' }
+    return $at.Parent.FullName.TrimEnd('\')
+}
+
+# A contributor's file tool against its bounds (the header): every path the call reaches (the file; for Grep and Glob
+# the folder searched and the folder its glob or pattern reaches from) inside the worktree and not its .git, for a
+# write; inside the worktree or one of the plan's folders, for a read. No worktree, or a path that does not read, is
+# outside.
+function Test-ContributorBounds([string]$tree, $plan) {
+    if (-not $tree) { return $false }
+    $writes = $tool -eq 'Edit' -or $tool -eq 'Write' -or $tool -eq 'NotebookEdit'
+    $reached = New-Object System.Collections.Generic.List[string]
+    if ($tool -eq 'NotebookEdit') {
+        $reached.Add((Get-FullPath "$($toolInput.notebook_path)" $cwd))
+    } elseif ($tool -eq 'Grep' -or $tool -eq 'Glob') {
+        $searched = Get-FullPath "$($toolInput.path)" $cwd
+        if (-not $searched) { $searched = $cwd }
+        $reached.Add($searched)
+        $named = if ($tool -eq 'Grep') { "$($toolInput.glob)" } else { "$($toolInput.pattern)" }
+        if ($named) { $reached.Add((Get-Root (Get-FullPath $named $searched))) }
+    } else {
+        $reached.Add((Get-FullPath "$($toolInput.file_path)" $cwd))
+    }
+    foreach ($full in $reached) {
+        if (-not $full) { return $false }
+        $inside = (Test-Under $full $tree) -and -not (Test-Under $full ($tree + '\.git'))
+        if (-not $inside -and -not $writes) {
+            foreach ($folder in @($plan)) { if ($folder -and (Test-Under $full $folder)) { $inside = $true } }
+        }
+        if (-not $inside) { return $false }
+    }
+    return $true
+}
+
 function Test-Row($row) {
     if ($row.anyCall -and @($row.anyCall) -contains $tool) { return $true }
     if ($shell) {
@@ -1072,6 +1134,22 @@ try {
     $cwd = Get-FullPath "$($call.cwd)" $repo
     if (-not $cwd) { $cwd = $repo }
 
+    # A contributor (the header): judged as a subagent of its role's type; the places beside are the main checkout's,
+    # since the hook of a session started in a worktree runs the worktree's copy, and its plan is beside them.
+    $contributor = "$env:AXKIT_CONTRIBUTOR".Trim() -ne ''
+    $contributorTree = ''
+    $contributorPlan = @()
+    if ($contributor) {
+        $subagent = $true
+        if (-not $agentType) { $agentType = if ("$env:AXDEV_ROLE".Trim() -eq 'writer') { 'writer' } else { 'builder' } }
+        $contributorTree = Get-LinkedWorktree $cwd
+        $contributorMain = if ($contributorTree) { Get-MainOfWorktree $contributorTree } else { '' }
+        if ($contributorMain) {
+            $places.beside = [IO.Path]::GetDirectoryName($contributorMain)
+            $contributorPlan = @((Join-Path $places.beside 'axkit-management\priorities'), (Join-Path $places.beside 'axkit-management\builds'))
+        }
+    }
+
     # The table: one that does not read lets the call pass, so that a damaged table never locks a session out, and
     # says so (the look at caa14c2f, M1: it passed silently).
     $table = $null
@@ -1117,6 +1195,14 @@ try {
         Add-Commands $text $mode 0
     }
 
+    if ($contributor -and @('Read', 'Edit', 'Write', 'NotebookEdit', 'Grep', 'Glob') -contains $tool -and -not (Test-ContributorBounds $contributorTree $contributorPlan)) {
+        $boundSaid = if ($tool -eq 'Read' -or $tool -eq 'Grep' -or $tool -eq 'Glob') {
+            "axKit's guard (contributor): a contributor reads, searches and lists its own worktree and the plan alone (the folders priorities and builds of the management repository, read-only), and this call reaches outside them; the coordinator's notes, the other worktrees, the main checkout and the work folder stay closed, and the brief comes through the development server's read_brief (docs/axKit/working-process.md section 3)."
+        } else {
+            "axKit's guard (contributor): a contributor writes and edits inside its own worktree alone, never its .git, and this call reaches outside it; what the plan needs goes into the report, for the coordinator (docs/axKit/working-process.md section 3)."
+        }
+        $hits.Add([pscustomobject]@{ Refuse = $true; Said = $boundSaid })
+    }
     foreach ($row in @($table.rows)) {
         try {
             if (@($row.tools) -notcontains $tool) { continue }
