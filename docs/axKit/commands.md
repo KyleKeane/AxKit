@@ -571,6 +571,13 @@ made up for the occasion.
   changed; a folder with no `list.json` of the lists' format is said and left alone. Exit 0 when every check passed
   (always for `-Status`), 1 when one did not, 2 on a usage error. It takes no switch named `-Check`.
   `WaveScriptTests` holds it.
+- `tools/frictions.ps1`: the friction review and the named inventories. `-Inventory [-Since <ISO date>] [-Moment
+  phase-close|pilot-round]` counts, by kind, the frictions in the coordinator's and the builders' records since the
+  last release's tag (`docs/axKit/frictions.json`) and writes the page to the notes folder's `frictions` folder;
+  `-Liability -Kind <id> -Words <one line>` prints the item line of a spot fix, refused for anything not a liability of
+  the table; `-Inventories` prints `docs/axKit/inventories.json` by moment; `-Check` holds both tables, among the quick
+  checks. Coordinator only; the records are read as data and every excerpt is cleaned of paths, names, addresses and
+  tokens. `FrictionsScriptTests` holds it.
 - `tools/assign.ps1`: the queue of the builds list, on the states and the collision check of `tools/wave.ps1`
   (dot-sourced). `-Next -Role <builder|writer> -Agent <id> -Worktree <path>` gives the first ready unit to one agent,
   by the entry's Order and then its name, and prints one JSON line (exit 3 when none is ready, with why); the same

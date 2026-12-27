@@ -1,0 +1,11 @@
+{
+  "unit": "u2-made-up",
+  "worktree": "agent-a2",
+  "base": "0000000",
+  "head": "2222222",
+  "state": "made-up",
+  "at": "2026-12-20T10:40:00+00:00",
+  "verdict": "ok",
+  "checks": [ { "id": "pages", "ok": true, "file": "pages.txt" } ],
+  "report": "report.md"
+}

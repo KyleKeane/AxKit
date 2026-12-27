@@ -1,0 +1,126 @@
+{
+  "about": "The one table of axKit's named inventories (the maintainer's words of 2026-12-26: name each inventory, and a table that governs when each is practised in the release pipeline and which documents govern its execution and its enforcement). Each row: its id and name; its moment, one of the closed list below; what it reads; its tool, a script of the repository with its options, or \"unbuilt\" with the title of its open item; the documents that govern how it is done (a file, and a heading of a markdown file or an id or key of a JSON file); and what enforces it: a test class, a script's refusal, a hook or a row of the guard that exists, or \"unheld\" with its open item, since care is never a holder. tools/frictions.ps1 -Inventories prints the table by moment, and its -Check holds every tool, document, enforcer and item named here. No moment is set by a count or by time elapsed.",
+  "moments": [
+    { "id": "session-start", "sentence": "The start of every working session." },
+    { "id": "unit-hand-back", "sentence": "A builder's hand-back of its unit, before the bring." },
+    { "id": "pilot-round", "sentence": "Each of the two pilot rounds of the development ecosystem sprint, and no other round." },
+    { "id": "release", "sentence": "Every release, a patch or a minor version, before release.ps1 goes on." },
+    { "id": "phase-close", "sentence": "The close of a phase of 6, each phase one minor release, 6.1 to 6.5." },
+    { "id": "major-start", "sentence": "The start of a major version, 7.0.0 the first, before its first work." }
+  ],
+  "inventories": [
+    {
+      "id": "session-lines",
+      "name": "The session's start",
+      "moment": "session-start",
+      "reads": "main against origin/main, the worktrees against the record of brings, GitHub's build of main and its protection, the guard, the computer, the asks and the order of work of the priorities list, the repositories beside this one, the reports, the outside programs, the health numbers and the release steps owed",
+      "tool": "tools/session-start.ps1",
+      "governs": [ { "file": "docs/axKit/working-process.md", "section": "1. At the start of a session" } ],
+      "enforced": { "kind": "hook", "holder": ".claude/settings.json", "contains": "tools/session-start.ps1", "how": "the SessionStart hook runs it at every session's start" }
+    },
+    {
+      "id": "health",
+      "name": "The health numbers since the last release",
+      "moment": "session-start",
+      "reads": "the line of health numbers of every push since the last release: what is owed, the rules and security rules without a test, and the numbers of drift away from the shared code",
+      "tool": "tools/health.ps1 -Summary",
+      "governs": [ { "file": "docs/axKit/process.json", "section": "sync" } ],
+      "enforced": { "kind": "script", "holder": "tools/session-start.ps1", "how": "its line health is not ok, and the session asks, when a rule or a security rule lost its test" }
+    },
+    {
+      "id": "hand-back",
+      "name": "A unit's hand-back",
+      "moment": "unit-hand-back",
+      "reads": "the worktree's changed files against its unit and the kept files, the quick checks, every test line tools/touches.ps1 -Changed names, the window scripts changed, the notes, the planted faults of a new holder and the report",
+      "tool": "tools/hand-back.ps1",
+      "governs": [ { "file": "docs/axKit/process.json", "section": "hand-back" } ],
+      "enforced": { "kind": "hook", "holder": "tools/hooks/claude-hand-back.ps1", "how": "keeps a builder from stopping while its record is not ok; tools/bring.ps1 refuses the work without an ok record" }
+    },
+    {
+      "id": "rules-map",
+      "name": "The map of the rules against the repository",
+      "moment": "unit-hand-back",
+      "reads": "docs/axKit/rules.json, the test classes' Holds traits, the scripts that take -Check, the hooks and the guard's rows",
+      "tool": "tools/rules.ps1 -Check",
+      "governs": [ { "file": "docs/axKit/working-process.md", "section": "13. Every value in five layers" } ],
+      "enforced": { "kind": "script", "holder": "tools/hand-back.ps1", "how": "runs tools/pages.ps1 -Check, which runs it among the quick checks, and refuses the hand-back when it fails; the push check refuses the push the same way" }
+    },
+    {
+      "id": "open-work",
+      "name": "The sweep of open work",
+      "moment": "release",
+      "reads": "every place open work can stand: the priorities and asks lists, the owed hearings, the plan's apps still to come, the notes and the commits' item lines",
+      "tool": "tools/open-work.ps1",
+      "governs": [ { "file": "docs/axKit/process.json", "section": "open-work" } ],
+      "enforced": { "kind": "script", "holder": "tools/release-steps.ps1", "how": "its -Check, which release.ps1 runs, refuses the release while the step is not recorded" }
+    },
+    {
+      "id": "owed-hearings",
+      "name": "What is owed a hearing",
+      "moment": "release",
+      "reads": "docs/axKit/cases.json, docs/axKit/owed.json and the Owed sections of the test plans",
+      "tool": "tools/owed.ps1 -Check",
+      "governs": [ { "file": "docs/axKit/working-process.md", "section": "8. Hearing a change with NVDA" } ],
+      "enforced": { "kind": "script", "holder": "tools/release-steps.ps1", "how": "the sweep of open work prints its line, and release.ps1 refuses while that step is not recorded" }
+    },
+    {
+      "id": "planted-faults",
+      "name": "Every check seen to fail",
+      "moment": "release",
+      "reads": "docs/axKit/planted-faults.json and every holder it names, each fault planted in a copy of the repository",
+      "tool": "tools/planted-faults.ps1",
+      "governs": [ { "file": "docs/axKit/process.json", "section": "planted-faults" } ],
+      "enforced": { "kind": "script", "holder": "tools/release-steps.ps1", "how": "its -Check, which release.ps1 runs, refuses the release while the step is not recorded" }
+    },
+    {
+      "id": "release-reflection",
+      "name": "The release's reflection",
+      "moment": "release",
+      "reads": "what the release cost (the log of times), what the procedure should change, and the list by where each item truly stands; one question to the maintainer",
+      "tool": "tools/times.ps1",
+      "governs": [ { "file": "docs/axKit/process.json", "section": "reflection" } ],
+      "enforced": { "kind": "script", "holder": "tools/release-steps.ps1", "how": "its -Check, which release.ps1 runs, refuses the release while the step is not recorded" }
+    },
+    {
+      "id": "friction-review",
+      "name": "The friction review",
+      "moment": "phase-close",
+      "reads": "the sources of docs/axKit/frictions.json since the last release's tag: the coordinator's and the builders' transcripts, the log of times, the hand-back records and the hook's counts, the record of brings, GitHub's failed runs; every kind with entries given a verdict: a tool, a check, a table row, or dropped with its reason",
+      "tool": "tools/frictions.ps1 -Inventory",
+      "governs": [ { "file": "docs/axKit/frictions.json", "section": "kinds" } ],
+      "enforced": { "kind": "unheld", "item": "For developers: the coordinator's reference and the developer's reference, generated from the roles table, process.json and the toolbox, and the friction review at each phase's close" }
+    },
+    {
+      "id": "friction-review-pilot",
+      "name": "The friction review of a pilot round",
+      "moment": "pilot-round",
+      "reads": "the same sources as the friction review, since the round began",
+      "tool": "tools/frictions.ps1 -Inventory -Moment pilot-round",
+      "governs": [ { "file": "docs/axKit/frictions.json", "section": "kinds" } ],
+      "enforced": { "kind": "unheld", "item": "For developers: the coordinator's reference and the developer's reference, generated from the roles table, process.json and the toolbox, and the friction review at each phase's close" }
+    },
+    {
+      "id": "word-record",
+      "name": "The judgement inventory: where the work rests on a word",
+      "moment": "phase-close",
+      "reads": "every place that rests on the coordinator's or an agent's own word rather than on a tool, a check or a record",
+      "tool": "unbuilt",
+      "item": "For developers: the word record, every place that rests on the coordinator's or an agent's own word, inventoried at each phase's close",
+      "governs": [ { "file": "docs/axKit/working-process.md", "section": "13. Every value in five layers" } ],
+      "enforced": { "kind": "unheld", "item": "For developers: the word record, every place that rests on the coordinator's or an agent's own word, inventoried at each phase's close" }
+    },
+    {
+      "id": "major-process-inventory",
+      "name": "The process inventory and integration",
+      "moment": "major-start",
+      "reads": "what worked in 6 and what caused friction: every phase's friction pages, the release record and the procedure, made into one update of the process, the tools and both MCPs",
+      "tool": "unbuilt",
+      "item": "For developers: the process inventory and integration at the start of 7",
+      "governs": [
+        { "file": "docs/axKit/inventories.json", "section": "major-process-inventory" },
+        { "file": "docs/axKit/working-process.md", "section": "13. Every value in five layers" }
+      ],
+      "enforced": { "kind": "unheld", "item": "For developers: the process inventory and integration at the start of 7" }
+    }
+  ]
+}

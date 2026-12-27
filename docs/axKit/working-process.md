@@ -744,6 +744,19 @@ before a contract: what exists is listed, then judged, then decided (the securit
 data audit each went so). The repository reads as a tree, clear at the top and more detailed down each branch, and is
 refactored toward that at the close of each phase. All of it, the method included, is shared openly.
 
+Reflection is a moment, not a mood. The named inventories are one table, `docs/axKit/inventories.json`: each with its
+moment of the release pipeline (session-start, unit-hand-back, pilot-round, release, phase-close, major-start), what
+it reads, its tool, the documents that govern it and what enforces it, or unbuilt and unheld with its open item,
+since care is never a holder; `tools\frictions.ps1 -Inventories` prints it by moment and `-Check` holds it. The
+friction review at each phase's close (and at the sprint's two pilot rounds) reads the records of
+`docs/axKit/frictions.json` (the coordinator's and the builders' transcripts, the log of times, the hand-back records
+and the hook's counts, the record of brings, GitHub's failed runs, the guard's refusals once it keeps them) and counts
+the frictions of its closed list; each kind with entries becomes a tool of the development or coordinator MCP, a
+check or a table row, or is dropped with its reason, never a sentence added to a brief or a skill. Between moments
+only a liability of the table is spot-fixed: main's build red, a holder broken, personal data, a secret or a trust
+rule exposed, the user's data lost or misplaced, all work blocked; `tools\frictions.ps1 -Liability` refuses every
+other kind. No moment, kind or verdict is decided by a count or by time elapsed.
+
 ## 14. The roles and the rules of engagement
 
 The maintainer's direction of 2026-12-26: the relationship between him and the assistant, between the assistant and

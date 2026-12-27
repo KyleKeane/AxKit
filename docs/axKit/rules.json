@@ -247,7 +247,7 @@
     },
     {
       "id": "procedure", "value": "longevity", "kind": "procedure", "stated": "docs/axKit/process.json; docs/axKit/working-process.md",
-      "layers": { "tables": [ "docs/axKit/process.json", "docs/axKit/rules.json", "docs/axKit/planted-faults.json" ], "code": [ "tools" ] },
+      "layers": { "tables": [ "docs/axKit/process.json", "docs/axKit/rules.json", "docs/axKit/planted-faults.json", "docs/axKit/frictions.json", "docs/axKit/inventories.json" ], "code": [ "tools" ] },
       "rule": "The development procedure is what process.json says: the scripts, the hooks and the tests' own tooling do what the procedure states.",
       "others": [
         { "kind": "script", "name": "tools/process.ps1", "when": "push", "what": "every script a push starts is a step of the procedure" },
@@ -259,7 +259,8 @@
         { "kind": "script", "name": "tools/brief.ps1", "when": "the start of a builder, and in tools/wave.ps1", "what": "a builder's brief is refused without its lines Unit, Item, Model, Class, Files, Tests, Done when and Not in this round; the unit file the hand-back is judged against is written, and the prompt ends with the hand-back command" },
         { "kind": "script", "name": "tools/wave.ps1", "when": "the start of a wave of builders; -Status at will", "what": "a wave starts only from briefs with their required lines, a pushed commit, a clean checkout, no file in two units at once or in a worktree's work not brought, and a free test slot; -Status says each unit's state from the records and keeps the list builds" },
         { "kind": "script", "name": "tools/hand-back.ps1", "when": "hand-back", "what": "a builder's work is handed back only when its files are its unit's, none is kept, the page checks and every test line touches names pass on that state, its window scripts lint and play, its new holders' planted faults are seen to fail, and its report has its parts; the record says so for the bring" },
-        { "kind": "script", "name": "tools/hand-back-record.ps1", "when": "bring, and wave.ps1 -Status (Test-HandBack)", "what": "the hand-back record and Test-HandBack: a record is ok only when it is there, reads, says ok and its head and state are the worktree's now, so that work changed after its checks is not brought on them" }
+        { "kind": "script", "name": "tools/hand-back-record.ps1", "when": "bring, and wave.ps1 -Status (Test-HandBack)", "what": "the hand-back record and Test-HandBack: a record is ok only when it is there, reads, says ok and its head and state are the worktree's now, so that work changed after its checks is not brought on them" },
+        { "kind": "script", "name": "tools/frictions.ps1", "when": "push (-Check, among the quick checks); the friction review at each phase's close and pilot round", "what": "the friction review's table (docs/axKit/frictions.json) and the table of named inventories (docs/axKit/inventories.json) hold in form: every source, kind, rule and liability; every inventory's moment, tool, documents and enforcer there, or unbuilt and unheld with an open item of the priorities list; no moment decided by a count or by time; and a spot fix between moments is filed only for a liability of the closed list" }
       ]
     },
     {

@@ -8,6 +8,7 @@ What the tests read as recorded or written input. Each folder below has its own 
 | `records` | Lines in the shape of Claude Code's session file, written by hand but for one recorded file (its README). |
 | `chat` | What a chat server answered, byte for byte, for axChatLocal (its README). |
 | `pictures` | The test pictures of axHelp's screenshots, drawn by `tools/make-test-pictures.ps1`. |
+| `frictions` | Made-up records in the shapes `tools/frictions.ps1` reads (transcripts, the log of times, the hand-back records, the record of brings, gh's failed runs), for `FrictionsScriptTests` (its README). |
 
 ## Console recordings
 

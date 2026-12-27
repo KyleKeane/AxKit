@@ -1,0 +1,4 @@
+{"kind":"test","what":"axKit; class OneTests","started":"2026-12-20T10:01:00+00:00","seconds":30,"waited":0,"passed":false}
+{"kind":"test","what":"axKit; class OneTests","started":"2026-12-20T10:02:00+00:00","seconds":30,"waited":12,"passed":true}
+{"kind":"window","what":"axCalc","started":"2026-01-02T10:00:00+00:00","seconds":60,"waited":5,"passed":true}
+this line does not read

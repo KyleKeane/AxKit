@@ -1,0 +1,8 @@
+{
+  "about": "A made-up record of brings for the tests of tools/frictions.ps1.",
+  "brought": [
+    {"worktree": "agent-a2", "stood": "0000000", "head": "2222222", "time": "2026-12-20T12:00:00+00:00", "item": "a made-up unit", "settled": "here"},
+    {"worktree": "agent-a3", "stood": "0000000", "head": "3333333", "time": "2026-12-20T12:10:00+00:00", "item": "a made-up unit", "settled": "by hand"},
+    {"worktree": "agent-a4", "stood": "0000000", "head": "4444444", "time": "2026-12-20T12:20:00+00:00", "item": "a made-up unit", "settled": "here", "noHandBack": "started before the hand-back existed"}
+  ]
+}

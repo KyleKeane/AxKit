@@ -1,0 +1,4 @@
+[
+  {"conclusion": "failure", "createdAt": "2026-12-20T13:00:00Z", "displayTitle": "axKit: a made-up commit", "headSha": "abcdef0123456789abcdef0123456789abcdef01", "workflowName": "build"},
+  {"conclusion": "failure", "createdAt": "2026-01-02T13:00:00Z", "displayTitle": "axKit: an old made-up commit", "headSha": "0123456789abcdef0123456789abcdef01234567", "workflowName": "build"}
+]

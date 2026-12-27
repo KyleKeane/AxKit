@@ -134,8 +134,10 @@ if (-not $Check) {
     # only that it is well formed (the installed versions are compared by tools\upstream.ps1 alone, never here, since
     # CI's computer has other versions); script-lint: the scripts' rules; packages: the test projects' lock files
     # against the allowed list (the hard blocks, working-process.md section 3); planted-faults: the record of the
-    # planted faults against the map of the rules, every holder with its entry (the faults themselves run at a release).
-    foreach ($name in 'doc-menus', 'upstream', 'script-lint', 'packages', 'planted-faults') { Add-Part $name 'other' $true @() }
+    # planted faults against the map of the rules, every holder with its entry (the faults themselves run at a release);
+    # frictions: the friction review's table and the table of named inventories in form, every tool, document, enforcer
+    # and item they name there.
+    foreach ($name in 'doc-menus', 'upstream', 'script-lint', 'packages', 'planted-faults', 'frictions') { Add-Part $name 'other' $true @() }
 }
 
 # -Parts: the parts of the run, one a line in the order their lines are printed, each its script's name and its kind
@@ -355,6 +357,7 @@ $fixes = @{
     'script-lint' = 'correct the scripts as its lines say'
     'packages' = 'put back a lock file nobody meant to change, or take a wanted update in with tools\packages.ps1 -Write'
     'planted-faults' = 'write the entry its lines name in docs\axKit\planted-faults.json, or correct the one they name'
+    'frictions' = 'correct the table its lines name, docs\axKit\frictions.json or docs\axKit\inventories.json, or the item it names'
 }
 # The order the parts start in: those that took longest when measured (2026-12-20) first, so that the run is not left
 # waiting on one that started last; the rest in the list's order. Only the start differs: the lines keep the list's.
