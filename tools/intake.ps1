@@ -44,12 +44,26 @@
       name is the page checks', tools\rules.ps1 -Check.)
   .\tools\intake.ps1 -Backlog
       The reflection backlog for the reflection phase, grouped by what each spec improves, in the characters' order,
-      the new tools last; each entry one line with its unit, kind, words and spec.
+      the new tools last; each open entry one line with its number (its line in the backlog file, from 1), unit, kind,
+      words and spec; a settled entry is not printed. The last line is "<n> settled, <m> open".
+  .\tools\intake.ps1 -Settle <n> -Commit <sha>
+  .\tools\intake.ps1 -Settle <n> -Drop '<why>'
+      Entry n of the backlog is settled: by the commit that did it (four to forty hexadecimal characters) or dropped,
+      with why. One JSON line, {"time","n","commit"} or {"time","n","drop"}, is appended to backlog-settled.jsonl
+      beside the backlog file; a later line for the same n takes the place of an earlier one. Refused (exit 2): an n
+      that is no entry of the backlog, neither or both of -Commit and -Drop, a -Commit that is not four to forty
+      hexadecimal characters, a -Drop of more than one line.
 
   The report is -Report when given, else the report of the unit's hand-back record, else
   %TEMP%\axkit-work\reports\<unit>.md. The frictions file is the report's path without .md, then .frictions.jsonl;
   its lines are numbered from 1 in the file's order, which only grows. <unit> is the unit's name or its unit file.
-  -HandBackFolder, -UsageLog and -BacklogFile name other places (this script's tests). A path under the temporary
+  -Answer <n> -Item '<words>' is refused (exit 1, naming the words) when no item of the priorities list has a title
+  that holds the words: the items are read, and the words found, as tools\item-of-commit.ps1 does it (tools\items.ps1
+  Get-ListItems and Find-ListItems), so that an answer is never recorded for an item whose note failed. Where the
+  priorities list is not beside the repository, nothing is checked.
+  -Reflect's improves is one name with no space, such as bring.ps1: a space in it is refused (exit 2) naming the words
+  read.
+  -HandBackFolder, -UsageLog, -BacklogFile and -ListsFolder name other places (this script's tests). A path under the temporary
   folder is printed from $env:TEMP, so that no account's path is printed.
 
   Exit 0, 1 (-Answered: one has no answer; an answer that could not be written) or 2 (a usage error: no unit and no
@@ -82,7 +96,10 @@ param(
     [switch]$Backlog,
     [string]$HandBackFolder = '',
     [string]$UsageLog = '',
-    [string]$BacklogFile = ''
+    [string]$BacklogFile = '',
+    [string]$ListsFolder = '',
+    [int]$Settle = 0,
+    [string]$Commit = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -133,9 +150,62 @@ $unitName = $Unit.Trim()
 if ($unitName.EndsWith('.json', [StringComparison]::OrdinalIgnoreCase)) { $unitName = [IO.Path]::GetFileNameWithoutExtension($unitName) }
 $answering = $PSBoundParameters.ContainsKey('Answer')
 $given = @(@($Item, $Reflect, $Drop) | Where-Object { $_.Trim() }).Count
-if ($Backlog -and ($answering -or $Answered -or $given -gt 0)) {
+$settling = $PSBoundParameters.ContainsKey('Settle')
+if ($Backlog -and ($answering -or $Answered -or $given -gt 0 -or $settling -or $Commit.Trim())) {
     Write-Host 'intake: -Backlog prints the reflection backlog alone: give it with nothing else.'
     exit 2
+}
+if ($settling -and ($answering -or $Answered -or $Item.Trim() -or $Reflect.Trim() -or $Unit.Trim())) {
+    Write-Host 'intake: -Settle settles one entry of the backlog: give it with -Commit or -Drop and nothing else.'
+    exit 2
+}
+if ($Commit.Trim() -and -not $settling) {
+    Write-Host 'intake: -Commit names the commit that settled an entry: give it with -Settle <n>.'
+    exit 2
+}
+
+# ---- -Settle: one line appended to backlog-settled.jsonl beside the backlog file ----
+if ($settling) {
+    $backlogPath = Get-BacklogPath
+    $settledPath = Join-Path (Split-Path -Parent $backlogPath) 'backlog-settled.jsonl'
+    if ($Settle -lt 1) {
+        Write-Host 'intake: -Settle takes the number of an entry of the backlog, from 1, as -Backlog numbers them.'
+        exit 2
+    }
+    $hasCommit = [bool]$Commit.Trim()
+    $hasDrop = [bool]$Drop.Trim()
+    if ($hasCommit -eq $hasDrop) {
+        Write-Host "intake: settle an entry with one of the two: -Commit <sha> (the commit that did it) or -Drop '<why>'."
+        exit 2
+    }
+    if ($hasCommit -and $Commit.Trim() -notmatch '^[0-9a-fA-F]{4,40}$') {
+        Write-Host "intake: -Commit is four to forty hexadecimal characters, a commit's sha; read '$($Commit.Trim())'."
+        exit 2
+    }
+    if ($Drop -match '[\r\n]') {
+        Write-Host 'intake: the why is one line of words.'
+        exit 2
+    }
+    $isEntry = $false
+    if (Test-Path -LiteralPath $backlogPath -PathType Leaf) {
+        $physical = [IO.File]::ReadAllLines($backlogPath, [Text.Encoding]::UTF8)
+        if ($Settle -le $physical.Count -and $null -ne (Read-Json $physical[$Settle - 1]) -and $physical[$Settle - 1].Trim()) { $isEntry = $true }
+    }
+    if (-not $isEntry) {
+        Write-Host "intake: there is no entry $Settle in the backlog (-Backlog numbers them, ending where the file does)."
+        exit 2
+    }
+    $settledLine = [ordered]@{ time = (Get-Time); n = $Settle }
+    if ($hasCommit) { $settledLine['commit'] = $Commit.Trim() } else { $settledLine['drop'] = $Drop.Trim() }
+    try {
+        [IO.File]::AppendAllText($settledPath, (ConvertTo-Json -InputObject $settledLine -Compress) + "`n", $utf8)
+    } catch {
+        Write-Host "intake: the settling could not be written: $($_.Exception.Message)"
+        exit 1
+    }
+    $by = if ($hasCommit) { "by the commit $($Commit.Trim())" } else { "dropped, $($Drop.Trim().TrimEnd('.'))" }
+    Write-Host "Settled entry ${Settle}: $by. Kept in $(Format-Shown $settledPath)."
+    exit 0
 }
 if (-not $Backlog -and -not $unitName -and -not $Report.Trim()) {
     Write-Host "intake: name the unit: .\tools\intake.ps1 <unit> [-Answer <n> -Reflect '<improves>: <spec>' | -Item '<words>' | -Drop '<why>' | -Answered], or -Backlog."
@@ -167,6 +237,11 @@ if ($answering) {
     if ($Reflect.Trim()) {
         $form = [regex]::Match($Reflect.Trim(), '^([A-Za-z0-9_.\\/-]+):\s+(\S.*)$')
         if (-not $form.Success) {
+            $spaced = [regex]::Match($Reflect.Trim(), '^([^:]*\s[^:]*):\s+\S')
+            if ($spaced.Success) {
+                Write-Host "intake: improves is one name with no space, such as bring.ps1: read '$($spaced.Groups[1].Value.Trim())' before the colon."
+                exit 2
+            }
             Write-Host "intake: a reflection names what it improves first: -Reflect '<the existing tool or words>: <spec>', or -Reflect 'new: <spec> because <why no existing tool fits>'."
             exit 2
         }
@@ -185,8 +260,27 @@ if ($answering) {
 # ---- -Backlog: the reflection backlog, grouped by what each spec improves ----
 if ($Backlog) {
     $backlogPath = Get-BacklogPath
-    $entries = @(Read-Lines $backlogPath | ForEach-Object { Read-Json $_ } | Where-Object { $null -ne $_ })
-    if ($entries.Count -eq 0) {
+    # Each entry is numbered by its line in the file, from 1; a later line of backlog-settled.jsonl for an n settles it.
+    $all = New-Object System.Collections.ArrayList
+    if (Test-Path -LiteralPath $backlogPath -PathType Leaf) {
+        $physical = [IO.File]::ReadAllLines($backlogPath, [Text.Encoding]::UTF8)
+        for ($i = 0; $i -lt $physical.Count; $i++) {
+            if (-not $physical[$i].Trim()) { continue }
+            $read = Read-Json $physical[$i]
+            if ($null -eq $read) { continue }
+            $read | Add-Member -NotePropertyName 'number' -NotePropertyValue ($i + 1) -Force
+            [void]$all.Add($read)
+        }
+    }
+    $settledNumbers = @{}
+    foreach ($text in (Read-Lines (Join-Path (Split-Path -Parent $backlogPath) 'backlog-settled.jsonl'))) {
+        $one = Read-Json $text
+        if ($null -eq $one -or $null -eq $one.n) { continue }
+        $settledNumbers[[int]$one.n] = $true
+    }
+    $settledCount = @($all | Where-Object { $settledNumbers.ContainsKey([int]$_.number) }).Count
+    $entries = @($all | Where-Object { -not $settledNumbers.ContainsKey([int]$_.number) })
+    if ($all.Count -eq 0) {
         Write-Host "The reflection backlog: empty ($(Format-Shown $backlogPath))."
         exit 0
     }
@@ -205,9 +299,10 @@ if ($Backlog) {
         $heading = if ($name -eq 'new') { 'A new tool' } else { $name }
         Write-Host "${heading} ($($groups[$name].Count)):"
         foreach ($entry in $groups[$name]) {
-            Write-Host "  $([string]$entry.unit), $([string]$entry.kind): $(Format-Sentence $entry.words) Spec: $(Format-Sentence $entry.spec)"
+            Write-Host "  $($entry.number). $([string]$entry.unit), $([string]$entry.kind): $(Format-Sentence $entry.words) Spec: $(Format-Sentence $entry.spec)"
         }
     }
+    Write-Host "$settledCount settled, $($entries.Count) open"
     exit 0
 }
 
@@ -270,6 +365,24 @@ if ($answering) {
     if ($Answer -gt $flags.Count) {
         Write-Host "intake: there is no flag or note $Answer`: the report has $($flags.Count) ($(Format-Shown $frictionsFile))."
         exit 2
+    }
+    if ($Item.Trim()) {
+        # The item must be on the list: found as tools\item-of-commit.ps1 finds the item of a commit's item line.
+        # A copy of this script without its neighbours (BringScriptTests' made-up repository) checks nothing.
+        $lists = ''
+        if ($ListsFolder.Trim()) { $lists = [IO.Path]::GetFullPath($ListsFolder) }
+        elseif (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'siblings.ps1') -PathType Leaf) {
+            . (Join-Path $PSScriptRoot 'siblings.ps1')
+            $lists = Join-Path (Get-BesideFolder 'axkit-management') 'priorities'
+        }
+        if ($lists -and (Test-Path -LiteralPath $lists -PathType Container) -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'items.ps1') -PathType Leaf)) {
+            . (Join-Path $PSScriptRoot 'items.ps1')
+            $wanted = $Item.Trim().TrimEnd('.')
+            if (@(Find-ListItems @(Get-ListItems $lists) $wanted).Count -eq 0) {
+                Write-Host "intake: no item's title holds '$wanted': write or note the item first (tools\item.ps1), then answer."
+                exit 1
+            }
+        }
     }
     $line = [ordered]@{ time = (Get-Time); n = $Answer }
     if ($Item.Trim()) { $line['item'] = $Item.Trim() }

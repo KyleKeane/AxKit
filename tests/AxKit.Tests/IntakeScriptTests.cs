@@ -50,13 +50,21 @@ public sealed class IntakeScriptTests
         var record = JsonNode.Parse(File.ReadAllText(recordFile))!.AsObject();
         record["report"] = report;
         File.WriteAllText(recordFile, record.ToJsonString());
+
+        // The priorities list the answers' items are found in: two items, each a file with its schema and Title.
+        foreach (var title in new[] { "a first item", "the page of what a change touches" })
+        {
+            Directory.CreateDirectory(Path.Combine(folder.Path, "priorities"));
+            File.WriteAllText(Path.Combine(folder.Path, "priorities", title + ".json"), new JsonObject { ["schema"] = "item 1", ["Title"] = title }.ToJsonString());
+        }
+
         return report;
     }
 
     private static string Backlog(TempFolder folder) => Path.Combine(folder.Path, "reflection", "backlog.jsonl");
 
     private static string[] Places(TempFolder folder) =>
-        ["-HandBackFolder", Path.Combine(folder.Path, "hand-back"), "-UsageLog", Path.Combine(folder.Path, "usage.jsonl"), "-BacklogFile", Backlog(folder)];
+        ["-HandBackFolder", Path.Combine(folder.Path, "hand-back"), "-UsageLog", Path.Combine(folder.Path, "usage.jsonl"), "-BacklogFile", Backlog(folder), "-ListsFolder", Path.Combine(folder.Path, "priorities")];
 
     [Fact]
     public void The_page_says_the_verdict_the_reports_parts_the_files_outside_each_flag_and_note_and_the_tool_calls_in_order()
@@ -181,9 +189,10 @@ public sealed class IntakeScriptTests
             [
                 "The reflection backlog: 2 friction(s), 1 improving 1 existing tool(s), 1 asking a new one.",
                 "show (1):",
-                "  u7, repeated: Three calls of show to find one heading. Spec: one call reads a heading by its words.",
+                "  2. u7, repeated: Three calls of show to find one heading. Spec: one call reads a heading by its words.",
                 "A new tool (1):",
-                "  u7, missing-tool: No tool lists the units in flight. Spec: " + NewSpec + ".",
+                "  1. u7, missing-tool: No tool lists the units in flight. Spec: " + NewSpec + ".",
+                "0 settled, 2 open",
             ],
             LinesOf(backlog));
 
@@ -191,6 +200,56 @@ public sealed class IntakeScriptTests
         Assert.Equal(frictionsBefore, File.ReadAllText(frictions));
         Assert.Equal(reportBefore, File.ReadAllText(report));
         Assert.Equal(filesBefore.Append(Backlog(folder)).Order(StringComparer.Ordinal), Directory.GetFiles(folder.Path, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void An_item_answer_names_an_item_of_the_list_else_it_is_refused_with_its_words_and_writes_nothing()
+    {
+        using var folder = new TempFolder("intake");
+        Fixtures(folder);
+        var answers = Path.Combine(folder.Path, "reports", "u7.answers.jsonl");
+        var before = File.ReadAllText(answers);
+
+        var missing = Run(["u7", "-Answer", "2", "-Item", "an item no list holds", .. Places(folder)]);
+        var held = Run(["u7", "-Answer", "2", "-Item", "PAGE of what", .. Places(folder)]);
+
+        Assert.Equal(1, missing.ExitCode);
+        Assert.Contains("no item's title holds 'an item no list holds'", missing.Printed, StringComparison.Ordinal);
+        Assert.True(held.ExitCode == 0, held.Output + held.Error);
+        Assert.Equal(before.ReplaceLineEndings("\n").TrimEnd('\n').Split('\n').Length + 1, File.ReadAllLines(answers).Length);
+    }
+
+    [Fact]
+    public void A_settled_entry_leaves_the_backlog_page_by_its_commit_or_its_drop_the_later_line_for_an_n_wins_and_the_count_ends_the_page()
+    {
+        using var folder = new TempFolder("intake");
+        Fixtures(folder);
+        Assert.Equal(0, Run(["u7", "-Answer", "1", "-Reflect", "show: one call reads a heading", .. Places(folder)]).ExitCode);
+        Assert.Equal(0, Run(["u7", "-Answer", "3", "-Reflect", "bring.ps1: says why it refuses", .. Places(folder)]).ExitCode);
+        var settled = Path.Combine(folder.Path, "reflection", "backlog-settled.jsonl");
+
+        var wrongFirst = Run(["-Settle", "1", "-Drop", "first thought", .. Places(folder)]);
+        var byCommit = Run(["-Settle", "1", "-Commit", "ABCD1234ef", .. Places(folder)]);
+        var beyond = Run(["-Settle", "3", "-Drop", "no third entry", .. Places(folder)]);
+        var page = Run(["-Backlog", .. Places(folder)]);
+
+        Assert.True(wrongFirst.ExitCode == 0 && byCommit.ExitCode == 0, wrongFirst.Output + byCommit.Output);
+        Assert.Equal(2, beyond.ExitCode);
+        var lines = File.ReadAllLines(settled);
+        Assert.Equal(2, lines.Length);
+        var first = JsonNode.Parse(lines[0])!.AsObject();
+        Assert.Equal(["time", "n", "drop"], first.Select(pair => pair.Key));
+        var commit = JsonNode.Parse(lines[1])!.AsObject();
+        Assert.Equal(["time", "n", "commit"], commit.Select(pair => pair.Key));
+        Assert.Equal(("ABCD1234ef", 1), (commit["commit"]!.GetValue<string>(), commit["n"]!.GetValue<int>()));
+        Assert.Equal(
+            [
+                "The reflection backlog: 1 friction(s), 1 improving 1 existing tool(s), 0 asking a new one.",
+                "bring.ps1 (1):",
+                "  2. u7, missing-tool: No tool lists the units in flight. Spec: says why it refuses.",
+                "1 settled, 1 open",
+            ],
+            LinesOf(page));
     }
 
     [Fact]
@@ -214,6 +273,12 @@ public sealed class IntakeScriptTests
             (["u7", "-Answer", "3", "-Reflect", "new: a tool that lists the units in flight"], "say why no existing tool fits"),
             (["u7", "-Answer", "3", "-Reflect", "a spec that names nothing it improves"], "a reflection names what it improves first"),
             (["-Backlog", "-Answered"], "-Backlog prints the reflection backlog alone"),
+            (["u7", "-Answer", "3", "-Reflect", "bring.ps1 -Clear: removes a worktree"], "improves is one name with no space, such as bring.ps1: read 'bring.ps1 -Clear'"),
+            (["-Settle", "1", "-Commit", "abcd1234"], "there is no entry 1 in the backlog"),
+            (["-Settle", "1"], "settle an entry with one of the two"),
+            (["-Settle", "1", "-Commit", "abcd", "-Drop", "why"], "settle an entry with one of the two"),
+            (["-Settle", "1", "-Commit", "xyz1"], "four to forty hexadecimal characters"),
+            (["-Settle", "1", "-Commit", "abc"], "four to forty hexadecimal characters"),
         };
         foreach (var (arguments, says) in refusals)
         {
