@@ -208,7 +208,7 @@ commands as AK-2 says.
   run the program; `run.ps1` (no hand-kept verb list) and `make-icon.ps1` off `Dispatch.cs` itself through
   `tools/apps.ps1`, since they run before a build; the project references of `AxKit` and `AxKit.Tests`, by an MSBuild
   glob over `src`; the taskbar id, from the project name; the Window menu and the other lists of the windows.
-- AK-4.2 **Kept as text or code, each held to `Dispatch.Apps` by a test**: the READMEs, the issue forms, the
+- AK-4.2 **Kept as text or code, each held to `Dispatch.Apps` by a test**: the READMEs, the
   changelog and the specs' lists (which point to `Dispatch.Apps` rather than repeat it, at the user's word), checked
   by `InventoryTests`; `Program.cs`'s table of the apps' entry points, verb to `Run` (`InventoryTests`); and
   `KeyTests`' two entries per app, its window's key table and its F1 text, which reference the window's classes and

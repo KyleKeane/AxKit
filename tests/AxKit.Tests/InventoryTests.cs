@@ -5,7 +5,7 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// Every app of the bundle (<see cref="Dispatch.Apps"/>) has its places in the repository (docs/axKit/SPEC.md 5.3 M1,
-/// docs/axKit/adding-an-app.md): its folders, its three documents, its notes, its icon, its place in the issue forms,
+/// docs/axKit/adding-an-app.md): its folders, its three documents, its notes, its icon,
 /// the pages, the map and the spec, and its call in the program. Read off the files, so that a new app that is
 /// missing somewhere fails here rather than at its release. The installer, the icon script and run.ps1 read
 /// <see cref="Dispatch.Apps"/> itself (docs/axKit/app-kit.md AK-4.1), so they have no place to miss;
@@ -64,8 +64,6 @@ public sealed class InventoryTests
             Expect(name, Text("docs/axKit/README.md").Contains($"**{app.Title}**", StringComparison.Ordinal), "docs/axKit/README.md, by its title (AX-11.2)");
             Expect(name, SpecEntries(Text("docs/axKit/SPEC.md")).Contains(shown), "docs/axKit/SPEC.md section 3, its entry");
             Expect(name, Regex.IsMatch(SpecAppsSection(Text("docs/axKit/SPEC.md")), $"`AxKit\\.exe {Regex.Escape(app.Verb)}[ `]"), "docs/axKit/SPEC.md section 3, its verb in its entry");
-            Expect(name, Text(".github/ISSUE_TEMPLATE/bug.yml").Contains($"- {shown}", StringComparison.Ordinal), "the bug form's choices");
-            Expect(name, Text(".github/ISSUE_TEMPLATE/idea.yml").Contains($"- {shown}", StringComparison.Ordinal), "the idea form's choices");
             Expect(name, Text("CHANGELOG.md").Contains($"{shown}:", StringComparison.Ordinal), "a CHANGELOG.md bullet");
         }
 

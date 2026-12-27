@@ -6,7 +6,7 @@ axKit is built for people who use a screen reader, and every change is judged by
 
 - Read the app's specification, `docs/<app>/SPEC.md`, and the bundle's, `docs/axKit/SPEC.md`. They are the source of truth: a change of behaviour changes the specification in the same commit.
 - Set the tools up as `docs/axKit/development-environment.md` says: the .NET SDK, Git, the GitHub CLI, NVDA with the `axkitCapture` add-on, and what each is for here.
-- Open an issue first for anything larger than a fix, so that the behaviour can be agreed before the code.
+- The repository takes no outside contributions: pull requests can be opened by collaborators only, and issues are off. An idea or a bug is reported with F4 in any axKit window (`docs/axKit/reports.md`). What follows is how the maintainer's own changes are made.
 
 ## How a change is made
 

@@ -136,7 +136,7 @@ Without GitHub Actions (a runner image or an action changed under the workflow, 
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Report a bug or an idea with the [issue forms](https://github.com/KyleKeane/AxKit/issues/new/choose); report a security problem privately, as [SECURITY.md](SECURITY.md) says. How the project is run and what its maintainer commits to: [GOVERNANCE.md](GOVERNANCE.md); how people treat each other here: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report a bug, an idea or a security problem with F4 in any axKit window ([SECURITY.md](SECURITY.md)); the repository takes no outside pull requests or issues. How the project is run and what its maintainer commits to: [GOVERNANCE.md](GOVERNANCE.md); how people treat each other here: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ## Licence
 

@@ -2,9 +2,9 @@
 
 ## Reporting a problem
 
-Please report a security problem privately, through GitHub: [report a vulnerability](https://github.com/KyleKeane/AxKit/security/advisories/new). Do not open a public issue for it. Say which app and version, what an attacker could do, and how to reproduce it; leave out personal data.
+Please report a security problem with F4 in any axKit window. The report is saved on your computer and sealed for the maintainer's key before it leaves it, and it is sent only when you say so (`docs/axKit/reports.md`). The repository takes no issues and no private advisories. Say which app and version, what an attacker could do, and how to reproduce it; leave out personal data.
 
-You will get an answer as soon as the maintainer can give one. A fix goes out as a new release, which installed copies offer through Check for updates, and the advisory is published with it.
+You will get an answer as soon as the maintainer can give one. A fix goes out as a new release, which installed copies offer through Check for updates.
 
 ## Supported versions
 

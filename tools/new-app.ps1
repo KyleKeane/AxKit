@@ -14,7 +14,7 @@
       tests\scripts\<Name>\01-start.txt for tools\AxAutomate;
     - the app's line in Dispatch.Apps with its verb constant and its usage line (src\AxKit.Core\Dispatch.cs), its line
       in Program.cs's table, its guide's line in AxKit.Core.csproj (ai-help.md AH-7.2), the KeyTests entries, the app order DispatchTests expects, the solution's three projects,
-      the icon (tools\make-icon.ps1), AxKit.csproj's description, the issue forms' choices, the taskbar
+      the icon (tools\make-icon.ps1), AxKit.csproj's description, the taskbar
       id in docs\axKit\SPEC.md AX-1.6;
     - drafts, to be rewritten in real words, of the app's line in README.md, docs\axKit\README.md, docs\axKit\SPEC.md
       section 3, docs\axKit\apps.md (written again by tools\apps-page.ps1) and CHANGELOG.md.
@@ -723,10 +723,6 @@ Edit-TextFile 'tests\AxKit.Tests\DispatchTests.cs' {
 Edit-TextFile 'src\AxKit\AxKit.csproj' {
     param($text, $nl)
     return [regex]::Replace($text, '([^<]*)</Description>', "`$1, $Description</Description>")
-}
-
-foreach ($form in '.github\ISSUE_TEMPLATE\bug.yml', '.github\ISSUE_TEMPLATE\idea.yml') {
-    Edit-TextFile $form { param($text, $nl) Add-AfterLast $text $nl '^        - ax\w+' "        - $Name" }
 }
 
 Edit-TextFile 'docs\axKit\SPEC.md' {

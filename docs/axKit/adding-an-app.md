@@ -148,8 +148,7 @@ script writes, and what it says of the base holds for every type.
   follow (AX-2.3). By hand: a background app's line in `$background`; a `-Start…` parameter for the updater if the
   app should come back on what it had open, and the matching argument in `Updater.StartInstalled`, the window's `RestartArguments()`; the header
   comment's list of commands.
-- `.github/ISSUE_TEMPLATE/bug.yml` and `idea.yml`: the app among the choices; `src/AxKit/AxKit.csproj`: the
-  `<Description>`; `docs/axKit/SPEC.md`: the taskbar id in AX-1.6 **(script)**; the verb needs no line there (AX-1.1 points at
+- `src/AxKit/AxKit.csproj`: the `<Description>`; `docs/axKit/SPEC.md`: the taskbar id in AX-1.6 **(script)**; the verb needs no line there (AX-1.1 points at
   `docs/axKit/apps.md`, written from `Dispatch.Apps`).
 - The text places **(script, as drafts to rewrite in real words)**: `README.md` (the repository's page) and
   `docs/axKit/README.md` (the zip's guide), the app in the list; `docs/axKit/SPEC.md` section 3, the app's entry;
@@ -161,7 +160,7 @@ script writes, and what it says of the base holds for every type.
   and the window is one list. The first build writes the new test project's `packages.lock.json` and changes
   `tests/AxKit.Tests/packages.lock.json`; commit both.
 - `tests/AxKit.Tests/InventoryTests` checks the places that stay text or code for every app of `Dispatch.Apps` (the
-  folders, the three documents, the notes, the key table, the icon, the issue forms, the pages, the map, the spec,
+  folders, the three documents, the notes, the key table, the icon, the pages, the map, the spec,
   the program's line, the executable's description, the changelog) and fails until the new app has them all
   (axStart was missing from nine of them on 2026-10-23).
 - Build to a scratch folder, run every test project (`.\test.ps1`), run the `accessibility-review` skill on the window,

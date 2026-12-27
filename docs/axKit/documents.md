@@ -354,6 +354,6 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   by hand; `tools/pages.ps1` writes it with every other generated page.
 - `PRIVACY.md`: everything axKit contacts. It changes in the same commit as any new network contact or program axKit
   starts (rule 8).
-- `.github/`: the workflows, the issue forms and the pull request checklist.
+- `.github/`: the workflows and the pull request checklist.
 - `.claude/skills/accessibility-review` (run on any change to a window, before it is pushed) and
   `.claude/skills/record-fixture` (axChatCloud's recordings).

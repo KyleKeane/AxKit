@@ -476,15 +476,15 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   `docs/axKit/process.json`.
 - AX-4.5 The repository's own pages: `README.md` (what axKit is, the apps, install, build, test, release,
   where things are), `CONTRIBUTING.md` (how a change is made: spec first, one app's folders, tests, the NVDA plan and
-  its record, the changelog, the licence of contributions), `SECURITY.md` (private reports through GitHub's security
-  advisories), `PRIVACY.md` (every network contact and outside program, also in the zip and About),
+  its record, the changelog, the licence of contributions; the repository takes no outside contributions), `SECURITY.md`
+  (a security problem is reported with F4, sealed for the maintainer's key before it leaves the computer), `PRIVACY.md` (every network contact and outside program, also in the zip and About),
   `GOVERNANCE.md` (the roles, how releases are made, the maintainer's commitments), `CODE_OF_CONDUCT.md`,
   `THIRD-PARTY-NOTICES.md` (the .NET runtime and Windows Forms in the program, under MIT) and
   `NOTICE.md` (the licence's section 7 terms, the disclaimer and the risks app by app; `LICENSE` is the GNU AGPL 3 only,
   and `CONTRIBUTING.md` holds the contributor licence), with the README's code signing
-  policy linked from every release page; issue forms in
-  `.github/ISSUE_TEMPLATE` (a bug asks for the app, the versions and the test plan step), a pull request checklist,
-  and Dependabot (`.github/dependabot.yml`) keeping the workflow actions and the test packages current, monthly; the
+  policy linked from every release page. A bug, an idea or a security problem is reported with F4 in any window; the
+  repository takes no issues and no private advisories, and pull requests come from collaborators alone (2026-12-26).
+  It keeps a pull request checklist (for the maintainer's own pulls and Dependabot's), and Dependabot (`.github/dependabot.yml`) keeping the workflow actions and the test packages current, monthly; the
   apps themselves have no packages (G4, B-10).
 
 ### AX-5 Settings, logs and paths

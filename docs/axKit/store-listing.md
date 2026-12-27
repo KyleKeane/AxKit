@@ -22,9 +22,8 @@ the next one is made.
 - Category: Developer tools.
 - Privacy policy URL: https://github.com/KyleKeane/AxKit/blob/main/PRIVACY.md
 - Website: https://www.kylekeane.com
-- Support contact: https://github.com/KyleKeane/AxKit/issues (until 2026-11-15 the reports repository's issues, which
-  became private on 2026-11-14 and so Not Found for everyone; reports themselves go from inside axKit with F4). Partner
-  Center's field must be changed to match at the next submission (the maintainer's step).
+- Support contact: https://kylekeane.github.io/AxKit/ (the repository takes no issues since 2026-12-26; reports go from inside
+  axKit with F4). Partner Center's field is filled from this line at the next submission.
 - Product declarations: this product has been tested to meet accessibility guidelines (yes: NVDA, every window, the
   test plans under `docs/<app>/nvda-test-plan.md`); it accesses the internet (the update check, a report the user
   sends, axChatLocal's server on the user's own computer or local network and its one model download when the user

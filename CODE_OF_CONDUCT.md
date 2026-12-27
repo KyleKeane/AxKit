@@ -1,7 +1,7 @@
 # Code of conduct
 
-axKit is made for and with people who use screen readers. Everyone who takes part, in issues, pull requests,
-discussions or anywhere the project is represented, is expected to:
+axKit is made for and with people who use screen readers. Everyone who takes part, in reports, in
+correspondence or anywhere the project is represented, is expected to:
 
 - be respectful and patient, with newcomers above all;
 - assume good faith, and criticise ideas and code, never people;
@@ -14,13 +14,12 @@ private information, and deliberately disrupting the project.
 
 ## Reporting
 
-Report a problem privately to the maintainer through GitHub's private vulnerability reporting
-(<https://github.com/KyleKeane/AxKit/security/advisories/new>), marking it as a conduct report, or through the contact
-on www.kylekeane.com. Reports are read in confidence, and the reporter is never exposed.
+Report a problem privately to the maintainer with F4 in any axKit window, marking it as a conduct report, or through
+the contact on www.kylekeane.com. Reports are read in confidence, and the reporter is never exposed.
 
 ## What happens
 
-The maintainer may remove, edit or reject comments, commits, code, issues and other contributions that break this
+The maintainer may remove, edit or reject reports, messages and other contributions that break this
 code, and may warn, or temporarily or permanently ban, anyone whose behaviour does. The decision is explained to the
 person concerned.
 

@@ -50,7 +50,7 @@ GitHub, and to the Partner Center account that publishes the Store's copy, with 
   its specification in the same commit, so that every decision is recorded with its reason.
 - Accessibility comes first: a change is judged by how it works with NVDA, and checked with it before it is released
   (`docs/axKit/nvda-test-record.md`).
-- Ideas and bugs come through the issue forms; a larger change is agreed in an issue before the code.
+- The repository takes no outside contributions; ideas and bugs come through F4 in any axKit window.
 
 ## How releases are made
 
@@ -63,8 +63,8 @@ checks (`docs/axKit/SPEC.md` AX-3.4). Nothing in a release is built anywhere els
 
 ## The maintainer's commitments
 
-- Fix security problems first: a private report (`SECURITY.md`) gets an answer and, when it is real, a release with
-  the fix and a published advisory.
+- Fix security problems first: a report sent with F4 (`SECURITY.md`) gets an answer and, when it is real, a release with
+  the fix.
 - Keep `PRIVACY.md` true: axKit sends nothing anywhere on its own but the update check, which can be turned off; any new
   network contact is added there before it ships.
 - Never add telemetry, advertising, tracking, a paid tier, or a dependency on a service of the maintainer's.

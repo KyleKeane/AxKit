@@ -414,5 +414,5 @@ trust. Nothing of the run reaches the network unless such a command does.
 ## Children, changes, contact
 
 axKit is not directed at children and collects nothing from anyone. This page changes when axKit's behaviour changes; the
-history is in this repository. Questions: open an issue
-(<https://github.com/KyleKeane/AxKit/issues>), or for a security matter a private advisory, as `SECURITY.md` says.
+history is in this repository. Questions: send them with F4 in any
+axKit window (a question, a bug, an idea or a security matter alike, as `SECURITY.md` says); the repository takes no issues.
