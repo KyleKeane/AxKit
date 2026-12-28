@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.Json.Nodes;
 using AxKit.Core;
 using AxKit.TestShared;
 
@@ -230,6 +231,171 @@ public sealed class HealthScriptTests
         Assert.Equal(0, none.ExitCode);
         Assert.Contains("not beside this one", none.Output, StringComparison.Ordinal);
         Assert.False(Directory.Exists(missing));
+    }
+
+    // ---- the swarm's health (-Swarm, -Alarms): made-up rounds in a temporary folder of the shape -From reads ----
+
+    /// <summary>One round of a planted swarm: its units (the first FirstTry of them hold at the first call, the others at the second), the flags, readers' Highs (none given: no reading), backlog entries opened, pushes (the last Red of them red), the coordinator's faults and the minutes of each unit's hand_back call (none given: no call in the usage log).</summary>
+    private sealed record Round(int Number, int Units, int FirstTry, int Flags = 0, int? High = null, int Opened = 0, int Pushes = 0, int Red = 0, int Faults = 0, double? Minutes = null);
+
+    private static string PlantSwarm(TempFolder folder, string stamp, params Round[] rounds)
+    {
+        var from = Path.Combine(folder.Path, "swarm-" + stamp);
+        foreach (var part in new[] { "units", "hand-back", "reports", "reflection" }) { Directory.CreateDirectory(Path.Combine(from, part)); }
+        var start = new DateTime(2026, 12, 1, 10, 0, 0, DateTimeKind.Utc);
+        var readings = new List<string>();
+        var backlog = new List<string>();
+        var pushes = new List<string>();
+        var faults = new List<string>();
+        var usage = new List<string>();
+        foreach (var round in rounds)
+        {
+            var at = start.AddDays(round.Number);
+            for (var number = 0; number < round.Units; number++)
+            {
+                var unit = $"u{round.Number}-{number}";
+                var worktree = $"contrib-r{round.Number}-{number}";
+                File.WriteAllText(Path.Combine(from, "units", unit + ".json"), new JsonObject { ["unit"] = unit, ["round"] = round.Number }.ToJsonString());
+                File.WriteAllText(Path.Combine(from, "hand-back", worktree + ".json"), new JsonObject { ["unit"] = unit, ["worktree"] = worktree, ["at"] = at.ToString("o"), ["verdict"] = "ok", ["tries"] = number < round.FirstTry ? 1 : 2 }.ToJsonString());
+                File.WriteAllLines(Path.Combine(from, "reports", unit + ".frictions.jsonl"), Enumerable.Range(0, number == 0 ? round.Flags : 0).Select(n => new JsonObject { ["time"] = at.ToString("o"), ["unit"] = unit, ["kind"] = "awkward", ["words"] = "w" + n }.ToJsonString()));
+                if (round.Minutes is double minutes)
+                {
+                    usage.Add(new JsonObject { ["time"] = at.ToString("o"), ["server"] = "dev", ["tool"] = "hand_back", ["agent"] = "c", ["unit"] = unit, ["ms"] = (long)(minutes * 60000), ["exit"] = 0, ["error"] = false }.ToJsonString());
+                }
+            }
+
+            if (round.High is int high) { readings.Add(new JsonObject { ["time"] = at.ToString("o"), ["unit"] = $"u{round.Number}-0", ["reading"] = "reader-1", ["high"] = high, ["normal"] = 0, ["low"] = 0, ["toMain"] = 0 }.ToJsonString()); }
+            backlog.AddRange(Enumerable.Range(0, round.Opened).Select(n => new JsonObject { ["time"] = at.AddHours(1).ToString("o"), ["n"] = n }.ToJsonString()));
+            for (var push = 0; push < round.Pushes; push++)
+            {
+                var red = push >= round.Pushes - round.Red;
+                // The last red push of a round is a success on a second attempt; the others of the red ones failed.
+                var second = red && push == round.Pushes - 1;
+                pushes.Add(new JsonObject { ["time"] = at.AddHours(2).AddMinutes(push).ToString("o"), ["sha"] = "abc" + push, ["conclusion"] = red && !second ? "failure" : "success", ["attempt"] = second ? 2 : 1 }.ToJsonString());
+            }
+
+            faults.AddRange(Enumerable.Range(0, round.Faults).Select(n => new JsonObject { ["time"] = at.AddHours(3).ToString("o"), ["kind"] = "awkward", ["words"] = "slip" + n }.ToJsonString()));
+        }
+
+        File.WriteAllLines(Path.Combine(from, "reflection", "readings.jsonl"), readings);
+        File.WriteAllLines(Path.Combine(from, "reflection", "backlog.jsonl"), backlog);
+        File.WriteAllLines(Path.Combine(from, "reflection", "backlog-settled.jsonl"), Array.Empty<string>());
+        File.WriteAllLines(Path.Combine(from, "usage-dev-mcp.jsonl"), usage);
+        File.WriteAllLines(Path.Combine(from, "pushes.jsonl"), pushes);
+        File.WriteAllLines(Path.Combine(from, "reports", "coordinator-1226.frictions.jsonl"), faults);
+        return from;
+    }
+
+    private static ProcessResult Swarm(params string[] arguments) =>
+        Run(SystemPrograms.PowerShell, new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(SourceTexts.RepositoryRoot(), "tools", "health.ps1") }.Concat(arguments));
+
+    private static string[] SwarmLines(ProcessResult result) => (result.Output ?? string.Empty).ReplaceLineEndings("\n").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+
+    private static string Indicator(string[] lines, string id) => lines.Single(line => line.StartsWith("- " + id + ":", StringComparison.Ordinal));
+
+    /// <summary>Rounds of one unit each holding a reader's High count, to chart the c chart against the rules.</summary>
+    private static Round[] Highs(params int[] highs) =>
+        highs.Select((high, at) => new Round(at + 1, 1, 1, High: high)).ToArray();
+
+    [Fact]
+    public void A_p_chart_of_first_tries_has_its_worked_center_and_limits_and_fewer_rounds_than_the_minimum_say_too_few()
+    {
+        using var folder = new TempFolder("health-swarm");
+        var from = PlantSwarm(folder, "p", new Round(1, 3, 1), new Round(2, 2, 2), new Round(3, 4, 4));
+        var result = Swarm("-Swarm", "-From", from);
+        Assert.Equal(0, result.ExitCode);
+        var lines = SwarmLines(result);
+        Assert.Equal("# The swarm's health", lines[0]);
+        Assert.Equal("- first-try: last 1 (round 3); center 0.78; limits 0.15 to 1; rolling 0.78; trend none (too few rounds); alarms: none", Indicator(lines, "first-try"));
+        Assert.Equal("Alarms: 0", lines[^1]);
+        Assert.Contains(lines, line => line.StartsWith("- red-builds:", StringComparison.Ordinal));
+        Assert.Equal(8, lines.Count(line => line.StartsWith("- ", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void The_Mann_Kendall_trend_of_four_rounds_is_none_and_of_five_is_rising_with_no_correction_for_ties()
+    {
+        using var folder = new TempFolder("health-swarm");
+        var four = SwarmLines(Swarm("-Swarm", "-From", PlantSwarm(folder, "four", new Round(1, 5, 1), new Round(2, 5, 2), new Round(3, 5, 3), new Round(4, 5, 4))));
+        Assert.Contains("trend none (Z 1.7);", Indicator(four, "first-try"), StringComparison.Ordinal);
+        var five = SwarmLines(Swarm("-Swarm", "-From", PlantSwarm(folder, "five", new Round(1, 5, 1), new Round(2, 5, 2), new Round(3, 5, 3), new Round(4, 5, 4), new Round(5, 5, 5))));
+        Assert.Contains("trend rising (Z 2.2);", Indicator(five, "first-try"), StringComparison.Ordinal);
+        // The refused tries fall as the first tries rise: a falling trend, which is good for them.
+        Assert.Contains("trend falling (Z -2.2);", Indicator(five, "refused-tries-per-unit"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_last_round_beyond_the_lower_limit_of_first_try_raises_the_alarm_and_one_beyond_the_upper_limit_raises_none()
+    {
+        using var folder = new TempFolder("health-swarm");
+        var low = PlantSwarm(folder, "low", new Round(1, 10, 9), new Round(2, 10, 9), new Round(3, 10, 9), new Round(4, 10, 9), new Round(5, 10, 9), new Round(6, 10, 0));
+        var printed = SwarmLines(Swarm("-Swarm", "-From", low));
+        Assert.EndsWith("alarms: the last point is beyond a limit", Indicator(printed, "first-try"), StringComparison.Ordinal);
+        var one = Swarm("-Alarms", "-From", low);
+        Assert.Equal(0, one.ExitCode);
+        var said = SwarmLines(one);
+        Assert.Single(said);
+        Assert.StartsWith("Health: 2 alarm(s): first-try the last point is beyond a limit; ", said[0], StringComparison.Ordinal);
+
+        var high = PlantSwarm(folder, "high", new Round(1, 10, 5), new Round(2, 10, 5), new Round(3, 10, 5), new Round(4, 10, 5), new Round(5, 10, 5), new Round(6, 10, 10));
+        Assert.EndsWith("alarms: none", Indicator(SwarmLines(Swarm("-Swarm", "-From", high)), "first-try"), StringComparison.Ordinal);
+        Assert.Equal("Health: no alarm", Assert.Single(SwarmLines(Swarm("-Alarms", "-From", high))));
+    }
+
+    [Fact]
+    public void The_u_c_individuals_and_p_charts_have_their_limits_by_their_own_formulas()
+    {
+        using var folder = new TempFolder("health-swarm");
+        var from = PlantSwarm(folder, "charts",
+            new Round(1, 2, 2, Flags: 0, High: 1, Opened: 1, Pushes: 2, Faults: 1), new Round(2, 2, 2, Flags: 0, High: 1, Opened: 1, Pushes: 2, Faults: 1),
+            new Round(3, 2, 2, Flags: 0, High: 1, Opened: 1, Pushes: 2, Faults: 1), new Round(4, 2, 2, Flags: 0, High: 1, Opened: 1, Pushes: 2, Faults: 1),
+            new Round(5, 2, 2, Flags: 6, High: 9, Opened: 1, Pushes: 2, Red: 2, Faults: 4));
+        var lines = SwarmLines(Swarm("-Swarm", "-From", from));
+        Assert.StartsWith("- flags-per-unit: last 3 (round 5); center 0.6; limits 0 to 2.24; rolling 1;", Indicator(lines, "flags-per-unit"), StringComparison.Ordinal);
+        Assert.StartsWith("- reader-highs: last 9 (round 5); center 2.6; limits 0 to 7.44; rolling 3.67;", Indicator(lines, "reader-highs"), StringComparison.Ordinal);
+        Assert.Equal("- backlog-open: last 5 (round 5); center 3; limits 0.34 to 5.66; rolling 4; trend rising (Z 2.2); alarms: none", Indicator(lines, "backlog-open"));
+        Assert.StartsWith("- red-builds: last 1 (round 5); center 0.2; limits 0 to 1; rolling 0.33;", Indicator(lines, "red-builds"), StringComparison.Ordinal);
+        Assert.StartsWith("- coordinator-faults: last 4 (round 5); center 1.6; limits 0 to 5.39;", Indicator(lines, "coordinator-faults"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_median_minutes_of_the_hand_back_calls_are_charted_as_individuals()
+    {
+        using var folder = new TempFolder("health-swarm");
+        var from = PlantSwarm(folder, "minutes", new Round(1, 1, 1, Minutes: 1), new Round(2, 1, 1, Minutes: 2), new Round(3, 1, 1, Minutes: 3), new Round(4, 1, 1, Minutes: 4));
+        var lines = SwarmLines(Swarm("-Swarm", "-From", from));
+        Assert.StartsWith("- hand-back-minutes: last 4 (round 4); center 2.5; limits -0.16 to 5.16; rolling 3; trend none (Z 1.7);", Indicator(lines, "hand-back-minutes"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Each_early_warning_rule_fires_alone_on_its_own_series_of_readers_Highs()
+    {
+        using var folder = new TempFolder("health-swarm");
+        string Alarmed(string stamp, params int[] highs) => string.Join('\n', SwarmLines(Swarm("-Alarms", "-From", PlantSwarm(folder, stamp, Highs(highs)))));
+
+        // Two of the last three beyond two thirds of the way to the upper limit (mean 4, limit 10, two thirds at 8), none beyond the limit.
+        Assert.Equal("Health: 1 alarm(s): reader-highs two of the last three are beyond two thirds of the way to a limit", Alarmed("two", 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 9, 9));
+        // The last seven above the mean, none far from it.
+        Assert.Equal("Health: 1 alarm(s): reader-highs the last seven are on the bad side of the center", Alarmed("seven", 1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3));
+        // The last six each worse than the one before, all under the mean but the first of the seven.
+        Assert.Equal("Health: 1 alarm(s): reader-highs the last six are each worse than the one before", Alarmed("six", 10, 10, 10, 10, 10, 10, 1, 2, 3, 4, 5, 6));
+        // A point beyond a limit.
+        Assert.StartsWith("Health: 1 alarm(s): reader-highs the last point is beyond a limit", Alarmed("one", 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 30));
+        // The same rise of the good side raises nothing: the first tries of a rising series are no alarm, and a fall of the Highs to nought is none.
+        Assert.Equal("Health: no alarm", Alarmed("none", 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 0));
+    }
+
+    [Fact]
+    public void A_source_that_cannot_be_read_ends_with_1_and_a_wrong_use_with_2_and_the_alarms_never_change_the_exit_code()
+    {
+        using var folder = new TempFolder("health-swarm");
+        var from = PlantSwarm(folder, "missing", new Round(1, 1, 1));
+        File.Delete(Path.Combine(from, "pushes.jsonl"));
+        var missing = Swarm("-Swarm", "-From", from);
+        Assert.Equal(1, missing.ExitCode);
+        Assert.Contains("cannot read the source", missing.Output, StringComparison.Ordinal);
+        Assert.Equal(2, Swarm("-Swarm", "-Write", "-From", from).ExitCode);
+        Assert.Equal(1, Swarm("-Swarm", "-From", from, "-Table", Path.Combine(folder.Path, "nowhere.json")).ExitCode);
     }
 
     [Fact]

@@ -45,6 +45,26 @@
   word, never a fault, the summary stays ok), and appWindowLines and sharedLines when they changed at all, either way,
   and called nothing of. A line of the file without these numbers still reads (the number is not compared).
 
+  -Swarm prints the swarm's health by indicators, apart from the lines above, from docs\axKit\health.json: "# The
+  swarm's health" and one line an indicator, "- <id>: last <value> (round <n>); center <c>; limits <lcl> to <ucl>;
+  rolling <mean of the last window rounds>; trend <rising|falling|none> (Z <z>); alarms: <none or the rules' words>",
+  then "Alarms: <n>". The measures are those of tools\pilot-records.ps1 Get-RoundMeasures (what frictions.ps1 -Pilot
+  prints as "By round") and of the records the table names. The charts, by the indicator's chart: p (center the sum
+  of counts over the sum of units; limits center plus or minus sigma times the root of center times one minus center
+  over the round's units, clipped to 0 and 1), u (the same with the root of center over the units, the lower clipped
+  at 0), c (center the mean count; limits plus or minus sigma times the root of center, the lower clipped at 0) and
+  individuals (center the mean; limits plus or minus sigma times the mean moving range over 1.128). The trend is
+  Mann-Kendall: S the sum over i before j of the sign of x_j minus x_i, its variance n(n-1)(2n+5)/18 with NO
+  correction for ties, Z (S-1) over the root of the variance for S above 0, (S+1) for S below 0, 0 for 0; a trend when
+  the size of Z reaches trendZ, "too few rounds" below minimumRounds. The alarms are on the side good names as bad
+  only: the last point beyond a limit; two of the last three beyond two thirds of the way from center to a limit;
+  the last seven on one side of center; the last six each worse than the one before. They advise and never block:
+  the exit code is 0 whatever they say, 1 when a source cannot be read, 2 on a usage error. -Alarms alone prints one
+  line for the session start: "Health: no alarm" or "Health: <n> alarm(s): <id> <rule>; ...". -From <folder> reads
+  the places a folder of the shape of tests\fixtures\health holds (units, hand-back, reports with the coordinator's
+  coordinator-1226.frictions.jsonl, reflection, usage-dev-mcp.jsonl and pushes.jsonl), as frictions.ps1 -From does;
+  -Table names another health.json. Numbers are written to two decimals, "0.##".
+
   -Root, -Management and -Outputs name the repository, the management folder and the outputs folder (tests plant all
   three); by default the repository
   holding this script and the folder beside it. The script stays ASCII (Windows PowerShell 5.1 reads it as ANSI).
@@ -54,6 +74,8 @@
   .\tools\health.ps1 -Last 10        the last ten
   .\tools\health.ps1 -Write          write HEAD's line (the push does this)
   .\tools\health.ps1 -Summary        the one line of the session start
+  .\tools\health.ps1 -Swarm          the swarm's health by indicators
+  .\tools\health.ps1 -Alarms         the one line of alarms
 
 .ROLE
   Group: measure
@@ -61,7 +83,8 @@
   Example: .\tools\health.ps1 -Last 10
 #>
 [CmdletBinding()]
-param([switch]$Write, [switch]$Summary, [int]$Last = 5, [string]$Root = '', [string]$Management = '', [string]$Outputs = '')
+param([switch]$Write, [switch]$Summary, [int]$Last = 5, [string]$Root = '', [string]$Management = '', [string]$Outputs = '',
+    [switch]$Swarm, [switch]$Alarms, [string]$From = '', [string]$Table = '')
 
 $ErrorActionPreference = 'Stop'
 
@@ -111,9 +134,227 @@ function Get-Number($Line, [string]$Name) {
     return $number
 }
 
+# ---- the swarm's health: control charts, trends and early warnings by round (-Swarm) ----
+
+function Get-Sign([double]$Number) { if ($Number -gt 0) { return 1 } elseif ($Number -lt 0) { return -1 } else { return 0 } }
+
+# Mann-Kendall: S the sum over i before j of the sign of x_j minus x_i; the variance n(n-1)(2n+5)/18, with no correction
+# for ties; Z is (S-1) over the root of the variance for S above 0, (S+1) for S below 0, 0 for 0.
+function Get-MannKendall($Values) {
+    $list = @($Values | ForEach-Object { [double]$_ })
+    $count = $list.Count
+    $sum = 0
+    for ($before = 0; $before -lt $count - 1; $before++) {
+        for ($after = $before + 1; $after -lt $count; $after++) { $sum += Get-Sign ($list[$after] - $list[$before]) }
+    }
+    $variance = $count * ($count - 1) * (2 * $count + 5) / 18.0
+    $z = 0.0
+    if ($variance -gt 0 -and $sum -gt 0) { $z = ($sum - 1) / [Math]::Sqrt($variance) }
+    elseif ($variance -gt 0 -and $sum -lt 0) { $z = ($sum + 1) / [Math]::Sqrt($variance) }
+    return [pscustomobject]@{ S = $sum; Z = $z }
+}
+
+# The chart of points {Round, Value, Hits, N}: Center and, a limit for each point, Lcl and Ucl.
+function Get-Chart([string]$Kind, $Points, [double]$Sigma) {
+    $list = @($Points)
+    $center = 0.0
+    $low = New-Object System.Collections.Generic.List[double]
+    $high = New-Object System.Collections.Generic.List[double]
+    if ($Kind -eq 'p' -or $Kind -eq 'u') {
+        $hits = 0.0; $units = 0.0
+        foreach ($point in $list) { $hits += [double]$point.Hits; $units += [double]$point.N }
+        if ($units -gt 0) { $center = $hits / $units }
+        foreach ($point in $list) {
+            $spread = 0.0
+            if ($point.N -gt 0) {
+                if ($Kind -eq 'p') { $spread = [Math]::Sqrt($center * (1 - $center) / $point.N) } else { $spread = [Math]::Sqrt($center / $point.N) }
+            }
+            $lower = [Math]::Max(0.0, $center - $Sigma * $spread)
+            $upper = $center + $Sigma * $spread
+            if ($Kind -eq 'p') { $upper = [Math]::Min(1.0, $upper) }
+            $low.Add($lower); $high.Add($upper)
+        }
+    } elseif ($Kind -eq 'c') {
+        $center = (@($list | ForEach-Object { [double]$_.Value }) | Measure-Object -Average).Average
+        foreach ($point in $list) {
+            $spread = [Math]::Sqrt($center)
+            $low.Add([Math]::Max(0.0, $center - $Sigma * $spread)); $high.Add($center + $Sigma * $spread)
+        }
+    } else {
+        $values = @($list | ForEach-Object { [double]$_.Value })
+        $center = ($values | Measure-Object -Average).Average
+        $moving = @()
+        for ($at = 1; $at -lt $values.Count; $at++) { $moving += [Math]::Abs($values[$at] - $values[$at - 1]) }
+        $meanRange = 0.0
+        if ($moving.Count -gt 0) { $meanRange = ($moving | Measure-Object -Average).Average }
+        foreach ($point in $list) { $low.Add($center - $Sigma * $meanRange / 1.128); $high.Add($center + $Sigma * $meanRange / 1.128) }
+    }
+    return [pscustomobject]@{ Center = [double]$center; Lcl = $low.ToArray(); Ucl = $high.ToArray() }
+}
+
+# The early warnings, each a Western Electric rule, only on the side that good names as bad. Returns the words of each rule that fires.
+function Get-RuleAlarms($Points, $Chart, [string]$Good) {
+    $found = @()
+    $list = @($Points)
+    $count = $list.Count
+    if ($count -eq 0) { return $found }
+    $side = if ($Good -eq 'up') { -1 } else { 1 }
+    $worse = @(); $room = @()
+    for ($at = 0; $at -lt $count; $at++) {
+        $worse += $side * ([double]$list[$at].Value - $Chart.Center)
+        if ($side -gt 0) { $room += $Chart.Ucl[$at] - $Chart.Center } else { $room += $Chart.Center - $Chart.Lcl[$at] }
+    }
+    $tiny = 1e-9
+    if ($worse[$count - 1] - $room[$count - 1] -gt $tiny) { $found += 'the last point is beyond a limit' }
+    if ($count -ge 3) {
+        $near = @(($count - 3)..($count - 1) | Where-Object { $worse[$_] - 2.0 / 3.0 * $room[$_] -gt $tiny }).Count
+        if ($near -ge 2) { $found += 'two of the last three are beyond two thirds of the way to a limit' }
+    }
+    if ($count -ge 7 -and @(($count - 7)..($count - 1) | Where-Object { $worse[$_] -gt $tiny }).Count -eq 7) { $found += 'the last seven are on the bad side of the center' }
+    if ($count -ge 6) {
+        $steps = @(($count - 5)..($count - 1) | Where-Object { $side * ([double]$list[$_].Value - [double]$list[$_ - 1].Value) -gt $tiny }).Count
+        if ($steps -eq 5) { $found += 'the last six are each worse than the one before' }
+    }
+    return $found
+}
+
+function Get-Median([double[]]$Values) {
+    $sorted = @($Values | Sort-Object)
+    if ($sorted.Count -eq 0) { return $null }
+    $middle = [int][Math]::Floor($sorted.Count / 2)
+    if ($sorted.Count % 2 -eq 1) { return [double]$sorted[$middle] }
+    return ([double]$sorted[$middle - 1] + [double]$sorted[$middle]) / 2.0
+}
+
+# Whether a moment lies in a round's window, from its Start up to its End (no End: still open).
+function Test-InWindow($Moment, $Measure) {
+    if ($null -eq $Moment -or $null -eq $Measure.Start) { return $false }
+    return ($Moment -ge $Measure.Start -and ($null -eq $Measure.End -or $Moment -lt $Measure.End))
+}
+
+# The points of one indicator, one a round that has a value, the lowest round first.
+function Get-IndicatorPoints([string]$Id, $Measures, $Usage, $Pushes, $Coordinator) {
+    $points = @()
+    $open = 0
+    foreach ($measure in @($Measures)) {
+        $value = $null; $hits = 0; $units = 0
+        switch ($Id) {
+            'first-try' { $hits = $measure.FirstTry; $units = $measure.Units; $value = $hits / [double]$units }
+            'flags-per-unit' { $hits = $measure.Flags; $units = $measure.Units; $value = $hits / [double]$units }
+            'refused-tries-per-unit' { $hits = $measure.RefusedTries; $units = $measure.Units; $value = $hits / [double]$units }
+            'reader-highs' { $value = [double]$measure.High }
+            'backlog-open' { $open += $measure.Opened - $measure.Settled; $value = [double]$open }
+            'red-builds' {
+                $mine = @($Pushes | Where-Object { Test-InWindow (ConvertTo-Moment ([string](Get-Value $_ 'time'))) $measure })
+                $red = @($mine | Where-Object { (Get-Text (Get-Value $_ 'conclusion')) -ne 'success' -or [double](Get-Count $_ 'attempt') -gt 1 })
+                if ($mine.Count -gt 0) { $hits = $red.Count; $units = $mine.Count; $value = $hits / [double]$units }
+            }
+            'hand-back-minutes' {
+                $minutes = @($Usage | Where-Object { (Get-Value $_ 'server') -eq 'dev' -and (Get-Value $_ 'tool') -eq 'hand_back' -and $measure.Names -contains (Get-Value $_ 'unit') -and $null -ne (Get-Value $_ 'ms') } | ForEach-Object { [double](Get-Value $_ 'ms') / 60000.0 })
+                if ($minutes.Count -gt 0) { $value = Get-Median $minutes }
+            }
+            'coordinator-faults' {
+                if ($null -ne $measure.Start) { $value = [double]@($Coordinator | Where-Object { Test-InWindow (ConvertTo-Moment ([string](Get-Value $_ 'time'))) $measure }).Count }
+            }
+        }
+        if ($null -eq $value) { continue }
+        $points += [pscustomobject]@{ Round = $measure.Round; Value = [double]$value; Hits = $hits; N = $units }
+    }
+    return $points
+}
+
+function Invoke-Swarm {
+    $tablePath = if ($Table) { $Table } else { Join-Path $repository 'docs\axKit\health.json' }
+    $data = Read-JsonFile $tablePath
+    if ($null -eq $data) { Write-Host "Health: cannot read the table $tablePath."; exit 1 }
+    $outs = if ($Outputs) { $Outputs } else { Get-OutputsFolder }
+    $places = @{}
+    if ($From) {
+        $places['units'] = Join-Path $From 'units'; $places['hand-back'] = Join-Path $From 'hand-back'
+        $places['reports'] = Join-Path $From 'reports'; $places['usage-log'] = Join-Path $From 'usage-dev-mcp.jsonl'
+        $places['readings'] = Join-Path $From 'reflection\readings.jsonl'; $places['backlog'] = Join-Path $From 'reflection\backlog.jsonl'
+        $places['settled'] = Join-Path $From 'reflection\backlog-settled.jsonl'; $places['pushes'] = Join-Path $From 'pushes.jsonl'
+    } else {
+        $reflection = Join-Path (Get-BesideFolder 'axkit-management') 'reflection'
+        $places['units'] = Join-Path $outs 'units'; $places['hand-back'] = Get-HandBackFolder
+        $places['reports'] = Join-Path $outs 'reports'; $places['usage-log'] = Join-Path $outs 'usage-dev-mcp.jsonl'
+        $places['readings'] = Join-Path $reflection 'readings.jsonl'; $places['backlog'] = Join-Path $reflection 'backlog.jsonl'
+        $places['settled'] = Join-Path $reflection 'backlog-settled.jsonl'; $places['pushes'] = Join-Path $outs 'pushes.jsonl'
+    }
+    $places['coordinator-faults'] = Join-Path $places['reports'] 'coordinator-1226.frictions.jsonl'
+
+    $indicators = @(@(Get-Value $data 'indicators') | Where-Object { $null -ne $_ })
+    $sigma = [double](Get-Value $data 'sigma'); $window = [int](Get-Value $data 'window')
+    $trendZ = [double](Get-Value $data 'trendZ'); $minimum = [int](Get-Value $data 'minimumRounds')
+    if ($indicators.Count -eq 0 -or $sigma -le 0 -or $window -le 0 -or $trendZ -le 0 -or $minimum -le 0) { Write-Host "Health: the table $tablePath holds no indicators or no numbers."; exit 1 }
+
+    # The sources each indicator reads must be there; a source that is not is named and the exit code is 1.
+    $needed = @{ 'rounds' = @('hand-back', 'usage-log'); 'pushes' = @('pushes'); 'usage-log' = @('usage-log'); 'coordinator-faults' = @('coordinator-faults') }
+    $missing = @()
+    foreach ($source in @($indicators | ForEach-Object { Get-Text (Get-Value $_ 'source') } | Select-Object -Unique)) {
+        foreach ($place in @($needed[$source] | Where-Object { $_ })) {
+            $kind = if ($place -eq 'hand-back') { 'Container' } else { 'Leaf' }
+            if (-not (Test-Path -LiteralPath $places[$place] -PathType $kind) -and $missing -notcontains $places[$place]) { $missing += $places[$place] }
+        }
+    }
+    if ($missing.Count -gt 0) { foreach ($one in $missing) { Write-Host "Health: cannot read the source $one."  }; exit 1 }
+
+    $usage = @(Read-JsonLines $places['usage-log'])
+    $records = @()
+    foreach ($one in @(Get-ChildItem -LiteralPath $places['hand-back'] -Filter '*.json' -File)) { $records += , (Read-JsonFile $one.FullName) }
+    $records = @($records | Where-Object { $_ -is [Collections.IDictionary] })
+    $units = @(Sort-Ordinal (@(@($usage | Where-Object { (Get-Value $_ 'server') -eq 'dev' } | ForEach-Object { [string](Get-Value $_ 'unit') }) + @($records | ForEach-Object { [string](Get-Value $_ 'unit') })) | Where-Object { $_ } | Select-Object -Unique))
+    $measures = @(Get-RoundMeasures $units $usage $records $places)
+    $pushes = @(Read-JsonLines $places['pushes'])
+    $coordinator = @(Read-JsonLines $places['coordinator-faults'])
+
+    $lines = New-Object System.Collections.Generic.List[string]
+    $alarmWords = New-Object System.Collections.Generic.List[string]
+    foreach ($indicator in $indicators) {
+        $id = Get-Text (Get-Value $indicator 'id')
+        $points = @(Get-IndicatorPoints $id $measures $usage $pushes $coordinator)
+        if ($points.Count -eq 0) { $lines.Add("- ${id}: no round has a value yet; trend none (too few rounds); alarms: none"); continue }
+        $chart = Get-Chart (Get-Text (Get-Value $indicator 'chart')) $points $sigma
+        $last = $points[$points.Count - 1]
+        $recent = @($points | Select-Object -Last $window | ForEach-Object { $_.Value })
+        $rolling = ($recent | Measure-Object -Average).Average
+        $trend = 'trend none (too few rounds)'
+        if ($points.Count -ge $minimum) {
+            $kendall = Get-MannKendall @($points | ForEach-Object { $_.Value })
+            $word = if ([Math]::Abs($kendall.Z) -ge $trendZ) { if ($kendall.Z -gt 0) { 'rising' } else { 'falling' } } else { 'none' }
+            $trend = "trend $word (Z $(Format-Number $kendall.Z))"
+        }
+        $fired = @(Get-RuleAlarms $points $chart (Get-Text (Get-Value $indicator 'good')))
+        foreach ($rule in $fired) { $alarmWords.Add("$id $rule") }
+        $said = if ($fired.Count -eq 0) { 'none' } else { $fired -join ', ' }
+        $lines.Add("- ${id}: last $(Format-Number $last.Value) (round $($last.Round)); center $(Format-Number $chart.Center); limits $(Format-Number $chart.Lcl[$points.Count - 1]) to $(Format-Number $chart.Ucl[$points.Count - 1]); rolling $(Format-Number $rolling); $trend; alarms: $said")
+    }
+    if ($Alarms) {
+        if ($alarmWords.Count -eq 0) { Write-Host 'Health: no alarm' }
+        else { Write-Host "Health: $($alarmWords.Count) alarm(s): $($alarmWords -join '; ')" }
+        exit 0
+    }
+    Write-Host "# The swarm's health"
+    Write-Host ''
+    Write-Host "Printed by tools/health.ps1 -Swarm from docs/axKit/health.json: one line an indicator, charted by round (sigma $(Format-Number $sigma), rolling over $window rounds, a trend by Mann-Kendall with no correction for ties, none below $minimum rounds). An alarm advises and never blocks."
+    foreach ($line in $lines) { Write-Host $line }
+    Write-Host "Alarms: $($alarmWords.Count)"
+    exit 0
+}
+
 # ---- where things are ----
 
 $repository = if ($Root) { [IO.Path]::GetFullPath($Root) } else { Split-Path -Parent $PSScriptRoot }
+
+if ($Swarm -or $Alarms -or $From -or $Table) {
+    if ($Write -or $Summary) { Write-Host 'Health: -Swarm, -Alarms, -From and -Table do not go with -Write or -Summary.'; exit 2 }
+    . (Join-Path $PSScriptRoot 'ordinal.ps1')
+    . (Join-Path $PSScriptRoot 'siblings.ps1')
+    . (Join-Path $PSScriptRoot 'work-folders.ps1')
+    . (Join-Path $PSScriptRoot 'hand-back-record.ps1')
+    . (Join-Path $PSScriptRoot 'pilot-records.ps1')
+    Invoke-Swarm
+}
 if (-not $Management) {
     . (Join-Path $PSScriptRoot 'siblings.ps1')
     $Management = Get-BesideFolder 'axkit-management'

@@ -73,7 +73,11 @@
       item named found open in the priorities list beside this repository (read only; where that list is not beside
       it, one line says the titles were not checked). The last line gives the counts. Nothing is written.
 
-  For this script's tests: -Table, -InventoryTable and -ScoreTable name other tables; -From <folder> reads every
+  -Check also holds docs\axKit\health.json (every key there; sigma, window, trendZ and minimumRounds numbers above 0;
+  each indicator's chart one of p, u, c, individuals, its good up or down, its source one of rounds, pushes, usage-log,
+  coordinator-faults, and its why said).
+
+  For this script's tests: -Table, -InventoryTable, -ScoreTable and -HealthTable name other tables; -From <folder> reads every
   source from a folder of the same shape (projects\ for the transcripts, a session's *.jsonl at its top and its agents
   under <session>\subagents; times.jsonl; hand-back\ with refusals\; axkit-brought.json; gh-runs.json, what gh
   prints, in place of gh; usage-dev-mcp.jsonl; reports\ with the flags' *.frictions.jsonl); -Notes names the folder
@@ -109,6 +113,7 @@ param(
     [string]$Table = '',
     [string]$InventoryTable = '',
     [string]$ScoreTable = '',
+    [string]$HealthTable = '',
     [string]$From = '',
     [string]$Notes = '',
     [string]$Lists = ''
@@ -128,6 +133,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $frictionsFile = if ($Table) { $Table } else { Join-Path $root 'docs\axKit\frictions.json' }
 $inventoriesFile = if ($InventoryTable) { $InventoryTable } else { Join-Path $root 'docs\axKit\inventories.json' }
 $scoresFile = if ($ScoreTable) { $ScoreTable } else { Join-Path $root 'docs\axKit\scores.json' }
+$healthFile = if ($HealthTable) { $HealthTable } else { Join-Path $root 'docs\axKit\health.json' }
 $devMcpFile = Join-Path $root 'docs\axKit\dev-mcp.json'
 $invariant = [Globalization.CultureInfo]::InvariantCulture
 
@@ -418,11 +424,35 @@ function Test-Scores($Data, $FrictionKinds, $Faults) {
     foreach ($row in @($Data.notScored | Where-Object { $null -ne $_ })) { if (-not (Get-Text $row.why)) { $Faults.Add("${where}: the thing not scored $(Get-Text $row.id) says why.") } }
 }
 
+# docs\axKit\health.json: the indicators tools\health.ps1 -Swarm charts, held in form.
+function Test-Health($Data, $Faults) {
+    $where = 'docs/axKit/health.json'
+    if ($null -eq $Data) { $Faults.Add("${where}: not there or does not read."); return }
+    if (-not (Get-Text $Data.about)) { $Faults.Add("${where}: says in its about what the indicators are for.") }
+    foreach ($key in @('sigma', 'window', 'trendZ', 'minimumRounds')) {
+        $value = $Data.PSObject.Properties[$key]
+        if ($null -eq $value) { $Faults.Add("${where}: has no key $key."); continue }
+        if (-not (($value.Value -is [int] -or $value.Value -is [long] -or $value.Value -is [double] -or $value.Value -is [decimal]) -and $value.Value -gt 0)) { $Faults.Add("${where}: $key is a number above 0.") }
+    }
+    if (@($Data.indicators | Where-Object { $null -ne $_ }).Count -eq 0) { $Faults.Add("${where}: indicators is missing or empty."); return }
+    Test-Ids $Data.indicators "$where indicators" $Faults
+    foreach ($row in @($Data.indicators)) {
+        $id = Get-Text $row.id
+        if (-not (Get-Text $row.words)) { $Faults.Add("${where}: the indicator $id says in its words what it measures.") }
+        if (@('p', 'u', 'c', 'individuals') -cnotcontains (Get-Text $row.chart)) { $Faults.Add("${where}: the indicator $id has the chart ""$(Get-Text $row.chart)"", which is none of p, u, c, individuals.") }
+        if (@('up', 'down') -cnotcontains (Get-Text $row.good)) { $Faults.Add("${where}: the indicator $id has good ""$(Get-Text $row.good)"", which is up or down.") }
+        if (@('rounds', 'pushes', 'usage-log', 'coordinator-faults') -cnotcontains (Get-Text $row.source)) { $Faults.Add("${where}: the indicator $id has the source ""$(Get-Text $row.source)"", which is none of rounds, pushes, usage-log, coordinator-faults.") }
+        if (-not (Get-Text $row.why)) { $Faults.Add("${where}: the indicator $id says why it is watched.") }
+    }
+}
+
 function Invoke-Check {
     $faults = New-Object System.Collections.Generic.List[string]
     $frictionsData = $null
     $inventoriesData = $null
     $scoresData = $null
+    $healthData = $null
+    try { $healthData = Read-Table $healthFile } catch { $faults.Add("docs/axKit/health.json does not read: $($_.Exception.Message)") }
     try { $frictionsData = Read-Table $frictionsFile } catch { $faults.Add("docs/axKit/frictions.json does not read: $($_.Exception.Message)") }
     try { $inventoriesData = Read-Table $inventoriesFile } catch { $faults.Add("docs/axKit/inventories.json does not read: $($_.Exception.Message)") }
     try { $scoresData = Read-Table $scoresFile } catch { $faults.Add("docs/axKit/scores.json does not read: $($_.Exception.Message)") }
@@ -433,6 +463,7 @@ function Invoke-Check {
         $frictionKinds = @()
         if ($null -ne $frictionsData) { $frictionKinds = @(@($frictionsData.kinds) | Where-Object { $null -ne $_ } | ForEach-Object { Get-Text $_.id }) }
         Test-Scores $scoresData $frictionKinds $faults
+        Test-Health $healthData $faults
         $folder = if ($Lists) { $Lists } else { Join-Path (Get-BesideFolder 'axkit-management') 'priorities' }
         if (-not (Test-Path -LiteralPath $folder -PathType Container)) {
             Write-Output 'Item titles not checked: the priorities list is not beside this repository.'
@@ -907,75 +938,22 @@ function Test-FailedCall($Data) {
     return ($null -ne $code -and "$code" -match '^-?[0-9]+$' -and "$code" -ne '0')
 }
 
-# A count in a record's field: a whole number, else 0.
-function Get-Count($Data, [string]$Name) {
-    $value = Get-Value $Data $Name
-    if ($value -is [int] -or $value -is [long]) { return [int]$value }
-    return 0
-}
-
-function Format-Number([double]$Value) { return $Value.ToString('0.##', $invariant) }
-
 # The lines of "## By round" (one a round, the lowest first; the units of no round on one line) and the line of
 # stability by scores.json's block "stability".
 function Get-RoundLines($Units, $Usage, $Records, $Places, $ScoresData) {
-    $byRound = @{}
-    $noRound = New-Object System.Collections.Generic.List[string]
-    $held = @{}
-    foreach ($unit in @($Units)) {
-        $newest = Get-NewestRecord $Records $unit
-        $round = Get-UnitRound (Get-UnitFile $Places['units'] $unit) (Get-Text (Get-Value $newest 'worktree'))
-        if ($null -eq $round) { $noRound.Add($unit); continue }
-        if (-not $byRound.ContainsKey($round)) { $byRound[$round] = New-Object System.Collections.Generic.List[string] }
-        $byRound[$round].Add($unit)
-        $calls = @($Usage | Where-Object { (Get-Value $_ 'server') -eq 'dev' -and (Get-Value $_ 'unit') -eq $unit })
-        $heldAt = (Get-HandBacks (Select-RanHandBacks $calls)).HeldAt
-        if (@($calls | Where-Object { (Get-Value $_ 'tool') -eq 'hand_back' }).Count -eq 0) {
-            $tries = Get-Value (Get-NewestRecord @($Records | Where-Object { (Get-Value $_ 'verdict') -eq 'ok' }) $unit) 'tries'
-            $heldAt = $null
-            if (($tries -is [int] -or $tries -is [long]) -and [int]$tries -ge 1) { $heldAt = [int]$tries }
-        }
-        $held[$unit] = $heldAt
-    }
-    $readings = @(Read-Readings $Places['readings'])
-    $opened = @(Read-JsonLines $Places['backlog'] | ForEach-Object { ConvertTo-Moment ([string](Get-Value $_ 'time')) } | Where-Object { $null -ne $_ })
-    $settled = @(Read-JsonLines $Places['settled'] | ForEach-Object { ConvertTo-Moment ([string](Get-Value $_ 'time')) } | Where-Object { $null -ne $_ })
-    $numbers = @(Sort-Ordinal @($byRound.Keys | ForEach-Object { [int]$_ }) { '{0:D9}' -f [int]$_ })
-    $starts = @{}
-    foreach ($number in $numbers) {
-        $times = @($Records | Where-Object { $byRound[$number] -contains (Get-Value $_ 'unit') } | ForEach-Object { ConvertTo-Moment ([string](Get-Value $_ 'at')) } | Where-Object { $null -ne $_ })
-        $times = @(Sort-Ordinal $times { '{0:D20}' -f $_.UtcTicks })
-        $starts[$number] = $(if ($times.Count -gt 0) { $times[0] } else { $null })
-    }
+    $rounds = Get-UnitRounds $Units $Records $Places
+    $noRound = @($rounds.NoRound)
+    $measures = @(Get-RoundMeasures $Units $Usage $Records $Places)
     $stats = New-Object System.Collections.Generic.List[object]
     $lines = @()
-    for ($at = 0; $at -lt $numbers.Count; $at++) {
-        $number = $numbers[$at]
-        $mine = @($byRound[$number])
-        $first = @($mine | Where-Object { $held[$_] -eq 1 }).Count
-        $flagCount = 0
-        foreach ($unit in $mine) { $flagCount += @(Read-JsonLines (Join-Path $Places['reports'] "$unit.frictions.jsonl")).Count }
-        $refused = 0
-        foreach ($unit in $mine) { if ($null -ne $held[$unit]) { $refused += $held[$unit] - 1 } }
-        $lines2 = @($readings | Where-Object { $mine -contains (Get-Text (Get-Value $_ 'unit')) })
-        $high = 0; $normal = 0; $low = 0; $toMain = 0
-        foreach ($one in $lines2) { $high += Get-Count $one 'high'; $normal += Get-Count $one 'normal'; $low += Get-Count $one 'low'; $toMain += Get-Count $one 'toMain' }
-        $from = $starts[$number]
-        $until = $null
-        for ($later = $at + 1; $later -lt $numbers.Count; $later++) { if ($null -ne $starts[$numbers[$later]]) { $until = $starts[$numbers[$later]]; break } }
-        $openedCount = 0
-        $settledCount = 0
-        if ($null -ne $from) {
-            $openedCount = @($opened | Where-Object { $_ -ge $from -and ($null -eq $until -or $_ -lt $until) }).Count
-            $settledCount = @($settled | Where-Object { $_ -ge $from -and ($null -eq $until -or $_ -lt $until) }).Count
-        }
-        $perUnitFlags = $flagCount / [double]$mine.Count
-        $perUnitRefused = $refused / [double]$mine.Count
-        $stats.Add([pscustomobject]@{ Round = $number; Units = $mine.Count; First = $first; Flags = $perUnitFlags; High = $high; Opened = $openedCount; Settled = $settledCount })
-        $lines += "- Round ${number}: $($mine.Count) unit(s); first try $first of $($mine.Count); flags per unit $(Format-Number $perUnitFlags); refused tries per unit $(Format-Number $perUnitRefused); readings $($lines2.Count) (High $high, Normal $normal, Low $low), not to main $toMain; backlog opened $openedCount, settled $settledCount."
+    foreach ($one in $measures) {
+        $perUnitFlags = $one.Flags / [double]$one.Units
+        $perUnitRefused = $one.RefusedTries / [double]$one.Units
+        $stats.Add([pscustomobject]@{ Round = $one.Round; Units = $one.Units; First = $one.FirstTry; Flags = $perUnitFlags; High = $one.High; Opened = $one.Opened; Settled = $one.Settled })
+        $lines += "- Round $($one.Round): $($one.Units) unit(s); first try $($one.FirstTry) of $($one.Units); flags per unit $(Format-Number $perUnitFlags); refused tries per unit $(Format-Number $perUnitRefused); readings $($one.Readings) (High $($one.High), Normal $($one.Normal), Low $($one.Low)), not to main $($one.NotToMain); backlog opened $($one.Opened), settled $($one.Settled)."
     }
     if ($noRound.Count -gt 0) { $lines += "- No round: $($noRound -join ', ')." }
-    if ($numbers.Count -eq 0 -and $noRound.Count -eq 0) { $lines += 'No unit.' }
+    if ($measures.Count -eq 0 -and $noRound.Count -eq 0) { $lines += 'No unit.' }
 
     $rule = $ScoresData.stability
     if ($null -eq $rule) { return ($lines + 'Stable: not judged, docs/axKit/scores.json has no stability block.') }

@@ -401,6 +401,35 @@ public sealed class FrictionsScriptTests
         Assert.Contains("a retired line of the unit u1-made-up says what tool or check retired it.", refused.Output, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void The_health_table_is_held_in_form_and_each_fault_of_it_is_named()
+    {
+        using var folder = new TempFolder("frictions-health");
+        var list = PlantList(folder);
+        var real = File.ReadAllText(Path.Combine(Root, "docs", "axKit", "health.json"));
+        var held = Frictions("-Check", "-HealthTable", folder.File("health-real.json", real), "-Lists", list);
+        Assert.Equal(0, held.ExitCode);
+
+        string Faulted(string name, Action<JsonNode> spoil)
+        {
+            var table = JsonNode.Parse(real)!;
+            spoil(table);
+            var result = Frictions("-Check", "-HealthTable", folder.File(name + ".json", table.ToJsonString()), "-Lists", list);
+            Assert.Equal(1, result.ExitCode);
+            return result.Output ?? string.Empty;
+        }
+
+        Assert.Contains("docs/axKit/health.json: has no key sigma.", Faulted("no-sigma", table => table.AsObject().Remove("sigma")), StringComparison.Ordinal);
+        Assert.Contains("window is a number above 0.", Faulted("zero-window", table => table["window"] = 0), StringComparison.Ordinal);
+        Assert.Contains("trendZ is a number above 0.", Faulted("text-z", table => table["trendZ"] = "high"), StringComparison.Ordinal);
+        Assert.Contains("minimumRounds is a number above 0.", Faulted("negative", table => table["minimumRounds"] = -4), StringComparison.Ordinal);
+        Assert.Contains("the indicator first-try has the chart \"q\"", Faulted("chart", table => table["indicators"]![0]!["chart"] = "q"), StringComparison.Ordinal);
+        Assert.Contains("the indicator flags-per-unit has good \"sideways\"", Faulted("good", table => table["indicators"]![1]!["good"] = "sideways"), StringComparison.Ordinal);
+        Assert.Contains("the indicator red-builds has the source \"github\"", Faulted("source", table => table["indicators"]![5]!["source"] = "github"), StringComparison.Ordinal);
+        Assert.Contains("the indicator reader-highs says why it is watched.", Faulted("why", table => table["indicators"]![3]!.AsObject().Remove("why")), StringComparison.Ordinal);
+        Assert.Contains("indicators is missing or empty.", Faulted("none", table => table["indicators"] = new JsonArray()), StringComparison.Ordinal);
+    }
+
     /// <summary>A folder of the shape -From reads, with the units given: (unit, round or null, worktree, tries, flags, readings as high/normal/low/toMain).</summary>
     private static string PlantRounds(TempFolder folder, string stamp, (string Unit, int? Round, string Worktree, int Tries, int Flags, int[]? Reading)[] units, string[]? backlog = null, string[]? settled = null)
     {
