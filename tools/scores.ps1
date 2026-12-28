@@ -88,24 +88,14 @@ $root = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'work-folders.ps1')
 . (Join-Path $PSScriptRoot 'hand-back-record.ps1')
 . (Join-Path $PSScriptRoot 'bring-record.ps1')
+. (Join-Path $PSScriptRoot 'pilot-records.ps1')
 
-$invariant = [Globalization.CultureInfo]::InvariantCulture
-# The kinds this script earns, each one branch of Get-UnitEvents; tools\frictions.ps1 -Check holds the table to the
-# same closed list.
-$earnable = @('hand-back-first', 'hand-back-second', 'hand-back-later', 'brought', 'bring-mended', 'test-seen-failing', 'server-steps', 'flag-retired')
+# The kinds this script earns, each one branch of Get-UnitEvents.
+$earnable = @(Get-ScoreKinds)
 
 if ((@(@([bool]$Unit.Trim(), [bool]$All) | Where-Object { $_ })).Count -ne 1) {
     Write-Output 'scores: name one of -Unit <name> or -All [-Since <ISO date>].'
     exit 2
-}
-
-function Get-Text($Value) { if ($null -eq $Value) { return '' } return ([string]$Value).Trim() }
-
-function ConvertTo-Moment([string]$Text) {
-    if (-not $Text) { return $null }
-    $parsed = [DateTimeOffset]::MinValue
-    if ([DateTimeOffset]::TryParse($Text, $invariant, [Globalization.DateTimeStyles]::AssumeLocal, [ref]$parsed)) { return $parsed }
-    return $null
 }
 
 $cut = $null
@@ -158,32 +148,6 @@ if ($From) {
 $outFile = if ($Out) { $Out } else { Join-Path $outputs 'scores\trajectories.jsonl' }
 $outShown = if ($Out) { $Out } else { '%TEMP%\axkit-work\scores\trajectories.jsonl' }
 
-Add-Type -AssemblyName System.Web.Extensions
-$serializer = New-Object System.Web.Script.Serialization.JavaScriptSerializer
-$serializer.MaxJsonLength = [int]::MaxValue
-
-function Get-Value($Dictionary, [string]$Name) {
-    if ($Dictionary -is [Collections.IDictionary] -and ([Collections.IDictionary]$Dictionary).Contains($Name)) { return $Dictionary[$Name] }
-    return $null
-}
-
-# The JSON lines of a file, each a dictionary; a line that does not read is passed over.
-function Read-JsonLines([string]$Path) {
-    $found = New-Object System.Collections.Generic.List[object]
-    if (-not $Path -or -not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $found }
-    foreach ($line in [IO.File]::ReadLines($Path)) {
-        if (-not $line.Trim()) { continue }
-        try { $document = $serializer.DeserializeObject($line) } catch { continue }
-        if ($document -is [Collections.IDictionary]) { $found.Add($document) }
-    }
-    return $found
-}
-
-function Read-JsonFile([string]$Path) {
-    if (-not $Path -or -not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $null }
-    try { return $serializer.DeserializeObject([IO.File]::ReadAllText($Path, [Text.Encoding]::UTF8)) } catch { return $null }
-}
-
 $usage = @(@(Read-JsonLines $places['usage']) | Where-Object { (Get-Value $_ 'server') -eq 'dev' -and (Get-Text (Get-Value $_ 'unit')) -and (Test-After ([string](Get-Value $_ 'time'))) })
 $flags = @()
 if (Test-Path -LiteralPath $places['reports'] -PathType Container) {
@@ -206,39 +170,31 @@ if ($null -ne $broughtDocument) {
 
 # ---- one unit ----
 
-function Get-UnitFile([string]$Name) {
-    if ($Name -match '[\\/:]' -or $Name.Contains('..')) { return $null }
-    return (Read-JsonFile (Join-Path $places['units'] ($Name + '.json')))
-}
-
 function Get-UnitEvents([string]$Name) {
     $calls = @($usage | Where-Object { (Get-Value $_ 'unit') -eq $Name })
     $mineFlags = @($flags | Where-Object { (Get-Value $_ 'unit') -eq $Name })
-    $record = @(Sort-Ordinal @($records | Where-Object { (Get-Value $_ 'unit') -eq $Name }) { [string](Get-Value $_ 'at') } | Select-Object -Last 1)
-    $record = if ($record.Count -gt 0) { $record[0] } else { $null }
+    $record = Get-NewestRecord $records $Name
     $worktree = Get-Text (Get-Value $record 'worktree')
 
     $agent = ''
     foreach ($call in $calls) { $agent = Get-Text (Get-Value $call 'agent'); if ($agent) { break } }
     if (-not $agent -and $worktree.StartsWith('agent-')) { $agent = $worktree.Substring('agent-'.Length) }
     if (-not $agent) { foreach ($flag in $mineFlags) { $agent = Get-Text (Get-Value $flag 'agent'); if ($agent) { break } } }
-    $unitFile = Get-UnitFile $Name
+    $unitFile = Get-UnitFile $places['units'] $Name
 
     $events = New-Object System.Collections.Generic.List[object]
     # The hand-backs: counted from the usage log when the unit has lines there, else only the record's verdict.
-    $handBackExits = @($calls | Where-Object { (Get-Value $_ 'tool') -eq 'hand_back' -and $null -ne (Get-Value $_ 'exit') } | ForEach-Object { "$(Get-Value $_ 'exit')" })
-    $heldAt = $null
-    for ($at = 0; $at -lt $handBackExits.Count; $at++) { if ($handBackExits[$at] -eq '0') { $heldAt = $at + 1; break } }
+    $handBacks = Get-HandBacks (Select-RanHandBacks $calls)
+    $heldAt = $handBacks.HeldAt
     if ($calls.Count -gt 0 -and $null -ne $heldAt) {
         if ($heldAt -eq 1) { $events.Add([ordered]@{ kind = 'hand-back-first'; points = $points['hand-back-first'] }) }
         elseif ($heldAt -eq 2) { $events.Add([ordered]@{ kind = 'hand-back-second'; points = $points['hand-back-second'] }) }
         else { $events.Add([ordered]@{ kind = 'hand-back-later'; points = $points['hand-back-later'] }) }
     }
     # The bring, by the record's worktree.
-    $mineBrings = @()
-    if ($worktree) { $mineBrings = @($brings | Where-Object { (Get-Value $_ 'worktree') -eq $worktree }) }
+    $mineBrings = @(Get-UnitBrings $brings $worktree)
     $brought = $mineBrings.Count -gt 0
-    $mended = @($mineBrings | Where-Object { (Get-Value $_ 'settled') -eq 'by hand' }).Count -gt 0
+    $mended = Test-Mended $mineBrings
     if ($brought) { $events.Add([ordered]@{ kind = 'brought'; points = $points['brought'] }) }
     if ($mended) { $events.Add([ordered]@{ kind = 'bring-mended'; points = $points['bring-mended'] }) }
     # A test seen to fail on its planted fault, once a unit.
@@ -269,7 +225,7 @@ function Get-UnitEvents([string]$Name) {
         calls = @($calls | ForEach-Object { [ordered]@{ tool = [string](Get-Value $_ 'tool'); ms = (Get-Value $_ 'ms'); exit = (Get-Value $_ 'exit') } })
         flags = @($mineFlags | ForEach-Object { [ordered]@{ time = [string](Get-Value $_ 'time'); kind = [string](Get-Value $_ 'kind'); words = [string](Get-Value $_ 'words'); steps = [string](Get-Value $_ 'steps') } })
         handBacks = [ordered]@{
-            calls = $(if ($calls.Count -gt 0) { $handBackExits.Count } else { $null })
+            calls = $(if ($calls.Count -gt 0) { $handBacks.Count } else { $null })
             heldAt = $heldAt
             verdict = $(if ($null -ne $record) { [string](Get-Value $record 'verdict') } else { $null })
             countedFrom = $countedFrom
@@ -316,6 +272,7 @@ if (-not $All) {
     # The other units' lines are kept as they were; the unit's own earlier line gives way to the new one.
     $kept = @()
     if (Test-Path -LiteralPath $outFile -PathType Leaf) {
+        $serializer = Get-Serializer
         foreach ($text in [IO.File]::ReadLines($outFile)) {
             if (-not $text.Trim()) { continue }
             $document = $null

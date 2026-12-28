@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using AxKit.Core;
 using AxKit.TestShared;
 
@@ -190,6 +191,44 @@ public sealed class ScoresScriptTests
         Assert.Contains("scores: no record names the unit u9-none", unknown.Output, StringComparison.Ordinal);
         Assert.Equal(written, File.ReadAllText(output));
         Assert.Equal(2, Scores("-From", Fixtures, "-Out", output).ExitCode);
+    }
+
+    private const string Helper = "pilot-records.ps1";
+
+    /// <summary>The names of the functions a script's text defines.</summary>
+    private static string[] Functions(string script) =>
+        Regex.Matches(script, @"(?im)(?:^|[;{}])[ \t]*function[ \t]+([A-Za-z0-9-]+)").Select(match => match.Groups[1].Value).ToArray();
+
+    /// <summary>What a script lacks or repeats of the helper: no dot-source of it, or a function of it defined again.</summary>
+    private static List<string> HelperFaults(string script, string[] helperFunctions)
+    {
+        var faults = new List<string>();
+        if (!Regex.IsMatch(script, @"(?m)^\. \(Join-Path \$PSScriptRoot '" + Regex.Escape(Helper) + @"'\)"))
+        {
+            faults.Add("does not dot-source " + Helper);
+        }
+
+        faults.AddRange(Functions(script).Intersect(helperFunctions, StringComparer.OrdinalIgnoreCase).Select(name => "defines " + name + " again"));
+        return faults;
+    }
+
+    [Fact]
+    public void Both_scripts_read_the_pilots_records_through_one_helper()
+    {
+        var helper = Functions(File.ReadAllText(Path.Combine(Root, "tools", Helper)));
+        Assert.Contains("Read-JsonLines", helper);
+        Assert.Contains("Get-HandBacks", helper);
+        // What a unit earns is scores.ps1's own: the helper reads records and scores nothing.
+        Assert.DoesNotContain("Get-UnitEvents", helper);
+        foreach (var script in new[] { "scores.ps1", "frictions.ps1" })
+        {
+            var faults = HelperFaults(File.ReadAllText(Path.Combine(Root, "tools", script)), helper);
+            Assert.True(faults.Count == 0, script + ": " + string.Join(", ", faults));
+        }
+
+        // The counterexample: a script that reads the records by itself is named for both faults.
+        var own = "$x = 1\nfunction get-value($Dictionary, [string]$Name) { return $null }\n";
+        Assert.Equal(new[] { "does not dot-source " + Helper, "defines get-value again" }, HelperFaults(own, helper));
     }
 
     [Fact]

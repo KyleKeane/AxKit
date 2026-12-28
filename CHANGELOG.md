@@ -3,6 +3,7 @@
 ## Unreleased
 
 - axKit: the log of axKit Tools names the program that called, and any path in a call's words, by its kind and the length of its name, like every other log; the full names only while Options, Developer, Detailed log is on.
+- For developers: the hand-back record counts a builder's tries, and the gate's refusals of untried proofs are tested; brief.ps1 -Widen adds files to a unit at a reading round; touches.ps1 names first the classes that run a changed script; scores.ps1 and frictions.ps1 read the pilot's records through one helper; the second-reader check counts only the rule and outside-call comments themselves.
 - For developers: the development server's read_brief gives the report written so far, lint_scripts checks PowerShell scripts too, the one new tool try_proofs tries a work's test proofs before the hand-back (the hand-back and it choose the entries in one place), and the usage log marks cancelled and dropped calls.
 - For developers: more of the coordinator's tools mended from the frictions: item.ps1 takes long text from a file and names every wrong field in one refusal; a bring without a hand-back record finds its unit from the queue; proposals.ps1 reads the work folder's proposals too; trace.ps1 names a wait on an item that is already done.
 - For developers: tools\contributor.ps1 writes a contributor's prompt from its own standing words and the repository's tables, so no prompt is typed by hand, and refuses a start when the plan's folders are missing.

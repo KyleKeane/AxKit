@@ -119,6 +119,7 @@ $root = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'hand-back-record.ps1')
 . (Join-Path $PSScriptRoot 'bring-record.ps1')
 . (Join-Path $PSScriptRoot 'items.ps1')
+. (Join-Path $PSScriptRoot 'pilot-records.ps1')
 
 $frictionsFile = if ($Table) { $Table } else { Join-Path $root 'docs\axKit\frictions.json' }
 $inventoriesFile = if ($InventoryTable) { $InventoryTable } else { Join-Path $root 'docs\axKit\inventories.json' }
@@ -137,7 +138,7 @@ $allRules = $transcriptRules + $recordRules + @('github-failure')
 $dateFields = @{ 'time-log' = 'started'; 'hand-back-records' = 'at'; 'hand-back-refusals' = 'at'; 'bring-record' = 'time'; 'usage-log' = 'time'; 'contributor-flags' = 'time'; 'github' = 'createdAt' }
 # The kinds of docs\axKit\scores.json, the closed list tools\scores.ps1 earns, one a branch of its Get-UnitEvents
 # (ScoresScriptTests holds that the fixtures earn every kind of the real table).
-$scoreKinds = @('hand-back-first', 'hand-back-second', 'hand-back-later', 'brought', 'bring-mended', 'test-seen-failing', 'server-steps', 'flag-retired')
+$scoreKinds = @(Get-ScoreKinds)
 $enforcerKinds = @('test', 'script', 'hook', 'guard-row', 'unheld')
 $timeKeys = @('every', 'count', 'days', 'hours', 'minutes', 'interval', 'threshold', 'after', 'limit', 'frequency')
 $idPattern = '^[a-z][a-z0-9]*(-[a-z0-9]+)*$'
@@ -145,17 +146,6 @@ $idPattern = '^[a-z][a-z0-9]*(-[a-z0-9]+)*$'
 function Read-Table([string]$Path) {
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $null }
     return ([IO.File]::ReadAllText($Path, [Text.Encoding]::UTF8) | ConvertFrom-Json)
-}
-
-function Get-Text($Value) { if ($null -eq $Value) { return '' } return ([string]$Value).Trim() }
-
-# A date as written in a record or a transcript, or $null.
-function ConvertTo-Moment([string]$Text) {
-    if (-not $Text) { return $null }
-    $parsed = [DateTimeOffset]::MinValue
-    $styles = [Globalization.DateTimeStyles]::AssumeLocal
-    if ([DateTimeOffset]::TryParse($Text, $invariant, $styles, [ref]$parsed)) { return $parsed }
-    return $null
 }
 
 # ---- the excerpt: cleaned of everything personal, at most 120 characters of ASCII ----
@@ -389,7 +379,7 @@ function Test-Scores($Data, $FrictionKinds, $Faults) {
         if (-not (Test-WholeNumber $row.points)) { $Faults.Add("${where}: the kind ${id}: its points are a whole number.") }
         if (-not (Get-Text $row.why)) { $Faults.Add("${where}: the kind $id says why it earns its points.") }
     }
-    $flagKinds = @(@($Data.flagKinds) | Where-Object { $null -ne $_ } | ForEach-Object { Get-Text $_ })
+    $flagKinds = @(Get-FlagKinds $Data)
     foreach ($flagKind in $flagKinds) {
         if ($FrictionKinds -notcontains $flagKind) { $Faults.Add("${where}: the flag kind $flagKind is no kind of docs/axKit/frictions.json.") }
     }
@@ -500,22 +490,6 @@ function Invoke-Liability {
 
 # ---- -Inventory ----
 
-$serializer = $null
-function Get-Serializer {
-    if ($null -eq $script:serializer) {
-        Add-Type -AssemblyName System.Web.Extensions
-        $script:serializer = New-Object System.Web.Script.Serialization.JavaScriptSerializer
-        $script:serializer.MaxJsonLength = [int]::MaxValue
-        $script:serializer.RecursionLimit = 1000
-    }
-    return $script:serializer
-}
-
-function Get-Value($Dictionary, [string]$Name) {
-    if ($Dictionary -is [Collections.IDictionary] -and ([Collections.IDictionary]$Dictionary).Contains($Name)) { return $Dictionary[$Name] }
-    return $null
-}
-
 # The text of a tool result: a string, or the text parts of a list.
 function Get-ResultText($Content) {
     if ($Content -is [string]) { return $Content }
@@ -615,40 +589,41 @@ function Read-Transcript([string]$Path, [string]$Source, $Finds, $ResultPatterns
 
 # The entries of a record: each a dictionary with its date.
 function Read-RecordEntries([string]$Reads, $Places, $Notes) {
-    $reader = Get-Serializer
     $entries = New-Object System.Collections.Generic.List[object]
     $documents = @()
     switch ($Reads) {
         'time-log' {
             $file = $Places['time-log']
             if (-not $file -or -not (Test-Path -LiteralPath $file -PathType Leaf)) { $Notes.Add('not there'); return $entries }
-            foreach ($line in [IO.File]::ReadLines($file)) { if ($line.Trim()) { try { $documents += , $reader.DeserializeObject($line) } catch { } } }
+            $documents = @(Read-JsonLines $file)
         }
         'hand-back-records' {
             $folder = $Places['hand-back']
             if (-not (Test-Path -LiteralPath $folder -PathType Container)) { $Notes.Add('not there'); return $entries }
-            foreach ($one in @(Get-ChildItem -LiteralPath $folder -Filter '*.json' -File)) { try { $documents += , $reader.DeserializeObject([IO.File]::ReadAllText($one.FullName)) } catch { } }
+            foreach ($one in @(Get-ChildItem -LiteralPath $folder -Filter '*.json' -File)) { $documents += , (Read-JsonFile $one.FullName) }
         }
         'hand-back-refusals' {
             $folder = Join-Path $Places['hand-back'] 'refusals'
             if (-not (Test-Path -LiteralPath $folder -PathType Container)) { $Notes.Add('not there'); return $entries }
-            foreach ($one in @(Get-ChildItem -LiteralPath $folder -Filter '*.json' -File)) { try { $documents += , $reader.DeserializeObject([IO.File]::ReadAllText($one.FullName)) } catch { } }
+            foreach ($one in @(Get-ChildItem -LiteralPath $folder -Filter '*.json' -File)) { $documents += , (Read-JsonFile $one.FullName) }
         }
         'bring-record' {
             $file = $Places['bring-record']
             if (-not $file -or -not (Test-Path -LiteralPath $file -PathType Leaf)) { $Notes.Add('not there'); return $entries }
-            try { $documents = @(Get-Value ($reader.DeserializeObject([IO.File]::ReadAllText($file))) 'brought') } catch { $Notes.Add('does not read'); return $entries }
+            $document = Read-JsonFile $file
+            if ($null -eq $document) { $Notes.Add('does not read'); return $entries }
+            $documents = @(Get-Value $document 'brought')
         }
         'usage-log' {
             $file = $Places['usage-log']
             if (-not $file -or -not (Test-Path -LiteralPath $file -PathType Leaf)) { $Notes.Add('not there'); return $entries }
-            foreach ($line in [IO.File]::ReadLines($file)) { if ($line.Trim()) { try { $documents += , $reader.DeserializeObject($line) } catch { } } }
+            $documents = @(Read-JsonLines $file)
         }
         'contributor-flags' {
             $folder = $Places['reports']
             if (-not $folder -or -not (Test-Path -LiteralPath $folder -PathType Container)) { $Notes.Add('not there'); return $entries }
             foreach ($one in @(Sort-Ordinal @(Get-ChildItem -LiteralPath $folder -Filter '*.frictions.jsonl' -File) { $_.Name })) {
-                foreach ($line in [IO.File]::ReadLines($one.FullName)) { if ($line.Trim()) { try { $documents += , $reader.DeserializeObject($line) } catch { } } }
+                $documents += @(Read-JsonLines $one.FullName)
             }
         }
     }
@@ -974,7 +949,7 @@ function Invoke-Pilot {
     $page.Add('## Flags by kind')
     $page.Add('')
     $recurring = @()
-    foreach ($flagKind in @(@($scoresData.flagKinds) | ForEach-Object { Get-Text $_ })) {
+    foreach ($flagKind in @(Get-FlagKinds $scoresData)) {
         $mine = @($flags | Where-Object { (Get-Value $_ 'kind') -eq $flagKind })
         $agents = @(Sort-Ordinal @($mine | ForEach-Object { [string](Get-Value $_ 'agent') } | Where-Object { $_ } | Select-Object -Unique))
         $page.Add("- ${flagKind}: $($mine.Count)" + $(if ($mine.Count -gt 0) { ", from $($agents.Count) agent(s)." } else { '.' }))
@@ -999,21 +974,17 @@ function Invoke-Pilot {
     $page.Add('')
     $allUnits = @(Sort-Ordinal (@(@($usage | Where-Object { (Get-Value $_ 'server') -eq 'dev' } | ForEach-Object { [string](Get-Value $_ 'unit') }) + @($records | ForEach-Object { [string](Get-Value $_ 'unit') })) | Where-Object { $_ } | Select-Object -Unique))
     foreach ($unit in $allUnits) {
-        $handBacks = @($usage | Where-Object { (Get-Value $_ 'server') -eq 'dev' -and (Get-Value $_ 'unit') -eq $unit -and (Get-Value $_ 'tool') -eq 'hand_back' -and $null -ne (Get-Value $_ 'exit') })
+        $handBacks = Get-HandBacks (Select-RanHandBacks @($usage | Where-Object { (Get-Value $_ 'server') -eq 'dev' -and (Get-Value $_ 'unit') -eq $unit }))
         $parts = @()
         if ($handBacks.Count -eq 0) { $parts += 'no hand-back call through the server' }
+        else { $parts += "$($handBacks.Count) hand-back call(s), " + $(if ($null -ne $handBacks.HeldAt) { "held at call $($handBacks.HeldAt)" } else { 'none held' }) }
+        $record = Get-NewestRecord $records $unit
+        if ($null -eq $record) { $parts += 'no hand-back record'; $parts += 'not brought' }
         else {
-            $held = 0
-            for ($at = 0; $at -lt $handBacks.Count; $at++) { if ("$(Get-Value $handBacks[$at] 'exit')" -eq '0') { $held = $at + 1; break } }
-            $parts += "$($handBacks.Count) hand-back call(s), " + $(if ($held -gt 0) { "held at call $held" } else { 'none held' })
-        }
-        $record = @(Sort-Ordinal @($records | Where-Object { (Get-Value $_ 'unit') -eq $unit }) { [string](Get-Value $_ 'at') } | Select-Object -Last 1)
-        if ($record.Count -eq 0) { $parts += 'no hand-back record'; $parts += 'not brought' }
-        else {
-            $parts += "its record's last verdict $(Get-Value $record[0] 'verdict')"
-            $mineBrought = @($brings | Where-Object { (Get-Value $_ 'worktree') -eq (Get-Value $record[0] 'worktree') })
+            $parts += "its record's last verdict $(Get-Value $record 'verdict')"
+            $mineBrought = @(Get-UnitBrings $brings (Get-Text (Get-Value $record 'worktree')))
             if ($mineBrought.Count -eq 0) { $parts += 'not brought' }
-            elseif (@($mineBrought | Where-Object { (Get-Value $_ 'settled') -eq 'by hand' }).Count -gt 0) { $parts += 'brought, settled by hand' }
+            elseif (Test-Mended $mineBrought) { $parts += 'brought, settled by hand' }
             else { $parts += 'brought' }
         }
         $page.Add("- ${unit}: $($parts -join '; ').")
