@@ -260,10 +260,9 @@ public sealed class ServerPlaceTests
         Assert.StartsWith("You are a contributor to axKit,", words, StringComparison.Ordinal);
         Assert.Contains($"(mcp__{Table(DevServer.Dev).Name}__*)", words, StringComparison.Ordinal);
         Assert.DoesNotContain("{", words, StringComparison.Ordinal);
-        foreach (var list in new[] { "docs/axKit/owed.json", "docs/axKit/test-proofs.json", added })
-        {
-            Assert.Contains(list, words, StringComparison.Ordinal);
-        }
+        // The whole phrase, in Get-EntryListPaths' order: a single name can stand elsewhere in the fixed words.
+        string[] lists = ["docs/axKit/owed.json", "docs/axKit/quiet-keys.json", "docs/axKit/planted-faults.json", "docs/axKit/test-proofs.json", "docs/axKit/developer-documents.json", added];
+        Assert.Contains($"which are always yours: {string.Join(", ", lists)}, and the generated pages", words, StringComparison.Ordinal);
 
         var builderTools = Table(DevServer.Dev).Tools.Where(tool => tool.Role == "builder").Select(tool => tool.Name).ToList();
         foreach (var name in new[] { "next_assignment", "read_brief", "read_item", "touches", "run_tests", "write_report", "hand_back", "flag_friction", "write_pages" })
