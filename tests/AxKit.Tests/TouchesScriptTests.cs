@@ -154,6 +154,34 @@ public sealed class TouchesScriptTests
         }
     }
 
+    /// <summary>
+    /// The classes that run a changed script come first, apart from those that only read its name, so that a builder
+    /// sees the script's own failures soonest (2026-12-27: a change to tools/trace.ps1 waited 45 minutes on classes
+    /// that do not run it). CommitScriptTests writes a stand-in of pages.ps1 and runs none of the real one.
+    /// </summary>
+    [Fact]
+    public void A_changed_script_gives_the_line_of_the_classes_that_run_it_before_the_line_of_the_others()
+    {
+        var page = Page(@"tools\pages.ps1");
+        var runs = Array.IndexOf(page, "Runs it:");
+        var reads = Array.IndexOf(page, "Reads every file:");
+        Assert.True(runs >= 0 && reads > runs, string.Join("\n", page));
+        // A part's lines are the commands under its title, one a test project.
+        string AxKitLine(int title) => Assert.Single(
+            page.Skip(title + 1).TakeWhile(line => line.StartsWith(@".\test.ps1 ", StringComparison.Ordinal)),
+            line => line.StartsWith(@".\test.ps1 AxKit -Class ", StringComparison.Ordinal));
+        var runner = AxKitLine(runs);
+        Assert.Contains("PagesScriptTests", runner, StringComparison.Ordinal);
+        Assert.DoesNotContain("CommitScriptTests", runner, StringComparison.Ordinal);
+        var other = AxKitLine(reads);
+        Assert.Contains("CommitScriptTests", other, StringComparison.Ordinal);
+        Assert.DoesNotContain("PagesScriptTests", other, StringComparison.Ordinal);
+
+        var document = Page(@"docs\axKit\components.json");
+        Assert.Contains("Reads every file:", document);
+        Assert.DoesNotContain("Runs it:", document);
+    }
+
     [Fact]
     public void A_name_that_is_no_path_and_no_app_is_refused_and_a_file_the_commit_takes_out_is_not()
     {

@@ -25,10 +25,14 @@ the code such as HandKeyTests', a check of words or notes such as CasesTests and
 such as TempFolderTests: a source that walks all the folder's files, found by what it reads), one line a project with
 their names and the line that runs them: .\test.ps1 AxKit for axKit's own tests, which read the repository in about a
 minute, else the project's -Class line. commit.ps1 does not run them (the maintainer's word of 2026-12-24): GitHub's
-build is their first run unless they are run here. The parts, in order, each only when it has a line: Belongs to,
-Security rules here, Data written here, Outside calls here, Tests to run, Slow classes that hold it, Classes that name
-it, Classes that read every file of its folder, Window scripts owed, Documents, Open items that name it. Where the
-priorities list is not beside the repository, the last part is left out.
+build is their first run unless they are run here. The lines that run the classes of those three kinds are in two
+parts. "Runs it" is for a changed script under tools: the classes that start or dot-source it by name (their source
+gives the name to Path.Combine or to a call that runs a script). A builder runs these lines first, since they show
+the script's own failures soonest. "Reads every file" runs the others, which only name the file or read every file
+of its folder. The hand-back runs both. The parts, in order, each only when it has a line: Belongs to, Security rules
+here, Data written here, Outside calls here, Tests to run, Runs it, Reads every file, Slow classes that hold it,
+Classes that name it, Classes that read every file of its folder, Window scripts owed, Documents, Open items that
+name it. Where the priorities list is not beside the repository, the last part is left out.
 
 -Changed takes the files changed against origin/main, committed or not, and the untracked ones (bin, obj and the
 generated pages left out, those that tools\pages.ps1 -Written names), and prints one page for all of them.
@@ -305,6 +309,15 @@ $classSlow = @{}
 $namedBy = @{}
 $leafCount = @{}
 $classReads = @{}
+# And the classes that start or dot-source a script by its name ($ranBy, the script's file name to classes): the name
+# given last to Path.Combine (not one that only reads, copies or asks for the file) or to a call whose name holds Run,
+# Start or Script. A comment's line is left out.
+$ranBy = @{}
+$commentLine = New-Object regex '(?m)^[ \t]*//.*$', 'Compiled'
+$scriptStarts = @(
+    (New-Object regex '(?<!(?:ReadAllText|ReadAllLines|ReadLines|ReadAllBytes|Copy|Exists)\(\s*(?:System\.IO\.)?)Path\.Combine\((?:(?>[^()",]+)|(?>"[^"\r\n]*")|\([^()]*\)|,)*?,\s*@?"(?:[\w.-]*[\\/]+)*([\w.-]+\.ps1)"\s*\)', 'Compiled'),
+    (New-Object regex '\b\w*(?:Run|Start|Script)\w*\(\s*(?:[\w.]+(?:\(\))?\s*,\s*){0,3}@?"(?:tools[\\/]+(?:hooks[\\/]+)?)?([\w.-]+\.ps1)"', 'Compiled')
+)
 
 # The top folders, src and tests, whose every file a test source reads: a walk of all of a folder's files
 # (SearchOption.AllDirectories, SourceTexts.LiteralsUnder or WriteSites.Sources in the source), the folder named as the
@@ -339,6 +352,14 @@ function Read-AllTests {
                 foreach ($class in $classes) {
                     if (-not $script:classReads.ContainsKey($class)) { $script:classReads[$class] = @() }
                     if ($script:classReads[$class] -notcontains $folder) { $script:classReads[$class] += $folder }
+                }
+            }
+            $code = $commentLine.Replace($text, '')
+            foreach ($start in $scriptStarts) {
+                foreach ($match in $start.Matches($code)) {
+                    $script = $match.Groups[1].Value.ToLowerInvariant()
+                    if (-not $ranBy.ContainsKey($script)) { $ranBy[$script] = @{} }
+                    foreach ($class in $classes) { $ranBy[$script][$class] = $true }
                 }
             }
             foreach ($name in $fileNamePattern.Matches($text)) {
@@ -385,6 +406,7 @@ function Get-Page($Sources, [string[]]$Files) {
     $belongs = [ordered]@{}; $rules = [ordered]@{}; $data = [ordered]@{}; $calls = [ordered]@{}
     $tests = [ordered]@{}; $scripts = [ordered]@{}; $docs = [ordered]@{}; $items = [ordered]@{}
     $slowPart = [ordered]@{}; $namedPart = [ordered]@{}; $readPart = [ordered]@{}
+    $runsPart = [ordered]@{}; $everyPart = [ordered]@{}
     $reachedAll = @{}
     $testProjects = @{}
     $hits = @{}
@@ -543,16 +565,42 @@ function Get-Page($Sources, [string[]]$Files) {
     }
     foreach ($project in Sort-Ordinal @($slowOf.Keys)) {
         foreach ($class in Sort-Ordinal $slowOf[$project]) { Add-Line $slowPart "class $class ($project)" }
-        Add-Line $slowPart (Get-ClassRunLine $project $slowOf[$project])
     }
     foreach ($project in Sort-Ordinal @($namedOf.Keys)) {
         foreach ($class in Sort-Ordinal $namedOf[$project]) { Add-Line $namedPart "class $class ($project)" }
-        Add-Line $namedPart (Get-ClassRunLine $project $namedOf[$project])
     }
 
+    # The classes that run a changed script under tools, among those that name it: their lines come first.
+    $runners = @{}
+    foreach ($file in $Files) {
+        if ($file -notlike 'tools\*.ps1') { continue }
+        $script = (Split-Path -Leaf $file).ToLowerInvariant()
+        if (-not $ranBy.ContainsKey($script)) { continue }
+        foreach ($class in @(Get-ClassesNaming $file)) {
+            if ($ranBy[$script].ContainsKey($class)) { $runners[$class] = $true }
+        }
+    }
+    $runsOf = @{}
+    foreach ($class in @($runners.Keys)) {
+        $project = $classProject[$class]
+        $runsOf[$project] = @($runsOf[$project]) + $class | Where-Object { $_ }
+    }
+    foreach ($project in Sort-Ordinal @($runsOf.Keys)) { Add-Line $runsPart (Get-ClassRunLine $project @($runsOf[$project])) }
+    # Every other class named above, one line a project.
+    $othersOf = @{}
+    foreach ($of in $slowOf, $namedOf) {
+        foreach ($project in @($of.Keys)) {
+            foreach ($class in $of[$project]) {
+                if ($runners.ContainsKey($class)) { continue }
+                $othersOf[$project] = @(@($othersOf[$project]) + $class | Where-Object { $_ })
+            }
+        }
+    }
+    foreach ($project in Sort-Ordinal @($othersOf.Keys)) { Add-Line $everyPart (Get-ClassRunLine $project $othersOf[$project]) }
+
     # 5c. The classes that read every file of the top folder a file is in (src or tests), in a test project the run
-    # above does not take, those already named in 5a or 5b aside: one line a project with their names, then the line
-    # that runs them. For axKit's own tests the line is the whole project, which reads the repository in about a minute
+    # above does not take, those already named in 5a or 5b aside: one line a project with their names, and in the part
+    # "Reads every file" the line that runs them. For axKit's own tests the line is the whole project, which reads the repository in about a minute
     # (commit.ps1 runs it first whenever tests run), and its slow readers by -Class; for another project, -Class.
     $tops = @{}
     foreach ($file in $Files) {
@@ -577,11 +625,11 @@ function Get-Page($Sources, [string[]]$Files) {
         $where = (@(Sort-Ordinal $readTops[$project]) | ForEach-Object { "under $_" }) -join ' and '
         Add-Line $readPart ("the classes of $project that read every file ${where} ($($names.Count)): " + ($names -join ', '))
         if ($project -eq 'AxKit.Tests') {
-            Add-Line $readPart '.\test.ps1 AxKit'
+            Add-Line $everyPart '.\test.ps1 AxKit'
             $slowNames = @($names | Where-Object { $classSlow.ContainsKey($_) })
-            if ($slowNames.Count -gt 0) { Add-Line $readPart (Get-ClassRunLine $project $slowNames) }
+            if ($slowNames.Count -gt 0) { Add-Line $everyPart (Get-ClassRunLine $project $slowNames) }
         } else {
-            Add-Line $readPart (Get-ClassRunLine $project $names)
+            Add-Line $everyPart (Get-ClassRunLine $project $names)
         }
     }
 
@@ -627,9 +675,11 @@ function Get-Page($Sources, [string[]]$Files) {
         [pscustomobject]@{ Title = 'Data written here'; Lines = @($data.Keys) },
         [pscustomobject]@{ Title = 'Outside calls here'; Lines = @($calls.Keys) },
         [pscustomobject]@{ Title = 'Tests to run'; Lines = @($tests.Keys) },
-        [pscustomobject]@{ Title = 'Slow classes that hold it (a plain test.ps1 leaves them out: run them)'; Lines = @($slowPart.Keys) },
-        [pscustomobject]@{ Title = 'Classes that name it, in a project not run above (a ratchet list, a script test: run them)'; Lines = @($namedPart.Keys) },
-        [pscustomobject]@{ Title = 'Classes that read every file of its folder, in a project not run above (a ratchet over all the code, a check of words, notes or tests: run them)'; Lines = @($readPart.Keys) },
+        [pscustomobject]@{ Title = 'Runs it'; Lines = @($runsPart.Keys) },
+        [pscustomobject]@{ Title = 'Reads every file'; Lines = @($everyPart.Keys) },
+        [pscustomobject]@{ Title = 'Slow classes that hold it (a plain test.ps1 leaves them out)'; Lines = @($slowPart.Keys) },
+        [pscustomobject]@{ Title = 'Classes that name it, in a project not run above (a ratchet list, a script test)'; Lines = @($namedPart.Keys) },
+        [pscustomobject]@{ Title = 'Classes that read every file of its folder, in a project not run above (a ratchet over all the code, a check of words, notes or tests)'; Lines = @($readPart.Keys) },
         [pscustomobject]@{ Title = 'Window scripts owed'; Lines = @($scripts.Keys) },
         [pscustomobject]@{ Title = 'Documents'; Lines = @($docs.Keys) },
         [pscustomobject]@{ Title = 'Open items that name it'; Lines = @($items.Keys) }
