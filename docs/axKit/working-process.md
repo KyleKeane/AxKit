@@ -482,7 +482,8 @@ by hand.
   pairs a case that holds with its counterexample, a case that must be refused, must not happen or gives the other
   answer (or says why it has none, `// No counterexample: <why>` above the class); a test that asserts nothing or
   literals alone is refused. For a builder **enforced** (`tools\hand-back.ps1`, its checks proofs, counter and
-  proofs-try: `tools\test-proofs.ps1 -Changed`, `-Counter` and `-Try` on the work's entries); for the coordinator **by
+  proofs-try: `tools\test-proofs.ps1 -Changed`, `-Counter` and `-TryNew -Base <the unit's base>`, the one place that
+  chooses the work's entries; a contributor tries them before its hand-back with `try_proofs`); for the coordinator **by
   hand** until `tools\commit.ps1` takes its proposal (`real-tests`); the table in form at every push (`tools\test-proofs.ps1
   -Check`, through `tools\planted-faults.ps1 -Check`), and every entry run at a release. The old test classes have no
   proof yet: `tools\test-proofs.ps1 -Inventory` names them, the leaf units of later work, and gates nothing.

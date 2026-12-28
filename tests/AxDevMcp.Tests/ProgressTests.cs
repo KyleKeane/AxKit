@@ -179,7 +179,7 @@ public sealed class ProgressTests
     }
 
     [Fact]
-    public void A_request_cancelled_while_it_waits_its_turn_is_dropped_its_script_never_started_and_unlogged()
+    public void A_request_cancelled_while_it_waits_its_turn_is_dropped_its_script_never_started_and_logged_as_dropped()
     {
         using var standIn = new StandIn(SourceTexts.RepositoryRoot(), "worktree", new Dictionary<string, string> { ["tools/touches.ps1"] = Hanging });
         var ids = new List<int>();
@@ -203,9 +203,12 @@ public sealed class ProgressTests
             }
         }
 
+        // Its usage line says it was dropped before its turn (DM-11.1), the stopped call's that it was cancelled.
         Assert.Empty(standIn.Words("tools/show.ps1"));
-        var logged = File.ReadAllLines(standIn.LogFile).Select(line => McpProtocol.Text(JsonNode.Parse(line)!["tool"])).ToList();
-        Assert.Equal(["touches"], logged);
+        var logged = File.ReadAllLines(standIn.LogFile).Select(line => JsonNode.Parse(line)!.AsObject()).ToList();
+        Assert.Equal(["touches", "show"], logged.Select(line => McpProtocol.Text(line["tool"])));
+        Assert.Equal([false, true], logged.Select(line => line["dropped"]!.GetValue<bool>()));
+        Assert.Equal([true, false], logged.Select(line => line["cancelled"]!.GetValue<bool>()));
     }
 
     [Fact]

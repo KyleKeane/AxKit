@@ -1,11 +1,11 @@
 {
-  "about": "The table of the development MCP's two servers (docs/axKit/dev-mcp.md DM-2): tools/AxDevMcp reads it at its start from the main checkout of its working folder's repository, never a worktree's copy, and a tool not here does not exist. Each tool runs one script of the repository (kinds script and assignment) or reads the brief or writes the report (kinds brief and report). role is one of owner, coordinator, builder, writer, reviewer, surveyor; fills take the server's own values (agent, role, worktree, unit, brief, unitFile, report, item); args are what the client gives, each of a type of text, number, switch, list, joined, file or paths; every argument that names a file is a file or paths, held inside the working folder. notServed names each script whose .ROLE says For: builder that no tool of the development server runs, with why; awaited names a script a tool runs that the repository does not have yet, with why, taken off when it arrives. The tests of tests/AxDevMcp.Tests hold the table to the servers and to the toolbox.",
+  "about": "The table of the development MCP's two servers (docs/axKit/dev-mcp.md DM-2): tools/AxDevMcp reads it at its start from the main checkout of its working folder's repository, never a worktree's copy, and a tool not here does not exist. Each tool runs one script of the repository (kinds script and assignment) or reads the brief or writes the report (kinds brief and report). role is one of owner, coordinator, builder, writer, reviewer, surveyor; fills take the server's own values (agent, role, worktree, unit, brief, unitFile, report, item); args are what the client gives, each of a type of text, number, switch, list, joined, file or paths; every argument that names a file is a file or paths, held inside the working folder. split, on a tool of the kind script whose one argument is of the type paths, names an extension and a second script with its fixed words: the paths that end so run that script in place of the tool's (lint_scripts: a .ps1 runs tools/script-lint.ps1). notServed names each script whose .ROLE says For: builder that no tool of the development server runs, with why; awaited names a script a tool runs that the repository does not have yet, with why, taken off when it arrives. The tests of tests/AxDevMcp.Tests hold the table to the servers and to the toolbox.",
   "roles": ["owner", "coordinator", "builder", "writer", "reviewer", "surveyor"],
   "servers": {
     "dev": {
       "name": "axdev",
       "place": "worktree",
-      "instructions": "The development server of axKit's repository, for a contributor working one unit in a worktree of its own: take the unit (next_assignment), read its brief (read_brief), find what you need (show, read_item, touches), see what you have changed (changes: the files, and one file's diff), run the tests of what you changed (run_tests) and the window scripts you wrote (lint_scripts, run_scripts), write again the generated pages your change made stale (write_pages), write your report (write_report) and hand back (hand_back). Edit files with Read, Edit and Write. Use these tools where one does the step, before anything of your own; when a step was awkward, repeated, brittle or wanted a tool that is not there, flag it in one call (flag_friction) and go on, and never build a tool or helper yourself; when your unit touches work planned or underway elsewhere, note each relation to the plan's item in one call (flag_friction, kind related, with item). Nothing here commits, pushes, brings or writes the lists: what the coordinator must write goes in your report.",
+      "instructions": "The development server of axKit's repository, for a contributor working one unit in a worktree of its own: take the unit (next_assignment), read its brief and the report written so far (read_brief), find what you need (show, read_item, touches), see what you have changed (changes: the files, and one file's diff), run the tests of what you changed (run_tests), the window scripts you wrote (lint_scripts, run_scripts) and the lint of the PowerShell scripts you changed (lint_scripts), write again the generated pages your change made stale (write_pages), try the proofs of your new tests (try_proofs), write your report (write_report) and hand back (hand_back). Edit files with Read, Edit and Write. Use these tools where one does the step, before anything of your own; when a step was awkward, repeated, brittle or wanted a tool that is not there, flag it in one call (flag_friction) and go on, and never build a tool or helper yourself; when your unit touches work planned or underway elsewhere, note each relation to the plan's item in one call (flag_friction, kind related, with item). Nothing here commits, pushes, brings or writes the lists: what the coordinator must write goes in your report.",
       "tools": [
         {
           "name": "next_assignment",
@@ -24,7 +24,7 @@
         },
         {
           "name": "read_brief",
-          "description": "Gives the brief of the unit taken and its unit file, as text. Read the brief whole before the first change.",
+          "description": "Gives the brief of the unit taken and its unit file, as text, and the unit's report as it stands when one is written. Read the brief whole before the first change.",
           "role": "builder",
           "kind": "brief",
           "script": null,
@@ -109,15 +109,16 @@
         },
         {
           "name": "lint_scripts",
-          "description": "Reads window scripts for faults and plays none (tools/lint-scripts.ps1).",
+          "description": "Reads window scripts for faults and plays none (tools/lint-scripts.ps1). A PowerShell script's path (a tools/*.ps1) runs tools/script-lint.ps1 in its place, which reads every script of the worktree, the ones given among them: ASCII, parsing and its other rules.",
           "role": "builder",
           "kind": "script",
           "script": "tools/lint-scripts.ps1",
           "fixed": [],
           "fills": [],
           "args": [
-            { "name": "paths", "type": "paths", "required": true, "parameter": "", "description": "The window scripts, from the repository's top." }
+            { "name": "paths", "type": "paths", "required": true, "parameter": "", "description": "The window scripts or PowerShell scripts, from the repository's top." }
           ],
+          "split": { "extension": ".ps1", "script": "tools/script-lint.ps1", "fixed": ["-Check"] },
           "output": "whole"
         },
         {
@@ -141,6 +142,18 @@
           "kind": "script",
           "script": "tools/pages.ps1",
           "fixed": [],
+          "fills": [],
+          "args": [],
+          "output": "last",
+          "lines": 40
+        },
+        {
+          "name": "try_proofs",
+          "description": "Tries the test proofs of your work before hand_back (tools/test-proofs.ps1 -TryNew): each entry of docs/axKit/test-proofs.json you added or changed, and each that names a test method you added or changed, planted in a copy and its tests run; each test must fail on its fault. It builds and runs tests, and can take many minutes.",
+          "role": "builder",
+          "kind": "script",
+          "script": "tools/test-proofs.ps1",
+          "fixed": ["-TryNew"],
           "fills": [],
           "args": [],
           "output": "last",
@@ -405,10 +418,8 @@
     { "script": "tools/quiet-keys.ps1", "why": "It writes the quiet keys' table; a contributor writes no shared list, and its entries go in its report." },
     { "script": "tools/replace.ps1", "why": "A contributor edits with Claude Code's own Edit and Write." },
     { "script": "tools/rules.ps1", "why": "A page of the rules; not among the tools of step 5." },
-    { "script": "tools/script-lint.ps1", "why": "hand_back's pages check runs the quick checks, script-lint among them." },
     { "script": "tools/scripts-with.ps1", "why": "A search of the window scripts; Claude Code's own Grep reads them." },
     { "script": "tools/slots.ps1", "why": "A page of the test-run locks; run_tests waits its turn by itself." },
-    { "script": "tools/test-proofs.ps1", "why": "hand_back runs its check of the unit's new and changed tests; a contributor writes each test's planted fault in its report." },
     { "script": "tools/toolbox.ps1", "why": "The page of the tools; the server's own list of tools is a contributor's page." },
     { "script": "tools/withheld.ps1", "why": "A page of axKit Tools' withheld commands; not among the tools of step 5." }
   ],

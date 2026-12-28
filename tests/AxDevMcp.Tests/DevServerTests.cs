@@ -16,6 +16,27 @@ public sealed class DevServerTests
     private const string Agent = "agent-standin";
     private const string Item = "the stand-in unit's item";
 
+    /// <summary>
+    /// A stand-in for a script nobody waits for any more: it notes its own id and waits a minute (a cancel stops it
+    /// sooner, and the test stops it by its id when it fails).
+    /// </summary>
+    private const string Hanging = """
+        [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'touches.pid.txt'), "$PID")
+        Start-Sleep -Seconds 60
+        exit 0
+        """;
+
+    /// <summary>The development server's tools as the repository's table writes them, so that a test's expected words follow the table (u29, 2026-12-27).</summary>
+    private static IReadOnlyList<DevTool> TableTools() =>
+        ToolTable.Read(File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "docs", "axKit", "dev-mcp.json")), DevServer.Dev).Server?.Tools
+            ?? throw new InvalidOperationException("The repository's table does not read.");
+
+    /// <summary>One tool of the development server as the table writes it.</summary>
+    private static DevTool TableTool(string name) => TableTools().Single(tool => tool.Name == name);
+
+    /// <summary>A tool's arguments as a refusal of an unknown one lists them (DM-4.2).</summary>
+    private static string ArgumentsOf(DevTool tool) => string.Join(", ", tool.Args.Select(arg => arg.Name));
+
     /// <summary>A stand-in unit: its brief, its unit file with its item, its report's path, and tools/assign.ps1 answering with them.</summary>
     private static (string Brief, string UnitFile, string Report) TakeableUnit(StandIn standIn)
     {
@@ -49,18 +70,20 @@ public sealed class DevServerTests
             StandIn.CallLine(10, "lint_scripts", new JsonObject { ["paths"] = new JsonArray("tests/scripts/axCalc/01-basics.txt") }),
             StandIn.CallLine(11, "run_scripts", new JsonObject { ["script"] = "tests/scripts/axCalc/01-basics.txt" }),
             StandIn.CallLine(12, "write_pages"),
-            StandIn.CallLine(13, "write_report", new JsonObject { ["text"] = ReportText }),
-            StandIn.CallLine(14, "hand_back"),
+            StandIn.CallLine(13, "try_proofs"),
+            StandIn.CallLine(14, "write_report", new JsonObject { ["text"] = ReportText }),
+            StandIn.CallLine(15, "hand_back"),
         };
 
         var answers = StandIn.OverStandardInput(standIn.Path, standIn.LogFile, DevServer.Dev, Agent, lines);
 
-        Assert.Equal(14, answers.Count);
+        Assert.Equal(15, answers.Count);
         var initialized = JsonNode.Parse(answers[0])!["result"]!;
         Assert.Equal("axdev", McpProtocol.Text(initialized["serverInfo"]!["name"]));
         Assert.Equal("2025-06-18", McpProtocol.Text(initialized["protocolVersion"]));
         var listed = JsonNode.Parse(answers[1])!["result"]!["tools"]!.AsArray().Select(tool => McpProtocol.Text(tool!["name"])).ToList();
-        Assert.Equal(["next_assignment", "read_brief", "show", "read_item", "touches", "changes", "run_tests", "lint_scripts", "run_scripts", "write_pages", "write_report", "hand_back", "flag_friction"], listed);
+        Assert.Equal(TableTools().Select(tool => tool.Name), listed);
+        Assert.DoesNotContain("commit", listed);
         for (var i = 2; i < answers.Count; i++)
         {
             var (text, isError) = StandIn.Read(answers[i]);
@@ -78,13 +101,14 @@ public sealed class DevServerTests
         Assert.Equal(["-Only", "AxKit", "-Class", "GuardTests,StackTests"], standIn.Words("test.ps1"));
         Assert.Equal(["tests/scripts/axCalc/01-basics.txt"], standIn.Words("tools/lint-scripts.ps1"));
         Assert.Equal([Path.GetRelativePath(standIn.Path, windowScript)], standIn.Words("tools/run-scripts.ps1"));
+        Assert.Equal(["-TryNew"], standIn.Words("tools/test-proofs.ps1"));
         Assert.Equal(["-Unit", unitFile, "-Report", report], standIn.Words("tools/hand-back.ps1"));
         Assert.Equal(ReportText, File.ReadAllText(report));
         Assert.Contains(brief, StandIn.Read(answers[3]).Text, StringComparison.Ordinal);
 
-        // The built program counted each of the twelve calls in the log its variable named (DM-11), and no value of theirs.
+        // The built program counted each of the thirteen calls in the log its variable named (DM-11), and no value of theirs.
         var logged = File.ReadAllLines(standIn.LogFile);
-        Assert.Equal(12, logged.Length);
+        Assert.Equal(13, logged.Length);
         Assert.DoesNotContain("Changed files", string.Join("\n", logged), StringComparison.Ordinal);
         Assert.DoesNotContain("GuardTests", string.Join("\n", logged), StringComparison.Ordinal);
     }
@@ -117,7 +141,8 @@ public sealed class DevServerTests
         // A kind off the list is the script's refusal, a second line never reaches it, and neither writes a line.
         var (offList, offListError) = StandIn.Call(server, "flag_friction", new JsonObject { ["kind"] = "slow", ["words"] = "It was slow" });
         Assert.True(offListError);
-        Assert.Contains("the kind is one of awkward, repeated, brittle, missing-tool", offList, StringComparison.Ordinal);
+        var kinds = TableTool("flag_friction").Args.Single(arg => arg.Name == "kind").Description.TrimEnd('.')["One of ".Length..];
+        Assert.Contains($"the kind is one of {kinds}, not 'slow'.", offList, StringComparison.Ordinal);
         Assert.EndsWith("Exit code: 2.", offList, StringComparison.Ordinal);
         Assert.True(StandIn.Call(server, "flag_friction", new JsonObject { ["kind"] = "brittle", ["words"] = "one\ntwo" }).IsError);
         Assert.Single(File.ReadAllLines(frictions));
@@ -143,7 +168,8 @@ public sealed class DevServerTests
         Assert.DoesNotContain(Secret, text, StringComparison.Ordinal);
         var lines = File.ReadAllLines(standIn.LogFile).Select(line => JsonNode.Parse(line)!.AsObject()).ToList();
         Assert.Equal(4, lines.Count);
-        Assert.All(lines, line => Assert.Equal(["time", "server", "tool", "agent", "unit", "ms", "exit", "error"], line.Select(pair => pair.Key)));
+        Assert.All(lines, line => Assert.Equal(["time", "server", "tool", "agent", "unit", "ms", "exit", "error", "cancelled", "dropped"], line.Select(pair => pair.Key)));
+        Assert.All(lines, line => Assert.False(line["cancelled"]!.GetValue<bool>() || line["dropped"]!.GetValue<bool>()));
         Assert.All(lines, line => Assert.Equal(DevServer.Dev, McpProtocol.Text(line["server"])));
         Assert.All(lines, line => Assert.Equal(Agent, McpProtocol.Text(line["agent"])));
         Assert.All(lines, line => Assert.True(line["ms"]!.GetValue<long>() >= 0));
@@ -324,7 +350,9 @@ public sealed class DevServerTests
         var elsewhere = Path.Combine(standIn.Path, "elsewhere.md");
         var (refused, isError) = StandIn.Call(server, "write_report", new JsonObject { ["text"] = "x", ["path"] = elsewhere });
         Assert.True(isError);
-        Assert.Equal("The tool write_report takes no argument path: its arguments are text.", refused);
+        var writeReport = TableTool("write_report");
+        Assert.DoesNotContain(writeReport.Args, arg => arg.Name == "path");
+        Assert.Equal($"The tool write_report takes no argument path: its arguments are {ArgumentsOf(writeReport)}.", refused);
         Assert.False(File.Exists(elsewhere));
         Assert.False(File.Exists(report));
 
@@ -353,7 +381,7 @@ public sealed class DevServerTests
             ("show", new JsonObject { ["words"] = new JsonArray("heading", @"C:\Users") }, "is rooted or holds a colon"),
             ("show", new JsonObject { ["words"] = new JsonArray(@"\\server\share") }, "is rooted or holds a colon"),
             ("run_tests", new JsonObject { ["project"] = "AxKit", ["classes"] = new JsonArray("a:b") }, "is rooted or holds a colon"),
-            ("run_tests", new JsonObject(), "needs its argument project"),
+            ("run_tests", new JsonObject(), $"needs its argument {TableTool("run_tests").Args.Single(arg => arg.Required).Name}"),
             ("run_tests", new JsonObject { ["project"] = "AxKit", ["all"] = true }, "takes no argument all"),
             ("run_tests", new JsonObject { ["project"] = "AxKit", ["classes"] = new JsonArray("GuardTests", "-All") }, "starts with a hyphen"),
             ("touches", new JsonObject { ["changed"] = "yes" }, "true or false"),
@@ -421,19 +449,215 @@ public sealed class DevServerTests
         var server = new DevServer(DevServer.Dev, standIn.Path, Agent, null, standIn.LogFile);
         Assert.False(StandIn.Call(server, "next_assignment").IsError);
 
-        var (quoted, isError) = StandIn.Call(server, "flag_friction", new JsonObject { ["kind"] = "brittle", ["words"] = "The \"hand_back\" call ended with no result" });
+        var flag = TableTool("flag_friction");
+        var words = flag.Args.Single(arg => arg.Name == "words").Name;
+        var (quoted, isError) = StandIn.Call(server, "flag_friction", new JsonObject { ["kind"] = "brittle", [words] = "The \"hand_back\" call ended with no result" });
         Assert.True(isError);
-        Assert.Equal("The tool flag_friction refuses its argument words: the value of words holds a double quote, which powershell.exe -File does not pass as it is (DM-4.2): use single quotes or none.", quoted);
+        Assert.Equal($"The tool flag_friction refuses its argument {words}: the value of {words} holds a double quote, which powershell.exe -File does not pass as it is (DM-4.2): use single quotes or none.", quoted);
         Assert.Empty(standIn.Words("tools/flag-friction.ps1"));
 
         var (missing, _) = StandIn.Call(server, "flag_friction", new JsonObject { ["words"] = "It was slow" });
-        Assert.Equal("The tool flag_friction needs its argument kind: One of awkward, repeated, brittle, missing-tool, related.", missing);
+        Assert.Equal($"The tool flag_friction needs its argument kind: {flag.Args.Single(arg => arg.Name == "kind").Description}", missing);
         var (unknown, _) = StandIn.Call(server, "flag_friction", new JsonObject { ["kind"] = "brittle", ["words"] = "x", ["word"] = "x" });
-        Assert.Equal("The tool flag_friction takes no argument word: its arguments are kind, words, steps, item.", unknown);
+        Assert.DoesNotContain(flag.Args, arg => arg.Name == "word");
+        Assert.Equal($"The tool flag_friction takes no argument word: its arguments are {ArgumentsOf(flag)}.", unknown);
         Assert.Empty(standIn.Words("tools/flag-friction.ps1"));
 
         // Said as the refusal says, the same flag runs.
         Assert.False(StandIn.Call(server, "flag_friction", new JsonObject { ["kind"] = "brittle", ["words"] = "The 'hand_back' call ended with no result" }).IsError);
         Assert.Contains("The 'hand_back' call ended with no result", standIn.Words("tools/flag-friction.ps1"));
+    }
+
+    /// <summary>
+    /// A contributor that carries a unit on (contrib-r2-1b, 2026-12-27): read_brief gives the report written so far after
+    /// the brief and the unit file, from the path the unit named; before one is written it gives none, and a path a
+    /// caller gives is refused, never read.
+    /// </summary>
+    [Fact]
+    public void Read_brief_gives_the_report_written_so_far_from_the_units_own_path_and_takes_no_path()
+    {
+        using var standIn = new StandIn(SourceTexts.RepositoryRoot(), "worktree");
+        var (_, _, report) = TakeableUnit(standIn);
+        var server = new DevServer(DevServer.Dev, standIn.Path, Agent, null, standIn.LogFile);
+        Assert.False(StandIn.Call(server, "next_assignment").IsError);
+
+        var (before, beforeError) = StandIn.Call(server, "read_brief");
+        Assert.False(beforeError, before);
+        Assert.Contains("Build the stand-in.", before, StringComparison.Ordinal);
+        Assert.DoesNotContain(DevServer.ReportSoFar(report), before, StringComparison.Ordinal);
+
+        const string ReportText = "# Report\n\n## Changed files\n\nnone";
+        Assert.False(StandIn.Call(server, "write_report", new JsonObject { ["text"] = ReportText }).IsError);
+        var (after, afterError) = StandIn.Call(server, "read_brief");
+        Assert.False(afterError, after);
+        Assert.EndsWith("\n\n" + DevServer.ReportSoFar(report) + "\n" + ReportText, after, StringComparison.Ordinal);
+        Assert.True(after.IndexOf("The unit file, ", StringComparison.Ordinal) < after.IndexOf(DevServer.ReportSoFar(report), StringComparison.Ordinal), after);
+
+        var elsewhere = standIn.File("elsewhere.md", "not the report");
+        Assert.Empty(TableTool("read_brief").Args);
+        var (refused, refusedError) = StandIn.Call(server, "read_brief", new JsonObject { ["report"] = elsewhere });
+        Assert.True(refusedError);
+        Assert.Equal("The tool read_brief takes no argument report: it takes none.", refused);
+        Assert.DoesNotContain("not the report", refused, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// lint_scripts for PowerShell (u34): a .ps1 path runs the split's script (tools/script-lint.ps1 -Check) and a window
+    /// script tools/lint-scripts.ps1, each answer headed by its script when both ran; a .ps1 that is not there, or one
+    /// outside the worktree, is refused before anything runs.
+    /// </summary>
+    [Fact]
+    public void Lint_scripts_gives_a_powershell_script_to_script_lint_and_a_window_script_to_lint_scripts()
+    {
+        var split = TableTool("lint_scripts").Split ?? throw new InvalidOperationException("lint_scripts has no split in the table.");
+        using var standIn = new StandIn(SourceTexts.RepositoryRoot(), "worktree", new Dictionary<string, string> { [split.Script] = StandIn.Script });
+        const string Window = "tests/scripts/axCalc/01-basics.txt";
+        standIn.File(Window, "# goal\n");
+        var server = new DevServer(DevServer.Dev, standIn.Path, Agent, null, standIn.LogFile);
+        void Forget(string script) => File.Delete(Path.Combine(standIn.Path, script.Replace('/', '\\')[..^".ps1".Length] + ".words.txt"));
+
+        var (alone, aloneError) = StandIn.Call(server, "lint_scripts", new JsonObject { ["paths"] = new JsonArray("tools/show.ps1") });
+        Assert.False(aloneError, alone);
+        Assert.Equal(split.Fixed.ToArray(), standIn.Words(split.Script));
+        Assert.Empty(standIn.Words("tools/lint-scripts.ps1"));
+        Assert.DoesNotContain("tools/lint-scripts.ps1:", alone, StringComparison.Ordinal);
+
+        Forget(split.Script);
+        var (both, bothError) = StandIn.Call(server, "lint_scripts", new JsonObject { ["paths"] = new JsonArray(Window, "tools/show.ps1") });
+        Assert.False(bothError, both);
+        Assert.Equal([Window], standIn.Words("tools/lint-scripts.ps1"));
+        Assert.Equal(split.Fixed.ToArray(), standIn.Words(split.Script));
+        Assert.StartsWith("tools/lint-scripts.ps1:\n", both, StringComparison.Ordinal);
+        Assert.Contains("\n\n" + split.Script + ":\n", both, StringComparison.Ordinal);
+
+        // A fault script-lint finds is the call's error, with its exit code.
+        standIn.Answer(split.Script, 1, "tools/show.ps1:3: a character that is not ASCII");
+        var (fault, faultError) = StandIn.Call(server, "lint_scripts", new JsonObject { ["paths"] = new JsonArray("tools/show.ps1") });
+        Assert.True(faultError);
+        Assert.Equal("tools/show.ps1:3: a character that is not ASCII\nExit code: 1.", fault);
+
+        // Refused before anything runs: a .ps1 that is not there, and one outside the worktree, which is real.
+        Forget(split.Script);
+        Forget("tools/lint-scripts.ps1");
+        var (missing, missingError) = StandIn.Call(server, "lint_scripts", new JsonObject { ["paths"] = new JsonArray(Window, "tools/no-such.ps1") });
+        Assert.True(missingError);
+        Assert.Equal($"The tool lint_scripts refuses its argument {TableTool("lint_scripts").Args.Single().Name}: there is no file tools/no-such.ps1: name a file that is there, from the worktree's top.", missing);
+        File.WriteAllText(Path.Combine(Path.GetDirectoryName(standIn.Path)!, "outside.ps1"), "exit 0\n");
+        var (outside, outsideError) = StandIn.Call(server, "lint_scripts", new JsonObject { ["paths"] = new JsonArray(@"..\outside.ps1") });
+        Assert.True(outsideError);
+        Assert.Contains("is outside the working folder", outside, StringComparison.Ordinal);
+        Assert.Empty(standIn.Words(split.Script));
+        Assert.Empty(standIn.Words("tools/lint-scripts.ps1"));
+    }
+
+    /// <summary>
+    /// A proof tried before the hand-back (u38): try_proofs runs tools/test-proofs.ps1 -TryNew and nothing else, its
+    /// failure is the call's error, and an argument a caller gives is refused before anything runs.
+    /// </summary>
+    [Fact]
+    public void Try_proofs_runs_test_proofs_with_try_new_and_nothing_a_caller_gives()
+    {
+        using var standIn = new StandIn(SourceTexts.RepositoryRoot(), "worktree");
+        var server = new DevServer(DevServer.Dev, standIn.Path, Agent, null, standIn.LogFile);
+
+        var (said, isError) = StandIn.Call(server, "try_proofs");
+        Assert.False(isError, said);
+        Assert.Equal(["-TryNew"], standIn.Words("tools/test-proofs.ps1"));
+
+        standIn.Answer("tools/test-proofs.ps1", 1, "test-proofs: not proved (exit 1)");
+        var (failed, failedError) = StandIn.Call(server, "try_proofs");
+        Assert.True(failedError);
+        Assert.EndsWith("Exit code: 1.", failed, StringComparison.Ordinal);
+
+        File.Delete(Path.Combine(standIn.Path, "tools", "test-proofs.words.txt"));
+        var (refused, refusedError) = StandIn.Call(server, "try_proofs", new JsonObject { ["base"] = "HEAD" });
+        Assert.True(refusedError);
+        Assert.Empty(TableTool("try_proofs").Args);
+        Assert.Equal("The tool try_proofs takes no argument base: it takes none.", refused);
+        Assert.Empty(standIn.Words("tools/test-proofs.ps1"));
+    }
+
+    /// <summary>
+    /// The usage log of a cancel (friction 30a, u29's reading F5): a call whose script the cancel stopped is marked
+    /// cancelled, a tool's call cancelled while it waited its turn has a line of its own marked dropped (no exit code, no
+    /// time), a waiting request that is no tool's call has none, and a call that ran is marked neither.
+    /// </summary>
+    [Fact]
+    public void The_usage_log_marks_a_call_its_cancel_stopped_and_writes_a_line_for_a_call_dropped_before_its_turn()
+    {
+        using var standIn = new StandIn(SourceTexts.RepositoryRoot(), "worktree", new Dictionary<string, string> { ["tools/touches.ps1"] = Hanging });
+        var pidFile = Path.Combine(standIn.Path, "tools", "touches.pid.txt");
+        var server = new DevServer(DevServer.Dev, standIn.Path, Agent, null, standIn.LogFile);
+        using var output = new StringWriter();
+        using var input = new GatedInput(
+        [
+            (StandIn.CallLine(5, "touches", new JsonObject { ["changed"] = true }), null),
+            (StandIn.CallLine(9, "show", new JsonObject { ["spec"] = "AX-7.2" }), null),
+            ("""{"jsonrpc":"2.0","id":10,"method":"tools/list"}""", null),
+            ("""{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":9}}""", () => File.Exists(pidFile)),
+            ("""{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":10}}""", null),
+            ("""{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":5}}""", null),
+            (StandIn.CallLine(11, "show", new JsonObject { ["spec"] = "AX-7.2" }), null),
+        ]);
+        try
+        {
+            server.Serve(input, output);
+        }
+        finally
+        {
+            if (File.Exists(pidFile))
+            {
+                Stop(int.Parse(File.ReadAllText(pidFile), System.Globalization.CultureInfo.InvariantCulture));
+            }
+        }
+
+        var answered = output.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => JsonNode.Parse(line)!["id"]?.GetValue<int>()).ToList();
+        Assert.Equal(new int?[] { 11 }, answered);
+
+        var logged = File.ReadAllLines(standIn.LogFile).Select(line => JsonNode.Parse(line)!.AsObject()).ToList();
+        Assert.Equal(["touches", "show", "show"], logged.Select(line => McpProtocol.Text(line["tool"])));
+        Assert.Equal([true, false, false], logged.Select(line => line["cancelled"]!.GetValue<bool>()));
+        Assert.Equal([false, true, false], logged.Select(line => line["dropped"]!.GetValue<bool>()));
+        Assert.Equal(new int?[] { ScriptRun.StoppedExit, null, 0 }, logged.Select(line => line["exit"]?.GetValue<int>()));
+        Assert.Equal([true, false, false], logged.Select(line => line["error"]!.GetValue<bool>()));
+        Assert.Equal(0, logged[1]["ms"]!.GetValue<long>());
+        Assert.All(logged, line => Assert.Equal(Agent, McpProtocol.Text(line["agent"])));
+    }
+
+    /// <summary>Stops a process this test's stand-in started, by its id, when it still runs.</summary>
+    private static void Stop(int id)
+    {
+        try
+        {
+            using var process = System.Diagnostics.Process.GetProcessById(id);
+            process.Kill(entireProcessTree: true);
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            // It ended already.
+        }
+    }
+
+    /// <summary>A server's input: its lines in order, each given once its condition holds (waited for up to thirty seconds).</summary>
+    private sealed class GatedInput(IReadOnlyList<(string Line, Func<bool>? When)> lines) : TextReader
+    {
+        private int _next;
+
+        public override string? ReadLine()
+        {
+            if (_next >= lines.Count)
+            {
+                return null;
+            }
+
+            var (line, when) = lines[_next++];
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            while (when is not null && !when() && watch.Elapsed < TimeSpan.FromSeconds(30))
+            {
+                Thread.Sleep(50);
+            }
+
+            return line;
+        }
     }
 }

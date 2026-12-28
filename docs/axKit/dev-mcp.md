@@ -130,12 +130,16 @@ DM-n. The maintainer's decisions of 2026-12-26 (the ecosystem sprint, steps 5, 5
   refused. Every call runs `-Next` again, a unit kept included: the contract gives the same unit back to the same
   worktree and writes nothing, so its answer is what the server keeps; another unit replaces the kept one, and an
   answer of none (exit 3) forgets it. A failure (exit 1) changes nothing kept.
-- DM-5.2 `read_brief` gives the brief and the unit file as text, from the paths the unit named.
+- DM-5.2 `read_brief` gives the brief and the unit file as text, from the paths the unit named, and then the unit's
+  report as it stands when there is one (the report path `assign.ps1` gave, under a heading that says it is the report
+  written so far), so that a contributor carrying a unit on reads what the first wrote; it takes no argument.
 - DM-5.3 `show` runs `tools/show.ps1` (`-Spec`, `-Heading`, `-Lines`, `-Entry` with their words).
 - DM-5.4 `read_item` runs `tools/item.ps1 find -Words <the unit file's item>`, the list's read-only form.
 - DM-5.5 `touches` runs `tools/touches.ps1` (`-Changed`, or the files given).
 - DM-5.6 `run_tests` runs `test.ps1 -Only <project> [-Class <words>]`, through its own queue of test runs.
-- DM-5.7 `lint_scripts` runs `tools/lint-scripts.ps1` on the window scripts given.
+- DM-5.7 `lint_scripts` runs `tools/lint-scripts.ps1` on the window scripts given, and for a `.ps1` path among them
+  `tools/script-lint.ps1 -Check` (ASCII and the parse, over the worktree's scripts; the path itself only checked to be a
+  file of the worktree): the table's `split` on the row, one extension and one script, which `ToolTableTests` pins.
 - DM-5.8 `run_scripts` runs `tools/run-scripts.ps1` on one window script, a file under `tests/scripts`, never a
   folder.
 - DM-5.9 `write_report` writes the text, as UTF-8, to the report path the unit named and nowhere else.
@@ -161,6 +165,11 @@ DM-n. The maintainer's decisions of 2026-12-26 (the ecosystem sprint, steps 5, 5
 - DM-5.14 `write_pages` runs `tools/pages.ps1` with no switch: every generated page written again, the last 40 lines
   of its answer given. A unit that changes what a page is written from runs it before `hand_back`, whose pages check
   refuses a stale page; it takes no argument.
+- DM-5.15 `try_proofs` runs `tools/test-proofs.ps1 -TryNew`: the entries of `docs/axKit/test-proofs.json` the work
+  added or changed, and each naming a test method it added or changed, planted in a copy and their tests seen to fail,
+  the same set the hand-back tries (one place chooses them), so that a contributor sees its new test fail on its fault
+  before `hand_back`; it takes no argument. The one new tool of the co-design round of 2026-12-27, because no other ran
+  a proof before the hand-back's half hour of checks (the maintainer's words of that day: improve what we have first).
 
 ## 6. The coordinator server's tools
 
@@ -268,9 +277,10 @@ DM-n. The maintainer's decisions of 2026-12-26 (the ecosystem sprint, steps 5, 5
 - DM-11.1 Each server appends one JSON line for every tool call, answered or refused: `time` (UTC), `server`, `tool`,
   `agent` (the contributor's id, or null), `unit` (when one is taken, else null), `ms` (the call's milliseconds),
   `exit` (the script's exit code, -1 for a script the client's cancel stopped, or null when no script ran) and
-  `error` (whether the answer is an error, true for a call the development server's cancel stopped); never an argument's value. Two exceptions: a
-  cancelled call's -1 cannot be told from a script that ended with -1 itself, and a request dropped before its turn
-  (DM-4.3) has no line.
+  `error` (whether the answer is an error, true for a call the development server's cancel stopped), `cancelled`
+  (true for a call whose script the development server's cancel stopped; false on the coordinator's server, whose
+  cancel stops no script) and `dropped` (true on the line written for a tool call cancelled while it waited its turn,
+  DM-4.3: no script ran, `exit` null, `ms` 0); never an argument's value. A request that is no tool call has no line.
 - DM-11.2 The file is `%TEMP%\axkit-work\usage-dev-mcp.jsonl`, the outputs folder, never the management repository,
   which an agent does not touch; the coordinator reads it there. The variable `AXDEV_USAGE_LOG` names another file
   (the tests', on a scratch folder).

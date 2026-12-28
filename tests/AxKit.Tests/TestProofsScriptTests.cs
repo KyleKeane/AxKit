@@ -169,6 +169,9 @@ public sealed class TestProofsScriptTests
     private const string WholeEntry =
         """{ "kind": "fixed", "test": "Some.Tests/SomeTests.Adds_two_and_two", "fault": [{ "file": "src/Calc.cs", "find": "a + b", "put": "a - b" }], "build": true, "why": "a sum that subtracts breaks what the test claims" }""";
 
+    private const string NothingEntry =
+        """{ "kind": "fixed", "test": "Some.Tests/SomeTests.Adds_nothing_to_one", "fault": [{ "file": "src/Calc.cs", "find": "a + b", "put": "a * b" }], "build": true, "why": "a sum that multiplies gives nothing for one and nothing" }""";
+
     private const string UnderTestsEntry =
         """{ "kind": "fixed", "test": "Some.Tests/SomeTests.Adds_two_and_two", "fault": [{ "file": "tests/Some.Tests/SomeTests.cs", "find": "Assert.Equal(4", "put": "Assert.Equal(5" }], "why": "a test changed to fail proves nothing" }""";
 
@@ -396,6 +399,77 @@ public sealed class TestProofsScriptTests
         Assert.Contains("plants its fault in tests/Some.Tests/SomeTests.cs, under tests/", result.Printed);
         Assert.Contains("test-proofs: not tried, 1 thing(s) to correct in the entries of", result.Printed);
         Assert.DoesNotContain("Copying the repository", result.Printed);
+    }
+
+    /// <summary>
+    /// A proof tried before the hand-back (u38): -TryNew chooses the set tools/hand-back.ps1 tries, each entry the base's
+    /// table does not hold word for word and each entry that names a test method the work changed, and no entry left as
+    /// it was over a test left as it was; then tries them as -Try does, an entry whose fault lies under tests/ refused
+    /// before anything is copied.
+    /// </summary>
+    [Fact]
+    public void TryNew_chooses_the_entries_the_work_added_and_those_of_its_changed_tests_and_no_other()
+    {
+        using var repository = Repository(TwoCases, WholeEntry, NothingEntry);
+        repository.File(TestsFile, TwoCases.Replace("Assert.Equal(4, Calc.Add(2, 2));", "Assert.Equal(4, Calc.Add(3, 1));", StringComparison.Ordinal));
+        repository.File(RecordFile, Record(WholeEntry, NothingEntry, UnderTestsEntry));
+
+        var result = Proofs(repository, "-TryNew");
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("try: Some.Tests/SomeTests.Adds_two_and_two: names a test the work added or changed", result.Printed);
+        Assert.Contains("try: Some.Tests/SomeTests.Adds_two_and_two: added or changed", result.Printed);
+        Assert.DoesNotContain("try: Some.Tests/SomeTests.Adds_nothing_to_one", result.Printed);
+        Assert.Contains("plants its fault in tests/Some.Tests/SomeTests.cs, under tests/", result.Printed);
+        Assert.Contains("test-proofs: not tried, 1 thing(s) to correct in the entries of the 2 entries of test-proofs.json added or changed since", result.Printed);
+        Assert.DoesNotContain("Copying the repository", result.Printed);
+    }
+
+    /// <summary>-TryNew tries nothing for a work that added no entry and changed no test; -Base names an older base, and what was added since it is chosen.</summary>
+    [Fact]
+    public void TryNew_tries_nothing_when_the_work_added_no_entry_and_changed_no_test_and_takes_an_older_base()
+    {
+        using var repository = Repository(OneCase, WholeEntry);
+        var first = Git(repository.Path, "rev-parse", "HEAD").Printed.Trim();
+        repository.File(RecordFile, Record(WholeEntry, UnderTestsEntry));
+        Assert.Equal(0, Git(repository.Path, "commit", "-q", "-a", "-m", "The second commit").ExitCode);
+        var second = Git(repository.Path, "rev-parse", "HEAD").Printed.Trim();
+
+        var nothing = Proofs(repository, "-TryNew");
+        var since = Proofs(repository, "-TryNew", "-Base", first);
+
+        Assert.True(nothing.ExitCode == 0, nothing.Printed + nothing.Error);
+        Assert.Equal($"test-proofs: nothing to try since {second[..8]}: no entry of test-proofs.json was added or changed, and none names a test method the work added or changed.", LastLine(nothing));
+        Assert.DoesNotContain("try:", nothing.Printed);
+        Assert.Equal(1, since.ExitCode);
+        Assert.Contains("try: Some.Tests/SomeTests.Adds_two_and_two: added or changed", since.Printed);
+        Assert.Contains($"the 1 entries of test-proofs.json added or changed since {first[..8]}", since.Printed);
+    }
+
+    /// <summary>
+    /// -TryNew tries nothing it cannot read (u41 reading 1, findings 2 and 4): a base that is no commit would count every
+    /// entry as new, and a table that does not read would be taken for one with nothing to try; each is refused with exit
+    /// 2 and says why, while the same repository with a base that is a commit has nothing to try.
+    /// </summary>
+    [Fact]
+    public void TryNew_refuses_a_base_that_is_no_commit_and_a_table_that_does_not_read()
+    {
+        using var repository = Repository(OneCase, UnderTestsEntry);
+        const string NoCommit = "0123456789abcdef0123456789abcdef01234567";
+
+        var noBase = Proofs(repository, "-TryNew", "-Base", NoCommit);
+        var head = Proofs(repository, "-TryNew", "-Base", "HEAD");
+        repository.File(RecordFile, "{ \"entries\": [ not json");
+        var unread = Proofs(repository, "-TryNew");
+
+        Assert.Equal(2, noBase.ExitCode);
+        Assert.Equal($"test-proofs: not tried: the base {NoCommit} is no commit of this repository.", LastLine(noBase));
+        Assert.DoesNotContain("try:", noBase.Printed);
+        Assert.True(head.ExitCode == 0, head.Printed + head.Error);
+        Assert.StartsWith("test-proofs: nothing to try since ", LastLine(head));
+        Assert.Equal(2, unread.ExitCode);
+        Assert.Contains("test-proofs: not tried: test-proofs.json does not read: ", unread.Printed);
+        Assert.DoesNotContain("nothing to try", unread.Printed);
     }
 
     [Fact]

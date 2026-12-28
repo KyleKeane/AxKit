@@ -10,6 +10,13 @@ public sealed record ToolArg(string Name, string Type, bool Required, string Par
 /// <summary>A value of the server's own a tool is given (DM-2.1): the parameter and where its value comes from.</summary>
 public sealed record ToolFill(string Parameter, string From);
 
+/// <summary>
+/// A second script of a tool whose one argument is a list of paths (DM-2.1): the paths that end in
+/// <paramref name="Extension"/> are not given to the tool's script, and this script runs with its fixed words alone
+/// (lint_scripts: a tools/*.ps1 path runs tools/script-lint.ps1, which reads every script of the worktree).
+/// </summary>
+public sealed record ToolSplit(string Extension, string Script, IReadOnlyList<string> Fixed);
+
 /// <summary>One tool of a server, as the table writes it (DM-2.1).</summary>
 public sealed record DevTool(
     string Name,
@@ -20,7 +27,8 @@ public sealed record DevTool(
     IReadOnlyList<string> Fixed,
     IReadOnlyList<ToolFill> Fills,
     IReadOnlyList<ToolArg> Args,
-    int LastLines);
+    int LastLines,
+    ToolSplit? Split = null);
 
 /// <summary>One server of the table: its name in a configuration, the place it runs in, its words at initialize, its tools.</summary>
 public sealed record ServerTable(string Name, string Place, string Instructions, IReadOnlyList<DevTool> Tools);
@@ -228,6 +236,35 @@ public static class ToolTable
             args.Add(new ToolArg(argName, type, isRequired, parameter, Text(node?["description"]) ?? "", Text(node?["under"]), outside));
         }
 
+        ToolSplit? split = null;
+        if (tool["split"] is JsonObject splitNode)
+        {
+            var extension = Text(splitNode["extension"]);
+            var splitScript = Text(splitNode["script"]);
+            var splitFixed = new List<string>();
+            foreach (var word in splitNode["fixed"] as JsonArray ?? [])
+            {
+                splitFixed.Add(Text(word) ?? "");
+            }
+
+            if (kind != "script" || args.Count != 1 || args[0].Type != "paths")
+            {
+                faults.Add($"{name}: a split is for a tool of the kind script whose one argument is of the type paths");
+            }
+            else if (extension is not { Length: > 1 } || extension[0] != '.' || splitScript is not { Length: > 0 } || splitScript == script)
+            {
+                faults.Add($"{name}: a split names its extension (a full stop and letters) and a script of its own");
+            }
+            else
+            {
+                split = new ToolSplit(extension, splitScript, splitFixed);
+            }
+        }
+        else if (tool["split"] is not null)
+        {
+            faults.Add($"{name}: its split is not an object");
+        }
+
         var output = Text(tool["output"]);
         var lastLines = 0;
         if (output == "last")
@@ -242,7 +279,7 @@ public static class ToolTable
             faults.Add($"{name}'s output \"{output}\" is not whole or last");
         }
 
-        return faults.Count > start ? null : new DevTool(name, description!, role!, kind!, script, fixedWords, fills, args, lastLines);
+        return faults.Count > start ? null : new DevTool(name, description!, role!, kind!, script, fixedWords, fills, args, lastLines, split);
     }
 
     private static string? Text(JsonNode? node) => node is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;

@@ -50,9 +50,9 @@
     counter   each test class the work added or extended pairs its new cases with a counterexample, and no method it
               added or changed asserts nothing or literals alone (tools\test-proofs.ps1 -Counter -Base <base>).
     proofs-try  each entry of test-proofs.json the work added or changed, and each entry that names a test method it
-              added or changed, planted in one copy and its tests seen to fail (tools\test-proofs.ps1 -Try, a file of
-              them in this run's folder); present only when there is one to try. An entry whose fault lies under
-              tests/ is refused there, before anything is copied.
+              added or changed, planted in one copy and its tests seen to fail (tools\test-proofs.ps1 -TryNew -Base
+              <base>, the one place that chooses them); present only when there is one to try, and refused when the
+              table does not read. An entry whose fault lies under tests/ is refused there, before anything is copied.
     report   the report file is there with the headed parts "Decisions the brief did not make", "Not verified",
               "Looks wrong, not touched" and "Changelog".
     state     the worktree's state is the same at the end as at the start: nothing changed under the checks.
@@ -444,7 +444,7 @@ foreach ($entry in $toTry) {
 # tools\test-proofs.ps1 (the rule tests-real): each test method the work added or changed has its entry in
 # docs\axKit\test-proofs.json; each class it extended pairs a case that holds with its counterexample; and each entry
 # the work added or changed, and each entry that names a test method the work added or changed, is planted in a copy
-# and its tests seen to fail (-Try, all of them in one copy).
+# and its tests seen to fail (test-proofs.ps1 -TryNew -Base, the one place that chooses them; all in one copy).
 $proofScript = Join-Path $root 'tools\test-proofs.ps1'
 $proofsRun = Invoke-Child @('-File', $proofScript, '-Changed', '-Base', $base)
 $workTests = @($proofsRun.Lines | ForEach-Object { [regex]::Match($_, '^(?:new|changed): (\S+): ') } | Where-Object { $_.Success } | ForEach-Object { $_.Groups[1].Value })
@@ -461,27 +461,16 @@ if ($counterRun.Code -eq 0) { Add-Check 'counter' $true "every class the work ex
 elseif ($counterRefused.Count -gt 0) { Add-Check 'counter' $false "$($counterRefused.Count) thing(s) to mend: $($counterRefused -join ' ')" $counterRun.Lines }
 else { Add-Check 'counter' $false "tools\test-proofs.ps1 -Counter failed (exit $($counterRun.Code)): $counterLast" $counterRun.Lines }
 
-$proofsFile = Join-Path $root 'docs\axKit\test-proofs.json'
-$proofsNow = Read-FaultEntries $(if (Test-Path -LiteralPath $proofsFile -PathType Leaf) { [IO.File]::ReadAllText($proofsFile, [Text.Encoding]::UTF8) } else { '' })
-$proofsWas = Read-FaultEntries (Get-BaseText 'docs/axKit/test-proofs.json')
-$wasProofs = @{}
-foreach ($entry in @($proofsWas.Entries)) { $wasProofs[(ConvertTo-Json -InputObject $entry -Depth 10 -Compress)] = $true }
-$proofsToTry = New-Object System.Collections.ArrayList
-foreach ($entry in @($proofsNow.Entries)) {
-    $names = @(@($entry.test) + @($entry.tests) | Where-Object { $null -ne $_ } | ForEach-Object { "$_".Trim() })
-    $isNew = -not $wasProofs.ContainsKey((ConvertTo-Json -InputObject $entry -Depth 10 -Compress))
-    $namesWork = @($names | Where-Object { $workTests -contains $_ }).Count -gt 0
-    if ($isNew -or $namesWork) { [void]$proofsToTry.Add($entry) }
-}
-if (-not $proofsNow.Reads) {
-    Add-Check 'proofs-try' $false 'docs\axKit\test-proofs.json does not read as JSON.' @()
-} elseif ($proofsToTry.Count -gt 0) {
-    $proofsTryFile = Join-Path $outFolder 'proofs.json'
-    [IO.File]::WriteAllText($proofsTryFile, (ConvertTo-Json -InputObject ([ordered]@{ entries = @($proofsToTry.ToArray()) }) -Depth 10), (New-Object Text.UTF8Encoding($false)))
-    $proofsTried = Invoke-Child @('-File', $proofScript, '-Try', $proofsTryFile)
-    if ($proofsTried.Code -eq 0) { Add-Check 'proofs-try' $true "$($proofsToTry.Count) test proof(s) planted in a copy: every test each names failed on its fault, as it must." $proofsTried.Lines }
-    else { Add-Check 'proofs-try' $false "$($proofsToTry.Count) test proof(s) tried, not all proved (exit $($proofsTried.Code)): its file names each, and why." $proofsTried.Lines }
-}
+# The entries to try are chosen in one place, tools\test-proofs.ps1 -TryNew (each entry the base's table does not hold
+# word for word, and each that names a test method the work added or changed), which plants and runs them as -Try
+# does; this check reads what it says. Nothing to try gives no check.
+$proofsTried = Invoke-Child @('-File', $proofScript, '-TryNew', '-Base', $base)
+$proofsCount = @($proofsTried.Lines | Where-Object { "$_".StartsWith('try: ') }).Count
+$proofsTryLast = "$(@($proofsTried.Lines | Where-Object { "$_".Trim() } | Select-Object -Last 1))"
+if ($proofsTried.Code -eq 0 -and $proofsTryLast.StartsWith('test-proofs: nothing to try')) { }
+elseif ($proofsTried.Code -eq 0) { Add-Check 'proofs-try' $true "$proofsCount test proof(s) planted in a copy: every test each names failed on its fault, as it must." $proofsTried.Lines }
+elseif ($proofsTried.Code -eq 2) { Add-Check 'proofs-try' $false "tools\test-proofs.ps1 -TryNew did not try: $proofsTryLast" $proofsTried.Lines }
+else { Add-Check 'proofs-try' $false "$proofsCount test proof(s) tried, not all proved (exit $($proofsTried.Code)): its file names each, and why." $proofsTried.Lines }
 
 # ---- report ----
 $required = @('Decisions the brief did not make', 'Not verified', 'Looks wrong, not touched', 'Changelog')

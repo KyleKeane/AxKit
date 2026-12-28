@@ -639,7 +639,7 @@ made up for the occasion.
   has its entry in `test-proofs.json`, `tools/test-proofs.ps1 -Changed`); counter (each test class added or extended
   has its counterexample, and no test asserts nothing or literals alone, `-Counter`); proofs-try (each entry of
   `test-proofs.json` added or changed, and each that names a test method added or changed, planted in one copy and
-  its tests seen to fail, `-Try`; present only when there is one); report (the report has its four headed
+  its tests seen to fail, `test-proofs.ps1 -TryNew -Base <the unit's base>`; present only when there is one); report (the report has its four headed
   parts, "Decisions the brief did not make", "Not verified", "Looks wrong, not touched" and "Changelog"); state (the
   worktree did not change under the checks). It writes the record `%TEMP%\axkit-work\hand-back\<worktree>.json`
   (unit, worktree, base, head, state, at, verdict, checks, report) and each check's output beside it, in
@@ -859,7 +859,8 @@ made up for the occasion.
   `docs/axKit/test-proofs.json`, one line an entry keyed by its tests and its why; `-Proofs <file>` runs the test
   proofs of a file alone (what `test-proofs.ps1 -Try` uses), and `-Proofs <file> -Check` holds their faults to the
   repository.
-- `tools/test-proofs.ps1 -Check | -Changed [-Counter] [-Base <commit>] | -Counter | -Try <file> | -Inventory |
+- `tools/test-proofs.ps1 -Check | -Changed [-Counter] [-Base <commit>] | -Counter | -Try <file> | -TryNew [-Base
+  <commit>] | -Inventory |
   -Random <test> [-Count <n>]`: every test seen to fail, with its counterexample (the rule `tests-real`). The table
   `docs/axKit/test-proofs.json`, an entry list like `planted-faults.json`: for each test method
   (`<Project>.Tests/<Class>.<Method>`, or several in `tests`), `kind` (always `fixed`), the `fault` in
@@ -871,11 +872,15 @@ made up for the occasion.
   or extended with a counterexample among its new cases (a refusing assertion, an exit code other than 0, an
   assertion that a thing is refused) or `// No counterexample: <why>` above it, and no method that asserts nothing or
   literals alone, exit 1 otherwise. `-Try <file>`: the file's entries held to their form, then planted in a copy and
-  their tests seen to fail (`planted-faults.ps1 -Proofs`). `-Inventory`: the test classes without any proof, by
+  their tests seen to fail (`planted-faults.ps1 -Proofs`). `-TryNew`: the same for the entries the work added or
+  changed against its base (the merge-base with `origin/main` unless `-Base`), and each entry naming a test method it
+  added or changed: the one place that chooses them (exit 2 for a base that is no commit or a table that does not
+  read). `-Inventory`: the test classes without any proof, by
   project, with their method counts, gating nothing. `-Random`: the placeholder of the random class, n small changes
   (a comparison turned, a number or a string changed, a line removed) planted one at a time in the files of the test's
   fixed entries, the ones not caught printed; it gates nothing and keeps no record. `tools/hand-back.ps1` runs
-  `-Changed`, `-Counter` and `-Try`. `TestProofsScriptTests` holds it.
+  `-Changed`, `-Counter` and `-TryNew -Base <the unit's base>`; the development server's `try_proofs` runs `-TryNew`.
+  `TestProofsScriptTests` holds it.
 - `tools/pages.ps1`: every generated page written again in one run, the same scripts the checks run; run it before a
   commit that changed a script, a command, a key or a document. With `-Check` it is the one list of the quick checks,
   for the push check and `build.yml`. With `-Written` it runs nothing and prints the files the page scripts write,

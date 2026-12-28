@@ -55,6 +55,7 @@ public sealed class DevServer
     private readonly string _usageLog;
     private Assignment? _assignment;
     private int? _lastExit;
+    private bool _lastStopped;
 
     // The calls between the reader of the requests and the one worker that answers them (Serve): the ids of the
     // requests waiting their turn, those the client cancelled before their turn, and the call being answered.
@@ -259,24 +260,39 @@ public sealed class DevServer
         }
     }
 
-    /// <summary>The worker's turn for one request: answered and sent, unless the client cancelled it before or while it ran.</summary>
+    /// <summary>
+    /// The worker's turn for one request: answered and sent, unless the client cancelled it before or while it ran. A
+    /// tool's call cancelled before its turn is dropped unanswered, and its usage line says so (DM-11.1).
+    /// </summary>
     private void Work(string line, Action<string> send)
     {
         var request = Parsed(line);
         var key = request?["id"]?.ToJsonString();
         using var call = new RunningCall(key, ProgressToken(request), send);
+        var dropped = false;
         lock (_gate)
         {
             if (key is not null)
             {
                 _waitingIds.Remove(key);
-                if (_cancelledIds.Remove(key))
-                {
-                    return;
-                }
+                dropped = _cancelledIds.Remove(key);
             }
 
-            _running = call;
+            if (!dropped)
+            {
+                _running = call;
+            }
+        }
+
+        if (dropped)
+        {
+            if (McpProtocol.Text(request!["method"]) == "tools/call")
+            {
+                var tool = McpProtocol.Text((request["params"] as JsonObject)?["name"]) ?? "";
+                UsageLog.Write(_usageLog, _kind, tool, _agent, _assignment?.Unit, 0, null, false, cancelled: false, dropped: true);
+            }
+
+            return;
         }
 
         string? answer;
@@ -403,13 +419,14 @@ public sealed class DevServer
         };
     }
 
-    /// <summary>One tool's call, counted in the usage log whatever it answers (DM-11.1).</summary>
+    /// <summary>One tool's call, counted in the usage log whatever it answers, a script the client's cancel stopped marked so (DM-11.1).</summary>
     public McpResult Call(string name, JsonObject arguments)
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
         _lastExit = null;
+        _lastStopped = false;
         var result = CallTool(name, arguments);
-        UsageLog.Write(_usageLog, _kind, name, _agent, _assignment?.Unit, watch.ElapsedMilliseconds, _lastExit, result.IsError);
+        UsageLog.Write(_usageLog, _kind, name, _agent, _assignment?.Unit, watch.ElapsedMilliseconds, _lastExit, result.IsError, cancelled: _lastStopped, dropped: false);
         return result;
     }
 
@@ -471,16 +488,22 @@ public sealed class DevServer
             return new McpResult(refused, true);
         }
 
+        if (tool.Split is { } split)
+        {
+            return RunSplit(tool, split, arguments);
+        }
+
         var script = Path.Combine(_folder, tool.Script!.Replace('/', Path.DirectorySeparatorChar));
         if (!File.Exists(script))
         {
             return new McpResult($"The script {tool.Script} is not in {_folder}.", true);
         }
 
-        var result = RunTool(tool, script, words);
+        var result = RunTool(tool.Script!, script, words);
         _lastExit = result.ExitCode;
         if (result.Stopped)
         {
+            _lastStopped = true;
             return new McpResult(Cancelled, true);
         }
 
@@ -488,10 +511,80 @@ public sealed class DevServer
     }
 
     /// <summary>
+    /// A tool with a split (DM-2.1; lint_scripts): its paths already held to the worktree by <see cref="Words"/>, those
+    /// that end in the split's extension must each be a file, and run the split's script with its fixed words alone; the
+    /// rest go to the tool's own script as its words. One answer each, headed by its script when both ran; the exit code
+    /// is the first that is not 0.
+    /// </summary>
+    private McpResult RunSplit(DevTool tool, ToolSplit split, JsonObject arguments)
+    {
+        var arg = tool.Args[0];
+        var values = arguments[arg.Name] is JsonArray array ? [.. array.Select(McpProtocol.Text)] : new List<string?> { McpProtocol.Text(arguments[arg.Name]) };
+        var chosen = values.Where(value => value!.EndsWith(split.Extension, StringComparison.OrdinalIgnoreCase)).Select(value => value!).ToList();
+        var rest = values.Where(value => !value!.EndsWith(split.Extension, StringComparison.OrdinalIgnoreCase)).Select(value => value!).ToList();
+        foreach (var path in chosen)
+        {
+            if (!File.Exists(Path.GetFullPath(Path.Combine(_folder, path))))
+            {
+                return new McpResult($"The tool {tool.Name} refuses its argument {arg.Name}: there is no file {path}: name a file that is there, from the worktree's top.", true);
+            }
+        }
+
+        var runs = new List<(string Name, List<string> Words)>();
+        if (rest.Count > 0)
+        {
+            var restWords = new List<string>();
+            var restArguments = new JsonObject { [arg.Name] = new JsonArray([.. rest.Select(value => (JsonNode?)JsonValue.Create(value))]) };
+            if (Words(tool, restArguments, restWords) is { } refused)
+            {
+                return new McpResult(refused, true);
+            }
+
+            runs.Add((tool.Script!, restWords));
+        }
+
+        if (chosen.Count > 0)
+        {
+            runs.Add((split.Script, [.. split.Fixed]));
+        }
+
+        foreach (var (name, _) in runs)
+        {
+            if (!File.Exists(Path.Combine(_folder, name.Replace('/', Path.DirectorySeparatorChar))))
+            {
+                return new McpResult($"The script {name} is not in {_folder}.", true);
+            }
+        }
+
+        var answers = new List<string>();
+        foreach (var (name, words) in runs)
+        {
+            var result = RunTool(name, Path.Combine(_folder, name.Replace('/', Path.DirectorySeparatorChar)), words);
+            if (result.Stopped)
+            {
+                _lastExit = result.ExitCode;
+                _lastStopped = true;
+                return new McpResult(Cancelled, true);
+            }
+
+            if (_lastExit is null or 0)
+            {
+                _lastExit = result.ExitCode;
+            }
+
+            var answer = Answer(result, tool.LastLines);
+            answers.Add(runs.Count > 1 ? $"{name}:\n{answer}" : answer);
+        }
+
+        return new McpResult(string.Join("\n\n", answers), _lastExit != 0);
+    }
+
+    /// <summary>
     /// A tool's script run for the call being answered: with its progress notices when the request asked for them, and
     /// stopped when the client cancels it (DM-4.3); a call made in the process (<see cref="Handle"/> alone) has neither.
+    /// <paramref name="shownAs"/> is the script as the table names it, for the notices.
     /// </summary>
-    private ScriptResult RunTool(DevTool tool, string script, List<string> words)
+    private ScriptResult RunTool(string shownAs, string script, List<string> words)
     {
         RunningCall? call;
         lock (_gate)
@@ -499,7 +592,7 @@ public sealed class DevServer
             call = _running;
         }
 
-        var notices = call?.Token is { } token ? new ProgressNotices(token, tool.Script!, call.Send, NoticeEvery, LineNoticeAfter, call.Stop.Token) : null;
+        var notices = call?.Token is { } token ? new ProgressNotices(token, shownAs, call.Send, NoticeEvery, LineNoticeAfter, call.Stop.Token) : null;
         // A cancel stops the script on the development server alone: a coordinator server's script (a bring, a commit,
         // a push) stopped halfway would leave the main checkout half written, so there it runs to its end unanswered.
         var stop = _kind == Dev ? call?.Stop.Token ?? CancellationToken.None : CancellationToken.None;
@@ -507,13 +600,14 @@ public sealed class DevServer
     }
 
     /// <summary>
-    /// The refusal of DM-4.5 when the tool's script, a tools/*.ps1 it dot-sources (and theirs) or the table differ from
-    /// the commit the worktree stands on or are not in it, as git's status says; null when all are as committed.
+    /// The refusal of DM-4.5 when the tool's script, its split's script, a tools/*.ps1 either dot-sources (and theirs) or
+    /// the table differ from the commit the worktree stands on or are not in it, as git's status says; null when all are
+    /// as committed.
     /// </summary>
     private string? Uncommitted(DevTool tool)
     {
         var paths = new List<string>();
-        var waiting = new Queue<string>([tool.Script!]);
+        var waiting = new Queue<string>(tool.Split is { } split ? [tool.Script!, split.Script] : [tool.Script!]);
         while (waiting.Count > 0)
         {
             var script = waiting.Dequeue();
@@ -595,10 +689,11 @@ public sealed class DevServer
             return new McpResult($"The script {tool.Script} is not in {_folder}.", true);
         }
 
-        var result = RunTool(tool, script, words);
+        var result = RunTool(tool.Script!, script, words);
         _lastExit = result.ExitCode;
         if (result.Stopped)
         {
+            _lastStopped = true;
             return new McpResult(Cancelled, true);
         }
 
@@ -666,8 +761,18 @@ public sealed class DevServer
         var text = new StringBuilder();
         text.Append($"The brief, {held.Brief}:\n").Append(File.ReadAllText(held.Brief).ReplaceLineEndings("\n").TrimEnd()).Append("\n\n");
         text.Append($"The unit file, {held.UnitFile}:\n").Append(File.ReadAllText(held.UnitFile).ReplaceLineEndings("\n").TrimEnd());
+        // The report as it stands, for a contributor that carries a unit on (DM-5.2): the path is the unit's, from
+        // tools/assign.ps1's line, never one a caller gives (read_brief takes no argument).
+        if (File.Exists(held.Report))
+        {
+            text.Append("\n\n").Append(ReportSoFar(held.Report)).Append('\n').Append(File.ReadAllText(held.Report).ReplaceLineEndings("\n").TrimEnd());
+        }
+
         return new McpResult(text.ToString());
     }
+
+    /// <summary>The heading read_brief puts above the unit's report when one is written (DM-5.2).</summary>
+    public static string ReportSoFar(string report) => $"The report written so far, {report}:";
 
     private McpResult WriteReport(DevTool tool, JsonObject arguments)
     {

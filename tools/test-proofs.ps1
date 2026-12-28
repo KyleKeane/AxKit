@@ -45,8 +45,15 @@ deletes the code.
   -Try <file>         the entries of the file (one entry, or {"entries": [...]}) held to their form as -Check holds
                       them, then planted in a copy of the repository and their tests run, through
                       tools\planted-faults.ps1 -Proofs: an entry passes only when every test it names passed without
-                      the fault and fails with it. tools\hand-back.ps1 runs it on a work's new entries and on every
-                      entry that names a test method the work added or changed.
+                      the fault and fails with it.
+  -TryNew [-Base <c>]  the entries a work is to try, chosen here and tried as -Try tries a file: each entry of the
+                      table that the base does not hold word for word (added, or changed), and each entry that names a
+                      test method -Changed names (Get-WorkMethods, its one reader); the base as -Changed takes it. One
+                      line each entry chosen, "try: <tests>: added or changed" or "try: <tests>: names a test the work
+                      added or changed"; nothing chosen, exit 0. Exit 2 when the base is no commit, or the table is
+                      there and does not read. It is the one place that chooses them: tools\hand-back.ps1 runs it with
+                      its unit's base, and the development server's try_proofs with no argument, so that a contributor
+                      sees its new test fail on its fault before the hand-back.
   -Inventory          the test classes that no entry names at all, by project, with their test methods' counts: the
                       leaf units of later work, never a gate on old code. Exit 0.
   -Random <test> [-Count <n>]  the placeholder of the random class (the maintainer's direction of 2026-12-26: fixed
@@ -63,6 +70,7 @@ The script stays ASCII.
   .\tools\test-proofs.ps1 -Changed -Counter            the work's test methods: each with its proof, each class with its counterexample
   .\tools\test-proofs.ps1 -Check                       the table in form, every test and every find there
   .\tools\test-proofs.ps1 -Try $env:TEMP\axkit-work\proofs.json   a work's entries planted and run
+  .\tools\test-proofs.ps1 -TryNew                      the entries this work added or changed, and those of its tests, planted and run
   .\tools\test-proofs.ps1 -Inventory                   the classes without any proof
   .\tools\test-proofs.ps1 -Random AxKit.Tests/PlantedFaultsScriptTests.Try_plants_one_fault_from_a_file_gives_the_entry_back_when_proved_and_leaves_the_record_alone -Count 3
 
@@ -72,7 +80,7 @@ The script stays ASCII.
   Example: .\tools\test-proofs.ps1 -Changed -Counter
 #>
 [CmdletBinding()]
-param([switch]$Check, [switch]$Changed, [switch]$Counter, [string]$Try = '', [switch]$Inventory, [string]$Base = '', [string]$Random = '', [int]$Count = 5, [string]$Record = '')
+param([switch]$Check, [switch]$Changed, [switch]$Counter, [string]$Try = '', [switch]$TryNew, [switch]$Inventory, [string]$Base = '', [string]$Random = '', [int]$Count = 5, [string]$Record = '')
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
@@ -83,9 +91,9 @@ $recordPath = if ($Record -ne '') { [IO.Path]::GetFullPath($Record) } else { Joi
 $recordLeaf = Split-Path -Leaf $recordPath
 $powershell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 
-$modes = @(@($Check.IsPresent, ($Changed.IsPresent -or $Counter.IsPresent), ($Try -ne ''), $Inventory.IsPresent, ($Random -ne '')) | Where-Object { $_ }).Count
+$modes = @(@($Check.IsPresent, ($Changed.IsPresent -or $Counter.IsPresent), ($Try -ne ''), $TryNew.IsPresent, $Inventory.IsPresent, ($Random -ne '')) | Where-Object { $_ }).Count
 if ($modes -ne 1) {
-    Write-Host 'Give one of -Check, -Changed and -Counter (together or alone), -Try <file>, -Inventory, -Random <test>.'
+    Write-Host 'Give one of -Check, -Changed and -Counter (together or alone), -Try <file>, -TryNew, -Inventory, -Random <test>.'
     exit 2
 }
 
@@ -526,14 +534,15 @@ if ($Changed -or $Counter) {
     exit 0
 }
 
-# ---- -Try ----
-if ($Try -ne '') {
-    if (-not (Test-Path -LiteralPath $Try -PathType Leaf)) { Write-Host "No file $Try with the entries to try."; exit 2 }
-    $tryPath = [IO.Path]::GetFullPath($Try)
-    $given = Read-Proofs $tryPath
-    if (-not $given.There) { Write-Host "Not tried: $($given.Why)."; exit 2 }
+# ---- -Try and -TryNew ----
+# The entries of a file held to their form as -Check holds them, then planted in a copy and their tests run through
+# tools\planted-faults.ps1 -Proofs; the exit code: 0 proved, 1 not proved or not in form, 2 not read. $Shown names the
+# file in what it says.
+function Invoke-ProofTry([string]$TryPath, [string]$Shown) {
+    $given = Read-Proofs $TryPath
+    if (-not $given.There) { Write-Host "Not tried: $($given.Why)."; return 2 }
     $tryProblems = New-Object System.Collections.Generic.List[string]
-    if ($given.Entries.Count -eq 0) { $tryProblems.Add("$Try holds no entry.") }
+    if ($given.Entries.Count -eq 0) { $tryProblems.Add("$Shown holds no entry.") }
     $seen = @{}
     $number = 0
     foreach ($entry in @($given.Entries)) {
@@ -546,13 +555,74 @@ if ($Try -ne '') {
     }
     if ($tryProblems.Count -gt 0) {
         $tryProblems | ForEach-Object { Write-Host $_ }
-        Write-Host "test-proofs: not tried, $($tryProblems.Count) thing(s) to correct in the entries of $Try."
-        exit 1
+        Write-Host "test-proofs: not tried, $($tryProblems.Count) thing(s) to correct in the entries of $Shown."
+        return 1
     }
-    $run = Invoke-Script 'tools\planted-faults.ps1' @('-Proofs', $tryPath) -Echo
-    if ($run.Code -eq 0) { Write-Host "test-proofs: tried and proved, $($given.Entries.Count) entries: every test each names passed without its fault and failed with it."; exit 0 }
+    $run = Invoke-Script 'tools\planted-faults.ps1' @('-Proofs', $TryPath) -Echo
+    if ($run.Code -eq 0) { Write-Host "test-proofs: tried and proved, $($given.Entries.Count) entries: every test each names passed without its fault and failed with it."; return 0 }
     Write-Host "test-proofs: not proved (exit $($run.Code)): a test that does not fail on its fault holds nothing there; mend the test, or the fault, never weakened to suit it."
-    exit 1
+    return 1
+}
+
+if ($Try -ne '') {
+    if (-not (Test-Path -LiteralPath $Try -PathType Leaf)) { Write-Host "No file $Try with the entries to try."; exit 2 }
+    exit (Invoke-ProofTry ([IO.Path]::GetFullPath($Try)) $Try)
+}
+
+# The entries of the table a work is to try (the set tools\hand-back.ps1 tries): each entry the base's table does not
+# hold word for word, as JSON, and each entry that names a test method the work added or changed. Each comes back with
+# Entry and Why, "added or changed" or "names a test the work added or changed".
+function Get-NewProofs([string]$WorkBase) {
+    $chosen = New-Object System.Collections.Generic.List[object]
+    $now = Read-Proofs $recordPath
+    if (-not $now.There) { return $chosen.ToArray() }
+    $relative = ''
+    if ($recordPath.StartsWith($root + '\', [StringComparison]::OrdinalIgnoreCase)) { $relative = $recordPath.Substring($root.Length + 1).Replace('\', '/') }
+    $was = @{}
+    if ($relative) {
+        $bytes = Get-GitOutputBytes $root @('show', "${WorkBase}:$relative")
+        if ($null -ne $bytes) {
+            try {
+                $document = (New-Object Text.UTF8Encoding($false)).GetString($bytes) | ConvertFrom-Json -ErrorAction Stop
+                foreach ($entry in @(@($document.entries) | Where-Object { $null -ne $_ })) { $was[(ConvertTo-Json -InputObject $entry -Depth 10 -Compress)] = $true }
+            } catch { $was = @{} }
+        }
+    }
+    $workTests = @(Get-WorkMethods $WorkBase | ForEach-Object { $_.Key })
+    foreach ($entry in @($now.Entries)) {
+        $isNew = -not $was.ContainsKey((ConvertTo-Json -InputObject $entry -Depth 10 -Compress))
+        $namesWork = @(Get-EntryTests $entry | Where-Object { $workTests -contains $_ }).Count -gt 0
+        if ($isNew) { $chosen.Add([pscustomobject]@{ Entry = $entry; Why = 'added or changed' }) }
+        elseif ($namesWork) { $chosen.Add([pscustomobject]@{ Entry = $entry; Why = 'names a test the work added or changed' }) }
+    }
+    return $chosen.ToArray()
+}
+
+if ($TryNew) {
+    $workBase = Get-WorkBase
+    $short = if ($workBase.Length -gt 8) { $workBase.Substring(0, 8) } else { $workBase }
+    # A base that is no commit would count every entry as new: refused, as tools\hand-back.ps1 holds its own base.
+    $ErrorActionPreference = 'Continue'
+    & git -C $root cat-file -e "$workBase^{commit}" 2>$null
+    $baseFound = $LASTEXITCODE -eq 0
+    $ErrorActionPreference = 'Stop'
+    if (-not $baseFound) { Write-Host "test-proofs: not tried: the base $workBase is no commit of this repository."; exit 2 }
+    $table = Read-Proofs $recordPath
+    # A table that is not there holds nothing to try; one that is there and does not read is refused.
+    if (-not $table.There -and (Test-Path -LiteralPath $recordPath -PathType Leaf)) { Write-Host "test-proofs: not tried: $recordLeaf does not read: $($table.Why)."; exit 2 }
+    $toTry = @(Get-NewProofs $workBase)
+    if ($toTry.Count -eq 0) {
+        Write-Host "test-proofs: nothing to try since ${short}: no entry of $recordLeaf was added or changed, and none names a test method the work added or changed."
+        exit 0
+    }
+    foreach ($one in $toTry) { Write-Host "try: $((Get-EntryTests $one.Entry) -join ', '): $($one.Why)" }
+    $folder = Join-Path ([IO.Path]::GetTempPath()) 'axkit-work'
+    [void][IO.Directory]::CreateDirectory($folder)
+    $newFile = Join-Path $folder ('proofs-new-' + [Guid]::NewGuid().ToString('N') + '.json')
+    [IO.File]::WriteAllText($newFile, (ConvertTo-Json -InputObject ([ordered]@{ entries = @($toTry | ForEach-Object { $_.Entry }) }) -Depth 10), (New-Object Text.UTF8Encoding($false)))
+    try { $tried = Invoke-ProofTry $newFile "the $($toTry.Count) entries of $recordLeaf added or changed since $short" }
+    finally { Remove-Item -LiteralPath $newFile -Force -ErrorAction SilentlyContinue }
+    exit $tried
 }
 
 # ---- -Inventory ----

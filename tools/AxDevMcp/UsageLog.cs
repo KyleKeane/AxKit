@@ -5,8 +5,9 @@ using System.Text.Json.Nodes;
 namespace AxDevMcp;
 
 /// <summary>
-/// The usage log (docs/axKit/dev-mcp.md DM-11): one JSON line for every tool call, so that what is used, what is not
-/// and what costs time is seen; never an argument's value, and a log that cannot be written fails no call.
+/// The usage log (docs/axKit/dev-mcp.md DM-11): one JSON line for every tool call, a call the client cancelled before
+/// its turn included, so that what is used, what is not, what costs time and what is given up on is seen; never an
+/// argument's value, and a log that cannot be written fails no call.
 /// </summary>
 public static class UsageLog
 {
@@ -23,10 +24,12 @@ public static class UsageLog
     public static string DefaultPath => Path.Combine(Path.GetTempPath(), "axkit-work", FileName);
 
     /// <summary>
-    /// Appends one call's line to <paramref name="path"/>. A file held by another writer is tried again until
-    /// <see cref="HeldFor"/> has passed; anything else that stops the write drops the line (DM-11.3).
+    /// Appends one call's line to <paramref name="path"/>: <paramref name="cancelled"/> for a call whose script the
+    /// client's cancel stopped (DM-4.3), <paramref name="dropped"/> for a call the client cancelled while it waited its
+    /// turn, which never ran. A file held by another writer is tried again until <see cref="HeldFor"/> has passed;
+    /// anything else that stops the write drops the line (DM-11.3).
     /// </summary>
-    public static void Write(string path, string server, string tool, string? agent, string? unit, long milliseconds, int? exitCode, bool isError)
+    public static void Write(string path, string server, string tool, string? agent, string? unit, long milliseconds, int? exitCode, bool isError, bool cancelled, bool dropped)
     {
         var line = new JsonObject
         {
@@ -38,6 +41,8 @@ public static class UsageLog
             ["ms"] = milliseconds,
             ["exit"] = exitCode,
             ["error"] = isError,
+            ["cancelled"] = cancelled,
+            ["dropped"] = dropped,
         }.ToJsonString() + "\n";
         var watch = System.Diagnostics.Stopwatch.StartNew();
         while (true)

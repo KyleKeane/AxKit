@@ -51,6 +51,10 @@ public sealed partial class ToolTableTests
         return found;
     }
 
+    /// <summary>The scripts a tool runs: its own and its split's.</summary>
+    private static IEnumerable<string> ScriptsOf(DevTool tool) =>
+        new[] { tool.Script, tool.Split?.Script }.Where(script => script is not null).Select(script => script!);
+
     private static Dictionary<string, string> Named(string list) =>
         (RealTable()[list] as JsonArray ?? []).ToDictionary(entry => entry!["script"]!.GetValue<string>(), entry => entry!["why"]?.GetValue<string>() ?? "", StringComparer.Ordinal);
 
@@ -60,7 +64,7 @@ public sealed partial class ToolTableTests
         var builders = BuilderScripts();
         Assert.Contains("tools/hand-back.ps1", builders);
         Assert.Contains("test.ps1", builders);
-        var served = Server(DevServer.Dev).Tools.Where(tool => tool.Script is not null).Select(tool => tool.Script!).ToHashSet(StringComparer.Ordinal);
+        var served = Server(DevServer.Dev).Tools.SelectMany(ScriptsOf).ToHashSet(StringComparer.Ordinal);
         var notServed = Named("notServed");
         var faults = new List<string>();
         foreach (var script in builders.Where(script => !served.Contains(script) && !notServed.ContainsKey(script)))
@@ -96,9 +100,8 @@ public sealed partial class ToolTableTests
         var faults = new List<string>();
         foreach (var server in new[] { DevServer.Dev, DevServer.Coordinator })
         {
-            foreach (var tool in Server(server).Tools.Where(tool => tool.Script is not null))
+            foreach (var (tool, script) in Server(server).Tools.SelectMany(tool => ScriptsOf(tool).Select(script => (tool, script))))
             {
-                var script = tool.Script!;
                 if (!Regex.IsMatch(script, @"^(tools/)?[a-z0-9-]+\.ps1$"))
                 {
                     faults.Add($"{server}/{tool.Name}: {script} is not a script of tools or of the repository's top");
@@ -131,7 +134,7 @@ public sealed partial class ToolTableTests
     {
         var development = Server(DevServer.Dev);
         var coordinator = Server(DevServer.Coordinator);
-        Assert.Equal(new[] { "next_assignment", "read_brief", "show", "read_item", "touches", "changes", "run_tests", "lint_scripts", "run_scripts", "write_pages", "write_report", "hand_back", "flag_friction" }, development.Tools.Select(tool => tool.Name));
+        Assert.Equal(new[] { "next_assignment", "read_brief", "show", "read_item", "touches", "changes", "run_tests", "lint_scripts", "run_scripts", "write_pages", "try_proofs", "write_report", "hand_back", "flag_friction" }, development.Tools.Select(tool => tool.Name));
         Assert.Equal(new[] { "bring", "commit", "push", "item_new", "item_note", "item_done", "ask", "assign_status", "assign_release", "assign_expire", "assign_refuse", "proposals" }, coordinator.Tools.Select(tool => tool.Name));
         Assert.Equal(("axdev", "worktree"), (development.Name, development.Place));
         Assert.Equal(("axcoord", "main"), (coordinator.Name, coordinator.Place));
@@ -156,7 +159,25 @@ public sealed partial class ToolTableTests
                 Assert.Equal(new[] { "-Next" }, tool.Fixed);
                 Assert.Empty(tool.Args);
             }
+
+            // test-proofs.ps1 only tries the work's own proofs: no -Record of another table, no -Random, no argument.
+            if (tool.Script == "tools/test-proofs.ps1")
+            {
+                Assert.Equal(new[] { "-TryNew" }, tool.Fixed);
+                Assert.Empty(tool.Fills);
+                Assert.Empty(tool.Args);
+            }
+
+            // A split runs a script that reads alone: lint_scripts' tools/script-lint.ps1 -Check, and no other.
+            if (tool.Split is { } split)
+            {
+                Assert.Equal(("lint_scripts", ".ps1", "tools/script-lint.ps1"), (tool.Name, split.Extension, split.Script));
+                Assert.Equal(new[] { "-Check" }, split.Fixed);
+            }
         }
+
+        Assert.Single(development.Tools, tool => tool.Split is not null);
+        Assert.DoesNotContain(coordinator.Tools, tool => tool.Split is not null);
     }
 
     /// <summary>
@@ -217,6 +238,10 @@ public sealed partial class ToolTableTests
             (table => Tool(table, "dev", "run_tests")["lines"] = 0, "says how many"),
             (table => table["servers"]!["dev"]!["place"] = "anywhere", "place is not one of"),
             (table => ((JsonObject)Tool(table, "dev", "show")["args"]![2]!)["type"] = "text", "the argument lines_file names a file"),
+            (table => Tool(table, "dev", "touches")["split"] = Tool(table, "dev", "lint_scripts")["split"]!.DeepClone(), "touches: a split is for a tool of the kind script whose one argument is of the type paths"),
+            (table => Tool(table, "dev", "lint_scripts")["split"]!["extension"] = "ps1", "lint_scripts: a split names its extension"),
+            (table => Tool(table, "dev", "lint_scripts")["split"]!["script"] = "tools/lint-scripts.ps1", "lint_scripts: a split names its extension (a full stop and letters) and a script of its own"),
+            (table => Tool(table, "dev", "lint_scripts")["split"] = "tools/script-lint.ps1", "lint_scripts: its split is not an object"),
         };
         foreach (var (breakIt, says) in breaks)
         {
