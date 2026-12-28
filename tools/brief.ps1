@@ -55,7 +55,17 @@
                                 "Word:", else the heading above it. Paths under %TEMP% or the management repository
                                 are never named, nor the lists every unit adds to, nor a path of "Not in this
                                 round:", unless its clause there (between ; or full stops) holds "if": then it is
-                                named "(Not in this round, allowed if)". The lines advise; nothing is refused.
+                                named "(Not in this round, allowed if)". A word ending in a slash is a path only when
+                                its first segment is a folder at the repository's top (P/(P + r) is none). Then one
+                                line "# In Files, already in the repository: <path>: <synopsis or heading>" for each
+                                file of Files that is there, and, for each tool of the development server
+                                (docs/axKit/dev-mcp.json, kinds script and assignment) whose DM-4.5 set the Files meet
+                                (the tool's script, its split's, the tools/*.ps1 they dot-source and theirs, and the
+                                table), "# Tools this unit loses on the development server (DM-4.5): <tool> (<the
+                                files met>)"; with run_tests or hand_back among them, "# For a builder of the
+                                coordinator's, never a contributor (DM-10.5)", and the unit file says
+                                "contributor": false (else true), which tools\assign.ps1 -Next holds to. The lines
+                                advise; nothing is refused.
     <name> -Reader <target>     the prompt of a second reader: read only, the brief and the diff, its findings by
                                 severity and one plain line at the end, whether the work may come to main. The
                                 target is a worktree (a folder's name under .claude\worktrees: its changes against
@@ -552,6 +562,54 @@ $unitRecord = [ordered]@{
 if ($null -ne $hoursValue) { $unitRecord['hours'] = $hoursValue }
 if ($strandLine) { $unitRecord['strand'] = $strandLine }
 if ($roundValue -ge 1) { $unitRecord['round'] = $roundValue }
+. (Join-Path $PSScriptRoot 'hand-back-record.ps1')
+
+# DM-4.5 (docs/axKit/dev-mcp.md): the development server refuses a tool of the kinds script and assignment while a file
+# of its set differs from the commit: the tool's script, its split's script, each tools/*.ps1 either dot-sources (a line
+# that starts with a dot and a space and names a tools x.ps1, as tools/AxDevMcp/DevServer.cs reads it, and theirs in
+# turn) and docs/axKit/dev-mcp.json. A script a tool starts with & is not in its set. Each tool whose set the unit's files
+# meet is lost to the unit (DM-10.5): its name and the files met, in the table's order.
+function Get-DotSourcedScripts([string]$script) {
+    $found = New-Object System.Collections.Generic.List[string]
+    $path = Join-Path $root ($script -replace '/', '\')
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return $found.ToArray() }
+    foreach ($line in [IO.File]::ReadAllLines($path)) {
+        if ($line -notmatch '^\s*\.\s+\S') { continue }
+        foreach ($name in [regex]::Matches($line, '[A-Za-z0-9_-]+\.ps1')) {
+            $sourced = 'tools/' + $name.Value
+            if ((Test-Path -LiteralPath (Join-Path $root ('tools\' + $name.Value)) -PathType Leaf) -and -not $found.Contains($sourced)) { $found.Add($sourced) }
+        }
+    }
+    return $found.ToArray()
+}
+
+function Get-LostTools($unitData) {
+    $table = Join-Path $root 'docs\axKit\dev-mcp.json'
+    if (-not (Test-Path -LiteralPath $table -PathType Leaf)) { return }
+    $patterns = @(Get-UnitPaths $unitData | ForEach-Object { ConvertTo-PathRegex $_ })
+    if ($patterns.Count -eq 0) { return }
+    $parsed = [IO.File]::ReadAllText($table, [Text.Encoding]::UTF8) | ConvertFrom-Json
+    foreach ($tool in @($parsed.servers.dev.tools)) {
+        if (@('script', 'assignment') -notcontains "$($tool.kind)" -or -not "$($tool.script)") { continue }
+        $starts = @("$($tool.script)")
+        if ($null -ne $tool.PSObject.Properties['split'] -and $null -ne $tool.split) { $starts += "$($tool.split.script)" }
+        $set = New-Object System.Collections.Generic.List[string]
+        $waiting = New-Object System.Collections.Generic.Queue[string]
+        foreach ($one in $starts) { $waiting.Enqueue($one) }
+        while ($waiting.Count -gt 0) {
+            $next = $waiting.Dequeue()
+            if ($set -contains $next) { continue }
+            $set.Add($next)
+            foreach ($sourced in @(Get-DotSourcedScripts $next)) { $waiting.Enqueue($sourced) }
+        }
+        $set.Add('docs/axKit/dev-mcp.json')
+        $met = @($set | Where-Object { $file = $_; @($patterns | Where-Object { [regex]::IsMatch($file, $_, [Text.RegularExpressions.RegexOptions]::IgnoreCase) }).Count -gt 0 })
+        if ($met.Count -gt 0) { [pscustomobject]@{ Tool = "$($tool.name)"; Met = $met } }
+    }
+}
+$lostTools = @(Get-LostTools $unitRecord)
+$forCoordinator = @($lostTools | Where-Object { @('run_tests', 'hand_back') -contains $_.Tool }).Count -gt 0
+$unitRecord['contributor'] = -not $forCoordinator
 [IO.File]::WriteAllText($unitPath, (($unitRecord | ConvertTo-Json -Depth 4) + "`r`n"), (New-Object Text.UTF8Encoding($false)))
 
 
@@ -566,6 +624,12 @@ function Get-RepositoryPaths([string]$text) {
         if ($word -match '[%$<>:~]' -or $word.StartsWith('/') -or $word -match '^(\.\./|\.process/|priorities/|builds/)' -or $word -match '(^|/)axkit-management(/|$)') { continue }
         if (@('test.ps1', 'run.ps1', 'release.ps1', 'CLAUDE.md') -contains $word) { $word; continue }
         if (-not $word.Contains('/')) { continue }
+        # A word that ends in a slash is a folder only when its first segment is a folder at the repository's top: a
+        # formula such as P/(P + r) names none.
+        if ($word -match '[\w*]/$' -and $word -notmatch '/\*\*$') {
+            $top = $word.Split('/')[0]
+            if (-not $top -or $top.Contains('*') -or -not (Test-Path -LiteralPath (Join-Path $root $top) -PathType Container)) { continue }
+        }
         if ($word -match '(/\*\*|[\w*]/|\.[A-Za-z][A-Za-z0-9]*)$') { $word }
     }
 }
@@ -605,8 +669,30 @@ function Get-NamedOutsideFiles($unitData) {
 
 $missingLines = @($missingNames | ForEach-Object { "# Not in the repository: $_ (new by the brief's own words, or mend the brief before the start)." })
 $missingLines += @($script:missingHeadings | ForEach-Object { "# Not in the repository: $_" })
-. (Join-Path $PSScriptRoot 'hand-back-record.ps1')
 $missingLines += @(Get-NamedOutsideFiles $unitRecord | ForEach-Object { "# Named in the brief, not in its Files: $_" })
+
+# What a file of the unit's Files that the repository already holds is (a brief that calls an existing file new is
+# caught before the start): a script's first line of .SYNOPSIS, a document's first heading, else none to give.
+function Get-FileAbout([string]$onDisk) {
+    $text = [IO.File]::ReadAllText($onDisk, [Text.Encoding]::UTF8)
+    if ($onDisk -match '\.ps1$') {
+        $found = [regex]::Match($text, '(?s)\.SYNOPSIS[ \t]*\r?\n\s*(\S[^\r\n]*)')
+        if ($found.Success) { return $found.Groups[1].Value.Trim() }
+    } elseif ($onDisk -match '\.md$') {
+        $found = [regex]::Match($text, '(?m)^#{1,6}[ \t]+(\S[^\r\n]*)$')
+        if ($found.Success) { return $found.Groups[1].Value.Trim() }
+    }
+    return 'no synopsis or heading to give'
+}
+foreach ($file in @($unitRecord.files | ForEach-Object { ("$_" -replace '\\', '/').Trim() } | Select-Object -Unique)) {
+    if ($file.Contains('*') -or $file.Contains('<') -or $file.EndsWith('/') -or $file -match '(^|/)\.\.(/|$)') { continue }
+    $onDisk = Join-Path $root ($file -replace '/', '\')
+    if (Test-Path -LiteralPath $onDisk -PathType Leaf) { $missingLines += "# In Files, already in the repository: ${file}: $(Get-FileAbout $onDisk)" }
+}
+foreach ($lost in $lostTools) {
+    $missingLines += "# Tools this unit loses on the development server (DM-4.5): $($lost.Tool) ($($lost.Met -join ', '))"
+}
+if ($forCoordinator) { $missingLines += "# For a builder of the coordinator's, never a contributor (DM-10.5)" }
 # A writer (Type: writer, .claude/agents/writer.md) changes documents and tables, never code; every other type is a builder.
 if ($agentType -eq 'writer') {
     $roleName = 'writer'

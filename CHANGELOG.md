@@ -3,6 +3,7 @@
 ## Unreleased
 
 - axKit: the log of axKit Tools names the program that called, and any path in a call's words, by its kind and the length of its name, like every other log; the full names only while Options, Developer, Detailed log is on.
+- For developers: the brief tool names the development-server tools a unit would lose and each of its files already in the repository, and the queue keeps a unit that needs a builder from a contributor.
 - For developers: the flaky-test page reads a theory's failures and counts the runs it cannot read; four unstable tests now wait for the event they check in place of a fixed time.
 - For developers: the health page reads the swarm by stability methods kept in docs/axKit/health.json (CUSUM change points, a Kalman estimate with its band, the return time after a disturbance, early warnings by rising variance and autocorrelation, the backlog as a queue), each with what it watches and what a reading means.
 - For developers: flaky.ps1 measures each unstable test, from GitHub's reruns and the local record of failed runs, with its rate and a 95 percent interval, and names its cause from the closed list of docs/axKit/flaky.json.

@@ -488,4 +488,35 @@ public sealed class AssignScriptTests
         Assert.False(result.TimedOut, "the hand-back record was not written");
         Assert.True(result.ExitCode == 0, result.Printed + result.Error);
     }
+
+    /// <summary>DM-10.5: a unit file that says "contributor": false is passed over by -Next, named when it is the only unit ready, shown as "ready, for a builder" by -Status; a unit file without the field is given as before.</summary>
+    [Fact]
+    public void Next_passes_over_a_unit_for_a_builder_of_the_coordinators_names_it_when_alone_and_gives_a_unit_without_the_field()
+    {
+        using var folder = new TempFolder("assign-script");
+        var (repository, commit) = Make(folder);
+        Unit(folder, "u-a-cord", commit, "builder", null, "tools/a.ps1");
+        Unit(folder, "u-b-plain", commit, "builder", null, "tools/b.ps1");
+        Unit(folder, "u-c-old", commit, "builder", null, "tools/c.ps1");
+        var unitFile = Path.Combine(Units(folder), "u-a-cord.json");
+        var node = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(unitFile))!.AsObject();
+        node["contributor"] = false;
+        File.WriteAllText(unitFile, node.ToJsonString());
+        var plainFile = Path.Combine(Units(folder), "u-b-plain.json");
+        var plain = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(plainFile))!.AsObject();
+        plain["contributor"] = true;
+        File.WriteAllText(plainFile, plain.ToJsonString());
+
+        var status = Assign(folder, repository, "-Status");
+        Assert.True(status.ExitCode == 0, status.Printed + status.Error);
+        Assert.Contains(Lines(status), line => line.StartsWith("u-a-cord: ready, for a builder", StringComparison.Ordinal));
+        Assert.Contains("u-b-plain: ready", Lines(status));
+
+        Assert.Equal("u-b-plain", OneLine(Next(folder, repository, "agent-one")).GetProperty("unit").GetString());
+        Assert.Equal("u-c-old", OneLine(Next(folder, repository, "agent-two")).GetProperty("unit").GetString());
+        var alone = Next(folder, repository, "agent-three");
+        Assert.True(alone.ExitCode == 3, alone.Printed + alone.Error);
+        Assert.Contains("u-a-cord is for a builder of the coordinator's, never a contributor (DM-10.5)", OneLine(alone).GetProperty("why").GetString(), StringComparison.Ordinal);
+        Assert.Equal("ready", Entries(folder)["u-a-cord"].Entry.GetProperty("State").GetString());
+    }
 }

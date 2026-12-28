@@ -267,10 +267,14 @@ DM-n. The maintainer's decisions of 2026-12-26 (the ecosystem sprint, steps 5, 5
   worktree. All of it runs as the user. The list of tools is no boundary against that code; the boundary is the review at the
   bring, where the coordinator reads the diff before anything comes to main. axKit's threat model is not against code
   running as the user (`docs/axKit/threat-model.md`).
-- DM-10.5 A unit whose files meet the dot-source closure of a script a tool starts (`tools/hand-back.ps1`,
-  `test.ps1` and their helpers, among others) or `docs/axKit/dev-mcp.json` cannot `run_tests` or `hand_back` through
-  the development server, since DM-4.5 refuses those calls while the files differ from the commit. Such a unit is for
-  a builder of the coordinator's, never a contributor.
+- DM-10.5 A unit loses each tool of the kinds `script` and `assignment` whose DM-4.5 set its files meet: the tool's
+  script, its split's script, each `tools/*.ps1` they dot-source (a line that starts with a dot and a space; a script
+  a script starts with `&` is not in the set) and theirs in turn, and `docs/axKit/dev-mcp.json`; `hand_back` only when
+  `tools/hand-back.ps1`'s own set is met. DM-4.5 refuses the call of such a tool while the files differ from the
+  commit. A unit that loses `run_tests` or `hand_back` is for a builder of the coordinator's, never a contributor.
+  `tools/brief.ps1` names each lost tool on a coordinator line before the prompt and writes `"contributor": false` in
+  the unit file (`true` otherwise); `tools/assign.ps1 -Next` holds the routing: it passes over such a unit to the
+  next ready one, names it when none other is ready, and `-Status` shows it as "ready, for a builder".
 
 ## 11. The usage log
 

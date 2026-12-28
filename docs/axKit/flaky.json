@@ -13,14 +13,14 @@
       "cause": "timing",
       "evidence": "the build of 24faf117 on GitHub, 2026-12-28 (run 52266339839): failed at its first attempt and passed at the next, with no change between them; its log: 'The server wrote no line in 30 seconds' at the first wait, the project's tests 3 minutes 8 seconds against 1 minute 24 in the passing run, then the test host crashed on the server thread's write into the output the test had disposed",
       "mend": "the first line of a call is waited for as the event it is (the script's start, up to three minutes, ending at once when the server ends), each next line for its own 30 seconds; the test's output drops what a server writes after the test ended, so that a failed wait no longer ends the host and every other test of the project",
-      "item": "reflection backlog entry 52 (ProgressTests waits for the first line from the call), mended by the commit of u72-flaky-mends"
+      "item": "mended 89f9d8d9"
     },
     {
       "test": "AxKit.Tests.ControlAreaKeyMessageTests.The_window_active_again_starts_the_hold_of_its_question_again",
       "cause": "timing",
       "evidence": "the builds of dad101e9 (run 52298726222, 2026-12-28) and of 2026-12-22 (run 50993987697): failed at the first attempt and passed at the next, with no change between them; both logs: 'the list has the focus again as its window comes back', the theory's charged: False case",
       "mend": "the step that reads the focus waits, tick by tick, for the focus to be in the list again and the hold to be counting (the activation's messages are handled when the loaded computer gets to them), and the step before it for the focus to leave; a hundred ticks at most",
-      "item": "reflection backlog entry 58 (ControlAreaKeyMessageTests: the focus after the window is active again), mended by the commit of u72-flaky-mends"
+      "item": "mended 89f9d8d9"
     },
     {
       "test": "AxKit.Tests.HotkeyFirstShowingTests.Every_showing_after_a_hidden_start_activates_the_window_with_the_focus_in_its_field",
@@ -34,7 +34,7 @@
       "cause": "timing",
       "evidence": "the build of 2026-12-22 on GitHub (run 50993987697): failed at its first attempt and passed at the next; its log: 'field, typed: none, field focused False', the step that gave the field the focus having run 400 ms after the first showing",
       "mend": "the first step waits for the window to be the active one, where the focus can go to the field, and the reads of the field's focus wait for it to have arrived; fifty ticks at most",
-      "item": "item of u72-flaky-mends, mended by its commit"
+      "item": "mended 89f9d8d9"
     },
     {
       "test": "AxAutomate.Tests.SweepTests.A_process_whose_starter_ended_during_the_run_ends_with_the_run",

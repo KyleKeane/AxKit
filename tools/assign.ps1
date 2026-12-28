@@ -26,7 +26,11 @@
         tools\brief.ps1 names it. When none is ready: {"unit":null,"why":"<one sentence: none ready, or each held back
         by which collision>"}, exit 3. An agent that asks again from the worktree where it holds a taken unit is given
         that unit again (the same line, its first takenAt), and nothing is written; another agent's ask from that
-        worktree is refused. Any other failure: exit 1, the reason on standard error.
+        worktree is refused. A unit whose unit file says "contributor": false (tools\brief.ps1 writes it for a unit
+        that loses run_tests or hand_back on the development server, DM-10.5) is passed over to the next ready unit;
+        when no other is ready the answer names it: "<unit> is for a builder of the coordinator's, never a
+        contributor (DM-10.5)". A unit file without the field is given as ever; -Status shows such a unit as
+        "ready, for a builder". Any other failure: exit 1, the reason on standard error.
     -Status
         One line a unit, as tools\wave.ps1 -Status (the same function), with ready, taken and refused among the
         states, and each unit written as its entry.
@@ -107,6 +111,22 @@ function Find-BriefPath([string]$Where, [string]$Name) {
         if ([regex]::IsMatch([IO.File]::ReadAllText($file.FullName, [Text.Encoding]::UTF8), $line)) { return $file.FullName }
     }
     return ''
+}
+
+# $true when the unit file says "contributor": false (tools\brief.ps1 writes it, DM-10.5); no field, or any other value, is no.
+function Test-NotForContributor($Data) {
+    if ($null -eq $Data -or $null -eq $Data.PSObject.Properties['contributor']) { return $false }
+    return ($Data.contributor -is [bool] -and -not $Data.contributor)
+}
+
+# -Status says such a unit, once ready, as ready, for a builder: wave.ps1's line, its state word extended.
+$script:WaveUnitLine = ${function:Format-UnitLine}
+function Format-UnitLine($One) {
+    $line = & $script:WaveUnitLine $One
+    if ($One.State -eq 'ready' -and (Test-NotForContributor $One.Data)) {
+        $line = $line.Insert($One.Name.Length + 2 + 'ready'.Length, ', for a builder')
+    }
+    return $line
 }
 
 # The units in the order they are offered: by Order (none after every number), then by name.
@@ -203,6 +223,9 @@ if ($Next) {
             $candidates = @(Get-OfferOrder @($states | Where-Object { $_.State -eq 'ready' -and (Get-UnitRole $_.Data) -eq $asked }))
             foreach ($one in $candidates) {
                 if (-not (Find-BriefPath $briefsAt $one.Name)) { $passed += "$($one.Name) has no brief in $briefsAt"; continue }
+                # DM-10.5: a unit that loses run_tests or hand_back on the development server is for a builder of the
+                # coordinator's, never a contributor: passed over; a unit file without the field is given as ever.
+                if (Test-NotForContributor $one.Data) { $passed += "$($one.Name) is for a builder of the coordinator's, never a contributor (DM-10.5)"; continue }
                 $one.TakenBy = $who
                 $one.TakenAt = Format-QueueTime ([DateTimeOffset]::UtcNow)
                 $one.WorktreePath = $treePath
