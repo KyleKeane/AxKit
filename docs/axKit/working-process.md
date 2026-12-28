@@ -475,22 +475,15 @@ by hand.
   `test.ps1` which passed on the same state and head covers is taken as given, and the commit on main runs it again;
   the bring refuses work whose hand-back does not hold); for the coordinator, a test project touches names and the commit leaves out unsaid is
   refused (`tools\commit.ps1`); every test runs on GitHub at the push.
-- Every test seen to fail, with its counterexample (the maintainer, 2026-12-26: "we need to avoid allowing tests
-  that are put in just to get approval"; the rule `tests-real`): every test method a work adds or changes is seen to
-  fail on a fault planted in what it holds, outside `tests/`, before the work comes to main; its proof is an entry of
-  `docs/axKit/test-proofs.json` (the fault and why), and a fault is the smallest change that breaks the behaviour the
-  test claims to hold, never one that breaks the build or deletes the code. Each test class a work adds or extends
-  pairs a case that holds with its counterexample, a case that must be refused, must not happen or gives the other
-  answer (or says why it has none, `// No counterexample: <why>` above the class); a test that asserts nothing or
-  literals alone is refused. For a builder **enforced** (`tools\hand-back.ps1`, its checks proofs, counter and
-  proofs-try: `tools\test-proofs.ps1 -Changed`, `-Counter` and `-TryNew -Base <the unit's base>`, the one place that
-  chooses the work's entries; a contributor tries them before its hand-back with `try_proofs`); for the coordinator **by
-  hand** until `tools\commit.ps1` takes its proposal (`real-tests`); the table in form at every push (`tools\test-proofs.ps1
-  -Check`, through `tools\planted-faults.ps1 -Check`), and every entry run at a release. The old test classes have no
-  proof yet: `tools\test-proofs.ps1 -Inventory` names them, the leaf units of later work, and gates nothing.
+- The tests' strength measured, not proved test by test (the rule `tests-real`; the maintainer's decision of
+  2026-12-28 through the broker: "mutation testing at each round's end in place of the per-test proof at
+  hand-back", after the per-change proofs and the counterexample check were measured as the largest cause of the
+  hand-back's refusals and about a third of its time): at a round's end the coordinator runs `tools\mutants.ps1` over
+  each script the round changed, and each survivor becomes a test in the next round (`docs/axKit/process.json`, the
+  moment "round-end"): **by hand**, the score and the survivors each run's own page.
 - A builder's work comes to the checkout only from a hand-back that holds on the state brought (its files its
   unit's, none kept, the quick checks, its tests, its window scripts linted and played, its new holders' planted
-  faults and its tests' proofs seen to fail, its classes' counterexamples, its report with its parts): **enforced** (`tools\hand-back.ps1` writes the record,
+  faults seen to fail, its report with its parts): **enforced** (`tools\hand-back.ps1` writes the record,
   `tools\bring.ps1` refuses without it unless `-NoHandBack <why>` is given and kept); a builder kept from stopping
   before it holds: **by hand** until the hook proposed for it is installed.
 - Window scripts of the apps that use what changed, on the hidden desktop: **by hand** at the batch, but a builder's
@@ -558,11 +551,8 @@ prints the checklist with the state of each step. The lines below are what the m
 - Every check that holds a rule seen to fail: `.\tools\planted-faults.ps1` plants the fault of each entry of
   `docs/axKit/planted-faults.json` in a copy of the repository under `%TEMP%` and runs its check there, never in the
   checkout; an entry passes only when its check fails as the entry says, and a check that passes on its fault is
-  mended, never the fault weakened to suit it (the step `planted-faults`, recorded). The same run plants every entry
-  of `docs/axKit/test-proofs.json`, one line an entry, so that every fact a test proof names is seen to fail, not only
-  the one fact of a holder's entry. That every holder of the map has its entry, and that the table of test proofs is
-  in form, is held at every push: **enforced** (`tools\planted-faults.ps1 -Check` in the quick checks, which runs
-  `tools\test-proofs.ps1 -Check`).
+  mended, never the fault weakened to suit it (the step `planted-faults`, recorded). That every holder of the map has
+  its entry is held at every push: **enforced** (`tools\planted-faults.ps1 -Check` in the quick checks).
 - The capture add-on of the pass with NVDA the repository's: **enforced** (`nvda-pass.ps1` checks it).
 - Every owed hearing settled or knowingly carried (`tools/owed.ps1`): **by hand**.
 - The live checks with Claude Code (Haiku, a temp folder) for what changed in axChatCloud: **by hand**.
@@ -674,7 +664,7 @@ without its tool is a defect of this list.
 | Work is done out of its order, read from a text file found by care (2026-12-25) | The commit-msg hook refuses code under `src` whose item waits or is ahead of the critical path, and a #gate item closed while `tools/trace.ps1 -Gate` fails (`tools/item-of-commit.ps1`, `HookTests`) |
 | `tools/trace.ps1` asks `tools/show.ps1` for spec ids no SPEC.md defines, since some prefixes are defined in one document of their own (2026-12-26) | `tools/show.ps1` has one table of such prefixes (`-Prefixes`), each looked for in its one document alone, and the trace reads that table |
 | `tools/commit.ps1` signs a commit with its default model while another model wrote it (2026-12-25) | `-By '<model>'` is required, with no default (2026-12-26) |
-| A test asserts what the code happens to do, or nothing at all, and gets through, since only a holder of a rule had to be seen to fail (2026-12-26) | Every test method a work adds or changes has its proof in `docs/axKit/test-proofs.json`, tried in a copy, and each class it extends its counterexample: `tools/test-proofs.ps1`, run by `tools/hand-back.ps1` (`TestProofsScriptTests`) |
+| A test asserts what the code happens to do, or nothing at all, and gets through, since only a holder of a rule had to be seen to fail (2026-12-26) | `tools/mutants.ps1` at each round's end, its survivors the next round's tests (section 9.2; `MutantsScriptTests`) |
 
 ## 11. The hearing checkpoint
 

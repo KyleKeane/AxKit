@@ -5,9 +5,12 @@ each tried against the test classes that run the script; the share the tests cat
 
 .DESCRIPTION
 The maintainer, 2026-12-28: "make sure the tests are not over-fitted, by mutation testing among other ways: small
-deliberate faults put into the code, the share the tests catch as a measured score". The planted proofs of
-docs\axKit\test-proofs.json are hand-chosen faults; this script makes them from the code itself, by the operators of
-docs\axKit\mutants.json and a seeded order, so that the score measures the tests and not the chooser.
+deliberate faults put into the code, the share the tests catch as a measured score"; and the same day, "mutation
+testing at each round's end in place of the per-test proof at hand-back". This script is the one measure of the
+tests' strength: it makes its faults from the code itself, by the operators of docs\axKit\mutants.json and a seeded
+order, so that the score measures the tests and not the chooser. At a round's end the coordinator runs it over each
+script the round changed, and each survivor becomes a test in the next round (docs/axKit/process.json, the moment
+"round-end").
 
   tools\mutants.ps1 <script> [-Count <n>] [-Seed <n>] [-Operators <ids>]
 
@@ -15,16 +18,19 @@ Each mutant is a find and a put on one line of the script (the operators: compar
 bool-flip, exit-change, skip-drop). A line whose text occurs twice in the script is passed over (its find would not be
 one place); a comment line, the header and a here-string are never mutated, nor is a comment's, a string's text. The
 mutants are chosen by a pseudo-random order seeded by -Seed (1 unless given: the same seed, the same mutants), -Count
-of them (10 unless given). Each is tried as tools\test-proofs.ps1 -Against tries a planted fault: in a copy of the
-repository, against the test classes that run the script (the "Runs it" line of tools\touches.ps1 for it), killed when
-a test fails and survived when every test passes.
+of them (10 unless given). They are tried in one copy of the repository (git ls-files, tracked and new, under a run
+folder of tools\run-folder.ps1), against the test classes that run the script (the "Runs it" line of
+tools\touches.ps1 for it), in one of the computer's test-run slots (tools\test-slot.ps1): the classes are run once on
+the copy as it is, and must pass; then each mutant is planted alone, the classes run, and the file put back. Killed
+when a test fails, survived when every test passes, not tried when it could not be planted or the run failed another
+way.
 
 The page: a line for each mutant, its operator, its line and killed or survived; each survivor with its find and its
 put, unless docs\axKit\mutants.json lists it under "equivalent" (script, find, put, why: a mutant that cannot change
 behaviour) and it survived: then it is equivalent and left out of the score; the score, killed over tried, with its 95
 percent Wilson interval; and the last line, "Mutation score of <script>: <k> of <n>, <p> (<lo> to <hi>)". Exit 0 when the
 mutants were tried, a survivor being a finding and no failure; 1 when they could not be tried (the classes fail without
-a fault, no class runs the script); 2 for a call that is not understood.
+a fault, no class runs the script, the script lies under tests/); 2 for a call that is not understood.
 
   -All               each script of "gate" in mutants.json (the scripts that gate main), -Count mutants each.
   -List              the mutants made, none tried (no copy, no test run).
@@ -162,6 +168,178 @@ function Get-RunningClasses([string]$Relative) {
     return @($names | Select-Object -Unique)
 }
 
+# git in the copy, which must end with 0.
+function Invoke-CopyGit([string]$CopyRoot, [string[]]$Words) {
+    $ErrorActionPreference = 'Continue'
+    & git -C $CopyRoot @Words 2>&1 | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "git $($Words -join ' ') in the copy failed" }
+}
+
+# A test project built in the copy, in the Test build (tools\build-kind.ps1): '' when it built, else why not.
+function Build-CopyProject([string]$CopyRoot, [string]$Project) {
+    $ErrorActionPreference = 'Continue'
+    Push-Location -LiteralPath $CopyRoot
+    try { $lines = @(& dotnet build "tests\$Project\$Project.csproj" --configuration (Get-BuildKind 'play') --nologo -v q 2>&1 | ForEach-Object { "$_" }); $code = $LASTEXITCODE }
+    finally { Pop-Location }
+    if ($code -ne 0) { return "the build of $Project in the copy failed: $((@($lines | Where-Object { $_ -match 'error' }) | Select-Object -First 3) -join ' | ')" }
+    return ''
+}
+
+# The classes run on the copy as it stands, or the runner in their place (its exit code not 0 a test failing): Failed
+# names what failed, Said is the reason when nothing could be run.
+function Invoke-CopyClasses([string]$CopyRoot, [string]$ResultsFolder, [string[]]$Running, [string]$RunnerPath) {
+    $failed = New-Object System.Collections.Generic.List[string]
+    if ($RunnerPath -ne '') {
+        $ErrorActionPreference = 'Continue'
+        $lines = @(& $powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $CopyRoot ($RunnerPath -replace '/', '\')) 2>&1 | ForEach-Object { "$_" })
+        $code = $LASTEXITCODE
+        if ($code -ne 0) { $failed.Add("the runner ended with exit $code $(@($lines | Where-Object { $_.Trim() }) | Select-Object -First 1)") }
+        return [pscustomobject]@{ Failed = $failed.ToArray(); Said = '' }
+    }
+    $byProject = [ordered]@{}
+    foreach ($one in $Running) {
+        $project = $one.Split('/')[0]
+        if (-not $byProject.Contains($project)) { $byProject[$project] = @() }
+        $byProject[$project] += $one.Split('/')[1]
+    }
+    $outerRun = $env:AXKIT_TEST_RUN
+    foreach ($project in @($byProject.Keys)) {
+        $name = 'r' + [Guid]::NewGuid().ToString('N').Substring(0, 12) + '.trx'
+        $filter = (@($byProject[$project]) | ForEach-Object { "FullyQualifiedName~.$_." }) -join '|'
+        Push-Location -LiteralPath $CopyRoot
+        try {
+            $env:AXKIT_TEST_RUN = if ($outerRun) { $outerRun } else { 'mu' + [Guid]::NewGuid().ToString('N').Substring(0, 8) }
+            $lines = @(Invoke-OnOwnDesktop dotnet test "tests\$project\$project.csproj" --configuration (Get-BuildKind 'play') --no-build --nologo -v q --filter $filter --logger "trx;LogFileName=$name" --results-directory $ResultsFolder)
+        } finally {
+            if ($outerRun) { $env:AXKIT_TEST_RUN = $outerRun } else { Remove-Item Env:AXKIT_TEST_RUN -ErrorAction SilentlyContinue }
+            Pop-Location
+        }
+        $trx = Join-Path $ResultsFolder $name
+        if (-not (Test-Path -LiteralPath $trx)) { return [pscustomobject]@{ Failed = @(); Said = "no test of $project ran in the copy: $((@($lines | Where-Object { $_.Trim() }) | Select-Object -First 2) -join ' | ')" } }
+        $xml = New-Object System.Xml.XmlDocument
+        $xml.Load($trx)
+        foreach ($result in @($xml.GetElementsByTagName('UnitTestResult'))) {
+            if ($result.GetAttribute('outcome') -eq 'Failed') { $failed.Add($result.GetAttribute('testName')) }
+        }
+        Remove-Item -LiteralPath $trx -Force
+    }
+    return [pscustomobject]@{ Failed = $failed.ToArray(); Said = '' }
+}
+
+# The mutants of one script tried in one copy of the repository, in one of the computer's test-run slots (none within a
+# test run, whose slot is held): the classes run on the copy as it is (they must pass), then each mutant planted alone,
+# the classes run and the file put back. Gives Verdicts, by each mutant's id its Verdict (killed, survived or not
+# tried), and Said, why nothing was tried when nothing was. The checkout itself is never written.
+function Invoke-InCopy([string]$Relative, [string[]]$Running, $Mutants) {
+    $verdicts = @{}
+    $classPattern = New-Object regex '^([A-Za-z0-9_.]+)/(\w+)$'
+    $bad = @($Running | Where-Object { -not $classPattern.IsMatch($_) })
+    if ($bad.Count -gt 0) { return [pscustomobject]@{ Verdicts = $verdicts; Said = "$($bad -join ', ') is not <Project>.Tests/<Class>." } }
+    $runnerPath = $Runner.Trim().Replace('\', '/')
+    if ($runnerPath -ne '' -and ($runnerPath.Contains('..') -or [IO.Path]::IsPathRooted($runnerPath) -or -not (Test-Path -LiteralPath (Join-Path $root ($runnerPath -replace '/', '\')) -PathType Leaf))) {
+        return [pscustomobject]@{ Verdicts = $verdicts; Said = "the runner '$runnerPath' is no script of the repository." }
+    }
+    $projects = @($Running | ForEach-Object { $_.Split('/')[0] } | Select-Object -Unique)
+    $isCode = $Relative -match '\.(cs|csproj)$'
+    . (Join-Path $root 'tools\run-folder.ps1')
+    . (Join-Path $root 'tools\test-slot.ps1')
+    if ($runnerPath -eq '') {
+        . (Join-Path $root 'tools\own-desktop.ps1')
+        . (Join-Path $root 'tools\build-kind.ps1')
+    }
+    $runFolder = Get-RunFolder $root 'axkit-mutants'
+    $copyRoot = Join-Path $runFolder 'axkit'
+    $resultsFolder = Join-Path $runFolder 'results'
+    Write-Host "Copying the repository into $copyRoot ..."
+    if (Test-Path -LiteralPath $runFolder) { Remove-Item -LiteralPath $runFolder -Recurse -Force }
+    [void][IO.Directory]::CreateDirectory($copyRoot)
+    [void][IO.Directory]::CreateDirectory($resultsFolder)
+    $ErrorActionPreference = 'Continue'
+    $listed = (& git -C $root ls-files -z --cached --others --exclude-standard 2>$null) -join ''
+    $listedCode = $LASTEXITCODE
+    $ErrorActionPreference = 'Stop'
+    if ($listedCode -ne 0) { return [pscustomobject]@{ Verdicts = $verdicts; Said = 'git ls-files failed in the checkout.' } }
+    foreach ($file in @($listed.Split([char]0) | Where-Object { $_ })) {
+        $from = Join-Path $root ($file -replace '/', '\')
+        if (-not (Test-Path -LiteralPath $from -PathType Leaf)) { continue }
+        $to = Join-Path $copyRoot ($file -replace '/', '\')
+        [void][IO.Directory]::CreateDirectory((Split-Path -Parent $to))
+        [IO.File]::Copy($from, $to, $true)
+    }
+    Invoke-CopyGit $copyRoot @('init', '-q')
+    Invoke-CopyGit $copyRoot @('config', 'core.autocrlf', 'false')
+    Invoke-CopyGit $copyRoot @('add', '-A')
+    Invoke-CopyGit $copyRoot @('-c', 'user.name=mutants', '-c', 'user.email=mutants', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'The copy of the mutants run')
+    $plantedFile = Join-Path $copyRoot ($Relative -replace '/', '\')
+
+    $slots = @()
+    $slot = -1
+    $withinRun = [bool]$env:AXKIT_TEST_RUN
+    if (-not $withinRun) {
+        $slots = [System.Threading.Mutex[]]@(1..$testRuns | ForEach-Object { New-Object System.Threading.Mutex($false, ('AxKit.TestRun.' + $_)) })
+        $slotNames = @(1..$testRuns | ForEach-Object { Get-TestSlotName $_ })
+        $slotHolder = New-LockHolder 'mutants.ps1' $root
+    }
+    $said = ''
+    try {
+        if (-not $withinRun) {
+            $slot = Wait-AnyLock $slots ([TimeSpan]::Zero) $slotNames $slotHolder
+            if ($slot -lt 0) {
+                Write-Host "Waiting for a test run on this computer to end: $testRuns test runs go on at once."
+                $slot = Wait-AnyLock $slots ([TimeSpan]::FromMinutes(180)) $slotNames $slotHolder
+                if ($slot -lt 0) { return [pscustomobject]@{ Verdicts = $verdicts; Said = 'no test run on this computer ended within 180 minutes.' } }
+            }
+        }
+        if ($runnerPath -eq '') {
+            foreach ($project in $projects) {
+                $broken = Build-CopyProject $copyRoot $project
+                if ($broken) { return [pscustomobject]@{ Verdicts = $verdicts; Said = $broken } }
+            }
+        }
+        $clean = Invoke-CopyClasses $copyRoot $resultsFolder $Running $runnerPath
+        if ($clean.Said) { $said = $clean.Said }
+        elseif ($clean.Failed.Count -gt 0) { $said = "the classes fail without a fault: $((@($clean.Failed) | Select-Object -First 3) -join ', ')." }
+        else {
+            $saved = [IO.File]::ReadAllBytes($plantedFile)
+            $marked = $saved.Length -ge 3 -and $saved[0] -eq 0xEF -and $saved[1] -eq 0xBB -and $saved[2] -eq 0xBF
+            $skip = if ($marked) { 3 } else { 0 }
+            $utf8 = New-Object Text.UTF8Encoding($false)
+            $text = $utf8.GetString($saved, $skip, $saved.Length - $skip)
+            foreach ($mutant in $Mutants) {
+                $why = ''
+                try {
+                    # The mutant planted: its line's first place replaced, the file's mark kept.
+                    $at = $text.IndexOf($mutant.Find, [StringComparison]::Ordinal)
+                    if ($at -lt 0) { throw "$Relative does not hold the line to replace" }
+                    $written = $utf8.GetBytes($text.Substring(0, $at) + $mutant.Put + $text.Substring($at + $mutant.Find.Length))
+                    if ($marked) { $written = [byte[]](@(0xEF, 0xBB, 0xBF) + $written) }
+                    [IO.File]::WriteAllBytes($plantedFile, $written)
+                    Invoke-CopyGit $copyRoot @('add', '-A')
+                    if ($isCode -and $runnerPath -eq '') {
+                        foreach ($project in $projects) { $broken = Build-CopyProject $copyRoot $project; if ($broken) { throw $broken } }
+                    }
+                    $result = Invoke-CopyClasses $copyRoot $resultsFolder $Running $runnerPath
+                    if ($result.Said) { $why = $result.Said }
+                    elseif ($result.Failed.Count -gt 0) { $verdicts[$mutant.Id] = [pscustomobject]@{ Verdict = 'killed'; Words = (@($result.Failed) | Select-Object -First 2) -join ', ' } }
+                    else { $verdicts[$mutant.Id] = [pscustomobject]@{ Verdict = 'survived'; Words = 'every test passed with the mutant planted' } }
+                } catch { $why = "$($_.Exception.Message)" }
+                finally {
+                    [IO.File]::WriteAllBytes($plantedFile, $saved)
+                    try { Invoke-CopyGit $copyRoot @('add', '-A') } catch { }
+                    if ($isCode -and $runnerPath -eq '') { foreach ($project in $projects) { [void](Build-CopyProject $copyRoot $project) } }
+                }
+                if ($why) { $verdicts[$mutant.Id] = [pscustomobject]@{ Verdict = 'not tried'; Words = $why } }
+            }
+        }
+    } finally {
+        if ($slot -ge 0) { Remove-LockHolder $slotNames[$slot]; $slots[$slot].ReleaseMutex() }
+        $slots | ForEach-Object { $_.Dispose() }
+        if ($runnerPath -eq '') { & dotnet build-server shutdown 2>&1 | Out-Null }
+        Remove-Item -LiteralPath $runFolder -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    return [pscustomobject]@{ Verdicts = $verdicts; Said = $said }
+}
+
 function Invoke-Mutants([string]$Given) {
     $relative = $Given.Replace('\', '/').TrimStart('.', '/')
     $full = Join-Path $root ($relative -replace '/', '\')
@@ -190,28 +368,12 @@ function Invoke-Mutants([string]$Given) {
     }
     $running = @(Get-RunningClasses $relative)
     if ($running.Count -eq 0 -and $Runner -eq '') { Write-Host "No test class runs ${relative}: the Runs it line of tools\touches.ps1 names none."; return 1 }
-    $folder = Join-Path ([IO.Path]::GetTempPath()) 'axkit-work'
-    [void][IO.Directory]::CreateDirectory($folder)
-    $faultsFile = Join-Path $folder ('mutants-' + [Guid]::NewGuid().ToString('N') + '.json')
-    $document = [ordered]@{ classes = $running; faults = @($mutants | ForEach-Object { [ordered]@{ id = $_.Id; fault = @([ordered]@{ file = $relative; find = $_.Find; put = $_.Put }) } }) }
-    if ($Runner -ne '') { $document['runner'] = $Runner.Replace('\', '/') }
-    [IO.File]::WriteAllText($faultsFile, (ConvertTo-Json -InputObject $document -Depth 8), (New-Object Text.UTF8Encoding($false)))
-    $verdicts = @{}
-    $ErrorActionPreference = 'Continue'
-    try {
-        $output = @(& $powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'tools\test-proofs.ps1') -Against $faultsFile 2>&1 | ForEach-Object { "$_" })
-        $code = $LASTEXITCODE
-    } finally {
-        $ErrorActionPreference = 'Stop'
-        Remove-Item -LiteralPath $faultsFile -Force -ErrorAction SilentlyContinue
-    }
-    foreach ($line in $output) {
-        $one = [regex]::Match($line, '^(killed|survived|not tried): (m\d+): ?(.*)$')
-        if ($one.Success) { $verdicts[$one.Groups[2].Value] = [pscustomobject]@{ Verdict = $one.Groups[1].Value; Words = $one.Groups[3].Value } }
-    }
+    if ($relative.StartsWith('tests/', [StringComparison]::OrdinalIgnoreCase)) { Write-Host "$relative lies under tests/: a fault lies in what the tests hold, never in the tests."; return 1 }
+    $tried = Invoke-InCopy $relative $running $mutants
+    $verdicts = $tried.Verdicts
     if ($verdicts.Count -eq 0) {
-        foreach ($line in @($output | Where-Object { $_.Trim() } | Select-Object -Last 6)) { Write-Host $line }
-        Write-Host "The mutants of $relative could not be tried (exit $code)."
+        Write-Host "Not tried: $($tried.Said)"
+        Write-Host "The mutants of $relative could not be tried."
         return 1
     }
     $equivalents = @(@($table.equivalent) | Where-Object { $null -ne $_ -and "$($_.script)".Replace('\', '/') -eq $relative })

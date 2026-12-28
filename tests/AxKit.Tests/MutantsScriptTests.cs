@@ -6,8 +6,8 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// Mutation testing of the scripts that gate main (<c>tools/mutants.ps1</c>, <c>docs/axKit/mutants.json</c>), run by
-/// Windows PowerShell in a repository of the test's own with the real script, the real table of operators and the
-/// real <c>tools/test-proofs.ps1</c>, a stand-in script and a stand-in test (a runner script): each operator makes its
+/// Windows PowerShell in a repository of the test's own with the real script and the helpers it dot-sources, the real
+/// table of operators, a stand-in script and a stand-in test (a runner script): each operator makes its
 /// mutant, a line held twice is passed over, a comment and the header are never mutated, the same seed makes the same
 /// mutants, a mutant a test fails on is killed and one every test passes on survives, an equivalent one is left out of
 /// the score, and the last line is the score with its Wilson interval. It never runs against the real gate scripts
@@ -83,7 +83,7 @@ public sealed class MutantsScriptTests
         Git(repository.Path, "config", "user.email", "test");
         Git(repository.Path, "config", "core.autocrlf", "false");
         var root = SourceTexts.RepositoryRoot();
-        foreach (var real in new[] { "mutants.ps1", "test-proofs.ps1", "planted-faults.ps1", "ordinal.ps1", "hand-back-record.ps1", "run-folder.ps1", "test-slot.ps1" })
+        foreach (var real in new[] { "mutants.ps1", "run-folder.ps1", "test-slot.ps1" })
         {
             repository.File("tools/" + real, File.ReadAllText(Path.Combine(root, "tools", real)));
         }

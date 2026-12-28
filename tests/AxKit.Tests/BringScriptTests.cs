@@ -424,33 +424,6 @@ public sealed class BringScriptTests
         Assert.False(PickNoted(repository), "a note of a pick is left behind");
     }
 
-    /// <summary>The table of test proofs, as the repository's is shaped (an entry a line), with the tests given.</summary>
-    private static string Proofs(params string[] tests) =>
-        "{\n  \"about\": \"The test proofs.\",\n  \"entries\": [\n"
-        + string.Join(",\n", tests.Select(test => "    { \"kind\": \"fixed\", \"test\": \"" + test + "\", \"fault\": [{ \"file\": \"src.txt\", \"find\": \"one\", \"put\": \"two\" }], \"why\": \"a test\" }"))
-        + "\n  ]\n}\n";
-
-    /// <summary>
-    /// A builder's new tests come with their proofs (the rule tests-real): the table of test proofs is a list both sides
-    /// add to, settled entry by entry.
-    /// </summary>
-    [Fact]
-    public void Test_proofs_both_sides_added_are_kept_in_the_table()
-    {
-        using var repository = Repository(("docs/axKit/test-proofs.json", Proofs("AxKit.Tests/OneTests.One")));
-        var (folder, worktree) = Worktree(repository);
-        using var _ = folder;
-        Commit(repository.Path, "Here", ("docs/axKit/test-proofs.json", Proofs("AxKit.Tests/OneTests.One", "AxKit.Tests/HereTests.Here")));
-        Write(worktree, "docs/axKit/test-proofs.json", Proofs("AxKit.Tests/OneTests.One", "AxKit.Tests/BuilderTests.Built"));
-
-        var result = Bring(repository, worktree);
-
-        Assert.True(result.ExitCode == 0, result.Output + result.Error);
-        Assert.Contains("Settled: docs/axKit/test-proofs.json, the entries of both sides kept (1 new here, 1 new from the work brought).", result.Output);
-        Assert.Equal(Proofs("AxKit.Tests/OneTests.One", "AxKit.Tests/HereTests.Here", "AxKit.Tests/BuilderTests.Built"), Text(repository.Path, "docs/axKit/test-proofs.json"));
-        Assert.False(PickNoted(repository), "a note of a pick is left behind");
-    }
-
     /// <summary>The table of the developers' documents, as the repository's is shaped (an entry a line), with the paths given.</summary>
     private static string Developers(params string[] paths) =>
         "{\n  \"about\": \"The developers' documents.\",\n  \"entries\": [\n"

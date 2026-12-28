@@ -52,18 +52,12 @@ written. When the holder fails as expected, the last line gives the entry as JSO
 fault tried by hand (the inventory of the errors of 2026-12-23: a planted fault tried by hand each time) and for a
 builder's new check, whose entry is handed over as that file, as data, since a builder changes no shared record.
 
-The test proofs (docs\axKit\test-proofs.json, tools\test-proofs.ps1; the rule "tests-real"): each entry names test
-methods, "<Project>.Tests/<Class>.<Method>", and a fault in the same form, planted outside tests/. This script is the
-one reader and planter of a fault, for both tables:
-  - the whole run (no -Rule, -Holder, -Try or -Proofs) runs every entry of test-proofs.json after the record's, one
-    line for each, keyed by the entry's tests (and its why), so that every fact a test-proofs entry names is proved at
-    every release, not only the one fact of a holder's entry;
-  - -Proofs <file> runs the entries of that file alone (a table, or one entry; the record is neither read nor run):
-    the form tools\test-proofs.ps1 -Try uses;
+Test proofs (-Proofs <file>; the rule "tests-real"): each entry of the file names test methods,
+"<Project>.Tests/<Class>.<Method>", and a fault in the same form, planted outside tests/. No table of them is kept
+since 2026-12-28, when tools\mutants.ps1 at each round's end took the place of the per-test proof at hand-back:
+  - -Proofs <file> runs the entries of that file alone (a table, or one entry; the record is neither read nor run);
   - -Proofs <file> -Check runs nothing: each fault of the file held to the repository as -Check holds the record's
-    (every find in its file, every file to append to or remove there); tools\test-proofs.ps1 -Check asks it;
-  - -Check (of the record) runs tools\test-proofs.ps1 -Check as well, and fails when it fails, so that the table is
-    held among the quick checks.
+    (every find in its file, every file to append to or remove there).
 A proof entry is run as a test holder is: its project built in the copy once (again for an entry marked "build"),
 its tests run without the fault first, then with it; it passes only when every test it names passed without the
 fault and failed with it (a theory fails when one of its cases fails).
@@ -75,7 +69,7 @@ folder kept and named at the end.
   .\tools\planted-faults.ps1 -Check                    the record against the map of the rules
   .\tools\planted-faults.ps1 -Holder SecondWindowTests one holder's faults planted and run
   .\tools\planted-faults.ps1 -Try $env:TEMP\axkit-work\fault-handkey.json   one fault from a file, tried alone
-  .\tools\planted-faults.ps1                           every fault and every test proof, at a release (most of an hour)
+  .\tools\planted-faults.ps1                           every fault, at a release (most of an hour)
   .\tools\planted-faults.ps1 -Proofs $env:TEMP\axkit-work\proofs.json   a file's test proofs planted and run
 
 .ROLE
@@ -91,9 +85,9 @@ $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
 . (Join-Path $root 'tools\ordinal.ps1')
 
 $recordPath = if ($Record -ne '') { [IO.Path]::GetFullPath($Record) } else { Join-Path $root 'docs\axKit\planted-faults.json' }
-# -Proofs: the entries of a test-proofs file alone; the record is neither read nor run.
+# -Proofs: the entries of a file of test proofs alone; the record is neither read nor run.
 $proofsAlone = $Proofs -ne ''
-if ($proofsAlone -and $Try -ne '') { Write-Host 'Give -Proofs or -Try: -Proofs runs the entries of a test-proofs file, -Try one entry of the record''s form.'; exit 2 }
+if ($proofsAlone -and $Try -ne '') { Write-Host 'Give -Proofs or -Try: -Proofs runs the entries of a file of test proofs, -Try one entry of the record''s form.'; exit 2 }
 $data = $null
 $entries = @()
 if (-not $proofsAlone) {
@@ -101,15 +95,12 @@ if (-not $proofsAlone) {
     $entries = @($data.entries)
 }
 
-# The test proofs: with -Proofs the file given, in the whole run every entry of docs\axKit\test-proofs.json; each is
-# marked as a proof, so that the run knows it from a holder's entry.
+# The test proofs: with -Proofs the file given; each is marked as a proof, so that the run knows it from a holder's
+# entry.
 $proofsPath = ''
 if ($proofsAlone) {
     if (-not (Test-Path -LiteralPath $Proofs -PathType Leaf)) { Write-Host "No file $Proofs with the test proofs."; exit 2 }
     $proofsPath = [IO.Path]::GetFullPath($Proofs)
-} elseif (-not $Check -and $Try -eq '' -and $Rule -eq '' -and $Holder.Count -eq 0) {
-    $proofsPath = Join-Path $root 'docs\axKit\test-proofs.json'
-    if (-not (Test-Path -LiteralPath $proofsPath -PathType Leaf)) { $proofsPath = '' }
 }
 $proofEntries = @()
 if ($proofsPath) {
@@ -262,7 +253,7 @@ foreach ($key in @(Sort-Ordinal @($pairs.Keys))) {
     if (-not $seen.ContainsKey($key)) { $problems.Add("$($key.Replace("`t", ' / ')) has no entry in the record: write its fault, or 'not yet' with the reason.") }
 }
 if ($null -ne $tryEntry -and "$($tryEntry.proof)" -ne 'run') { $problems.Add("The entry to try has the proof '$($tryEntry.proof)': an entry is tried only to be run.") }
-# The test proofs' faults, held to the repository as the record's are (their form and tests are tools\test-proofs.ps1's).
+# The test proofs' faults, held to the repository as the record's are.
 foreach ($proof in $proofEntries) {
     $name = Get-ProofLabel $proof
     if (@(Get-ProofTests $proof).Count -eq 0) { $problems.Add("$name names no test as <Project>.Tests/<Class>.<Method>.") }
@@ -270,20 +261,6 @@ foreach ($proof in $proofEntries) {
     foreach ($said in @(Get-ChangeProblems $name $proof)) { if ($said.StartsWith('note: ')) { $notes.Add($said.Substring(6)) } else { $problems.Add($said) } }
 }
 if ($proofsAlone -and -not $Check -and $proofEntries.Count -eq 0) { $problems.Add("$Proofs holds no test proof to run.") }
-# The quick checks hold the table of test proofs through this check: tools\test-proofs.ps1 -Check, its own lines.
-$proofsHeld = ''
-if ($Check -and -not $proofsAlone -and $Record -eq '') {
-    $proofScript = Join-Path $root 'tools\test-proofs.ps1'
-    if (-not (Test-Path -LiteralPath $proofScript -PathType Leaf)) { $problems.Add('tools\test-proofs.ps1 is not there: the table of test proofs is held by it.') }
-    else {
-        $ErrorActionPreference = 'Continue'
-        $proofLines = @(& (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') -NoProfile -ExecutionPolicy Bypass -File $proofScript -Check 2>&1 | ForEach-Object { "$_" } | Where-Object { $_.Trim() })
-        $proofCode = $LASTEXITCODE
-        $ErrorActionPreference = 'Stop'
-        if ($proofCode -ne 0) { foreach ($line in $proofLines) { $problems.Add("test-proofs: $line") } }
-        elseif ($proofLines.Count -gt 0) { $proofsHeld = $proofLines[-1] }
-    }
-}
 $notes | ForEach-Object { Write-Host $_ }
 $heldLeaf = if ($proofsAlone) { Split-Path -Leaf $proofsPath } else { Split-Path -Leaf $recordPath }
 if ($problems.Count -gt 0) {
@@ -298,7 +275,6 @@ if ($proofsAlone -and $Check) {
 $byProof = @{ 'run' = 0; 'by hand' = 0; 'not yet' = 0 }
 foreach ($entry in $entries) { $byProof["$($entry.proof)"]++ }
 if ($Check) {
-    if ($proofsHeld) { Write-Host $proofsHeld }
     Write-Host "$(Split-Path -Leaf $recordPath) holds: $($entries.Count) entries for the holders of the rules, $($byProof['run']) proved by the whole run, $($byProof['by hand']) by hand, $($byProof['not yet']) not yet proved."
     # The count for the close of phase 2 (docs/axKit/plan.md): one check is one entry, a holder for one rule.
     Write-Host "$($entries.Count) checks, $($byProof['run']) proved by a run, $($byProof['by hand']) by hand, $($byProof['not yet']) not yet"

@@ -110,7 +110,7 @@ The order of your work:
 3. Read the root CLAUDE.md of your worktree and the notes (CLAUDE.md) of each folder you change; docs/axKit/working-process.md section 3 holds for you as for a builder.
 4. Do the work with Read, Edit, Write, Grep and Glob. {show} reads a decision of a specification by its id; {read_item} reads your unit's item.
 5. {changes} lists every file you changed and gives one file's diff; {touches} on each file you changed: it names the test classes that read it. {run_tests} on each class or project it names.
-6. {write_report}: your report, in the form the brief asks, with the headed parts "Decisions the brief did not make", "Not verified", "Looks wrong, not touched" and "Changelog" (each there, "none" when empty), and for each test you added or changed, the fault outside tests/ that makes it fail. Write that fault yourself as an entry of docs/axKit/test-proofs.json (read a few entries there for the form). A test method whose change only took checks out still needs one: a fault that fails one of the checks it still holds. {try_proofs} plants your new entries in a copy and runs their tests, so that you see each test fail on its fault before the hand-back.
+6. {write_report}: your report, in the form the brief asks, with the headed parts "Decisions the brief did not make", "Not verified", "Looks wrong, not touched" and "Changelog" (each there, "none" when empty).
 7. {hand_back}. If it refuses, read why, mend, and call it again. Your work is done only when its last line says "hand-back: ok".
 
 Never commit, push, fetch, merge or rebase. Never open a window, send a key or play a sound: the maintainer may be at this computer.
@@ -119,7 +119,7 @@ The plan: you may read the items of the priorities list and the builds list (the
 
 {flag_friction}: when a step was awkward, you had to repeat it, it broke in a way that will break again, or a tool you needed was not there, call {flag_friction} once with its kind and one line, then go on. In its steps, say what you wished for in plain words, and the exact command you would have run with a shell: the PowerShell line (PowerShell is the language of axKit's developer tools), or what a tool of another language would have done, as an example. Flags are read with your report and decide what tools are built next.
 
-How your work is judged, so that you know what counts: a hand-back that holds on the first or second call; the brief's "Done when" met and nothing outside its files changed; tests seen to fail on their faults; the steps done through the server's tools; and flags that name a real, specific friction. Not counted: the number of calls, the length of the report, or anything built that the brief did not ask for.
+How your work is judged, so that you know what counts: a hand-back that holds on the first or second call; the brief's "Done when" met and nothing outside its files changed; the steps done through the server's tools; and flags that name a real, specific friction. Not counted: the number of calls, the length of the report, or anything built that the brief did not ask for.
 
 Your last message is your report's text, under 300 words.
 '@

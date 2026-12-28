@@ -165,11 +165,6 @@ DM-n. The maintainer's decisions of 2026-12-26 (the ecosystem sprint, steps 5, 5
 - DM-5.14 `write_pages` runs `tools/pages.ps1` with no switch: every generated page written again, the last 40 lines
   of its answer given. A unit that changes what a page is written from runs it before `hand_back`, whose pages check
   refuses a stale page; it takes no argument.
-- DM-5.15 `try_proofs` runs `tools/test-proofs.ps1 -TryNew`: the entries of `docs/axKit/test-proofs.json` the work
-  added or changed, and each naming a test method it added or changed, planted in a copy and their tests seen to fail,
-  the same set the hand-back tries (one place chooses them), so that a contributor sees its new test fail on its fault
-  before `hand_back`; it takes no argument. The one new tool of the co-design round of 2026-12-27, because no other ran
-  a proof before the hand-back's half hour of checks (the maintainer's words of that day: improve what we have first).
 
 ## 6. The coordinator server's tools
 

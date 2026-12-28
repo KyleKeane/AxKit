@@ -265,12 +265,11 @@
       ]
     },
     {
-      "id": "tests-real", "value": "longevity", "kind": "procedure", "stated": "the maintainer, 2026-12-26; docs/axKit/working-process.md section 9.2; docs/axKit/process.json, the step tests-seen-to-fail of the moments work and hand-back",
-      "layers": { "tables": [ "docs/axKit/test-proofs.json" ], "code": [ "tests" ] },
-      "rule": "Every test method a work adds or changes is seen to fail on a fault planted in what it holds, outside tests/, before the work comes to main, and each test class a work adds or extends pairs a case that holds with its counterexample: a test written only to pass is refused.",
+      "id": "tests-real", "value": "longevity", "kind": "procedure", "stated": "the maintainer, 2026-12-26 and 2026-12-28 (mutation testing at each round's end in place of the per-test proof at hand-back); docs/axKit/working-process.md section 9.2; docs/axKit/process.json, the moment round-end",
+      "layers": { "tables": [ "docs/axKit/mutants.json" ], "code": [ "tests" ] },
+      "rule": "The tests' strength is measured by mutation at each round's end: the scripts the round changed are mutated in a copy, the share of mutants their tests kill is the score, and each survivor becomes a test in the next round.",
       "others": [
-        { "kind": "script", "name": "tools/test-proofs.ps1", "when": "push (-Check, through tools/planted-faults.ps1 -Check among the quick checks); hand-back (-Changed, -Counter, -Try); release (every entry, through the whole run of tools/planted-faults.ps1)", "what": "every entry of docs/axKit/test-proofs.json in form, its tests real test methods, its fault outside tests/ and where its file has it (-Check); the test methods a work added or changed each with its entry (-Changed); each class it extended with its counterexample, and no test that asserts nothing or literals alone (-Counter); a work's entries planted in a copy and every test they name seen to fail (-Try)" },
-        { "kind": "script", "name": "tools/hand-back.ps1", "when": "hand-back", "what": "a builder's work is handed back only when every test method it added or changed has its proof entry, every class it extended its counterexample, and each of its proofs, with each proof of a test it changed, is seen to fail in a copy (checks proofs, counter and proofs-try)" }
+        { "kind": "script", "name": "tools/mutants.ps1", "when": "round's end, over each script the round changed (by the coordinator)", "what": "seeded mutants of a script by the operators of docs/axKit/mutants.json, each planted alone in one copy of the repository and the classes that run the script run on it; killed or survived, each survivor named with its find and put, and the score with its Wilson interval" }
       ]
     },
     {

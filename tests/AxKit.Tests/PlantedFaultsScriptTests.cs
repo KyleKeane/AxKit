@@ -18,8 +18,6 @@ public sealed class PlantedFaultsScriptTests
 {
     private const string RecordFile = "docs/axKit/planted-faults.json";
 
-    private const string ProofsFile = "docs/axKit/test-proofs.json";
-
     /// <summary>The map of the rules, as tools/rules.ps1 -List prints it: two checks that hold the rule procedure.</summary>
     private const string RulesStandIn = """
         param([switch]$List)
@@ -76,13 +74,10 @@ public sealed class PlantedFaultsScriptTests
         Git(repository.Path, "config", "user.email", "test");
         Git(repository.Path, "config", "core.autocrlf", "false");
         var tools = Path.Combine(SourceTexts.RepositoryRoot(), "tools");
-        foreach (var real in new[] { "planted-faults.ps1", "ordinal.ps1", "own-desktop.ps1", "run-folder.ps1", "test-slot.ps1", "build-kind.ps1", "test-proofs.ps1", "hand-back-record.ps1" })
+        foreach (var real in new[] { "planted-faults.ps1", "ordinal.ps1", "own-desktop.ps1", "run-folder.ps1", "test-slot.ps1", "build-kind.ps1", "hand-back-record.ps1" })
         {
             repository.File("tools/" + real, File.ReadAllText(Path.Combine(tools, real)));
         }
-
-        // The table of test proofs, empty: -Check holds it through tools/test-proofs.ps1, and the whole run runs it.
-        repository.File(ProofsFile, "{\n  \"about\": \"The test proofs of a test.\",\n  \"entries\": [\n  ]\n}\n");
 
         // The list build-kind.ps1 reads the configuration the checks are built in from.
         repository.File("docs/axKit/test-build.json", File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "docs", "axKit", "test-build.json")));
@@ -244,7 +239,7 @@ public sealed class PlantedFaultsScriptTests
     }
 
     /// <summary>
-    /// The test proofs (docs/axKit/test-proofs.json, the rule tests-real) are planted by this script, the one reader of
+    /// The test proofs (a file given with -Proofs, the rule tests-real) are planted by this script, the one reader of
     /// a fault: -Proofs with -Check holds each proof's fault to the repository as the record's are held, a find the file
     /// lacks refused before anything is copied, and neither the record nor the map of the rules is read for it (this
     /// repository's map names no test).

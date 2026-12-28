@@ -5,7 +5,7 @@
     "dev": {
       "name": "axdev",
       "place": "worktree",
-      "instructions": "The development server of axKit's repository, for a contributor working one unit in a worktree of its own: take the unit (next_assignment), read its brief and the report written so far (read_brief), find what you need (show, read_item, touches), see what you have changed (changes: the files, and one file's diff), run the tests of what you changed (run_tests), the window scripts you wrote (lint_scripts, run_scripts) and the lint of the PowerShell scripts you changed (lint_scripts), write again the generated pages your change made stale (write_pages), try the proofs of your new tests (try_proofs), write your report (write_report) and hand back (hand_back). Edit files with Read, Edit and Write. Use these tools where one does the step, before anything of your own; when a step was awkward, repeated, brittle or wanted a tool that is not there, flag it in one call (flag_friction) and go on, and never build a tool or helper yourself; when your unit touches work planned or underway elsewhere, note each relation to the plan's item in one call (flag_friction, kind related, with item). Nothing here commits, pushes, brings or writes the lists: what the coordinator must write goes in your report.",
+      "instructions": "The development server of axKit's repository, for a contributor working one unit in a worktree of its own: take the unit (next_assignment), read its brief and the report written so far (read_brief), find what you need (show, read_item, touches), see what you have changed (changes: the files, and one file's diff), run the tests of what you changed (run_tests), the window scripts you wrote (lint_scripts, run_scripts) and the lint of the PowerShell scripts you changed (lint_scripts), write again the generated pages your change made stale (write_pages), write your report (write_report) and hand back (hand_back). Edit files with Read, Edit and Write. Use these tools where one does the step, before anything of your own; when a step was awkward, repeated, brittle or wanted a tool that is not there, flag it in one call (flag_friction) and go on, and never build a tool or helper yourself; when your unit touches work planned or underway elsewhere, note each relation to the plan's item in one call (flag_friction, kind related, with item). Nothing here commits, pushes, brings or writes the lists: what the coordinator must write goes in your report.",
       "tools": [
         {
           "name": "next_assignment",
@@ -142,18 +142,6 @@
           "kind": "script",
           "script": "tools/pages.ps1",
           "fixed": [],
-          "fills": [],
-          "args": [],
-          "output": "last",
-          "lines": 40
-        },
-        {
-          "name": "try_proofs",
-          "description": "Tries the test proofs of your work before hand_back (tools/test-proofs.ps1 -TryNew): each entry of docs/axKit/test-proofs.json you added or changed, and each that names a test method you added or changed, planted in a copy and its tests run; each test must fail on its fault. It builds and runs tests, and can take many minutes.",
-          "role": "builder",
-          "kind": "script",
-          "script": "tools/test-proofs.ps1",
-          "fixed": ["-TryNew"],
           "fills": [],
           "args": [],
           "output": "last",

@@ -70,14 +70,13 @@ public sealed class DevServerTests
             StandIn.CallLine(10, "lint_scripts", new JsonObject { ["paths"] = new JsonArray("tests/scripts/axCalc/01-basics.txt") }),
             StandIn.CallLine(11, "run_scripts", new JsonObject { ["script"] = "tests/scripts/axCalc/01-basics.txt" }),
             StandIn.CallLine(12, "write_pages"),
-            StandIn.CallLine(13, "try_proofs"),
-            StandIn.CallLine(14, "write_report", new JsonObject { ["text"] = ReportText }),
-            StandIn.CallLine(15, "hand_back"),
+            StandIn.CallLine(13, "write_report", new JsonObject { ["text"] = ReportText }),
+            StandIn.CallLine(14, "hand_back"),
         };
 
         var answers = StandIn.OverStandardInput(standIn.Path, standIn.LogFile, DevServer.Dev, Agent, lines);
 
-        Assert.Equal(15, answers.Count);
+        Assert.Equal(14, answers.Count);
         var initialized = JsonNode.Parse(answers[0])!["result"]!;
         Assert.Equal("axdev", McpProtocol.Text(initialized["serverInfo"]!["name"]));
         Assert.Equal("2025-06-18", McpProtocol.Text(initialized["protocolVersion"]));
@@ -101,14 +100,13 @@ public sealed class DevServerTests
         Assert.Equal(["-Only", "AxKit", "-Class", "GuardTests,StackTests"], standIn.Words("test.ps1"));
         Assert.Equal(["tests/scripts/axCalc/01-basics.txt"], standIn.Words("tools/lint-scripts.ps1"));
         Assert.Equal([Path.GetRelativePath(standIn.Path, windowScript)], standIn.Words("tools/run-scripts.ps1"));
-        Assert.Equal(["-TryNew"], standIn.Words("tools/test-proofs.ps1"));
         Assert.Equal(["-Unit", unitFile, "-Report", report], standIn.Words("tools/hand-back.ps1"));
         Assert.Equal(ReportText, File.ReadAllText(report));
         Assert.Contains(brief, StandIn.Read(answers[3]).Text, StringComparison.Ordinal);
 
-        // The built program counted each of the thirteen calls in the log its variable named (DM-11), and no value of theirs.
+        // The built program counted each of the twelve calls in the log its variable named (DM-11), and no value of theirs.
         var logged = File.ReadAllLines(standIn.LogFile);
-        Assert.Equal(13, logged.Length);
+        Assert.Equal(12, logged.Length);
         Assert.DoesNotContain("Changed files", string.Join("\n", logged), StringComparison.Ordinal);
         Assert.DoesNotContain("GuardTests", string.Join("\n", logged), StringComparison.Ordinal);
     }
@@ -331,12 +329,15 @@ public sealed class DevServerTests
         Assert.Null(server.Taken);
         Assert.Equal((DevServer.NoUnit, true), StandIn.Call(server, "read_brief"));
 
-        // Another unit replaces the one kept; a failure changes nothing kept.
+        // Another unit replaces the one kept; a failure changes nothing kept. (An answer that is an error says its text:
+        // GitHub's build of e99ef4c2 failed here once with nothing said.)
         TakeableUnit(standIn);
-        Assert.False(StandIn.Call(server, "next_assignment").IsError);
+        var (taken, takenError) = StandIn.Call(server, "next_assignment");
+        Assert.False(takenError, taken);
         var other = new JsonObject { ["unit"] = "u2-other", ["brief"] = Path.Combine(standIn.Path, "units", "brief-standin.md"), ["unitFile"] = Path.Combine(standIn.Path, "units", "standin.json"), ["report"] = Path.Combine(standIn.Path, "reports", "u2-other.md"), ["takenAt"] = "2026-12-26T13:00:00Z" };
         standIn.Answer("tools/assign.ps1", 0, other.ToJsonString());
-        Assert.False(StandIn.Call(server, "next_assignment").IsError);
+        var (replaced, replacedError) = StandIn.Call(server, "next_assignment");
+        Assert.False(replacedError, replaced);
         Assert.Equal("u2-other", server.Taken?.Unit);
         standIn.Answer("tools/assign.ps1", 1, "assign: the queue could not be read.");
         Assert.True(StandIn.Call(server, "next_assignment").IsError);
@@ -555,33 +556,6 @@ public sealed class DevServerTests
     }
 
     /// <summary>
-    /// A proof tried before the hand-back (u38): try_proofs runs tools/test-proofs.ps1 -TryNew and nothing else, its
-    /// failure is the call's error, and an argument a caller gives is refused before anything runs.
-    /// </summary>
-    [Fact]
-    public void Try_proofs_runs_test_proofs_with_try_new_and_nothing_a_caller_gives()
-    {
-        using var standIn = new StandIn(SourceTexts.RepositoryRoot(), "worktree");
-        var server = new DevServer(DevServer.Dev, standIn.Path, Agent, null, standIn.LogFile);
-
-        var (said, isError) = StandIn.Call(server, "try_proofs");
-        Assert.False(isError, said);
-        Assert.Equal(["-TryNew"], standIn.Words("tools/test-proofs.ps1"));
-
-        standIn.Answer("tools/test-proofs.ps1", 1, "test-proofs: not proved (exit 1)");
-        var (failed, failedError) = StandIn.Call(server, "try_proofs");
-        Assert.True(failedError);
-        Assert.EndsWith("Exit code: 1.", failed, StringComparison.Ordinal);
-
-        File.Delete(Path.Combine(standIn.Path, "tools", "test-proofs.words.txt"));
-        var (refused, refusedError) = StandIn.Call(server, "try_proofs", new JsonObject { ["base"] = "HEAD" });
-        Assert.True(refusedError);
-        Assert.Empty(TableTool("try_proofs").Args);
-        Assert.Equal("The tool try_proofs takes no argument base: it takes none.", refused);
-        Assert.Empty(standIn.Words("tools/test-proofs.ps1"));
-    }
-
-    /// <summary>
     /// The usage log of a cancel (friction 30a, u29's reading F5): a call whose script the cancel stopped is marked
     /// cancelled, a tool's call cancelled while it waited its turn has a line of its own marked dropped (no exit code, no
     /// time), a waiting request that is no tool's call has none, and a call that ran is marked neither.
@@ -642,7 +616,10 @@ public sealed class DevServerTests
         }
     }
 
-    /// <summary>A server's input: its lines in order, each given once its condition holds (waited for up to thirty seconds).</summary>
+    /// <summary>
+    /// A server's input: its lines in order, each given once its condition holds, the start of a script, waited for as
+    /// <see cref="StandIn.UntilStarted"/> waits (given after its bound all the same: the test's assertions then fail).
+    /// </summary>
     private sealed class GatedInput(IReadOnlyList<(string Line, Func<bool>? When)> lines) : TextReader
     {
         private int _next;
@@ -655,10 +632,9 @@ public sealed class DevServerTests
             }
 
             var (line, when) = lines[_next++];
-            var watch = System.Diagnostics.Stopwatch.StartNew();
-            while (when is not null && !when() && watch.Elapsed < TimeSpan.FromSeconds(30))
+            if (when is not null)
             {
-                Thread.Sleep(50);
+                StandIn.UntilStarted(step => SpinWait.SpinUntil(when, step), () => false);
             }
 
             return line;

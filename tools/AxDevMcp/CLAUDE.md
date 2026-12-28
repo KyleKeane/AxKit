@@ -20,8 +20,7 @@ coordinator` the coordinator server, for the main session in the main checkout. 
   line break; no word of a list that is rooted or holds a colon, DM-4.2), then runs
   the kind: a script, the unit's assignment, the brief, the report. `Answer` is a script's output, all or its last
   lines, its errors and its exit code (DM-4.3). `read_brief` adds the unit's report as it stands under
-  `ReportSoFar`'s heading, read from the path `tools/assign.ps1` named, never one a caller gives. `try_proofs` runs
-  `tools/test-proofs.ps1 -TryNew` and nothing else: the proofs the hand-back would try, before it.
+  `ReportSoFar`'s heading, read from the path `tools/assign.ps1` named, never one a caller gives.
 - `Serve` (DM-4.3): one reader thread and one worker. The reader acts on `notifications/cancelled` (the running call's
   `RunningCall.Stop`, or a waiting id dropped) and answers `ping` at once; every other line goes to the worker, which
   answers in order. Answers and notices go out through one writer under one lock. `Handle` alone, as the tests call

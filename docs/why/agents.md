@@ -106,7 +106,7 @@ Each statement names a part of the environment and what it removes. Built means 
    removes work handed back on a check the agent never ran.
 3. **The guard** (built). It refuses a command an agent must not run, with its reason. It removes such a command
    before it runs.
-4. **Every test seen to fail on a planted fault** (built). It removes a test that cannot fail.
+4. **The tests measured by mutation testing at each round's end** (built). Small faults are put into the scripts the round changed; a fault no test catches becomes a test in the next round. It finds a test that cannot fail.
 5. **The roles table** (being built). It states who does what, held by a test. It removes doubt about which role
    may do an action.
 6. **The development server of tools** (being built). Each of its tools is one script underneath. It removes the

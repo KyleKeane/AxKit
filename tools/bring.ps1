@@ -76,7 +76,7 @@
   Several builders work at once, so every bring after the first met conflicts in the same files, each settled by hand
   (2026-12-20). A conflict of five kinds is settled here, each file named in one line with how:
   - A list every builder adds an entry to (docs\axKit\owed.json, docs\axKit\quiet-keys.json, docs\axKit\planted-faults.json,
-    docs\axKit\test-proofs.json, docs\axKit\developer-documents.json (a new page under docs\axKit is named there),
+    docs\axKit\developer-documents.json (a new page under docs\axKit is named there),
     whose entries are a line each, so that a builder's new check comes with its planted fault (the inventory of the
     errors of 2026-12-23: every entry was the coordinator's at the bring), and the Unreleased section
     of CHANGELOG.md): the three versions are compared entry by entry (an entry is a line; a JSON entry without its
@@ -264,7 +264,6 @@ $entryLists = @(
     [pscustomobject]@{ Path = 'docs/axKit/owed.json'; Open = '^\s*"owed":\s*\[\s*$'; Json = $true; NewestFirst = $false },
     [pscustomobject]@{ Path = 'docs/axKit/quiet-keys.json'; Open = '^\s*"keys":\s*\[\s*$'; Json = $true; NewestFirst = $false },
     [pscustomobject]@{ Path = 'docs/axKit/planted-faults.json'; Open = '^\s*"entries":\s*\[\s*$'; Json = $true; NewestFirst = $false },
-    [pscustomobject]@{ Path = 'docs/axKit/test-proofs.json'; Open = '^\s*"entries":\s*\[\s*$'; Json = $true; NewestFirst = $false },
     [pscustomobject]@{ Path = 'docs/axKit/developer-documents.json'; Open = '^\s*"entries":\s*\[\s*$'; Json = $true; NewestFirst = $false },
     [pscustomobject]@{ Path = 'CHANGELOG.md'; Open = '^## Unreleased\s*$'; Json = $false; NewestFirst = $true }
 )

@@ -57,9 +57,6 @@ public sealed class ProgressTests
 
     private static readonly TimeSpan Within = TimeSpan.FromSeconds(30);
 
-    /// <summary>The bound on a script's start, which only a hang reaches; the wait is for its first line.</summary>
-    private static readonly TimeSpan Starting = TimeSpan.FromMinutes(3);
-
     /// <summary>A server of the stand-in (the development server unless named) whose notices come every second at most and a third of a second apart at least.</summary>
     private static DevServer Server(StandIn standIn, string kind = DevServer.Dev) =>
         new(kind, standIn.Path, Agent, null, standIn.LogFile)
@@ -159,12 +156,12 @@ public sealed class ProgressTests
             // The script runs: a notice says its line, and a ping is answered while it runs, read beside it.
             StartHanging(wire, standIn, 5, ids);
             wire.Send("""{"jsonrpc":"2.0","id":6,"method":"ping"}""");
-            Assert.Equal(6, wire.NextWithId(Within)["id"]!.GetValue<int>());
+            Assert.Equal(6, wire.NextWithId()["id"]!.GetValue<int>());
 
             // The client gives up on call 5 and asks for something else: the script is stopped and the next call answered.
             wire.Send("""{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":5,"reason":"The client's time limit."}}""");
             wire.Send(StandIn.CallLine(8, "show", new JsonObject { ["spec"] = "AX-7.2" }));
-            var next = wire.NextWithId(Within);
+            var next = wire.NextWithId();
             Assert.Equal(8, next["id"]!.GetValue<int>());
             Assert.False(StandIn.Read(next.ToJsonString()).IsError);
             Assert.All(ids, id => Assert.True(Ended(id), $"The process {id} of the cancelled call still runs."));
@@ -237,7 +234,7 @@ public sealed class ProgressTests
         wire.Send("""{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":5}}""");
         Assert.False(File.Exists(done), "The stand-in push ended before the cancel came.");
         wire.Send(StandIn.CallLine(6, "bring", new JsonObject { ["worktree"] = "agent-x", ["item"] = "the stand-in item" }));
-        var next = wire.NextWithId(Within);
+        var next = wire.NextWithId();
         Assert.Equal(6, next["id"]!.GetValue<int>());
         Assert.True(File.Exists(done), "The cancelled push was stopped before its end.");
         Assert.DoesNotContain(wire.End(), line => line["id"] is not null);
@@ -372,32 +369,30 @@ public sealed class ProgressTests
             _output.Take(within) is { } line ? JsonNode.Parse(line)!.AsObject() : throw new Xunit.Sdk.XunitException($"The server wrote no line in {within.TotalSeconds} seconds.");
 
         /// <summary>
-        /// The first line of a call: waited for while the server serves, a second at a time, up to <see cref="Starting"/>
-        /// (the event is the script's start and its first line; the server ending without one fails at once).
+        /// The first line of a call: waited for while the server serves, through <see cref="StandIn.UntilStarted"/> (the
+        /// event is the script's start and its first line; the server ending without one fails at once).
         /// </summary>
         public JsonObject NextAfterStart()
         {
             var clock = Stopwatch.StartNew();
-            while (true)
+            string? line = null;
+            if (!StandIn.UntilStarted(step => (line = _output.Take(step)) is not null, () => _serving.IsCompleted))
             {
-                if (_output.Take(TimeSpan.FromSeconds(1)) is { } line)
-                {
-                    return JsonNode.Parse(line)!.AsObject();
-                }
-
-                if (_serving.IsCompleted || clock.Elapsed > Starting)
-                {
-                    throw new Xunit.Sdk.XunitException($"The server wrote no line in {clock.Elapsed.TotalSeconds:0} seconds{(_serving.IsCompleted ? " and ended" : "")}.");
-                }
+                throw new Xunit.Sdk.XunitException($"The server wrote no line in {clock.Elapsed.TotalSeconds:0} seconds{(_serving.IsCompleted ? " and ended" : "")}.");
             }
+
+            return JsonNode.Parse(line!)!.AsObject();
         }
 
-        /// <summary>The next line the server wrote with an id (an answer), the notices before it passed over.</summary>
-        public JsonObject NextWithId(TimeSpan within)
+        /// <summary>
+        /// The next line the server wrote with an id (an answer), the notices before it passed over; each line waited for
+        /// as a script's start, since the answer awaited is a call's whose script may not have started yet.
+        /// </summary>
+        public JsonObject NextWithId()
         {
             while (true)
             {
-                var line = Next(within);
+                var line = NextAfterStart();
                 if (line["id"] is not null)
                 {
                     return line;

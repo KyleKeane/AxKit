@@ -334,7 +334,7 @@ function Read-KeptEntries([string]$file) {
 
 # The JSON lists every builder adds an entry to: a unit need not name them, and the bring settles them entry by entry.
 function Get-EntryListPaths {
-    return @('docs/axKit/owed.json', 'docs/axKit/quiet-keys.json', 'docs/axKit/planted-faults.json', 'docs/axKit/test-proofs.json', 'docs/axKit/developer-documents.json')
+    return @('docs/axKit/owed.json', 'docs/axKit/quiet-keys.json', 'docs/axKit/planted-faults.json', 'docs/axKit/developer-documents.json')
 }
 
 # The lines of an entry list's base text that its text now lacks, in the base's order: each line compared without the

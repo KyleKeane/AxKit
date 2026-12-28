@@ -128,6 +128,32 @@ internal sealed class StandIn : IDisposable
         File(stem + ".exit.txt", exit.ToString(System.Globalization.CultureInfo.InvariantCulture));
     }
 
+    /// <summary>The bound on a script's start, which only a hang reaches.</summary>
+    public static readonly TimeSpan Starting = TimeSpan.FromMinutes(3);
+
+    /// <summary>
+    /// The first wait of a call, the one shared wait for a script's start (a powershell on a script new to the computer,
+    /// behind a loaded runner's other work: GitHub's build of e99ef4c2 waited 30 seconds in vain): <paramref name="arrived"/>
+    /// asked a second at a time, each asking waiting up to the second it is given, until it says the event came (true),
+    /// <paramref name="ended"/> says nothing more can come, or <see cref="Starting"/> has passed (false).
+    /// </summary>
+    public static bool UntilStarted(Func<TimeSpan, bool> arrived, Func<bool> ended)
+    {
+        var clock = Stopwatch.StartNew();
+        while (true)
+        {
+            if (arrived(TimeSpan.FromSeconds(1)))
+            {
+                return true;
+            }
+
+            if (ended() || clock.Elapsed > Starting)
+            {
+                return false;
+            }
+        }
+    }
+
     /// <summary>A tool's call as a client writes it on the server's input.</summary>
     public static string CallLine(int id, string tool, JsonObject? arguments = null) =>
         new JsonObject
