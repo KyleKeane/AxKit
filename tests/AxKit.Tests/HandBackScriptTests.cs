@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using AxKit.Core;
 using AxKit.TestShared;
 
@@ -51,6 +52,22 @@ public sealed class HandBackScriptTests
         param([string]$Only = '', [string[]]$Class = @())
         "ran $Only with $($Class -join '+')"
         if (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'tests-fail.txt')) { exit 1 }
+        exit 0
+        """;
+
+    /// <summary>
+    /// A stand-in for <c>test.ps1</c> that keeps the record of a run that passed as the real one does, through the real
+    /// <c>Write-PassedRun</c> of <c>tools/hand-back-record.ps1</c>, in passed-runs under the folder's records: the state
+    /// and head taken before the run, the record written after it.
+    /// </summary>
+    private const string RecordingTestStandIn = """
+        param([string]$Only = '', [string[]]$Class = @(), [switch]$All)
+        . (Join-Path $PSScriptRoot 'tools\ordinal.ps1')
+        . (Join-Path $PSScriptRoot 'tools\hand-back-record.ps1')
+        $state = Get-WorktreeState $PSScriptRoot
+        $head = Get-WorktreeHead $PSScriptRoot
+        "ran $Only with $($Class -join '+')"
+        [void](Write-PassedRun $PSScriptRoot $Only $Class ([bool]$All) $state $head (Join-Path (Split-Path -Parent $PSScriptRoot) 'records'))
         exit 0
         """;
 
@@ -184,6 +201,9 @@ public sealed class HandBackScriptTests
 
     private static string Records(TempFolder folder) => Path.Combine(folder.Path, "records");
 
+    /// <summary>The folder of the records of passed test runs, passed-runs under the records, where <see cref="RecordingTestStandIn"/> writes.</summary>
+    private static string Passed(TempFolder folder) => Path.Combine(Records(folder), "passed-runs");
+
     private static ProcessResult HandBack(TempFolder folder, string checkout, params string[] arguments) => HandBackAs(null, checkout, arguments);
 
     /// <summary>
@@ -214,12 +234,11 @@ public sealed class HandBackScriptTests
     private static ProcessResult HandBack(TempFolder folder, string worktree, string report) =>
         HandBack(folder, worktree, "-Unit", "u", "-Report", report, "-UnitFolder", Path.Combine(folder.Path, "units"), "-RecordFolder", Records(folder));
 
-    /// <summary>What Test-HandBack says of the worktree: "ok", or "no: " and why.</summary>
-    private static string TestHandBack(TempFolder folder, string worktree)
+    /// <summary>What Windows PowerShell prints for the script given, with the worktree's ordinal.ps1 and hand-back-record.ps1 dot-sourced.</summary>
+    private static string InPowerShell(string worktree, string script)
     {
         var tools = Path.Combine(worktree, "tools");
-        var command = $". '{Path.Combine(tools, "ordinal.ps1")}'; . '{Path.Combine(tools, "hand-back-record.ps1")}'; "
-            + $"$said = Test-HandBack '{worktree}' '{Records(folder)}'; if ($said.Ok) {{ 'ok' }} else {{ 'no: ' + $said.Why }}";
+        var command = $". '{Path.Combine(tools, "ordinal.ps1")}'; . '{Path.Combine(tools, "hand-back-record.ps1")}'; " + script;
         var start = new ProcessStartInfo(SystemPrograms.PowerShell);
         foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", command })
         {
@@ -227,8 +246,26 @@ public sealed class HandBackScriptTests
         }
 
         var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
-        Assert.False(result.TimedOut, "Test-HandBack did not end");
+        Assert.False(result.TimedOut, "PowerShell did not end");
         return result.Printed.Trim();
+    }
+
+    /// <summary>What Test-HandBack says of the worktree: "ok", or "no: " and why.</summary>
+    private static string TestHandBack(TempFolder folder, string worktree) =>
+        InPowerShell(worktree, $"$said = Test-HandBack '{worktree}' '{Records(folder)}'; if ($said.Ok) {{ 'ok' }} else {{ 'no: ' + $said.Why }}");
+
+    /// <summary>The worktree's test.ps1 (a stand-in) run by itself, with the arguments given.</summary>
+    private static ProcessResult TestRun(string worktree, params string[] arguments)
+    {
+        var start = new ProcessStartInfo(SystemPrograms.PowerShell);
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(worktree, "test.ps1") }.Concat(arguments))
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+        Assert.False(result.TimedOut, "test.ps1 did not end");
+        return result;
     }
 
     private static JsonElement Record(TempFolder folder) =>
@@ -583,5 +620,181 @@ public sealed class HandBackScriptTests
         var start = script.IndexOf("param(", StringComparison.Ordinal);
         var parameters = script[start..script.IndexOf("\n)", start, StringComparison.Ordinal)];
         Assert.DoesNotContain("$Check", parameters, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Backlog entries 41 and 46: a test line test.ps1 passed on the very state of the hand-back is taken as given, not
+    /// run again, and its line says so; once a tracked file changes, or a file is staged, the worktree has another
+    /// state, the record covers nothing, and the line runs.
+    /// </summary>
+    [Fact]
+    public void A_test_line_that_passed_on_the_same_state_is_taken_as_given_and_runs_again_once_the_worktree_changed()
+    {
+        using var folder = new TempFolder("hand-back-script");
+        var (_, worktree) = Make(folder, ("test.ps1", RecordingTestStandIn));
+        Unit(folder, "ordinary", "src.txt");
+        Write(worktree, "src.txt", "one\ntwo\n");
+        var report = folder.File("report.md", ReportWhole);
+
+        var first = HandBack(folder, worktree, report);
+        var firstRun = CheckOutput(folder, "test-1");
+        var second = HandBack(folder, worktree, report);
+        var secondRun = CheckOutput(folder, "test-1");
+        Write(worktree, "src.txt", "one\ntwo\nthree\n");
+        var changed = HandBack(folder, worktree, report);
+        var changedRun = CheckOutput(folder, "test-1");
+        Assert.Equal(0, Git(worktree, "add", "src.txt").ExitCode);
+        var staged = HandBack(folder, worktree, report);
+        var stagedRun = CheckOutput(folder, "test-1");
+
+        Assert.Equal("hand-back: ok", LastLine(first));
+        Assert.Contains("ran Fake with OneTests+TwoTests", firstRun);
+        Assert.DoesNotContain("taken as given", first.Printed);
+        Assert.Equal("hand-back: ok", LastLine(second));
+        Assert.Matches(@"ok: test-1: \.\\test\.ps1 Fake -Class OneTests, TwoTests passed at \S+ on this state, taken as given\.", second.Printed);
+        Assert.DoesNotContain("ran Fake", secondRun);
+        Assert.Contains("Not run here: test.ps1 passed on this state and head", secondRun);
+        Assert.Equal("hand-back: ok", LastLine(changed));
+        Assert.Contains("ran Fake with OneTests+TwoTests", changedRun);
+        Assert.DoesNotContain("taken as given", changed.Printed);
+        Assert.Equal("hand-back: ok", LastLine(staged));
+        Assert.Contains("ran Fake with OneTests+TwoTests", stagedRun);
+        Assert.DoesNotContain("taken as given", staged.Printed);
+    }
+
+    /// <summary>
+    /// A record covers no more than its run ran: fewer classes than the line, another project, or the whole project
+    /// without -All (a plain run leaves the slow classes out) cover nothing, and the line runs; the same classes or
+    /// more, a run of every project, and the whole project with -All cover it. A record of another head or another
+    /// state is not found (a clean worktree has the same state on every commit).
+    /// </summary>
+    [Fact]
+    public void A_recorded_run_of_fewer_classes_another_project_or_without_the_slow_set_does_not_cover_the_line()
+    {
+        const string Cases = "$two = [pscustomobject]@{ project = 'Fake'; classes = @('OneTests', 'TwoTests'); all = $false }; "
+            + "$one = [pscustomobject]@{ project = 'Fake'; classes = @('OneTests'); all = $false }; "
+            + "$whole = [pscustomobject]@{ project = 'Fake'; classes = @(); all = $false }; "
+            + "$wholeAll = [pscustomobject]@{ project = 'Fake'; classes = @(); all = $true }; "
+            + "$every = [pscustomobject]@{ project = ''; classes = @('OneTests'); all = $false }; "
+            + "$other = [pscustomobject]@{ project = 'Other'; classes = @('OneTests', 'TwoTests'); all = $true }; "
+            + "@((Test-RunCovers $two 'Fake' @('OneTests', 'TwoTests')), (Test-RunCovers $two 'fake' @('TwoTests')), "
+            + "(Test-RunCovers $whole 'Fake' @()), (Test-RunCovers $wholeAll 'Fake' @('OneTests')), (Test-RunCovers $every 'Fake' @('OneTests')), "
+            + "(Test-RunCovers $one 'Fake' @('OneTests', 'TwoTests')), (Test-RunCovers $whole 'Fake' @('OneTests')), "
+            + "(Test-RunCovers $other 'Fake' @('OneTests')), (Test-RunCovers $one 'Fake' @())) -join ' '";
+        using var folder = new TempFolder("hand-back-script");
+        var (_, worktree) = Make(folder, ("test.ps1", RecordingTestStandIn));
+        Unit(folder, "ordinary", "src.txt");
+        Write(worktree, "src.txt", "one\ntwo\n");
+        var report = folder.File("report.md", ReportWhole);
+
+        var covers = InPowerShell(worktree, Cases);
+        var found = InPowerShell(worktree, $"$tree = '{worktree}'; $at = '{Records(folder)}'; "
+            + "$state = Get-WorktreeState $tree; $head = Get-WorktreeHead $tree; "
+            + "[void](Write-PassedRun $tree 'Fake' @('OneTests') $false $state $head $at); "
+            + "@(($null -ne (Find-PassedRun $tree $state $head 'Fake' @('OneTests') $at)), "
+            + "($null -ne (Find-PassedRun $tree $state 'another head' 'Fake' @('OneTests') $at)), "
+            + "($null -ne (Find-PassedRun $tree 'another state' $head 'Fake' @('OneTests') $at))) -join ' '");
+        var fewer = TestRun(worktree, "Fake", "-Class", "OneTests");
+        var result = HandBack(folder, worktree, report);
+
+        Assert.Equal("True True True True True False False False False", covers);
+        Assert.Equal("True False False", found);
+        Assert.True(fewer.ExitCode == 0, fewer.Printed + fewer.Error);
+        Assert.Contains("\"OneTests\"", File.ReadAllText(Path.Combine(Passed(folder), "worktree.json")));
+        Assert.Equal("hand-back: ok", LastLine(result));
+        Assert.Contains("ran Fake with OneTests+TwoTests", CheckOutput(folder, "test-1"));
+        Assert.DoesNotContain("taken as given", result.Printed);
+    }
+
+    /// <summary>
+    /// A run that did not pass leaves no record: test.ps1 writes it in one place, after every exit of a run that failed,
+    /// with the state taken before the run; and the writer writes nothing when the worktree changed under the run, while
+    /// on a state that stayed it puts the run (state, head, project, classes, -All, time) first and keeps the newest.
+    /// The order is read from test.ps1's text: an end of the script is a line, not a comment, with "throw", "exit (",
+    /// "exit $variable" or "exit" and a number other than 0; an error that stops the script by its own (Stop) is not
+    /// seen, and after the record only the run's last lines and "exit 0" stand.
+    /// </summary>
+    [Fact]
+    public void A_failed_run_or_one_whose_worktree_changed_under_it_leaves_no_record()
+    {
+        var lines = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "test.ps1")).ReplaceLineEndings("\n").Split('\n');
+        var code = lines.Select((text, at) => (Text: text, At: at)).Where(line => !line.Text.TrimStart().StartsWith('#')).ToList();
+        var writes = code.Where(line => line.Text.Contains("Write-PassedRun", StringComparison.Ordinal)).Select(line => line.At).ToList();
+        var failingExits = code.Where(line => Regex.IsMatch(line.Text, @"\bexit\s*(?:[1-9]\d*|\$\w+|\()|\bthrow\b")).Select(line => line.At).ToList();
+        var stateTaken = code.FindIndex(line => line.Text.Contains("$passedState = Get-WorktreeState $root", StringComparison.Ordinal));
+        var testsRun = code.FindIndex(line => line.Text.Contains("Invoke-OnOwnDesktop dotnet test", StringComparison.Ordinal));
+        using var folder = new TempFolder("hand-back-script");
+        var (_, worktree) = Make(folder);
+        var passed = Passed(folder);
+        var script = $"$tree = '{worktree}'; $at = '{Records(folder)}'; "
+            + "$state = Get-WorktreeState $tree; $head = Get-WorktreeHead $tree; "
+            + "[IO.File]::WriteAllText((Join-Path $tree 'src.txt'), 'changed under the run'); "
+            + "$changed = Write-PassedRun $tree 'Fake' @('OneTests') $false $state $head $at; "
+            + "$written = Test-Path -LiteralPath (Get-PassedRunPath $tree $at); "
+            + "$now = Get-WorktreeState $tree; "
+            + "$other = Write-PassedRun $tree 'Other' @() $false $now $head $at 2; "
+            + "$third = Write-PassedRun $tree 'Third' @() $false $now $head $at 2; "
+            + "$fake = Write-PassedRun $tree 'Fake' @('OneTests') $true $now $head $at 2; "
+            + "@($changed, $written, $other, $third, $fake, $now) -join ' '";
+
+        var said = InPowerShell(worktree, script).Split(' ');
+        var runs = JsonDocument.Parse(File.ReadAllText(Path.Combine(passed, "worktree.json"))).RootElement.GetProperty("runs").EnumerateArray().ToList();
+
+        Assert.Single(writes);
+        Assert.NotEmpty(failingExits);
+        Assert.All(failingExits, at => Assert.True(at < writes[0], $"test.ps1 line {at + 1} ends a run that did not pass after its record is written"));
+        Assert.True(stateTaken >= 0 && testsRun >= 0 && code[stateTaken].At < code[testsRun].At, "test.ps1 takes the worktree's state before the tests run");
+        Assert.Equal(new[] { "False", "False", "True", "True", "True" }, said.Take(5).ToArray());
+        Assert.Equal(2, runs.Count);
+        Assert.Equal("Fake", runs[0].GetProperty("project").GetString());
+        Assert.Equal(said[5], runs[0].GetProperty("state").GetString());
+        Assert.Equal(Git(worktree, "rev-parse", "HEAD").Printed.Trim(), runs[0].GetProperty("head").GetString());
+        Assert.Equal(new[] { "OneTests" }, runs[0].GetProperty("classes").EnumerateArray().Select(word => word.GetString()).ToArray());
+        Assert.True(runs[0].GetProperty("all").GetBoolean());
+        Assert.False(string.IsNullOrEmpty(runs[0].GetProperty("at").GetString()));
+        Assert.Equal("Third", runs[1].GetProperty("project").GetString());
+        Assert.Empty(runs[1].GetProperty("classes").EnumerateArray());
+    }
+
+    /// <summary>
+    /// Reading 1 of 2026-12-28: a passed run is forged nowhere the guard does not keep. The runs are read from
+    /// passed-runs under the hand-back records' folder alone (by default %TEMP%\axkit-work\hand-back\passed-runs, inside
+    /// G17), the hand-back takes no folder of its own for them, and its record names the folder it read; Test-HandBack,
+    /// the bring's gate, refuses a record of another folder, and passes one without the field (a hand-back from before,
+    /// which read none).
+    /// </summary>
+    [Fact]
+    public void Passed_runs_are_read_under_the_records_alone_and_a_record_of_another_folder_is_refused()
+    {
+        using var folder = new TempFolder("hand-back-script");
+        var (_, worktree) = Make(folder);
+        Unit(folder, "ordinary", "src.txt");
+        Write(worktree, "src.txt", "one\ntwo\n");
+        var report = folder.File("report.md", ReportWhole);
+        var path = Path.Combine(Records(folder), "worktree.json");
+
+        var result = HandBack(folder, worktree, report);
+        var readFrom = Record(folder).GetProperty("passedRuns").GetString();
+        var asWritten = TestHandBack(folder, worktree);
+        var forged = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        forged["passedRuns"] = Path.Combine(folder.Path, "own");
+        File.WriteAllText(path, forged.ToJsonString());
+        var ofAnother = TestHandBack(folder, worktree);
+        var old = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        old.Remove("passedRuns");
+        File.WriteAllText(path, old.ToJsonString());
+        var ofBefore = TestHandBack(folder, worktree);
+        var byDefault = InPowerShell(worktree, "Get-PassedRunFolder");
+        var script = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "tools", "hand-back.ps1"));
+        var start = script.IndexOf("param(", StringComparison.Ordinal);
+        var parameters = script[start..script.IndexOf("\n)", start, StringComparison.Ordinal)];
+
+        Assert.Equal("hand-back: ok", LastLine(result));
+        Assert.Equal(Passed(folder), readFrom);
+        Assert.Equal("ok", asWritten);
+        Assert.StartsWith("no: the hand-back read its passed test runs from " + Path.Combine(folder.Path, "own"), ofAnother);
+        Assert.Equal("ok", ofBefore);
+        Assert.Equal(Path.Combine(Path.GetTempPath(), "axkit-work", "hand-back", "passed-runs"), byDefault);
+        Assert.DoesNotContain("Passed", parameters, StringComparison.OrdinalIgnoreCase);
     }
 }

@@ -4,6 +4,7 @@
 
 - axKit: the log of axKit Tools names the program that called, and any path in a call's words, by its kind and the length of its name, like every other log; the full names only while Options, Developer, Detailed log is on.
 - For developers: touches.ps1 names a path still to be made as new and answers the rest of the call.
+- For developers: the hand-back no longer runs again a test line that test.ps1 just passed on the same state of the worktree; it says "taken as given", and the commit on main runs it again.
 - For developers: the guard refuses an agent's own write to the unit files, as it refuses one to the hand-back records.
 - For developers: the kinds of a flagged friction are written once, in docs/axKit/scores.json, and the pilot's measures count notes of the kind related.
 - For developers: a push names each open item its commits worked on, with the item's "Done when" line, so that finished work is closed in the same turn.

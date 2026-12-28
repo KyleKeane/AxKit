@@ -40,6 +40,17 @@
   (tools\AxAutomate\RunLock.cs, TestRuns): two runs at once and a window run beside them all passed, with 11 GB free;
   a third run only slowed the others, the processors being full, and a window script of held keys failed beside three.
 
+  A run that passes leaves its record, so that tools\hand-back.ps1 does not run again what was just run (backlog
+  entries 41 and 46: a hand-back ran again, for 37 and 43 minutes, the classes its builder had run on the same state):
+  the worktree's state as tools\hand-back-record.ps1 counts it (git's status, its diff against HEAD and each untracked
+  file's bytes) and its head, both taken when the run starts and found the same at its end, the project ('' for every
+  project), the classes named (none for the whole project), -All or not, and the time, put first in
+  %TEMP%\axkit-work\hand-back\passed-runs\<worktree>.json (inside the guard's row G17, which keeps an agent from
+  writing there), which keeps the newest 20. A run that failed, was ended, or whose
+  worktree changed under it writes none; any later change of the worktree gives another state, which no record covers.
+  The record is written last, after every exit of a run that did not pass; a record that cannot be written never
+  changes the run's outcome.
+
 .EXAMPLE
   .\test.ps1                 # every test project, without the slow set
   .\test.ps1 axFile          # one project: tests\AxFile.Tests
@@ -165,6 +176,16 @@ try {
         $timeLogged = $true
     }
 } catch { $timeLogged = $false }
+# The record of a run that passed (tools\hand-back-record.ps1), loaded the same way: a missing helper or any error
+# never changes the run, and only leaves it without its record.
+$passedRunKept = $false
+try {
+    if (Test-Path -LiteralPath (Join-Path $root 'tools\hand-back-record.ps1')) {
+        . (Join-Path $root 'tools\ordinal.ps1')
+        . (Join-Path $root 'tools\hand-back-record.ps1')
+        $passedRunKept = $true
+    }
+} catch { $passedRunKept = $false }
 $waitStarted = Get-Date
 if ((Wait-AnyLock @($checkoutLock) ([TimeSpan]::Zero)) -lt 0) {
     Write-Host 'Waiting for another test run in this checkout to end: two would build into the same bin and obj.'
@@ -186,6 +207,12 @@ if ($slot -lt 0) {
 
 $runStarted = Get-Date
 $waitedSeconds = ($runStarted - $waitStarted).TotalSeconds
+# The worktree's state and head as the run starts, once the locks are taken: what the run builds and tests.
+$passedState = ''
+$passedHead = ''
+if ($passedRunKept) {
+    try { $passedState = Get-WorktreeState $root; $passedHead = Get-WorktreeHead $root } catch { $passedState = ''; $passedHead = '' }
+}
 # How many locks others hold now, this run's own slot aside, for the line of times (queue page of tools\times.ps1).
 $inFlight = -1
 try { $inFlight = Get-LocksInFlight @($slotNames[$slot]) } catch { $inFlight = -1 }
@@ -247,6 +274,13 @@ $foldersLeft = Get-TestFolderCount
 if ($foldersLeft -gt 0) {
     Write-Host "The tests passed, but left $foldersLeft folders of their own in $([IO.Path]::GetTempPath()) (names starting with one of $($testFolderPrefixes -join ', ') and then $testRun-): a test does not clean up after itself."
     exit 1
+}
+
+# The run passed: its record, after every exit of a run that did not pass, written only when the worktree is still
+# the state and head it started on (tools\hand-back-record.ps1); tools\hand-back.ps1 takes a test line it covers as
+# given on that state.
+if ($passedRunKept -and $passedState) {
+    try { [void](Write-PassedRun $root $Only $Class ([bool]$All) $passedState $passedHead) } catch { }
 }
 
 if ($Class.Count -gt 0) {

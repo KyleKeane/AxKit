@@ -34,7 +34,7 @@
   brought, Test-HandBack of tools\hand-back-record.ps1 must find the worktree's hand-back record there
   (%TEMP%\axkit-work\hand-back\<worktree>.json, or in -HandBackFolder, this script's tests), its verdict ok, and its
   head and state the worktree's now. Else nothing is brought (exit 2): one line names the condition that failed (no
-  record, does not read, refused, other head, state not read, stale state) with why, and one line the command that
+  record, does not read, refused, other head, state not read, stale state, other passed runs) with why, and one line the command that
   mends it, the hand-back run from the worktree's root (.\tools\hand-back.ps1 -Unit <unit> -Report <report>, the unit
   and the report of its record when it has them). -NoHandBack '<why>' passes the gate; the why is printed and kept in
   the bring's entry of the record of brings ("noHandBack"), and a -NoHandBack with no why is a usage error (exit 2).

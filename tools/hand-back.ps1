@@ -33,7 +33,13 @@
     pages     tools\pages.ps1 -Check passes.
     touches   tools\touches.ps1 -Changed prints its page; then test-1, test-2, ...: each test line of the page
               (.\test.ps1 <project> [-Class ...], and each project of a .\tools\commit.ps1 ... -Test line) runs and
-              passes on this state. Its window lines are named in the page's file and not played here.
+              passes on this state. A line is not run, and passes, saying "passed at <time> on this state, taken as
+              given", when test.ps1 has a record of a run that passed on this very state and head and covers it
+              (Find-PassedRun of tools\hand-back-record.ps1: the same project or every project; the same classes or
+              more; the whole project covers named classes only with -All); every line no record covers runs. A
+              stale record cannot cover: any change of the worktree gives another state. The commit on main runs its
+              tests again (tools\commit.ps1), so a line taken as given is run once more before main moves.
+              Its window lines are named in the page's file and not played here.
     lint      the changed window scripts lint clean through tools\lint-scripts.ps1, each script given by its path,
               when that script is there (the plan's unit 5); until then this check says it is not there and passes.
     play      each changed window script of tests\scripts plays once, by its file, through tools\run-scripts.ps1;
@@ -61,9 +67,11 @@
   (tools\hand-back-record.ps1 says how it is counted), the time, the verdict, the tries (the field "tries": the
   hand-back runs of this worktree for this unit, this run included: 1 on the first, the earlier record's count plus
   one after, 1 again when the unit changes; a record of the old form without the field counts 0), each check (id, ok,
-  file) and the report.
+  file), the report and passedRuns (the folder the passed test runs were read from).
   One line a check, then the last line. -UnitFolder and -RecordFolder name other folders for the unit files and the
-  records (this script's tests).
+  records (this script's tests); the passed test runs are always read from passed-runs under the records' folder
+  (%TEMP%\axkit-work\hand-back\passed-runs, inside the guard's row G17), never a folder of their own, and the record
+  names that folder in "passedRuns", which Test-HandBack holds to the records' own.
 
   Exit code 0 when every check passed, 1 when one did not, 2 on a usage error. It takes no switch named -Check: that
   name is the page checks' (tools\rules.ps1 -Check). The script stays ASCII.
@@ -276,6 +284,15 @@ if ($touches.Code -ne 0) {
 $testNumber = 0
 foreach ($run in $uniqueRuns) {
     $testNumber++
+    # A run of test.ps1 that passed on this very state and covers the line is taken as given (Find-PassedRun); the
+    # state is the one this hand-back started on, which the check "state" holds to the end.
+    $given = $null
+    try { $given = Find-PassedRun $root $stateBefore $head $run.Project $run.Classes $RecordFolder } catch { $given = $null }
+    if ($null -ne $given) {
+        $ranWhat = "project $(if ("$($given.project)".Trim()) { $given.project } else { 'every project' }), classes $(if (@($given.classes).Count -gt 0) { @($given.classes) -join ', ' } else { 'none (the whole project)' }), -All $(if ($given.all -eq $true) { 'given' } else { 'not given' })"
+        Add-Check "test-$testNumber" $true "$($run.Line) passed at $($given.at) on this state, taken as given." @("Not run here: test.ps1 passed on this state and head at $($given.at) ($ranWhat), by its record in $(Get-PassedRunPath $root $RecordFolder). Any change of the worktree makes that record stale.")
+        continue
+    }
     $command = "& '" + (Join-Path $root 'test.ps1').Replace("'", "''") + "' '" + $run.Project.Replace("'", "''") + "'"
     if ($run.Classes.Count -gt 0) { $command += ' -Class ' + ((@($run.Classes) | ForEach-Object { "'" + $_.Replace("'", "''") + "'" }) -join ',') }
     $command += '; exit $LASTEXITCODE'
@@ -517,6 +534,7 @@ $record = [ordered]@{
     tries = $tries
     checks = @($checks.ToArray())
     report = $reportPath
+    passedRuns = Get-PassedRunFolder $RecordFolder
 }
 Write-HandBackRecord $recordPath $record
 Write-Host "The record: $recordPath; each check's output in $outFolder."

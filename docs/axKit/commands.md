@@ -34,7 +34,14 @@ points here. Each app's own commands are in its `CLAUDE.md`.
   Never `dotnet test AxKit.sln` while axKit runs: it builds into the running program's `bin`. Debug alone misses
   what Release and Test treat as errors. On the computer that has the management lists beside the
   repository, it first refuses a clone whose hooks are not installed and names the command
-  (`git config core.hooksPath tools/hooks`).
+  (`git config core.hooksPath tools/hooks`). A run that passes leaves its record in
+  `%TEMP%\axkit-work\hand-back\passed-runs\<worktree>.json`, inside the folder the guard's row G17 keeps from an
+  agent's writes (`Write-PassedRun` of `tools/hand-back-record.ps1`; the newest 20
+  runs, the newest first): the worktree's state as the hand-back counts it and its head, taken when the run starts and
+  found the same at its end, the project (none for every project), the classes named (none for the whole project),
+  `-All` or not, and the time. A run that failed, was ended, or whose worktree changed under it writes none, and any
+  later change of the worktree (a tracked, untracked or staged file) gives a state no record covers;
+  `tools/hand-back.ps1` takes a test line such a record covers as given (below).
 - `tools/build-kind.ps1` (dot-sourced): `Get-BuildKind 'play'` is the configuration every build for the tests and the window scripts takes (Test), `Get-BuildKind 'ship'` the one `publish.ps1` ships (Release), both read from `docs/axKit/test-build.json`, the closed list of the Test build; `Find-TestBuildMarker <files>` gives the files that hold the list's marker, which `publish.ps1` asks of every published assembly and every assembly its build compiled before it packs anything, refusing a find. The pass with NVDA plays the program `publish.ps1 -NoInstall -NoZip` makes, and leaves out by name the scripts of the list's `testAlone`, which need a switch the published Release does not have. `NoTestDoorTests` holds the list, the projects, the scripts and the scan.
 - `tools/script-lint.ps1 -Check`: every `.ps1` is ASCII, parses, and assigns no
   local variable named like one of its parameters, and a script that takes `-Check` (the page scripts) sorts with
@@ -630,7 +637,11 @@ made up for the occasion.
   the unit's base, committed or not, untracked included, is the unit's, a generated page or an entry of `owed.json`,
   `quiet-keys.json`, `planted-faults.json`, `test-proofs.json` or `developer-documents.json`); kept (none is kept by the guard's table); pages (`tools/pages.ps1
   -Check` passes); touches and test-1, test-2, ... (each test line of `tools/touches.ps1 -Changed` runs green, its
-  window lines named and not played); lint (the changed window scripts through `tools/lint-scripts.ps1`, each by its
+  window lines named and not played; a line is not run and passes, saying "passed at <time> on this state, taken as
+  given", when `test.ps1`'s record of a run that passed on the same state and head covers it, `Find-PassedRun`: the
+  same project or every project, the same classes or more, the whole project covering named classes only with `-All`;
+  the runs are read from `passed-runs` under the records' folder alone, inside the guard's row G17; every line no
+  record covers runs, and the commit on main runs its tests again); lint (the changed window scripts through `tools/lint-scripts.ps1`, each by its
   path); play (each changed script of `tests/scripts` plays once through `tools/run-scripts.ps1`, one of
   `tests/nvda-scripts` named and not played); notes (within NotesTests' limit); numbers (each added window script's
   number free here and on origin/main); faults and fault-1, fault-2, ... (each test class the work gave a `Holds`
@@ -642,13 +653,14 @@ made up for the occasion.
   its tests seen to fail, `test-proofs.ps1 -TryNew -Base <the unit's base>`; present only when there is one); report (the report has its four headed
   parts, "Decisions the brief did not make", "Not verified", "Looks wrong, not touched" and "Changelog"); state (the
   worktree did not change under the checks). It writes the record `%TEMP%\axkit-work\hand-back\<worktree>.json`
-  (unit, worktree, base, head, state, at, verdict, checks, report, and tries: the runs of this worktree for this unit,
-  this one included) and each check's output beside it, in
+  (unit, worktree, base, head, state, at, verdict, checks, report, tries: the runs of this worktree for this unit,
+  this one included, and passedRuns: the folder the passed test runs were read from) and each check's output beside it, in
   `hand-back\<worktree>\<id>.txt`; its last line is `hand-back: ok` or `hand-back: refused, <n> to mend`. Exit 0, 1
   or 2 (usage). `tools/hand-back-record.ps1`, dot-sourced, holds the record: `Test-HandBack <worktree>` says whether
   it is there, ok and still the worktree's head and state (the SHA-256 of git's status, its diff against HEAD and each
-  untracked file's bytes), and names the first condition that fails (no record, does not read, refused, other head,
-  state not read, stale state); the bring and `wave.ps1 -Status` ask it, and the hook that keeps a builder from
+  untracked file's bytes), with its passed test runs read from `passed-runs` under the records' own folder, and names
+  the first condition that fails (no record, does not read, refused, other passed runs, other head, state not read,
+  stale state); the bring and `wave.ps1 -Status` ask it, and the hook that keeps a builder from
   stopping will. It also holds the guard's kept paths, the notes' limit and a script's number, which the bring judges
   again. `HandBackScriptTests` holds both.
 - `tools/intake.ps1 <unit> [-Answer <n> -Reflect <improves: spec> | -Item <words> | -Drop <why>] [-Answered] |
@@ -675,7 +687,7 @@ made up for the occasion.
   anything of the worktree is committed or brought, the hand-back's gate: `Test-HandBack` of
   `tools/hand-back-record.ps1` must find the worktree's record (`%TEMP%\axkit-work\hand-back\<worktree>.json`) there,
   ok, and of its head and state now; else nothing is brought (exit 2), one line naming the condition (no record, does
-  not read, refused, other head, state not read, stale state) and one the command that mends it, `.\tools\hand-back.ps1
+  not read, refused, other passed runs, other head, state not read, stale state) and one the command that mends it, `.\tools\hand-back.ps1
   -Unit <unit> -Report <report>` run from the worktree's root. `-NoHandBack '<why>'` passes it, the why printed and
   kept in the bring's entry of the record of brings (`"noHandBack"`). The record is trusted for the tests alone: the
   kept files, the notes' limit and the window scripts' numbers are judged by the bring again. A checkout dirty only

@@ -665,7 +665,7 @@
         "^(\\S*/)?replace\\.ps1\\b",
         "(write|append)all(text|bytes|lines)|::(copy|move|delete|replace)\\b"
       ],
-      "sentence": "Refused for an agent: the hand-back records, the hook's counts and the unit files are written by tools/hand-back.ps1, the hand-back hook and tools/brief.ps1 alone, never by an agent's own write; run .\\tools\\hand-back.ps1 from the worktree's root, and ask the coordinator to widen a unit (docs/axKit/working-process.md section 3).",
+      "sentence": "Refused for an agent: the hand-back records, the hook's counts, the records of passed test runs and the unit files are written by tools/hand-back.ps1, the hand-back hook, test.ps1 and tools/brief.ps1 alone, never by an agent's own write; run .\\tools\\hand-back.ps1 from the worktree's root, and ask the coordinator to widen a unit (docs/axKit/working-process.md section 3).",
       "source": "the second reading of 2026-12-26: a record an agent writes itself would pass the hook and the bring; and the reading of u58 of 2026-12-28: a unit file an agent widens itself would let the hand-back's files check pass its own changes",
       "refused": [
         { "tool": "Write", "file_path": "{temp}/axkit-work/hand-back/agent-a1.json", "agent_type": "builder" },
