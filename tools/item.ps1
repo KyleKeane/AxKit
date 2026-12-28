@@ -42,7 +42,14 @@
         more than the highest Order of its open items, 1 for the first) and says it: "Priorities list, new item,
         Order 4 of stage 3.a commands, menus and keys (its next free one): <title>".
 
-    note -Name <words of the title> -Text <text>
+        -NotesFile <file> takes the Notes from a file (read as UTF-8) in place of -Notes, for a text the guard's
+        2500 characters of a command would not hold; both together, or a file that is not there, is a usage error
+        (exit 2). A new item with two or more fields missing or outside their closed lists (Priority, Release,
+        Component, Next, Stage) is refused once, naming every one of them, each closed one with its allowed values;
+        one such field alone is refused with its own sentence. (set changes one field, so it has one to name.)
+
+    note -Name <words of the title> -Text <text>   (or -TextFile <file>, read as UTF-8, in place of -Text; both, or a
+        missing file, exit 2)
         puts the text, with the day and the time from the clock before it ("2026-12-19 14:05: ..."), in front of the
         item's Notes. No time is typed by hand.
 
@@ -295,6 +302,9 @@ param(
     [string]$Notes,
     [string]$Name,
     [string]$Text,
+    # A long text from a file in place of -Notes (new) or -Text (note): the file read as UTF-8.
+    [string]$NotesFile,
+    [string]$TextFile,
     # The asks of the maintainer: an ask's kind and command line, the words of an ask's sentence, how it is known done.
     [string]$Kind,
     [string]$Command,
@@ -350,6 +360,18 @@ function Refuse([string]$why) {
 if (-not $Lists) {
     . (Join-Path $PSScriptRoot 'siblings.ps1')
     $Lists = Join-Path (Get-BesideFolder 'axkit-management') 'priorities'
+}
+
+# A long text from a file (the guard refuses a command line over 2500 characters): -NotesFile for new, -TextFile for
+# note, each in place of the words, read as UTF-8. A usage error ends with 2.
+foreach ($fileOption in @(@('NotesFile', 'new', 'Notes'), @('TextFile', 'note', 'Text'))) {
+    $fileGiven = "$((Get-Variable -Name $fileOption[0]).Value)"
+    if (-not $fileGiven.Trim()) { continue }
+    if ($Form -ne $fileOption[1]) { Write-Host "Not written: -$($fileOption[0]) goes with $($fileOption[1]) alone."; exit 2 }
+    if ($PSBoundParameters.ContainsKey($fileOption[2])) { Write-Host "Not written: say the words with -$($fileOption[2]) or with -$($fileOption[0]), not both."; exit 2 }
+    $filePath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($fileGiven.Trim())
+    if (-not (Test-Path -LiteralPath $filePath -PathType Leaf)) { Write-Host "Not written: -$($fileOption[0]) names a file that is not there: $filePath"; exit 2 }
+    Set-Variable -Name $fileOption[2] -Value ([IO.File]::ReadAllText($filePath, (New-Object System.Text.UTF8Encoding($false))))
 }
 
 if ($Form -eq 'find' -and -not (Test-Path -LiteralPath $Lists)) {
@@ -1574,11 +1596,48 @@ if ($Form -eq 'timeline') {
 if ($Form -eq 'new') {
     # Every missing option in one refusal, never one at a time.
     $lacking = @(@(@('Title', $Title), @('App', $App), @('Priority', $Priority), @('Where', $Where), @('Notes', $Notes)) | Where-Object { -not "$($_[1])".Trim() } | ForEach-Object { "-$($_[0])" })
-    if ($lacking.Count -gt 0) { Refuse "a new item needs $($lacking -join ', ')." }
-
     # The fields of a new item are the list's own, from its configuration (list.json, "item fields"): the item is
     # the link to that file, its Title, and each field with the value a new item starts with.
+    if ($null -eq $listConfig -and $lacking.Count -gt 0) { Refuse "a new item needs $($lacking -join ', ')." }
     if ($null -eq $listConfig) { Refuse 'the list has no configuration that reads (list.json, format axkit-list 2), so the fields of a new item are not known.' }
+
+    # Every field missing or outside its closed list, said together with each closed one's allowed values, never one
+    # per try. With one such field alone the single refusals below say it as before.
+    $closedOptions = {
+        param([string]$named)
+        $one = Get-ConfigField $named
+        if ($null -eq $one) { return @() }
+        return @(@($one.options) | Where-Object { $null -ne $_ } | ForEach-Object { "$_" })
+    }
+    $closedWrong = @()
+    $priorityOffered = @(& $closedOptions 'Priority')
+    if ("$Priority".Trim() -and $priorityOffered.Count -gt 0 -and @($priorityOffered | Where-Object { $_ -ieq "$Priority".Trim() }).Count -ne 1) { $closedWrong += "-Priority '$Priority' is not one of $($priorityOffered -join ', ')" }
+    $releaseOffered = @(& $closedOptions 'Release')
+    if ("$Release".Trim() -and $releaseOffered.Count -gt 0 -and @($releaseOffered | Where-Object { $_ -ieq "$Release".Trim() }).Count -ne 1) { $closedWrong += "-Release '$Release' is not one of $($releaseOffered -join ', ')" }
+    $componentOffered = @(& $closedOptions 'Component')
+    if ("$Component".Trim() -and $componentOffered.Count -gt 0 -and @($componentOffered | Where-Object { $_ -ieq "$Component".Trim() }).Count -ne 1) { $closedWrong += "-Component '$Component' is not one of $($componentOffered -join ', ')" }
+    $nextOffered = @(& $closedOptions $fieldNext)
+    if ("$Next".Trim() -and $nextOffered.Count -gt 0 -and @($nextOffered | Where-Object { $_ -ieq "$Next".Trim() }).Count -ne 1) { $closedWrong += "-Next '$Next' is not one of $($nextOffered -join ', ')" }
+    $stageOffered = @(& $closedOptions $fieldStage)
+    if ("$Stage".Trim() -and $stageOffered.Count -gt 0) {
+        $stageWords = "$Stage".Trim()
+        $stageSame = @($stageOffered | Where-Object { $_ -ieq $stageWords })
+        $stageHolding = @($stageOffered | Where-Object { $_.IndexOf($stageWords, [StringComparison]::OrdinalIgnoreCase) -ge 0 })
+        if ($stageSame.Count -eq 0 -and $stageHolding.Count -ne 1) { $closedWrong += "-Stage '$Stage' $(if ($stageHolding.Count -eq 0) { 'names none of' } else { 'names several of' }) its options: $($stageOffered -join '; ')" }
+    }
+    if ($closedWrong.Count -gt 0 -and ($lacking.Count + $closedWrong.Count) -ge 2) {
+        $said = @()
+        if ($lacking.Count -gt 0) {
+            $withValues = @($lacking | ForEach-Object {
+                    $allowed = if ($_ -eq '-Priority' -and $priorityOffered.Count -gt 0) { " (one of $($priorityOffered -join ', '))" } else { '' }
+                    "$_$allowed"
+                })
+            $said += "missing: $($withValues -join ', ')"
+        }
+        $said += "outside their lists: $($closedWrong -join '; ')"
+        Refuse "a new item has fields missing and fields outside their closed lists, all named here ($($said -join '; '))."
+    }
+    if ($lacking.Count -gt 0) { Refuse "a new item needs $($lacking -join ', ')." }
     $titles = @(Get-ItemFieldTitles $listConfig)
     $componentOfList = Get-ConfigField 'Component'
 

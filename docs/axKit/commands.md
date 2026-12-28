@@ -728,7 +728,9 @@ made up for the occasion.
   bring that this checkout lacks are kept.
 - `tools/proposals.ps1 -List | -Stale | apply <name> [-Folder <folder>]`: the changes of files a builder may not
   change (the guard's settings, the hooks, the root `CLAUDE.md`, `commit.ps1`) kept until the maintainer applies them,
-  each one a folder under `..\axkit-management\.process\proposals` (or `-Folder`): `proposal.json` with its target,
+  each one a folder under `..\axkit-management\.process\proposals` or the work folder's `proposals`
+  (`%TEMP%\axkit-work\proposals`), both read when no `-Folder` is given, each proposal said with its folder, one name
+  in both refused (exit 2) until one is moved; `-Folder` reads that folder alone: `proposal.json` with its target,
   why, item (or the reason it has none) and test, and either `"pairs": "pairs.json"` (a file of `replace.ps1`'s form),
   `"whole": "<file>"` (a whole new file put at the target) or `"files"` (several new files, each with its target);
   `applied.json` is written by `apply`, and a proposal with it is no longer open. A folder without `proposal.json`

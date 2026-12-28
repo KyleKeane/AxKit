@@ -910,6 +910,59 @@ public sealed class ItemScriptTests
     private static string WorkFile(string lists, string title) => Path.Combine(lists, ItemFiles.FileStem(title) + ".json");
 
     [Fact]
+    public void A_long_note_and_a_long_Notes_come_from_a_file_and_a_file_with_the_words_or_a_missing_file_is_a_usage_error()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        WorkList(lists);
+        var long_ = "Caf\u00e9 \"quoted\" $dollar `tick`\nSecond line, " + new string('x', 3000);
+        var notesFile = Path.Combine(temp.Path, "notes.txt");
+        File.WriteAllText(notesFile, long_, new System.Text.UTF8Encoding(false));
+
+        var made = Script("item.ps1", lists, "new", "-Title", "From a file", "-App", "axCalc", "-Priority", "Low", "-Where", "x", "-NotesFile", notesFile);
+        Assert.True(made.ExitCode == 0, made.Output);
+        Assert.Equal(long_, Field(WorkFile(lists, "From a file"), "Notes").GetString());
+
+        var textFile = Path.Combine(temp.Path, "text.txt");
+        File.WriteAllText(textFile, "Caf\u00e9 note \"q\"", new System.Text.UTF8Encoding(false));
+        var noted = Script("item.ps1", lists, "note", "-Name", "From a file", "-TextFile", textFile);
+        Assert.True(noted.ExitCode == 0, noted.Output);
+        Assert.Contains(": Caf\u00e9 note \"q\"", Field(WorkFile(lists, "From a file"), "Notes").GetString(), StringComparison.Ordinal);
+
+        // The file and the words together, and a file that is not there: exit 2, nothing written.
+        var both = Script("item.ps1", lists, "new", "-Title", "Both", "-App", "axCalc", "-Priority", "Low", "-Where", "x", "-Notes", "y", "-NotesFile", notesFile);
+        Assert.Equal(2, both.ExitCode);
+        Assert.False(File.Exists(WorkFile(lists, "Both")));
+        Assert.Equal(2, Script("item.ps1", lists, "note", "-Name", "From a file", "-Text", "y", "-TextFile", textFile).ExitCode);
+        var missing = Script("item.ps1", lists, "new", "-Title", "Gone", "-App", "axCalc", "-Priority", "Low", "-Where", "x", "-NotesFile", Path.Combine(temp.Path, "nothing.txt"));
+        Assert.Equal(2, missing.ExitCode);
+        Assert.Contains("nothing.txt", missing.Output, StringComparison.Ordinal);
+        Assert.False(File.Exists(WorkFile(lists, "Gone")));
+    }
+
+    [Fact]
+    public void A_new_item_with_fields_missing_or_outside_their_lists_is_refused_once_naming_every_one_with_its_allowed_values()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        WorkList(lists);
+
+        var many = Script("item.ps1", lists, "new", "-Title", "Wrong", "-App", "axCalc", "-Priority", "Urgent", "-Release", "7.0", "-Next", "Soon", "-Where", "x");
+        Assert.Equal(1, many.ExitCode);
+        var line = Assert.Single(Lines(many));
+        Assert.Contains("-Notes", line, StringComparison.Ordinal);
+        Assert.Contains("-Priority 'Urgent' is not one of High, Normal, Low", line, StringComparison.Ordinal);
+        Assert.Contains("-Release '7.0' is not one of 6.1, 6.2, Later", line, StringComparison.Ordinal);
+        Assert.Contains("-Next 'Soon' is not one of Build, Measure,", line, StringComparison.Ordinal);
+        Assert.False(File.Exists(WorkFile(lists, "Wrong")));
+
+        // The counterexample: the same item right is written.
+        var right = Script("item.ps1", lists, "new", "-Title", "Wrong", "-App", "axCalc", "-Priority", "High", "-Release", "6.1", "-Next", "Build", "-Where", "x", "-Notes", "y", "-DoneWhen", WorkDoneWhen);
+        Assert.True(right.ExitCode == 0, right.Output);
+        Assert.True(File.Exists(WorkFile(lists, "Wrong")));
+    }
+
+    [Fact]
     public void Waits_on_takes_the_words_of_one_title_as_axTasks_link_and_refuses_the_item_itself_a_circle_and_unclear_words()
     {
         using var temp = new TempFolder("axkit-item-script");
