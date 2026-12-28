@@ -63,8 +63,9 @@
       row, every tool a script of the repository or "unbuilt" with its item, every document and its heading, id or key
       there, every enforcer there: a test class, a script, a hook's file and the words it must hold, a row of the
       guard, or "unheld" with its item; and each script of a row's alsoTools), scores.json (every kind of the closed
-      list tools\scores.ps1 earns once and no other, its points a whole number and its why there, every flag kind a
-      kind of frictions.json, every server step a tool of the development server of dev-mcp.json, every retired line
+      list tools\scores.ps1 earns once and no other, its points a whole number and its why there, every flag kind
+      save related a kind of frictions.json, every server step a tool of the development server of dev-mcp.json,
+      every retired line
       naming its unit, a flag kind and what retired it), no key in any of them named like a count or a time, and every
       item named found open in the priorities list beside this repository (read only; where that list is not beside
       it, one line says the titles were not checked). The last line gives the counts. Nothing is written.
@@ -381,7 +382,8 @@ function Test-Scores($Data, $FrictionKinds, $Faults) {
     }
     $flagKinds = @(Get-FlagKinds $Data)
     foreach ($flagKind in $flagKinds) {
-        if ($FrictionKinds -notcontains $flagKind) { $Faults.Add("${where}: the flag kind $flagKind is no kind of docs/axKit/frictions.json.") }
+        # related is a note on the plan and no friction: the review has no kind for it.
+        if ($flagKind -cne 'related' -and $FrictionKinds -notcontains $flagKind) { $Faults.Add("${where}: the flag kind $flagKind is no kind of docs/axKit/frictions.json.") }
     }
     $devTools = @(Get-ServerTools 'dev')
     foreach ($step in @($Data.serverSteps | Where-Object { $null -ne $_ })) {

@@ -15,10 +15,14 @@ namespace AxKit.Tests;
 [Trait("Holds", "shared-tool")]
 public sealed class FlagFrictionScriptTests
 {
-    private static ProcessResult Run(params string[] arguments)
+    private static string Script => Path.Combine(SourceTexts.RepositoryRoot(), "tools", "flag-friction.ps1");
+
+    private static ProcessResult Run(params string[] arguments) => RunScript(Script, arguments);
+
+    private static ProcessResult RunScript(string script, params string[] arguments)
     {
         var start = new ProcessStartInfo(SystemPrograms.PowerShell);
-        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(SourceTexts.RepositoryRoot(), "tools", "flag-friction.ps1") }.Concat(arguments))
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script }.Concat(arguments))
         {
             start.ArgumentList.Add(argument);
         }
@@ -29,6 +33,25 @@ public sealed class FlagFrictionScriptTests
     }
 
     private static JsonObject Line(string text) => JsonNode.Parse(text)!.AsObject();
+
+    [Fact]
+    public void A_kind_added_to_the_table_is_taken_and_one_not_in_it_is_refused()
+    {
+        using var folder = new TempFolder("flag-friction-kinds");
+        // A copy of the script beside a table of its own, with a kind the real table lacks and without most it has.
+        var script = folder.File(Path.Combine("tools", "flag-friction.ps1"), File.ReadAllText(Script));
+        folder.File(Path.Combine("docs", "axKit", "scores.json"), """{ "flagKinds": ["awkward", "shy"] }""");
+        var report = Path.Combine(folder.Path, "reports", "u1.md");
+
+        var added = RunScript(script, "-Kind", "shy", "-Words", "A step hid", "-Unit", "u1", "-Agent", "agent-x", "-Report", report);
+        var absent = RunScript(script, "-Kind", "brittle", "-Words", "It broke twice", "-Unit", "u1", "-Agent", "agent-x", "-Report", report);
+
+        Assert.True(added.ExitCode == 0, added.Output + added.Error);
+        Assert.Equal(2, absent.ExitCode);
+        Assert.Contains("the kind is one of awkward, shy, not 'brittle'.", absent.Output);
+        var line = Line(Assert.Single(File.ReadAllLines(Path.Combine(folder.Path, "reports", "u1.frictions.jsonl"))));
+        Assert.Equal("shy", line["kind"]!.GetValue<string>());
+    }
 
     [Fact]
     public void A_related_note_is_one_line_beside_the_report_with_its_item_and_a_flag_keeps_its_line_without_one()

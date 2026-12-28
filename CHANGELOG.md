@@ -4,6 +4,7 @@
 
 - axKit: the log of axKit Tools names the program that called, and any path in a call's words, by its kind and the length of its name, like every other log; the full names only while Options, Developer, Detailed log is on.
 - For developers: touches.ps1 names a path still to be made as new and answers the rest of the call.
+- For developers: the kinds of a flagged friction are written once, in docs/axKit/scores.json, and the pilot's measures count notes of the kind related.
 - For developers: a push names each open item its commits worked on, with the item's "Done when" line, so that finished work is closed in the same turn.
 - For developers: the hand-back record counts a builder's tries, and the gate's refusals of untried proofs are tested; brief.ps1 -Widen adds files to a unit at a reading round; touches.ps1 names first the classes that run a changed script; scores.ps1 and frictions.ps1 read the pilot's records through one helper; the second-reader check counts only the rule and outside-call comments themselves.
 - For developers: the development server's read_brief gives the report written so far, lint_scripts checks PowerShell scripts too, the one new tool try_proofs tries a work's test proofs before the hand-back (the hand-back and it choose the entries in one place), and the usage log marks cancelled and dropped calls.

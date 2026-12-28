@@ -24,10 +24,12 @@ public sealed class ScoresScriptTests
 
     private static string RealScores => Path.Combine(Root, "docs", "axKit", "scores.json");
 
-    private static ProcessResult Scores(params string[] arguments)
+    private static ProcessResult Scores(params string[] arguments) => Script("scores.ps1", arguments);
+
+    private static ProcessResult Script(string name, params string[] arguments)
     {
         var start = new ProcessStartInfo(SystemPrograms.PowerShell);
-        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(Root, "tools", "scores.ps1") }.Concat(arguments))
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(Root, "tools", name) }.Concat(arguments))
         {
             start.ArgumentList.Add(argument);
         }
@@ -229,6 +231,30 @@ public sealed class ScoresScriptTests
         // The counterexample: a script that reads the records by itself is named for both faults.
         var own = "$x = 1\nfunction get-value($Dictionary, [string]$Name) { return $null }\n";
         Assert.Equal(new[] { "does not dot-source " + Helper, "defines get-value again" }, HelperFaults(own, helper));
+    }
+
+    [Fact]
+    public void A_related_note_is_counted_as_a_flag_kind_of_its_own_and_the_table_with_it_holds()
+    {
+        using var folder = new TempFolder("scores-related");
+        folder.File(
+            Path.Combine("from", "reports", "u1.frictions.jsonl"),
+            """{"time":"2026-12-20T10:00:00Z","unit":"u1","agent":"agent-x","kind":"related","item":"a title","words":"Unit u9 changes the same script","steps":""}""" + "\n");
+
+        var pilot = Script("frictions.ps1", "-Pilot", "-Since", "2026-12-01", "-From", Path.Combine(folder.Path, "from"));
+        var check = Script("frictions.ps1", "-Check");
+
+        Assert.Equal(0, pilot.ExitCode);
+        Assert.Contains("- related: 1, from 1 agent(s).", Lines(pilot));
+        // related is no friction, so the review's table needs no kind for it.
+        Assert.True(check.ExitCode == 0, check.Output + check.Error);
+
+        // The counterexample: any other flag kind the review's table lacks is still refused.
+        var table = JsonNode.Parse(File.ReadAllText(RealScores))!.AsObject();
+        table["flagKinds"]!.AsArray().Add("shy");
+        var refused = Script("frictions.ps1", "-Check", "-ScoreTable", folder.File("shy.json", table.ToJsonString()));
+        Assert.Equal(1, refused.ExitCode);
+        Assert.Contains("the flag kind shy is no kind of docs/axKit/frictions.json.", refused.Output, StringComparison.Ordinal);
     }
 
     [Fact]

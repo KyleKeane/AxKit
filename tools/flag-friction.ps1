@@ -29,9 +29,11 @@ A line of the kind related has the field item after kind: {"time","unit","agent"
 -Item is required for the kind related and refused for every other kind. It writes nothing else: never the
 priorities list, the asks or any table. The time is UTC (ISO 8601).
 
-Exit code 0 when the line was written, 1 when it could not be, 2 on a usage error (a kind off the list, an empty or
-second line of words, an item missing for related or given for another kind). It takes no switch named -Check. The
-script stays ASCII.
+The kinds are those of flagKinds in docs\axKit\scores.json, read at each run; the script keeps no list of its own.
+
+Exit code 0 when the line was written, 1 when it could not be or the kinds could not be read, 2 on a usage error (a
+kind off the list, an empty or second line of words, an item missing for related or given for another kind). It takes
+no switch named -Check. The script stays ASCII.
 
 .EXAMPLE
   .\tools\flag-friction.ps1 -Kind repeated -Words 'Three calls of show to find one heading' -Unit u1 -Agent agent-x -Report $env:TEMP\axkit-work\reports\u1.md
@@ -54,7 +56,13 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$kinds = @('awkward', 'repeated', 'brittle', 'missing-tool', 'related')
+# The kinds are written once, in the table's flagKinds.
+$table = Join-Path (Split-Path -Parent $PSScriptRoot) 'docs\axKit\scores.json'
+try { $kinds = @(([IO.File]::ReadAllText($table, [Text.Encoding]::UTF8) | ConvertFrom-Json).flagKinds | Where-Object { $_ }) } catch { $kinds = @() }
+if ($kinds.Count -eq 0) {
+    Write-Host "flag-friction: the kinds (flagKinds) could not be read from $table."
+    exit 1
+}
 
 if ($kinds -cnotcontains $Kind) {
     Write-Host "flag-friction: the kind is one of $($kinds -join ', '), not '$Kind'."

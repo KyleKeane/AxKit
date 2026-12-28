@@ -117,7 +117,11 @@ public sealed class DevServerTests
     public void A_friction_is_flagged_in_one_line_beside_the_report_and_nothing_else_is_written()
     {
         var root = SourceTexts.RepositoryRoot();
-        using var standIn = new StandIn(root, "worktree", new Dictionary<string, string> { ["tools/flag-friction.ps1"] = File.ReadAllText(Path.Combine(root, "tools", "flag-friction.ps1")) });
+        using var standIn = new StandIn(root, "worktree", new Dictionary<string, string>
+        {
+            ["tools/flag-friction.ps1"] = File.ReadAllText(Path.Combine(root, "tools", "flag-friction.ps1")),
+            ["docs/axKit/scores.json"] = File.ReadAllText(Path.Combine(root, "docs", "axKit", "scores.json")),
+        });
         var server = new DevServer(DevServer.Dev, standIn.Path, Agent, null, standIn.LogFile);
         var flag = new JsonObject { ["kind"] = "repeated", ["words"] = "Three calls of show to find one heading", ["steps"] = "show, show, show" };
         Assert.Equal((DevServer.NoUnit, true), StandIn.Call(server, "flag_friction", flag.DeepClone().AsObject()));
