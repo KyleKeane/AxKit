@@ -4,6 +4,7 @@
 
 - axKit: the log of axKit Tools names the program that called, and any path in a call's words, by its kind and the length of its name, like every other log; the full names only while Options, Developer, Detailed log is on.
 - For developers: touches.ps1 names a path still to be made as new and answers the rest of the call.
+- For developers: the pilot's measures by round, judged stable or not by a rule kept in docs/axKit/scores.json; each unit's round, each reading's findings and each build kept as data for them.
 - For developers: touches.ps1 -Changed counts a worktree's own changes alone, from its merge base with origin/main; and a builder started by the Agent tool is scored at the hand-back by its record's tries, as a contributor is by its calls.
 - For developers: the hand-back no longer runs again a test line that test.ps1 just passed on the same state of the worktree; it says "taken as given", and the commit on main runs it again.
 - For developers: the guard refuses an agent's own write to the unit files, as it refuses one to the hand-back records.

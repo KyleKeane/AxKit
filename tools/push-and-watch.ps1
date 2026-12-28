@@ -15,6 +15,8 @@
   of the open items the push worked on and the last lines of it are printed, then one line:
     "Build of <id>: success <title>" (exit 0), "Build of <id>: failure <title>" or a refused push (exit 1),
     "No build of <id> after <n> minutes" (exit 2; a gh call that fails is tried again a minute later, until then).
+  A build that completed is also kept as one JSON line {"time","sha","conclusion"} in %TEMP%\axkit-work\pushes.jsonl,
+  the record of builds that tools\health.ps1 reads.
   The script stays ASCII.
 
 .EXAMPLE
@@ -83,6 +85,12 @@ while ((Get-Date) -lt $deadline) {
     $run = @($runs) | Select-Object -First 1
     if ($run -and $run.status -eq 'completed') {
         Write-Host "Build of ${short}: $($run.conclusion) $($run.displayTitle)"
+        # The record of builds, one JSON line a push, for tools\health.ps1's red builds per push; nothing here may
+        # change the answer.
+        try {
+            $line = [ordered]@{ time = (Get-Date).ToUniversalTime().ToString('o'); sha = $sha; conclusion = "$($run.conclusion)" } | ConvertTo-Json -Compress
+            [IO.File]::AppendAllText((Join-Path $env:TEMP 'axkit-work\pushes.jsonl'), $line + "`n", (New-Object Text.UTF8Encoding($false)))
+        } catch { }
         if ($run.conclusion -eq 'success') { exit 0 }
         exit 1
     }
