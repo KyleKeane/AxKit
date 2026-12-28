@@ -20,8 +20,9 @@
     docs\axKit\inventories.json  the named inventories: each with its moment (session-start, unit-hand-back,
                                  pilot-round, release, phase-close, major-start), what it reads, its tool, the
                                  documents that govern it and what enforces it.
-  And it reads, never writes, docs\axKit\scores.json (the pilot's scores, tools\scores.ps1's table: -Pilot takes its
-  server steps, -Check holds it) and docs\axKit\dev-mcp.json (the development MCP's tools, for the tools never called).
+  And it reads, never writes, docs\axKit\scores.json (what the pilot's measures read: -Pilot takes its flag kinds, its
+  server steps and its stability rule, -Check holds it) and docs\axKit\dev-mcp.json (the development MCP's tools, for
+  the tools never called).
 
   -Inventory [-Since <ISO date>] [-Moment <moment>]
       Reads every source of frictions.json and prints a page: the sources read (a source that is not there, or gh
@@ -65,20 +66,13 @@
       read, its field, every source feeding a kind, no moments of its own) and inventories.json (every moment with a
       row, every tool a script of the repository or "unbuilt" with its item, every document and its heading, id or key
       there, every enforcer there: a test class, a script, a hook's file and the words it must hold, a row of the
-      guard, or "unheld" with its item; and each script of a row's alsoTools), scores.json (every kind of the closed
-      list tools\scores.ps1 earns once and no other, its points a whole number and its why there, every flag kind
+      guard, or "unheld" with its item; and each script of a row's alsoTools), scores.json (every flag kind
       save related a kind of frictions.json, every server step a tool of the development server of dev-mcp.json,
-      every retired line
-      naming its unit, a flag kind and what retired it), no key in any of them named like a count or a time, and every
+      its stability block in form), no key in any of them named like a count or a time, and every
       item named found open in the priorities list beside this repository (read only; where that list is not beside
       it, one line says the titles were not checked). The last line gives the counts. Nothing is written.
 
-  -Check also holds docs\axKit\health.json (every key there; sigma, window, trendZ and minimumRounds numbers above 0;
-  each indicator's chart one of p, u, c, individuals, its good up or down, its source one of rounds, pushes, usage-log,
-  coordinator-faults, and its why said; and its methods: cusum, kalman, return, ews and queue, each there once, with
-  what it watches and what a reading means said and its parameters numbers above 0).
-
-  For this script's tests: -Table, -InventoryTable, -ScoreTable and -HealthTable name other tables; -From <folder> reads every
+  For this script's tests: -Table, -InventoryTable and -ScoreTable name other tables; -From <folder> reads every
   source from a folder of the same shape (projects\ for the transcripts, a session's *.jsonl at its top and its agents
   under <session>\subagents; times.jsonl; hand-back\ with refusals\; axkit-brought.json; gh-runs.json, what gh
   prints, in place of gh; usage-dev-mcp.jsonl; reports\ with the flags' *.frictions.jsonl); -Notes names the folder
@@ -114,7 +108,6 @@ param(
     [string]$Table = '',
     [string]$InventoryTable = '',
     [string]$ScoreTable = '',
-    [string]$HealthTable = '',
     [string]$From = '',
     [string]$Notes = '',
     [string]$Lists = ''
@@ -134,7 +127,6 @@ $root = Split-Path -Parent $PSScriptRoot
 $frictionsFile = if ($Table) { $Table } else { Join-Path $root 'docs\axKit\frictions.json' }
 $inventoriesFile = if ($InventoryTable) { $InventoryTable } else { Join-Path $root 'docs\axKit\inventories.json' }
 $scoresFile = if ($ScoreTable) { $ScoreTable } else { Join-Path $root 'docs\axKit\scores.json' }
-$healthFile = if ($HealthTable) { $HealthTable } else { Join-Path $root 'docs\axKit\health.json' }
 $devMcpFile = Join-Path $root 'docs\axKit\dev-mcp.json'
 $invariant = [Globalization.CultureInfo]::InvariantCulture
 
@@ -147,9 +139,6 @@ $transcriptRules = @('result-text', 'error-then-same-tool', 'call-input')
 $recordRules = @('record-field', 'number-above-zero')
 $allRules = $transcriptRules + $recordRules + @('github-failure')
 $dateFields = @{ 'time-log' = 'started'; 'hand-back-records' = 'at'; 'hand-back-refusals' = 'at'; 'bring-record' = 'time'; 'usage-log' = 'time'; 'contributor-flags' = 'time'; 'github' = 'createdAt' }
-# The kinds of docs\axKit\scores.json, the closed list tools\scores.ps1 earns, one a branch of its Get-UnitEvents
-# (ScoresScriptTests holds that the fixtures earn every kind of the real table).
-$scoreKinds = @(Get-ScoreKinds)
 $enforcerKinds = @('test', 'script', 'hook', 'guard-row', 'unheld')
 $timeKeys = @('every', 'count', 'days', 'hours', 'minutes', 'interval', 'threshold', 'after', 'limit', 'frequency')
 $idPattern = '^[a-z][a-z0-9]*(-[a-z0-9]+)*$'
@@ -374,22 +363,10 @@ function Test-Scores($Data, $FrictionKinds, $Faults) {
     $where = 'docs/axKit/scores.json'
     if ($null -eq $Data) { $Faults.Add("${where}: not there or does not read."); return }
     if (-not (Get-Text $Data.about)) { $Faults.Add("${where}: says in its about what the scores are for, and that they judge no model.") }
-    foreach ($part in @('kinds', 'flagKinds', 'serverSteps')) {
+    foreach ($part in @('flagKinds', 'serverSteps')) {
         if (@($Data.$part | Where-Object { $null -ne $_ }).Count -eq 0) { $Faults.Add("${where}: $part is missing or empty.") }
     }
     Test-TimeKeys $Data $where $Faults
-    Test-Ids $Data.kinds "$where kinds" $Faults
-    Test-Ids $Data.notScored "$where notScored" $Faults
-    $ids = @(@($Data.kinds) | Where-Object { $null -ne $_ } | ForEach-Object { Get-Text $_.id })
-    foreach ($scoreKind in $scoreKinds) {
-        if ($ids -notcontains $scoreKind) { $Faults.Add("${where}: the kind $scoreKind, which tools/scores.ps1 earns, is missing.") }
-    }
-    foreach ($row in @($Data.kinds | Where-Object { $null -ne $_ })) {
-        $id = Get-Text $row.id
-        if ($scoreKinds -notcontains $id) { $Faults.Add("${where}: the kind $id is none that tools/scores.ps1 earns; the kinds are a closed list: $($scoreKinds -join ', ').") }
-        if (-not (Test-WholeNumber $row.points)) { $Faults.Add("${where}: the kind ${id}: its points are a whole number.") }
-        if (-not (Get-Text $row.why)) { $Faults.Add("${where}: the kind $id says why it earns its points.") }
-    }
     $flagKinds = @(Get-FlagKinds $Data)
     foreach ($flagKind in $flagKinds) {
         # related is a note on the plan and no friction: the review has no kind for it.
@@ -400,13 +377,6 @@ function Test-Scores($Data, $FrictionKinds, $Faults) {
         $tool = Get-Text $step.tool
         if ($devTools -notcontains $tool) { $Faults.Add("${where}: the server step $tool is no tool of the development server of docs/axKit/dev-mcp.json.") }
         if (-not (Get-Text $step.step)) { $Faults.Add("${where}: the server step $tool says what step it is.") }
-    }
-    foreach ($line in @($Data.retired | Where-Object { $null -ne $_ })) {
-        $retiredUnit = Get-Text $line.unit
-        $retiredKind = Get-Text $line.kind
-        if (-not $retiredUnit) { $Faults.Add("${where}: a retired line names no unit.") }
-        if ($flagKinds -notcontains $retiredKind) { $Faults.Add("${where}: a retired line of the unit $retiredUnit names the kind ""$retiredKind"", which is no kind of the flags: $($flagKinds -join ', ').") }
-        if (-not (Get-Text $line.tool)) { $Faults.Add("${where}: a retired line of the unit $retiredUnit says what tool or check retired it.") }
     }
     $stability = $Data.stability
     if ($null -eq $stability) { $Faults.Add("${where}: has no block stability (the rule of the stable pilot: rounds, firstTryAtLeast, readerHighsAtMost, flagsPerUnitRising, backlogShrinking).") }
@@ -422,48 +392,6 @@ function Test-Scores($Data, $FrictionKinds, $Faults) {
         }
         if ($stability.PSObject.Properties['about'] -and -not (Get-Text $stability.about)) { $Faults.Add("${where}: stability says in its about how the line is worded.") }
     }
-    foreach ($row in @($Data.notScored | Where-Object { $null -ne $_ })) { if (-not (Get-Text $row.why)) { $Faults.Add("${where}: the thing not scored $(Get-Text $row.id) says why.") } }
-}
-
-# docs\axKit\health.json: the indicators tools\health.ps1 -Swarm charts, held in form.
-function Test-Health($Data, $Faults) {
-    $where = 'docs/axKit/health.json'
-    if ($null -eq $Data) { $Faults.Add("${where}: not there or does not read."); return }
-    if (-not (Get-Text $Data.about)) { $Faults.Add("${where}: says in its about what the indicators are for.") }
-    foreach ($key in @('sigma', 'window', 'trendZ', 'minimumRounds')) {
-        $value = $Data.PSObject.Properties[$key]
-        if ($null -eq $value) { $Faults.Add("${where}: has no key $key."); continue }
-        if (-not (($value.Value -is [int] -or $value.Value -is [long] -or $value.Value -is [double] -or $value.Value -is [decimal]) -and $value.Value -gt 0)) { $Faults.Add("${where}: $key is a number above 0.") }
-    }
-    if (@($Data.indicators | Where-Object { $null -ne $_ }).Count -eq 0) { $Faults.Add("${where}: indicators is missing or empty."); return }
-    Test-Ids $Data.indicators "$where indicators" $Faults
-    foreach ($row in @($Data.indicators)) {
-        $id = Get-Text $row.id
-        if (-not (Get-Text $row.words)) { $Faults.Add("${where}: the indicator $id says in its words what it measures.") }
-        if (@('p', 'u', 'c', 'individuals') -cnotcontains (Get-Text $row.chart)) { $Faults.Add("${where}: the indicator $id has the chart ""$(Get-Text $row.chart)"", which is none of p, u, c, individuals.") }
-        if (@('up', 'down') -cnotcontains (Get-Text $row.good)) { $Faults.Add("${where}: the indicator $id has good ""$(Get-Text $row.good)"", which is up or down.") }
-        if (@('rounds', 'pushes', 'usage-log', 'coordinator-faults') -cnotcontains (Get-Text $row.source)) { $Faults.Add("${where}: the indicator $id has the source ""$(Get-Text $row.source)"", which is none of rounds, pushes, usage-log, coordinator-faults.") }
-        if (-not (Get-Text $row.why)) { $Faults.Add("${where}: the indicator $id says why it is watched.") }
-    }
-    # The methods: each of the five there once, with what it watches, what a reading means and its parameters.
-    $methods = @($Data.methods | Where-Object { $null -ne $_ })
-    if ($methods.Count -eq 0) { $Faults.Add("${where}: methods is missing or empty."); return }
-    Test-Ids $Data.methods "$where methods" $Faults
-    foreach ($required in @('cusum', 'kalman', 'return', 'ews', 'queue')) {
-        $count = @($methods | Where-Object { (Get-Text $_.id) -ceq $required }).Count
-        if ($count -ne 1) { $Faults.Add("${where}: the method $required is there $count times, not once.") }
-    }
-    foreach ($row in $methods) {
-        $id = Get-Text $row.id
-        if (-not (Get-Text $row.watches)) { $Faults.Add("${where}: the method $id says what it watches.") }
-        if (-not (Get-Text $row.reading)) { $Faults.Add("${where}: the method $id says what a reading means.") }
-        $parameters = $row.parameters
-        if ($null -eq $parameters -or @($parameters.PSObject.Properties).Count -eq 0) { $Faults.Add("${where}: the method $id has no parameters."); continue }
-        foreach ($property in $parameters.PSObject.Properties) {
-            $number = $property.Value
-            if (-not (($number -is [int] -or $number -is [long] -or $number -is [double] -or $number -is [decimal]) -and $number -gt 0)) { $Faults.Add("${where}: the method $id has the parameter $($property.Name), which is a number above 0.") }
-        }
-    }
 }
 
 function Invoke-Check {
@@ -471,8 +399,6 @@ function Invoke-Check {
     $frictionsData = $null
     $inventoriesData = $null
     $scoresData = $null
-    $healthData = $null
-    try { $healthData = Read-Table $healthFile } catch { $faults.Add("docs/axKit/health.json does not read: $($_.Exception.Message)") }
     try { $frictionsData = Read-Table $frictionsFile } catch { $faults.Add("docs/axKit/frictions.json does not read: $($_.Exception.Message)") }
     try { $inventoriesData = Read-Table $inventoriesFile } catch { $faults.Add("docs/axKit/inventories.json does not read: $($_.Exception.Message)") }
     try { $scoresData = Read-Table $scoresFile } catch { $faults.Add("docs/axKit/scores.json does not read: $($_.Exception.Message)") }
@@ -483,7 +409,6 @@ function Invoke-Check {
         $frictionKinds = @()
         if ($null -ne $frictionsData) { $frictionKinds = @(@($frictionsData.kinds) | Where-Object { $null -ne $_ } | ForEach-Object { Get-Text $_.id }) }
         Test-Scores $scoresData $frictionKinds $faults
-        Test-Health $healthData $faults
         $folder = if ($Lists) { $Lists } else { Join-Path (Get-BesideFolder 'axkit-management') 'priorities' }
         if (-not (Test-Path -LiteralPath $folder -PathType Container)) {
             Write-Output 'Item titles not checked: the priorities list is not beside this repository.'
@@ -506,7 +431,7 @@ function Invoke-Check {
     $liabilityCount = @($frictionsData.liabilities).Count
     $rowCount = @($inventoriesData.inventories).Count
     $momentCount = @($inventoriesData.moments).Count
-    Write-Output "Scores: $(@($scoresData.kinds).Count) kinds, $(@($scoresData.serverSteps).Count) server steps, $(@($scoresData.retired | Where-Object { $null -ne $_ }).Count) flag(s) retired (docs/axKit/scores.json)."
+    Write-Output "Scores: $(@($scoresData.flagKinds).Count) flag kinds, $(@($scoresData.serverSteps).Count) server steps (docs/axKit/scores.json)."
     Write-Output "frictions: the tables hold: $kindCount kinds from $sourceCount sources, $liabilityCount liabilities; $rowCount inventories at $momentCount moments."
     exit 0
 }

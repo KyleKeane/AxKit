@@ -316,11 +316,6 @@ public sealed class FrictionsScriptTests
     [InlineData("kind-twice", "the id guard-refusal is written twice.")]
     [InlineData("source-unused", "the source spare-log feeds no kind.")]
     [InlineData("also-tool-missing", "its tool tools/no-such-tool.ps1 -Pilot is no script of the repository.")]
-    [InlineData("score-points-fraction", "docs/axKit/scores.json: the kind brought: its points are a whole number.")]
-    [InlineData("score-kind-missing", "docs/axKit/scores.json: the kind server-steps, which tools/scores.ps1 earns, is missing.")]
-    [InlineData("score-kind-unknown", "docs/axKit/scores.json: the kind calls-made is none that tools/scores.ps1 earns")]
-    [InlineData("score-why-missing", "docs/axKit/scores.json: the kind brought says why it earns its points.")]
-    [InlineData("retired-unknown-kind", "a retired line of the unit u1-made-up names the kind \"slow\", which is no kind of the flags")]
     [InlineData("server-step-unknown", "the server step run_everything is no tool of the development server of docs/axKit/dev-mcp.json.")]
     [InlineData("flag-kind-not-a-friction", "the flag kind shy is no kind of docs/axKit/frictions.json.")]
     [InlineData("stability-missing", "docs/axKit/scores.json: has no block stability")]
@@ -355,11 +350,6 @@ public sealed class FrictionsScriptTests
             case "kind-twice": frictions["kinds"]!.AsArray().Add(frictions["kinds"]![0]!.DeepClone()); break;
             case "source-unused": frictions["sources"]!.AsArray().Add(new JsonObject { ["id"] = "spare-log", ["what"] = "A log no kind reads.", ["reads"] = "time-log", ["how"] = "Not at all." }); break;
             case "also-tool-missing": first["alsoTools"] = new JsonArray("tools/frictions.ps1 -Pilot", "tools/no-such-tool.ps1 -Pilot"); break;
-            case "score-points-fraction": ScoreKind(scores, "brought")["points"] = 2.5; break;
-            case "score-kind-missing": scores["kinds"]!.AsArray().Remove(ScoreKind(scores, "server-steps")); break;
-            case "score-kind-unknown": scores["kinds"]!.AsArray().Add(new JsonObject { ["id"] = "calls-made", ["points"] = 1, ["why"] = "Volume." }); break;
-            case "score-why-missing": ScoreKind(scores, "brought").Remove("why"); break;
-            case "retired-unknown-kind": scores["retired"] = new JsonArray(new JsonObject { ["unit"] = "u1-made-up", ["kind"] = "slow", ["tool"] = "tools/test.ps1" }); break;
             case "server-step-unknown": scores["serverSteps"]!.AsArray().Add(new JsonObject { ["tool"] = "run_everything", ["step"] = "everything at once" }); break;
             case "flag-kind-not-a-friction": scores["flagKinds"]!.AsArray().Add("shy"); break;
             case "stability-missing": scores.Remove("stability"); break;
@@ -378,64 +368,6 @@ public sealed class FrictionsScriptTests
         Assert.Equal(1, result.ExitCode);
         Assert.Contains(expected, result.Output, StringComparison.Ordinal);
         Assert.Contains("fault(s) in the tables.", result.Output, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void A_retired_line_of_a_flag_kind_and_tools_beside_the_row_hold_the_check()
-    {
-        using var folder = new TempFolder("frictions-retired");
-        var scores = JsonNode.Parse(File.ReadAllText(RealScores))!.AsObject();
-        scores["retired"] = new JsonArray(new JsonObject { ["unit"] = "u1-made-up", ["kind"] = "awkward", ["tool"] = "tools/touches.ps1" });
-        var inventories = JsonNode.Parse(File.ReadAllText(RealInventories))!.AsObject();
-        inventories["inventories"]![0]!.AsObject()["alsoTools"] = new JsonArray("tools/frictions.ps1 -Pilot", "tools/scores.ps1 -All");
-        var result = Frictions("-Check", "-InventoryTable", folder.File("inventories.json", inventories.ToJsonString()), "-ScoreTable", folder.File("scores.json", scores.ToJsonString()), "-Lists", PlantList(folder));
-        Assert.True(result.ExitCode == 0, result.Output);
-        var kinds = scores["kinds"]!.AsArray().Count;
-        var steps = scores["serverSteps"]!.AsArray().Count;
-        Assert.Contains($"Scores: {kinds} kinds, {steps} server steps, 1 flag(s) retired (docs/axKit/scores.json).", Lines(result));
-
-        // The same line without what retired it is a fault.
-        scores["retired"]![0]!.AsObject().Remove("tool");
-        var refused = Frictions("-Check", "-ScoreTable", folder.File("scores-no-tool.json", scores.ToJsonString()), "-Lists", PlantList(folder));
-        Assert.Equal(1, refused.ExitCode);
-        Assert.Contains("a retired line of the unit u1-made-up says what tool or check retired it.", refused.Output, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void The_health_table_is_held_in_form_and_each_fault_of_it_is_named()
-    {
-        using var folder = new TempFolder("frictions-health");
-        var list = PlantList(folder);
-        var real = File.ReadAllText(Path.Combine(Root, "docs", "axKit", "health.json"));
-        var held = Frictions("-Check", "-HealthTable", folder.File("health-real.json", real), "-Lists", list);
-        Assert.Equal(0, held.ExitCode);
-
-        string Faulted(string name, Action<JsonNode> spoil)
-        {
-            var table = JsonNode.Parse(real)!;
-            spoil(table);
-            var result = Frictions("-Check", "-HealthTable", folder.File(name + ".json", table.ToJsonString()), "-Lists", list);
-            Assert.Equal(1, result.ExitCode);
-            return result.Output ?? string.Empty;
-        }
-
-        Assert.Contains("docs/axKit/health.json: has no key sigma.", Faulted("no-sigma", table => table.AsObject().Remove("sigma")), StringComparison.Ordinal);
-        Assert.Contains("window is a number above 0.", Faulted("zero-window", table => table["window"] = 0), StringComparison.Ordinal);
-        Assert.Contains("trendZ is a number above 0.", Faulted("text-z", table => table["trendZ"] = "high"), StringComparison.Ordinal);
-        Assert.Contains("minimumRounds is a number above 0.", Faulted("negative", table => table["minimumRounds"] = -4), StringComparison.Ordinal);
-        Assert.Contains("the indicator first-try has the chart \"q\"", Faulted("chart", table => table["indicators"]![0]!["chart"] = "q"), StringComparison.Ordinal);
-        Assert.Contains("the indicator flags-per-unit has good \"sideways\"", Faulted("good", table => table["indicators"]![1]!["good"] = "sideways"), StringComparison.Ordinal);
-        Assert.Contains("the indicator red-builds has the source \"github\"", Faulted("source", table => table["indicators"]![5]!["source"] = "github"), StringComparison.Ordinal);
-        Assert.Contains("the indicator reader-highs says why it is watched.", Faulted("why", table => table["indicators"]![3]!.AsObject().Remove("why")), StringComparison.Ordinal);
-        Assert.Contains("indicators is missing or empty.", Faulted("none", table => table["indicators"] = new JsonArray()), StringComparison.Ordinal);
-        // The methods block: each method there once, its words said, its parameters numbers above 0.
-        Assert.Contains("methods is missing or empty.", Faulted("no-methods", table => table.AsObject().Remove("methods")), StringComparison.Ordinal);
-        Assert.Contains("the method kalman is there 0 times, not once.", Faulted("no-kalman", table => table["methods"]!.AsArray().RemoveAt(1)), StringComparison.Ordinal);
-        Assert.Contains("the method cusum is there 2 times, not once.", Faulted("two-cusum", table => table["methods"]!.AsArray().Add(table["methods"]![0]!.DeepClone())), StringComparison.Ordinal);
-        Assert.Contains("the method return says what it watches.", Faulted("no-watches", table => table["methods"]![2]!.AsObject().Remove("watches")), StringComparison.Ordinal);
-        Assert.Contains("the method ews says what a reading means.", Faulted("no-reading", table => table["methods"]![3]!.AsObject().Remove("reading")), StringComparison.Ordinal);
-        Assert.Contains("the method cusum has the parameter h, which is a number above 0.", Faulted("zero-h", table => table["methods"]![0]!["parameters"]!["h"] = 0), StringComparison.Ordinal);
-        Assert.Contains("the method queue has no parameters.", Faulted("no-parameters", table => table["methods"]![4]!["parameters"] = new JsonObject()), StringComparison.Ordinal);
     }
 
     /// <summary>A folder of the shape -From reads, with the units given: (unit, round or null, worktree, tries, flags, readings as high/normal/low/toMain).</summary>
@@ -539,9 +471,6 @@ public sealed class FrictionsScriptTests
     }
 
     private static string RealScores => Path.Combine(Root, "docs", "axKit", "scores.json");
-
-    private static JsonObject ScoreKind(JsonObject scores, string id) =>
-        scores["kinds"]!.AsArray().Select(kind => kind!.AsObject()).Single(kind => kind["id"]!.GetValue<string>() == id);
 
     private static JsonObject SlotWait(JsonObject frictions) =>
         frictions["kinds"]!.AsArray().Select(kind => kind!.AsObject()).Single(kind => kind["id"]!.GetValue<string>() == "slot-wait");
