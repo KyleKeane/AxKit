@@ -1207,6 +1207,65 @@ public sealed class BringScriptTests
     }
 
     /// <summary>
+    /// A bring with -NoHandBack has no hand-back record, and still meets the intake: the unit file whose worktree field
+    /// is this worktree (in the work folder) names the unit, its report is at reports\&lt;unit&gt;.md, and a flag with no
+    /// answer there brings nothing. With no frictions file beside the report there is no gate.
+    /// </summary>
+    [Fact]
+    public void A_bring_without_a_hand_back_record_finds_the_report_by_the_unit_file_and_meets_the_intake()
+    {
+        using var repository = Repository(Tool("tracking-lines.ps1"), Tool("bring-record.ps1"), Tool("intake.ps1"));
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Write(worktree, "n.txt", "new\n");
+        var work = Path.Combine(folder.Path, "work");
+        Write(work, "units/u9.json", "{ \"unit\": \"u9\", \"worktree\": \"builder\" }\n");
+        Write(work, "reports/u9.md", "# Report\n");
+
+        var noFrictions = Bring(repository, worktree, "-Look", "-WorkFolder", work);
+        Write(work, "reports/u9.frictions.jsonl", "{\"time\":\"2026-12-27T09:00:00Z\",\"unit\":\"u9\",\"agent\":\"agent-x\",\"kind\":\"related\",\"item\":\"the page of what a change touches\",\"words\":\"Unit u4 changes the same script\",\"steps\":\"\"}\n");
+        var refused = Bring(repository, worktree, "-Item", "the intake", "-WorkFolder", work);
+
+        Assert.True(noFrictions.ExitCode == 0, noFrictions.Output + noFrictions.Error);
+        Assert.DoesNotContain("Flags and notes", noFrictions.Output);
+        Assert.Equal(2, refused.ExitCode);
+        Assert.Contains("Nothing brought: the flags and notes beside the report of builder are not all answered (tools\\intake.ps1 -Answered):", refused.Output);
+        Assert.Contains("Unanswered: 1. Note by agent-x, related to the item 'the page of what a change touches': Unit u4 changes the same script.", refused.Output);
+        Assert.Equal("", Status(repository.Path));
+        Assert.Equal("1", Commits(worktree));
+    }
+
+    /// <summary>
+    /// -Look names each changed line of the worktree that holds a security rule or an outside call, with its file, and
+    /// says commit.ps1 will ask for -SecondReader; a worktree with no such line has no such naming.
+    /// </summary>
+    [Fact]
+    public void Look_names_the_changed_lines_that_hold_a_security_rule_or_an_outside_call_and_the_second_reader()
+    {
+        using var repository = Repository(("src/Old.cs", "class Old { }\n"));
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Write(worktree, "src/Old.cs", "class Old { }\n// Outside call, network, a server:\n");
+        Write(worktree, "src/New.cs", "class New { }\n// Security rule SR-4: nothing\n");
+        Write(worktree, "plain.txt", "about outside calls and security rules\n");
+
+        var named = Bring(repository, worktree, "-Look");
+        var quietFolder = Worktree(repository, "quiet");
+        using var __ = quietFolder.Folder;
+        Write(quietFolder.Path, "plain.txt", "about outside calls and security rules\n");
+        var quiet = Bring(repository, quietFolder.Path, "-Look");
+
+        Assert.True(named.ExitCode == 0, named.Output + named.Error);
+        Assert.Contains("What the commit will meet:", named.Output);
+        Assert.Contains("2 changed line(s) hold a security rule or an outside call; commit.ps1 will ask for -SecondReader", named.Output);
+        Assert.Contains("src/Old.cs: // Outside call, network, a server:", named.Output);
+        Assert.Contains("src/New.cs: // Security rule SR-4: nothing", named.Output);
+        Assert.DoesNotContain("plain.txt:", named.Output);
+        Assert.True(quiet.ExitCode == 0, quiet.Output + quiet.Error);
+        Assert.DoesNotContain("-SecondReader", quiet.Output);
+    }
+
+    /// <summary>
     /// A checkout that holds only the passes a run of the windows recorded (the file AxAutomate's RecordRun names, read
     /// from its source) is told the one commit that frees it, with its body written; with any other change beside it,
     /// the refusal is the general one.

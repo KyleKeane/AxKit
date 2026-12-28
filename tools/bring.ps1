@@ -47,7 +47,10 @@
   (refused, stale or ok) has a frictions file beside it (<report without .md>.frictions.jsonl, the flags and notes of
   tools\flag-friction.ps1), tools\intake.ps1 <unit> -Report <report> -Answered must find the coordinator's answer to
   each. Else nothing is brought (exit 2), each flag and note without an answer named, as intake.ps1 says it. A worktree
-  with no record, or a report with no frictions file, meets nothing here. -NoHandBack does not pass it;
+  with no record (a bring with -NoHandBack) has its report found from the unit file (units\<unit>.json of the work
+  folder, %TEMP%\axkit-work or -WorkFolder: the unit named by the record when there is one, else the unit file whose
+  "worktree" field is this worktree; its "report" field when it has one) or else at reports\<unit>.md there; a report
+  with no frictions file meets nothing here. -NoHandBack does not pass it;
   -Unanswered '<why>' does, the why printed and kept in the bring's entry of the record of brings ("unanswered"); an
   -Unanswered with no why is a usage error (exit 2). -Look says whether the flags and notes are answered and refuses
   nothing.
@@ -131,6 +134,8 @@
     <limit> (NotesTests).". The limit (NotesAtMost) and which files count are read from the test's own source,
     tests\AxKit.Tests\NotesTests.cs, never typed here; the bytes are counted without carriage returns, as the test
     counts them. When the source does not read, and the work changed a .md file, "Notes not measured: <why>".
+  - with -Look: each changed line of the worktree that holds "Security rule SR-" or "Outside call," (commit.ps1's own
+    marker), named with its file, and that commit.ps1 will ask for -SecondReader.
   - each window script the work added (tests\scripts\<app>\NN-*.txt, an NNb- one by its own number) whose number another
     script of its folder has: "Window scripts with one number in <folder>: <one> (brought) and <other> (here) both have
     <number>; renumber the one brought before the commit.".
@@ -193,7 +198,8 @@ param(
     [string]$BriefFolder = '',
     [string]$NoHandBack = '',
     [string]$HandBackFolder = '',
-    [string]$Unanswered = ''
+    [string]$Unanswered = '',
+    [string]$WorkFolder = ''
 )
 
 # From the first git call on, a line git writes as an error must not end the script (Windows PowerShell 5.1 turns
@@ -612,8 +618,39 @@ function Write-BroughtRecord([bool]$settledHere) {
 # when there is no record, no report or no frictions file; Ok, whether each has its answer; Lines, what it said.
 function Test-Intake($gateSaid) {
     $none = [pscustomobject]@{ Ran = $false; Ok = $true; Lines = @() }
-    if ($null -eq $gateSaid.Record -or -not [string]$gateSaid.Record.report) { return $none }
-    $reportFile = [string]$gateSaid.Record.report
+    $unitName = ''
+    $reportFile = ''
+    if ($null -ne $gateSaid.Record) {
+        $unitName = [string]$gateSaid.Record.unit
+        $reportFile = [string]$gateSaid.Record.report
+    }
+    if (-not $reportFile) {
+        # No record (a bring with -NoHandBack): the unit file names the unit and may name the report; else the report is
+        # at reports\<unit>.md of the work folder.
+        $work = if ($WorkFolder) { $WorkFolder } else { Join-Path ([IO.Path]::GetTempPath()) 'axkit-work' }
+        $unitFile = ''
+        if ($unitName) { $unitFile = Join-Path $work ('units\' + $unitName + '.json') }
+        else {
+            $units = Join-Path $work 'units'
+            if (Test-Path -LiteralPath $units -PathType Container) {
+                foreach ($one in @(Get-ChildItem -LiteralPath $units -Filter '*.json' -File)) {
+                    try { $unitRead = [IO.File]::ReadAllText($one.FullName) | ConvertFrom-Json } catch { continue }
+                    $says = [string]$unitRead.worktree
+                    if ($says -and ((Format-FolderPath $says) -eq $wtKey -or (Split-Path -Leaf $says) -ieq $name)) { $unitFile = $one.FullName; $unitName = [string]$unitRead.unit; break }
+                }
+            }
+        }
+        if ($unitFile -and (Test-Path -LiteralPath $unitFile -PathType Leaf)) {
+            try { $unitRead = [IO.File]::ReadAllText($unitFile) | ConvertFrom-Json } catch { $unitRead = $null }
+            if ($null -ne $unitRead) {
+                if (-not $unitName) { $unitName = [string]$unitRead.unit }
+                if ([string]$unitRead.report) { $reportFile = [string]$unitRead.report }
+            }
+        }
+        if (-not $reportFile -and $unitName) { $reportFile = Join-Path $work ('reports\' + $unitName + '.md') }
+        if (-not $reportFile) { return $none }
+        if ($null -eq $gateSaid.Record) { $gateSaid = [pscustomobject]@{ Record = [pscustomobject]@{ unit = $unitName; report = $reportFile } } }
+    }
     $reportStem = if ($reportFile.EndsWith('.md', [StringComparison]::OrdinalIgnoreCase)) { $reportFile.Substring(0, $reportFile.Length - 3) } else { $reportFile }
     if (-not (Test-Path -LiteralPath ($reportStem + '.frictions.jsonl') -PathType Leaf)) { return $none }
     $intakeScript = Join-Path $PSScriptRoot 'intake.ps1'
@@ -631,8 +668,9 @@ function Test-Intake($gateSaid) {
 # NotesTests, and each window script it added whose number another script of its folder has. $changed and $added are
 # the paths the work changed and added, $readFrom the folder whose files are measured (this checkout after a bring,
 # the worktree for -Look). Nothing here changes the exit code; nothing is said when there is nothing to say.
-function Write-CommitMeets([string[]]$changed, [string[]]$added, [string]$readFrom) {
+function Write-CommitMeets([string[]]$changed, [string[]]$added, [string]$readFrom, [string[]]$secondReader = @()) {
     $lines = New-Object System.Collections.Generic.List[string]
+    foreach ($text in $secondReader) { $lines.Add($text) }
     try {
         $limit = Read-NotesLimit
         if ($limit.Why) {
@@ -672,6 +710,42 @@ function Write-CommitMeets([string[]]$changed, [string[]]$added, [string]$readFr
     if ($lines.Count -eq 0) { return }
     Write-Host 'What the commit will meet:'
     foreach ($text in $lines) { Write-Host "  $text" }
+}
+
+# The lines of the worktree, changed since the work's base, that hold a security rule or an outside call, as commit.ps1
+# reads them (its marker), each named with its file; and, when there are any, the line that says commit.ps1 will ask
+# for -SecondReader. A new file not yet tracked counts in whole, as commit.ps1 counts it. Nothing when there is none.
+function Get-SecondReaderLines([string]$folder, [string]$from) {
+    $marker = 'Security rule SR-\d+|Outside call, \w'
+    $found = New-Object System.Collections.Generic.List[string]
+    $named = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+    $file = ''
+    foreach ($text in @(& git -C $folder -c core.quotepath=false diff --no-color --no-ext-diff -U0 $from 2>$null)) {
+        $one = [string]$text
+        if ($one.StartsWith('diff --git ')) { $file = ''; continue }
+        if ($one.StartsWith('+++ b/')) { $file = $one.Substring(6); continue }
+        if ($one.StartsWith('+++ ') -or $one.StartsWith('--- ')) { continue }
+        if ($one.StartsWith('--- a/')) { continue }
+        if (($one.StartsWith('+') -or $one.StartsWith('-')) -and $file -and $one -match $marker) {
+            $shown = $one.Substring(1).Trim()
+            $found.Add("${file}: " + $shown.Substring(0, [Math]::Min(120, $shown.Length)))
+            [void]$named.Add($file)
+        }
+    }
+    foreach ($path in @(Get-UncommittedAdded $folder)) {
+        $whole = Join-Path $folder ($path -replace '/', '\')
+        if ($named.Contains($path) -or -not (Test-Path -LiteralPath $whole -PathType Leaf)) { continue }
+        $hit = @(Select-String -LiteralPath $whole -Pattern $marker | Select-Object -First 1)
+        if ($hit.Count -gt 0) {
+            $shown = ([string]$hit[0].Line).Trim()
+            $found.Add("${path}: " + $shown.Substring(0, [Math]::Min(120, $shown.Length)))
+        }
+    }
+    if ($found.Count -eq 0) { return @() }
+    $result = New-Object System.Collections.Generic.List[string]
+    $result.Add("$($found.Count) changed line(s) hold a security rule or an outside call; commit.ps1 will ask for -SecondReader '<who read it a second time>' (or 'none, <why>'):")
+    foreach ($text in $found) { $result.Add("  $text") }
+    return $result.ToArray()
 }
 
 # The files a run of the windows records its passes in, as AxAutomate has it (RecordRun.File in
@@ -1353,7 +1427,7 @@ if ($Look) {
     Write-Overlaps @(@($committed) + @($uncommitted) | Select-Object -Unique)
     $addedThere = @(@(& git -C $wt -c core.quotepath=false diff --name-only --diff-filter=A $base HEAD | ForEach-Object { ([string]$_).Trim() }) + @(Get-UncommittedAdded $wt) |
         Where-Object { $_ -and -not (Test-KeptPath $_ $entries) } | Select-Object -Unique)
-    Write-CommitMeets $all $addedThere $wt
+    Write-CommitMeets $all $addedThere $wt @(Get-SecondReaderLines $wt $base)
     Write-LeftOut $wt
     exit 0
 }

@@ -3,6 +3,7 @@
 ## Unreleased
 
 - axKit: the log of axKit Tools names the program that called, and any path in a call's words, by its kind and the length of its name, like every other log; the full names only while Options, Developer, Detailed log is on.
+- For developers: the coordinator's tools mended from the contributors' and its own frictions: the reflection backlog settles its entries (intake.ps1 -Settle) and intake says why it refuses; brief.ps1 reads the report's length from its section, gives a writer a writer's words and names a heading a brief cites that the file lacks; the queue no longer holds a unit back against the asking worktree's own changes; a bring without a hand-back record still checks the flags, and bring.ps1 -Look names the lines that will ask for a second reader.
 - For developers: a refused hand-back says why in its own answer, each failing check's lines under it, so a contributor without a shell sees what to mend.
 - For developers: a local contributor has only the file tools and the development server's tools, writes only in its own worktree and reads only that worktree and the plan, so it cannot run a shell, send a notification or schedule anything; a contributor's hand-back that changes or drops a line of a shared list is refused.
 - For developers: a long call of the development server sends progress notices, so the client keeps waiting; a cancelled call stops its script there, while on the coordinator server the script finishes and no answer is sent; a refused argument says how to give it instead.
