@@ -61,6 +61,13 @@
                                 the record of brings (tools\bring-record.ps1) holds the worktree at the commit its
                                 branch stands on, and it holds no change of its own. It removes neither: removing a
                                 worktree and deleting a branch stay commands typed by hand.
+    <unit> -Widen -Files <path>[,<path>...]
+                                widens a unit's files, at a reading round: each path not already there is added to
+                                the unit file's "files" (<unit>.json) and to the "Files:" line of brief-<unit>.md,
+                                whatever commit is in hand (the unit's base is kept). It prints "Widened <unit>:
+                                <path>" for each path added and nothing else, and no prompt. A path outside src,
+                                tests, tools or docs, a unit file that is not there, -Widen without -Files or with
+                                -Reader, and a brief without a "Files:" line are refused (exit 2), nothing written.
     -Folder <folder>            the folder of the briefs, in place of the one beside the repository (the tests).
     -UnitsFolder <folder>       the folder of the unit files, in place of %TEMP%\axkit-work\units (the tests).
 
@@ -77,6 +84,7 @@
   .\tools\brief.ps1 question-flow -Reader agent-a4fdc329e77dc7c4f
   .\tools\brief.ps1 question-flow -Reader 1a2b3c4d -Round 2 -Findings $env:TEMP\axkit-work\findings-question-flow.txt
   .\tools\brief.ps1 -Built question-flow -Worktree agent-a4fdc329e77dc7c4f
+  .\tools\brief.ps1 question-flow -Widen -Files src/AxKit.Core/Dispatch.cs,docs/axKit/SPEC.md
 
 .ROLE
   Group: coordinator
@@ -93,7 +101,9 @@ param(
     [string]$Built = '',
     [string]$Worktree = '',
     [string]$Folder = '',
-    [string]$UnitsFolder = ''
+    [string]$UnitsFolder = '',
+    [switch]$Widen,
+    [string[]]$Files = @()
 )
 
 $ErrorActionPreference = 'Stop'
@@ -307,6 +317,60 @@ function Get-BriefLine([string]$word) {
 # A line's text as a list: names split at commas and semicolons, the full stop that ends a sentence taken off.
 function Split-BriefList([string]$text) {
     return @(($text -split '[,;]') | ForEach-Object { $_.Trim().TrimEnd('.') } | Where-Object { $_ })
+}
+
+# -Widen: a reading round gave a unit more files. Only the unit file's "files" and the brief's "Files:" line change,
+# whatever commit is in hand: the unit keeps its base. Every refusal comes before the first write.
+if ($Widen) {
+    $asked = @(($Files -split ',') | ForEach-Object { ($_.Trim() -replace '\\', '/').TrimEnd('/') } | Where-Object { $_ })
+    if ($asked.Count -eq 0 -or $Reader) {
+        Write-Host 'Usage: .\tools\brief.ps1 <unit> -Widen -Files <path>[,<path>...], without -Reader.'
+        exit 2
+    }
+    $outside = @($asked | Where-Object { $_ -notmatch '^(src|tests|tools|docs)/' -or $_ -match '(^|/)\.\.(/|$)' })
+    if ($outside.Count -gt 0) {
+        Write-Host "Refused: a unit's files are under src, tests, tools or docs, and these are not: $($outside -join ', ')."
+        exit 2
+    }
+    if (-not $UnitsFolder) { $UnitsFolder = Join-Path (Join-Path $env:TEMP 'axkit-work') 'units' }
+    $unitPath = Join-Path $UnitsFolder "$plain.json"
+    if (-not (Test-Path -LiteralPath $unitPath -PathType Leaf)) {
+        Write-Host "No unit file of that name: $unitPath is not there. brief.ps1 <name> writes it when it prints the builder's prompt."
+        exit 2
+    }
+    $line = [regex]::Match($briefText, '(?im)^[ \t]*Files:[ \t]*(\S[^\r\n]*)')
+    if (-not $line.Success) {
+        Write-Host "The brief brief-$plain.md has no line ""Files:"" to widen."
+        exit 2
+    }
+    $record = [IO.File]::ReadAllText($unitPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
+    $inUnit = @($record.files)
+    $inBrief = @(Split-BriefList $line.Groups[1].Value | ForEach-Object { $_ -replace '\\', '/' })
+    $heldByUnit = @($inUnit | ForEach-Object { $_ -replace '\\', '/' })
+    $forUnit = @()
+    $forBrief = @()
+    $added = @()
+    foreach ($path in $asked) {
+        if ($added -contains $path) { continue }
+        $lacksUnit = $heldByUnit -notcontains $path
+        $lacksBrief = $inBrief -notcontains $path
+        if ($lacksUnit) { $forUnit += $path }
+        if ($lacksBrief) { $forBrief += $path }
+        if ($lacksUnit -or $lacksBrief) { $added += $path }
+    }
+    $utf8 = New-Object Text.UTF8Encoding($false)
+    if ($forUnit.Count -gt 0) {
+        $record.files = @($inUnit + $forUnit)
+        [IO.File]::WriteAllText($unitPath, (($record | ConvertTo-Json -Depth 4) + "`r`n"), $utf8)
+    }
+    if ($forBrief.Count -gt 0) {
+        # Before the full stop that may end the line's sentence.
+        $value = $line.Groups[1].Value.TrimEnd()
+        $at = $line.Groups[1].Index + $value.TrimEnd('.').Length
+        [IO.File]::WriteAllText($briefPath, $briefText.Insert($at, ', ' + ($forBrief -join ', ')), $utf8)
+    }
+    foreach ($path in $added) { Write-Host "Widened ${plain}: $path" }
+    exit 0
 }
 
 $model = ''

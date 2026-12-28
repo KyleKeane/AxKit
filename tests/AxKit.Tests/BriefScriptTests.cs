@@ -441,6 +441,63 @@ public sealed class BriefScriptTests
     }
 
     [Fact]
+    public void Widen_adds_each_new_path_to_the_unit_file_and_the_briefs_Files_line_and_keeps_the_base()
+    {
+        using var repository = Repository();
+        using var briefs = new TempFolder("brief-folder");
+        var text = Brief.Replace("tools/siblings.ps1\n", "tools/siblings.ps1.\n", StringComparison.Ordinal);
+        var brief = briefs.File("brief-u1.md", text);
+        Assert.Equal(0, Run(repository, briefs, "u1").ExitCode);
+        var unitPath = Path.Combine(briefs.Path, "units", "u1.json");
+        var started = Git(repository.Path, "rev-parse", "HEAD").Printed.Trim();
+        // A commit in hand that is not origin/main's: no prompt from here, and the widening all the same.
+        repository.File("later.txt", "later\n");
+        Assert.Equal(0, Git(repository.Path, "add", "-A").ExitCode);
+        Assert.Equal(0, Git(repository.Path, "commit", "-q", "-m", "A later commit").ExitCode);
+
+        var result = Run(repository, briefs, "u1", "-Widen", "-Files", "tools/brief.ps1,src\\New.cs,docs/new.md");
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Equal("Widened u1: src/New.cs\nWidened u1: docs/new.md", result.Printed.ReplaceLineEndings("\n").TrimEnd('\n'));
+        var unit = System.Text.Json.JsonDocument.Parse(File.ReadAllText(unitPath)).RootElement;
+        Assert.Equal(["tools/brief.ps1", "tools/siblings.ps1", "src/New.cs", "docs/new.md"], unit.GetProperty("files").EnumerateArray().Select(one => one.GetString()));
+        Assert.Equal(started, unit.GetProperty("base").GetString());
+        Assert.Equal(text.Replace("tools/siblings.ps1.", "tools/siblings.ps1, src/New.cs, docs/new.md.", StringComparison.Ordinal), File.ReadAllText(brief));
+    }
+
+    [Fact]
+    public void Widen_refuses_an_unknown_unit_a_path_outside_and_no_paths_and_writes_nothing()
+    {
+        using var repository = Repository();
+        using var briefs = new TempFolder("brief-folder");
+        var brief = briefs.File("brief-u1.md", Brief);
+        var unbuilt = briefs.File("brief-unbuilt.md", Brief);
+        Assert.Equal(0, Run(repository, briefs, "u1").ExitCode);
+        var unitPath = Path.Combine(briefs.Path, "units", "u1.json");
+        var written = File.ReadAllText(unitPath);
+
+        foreach (var refused in new[]
+        {
+            Run(repository, briefs, "unknown", "-Widen", "-Files", "src/New.cs"),
+            Run(repository, briefs, "unbuilt", "-Widen", "-Files", "src/New.cs"),
+            Run(repository, briefs, "u1", "-Widen", "-Files", "src/New.cs,README.md"),
+            Run(repository, briefs, "u1", "-Widen", "-Files", "tools/../README.md"),
+            Run(repository, briefs, "u1", "-Widen"),
+        })
+        {
+            Assert.Equal(2, refused.ExitCode);
+            Assert.DoesNotContain("Widened", refused.Printed, StringComparison.Ordinal);
+            Assert.DoesNotContain("You are a builder", refused.Printed, StringComparison.Ordinal);
+        }
+
+        Assert.Equal(written, File.ReadAllText(unitPath));
+        Assert.Equal(Brief, File.ReadAllText(brief));
+        Assert.Equal(Brief, File.ReadAllText(unbuilt));
+        Assert.False(File.Exists(Path.Combine(briefs.Path, "units", "unbuilt.json")));
+        Assert.False(File.Exists(Path.Combine(briefs.Path, "units", "unknown.json")));
+    }
+
+    [Fact]
     public void A_readers_prompt_names_the_worktree_and_the_commit_it_started_from_and_changes_nothing()
     {
         using var repository = Repository();
