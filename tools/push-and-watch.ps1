@@ -11,8 +11,8 @@
   Here the full id of HEAD is read once, before the push; the push sends exactly that commit (git push origin
   <id>:refs/heads/main) and goes through tools\native.ps1, so that the pre-push hook runs the push check; the wait
   asks gh for that id alone, once a minute, up to -Minutes. Run the script as one tracked background task and commit
-  nothing until it ends. The push's output goes to a log in the temporary folder (or -LogFile); the last lines of it
-  are printed, then one line:
+  nothing until it ends. The push's output goes to a log in the temporary folder (or -LogFile); the push check's lines
+  of the open items the push worked on and the last lines of it are printed, then one line:
     "Build of <id>: success <title>" (exit 0), "Build of <id>: failure <title>" or a refused push (exit 1),
     "No build of <id> after <n> minutes" (exit 2; a gh call that fails is tried again a minute later, until then).
   The script stays ASCII.
@@ -49,6 +49,9 @@ $push = Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile', '
     -RedirectStandardOutput $pushLog -RedirectStandardError $errLog
 $pushed = $push.ExitCode
 $lines = @(Get-Content -LiteralPath $pushLog) + @(Get-Content -LiteralPath $errLog)
+# The push check's lines of the open items the push worked on (tools\push-check.ps1), wherever they stand in the log,
+# so that the one who pushed reads them; then the last lines.
+$lines | Where-Object { "$_" -like 'Push check: worked on, still open:*' } | ForEach-Object { Write-Host $_ }
 $lines | Select-Object -Last 4 | ForEach-Object { Write-Host $_ }
 if ($pushed -ne 0) {
     Write-Host "Push of $short refused (exit $pushed): nothing to wait for. The log: $pushLog"

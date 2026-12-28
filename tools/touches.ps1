@@ -34,6 +34,11 @@ here, Data written here, Outside calls here, Tests to run, Runs it, Reads every 
 Classes that name it, Classes that read every file of its folder, Window scripts owed, Documents, Open items that
 name it. Where the priorities list is not beside the repository, the last part is left out.
 
+A path that is not on disk (a file the work will create: a name with a \, a / or an extension), given beside a path or
+an app that is, does not stop the call: before the page, each is named on a line of its own, "New, not on disk yet:
+<path>; what it reaches is named once it exists", and the rest are answered (exit code 0). A call that has such paths
+and no path on disk and no app is refused (exit code 1), as is a word that is no path and no app.
+
 -Changed takes the files changed against origin/main, committed or not, and the untracked ones (bin, obj and the
 generated pages left out, those that tools\pages.ps1 -Written names), and prints one page for all of them.
 
@@ -712,9 +717,11 @@ if ($Changed) {
     if ($all.Count -eq 0) { Write-Output 'No file differs from origin/main.'; exit 0 }
 } else {
     if ($Target.Count -eq 0) { Write-Output 'Name a file, a folder or an app, or use -Changed.'; exit 1 }
+    $missing = @()
+    $answered = 0
     foreach ($word in $Target) {
         $relative = Resolve-Path-Name $word
-        if ($null -ne $relative) { $all += @(Get-FilesOf $relative); continue }
+        if ($null -ne $relative) { $all += @(Get-FilesOf $relative); $answered++; continue }
         # A file the last commit has and the tree no longer has (a commit that takes a file out names it,
         # tools\commit.ps1) is passed over, as -Changed passes it over: nothing of it is left to touch anything.
         $gone = ([string]$word).Trim().Replace('\', '/')
@@ -723,9 +730,18 @@ if ($Changed) {
         $ErrorActionPreference = 'Stop'
         if ($tracked.Count -gt 0) { continue }
         $apps = @(Find-App $sourceSet $word)
-        if ($apps.Count -eq 0) { Write-Output "'$word' is neither a path that exists nor an app."; exit 1 }
+        if ($apps.Count -eq 0) {
+            # A path still to be made: a word with a separator or an extension that nothing on disk answers to.
+            if ($word -match '[\\/]|\.\w+$' -and -not (Test-Path -LiteralPath $word)) { $missing += $word; continue }
+            Write-Output "'$word' is neither a path that exists nor an app."; exit 1
+        }
         $all += @(Get-FilesOf "src\$($apps[0].Project)")
         if (Test-Path -LiteralPath (Join-Path $root "src\$($apps[0].Project).Core")) { $all += @(Get-FilesOf "src\$($apps[0].Project).Core") }
+        $answered++
+    }
+    if ($missing.Count -gt 0) {
+        if ($answered -eq 0) { Write-Output "'$($missing[0])' is neither a path that exists nor an app."; exit 1 }
+        foreach ($word in $missing) { Write-Output "New, not on disk yet: $word; what it reaches is named once it exists" }
     }
 }
 $all = @($all | Select-Object -Unique)

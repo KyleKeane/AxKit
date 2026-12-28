@@ -16,10 +16,10 @@ namespace AxKit.Tests;
 [Trait("Holds", "shared-tool")]
 public sealed class TouchesScriptTests
 {
-    private static string[] Page(string target)
+    private static string[] Page(params string[] targets)
     {
         var start = new ProcessStartInfo(SystemPrograms.PowerShell) { WorkingDirectory = SourceTexts.RepositoryRoot() };
-        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(SourceTexts.RepositoryRoot(), "tools", "touches.ps1"), target })
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(SourceTexts.RepositoryRoot(), "tools", "touches.ps1") }.Concat(targets))
         {
             start.ArgumentList.Add(argument);
         }
@@ -28,6 +28,30 @@ public sealed class TouchesScriptTests
         Assert.False(result.TimedOut, "touches.ps1 did not end");
         Assert.True(result.ExitCode == 0, result.Printed + result.Error);
         return [.. result.Printed.Split('\n').Select(line => line.Trim())];
+    }
+
+    [Fact]
+    public void A_path_still_to_be_made_is_named_new_and_the_paths_on_disk_are_answered()
+    {
+        var page = Page(@"src\AxPass\NoSuchFileOfThisName.cs", @"src\AxPass\PassForm.cs");
+        Assert.Contains(@"New, not on disk yet: src\AxPass\NoSuchFileOfThisName.cs; what it reaches is named once it exists", page);
+        Assert.Contains(@"tests\AxPass.Tests", page);
+    }
+
+    [Fact]
+    public void A_call_whose_paths_are_all_still_to_be_made_is_refused()
+    {
+        var start = new ProcessStartInfo(SystemPrograms.PowerShell) { WorkingDirectory = SourceTexts.RepositoryRoot() };
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(SourceTexts.RepositoryRoot(), "tools", "touches.ps1"), @"src\AxPass\NoSuchFileOfThisName.cs", @"src\AxPass\NorThisOne.cs" })
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+        Assert.False(result.TimedOut, "touches.ps1 did not end");
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("is neither a path that exists nor an app", result.Printed, StringComparison.Ordinal);
+        Assert.DoesNotContain("New, not on disk yet", result.Printed, StringComparison.Ordinal);
     }
 
     [Fact]
