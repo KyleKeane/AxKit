@@ -206,6 +206,89 @@ public sealed class TouchesScriptTests
         Assert.DoesNotContain("Runs it:", document);
     }
 
+    private static void Git(string repository, params string[] arguments)
+    {
+        var start = new ProcessStartInfo("git");
+        foreach (var argument in new[] { "-C", repository }.Concat(arguments))
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+        Assert.False(result.TimedOut, $"git {string.Join(' ', arguments)} did not end");
+        Assert.True(result.ExitCode == 0, $"git {string.Join(' ', arguments)}: {result.Printed}{result.Error}");
+    }
+
+    /// <summary>
+    /// A stand-in repository holding copies of the tools and of the files the page reads, whose origin/main gained a
+    /// commit (a file of AxKit.Forms) after the branch was made; the branch changed a file of AxKit.Core. Returns the
+    /// printed page of <c>touches.ps1 -Changed</c>.
+    /// </summary>
+    private static string ChangedPageOfBranchBehindOrigin(string folder)
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var repository = Path.Combine(folder, "repository");
+        Directory.CreateDirectory(Path.Combine(repository, "tools"));
+        Directory.CreateDirectory(Path.Combine(repository, "docs", "axKit"));
+        Directory.CreateDirectory(Path.Combine(repository, "src", "AxKit.Core"));
+        Directory.CreateDirectory(Path.Combine(repository, "src", "AxKit.Forms"));
+        foreach (var script in Directory.GetFiles(Path.Combine(root, "tools"), "*.ps1"))
+        {
+            File.Copy(script, Path.Combine(repository, "tools", Path.GetFileName(script)));
+        }
+
+        foreach (var json in new[] { "components.json", "security.json", "data-map.json" })
+        {
+            File.Copy(Path.Combine(root, "docs", "axKit", json), Path.Combine(repository, "docs", "axKit", json));
+        }
+
+        File.Copy(Path.Combine(root, "src", "AxKit.Core", "Dispatch.cs"), Path.Combine(repository, "src", "AxKit.Core", "Dispatch.cs"));
+        Git(repository, "init", "-q", "-b", "main");
+        Git(repository, "config", "user.name", "test");
+        Git(repository, "config", "user.email", "test");
+        Git(repository, "config", "core.autocrlf", "false");
+        File.WriteAllText(Path.Combine(repository, "src", "AxKit.Forms", "NewerOnly.cs"), "namespace AxKit.Forms;\n");
+        Git(repository, "add", "-A");
+        Git(repository, "commit", "-q", "-m", "The base");
+        Git(repository, "checkout", "-q", "-b", "branch");
+        File.WriteAllText(Path.Combine(repository, "src", "AxKit.Core", "BranchOnly.cs"), "namespace AxKit.Core;\n");
+        Git(repository, "add", "-A");
+        Git(repository, "commit", "-q", "-m", "The branch's change");
+        Git(repository, "checkout", "-q", "main");
+        File.WriteAllText(Path.Combine(repository, "src", "AxKit.Forms", "NewerOnly.cs"), "namespace AxKit.Forms;\n// pushed later\n");
+        Git(repository, "add", "-A");
+        Git(repository, "commit", "-q", "-m", "A later push");
+        Git(repository, "update-ref", "refs/remotes/origin/main", "main");
+        Git(repository, "checkout", "-q", "branch");
+
+        var start = new ProcessStartInfo(SystemPrograms.PowerShell) { WorkingDirectory = repository };
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(repository, "tools", "touches.ps1"), "-Changed" })
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+        Assert.False(result.TimedOut, "touches.ps1 did not end");
+        Assert.True(result.ExitCode == 0, result.Printed + result.Error);
+        return result.Printed;
+    }
+
+    /// <summary>
+    /// <c>-Changed</c> counts a worktree's own changes alone (2026-12-28: worktrees made before three pushes were owed
+    /// the test classes of those pushes' files): a file changed on the branch is named, and one that only origin/main
+    /// gained after the branch was made is not.
+    /// </summary>
+    [Fact]
+    public void Changed_names_the_files_of_the_branch_and_not_those_origin_main_gained_after_it_was_made()
+    {
+        using var temp = new TempFolder("touches-merge-base");
+
+        var page = ChangedPageOfBranchBehindOrigin(temp.Path);
+
+        Assert.Contains(@"src\AxKit.Core", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("AxKit.Forms", page, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void A_name_that_is_no_path_and_no_app_is_refused_and_a_file_the_commit_takes_out_is_not()
     {

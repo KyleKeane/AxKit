@@ -39,8 +39,10 @@ an app that is, does not stop the call: before the page, each is named on a line
 <path>; what it reaches is named once it exists", and the rest are answered (exit code 0). A call that has such paths
 and no path on disk and no app is refused (exit code 1), as is a word that is no path and no app.
 
--Changed takes the files changed against origin/main, committed or not, and the untracked ones (bin, obj and the
-generated pages left out, those that tools\pages.ps1 -Written names), and prints one page for all of them.
+-Changed takes the files changed since the merge base of HEAD and origin/main (so that a commit pushed to origin/main
+after the worktree was made is not counted as its change), committed or not, and the untracked ones (bin, obj and the
+generated pages left out, those that tools\pages.ps1 -Written names), and prints one page for all of them. Where there
+is no origin/main, it takes the files changed against origin/main as before.
 
 -Check prints no page: for each project folder under src it makes the page in memory and fails, with the folder and
 the error, when one cannot be made, and when components.json, security.json or data-map.json cannot be read. Exit
@@ -138,7 +140,12 @@ function Get-FilesOf([string]$Relative) {
 function Get-ChangedFiles {
     $names = @()
     $ErrorActionPreference = 'Continue'
-    $names += @(& git -C $root diff --name-only origin/main)
+    # From the merge base of HEAD and origin/main, so that a commit pushed to origin/main after this branch was made
+    # is not counted as the branch's change; with no origin/main (or no common commit) the base is origin/main as it was.
+    $base = 'origin/main'
+    $mergeBase = @(& git -C $root merge-base HEAD origin/main 2>$null)
+    if ($LASTEXITCODE -eq 0 -and $mergeBase.Count -eq 1 -and ([string]$mergeBase[0]).Trim()) { $base = ([string]$mergeBase[0]).Trim() }
+    $names += @(& git -C $root diff --name-only $base)
     $names += @(& git -C $root ls-files --others --exclude-standard)
     $ErrorActionPreference = 'Stop'
     $generated = @(Get-GeneratedPatterns)
