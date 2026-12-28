@@ -58,7 +58,10 @@
     state     the worktree's state is the same at the end as at the start: nothing changed under the checks.
   Each check's output is a file in %TEMP%\axkit-work\hand-back\<worktree>\<id>.txt. The record,
   %TEMP%\axkit-work\hand-back\<worktree>.json, holds the unit, the worktree, the base, the head, the state at the start
-  (tools\hand-back-record.ps1 says how it is counted), the time, the verdict, each check (id, ok, file) and the report.
+  (tools\hand-back-record.ps1 says how it is counted), the time, the verdict, the tries (the field "tries": the
+  hand-back runs of this worktree for this unit, this run included: 1 on the first, the earlier record's count plus
+  one after, 1 again when the unit changes; a record of the old form without the field counts 0), each check (id, ok,
+  file) and the report.
   One line a check, then the last line. -UnitFolder and -RecordFolder name other folders for the unit files and the
   records (this script's tests).
 
@@ -490,6 +493,19 @@ else { Add-Check 'state' $false 'the worktree changed while the checks ran: run 
 
 $failedCount = @($checks | Where-Object { -not $_.ok }).Count
 $verdict = if ($failedCount -eq 0) { 'ok' } else { 'refused' }
+# The tries: the hand-back runs of this worktree for this unit, this run included. The record of the last run says how
+# many there were (a record of the old form, without the field, counts as 0); another unit starts again at 1.
+$tries = 1
+if (Test-Path -LiteralPath $recordPath -PathType Leaf) {
+    try {
+        $earlier = [IO.File]::ReadAllText($recordPath, [Text.Encoding]::UTF8) | ConvertFrom-Json -ErrorAction Stop
+        if ([string]$earlier.unit -ieq $Unit) {
+            $before = 0
+            if ($null -ne $earlier.PSObject.Properties['tries']) { [void][int]::TryParse([string]$earlier.tries, [ref]$before) }
+            $tries = [Math]::Max(0, $before) + 1
+        }
+    } catch { $tries = 1 }
+}
 $record = [ordered]@{
     unit = $Unit
     worktree = $name
@@ -498,6 +514,7 @@ $record = [ordered]@{
     state = $stateBefore
     at = (Get-Date).ToString('yyyy-MM-ddTHH:mm:sszzz', [Globalization.CultureInfo]::InvariantCulture)
     verdict = $verdict
+    tries = $tries
     checks = @($checks.ToArray())
     report = $reportPath
 }

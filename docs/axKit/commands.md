@@ -642,7 +642,8 @@ made up for the occasion.
   its tests seen to fail, `test-proofs.ps1 -TryNew -Base <the unit's base>`; present only when there is one); report (the report has its four headed
   parts, "Decisions the brief did not make", "Not verified", "Looks wrong, not touched" and "Changelog"); state (the
   worktree did not change under the checks). It writes the record `%TEMP%\axkit-work\hand-back\<worktree>.json`
-  (unit, worktree, base, head, state, at, verdict, checks, report) and each check's output beside it, in
+  (unit, worktree, base, head, state, at, verdict, checks, report, and tries: the runs of this worktree for this unit,
+  this one included) and each check's output beside it, in
   `hand-back\<worktree>\<id>.txt`; its last line is `hand-back: ok` or `hand-back: refused, <n> to mend`. Exit 0, 1
   or 2 (usage). `tools/hand-back-record.ps1`, dot-sourced, holds the record: `Test-HandBack <worktree>` says whether
   it is there, ok and still the worktree's head and state (the SHA-256 of git's status, its diff against HEAD and each

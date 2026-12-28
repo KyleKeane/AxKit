@@ -12,7 +12,8 @@
   %TEMP%\axkit-work\hand-back\<worktree>.json, <worktree> the name of the worktree's folder:
     {"unit": "<the unit's name>", "worktree": "<the folder's name>", "base": "<the commit the work stood on>",
      "head": "<the worktree's commit>", "state": "<SHA-256 of the worktree's state>", "at": "<the time>",
-     "verdict": "ok" or "refused", "checks": [{"id": "pages", "ok": true, "file": "<its output>"}, ...],
+     "verdict": "ok" or "refused", "tries": <the hand-back runs of this worktree for this unit, this one included>,
+     "checks": [{"id": "pages", "ok": true, "file": "<its output>"}, ...],
      "report": "<the report file>"}
   The state is the SHA-256 of what git says of the worktree: git status --porcelain (untracked files listed one by
   one), git diff HEAD, and, since git diff leaves them out, each untracked file's path and bytes, in ordinal order.

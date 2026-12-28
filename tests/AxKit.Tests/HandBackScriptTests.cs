@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using AxKit.Core;
 using AxKit.TestShared;
 
@@ -399,6 +400,82 @@ public sealed class HandBackScriptTests
         Assert.Contains("ok: proofs-try: 2 test proof(s) planted in a copy", with.Printed);
         Assert.Contains("tried proof Some.Tests/NewTests.Refuses_two", CheckOutput(folder, "proofs-try"));
         Assert.Equal("hand-back: ok", LastLine(with));
+    }
+
+    /// <summary>The table of proofs for NewTestsWithCounterexample, the second entry's why as given ("never-fails" is the stand-in's test that holds on its fault).</summary>
+    private static string ProofsFor(string secondWhy) =>
+        "{\n  \"about\": \"x\",\n  \"entries\": [\n"
+        + "    { \"kind\": \"fixed\", \"test\": \"Some.Tests/NewTests.Holds_one\", \"fault\": [{ \"file\": \"src.txt\", \"find\": \"one\", \"put\": \"two\" }], \"why\": \"a count of two breaks it\" },\n"
+        + "    { \"kind\": \"fixed\", \"test\": \"Some.Tests/NewTests.Refuses_two\", \"fault\": [{ \"file\": \"src.txt\", \"find\": \"one\", \"put\": \"two\\nthree\" }], \"why\": \"" + secondWhy + "\" }\n  ]\n}\n";
+
+    /// <summary>
+    /// The proofs-try check refuses in two ways, each with its counterexample: a proof whose test does not fail on its
+    /// fault ("not all proved"), and a table of proofs that does not read ("did not try"); the same work with a proof
+    /// that fails on its fault, and a table that reads, passes.
+    /// </summary>
+    [Fact]
+    public void A_proof_not_seen_to_fail_or_a_table_that_does_not_read_refuses_proofs_try()
+    {
+        using var folder = new TempFolder("hand-back-script");
+        var (_, worktree) = Make(folder);
+        Unit(folder, "ordinary", "tests/Some.Tests/");
+        Write(worktree, "tests/Some.Tests/NewTests.cs", NewTestsWithCounterexample);
+        var report = folder.File("report.md", ReportWhole);
+
+        Write(worktree, "docs/axKit/test-proofs.json", ProofsFor("never-fails"));
+        var notProved = HandBack(folder, worktree, report);
+        Write(worktree, "docs/axKit/test-proofs.json", ProofsFor("a count of three breaks it"));
+        var proved = HandBack(folder, worktree, report);
+        Write(worktree, "docs/axKit/test-proofs.json", "{ not json\n");
+        var unread = HandBack(folder, worktree, report);
+
+        Assert.Contains("refused: proofs-try: 2 test proof(s) tried, not all proved (exit 1)", notProved.Printed);
+        Assert.Contains("hand-back: refused", LastLine(notProved));
+        Assert.Contains("ok: proofs-try: 2 test proof(s) planted in a copy", proved.Printed);
+        Assert.Equal("hand-back: ok", LastLine(proved));
+        Assert.Contains("refused: proofs-try: tools\\test-proofs.ps1 -TryNew did not try:", unread.Printed);
+        Assert.Contains("does not read", unread.Printed);
+        Assert.DoesNotContain("not all proved", unread.Printed);
+        Assert.Contains("hand-back: refused", LastLine(unread));
+    }
+
+    /// <summary>
+    /// The record keeps "tries": the hand-back runs of this worktree for this unit, this one included, 1 on the first,
+    /// the earlier record's count plus one after; a record of the old form, without the field, counts 0 before this
+    /// run; another unit's record starts again at 1.
+    /// </summary>
+    [Fact]
+    public void The_record_counts_the_tries_of_this_worktree_for_this_unit()
+    {
+        using var folder = new TempFolder("hand-back-script");
+        var (_, worktree) = Make(folder);
+        Unit(folder, "ordinary", "src.txt");
+        Write(worktree, "src.txt", "one\ntwo\n");
+        var report = folder.File("report.md", ReportWhole);
+        var path = Path.Combine(Records(folder), "worktree.json");
+
+        var first = HandBack(folder, worktree, report);
+        var firstTries = Record(folder).GetProperty("tries").GetInt32();
+        var second = HandBack(folder, worktree, report);
+        var secondTries = Record(folder).GetProperty("tries").GetInt32();
+        var old = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        old.Remove("tries");
+        File.WriteAllText(path, old.ToJsonString());
+        var third = HandBack(folder, worktree, report);
+        var thirdTries = Record(folder).GetProperty("tries").GetInt32();
+        var other = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        other["unit"] = "another";
+        other["tries"] = 7;
+        File.WriteAllText(path, other.ToJsonString());
+        var fourth = HandBack(folder, worktree, report);
+        var fourthTries = Record(folder).GetProperty("tries").GetInt32();
+
+        Assert.Equal("hand-back: ok", LastLine(first));
+        Assert.Equal("hand-back: ok", LastLine(second));
+        Assert.Equal("hand-back: ok", LastLine(third));
+        Assert.Equal("hand-back: ok", LastLine(fourth));
+        Assert.Equal(new[] { 1, 2, 1, 1 }, new[] { firstTries, secondTries, thirdTries, fourthTries });
+        Assert.Equal("u", Record(folder).GetProperty("unit").GetString());
     }
 
     /// <summary>
