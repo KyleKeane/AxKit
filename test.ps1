@@ -51,6 +51,11 @@
   The record is written last, after every exit of a run that did not pass; a record that cannot be written never
   changes the run's outcome.
 
+  A run that failed leaves a line too, in %TEMP%\axkit-work\hand-back\test-failures.jsonl (time, worktree, project,
+  classes, failed: the names of the "Failed <name>" lines, and the state and head the run started on), which
+  tools\flaky.ps1 reads to tell a test that failed and later passed on the same state: a flaky test. It is written in a
+  try after the run, so it never changes the outcome, and only when a test name was read.
+
 .EXAMPLE
   .\test.ps1                 # every test project, without the slow set
   .\test.ps1 axFile          # one project: tests\AxFile.Tests
@@ -217,6 +222,10 @@ if ($passedRunKept) {
 $inFlight = -1
 try { $inFlight = Get-LocksInFlight @($slotNames[$slot]) } catch { $inFlight = -1 }
 $runPassed = $false
+# The names of the tests that failed, read from the run's "Failed <name>" lines as they pass by, for the record of a
+# failed run (tools\flaky.ps1 reads it). The lines are passed on unchanged.
+$failedNames = New-Object System.Collections.Generic.List[string]
+$readFailed = { if ("$_" -match '^\s*Failed\s+(\S+)') { if (-not $failedNames.Contains($Matches[1])) { $failedNames.Add($Matches[1]) } }; $_ }
 try {
     # The runner writes a failing test to stderr; when this script's output is redirected (a log, a gate run), Windows
     # PowerShell would turn that line into a terminating error under Stop and end the run at the first failure. The
@@ -233,7 +242,7 @@ try {
         try {
             # The runner's console logger at minimal: a failing test with its message and stack trace, no line for a
             # test that passed (at -v q alone the runner would print a failure's name and no word of why).
-            Invoke-OnOwnDesktop dotnet test $filter --configuration (Get-BuildKind 'play') --nologo -v q --logger 'console;verbosity=minimal' @speed
+            Invoke-OnOwnDesktop dotnet test $filter --configuration (Get-BuildKind 'play') --nologo -v q --logger 'console;verbosity=minimal' @speed | ForEach-Object $readFailed
             $code = $LASTEXITCODE
         } finally {
             Remove-Item -LiteralPath $filter -ErrorAction SilentlyContinue
@@ -245,7 +254,7 @@ try {
     } else {
         foreach ($project in $projects) {
             Write-Host "Testing $($project.BaseName)..."
-            Invoke-OnOwnDesktop dotnet test $project.FullName --configuration (Get-BuildKind 'play') --nologo -v q --logger 'console;verbosity=minimal' @speed
+            Invoke-OnOwnDesktop dotnet test $project.FullName --configuration (Get-BuildKind 'play') --nologo -v q --logger 'console;verbosity=minimal' @speed | ForEach-Object $readFailed
             if ($LASTEXITCODE -ne 0) {
                 Write-Host "$($project.BaseName) failed."
                 exit $LASTEXITCODE
@@ -259,6 +268,25 @@ try {
     if ($Class.Count -gt 0) { $timeWhat += "; class $($Class -join ', ')" }
     if ($All) { $timeWhat += '; with the slow set' }
     if ($timeLogged) { try { Write-TimeLine 'test' $timeWhat $runStarted $runPassed $waitedSeconds -Holder (Split-Path -Leaf $root) -InFlight $inFlight } catch { } }
+    # A run that failed leaves one line in test-failures.jsonl beside the records of passed runs, for tools\flaky.ps1:
+    # time, worktree, project, classes, the names of the tests that failed, and the worktree's state and head as the run
+    # started (a failure whose same state later passed was flaky). In a try, after the run: it never changes the outcome.
+    if (-not $runPassed -and $failedNames.Count -gt 0) {
+        try {
+            $failedLine = [ordered]@{
+                time = (Get-Date).ToString('yyyy-MM-ddTHH:mm:sszzz', [Globalization.CultureInfo]::InvariantCulture)
+                worktree = (Split-Path -Leaf $root)
+                project = $Only
+                classes = @($Class)
+                failed = @($failedNames)
+                state = $passedState
+                head = $passedHead
+            }
+            $failedFolder = Join-Path ([IO.Path]::GetTempPath()) 'axkit-work\hand-back'
+            [void][IO.Directory]::CreateDirectory($failedFolder)
+            [IO.File]::AppendAllText((Join-Path $failedFolder 'test-failures.jsonl'), ((ConvertTo-Json -InputObject $failedLine -Compress) + "`n"), (New-Object System.Text.UTF8Encoding($false)))
+        } catch { }
+    }
     # The build servers (the compiler server, any MSBuild node) end with the run instead of idling for minutes on
     # several hundred megabytes, whichever way the run ended (Directory.Build.rsp).
     dotnet build-server shutdown | Out-Null

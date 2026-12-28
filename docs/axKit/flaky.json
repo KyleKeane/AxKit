@@ -1,0 +1,26 @@
+{
+  "about": "The tests that failed and then passed on the same code (flaky), each with its cause and its mend, so that the causes are mended, not only the tests (the maintainer, 2026-12-28: find out why so many tests are unstable). tools/flaky.ps1 measures them (a flaky failure on GitHub: a build whose first attempt failed and a later attempt passed; locally: a failure that a later run passed on the same worktree state) and prints each test's rate with its 95 percent Wilson interval; its page marks each test of this table with its cause and each flaky test not here as \"cause not yet named\". causes is a closed list, each with its words and its usual mend. tests is one entry for each test known to be flaky: test (the full name, namespace and class and method), cause (one of causes), evidence (where it was seen: a build, a run), mend (what is to be done, or what was done), and item (the backlog entry that holds the mend) or \"mended <commit>\" once mended. tools/flaky.ps1 -Check holds this file: a cause off the list or a test without evidence is refused.",
+  "causes": [
+    { "id": "timing", "words": "The test waits a fixed time, or reads the clock, and a slow computer (a build machine under load) is slower than the time it allowed.", "mend": "Wait for the event itself (a signal, a poll with a generous limit) in place of a fixed time; never assert a duration." },
+    { "id": "shared-state", "words": "The test reads or writes something that other tests or runs share: a folder, a file, a registry key, a mutex, a static, the log.", "mend": "Give the test a state of its own (a TempFolder, a name made for the run); never the shared place." },
+    { "id": "ordering", "words": "The test passes only after another has run first, or before another, and the runner's order is not fixed.", "mend": "Make the test make everything it reads; or put the tests that must share one thing in one class." },
+    { "id": "load", "words": "The test passes alone and fails while other test runs or programs keep the processors busy.", "mend": "Measure with tools/flaky.ps1 -Repeat -Load; then lift the limit it hits (a time, a count) or make the work it waits on smaller." },
+    { "id": "script-changed-under-test", "words": "A script or file the test starts was changed (by a work on another branch, or by the run itself) while the test ran.", "mend": "Copy what the test runs into a folder of its own at the start, or run the tests of that script only on a state that no work changes." }
+  ],
+  "tests": [
+    {
+      "test": "AxDevMcp.Tests.ProgressTests.A_call_with_a_progress_token_is_sent_notices_with_growing_numbers_and_the_scripts_lines_then_its_whole_answer_last",
+      "cause": "timing",
+      "evidence": "the build of 24faf117 on GitHub, 2026-12-28: failed at its first attempt and passed at the next, with no change between them",
+      "mend": "wait for the notices themselves, not for a time",
+      "item": "reflection backlog entry 52 (ProgressTests waits for the first line from the call)"
+    },
+    {
+      "test": "AxKit.Tests.ControlAreaKeyMessageTests.The_window_active_again_starts_the_hold_of_its_question_again",
+      "cause": "timing",
+      "evidence": "the build of dad101e9 on GitHub, 2026-12-28: failed at its first attempt and passed at the next, with no change between them",
+      "mend": "start the hold from the event, not from a time read twice",
+      "item": "reflection backlog entry 58 (ControlAreaKeyMessageTests: the focus after the window is active again)"
+    }
+  ]
+}
