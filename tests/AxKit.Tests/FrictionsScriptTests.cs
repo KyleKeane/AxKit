@@ -323,6 +323,12 @@ public sealed class FrictionsScriptTests
     [InlineData("retired-unknown-kind", "a retired line of the unit u1-made-up names the kind \"slow\", which is no kind of the flags")]
     [InlineData("server-step-unknown", "the server step run_everything is no tool of the development server of docs/axKit/dev-mcp.json.")]
     [InlineData("flag-kind-not-a-friction", "the flag kind shy is no kind of docs/axKit/frictions.json.")]
+    [InlineData("stability-missing", "docs/axKit/scores.json: has no block stability")]
+    [InlineData("stability-key-missing", "docs/axKit/scores.json: the block stability has no key backlogShrinking.")]
+    [InlineData("stability-rate-out-of-range", "stability firstTryAtLeast is a number from 0 to 1.")]
+    [InlineData("stability-rounds-fraction", "stability rounds is a whole number of at least 1.")]
+    [InlineData("stability-highs-negative", "stability readerHighsAtMost is a whole number of at least 0.")]
+    [InlineData("stability-flag-not-boolean", "stability flagsPerUnitRising is true or false.")]
     public void The_check_names_each_fault_of_a_table(string fault, string expected)
     {
         using var folder = new TempFolder("frictions-fault");
@@ -356,6 +362,12 @@ public sealed class FrictionsScriptTests
             case "retired-unknown-kind": scores["retired"] = new JsonArray(new JsonObject { ["unit"] = "u1-made-up", ["kind"] = "slow", ["tool"] = "tools/test.ps1" }); break;
             case "server-step-unknown": scores["serverSteps"]!.AsArray().Add(new JsonObject { ["tool"] = "run_everything", ["step"] = "everything at once" }); break;
             case "flag-kind-not-a-friction": scores["flagKinds"]!.AsArray().Add("shy"); break;
+            case "stability-missing": scores.Remove("stability"); break;
+            case "stability-key-missing": scores["stability"]!.AsObject().Remove("backlogShrinking"); break;
+            case "stability-rate-out-of-range": scores["stability"]!.AsObject()["firstTryAtLeast"] = 1.5; break;
+            case "stability-rounds-fraction": scores["stability"]!.AsObject()["rounds"] = 2.5; break;
+            case "stability-highs-negative": scores["stability"]!.AsObject()["readerHighsAtMost"] = -1; break;
+            case "stability-flag-not-boolean": scores["stability"]!.AsObject()["flagsPerUnitRising"] = "no"; break;
             default: throw new ArgumentException(fault);
         }
 
@@ -387,6 +399,106 @@ public sealed class FrictionsScriptTests
         var refused = Frictions("-Check", "-ScoreTable", folder.File("scores-no-tool.json", scores.ToJsonString()), "-Lists", PlantList(folder));
         Assert.Equal(1, refused.ExitCode);
         Assert.Contains("a retired line of the unit u1-made-up says what tool or check retired it.", refused.Output, StringComparison.Ordinal);
+    }
+
+    /// <summary>A folder of the shape -From reads, with the units given: (unit, round or null, worktree, tries, flags, readings as high/normal/low/toMain).</summary>
+    private static string PlantRounds(TempFolder folder, string stamp, (string Unit, int? Round, string Worktree, int Tries, int Flags, int[]? Reading)[] units, string[]? backlog = null, string[]? settled = null)
+    {
+        var from = Path.Combine(folder.Path, "from-" + stamp);
+        foreach (var part in new[] { "units", "hand-back", "reports", "reflection" }) { Directory.CreateDirectory(Path.Combine(from, part)); }
+        var readings = new List<string>();
+        var at = new DateTime(2026, 12, 1, 10, 0, 0, DateTimeKind.Utc);
+        foreach (var unit in units)
+        {
+            var file = new JsonObject { ["unit"] = unit.Unit };
+            if (unit.Round is int round) { file["round"] = round; }
+            File.WriteAllText(Path.Combine(from, "units", unit.Unit + ".json"), file.ToJsonString());
+            var record = new JsonObject { ["unit"] = unit.Unit, ["worktree"] = unit.Worktree, ["at"] = at.AddDays(unit.Round ?? 0).ToString("o"), ["verdict"] = "ok", ["tries"] = unit.Tries };
+            File.WriteAllText(Path.Combine(from, "hand-back", unit.Worktree + ".json"), record.ToJsonString());
+            var flags = Enumerable.Range(0, unit.Flags).Select(n => new JsonObject { ["time"] = at.ToString("o"), ["unit"] = unit.Unit, ["kind"] = "awkward", ["words"] = "w" + n }.ToJsonString());
+            File.WriteAllLines(Path.Combine(from, "reports", unit.Unit + ".frictions.jsonl"), flags);
+            if (unit.Reading is { } r) { readings.Add(new JsonObject { ["time"] = at.ToString("o"), ["unit"] = unit.Unit, ["reading"] = "reader-1", ["high"] = r[0], ["normal"] = r[1], ["low"] = r[2], ["toMain"] = r[3] }.ToJsonString()); }
+        }
+
+        File.WriteAllLines(Path.Combine(from, "reflection", "readings.jsonl"), readings);
+        File.WriteAllLines(Path.Combine(from, "reflection", "backlog.jsonl"), backlog ?? []);
+        File.WriteAllLines(Path.Combine(from, "reflection", "backlog-settled.jsonl"), settled ?? []);
+        return from;
+    }
+
+    private static string BacklogLine(int day) => new JsonObject { ["time"] = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc).AddDays(day).ToString("o"), ["n"] = day }.ToJsonString();
+
+    private static (string, int?, string, int, int, int[]?)[] ThreeRounds(int[]? readingOfLast = null) =>
+    [
+        ("u7a", 7, "contrib-r7-1", 1, 1, null), ("u7b", 7, "contrib-r7-2", 1, 1, null),
+        ("u8a", 8, "contrib-r8-1", 1, 1, null), ("u8b", 8, "contrib-r8-2", 1, 1, null),
+        ("u9a", 9, "contrib-r9-1", 1, 1, readingOfLast), ("u9b", 9, "contrib-r9-2", 1, 1, null),
+    ];
+
+    [Fact]
+    public void A_round_with_a_High_from_a_reader_is_not_stable_and_the_condition_is_named()
+    {
+        using var folder = new TempFolder("frictions-high");
+        var from = PlantRounds(folder, "high", ThreeRounds([1, 2, 3, 1]));
+        var result = Frictions("-Pilot", "-From", from);
+        Assert.Equal(0, result.ExitCode);
+        var lines = Lines(result);
+        Assert.Contains("## By round", lines);
+        Assert.Contains("- Round 9: 2 unit(s); first try 2 of 2; flags per unit 1; refused tries per unit 0; readings 1 (High 1, Normal 2, Low 3), not to main 1; backlog opened 0, settled 0.", lines);
+        Assert.Contains("- Round 8: 2 unit(s); first try 2 of 2; flags per unit 1; refused tries per unit 0; readings 0 (High 0, Normal 0, Low 0), not to main 0; backlog opened 0, settled 0.", lines);
+        Assert.True(Array.IndexOf(lines, "## By round") > Array.IndexOf(lines, "## Hand-backs per unit"), "the part comes after the others");
+        Assert.True(Array.FindIndex(lines, line => line.StartsWith("- Round 7:", StringComparison.Ordinal)) < Array.FindIndex(lines, line => line.StartsWith("- Round 8:", StringComparison.Ordinal)), "the lowest round first");
+        Assert.Contains("Stable by the last 3 rounds: no: readers' Highs above 0 in round 9", lines);
+    }
+
+    [Fact]
+    public void Three_rounds_that_hold_every_condition_are_stable_and_fewer_are_not_yet_judged()
+    {
+        using var folder = new TempFolder("frictions-stable");
+        var backlog = new[] { BacklogLine(7), BacklogLine(8), BacklogLine(9) };
+        var settled = new[] { BacklogLine(7), BacklogLine(8), BacklogLine(9) };
+        var stable = PlantRounds(folder, "stable", ThreeRounds(), backlog, settled);
+        var result = Frictions("-Pilot", "-From", stable);
+        Assert.Equal(0, result.ExitCode);
+        Assert.Contains("Stable by the last 3 rounds: yes", Lines(result));
+        Assert.Contains("- Round 8: 2 unit(s); first try 2 of 2; flags per unit 1; refused tries per unit 0; readings 0 (High 0, Normal 0, Low 0), not to main 0; backlog opened 1, settled 1.", Lines(result));
+
+        var two = PlantRounds(folder, "two", ThreeRounds().Skip(2).ToArray());
+        Assert.Contains("Stable by the last 3 rounds: not yet judged: 2 of 3 rounds", Lines(Frictions("-Pilot", "-From", two)));
+    }
+
+    [Fact]
+    public void A_round_is_not_stable_by_its_first_tries_its_flags_rising_or_its_backlog_and_each_is_named()
+    {
+        using var folder = new TempFolder("frictions-unstable");
+        var units = new (string, int?, string, int, int, int[]?)[]
+        {
+            ("u7a", 7, "contrib-r7-1", 1, 0, null), ("u7b", 7, "contrib-r7-2", 1, 0, null),
+            ("u8a", 8, "contrib-r8-1", 1, 1, null), ("u8b", 8, "contrib-r8-2", 1, 1, null),
+            ("u9a", 9, "contrib-r9-1", 3, 2, null), ("u9b", 9, "contrib-r9-2", 1, 2, null),
+        };
+        var from = PlantRounds(folder, "unstable", units, [BacklogLine(8), BacklogLine(9), BacklogLine(9)], [BacklogLine(8), BacklogLine(9)]);
+        var lines = Lines(Frictions("-Pilot", "-From", from));
+        Assert.Contains("- Round 9: 2 unit(s); first try 1 of 2; flags per unit 2; refused tries per unit 1; readings 0 (High 0, Normal 0, Low 0), not to main 0; backlog opened 2, settled 1.", lines);
+        var verdict = lines.Single(line => line.StartsWith("Stable by the last 3 rounds: no:", StringComparison.Ordinal));
+        Assert.Contains("first try under 0.9 of the units in round 9", verdict, StringComparison.Ordinal);
+        Assert.Contains("flags per unit rising", verdict, StringComparison.Ordinal);
+        Assert.Contains("backlog not shrinking (more opened than settled in round 9)", verdict, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_unit_with_no_round_goes_on_one_line_and_a_worktree_named_for_its_round_gives_it()
+    {
+        using var folder = new TempFolder("frictions-noround");
+        var units = new (string, int?, string, int, int, int[]?)[]
+        {
+            ("ux", null, "agent-zz", 1, 0, null), ("uy", null, "agent-yy", 1, 0, null), ("uw", null, "contrib-r4-2", 1, 0, null),
+        };
+        var from = PlantRounds(folder, "noround", units);
+        var lines = Lines(Frictions("-Pilot", "-From", from));
+        Assert.Contains("- No round: ux, uy.", lines);
+        Assert.Contains(lines, line => line.StartsWith("- Round 4: 1 unit(s); first try 1 of 1;", StringComparison.Ordinal));
+        Assert.Contains("Stable by the last 3 rounds: not yet judged: 1 of 3 rounds", lines);
     }
 
     private static string RealScores => Path.Combine(Root, "docs", "axKit", "scores.json");

@@ -50,7 +50,10 @@
       serverSteps) done through the development server's tools, a step done when its tool was called for the unit;
       the failures by tool (a call whose exit code is not 0); the flags by kind, and each kind flagged by more than one
       agent with each agent's words, cleaned as every excerpt is; the tools never called; and the hand-backs per unit
-      (its hand_back calls and the one that held, its record's last verdict, whether it was brought). -Since as for
+      (its hand_back calls and the one that held, its record's last verdict, whether it was brought); and last, "## By
+      round": one line a round, the lowest first (units, first tries, flags and refused tries per unit, the readers'
+      readings, the backlog opened and settled; a unit's round from its unit file, else its worktree contrib-r<N>-...,
+      else the line "No round"), then one line of stability by the block stability of scores.json. -Since as for
       -Inventory, the newest release tag without it.
   -Liability -Kind <liability id> -Words <one line>
       Refused (exit 1) when the kind is not a liability of frictions.json, with the list: the one way to a spot fix
@@ -398,6 +401,20 @@ function Test-Scores($Data, $FrictionKinds, $Faults) {
         if ($flagKinds -notcontains $retiredKind) { $Faults.Add("${where}: a retired line of the unit $retiredUnit names the kind ""$retiredKind"", which is no kind of the flags: $($flagKinds -join ', ').") }
         if (-not (Get-Text $line.tool)) { $Faults.Add("${where}: a retired line of the unit $retiredUnit says what tool or check retired it.") }
     }
+    $stability = $Data.stability
+    if ($null -eq $stability) { $Faults.Add("${where}: has no block stability (the rule of the stable pilot: rounds, firstTryAtLeast, readerHighsAtMost, flagsPerUnitRising, backlogShrinking).") }
+    else {
+        foreach ($key in @('rounds', 'firstTryAtLeast', 'readerHighsAtMost', 'flagsPerUnitRising', 'backlogShrinking', 'about')) {
+            if (-not $stability.PSObject.Properties[$key]) { $Faults.Add("${where}: the block stability has no key $key.") }
+        }
+        if ($stability.PSObject.Properties['rounds'] -and -not ((Test-WholeNumber $stability.rounds) -and $stability.rounds -ge 1)) { $Faults.Add("${where}: stability rounds is a whole number of at least 1.") }
+        if ($stability.PSObject.Properties['firstTryAtLeast'] -and -not (($stability.firstTryAtLeast -is [int] -or $stability.firstTryAtLeast -is [long] -or $stability.firstTryAtLeast -is [double] -or $stability.firstTryAtLeast -is [decimal]) -and $stability.firstTryAtLeast -ge 0 -and $stability.firstTryAtLeast -le 1)) { $Faults.Add("${where}: stability firstTryAtLeast is a number from 0 to 1.") }
+        if ($stability.PSObject.Properties['readerHighsAtMost'] -and -not ((Test-WholeNumber $stability.readerHighsAtMost) -and $stability.readerHighsAtMost -ge 0)) { $Faults.Add("${where}: stability readerHighsAtMost is a whole number of at least 0.") }
+        foreach ($key in @('flagsPerUnitRising', 'backlogShrinking')) {
+            if ($stability.PSObject.Properties[$key] -and $stability.$key -isnot [bool]) { $Faults.Add("${where}: stability $key is true or false.") }
+        }
+        if ($stability.PSObject.Properties['about'] -and -not (Get-Text $stability.about)) { $Faults.Add("${where}: stability says in its about how the line is worded.") }
+    }
     foreach ($row in @($Data.notScored | Where-Object { $null -ne $_ })) { if (-not (Get-Text $row.why)) { $Faults.Add("${where}: the thing not scored $(Get-Text $row.id) says why.") } }
 }
 
@@ -700,6 +717,10 @@ function Get-Places {
         $places['github'] = Join-Path $From 'gh-runs.json'
         $places['usage-log'] = Join-Path $From 'usage-dev-mcp.jsonl'
         $places['reports'] = Join-Path $From 'reports'
+        $places['units'] = Join-Path $From 'units'
+        $places['readings'] = Join-Path $From 'reflection\readings.jsonl'
+        $places['backlog'] = Join-Path $From 'reflection\backlog.jsonl'
+        $places['settled'] = Join-Path $From 'reflection\backlog-settled.jsonl'
     } else {
         $places['transcripts'] = Get-TranscriptFolder
         $places['time-log'] = $(if (Test-Path -LiteralPath (Get-BesideFolder 'axkit-management')) { Get-TimesFile } else { '' })
@@ -708,6 +729,11 @@ function Get-Places {
         $places['github'] = ''
         $places['usage-log'] = Join-Path (Get-OutputsFolder) 'usage-dev-mcp.jsonl'
         $places['reports'] = Join-Path (Get-OutputsFolder) 'reports'
+        $places['units'] = Join-Path (Get-OutputsFolder) 'units'
+        $reflection = Join-Path (Get-BesideFolder 'axkit-management') 'reflection'
+        $places['readings'] = Join-Path $reflection 'readings.jsonl'
+        $places['backlog'] = Join-Path $reflection 'backlog.jsonl'
+        $places['settled'] = Join-Path $reflection 'backlog-settled.jsonl'
     }
     return $places
 }
@@ -881,6 +907,95 @@ function Test-FailedCall($Data) {
     return ($null -ne $code -and "$code" -match '^-?[0-9]+$' -and "$code" -ne '0')
 }
 
+# A count in a record's field: a whole number, else 0.
+function Get-Count($Data, [string]$Name) {
+    $value = Get-Value $Data $Name
+    if ($value -is [int] -or $value -is [long]) { return [int]$value }
+    return 0
+}
+
+function Format-Number([double]$Value) { return $Value.ToString('0.##', $invariant) }
+
+# The lines of "## By round" (one a round, the lowest first; the units of no round on one line) and the line of
+# stability by scores.json's block "stability".
+function Get-RoundLines($Units, $Usage, $Records, $Places, $ScoresData) {
+    $byRound = @{}
+    $noRound = New-Object System.Collections.Generic.List[string]
+    $held = @{}
+    foreach ($unit in @($Units)) {
+        $newest = Get-NewestRecord $Records $unit
+        $round = Get-UnitRound (Get-UnitFile $Places['units'] $unit) (Get-Text (Get-Value $newest 'worktree'))
+        if ($null -eq $round) { $noRound.Add($unit); continue }
+        if (-not $byRound.ContainsKey($round)) { $byRound[$round] = New-Object System.Collections.Generic.List[string] }
+        $byRound[$round].Add($unit)
+        $calls = @($Usage | Where-Object { (Get-Value $_ 'server') -eq 'dev' -and (Get-Value $_ 'unit') -eq $unit })
+        $heldAt = (Get-HandBacks (Select-RanHandBacks $calls)).HeldAt
+        if (@($calls | Where-Object { (Get-Value $_ 'tool') -eq 'hand_back' }).Count -eq 0) {
+            $tries = Get-Value (Get-NewestRecord @($Records | Where-Object { (Get-Value $_ 'verdict') -eq 'ok' }) $unit) 'tries'
+            $heldAt = $null
+            if (($tries -is [int] -or $tries -is [long]) -and [int]$tries -ge 1) { $heldAt = [int]$tries }
+        }
+        $held[$unit] = $heldAt
+    }
+    $readings = @(Read-Readings $Places['readings'])
+    $opened = @(Read-JsonLines $Places['backlog'] | ForEach-Object { ConvertTo-Moment ([string](Get-Value $_ 'time')) } | Where-Object { $null -ne $_ })
+    $settled = @(Read-JsonLines $Places['settled'] | ForEach-Object { ConvertTo-Moment ([string](Get-Value $_ 'time')) } | Where-Object { $null -ne $_ })
+    $numbers = @(Sort-Ordinal @($byRound.Keys | ForEach-Object { [int]$_ }) { '{0:D9}' -f [int]$_ })
+    $starts = @{}
+    foreach ($number in $numbers) {
+        $times = @($Records | Where-Object { $byRound[$number] -contains (Get-Value $_ 'unit') } | ForEach-Object { ConvertTo-Moment ([string](Get-Value $_ 'at')) } | Where-Object { $null -ne $_ })
+        $times = @(Sort-Ordinal $times { '{0:D20}' -f $_.UtcTicks })
+        $starts[$number] = $(if ($times.Count -gt 0) { $times[0] } else { $null })
+    }
+    $stats = New-Object System.Collections.Generic.List[object]
+    $lines = @()
+    for ($at = 0; $at -lt $numbers.Count; $at++) {
+        $number = $numbers[$at]
+        $mine = @($byRound[$number])
+        $first = @($mine | Where-Object { $held[$_] -eq 1 }).Count
+        $flagCount = 0
+        foreach ($unit in $mine) { $flagCount += @(Read-JsonLines (Join-Path $Places['reports'] "$unit.frictions.jsonl")).Count }
+        $refused = 0
+        foreach ($unit in $mine) { if ($null -ne $held[$unit]) { $refused += $held[$unit] - 1 } }
+        $lines2 = @($readings | Where-Object { $mine -contains (Get-Text (Get-Value $_ 'unit')) })
+        $high = 0; $normal = 0; $low = 0; $toMain = 0
+        foreach ($one in $lines2) { $high += Get-Count $one 'high'; $normal += Get-Count $one 'normal'; $low += Get-Count $one 'low'; $toMain += Get-Count $one 'toMain' }
+        $from = $starts[$number]
+        $until = $null
+        for ($later = $at + 1; $later -lt $numbers.Count; $later++) { if ($null -ne $starts[$numbers[$later]]) { $until = $starts[$numbers[$later]]; break } }
+        $openedCount = 0
+        $settledCount = 0
+        if ($null -ne $from) {
+            $openedCount = @($opened | Where-Object { $_ -ge $from -and ($null -eq $until -or $_ -lt $until) }).Count
+            $settledCount = @($settled | Where-Object { $_ -ge $from -and ($null -eq $until -or $_ -lt $until) }).Count
+        }
+        $perUnitFlags = $flagCount / [double]$mine.Count
+        $perUnitRefused = $refused / [double]$mine.Count
+        $stats.Add([pscustomobject]@{ Round = $number; Units = $mine.Count; First = $first; Flags = $perUnitFlags; High = $high; Opened = $openedCount; Settled = $settledCount })
+        $lines += "- Round ${number}: $($mine.Count) unit(s); first try $first of $($mine.Count); flags per unit $(Format-Number $perUnitFlags); refused tries per unit $(Format-Number $perUnitRefused); readings $($lines2.Count) (High $high, Normal $normal, Low $low), not to main $toMain; backlog opened $openedCount, settled $settledCount."
+    }
+    if ($noRound.Count -gt 0) { $lines += "- No round: $($noRound -join ', ')." }
+    if ($numbers.Count -eq 0 -and $noRound.Count -eq 0) { $lines += 'No unit.' }
+
+    $rule = $ScoresData.stability
+    if ($null -eq $rule) { return ($lines + 'Stable: not judged, docs/axKit/scores.json has no stability block.') }
+    $need = [int]$rule.rounds
+    if ($stats.Count -lt $need) { return ($lines + "Stable by the last ${need} rounds: not yet judged: $($stats.Count) of $need rounds") }
+    $last = @($stats.ToArray() | Select-Object -Last $need)
+    $named = @()
+    $lowFirst = @($last | Where-Object { $_.First / [double]$_.Units -lt [double]$rule.firstTryAtLeast } | ForEach-Object { $_.Round })
+    if ($lowFirst.Count -gt 0) { $named += "first try under $(Format-Number ([double]$rule.firstTryAtLeast)) of the units in round $($lowFirst -join ', ')" }
+    $highRounds = @($last | Where-Object { $_.High -gt [int]$rule.readerHighsAtMost } | ForEach-Object { $_.Round })
+    if ($highRounds.Count -gt 0) { $named += "readers' Highs above $([int]$rule.readerHighsAtMost) in round $($highRounds -join ', ')" }
+    $rising = ($last[$last.Count - 1].Flags -gt $last[0].Flags)
+    if ($rising -ne [bool]$rule.flagsPerUnitRising) { $named += $(if ($rising) { 'flags per unit rising' } else { 'flags per unit not rising' }) }
+    $growing = @($last | Where-Object { $_.Opened -gt $_.Settled } | ForEach-Object { $_.Round })
+    $shrinking = ($growing.Count -eq 0)
+    if ($shrinking -ne [bool]$rule.backlogShrinking) { $named += $(if ($shrinking) { 'backlog shrinking' } else { "backlog not shrinking (more opened than settled in round $($growing -join ', '))" }) }
+    if ($named.Count -eq 0) { return ($lines + "Stable by the last ${need} rounds: yes") }
+    return ($lines + "Stable by the last ${need} rounds: no: $($named -join '; ')")
+}
+
 function Invoke-Pilot {
     $scoresData = Read-Table $scoresFile
     if ($null -eq $scoresData) { Write-Output 'frictions: docs/axKit/scores.json is not there; run tools\frictions.ps1 -Check.'; exit 2 }
@@ -992,6 +1107,11 @@ function Invoke-Pilot {
         $page.Add("- ${unit}: $($parts -join '; ').")
     }
     if ($allUnits.Count -eq 0) { $page.Add('No unit in the usage log or the hand-back records.') }
+
+    $page.Add('')
+    $page.Add('## By round')
+    $page.Add('')
+    foreach ($line in @(Get-RoundLines $allUnits $usage $records $places $scoresData)) { $page.Add($line) }
 
     foreach ($line in $page) { Write-Output $line }
     exit 0

@@ -24,6 +24,14 @@
     { "id": "unasked-work", "why": "A file, a tool or a helper the brief did not ask for earns nothing: no abstraction is rewarded that simple tools already do." },
     { "id": "flag-unretired", "why": "A flag earns nothing until its friction is retired, so that flags are rewarded for being right, not for being many." }
   ],
+  "stability": {
+    "about": "The rule of a stable pilot, read by tools/frictions.ps1 -Pilot (its part By round) over the last <rounds> rounds: first try at least firstTryAtLeast of each round's units, no more than readerHighsAtMost Highs from the readers in a round, flags per unit rising as flagsPerUnitRising says (the last round's above the first's of the window), and the backlog shrinking as backlogShrinking says (no round of the window opens more entries than it settles). Its line reads 'Stable by the last <n> rounds: yes', or 'no:' with each condition not held named, or, with fewer rounds, 'not yet judged: <k> of <n> rounds'.",
+    "rounds": 3,
+    "firstTryAtLeast": 0.9,
+    "readerHighsAtMost": 0,
+    "flagsPerUnitRising": false,
+    "backlogShrinking": true
+  },
   "retired": [
   ]
 }

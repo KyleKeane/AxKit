@@ -20,6 +20,8 @@
   Get-NewestRecord <records> <unit>   the unit's newest hand-back record, or $null.
   Get-UnitBrings <brings> <worktree>  the brings of a worktree; none for a record that names no worktree.
   Test-Mended <brings>                whether one of them was settled by hand.
+  Get-UnitRound <unit file> <worktree>  a unit's round: the unit file's round, else the N of contrib-rN-..., else $null.
+  Read-Readings <file>                the lines of readings.jsonl, a later line for a unit and reading in place of the earlier.
   Get-ScoreKinds                      the kinds of event a unit earns, the closed list: each is a branch of
                                       scores.ps1's Get-UnitEvents, and frictions.ps1 -Check holds the table to it.
   Get-FlagKinds <scores table>        the flags' kinds, as docs\axKit\scores.json names them (flagKinds).
@@ -103,6 +105,26 @@ function Get-UnitBrings($Brings, [string]$Worktree) {
 
 function Test-Mended($Brings) {
     return @($Brings | Where-Object { (Get-Value $_ 'settled') -eq 'by hand' }).Count -gt 0
+}
+
+# A unit's round: the unit file's "round" when it is a whole number, else the N of a worktree named contrib-rN-..., else $null.
+function Get-UnitRound($UnitFile, [string]$Worktree) {
+    $round = Get-Value $UnitFile 'round'
+    if (($round -is [int] -or $round -is [long]) -and [int]$round -ge 0) { return [int]$round }
+    $found = [regex]::Match($Worktree, '^contrib-r([0-9]+)-')
+    if ($found.Success) { return [int]$found.Groups[1].Value }
+    return $null
+}
+
+# The readings of readings.jsonl: a later line for the same unit and reading in place of the earlier.
+function Read-Readings([string]$Path) {
+    $byKey = [ordered]@{}
+    foreach ($line in @(Read-JsonLines $Path)) {
+        $unit = Get-Text (Get-Value $line 'unit')
+        if (-not $unit) { continue }
+        $byKey["$unit`t$(Get-Text (Get-Value $line 'reading'))"] = $line
+    }
+    return @($byKey.Values)
 }
 
 function Get-ScoreKinds {
