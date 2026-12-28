@@ -184,6 +184,34 @@ public sealed class AssignScriptTests
     private static string[] Lines(ProcessResult result) => result.Printed.ReplaceLineEndings("\n").TrimEnd('\n').Split('\n');
 
     [Fact]
+    public void Next_passes_over_the_asking_worktrees_own_changes_and_holds_a_unit_back_for_another_worktrees()
+    {
+        using var folder = new TempFolder("assign-script");
+        var (repository, commit) = Make(folder);
+        Unit(folder, "u-own", commit, "builder", null, "tools/own.ps1");
+        Unit(folder, "u-other", commit, "builder", null, "tools/other.ps1");
+        Assert.Equal(0, Git(repository, "worktree", "add", "-q", "-b", "own-branch", Tree(folder, "agent-own")).ExitCode);
+        Assert.Equal(0, Git(repository, "worktree", "add", "-q", "-b", "other-branch", Tree(folder, "agent-else")).ExitCode);
+        // The asking worktree changed u-own's file and left it uncommitted; another worktree changed u-other's.
+        Write(Tree(folder, "agent-own"), "tools/own.ps1", "changed\n");
+        // The other one's head is past the base, so no unit is matched to it: its open change alone holds u-other back.
+        Write(Tree(folder, "agent-else"), "elsewhere.txt", "x\n");
+        Assert.Equal(0, Git(Tree(folder, "agent-else"), "add", "-A").ExitCode);
+        Assert.Equal(0, Git(Tree(folder, "agent-else"), "commit", "-q", "-m", "Elsewhere").ExitCode);
+        Write(Tree(folder, "agent-else"), "tools/other.ps1", "changed\n");
+
+        var own = Next(folder, repository, "agent-own");
+        Assert.True(own.ExitCode == 0, own.Printed + own.Error);
+        Assert.Equal("u-own", OneLine(own).GetProperty("unit").GetString());
+
+        // The counterexample: the same ask from a worktree that changed nothing is held back for the other's file.
+        Assert.Equal(0, Git(repository, "worktree", "add", "-q", "-b", "idle-branch", Tree(folder, "agent-idle")).ExitCode);
+        var idle = Next(folder, repository, "agent-idle");
+        Assert.True(idle.ExitCode == 3, idle.Printed + idle.Error);
+        Assert.Contains("u-other is held back", OneLine(idle).GetProperty("why").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Next_gives_the_first_ready_unit_of_the_role_by_order_then_name_once_and_says_why_when_none_is_ready()
     {
         using var folder = new TempFolder("assign-script");

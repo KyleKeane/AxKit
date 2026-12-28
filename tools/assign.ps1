@@ -17,7 +17,8 @@
         Under the lists' one lock (tools\items.ps1, the lock tools\item.ps1 and wave.ps1 take), takes the first ready
         unit whose unit file's type is the role, by its entry's Order (a number the coordinator writes; a unit without
         one after those with one) then its name, and writes Taken by (the agent), Taken at (UTC) and the worktree on
-        its entry. Its brief is brief-<unit>.md in the folder of the briefs, else the brief there whose line "Unit:"
+        its entry. The collision check passes over the changes of the worktree that asks (-Worktree), committed or
+        not: they never hold a unit back from it; the same files changed in another worktree still do. Its brief is brief-<unit>.md in the folder of the briefs, else the brief there whose line "Unit:"
         names it; a unit whose brief is in neither is passed over and said. It prints ONE JSON line and nothing else on
         standard output, in ASCII (any other character as \uXXXX):
           {"unit":"<name>","brief":"<full path>","unitFile":"<full path>","report":"<full path>","takenAt":"<ISO UTC>"}
@@ -178,7 +179,9 @@ if ($Next) {
     # What the records say (git, the slow part) is read before the lock; the entries, the queue's states and the take
     # inside it, so that two asks take turns over the list alone. A take another ask made meanwhile is in the entries
     # read inside the lock, and the collision check is made again on them.
-    $trees = @(Get-Worktrees)
+    # The worktree that asks is left out of the worktrees read: its own changes, committed or not, never hold a unit
+    # back from it (work carried into a fresh worktree must not collide with itself); another worktree's still do.
+    $trees = @(Get-Worktrees | Where-Object { $_.Path.TrimEnd('\') -ine $treePath })
     $states = @(Get-RecordStates $units @(Get-ListItems $listAt) $trees 6>$null)
     foreach ($tree in $trees) { [void](Get-OpenChanges $tree) }
     # The lock's own line (another writer holds it) is not written: standard output holds the one JSON line alone.
