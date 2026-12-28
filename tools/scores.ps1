@@ -31,9 +31,11 @@
   The kinds it earns, each at most once a unit but flag-retired:
     hand-back-first, -second, -later  the unit's hand_back calls through the server (those whose script ran, its exit
                                      not null), the first that ended 0 the first, the second or a later one; a unit
-                                     with no usage line (a builder of the coordinator's, started by the Agent tool)
-                                     has only its record's last verdict, so its tries are not counted and none of
-                                     these is earned;
+                                     with no hand_back call there (a builder of the coordinator's, started by the
+                                     Agent tool) takes the field tries of its newest hand-back record whose verdict
+                                     is ok: one try the first, two the second, more a later one; a record without
+                                     tries, or refused, earns none, and a unit with hand_back calls is never scored
+                                     by its record;
     brought                          the record of brings holds the unit's worktree;
     bring-mended                     one of those brings was settled by hand (negative);
     test-seen-failing                the unit's hand-back record holds a passed check fault-<n> or proofs-try;
@@ -183,10 +185,18 @@ function Get-UnitEvents([string]$Name) {
     $unitFile = Get-UnitFile $places['units'] $Name
 
     $events = New-Object System.Collections.Generic.List[object]
-    # The hand-backs: counted from the usage log when the unit has lines there, else only the record's verdict.
+    # The hand-backs: counted from the usage log when the unit has a hand_back call there; else (a builder started by
+    # the Agent tool) from the tries of its newest hand-back record whose verdict is ok.
     $handBacks = Get-HandBacks (Select-RanHandBacks $calls)
     $heldAt = $handBacks.HeldAt
-    if ($calls.Count -gt 0 -and $null -ne $heldAt) {
+    $byCalls = @($calls | Where-Object { (Get-Value $_ 'tool') -eq 'hand_back' }).Count -gt 0
+    if (-not $byCalls) {
+        $okRecord = Get-NewestRecord @($records | Where-Object { (Get-Value $_ 'verdict') -eq 'ok' }) $Name
+        $tries = Get-Value $okRecord 'tries'
+        $heldAt = $null
+        if (($tries -is [int] -or $tries -is [long]) -and [int]$tries -ge 1) { $heldAt = [int]$tries }
+    }
+    if ($null -ne $heldAt) {
         if ($heldAt -eq 1) { $events.Add([ordered]@{ kind = 'hand-back-first'; points = $points['hand-back-first'] }) }
         elseif ($heldAt -eq 2) { $events.Add([ordered]@{ kind = 'hand-back-second'; points = $points['hand-back-second'] }) }
         else { $events.Add([ordered]@{ kind = 'hand-back-later'; points = $points['hand-back-later'] }) }

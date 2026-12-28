@@ -9,9 +9,9 @@
     { "tool": "hand_back", "step": "hand back" }
   ],
   "kinds": [
-    { "id": "hand-back-first", "points": 3, "why": "The first hand-back held: the work was checked before it was handed back." },
-    { "id": "hand-back-second", "points": 2, "why": "The hand-back held at the second call: one refusal mended." },
-    { "id": "hand-back-later", "points": 1, "why": "The hand-back held at a later call: the work was finished, after several mends." },
+    { "id": "hand-back-first", "points": 3, "why": "The first hand-back held (by the unit's hand_back calls through the server, or by one try in the newest ok hand-back record of a unit with no such call): the work was checked before it was handed back." },
+    { "id": "hand-back-second", "points": 2, "why": "The hand-back held at the second call, or at two tries of the newest ok hand-back record of a unit with no hand_back call through the server: one refusal mended." },
+    { "id": "hand-back-later", "points": 1, "why": "The hand-back held at a later call, or at more than two tries of the newest ok hand-back record of a unit with no hand_back call through the server: the work was finished, after several mends." },
     { "id": "brought", "points": 3, "why": "The unit was brought to main: the outcome the work is for." },
     { "id": "bring-mended", "points": -2, "why": "The bring stopped on a conflict that the coordinator settled by hand: work the unit left for him." },
     { "id": "test-seen-failing", "points": 2, "why": "A test of the unit was seen to fail on its planted fault (a fault or a proof tried at the hand-back): a test that can fail. Earned once a unit, never once a test." },

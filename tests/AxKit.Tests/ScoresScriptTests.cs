@@ -128,6 +128,55 @@ public sealed class ScoresScriptTests
         Assert.Equal(Points("brought") + Points("test-seen-failing"), Score(line));
     }
 
+    private static string Record(string unit, string verdict, string? tries, string at) =>
+        "{\"unit\":\"" + unit + "\",\"worktree\":\"agent-" + unit + "\",\"at\":\"" + at + "\",\"verdict\":\"" + verdict + "\"" +
+        (tries is null ? string.Empty : ",\"tries\":" + tries) + ",\"checks\":[]}";
+
+    [Fact]
+    public void A_unit_with_no_hand_back_call_takes_its_hand_back_points_from_the_tries_of_its_newest_ok_record()
+    {
+        using var folder = new TempFolder("scores-tries");
+        var from = Path.Combine(folder.Path, "from");
+        var records = new Dictionary<string, string>
+        {
+            ["one"] = Record("t-one", "ok", "1", "2026-12-20T10:00:00+00:00"),
+            ["two"] = Record("t-two", "ok", "2", "2026-12-20T10:00:00+00:00"),
+            ["three"] = Record("t-three", "ok", "3", "2026-12-20T10:00:00+00:00"),
+            ["refused"] = Record("t-refused", "refused", "1", "2026-12-20T10:00:00+00:00"),
+            ["none"] = Record("t-none", "ok", null, "2026-12-20T10:00:00+00:00"),
+            ["called"] = Record("t-called", "ok", "3", "2026-12-20T10:00:00+00:00"),
+        };
+        foreach (var (name, text) in records)
+        {
+            folder.File(Path.Combine("from", "hand-back", name + ".json"), text);
+        }
+
+        // A newer refused record does not hide the older ok one: the newest ok record is the one read.
+        folder.File(Path.Combine("from", "hand-back", "one-later.json"), Record("t-one", "refused", "2", "2026-12-21T10:00:00+00:00"));
+        // t-called has a hand_back call through the server that ended 0 at the first call, though its record says three tries.
+        folder.File(
+            Path.Combine("from", "usage-dev-mcp.jsonl"),
+            "{\"time\":\"2026-12-20T09:00:00Z\",\"server\":\"dev\",\"tool\":\"next_assignment\",\"agent\":\"c9\",\"unit\":\"t-called\",\"ms\":9,\"exit\":0,\"error\":false}\n" +
+            "{\"time\":\"2026-12-20T09:30:00Z\",\"server\":\"dev\",\"tool\":\"hand_back\",\"agent\":\"c9\",\"unit\":\"t-called\",\"ms\":9,\"exit\":0,\"error\":false}\n");
+
+        var output = Path.Combine(folder.Path, "trajectories.jsonl");
+        var result = Scores("-All", "-From", from, "-Out", output);
+        Assert.True(result.ExitCode == 0, result.Output);
+        var lines = Trajectories(output);
+
+        Assert.Equal(new[] { "hand-back-first" }, Events(Of(lines, "t-one")));
+        Assert.Equal(new[] { "hand-back-second" }, Events(Of(lines, "t-two")));
+        Assert.Equal(new[] { "hand-back-later" }, Events(Of(lines, "t-three")));
+        Assert.Empty(Events(Of(lines, "t-refused")));
+        Assert.Empty(Events(Of(lines, "t-none")));
+        Assert.Equal("record", Of(lines, "t-one")["handBacks"]!["countedFrom"]!.GetValue<string>());
+        Assert.Equal(Points("hand-back-first"), Score(Of(lines, "t-one")));
+
+        var called = Of(lines, "t-called");
+        Assert.Equal(new[] { "hand-back-first" }, Events(called));
+        Assert.Equal("usage log", called["handBacks"]!["countedFrom"]!.GetValue<string>());
+    }
+
     [Fact]
     public void Points_go_to_outcomes_never_to_the_number_of_calls()
     {
