@@ -253,6 +253,60 @@ public sealed class IntakeScriptTests
     }
 
     [Fact]
+    public void A_reading_is_appended_to_readings_jsonl_beside_the_backlog_and_a_later_line_for_the_same_reading_is_a_new_line()
+    {
+        using var folder = new TempFolder("intake");
+        Fixtures(folder);
+        var readings = Path.Combine(folder.Path, "reflection", "readings.jsonl");
+
+        var first = Run(["u7", "-Reading", "1", "-High", "0", "-Normal", "2", "-Low", "3", "-ToMain", "no", .. Places(folder)]);
+        var again = Run(["u7", "-Reading", "1", "-High", "0", "-Normal", "0", "-Low", "1", "-ToMain", "yes", .. Places(folder)]);
+
+        Assert.True(first.ExitCode == 0 && again.ExitCode == 0, first.Output + first.Error + again.Output + again.Error);
+        var lines = File.ReadAllLines(readings);
+        Assert.Equal(2, lines.Length);
+        var one = JsonNode.Parse(lines[0])!.AsObject();
+        Assert.Equal(["time", "unit", "reading", "high", "normal", "low", "toMain"], one.Select(pair => pair.Key));
+        Assert.Matches(@"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$", one["time"]!.GetValue<string>());
+        Assert.Equal(("u7", 1, 0, 2, 3, false), (one["unit"]!.GetValue<string>(), one["reading"]!.GetValue<int>(), one["high"]!.GetValue<int>(), one["normal"]!.GetValue<int>(), one["low"]!.GetValue<int>(), one["toMain"]!.GetValue<bool>()));
+        var two = JsonNode.Parse(lines[1])!.AsObject();
+        Assert.Equal((1, 0, 1, true), (two["reading"]!.GetValue<int>(), two["normal"]!.GetValue<int>(), two["low"]!.GetValue<int>(), two["toMain"]!.GetValue<bool>()));
+        Assert.False(File.Exists(Backlog(folder)), "a reading wrote to the backlog");
+    }
+
+    [Fact]
+    public void A_reading_with_a_count_that_is_no_whole_number_a_missing_one_or_a_ToMain_that_is_no_yes_or_no_is_refused_and_writes_nothing()
+    {
+        using var folder = new TempFolder("intake");
+        Fixtures(folder);
+        var readings = Path.Combine(folder.Path, "reflection", "readings.jsonl");
+
+        var refusals = new (string[] Arguments, string Says)[]
+        {
+            (["u7", "-Reading", "1", "-High", "x", "-Normal", "0", "-Low", "0", "-ToMain", "yes"], "-High is a whole number from 0; read 'x'"),
+            (["u7", "-Reading", "1", "-High", "0", "-Normal", "1.5", "-Low", "0", "-ToMain", "yes"], "-Normal is a whole number from 0; read '1.5'"),
+            (["u7", "-Reading", "1", "-High", "0", "-Normal", "0", "-Low", "-1", "-ToMain", "yes"], "-Low is a whole number from 0; read '-1'"),
+            (["u7", "-Reading", "one", "-High", "0", "-Normal", "0", "-Low", "0", "-ToMain", "yes"], "-Reading is a whole number from 0; read 'one'"),
+            (["u7", "-Reading", "0", "-High", "0", "-Normal", "0", "-Low", "0", "-ToMain", "yes"], "-Reading is the number of the reading, from 1"),
+            (["u7", "-High", "0", "-Normal", "0", "-Low", "0", "-ToMain", "yes"], "-Reading is missing"),
+            (["u7", "-Reading", "1", "-Normal", "0", "-Low", "0", "-ToMain", "yes"], "-High is missing"),
+            (["u7", "-Reading", "1", "-High", "0", "-Low", "0", "-ToMain", "yes"], "-Normal is missing"),
+            (["u7", "-Reading", "1", "-High", "0", "-Normal", "0", "-ToMain", "yes"], "-Low is missing"),
+            (["u7", "-Reading", "1", "-High", "0", "-Normal", "0", "-Low", "0"], "-ToMain is yes or no"),
+            (["u7", "-Reading", "1", "-High", "0", "-Normal", "0", "-Low", "0", "-ToMain", "maybe"], "-ToMain is yes or no"),
+            (["-Reading", "1", "-High", "0", "-Normal", "0", "-Low", "0", "-ToMain", "yes"], "with a unit and nothing else"),
+        };
+        foreach (var (arguments, says) in refusals)
+        {
+            var result = Run([.. arguments, .. Places(folder)]);
+            Assert.True(result.ExitCode == 2, string.Join(' ', arguments) + ": " + result.Output + result.Error);
+            Assert.Contains(says, result.Printed, StringComparison.Ordinal);
+        }
+
+        Assert.False(File.Exists(readings), "a refusal wrote a reading");
+    }
+
+    [Fact]
     public void A_usage_error_is_refused_and_writes_nothing()
     {
         using var folder = new TempFolder("intake");

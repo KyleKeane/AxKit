@@ -440,6 +440,45 @@ public sealed class BriefScriptTests
         Assert.False(File.Exists(Path.Combine(briefs.Path, "units", "vague.json")));
     }
 
+    /// <summary>
+    /// "Round: n" goes into the unit file as a number, a brief without it writes none, -Widen keeps it, and a round
+    /// that is no whole number from 1 is refused with the other wrong lines (exit 2), nothing written.
+    /// </summary>
+    [Fact]
+    public void The_Round_line_goes_into_the_unit_file_as_a_number_survives_Widen_and_a_bad_round_is_refused()
+    {
+        using var repository = Repository();
+        using var briefs = new TempFolder("brief-folder");
+        briefs.File("brief-ninth.md", Brief.Replace("Unit: u1", "Unit: ninth", StringComparison.Ordinal) + "Round: 9\n");
+        briefs.File("brief-unrounded.md", Brief.Replace("Unit: u1", "Unit: unrounded", StringComparison.Ordinal));
+
+        var ninth = Run(repository, briefs, "ninth");
+        var unrounded = Run(repository, briefs, "unrounded");
+
+        Assert.Equal(0, ninth.ExitCode);
+        var unit = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(briefs.Path, "units", "ninth.json"))).RootElement;
+        Assert.Equal(System.Text.Json.JsonValueKind.Number, unit.GetProperty("round").ValueKind);
+        Assert.Equal(9, unit.GetProperty("round").GetInt32());
+        Assert.Equal(0, unrounded.ExitCode);
+        var plain = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(briefs.Path, "units", "unrounded.json"))).RootElement;
+        Assert.False(plain.TryGetProperty("round", out _), "a brief without Round writes no round");
+
+        Assert.Equal(0, Run(repository, briefs, "ninth", "-Widen", "-Files", "src/New.cs").ExitCode);
+        var widened = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(briefs.Path, "units", "ninth.json"))).RootElement;
+        Assert.Equal(9, widened.GetProperty("round").GetInt32());
+
+        foreach (var bad in new[] { "0", "-1", "two", "1.5", "9 9" })
+        {
+            var name = "bad" + Math.Abs(bad.GetHashCode());
+            briefs.File($"brief-{name}.md", Brief.Replace("Unit: u1", "Unit: " + name, StringComparison.Ordinal).Replace("Done when: it is built\n", "", StringComparison.Ordinal) + "Round: " + bad + "\n");
+            var refused = Run(repository, briefs, name);
+            Assert.Equal(2, refused.ExitCode);
+            Assert.Contains("missing: Round: a whole number from 1", refused.Printed, StringComparison.Ordinal);
+            Assert.Contains("missing: Done when:", refused.Printed, StringComparison.Ordinal);
+            Assert.False(File.Exists(Path.Combine(briefs.Path, "units", name + ".json")));
+        }
+    }
+
     [Fact]
     public void Widen_adds_each_new_path_to_the_unit_file_and_the_briefs_Files_line_and_keeps_the_base()
     {

@@ -54,6 +54,14 @@
       that is no entry of the backlog, neither or both of -Commit and -Drop, a -Commit that is not four to forty
       hexadecimal characters, a -Drop of more than one line.
 
+  .\tools\intake.ps1 <unit> -Reading <n> -High <a> -Normal <b> -Low <c> -ToMain <yes|no>
+      What a reading found, kept as data: one JSON line {"time","unit","reading","high","normal","low","toMain"}
+      (time UTC ISO 8601; reading from 1; high, normal and low whole numbers from 0, the findings by severity;
+      toMain true for yes, false for no) appended to readings.jsonl, in the folder of backlog.jsonl (found as
+      -Backlog finds it; the folder made when missing). A later line for the same unit and reading takes the place of
+      the earlier one for whoever reads the file; nothing is rewritten. Refused (exit 2, nothing written): a count
+      that is not a whole number, a missing one of the five, -ToMain other than yes or no.
+
   The report is -Report when given, else the report of the unit's hand-back record, else
   %TEMP%\axkit-work\reports\<unit>.md. The frictions file is the report's path without .md, then .frictions.jsonl;
   its lines are numbered from 1 in the file's order, which only grows. <unit> is the unit's name or its unit file.
@@ -99,7 +107,12 @@ param(
     [string]$BacklogFile = '',
     [string]$ListsFolder = '',
     [int]$Settle = 0,
-    [string]$Commit = ''
+    [string]$Commit = '',
+    [string]$Reading = '',
+    [string]$High = '',
+    [string]$Normal = '',
+    [string]$Low = '',
+    [string]$ToMain = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -205,6 +218,52 @@ if ($settling) {
     }
     $by = if ($hasCommit) { "by the commit $($Commit.Trim())" } else { "dropped, $($Drop.Trim().TrimEnd('.'))" }
     Write-Host "Settled entry ${Settle}: $by. Kept in $(Format-Shown $settledPath)."
+    exit 0
+}
+# ---- a reading's findings: one line appended to readings.jsonl beside the backlog file ----
+$recording = $PSBoundParameters.ContainsKey('Reading') -or $PSBoundParameters.ContainsKey('High') -or $PSBoundParameters.ContainsKey('Normal') -or $PSBoundParameters.ContainsKey('Low') -or $PSBoundParameters.ContainsKey('ToMain')
+if ($recording) {
+    $form = "intake: a reading's findings: .\tools\intake.ps1 <unit> -Reading <n> -High <a> -Normal <b> -Low <c> -ToMain <yes|no>"
+    if ($Backlog -or $settling -or $answering -or $Answered -or $given -gt 0 -or $Commit.Trim() -or -not $unitName) {
+        Write-Host "$form, with a unit and nothing else."
+        exit 2
+    }
+    if ($unitName -notmatch '^[A-Za-z0-9._-]+$') {
+        Write-Host "intake: the unit is a name of letters, digits, dots, dashes and underscores alone: '$unitName'."
+        exit 2
+    }
+    $numbers = [ordered]@{}
+    foreach ($pair in @(@('Reading', $Reading), @('High', $High), @('Normal', $Normal), @('Low', $Low))) {
+        $text = ([string]$pair[1]).Trim()
+        if (-not $text) {
+            Write-Host "$form`: -$($pair[0]) is missing."
+            exit 2
+        }
+        if ($text -notmatch '^[0-9]{1,9}$') {
+            Write-Host "intake: -$($pair[0]) is a whole number from 0; read '$text'."
+            exit 2
+        }
+        $numbers[$pair[0]] = [int]$text
+    }
+    if ($numbers['Reading'] -lt 1) {
+        Write-Host 'intake: -Reading is the number of the reading, from 1.'
+        exit 2
+    }
+    $toMainText = $ToMain.Trim()
+    if ($toMainText -cne 'yes' -and $toMainText -cne 'no') {
+        Write-Host "intake: -ToMain is yes or no, whether the reading said the work may come to main; read '$toMainText'."
+        exit 2
+    }
+    $readingsPath = Join-Path (Split-Path -Parent (Get-BacklogPath)) 'readings.jsonl'
+    $readingLine = [ordered]@{ time = (Get-Time); unit = $unitName; reading = $numbers['Reading']; high = $numbers['High']; normal = $numbers['Normal']; low = $numbers['Low']; toMain = ($toMainText -ceq 'yes') }
+    try {
+        [void][IO.Directory]::CreateDirectory((Split-Path -Parent $readingsPath))
+        [IO.File]::AppendAllText($readingsPath, (ConvertTo-Json -InputObject $readingLine -Compress) + "`n", $utf8)
+    } catch {
+        Write-Host "intake: the reading could not be written: $($_.Exception.Message)"
+        exit 1
+    }
+    Write-Host "Kept reading $($numbers['Reading']) of ${unitName}: $($numbers['High']) high, $($numbers['Normal']) normal, $($numbers['Low']) low, to main $toMainText. Kept in $(Format-Shown $readingsPath)."
     exit 0
 }
 if (-not $Backlog -and -not $unitName -and -not $Report.Trim()) {
