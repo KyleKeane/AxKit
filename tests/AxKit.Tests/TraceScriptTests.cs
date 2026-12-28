@@ -10,7 +10,7 @@ namespace AxKit.Tests;
 /// test's own, with a stand-in priorities list beside it (never the real one): the open items of 6.1 to 6.5 printed by
 /// stage with their spec ids and their Done when; with <c>-Check</c> one line for each fault, a test for each kind (a
 /// missing field, one Order twice in a stage, a wait on a later stage, no spec id that show.ps1 finds, no Done when, a
-/// decided sentence that no open item names); with <c>-Gate</c> an open item of the stage, the window passes and a
+/// decided sentence that no open item names) and the lines, no fault, of a wait on a done item and of a chain behind one; with <c>-Gate</c> an open item of the stage, the window passes and a
 /// commit at a security rule without its second reader; with no list beside the clone a pass that says so.
 /// </summary>
 [Trait("Speed", "Slow")]
@@ -174,6 +174,48 @@ public sealed class TraceScriptTests
 
             Assert.Equal(1, check.ExitCode);
             Assert.Equal(["Waits on an open item of the later stage 2 second: Alpha", "trace: 1 fault(s): 1 waits on a later stage."], Lines(check));
+        }
+    }
+
+    [Fact]
+    public void A_wait_on_a_done_item_and_a_chain_behind_one_are_named_and_are_no_fault()
+    {
+        var (parent, repository) = Plant();
+        using (parent)
+        {
+            // Gamma's wait is the counterexample: on an open item that waits on nothing.
+            Alpha(parent, waitsOn: "Epsilon done.json");
+            Item(parent, "Beta", release: "6.3", stage: "2 second", next: "Waits", where: "AX-1.2; docs/axKit/SPEC.md section 4", notes: "Done when: beta is built.", waitsOn: "Alpha.json");
+            Item(parent, "Gamma tools", release: "6.3", stage: "2 second", order: "20", component: "development-tools", where: "tools/trace.ps1", notes: "Done when: the check passes.", waitsOn: "Delta later.json");
+
+            var check = Trace(repository, "-Check");
+
+            Assert.True(check.ExitCode == 0, check.Printed + check.Error);
+            Assert.Equal(
+                [
+                    "Wait over, empty its Waits on: 'Alpha' waits on 'Epsilon done', which is done.",
+                    "Chain left behind: 'Beta' waits on 'Alpha', which waits on a done item.",
+                    "trace: the 3 open items of 6.1 to 6.5 are whole, and every decided sentence of the documents is named by an open item.",
+                ],
+                Lines(check));
+
+            // An item of an untraced release is named too, and beside a fault the lines are not counted.
+            Alpha(parent, notes: string.Empty, waitsOn: "Epsilon done.json");
+            Item(parent, "Delta later", release: "7.0", stage: "", order: "", next: "", component: "", waitsOn: "Epsilon done.json");
+
+            var faulted = Trace(repository, "-Check");
+
+            Assert.Equal(1, faulted.ExitCode);
+            Assert.Equal(
+                [
+                    "Wait over, empty its Waits on: 'Alpha' waits on 'Epsilon done', which is done.",
+                    "Chain left behind: 'Beta' waits on 'Alpha', which waits on a done item.",
+                    "Wait over, empty its Waits on: 'Delta later' waits on 'Epsilon done', which is done.",
+                    "Chain left behind: 'Gamma tools' waits on 'Delta later', which waits on a done item.",
+                    "No Done when: in its Notes: Alpha",
+                    "trace: 1 fault(s): 1 no done when.",
+                ],
+                Lines(faulted));
         }
     }
 

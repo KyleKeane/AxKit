@@ -37,6 +37,10 @@ not looked up), and the words after "Done when:" in its Notes. Exit code 0.
     or "section <its number>"; a sentence under no heading but the title is named by the file's path. One line for
     each file and what it stands under, at its first such line.
 
+Before those, -Check prints a line to act on, which is no fault (it is not counted and changes no exit code), for
+each open item of any release whose Waits on names an item that is done ("Wait over"), and for each whose Waits on
+names an open item that itself waits on a done one ("Chain left behind"), with both titles.
+
 -Gate <stage> (an option of the Stage field, or its first word: 3.a) says whether a stage may close, one line a
 fault, exit code 1 when there is one: an item of the stage still open (closed or given another stage, it passes);
 tools\window-passes.ps1 -Check failing (it names the apps whose windows changed after their last recorded pass); a
@@ -413,6 +417,26 @@ foreach ($file in $documents) {
         if ($named -or $said.ContainsKey($key)) { continue }
         $said[$key] = $true
         Add-Fault 'decided sentence tied to no item' "Decided and not built, named by no open item's Where it is written: ${path}:$($n + 1), under $(Get-Cut $key 90)"
+    }
+}
+
+# 6. Waits left standing, over every open item of any release: a line to act on, never a fault. An item that is not
+# there is none; a link that names nothing is Resolve-ItemLink's $null.
+function Get-Awaited($One) {
+    $target = Resolve-ItemLink $One.File (Get-ItemValue $One.Document 'Waits on')
+    if (-not $target) { return $null }
+    return $every | Where-Object { $_.File -ieq $target } | Select-Object -First 1
+}
+foreach ($one in $open) {
+    $awaited = Get-Awaited $one
+    if ($null -eq $awaited) { continue }
+    if ([bool](Get-ItemValue $awaited.Document 'Done')) {
+        Write-Output "Wait over, empty its Waits on: '$($one.Title)' waits on '$($awaited.Title)', which is done."
+        continue
+    }
+    $further = Get-Awaited $awaited
+    if ($null -ne $further -and [bool](Get-ItemValue $further.Document 'Done')) {
+        Write-Output "Chain left behind: '$($one.Title)' waits on '$($awaited.Title)', which waits on a done item."
     }
 }
 
