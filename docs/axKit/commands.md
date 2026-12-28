@@ -580,11 +580,13 @@ made up for the occasion.
   changed; a folder with no `list.json` of the lists' format is said and left alone. Exit 0 when every check passed
   (always for `-Status`), 1 when one did not, 2 on a usage error. It takes no switch named `-Check`.
   `WaveScriptTests` holds it.
-- `tools/contributor.ps1 -Worktree <path> -Model <sonnet|opus> -Agent <id> -Prompt <file> -Out <file> [-Role
+- `tools/contributor.ps1 -Worktree <path> -Model <sonnet|opus> -Agent <id> -Out <file> [-Prompt <file>] [-Role
   builder|writer] [-Print]`: starts a contributor, a local Claude Code (`claude -p`) in a worktree the coordinator
-  made, with the development server alone as its MCP and no shell (`docs/axKit/dev-mcp.md` DM-7); it builds
-  `tools/AxDevMcp` into `%TEMP%\axkit-scratch\axdevmcp-<id>` and refuses the main checkout. `-Print` writes the
-  configuration and prints the command and starts nothing. Coordinator only. `ServerPlaceTests` holds it.
+  made, with the development server alone as its MCP and no shell (`docs/axKit/dev-mcp.md` DM-7); it writes the
+  contributor's prompt itself (`<id>.prompt.md`: its standing words, the entry lists from `hand-back-record.ps1`, the
+  tools checked against `dev-mcp.json`; `-Prompt` only adds a line after them), builds `tools/AxDevMcp` into
+  `%TEMP%\axkit-scratch\axdevmcp-<id>`, and refuses the main checkout and a plan without its priorities or builds
+  folder. `-Print` writes the prompt and the configuration and prints the command and starts nothing. Coordinator only. `ServerPlaceTests` holds it.
 - `tools/flag-friction.ps1 -Kind <kind> -Words <one line> [-Item <words>]`: a contributor's flag of an awkward,
   repeated or brittle step, one line beside its unit's report (`<report>.frictions.jsonl`); the four kinds and the one
   line are held by the script (exit 2). Reached through the development server's tool `flag_friction`. The kind

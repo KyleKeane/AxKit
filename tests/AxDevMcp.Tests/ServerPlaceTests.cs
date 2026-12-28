@@ -35,6 +35,15 @@ public sealed class ServerPlaceTests
         return arguments;
     }
 
+    /// <summary>A plan folder of a test's own, with the two folders a contributor reads, and its full path.</summary>
+    private static string MadePlan(string parent)
+    {
+        var plan = Path.Combine(parent, "management");
+        Directory.CreateDirectory(Path.Combine(plan, "priorities"));
+        Directory.CreateDirectory(Path.Combine(plan, "builds"));
+        return plan;
+    }
+
     [Fact]
     public void The_development_server_refuses_every_call_in_the_main_checkout()
     {
@@ -90,11 +99,12 @@ public sealed class ServerPlaceTests
         Assert.NotEqual(development, coordinator);
         using var standIn = new StandIn(SourceTexts.RepositoryRoot(), "worktree");
         var prompt = standIn.File("prompt.md", "Take your unit.\n");
+        var plan = MadePlan(standIn.Main);
         foreach (var (model, role) in new[] { ("sonnet", "builder"), ("opus", "writer") })
         {
             var configFolder = Path.Combine(standIn.Path, "config-" + model);
             var result = ScriptRun.Run(root, Path.Combine(root, "tools", "contributor.ps1"),
-                ["-Worktree", standIn.Path, "-Model", model, "-Agent", "agent-" + model, "-Role", role, "-Prompt", prompt, "-Out", Path.Combine(standIn.Path, "out.txt"), "-ConfigFolder", configFolder, "-Print"]);
+                ["-Worktree", standIn.Path, "-Model", model, "-Agent", "agent-" + model, "-Role", role, "-Prompt", prompt, "-Out", Path.Combine(standIn.Path, "out.txt"), "-ConfigFolder", configFolder, "-Plan", plan, "-Print"]);
             var said = string.Join("\n", result.Output.Concat(result.Errors));
             Assert.True(result.ExitCode == 0, said);
 
@@ -146,15 +156,13 @@ public sealed class ServerPlaceTests
         var development = Table(DevServer.Dev).Name;
         using var standIn = new StandIn(root, "worktree");
         var prompt = standIn.File("prompt.md", "Take your unit.\n");
-        var plan = Path.Combine(standIn.Main, "management");
+        var plan = MadePlan(standIn.Main);
         var configFolder = Path.Combine(standIn.Path, "config");
         string[] Arguments(string folder, params string[] more) =>
             ["-Worktree", standIn.Path, "-Model", "sonnet", "-Agent", "agent-bounds", "-Prompt", prompt, "-Out", Path.Combine(standIn.Path, "out.txt"), "-ConfigFolder", folder, .. more, "-Print"];
         static string Rule(string path) => "//" + char.ToLowerInvariant(path[0]) + "/" + path[3..].TrimEnd('\\').Replace('\\', '/');
 
         var result = ScriptRun.Run(root, Path.Combine(root, "tools", "contributor.ps1"), Arguments(configFolder, "-Plan", plan));
-        var byDefault = ScriptRun.Run(root, Path.Combine(root, "tools", "contributor.ps1"), Arguments(Path.Combine(standIn.Path, "config-default")));
-
         Assert.True(result.ExitCode == 0, string.Join("\n", result.Output.Concat(result.Errors)));
         var settingsPath = Assert.Single(Directory.GetFiles(configFolder, "*.settings.json"));
         Assert.Equal(Path.Combine(configFolder, "agent-bounds.settings.json"), settingsPath);
@@ -196,9 +204,112 @@ public sealed class ServerPlaceTests
         Assert.Equal("environment: MCP_TOOL_TIMEOUT=10800000 AXKIT_CONTRIBUTOR=agent-bounds AXDEV_ROLE=builder",
             Assert.Single(result.Output, line => line.StartsWith("environment: ", StringComparison.Ordinal)));
 
-        // Without -Plan, the plan is the management repository beside the main checkout.
-        Assert.True(byDefault.ExitCode == 0, string.Join("\n", byDefault.Output.Concat(byDefault.Errors)));
-        Assert.Single(byDefault.Output, line => line.StartsWith("plan: ", StringComparison.Ordinal) && line.EndsWith(Path.DirectorySeparatorChar + "axkit-management", StringComparison.Ordinal));
+        // Without -Plan, the plan is the management repository beside the main checkout: started where its two folders
+        // are there (this computer), refused, naming the folder, where they are not (a build server's).
+        var byDefault = ScriptRun.Run(root, Path.Combine(root, "tools", "contributor.ps1"), Arguments(Path.Combine(standIn.Path, "config-default")));
+        var defaultPlan = Path.Combine(Path.GetDirectoryName(mainCheckout)!, "axkit-management");
+        if (Directory.Exists(Path.Combine(defaultPlan, "priorities")) && Directory.Exists(Path.Combine(defaultPlan, "builds")))
+        {
+            Assert.True(byDefault.ExitCode == 0, string.Join("\n", byDefault.Output.Concat(byDefault.Errors)));
+            Assert.Single(byDefault.Output, line => line.StartsWith("plan: ", StringComparison.Ordinal) && line.EndsWith(Path.DirectorySeparatorChar + "axkit-management", StringComparison.Ordinal));
+        }
+        else
+        {
+            Assert.Equal(2, byDefault.ExitCode);
+            Assert.Contains(byDefault.Output, line => line.Contains(Path.Combine(defaultPlan, "priorities"), StringComparison.Ordinal) || line.Contains(Path.Combine(defaultPlan, "builds"), StringComparison.Ordinal));
+        }
+    }
+
+    /// <summary>
+    /// The contributor's prompt is written by the script from its tables (DM-7.1): the standing words once in the
+    /// script, the lists every unit adds entries to from tools/hand-back-record.ps1 (a list added there, in a copy of the
+    /// script's repository, is in the prompt), the builder tools from docs/axKit/dev-mcp.json (a tool the words name that
+    /// the table does not hold refuses the start, nothing written), and the text of -Prompt, when given, after the words.
+    /// </summary>
+    [Fact]
+    public void The_prompt_is_written_from_the_standing_words_and_the_tables_of_the_repository()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var tools = Path.Combine(root, "tools");
+        const string added = "docs/axKit/an-added-list.json";
+        var record = File.ReadAllText(Path.Combine(tools, "hand-back-record.ps1"));
+        const string last = "'docs/axKit/developer-documents.json')";
+        Assert.Contains(last, record, StringComparison.Ordinal);
+        var files = new Dictionary<string, string>
+        {
+            ["tools/contributor.ps1"] = File.ReadAllText(Path.Combine(tools, "contributor.ps1")),
+            ["tools/ordinal.ps1"] = File.ReadAllText(Path.Combine(tools, "ordinal.ps1")),
+            ["tools/hand-back-record.ps1"] = record.Replace(last, $"'docs/axKit/developer-documents.json', '{added}')", StringComparison.Ordinal),
+            ["tools/hooks/claude-guard.ps1"] = "# the guard\n",
+            ["tools/hooks/claude-guard-settings.json"] = File.ReadAllText(Path.Combine(tools, "hooks", "claude-guard-settings.json")),
+        };
+        using var standIn = new StandIn(root, "worktree", files);
+        var plan = MadePlan(standIn.Main);
+        var extra = standIn.File("extra.md", "Carry on the work already in this worktree.\n");
+        string[] Arguments(string folder, params string[] more) =>
+            ["-Worktree", standIn.Path, "-Model", "sonnet", "-Agent", "agent-words", "-Out", Path.Combine(standIn.Path, "out.txt"), "-ConfigFolder", folder, "-Plan", plan, .. more, "-Print"];
+        var script = Path.Combine(standIn.Path, "tools", "contributor.ps1");
+
+        var plain = ScriptRun.Run(standIn.Path, script, Arguments(Path.Combine(standIn.Path, "config-plain")));
+        var withExtra = ScriptRun.Run(standIn.Path, script, Arguments(Path.Combine(standIn.Path, "config-extra"), "-Prompt", extra));
+        Assert.True(plain.ExitCode == 0, string.Join("\n", plain.Output.Concat(plain.Errors)));
+        Assert.True(withExtra.ExitCode == 0, string.Join("\n", withExtra.Output.Concat(withExtra.Errors)));
+
+        string Written(ScriptResult result) => File.ReadAllText(Assert.Single(result.Output, line => line.StartsWith("input: ", StringComparison.Ordinal))["input: ".Length..]);
+        var words = Written(plain);
+        Assert.StartsWith("You are a contributor to axKit,", words, StringComparison.Ordinal);
+        Assert.Contains($"(mcp__{Table(DevServer.Dev).Name}__*)", words, StringComparison.Ordinal);
+        Assert.DoesNotContain("{", words, StringComparison.Ordinal);
+        foreach (var list in new[] { "docs/axKit/owed.json", "docs/axKit/test-proofs.json", added })
+        {
+            Assert.Contains(list, words, StringComparison.Ordinal);
+        }
+
+        var builderTools = Table(DevServer.Dev).Tools.Where(tool => tool.Role == "builder").Select(tool => tool.Name).ToList();
+        foreach (var name in new[] { "next_assignment", "read_brief", "read_item", "touches", "run_tests", "write_report", "hand_back", "flag_friction", "write_pages" })
+        {
+            Assert.Contains(name, builderTools);
+            Assert.Contains(name, words, StringComparison.Ordinal);
+        }
+
+        Assert.DoesNotContain("Carry on the work", words, StringComparison.Ordinal);
+        var after = Written(withExtra);
+        Assert.StartsWith(words.TrimEnd(), after, StringComparison.Ordinal);
+        Assert.EndsWith("Carry on the work already in this worktree.\n", after, StringComparison.Ordinal);
+
+        // A tool the standing words name that the table does not hold: refused, nothing written.
+        var table = File.ReadAllText(Path.Combine(root, "docs", "axKit", "dev-mcp.json"));
+        Assert.Contains("\"name\": \"read_item\"", table, StringComparison.Ordinal);
+        files["docs/axKit/dev-mcp.json"] = table.Replace("\"name\": \"read_item\"", "\"name\": \"read_the_item\"", StringComparison.Ordinal);
+        using var missing = new StandIn(root, "worktree", files);
+        var missingFolder = Path.Combine(missing.Path, "config-missing");
+        var refused = ScriptRun.Run(missing.Path, Path.Combine(missing.Path, "tools", "contributor.ps1"),
+            ["-Worktree", missing.Path, "-Model", "sonnet", "-Agent", "agent-words", "-Out", Path.Combine(missing.Path, "out.txt"), "-ConfigFolder", missingFolder, "-Plan", MadePlan(missing.Main), "-Print"]);
+        Assert.Equal(1, refused.ExitCode);
+        Assert.Contains(refused.Output, line => line.Contains("read_item", StringComparison.Ordinal));
+        Assert.False(Directory.Exists(missingFolder));
+    }
+
+    /// <summary>
+    /// The plan's folders priorities and builds are read by the contributor: where either is missing the script
+    /// refuses with exit code 2, naming it, before it writes the configuration or the settings.
+    /// </summary>
+    [Fact]
+    public void A_missing_folder_of_the_plan_is_refused_before_anything_is_written()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        using var standIn = new StandIn(root, "worktree");
+        foreach (var missing in new[] { "priorities", "builds" })
+        {
+            var plan = MadePlan(Path.Combine(standIn.Main, "plan-without-" + missing));
+            Directory.Delete(Path.Combine(plan, missing));
+            var configFolder = Path.Combine(standIn.Path, "config-without-" + missing);
+            var result = ScriptRun.Run(root, Path.Combine(root, "tools", "contributor.ps1"),
+                ["-Worktree", standIn.Path, "-Model", "sonnet", "-Agent", "agent-plan", "-Out", Path.Combine(standIn.Path, "out.txt"), "-ConfigFolder", configFolder, "-Plan", plan, "-Print"]);
+            Assert.Equal(2, result.ExitCode);
+            Assert.Contains(result.Output, line => line.Contains(Path.Combine(plan, missing), StringComparison.Ordinal));
+            Assert.False(Directory.Exists(configFolder));
+        }
     }
 
     /// <summary>
@@ -215,7 +326,8 @@ public sealed class ServerPlaceTests
         var bin = Path.Combine(place, "stand-in-bin");
         var temp = Path.Combine(place, "stand-in-temp");
         Directory.CreateDirectory(bin);
-        File.WriteAllText(Path.Combine(bin, "claude.cmd"), "@echo off\r\nset > \"%~dp0env.txt\"\r\necho %* > \"%~dp0words.txt\"\r\n");
+        // The stand-in claude writes the done marker last, so that nothing is read while it still writes.
+        File.WriteAllText(Path.Combine(bin, "claude.cmd"), "@echo off\r\nset > \"%~dp0env.txt\"\r\necho %* > \"%~dp0words.txt\"\r\nfindstr \"^\" > \"%~dp0stdin.txt\"\r\necho done > \"%~dp0done.txt\"\r\n");
         File.WriteAllText(Path.Combine(bin, "dotnet.cmd"), "@echo off\r\nexit /b 0\r\n");
         var server = Path.Combine(temp, "axkit-scratch", "axdevmcp-agent-start", "AxDevMcp.exe");
         Directory.CreateDirectory(Path.GetDirectoryName(server)!);
@@ -224,7 +336,7 @@ public sealed class ServerPlaceTests
         var config = Path.Combine(place, "config");
         var script = Path.Combine(root, "tools", "contributor.ps1");
         var command = "$env:AXKIT_CONTRIBUTOR = 'before'; $env:MCP_TOOL_TIMEOUT = $null; "
-            + $"& '{script}' -Worktree '{standIn.Path}' -Model sonnet -Agent agent-start -Prompt '{prompt}' -Out '{Path.Combine(place, "out.txt")}' -ConfigFolder '{config}' -Plan '{Path.Combine(place, "management")}'; "
+            + $"& '{script}' -Worktree '{standIn.Path}' -Model sonnet -Agent agent-start -Prompt '{prompt}' -Out '{Path.Combine(place, "out.txt")}' -ConfigFolder '{config}' -Plan '{MadePlan(place)}'; "
             + "'after: [' + $env:AXKIT_CONTRIBUTOR + '] [' + $env:MCP_TOOL_TIMEOUT + '] [' + $env:AXDEV_ROLE + '] exit ' + $LASTEXITCODE";
         var start = new System.Diagnostics.ProcessStartInfo(ScriptRun.PowerShell)
         {
@@ -252,10 +364,13 @@ public sealed class ServerPlaceTests
         var output = await said + await errors;
         var environmentFile = Path.Combine(bin, "env.txt");
         var wordsFile = Path.Combine(bin, "words.txt");
-        for (var wait = 0; wait < 600 && !(File.Exists(environmentFile) && File.Exists(wordsFile)); wait++)
+        var doneFile = Path.Combine(bin, "done.txt");
+        for (var wait = 0; wait < 600 && !File.Exists(doneFile); wait++)
         {
             await Task.Delay(100);
         }
+
+        Assert.True(File.Exists(doneFile), "The stand-in claude did not end.");
 
         Assert.Contains("started: process ", output, StringComparison.Ordinal);
         Assert.Contains("after: [before] [] [] exit 0", output, StringComparison.Ordinal);
@@ -268,6 +383,11 @@ public sealed class ServerPlaceTests
         Assert.Contains("--permission-mode dontAsk --restricted --settings ", words, StringComparison.Ordinal);
         Assert.Contains(Path.Combine(config, "agent-start.settings.json"), words, StringComparison.Ordinal);
         Assert.Contains(" --tools Read,Edit,Write,Grep,Glob,ToolSearch ", words, StringComparison.Ordinal);
+
+        // Claude Code is given the standing words and then the text of -Prompt on its standard input.
+        var input = File.ReadAllText(Path.Combine(bin, "stdin.txt"));
+        Assert.StartsWith("You are a contributor to axKit,", input, StringComparison.Ordinal);
+        Assert.EndsWith("Take your unit.", input.TrimEnd(), StringComparison.Ordinal);
     }
 
     [Fact]

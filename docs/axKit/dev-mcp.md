@@ -173,8 +173,12 @@ DM-n. The maintainer's decisions of 2026-12-26 (the ecosystem sprint, steps 5, 5
 
 ## 7. Starting a contributor
 
-- DM-7.1 `tools/contributor.ps1 -Worktree <path> -Model <sonnet|opus> -Agent <id> -Prompt <file> -Out <file>`, from
-  the main checkout, for an existing worktree the coordinator made: it builds `tools/AxDevMcp` into a scratch folder
+- DM-7.1 `tools/contributor.ps1 -Worktree <path> -Model <sonnet|opus> -Agent <id> -Out <file> [-Prompt <file>]`, from
+  the main checkout, for an existing worktree the coordinator made (the plan's priorities and builds folders there,
+  else refused): it writes the contributor's prompt, `<id>.prompt.md` beside the configuration, from the standing
+  words held once in the script, the entry lists of `tools/hand-back-record.ps1` and the builder tools of
+  `docs/axKit/dev-mcp.json` (a tool the words name that the table lacks refuses the start; `-Prompt` adds its file's
+  text after the words, never in their place), builds `tools/AxDevMcp` into a scratch folder
   of the contributor's own (`%TEMP%\axkit-scratch\axdevmcp-<agent id>`), so that contributors started one after
   another never build over a server that runs, writes the contributor's MCP configuration (the development server alone, the
   variables `AXDEV_AGENT`, `AXDEV_ROLE` and `AXKIT_CONTRIBUTOR`) and its settings file to the work folder, and starts
