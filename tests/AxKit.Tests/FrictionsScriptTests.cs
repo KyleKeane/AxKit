@@ -428,6 +428,14 @@ public sealed class FrictionsScriptTests
         Assert.Contains("the indicator red-builds has the source \"github\"", Faulted("source", table => table["indicators"]![5]!["source"] = "github"), StringComparison.Ordinal);
         Assert.Contains("the indicator reader-highs says why it is watched.", Faulted("why", table => table["indicators"]![3]!.AsObject().Remove("why")), StringComparison.Ordinal);
         Assert.Contains("indicators is missing or empty.", Faulted("none", table => table["indicators"] = new JsonArray()), StringComparison.Ordinal);
+        // The methods block: each method there once, its words said, its parameters numbers above 0.
+        Assert.Contains("methods is missing or empty.", Faulted("no-methods", table => table.AsObject().Remove("methods")), StringComparison.Ordinal);
+        Assert.Contains("the method kalman is there 0 times, not once.", Faulted("no-kalman", table => table["methods"]!.AsArray().RemoveAt(1)), StringComparison.Ordinal);
+        Assert.Contains("the method cusum is there 2 times, not once.", Faulted("two-cusum", table => table["methods"]!.AsArray().Add(table["methods"]![0]!.DeepClone())), StringComparison.Ordinal);
+        Assert.Contains("the method return says what it watches.", Faulted("no-watches", table => table["methods"]![2]!.AsObject().Remove("watches")), StringComparison.Ordinal);
+        Assert.Contains("the method ews says what a reading means.", Faulted("no-reading", table => table["methods"]![3]!.AsObject().Remove("reading")), StringComparison.Ordinal);
+        Assert.Contains("the method cusum has the parameter h, which is a number above 0.", Faulted("zero-h", table => table["methods"]![0]!["parameters"]!["h"] = 0), StringComparison.Ordinal);
+        Assert.Contains("the method queue has no parameters.", Faulted("no-parameters", table => table["methods"]![4]!["parameters"] = new JsonObject()), StringComparison.Ordinal);
     }
 
     /// <summary>A folder of the shape -From reads, with the units given: (unit, round or null, worktree, tries, flags, readings as high/normal/low/toMain).</summary>

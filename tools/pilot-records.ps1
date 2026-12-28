@@ -28,6 +28,8 @@
   Get-RoundMeasures <units> <usage> <records> <places>  the numbers of -Pilot's "By round" as data, one object a round, the
                                       lowest first: Round, Units, FirstTry, Flags, RefusedTries, High, Normal, Low,
                                       NotToMain, Opened, Settled, Start, End (and Names, Readings).
+  Get-Cusum, Get-Kalman, Get-ReturnTimes, Get-KendallTau, Get-Ews  the arithmetic of health.ps1 -Swarm's methods over a
+                                      series (CUSUM sums, local-level Kalman estimate, return times and tau, early warnings).
   Get-ScoreKinds                      the kinds of event a unit earns, the closed list: each is a branch of
                                       scores.ps1's Get-UnitEvents, and frictions.ps1 -Check holds the table to it.
   Get-FlagKinds <scores table>        the flags' kinds, as docs\axKit\scores.json names them (flagKinds).
@@ -214,6 +216,135 @@ function Get-RoundMeasures($Units, $Usage, $Records, $Places) {
         }
     }
     return $measures
+}
+
+# ---- the stability methods of tools\health.ps1 -Swarm: plain arithmetic over a series, no files ----
+
+# CUSUM, two-sided. $Z the points' distances from the center in sigmas. C+ = max(0, C+ + z - k), C- = max(0, C- - z - k),
+# both from 0. $BadSide 1 when a rise is bad (C+ is watched), -1 when a fall is. Alarm: the bad side's last sum is above
+# $H; Change: the index of the first point after that side was last 0 (-1 with no alarm).
+function Get-Cusum($Z, [double]$K, [double]$H, [int]$BadSide) {
+    $plus = New-Object System.Collections.Generic.List[double]
+    $minus = New-Object System.Collections.Generic.List[double]
+    $up = 0.0; $down = 0.0
+    foreach ($one in @($Z)) {
+        $z = [double]$one
+        $up = [Math]::Max(0.0, $up + $z - $K); $down = [Math]::Max(0.0, $down - $z - $K)
+        $plus.Add($up); $minus.Add($down)
+    }
+    $bad = if ($BadSide -gt 0) { $plus } else { $minus }
+    $alarm = $false; $change = -1
+    if ($bad.Count -gt 0 -and $bad[$bad.Count - 1] -gt $H) {
+        $alarm = $true
+        $lastZero = -1
+        for ($at = 0; $at -lt $bad.Count; $at++) { if ($bad[$at] -le 0) { $lastZero = $at } }
+        $change = $lastZero + 1
+    }
+    return [pscustomobject]@{ Plus = $plus.ToArray(); Minus = $minus.ToArray(); Alarm = $alarm; Change = $change }
+}
+
+# A scalar local-level Kalman filter. r the mean of $Variances, q r times $Ratio; x from the first point, P from r; then for
+# each later point P = P + q, K = P / (P + r), x = x + K (y - x), P = (1 - K) P. Half is 1.96 root P: the band is x +- Half.
+function Get-Kalman($Values, $Variances, [double]$Ratio) {
+    $y = @($Values | ForEach-Object { [double]$_ })
+    $r = (@($Variances | ForEach-Object { [double]$_ }) | Measure-Object -Average).Average
+    $q = $r * $Ratio
+    $x = $y[0]; $p = $r
+    for ($at = 1; $at -lt $y.Count; $at++) {
+        $p = $p + $q
+        $gain = 0.0
+        if (($p + $r) -gt 0) { $gain = $p / ($p + $r) }
+        $x = $x + $gain * ($y[$at] - $x)
+        $p = (1 - $gain) * $p
+    }
+    return [pscustomobject]@{ X = $x; P = $p; Half = 1.96 * [Math]::Sqrt($p) }
+}
+
+# The disturbances of a series and their return. A disturbance is a point more than $Disturbance sigmas beyond the center
+# on the bad side ($BadSide 1: above, -1: below); its return time is the rounds until a point within $Within sigmas of the
+# center (a disturbance not yet returned is left out). Tau is minus one over the slope of the least-squares line of
+# ln |x - center| against the round, over the points from the disturbance to the return, both included (a point at the
+# center has no logarithm and is left out); with fewer than two points, or a slope that does not fall, tau is the return time.
+function Get-ReturnTimes($Rounds, $Values, [double]$Center, $Sigmas, [int]$BadSide, [double]$Disturbance, [double]$Within) {
+    $round = @($Rounds | ForEach-Object { [double]$_ })
+    $value = @($Values | ForEach-Object { [double]$_ })
+    $sigma = @($Sigmas | ForEach-Object { [double]$_ })
+    $times = @(); $taus = @()
+    $at = 0
+    while ($at -lt $value.Count) {
+        if ($sigma[$at] -gt 0 -and $BadSide * ($value[$at] - $Center) -gt $Disturbance * $sigma[$at]) {
+            $back = $at + 1
+            while ($back -lt $value.Count -and [Math]::Abs($value[$back] - $Center) -gt $Within * $sigma[$back]) { $back++ }
+            if ($back -ge $value.Count) { break }
+            $time = $round[$back] - $round[$at]
+            $xs = @(); $ys = @()
+            for ($point = $at; $point -le $back; $point++) {
+                $gap = [Math]::Abs($value[$point] - $Center)
+                if ($gap -gt 0) { $xs += $round[$point]; $ys += [Math]::Log($gap) }
+            }
+            $tau = $time
+            if ($xs.Count -ge 2) {
+                $count = $xs.Count
+                $sumX = ($xs | Measure-Object -Sum).Sum; $sumY = ($ys | Measure-Object -Sum).Sum
+                $sumXY = 0.0; $sumXX = 0.0
+                for ($k = 0; $k -lt $count; $k++) { $sumXY += $xs[$k] * $ys[$k]; $sumXX += $xs[$k] * $xs[$k] }
+                $bottom = $count * $sumXX - $sumX * $sumX
+                if ($bottom -gt 0) {
+                    $slope = ($count * $sumXY - $sumX * $sumY) / $bottom
+                    if ($slope -lt 0) { $tau = -1.0 / $slope }
+                }
+            }
+            $times += $time; $taus += $tau
+            $at = $back + 1
+            continue
+        }
+        $at++
+    }
+    return [pscustomobject]@{ Times = $times; Taus = $taus }
+}
+
+# Kendall's tau of a series against time: S, the sum over i before j of the sign of x_j minus x_i, over n(n-1)/2.
+function Get-KendallTau($Values) {
+    $list = @($Values | ForEach-Object { [double]$_ })
+    $count = $list.Count
+    if ($count -lt 2) { return 0.0 }
+    $sum = 0
+    for ($before = 0; $before -lt $count - 1; $before++) {
+        for ($after = $before + 1; $after -lt $count; $after++) {
+            if ($list[$after] -gt $list[$before]) { $sum++ } elseif ($list[$after] -lt $list[$before]) { $sum-- }
+        }
+    }
+    return $sum / ($count * ($count - 1) / 2.0)
+}
+
+# Early warnings of a shift: over each window of $Window points the variance (n - 1) and the lag-1 autocorrelation (the
+# correlation of each point with the next, 0 for a window with no spread); the Kendall tau of each sequence against time.
+# Warning: both taus reach $TauAtLeast and the series has at least $Window + 3 points.
+function Get-Ews($Values, [int]$Window, [double]$TauAtLeast) {
+    $list = @($Values | ForEach-Object { [double]$_ })
+    $variances = @(); $autos = @()
+    for ($start = 0; $start + $Window -le $list.Count; $start++) {
+        $part = @($list[$start..($start + $Window - 1)])
+        $mean = ($part | Measure-Object -Average).Average
+        $sum = 0.0
+        foreach ($one in $part) { $sum += ($one - $mean) * ($one - $mean) }
+        $variances += $sum / [Math]::Max(1, $Window - 1)
+        $first = @($part[0..($Window - 2)]); $second = @($part[1..($Window - 1)])
+        $meanFirst = ($first | Measure-Object -Average).Average; $meanSecond = ($second | Measure-Object -Average).Average
+        $sxy = 0.0; $sxx = 0.0; $syy = 0.0
+        for ($k = 0; $k -lt $first.Count; $k++) {
+            $sxy += ($first[$k] - $meanFirst) * ($second[$k] - $meanSecond)
+            $sxx += ($first[$k] - $meanFirst) * ($first[$k] - $meanFirst)
+            $syy += ($second[$k] - $meanSecond) * ($second[$k] - $meanSecond)
+        }
+        $auto = 0.0
+        if ($sxx -gt 0 -and $syy -gt 0) { $auto = $sxy / [Math]::Sqrt($sxx * $syy) }
+        $autos += $auto
+    }
+    $varianceTau = Get-KendallTau $variances
+    $autoTau = Get-KendallTau $autos
+    $warning = ($list.Count -ge $Window + 3 -and $varianceTau -ge $TauAtLeast -and $autoTau -ge $TauAtLeast)
+    return [pscustomobject]@{ VarianceTau = $varianceTau; AutocorrelationTau = $autoTau; Warning = $warning; Windows = $variances.Count }
 }
 
 function Get-ScoreKinds {

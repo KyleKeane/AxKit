@@ -75,7 +75,8 @@
 
   -Check also holds docs\axKit\health.json (every key there; sigma, window, trendZ and minimumRounds numbers above 0;
   each indicator's chart one of p, u, c, individuals, its good up or down, its source one of rounds, pushes, usage-log,
-  coordinator-faults, and its why said).
+  coordinator-faults, and its why said; and its methods: cusum, kalman, return, ews and queue, each there once, with
+  what it watches and what a reading means said and its parameters numbers above 0).
 
   For this script's tests: -Table, -InventoryTable, -ScoreTable and -HealthTable name other tables; -From <folder> reads every
   source from a folder of the same shape (projects\ for the transcripts, a session's *.jsonl at its top and its agents
@@ -443,6 +444,25 @@ function Test-Health($Data, $Faults) {
         if (@('up', 'down') -cnotcontains (Get-Text $row.good)) { $Faults.Add("${where}: the indicator $id has good ""$(Get-Text $row.good)"", which is up or down.") }
         if (@('rounds', 'pushes', 'usage-log', 'coordinator-faults') -cnotcontains (Get-Text $row.source)) { $Faults.Add("${where}: the indicator $id has the source ""$(Get-Text $row.source)"", which is none of rounds, pushes, usage-log, coordinator-faults.") }
         if (-not (Get-Text $row.why)) { $Faults.Add("${where}: the indicator $id says why it is watched.") }
+    }
+    # The methods: each of the five there once, with what it watches, what a reading means and its parameters.
+    $methods = @($Data.methods | Where-Object { $null -ne $_ })
+    if ($methods.Count -eq 0) { $Faults.Add("${where}: methods is missing or empty."); return }
+    Test-Ids $Data.methods "$where methods" $Faults
+    foreach ($required in @('cusum', 'kalman', 'return', 'ews', 'queue')) {
+        $count = @($methods | Where-Object { (Get-Text $_.id) -ceq $required }).Count
+        if ($count -ne 1) { $Faults.Add("${where}: the method $required is there $count times, not once.") }
+    }
+    foreach ($row in $methods) {
+        $id = Get-Text $row.id
+        if (-not (Get-Text $row.watches)) { $Faults.Add("${where}: the method $id says what it watches.") }
+        if (-not (Get-Text $row.reading)) { $Faults.Add("${where}: the method $id says what a reading means.") }
+        $parameters = $row.parameters
+        if ($null -eq $parameters -or @($parameters.PSObject.Properties).Count -eq 0) { $Faults.Add("${where}: the method $id has no parameters."); continue }
+        foreach ($property in $parameters.PSObject.Properties) {
+            $number = $property.Value
+            if (-not (($number -is [int] -or $number -is [long] -or $number -is [double] -or $number -is [decimal]) -and $number -gt 0)) { $Faults.Add("${where}: the method $id has the parameter $($property.Name), which is a number above 0.") }
+        }
     }
 }
 

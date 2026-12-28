@@ -59,7 +59,18 @@
   the size of Z reaches trendZ, "too few rounds" below minimumRounds. The alarms are on the side good names as bad
   only: the last point beyond a limit; two of the last three beyond two thirds of the way from center to a limit;
   the last seven on one side of center; the last six each worse than the one before. They advise and never block:
-  the exit code is 0 whatever they say, 1 when a source cannot be read, 2 on a usage error. -Alarms alone prints one
+  the exit code is 0 whatever they say, 1 when a source cannot be read, 2 on a usage error. Each line says the center
+  "as the fixed point" and the limits "as the basin". After the indicators, "## Methods" prints each method of the
+  table's "methods" (what it watches, what a value means) and its line an indicator, computed by the functions of
+  tools\pilot-records.ps1: cusum (two-sided, z the distance from the center over the chart's sigma, C+ = max(0, C+ + z - k),
+  C- = max(0, C- - z - k); an alarm when the bad side passes h, with the change point), kalman (a scalar local level,
+  r the mean sigma squared, q r times ratio; the estimate and its band 1.96 root P), return (the return time after a
+  point beyond 2 sigma on the bad side, to a point within 1 sigma; tau from the slope of ln of the distance; "slowing"
+  when the last two return times rise), ews (over ewsWindow points the variance and lag-1 autocorrelation and the Kendall
+  tau of each; a warning when both reach ewsTau with ewsWindow + 3 points) and queue (rho opened over settled a round, "none
+  settled" when none; stable below stableBelow; the rolling mean). backlog-open is an absolute level: the backlog entries
+  at or before the round's End less the settled ones (each n once). A cusum alarm, a warning and "slowing" join the
+  alarms as the rules do. -Alarms alone prints one
   line for the session start: "Health: no alarm" or "Health: <n> alarm(s): <id> <rule>; ...". -From <folder> reads
   the places a folder of the shape of tests\fixtures\health holds (units, hand-back, reports with the coordinator's
   coordinator-1226.frictions.jsonl, reflection, usage-dev-mcp.jsonl and pushes.jsonl), as frictions.ps1 -From does;
@@ -160,6 +171,7 @@ function Get-Chart([string]$Kind, $Points, [double]$Sigma) {
     $center = 0.0
     $low = New-Object System.Collections.Generic.List[double]
     $high = New-Object System.Collections.Generic.List[double]
+    $spreads = New-Object System.Collections.Generic.List[double]
     if ($Kind -eq 'p' -or $Kind -eq 'u') {
         $hits = 0.0; $units = 0.0
         foreach ($point in $list) { $hits += [double]$point.Hits; $units += [double]$point.N }
@@ -172,13 +184,13 @@ function Get-Chart([string]$Kind, $Points, [double]$Sigma) {
             $lower = [Math]::Max(0.0, $center - $Sigma * $spread)
             $upper = $center + $Sigma * $spread
             if ($Kind -eq 'p') { $upper = [Math]::Min(1.0, $upper) }
-            $low.Add($lower); $high.Add($upper)
+            $low.Add($lower); $high.Add($upper); $spreads.Add($spread)
         }
     } elseif ($Kind -eq 'c') {
         $center = (@($list | ForEach-Object { [double]$_.Value }) | Measure-Object -Average).Average
         foreach ($point in $list) {
             $spread = [Math]::Sqrt($center)
-            $low.Add([Math]::Max(0.0, $center - $Sigma * $spread)); $high.Add($center + $Sigma * $spread)
+            $low.Add([Math]::Max(0.0, $center - $Sigma * $spread)); $high.Add($center + $Sigma * $spread); $spreads.Add($spread)
         }
     } else {
         $values = @($list | ForEach-Object { [double]$_.Value })
@@ -187,9 +199,10 @@ function Get-Chart([string]$Kind, $Points, [double]$Sigma) {
         for ($at = 1; $at -lt $values.Count; $at++) { $moving += [Math]::Abs($values[$at] - $values[$at - 1]) }
         $meanRange = 0.0
         if ($moving.Count -gt 0) { $meanRange = ($moving | Measure-Object -Average).Average }
-        foreach ($point in $list) { $low.Add($center - $Sigma * $meanRange / 1.128); $high.Add($center + $Sigma * $meanRange / 1.128) }
+        foreach ($point in $list) { $low.Add($center - $Sigma * $meanRange / 1.128); $high.Add($center + $Sigma * $meanRange / 1.128); $spreads.Add($meanRange / 1.128) }
     }
-    return [pscustomobject]@{ Center = [double]$center; Lcl = $low.ToArray(); Ucl = $high.ToArray() }
+    # Spread: the chart's sigma at each point, before any clipping of the limits.
+    return [pscustomobject]@{ Center = [double]$center; Lcl = $low.ToArray(); Ucl = $high.ToArray(); Spread = $spreads.ToArray() }
 }
 
 # The early warnings, each a Western Electric rule, only on the side that good names as bad. Returns the words of each rule that fires.
@@ -235,7 +248,6 @@ function Test-InWindow($Moment, $Measure) {
 # The points of one indicator, one a round that has a value, the lowest round first.
 function Get-IndicatorPoints([string]$Id, $Measures, $Usage, $Pushes, $Coordinator) {
     $points = @()
-    $open = 0
     foreach ($measure in @($Measures)) {
         $value = $null; $hits = 0; $units = 0
         switch ($Id) {
@@ -243,7 +255,17 @@ function Get-IndicatorPoints([string]$Id, $Measures, $Usage, $Pushes, $Coordinat
             'flags-per-unit' { $hits = $measure.Flags; $units = $measure.Units; $value = $hits / [double]$units }
             'refused-tries-per-unit' { $hits = $measure.RefusedTries; $units = $measure.Units; $value = $hits / [double]$units }
             'reader-highs' { $value = [double]$measure.High }
-            'backlog-open' { $open += $measure.Opened - $measure.Settled; $value = [double]$open }
+            'backlog-open' {
+                # An absolute level: the entries opened at or before the round's End (no End: all) less the settled ones, each n once.
+                $opened = @($script:backlogMoments | Where-Object { $null -eq $measure.End -or $_ -le $measure.End }).Count
+                $done = @{}
+                foreach ($entry in @($script:settledEntries)) {
+                    $moment = ConvertTo-Moment ([string](Get-Value $entry 'time'))
+                    if ($null -eq $moment -or ($null -ne $measure.End -and $moment -gt $measure.End)) { continue }
+                    $done[[string](Get-Value $entry 'n')] = $true
+                }
+                $value = [double][Math]::Max(0, $opened - $done.Count)
+            }
             'red-builds' {
                 $mine = @($Pushes | Where-Object { Test-InWindow (ConvertTo-Moment ([string](Get-Value $_ 'time'))) $measure })
                 $red = @($mine | Where-Object { (Get-Text (Get-Value $_ 'conclusion')) -ne 'success' -or [double](Get-Count $_ 'attempt') -gt 1 })
@@ -307,14 +329,18 @@ function Invoke-Swarm {
     $measures = @(Get-RoundMeasures $units $usage $records $places)
     $pushes = @(Read-JsonLines $places['pushes'])
     $coordinator = @(Read-JsonLines $places['coordinator-faults'])
+    $script:backlogMoments = @(Read-JsonLines $places['backlog'] | ForEach-Object { ConvertTo-Moment ([string](Get-Value $_ 'time')) } | Where-Object { $null -ne $_ })
+    $script:settledEntries = @(Read-JsonLines $places['settled'])
 
     $lines = New-Object System.Collections.Generic.List[string]
     $alarmWords = New-Object System.Collections.Generic.List[string]
+    $charted = @()
     foreach ($indicator in $indicators) {
         $id = Get-Text (Get-Value $indicator 'id')
         $points = @(Get-IndicatorPoints $id $measures $usage $pushes $coordinator)
         if ($points.Count -eq 0) { $lines.Add("- ${id}: no round has a value yet; trend none (too few rounds); alarms: none"); continue }
         $chart = Get-Chart (Get-Text (Get-Value $indicator 'chart')) $points $sigma
+        $charted += [pscustomobject]@{ Id = $id; Points = $points; Chart = $chart; Good = (Get-Text (Get-Value $indicator 'good')) }
         $last = $points[$points.Count - 1]
         $recent = @($points | Select-Object -Last $window | ForEach-Object { $_.Value })
         $rolling = ($recent | Measure-Object -Average).Average
@@ -327,8 +353,86 @@ function Invoke-Swarm {
         $fired = @(Get-RuleAlarms $points $chart (Get-Text (Get-Value $indicator 'good')))
         foreach ($rule in $fired) { $alarmWords.Add("$id $rule") }
         $said = if ($fired.Count -eq 0) { 'none' } else { $fired -join ', ' }
-        $lines.Add("- ${id}: last $(Format-Number $last.Value) (round $($last.Round)); center $(Format-Number $chart.Center); limits $(Format-Number $chart.Lcl[$points.Count - 1]) to $(Format-Number $chart.Ucl[$points.Count - 1]); rolling $(Format-Number $rolling); $trend; alarms: $said")
+        $lines.Add("- ${id}: last $(Format-Number $last.Value) (round $($last.Round)); center $(Format-Number $chart.Center) as the fixed point; limits $(Format-Number $chart.Lcl[$points.Count - 1]) to $(Format-Number $chart.Ucl[$points.Count - 1]) as the basin; rolling $(Format-Number $rolling); $trend; alarms: $said")
     }
+
+    # ---- the methods, after the indicators: each says what it watches and what a value means, then one line an indicator ----
+    $methodLines = New-Object System.Collections.Generic.List[string]
+    foreach ($method in @(@(Get-Value $data 'methods') | Where-Object { $null -ne $_ })) {
+        $methodId = Get-Text (Get-Value $method 'id')
+        $parameters = Get-Value $method 'parameters'
+        function Get-Parameter([string]$Name, [double]$Default) {
+            $found = Get-Value $parameters $Name
+            if ($null -eq $found) { return $Default }
+            return [double]$found
+        }
+        $methodLines.Add("### $methodId")
+        $methodLines.Add("Watches: $(Get-Text (Get-Value $method 'watches'))")
+        $methodLines.Add("Reading: $(Get-Text (Get-Value $method 'reading'))")
+        if ($methodId -eq 'queue') {
+            $stableBelow = Get-Parameter 'stableBelow' 1
+            $rhos = @()
+            $said = @()
+            foreach ($measure in $measures) {
+                if ($measure.Settled -gt 0) { $rho = $measure.Opened / [double]$measure.Settled; $rhos += $rho; $said += "round $($measure.Round) $(Format-Number $rho)" }
+                else { $rhos += $null; $said += "round $($measure.Round) none settled" }
+            }
+            if ($measures.Count -eq 0) { $methodLines.Add('  no round yet'); continue }
+            $methodLines.Add("  rho by round: $($said -join ', ')")
+            $lastRho = $rhos[$rhos.Count - 1]
+            $recentRho = @($rhos | Select-Object -Last $window | Where-Object { $null -ne $_ })
+            $lastSaid = if ($null -eq $lastRho) { 'none settled' } else { "$(Format-Number $lastRho) ($(if ($lastRho -lt $stableBelow) { 'stable' } else { 'not stable' }))" }
+            $rollingSaid = if ($recentRho.Count -eq 0) { 'none' } else { Format-Number (($recentRho | Measure-Object -Average).Average) }
+            $backlog = @($charted | Where-Object { $_.Id -eq 'backlog-open' })
+            $openSaid = if ($backlog.Count -gt 0) { "; open at the last round's end $(Format-Number $backlog[0].Points[-1].Value)" } else { '' }
+            $methodLines.Add("  last rho $lastSaid; rolling $rollingSaid over the last $window rounds$openSaid")
+            continue
+        }
+        foreach ($one in $charted) {
+            $values = @($one.Points | ForEach-Object { $_.Value })
+            $rounds = @($one.Points | ForEach-Object { $_.Round })
+            $spreads = @($one.Chart.Spread)
+            $center = $one.Chart.Center
+            $badSide = if ($one.Good -eq 'up') { -1 } else { 1 }
+            switch ($methodId) {
+                'cusum' {
+                    $z = @(for ($at = 0; $at -lt $values.Count; $at++) { if ($spreads[$at] -gt 0) { ($values[$at] - $center) / $spreads[$at] } else { 0.0 } })
+                    $cusum = Get-Cusum $z (Get-Parameter 'k' 0.5) (Get-Parameter 'h' 4) $badSide
+                    $word = 'none'
+                    if ($cusum.Alarm) {
+                        $word = "the sum of the bad side is past h, the change point is round $($rounds[$cusum.Change])"
+                        $alarmWords.Add("$($one.Id) cusum: a shift on the bad side since round $($rounds[$cusum.Change])")
+                    }
+                    $methodLines.Add("  $($one.Id): C+ $(Format-Number $cusum.Plus[-1]), C- $(Format-Number $cusum.Minus[-1]); alarm: $word")
+                }
+                'kalman' {
+                    $kalman = Get-Kalman $values @($spreads | ForEach-Object { $_ * $_ }) (Get-Parameter 'ratio' 0.1)
+                    $methodLines.Add("  $($one.Id): estimate $(Format-Number $kalman.X), band $(Format-Number ($kalman.X - $kalman.Half)) to $(Format-Number ($kalman.X + $kalman.Half)); center $(Format-Number $center)")
+                }
+                'return' {
+                    $back = Get-ReturnTimes $rounds $values $center $spreads $badSide (Get-Parameter 'disturbanceSigma' 2) (Get-Parameter 'returnSigma' 1)
+                    $times = @($back.Times)
+                    if ($times.Count -eq 0) { $methodLines.Add("  $($one.Id): no disturbance has returned"); continue }
+                    $slowing = $times.Count -ge 2 -and $times[-1] -gt $times[-2]
+                    $tail = if ($slowing) { '; slowing' } else { '' }
+                    if ($slowing) { $alarmWords.Add("$($one.Id) return time slowing: the last two return times rise") }
+                    $methodLines.Add("  $($one.Id): $($times.Count) disturbance(s) returned; mean return time $(Format-Number (($times | Measure-Object -Average).Average)) rounds; last tau $(Format-Number $back.Taus[-1])$tail")
+                }
+                'ews' {
+                    $windowSize = [int](Get-Parameter 'ewsWindow' 4)
+                    $ews = Get-Ews $values $windowSize (Get-Parameter 'ewsTau' 0.5)
+                    if ($values.Count -lt $windowSize + 3) { $methodLines.Add("  $($one.Id): too few points ($($values.Count), at least $($windowSize + 3)); no warning"); continue }
+                    $word = 'no warning'
+                    if ($ews.Warning) {
+                        $word = 'warning of a shift'
+                        $alarmWords.Add("$($one.Id) early warning of a shift: variance and lag-1 autocorrelation both rise")
+                    }
+                    $methodLines.Add("  $($one.Id): variance tau $(Format-Number $ews.VarianceTau), lag-1 autocorrelation tau $(Format-Number $ews.AutocorrelationTau); $word")
+                }
+            }
+        }
+    }
+
     if ($Alarms) {
         if ($alarmWords.Count -eq 0) { Write-Host 'Health: no alarm' }
         else { Write-Host "Health: $($alarmWords.Count) alarm(s): $($alarmWords -join '; ')" }
@@ -338,6 +442,14 @@ function Invoke-Swarm {
     Write-Host ''
     Write-Host "Printed by tools/health.ps1 -Swarm from docs/axKit/health.json: one line an indicator, charted by round (sigma $(Format-Number $sigma), rolling over $window rounds, a trend by Mann-Kendall with no correction for ties, none below $minimum rounds). An alarm advises and never blocks."
     foreach ($line in $lines) { Write-Host $line }
+    if ($methodLines.Count -gt 0) {
+        Write-Host ''
+        Write-Host '## Methods'
+        Write-Host ''
+        Write-Host 'Each indicator'"'"'s center is its fixed point and its limits are its basin; the methods read how it moves about them. A cusum alarm, an early warning and slowing advise and never block.'
+        foreach ($line in $methodLines) { Write-Host $line }
+        Write-Host ''
+    }
     Write-Host "Alarms: $($alarmWords.Count)"
     exit 0
 }

@@ -236,7 +236,7 @@ public sealed class HealthScriptTests
     // ---- the swarm's health (-Swarm, -Alarms): made-up rounds in a temporary folder of the shape -From reads ----
 
     /// <summary>One round of a planted swarm: its units (the first FirstTry of them hold at the first call, the others at the second), the flags, readers' Highs (none given: no reading), backlog entries opened, pushes (the last Red of them red), the coordinator's faults and the minutes of each unit's hand_back call (none given: no call in the usage log).</summary>
-    private sealed record Round(int Number, int Units, int FirstTry, int Flags = 0, int? High = null, int Opened = 0, int Pushes = 0, int Red = 0, int Faults = 0, double? Minutes = null);
+    private sealed record Round(int Number, int Units, int FirstTry, int Flags = 0, int? High = null, int Opened = 0, int Pushes = 0, int Red = 0, int Faults = 0, double? Minutes = null, int Settled = 0);
 
     private static string PlantSwarm(TempFolder folder, string stamp, params Round[] rounds)
     {
@@ -248,6 +248,7 @@ public sealed class HealthScriptTests
         var pushes = new List<string>();
         var faults = new List<string>();
         var usage = new List<string>();
+        var settled = new List<string>();
         foreach (var round in rounds)
         {
             var at = start.AddDays(round.Number);
@@ -266,6 +267,7 @@ public sealed class HealthScriptTests
 
             if (round.High is int high) { readings.Add(new JsonObject { ["time"] = at.ToString("o"), ["unit"] = $"u{round.Number}-0", ["reading"] = "reader-1", ["high"] = high, ["normal"] = 0, ["low"] = 0, ["toMain"] = 0 }.ToJsonString()); }
             backlog.AddRange(Enumerable.Range(0, round.Opened).Select(n => new JsonObject { ["time"] = at.AddHours(1).ToString("o"), ["n"] = n }.ToJsonString()));
+            settled.AddRange(Enumerable.Range(0, round.Settled).Select(_ => new JsonObject { ["time"] = at.AddHours(1).ToString("o"), ["n"] = 100 + settled.Count, ["commit"] = "c" }.ToJsonString()));
             for (var push = 0; push < round.Pushes; push++)
             {
                 var red = push >= round.Pushes - round.Red;
@@ -279,7 +281,7 @@ public sealed class HealthScriptTests
 
         File.WriteAllLines(Path.Combine(from, "reflection", "readings.jsonl"), readings);
         File.WriteAllLines(Path.Combine(from, "reflection", "backlog.jsonl"), backlog);
-        File.WriteAllLines(Path.Combine(from, "reflection", "backlog-settled.jsonl"), Array.Empty<string>());
+        File.WriteAllLines(Path.Combine(from, "reflection", "backlog-settled.jsonl"), settled);
         File.WriteAllLines(Path.Combine(from, "usage-dev-mcp.jsonl"), usage);
         File.WriteAllLines(Path.Combine(from, "pushes.jsonl"), pushes);
         File.WriteAllLines(Path.Combine(from, "reports", "coordinator-1226.frictions.jsonl"), faults);
@@ -306,7 +308,7 @@ public sealed class HealthScriptTests
         Assert.Equal(0, result.ExitCode);
         var lines = SwarmLines(result);
         Assert.Equal("# The swarm's health", lines[0]);
-        Assert.Equal("- first-try: last 1 (round 3); center 0.78; limits 0.15 to 1; rolling 0.78; trend none (too few rounds); alarms: none", Indicator(lines, "first-try"));
+        Assert.Equal("- first-try: last 1 (round 3); center 0.78 as the fixed point; limits 0.15 to 1 as the basin; rolling 0.78; trend none (too few rounds); alarms: none", Indicator(lines, "first-try"));
         Assert.Equal("Alarms: 0", lines[^1]);
         Assert.Contains(lines, line => line.StartsWith("- red-builds:", StringComparison.Ordinal));
         Assert.Equal(8, lines.Count(line => line.StartsWith("- ", StringComparison.Ordinal)));
@@ -335,7 +337,9 @@ public sealed class HealthScriptTests
         Assert.Equal(0, one.ExitCode);
         var said = SwarmLines(one);
         Assert.Single(said);
-        Assert.StartsWith("Health: 2 alarm(s): first-try the last point is beyond a limit; ", said[0], StringComparison.Ordinal);
+        // The two rule alarms come first; the cusum alarms of the same two indicators join after them.
+        Assert.StartsWith("Health: 4 alarm(s): first-try the last point is beyond a limit; ", said[0], StringComparison.Ordinal);
+        Assert.Contains("first-try cusum: a shift on the bad side", said[0], StringComparison.Ordinal);
 
         var high = PlantSwarm(folder, "high", new Round(1, 10, 5), new Round(2, 10, 5), new Round(3, 10, 5), new Round(4, 10, 5), new Round(5, 10, 5), new Round(6, 10, 10));
         Assert.EndsWith("alarms: none", Indicator(SwarmLines(Swarm("-Swarm", "-From", high)), "first-try"), StringComparison.Ordinal);
@@ -351,11 +355,11 @@ public sealed class HealthScriptTests
             new Round(3, 2, 2, Flags: 0, High: 1, Opened: 1, Pushes: 2, Faults: 1), new Round(4, 2, 2, Flags: 0, High: 1, Opened: 1, Pushes: 2, Faults: 1),
             new Round(5, 2, 2, Flags: 6, High: 9, Opened: 1, Pushes: 2, Red: 2, Faults: 4));
         var lines = SwarmLines(Swarm("-Swarm", "-From", from));
-        Assert.StartsWith("- flags-per-unit: last 3 (round 5); center 0.6; limits 0 to 2.24; rolling 1;", Indicator(lines, "flags-per-unit"), StringComparison.Ordinal);
-        Assert.StartsWith("- reader-highs: last 9 (round 5); center 2.6; limits 0 to 7.44; rolling 3.67;", Indicator(lines, "reader-highs"), StringComparison.Ordinal);
-        Assert.Equal("- backlog-open: last 5 (round 5); center 3; limits 0.34 to 5.66; rolling 4; trend rising (Z 2.2); alarms: none", Indicator(lines, "backlog-open"));
-        Assert.StartsWith("- red-builds: last 1 (round 5); center 0.2; limits 0 to 1; rolling 0.33;", Indicator(lines, "red-builds"), StringComparison.Ordinal);
-        Assert.StartsWith("- coordinator-faults: last 4 (round 5); center 1.6; limits 0 to 5.39;", Indicator(lines, "coordinator-faults"), StringComparison.Ordinal);
+        Assert.StartsWith("- flags-per-unit: last 3 (round 5); center 0.6 as the fixed point; limits 0 to 2.24 as the basin; rolling 1;", Indicator(lines, "flags-per-unit"), StringComparison.Ordinal);
+        Assert.StartsWith("- reader-highs: last 9 (round 5); center 2.6 as the fixed point; limits 0 to 7.44 as the basin; rolling 3.67;", Indicator(lines, "reader-highs"), StringComparison.Ordinal);
+        Assert.Equal("- backlog-open: last 5 (round 5); center 3 as the fixed point; limits 0.34 to 5.66 as the basin; rolling 4; trend rising (Z 2.2); alarms: none", Indicator(lines, "backlog-open"));
+        Assert.StartsWith("- red-builds: last 1 (round 5); center 0.2 as the fixed point; limits 0 to 1 as the basin; rolling 0.33;", Indicator(lines, "red-builds"), StringComparison.Ordinal);
+        Assert.StartsWith("- coordinator-faults: last 4 (round 5); center 1.6 as the fixed point; limits 0 to 5.39 as the basin;", Indicator(lines, "coordinator-faults"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -364,7 +368,7 @@ public sealed class HealthScriptTests
         using var folder = new TempFolder("health-swarm");
         var from = PlantSwarm(folder, "minutes", new Round(1, 1, 1, Minutes: 1), new Round(2, 1, 1, Minutes: 2), new Round(3, 1, 1, Minutes: 3), new Round(4, 1, 1, Minutes: 4));
         var lines = SwarmLines(Swarm("-Swarm", "-From", from));
-        Assert.StartsWith("- hand-back-minutes: last 4 (round 4); center 2.5; limits -0.16 to 5.16; rolling 3; trend none (Z 1.7);", Indicator(lines, "hand-back-minutes"), StringComparison.Ordinal);
+        Assert.StartsWith("- hand-back-minutes: last 4 (round 4); center 2.5 as the fixed point; limits -0.16 to 5.16 as the basin; rolling 3; trend none (Z 1.7);", Indicator(lines, "hand-back-minutes"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -380,7 +384,7 @@ public sealed class HealthScriptTests
         // The last six each worse than the one before, all under the mean but the first of the seven.
         Assert.Equal("Health: 1 alarm(s): reader-highs the last six are each worse than the one before", Alarmed("six", 10, 10, 10, 10, 10, 10, 1, 2, 3, 4, 5, 6));
         // A point beyond a limit.
-        Assert.StartsWith("Health: 1 alarm(s): reader-highs the last point is beyond a limit", Alarmed("one", 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 30));
+        Assert.StartsWith("Health: 2 alarm(s): reader-highs the last point is beyond a limit", Alarmed("one",1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 30));
         // The same rise of the good side raises nothing: the first tries of a rising series are no alarm, and a fall of the Highs to nought is none.
         Assert.Equal("Health: no alarm", Alarmed("none", 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 0));
     }
@@ -396,6 +400,120 @@ public sealed class HealthScriptTests
         Assert.Contains("cannot read the source", missing.Output, StringComparison.Ordinal);
         Assert.Equal(2, Swarm("-Swarm", "-Write", "-From", from).ExitCode);
         Assert.Equal(1, Swarm("-Swarm", "-From", from, "-Table", Path.Combine(folder.Path, "nowhere.json")).ExitCode);
+    }
+
+    // ---- the methods: the arithmetic of tools/pilot-records.ps1 on worked series, and the page that prints them ----
+
+    /// <summary>The lines a PowerShell expression prints after tools/pilot-records.ps1 is dot-sourced (the functions only; no file is read).</summary>
+    private static string[] Arithmetic(string expression)
+    {
+        var script = Path.Combine(SourceTexts.RepositoryRoot(), "tools", "pilot-records.ps1");
+        var result = Run(SystemPrograms.PowerShell, new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ". '" + script + "'; " + expression });
+        Assert.Equal(0, result.ExitCode);
+        return (result.Output ?? string.Empty).ReplaceLineEndings("\n").Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => line.Trim()).ToArray();
+    }
+
+    [Fact]
+    public void The_cusum_of_the_worked_example_has_its_sums_its_alarm_on_the_bad_side_and_none_on_the_good_side()
+    {
+        var bad = Arithmetic("$c = Get-Cusum @(0,0,1,1,1,1,1) 0.5 2 1; ($c.Plus | ForEach-Object { Format-Number $_ }) -join ' '; $c.Alarm; $c.Change");
+        Assert.Equal(new[] { "0 0 0.5 1 1.5 2 2.5", "True", "2" }, bad);
+        // The same sums with the fall as the bad side: the good side raises nothing.
+        var good = Arithmetic("$c = Get-Cusum @(0,0,1,1,1,1,1) 0.5 2 -1; $c.Alarm; $c.Change");
+        Assert.Equal(new[] { "False", "-1" }, good);
+    }
+
+    [Fact]
+    public void The_kalman_estimate_of_the_worked_example_holds_its_level_and_its_variance_and_its_band()
+    {
+        var lines = Arithmetic("$k = Get-Kalman @(1,1) @(1,1) 0.1; Format-Number $k.X; [Math]::Round($k.P, 3).ToString([Globalization.CultureInfo]::InvariantCulture); Format-Number $k.Half");
+        Assert.Equal(new[] { "1", "0.524", "1.42" }, lines);
+    }
+
+    [Fact]
+    public void A_planted_disturbance_has_its_return_time_and_its_time_constant_and_a_return_time_that_rises_is_seen()
+    {
+        // The distance from the center 4, 2, 1 over rounds 2 to 4: ln 4, ln 2, ln 1, a slope of -ln 2, tau 1 over ln 2 = 1.44; back in 2 rounds.
+        var one = Arithmetic("$r = Get-ReturnTimes @(1,2,3,4) @(0,4,2,1) 0 @(1,1,1,1) 1 2 1; ($r.Times -join ' ') + ' ' + (Format-Number $r.Taus[0])");
+        Assert.Equal(new[] { "2 1.44" }, one);
+        // Two disturbances, back after 1 round and after 2; one that has not returned is left out; a disturbance on the good side is none.
+        var two = Arithmetic("$r = Get-ReturnTimes @(1..9) @(0,3,0,0,4,2,0.5,0,5) 0 @(1,1,1,1,1,1,1,1,1) 1 2 1; $r.Times -join ' '");
+        Assert.Equal(new[] { "1 2" }, two);
+        var none = Arithmetic("$r = Get-ReturnTimes @(1..4) @(0,-4,-2,0) 0 @(1,1,1,1) 1 2 1; '[' + ($r.Times -join ' ') + ']'");
+        Assert.Equal(new[] { "[]" }, none);
+    }
+
+    [Fact]
+    public void Widening_swings_give_a_rising_variance_and_an_early_warning_and_a_steady_series_gives_none()
+    {
+        var widening = Arithmetic("$e = Get-Ews @(0,1,0,1,3,5,8) 4 0.5; Format-Number $e.VarianceTau; Format-Number $e.AutocorrelationTau; $e.Warning");
+        Assert.Equal(new[] { "1", "1", "True" }, widening);
+        var steady = Arithmetic("$e = Get-Ews @(1,1,1,1,1,1,1) 4 0.5; Format-Number $e.VarianceTau; $e.Warning");
+        Assert.Equal(new[] { "0", "False" }, steady);
+        // The same widening with too few points (six, where seven are needed): no warning.
+        Assert.Equal(new[] { "False" }, Arithmetic("$e = Get-Ews @(0,1,0,1,3,5) 4 0.5; $e.Warning"));
+    }
+
+    [Fact]
+    public void The_methods_are_printed_after_the_indicators_and_a_cusum_alarm_joins_the_alarms_on_the_bad_side_only()
+    {
+        using var folder = new TempFolder("health-swarm");
+        var bad = SwarmLines(Swarm("-Swarm", "-From", PlantSwarm(folder, "cusum-bad", Highs(0, 0, 0, 0, 0, 0, 6, 6, 6, 6))));
+        var methods = Array.IndexOf(bad, "## Methods");
+        Assert.True(methods > Array.FindLastIndex(bad, line => line.StartsWith("- ", StringComparison.Ordinal)));
+        foreach (var id in new[] { "cusum", "kalman", "return", "ews", "queue" })
+        {
+            Assert.Contains("### " + id, bad);
+        }
+
+        Assert.Contains(bad, line => line.StartsWith("Watches: ", StringComparison.Ordinal));
+        Assert.Contains("reader-highs: C+ 7.3, C- 0; alarm: the sum of the bad side is past h, the change point is round 7", bad.Select(line => line.Trim()));
+        Assert.Contains(bad, line => line.StartsWith("reader-highs: estimate ", StringComparison.Ordinal) || line.StartsWith("  reader-highs: estimate ", StringComparison.Ordinal));
+        Assert.Contains("reader-highs cusum: a shift on the bad side since round 7", Swarm("-Alarms", "-From", PlantSwarm(folder, "cusum-bad-b", Highs(0, 0, 0, 0, 0, 0, 6, 6, 6, 6))).Output, StringComparison.Ordinal);
+
+        var good = SwarmLines(Swarm("-Swarm", "-From", PlantSwarm(folder, "cusum-good", Highs(6, 6, 6, 6, 0, 0, 0, 0, 0, 0))));
+        var line = good.Single(row => row.TrimStart().StartsWith("reader-highs: C+ ", StringComparison.Ordinal));
+        Assert.StartsWith("reader-highs: C+ 0, C- ", line.Trim(), StringComparison.Ordinal);
+        Assert.EndsWith("alarm: none", line, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_widening_series_gives_an_early_warning_a_steady_one_none_and_rising_return_times_say_slowing()
+    {
+        using var folder = new TempFolder("health-swarm");
+        var widening = Swarm("-Alarms", "-From", PlantSwarm(folder, "widening", Highs(0, 1, 0, 1, 3, 5, 8))).Output;
+        Assert.Contains("reader-highs early warning of a shift: variance and lag-1 autocorrelation both rise", widening, StringComparison.Ordinal);
+        var steady = Swarm("-Alarms", "-From", PlantSwarm(folder, "steady", Highs(2, 2, 2, 2, 2, 2, 2))).Output;
+        Assert.DoesNotContain("early warning", steady, StringComparison.Ordinal);
+
+        // Two disturbances of 9 over a level of 1: back after 1 round, then after 2.
+        var slowing = Swarm("-Alarms", "-From", PlantSwarm(folder, "slowing", Highs(1, 1, 1, 1, 9, 1, 1, 1, 1, 1, 1, 9, 5, 3, 1, 1, 1, 1))).Output;
+        Assert.Contains("reader-highs return time slowing", slowing, StringComparison.Ordinal);
+        var steadyReturn = Swarm("-Alarms", "-From", PlantSwarm(folder, "not-slowing", Highs(1, 1, 1, 1, 9, 1, 1, 1, 1, 1, 1, 9, 1, 1, 1, 1, 1, 1))).Output;
+        Assert.DoesNotContain("return time slowing", steadyReturn, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_backlog_is_a_queue_with_rho_a_round_and_its_open_level_is_absolute_and_never_negative()
+    {
+        using var folder = new TempFolder("health-swarm");
+        var from = PlantSwarm(folder, "queue", new Round(1, 1, 1, Opened: 4), new Round(2, 1, 1, Opened: 2, Settled: 3), new Round(3, 1, 1, Opened: 1, Settled: 2));
+        var lines = SwarmLines(Swarm("-Swarm", "-From", from));
+        // Opened 4, 6, 7 at the rounds' ends, settled 0, 3, 5: open 4, 3, 2.
+        Assert.Contains("last 2 (round 3)", Indicator(lines, "backlog-open"), StringComparison.Ordinal);
+        Assert.Contains("rolling 3;", Indicator(lines, "backlog-open"), StringComparison.Ordinal);
+        Assert.Contains("rho by round: round 1 none settled, round 2 0.67, round 3 0.5", lines.Select(line => line.Trim()));
+        Assert.Contains("last rho 0.5 (stable); rolling 0.58 over the last 3 rounds; open at the last round's end 2", lines.Select(line => line.Trim()));
+
+        // A settled entry written twice counts once.
+        File.AppendAllLines(Path.Combine(from, "reflection", "backlog-settled.jsonl"), [File.ReadAllLines(Path.Combine(from, "reflection", "backlog-settled.jsonl"))[^1]]);
+        Assert.Contains("last 2 (round 3)", Indicator(SwarmLines(Swarm("-Swarm", "-From", from)), "backlog-open"), StringComparison.Ordinal);
+
+        // More settled than opened: the level is 0, never below.
+        var over = SwarmLines(Swarm("-Swarm", "-From", PlantSwarm(folder, "over", new Round(1, 1, 1, Opened: 1), new Round(2, 1, 1, Settled: 3))));
+        Assert.Contains("last 0 (round 2)", Indicator(over, "backlog-open"), StringComparison.Ordinal);
+        Assert.Contains("round 2 0,", over.Select(line => line.Trim()).Single(line => line.StartsWith("rho by round", StringComparison.Ordinal)) + ",", StringComparison.Ordinal);
+        Assert.Contains("(not stable)", string.Join('\n', SwarmLines(Swarm("-Swarm", "-From", PlantSwarm(folder, "load", new Round(1, 1, 1, Opened: 3, Settled: 1))))), StringComparison.Ordinal);
     }
 
     [Fact]
