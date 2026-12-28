@@ -5,7 +5,10 @@
 
 .DESCRIPTION
   Why it exists (the review of 2026-12-24 and 2026-12-25): P1 to P7 were written into a report, where nothing held them,
-  and died there. A proposal is now a folder under ..\axkit-management\.process\proposals (-Folder), one folder each:
+  and died there. A proposal is now a folder, one folder each, under one of two folders of proposals: the management
+  folder ..\axkit-management\.process\proposals and the work folder %TEMP%\axkit-work\proposals (a builder's, which
+  apply missed until 2026-12-26). Both are read, each proposal is said with the folder it is in, and one name with a
+  proposal in both is refused (exit code 2) until one is moved. -Folder reads that folder alone.
 
     proposal.json   target (the file or files, in words), why, item (the words of the item that holds it, or the reason
                     it has none), test (the test that holds the change), and one of:
@@ -25,8 +28,8 @@
   for a whole file it copies it to the target, refusing a target already there. Nothing is written when a pair is not
   found. -Repository is the repository's folder, in place of this one (the tests, on copies).
 
-  Exit code 0 when the work was done, 1 when something was stale, broken or refused, 2 on a usage error. The script
-  stays ASCII.
+  Exit code 0 when the work was done, 1 when something was stale, broken or refused, 2 on a usage error or one name
+  in both folders. The script stays ASCII.
 
 .EXAMPLE
   .\tools\proposals.ps1 -List
@@ -51,7 +54,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 if ($Repository) { $root = $Repository }
-$home1 = if ($Folder) { $Folder } else { Join-Path (Split-Path -Parent $root) 'axkit-management\.process\proposals' }
+. (Join-Path $PSScriptRoot 'work-folders.ps1')
+$places = if ($Folder) { @($Folder) } else {
+    @((Join-Path (Split-Path -Parent $root) 'axkit-management\.process\proposals'), (Join-Path (Get-OutputsFolder) 'proposals'))
+}
 
 if (-not $Verb -and -not $List -and -not $Stale) {
     Write-Host 'proposals: give -List, -Stale or apply <name>.'
@@ -62,17 +68,18 @@ if ($Verb -eq 'apply' -and -not $Name) {
     exit 2
 }
 
-# The folders of the proposals, by their names in the characters' own order.
-$names = @()
-if (Test-Path -LiteralPath $home1 -PathType Container) {
-    $names = [string[]]@(Get-ChildItem -LiteralPath $home1 -Directory | ForEach-Object { $_.Name })
-    if ($names.Count -gt 1) { [Array]::Sort($names, [StringComparer]::OrdinalIgnoreCase) }
+# The folders inside one folder of proposals, by their names in the characters' own order.
+function Get-Labels([string]$place) {
+    if (-not (Test-Path -LiteralPath $place -PathType Container)) { return }
+    $labels = [string[]]@(Get-ChildItem -LiteralPath $place -Directory | ForEach-Object { $_.Name })
+    if ($labels.Count -gt 1) { [Array]::Sort($labels, [StringComparer]::OrdinalIgnoreCase) }
+    return $labels
 }
 
 # One proposal read: its fields, the problems with it, and the pairs or the whole file it holds.
-function Read-Proposal([string]$label) {
-    $dir = Join-Path $home1 $label
-    $found = [pscustomobject]@{ Name = $label; Dir = $dir; Open = $true; Target = ''; Why = ''; Item = ''; Test = ''; Pairs = @(); Files = @(); Problems = @() }
+function Read-Proposal([string]$place, [string]$label) {
+    $dir = Join-Path $place $label
+    $found = [pscustomobject]@{ Name = $label; Place = $place; Dir = $dir; Open = $true; Target = ''; Why = ''; Item = ''; Test = ''; Pairs = @(); Files = @(); Problems = @() }
     if (Test-Path -LiteralPath (Join-Path $dir 'applied.json')) { $found.Open = $false }
     $meta = Join-Path $dir 'proposal.json'
     if (-not (Test-Path -LiteralPath $meta)) { $found.Problems += 'no proposal.json'; return $found }
@@ -145,21 +152,40 @@ function Get-Stale($one) {
 
 # A folder without proposal.json is not a proposal of this form (the skills, the agents and the hooks are put in
 # folders of their own kinds, to be read by the maintainer as files): it is named, never judged.
-$others = @($names | Where-Object { -not (Test-Path -LiteralPath (Join-Path (Join-Path $home1 $_) 'proposal.json')) })
-$all = @($names | Where-Object { $others -notcontains $_ } | ForEach-Object { Read-Proposal $_ })
+$others = @()
+$all = @()
+foreach ($place in $places) {
+    $plain = @()
+    foreach ($label in @(Get-Labels $place)) {
+        if (Test-Path -LiteralPath (Join-Path (Join-Path $place $label) 'proposal.json')) { $all += Read-Proposal $place $label }
+        else { $plain += $label }
+    }
+    if ($plain.Count -gt 0) { $others += [pscustomobject]@{ Place = $place; Labels = $plain } }
+}
+
+# One name in both folders: which one is meant cannot be told, so nothing is listed or applied.
+$twice = @($all | Group-Object -Property Name | Where-Object { $_.Count -gt 1 })
+if ($twice.Count -gt 0) {
+    foreach ($group in $twice) {
+        Write-Host "proposals: refused, two proposals are named $($group.Name): in $(@($group.Group | ForEach-Object { $_.Place }) -join ' and in '). Move or rename one."
+    }
+    exit 2
+}
 $open = @($all | Where-Object { $_.Open })
 
 if ($List) {
-    Write-Host "proposals: $($open.Count) open in $home1."
-    if ($others.Count -gt 0) { Write-Host "  Also waiting, not in this form (no proposal.json): $($others -join ', ')." }
+    Write-Host "proposals: $($open.Count) open in $($places -join ' and ')."
+    foreach ($other in $others) { Write-Host "  Also waiting, not in this form (no proposal.json): $($other.Labels -join ', ') (in $($other.Place))." }
     $broken = 0
     foreach ($one in $open) {
         if ($one.Problems.Count -gt 0) {
             $broken++
             Write-Host "  $($one.Name)  BROKEN: $($one.Problems -join '; ')"
+            Write-Host "      in $($one.Place)"
             continue
         }
         Write-Host "  $($one.Name)  target: $($one.Target)  item: $($one.Item)  test: $($one.Test)"
+        Write-Host "      in $($one.Place)"
         Write-Host "      $($one.Why)"
     }
     if ($broken -gt 0) { exit 1 }
@@ -169,11 +195,12 @@ if ($List) {
 if ($Stale) {
     $staleCount = 0
     foreach ($one in $open) {
-        if ($one.Problems.Count -gt 0) { Write-Host "  $($one.Name)  BROKEN: $($one.Problems -join '; ')"; $staleCount++; continue }
+        if ($one.Problems.Count -gt 0) { Write-Host "  $($one.Name)  BROKEN: $($one.Problems -join '; ')"; Write-Host "      in $($one.Place)"; $staleCount++; continue }
         $lines = @(Get-Stale $one)
         if ($lines.Count -gt 0) {
             $staleCount++
             Write-Host "  $($one.Name)  stale:"
+            Write-Host "      in $($one.Place)"
             foreach ($line in $lines) { Write-Host "      $line" }
         }
     }
@@ -184,8 +211,9 @@ if ($Stale) {
 
 # apply <name>
 $one = @($all | Where-Object { $_.Name -eq $Name })
-if ($one.Count -eq 0) { Write-Host "proposals: no proposal named '$Name' in $home1."; exit 1 }
+if ($one.Count -eq 0) { Write-Host "proposals: no proposal named '$Name' in $($places -join ' or ')."; exit 1 }
 $one = $one[0]
+Write-Host "proposals: $($one.Name) is in $($one.Place)."
 if (-not $one.Open) { Write-Host "proposals: $Name was applied already."; exit 1 }
 if ($one.Problems.Count -gt 0) { Write-Host "proposals: $Name is broken: $($one.Problems -join '; ')"; exit 1 }
 $lines = @(Get-Stale $one)

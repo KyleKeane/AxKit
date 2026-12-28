@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using AxKit.Core;
 using AxKit.TestShared;
 
@@ -14,7 +15,7 @@ public sealed class ProposalsScriptTests
 {
     private static TempFolder Repository()
     {
-        var repository = TrackingScriptRun.Repository("proposals-script", "proposals.ps1", "replace.ps1");
+        var repository = TrackingScriptRun.Repository("proposals-script", "proposals.ps1", "replace.ps1", "work-folders.ps1");
         repository.File("a.txt", "one\r\ntwo\r\nthree\r\n");
         repository.File("sub/b.json", "{\n  \"timeout\": 15,\n  \"x\": 1\n}\n");
         Proposal(repository, "p-a", "a.txt", "a.txt", "two\\nthree", "TWO\\nTHREE");
@@ -139,6 +140,88 @@ public sealed class ProposalsScriptTests
         Assert.Equal(1, refused.ExitCode);
         Assert.Contains("a.txt is there already", refused.Printed, StringComparison.Ordinal);
         Assert.Equal("one\r\ntwo\r\nthree\r\n", TrackingScriptRun.Text(repository, "a.txt"));
+    }
+
+    private const string Management = "axkit-management/.process/proposals/";
+
+    private const string Work = "temp/axkit-work/proposals/";
+
+    /// <summary>
+    /// A run without -Folder: the checkout is the folder "repo" of the test's own, so that the management folder is
+    /// beside it, and the script's temporary folder is "temp", so that no folder of this computer is read.
+    /// </summary>
+    private static ProcessResult RunBoth(TempFolder repository, params string[] arguments)
+    {
+        var start = new ProcessStartInfo(SystemPrograms.PowerShell);
+        var temp = Path.Combine(repository.Path, "temp");
+        Directory.CreateDirectory(temp);
+        start.Environment["TEMP"] = temp;
+        start.Environment["TMP"] = temp;
+        string[] first = ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(repository.Path, "tools", "proposals.ps1")];
+        foreach (var argument in first.Concat(arguments).Concat(["-Repository", Path.Combine(repository.Path, "repo")]))
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+        Assert.False(result.TimedOut, "proposals.ps1 did not end");
+        return result;
+    }
+
+    /// <summary>A proposal of one new file, in one of the two folders.</summary>
+    private static void NewFile(TempFolder repository, string folder, string name)
+    {
+        repository.File(folder + name + "/proposal.json", Meta(name + ".txt", "\"whole\": \"new.txt\""));
+        repository.File(folder + name + "/new.txt", "from " + name + "\n");
+    }
+
+    [Fact]
+    public void Without_a_folder_both_folders_are_read_and_a_proposal_of_the_work_folder_alone_is_listed_and_applied()
+    {
+        using var repository = Repository();
+        repository.File("repo/a.txt", "one\n");
+        NewFile(repository, Work, "p-work");
+
+        var alone = RunBoth(repository, "-List");
+        Assert.True(alone.ExitCode == 0, alone.Printed + alone.Error);
+        Assert.Contains("p-work  target: p-work.txt", alone.Printed, StringComparison.Ordinal);
+
+        NewFile(repository, Management, "p-kept");
+        var listed = RunBoth(repository, "-List");
+        Assert.Contains("proposals: 2 open in", listed.Printed, StringComparison.Ordinal);
+        Assert.Contains("p-kept  target: p-kept.txt", listed.Printed, StringComparison.Ordinal);
+        Assert.Contains(Path.Combine("axkit-management", ".process", "proposals"), listed.Printed, StringComparison.Ordinal);
+        Assert.Contains(Path.Combine("axkit-work", "proposals"), listed.Printed, StringComparison.Ordinal);
+        Assert.Contains("0 of 2 open stale or broken.", RunBoth(repository, "-Stale").Printed, StringComparison.Ordinal);
+
+        var applied = RunBoth(repository, "apply", "p-work");
+        Assert.True(applied.ExitCode == 0, applied.Printed + applied.Error);
+        Assert.Contains(Path.Combine("axkit-work", "proposals"), applied.Printed, StringComparison.Ordinal);
+        Assert.Equal("from p-work\n", TrackingScriptRun.Text(repository, "repo/p-work.txt"));
+        Assert.True(File.Exists(Path.Combine(repository.Path, Work, "p-work", "applied.json")));
+        Assert.Contains("proposals: 1 open in", RunBoth(repository, "-List").Printed, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void One_name_in_both_folders_is_refused_by_name_and_a_folder_given_is_read_alone()
+    {
+        using var repository = Repository();
+        repository.File("repo/a.txt", "one\n");
+        NewFile(repository, Management, "p-same");
+        NewFile(repository, Work, "p-same");
+
+        foreach (string[] arguments in new string[][] { ["-List"], ["-Stale"], ["apply", "p-same"] })
+        {
+            var refused = RunBoth(repository, arguments);
+            Assert.True(refused.ExitCode == 2, refused.Printed + refused.Error);
+            Assert.Contains("refused, two proposals are named p-same", refused.Printed, StringComparison.Ordinal);
+        }
+
+        Assert.False(File.Exists(Path.Combine(repository.Path, "repo", "p-same.txt")));
+
+        var one = RunBoth(repository, "-List", "-Folder", Path.Combine(repository.Path, Work));
+        Assert.True(one.ExitCode == 0, one.Printed + one.Error);
+        Assert.Contains("proposals: 1 open in", one.Printed, StringComparison.Ordinal);
     }
 
     [Fact]
