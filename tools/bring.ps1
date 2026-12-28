@@ -47,9 +47,11 @@
   (refused, stale or ok) has a frictions file beside it (<report without .md>.frictions.jsonl, the flags and notes of
   tools\flag-friction.ps1), tools\intake.ps1 <unit> -Report <report> -Answered must find the coordinator's answer to
   each. Else nothing is brought (exit 2), each flag and note without an answer named, as intake.ps1 says it. A worktree
-  with no record (a bring with -NoHandBack) has its report found from the unit file (units\<unit>.json of the work
-  folder, %TEMP%\axkit-work or -WorkFolder: the unit named by the record when there is one, else the unit file whose
-  "worktree" field is this worktree; its "report" field when it has one) or else at reports\<unit>.md there; a report
+  with no record (a bring with -NoHandBack) has its unit found from the queue's record: of the entries of the list
+  "builds" (..\axkit-management\builds beside the main checkout, or -Lists, this script's tests) that
+  tools\assign.ps1 marked taken with this worktree, the one taken last; else from the unit file whose "worktree" field
+  is this worktree (units\<unit>.json of the work folder, %TEMP%\axkit-work or -WorkFolder). The report is the unit
+  file's "report" field when it has one, or else reports\<unit>.md in the work folder; a report
   with no frictions file meets nothing here. -NoHandBack does not pass it;
   -Unanswered '<why>' does, the why printed and kept in the bring's entry of the record of brings ("unanswered"); an
   -Unanswered with no why is a usage error (exit 2). -Look says whether the flags and notes are answered and refuses
@@ -199,7 +201,8 @@ param(
     [string]$NoHandBack = '',
     [string]$HandBackFolder = '',
     [string]$Unanswered = '',
-    [string]$WorkFolder = ''
+    [string]$WorkFolder = '',
+    [string]$Lists = ''
 )
 
 # From the first git call on, a line git writes as an error must not end the script (Windows PowerShell 5.1 turns
@@ -613,6 +616,40 @@ function Write-BroughtRecord([bool]$settledHere) {
     } catch { }
 }
 
+# The unit the queue gave this worktree: of the entries of the list "builds" that tools\assign.ps1 marked taken with a
+# worktree of this name, the one taken last (an earlier unit's entry keeps its Taken by); '' for none. The list and its
+# entries are read by the queue's own functions: tools\wave.ps1, dot-sourced in this function's scope as
+# tools\assign.ps1 dot-sources it. '' where those scripts are not beside this one.
+function Get-QueueUnit {
+    foreach ($helper in @('wave.ps1', 'siblings.ps1', 'tracking-lines.ps1', 'bring-record.ps1', 'items.ps1', 'test-slot.ps1')) {
+        if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot $helper))) { return '' }
+    }
+    # wave.ps1 sets this for its own git calls; the bring's own calls keep what they had.
+    $locksBefore = $env:GIT_OPTIONAL_LOCKS
+    try {
+        . (Join-Path $PSScriptRoot 'wave.ps1') -Lists $Lists
+        $where = Get-BuildsFolder
+        if (-not (Test-Path -LiteralPath $where -PathType Container)) { return '' }
+        $found = ''
+        $latest = [DateTimeOffset]::MinValue
+        foreach ($entry in @(Get-ListItems $where)) {
+            if ((Get-TreeName (Get-TakenTree $entry)) -ine $name) { continue }
+            $unitThere = "$(Get-ItemValue $entry.Document 'Unit')".Trim()
+            if (-not $unitThere) { continue }
+            $when = Get-TakenTime (Get-ItemValue $entry.Document 'Taken at')
+            if ($found -and ($null -eq $when -or $when -le $latest)) { continue }
+            $found = $unitThere
+            if ($null -ne $when) { $latest = $when }
+        }
+        return $found
+    } catch {
+        Write-Host "The queue's record of builds could not be read: $($_.Exception.Message)"
+        return ''
+    } finally {
+        $env:GIT_OPTIONAL_LOCKS = $locksBefore
+    }
+}
+
 # The intake (the maintainer's words of 2026-12-27): when the report of the worktree's hand-back record has a frictions
 # file beside it, tools\intake.ps1 -Answered says whether the coordinator answered each flag and note. Ran is false
 # when there is no record, no report or no frictions file; Ok, whether each has its answer; Lines, what it said.
@@ -625,9 +662,11 @@ function Test-Intake($gateSaid) {
         $reportFile = [string]$gateSaid.Record.report
     }
     if (-not $reportFile) {
-        # No record (a bring with -NoHandBack): the unit file names the unit and may name the report; else the report is
-        # at reports\<unit>.md of the work folder.
+        # No record (a bring with -NoHandBack): the queue's record names the unit this worktree took, else a unit file
+        # whose "worktree" field names it; the unit file may name the report; else the report is at reports\<unit>.md of
+        # the work folder.
         $work = if ($WorkFolder) { $WorkFolder } else { Join-Path ([IO.Path]::GetTempPath()) 'axkit-work' }
+        if (-not $unitName) { $unitName = Get-QueueUnit }
         $unitFile = ''
         if ($unitName) { $unitFile = Join-Path $work ('units\' + $unitName + '.json') }
         else {

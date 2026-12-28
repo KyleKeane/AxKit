@@ -1236,6 +1236,41 @@ public sealed class BringScriptTests
     }
 
     /// <summary>
+    /// A bring with no hand-back record finds its unit from the queue's record: the entry of the list "builds" taken
+    /// with this worktree, the one taken last when an earlier unit's entry names it too, and a flag with no answer
+    /// beside that unit's report brings nothing. An entry taken with another worktree is no gate.
+    /// </summary>
+    [Fact]
+    public void A_bring_without_a_hand_back_record_finds_the_unit_the_queue_gave_this_worktree()
+    {
+        using var repository = Repository([.. new[] { "intake.ps1", "wave.ps1", "siblings.ps1", "tracking-lines.ps1", "bring-record.ps1", "items.ps1", "test-slot.ps1" }.Select(Tool)]);
+        var (folder, worktree) = Worktree(repository);
+        using var _ = folder;
+        Write(worktree, "n.txt", "new\n");
+        var work = Path.Combine(folder.Path, "work");
+        var lists = Path.Combine(folder.Path, "builds");
+        Write(work, "reports/u9.md", "# Report\n");
+        Write(work, "reports/u9.frictions.jsonl", "{\"time\":\"2026-12-27T09:00:00Z\",\"unit\":\"u9\",\"agent\":\"agent-x\",\"kind\":\"related\",\"item\":\"the page of what a change touches\",\"words\":\"Unit u4 changes the same script\",\"steps\":\"\"}\n");
+        void Taken(string unit, string tree, string at) => Write(lists, unit + ".json",
+            "{ \"schema\": \"list.json\", \"Title\": \"" + unit + "\", \"Unit\": \"" + unit + "\", \"Worktree\": \"" + tree.Replace("\\", "\\\\", StringComparison.Ordinal)
+            + "\", \"Taken by\": \"agent-x\", \"Taken at\": \"" + at + "\" }\n");
+
+        Taken("u9", Path.Combine(folder.Path, "another"), "2026-12-27T08:00:00Z");
+        var other = Bring(repository, worktree, "-Look", "-WorkFolder", work, "-Lists", lists);
+        Taken("u8", worktree, "2026-12-26T08:00:00Z");
+        Taken("u9", worktree, "2026-12-27T08:00:00Z");
+        var refused = Bring(repository, worktree, "-Item", "the intake", "-WorkFolder", work, "-Lists", lists);
+
+        Assert.True(other.ExitCode == 0, other.Output + other.Error);
+        Assert.DoesNotContain("Flags and notes", other.Output);
+        Assert.Equal(2, refused.ExitCode);
+        Assert.Contains("Nothing brought: the flags and notes beside the report of builder are not all answered (tools\\intake.ps1 -Answered):", refused.Output);
+        Assert.Contains("Unanswered: 1. Note by agent-x, related to the item 'the page of what a change touches': Unit u4 changes the same script.", refused.Output);
+        Assert.Equal("", Status(repository.Path));
+        Assert.Equal("1", Commits(worktree));
+    }
+
+    /// <summary>
     /// -Look names each changed line of the worktree that holds a security rule or an outside call, with its file, and
     /// says commit.ps1 will ask for -SecondReader; a worktree with no such line has no such naming.
     /// </summary>
