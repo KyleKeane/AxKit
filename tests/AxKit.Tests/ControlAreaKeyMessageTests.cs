@@ -793,12 +793,19 @@ public sealed class ControlAreaKeyMessageTests
                 area.Dock = DockStyle.Fill;
                 window.Controls.Add(area);
                 ListBox? list = null;
-                var steps = new Queue<Action>(
+                // One step a tick. A step is done when it returns true; a step that returns false is asked again at the next
+                // tick, up to a hundred ticks (the focus moves as the messages of the activation are handled, and a loaded
+                // computer handles them later than the tick that followed the activation: GitHub's builds of 2026-12-22
+                // and 2026-12-28 read the focus once, too early). Past the hundred, the step is taken as it stands.
+                var waited = 0;
+                bool Ready(bool condition) => condition || ++waited > 100;
+                var steps = new Queue<Func<bool>>(
                 [
                     () =>
                     {
                         area.ShowList("Which colour?", ["1. Red", "2. Blue"], 0, null, focus: true, hold: true, byItself: true, (_, _) => chosen++, () => escaped++);
                         list = (ListBox)area.Current!;
+                        return true;
                     },
                     () =>
                     {
@@ -812,19 +819,35 @@ public sealed class ControlAreaKeyMessageTests
 
                         other.Show();
                         other.Activate();
+                        return true;
                     },
                     () =>
                     {
-                        lostWhileAway = !list!.Focused;
+                        // Waits for the focus to leave the list as the other window comes to the front.
+                        if (!Ready(!list!.Focused))
+                        {
+                            return false;
+                        }
+
+                        waited = 0;
+                        lostWhileAway = !list.Focused;
                         _now += 60_000;
                         window.Activate();
+                        return true;
                     },
                     () =>
                     {
-                        focusedAfterReturn = list!.Focused;
+                        // Waits for the focus to come back into the list as the window does.
+                        if (!Ready(list!.Focused && area.Holding))
+                        {
+                            return false;
+                        }
+
+                        focusedAfterReturn = list.Focused;
                         holdingAfterReturn = area.Holding;
-                        KeyMessages.Press(list!, Keys.Escape);
-                        KeyMessages.Press(list!, Keys.Enter);
+                        KeyMessages.Press(list, Keys.Escape);
+                        KeyMessages.Press(list, Keys.Enter);
+                        return true;
                     },
                 ]);
                 using var timer = new System.Windows.Forms.Timer { Interval = 300 };
@@ -840,7 +863,10 @@ public sealed class ControlAreaKeyMessageTests
 
                     try
                     {
-                        steps.Dequeue()();
+                        if (steps.Peek()())
+                        {
+                            steps.Dequeue();
+                        }
                     }
                     catch (Exception ex)
                     {
@@ -857,7 +883,7 @@ public sealed class ControlAreaKeyMessageTests
         });
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
-        Assert.True(thread.Join(TimeSpan.FromSeconds(60)), "the windows' thread ended");
+        Assert.True(thread.Join(TimeSpan.FromSeconds(120)), "the windows' thread ended");
         Assert.True(failure is null, failure);
         Assert.True(lostWhileAway, "the list lost the focus as its window went to the back");
         Assert.True(focusedAfterReturn, "the list has the focus again as its window comes back");

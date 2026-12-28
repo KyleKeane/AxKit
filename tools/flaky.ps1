@@ -7,7 +7,9 @@
   A flaky failure is a failure of a test on code that then passed. Two sources count them:
   - GitHub's runs of build.yml on main (gh run list: id, attempt, conclusion, time). For each run whose attempt is above 1
     and that ended in success, gh run view <id> --attempt 1 --log-failed gives the failed log of its first attempt, and
-    the test names of its "[FAIL]" lines are each a flaky failure of that test.
+    the test names of its "[FAIL]" lines are each a flaky failure of that test; a theory's name with its parameters,
+    "Name(charged: False)", is the test "Name". A run whose log gave no name is printed on a line of its own, "unread:
+    run <id>", so that the runs counted and the names read add up.
   - The local record of failed test runs, %TEMP%\axkit-work\hand-back\test-failures.jsonl, which test.ps1 appends to
     (time, worktree, project, classes, failed, and the worktree's state and head as the run started). A failure whose
     same worktree state later passed, in the record of passed runs (tools\hand-back-record.ps1, passed-runs\<worktree>.json,
@@ -167,6 +169,7 @@ $notes = New-Object System.Collections.Generic.List[string]
 $ghFlaky = @{}      # test -> flaky failures on GitHub
 $ghRuns = 0
 $ghLater = 0
+$unread = New-Object System.Collections.Generic.List[string]   # runs that passed at a later attempt, no test name read from them
 
 # GitHub's runs of build.yml on main.
 $runs = @()
@@ -208,12 +211,17 @@ foreach ($run in $runs) {
     }
     $failedHere = @{}
     foreach ($line in ($log -split "`n")) {
-        $found = [regex]::Match($line, '(\S+)\s+\[FAIL\]\s*$')
-        if ($found.Success -and $found.Groups[1].Value.Contains('.')) { $failedHere[$found.Groups[1].Value] = $true }
+        # A theory's failed name carries its parameters, "Name(charged: False) [FAIL]": the test is the name before the
+        # first opening parenthesis, and the parameters' own spaces do not hide it.
+        $found = [regex]::Match($line, '\]\s+(\S+?)(?:\(.*\))?\s+\[FAIL\]\s*$')
+        if (-not $found.Success) { $found = [regex]::Match($line, '(\S+)\s+\[FAIL\]\s*$') }
+        if ($found.Success -and $found.Groups[1].Value.Contains('.')) { $failedHere[$found.Groups[1].Value.Split('(')[0]] = $true }
     }
+    # A run that passed at a later attempt whose first attempt's log gave no test name is not lost: it is counted here.
+    if ($failedHere.Count -eq 0) { $unread.Add("unread: run $id") }
     foreach ($name in $failedHere.Keys) { $ghFlaky[$name] = 1 + [int]$ghFlaky[$name] }
 }
-if ($runs.Count -gt 0) { $notes.Add("GitHub: $ghRuns runs of the window, $ghLater passed at a later attempt") }
+if ($runs.Count -gt 0) { $notes.Add("GitHub: $ghRuns runs of the window, $ghLater passed at a later attempt, $($ghLater - $unread.Count) of them with a test name read") }
 
 # The local record: failed runs, and the passed runs that cover them.
 $localFlaky = @{}
@@ -282,6 +290,7 @@ Write-Host '# Flaky tests'
 Write-Host ''
 $windowWords = if ($null -ne $windowStart) { "since $($windowStart.ToString('yyyy-MM-dd', $invariant))" } else { 'everything in the records' }
 Write-Host "Printed by tools/flaky.ps1 for $windowWords; $($notes -join '; '). A flaky failure is a failure of a test on code that then passed; the rate is the flaky failures over the runs counted, with its 95 percent Wilson interval."
+foreach ($one in $unread) { Write-Host $one }
 if ($rows.Count -eq 0) { Write-Host 'No flaky failure found, and no test in the table.' }
 foreach ($row in $rows) {
     $cause = if ($causeOf.ContainsKey($row.Name) -and $causeOf[$row.Name]) { "cause $($causeOf[$row.Name])" } else { 'cause not yet named' }

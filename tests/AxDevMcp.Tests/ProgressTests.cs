@@ -57,6 +57,9 @@ public sealed class ProgressTests
 
     private static readonly TimeSpan Within = TimeSpan.FromSeconds(30);
 
+    /// <summary>The bound on a script's start, which only a hang reaches; the wait is for its first line.</summary>
+    private static readonly TimeSpan Starting = TimeSpan.FromMinutes(3);
+
     /// <summary>A server of the stand-in (the development server unless named) whose notices come every second at most and a third of a second apart at least.</summary>
     private static DevServer Server(StandIn standIn, string kind = DevServer.Dev) =>
         new(kind, standIn.Path, Agent, null, standIn.LogFile)
@@ -72,7 +75,7 @@ public sealed class ProgressTests
     private static void StartHanging(Wire wire, StandIn standIn, int id, List<int> ids)
     {
         wire.Send(WithToken(StandIn.CallLine(id, "touches", new JsonObject { ["changed"] = true }), id));
-        var notice = wire.Next(Within);
+        var notice = wire.NextAfterStart();
         while (McpProtocol.Text(notice["params"]?["message"]) != "waiting")
         {
             Assert.Null(notice["id"]);
@@ -101,9 +104,13 @@ public sealed class ProgressTests
 
         var notices = new List<JsonObject>();
         JsonObject answer;
+        var started = false;
         while (true)
         {
-            var line = wire.Next(Within);
+            // The first line waits for the script's start itself (a powershell on a script new to the computer, behind a
+            // loaded runner's other work: GitHub's build of 2026-12-28 waited 30 seconds in vain); each next, for its own interval.
+            var line = started ? wire.Next(Within) : wire.NextAfterStart();
+            started = true;
             if (line["id"] is not null)
             {
                 answer = line;
@@ -133,7 +140,7 @@ public sealed class ProgressTests
         using var wire = new Wire(Server(standIn));
         wire.Send(StandIn.CallLine(7, "touches", new JsonObject { ["changed"] = true }));
 
-        var answer = wire.Next(Within);
+        var answer = wire.NextAfterStart();
         Assert.Null(answer["method"]);
         Assert.Equal(7, answer["id"]!.GetValue<int>());
         Assert.Equal(("first line\nsecond line\nlast line\nExit code: 0.", false), StandIn.Read(answer.ToJsonString()));
@@ -218,7 +225,7 @@ public sealed class ProgressTests
         var done = Path.Combine(standIn.Path, "tools", "push.done.txt");
         using var wire = new Wire(Server(standIn, DevServer.Coordinator));
         wire.Send(WithToken(StandIn.CallLine(5, "push", new JsonObject { ["minutes"] = 30 }), "push-5"));
-        var notice = wire.Next(Within);
+        var notice = wire.NextAfterStart();
         while (McpProtocol.Text(notice["params"]?["message"]) != "waiting")
         {
             Assert.Null(notice["id"]);
@@ -364,6 +371,27 @@ public sealed class ProgressTests
         public JsonObject Next(TimeSpan within) =>
             _output.Take(within) is { } line ? JsonNode.Parse(line)!.AsObject() : throw new Xunit.Sdk.XunitException($"The server wrote no line in {within.TotalSeconds} seconds.");
 
+        /// <summary>
+        /// The first line of a call: waited for while the server serves, a second at a time, up to <see cref="Starting"/>
+        /// (the event is the script's start and its first line; the server ending without one fails at once).
+        /// </summary>
+        public JsonObject NextAfterStart()
+        {
+            var clock = Stopwatch.StartNew();
+            while (true)
+            {
+                if (_output.Take(TimeSpan.FromSeconds(1)) is { } line)
+                {
+                    return JsonNode.Parse(line)!.AsObject();
+                }
+
+                if (_serving.IsCompleted || clock.Elapsed > Starting)
+                {
+                    throw new Xunit.Sdk.XunitException($"The server wrote no line in {clock.Elapsed.TotalSeconds:0} seconds{(_serving.IsCompleted ? " and ended" : "")}.");
+                }
+            }
+        }
+
         /// <summary>The next line the server wrote with an id (an answer), the notices before it passed over.</summary>
         public JsonObject NextWithId(TimeSpan within)
         {
@@ -433,14 +461,30 @@ public sealed class ProgressTests
     {
         private readonly BlockingCollection<string> _lines = new();
         private readonly StringBuilder _partial = new();
+        private volatile bool _disposed;
 
         public override Encoding Encoding => Encoding.UTF8;
 
         public override void Write(char value)
         {
+            // A server still writing after its test ended (a failed wait) writes into the void: an exception on its own
+            // thread ended the whole test host once (GitHub's build of 2026-12-28), with every other test of the project.
+            if (_disposed)
+            {
+                return;
+            }
+
             if (value == '\n')
             {
-                _lines.Add(_partial.ToString());
+                try
+                {
+                    _lines.Add(_partial.ToString());
+                }
+                catch (ObjectDisposedException)
+                {
+                    // Disposed between the look and the add.
+                }
+
                 _partial.Clear();
             }
             else
@@ -463,6 +507,7 @@ public sealed class ProgressTests
         {
             if (disposing)
             {
+                _disposed = true;
                 _lines.Dispose();
             }
 

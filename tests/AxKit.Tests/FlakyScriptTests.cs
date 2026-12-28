@@ -77,6 +77,30 @@ public sealed class FlakyScriptTests
     }
 
     [Fact]
+    public void A_theorys_failed_name_with_its_parameters_is_the_test_and_a_run_with_no_name_read_is_counted_unread()
+    {
+        using var from = new TempFolder("flaky-theory");
+        using var table = new TempFolder("flaky-table");
+        from.File("gh-runs.json",
+            "[{\"databaseId\":11,\"attempt\":2,\"conclusion\":\"success\",\"createdAt\":\"2026-12-20T10:00:00Z\"},"
+            + "{\"databaseId\":12,\"attempt\":2,\"conclusion\":\"success\",\"createdAt\":\"2026-12-20T10:00:00Z\"},"
+            + "{\"databaseId\":13,\"attempt\":1,\"conclusion\":\"success\",\"createdAt\":\"2026-12-20T10:00:00Z\"}]");
+        // Both parameter sets of the theory failed in run 11: one flaky failure of the test, the parameters cut.
+        from.File("logs/11.txt", LogLine("AxKit.Tests.FooTests.Spins(charged: False)") + LogLine("AxKit.Tests.FooTests.Spins(charged: True)"));
+        // Run 12 passed at its second attempt and its log names no test.
+        from.File("logs/12.txt", "build\tRun tests\t2026-12-20T10:00:00Z The process exited with code 1\n");
+
+        var result = Flaky("-From", from.Path, "-Table", TableFile(table, Table()));
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Contains("- AxKit.Tests.FooTests.Spins: 1 flaky failures in 3 runs;", result.Output, StringComparison.Ordinal);
+        Assert.DoesNotContain("charged", result.Output, StringComparison.Ordinal);
+        Assert.Contains("\nunread: run 12\n", result.Output?.Replace("\r\n", "\n"), StringComparison.Ordinal);
+        Assert.DoesNotContain("unread: run 11", result.Output, StringComparison.Ordinal);
+        Assert.Contains("2 passed at a later attempt, 1 of them with a test name read", result.Output, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_window_that_holds_none_of_the_runs_counts_none_and_a_table_test_shows_with_no_runs()
     {
         using var from = FiftyRuns();

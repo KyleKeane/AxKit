@@ -74,7 +74,16 @@ public sealed class NavigatorAddressTests
                 window => seen.Add("field again, typed: " + Shown(window.Hint)),
                 window => window.OpenANotice(),
                 window => seen.Add("notice: " + Shown(window.Hint)),
-            ]);
+            ],
+            // The focus goes to the field only in an active window (Windows ignores it in one not yet active), and the
+            // reads of the field's focus come after it has arrived: both waited for, not looked at once a tick later
+            // (GitHub's build of 2026-12-22 read "field focused False" 400 ms after the first showing).
+            ready: (window, step) => step switch
+            {
+                0 => ReferenceEquals(Form.ActiveForm, window),
+                3 or 7 => window.FieldFocused,
+                _ => true,
+            });
 
         Assert.Equal(
         [
@@ -105,7 +114,7 @@ public sealed class NavigatorAddressTests
     /// The probe made and shown as a window's first showing is, activated by Windows as it shows (another window of the
     /// thread in front before it), then <paramref name="steps"/> one a tick, each after the messages of the one before.
     /// </summary>
-    private static void Run(Action<ProbeNavigator> after, Action<ProbeNavigator> made, IReadOnlyList<Action<ProbeNavigator>> steps, bool startsInAddress = false)
+    private static void Run(Action<ProbeNavigator> after, Action<ProbeNavigator> made, IReadOnlyList<Action<ProbeNavigator>> steps, bool startsInAddress = false, Func<ProbeNavigator, int, bool>? ready = null)
     {
         using var folder = new TempFolder("navigator-address");
         string? failure = null;
@@ -123,6 +132,8 @@ public sealed class NavigatorAddressTests
                     using var window = new ProbeNavigator(Path.Combine(folder.Path, "axFile.json"), startsInAddress);
                     made(window);
                     var queue = new Queue<Action<ProbeNavigator>>(steps);
+                    var index = 0;
+                    var waited = 0;
                     using var timer = new System.Windows.Forms.Timer { Interval = 400 };
                     timer.Tick += (_, _) =>
                     {
@@ -136,6 +147,14 @@ public sealed class NavigatorAddressTests
 
                         try
                         {
+                            // A step whose ready is not yet true waits for the next tick, fifty ticks at most; then it is taken as it stands.
+                            if (ready is not null && !ready(window, index) && ++waited <= 50)
+                            {
+                                return;
+                            }
+
+                            waited = 0;
+                            index++;
                             queue.Dequeue()(window);
                         }
                         catch (Exception ex)
@@ -153,7 +172,7 @@ public sealed class NavigatorAddressTests
             });
             thread.SetApartmentState(ApartmentState.STA);
             thread.Start();
-            Assert.True(thread.Join(TimeSpan.FromSeconds(60)), "the window's thread ended");
+            Assert.True(thread.Join(TimeSpan.FromSeconds(120)), "the window's thread ended");
         }
         finally
         {
