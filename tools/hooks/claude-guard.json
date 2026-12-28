@@ -657,7 +657,7 @@
       "tools": ["Bash", "Monitor", "PowerShell", "Edit", "NotebookEdit", "Write"],
       "who": "subagent",
       "decision": "deny",
-      "paths": ["{temp}/axkit-work/hand-back/**"],
+      "paths": ["{temp}/axkit-work/hand-back/**", "{temp}/axkit-work/units/**"],
       "shellPaths": "writes",
       "writers": [
         "^(set-content|sc|add-content|ac|out-file|copy-item|cp|copy|cpi|move-item|mv|move|mi|remove-item|rm|del|erase|ri|rd|rmdir|new-item|ni|rename-item|ren|rni|clear-content|clc|tee|tee-object|xcopy|robocopy|truncate)\\b",
@@ -665,17 +665,20 @@
         "^(\\S*/)?replace\\.ps1\\b",
         "(write|append)all(text|bytes|lines)|::(copy|move|delete|replace)\\b"
       ],
-      "sentence": "Refused for an agent: the hand-back records and the hook's counts are written by tools/hand-back.ps1 and the hand-back hook alone, never by an agent's own write; run .\\tools\\hand-back.ps1 from the worktree's root (docs/axKit/working-process.md section 3).",
-      "source": "the second reading of 2026-12-26: a record an agent writes itself would pass the hook and the bring",
+      "sentence": "Refused for an agent: the hand-back records, the hook's counts and the unit files are written by tools/hand-back.ps1, the hand-back hook and tools/brief.ps1 alone, never by an agent's own write; run .\\tools\\hand-back.ps1 from the worktree's root, and ask the coordinator to widen a unit (docs/axKit/working-process.md section 3).",
+      "source": "the second reading of 2026-12-26: a record an agent writes itself would pass the hook and the bring; and the reading of u58 of 2026-12-28: a unit file an agent widens itself would let the hand-back's files check pass its own changes",
       "refused": [
         { "tool": "Write", "file_path": "{temp}/axkit-work/hand-back/agent-a1.json", "agent_type": "builder" },
         { "tool": "PowerShell", "command": "Set-Content {temp}\\axkit-work\\hand-back\\agent-a1.json '{}'", "agent_type": "builder" },
-        { "tool": "Edit", "file_path": "{temp}/axkit-work/hand-back/agent-a1-stops.json", "agent_type": "writer" }
+        { "tool": "Edit", "file_path": "{temp}/axkit-work/hand-back/agent-a1-stops.json", "agent_type": "writer" },
+        { "tool": "Edit", "file_path": "{temp}/axkit-work/units/u1-docs.json", "agent_type": "builder" },
+        { "tool": "PowerShell", "command": "Set-Content {temp}\\axkit-work\\units\\u1-docs.json '{}'", "agent_type": "builder" }
       ],
       "passed": [
         { "tool": "Write", "file_path": "{temp}/axkit-work/reports/u1-docs.md", "agent_type": "builder" },
         { "tool": "PowerShell", "command": ".\\tools\\hand-back.ps1 -Unit u1 -Report $env:TEMP\\axkit-work\\reports\\u1.md", "agent_type": "builder" },
-        { "tool": "Write", "file_path": "{temp}/axkit-work/hand-back/agent-a1.json" }
+        { "tool": "Write", "file_path": "{temp}/axkit-work/hand-back/agent-a1.json" },
+        { "tool": "Write", "file_path": "{temp}/axkit-work/units/u1-docs.json" }
       ]
     }
   ],
