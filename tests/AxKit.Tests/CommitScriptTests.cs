@@ -311,6 +311,24 @@ public sealed class CommitScriptTests
     }
 
     [Fact]
+    public void Words_that_only_name_the_marker_ask_no_second_reader()
+    {
+        using var repository = Repository();
+        // Neither line is the comment itself: one is not in its case, the other is no comment. Each stands within
+        // two lines of the change.
+        repository.File("words.txt", "first\n// outside call, network: in words\nthe Security rule SR-3: in words\nlast\n");
+        Git(repository.Path, "add", "words.txt");
+        Assert.Equal(0, Git(repository.Path, "commit", "-q", "-m", "The words", "--", "words.txt").ExitCode);
+        repository.File("words.txt", "first, changed\n// outside call, network: in words\nthe Security rule SR-3: in words\nlast\n");
+
+        var result = CommitOf(repository, "words.txt");
+
+        Assert.True(result.ExitCode == 0, result.Output + result.Error);
+        Assert.DoesNotContain("that hold a security rule or an outside call", result.Output);
+        Assert.DoesNotContain("Second reader", Git(repository.Path, "log", "-1", "--format=%B").Printed);
+    }
+
+    [Fact]
     public void The_items_words_are_asked_before_the_pages_and_the_tests()
     {
         using var repository = Repository();

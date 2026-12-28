@@ -755,7 +755,7 @@ function Write-CommitMeets([string[]]$changed, [string[]]$added, [string]$readFr
 # reads them (its marker), each named with its file; and, when there are any, the line that says commit.ps1 will ask
 # for -SecondReader. A new file not yet tracked counts in whole, as commit.ps1 counts it. Nothing when there is none.
 function Get-SecondReaderLines([string]$folder, [string]$from) {
-    $marker = 'Security rule SR-\d+|Outside call, \w'
+    $marker = '//\s*(Security rule SR-\d+:|Outside call, \w)'
     $found = New-Object System.Collections.Generic.List[string]
     $named = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
     $file = ''
@@ -765,7 +765,7 @@ function Get-SecondReaderLines([string]$folder, [string]$from) {
         if ($one.StartsWith('+++ b/')) { $file = $one.Substring(6); continue }
         if ($one.StartsWith('+++ ') -or $one.StartsWith('--- ')) { continue }
         if ($one.StartsWith('--- a/')) { continue }
-        if (($one.StartsWith('+') -or $one.StartsWith('-')) -and $file -and $one -match $marker) {
+        if (($one.StartsWith('+') -or $one.StartsWith('-')) -and $file -and $one -cmatch $marker) {
             $shown = $one.Substring(1).Trim()
             $found.Add("${file}: " + $shown.Substring(0, [Math]::Min(120, $shown.Length)))
             [void]$named.Add($file)
@@ -774,7 +774,7 @@ function Get-SecondReaderLines([string]$folder, [string]$from) {
     foreach ($path in @(Get-UncommittedAdded $folder)) {
         $whole = Join-Path $folder ($path -replace '/', '\')
         if ($named.Contains($path) -or -not (Test-Path -LiteralPath $whole -PathType Leaf)) { continue }
-        $hit = @(Select-String -LiteralPath $whole -Pattern $marker | Select-Object -First 1)
+        $hit = @(Select-String -LiteralPath $whole -Pattern $marker -CaseSensitive | Select-Object -First 1)
         if ($hit.Count -gt 0) {
             $shown = ([string]$hit[0].Line).Trim()
             $found.Add("${path}: " + $shown.Substring(0, [Math]::Min(120, $shown.Length)))

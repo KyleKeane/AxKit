@@ -35,8 +35,9 @@
     and the long run starts only when they passed.
   - A test project that tools\touches.ps1 names for the files of the commit and -Test does not is refused with its
     name, unless -TestsLeftOut says why: the words become the message's line "Tests left out: <projects>: <why>".
-  - A change at a line that holds a security rule or an outside call (the comments "Security rule SR-n:" and
-    "Outside call, <kind>, <what>:", in the changed lines or two lines around them, or anywhere in a new file) is
+  - A change at a line that holds a security rule or an outside call (the comments "// Security rule SR-n:" and
+    "// Outside call, <kind>, <what>:", with their case, in the changed lines or two lines around them, or anywhere in
+    a new file; words that only name them ask nothing) is
     refused unless -SecondReader names who read it a second time, or "none, <why>": the message's line
     "Second reader: <words>".
   - The test classes tools\touches.ps1 names for the files of the commit, on its lines ".\test.ps1 <project> -Class
@@ -231,11 +232,14 @@ foreach ($line in $page) {
 }
 
 # 3. A change at a line that holds a security rule or an outside call names its second reader.
-$marker = 'Security rule SR-\d+|Outside call, \w'
-$near = @(& git -C $root -c core.quotepath=false diff HEAD -U2 @spec 2>$null | Where-Object { $_ -match "^[ +-].*($marker)" })
+# The marker is the comment itself, as tools\security.ps1 and tools\outside-calls.ps1 read it, matched with its case:
+# words that only name it (a test's description, a script's header) ask nothing (the coordinator's friction of
+# 2026-12-27: u40 and u47 were asked for a reader by lines that said "an outside call, with its file").
+$marker = '//\s*(Security rule SR-\d+:|Outside call, \w)'
+$near = @(& git -C $root -c core.quotepath=false diff HEAD -U2 @spec 2>$null | Where-Object { $_ -cmatch "^[ +-].*($marker)" })
 foreach ($one in $fresh) {
     $whole = Join-Path $root $one
-    if ((Test-Path -LiteralPath $whole -PathType Leaf) -and (Select-String -LiteralPath $whole -Pattern $marker -Quiet)) { $near += "new file $one" }
+    if ((Test-Path -LiteralPath $whole -PathType Leaf) -and (Select-String -LiteralPath $whole -Pattern $marker -CaseSensitive -Quiet)) { $near += "new file $one" }
 }
 if ($near.Count -gt 0 -and -not $SecondReader.Trim()) {
     $shown = "$($near[0])".Trim()
