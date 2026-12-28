@@ -16,7 +16,8 @@
     - where the priorities list is beside the repository: every commit of the push that is no merge names its item
       on a line of its own (CLAUDE.md rule 9), with the passes of the commit-msg hook (tools\item-of-commit.ps1). The
       hook asks it at the commit, but only where it is installed and not past --no-verify; a commit without the line
-      is named and the push refused;
+      is named and the push refused; then each open item the push's "Item:" lines work on is named with its Done
+      when line, said and never refused, so that finished work is closed in the same turn;
     - tools\privacy-scan.ps1: no commit of the push, in its message or in a line it adds, holds an e-mail address,
       a path into a Windows account, a GitHub token or a private key (rule 6). The repository is public, so this one
       rule cannot wait for GitHub;
@@ -92,6 +93,17 @@ if ($remoteMain -and (Test-Path -LiteralPath (Join-Path (Get-BesideFolder 'axkit
         Write-Host "Give each its line, 'Item: <words of the item's title>', 'Item done: <words>' or 'Item: none, <the reason>': the newest commit with git commit --amend, an older one with a rebase. Nothing was pushed."
         exit 1
     }
+    # The open items the push worked on, each with its Done when line: said, never refused, so that an item whose work
+    # is finished is closed in the same turn (tools\items.ps1 Get-WorkedOpenItems). Nothing here may stop the push.
+    try {
+        . (Join-Path $root 'tools\items.ps1')
+        $listItems = @(Get-ListItems (Join-Path (Get-BesideFolder 'axkit-management') 'priorities'))
+        foreach ($worked in @(Get-WorkedOpenItems $listItems @($log.Split([char]0x1e)))) {
+            $said = if ($worked.DoneWhen) { "Done when: $($worked.DoneWhen)" } else { 'no Done when line' }
+            if ($said.Length -gt 160) { $said = $said.Substring(0, 157) + '...' }
+            Write-Host "Push check: worked on, still open: $($worked.Title). $said If it holds: .\tools\item.ps1 done -Name '<words>' -Outcome Built."
+        }
+    } catch { }
 }
 
 # Rule 6: the commits themselves are read, before anything else that takes time.

@@ -166,6 +166,31 @@ public sealed class OpenWorkScriptTests
         }
     }
 
+    /// <summary>
+    /// <c>tools/items.ps1</c> Get-WorkedOpenItems, which <c>tools/push-check.ps1</c> says at a push: the open items
+    /// the messages' "Item:" lines work on, each once, in the order first named, with the first Done when line of its
+    /// notes; never an item a line "Item done:" names, a finished item, or a line "Item: none".
+    /// </summary>
+    [Fact]
+    public void The_open_items_a_push_works_on_are_named_once_with_their_done_when_line()
+    {
+        var (parent, repository) = Plant();
+        using (parent)
+        {
+            parent.File(Path.Combine("axkit-management", "priorities", "Beta thing.json"),
+                """{ "schema": "list.json", "Title": "Beta thing", "Done": false, "Release": "6.1.0", "Priority": "Normal", "Notes": "Some words.\nDone when: the beta is built.\nDone when: a second line." }""" + "\n");
+            var tools = Path.Combine(repository, "tools").Replace("'", "''");
+            var lists = Path.Combine(parent.Path, "axkit-management", "priorities").Replace("'", "''");
+            var command = $". '{tools}\\items.ps1'; $items = Get-ListItems '{lists}'; "
+                + "$messages = @(\"Beta begins`n`nItem: Beta thing\", \"Plant`n`nItem: none, the plant\", \"Delta ends`n`nItem done: Delta later\", "
+                + "\"Epsilon`n`nItem: Epsilon closed\", \"Gamma`n`nItem: Gamma untouched.\", \"Beta again`n`nItem: Beta thing\"); "
+                + "Get-WorkedOpenItems $items $messages | ForEach-Object { [Console]::Out.WriteLine(\"$($_.Title)|$($_.DoneWhen)\") }";
+            var result = Run(SystemPrograms.PowerShell, new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", command });
+            Assert.True(result.ExitCode == 0, result.Printed + result.Error);
+            Assert.Equal("Beta thing|the beta is built.\nGamma untouched|", result.Output!.ReplaceLineEndings("\n").Trim());
+        }
+    }
+
     [Fact]
     public void With_a_release_the_checks_of_the_order_of_work_are_among_the_plans_fields()
     {

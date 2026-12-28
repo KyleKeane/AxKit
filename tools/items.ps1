@@ -71,7 +71,8 @@
   The phases of 6 (docs/axKit/plan.md; the tooling plan of 2026-12-25): Test-PhaseRelease <release> says whether a
   release is one of 6.1 to 6.5, whose items say their Stage, their Component and when they are done. When an item is
   done is a line of its Notes that starts "Done when:"; Get-DoneWhenLines <notes> gives each such line's words, the
-  first first, none for notes without one. Get-NextFreeOrder <items> <config> <stage> gives the Order a new item of
+  first first, none for notes without one. Get-WorkedOpenItems <items> <commit messages> gives the open items the
+  messages' "Item:" lines work on, each once with its first Done when line, for tools\push-check.ps1. Get-NextFreeOrder <items> <config> <stage> gives the Order a new item of
   the stage takes: one more than the highest whole Order of the stage's open items, 1 for a stage without one.
 
   The lists' one lock: every write of a list (tools\item.ps1's writing forms; any other writer that dot-sources this
@@ -123,6 +124,27 @@ function Get-CommitItemLines([string[]]$MessageLines) {
         }
     }
     return $named
+}
+
+# The open items that commit messages work on ("Item: <words>", never "Item: none" and never "Item done:", which
+# closes its item), each once, in the order first named, with the first Done when line of its notes ('' without one):
+# tools\push-check.ps1 says them at a push, so that an item whose work is finished is closed in the same turn (the
+# coordinator's friction 4 of 2026-12-26: two finished items stayed open until the stage gate found them).
+function Get-WorkedOpenItems($Items, [string[]]$Messages) {
+    $seen = @{}
+    $worked = @()
+    foreach ($message in @($Messages)) {
+        foreach ($one in @(Get-CommitItemLines ("$message" -split "`r?`n"))) {
+            if ($one.Done -or $one.Words -match '^none\b') { continue }
+            $found = @(Find-ListItems $Items $one.Words.TrimEnd('.'))
+            if ($found.Count -ne 1 -or $seen.ContainsKey($found[0].File)) { continue }
+            $seen[$found[0].File] = $true
+            if (Get-ItemValue $found[0].Document 'Done') { continue }
+            $doneWhen = @(Get-DoneWhenLines "$(Get-ItemValue $found[0].Document 'Notes')")
+            $worked += [pscustomobject]@{ Title = $found[0].Title; DoneWhen = $(if ($doneWhen.Count -gt 0) { $doneWhen[0] } else { '' }) }
+        }
+    }
+    return $worked
 }
 
 # The titles nearest to words that found none (a refusal of words that name no item is otherwise followed by a search
