@@ -46,7 +46,16 @@
                                 after the word "commit", and a heading named in backquotes or double quotes right after
                                 a file's path that the file does not hold ("# Not in the repository: <file>, heading
                                 <words>"). A new one the brief asks for is one by right; a misspelt one
-                                is mended before the start. Nothing is refused for it.
+                                is mended before the start. Nothing is refused for it. After those, one line
+                                "# Named in the brief, not in its Files: <path> (<the line's name>)" for each
+                                repository path the brief names outside its "Files:" line that the line does not
+                                cover (read as the unit file's files are, tools\hand-back-record.ps1), each once, in
+                                the brief's order: a word with a / or \ and an extension, or ending in /** or /, and
+                                test.ps1, run.ps1, release.ps1 and CLAUDE.md by name. The line's name is its
+                                "Word:", else the heading above it. Paths under %TEMP% or the management repository
+                                are never named, nor the lists every unit adds to, nor a path of "Not in this
+                                round:", unless its clause there (between ; or full stops) holds "if": then it is
+                                named "(Not in this round, allowed if)". The lines advise; nothing is refused.
     <name> -Reader <target>     the prompt of a second reader: read only, the brief and the diff, its findings by
                                 severity and one plain line at the end, whether the work may come to main. The
                                 target is a worktree (a folder's name under .claude\worktrees: its changes against
@@ -545,8 +554,59 @@ if ($strandLine) { $unitRecord['strand'] = $strandLine }
 if ($roundValue -ge 1) { $unitRecord['round'] = $roundValue }
 [IO.File]::WriteAllText($unitPath, (($unitRecord | ConvertTo-Json -Depth 4) + "`r`n"), (New-Object Text.UTF8Encoding($false)))
 
+
+# The repository paths a text names, in its order, with forward slashes: a word with a slash and an extension, or ending
+# in /** or /, and the root files below by name. A word with a variable or a placeholder (%TEMP%, $env:, <app>), a drive
+# or a URL, or one that leads out of the repository or into the management repository, is none.
+function Get-RepositoryPaths([string]$text) {
+    foreach ($one in ($text -split '[\s,;()\[\]{}"''`|=]+')) {
+        $word = $one.TrimEnd('.', ':', '?', '!')
+        if ($word.Length -gt 4 -and $word.StartsWith('**') -and $word.EndsWith('**') -and -not $word.EndsWith('/**')) { $word = $word.Substring(2, $word.Length - 4) }
+        $word = ($word -replace '\\', '/') -replace ':\d+(-\d+)?$', '' -replace '^(\./)+', ''
+        if ($word -match '[%$<>:~]' -or $word.StartsWith('/') -or $word -match '^(\.\./|\.process/|priorities/|builds/)' -or $word -match '(^|/)axkit-management(/|$)') { continue }
+        if (@('test.ps1', 'run.ps1', 'release.ps1', 'CLAUDE.md') -contains $word) { $word; continue }
+        if (-not $word.Contains('/')) { continue }
+        if ($word -match '(/\*\*|[\w*]/|\.[A-Za-z][A-Za-z0-9]*)$') { $word }
+    }
+}
+
+# The paths the brief names outside its Files line that its Files do not cover, each once, in the brief's order, each
+# as "<path> (<the line's name>)": the name is the brief's own "Word:" of that line, else the heading above it. The
+# lists every unit adds to are covered. A path of "Not in this round:" is left out, unless a clause of that line that
+# holds it says "if" (a change the brief allows).
+function Get-NamedOutsideFiles($unitData) {
+    $patterns = @(@(Get-UnitPaths $unitData) + @(Get-EntryListPaths) | ForEach-Object { ConvertTo-PathRegex $_ })
+    $leftOut = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+    $allowed = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+    # A clause ends at a ; or at a full stop, not at the dot inside a file's name.
+    foreach ($clause in ($notInRound -split ';|\.(?=\s|$)')) {
+        foreach ($path in @(Get-RepositoryPaths $clause)) {
+            [void]$leftOut.Add($path)
+            if ($clause -match '\bif\b') { [void]$allowed.Add($path) }
+        }
+    }
+    $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+    $heading = ''
+    foreach ($line in ($briefText -split "`r?`n")) {
+        if ($line -match '^#{1,6}[ \t]+(.+?)[ \t]*$') { $heading = $Matches[1] }
+        $label = $heading
+        if ($line -match '^[ \t]*(Unit|Item|Model|Type|Class|Files|Tests|Done when|Not in this round|Hours|Strand|Round):') { $label = $Matches[1] }
+        if ($label -eq 'Files') { continue }
+        foreach ($path in @(Get-RepositoryPaths $line)) {
+            if (-not $seen.Add($path)) { continue }
+            $asPattern = $path
+            if ($asPattern.EndsWith('/')) { $asPattern += '**' }
+            if (@($patterns | Where-Object { [regex]::IsMatch($asPattern, $_, [Text.RegularExpressions.RegexOptions]::IgnoreCase) }).Count -gt 0) { continue }
+            if ($allowed.Contains($path)) { "$path (Not in this round, allowed if)" }
+            elseif (-not $leftOut.Contains($path)) { "$path ($label)" }
+        }
+    }
+}
+
 $missingLines = @($missingNames | ForEach-Object { "# Not in the repository: $_ (new by the brief's own words, or mend the brief before the start)." })
 $missingLines += @($script:missingHeadings | ForEach-Object { "# Not in the repository: $_" })
+. (Join-Path $PSScriptRoot 'hand-back-record.ps1')
+$missingLines += @(Get-NamedOutsideFiles $unitRecord | ForEach-Object { "# Named in the brief, not in its Files: $_" })
 # A writer (Type: writer, .claude/agents/writer.md) changes documents and tables, never code; every other type is a builder.
 if ($agentType -eq 'writer') {
     $roleName = 'writer'

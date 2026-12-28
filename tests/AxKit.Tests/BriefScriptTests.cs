@@ -41,7 +41,7 @@ public sealed class BriefScriptTests
         Git(repository.Path, "config", "user.email", "test");
         Git(repository.Path, "config", "core.autocrlf", "false");
         var tools = Path.Combine(SourceTexts.RepositoryRoot(), "tools");
-        foreach (var script in new[] { "brief.ps1", "siblings.ps1", "tracking-lines.ps1", "ordinal.ps1", "bring-record.ps1" })
+        foreach (var script in new[] { "brief.ps1", "siblings.ps1", "tracking-lines.ps1", "ordinal.ps1", "bring-record.ps1", "hand-back-record.ps1" })
         {
             repository.File("tools/" + script, File.ReadAllText(Path.Combine(tools, script)));
         }
@@ -162,7 +162,7 @@ public sealed class BriefScriptTests
         repository.File("docs/axKit/commands.md", "# Commands\n\n## The assistant's tools\n\nText.\n");
         briefs.File(
             "brief-headings.md",
-            "# Brief: headings\n\n" + Required.Replace("Unit: u1", "Unit: headings", StringComparison.Ordinal) +
+            "# Brief: headings\n\n" + Required.Replace("Unit: u1", "Unit: headings", StringComparison.Ordinal).Replace("tools/siblings.ps1\n", "tools/siblings.ps1, docs/axKit/commands.md\n", StringComparison.Ordinal) +
             "Model: Opus.\n\nRead `docs/axKit/commands.md`, \"The assistant's tools\" and docs/axKit/commands.md, \"No such heading\", then docs/axKit/commands.md, `A paragraph that is not there`, and `tools/brief.ps1`, `tools/siblings.ps1`.\n");
 
         var result = Run(repository, briefs, "headings");
@@ -202,9 +202,45 @@ public sealed class BriefScriptTests
                 "# Not in the repository: the commit deadbee0 (new by the brief's own words, or mend the brief before the start).",
             ],
             lines[1..4]);
-        Assert.Equal(string.Empty, lines[4]);
+        // After them the one path outside the brief's Files, and then the prompt.
+        Assert.Equal("# Named in the brief, not in its Files: tools/no-such.ps1 (Brief: names)", lines[4]);
+        Assert.Equal(string.Empty, lines[5]);
         Assert.DoesNotContain("Not in the repository: the path tools/brief.ps1", result.Printed, StringComparison.Ordinal);
         Assert.DoesNotContain("Not in the repository: the commit " + head[..8], result.Printed, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// A path the brief names outside its Files line, which the line does not cover, is said for the coordinator (the
+    /// slip of 2026-12-28: a file allowed in "Not in this round" and missing from Files, refused at the hand-back).
+    /// </summary>
+    [Fact]
+    public void A_path_the_brief_names_that_its_Files_do_not_cover_is_said_for_the_coordinator_in_the_briefs_order()
+    {
+        using var repository = Repository();
+        using var briefs = new TempFolder("brief-folder");
+        var required = Required
+            .Replace("tools/siblings.ps1\n", "tools/siblings.ps1, docs/guide/**\n", StringComparison.Ordinal)
+            .Replace("it is built", @"tools/named.ps1 and .\run.ps1 are changed; `tools/brief.ps1`, docs\guide\a\b.md and docs/axKit/owed.json too; %TEMP%\axkit-work\units\u1.json and ..\axkit-management\priorities\x.md are read", StringComparison.Ordinal)
+            .Replace("Not in this round: none", "Not in this round: tools/left.ps1; tools/maybe.ps1 (change only if counting needs it).", StringComparison.Ordinal);
+        briefs.File("brief-outside.md", "# Brief: outside\n\n" + required + "Model: Opus.\n\n## Why\n\ntools/left.ps1 and docs/why.md say so, and tools/named.ps1 again.\n");
+
+        var result = Run(repository, briefs, "outside");
+
+        Assert.Equal(0, result.ExitCode);
+        var lines = result.Printed.ReplaceLineEndings("\n").Split('\n');
+        Assert.Equal(
+            [
+                "# Named in the brief, not in its Files: tools/named.ps1 (Done when)",
+                "# Named in the brief, not in its Files: run.ps1 (Done when)",
+                "# Named in the brief, not in its Files: tools/maybe.ps1 (Not in this round, allowed if)",
+                "# Named in the brief, not in its Files: docs/why.md (Why)",
+            ],
+            lines.Where(line => line.StartsWith("# Named in the brief", StringComparison.Ordinal)));
+        // Left out without an "if", covered by a pattern, or under %TEMP%: none is named.
+        foreach (var none in new[] { "tools/left.ps1 (", "docs/guide/a/b.md (", "%TEMP%/axkit-work/units/u1.json (" })
+        {
+            Assert.DoesNotContain("not in its Files: " + none, result.Printed, StringComparison.Ordinal);
+        }
     }
 
     [Fact]
