@@ -62,6 +62,16 @@ deletes the code.
                       a string changed, a statement line removed, each planted alone in the files the test's fixed
                       entries name, the test run on each (tools\planted-faults.ps1 -Proofs), and the changes it did
                       not catch printed. It gates nothing and writes no record; a better tool takes its place later.
+  -Against <file>     faults tried against test classes, not one test method (the entry point of tools\mutants.ps1,
+                      u66): the file holds {"classes": ["<Project>.Tests/<Class>", ...], "faults": [{"id": "...",
+                      "fault": [{"file", "find", "put"}]}]}, and "runner" (a script of the repository, run in the
+                      copy in place of dotnet test: its exit code not 0 is a test failing; for this script's own
+                      tests). The repository is copied once, the classes run on it as it is (they must pass), then each
+                      fault is planted alone, the classes run, and the fault taken out. One line each, "killed: <id>:
+                      <what failed>", "survived: <id>: every test passed" or "not tried: <id>: <why>", then the count.
+                      A fault under tests/ or with a find its file lacks is refused before anything is copied (exit 1);
+                      exit 2 when the file does not read; exit 1 when the classes fail without a fault or a fault was
+                      not tried; else 0, a survivor being a finding and no failure.
   -Record <file>      another table, for this script's tests (TestProofsScriptTests).
 
 The script stays ASCII.
@@ -80,7 +90,7 @@ The script stays ASCII.
   Example: .\tools\test-proofs.ps1 -Changed -Counter
 #>
 [CmdletBinding()]
-param([switch]$Check, [switch]$Changed, [switch]$Counter, [string]$Try = '', [switch]$TryNew, [switch]$Inventory, [string]$Base = '', [string]$Random = '', [int]$Count = 5, [string]$Record = '')
+param([switch]$Check, [switch]$Changed, [switch]$Counter, [string]$Try = '', [switch]$TryNew, [switch]$Inventory, [string]$Base = '', [string]$Random = '', [int]$Count = 5, [string]$Record = '', [string]$Against = '')
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
@@ -91,9 +101,9 @@ $recordPath = if ($Record -ne '') { [IO.Path]::GetFullPath($Record) } else { Joi
 $recordLeaf = Split-Path -Leaf $recordPath
 $powershell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 
-$modes = @(@($Check.IsPresent, ($Changed.IsPresent -or $Counter.IsPresent), ($Try -ne ''), $TryNew.IsPresent, $Inventory.IsPresent, ($Random -ne '')) | Where-Object { $_ }).Count
+$modes = @(@($Check.IsPresent, ($Changed.IsPresent -or $Counter.IsPresent), ($Try -ne ''), $TryNew.IsPresent, $Inventory.IsPresent, ($Random -ne ''), ($Against -ne '')) | Where-Object { $_ }).Count
 if ($modes -ne 1) {
-    Write-Host 'Give one of -Check, -Changed and -Counter (together or alone), -Try <file>, -TryNew, -Inventory, -Random <test>.'
+    Write-Host 'Give one of -Check, -Changed and -Counter (together or alone), -Try <file>, -TryNew, -Inventory, -Random <test>, -Against <file>.'
     exit 2
 }
 
@@ -623,6 +633,236 @@ if ($TryNew) {
     try { $tried = Invoke-ProofTry $newFile "the $($toTry.Count) entries of $recordLeaf added or changed since $short" }
     finally { Remove-Item -LiteralPath $newFile -Force -ErrorAction SilentlyContinue }
     exit $tried
+}
+
+# ---- -Against: faults tried against test classes ----
+if ($Against -ne '') {
+    if (-not (Test-Path -LiteralPath $Against -PathType Leaf)) { Write-Host "No file $Against with the faults to try."; exit 2 }
+    try { $givenFaults = [IO.File]::ReadAllText([IO.Path]::GetFullPath($Against), [Text.Encoding]::UTF8) | ConvertFrom-Json }
+    catch { Write-Host "test-proofs: not tried: $Against does not read as JSON: $($_.Exception.Message)."; exit 2 }
+    $givenClasses = @(@($givenFaults.classes) | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
+    $givenRunner = if ($null -ne $givenFaults.PSObject.Properties['runner']) { "$($givenFaults.runner)".Trim().Replace('\', '/') } else { '' }
+    $givenList = @(@($givenFaults.faults) | Where-Object { $null -ne $_ })
+    $classPattern = New-Object regex '^([A-Za-z0-9_.]+)/(\w+)$'
+    $againstProblems = New-Object System.Collections.Generic.List[string]
+    if ($givenClasses.Count -eq 0 -and $givenRunner -eq '') { $againstProblems.Add("$Against names no class: <Project>.Tests/<Class> each, in classes.") }
+    foreach ($one in $givenClasses) { if (-not $classPattern.IsMatch($one)) { $againstProblems.Add("$Against names '$one', which is not <Project>.Tests/<Class>.") } }
+    if ($givenList.Count -eq 0) { $againstProblems.Add("$Against holds no fault to try.") }
+    $againstIds = @{}
+    $fileTexts = @{}
+    foreach ($fault in $givenList) {
+        $id = "$($fault.id)".Trim()
+        if (-not $id) { $againstProblems.Add('A fault has no id.'); continue }
+        if ($againstIds.ContainsKey($id)) { $againstProblems.Add("The fault $id is written twice.") }
+        $againstIds[$id] = $true
+        $made = @(@($fault.fault) | Where-Object { $null -ne $_ })
+        if ($made.Count -eq 0) { $againstProblems.Add("The fault $id has no change.") }
+        foreach ($change in $made) {
+            $file = "$($change.file)".Replace('\', '/')
+            if (-not $file.Trim() -or $file.Contains('..') -or [IO.Path]::IsPathRooted($file)) { $againstProblems.Add("The fault $id changes the file '$file': a path from the repository's top, without '..'."); continue }
+            if ($file.TrimStart('.', '/').StartsWith('tests/', [StringComparison]::OrdinalIgnoreCase)) { $againstProblems.Add("The fault $id plants its fault in $file, under tests/: a fault lies in what the tests hold, never in the tests."); continue }
+            if ($null -eq $change.PSObject.Properties['find'] -or $null -eq $change.PSObject.Properties['put'] -or -not "$($change.find)") { $againstProblems.Add("The fault $id finds an empty text or puts nothing in $file."); continue }
+            if (-not $fileTexts.ContainsKey($file)) {
+                $at = Join-Path $root ($file -replace '/', '\')
+                $fileTexts[$file] = if (Test-Path -LiteralPath $at -PathType Leaf) { [IO.File]::ReadAllText($at).Replace("`r`n", "`n") } else { $null }
+            }
+            if ($null -eq $fileTexts[$file]) { $againstProblems.Add("The fault $id changes $file, which is not in the repository."); continue }
+            if (-not $fileTexts[$file].Contains("$($change.find)".Replace("`r`n", "`n"))) { $againstProblems.Add("The fault $id finds in $file a text it does not hold, '$($change.find)'.") }
+        }
+    }
+    if ($givenRunner -ne '' -and ($givenRunner.Contains('..') -or [IO.Path]::IsPathRooted($givenRunner) -or -not (Test-Path -LiteralPath (Join-Path $root ($givenRunner -replace '/', '\')) -PathType Leaf))) { $againstProblems.Add("The runner '$givenRunner' is no script of the repository.") }
+    if ($againstProblems.Count -gt 0) {
+        $againstProblems | ForEach-Object { Write-Host $_ }
+        Write-Host "test-proofs: not tried, $($againstProblems.Count) thing(s) to correct in the faults of $Against."
+        exit 1
+    }
+
+    . (Join-Path $root 'tools\run-folder.ps1')
+    . (Join-Path $root 'tools\test-slot.ps1')
+    if ($givenRunner -eq '') {
+        . (Join-Path $root 'tools\own-desktop.ps1')
+        . (Join-Path $root 'tools\build-kind.ps1')
+    }
+    $runFolder = Get-RunFolder $root 'axkit-against'
+    $copyRoot = Join-Path $runFolder 'axkit'
+    $resultsFolder = Join-Path $runFolder 'results'
+    $utf8 = New-Object Text.UTF8Encoding($false)
+
+    function Invoke-CopyGit([string[]]$Arguments) {
+        $ErrorActionPreference = 'Continue'
+        & git -C $copyRoot @Arguments 2>&1 | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "git $($Arguments -join ' ') in the copy failed" }
+    }
+
+    # The fault planted in the copy: each change's first find replaced; the files' bytes as they were come back.
+    function Set-CopyFault($Changes, $Saved) {
+        foreach ($change in @($Changes)) {
+            $path = [IO.Path]::GetFullPath((Join-Path $copyRoot ("$($change.file)" -replace '/', '\')))
+            if (-not $path.StartsWith([IO.Path]::GetFullPath($copyRoot) + '\', [StringComparison]::OrdinalIgnoreCase)) { throw "the path '$($change.file)' leaves the copy" }
+            if (-not $Saved.ContainsKey($path)) { $Saved[$path] = [IO.File]::ReadAllBytes($path) }
+            $bytes = [IO.File]::ReadAllBytes($path)
+            $marked = $bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF
+            $skip = if ($marked) { 3 } else { 0 }
+            $text = $utf8.GetString($bytes, $skip, $bytes.Length - $skip)
+            $find = "$($change.find)"
+            $put = "$($change.put)"
+            if ($text.Contains("`r`n")) { $find = $find.Replace("`r`n", "`n").Replace("`n", "`r`n"); $put = $put.Replace("`r`n", "`n").Replace("`n", "`r`n") }
+            $at = $text.IndexOf($find, [StringComparison]::Ordinal)
+            if ($at -lt 0) { throw "the fault cannot be applied: $($change.file) does not hold the text to replace" }
+            $written = $utf8.GetBytes($text.Substring(0, $at) + $put + $text.Substring($at + $find.Length))
+            if ($marked) { $written = [byte[]](@(0xEF, 0xBB, 0xBF) + $written) }
+            [IO.File]::WriteAllBytes($path, $written)
+        }
+    }
+
+    function Restore-CopyFault($Saved) {
+        foreach ($path in @($Saved.Keys)) { [IO.File]::WriteAllBytes($path, [byte[]]$Saved[$path]) }
+    }
+
+    $builtProjects = @{}
+    function Build-CopyProject([string]$Project) {
+        $ErrorActionPreference = 'Continue'
+        Push-Location -LiteralPath $copyRoot
+        try { $lines = @(& dotnet build "tests\$Project\$Project.csproj" --configuration (Get-BuildKind 'play') --nologo -v q 2>&1 | ForEach-Object { "$_" }) ; $code = $LASTEXITCODE }
+        finally { Pop-Location }
+        if ($code -ne 0) { return "the build of $Project in the copy failed: $((@($lines | Where-Object { $_ -match 'error' }) | Select-Object -First 3) -join ' | ')" }
+        return ''
+    }
+
+    # The classes run on the copy as it stands: Failed names what failed, Ran counts what ran, Said is the reason when
+    # nothing could be run.
+    function Invoke-AgainstClasses {
+        $failed = New-Object System.Collections.Generic.List[string]
+        $ran = 0
+        if ($givenRunner -ne '') {
+            $ErrorActionPreference = 'Continue'
+            $lines = @(& $powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $copyRoot ($givenRunner -replace '/', '\')) 2>&1 | ForEach-Object { "$_" })
+            $code = $LASTEXITCODE
+            $ErrorActionPreference = 'Stop'
+            $first = (@($lines | Where-Object { $_.Trim() }) | Select-Object -First 1)
+            if ($code -ne 0) { $failed.Add("the runner ended with exit $code $first") }
+            return [pscustomobject]@{ Ran = 1; Failed = $failed.ToArray(); Said = '' }
+        }
+        $byProject = @{}
+        foreach ($one in $givenClasses) { $parts = $classPattern.Match($one); $project = $parts.Groups[1].Value; if (-not $byProject.ContainsKey($project)) { $byProject[$project] = @() }; $byProject[$project] += $parts.Groups[2].Value }
+        $outerRun = $env:AXKIT_TEST_RUN
+        foreach ($project in @($byProject.Keys)) {
+            $name = 'r' + [Guid]::NewGuid().ToString('N').Substring(0, 12) + '.trx'
+            $filter = (@($byProject[$project]) | ForEach-Object { "FullyQualifiedName~.$_." }) -join '|'
+            Push-Location -LiteralPath $copyRoot
+            try {
+                $env:AXKIT_TEST_RUN = if ($outerRun) { $outerRun } else { 'ag' + [Guid]::NewGuid().ToString('N').Substring(0, 8) }
+                $lines = @(Invoke-OnOwnDesktop dotnet test "tests\$project\$project.csproj" --configuration (Get-BuildKind 'play') --no-build --nologo -v q --filter $filter --logger "trx;LogFileName=$name" --results-directory $resultsFolder)
+            } finally {
+                if ($outerRun) { $env:AXKIT_TEST_RUN = $outerRun } else { Remove-Item Env:AXKIT_TEST_RUN -ErrorAction SilentlyContinue }
+                Pop-Location
+            }
+            $trx = Join-Path $resultsFolder $name
+            if (-not (Test-Path -LiteralPath $trx)) { return [pscustomobject]@{ Ran = 0; Failed = @(); Said = "no test of $project ran in the copy: $((@($lines | Where-Object { $_.Trim() }) | Select-Object -First 2) -join ' | ')" } }
+            $xml = New-Object System.Xml.XmlDocument
+            $xml.Load($trx)
+            foreach ($result in @($xml.GetElementsByTagName('UnitTestResult'))) {
+                $ran++
+                if ($result.GetAttribute('outcome') -eq 'Failed') { $failed.Add($result.GetAttribute('testName')) }
+            }
+            Remove-Item -LiteralPath $trx -Force
+        }
+        return [pscustomobject]@{ Ran = $ran; Failed = $failed.ToArray(); Said = '' }
+    }
+
+    Write-Host "Copying the repository into $copyRoot ..."
+    if (Test-Path -LiteralPath $runFolder) { Remove-Item -LiteralPath $runFolder -Recurse -Force }
+    [void][IO.Directory]::CreateDirectory($copyRoot)
+    [void][IO.Directory]::CreateDirectory($resultsFolder)
+    $ErrorActionPreference = 'Continue'
+    $listed = (& git -C $root ls-files -z --cached --others --exclude-standard 2>$null) -join ''
+    $listedCode = $LASTEXITCODE
+    $ErrorActionPreference = 'Stop'
+    if ($listedCode -ne 0) { Write-Host 'test-proofs: not tried: git ls-files failed in the checkout.'; exit 1 }
+    foreach ($relative in @($listed.Split([char]0) | Where-Object { $_ })) {
+        $from = Join-Path $root ($relative -replace '/', '\')
+        if (-not (Test-Path -LiteralPath $from -PathType Leaf)) { continue }
+        $to = Join-Path $copyRoot ($relative -replace '/', '\')
+        [void][IO.Directory]::CreateDirectory((Split-Path -Parent $to))
+        [IO.File]::Copy($from, $to, $true)
+    }
+    Invoke-CopyGit @('init', '-q')
+    Invoke-CopyGit @('config', 'core.autocrlf', 'false')
+    Invoke-CopyGit @('add', '-A')
+    Invoke-CopyGit @('-c', 'user.name=test-proofs', '-c', 'user.email=test-proofs', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'The copy of the against run')
+
+    # One of the computer's test-run slots, as planted-faults.ps1 takes it; none within a test run, whose slot is held.
+    $slots = @()
+    $slot = -1
+    $withinRun = [bool]$env:AXKIT_TEST_RUN
+    if (-not $withinRun) {
+        $slots = [System.Threading.Mutex[]]@(1..$testRuns | ForEach-Object { New-Object System.Threading.Mutex($false, ('AxKit.TestRun.' + $_)) })
+        $slotNames = @(1..$testRuns | ForEach-Object { Get-TestSlotName $_ })
+        $slotHolder = New-LockHolder 'test-proofs.ps1' $root
+    }
+    $killed = 0
+    $survived = 0
+    $notTried = 0
+    $cleanFailed = $false
+    try {
+        if (-not $withinRun) {
+            $slot = Wait-AnyLock $slots ([TimeSpan]::Zero) $slotNames $slotHolder
+            if ($slot -lt 0) {
+                Write-Host "Waiting for a test run on this computer to end: $testRuns test runs go on at once."
+                $slot = Wait-AnyLock $slots ([TimeSpan]::FromMinutes(180)) $slotNames $slotHolder
+                if ($slot -lt 0) { Write-Host 'test-proofs: not tried: no test run on this computer ended within 180 minutes.'; exit 1 }
+            }
+        }
+        if ($givenRunner -eq '') {
+            foreach ($project in @($givenClasses | ForEach-Object { $classPattern.Match($_).Groups[1].Value } | Select-Object -Unique)) {
+                $broken = Build-CopyProject $project
+                if ($broken) { Write-Host "test-proofs: not tried: $broken"; exit 1 }
+            }
+        }
+        $clean = Invoke-AgainstClasses
+        if ($clean.Said) { Write-Host "test-proofs: not tried: $($clean.Said)"; $cleanFailed = $true }
+        elseif ($clean.Failed.Count -gt 0) { Write-Host "test-proofs: not tried: the classes fail without a fault: $((@($clean.Failed) | Select-Object -First 3) -join ', ')."; $cleanFailed = $true }
+        else {
+            foreach ($fault in $givenList) {
+                $id = "$($fault.id)".Trim()
+                $saved = @{}
+                $said = ''
+                $isCode = $false
+                try {
+                    Set-CopyFault $fault.fault $saved
+                    Invoke-CopyGit @('add', '-A')
+                    $isCode = @(@($fault.fault) | Where-Object { "$($_.file)" -match '\.(cs|csproj)$' }).Count -gt 0
+                    if ($isCode -and $givenRunner -eq '') {
+                        foreach ($project in @($givenClasses | ForEach-Object { $classPattern.Match($_).Groups[1].Value } | Select-Object -Unique)) {
+                            $broken = Build-CopyProject $project
+                            if ($broken) { throw $broken }
+                        }
+                    }
+                    $result = Invoke-AgainstClasses
+                    if ($result.Said) { $said = $result.Said }
+                    elseif ($result.Failed.Count -gt 0) { $killed++; Write-Host "killed: ${id}: $((@($result.Failed) | Select-Object -First 2) -join ', ')" }
+                    else { $survived++; Write-Host "survived: ${id}: every test passed with the fault planted" }
+                } catch { $said = "$($_.Exception.Message)" }
+                finally {
+                    Restore-CopyFault $saved
+                    try { Invoke-CopyGit @('add', '-A') } catch { }
+                    if ($isCode -and $givenRunner -eq '') {
+                        foreach ($project in @($givenClasses | ForEach-Object { $classPattern.Match($_).Groups[1].Value } | Select-Object -Unique)) { [void](Build-CopyProject $project) }
+                    }
+                }
+                if ($said) { $notTried++; Write-Host "not tried: ${id}: $said" }
+            }
+        }
+    } finally {
+        if ($slot -ge 0) { Remove-LockHolder $slotNames[$slot]; $slots[$slot].ReleaseMutex() }
+        $slots | ForEach-Object { $_.Dispose() }
+        if ($givenRunner -eq '') { & dotnet build-server shutdown 2>&1 | Out-Null }
+        Remove-Item -LiteralPath $runFolder -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    if ($cleanFailed) { exit 1 }
+    Write-Host "test-proofs: against $($givenClasses.Count) class(es): $killed killed, $survived survived, $notTried not tried."
+    if ($notTried -gt 0) { exit 1 }
+    exit 0
 }
 
 # ---- -Inventory ----

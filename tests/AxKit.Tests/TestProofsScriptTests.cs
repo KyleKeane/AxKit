@@ -200,7 +200,7 @@ public sealed class TestProofsScriptTests
         Git(repository.Path, "config", "user.email", "test");
         Git(repository.Path, "config", "core.autocrlf", "false");
         var tools = Path.Combine(SourceTexts.RepositoryRoot(), "tools");
-        foreach (var real in new[] { "test-proofs.ps1", "planted-faults.ps1", "ordinal.ps1", "hand-back-record.ps1" })
+        foreach (var real in new[] { "test-proofs.ps1", "planted-faults.ps1", "ordinal.ps1", "hand-back-record.ps1", "run-folder.ps1", "test-slot.ps1" })
         {
             repository.File("tools/" + real, File.ReadAllText(Path.Combine(tools, real)));
         }
@@ -470,6 +470,80 @@ public sealed class TestProofsScriptTests
         Assert.Equal(2, unread.ExitCode);
         Assert.Contains("test-proofs: not tried: test-proofs.json does not read: ", unread.Printed);
         Assert.DoesNotContain("nothing to try", unread.Printed);
+    }
+
+    /// <summary>A stand-in runner, in place of dotnet test: it fails when the value file does not say 4.</summary>
+    private const string ValueRunner = "$here = Split-Path -Parent $MyInvocation.MyCommand.Path\n$said = (Get-Content -LiteralPath (Join-Path (Split-Path -Parent $here) 'src\\value.txt')) -join ''\nif ($said -ne '4') { exit 1 }\nexit 0\n";
+
+    private static string FaultsFile(TempFolder given, string faults, string runner = "tools/value-runner.ps1") =>
+        given.File("faults.json", "{ \"classes\": [], \"runner\": \"" + runner + "\", \"faults\": [" + faults + "] }");
+
+    private static TempFolder RepositoryWithRunner()
+    {
+        var repository = Repository(OneCase, WholeEntry);
+        repository.File("tools/value-runner.ps1", ValueRunner);
+        repository.File("src/value.txt", "4\n");
+        repository.File("src/other.txt", "unrelated\n");
+        Assert.Equal(0, Git(repository.Path, "add", "-A").ExitCode);
+        Assert.Equal(0, Git(repository.Path, "commit", "-q", "-m", "The runner").ExitCode);
+        return repository;
+    }
+
+    /// <summary>
+    /// A fault tried against classes, not one test method (-Against, u66): each fault planted alone in a copy and the
+    /// tests run, killed when one fails and survived when every one passes, and the count said.
+    /// </summary>
+    [Fact]
+    public void Against_names_a_fault_the_tests_fail_on_as_killed_and_one_they_pass_on_as_survived()
+    {
+        using var repository = RepositoryWithRunner();
+        using var given = new TempFolder("test-proofs-against");
+        var faults = FaultsFile(given, """{ "id": "m1", "fault": [{ "file": "src/value.txt", "find": "4", "put": "5" }] }, { "id": "m2", "fault": [{ "file": "src/other.txt", "find": "unrelated", "put": "related" }] }""");
+
+        var result = Proofs(repository, "-Against", faults);
+
+        Assert.True(result.ExitCode == 0, result.Printed + result.Error);
+        Assert.Contains("killed: m1: ", result.Printed);
+        Assert.Contains("survived: m2: every test passed with the fault planted", result.Printed);
+        Assert.DoesNotContain("killed: m2", result.Printed);
+        Assert.DoesNotContain("survived: m1", result.Printed);
+        Assert.Equal("test-proofs: against 0 class(es): 1 killed, 1 survived, 0 not tried.", LastLine(result));
+    }
+
+    [Fact]
+    public void Against_refuses_a_fault_under_tests_or_with_a_find_its_file_lacks_before_anything_is_copied()
+    {
+        using var repository = RepositoryWithRunner();
+        using var given = new TempFolder("test-proofs-against");
+        var faults = FaultsFile(given, """{ "id": "m1", "fault": [{ "file": "tests/Some.Tests/SomeTests.cs", "find": "Assert.Equal(4", "put": "Assert.Equal(5" }] }, { "id": "m2", "fault": [{ "file": "src/value.txt", "find": "nowhere", "put": "x" }] }""");
+
+        var result = Proofs(repository, "-Against", faults);
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("The fault m1 plants its fault in tests/Some.Tests/SomeTests.cs, under tests/", result.Printed);
+        Assert.Contains("The fault m2 finds in src/value.txt a text it does not hold, 'nowhere'.", result.Printed);
+        Assert.DoesNotContain("Copying the repository", result.Printed);
+        Assert.DoesNotContain("killed:", result.Printed);
+    }
+
+    [Fact]
+    public void Against_tries_nothing_when_the_tests_fail_without_a_fault_and_when_the_file_does_not_read()
+    {
+        using var repository = RepositoryWithRunner();
+        repository.File("src/value.txt", "3\n");
+        using var given = new TempFolder("test-proofs-against");
+        var faults = FaultsFile(given, """{ "id": "m1", "fault": [{ "file": "src/value.txt", "find": "3", "put": "5" }] }""");
+        var unread = given.File("unread.json", "{ \"faults\": [ not json");
+
+        var failing = Proofs(repository, "-Against", faults);
+        var broken = Proofs(repository, "-Against", unread);
+
+        Assert.Equal(1, failing.ExitCode);
+        Assert.Contains("test-proofs: not tried: the classes fail without a fault", failing.Printed);
+        Assert.DoesNotContain("killed:", failing.Printed);
+        Assert.DoesNotContain("survived:", failing.Printed);
+        Assert.Equal(2, broken.ExitCode);
+        Assert.Contains("does not read as JSON", broken.Printed);
     }
 
     [Fact]

@@ -3,6 +3,9 @@
 ## Unreleased
 
 - axKit: the log of axKit Tools names the program that called, and any path in a call's words, by its kind and the length of its name, like every other log; the full names only while Options, Developer, Detailed log is on.
+- For developers: the health page reads the swarm by stability methods kept in docs/axKit/health.json (CUSUM change points, a Kalman estimate with its band, the return time after a disturbance, early warnings by rising variance and autocorrelation, the backlog as a queue), each with what it watches and what a reading means.
+- For developers: flaky.ps1 measures each unstable test, from GitHub's reruns and the local record of failed runs, with its rate and a 95 percent interval, and names its cause from the closed list of docs/axKit/flaky.json.
+- For developers: mutants.ps1 makes seeded mutants of a script by the fixed operators of docs/axKit/mutants.json and scores the tests that run it (killed over tried, with a 95 percent interval), the survivors named; test-proofs.ps1 -Against tries faults against test classes.
 - For developers: touches.ps1 names a path still to be made as new and answers the rest of the call.
 - For developers: health.ps1 -Swarm charts the swarm's health by indicators kept in docs/axKit/health.json (control charts by the kind of measure, run rules as early warnings, a trend test), and brief.ps1 names each path a brief mentions outside its Files.
 - For developers: the pilot's measures by round, judged stable or not by a rule kept in docs/axKit/scores.json; each unit's round, each reading's findings and each build kept as data for them.

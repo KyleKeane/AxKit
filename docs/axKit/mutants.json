@@ -1,0 +1,92 @@
+{
+  "about": "The fixed operators of tools/mutants.ps1, mutation testing of the scripts that gate main (the maintainer's word of 2026-12-28: make sure the tests are not over-fitted; small deliberate faults put into the code, the share the tests catch as a measured score). An operator makes mutants by its finds and puts, which are paired by their place in the two lists: a find is a .NET regular expression (case-insensitive, matched in code only, never in a comment, a string or a header), the put the text that takes its place on the line, for the first match (<1> is the first group's text; every other character is literal). Each mutant is a find and a put on one line of the script, tried in a copy against the test classes that run the script (tools/test-proofs.ps1 -Against): killed when a test fails, survived when every test passes. \"gate\" lists the scripts that gate main, which -All runs. \"equivalent\" lists mutants that cannot change behaviour, each {script, find, put, why} with the line's whole text as find and put: such a mutant that survives is called equivalent and left out of the score.",
+  "operators": [
+    {
+      "id": "compare-flip",
+      "words": "A comparison turned: -eq to -ne and back, -lt to -ge and back, -gt to -le and back, the case-sensitive (-ceq) and -i forms alike.",
+      "finds": [
+        "(?<![\\w-])-([ci]?)eq(?![\\w-])",
+        "(?<![\\w-])-([ci]?)ne(?![\\w-])",
+        "(?<![\\w-])-([ci]?)lt(?![\\w-])",
+        "(?<![\\w-])-([ci]?)ge(?![\\w-])",
+        "(?<![\\w-])-([ci]?)gt(?![\\w-])",
+        "(?<![\\w-])-([ci]?)le(?![\\w-])"
+      ],
+      "puts": [
+        "-<1>ne",
+        "-<1>eq",
+        "-<1>ge",
+        "-<1>lt",
+        "-<1>le",
+        "-<1>gt"
+      ]
+    },
+    {
+      "id": "logic-swap",
+      "words": "A logical operator swapped: -and to -or and back.",
+      "finds": [
+        "(?<![\\w-])-and(?![\\w-])",
+        "(?<![\\w-])-or(?![\\w-])"
+      ],
+      "puts": [
+        "-or",
+        "-and"
+      ]
+    },
+    {
+      "id": "not-drop",
+      "words": "A leading -not or ! removed, at the start of a line, after an opening parenthesis, -and, -or, && or ||.",
+      "finds": [
+        "(?<=^\\s*|[(]\\s*|-and\\s+|-or\\s+|&&\\s*|[|][|]\\s*)-not\\s+",
+        "(?<=^\\s*|[(]\\s*|-and\\s+|-or\\s+|&&\\s*|[|][|]\\s*)!(?!=)"
+      ],
+      "puts": [
+        "",
+        ""
+      ]
+    },
+    {
+      "id": "bool-flip",
+      "words": "A boolean turned: $true to $false and back.",
+      "finds": [
+        "\\$true\\b",
+        "\\$false\\b"
+      ],
+      "puts": [
+        "$false",
+        "$true"
+      ]
+    },
+    {
+      "id": "exit-change",
+      "words": "An exit code changed: exit 0 to exit 1, and a nonzero exit to exit 0.",
+      "finds": [
+        "\\bexit\\s+0\\b",
+        "\\bexit\\s+[1-9]\\d*\\b"
+      ],
+      "puts": [
+        "exit 1",
+        "exit 0"
+      ]
+    },
+    {
+      "id": "skip-drop",
+      "words": "A lone continue, break or return removed (the line left empty).",
+      "finds": [
+        "^(\\s*)(?:continue|break|return)\\s*$"
+      ],
+      "puts": [
+        "<1>"
+      ]
+    }
+  ],
+  "gate": [
+    "tools/hand-back.ps1",
+    "tools/hand-back-record.ps1",
+    "tools/bring.ps1",
+    "tools/commit.ps1",
+    "tools/push-check.ps1",
+    "test.ps1"
+  ],
+  "equivalent": []
+}
