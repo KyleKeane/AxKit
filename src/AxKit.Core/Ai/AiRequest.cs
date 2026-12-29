@@ -13,11 +13,10 @@ public static class AiRequest
     /// <summary>AH-2.4: a question that takes longer is ended and said.</summary>
     public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(120);
 
-    /// <summary>The three tools that read (AH-2.2); print mode refuses every other by itself.</summary>
-    public const string Tools = "Read,Glob,Grep";
-
     /// <summary>
-    /// The arguments: print mode with a JSON answer, the read tools, no server of the working folder's
+    /// The arguments: print mode with a JSON answer, Claude Code's don't-ask mode with no tool allowed ahead (AH-2.2: it
+    /// reads in its working folder and the allowed folders and is refused every other read; the user's and the project's settings
+    /// are read, the working folder's local settings are not, SR-60), no server of the working folder's
     /// <c>.mcp.json</c> and no hook of its settings files (AH-2.6: print mode shows no trust question and would obey
     /// both; the words are <see cref="ClaudeCodeProgram"/>'s, <paramref name="noHooksFile"/> the file of
     /// <see cref="ClaudeCodeProgram.NoHooksSettings"/>), every allowed folder as <c>--add-dir</c> (but the working
@@ -27,8 +26,9 @@ public static class AiRequest
     {
         var arguments = new List<string>
         {
-            // Security rule SR-60: A question of AI help allows Claude Code's three read tools.
-            "-p", "--output-format", "json", "--allowedTools", Tools,
+            // Security rule SR-60: A question of AI help runs Claude Code in its don't-ask mode with no tool allowed ahead and without the working folder's local settings, so that it reads in Claude's working folder and the folders the user allowed and nowhere else.
+            // The local settings (where a lasting yes given in axHelp's Claude Code lands) can hold a bare allow rule that opens every path; the user's and the project's settings stay.
+            "-p", "--output-format", "json", "--permission-mode", "dontAsk", "--setting-sources", "user,project",
             // Security rule SR-59: A question of AI help runs Claude Code with no server of the folder's .mcp.json and every hook off.
             ClaudeCodeProgram.StrictMcpConfigOption, ClaudeCodeProgram.SettingsOption, noHooksFile,
         };

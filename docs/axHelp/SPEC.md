@@ -209,8 +209,8 @@ agreement (AX-11.4) asked the first time.
     a window's question, a refused call never retried another way); and what to say when the tools are not there.
     It is written whether the tools are on or off, so that Claude can say where they are turned on. A new folder's
     CLAUDE.md points at the rules (`WorkingFolderFiles.Instructions`); an existing one is never edited.
-  - **Shift+F1 stays without the tools.** Its print-mode questions allow `Read`, `Glob` and `Grep` alone
-    (`ai-help.md` AH-2.2), and a tool not allowed is refused in print mode; it gets the window's text from axKit
+  - **Shift+F1 stays without the tools.** Its print-mode questions run in Claude Code's don't-ask mode, reading
+    inside Claude's working folder and the allowed folders alone (`ai-help.md` AH-2.2), and any other tool is refused in print mode; it gets the window's text from axKit
     itself already (AH-6).
 - HE-2.9 **Files in the working folder that Claude Code would obey are asked about before a start** (`ai-help.md`
   AH-7.8, which says which files and why). The conversation is Claude Code in its

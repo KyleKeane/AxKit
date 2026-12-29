@@ -3,6 +3,7 @@ using AxKit.Core.Ai;
 namespace AxKit.Tests;
 
 /// <summary>The pure parts of AI help (docs/axKit/ai-help.md AH-5): the settings file, the command line, the answer read, the prompts.</summary>
+[Trait("Holds", "trust")]
 public sealed class AiTests
 {
     /// <summary>Whether the file is there with something in it: what a program wrote into it has come.</summary>
@@ -46,14 +47,32 @@ public sealed class AiTests
     private const string NoHooks = @"C:\x\claude-no-hooks.json";
 
     [Fact]
-    public void The_command_line_is_print_mode_with_the_read_tools_the_other_folders_the_model_and_the_session()
+    public void No_allowedTools_is_on_the_line_and_the_dont_ask_mode_is()
+    {
+        // SR-60: a bare allow rule opens every path (measured 2026-12-29); don't-ask mode alone holds a read to the folders.
+        var arguments = AiRequest.Arguments([@"C:\notes", @"C:\work"], @"C:\notes", "haiku", "s1", NoHooks);
+        Assert.DoesNotContain("--allowedTools", arguments);
+        Assert.Equal("dontAsk", arguments[arguments.ToList().IndexOf("--permission-mode") + 1]);
+    }
+
+    [Fact]
+    public void The_working_folders_local_settings_are_not_read_the_users_and_the_projects_are()
+    {
+        // SR-60: a lasting yes given in axHelp's Claude Code lands in the working folder's settings.local.json, and a bare
+        // allow rule there opened every path (measured 2026-12-29); user and project settings stay (AH-2.6, AH-7.3).
+        var arguments = AiRequest.Arguments([@"C:\notes"], @"C:\notes", null, null, NoHooks);
+        Assert.Equal("user,project", arguments[arguments.ToList().IndexOf("--setting-sources") + 1]);
+    }
+
+    [Fact]
+    public void The_command_line_is_print_mode_in_the_dont_ask_mode_the_other_folders_the_model_and_the_session()
     {
         // AH-2.6: no server of the folder's .mcp.json and no hook of its settings files, by Claude Code's own options.
         var arguments = AiRequest.Arguments([@"C:\notes", @"C:\work"], @"C:\notes", null, null, NoHooks);
-        Assert.Equal(["-p", "--output-format", "json", "--allowedTools", "Read,Glob,Grep", "--strict-mcp-config", "--settings", NoHooks, "--add-dir", @"C:\work"], arguments);
+        Assert.Equal(["-p", "--output-format", "json", "--permission-mode", "dontAsk", "--setting-sources", "user,project", "--strict-mcp-config", "--settings", NoHooks, "--add-dir", @"C:\work"], arguments);
 
         var full = AiRequest.Arguments([@"C:\notes"], @"c:\NOTES", "haiku", "s1", NoHooks);
-        Assert.Equal(["-p", "--output-format", "json", "--allowedTools", "Read,Glob,Grep", "--strict-mcp-config", "--settings", NoHooks, "--model", "haiku", "--resume", "s1"], full);
+        Assert.Equal(["-p", "--output-format", "json", "--permission-mode", "dontAsk", "--setting-sources", "user,project", "--strict-mcp-config", "--settings", NoHooks, "--model", "haiku", "--resume", "s1"], full);
 
         // Claude Code starts in its working folder (AH-2.1), which is never an --add-dir of its own.
         var line = AiRequest.Line(@"C:\bin\claude.exe", @"C:\work\claude", [@"C:\work\claude", @"C:\my notes"], null, null, NoHooks);
@@ -61,7 +80,7 @@ public sealed class AiTests
         var start = AiRequest.StartInfo(line, @"C:\work\claude");
         Assert.Equal(@"C:\bin\claude.exe", start.FileName);
         Assert.Equal(@"C:\work\claude", start.WorkingDirectory);
-        Assert.Equal(@"-p --output-format json --allowedTools Read,Glob,Grep --strict-mcp-config --settings C:\x\claude-no-hooks.json --add-dir ""C:\my notes""", start.Arguments);
+        Assert.Equal(@"-p --output-format json --permission-mode dontAsk --setting-sources user,project --strict-mcp-config --settings C:\x\claude-no-hooks.json --add-dir ""C:\my notes""", start.Arguments);
     }
 
     [Fact]
@@ -72,7 +91,7 @@ public sealed class AiTests
         var line = AiRequest.Line(@"C:\npm\claude.cmd", @"C:\work\claude", [@"C:\work\R&D"], null, null, NoHooks);
         Assert.Null(line.Refusal);
         Assert.Equal(AxKit.Core.SystemPrograms.Cmd, line.FileName);
-        Assert.Equal(@"/d /s /c """"C:\npm\claude.cmd"" ""-p"" ""--output-format"" ""json"" ""--allowedTools"" ""Read,Glob,Grep"" ""--strict-mcp-config"" ""--settings"" ""C:\x\claude-no-hooks.json"" ""--add-dir"" ""C:\work\R&D""""", line.Arguments);
+        Assert.Equal(@"/d /s /c """"C:\npm\claude.cmd"" ""-p"" ""--output-format"" ""json"" ""--permission-mode"" ""dontAsk"" ""--setting-sources"" ""user,project"" ""--strict-mcp-config"" ""--settings"" ""C:\x\claude-no-hooks.json"" ""--add-dir"" ""C:\work\R&D""""", line.Arguments);
 
         var refused = AiRequest.Line(@"C:\npm\claude.cmd", @"C:\work\claude", [@"C:\work\100%"], null, null, NoHooks);
         Assert.Contains(@"""C:\work\100%"" holds a percent sign (%)", refused.Refusal, StringComparison.Ordinal);

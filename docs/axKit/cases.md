@@ -477,7 +477,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 - Does: A question of Shift+F1 starts Claude Code with the servers of the folder's .mcp.json left out and its hooks off for that run, so no file of the folder starts a program when a question is asked.
 - Says: nothing: the question is answered as always
-- Proved by: `AxKit.Tests/AiTests.The_command_line_is_print_mode_with_the_read_tools_the_other_folders_the_model_and_the_session`.
+- Proved by: `AxKit.Tests/AiTests.The_command_line_is_print_mode_in_the_dont_ask_mode_the_other_folders_the_model_and_the_session`.
 - From: AH-2.6.
 
 **C-56, axHelp.**

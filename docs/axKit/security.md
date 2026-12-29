@@ -92,7 +92,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - SR-53: Every yes the user gives inside an app is an agreement in axKit's consent file, read fresh at every use; a command line of the user's own is agreed to with the mark of the line as it is started, compared exactly, so another line, a capital or a space inside it included, asks; and no settings or consent file is sealed.
 - SR-54: axChatCloud asks whether a folder is trusted before Claude Code first works there, with Enter and Escape as no and the yes a button of its own, and the trust can be taken back.
 - SR-59: A question of AI help runs Claude Code with no server of the folder's .mcp.json and every hook off.
-- SR-60: A question of AI help allows Claude Code's three read tools, Read, Glob and Grep, and names no other.
+- SR-60: A question of AI help runs Claude Code in its don't-ask mode with no tool allowed ahead and without the working folder's local settings, so that it reads in Claude's working folder and the folders the user allowed and nowhere else.
 - SR-61: Before axHelp starts its conversation in a folder, the files there that can make Claude Code run something by itself and that the user has not accepted are named in a notice, Cancel the answer to Enter and Escape.
 - SR-62: An action of an axTask list that runs a program is asked about before its first run and again after any change to it, with the AI caution first and Cancel the default; a run asked for through axKit Tools is asked every time.
 - SR-63: A list action's program is never found in the list's own folder or off a drive of this computer.
@@ -713,12 +713,12 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 
 ### SR-60
 
-- Rule: A question of AI help allows Claude Code's three read tools, Read, Glob and Grep, and names no other.
+- Rule: A question of AI help runs Claude Code in its don't-ask mode with no tool allowed ahead and without the working folder's local settings, so that it reads in Claude's working folder and the folders the user allowed and nowhere else.
 - Under: trust
-- Why: AI help answers questions about what is on the screen and in the user's files; it is given what reads and nothing that writes or runs (docs/axKit/ai-help.md AH-2.2).
-- Cost: AI help answers from what it reads; axKit gives it no tool to change a file or run a command.
-- Turn back: The maintainer's to decide. A question of AI help could change files or run commands.
-- Held by: AiTests.The_command_line_is_print_mode_with_the_read_tools_the_other_folders_the_model_and_the_session
+- Why: AI help answers questions about what is on the screen and in the user's files; it is given what reads and nothing that writes or runs (docs/axKit/ai-help.md AH-2.2). Measured 2026-12-29 on Claude Code 2.1.358 (model haiku): with the three read tools allowed ahead by name (--allowedTools Read,Glob,Grep), a file outside the allowed folders was read and answered; with the don't-ask mode and no allow rule, Read, Glob and Grep outside the folders were each denied (Read also through ..) and the allowed folder's file was read. A bare allow rule {"permissions":{"allow":["Read"]}} in the working folder's .claude/settings.local.json, where a lasting yes given in axHelp's Claude Code lands, opened the outside file even in the don't-ask mode; the same rule in .claude/settings.json was denied; with --setting-sources user,project the rule in settings.local.json was denied and the allowed folder's read answered. A path rule Read(//C:/.../**) was not seen to allow anything. Not measured: a bare allow rule in the user's own settings.
+- Cost: AI help answers from what it reads in the folders; axKit gives it no tool to change a file or run a command, and a read outside the folders is refused. A lasting yes given in axHelp's Claude Code does not widen a question of AI help (its settings.local.json is not read); the user's and the project's settings are.
+- Turn back: The maintainer's to decide. A question of AI help could read any file of the computer, or change files or run commands.
+- Held by: AiTests.No_allowedTools_is_on_the_line_and_the_dont_ask_mode_is, AiTests.The_working_folders_local_settings_are_not_read_the_users_and_the_projects_are, AiTests.The_command_line_is_print_mode_in_the_dont_ask_mode_the_other_folders_the_model_and_the_session
 - Where: src/AxKit.Core/Ai/AiRequest.cs, AiRequest.Arguments
 
 ### SR-61

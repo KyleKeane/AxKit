@@ -123,7 +123,7 @@ What every layer shares:
 ## AI help: Claude Code in print mode
 
 - The program: `claude -p`, one process per question, the prompt on its standard input.
-- Its one place: `src/AxKit.Core/Ai`. `AiRequest` holds the command line (`-p --output-format json --allowedTools`,
+- Its one place: `src/AxKit.Core/Ai`. `AiRequest` holds the command line (`-p --output-format json --permission-mode dontAsk --setting-sources user,project`,
   `--add-dir`, `--model`, `--resume`), the working folder, the time limit and the run. `AiAnswer.Parse` reads the
   answer. `AiPrompts` writes the prompt. `ClaudeCodeProgram` finds the program.
 - What is read and how: JSON. The last JSON object on standard output, and of it three fields: `result`, `is_error`

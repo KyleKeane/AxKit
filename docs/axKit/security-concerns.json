@@ -332,12 +332,12 @@
       "concern": "A question of AI help makes Claude Code run a folder's programs or change a file.",
       "who": [ "ai-with-shell", "handed-workflow" ],
       "decision": "refused",
-      "why": "AI help runs in whatever folder the user is in, and answers from what it reads. A folder's .mcp.json and hooks would start that folder's programs the moment he asks a question. So its Claude Code is started with no server of the folder's and every hook off, and is allowed the three tools that read and no other.",
+      "why": "AI help runs in whatever folder the user is in, and answers from what it reads. A folder's .mcp.json and hooks would start that folder's programs the moment he asks a question. So its Claude Code is started with no server of the folder's and every hook off, and runs in Claude Code's don't-ask mode with no tool allowed ahead, so that it reads in its working folder and the allowed folders and nowhere else (measured 2026-12-29: a bare allow rule for the read tools opened every path, and the mode without it holds them). The working folder's local settings file is not read either, since a bare allow rule there, where a lasting yes given in that folder's Claude Code lands, opened every path again.",
       "decidedBy": "the design, docs/axKit/ai-help.md AH-2.2, AH-2.6",
       "rules": [ "SR-59", "SR-60" ],
       "confirmation": null,
-      "cost": "AI help has none of the folder's own tools, and axKit gives it no tool to change a file or run a command.",
-      "remains": "The refusal rests on two of Claude Code's own options, as its documentation gives them (checked against Claude Code 2.1.325, 2026-11-16): ai-help.md AH-2.6 says a live check is still owed, a real question with a hook and a .mcp.json in the working folder, to see that neither runs. The folder's rule files still reach Claude, which is how axKit's own two reach it, so what a folder's rules say steers the answer. What the window gathered, and what the read tools read, goes to Claude Code and through it to Anthropic's service.",
+      "cost": "AI help has none of the folder's own tools, axKit gives it no tool to change a file or run a command, and a read outside the allowed folders is refused.",
+      "remains": "The refusal rests on two of Claude Code's own options, as its documentation gives them (checked against Claude Code 2.1.325, 2026-11-16): ai-help.md AH-2.6 says a live check is still owed, a real question with a hook and a .mcp.json in the working folder, to see that neither runs. The folder's rule files still reach Claude, which is how axKit's own two reach it, so what a folder's rules say steers the answer. What the window gathered, and what the read tools read, goes to Claude Code and through it to Anthropic's service. A bare allow rule in the user's own Claude Code settings is read and was not measured: it may widen the reads as the local one did.",
       "where": [ "docs/axKit/ai-help.md AH-2.2, AH-2.6" ]
     },
     {

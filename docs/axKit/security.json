@@ -563,11 +563,11 @@
     {
       "id": "SR-60",
       "under": "trust",
-      "rule": "A question of AI help allows Claude Code's three read tools, Read, Glob and Grep, and names no other.",
-      "why": "AI help answers questions about what is on the screen and in the user's files; it is given what reads and nothing that writes or runs (docs/axKit/ai-help.md AH-2.2).",
-      "cost": "AI help answers from what it reads; axKit gives it no tool to change a file or run a command.",
-      "turnBack": "The maintainer's to decide. A question of AI help could change files or run commands.",
-      "heldBy": [ "AiTests.The_command_line_is_print_mode_with_the_read_tools_the_other_folders_the_model_and_the_session" ],
+      "rule": "A question of AI help runs Claude Code in its don't-ask mode with no tool allowed ahead and without the working folder's local settings, so that it reads in Claude's working folder and the folders the user allowed and nowhere else.",
+      "why": "AI help answers questions about what is on the screen and in the user's files; it is given what reads and nothing that writes or runs (docs/axKit/ai-help.md AH-2.2). Measured 2026-12-29 on Claude Code 2.1.358 (model haiku): with the three read tools allowed ahead by name (--allowedTools Read,Glob,Grep), a file outside the allowed folders was read and answered; with the don't-ask mode and no allow rule, Read, Glob and Grep outside the folders were each denied (Read also through ..) and the allowed folder's file was read. A bare allow rule {\"permissions\":{\"allow\":[\"Read\"]}} in the working folder's .claude/settings.local.json, where a lasting yes given in axHelp's Claude Code lands, opened the outside file even in the don't-ask mode; the same rule in .claude/settings.json was denied; with --setting-sources user,project the rule in settings.local.json was denied and the allowed folder's read answered. A path rule Read(//C:/.../**) was not seen to allow anything. Not measured: a bare allow rule in the user's own settings.",
+      "cost": "AI help answers from what it reads in the folders; axKit gives it no tool to change a file or run a command, and a read outside the folders is refused. A lasting yes given in axHelp's Claude Code does not widen a question of AI help (its settings.local.json is not read); the user's and the project's settings are.",
+      "turnBack": "The maintainer's to decide. A question of AI help could read any file of the computer, or change files or run commands.",
+      "heldBy": [ "AiTests.No_allowedTools_is_on_the_line_and_the_dont_ask_mode_is", "AiTests.The_working_folders_local_settings_are_not_read_the_users_and_the_projects_are", "AiTests.The_command_line_is_print_mode_in_the_dont_ask_mode_the_other_folders_the_model_and_the_session" ],
       "places": [ "src/AxKit.Core/Ai/AiRequest.cs" ]
     },
     {

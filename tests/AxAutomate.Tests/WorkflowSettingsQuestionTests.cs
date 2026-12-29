@@ -449,7 +449,7 @@ public sealed class WorkflowSettingsQuestionTests
         // Every app.
         ["--help"] = Neither, ["--version"] = Neither,
         // Handed to Claude Code.
-        ["--continue"] = Others, ["--resume"] = Others, ["--permission-mode"] = Others, ["--add-dir"] = Others, ["--allowedTools"] = Others,
+        ["--continue"] = Others, ["--resume"] = Others, ["--permission-mode"] = Others, ["--add-dir"] = Others, ["--setting-sources"] = Others,
         ["--include-partial-messages"] = Others, ["--input-format"] = Others, ["--output-format"] = Others, ["--no-session-persistence"] = Others,
         ["--permission-prompt-tool"] = Others, ["--replay-user-messages"] = Others, ["--verbose"] = Others, ["--mcp-config"] = Others, ["--scope"] = Others,
         ["--settings"] = Others, ["--strict-mcp-config"] = Others,

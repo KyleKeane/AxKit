@@ -97,7 +97,7 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
 ### AH-2 How the service reaches Claude
 
 - AH-2.1 Claude Code in print mode, one process per question (`ClaudeCodeProgram` finds it as axChatCloud does, after
-  the file's `claudePath`): `claude -p --output-format json --allowedTools Read,Glob,Grep --strict-mcp-config --settings <file> [--add-dir <folder>]…
+  the file's `claudePath`): `claude -p --output-format json --permission-mode dontAsk --setting-sources user,project --strict-mcp-config --settings <file> [--add-dir <folder>]…
   [--model <model>] [--resume <session>]`, started without a window in **Claude's working folder** (AH-D6:
   `Documents\axKit\Claude` unless the file's `workingFolder` names another, made when first needed,
   `AiSettings.EnsureWorkingFolder`; one that cannot be made is the sound of a failure and then "Claude's working
@@ -109,8 +109,18 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
   standard output read to the end under a time limit (`ProcessRun`); the prompt goes on standard input, never on the
   command line (it may be long and may hold anything). `// Outside call, program, Claude Code` (B-17), the kind
   axChatCloud's calls have.
-- AH-2.2 The tools allowed are the three that read (`Read`, `Glob`, `Grep`); print mode cannot ask for permissions, so
-  anything else is refused by Claude Code itself: the service cannot write a file, run a command or reach the web.
+- AH-2.2 The read tools (`Read`, `Glob`, `Grep`) are given by Claude Code's don't-ask mode (`--permission-mode dontAsk`)
+  inside Claude's working folder and the allowed folders (AH-2.3), and every read elsewhere is refused; no tool is
+  allowed ahead with `--allowedTools`, since a bare allow rule opens every path. Measured 2026-12-29, Claude Code
+  2.1.358, model haiku: with `--allowedTools Read,Glob,Grep` an outside file was read; in the don't-ask mode with no
+  rule, Read, Grep and Glob outside the folders were each denied (Read also through `..`) and the allowed folder's
+  file was read. The working folder's local settings (`.claude\settings.local.json`, where a lasting yes given in
+  axHelp's Claude Code lands) are not read: a bare `Read` allow rule there opened the outside file even in the
+  don't-ask mode, and with `--setting-sources user,project` the same rule was denied (the same rule in
+  `.claude\settings.json` was denied without it; a path rule `Read(//C:/…/**)` was not seen to allow anything). The
+  user's and the project's settings stay (AH-2.6). Anything else is refused by Claude Code itself: the service cannot
+  write a file, run a command or reach the web. Not measured: a bare allow rule in the user's own Claude Code
+  settings (`~/.claude/settings.json`), which could still widen a question.
 - AH-2.3 **Folders Claude may read**: the list of AH-1.1, chosen with the folder picker, each a line in a notice with
   Add and Remove, the notice naming Claude's working folder (AH-2.1) as the one it starts in; the service passes them
   as `--add-dir`. A window's own file or folder is
@@ -139,7 +149,10 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
   (`AppPaths.ClaudeNoHooksFile`), written again before each question when it does not hold exactly that text, and
   when it cannot be written Claude Code is not run and the answer says so. A file and not the text on the command
   line: npm's `claude.cmd` is refused any argument with a double quote (AH-2.1a). `--setting-sources user` is not
-  used: it would drop the folder's rules too, which is how axKit's two rule files reach Claude (AH-7.3). The words
+  used: it would drop the folder's rules too, which is how axKit's two rule files reach Claude (AH-7.3). A third
+  option, `--setting-sources user,project` (AH-2.2, SR-60), leaves out the working folder's local settings alone,
+  so that a lasting yes given in axHelp's Claude Code cannot widen a question; the user's and the project's settings
+  and rule files are read as before, and `--settings` still goes with them. The words
   are in Claude Code's place in the bundle, `AxKit.Core/ClaudeCodeProgram` (`StrictMcpConfigOption`,
   `SettingsOption`, `NoHooksSettings`, `WriteNoHooksSettings`); `AiTests`. **Owed a live check**: a real question
   through a signed-in Claude Code with a hook and a `.mcp.json` in the working folder, to see that neither runs
@@ -441,8 +454,8 @@ file of the working folder.
   `axkit_` tool that does not exist.
 - AH-8.4 The file changes nothing about what Claude may do: every gate is the tools' own (`mcp.md`), and the file
   says only how to use them well. Shift+F1's print mode reads the same folder and so loads the file, but has no
-  axKit Tools (AH-2.2: only `Read`, `Glob` and `Grep` are allowed there); the file's last section tells Claude what to
-  say then.
+  axKit Tools (AH-2.2: it runs in the don't-ask mode, reads inside the working folder and the allowed folders, and
+  any other tool is refused); the file's last section tells Claude what to say then.
 
 ## 5. Architecture
 
