@@ -65,6 +65,7 @@ Each step down holds more detail than the one before.
    - [humanOS: the maintainer and the agents change their tools together](why/humanos.md)
    - [Framing computational workflows as mindful, participatory, interactive, immersive storytelling](why/soundscapes.md):
      an idea, not built, for a natural soundscape made from the state of the work
+   - [Estimating from records: how long axKit's work takes, measured](why/estimation.md)
    - [Sources](why/sources.md)
 4. Everything: the specifications, the workflows and the rules of the project are in this same folder, starting
    at [the documents of axKit](axKit/README.md).

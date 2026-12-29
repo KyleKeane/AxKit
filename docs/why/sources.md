@@ -19,7 +19,8 @@ Neither author is named on these pages. That is a choice made for the moment, no
 
 ## Published research
 
-The research behind [the soundscapes page](soundscapes.md) is listed on that page.
+The research behind [the soundscapes page](soundscapes.md) and [the estimation page](estimation.md) is listed on
+each page.
 
 - World Health Organization. *International Classification of Functioning, Disability and Health (ICF).* Geneva,
   2001. <https://iris.who.int/handle/10665/43360>
