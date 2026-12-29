@@ -519,8 +519,8 @@ by hand.
 - The lists synced to the repositories beside this one: **enforced** (the pre-push hook, `tools/sync-repos.ps1`).
 - Reports and the list agree: **enforced** (`tools/reports-check.ps1` in the push).
 - Every open item of 6 whole and every decided and not built sentence tied to an open item: **by hand**
-  (`tools/trace.ps1 -Check`, the worklist of the alignment pass); it joins the quick checks, and is then enforced at
-  every push, once the alignment pass leaves it clean on the real list.
+  (`tools/trace.ps1 -Check`, the worklist of the open items); it joins the quick checks, and is then enforced at
+  every push, once it passes on the real list.
 - GitHub's build read and a red build mended with the next commit: **by hand** (`tools/push-and-watch.ps1` waits for
   it; session-start's build line names a red one; `release.ps1` refuses it).
 - A second reader for a change to settings, secrets, trust, the network or a program start, and its chain run until

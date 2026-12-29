@@ -944,7 +944,7 @@ made up for the occasion.
   outside call, without its line "Second reader:". With no list beside the clone (GitHub's build) it says so and
   passes under each switch; a list that does not read is a fault (exit 1), a usage error exit 2. Nothing is written.
   `tools/item.ps1 done` and the commit's `Item done:` of an item tagged #gate ask `-Gate`. `-Check` is not yet among
-  the quick checks: it joins `tools/pages.ps1 -Check` once the alignment pass leaves it clean on the real list
+  the quick checks: it joins `tools/pages.ps1 -Check` once it passes on the real list
   (`process.json`, the moment "push", the step "trace"). `TraceScriptTests` holds it.
 - `tools/reports-check.ps1`: the reports on GitHub (the issues of `KyleKeane/AxKit-reports`) against the items of the
   priorities list (the root `CLAUDE.md`, rule 9). An item points at its reports in Where it is written with
