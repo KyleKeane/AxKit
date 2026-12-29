@@ -20,13 +20,13 @@ expect said Ready
 expect said ♪ Ready
 
 # Goal: Move between the command field and the terminal
-# Step 2: Alt+2 lands on the terminal; its first lines are the system line and PowerShell's PSReadLine line; no
-# prompt row. Alt+1 back to the field.
+# Step 2: Alt+2 lands on the terminal; its first line is the system line; no prompt row. Alt+1 back to the field.
 do Terminal
 expect said → Terminal
 expect focus Terminal
 expect text "System: Shell started:
-expect text PSReadLine
+# PowerShell's PSReadLine line comes only while Windows' screen-reader flag is set (NVDA running), so it is not
+# expected here: the run is the same with NVDA off and on (the hearing of the line is the test plan's step 2).
 # That no prompt row ("PS C:\...>") is in the text cannot be checked: the runner has no "refuse text".
 # Check: The terminal's key pressed in the terminal says it is already there
 do Terminal
