@@ -464,20 +464,29 @@ public sealed partial class MediaForm : ItemForm
     /// </summary>
     private void RememberPath(HandOver message)
     {
-        if (message.Paths.Count == 1)
+        // Nor while the bundle's Keep recent files and folders is off (bundle AX-5.12).
+        if (message.Paths.Count == 1 && BundleSettings.KeepsRecentLists())
         {
             KeepRecent<MediaSettings>(settings => settings.Remember(message.Paths[0]), namedForTool: message.ForTool);
         }
     }
 
-    /// <summary>The paths into Open recent's list (AM-3.2), in the window and the file alike; nothing, and no word, in a run through axKit Tools (KeepRecent).</summary>
-    private void RememberPaths(IReadOnlyList<string> paths) => KeepRecent<MediaSettings>(settings =>
+    /// <summary>The paths into Open recent's list (AM-3.2), in the window and the file alike; nothing, and no word, in a run through axKit Tools (KeepRecent), nor while the bundle's Keep recent files and folders is off (bundle AX-5.12).</summary>
+    private void RememberPaths(IReadOnlyList<string> paths)
     {
-        foreach (var path in paths)
+        if (!BundleSettings.KeepsRecentLists())
         {
-            settings.Remember(path);
+            return;
         }
-    });
+
+        KeepRecent<MediaSettings>(settings =>
+        {
+            foreach (var path in paths)
+            {
+                settings.Remember(path);
+            }
+        });
+    }
 
     private static string Describe(IReadOnlyList<string> paths) => paths.Count == 1 ? PathName.Of(paths[0]) : $"{paths.Count} paths";
 
@@ -571,6 +580,9 @@ public sealed partial class MediaForm : ItemForm
     private void FillRecent() =>
         RecentMenu.Fill(_recentItem, _settings.Recent, path => File.Exists(path) || Directory.Exists(path), PathName.Of, "&No recent files or folders", CommandMark.Open,
             target => AddPaths([target], Directory.Exists(target) ? $"No sound or video files in {PathName.Of(target)}" : null));
+
+    /// <summary>Options, Clear recent files and folders (bundle AX-5.12) emptied the files: Open recent's list emptied in this window's settings too.</summary>
+    protected override void RecentListsCleared() => ChangeSettings<MediaSettings>(settings => settings.Recent.Clear());
 
     /// <summary>Queue → New window (Ctrl+N): another axMedia window, empty; the Window menu's New window does the same (AX-9).</summary>
     private void NewWindow() => WindowMenu.Start(Dispatch.AxMedia, null);

@@ -741,11 +741,19 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   orders its list and is to be cleared from the data page (plan.md, phase 3). The recent lists are histories too (the
   maintainer's answer of 2026-12-25): the apps' recent files and folders (axDown, axJSON, axPreview, axFile,
   axTerminal, axChatCloud, axMedia, axTask's recent top folders) and the Window menu's Recently closed (AX-9.4) are off
-  at first, each with a clear command; a switch never set keeps them on for an install that already keeps a list, so
-  an existing user's lists stay, and off for a fresh one (`RecentPaths.Kept`, with `RecentPaths.Remember`'s `kept`).
-  Built so far: that shared rule alone. Still to build, in one piece for every window: the bundle's switch and its
-  clear in the Options menu of every window, the recent lists and `RecentlyClosed` following it, and the window
-  scripts that use a recent list turning it on first; until then the lists are kept as before.
+  at first, with one switch and one clear for all of them, the bundle's, at the end of every window's Options beside
+  Keep a log of events. **Keep recent files and folders** (a check item; `bundle.json`'s `keepRecentLists`, null
+  until the user decides it): off, nothing new is written to any recent list or to Recently closed, and the lists keep
+  what they held; a switch never set reads on for an install that already keeps a list (an entry in an app's recent
+  list or in Recently closed), so an existing user's lists stay, and off for a fresh one (`RecentPaths.Kept`,
+  `BundleSettings.KeepsRecentLists`); turned over, it is saved and its new state said ("Keep recent files and folders,
+  checked"). **Clear recent files and folders...** asks first in the window's notice, with the number of entries, Enter
+  on Clear and Escape leaving them, then empties every app's recent list and Recently closed and says how many went
+  ("Cleared 12 entries of the recent lists"); with none, it says so without a question. The clear saves the switch as
+  it reads before it empties anything, where it was never set (`BundleSettings.SettleRecentLists`), so that the
+  emptied lists never turn it off. The last folder or file a window starts on (axFile's last folder, axTask's top
+  folder and the list open last) is no recent list and is kept either way. The window scripts that use a recent list
+  turn the switch on first.
 
 ### AX-6 Shared pieces
 
@@ -1986,7 +1994,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     kind once in one turn of the window's thread. Nothing is written while it is off; past 1 MB the file becomes
     `events.old.log`, replacing the one before; it stays on the computer (`AxKit.Core/Events/EventLogger`). Turned
     in one window, it holds in the others from their next activation; the item says "Keep a log of events,
-    checked" or "not checked". Then **Say why a command is refused** (Y; AX-7.3c, the maintainer's rule of
+    checked" or "not checked". Then **Keep recent files and folders** (F; AX-5.12, `keepRecentLists`,
+    `BundleSettings.KeepRecentLists`; off at first for a fresh install), checked as the switch reads when Options
+    opens, and **Clear recent files and folders…** (N; AX-5.12), its clear, after a question. Then **Say why a command is refused** (Y; AX-7.3c, the maintainer's rule of
     2026-12-21), the bundle's third switch (`sayWhyRefused`, `BundleSettings.SayWhyRefused`; on by default): on, every
     refusal says why after the refused sound; off, the refused sound alone. Turned in one window, it holds in the
     others from their next activation (each window's own `AxKit.Core/Events/RefusalWords`, which the door asks); the item says its name

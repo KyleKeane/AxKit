@@ -18,7 +18,8 @@ internal sealed class RecentlyClosedList
 /// every app held when they closed or swapped them, in one file for the bundle (<see cref="AppPaths.RecentlyClosedFile"/>,
 /// AX-5.1). A window calls <see cref="Remember"/> when it closes or replaces its file; the menu calls <see cref="Load"/>
 /// when it opens. The file is changed through <see cref="SettingsFile.Change{T}"/>, by one window at a time, and only
-/// whole paths are kept in it and read from it. Tested in <c>tests/AxKit.Tests</c>.
+/// whole paths are kept in it and read from it. Nothing is added while the bundle's Keep recent files and folders is
+/// off (AX-5.12), and Clear recent files and folders empties it (<see cref="Clear"/>). Tested in <c>tests/AxKit.Tests</c>.
 /// </summary>
 public static class RecentlyClosed
 {
@@ -36,12 +37,23 @@ public static class RecentlyClosed
     /// </summary>
     public static string PathKept(bool sensitive, string path) => sensitive ? string.Empty : path;
 
-    /// <summary>Puts the app's file or folder at the front of the bundle's list. A file that cannot be written is logged and nothing else.</summary>
-    public static void Remember(string app, string path) => Remember(AppPaths.RecentlyClosedFile, app, path);
+    /// <summary>
+    /// Puts the app's file or folder at the front of the bundle's list while the bundle's switch keeps the recent lists
+    /// (Keep recent files and folders, AX-5.12, <see cref="BundleSettings.KeepsRecentLists()"/>, read now); with it off,
+    /// nothing is written. A file that cannot be written is logged and nothing else.
+    /// </summary>
+    public static void Remember(string app, string path) => Remember(AppPaths.RecentlyClosedFile, app, path, BundleSettings.KeepsRecentLists());
+
+    /// <summary>
+    /// <see cref="Remember(string, string, string)"/> only while <paramref name="kept"/> (the bundle's switch, AX-5.12):
+    /// not kept, the list is left as it is, nothing is written, and false is returned.
+    /// </summary>
+    public static bool Remember(string file, string app, string path, bool kept) => kept && Remember(file, app, path);
 
     /// <summary>
     /// Puts the app's file or folder at the front of the list in <paramref name="file"/>; false when nothing was
-    /// written. A path that is not whole is not kept (<see cref="Keeps"/>). One writer at a time:
+    /// written. The switch is the caller's to have asked (<see cref="Remember(string, string, string, bool)"/>). A path
+    /// that is not whole is not kept (<see cref="Keeps"/>). One writer at a time:
     /// one change of the file (<see cref="SettingsFile.Change{T}"/>), so that two windows closing in the same instant
     /// both end up on the list; one that does not get its turn in time writes nothing, logs it and never hangs.
     /// </summary>
@@ -55,6 +67,27 @@ public static class RecentlyClosed
         }
 
         return SettingsFile.Change<RecentlyClosedList>(file, list => list.Items = [.. Add(Kept(list), item)]); // Data written, recently-closed: the files and folders closed lately.
+    }
+
+    /// <summary>
+    /// Options, Clear recent files and folders (AX-5.12): the list in <paramref name="file"/> emptied, the members of the
+    /// file this version does not know kept (AX-5.8), as one change of the file. The number of entries taken out (those
+    /// the list keeps, <see cref="Read"/>); 0, and nothing written, for a file that is missing or holds none; null when
+    /// the file was not written (the reason logged).
+    /// </summary>
+    public static int? Clear(string file)
+    {
+        if (!File.Exists(file) || SettingsFile.Load<RecentlyClosedList>(file, out _).Items is not { Count: > 0 })
+        {
+            return 0;
+        }
+
+        var cleared = 0;
+        return SettingsFile.Change<RecentlyClosedList>(file, list => // Data written, recently-closed: the files and folders closed lately, emptied.
+        {
+            cleared = Kept(list).Count;
+            list.Items = [];
+        }) ? cleared : null;
     }
 
     /// <summary>

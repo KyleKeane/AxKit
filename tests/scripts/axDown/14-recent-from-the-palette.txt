@@ -5,6 +5,9 @@
 # every Window menu are the same pieces.
 file one.md # One\n\nThe first file.
 file two.md # Two\n\nThe second file.
+# The bundle's Keep recent files and folders on first: on a fresh computer, as the run's own settings are, it is off
+# and nothing is kept (docs/axKit/SPEC.md AX-5.12).
+file home\AxKit\bundle.json {"keepRecentLists": true}
 
 start down {temp}\one.md
 expect state , axDown, 
@@ -72,3 +75,19 @@ wait 700
 expect said , 1 of
 keys escape
 expect state "notice":null
+
+# Check: Clear recent files and folders empties every list, and the lists can be turned off
+# Options, Clear recent files and folders (AX-5.12): the question in the window, its answer after the notice's hold;
+# every app's recent lists and Recently closed emptied, the count said; asked again, there is nothing to clear. Then
+# Keep recent files and folders turned off, its new state said.
+do Clear recent files and folders
+expect state "notice":"Clear recent files and folders?"
+wait 1100
+keys enter
+expect said Cleared
+expect state "notice":null
+do Clear recent files and folders
+expect said No recent files or folders to clear
+expect state "notice":null
+do Keep recent files and folders
+expect said Keep recent files and folders, not checked

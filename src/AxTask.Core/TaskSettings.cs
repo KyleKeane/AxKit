@@ -98,8 +98,11 @@ public sealed class TaskSettings : WindowSettings
     private static bool IsFileName(string text) =>
         !string.IsNullOrWhiteSpace(text) && text != "." && text != ".." && text.IndexOfAny(['\\', '/', ':']) < 0 && Path.GetFileName(text) == text;
 
-    /// <summary>Puts the folder at the front of <see cref="RecentFolders"/>, once.</summary>
-    public void RememberFolder(string folder) => RecentPaths.Remember(RecentFolders, Path.TrimEndingDirectorySeparator(folder));
+    /// <summary>Puts the folder at the front of <see cref="RecentFolders"/>, once: a plain list; the window passes the bundle's switch itself (<see cref="RememberFolder(string, bool)"/>, bundle AX-5.12).</summary>
+    public void RememberFolder(string folder) => RememberFolder(folder, kept: true);
+
+    /// <summary><see cref="RememberFolder(string)"/> with the switch given: not <paramref name="kept"/>, the list is left as it is.</summary>
+    public void RememberFolder(string folder, bool kept) => RecentPaths.Remember(RecentFolders, Path.TrimEndingDirectorySeparator(folder), kept);
 
     /// <summary>Why a typed path cannot be a new project folder (TK-7b.1): blank, not a full path, not there, the top folder or inside it, or there already; null when it can.</summary>
     public string? RefusedProjectFolder(string typed)

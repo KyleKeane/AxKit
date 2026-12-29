@@ -177,6 +177,22 @@ public sealed class FileSettingsTests
         Assert.Equal(["C:\\f2", "C:\\f1"], settings.RecentFolders);
     }
 
+    /// <summary>
+    /// The bundle's Keep recent files and folders (bundle AX-5.12): off, a folder opened leaves the recent folders as
+    /// they are and is still the last folder, which no menu lists; on, it joins them. The file's member is one the
+    /// bundle's clear empties.
+    /// </summary>
+    [Fact]
+    public void A_folder_opened_while_the_recent_lists_are_off_is_the_last_folder_alone()
+    {
+        var settings = new FileSettings();
+        settings.RememberFolder("C:\\f1", kept: true);
+        settings.RememberFolder("C:\\f2", kept: false);
+        Assert.Equal("C:\\f2", settings.LastFolder);
+        Assert.Equal(["C:\\f1"], settings.RecentFolders);
+        Assert.Equal(1, AxKit.Core.RecentPaths.CountIn(System.Text.Json.JsonSerializer.Serialize(settings, AxKit.Core.SettingsFile.JsonOptions)));
+    }
+
     [Fact]
     public void Nonsense_in_the_file_falls_back()
     {

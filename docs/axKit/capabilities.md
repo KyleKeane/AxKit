@@ -248,63 +248,63 @@ None yet.
 
 ## Counts
 
-- Commands: 2251 rows of the inventory in 18 apps. Sorted: 2185, of them 614 with an open question on their line. Not sorted, undecided: 66.
+- Commands: 2285 rows of the inventory in 18 apps. Sorted: 2219, of them 614 with an open question on their line. Not sorted, undecided: 66.
 - Read: 26 commands.
 - Edit here: 236 commands, 45 of them asking each time, 2 of them meeting a confirmation.
 - Move my focus: 627 commands, 13 of them asking each time.
 - Send to my apps: 345 commands, 110 of them asking each time, 1 of them meeting a confirmation.
 - Run commands: 121 commands, 110 of them asking each time, 4 of them meeting a confirmation.
 - Change settings: 135 commands, 135 of them asking each time.
-- What no program does: 695 commands: N-1 90, N-5 2, N-6 108, N-7 1, N-8 18, N-9 6, N-10 20, N-11 92, N-12 1, N-14 3, N-15 1, N-16 330, N-18 18, N-19 1, N-20 4.
-- By asker: 1209 commands that a program, a proved axHelp and a locked workflow's run may ask under their permission; 104 that a proved asker alone may ask, by its exception; 872 that no asker but his hands reaches, of them 427 in a protected app.
+- What no program does: 729 commands: N-1 90, N-5 2, N-6 108, N-7 1, N-8 18, N-9 6, N-10 20, N-11 92, N-12 1, N-14 3, N-15 1, N-16 364, N-18 18, N-19 1, N-20 4.
+- By asker: 1209 commands that a program, a proved axHelp and a locked workflow's run may ask under their permission; 104 that a proved asker alone may ask, by its exception; 906 that no asker but his hands reaches, of them 435 in a protected app.
 - Needing a second permission as well: 152 commands.
-- Tools of axKit Tools: 14. Kinds of step of a workflow: 51, of them 17 that axKit cannot state from the file or states only for some commands. Settings: 131, of them 27 a program may ask to change, 104 no program changes, 89 with the mark trust, 79 on an app's closed list to read, 44 not read, 8 whose reading is undecided.
+- Tools of axKit Tools: 14. Kinds of step of a workflow: 51, of them 17 that axKit cannot state from the file or states only for some commands. Settings: 132, of them 27 a program may ask to change, 105 no program changes, 90 with the mark trust, 79 on an app's closed list to read, 44 not read, 9 whose reading is undecided.
 - Undecided: 8 questions. Rules: 107. Exceptions: 10. Never: 20. Askers' exceptions: 8. Rules of the security record: 48.
 
 ### By app
 
-- axAutomate, a protected app: 120 commands. Read 2, Edit here 18, Move my focus 41, Send to my apps 16, Run commands 2, Change settings 6, no program 33, undecided 2. Its window answers no program: no asker but his hands reaches any of it (D8).
-- axCalc: 94 commands. Read 0, Edit here 11, Move my focus 19, Send to my apps 16, Run commands 2, Change settings 9, no program 32, undecided 5. Its windows start with Ask off where he has set nothing (D11).
+- axAutomate, a protected app: 122 commands. Read 2, Edit here 18, Move my focus 41, Send to my apps 16, Run commands 2, Change settings 6, no program 35, undecided 2. Its window answers no program: no asker but his hands reaches any of it (D8).
+- axCalc: 96 commands. Read 0, Edit here 11, Move my focus 19, Send to my apps 16, Run commands 2, Change settings 9, no program 34, undecided 5. Its windows start with Ask off where he has set nothing (D11).
 - axChatCloud: 142 commands. Read 0, Edit here 3, Move my focus 21, Send to my apps 19, Run commands 16, Change settings 9, no program 71, undecided 3. Its windows start with Ask off where he has set nothing (D11).
-- axChatLocal: 113 commands. Read 1, Edit here 4, Move my focus 23, Send to my apps 17, Run commands 7, Change settings 8, no program 48, undecided 5. Its windows start with Ask off where he has set nothing (D11).
-- axClip, a protected app: 86 commands. Read 2, Edit here 4, Move my focus 19, Send to my apps 15, Run commands 2, Change settings 6, no program 36, undecided 2. Its window answers no program: no asker but his hands reaches any of it (D8).
-- axDown: 147 commands. Read 0, Edit here 34, Move my focus 47, Send to my apps 21, Run commands 4, Change settings 7, no program 32, undecided 2. Its windows start with Ask off where he has set nothing (D11).
-- axFile: 159 commands. Read 1, Edit here 13, Move my focus 47, Send to my apps 43, Run commands 7, Change settings 8, no program 37, undecided 3. Its windows start with Ask off where he has set nothing (D11).
-- axHelp, a protected app: 82 commands. Read 2, Edit here 1, Move my focus 12, Send to my apps 17, Run commands 4, Change settings 9, no program 35, undecided 2. Its window answers no program: no asker but his hands reaches any of it (D8).
-- axJSON: 126 commands. Read 0, Edit here 25, Move my focus 35, Send to my apps 21, Run commands 4, Change settings 7, no program 32, undecided 2. Its windows start with Ask off where he has set nothing (D11).
-- axMCP: 127 commands. Read 2, Edit here 10, Move my focus 41, Send to my apps 15, Run commands 11, Change settings 6, no program 39, undecided 3. Its windows start with Ask off where he has set nothing (D11).
-- axMedia: 128 commands. Read 1, Edit here 12, Move my focus 38, Send to my apps 19, Run commands 4, Change settings 6, no program 33, undecided 15. Its windows start with Ask off where he has set nothing (D11).
-- axPass, a protected app: 147 commands. Read 2, Edit here 25, Move my focus 48, Send to my apps 18, Run commands 4, Change settings 6, no program 42, undecided 2. Its window answers no program: no asker but his hands reaches any of it (D8).
-- axPreview: 120 commands. Read 1, Edit here 5, Move my focus 48, Send to my apps 20, Run commands 4, Change settings 7, no program 32, undecided 3. Its windows start with Ask off where he has set nothing (D11).
-- axProcess: 119 commands. Read 2, Edit here 10, Move my focus 43, Send to my apps 16, Run commands 7, Change settings 6, no program 32, undecided 3. Its windows start with Ask off where he has set nothing (D11).
-- axStart: 88 commands. Read 3, Edit here 1, Move my focus 18, Send to my apps 16, Run commands 3, Change settings 6, no program 38, undecided 3. Its windows start with Ask off where he has set nothing (D11).
-- axTask, an item window: 187 commands. Read 3, Edit here 34, Move my focus 58, Send to my apps 18, Run commands 23, Change settings 9, no program 39, undecided 3. Its windows start with Ask off where he has set nothing (D11).
-- axTemplate, an item window: 150 commands. Read 4, Edit here 22, Move my focus 48, Send to my apps 20, Run commands 3, Change settings 11, no program 38, undecided 4. Its windows start with Ask off where he has set nothing (D11).
-- axTerminal: 116 commands. Read 0, Edit here 4, Move my focus 21, Send to my apps 18, Run commands 14, Change settings 9, no program 46, undecided 4. Its windows start with Ask off where he has set nothing (D11).
+- axChatLocal: 115 commands. Read 1, Edit here 4, Move my focus 23, Send to my apps 17, Run commands 7, Change settings 8, no program 50, undecided 5. Its windows start with Ask off where he has set nothing (D11).
+- axClip, a protected app: 88 commands. Read 2, Edit here 4, Move my focus 19, Send to my apps 15, Run commands 2, Change settings 6, no program 38, undecided 2. Its window answers no program: no asker but his hands reaches any of it (D8).
+- axDown: 149 commands. Read 0, Edit here 34, Move my focus 47, Send to my apps 21, Run commands 4, Change settings 7, no program 34, undecided 2. Its windows start with Ask off where he has set nothing (D11).
+- axFile: 161 commands. Read 1, Edit here 13, Move my focus 47, Send to my apps 43, Run commands 7, Change settings 8, no program 39, undecided 3. Its windows start with Ask off where he has set nothing (D11).
+- axHelp, a protected app: 84 commands. Read 2, Edit here 1, Move my focus 12, Send to my apps 17, Run commands 4, Change settings 9, no program 37, undecided 2. Its window answers no program: no asker but his hands reaches any of it (D8).
+- axJSON: 128 commands. Read 0, Edit here 25, Move my focus 35, Send to my apps 21, Run commands 4, Change settings 7, no program 34, undecided 2. Its windows start with Ask off where he has set nothing (D11).
+- axMCP: 129 commands. Read 2, Edit here 10, Move my focus 41, Send to my apps 15, Run commands 11, Change settings 6, no program 41, undecided 3. Its windows start with Ask off where he has set nothing (D11).
+- axMedia: 130 commands. Read 1, Edit here 12, Move my focus 38, Send to my apps 19, Run commands 4, Change settings 6, no program 35, undecided 15. Its windows start with Ask off where he has set nothing (D11).
+- axPass, a protected app: 149 commands. Read 2, Edit here 25, Move my focus 48, Send to my apps 18, Run commands 4, Change settings 6, no program 44, undecided 2. Its window answers no program: no asker but his hands reaches any of it (D8).
+- axPreview: 122 commands. Read 1, Edit here 5, Move my focus 48, Send to my apps 20, Run commands 4, Change settings 7, no program 34, undecided 3. Its windows start with Ask off where he has set nothing (D11).
+- axProcess: 121 commands. Read 2, Edit here 10, Move my focus 43, Send to my apps 16, Run commands 7, Change settings 6, no program 34, undecided 3. Its windows start with Ask off where he has set nothing (D11).
+- axStart: 90 commands. Read 3, Edit here 1, Move my focus 18, Send to my apps 16, Run commands 3, Change settings 6, no program 40, undecided 3. Its windows start with Ask off where he has set nothing (D11).
+- axTask, an item window: 189 commands. Read 3, Edit here 34, Move my focus 58, Send to my apps 18, Run commands 23, Change settings 9, no program 41, undecided 3. Its windows start with Ask off where he has set nothing (D11).
+- axTemplate, an item window: 152 commands. Read 4, Edit here 22, Move my focus 48, Send to my apps 20, Run commands 3, Change settings 11, no program 40, undecided 4. Its windows start with Ask off where he has set nothing (D11).
+- axTerminal: 118 commands. Read 0, Edit here 4, Move my focus 21, Send to my apps 18, Run commands 14, Change settings 9, no program 48, undecided 4. Its windows start with Ask off where he has set nothing (D11).
 
 ## The commands, a page an app
 
 Under each permission what it lets a program do, then what no program does; one line a command, with its askers.
 
 - [The commands every app has](capabilities/every-app.md): 65 in each of the 18 apps.
-- [axAutomate](capabilities/axAutomate.md): 55 of its own.
-- [axCalc](capabilities/axCalc.md): 29 of its own.
+- [axAutomate](capabilities/axAutomate.md): 57 of its own.
+- [axCalc](capabilities/axCalc.md): 31 of its own.
 - [axChatCloud](capabilities/axChatCloud.md): 77 of its own.
-- [axChatLocal](capabilities/axChatLocal.md): 48 of its own.
-- [axClip](capabilities/axClip.md): 21 of its own.
-- [axDown](capabilities/axDown.md): 82 of its own.
-- [axFile](capabilities/axFile.md): 94 of its own.
-- [axHelp](capabilities/axHelp.md): 17 of its own.
-- [axJSON](capabilities/axJSON.md): 61 of its own.
-- [axMCP](capabilities/axMCP.md): 62 of its own.
-- [axMedia](capabilities/axMedia.md): 63 of its own.
-- [axPass](capabilities/axPass.md): 82 of its own.
-- [axPreview](capabilities/axPreview.md): 55 of its own.
-- [axProcess](capabilities/axProcess.md): 54 of its own.
-- [axStart](capabilities/axStart.md): 23 of its own.
-- [axTask](capabilities/axTask.md): 122 of its own.
-- [axTemplate](capabilities/axTemplate.md): 85 of its own.
-- [axTerminal](capabilities/axTerminal.md): 51 of its own.
+- [axChatLocal](capabilities/axChatLocal.md): 50 of its own.
+- [axClip](capabilities/axClip.md): 23 of its own.
+- [axDown](capabilities/axDown.md): 84 of its own.
+- [axFile](capabilities/axFile.md): 96 of its own.
+- [axHelp](capabilities/axHelp.md): 19 of its own.
+- [axJSON](capabilities/axJSON.md): 63 of its own.
+- [axMCP](capabilities/axMCP.md): 64 of its own.
+- [axMedia](capabilities/axMedia.md): 65 of its own.
+- [axPass](capabilities/axPass.md): 84 of its own.
+- [axPreview](capabilities/axPreview.md): 57 of its own.
+- [axProcess](capabilities/axProcess.md): 56 of its own.
+- [axStart](capabilities/axStart.md): 25 of its own.
+- [axTask](capabilities/axTask.md): 124 of its own.
+- [axTemplate](capabilities/axTemplate.md): 87 of its own.
+- [axTerminal](capabilities/axTerminal.md): 53 of its own.
 
 ## The tools of axKit Tools
 
@@ -572,7 +572,7 @@ A proposal. Every setting not named here is not read, or its reading is undecide
 - The size of the window's text. To read: Read. To change: Change settings, asked each time. In axAutomate, axClip, axHelp, axPass: his hands alone; a protected app answers no program (N-12). WindowSettings.FontSize.
 - Where the window was and its size. Not read: it holds what a window remembers for itself. To change: no program, N-17. WindowSettings.Window.
 
-### Settings of the bundle, 25
+### Settings of the bundle, 26
 
 - Claude Code's program, when he chose one. Not read: it holds a path or a list of paths. To change: no program, N-16. Trust: it decides a program's path. AiSettings.ClaudePath.
 - Use Claude in axKit: AI help's switch. To read: Read. To change: no program, N-16. Trust: it decides trust. AiSettings.Enabled.
@@ -583,6 +583,7 @@ A proposal. Every setting not named here is not read, or its reading is undecide
 - Whether axKit checks for an update at a start. To read: Read. To change: no program, N-16. Trust: it decides an update source. BundleSettings.CheckForUpdates.
 - Whether the logs name files, folders and programs in full. To read: undecided, the open question U-8. To change: no program, N-16. Trust: it decides trust. BundleSettings.DetailedLog.
 - Whether a log of events is kept. To read: undecided, the open question U-8. To change: no program, N-16. Trust: it decides trust. BundleSettings.KeepEventLog.
+- Whether every app's recent files and folders and the Window menu's Recently closed are kept. To read: undecided, the open question U-8. To change: no program, N-16. Trust: it decides trust. BundleSettings.KeepRecentLists.
 - The word said before a question. Not read: it holds the word spoken before a question. To change: no program, N-16. Trust: it decides speech. BundleSettings.QuestionWord.
 - Whether a refusal says why. To read: undecided, the open question U-8. To change: no program, N-16. Trust: it decides speech. BundleSettings.SayWhyRefused.
 - The agreements: every yes he gave that is kept, each with what it names. Not read: it holds an agreement. To change: no program, N-1. Trust: it decides trust. Gathered by hand. Consent.Items.
@@ -662,9 +663,9 @@ A key with no menu item has no command a program can name yet. The table sorts e
 
 ### U-8
 
-Some switches say whether a program is logged or heard, or how far it is let: whether a log of events is kept, whether the logs name files, folders and programs in full, whether a refusal says why, whether a turn he did not send and a question the window answered by itself are said, Claude Code's permission mode, what axKit Tools may do in each app, and after how long axPass locks. Reading them tells a program when it is watched. Are they on the closed lists that Read reads?
+Some switches say whether a program is logged or heard, or how far it is let: whether a log of events is kept, whether his recent files and folders are kept, whether the logs name files, folders and programs in full, whether a refusal says why, whether a turn he did not send and a question the window answered by itself are said, Claude Code's permission mode, what axKit Tools may do in each app, and after how long axPass locks. Reading them tells a program when it is watched. Are they on the closed lists that Read reads?
 
-- It covers the settings: AppSettings.AnnounceAllowedUnasked, AppSettings.AnnounceSelfStarted, BundleSettings.KeepEventLog, BundleSettings.DetailedLog, BundleSettings.SayWhyRefused, ClaudeCode.permissionMode, McpSettings.Apps, PassSettings.LockMinutes.
+- It covers the settings: AppSettings.AnnounceAllowedUnasked, AppSettings.AnnounceSelfStarted, BundleSettings.KeepEventLog, BundleSettings.KeepRecentLists, BundleSettings.DetailedLog, BundleSettings.SayWhyRefused, ClaudeCode.permissionMode, McpSettings.Apps, PassSettings.LockMinutes.
 
 ### U-14
 
@@ -783,11 +784,11 @@ A rule's when holds one list for each field it asks about, and a row passes when
 - Settings its commands change: HotkeySettings.StartWithWindows.
 - Why: A start at sign-in is a change of what will run later without him: never an ordinary program's. A locked workflow's run and a proved axHelp over the trusted path, under password protection, are the two askers that may, with the second confirmation, C-2 (AE-7, AE-8). D6, D10, D40.
 
-### A setting of trust, speech, sound, a program, a folder, the update check or what Read reaches, by its name, 168 commands, CR-9
+### A setting of trust, speech, sound, a program, a folder, the update check or what Read reaches, by its name, 202 commands, CR-9
 
-- When: withheld: setting; name: Actions, Undo | Claude Code, Forget this folder's trust | Context, Add to or remove from Bookmarks | Options, Add a program to Open with | Options, Add a project folder | Options, Check for updates at start | Options, Clear the history of changes in this list | Options, Conversations, Keep conversations | Options, Conversations, Keep conversations for | Options, General, Go to a question as it arrives while I read the conversation | Options, General, Go to a question as it arrives while I read the terminal | Options, General, Keep recordings and exported conversations out of git | Options, General, Say the first match while typing | Options, General, Show files and folders starting with a period | Options, General, Show hidden files and folders | Options, Hotkey | Options, Keep a log of events | Options, Keep the conversation ready in the background | Options, KeePassXC's tool | Options, Pause recording | Options, Say each file as it starts | Options, Say why a command is refused | Options, Text, Entry sounds | Options, Text, Say new line | Options, Text, Sound on headings | Options, Text, Sound on opening a window | Options, Word said before a question | Session, Top folder.
+- When: withheld: setting; name: Actions, Undo | Claude Code, Forget this folder's trust | Context, Add to or remove from Bookmarks | Options, Add a program to Open with | Options, Add a project folder | Options, Check for updates at start | Options, Clear recent files and folders | Options, Clear the history of changes in this list | Options, Conversations, Keep conversations | Options, Conversations, Keep conversations for | Options, General, Go to a question as it arrives while I read the conversation | Options, General, Go to a question as it arrives while I read the terminal | Options, General, Keep recordings and exported conversations out of git | Options, General, Say the first match while typing | Options, General, Show files and folders starting with a period | Options, General, Show hidden files and folders | Options, Hotkey | Options, Keep a log of events | Options, Keep recent files and folders | Options, Keep the conversation ready in the background | Options, KeePassXC's tool | Options, Pause recording | Options, Say each file as it starts | Options, Say why a command is refused | Options, Text, Entry sounds | Options, Text, Say new line | Options, Text, Sound on headings | Options, Text, Sound on opening a window | Options, Word said before a question | Session, Top folder.
 - Gives: no program, N-16. Reach: permissions.
-- Settings its commands change: BundleSettings.CheckForUpdates, BundleSettings.KeepEventLog, BundleSettings.SayWhyRefused, BundleSettings.QuestionWord, Theme.display.sayNewLine, Theme.display.headingSound, Theme.display.openingSounds, Theme.display.windowSound, FolderTrust, AppSettings.KeepFilesOutOfGit, SignalSettings.GoToQuestionsWhileReading, HotkeySettings.HotkeyText, HotkeySettings.SayFirstMatch, FileSettings.Programs, FileSettings.Favorites, FileSettings.ShowHidden, FileSettings.ShowDotFiles, HelpSettings.KeepConversationReady, MCPSettings.Servers, MediaSettings.SayEachFile, PassSettings.CliPath, ChatSettings.KeepConversations, ChatSettings.KeepConversationsFor, TaskSettings.ProjectFolders, TaskSettings.Folder.
+- Settings its commands change: BundleSettings.CheckForUpdates, BundleSettings.KeepEventLog, BundleSettings.KeepRecentLists, BundleSettings.SayWhyRefused, BundleSettings.QuestionWord, Theme.display.sayNewLine, Theme.display.headingSound, Theme.display.openingSounds, Theme.display.windowSound, FolderTrust, AppSettings.KeepFilesOutOfGit, SignalSettings.GoToQuestionsWhileReading, HotkeySettings.HotkeyText, HotkeySettings.SayFirstMatch, FileSettings.Programs, FileSettings.Favorites, FileSettings.ShowHidden, FileSettings.ShowDotFiles, HelpSettings.KeepConversationReady, MCPSettings.Servers, MediaSettings.SayEachFile, PassSettings.CliPath, ChatSettings.KeepConversations, ChatSettings.KeepConversationsFor, TaskSettings.ProjectFolders, TaskSettings.Folder.
 - Why: Each decides what is trusted, said, sounded, started, kept or shown to a program's Read, or names a program's path or a folder: settings the table marks as trust, never a program's. D6, D17.
 
 ### A command that adds or changes a program, a server or a connection axKit later starts or reaches, 5 commands, CR-11

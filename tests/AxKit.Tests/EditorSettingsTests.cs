@@ -68,4 +68,20 @@ public sealed class EditorSettingsTests
         settings.RememberFile(@"C:\work\b.md");
         Assert.Equal([@"C:\work\b.md", @"C:\work\a.md"], settings.RecentFiles);
     }
+
+    /// <summary>
+    /// The bundle's Keep recent files and folders (docs/axKit/SPEC.md AX-5.12): off, a file opened leaves the recent files
+    /// as they are; on, it goes to their front. The file's member is one the clear empties (<see cref="RecentPaths.ListMembers"/>).
+    /// </summary>
+    [Fact]
+    public void A_file_opened_while_the_recent_lists_are_off_is_not_kept()
+    {
+        var settings = new EditorSettings { RecentFiles = [@"C:\work\a.md"] };
+        settings.RememberFile(@"C:\work\b.md", kept: false);
+        Assert.Equal([@"C:\work\a.md"], settings.RecentFiles);
+        settings.RememberFile(@"C:\work\b.md", kept: true);
+        Assert.Equal([@"C:\work\b.md", @"C:\work\a.md"], settings.RecentFiles);
+
+        Assert.Equal(2, RecentPaths.CountIn(System.Text.Json.JsonSerializer.Serialize(settings, SettingsFile.JsonOptions)));
+    }
 }

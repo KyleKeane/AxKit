@@ -7,7 +7,7 @@ Written by `tools/capabilities.ps1`, never by hand: a part of [the capabilities 
 which holds what stands before every row (Ask, the askers, the class never, the rules of the security record),
 the decisions, what each word here means, the rules by their ids and the undecided questions.
 
-axFile has 159 commands in the inventory: the 94 of its own below, and 65 that every app has alike, which stand once in [the commands every app has](every-app.md). Its windows start with Ask off where he has set nothing: while Ask is off a program's request is refused with no alert (D11).
+axFile has 161 commands in the inventory: the 96 of its own below, and 65 that every app has alike, which stand once in [the commands every app has](every-app.md). Its windows start with Ask off where he has set nothing: while Ask is off a program's request is refused with no alert (D11).
 
 ## Read: what "Programs may read" lets a program do, 1 command
 
@@ -112,7 +112,7 @@ axFile has 159 commands in the inventory: the 94 of its own below, and 65 that e
 - The address field, in the Options, Start in menu. Reach: in-window. Asks each time: setting-change. Askers: a program, a proved axHelp and a locked workflow's run, under Change settings. CR-10.
 - The list, in the Options, Start in menu. Reach: in-window. Asks each time: setting-change. Askers: a program, a proved axHelp and a locked workflow's run, under Change settings. CR-10.
 
-## What no program does, 8 commands
+## What no program does, 10 commands
 
 No program runs these and no alert names them, whatever is on; each names its entry of the class never, and where a proved asker's exception covers that entry, its line says so.
 
@@ -121,6 +121,8 @@ No program runs these and no alert names them, whatever is on; each names its en
 - Add to or remove from Bookmarks, in the Context menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
 - axPass, access layer for KeePassXC, in the Context, Open with axKit access layers menu. No program: N-11. Reach: new-session, another-program. Askers: his hands alone (N-11). CR-2.
 - Add a program to Open with, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
+- Clear recent files and folders, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
+- Keep recent files and folders, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
 - Show files and folders starting with a period, in the Options, General menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
 - Show hidden files and folders, in the Options, General menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
 - Exit, in the Session menu. No program: N-10. Reach: no-undo. Askers: no program; a locked workflow's run with the privileges it needs, a grave alert at every run (AE-5). CR-70.

@@ -269,10 +269,11 @@ public sealed partial class FileForm
         {
             // Not a folder to come back to: the last folder and the recent list keep the one before.
         }
-        else if (remember)
+        else if (remember && BundleSettings.KeepsRecentLists())
         {
             // The last folder and the recent list, in the window and the file alike; nothing, and no word, in a run
-            // through axKit Tools (KeepRecent).
+            // through axKit Tools (KeepRecent). With Keep recent files and folders off (bundle AX-5.12) the last folder
+            // alone, below.
             KeepRecent<FileSettings>(settings => settings.RememberFolder(folder), namedForTool);
         }
         else if (!string.Equals(_settings.LastFolder, folder, StringComparison.OrdinalIgnoreCase))
@@ -608,6 +609,9 @@ public sealed partial class FileForm
     /// <summary>Folder → Open recent folder (AF-3.3): the last ten opened by command, those that still exist, "1. name (path)" (AX-9.5).</summary>
     private void FillRecent() =>
         RecentMenu.FillFolders(_recentItem, _settings.RecentFolders, "&No recent folders", CommandMark.Open, target => Do(() => ShowFolderAsync(target, null, remember: true)));
+
+    /// <summary>Options, Clear recent files and folders (bundle AX-5.12) emptied the files: Open recent folder's list emptied in this window's settings too; the last folder stays.</summary>
+    protected override void RecentListsCleared() => ChangeSettings<FileSettings>(settings => settings.RecentFolders.Clear());
 
     // ---- find (AF-3.6) and information (AF-2.4) ----
 

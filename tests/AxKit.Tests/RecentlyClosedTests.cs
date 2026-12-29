@@ -52,6 +52,30 @@ public sealed class RecentlyClosedTests
         }
     }
 
+    /// <summary>
+    /// The bundle's Keep recent files and folders off (docs/axKit/SPEC.md AX-5.12): a window that closes writes nothing,
+    /// the list stays as it was, and no file is made; on, the entry is kept. The clear empties the list and counts it.
+    /// </summary>
+    [Fact]
+    public void Off_nothing_is_written_and_the_clear_empties_the_list()
+    {
+        using var temp = new TempFolder("recently-closed-tests");
+        var file = Path.Combine(temp.Path, "recently-closed.json");
+        Assert.False(RecentlyClosed.Remember(file, "axDown", @"C:\work\a.md", kept: false));
+        Assert.False(File.Exists(file));
+        Assert.Equal(0, RecentlyClosed.Clear(file));
+
+        Assert.True(RecentlyClosed.Remember(file, "axDown", @"C:\work\a.md", kept: true));
+        Assert.True(RecentlyClosed.Remember(file, "axChatCloud", @"C:\work", kept: true));
+        var text = File.ReadAllText(file);
+        Assert.False(RecentlyClosed.Remember(file, "axDown", @"C:\work\b.md", kept: false));
+        Assert.Equal(text, File.ReadAllText(file));
+
+        Assert.Equal(2, RecentlyClosed.Clear(file));
+        Assert.Empty(RecentlyClosed.Read(file));
+        Assert.Equal(0, RecentlyClosed.Clear(file));
+    }
+
     [Fact]
     public void The_newest_comes_first_and_an_item_closed_again_moves_to_the_front_once()
     {

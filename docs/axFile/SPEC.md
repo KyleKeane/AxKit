@@ -747,7 +747,8 @@ and the started process finds its open window and hands the paths over with the 
   path named Copy paths, and those for one entry alone unavailable. **Options (O):** Filter… | Sort by ▸ (Name ✓ | Date | Size) | ─ | Add a program to Open with… | Remove a program from Open with ▸ | ─
   | Text ▸ (Font… | Larger text Ctrl+Plus | Smaller text Ctrl+Minus | Windows text size) | General ▸ (Show hidden files and folders | Show files and folders starting with a period) | Start in ▸ (The list ✓ | The address field; AF-2.1a) | Developer ▸ (Open
   settings file) | ─ | the settings of all of axKit (AX-9.1: Theme ▸ | Open the sounds folder | Edit app
-  keys file… | Check for updates at start ✓ | Keep a log of events). **Window (W)**, **axKit (K)** (AX-9.1). **Help
+  keys file… | Check for updates at start ✓ | Keep a log of events | Keep recent files and folders | Clear recent
+  files and folders…). **Window (W)**, **axKit (K)** (AX-9.1). **Help
   (H):** Command palette… F1 | Keyboard shortcuts | User guide | ─ | File resources ▸ (Keyboard shortcuts in Windows, the Microsoft page, in the browser). Every item has a
   mnemonic (AX-7.4).
 - AF-6.2 Keys (AX-8). Bundle-wide: F1 and Ctrl+Comma, the command palette with the keys, the control keys (Tab, Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab and F6, between

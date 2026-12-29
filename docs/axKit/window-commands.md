@@ -73,6 +73,11 @@ every window" or under a heading that names the windows without it; under an app
 - Close all windows. Menu: Window. Key: none. Mark: act. Never run through axKit Tools.
 - Say the status. Menu: Window. Key: F9. Mark: read. Never run through axKit Tools.
 
+## In every window but axChatCloud
+
+- Clear recent files and folders. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
+- Keep recent files and folders. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
+
 ## In every window but axChatLocal, axClip and axPass
 
 - axKit Tools can control this app. Menu: axKit, axKit Tools. Key: none. Mark: act. Never run through axKit Tools.

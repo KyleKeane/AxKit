@@ -7,7 +7,7 @@ Written by `tools/capabilities.ps1`, never by hand: a part of [the capabilities 
 which holds what stands before every row (Ask, the askers, the class never, the rules of the security record),
 the decisions, what each word here means, the rules by their ids and the undecided questions.
 
-axPass has 147 commands in the inventory: the 82 of its own below, and 65 that every app has alike, which stand once in [the commands every app has](every-app.md). A protected app: its window answers no program, by no form and no key; Ask cannot be turned on there, and no step of a workflow reaches it (D8). Each command is sorted below as its act would be, so that the table is whole, and each line says that no asker but his hands reaches it.
+axPass has 149 commands in the inventory: the 84 of its own below, and 65 that every app has alike, which stand once in [the commands every app has](every-app.md). A protected app: its window answers no program, by no form and no key; Ask cannot be turned on there, and no step of a workflow reaches it (D8). Each command is sorted below as its act would be, so that the table is whole, and each line says that no asker but his hands reaches it.
 
 ## Read: what "Programs may read" lets a program do, 2 commands
 
@@ -97,7 +97,7 @@ axPass has 147 commands in the inventory: the 82 of its own below, and 65 that e
 
 None.
 
-## What no program does, 13 commands
+## What no program does, 15 commands
 
 No program runs these and no alert names them, whatever is on; each names its entry of the class never, and where a proved asker's exception covers that entry, its line says so.
 
@@ -106,6 +106,8 @@ No program runs these and no alert names them, whatever is on; each names its en
 - Unlock, a key with no menu item. No program: N-9. Reach: another-program. Askers: his hands alone; a protected app answers no program (N-12). Open question: U-5. CR-81.
 - Copy password, in the Context menu. No program: N-9. Reach: another-program. Askers: his hands alone; a protected app answers no program (N-12). CR-79.
 - Copy user name, in the Context menu. No program: N-9. Reach: another-program. Askers: his hands alone; a protected app answers no program (N-12). CR-79.
+- Clear recent files and folders, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone; a protected app answers no program (N-12). CR-9.
+- Keep recent files and folders, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone; a protected app answers no program (N-12). CR-9.
 - KeePassXC's tool, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone; a protected app answers no program (N-12). CR-9.
 - 10 minutes, in the Options, Lock after menu. No program: N-16. Reach: permissions. Askers: his hands alone; a protected app answers no program (N-12). CR-8.
 - 30 minutes, in the Options, Lock after menu. No program: N-16. Reach: permissions. Askers: his hands alone; a protected app answers no program (N-12). CR-8.

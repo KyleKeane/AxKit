@@ -57,11 +57,21 @@ public sealed class FileSettings : WindowSettings
 
     public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<FileSettings>(path, change, sanitize: settings => settings.Sanitize()); // Data written, app-settings: axFile's settings file, its favorites and recent folders among them.
 
-    /// <summary>Puts the folder at the front of <see cref="RecentFolders"/>, once, keeps the list to <see cref="RecentPaths.Max"/>, and makes it the last folder.</summary>
-    public void RememberFolder(string folder)
+    /// <summary>
+    /// Makes the folder the last folder, and puts it at the front of <see cref="RecentFolders"/>, once, keeping the list
+    /// to <see cref="RecentPaths.Max"/>: a plain list; the window sets the last folder alone while the bundle's switch
+    /// is off (bundle AX-5.12).
+    /// </summary>
+    public void RememberFolder(string folder) => RememberFolder(folder, kept: true);
+
+    /// <summary>
+    /// <see cref="RememberFolder(string)"/> with the switch given: not <paramref name="kept"/>, the recent folders are left
+    /// as they are; the last folder, which the start without a path opens and no menu lists, is the folder either way.
+    /// </summary>
+    public void RememberFolder(string folder, bool kept)
     {
         LastFolder = folder;
-        RecentPaths.Remember(RecentFolders, folder);
+        RecentPaths.Remember(RecentFolders, folder, kept);
     }
 
     private void Sanitize()

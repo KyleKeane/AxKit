@@ -7,7 +7,7 @@ Written by `tools/capabilities.ps1`, never by hand: a part of [the capabilities 
 which holds what stands before every row (Ask, the askers, the class never, the rules of the security record),
 the decisions, what each word here means, the rules by their ids and the undecided questions.
 
-axTerminal has 116 commands in the inventory: the 51 of its own below, and 65 that every app has alike, which stand once in [the commands every app has](every-app.md). Its windows start with Ask off where he has set nothing: while Ask is off a program's request is refused with no alert (D11).
+axTerminal has 118 commands in the inventory: the 53 of its own below, and 65 that every app has alike, which stand once in [the commands every app has](every-app.md). Its windows start with Ask off where he has set nothing: while Ask is off a program's request is refused with no alert (D11).
 
 ## Read: what "Programs may read" lets a program do, 0 commands
 
@@ -60,7 +60,7 @@ None.
 - Time stamps on Input and Output lines, in the Options, Text menu. Reach: in-window. Asks each time: setting-change. Askers: a program, a proved axHelp and a locked workflow's run, under Change settings. CR-10.
 - Flash the taskbar button, in the Options, When a command is done menu. Reach: in-window. Asks each time: setting-change. Askers: a program, a proved axHelp and a locked workflow's run, under Change settings. CR-10.
 
-## What no program does, 17 commands
+## What no program does, 19 commands
 
 No program runs these and no alert names them, whatever is on; each names its entry of the class never, and where a proved asker's exception covers that entry, its line says so.
 
@@ -68,6 +68,8 @@ No program runs these and no alert names them, whatever is on; each names its en
 - axKit Tools can control this app, in the axKit, axKit Tools menu. No program: N-6. Reach: permissions. Askers: no program; a proved axHelp only requests each change of him, a grave alert in the window whose permission changes, which names who asks, and may request that he turn Ask on; its design is his to review, and its row is not written in code before (AE-2); a locked workflow's run never makes the change itself: it requests of him each change its second consent listed, the request that he turn Ask on among them, each a grave alert at the run (AE-4). CR-5.
 - axKit Tools can read this app, in the axKit, axKit Tools menu. No program: N-6. Reach: permissions. Askers: no program; a proved axHelp only requests each change of him, a grave alert in the window whose permission changes, which names who asks, and may request that he turn Ask on; its design is his to review, and its row is not written in code before (AE-2); a locked workflow's run never makes the change itself: it requests of him each change its second consent listed, the request that he turn Ask on among them, each a grave alert at the run (AE-4). CR-5.
 - Copy this line into the command field, in the Context menu. No program: N-14. Reach: his-next-key, another-program. Askers: his hands alone (N-14). CR-56.
+- Clear recent files and folders, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
+- Keep recent files and folders, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
 - Record raw stream, in the Options, Developer menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-8.
 - Go to a question as it arrives while I read the terminal, in the Options, General menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
 - Background music while a command runs, in the Options, Sounds menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-8.

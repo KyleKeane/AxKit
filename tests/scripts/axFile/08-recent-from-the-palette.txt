@@ -8,6 +8,9 @@ file orchard\apple.txt The apple file.
 file cellar\barrel.txt The barrel file.
 
 # The run's own settings: no update check at the start, which is a network call (bundle G6).
+# The bundle's Keep recent files and folders on first: on a fresh computer, as the run's own settings are, it is off
+# and nothing is kept (docs/axKit/SPEC.md AX-5.12).
+file home\AxKit\bundle.json {"keepRecentLists": true}
 
 # The start and the address field each make a recent entry, the newest first.
 start file {temp}\orchard
@@ -52,3 +55,17 @@ wait 700
 expect said ! How the keys go, 1 of
 keys escape
 expect state "notice":null
+
+# Check: Clear recent files and folders empties Open recent folder, and the lists can be turned off
+# Options, Clear recent files and folders (bundle AX-5.12): the question, its answer after the notice's hold, the count
+# said; asked again, there is nothing to clear. Keep recent files and folders turned off, its new state said.
+do Clear recent files and folders
+expect state "notice":"Clear recent files and folders?"
+wait 1100
+keys enter
+expect said Cleared
+expect state "notice":null
+do Clear recent files and folders
+expect said No recent files or folders to clear
+do Keep recent files and folders
+expect said Keep recent files and folders, not checked

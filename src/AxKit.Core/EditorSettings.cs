@@ -23,8 +23,11 @@ public sealed class EditorSettings : WindowSettings
 
     public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<EditorSettings>(path, change, sanitize: settings => settings.Sanitize()); // Data written, app-settings: an editor's settings file, its recent files among them.
 
-    /// <summary>Puts the file at the front of <see cref="RecentFiles"/>, once, and keeps the list to <see cref="RecentPaths.Max"/>.</summary>
-    public void RememberFile(string path) => RecentPaths.Remember(RecentFiles, path);
+    /// <summary>Puts the file at the front of <see cref="RecentFiles"/>, once, and keeps the list to <see cref="RecentPaths.Max"/>: a plain list; a window passes the bundle's switch itself (<see cref="RememberFile(string, bool)"/>, AX-5.12), or makes no change while it is off.</summary>
+    public void RememberFile(string path) => RememberFile(path, kept: true);
+
+    /// <summary><see cref="RememberFile(string)"/> with the switch given: not <paramref name="kept"/>, the list is left as it is.</summary>
+    public void RememberFile(string path, bool kept) => RecentPaths.Remember(RecentFiles, path, kept);
 
     private void Sanitize()
     {

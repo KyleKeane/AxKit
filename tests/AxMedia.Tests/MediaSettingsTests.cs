@@ -25,6 +25,17 @@ public sealed class MediaSettingsTests
         Assert.Equal(["C:\\m2", "C:\\m1"], settings.Recent);
     }
 
+    /// <summary>The bundle's Keep recent files and folders (bundle AX-5.12): off, an add leaves Open recent as it is; on, it joins it. The file's member is one the bundle's clear empties.</summary>
+    [Fact]
+    public void A_path_added_while_the_recent_lists_are_off_is_not_kept()
+    {
+        var settings = new MediaSettings();
+        settings.Remember("C:\\m1", kept: true);
+        settings.Remember("C:\\m2", kept: false);
+        Assert.Equal(["C:\\m1"], settings.Recent);
+        Assert.Equal(1, AxKit.Core.RecentPaths.CountIn(System.Text.Json.JsonSerializer.Serialize(settings, AxKit.Core.SettingsFile.JsonOptions)));
+    }
+
     [Fact]
     public void Nonsense_in_the_file_falls_back_and_a_round_trip_keeps_the_values()
     {

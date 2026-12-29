@@ -11,8 +11,9 @@ namespace AxKit.Core;
 /// check the user had refused begins (<see cref="FromApps"/>). Read again at every use, since another window may have
 /// changed it. It holds the second switch of the bundle, Keep a log of events (<see cref="KeepEventLog"/>), the
 /// word said before a list that arrives by itself (<see cref="QuestionWord"/>), the third switch, Say why a
-/// command is refused (<see cref="SayWhyRefused"/>), and the fourth, Options, Developer, Detailed log
-/// (<see cref="DetailedLog"/>).
+/// command is refused (<see cref="SayWhyRefused"/>), the fourth, Options, Developer, Detailed log
+/// (<see cref="DetailedLog"/>), and the fifth, Keep recent files and folders (<see cref="KeepRecentLists"/>), which
+/// every recent list and Recently closed follow (<see cref="KeepsRecentLists()"/>).
 /// Tested in <c>tests/AxKit.Tests/BundleSettingsTests</c>.
 /// </summary>
 public sealed class BundleSettings
@@ -52,6 +53,20 @@ public sealed class BundleSettings
 
     /// <summary>The name of <see cref="DetailedLog"/> in the file.</summary>
     public const string DetailedLogMember = "detailedLog";
+
+    /// <summary>
+    /// Options, Keep recent files and folders (docs/axKit/SPEC.md AX-5.12, the maintainer's answer of 2026-12-25): the
+    /// apps' recent lists and the Window menu's Recently closed added to, or left as they are. Null until the user
+    /// decides it: then <see cref="KeepsRecentLists(string, Func{bool})"/> decides by <see cref="RecentPaths.Kept"/>,
+    /// on for an install that already keeps a list, off for a fresh one. Saved the first time it is set, by the switch
+    /// or by the clear (<see cref="SettleRecentLists(string, Func{IEnumerable{string}}, Func{bool})"/>), so that a
+    /// cleared list never turns it off. A value that does not read is null.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonPropertyName(KeepRecentListsMember)]
+    public bool? KeepRecentLists { get; set; }
+
+    /// <summary>The name of <see cref="KeepRecentLists"/> in the file.</summary>
+    public const string KeepRecentListsMember = "keepRecentLists";
 
     /// <summary>
     /// Options, Word said before a question (the maintainer's wishes of 2026-12-15 and 2026-12-20; <see cref="QuestionOpening"/>):
@@ -160,6 +175,54 @@ public sealed class BundleSettings
 
     /// <summary>One change of the bundle's file (<see cref="Change(string, Func{IEnumerable{string}}, Action{BundleSettings})"/>).</summary>
     public static bool Change(Action<BundleSettings> change) => Change(DefaultPath, AppFiles, change);
+
+    /// <summary>
+    /// Whether the recent lists are added to now (docs/axKit/SPEC.md AX-5.12): <see cref="KeepRecentLists"/> as the file
+    /// at <paramref name="path"/> holds it, read at every use since another window may have changed it, or, where it was
+    /// never set, <see cref="RecentPaths.Kept"/> with <paramref name="keptAlready"/>, which is asked only then. A missing
+    /// file, and one that does not read, hold no setting.
+    /// </summary>
+    public static bool KeepsRecentLists(string path, Func<bool> keptAlready)
+    {
+        var setting = SettingsFile.Load<BundleSettings>(path, out _).KeepRecentLists;
+        return RecentPaths.Kept(setting, setting is null && keptAlready());
+    }
+
+    /// <summary>Whether the recent lists are added to now, from the bundle's file and, where the switch was never set, the lists this install keeps already (<see cref="ListsKeptAlready()"/>).</summary>
+    public static bool KeepsRecentLists() => KeepsRecentLists(DefaultPath, ListsKeptAlready);
+
+    /// <summary>
+    /// Whether this install keeps a recent list already: an entry in an app's own file (<see cref="RecentPaths.CountIn"/>;
+    /// <paramref name="appFiles"/> gives each file's text or null, the files of the names the apps had before among them)
+    /// or in Recently closed's <paramref name="closedFile"/>. What <see cref="RecentPaths.Kept"/> is told while the switch
+    /// was never set, so that an existing user's lists stay kept and a fresh install keeps none.
+    /// </summary>
+    public static bool ListsKeptAlready(Func<IEnumerable<string?>> appFiles, string closedFile) =>
+        RecentlyClosed.Read(closedFile).Count > 0 || appFiles().Any(text => RecentPaths.CountIn(text) > 0);
+
+    /// <summary>Whether this install keeps a recent list already, in the apps' own files or in Recently closed (<see cref="ListsKeptAlready(Func{IEnumerable{string}}, string)"/>).</summary>
+    public static bool ListsKeptAlready() => ListsKeptAlready(AppFiles, AppPaths.RecentlyClosedFile);
+
+    /// <summary>
+    /// The switch saved as it reads now, where it was never set (AX-5.12, the second reader of 2026-12-25): what Clear
+    /// recent files and folders does before it empties a list, so that the emptied lists never turn the switch off for an
+    /// install that kept them. One change of the file (<see cref="Change(string, Func{IEnumerable{string}}, Action{BundleSettings})"/>)
+    /// that sets the switch only while the file still holds none; nothing is written when it is set already. False when
+    /// the file was not written.
+    /// </summary>
+    public static bool SettleRecentLists(string path, Func<IEnumerable<string?>> appFiles, Func<bool> keptAlready)
+    {
+        if (SettingsFile.Load<BundleSettings>(path, out _).KeepRecentLists is not null)
+        {
+            return true;
+        }
+
+        var kept = keptAlready();
+        return Change(path, appFiles, settings => settings.KeepRecentLists ??= kept);
+    }
+
+    /// <summary>The bundle's switch saved as it reads now, where it was never set (<see cref="SettleRecentLists(string, Func{IEnumerable{string}}, Func{bool})"/>).</summary>
+    public static bool SettleRecentLists() => SettleRecentLists(DefaultPath, AppFiles, ListsKeptAlready);
 
     private static IEnumerable<string?> AppFiles() => AppFileNames().Select(AppPaths.SettingsFile).Select(ReadOrNull);
 

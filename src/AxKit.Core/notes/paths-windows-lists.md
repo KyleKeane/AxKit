@@ -20,8 +20,14 @@
   whatever the case, ten at most) and `Sanitize` after loading, which keeps whole paths only (`IsWhole`:
   an entry is handed to an app as an argument and must never read as an option); the list property stays in each
   class so that its file keeps its shape. `Kept` is the rule of the recent lists' switch (AX-5.12: off at first, an
-  existing user's lists kept on) and `Remember` with `kept` adds only while it is on; the windows do not follow it
-  yet (the switch, its clear and the window scripts are the wiring still owed).
+  existing user's lists kept on; the switch is `BundleSettings.KeepRecentLists`, read by `BundleSettings.KeepsRecentLists`)
+  and `Remember` with `kept` adds only while it is on. Each settings class's own remember without `kept` is a plain
+  list: each window's own call reads the switch (`BundleSettings.KeepsRecentLists`) and passes it as `kept`, or makes
+  no change of the list while it is off (the last folder alone where it keeps one); `RecentPathsTests` reads the
+  windows for a remembering without it. `CountIn`,
+  `Clear` and `ClearAll` are Options, Clear recent files and folders: the members of `ListMembers` counted and
+  emptied in every app's settings file (a former name's too), the file's other members kept, and Recently closed
+  emptied with them (`RecentlyClosed.Clear`); its words are here (`ClearQuestion`, `ClearText`, `ClearedSaid`).
 - `RecentlyClosed` (AX-9.4): the bundle's list of the last ten files and folders the windows held when they closed or
   swapped them, in `%APPDATA%\AxKit\recently-closed.json` through `SettingsFile`: `Remember` from a window (through the window base's `KeepClosed` alone, which leaves out a place the user's own hands did not name, docs/axKit/mcp.md MC-7.0), `Load` for
   the menu (entries whose path still exists), `Title` as a window's title is made, "notes.md, axDown, C:\notes\notes.md" (`AxKitWindows.Title`, AX-9.6). Besides:
@@ -29,8 +35,9 @@
   `Remember`; `PathKept`, the path a closing window gives, none for a sensitive app (MC-4.6), whose entry is the app
   alone and reopens it as its own start does, applied again to every entry read from the file, so that a path the
   file holds for a sensitive app is never shown and is gone at the next write; and one writer at a time, `Remember` one `SettingsFile.Change` of the file (its mutex, given up after
-  `SettingsFile.MutexWaitMilliseconds` with a line in the log and nothing written, never a hang). Never write the
-  file another way.
+  `SettingsFile.MutexWaitMilliseconds` with a line in the log and nothing written, never a hang). `Remember` from a
+  window writes only while the recent lists' switch is on (AX-5.12; the four-argument `Remember` with `kept`), and
+  `Clear` empties the list. Never write the file another way.
 - `SeenWindow` with `ScreenArea` (docs/axHelp/SPEC.md HE-3.1a): a window of axKit's as axHelp's screenshot judges it,
   its titles, its command line and its rectangle; here because `AxKit.Forms/WindowOwner.InPicture` makes it and
   `AxHelp.Core/ScreenshotWindow` judges it, and neither project sees the other.

@@ -5,6 +5,9 @@
 # the command palette reads every Open recent list (docs/axKit/SPEC.md AX-10.2), so the entry is one search away:
 # F1, part of the name, Enter.
 # The run's own settings: no update check, whose network call logs an ERROR when GitHub cannot be reached.
+# The bundle's Keep recent files and folders on first: on a fresh computer, as the run's own settings are, it is off
+# and nothing is kept (docs/axKit/SPEC.md AX-5.12).
+file home\AxKit\bundle.json {"keepRecentLists": true}
 file orchard.md # Orchard\n\nThe apple file.
 file cellar.txt The barrel file, line 1.\nLine 2.
 
@@ -36,3 +39,17 @@ expect state \orchard.md","notice"
 expect focus {"name":"orchard.md","role":"Text","value":"# Orchard"}
 expect commands "1. orchard.md (
 expect commands "2. cellar.txt (
+
+# Check: Clear recent files and folders empties Open recent, and the lists can be turned off
+# Options, Clear recent files and folders (bundle AX-5.12): the question, its answer after the notice's hold, the count
+# said; asked again, there is nothing to clear. Keep recent files and folders turned off, its new state said.
+do Clear recent files and folders
+expect state "notice":"Clear recent files and folders?"
+wait 1100
+keys enter
+expect said Cleared
+expect state "notice":null
+do Clear recent files and folders
+expect said No recent files or folders to clear
+do Keep recent files and folders
+expect said Keep recent files and folders, not checked

@@ -35,8 +35,11 @@ public sealed class MediaSettings : WindowSettings
 
     public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<MediaSettings>(path, change, sanitize: settings => settings.Sanitize()); // Data written, app-settings: axMedia's settings file.
 
-    /// <summary>Puts the path at the front of <see cref="Recent"/>, once, and keeps the list to <see cref="RecentPaths.Max"/>.</summary>
-    public void Remember(string path) => RecentPaths.Remember(Recent, path, RecentPaths.Max);
+    /// <summary>Puts the path at the front of <see cref="Recent"/>, once, and keeps the list to <see cref="RecentPaths.Max"/>: a plain list; the window makes no change of it while the bundle's switch is off (bundle AX-5.12).</summary>
+    public void Remember(string path) => Remember(path, kept: true);
+
+    /// <summary><see cref="Remember(string)"/> with the switch given: not <paramref name="kept"/>, the list is left as it is.</summary>
+    public void Remember(string path, bool kept) => RecentPaths.Remember(Recent, path, kept, RecentPaths.Max);
 
     private void Sanitize()
     {

@@ -78,10 +78,13 @@ letter), and a `long.md` with headings and lines longer than the window.
 9. Open a locked file, or one that is not text (a `.png`): a notice names the problem; Escape closes it; the window
    stays open on an empty "Untitled" document, and Ctrl+S opens the Save dialog instead of writing over the file. A
    missing file opens as an empty document of that name, which Ctrl+S creates.
-10. Session, Open recent file lists `plain.txt` and the other files opened or saved in this window as "1. plain.txt
+10. First Alt+O, F, Keep recent files and folders (bundle AX-5.12; off at first on a fresh computer): "Keep recent
+    files and folders, checked". Session, Open recent file lists `plain.txt` and the other files opened or saved in this window as "1. plain.txt
     (<path>)", newest first;
     choosing one opens it, after the unsaved-changes question when there are changes; before any file, "No recent files",
-    which NVDA reads and which does nothing on Enter.
+    which NVDA reads and which does nothing on Enter. Alt+O, N, Clear recent files and folders: the question "Clear
+    recent files and folders?" with how many entries go, Clear and Cancel; Enter: "Cleared n entries of the recent
+    lists", and Open recent file reads "No recent files".
 11. Session, Show current file in, File Explorer (no key; Ctrl+W until 2026-11-26): a File Explorer window opens with the file selected and NVDA
     reads its title; Alt+F4 closes it and the focus is back in axDown. On Untitled: "No file yet".
 
@@ -110,7 +113,7 @@ letter), and a `long.md` with headings and lines longer than the window.
 3. Help, User guide shows this app's guide, and Ctrl+H, Ctrl+K, Ctrl+L and the other navigation keys move through it, spoken
    as in the editor, "No next table" when there is none; Help, About, Version names the version of axKit, the apps
    and the folders; About, Licence, Attribution and axKit guide open their notices, Escape closes each.
-4. Alt+W: the Window menu with Open windows, Recently closed, Close all windows, Say the status (F9: the status bar is said); Alt+K: the axKit menu with Apps, Access layers, Claude and axKit Tools; Alt+O: Options, ending after a separator with Theme, Open the sounds folder, Edit app keys file, Check for updates at start and Keep a log of events;
+4. Alt+W: the Window menu with Open windows, Recently closed, Close all windows, Say the status (F9: the status bar is said); Alt+K: the axKit menu with Apps, Access layers, Claude and axKit Tools; Alt+O: Options, ending after a separator with Theme, Open the sounds folder, Edit app keys file, Check for updates at start, Keep a log of events, Keep recent files and folders and Clear recent files and folders;
    Alt+H: Help with Command palette, Keyboard shortcuts, User guide, the resources, Send a report, Your reports, Diagnostics (Test a key, Copy diagnostics), Check
    for updates and About (bundle AX-9.1); Help, About, axKit on GitHub: the browser opens the repository page. With a second
    axDown open, Open windows reads "1. <name> - axDown, 1 of 1" and Enter brings that window to the front; Alt+K, A, then axDown starts a new Untitled window. Alone, Open windows holds

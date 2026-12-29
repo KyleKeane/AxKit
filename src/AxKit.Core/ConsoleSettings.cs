@@ -34,8 +34,11 @@ public abstract class ConsoleSettings : SignalSettings
     /// <summary>Above this many lines the oldest tenth of the transcript is dropped (axChatCloud FR-3.6).</summary>
     public int MaxTranscriptLines { get; set; } = 20000;
 
-    /// <summary>The folder the program starts in goes to the front of the recent list; each class keeps the last folder under its own name as well.</summary>
-    protected void RememberRecentFolder(string folder) => RecentPaths.Remember(RecentFolders, folder);
+    /// <summary>The folder the program starts in goes to the front of the recent list, a plain list (a window passes the bundle's switch itself, <see cref="RememberRecentFolder(string, bool)"/>, AX-5.12); each class keeps the last folder under its own name as well.</summary>
+    protected void RememberRecentFolder(string folder) => RememberRecentFolder(folder, kept: true);
+
+    /// <summary>The folder to the front of <see cref="RecentFolders"/> while <paramref name="kept"/> (the bundle's switch, AX-5.12, given by the caller); not kept, the list is left as it is.</summary>
+    public void RememberRecentFolder(string folder, bool kept) => RecentPaths.Remember(RecentFolders, folder, kept);
 
     /// <summary>The console fields back to their defaults when the file holds nonsense, the window fields with them; each class's Sanitize calls it first.</summary>
     protected void SanitizeConsole()

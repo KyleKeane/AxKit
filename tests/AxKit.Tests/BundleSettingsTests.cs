@@ -202,4 +202,68 @@ public sealed class BundleSettingsTests
         Assert.Equal(string.Empty, BundleSettings.ReadQuestionWord(own));
         Assert.Equal("\"Look\"", System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(own))![former]!.ToJsonString());
     }
+
+    /// <summary>
+    /// Keep recent files and folders (docs/axKit/SPEC.md AX-5.12): never set, it is what the lists already kept say, which
+    /// is asked only then; set, on or off, it is what the file says, whatever the lists hold.
+    /// </summary>
+    [Fact]
+    public void The_recent_lists_switch_never_set_follows_the_lists_kept_and_set_is_the_files()
+    {
+        using var temp = new TempFolder("bundle-settings-tests");
+        var missing = Path.Combine(temp.Path, "missing", "bundle.json");
+        Assert.False(BundleSettings.KeepsRecentLists(missing, () => false));
+        Assert.True(BundleSettings.KeepsRecentLists(missing, () => true));
+        var never = temp.File(Path.Combine("never", "bundle.json"), $"{{ \"{BundleSettings.KeepRecentListsMember}\": null, \"keepEventLog\": true }}");
+        Assert.True(BundleSettings.KeepsRecentLists(never, () => true));
+        var damaged = temp.File(Path.Combine("damaged", "bundle.json"), $"{{ \"{BundleSettings.KeepRecentListsMember}\": \"maybe\" }}");
+        Assert.False(BundleSettings.KeepsRecentLists(damaged, () => false));
+
+        var on = temp.File(Path.Combine("on", "bundle.json"), $"{{ \"{BundleSettings.KeepRecentListsMember}\": true }}");
+        var off = temp.File(Path.Combine("off", "bundle.json"), $"{{ \"{BundleSettings.KeepRecentListsMember}\": false }}");
+        Assert.True(BundleSettings.KeepsRecentLists(on, () => throw new InvalidOperationException("asked while set")));
+        Assert.False(BundleSettings.KeepsRecentLists(off, () => throw new InvalidOperationException("asked while set")));
+    }
+
+    /// <summary>An install keeps a list already when an app's own file or Recently closed holds an entry; a fresh one, with no file or empty lists, keeps none.</summary>
+    [Fact]
+    public void An_install_that_keeps_a_list_is_told_from_the_apps_files_and_recently_closed()
+    {
+        using var temp = new TempFolder("bundle-settings-tests");
+        var closed = Path.Combine(temp.Path, "recently-closed.json");
+        Assert.False(BundleSettings.ListsKeptAlready(() => [], closed));
+        Assert.False(BundleSettings.ListsKeptAlready(() => [null, "{ \"recentFiles\": [] }", "{ \"favorites\": [\"C:\\\\music\"] }", "not json"], closed));
+        Assert.True(BundleSettings.ListsKeptAlready(() => [null, "{ \"recentFolders\": [\"C:\\\\work\"] }"], closed));
+        Assert.True(RecentlyClosed.Remember(closed, "axDown", @"C:\work\a.md"));
+        Assert.True(BundleSettings.ListsKeptAlready(() => [], closed));
+    }
+
+    /// <summary>
+    /// The second reader of 2026-12-25 (Low): the switch is saved the first time it is decided, so that a cleared list never
+    /// turns it off. Settled where never set, it holds what it read; once set, settling writes nothing and changes nothing.
+    /// </summary>
+    [Fact]
+    public void Settled_the_switch_stays_what_it_read_once_the_lists_are_empty()
+    {
+        using var temp = new TempFolder("bundle-settings-tests");
+        var path = Path.Combine(temp.Path, "bundle.json");
+        var keptAlready = true;
+        Assert.True(BundleSettings.KeepsRecentLists(path, () => keptAlready));
+        Assert.True(BundleSettings.SettleRecentLists(path, () => [], () => keptAlready));
+        // The lists cleared: the switch read from the file stays on.
+        keptAlready = false;
+        Assert.True(BundleSettings.KeepsRecentLists(path, () => keptAlready));
+
+        var text = File.ReadAllText(path);
+        Assert.True(BundleSettings.SettleRecentLists(path, () => [], () => throw new InvalidOperationException("asked while set")));
+        Assert.Equal(text, File.ReadAllText(path));
+
+        // A fresh install settled is off, and the user's own on is kept by a later settling.
+        var fresh = Path.Combine(temp.Path, "fresh", "bundle.json");
+        Assert.True(BundleSettings.SettleRecentLists(fresh, () => [], () => false));
+        Assert.False(BundleSettings.KeepsRecentLists(fresh, () => true));
+        Assert.True(BundleSettings.Change(fresh, () => [], settings => settings.KeepRecentLists = true));
+        Assert.True(BundleSettings.SettleRecentLists(fresh, () => [], () => false));
+        Assert.True(BundleSettings.KeepsRecentLists(fresh, () => false));
+    }
 }

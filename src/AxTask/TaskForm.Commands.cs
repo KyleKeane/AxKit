@@ -988,9 +988,13 @@ public sealed partial class TaskForm
             _settings.RecentFolders.Where(folder => !folder.Equals(Path.TrimEndingDirectorySeparator(_settings.TopFolder), StringComparison.OrdinalIgnoreCase)),
             "&No recent top folders", CommandMark.Act, OpenTopFolder);
 
+    /// <summary>Options, Clear recent files and folders (bundle AX-5.12) emptied the files: Recent top folders emptied in this window's settings too; the top folder stays.</summary>
+    protected override void RecentListsCleared() => ChangeSettings<TaskSettings>(settings => settings.RecentFolders.Clear());
+
     /// <summary>
     /// Another top folder, chosen in the picker or among the recent ones (TK-4.5a): the one left and the one opened go to
-    /// the front of the recent list, then the top level of the new one is shown with its undo emptied.
+    /// the front of the recent list (while the bundle's Keep recent files and folders is on), then the top level of the
+    /// new one is shown with its undo emptied.
     /// </summary>
     private void OpenTopFolder(string folder)
     {
@@ -1005,10 +1009,12 @@ public sealed partial class TaskForm
         // this window alone, as at a start on it, and nothing is written or remembered (TK-4.5b).
         var kept = TaskSettings.KeptAsTopFolder(folder, ToolPaths.AxKitFolders);
         var left = _settings.TopFolder;
+        // The recent top folders follow the bundle's Keep recent files and folders (bundle AX-5.12), read once for both.
+        var recent = kept && BundleSettings.KeepsRecentLists();
         if (kept && !SettingsChanged<TaskSettings>(settings =>
             {
-                settings.RememberFolder(left);
-                settings.RememberFolder(folder);
+                settings.RememberFolder(left, recent);
+                settings.RememberFolder(folder, recent);
                 (settings.Folder, settings.LastList) = (folder, null);
             }))
         {

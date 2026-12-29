@@ -611,6 +611,13 @@ public abstract partial class AxKitForm : Form
         var eventLog = CommandPalette.AsChoice(CommandPalette.Marked(new ToolStripMenuItem("Keep a log of &events", null, (_, _) => ToggleEventLog()), CommandMark.Change));
         options.DropDownItems.Add(eventLog);
         CommandPalette.RefreshedOnOpening(options, () => eventLog.Checked = BundleSettings.Read().KeepEventLog);
+        // AX-5.12 (the maintainer's answer of 2026-12-25): the apps' recent lists and the Window menu's Recently closed are
+        // a history, off at first for a fresh install, with its clear. Read as the menu opens, since another window may
+        // have changed it. Both a change: they write axKit's own files and reach nothing outside.
+        var recentLists = CommandPalette.AsChoice(CommandPalette.Marked(new ToolStripMenuItem("Keep recent &files and folders", null, (_, _) => ToggleRecentLists()), CommandMark.Change));
+        options.DropDownItems.Add(recentLists);
+        CommandPalette.RefreshedOnOpening(options, () => recentLists.Checked = BundleSettings.KeepsRecentLists());
+        options.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Clear rece&nt files and folders...", null, (_, _) => AskClearRecentLists()), CommandMark.Change));
         // AX-7.3c (the maintainer's rule of 2026-12-21, on by default at his answer): the words of every refusal after its
         // sound, or the sound alone. A change: it writes the bundle's file and reaches nothing outside.
         var refusalWords = CommandPalette.AsChoice(CommandPalette.Marked(new ToolStripMenuItem("Sa&y why a command is refused", null, (_, _) => ToggleRefusalWords()), CommandMark.Change));
@@ -668,6 +675,74 @@ public abstract partial class AxKitForm : Form
         EventLogger.FollowSettings(BundleSettings.DefaultPath);
         EventLogger.On = on;
         Announce(EventKind.Changed, MenuText.CheckSaid("Keep a log of events", on), true);
+    }
+
+    /// <summary>The name of Options, Keep recent files and folders, said with "checked" or "not checked".</summary>
+    internal const string KeepRecentListsLabel = "Keep recent files and folders";
+
+    /// <summary>
+    /// Options, Keep recent files and folders (AX-5.12): the bundle's switch turned over as it reads now (never set, as
+    /// <see cref="BundleSettings.KeepsRecentLists()"/> decides it) and saved, so that it is set from then on; every
+    /// window follows it at its next remembering of a place; its new state said.
+    /// </summary>
+    private void ToggleRecentLists()
+    {
+        var on = !BundleSettings.KeepsRecentLists();
+        if (!BundleSettings.Change(settings => settings.KeepRecentLists = on))
+        {
+            Failed(KeepRecentListsLabel, BundleNotWritten);
+            return;
+        }
+
+        Announce(EventKind.Changed, MenuText.CheckSaid(KeepRecentListsLabel, on), true);
+    }
+
+    /// <summary>
+    /// Options, Clear recent files and folders... (AX-5.12): the entries counted, and a question in the window's notice
+    /// (AX-7.2), Enter on Clear, Escape leaving everything as it was; with nothing to clear, that said and no question.
+    /// </summary>
+    private void AskClearRecentLists()
+    {
+        var count = RecentPaths.CountAll();
+        if (count == 0)
+        {
+            Announce(RecentPaths.NothingToClear, true);
+            return;
+        }
+
+        ShowNotice(Notice.Ask(RecentPaths.ClearQuestion, RecentPaths.ClearText(count, BundleSettings.KeepsRecentLists()), "C&lear", ClearRecentLists));
+    }
+
+    /// <summary>
+    /// Clear's answer: the switch saved first as it reads, where it was never set (<see cref="BundleSettings.SettleRecentLists()"/>),
+    /// so that the emptied lists never turn it off; then every app's recent lists and Recently closed emptied
+    /// (<see cref="RecentPaths.ClearAll()"/>), this window's own list with them (<see cref="RecentListsCleared"/>), and
+    /// the count said. A file that could not be written is said after it.
+    /// </summary>
+    private void ClearRecentLists()
+    {
+        if (!BundleSettings.SettleRecentLists())
+        {
+            Failed(RecentPaths.ClearQuestion, BundleNotWritten);
+            return;
+        }
+
+        var (cleared, whole) = RecentPaths.ClearAll();
+        RecentListsCleared();
+        Announce(RecentPaths.ClearedSaid(cleared), true);
+        if (!whole)
+        {
+            Failed(RecentPaths.ClearQuestion, RecentPaths.NotAllCleared);
+        }
+    }
+
+    /// <summary>
+    /// What a window with a recent list of its own does after Clear recent files and folders emptied the files: its own
+    /// list emptied in its settings too (through <see cref="ChangeSettings{T}"/>), so that its Open recent shows none at
+    /// once. Nothing in a window without one.
+    /// </summary>
+    protected virtual void RecentListsCleared()
+    {
     }
 
     /// <summary>The name of Options, Say why a command is refused, said with "checked" or "not checked".</summary>
@@ -2197,7 +2272,9 @@ public abstract partial class AxKitForm : Form
     /// <see cref="KeepRecent{T}(Action{T})"/>, for a place that may not have been named by the user's own hands
     /// (<paramref name="namedForTool"/>: the place a window a run through axKit Tools started was started on, one such a
     /// start handed over, a folder set inside a run): then nothing is written (<see cref="ToolDoor.KeepsRecent"/>), and
-    /// what the user opens himself afterwards is remembered as always.
+    /// what the user opens himself afterwards is remembered as always. Whether a recent list is added to at all is the
+    /// bundle's Keep recent files and folders (AX-5.12): each window's own call reads it
+    /// (<see cref="BundleSettings.KeepsRecentLists()"/>) and passes it on, or makes no change of a list while it is off.
     /// </summary>
     protected void KeepRecent<T>(Action<T> change, bool namedForTool) where T : WindowSettings
     {

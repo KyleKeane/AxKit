@@ -7,7 +7,7 @@ Written by `tools/capabilities.ps1`, never by hand: a part of [the capabilities 
 which holds what stands before every row (Ask, the askers, the class never, the rules of the security record),
 the decisions, what each word here means, the rules by their ids and the undecided questions.
 
-axTemplate has 150 commands in the inventory: the 85 of its own below, and 65 that every app has alike, which stand once in [the commands every app has](every-app.md). An item window: a program's change waits in the inbox for his approval (D20). Its windows start with Ask off where he has set nothing (D11).
+axTemplate has 152 commands in the inventory: the 87 of its own below, and 65 that every app has alike, which stand once in [the commands every app has](every-app.md). An item window: a program's change waits in the inbox for his approval (D20). Its windows start with Ask off where he has set nothing (D11).
 
 ## Read: what "Programs may read" lets a program do, 4 commands
 
@@ -101,12 +101,14 @@ axTemplate has 150 commands in the inventory: the 85 of its own below, and 65 th
 - 2 seconds, in the Options, Wait before the clipboard comes back menu. Reach: in-window. Asks each time: setting-change. Askers: a program, a proved axHelp and a locked workflow's run, under Change settings. CR-10.
 - 4 seconds, in the Options, Wait before the clipboard comes back menu. Reach: in-window. Asks each time: setting-change. Askers: a program, a proved axHelp and a locked workflow's run, under Change settings. CR-10.
 
-## What no program does, 9 commands
+## What no program does, 11 commands
 
 No program runs these and no alert names them, whatever is on; each names its entry of the class never, and where a proved asker's exception covers that entry, its line says so.
 
 - axKit Tools can control this app, in the axKit, axKit Tools menu. No program: N-6. Reach: permissions. Askers: no program; a proved axHelp only requests each change of him, a grave alert in the window whose permission changes, which names who asks, and may request that he turn Ask on; its design is his to review, and its row is not written in code before (AE-2); a locked workflow's run never makes the change itself: it requests of him each change its second consent listed, the request that he turn Ask on among them, each a grave alert at the run (AE-4). CR-5.
 - axKit Tools can read this app, in the axKit, axKit Tools menu. No program: N-6. Reach: permissions. Askers: no program; a proved axHelp only requests each change of him, a grave alert in the window whose permission changes, which names who asks, and may request that he turn Ask on; its design is his to review, and its row is not written in code before (AE-2); a locked workflow's run never makes the change itself: it requests of him each change its second consent listed, the request that he turn Ask on among them, each a grave alert at the run (AE-4). CR-5.
+- Clear recent files and folders, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
+- Keep recent files and folders, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
 - Say the first match while typing, in the Options, General menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
 - Start with Windows, in the Options, General menu. No program: N-20. Reach: permissions, another-program. Askers: no program; a locked workflow's run may ask for a change of Start with Windows, so that a start-up set-up script the user locks and runs can do it: a secure request that he answers himself with the master password of all of axKit, axPass's own, and the run never changes it alone (his answers of 2026-12-25, the second his yes of that evening); it has the second confirmation, C-2 (AE-7); a proved axHelp may ask for a change of Start with Windows over the trusted path, with the other operations that only axHelp and axAutomate can do: a secure request that he answers himself with the master password of all of axKit, axPass's own, and axHelp never changes it alone (his answers of 2026-12-25, the second his yes of that evening); it has the second confirmation, C-2 (AE-8). CR-109.
 - New template from the selected text or word, in the Options, Hotkeys menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-8.

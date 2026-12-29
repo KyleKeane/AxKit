@@ -128,8 +128,8 @@ public sealed partial class TextEditorForm
 
         // A file opened in a run through axKit Tools joins no recent list: that list is a setting (MC-7; KeepRecent);
         // nor does a file the user's own hands did not name (namedForTool). The clipboard's picture joins none either:
-        // nothing remembers it past its window.
-        if (path is not null && !keepHistory && !IsClipboardPicture(path))
+        // nothing remembers it past its window, nor a file opened while Keep recent files and folders is off (AX-5.12).
+        if (path is not null && !keepHistory && !IsClipboardPicture(path) && BundleSettings.KeepsRecentLists())
         {
             // AD-4.1: Open recent file, written at once so that another window of the app lists it too.
             KeepRecent<EditorSettings>(settings => settings.RememberFile(path), namedForTool);
@@ -194,6 +194,9 @@ public sealed partial class TextEditorForm
     }
 
     private void NewDocument() => AskToSave(() => LoadDocument(null), byUser: true);
+
+    /// <summary>Options, Clear recent files and folders (bundle AX-5.12) emptied the files: Open recent file's list emptied in this window's settings too.</summary>
+    protected override void RecentListsCleared() => ChangeSettings<EditorSettings>(settings => settings.RecentFiles.Clear());
 
     /// <summary>File → Open recent file (AD-4.1): the last ten files opened or saved under a name, from the settings; one that no longer exists is left out, or, on a share listed without the check (AX-9.5), said when chosen rather than opened as a new file.</summary>
     private void FillRecentFiles() =>
@@ -384,7 +387,13 @@ public sealed partial class TextEditorForm
         // A file saved in a run through axKit Tools joins no recent list: that list is a setting (MC-7; KeepRecent).
         if (remember)
         {
-            KeepRecent<EditorSettings>(settings => settings.RememberFile(path));
+            // Open recent file only while Keep recent files and folders is on (AX-5.12).
+            if (BundleSettings.KeepsRecentLists())
+            {
+                KeepRecent<EditorSettings>(settings => settings.RememberFile(path));
+            }
+
+
             // The name the user gave is his own (Save as), but in a run through the tools (Recently closed).
             _pathNotNamedByUser = ToolDoor.SettingsClosed;
         }

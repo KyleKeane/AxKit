@@ -57,6 +57,17 @@ public sealed class TaskSettingsTests
         Assert.Equal([home], TaskSettings.Load(path, out _).RecentFolders);
     }
 
+    /// <summary>The bundle's Keep recent files and folders (bundle AX-5.12): off, a top folder used leaves Recent top folders as they are; on, it joins them. The file's member is one the bundle's clear empties.</summary>
+    [Fact]
+    public void A_top_folder_used_while_the_recent_lists_are_off_is_not_kept()
+    {
+        var settings = new TaskSettings();
+        settings.RememberFolder("C:\\Work\\", kept: true);
+        settings.RememberFolder("C:\\Home", kept: false);
+        Assert.Equal(["C:\\Work"], settings.RecentFolders);
+        Assert.Equal(1, AxKit.Core.RecentPaths.CountIn(System.Text.Json.JsonSerializer.Serialize(settings, AxKit.Core.SettingsFile.JsonOptions)));
+    }
+
     /// <summary>
     /// TK-4.5c: the row each list was left on, by the list's full path and the item's file name, the list left last
     /// first, each list once whatever its case or a last separator, at most RowsKept, the oldest dropped; kept between

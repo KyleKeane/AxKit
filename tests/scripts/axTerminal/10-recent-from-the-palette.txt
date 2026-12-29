@@ -6,6 +6,9 @@
 mkdir work\orchard
 mkdir work\cellar
 # The run's own settings: no update check, which would go to the network and log an ERROR when it fails.
+# The bundle's Keep recent files and folders on first: on a fresh computer, as the run's own settings are, it is off
+# and nothing is kept (docs/axKit/SPEC.md AX-5.12).
+file home\AxKit\bundle.json {"keepRecentLists": true}
 # The access layers' reminders agreed to already (AX-11.5): this script is about what comes after them.
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Windows PowerShell","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"PowerShell 7","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Command Prompt","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Git Bash","version":"0","when":"2026-10-31T00:00:00"},{"app":"axPass","target":"KeePassXC","version":"0","when":"2026-10-31T00:00:00"}]}
 
@@ -43,3 +46,17 @@ expect commands "2. cellar (
 # Check: The session runs in the recent folder
 do Say current folder
 expect said {temp}\work\orchard
+
+# Check: Clear recent files and folders empties Open recent folder, and the lists can be turned off
+# Options, Clear recent files and folders (bundle AX-5.12): the question, its answer after the notice's hold, the count
+# said; asked again, there is nothing to clear. Keep recent files and folders turned off, its new state said.
+do Clear recent files and folders
+expect state "notice":"Clear recent files and folders?"
+wait 1100
+keys enter
+expect said Cleared
+expect state "notice":null
+do Clear recent files and folders
+expect said No recent files or folders to clear
+do Keep recent files and folders
+expect said Keep recent files and folders, not checked

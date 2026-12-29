@@ -7,6 +7,8 @@ file notes.md Notes of the user's own.
 file home\AxKit\kept.md A file in axKit's own folder.
 file home\AxKit\linked.md A file in axKit's own folder, opened through a link.
 file home\AxKit\mcp.json {"apps": {"down": {"read": true, "control": false}}}
+# The bundle's Keep recent files and folders on, so that the files join Open recent (docs/axKit/SPEC.md AX-5.12).
+file home\AxKit\bundle.json {"keepRecentLists": true}
 # A second name of axKit's own folder (a junction), as a user could make one: a path through it is outside as written.
 run mklink /J link "%CD%\home\AxKit"
 

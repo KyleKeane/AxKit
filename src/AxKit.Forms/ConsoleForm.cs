@@ -145,6 +145,9 @@ public abstract partial class ConsoleForm : ConversationForm
 
     private void FillRecentFoldersInNewWindow() => RecentMenu.FillFolders(RecentFoldersInNewWindowItem, ConsoleSettings.RecentFolders, "&No recent folders", CommandMark.Act, OpenInNewWindow);
 
+    /// <summary>Options, Clear recent files and folders (bundle AX-5.12) emptied the files: the recent folders emptied in this window's settings too.</summary>
+    protected override void RecentListsCleared() => ChangeSettings<ConsoleSettings>(settings => settings.RecentFolders.Clear());
+
     /// <summary>The program in <paramref name="folder"/> in a window of its own, this one left as it is (axChatCloud FR-8.5, axTerminal AT-1.5).</summary>
     protected void OpenInNewWindow(string folder)
     {

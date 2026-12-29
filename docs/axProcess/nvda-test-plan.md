@@ -15,7 +15,7 @@ Run with NVDA before a release, after `.\run.ps1 -App process`. Start Notepad fi
 9. On a process, Shift+F10: Context opens with the process commands and NVDA reads "Details Enter". Escape. Alt+2, Shift+F10: Context with the service commands; Alt+3, Shift+F10: the startup commands. The Applications key does the same.
 9a. Alt, then Right along the bar: Session, Actions, Navigation, Context, Options, Window, axKit, Help, the same in every list; Context holds the commands of the row you are on, by its kind.
 9b. Type `svc`: the first process starting with svc; `s` again after a pause: the next name starting with s; Shift+S: back to the one before.
-10. Close axProcess, then in another axKit window Alt+W, R: "1. axProcess" is in Recently closed; Enter starts it.
+10. With Options, Keep recent files and folders checked (bundle AX-5.12; off at first on a fresh computer), close axProcess, then in another axKit window Alt+W, R: "1. axProcess" is in Recently closed; Enter starts it.
 7. Alt+F4 closes the window without a question.
 
 ## 2. Processes (PR-3)

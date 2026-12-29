@@ -289,10 +289,12 @@ public sealed partial class TaskForm : ItemForm
             if (TaskSettings.KeptAsTopFolder(top, ToolPaths.AxKitFolders))
             {
                 // TK-4.5a: a top folder opened from the command line is one used lately too.
-                // Both on each object inside the action: a refused change leaves the window's settings as they were.
+                // Both on each object inside the action: a refused change leaves the window's settings as they were. The
+                // recent top folders follow the bundle's Keep recent files and folders (bundle AX-5.12).
+                var recent = BundleSettings.KeepsRecentLists();
                 ChangeSettings<TaskSettings>(settings =>
                 {
-                    settings.RememberFolder(top);
+                    settings.RememberFolder(top, recent);
                     settings.Folder = top;
                 });
             }

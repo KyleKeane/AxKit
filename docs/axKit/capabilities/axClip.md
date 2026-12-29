@@ -7,7 +7,7 @@ Written by `tools/capabilities.ps1`, never by hand: a part of [the capabilities 
 which holds what stands before every row (Ask, the askers, the class never, the rules of the security record),
 the decisions, what each word here means, the rules by their ids and the undecided questions.
 
-axClip has 86 commands in the inventory: the 21 of its own below, and 65 that every app has alike, which stand once in [the commands every app has](every-app.md). A protected app: its window answers no program, by no form and no key; Ask cannot be turned on there, and no step of a workflow reaches it (D8). Each command is sorted below as its act would be, so that the table is whole, and each line says that no asker but his hands reaches it.
+axClip has 88 commands in the inventory: the 23 of its own below, and 65 that every app has alike, which stand once in [the commands every app has](every-app.md). A protected app: its window answers no program, by no form and no key; Ask cannot be turned on there, and no step of a workflow reaches it (D8). Each command is sorted below as its act would be, so that the table is whole, and each line says that no asker but his hands reaches it.
 
 ## Read: what "Programs may read" lets a program do, 2 commands
 
@@ -43,12 +43,14 @@ None.
 
 None.
 
-## What no program does, 7 commands
+## What no program does, 9 commands
 
 No program runs these and no alert names them, whatever is on; each names its entry of the class never, and where a proved asker's exception covers that entry, its line says so.
 
 - Paste, in the Context menu. No program: N-12. Reach: another-program. Askers: his hands alone; a protected app answers no program (N-12). CR-67.
+- Clear recent files and folders, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone; a protected app answers no program (N-12). CR-9.
 - Hotkey, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone; a protected app answers no program (N-12). CR-9.
+- Keep recent files and folders, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone; a protected app answers no program (N-12). CR-9.
 - Pause recording, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone; a protected app answers no program (N-12). CR-9.
 - Say the first match while typing, in the Options, General menu. No program: N-16. Reach: permissions. Askers: his hands alone; a protected app answers no program (N-12). CR-9.
 - Start with Windows, in the Options, General menu. No program: N-20. Reach: permissions, another-program. Askers: his hands alone; a protected app answers no program (N-12). CR-109.

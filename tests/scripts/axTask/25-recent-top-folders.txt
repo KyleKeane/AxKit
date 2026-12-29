@@ -5,6 +5,9 @@
 # (docs/axKit/SPEC.md AX-10.2).
 file work\Plans\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false}],"actions":[]}
 file tasks\Home\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false}],"actions":[]}
+# The bundle's Keep recent files and folders on first: on a fresh computer, as the run's own settings are, it is off
+# and nothing is kept (docs/axKit/SPEC.md AX-5.12).
+file home\AxKit\bundle.json {"keepRecentLists": true}
 
 # A start on a folder makes it one used lately: first work, then tasks, the one in use, which the list leaves out.
 start task {temp}\work
@@ -29,3 +32,17 @@ expect focus Your lists, heading level 1
 keys down
 expect focus Plans, list
 expect commands "1. tasks (
+
+# Check: Clear recent files and folders empties Recent top folders, and the lists can be turned off
+# Options, Clear recent files and folders (bundle AX-5.12): the question, its answer after the notice's hold, the count
+# said; asked again, there is nothing to clear. Keep recent files and folders turned off, its new state said.
+do Clear recent files and folders
+expect state "notice":"Clear recent files and folders?"
+wait 1100
+keys enter
+expect said Cleared
+expect state "notice":null
+do Clear recent files and folders
+expect said No recent files or folders to clear
+do Keep recent files and folders
+expect said Keep recent files and folders, not checked
