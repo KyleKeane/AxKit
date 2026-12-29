@@ -28,13 +28,10 @@ public sealed partial class CommandMarkTests
         ("FileForm.cs", "Go to the folder typed", "Enter in the address field, on what was typed there; Navigation, Go to folder... is the menu's way, a path a tool's run hands in (TakesPath)"),
         ("FileForm.cs", "Find", "Ctrl+F in the folder list opens the Find notice over the list's names; no menu holds it (the menus proposal's to place), and a tool reads the list whole (axkit_window_list)"),
         ("ItemForm.cs", "Find in the list", "Ctrl+F in the navigator opens the Find notice over the rows' names; no item window's menu holds it (the menus proposal's to place), and a tool reads the list whole (axkit_window_list)"),
-        ("ItemForm.cs", "Find in the text", "Ctrl+F in an item window's text pane opens the Find notice over the text; no menu holds it, and a tool reads the text whole (axkit_window_text)"),
         ("FileForm.cs", "Find next", "F3 in the folder list moves to the next match, and opens the Find notice with its field when nothing was searched (FindInList); no menu holds it, and a tool reads the list whole (axkit_window_list)"),
         ("FileForm.cs", "Find previous", "Shift+F3 in the folder list, as Find next (FindInList); no menu holds it, and a tool reads the list whole (axkit_window_list)"),
         ("ItemForm.cs", "Find next", "F3 in the navigator moves to the next match, and opens the Find notice with its field when nothing was searched (FindInList); no item window's menu holds it, and a tool reads the list whole (axkit_window_list)"),
         ("ItemForm.cs", "Find previous", "Shift+F3 in the navigator, as Find next (FindInList); no item window's menu holds it, and a tool reads the list whole (axkit_window_list)"),
-        ("ItemForm.cs", "Find next in the text", "F3 in an item window's text pane moves to the next match, and opens the Find notice with its field when nothing was searched (FindNext); no menu holds it, and a tool reads the text whole (axkit_window_text)"),
-        ("ItemForm.cs", "Find previous in the text", "Shift+F3 in the text pane, as Find next in the text (FindNext); no menu holds it, and a tool reads the text whole (axkit_window_text)"),
         ("FileForm.cs", "Add to or remove from Bookmarks","Ctrl+Space in the address field, on the place its text names (ToggleAddressBookmark); Context's item does the same to the entry in the list, and the bookmarks are a setting the tools never change"),
         ("ConsoleForm.Field.cs", "SendFieldName", "Ctrl+Enter in the field, through the field's hold (AX-6.4); the app's menu sends the same field by its own item (axChatCloud's Send the message, axTerminal's Send the command, each named by SendFieldName)"),
         ("ConversationForm.Signals.cs", "Background music on or off", "flips the setting the Options toggle holds (CreateMusicItem), a setting the tools never change"),
@@ -79,7 +76,7 @@ public sealed partial class CommandMarkTests
         }
 
         Assert.True(missing.Count == 0, "A key with no menu item without its kind (AxKit.Core/KeyKind: moves, reads or acts): " + string.Join("; ", missing));
-        Assert.True(seen >= 100, $"Only {seen} keys alone were found in the sources: the test has gone blind to how they are bound.");
+        Assert.True(seen >= 90, $"Only {seen} keys alone were found in the sources: the test has gone blind to how they are bound.");
     }
 
     /// <summary>
@@ -248,7 +245,6 @@ public sealed partial class CommandMarkTests
         ("Find and Find first", null, "Find", TextTaken.Free),
         ("Find and Find first", null, "Find first", TextTaken.Free),
         ("Find and Find first", null, "Find in the list", TextTaken.Free),
-        ("Find and Find first", null, "Find in the text", TextTaken.Free),
         ("axTask's Find in every list", "axTask", "Find in every list", TextTaken.Free),
         ("axTask's Query this list", "axTask", "Query this list", TextTaken.Free),
         ("a filter", null, "Filter", TextTaken.Free),

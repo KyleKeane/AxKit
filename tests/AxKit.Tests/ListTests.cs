@@ -269,7 +269,7 @@ public sealed class ListTests
             }
         }
 
-        // A class made from one of them, at any depth (FormCheckList and FormRadioList from the bundle's list, and any
+        // A class made from one of them, at any depth (FormCheckList from the bundle's list, and any
         // class made from those), has the edge through its base: each of the three methods the edge is reached by that
         // it overrides hands the key on to its base.
         var family = new HashSet<string>(classes, StringComparer.Ordinal);
@@ -300,7 +300,6 @@ public sealed class ListTests
 
         Assert.Equal(["AreaCheckedList", "AreaList", "AxKitList"], classes.Order(StringComparer.Ordinal));
         Assert.Contains("FormCheckList", derived);
-        Assert.Contains("FormRadioList", derived);
         Assert.True(offenders.Count == 0, "A list without the edge, where Left and Right would move as Up and Down (ListEdge, AX-8.18): " + string.Join("; ", offenders));
         var area = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "ControlArea.cs"));
         Assert.Contains("ListBox list = ticked is null ? new AreaList(this) : new AreaCheckedList(this);", area, StringComparison.Ordinal);

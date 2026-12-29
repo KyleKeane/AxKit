@@ -58,8 +58,6 @@ public sealed class ApiLockTests
         "src/AxKit.Forms/AxKitForm.Mcp.cs, internal bool ShowDoorQuestion(string name, string details, IReadOnlyList<(string Answer, Action Act): (chosen, _) => Choose(chosen), () => Choose(cancelRow), typed: () => Announce(EventKind.QuestionReadAgain, name, true));",
         "src/AxKit.Forms/AxKitForm.Mcp.cs, internal bool ShowDoorQuestion(string name, string details, IReadOnlyList<(string Answer, Action Act): void Choose(int row)",
         "src/AxKit.Forms/AxKitForm.cs, private bool ShowFieldMenu(): InModalLoop(() => NativeMenu.Choose(this, strip.Items.OfType<ToolStripMenuItem>().ToList(), at));",
-        "src/AxKit.Forms/FormRadioList.cs, protected override void OnKeyDown(KeyEventArgs e): Choose(SelectedIndex);",
-        "src/AxKit.Forms/FormRadioList.cs, public void Choose(int index): public void Choose(int index)",
         "src/AxKit.Forms/NativeMenu.cs, public static bool Choose(IWin32Window owner, IReadOnlyList<ToolStripMenuItem> items, Point screenPoint): public static bool Choose(IWin32Window owner, IReadOnlyList<ToolStripMenuItem> items, Point screenPoint)",
         "src/AxKit.Forms/OverlayPanel.cs, private void Choose(OverlayChoice choice): private void Choose(OverlayChoice choice)",
         "src/AxKit.Forms/OverlayPanel.cs, public void Populate(Notice notice): button.Click += (_, _) => Choose(choice);",

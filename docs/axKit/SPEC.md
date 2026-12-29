@@ -1330,7 +1330,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
      selection itself. A box of several lines is never selected so, and the focus that comes another way (the form's
      start, its check of a missing field, a button that filled the field, a click, Ctrl+Down) leaves the caret where
      it was (`FormControls.SelectsOnTab`, with the window base's `ProcessTabKey`). A choice shown as a list (`AddList`,
-     `AddRadioList`, `AddCheckList`) is a list of items: Up and Down move through it; Left and Right move nothing
+     `AddCheckList`) is a list of items: Up and Down move through it; Left and Right move nothing
      there and play the edge sound, as in every list (AX-8.18 rule 1; the coordinator's decision of 2026-12-22 on
      the maintainer's words "up and down is about going through items"). Left and Right change a value only in the
      fields of an item in the item window's detail pane (rule 4).
@@ -1410,10 +1410,6 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
      `FormControls.AddCheckList`, `AddButton`). The item form makes one of two or more checks in a row
      (`ItemForm.Form.cs`), named by the source's `ChecksName`; in navigation mode a typed name lands on its line,
      and Space presses a button there too.
-  20. **A choice of one can be a list where Space chooses** (the maintainer, 2026-11-23): one Tab stop, Down and Up move without choosing, as the
-     arrows explore in every list of the bundle, Space chooses the line and the one chosen before is chosen no longer,
-     each line saying "chosen" or "not chosen" (`AxKit.Forms/FormRadioList`, `FormControls.AddRadioList`). Built
-     ahead of its first use; a plain choice where the line selected is the answer stays `AddList`.
 
   What Ctrl+Enter does, per app. A window gives the key its main action as a command on `BundleKeys.MainAction`;
   no window's key table holds Ctrl+Enter, and `KeyTests` fails on one that does.

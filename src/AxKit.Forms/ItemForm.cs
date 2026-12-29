@@ -541,7 +541,7 @@ public abstract partial class ItemForm : AxKitForm
         AddressField.Visible = true;
     }
 
-    protected override Control FocusTarget => DetailPane.Focused ? DetailPane : TextPane.Focused ? TextPane : AddressField.Focused ? AddressField : Navigator;
+    protected override Control FocusTarget => DetailPane.Focused ? DetailPane : AddressField.Focused ? AddressField : Navigator;
 
     /// <summary>
     /// What an act command run through axKit Tools would act on (docs/axKit/mcp.md MC-7.3): the navigator's selected row by its name,
@@ -577,7 +577,6 @@ public abstract partial class ItemForm : AxKitForm
     {
         Navigator.Font = font;
         DetailPane.Font = font;
-        TextPane.Font = font;
         AddressField.Font = font;
         // The key lines take the list's font as they show (KeyHint); shown now, they are measured again.
         FollowAddressKeys();
@@ -592,10 +591,6 @@ public abstract partial class ItemForm : AxKitForm
         {
             case SecondPane.Fields:
                 _split.SplitterDistance = Math.Max(_split.Panel1MinSize, _split.Width * 45 / 100);
-                break;
-            case SecondPane.Text:
-                // The text under the navigator, which has two fifths of the height.
-                _split.SplitterDistance = Math.Max(_split.Panel1MinSize, _split.Height * 2 / 5);
                 break;
             default:
                 // The navigator alone (framework FW-4.7): the second panel is not there to see or to tab to.
@@ -635,13 +630,6 @@ public abstract partial class ItemForm : AxKitForm
         menu.MenuActivate += (_, _) => UpdateMenus();
         // Filter and Sort by begin the Options menu of every navigator (ItemForm.Arrange.cs).
         AddArrangeItems(menu);
-        if (Pane == SecondPane.Text)
-        {
-            // The second pane as a text, under the navigator: a diff's lines are long, and a list of files is not.
-            _split.Panel2.Controls.Clear();
-            _split.Panel2.Controls.Add(TextPane);
-            _split.Orientation = Orientation.Horizontal;
-        }
         // The field above the list (AddressName), docked under the menu bar: it comes after the split among the
         // controls, which dock from the last to the first.
         Control[] address = [];
@@ -784,16 +772,8 @@ public abstract partial class ItemForm : AxKitForm
             }
         }
 
-        // Find acts where the focus is: in the text pane's text while it has the focus, in the
-        // navigator's rows otherwise. The text's three come first, so that they take the keys there. Find itself acts: it
+        // Find acts in the navigator's rows. Find itself acts: it
         // opens the Find notice with its field (the stricter reading of KeyKind, 2026-12-21); Find next and previous act too while nothing was searched: they open that notice.
-        if (Pane == SecondPane.Text)
-        {
-            Shared(KeyKind.Acts, new Command("Find in the text", BundleKeys.Find, () => ShowFind(TextPane)) { When = InText, Mark = CommandMark.Read, Text = TextTaken.Free });
-            Shared(KeyKind.Acts, new Command("Find next in the text", BundleKeys.FindNext, () => FindNext(TextPane, 1)) { When = InText, Mark = CommandMark.Read });
-            Shared(KeyKind.Acts, new Command("Find previous in the text", BundleKeys.FindPrevious, () => FindNext(TextPane, -1)) { When = InText, Mark = CommandMark.Read });
-        }
-
         Shared(KeyKind.Acts, new Command("Find in the list", BundleKeys.Find, () => ShowFindInList(Navigator, NavigatorLabels)) { When = NotRenaming, Mark = CommandMark.Read, Text = TextTaken.Free });
         Shared(KeyKind.Acts, new Command("Find next", BundleKeys.FindNext, () => FindInList(Navigator, NavigatorLabels, 1)) { When = NotRenaming, Mark = CommandMark.Read });
         Shared(KeyKind.Acts, new Command("Find previous", BundleKeys.FindPrevious, () => FindInList(Navigator, NavigatorLabels, -1)) { When = NotRenaming, Mark = CommandMark.Read });
@@ -817,7 +797,6 @@ public abstract partial class ItemForm : AxKitForm
             Shared(KeyKind.Moves, Pane switch
             {
                 SecondPane.Fields => new Command("Switch between the navigator and the detail pane", key, () => (Navigator.Focused ? (Control)DetailPane : Navigator).Select()) { When = NotRenaming, Mark = CommandMark.Open },
-                SecondPane.Text => new Command("Switch between the list and the text", key, () => (Navigator.Focused ? (Control)TextPane : Navigator).Select()) { When = NotRenaming, Mark = CommandMark.Open },
                 _ when AddressName is not null => new Command("Switch between the list and the address field", key, SwitchAddress) { When = () => InNavigator() || InAddress(), Mark = CommandMark.Open },
                 _ => new Command("Back to the list", key, () => Navigator.Select()) { When = NotRenaming, Mark = CommandMark.Open },
             });
@@ -837,15 +816,6 @@ public abstract partial class ItemForm : AxKitForm
         {
             Shared(KeyKind.Moves, new Command("To the detail pane", ItemKeys.OtherPane, () => DetailPane.Select()) { When = InNavigator, Mark = CommandMark.Open });
             Shared(KeyKind.Moves, new Command("To the detail pane", ItemKeys.OtherPaneBack, () => DetailPane.Select()) { When = InNavigator, Mark = CommandMark.Open });
-        }
-        else if (Pane == SecondPane.Text)
-        {
-            // The text pane's keys: Tab and Shift+Tab go to it and back, and Escape comes back from it.
-            Shared(KeyKind.Moves, new Command("To the text", ItemKeys.OtherPane, () => TextPane.Select()) { When = InNavigator, Mark = CommandMark.Open });
-            Shared(KeyKind.Moves, new Command("To the text", ItemKeys.OtherPaneBack, () => TextPane.Select()) { When = InNavigator, Mark = CommandMark.Open });
-            Shared(KeyKind.Moves, new Command("To the list", ItemKeys.OtherPane, () => Navigator.Select()) { When = InText, Mark = CommandMark.Open });
-            Shared(KeyKind.Moves, new Command("To the list", ItemKeys.OtherPaneBack, () => Navigator.Select()) { When = InText, Mark = CommandMark.Open });
-            Shared(KeyKind.Moves, new Command("To the list", ItemKeys.Back, () => Navigator.Select()) { When = InText, Mark = CommandMark.Open });
         }
         else if (AddressName is not null)
         {
@@ -946,17 +916,12 @@ public abstract partial class ItemForm : AxKitForm
         /// <summary>The fields of the row you are on, a list (<see cref="DetailPane"/>): the item apps.</summary>
         Fields,
 
-        /// <summary>A text to read, shown on the app's word (<see cref="TextPane"/>, <see cref="ShowText"/>): a diff, a commit. No app of the bundle uses it now.</summary>
-        Text,
-
         /// <summary>None: the navigator fills the window (axMedia's queue, axProcess), with a field above it where the app names one (<see cref="AddressName"/>, axFile).</summary>
         None,
     }
 
     /// <summary>
-    /// What the window's second pane is. The fields of the row you are on by default. With a text, the pane is a
-    /// read-only text under the navigator that the app fills (<see cref="ShowText"/>): the pane keys go to it and
-    /// back, Escape comes back from it, and find acts on it while it has the focus. With none, the navigator fills
+    /// What the window's second pane is. The fields of the row you are on by default. With none, the navigator fills
     /// the window, and neither the pane keys nor the detail pane's commands are made.
     /// </summary>
     protected virtual SecondPane Pane => SecondPane.Fields;
@@ -968,52 +933,12 @@ public abstract partial class ItemForm : AxKitForm
     protected internal override IReadOnlyList<(Place Place, Control Control)> Places => Pane switch
     {
         SecondPane.Fields => [(ItemPlaces.List, Navigator), (ItemPlaces.Fields, DetailPane)],
-        SecondPane.Text => [(ItemPlaces.List, Navigator), (ItemPlaces.Details, TextPane)],
         _ when AddressName is not null => [(ItemPlaces.List, Navigator), (ItemPlaces.Address, AddressField)],
         _ => [(ItemPlaces.List, Navigator)],
     };
 
     /// <summary>Whether the second pane is the fields of the row you are on.</summary>
     private bool HasDetailPane => Pane == SecondPane.Fields;
-
-    /// <summary>The second pane as a text (<see cref="SecondPane.Text"/>): the bundle's read-only text, placed by <see cref="PlaceWith"/> in such a window alone.</summary>
-    protected AxKitTextBox TextPane { get; } = new()
-    {
-        Multiline = true,
-        ReadOnly = true,
-        WordWrap = true,
-        ScrollBars = ScrollBars.Vertical,
-        HideSelection = false,
-        MaxLength = 0,
-        Dock = DockStyle.Fill,
-        TabIndex = 1,
-        AccessibleName = "Details",
-    };
-
-    /// <summary>Where a text pane's keys act.</summary>
-    protected bool InText() => TextPane.Focused;
-
-    /// <summary>
-    /// A text into the text pane, named for what it is:
-    /// the line ends made the control's, the caret on the first line. With <paramref name="focus"/> the focus goes
-    /// there and the name and length are said after NVDA's own reading of the control, not interrupting it;
-    /// without, they are said at once.
-    /// </summary>
-    protected void ShowText(string name, string text, bool focus)
-    {
-        var normalized = text.Replace("\r\n", "\n").TrimEnd('\n').Replace("\n", "\r\n");
-        var lines = normalized.Length == 0 ? 0 : normalized.Split("\r\n").Length;
-        TextPane.AccessibleName = name;
-        TextPane.Text = normalized;
-        TextPane.Select(0, 0);
-        TextPane.ScrollToCaret();
-        if (focus)
-        {
-            TextPane.Focus();
-        }
-
-        Announce($"{name}, {lines} {(lines == 1 ? "line" : "lines")}", !focus);
-    }
 
     /// <summary>
     /// The navigator's keys the app has no use for, which are then no commands of its window: a key that could

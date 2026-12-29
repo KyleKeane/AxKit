@@ -137,8 +137,8 @@ prints them as one page.
      stable parts of axfile so there are only two tabs always").
   In `ItemForm`, with nothing changed for the four item apps (`Pane`, `PlaceWith`, `StatusState`, `EmptyLine`):
   point 1, the busy state and the read ticket the three apps each kept (`ItemForm.Work.cs`; `EntryRefused` starts
-  the read, and `UpLevel` is the app's where the level above is read too); point 2, the pane as none or as a text
-  (`SecondPane`, `TextPane`, `ShowText`); point 8, the field above the list (`AddressName`, its instruction as its
+  the read, and `UpLevel` is the app's where the level above is read too); point 2, the pane as none
+  (`SecondPane`); point 8, the field above the list (`AddressName`, its instruction as its
   name, null for none; `AddressField`, the bundle's field of one line, docked under the menu bar, its entry sound the
   field's own; `InAddress`, where its keys act; `FocusAddress`, the focus there with the whole text selected): Tab,
   Shift+Tab and the bundle's focus keys go between the list and it, the window opens in the list, the place is

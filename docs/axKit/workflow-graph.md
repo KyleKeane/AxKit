@@ -83,8 +83,8 @@ Non-goals:
 - WG-1.2 **The channel says the place.** `state` carries the place's id beside the focused control's name and role,
   so that a script and axKit Tools both know where the focus is by the same name.
   Built: `AxKit.Forms/Place` (an id, the words, whether a waypoint) and one table per kind of window,
-  `ConversationPlaces` (`text`, `field`), `EditorPlaces` (`text`, `details`), `ItemPlaces` (`list`, and the second
-  pane by its kind: `fields`, `details`, `log`) and `HotkeyPlaces` (`field`); the kind's class gives each place its
+  `ConversationPlaces` (`text`, `field`), `EditorPlaces` (`text`, `details`), `ItemPlaces` (`list`, the second
+  pane's `fields`, and `address`) and `HotkeyPlaces` (`field`); the kind's class gives each place its
   control (`AxKitForm.Places`), and a place's id is the app's name and the table's id, `axCalc.field` (the
   assistant's: the kinds of window name their places once, in their own words, "the field", "the conversation"; an
   app gives other words only with a table of its own). One app has a
@@ -98,8 +98,8 @@ Non-goals:
   Built (`AxKitForm.OverId`): `none`, `menu`, `dialog` (a Windows dialog, while `DialogShowing`),
   `palette`, `form`, `error`, `question` (a notice with a field, a list or more than one button), `notice`, and
   `choice` (the focus inside a `ControlArea`, which stands in a place: axClaude's question, Go to line). The choice in
-  a place is over it, not a place of its own (the assistant's). The second pane of the navigator is three places, one
-  per kind (`fields`, `details`, `log`), since their keys differ. While
+  a place is over it, not a place of its own (the assistant's). The second pane of the navigator is one place, `fields`
+  (its text pane left on 2026-12-29, `docs/axKit/removed.md`). While
   something is over the places, the place is the one the focus was last in. The channel's `state` carries `place` and
   `over`.
 

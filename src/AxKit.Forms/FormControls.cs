@@ -115,7 +115,7 @@ public sealed class FormControls : FlowLayoutPanel
             case Keys.Return:
                 ToggleNavigation();
                 return true;
-            case Keys.Space when Fields().FirstOrDefault(control => control.ContainsFocus) is AxKitCheckBox or FormCheckList or FormRadioList || ActiveButton():
+            case Keys.Space when Fields().FirstOrDefault(control => control.ContainsFocus) is AxKitCheckBox or FormCheckList || ActiveButton():
                 return false;
             case >= Keys.A and <= Keys.Z or >= Keys.D0 and <= Keys.D9:
                 FindField(code is >= Keys.A and <= Keys.Z ? (char)('a' + (code - Keys.A)) : (char)('0' + (code - Keys.D0)));
@@ -270,15 +270,6 @@ public sealed class FormControls : FlowLayoutPanel
         return list;
     }
 
-    /// <summary>A choice of one as a list where Space chooses (rule 20): one Tab stop, the arrows move without choosing.</summary>
-    public FormRadioList AddRadioList(string name, IReadOnlyList<string> items, int chosen)
-    {
-        var list = new FormRadioList(items, chosen) { AccessibleName = name, Margin = new Padding(0) };
-        list.Height = list.ItemHeight * Math.Clamp(items.Count, 1, 8) + 6;
-        Add(list, name);
-        return list;
-    }
-
     /// <summary>A button inside the form (Check all before a check list): Enter or Space presses it, as any button.</summary>
     public Button AddButton(string text, Action pressed)
     {
@@ -374,7 +365,6 @@ public sealed class FormControls : FlowLayoutPanel
     private static string KindOf(Control control) => control switch
     {
         FormCheckList => "check list",
-        FormRadioList => "choice of one",
         AxKitCheckBox => "check box",
         ListBox => "list",
         TextBoxBase { Multiline: true } => "text of several lines",
@@ -387,7 +377,7 @@ public sealed class FormControls : FlowLayoutPanel
         TextBox { UseSystemPasswordChar: true } or TextBox { PasswordChar: not '\0' } => null,
         TextBoxBase box => box.Text,
         AxKitCheckBox box => box.Checked ? "checked" : "not checked",
-        FormCheckList or FormRadioList => ((ListBox)control).Items.Cast<object>().Select(item => item.ToString()).ToArray(),
+        FormCheckList => ((ListBox)control).Items.Cast<object>().Select(item => item.ToString()).ToArray(),
         ListBox list => list.SelectedItem?.ToString(),
         _ => null,
     };
