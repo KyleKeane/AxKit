@@ -63,6 +63,8 @@ Each step down holds more detail than the one before.
    - [How axKit is built to this](why/approach.md)
    - [The agents who build axKit: the same model of disability, applied](why/agents.md)
    - [humanOS: the maintainer and the agents change their tools together](why/humanos.md)
+   - [Framing computational workflows as mindful, participatory, interactive, immersive storytelling](why/soundscapes.md):
+     an idea, not built, for a natural soundscape made from the state of the work
    - [Sources](why/sources.md)
 4. Everything: the specifications, the workflows and the rules of the project are in this same folder, starting
    at [the documents of axKit](axKit/README.md).

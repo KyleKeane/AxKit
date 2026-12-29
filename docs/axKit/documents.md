@@ -305,6 +305,11 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   network at all: what he said, the recommendation (a self-contained engine of rules and tables, a model only by a
   hand-over to axChatLocal), what exists to build on, the design (the kinds of request, a word index over axKit's own
   documents, a closed set of tools), the stages, the exam that measures it, and the decisions that are his. Deleted when the work is built and specified.
+- `soundscapes.md`: the design and implementation notes of parameter-generated soundscapes (the maintainer's idea of
+  2026-12-29): his idea in plain words, what the repository already decides about sound, the inventory of parameters,
+  the mapping table and its checks, the generator, the screen reader's voice first, adaptation to the person, the
+  command palette as choices in the place, the measurement, and his open questions; its public page is
+  `docs/why/soundscapes.md`. Taken up by the sound design of 7; deleted when the work is built and specified.
 - `working-process.md`: how a session and a batch of work run, from the brief to the pushed commit and its second look; what an agent may do; where each thing is the one source.
 - `process.json`: the development procedure as data, the one statement of when tests, window checks and passes run:
   the moments of a change (session, work, push, release), the steps of each with its script, where it runs, its

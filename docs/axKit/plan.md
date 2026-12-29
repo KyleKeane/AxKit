@@ -2315,6 +2315,15 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   still, and only once the sound is mature: the same events drive what is seen (the screen flashed in a colour for
   very low vision, a visual world made in a game engine). So an event sent out says what happened, never which
   sound to play, and each receiver makes of it what it will. Nothing is designed yet. Item: "axKit: background music that changes while something waits for him".
+- **Parameter-generated soundscapes** (the maintainer's idea of 2026-12-29, for the sound design of 7): parameters of
+  the interface generate a naturalistic soundscape the user stands inside (his example: each window a tree, its
+  processes and updates the birds singing in it, a closed window the flock flying off), and the command palette's
+  choices become choices made in that place, with real results on axKit and the desktop; adapted to each person's
+  sensory needs and preferred environment; before or after the spatial audio engine above. The public page,
+  [Framing computational workflows as mindful, participatory, interactive, immersive storytelling](../why/soundscapes.md),
+  was published at once at his word; the design and implementation notes are `docs/axKit/soundscapes.md`, taken up
+  when the sound design begins. Nothing is built before then; every sound is a kind of the closed event list and is
+  chosen by his ear. Item: "axKit: parameter-generated soundscapes, the interface as a natural place to stand in".
 - **An access layer over a workflow discovery program** (asked 2026-12-20, aiming at 7.0): a program in which an
   agent finds out how a task is done on the computer and writes it down as a workflow; the first such program is
   being built by the maintainer's student. axKit runs it as it runs every outside program (root rule 12: its launcher,
