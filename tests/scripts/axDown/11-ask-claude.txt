@@ -56,6 +56,8 @@ expect said ! Claude on
 do Ask about this window
 expect focus Your question about this window
 type how do I turn word wrap off
+# The question notice holds its Enter for its first second (bundle AX-6.4; not the user's own at once since c13b17b8); the runner types at once.
+wait 1100
 keys enter
 expect state Claude says
 expect state The fake answer: Ctrl+Shift+W
@@ -63,6 +65,7 @@ expect state The fake answer: Ctrl+Shift+W
 # AH-6.3: Tab to the field for more; Enter asks in the same session.
 keys tab
 expect focus Ask more about this answer
+wait 1100
 type and back on
 keys enter
 expect state Claude says
