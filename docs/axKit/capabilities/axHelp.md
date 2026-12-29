@@ -7,7 +7,7 @@ Written by `tools/capabilities.ps1`, never by hand: a part of [the capabilities 
 which holds what stands before every row (Ask, the askers, the class never, the rules of the security record),
 the decisions, what each word here means, the rules by their ids and the undecided questions.
 
-axHelp has 84 commands in the inventory: the 19 of its own below, and 65 that every app has alike, which stand once in [the commands every app has](every-app.md). A protected app: its window answers no program, by no form and no key; Ask cannot be turned on there, and no step of a workflow reaches it (D8). Each command is sorted below as its act would be, so that the table is whole, and each line says that no asker but his hands reaches it.
+axHelp has 84 commands in the inventory: the 17 of its own below, and 67 that every app has alike, which stand once in [the commands every app has](every-app.md). A protected app: its window answers no program, by no form and no key; Ask cannot be turned on there, and no step of a workflow reaches it (D8). Each command is sorted below as its act would be, so that the table is whole, and each line says that no asker but his hands reaches it.
 
 ## Read: what "Programs may read" lets a program do, 2 commands
 
@@ -39,15 +39,13 @@ None.
 - Fast (Haiku), in the Options, Conversation model menu. Reach: in-window. Asks each time: setting-change. Askers: his hands alone; a protected app answers no program (N-12). CR-10.
 - Strongest (Opus), in the Options, Conversation model menu. Reach: in-window. Asks each time: setting-change. Askers: his hands alone; a protected app answers no program (N-12). CR-10.
 
-## What no program does, 8 commands
+## What no program does, 6 commands
 
 No program runs these and no alert names them, whatever is on; each names its entry of the class never, and where a proved asker's exception covers that entry, its line says so.
 
 - axKit Tools can control this app, in the axKit, axKit Tools menu. No program: N-6. Reach: permissions. Askers: his hands alone; a protected app answers no program (N-12). CR-5.
 - axKit Tools can read this app, in the axKit, axKit Tools menu. No program: N-6. Reach: permissions. Askers: his hands alone; a protected app answers no program (N-12). CR-5.
-- Clear recent files and folders, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone; a protected app answers no program (N-12). CR-9.
 - Hotkey, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone; a protected app answers no program (N-12). CR-9.
-- Keep recent files and folders, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone; a protected app answers no program (N-12). CR-9.
 - Keep the conversation ready in the background, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone; a protected app answers no program (N-12). CR-9.
 - Start with Windows, in the Options, General menu. No program: N-20. Reach: permissions, another-program. Askers: his hands alone; a protected app answers no program (N-12). CR-109.
 - Quit axHelp, in the Session menu. No program: N-10. Reach: no-undo. Askers: his hands alone; a protected app answers no program (N-12). CR-70.

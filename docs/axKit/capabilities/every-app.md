@@ -7,7 +7,7 @@ Written by `tools/capabilities.ps1`, never by hand: a part of [the capabilities 
 which holds what stands before every row (Ask, the askers, the class never, the rules of the security record),
 the decisions, what each word here means, the rules by their ids and the undecided questions.
 
-Every app of axKit has these 65 commands alike, so they stand here once and on no app's page. In a protected app (axAutomate, axClip, axHelp, axPass) none of them answers a program, and in an item window (axTask, axTemplate) a program's change goes to the inbox: each line says so where it holds.
+Every app of axKit has these 67 commands alike, so they stand here once and on no app's page. In a protected app (axAutomate, axClip, axHelp, axPass) none of them answers a program, and in an item window (axTask, axTemplate) a program's change goes to the inbox: each line says so where it holds.
 
 ## Read: what "Programs may read" lets a program do, 0 commands
 
@@ -62,7 +62,7 @@ None.
 - Reload theme, in the Options, Theme menu. Reach: in-window. Asks each time: setting-change. Askers: a program, a proved axHelp and a locked workflow's run, under Change settings. In axAutomate, axClip, axHelp, axPass: his hands alone; a protected app answers no program (N-12). CR-10.
 - Theme on, in the Options, Theme menu. Reach: in-window. Asks each time: setting-change. Askers: a program, a proved axHelp and a locked workflow's run, under Change settings. In axAutomate, axClip, axHelp, axPass: his hands alone; a protected app answers no program (N-12). CR-10.
 
-## What no program does, 29 commands
+## What no program does, 31 commands
 
 No program runs these and no alert names them, whatever is on; each names its entry of the class never, and where a proved asker's exception covers that entry, its line says so.
 
@@ -83,8 +83,10 @@ No program runs these and no alert names them, whatever is on; each names its en
 - Command palette, in the Help menu. No program: N-18. Reach: moves-him, his-next-key. Askers: his hands alone (N-18). CR-18.
 - Your reports, in the Help menu. No program: N-8. Reach: network. Askers: his hands alone (N-8). CR-19.
 - Check for updates at start, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
+- Clear recent files and folders, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
 - Edit app keys file, in the Options menu. No program: N-1. Reach: permissions, new-session. Askers: his hands alone (N-1). CR-77.
 - Keep a log of events, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
+- Keep recent files and folders, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
 - Open the sounds folder, in the Options menu. No program: N-1. Reach: permissions, new-session. Askers: his hands alone (N-1). CR-77.
 - Say why a command is refused, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
 - Word said before a question, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.

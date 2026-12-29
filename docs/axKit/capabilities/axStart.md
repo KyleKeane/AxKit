@@ -7,7 +7,7 @@ Written by `tools/capabilities.ps1`, never by hand: a part of [the capabilities 
 which holds what stands before every row (Ask, the askers, the class never, the rules of the security record),
 the decisions, what each word here means, the rules by their ids and the undecided questions.
 
-axStart has 90 commands in the inventory: the 25 of its own below, and 65 that every app has alike, which stand once in [the commands every app has](every-app.md). Its windows start with Ask off where he has set nothing: while Ask is off a program's request is refused with no alert (D11).
+axStart has 90 commands in the inventory: the 23 of its own below, and 67 that every app has alike, which stand once in [the commands every app has](every-app.md). Its windows start with Ask off where he has set nothing: while Ask is off a program's request is refused with no alert (D11).
 
 ## Read: what "Programs may read" lets a program do, 3 commands
 
@@ -42,15 +42,13 @@ None.
 
 None.
 
-## What no program does, 11 commands
+## What no program does, 9 commands
 
 No program runs these and no alert names them, whatever is on; each names its entry of the class never, and where a proved asker's exception covers that entry, its line says so.
 
 - axKit Tools can control this app, in the axKit, axKit Tools menu. No program: N-6. Reach: permissions. Askers: no program; a proved axHelp only requests each change of him, a grave alert in the window whose permission changes, which names who asks, and may request that he turn Ask on; its design is his to review, and its row is not written in code before (AE-2); a locked workflow's run never makes the change itself: it requests of him each change its second consent listed, the request that he turn Ask on among them, each a grave alert at the run (AE-4). CR-5.
 - axKit Tools can read this app, in the axKit, axKit Tools menu. No program: N-6. Reach: permissions. Askers: no program; a proved axHelp only requests each change of him, a grave alert in the window whose permission changes, which names who asks, and may request that he turn Ask on; its design is his to review, and its row is not written in code before (AE-2); a locked workflow's run never makes the change itself: it requests of him each change its second consent listed, the request that he turn Ask on among them, each a grave alert at the run (AE-4). CR-5.
 - Start as administrator, in the Context menu. No program: N-19. Reach: another-program. Askers: his hands alone (N-19). CR-90.
-- Clear recent files and folders, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
-- Keep recent files and folders, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
 - Say the first match while typing, in the Options, General menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
 - Start with Windows, in the Options, General menu. No program: N-20. Reach: permissions, another-program. Askers: no program; a locked workflow's run may ask for a change of Start with Windows, so that a start-up set-up script the user locks and runs can do it: a secure request that he answers himself with the master password of all of axKit, axPass's own, and the run never changes it alone (his answers of 2026-12-25, the second his yes of that evening); it has the second confirmation, C-2 (AE-7); a proved axHelp may ask for a change of Start with Windows over the trusted path, with the other operations that only axHelp and axAutomate can do: a secure request that he answers himself with the master password of all of axKit, axPass's own, and axHelp never changes it alone (his answers of 2026-12-25, the second his yes of that evening); it has the second confirmation, C-2 (AE-8). CR-109.
 - Add a task, in the Options, Hotkeys menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-8.

@@ -52,8 +52,10 @@ every window" or under a heading that names the windows without it; under an app
 - Copy diagnostics. Menu: Help, Diagnostics. Key: none. Mark: act.
 - Test a key. Menu: Help, Diagnostics. Key: none. Mark: act.
 - Check for updates at start. Menu: Options. Key: none. Mark: act. Never run through axKit Tools.
+- Clear recent files and folders. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Edit app keys file. Menu: Options. Key: none. Mark: open. Never run through axKit Tools.
 - Keep a log of events. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
+- Keep recent files and folders. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Open the sounds folder. Menu: Options. Key: none. Mark: open. Never run through axKit Tools.
 - Say why a command is refused. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Word said before a question. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
@@ -72,11 +74,6 @@ every window" or under a heading that names the windows without it; under an app
 - Theme on. Menu: Options, Theme. Key: none. Mark: change. Never run through axKit Tools.
 - Close all windows. Menu: Window. Key: none. Mark: act. Never run through axKit Tools.
 - Say the status. Menu: Window. Key: F9. Mark: read. Never run through axKit Tools.
-
-## In every window but axChatCloud
-
-- Clear recent files and folders. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
-- Keep recent files and folders. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 
 ## In every window but axChatLocal, axClip and axPass
 

@@ -7,7 +7,7 @@ Written by `tools/capabilities.ps1`, never by hand: a part of [the capabilities 
 which holds what stands before every row (Ask, the askers, the class never, the rules of the security record),
 the decisions, what each word here means, the rules by their ids and the undecided questions.
 
-axChatLocal has 115 commands in the inventory: the 50 of its own below, and 65 that every app has alike, which stand once in [the commands every app has](every-app.md). Its windows start with Ask off where he has set nothing: while Ask is off a program's request is refused with no alert (D11).
+axChatLocal has 115 commands in the inventory: the 48 of its own below, and 67 that every app has alike, which stand once in [the commands every app has](every-app.md). Its windows start with Ask off where he has set nothing: while Ask is off a program's request is refused with no alert (D11).
 
 ## Read: what "Programs may read" lets a program do, 1 command
 
@@ -53,14 +53,12 @@ axChatLocal has 115 commands in the inventory: the 50 of its own below, and 65 t
 - Show the model's thinking, in the Options, Conversations menu. Reach: in-window. Asks each time: setting-change. Askers: a program, a proved axHelp and a locked workflow's run, under Change settings. CR-10.
 - Flash the taskbar button, in the Options, When the reply is done menu. Reach: in-window. Asks each time: setting-change. Askers: a program, a proved axHelp and a locked workflow's run, under Change settings. CR-10.
 
-## What no program does, 21 commands
+## What no program does, 19 commands
 
 No program runs these and no alert names them, whatever is on; each names its entry of the class never, and where a proved asker's exception covers that entry, its line says so.
 
 - Background music on or off, a key with no menu item. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). Open question: U-5. CR-36.
 - Quote this line into the message, in the Context menu. No program: N-14. Reach: his-next-key, another-program. Askers: his hands alone (N-14). CR-56.
-- Clear recent files and folders, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
-- Keep recent files and folders, in the Options menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
 - "Queued" after a message that waits its turn, in the Options, Announcements menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-8.
 - Keep conversations, in the Options, Conversations menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.
 - Keep conversations for, in the Options, Conversations menu. No program: N-16. Reach: permissions. Askers: his hands alone (N-16). CR-9.

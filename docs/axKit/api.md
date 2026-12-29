@@ -53,10 +53,10 @@ The exceptions to the result of a mark:
 
 ## The counts
 
-- 2285 commands in 18 apps.
-- Takes: none 1886, path 3, name 7, free 52, choice 337.
-- Gives: words 881, place 703, state 364, setting 337.
-- Through: menu 1938, key 1180, palette 1938, tools 745, commandLine 0.
+- 2287 commands in 18 apps.
+- Takes: none 1887, path 3, name 7, free 52, choice 338.
+- Gives: words 881, place 703, state 365, setting 338.
+- Through: menu 1940, key 1180, palette 1940, tools 745, commandLine 0.
 - Exceptions: 1, over 1 apps' commands.
 
 ## axAutomate, 122 commands
@@ -283,7 +283,7 @@ The exceptions to the result of a mark:
 - Clear the field. Takes none; gives state; change. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 - Switch between the view and the field. Takes none; gives place; open. Through key. Not through menu: keyAlone; palette: keyAlone; tools: keyAlone; commandLine: keyAlone.
 
-## axChatCloud, 142 commands
+## axChatCloud, 144 commands
 
 - Choose the model, Actions. Takes none; gives words; act. Through menu, palette, tools. Not through key: noKey; commandLine: notBuilt.
 - Clear the conversation, Actions. Takes none; gives words; act. Through menu, palette, tools. Not through key: noKey; commandLine: notBuilt.
@@ -376,8 +376,10 @@ The exceptions to the result of a mark:
 - Next bookmark, Navigation. Takes none; gives place; open. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Previous bookmark, Navigation. Takes none; gives place; open. Through menu, key, palette, tools. Not through commandLine: notBuilt.
 - Check for updates at start, Options. Takes choice; gives setting; act. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Clear recent files and folders, Options. Takes none; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Edit app keys file, Options. Takes none; gives place; open. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Keep a log of events, Options. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
+- Keep recent files and folders, Options. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Open the sounds folder, Options. Takes none; gives place; open. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Say why a command is refused, Options. Takes choice; gives setting; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.
 - Word said before a question, Options. Takes free; gives state; change. Through menu, palette. Not through key: noKey; tools: setting; commandLine: setting.

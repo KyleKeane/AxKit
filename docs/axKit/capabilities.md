@@ -248,15 +248,15 @@ None yet.
 
 ## Counts
 
-- Commands: 2285 rows of the inventory in 18 apps. Sorted: 2219, of them 614 with an open question on their line. Not sorted, undecided: 66.
+- Commands: 2287 rows of the inventory in 18 apps. Sorted: 2221, of them 614 with an open question on their line. Not sorted, undecided: 66.
 - Read: 26 commands.
 - Edit here: 236 commands, 45 of them asking each time, 2 of them meeting a confirmation.
 - Move my focus: 627 commands, 13 of them asking each time.
 - Send to my apps: 345 commands, 110 of them asking each time, 1 of them meeting a confirmation.
 - Run commands: 121 commands, 110 of them asking each time, 4 of them meeting a confirmation.
 - Change settings: 135 commands, 135 of them asking each time.
-- What no program does: 729 commands: N-1 90, N-5 2, N-6 108, N-7 1, N-8 18, N-9 6, N-10 20, N-11 92, N-12 1, N-14 3, N-15 1, N-16 364, N-18 18, N-19 1, N-20 4.
-- By asker: 1209 commands that a program, a proved axHelp and a locked workflow's run may ask under their permission; 104 that a proved asker alone may ask, by its exception; 906 that no asker but his hands reaches, of them 435 in a protected app.
+- What no program does: 731 commands: N-1 90, N-5 2, N-6 108, N-7 1, N-8 18, N-9 6, N-10 20, N-11 92, N-12 1, N-14 3, N-15 1, N-16 366, N-18 18, N-19 1, N-20 4.
+- By asker: 1209 commands that a program, a proved axHelp and a locked workflow's run may ask under their permission; 104 that a proved asker alone may ask, by its exception; 908 that no asker but his hands reaches, of them 435 in a protected app.
 - Needing a second permission as well: 152 commands.
 - Tools of axKit Tools: 14. Kinds of step of a workflow: 51, of them 17 that axKit cannot state from the file or states only for some commands. Settings: 132, of them 27 a program may ask to change, 105 no program changes, 90 with the mark trust, 79 on an app's closed list to read, 44 not read, 9 whose reading is undecided.
 - Undecided: 8 questions. Rules: 107. Exceptions: 10. Never: 20. Askers' exceptions: 8. Rules of the security record: 48.
@@ -265,7 +265,7 @@ None yet.
 
 - axAutomate, a protected app: 122 commands. Read 2, Edit here 18, Move my focus 41, Send to my apps 16, Run commands 2, Change settings 6, no program 35, undecided 2. Its window answers no program: no asker but his hands reaches any of it (D8).
 - axCalc: 96 commands. Read 0, Edit here 11, Move my focus 19, Send to my apps 16, Run commands 2, Change settings 9, no program 34, undecided 5. Its windows start with Ask off where he has set nothing (D11).
-- axChatCloud: 142 commands. Read 0, Edit here 3, Move my focus 21, Send to my apps 19, Run commands 16, Change settings 9, no program 71, undecided 3. Its windows start with Ask off where he has set nothing (D11).
+- axChatCloud: 144 commands. Read 0, Edit here 3, Move my focus 21, Send to my apps 19, Run commands 16, Change settings 9, no program 73, undecided 3. Its windows start with Ask off where he has set nothing (D11).
 - axChatLocal: 115 commands. Read 1, Edit here 4, Move my focus 23, Send to my apps 17, Run commands 7, Change settings 8, no program 50, undecided 5. Its windows start with Ask off where he has set nothing (D11).
 - axClip, a protected app: 88 commands. Read 2, Edit here 4, Move my focus 19, Send to my apps 15, Run commands 2, Change settings 6, no program 38, undecided 2. Its window answers no program: no asker but his hands reaches any of it (D8).
 - axDown: 149 commands. Read 0, Edit here 34, Move my focus 47, Send to my apps 21, Run commands 4, Change settings 7, no program 34, undecided 2. Its windows start with Ask off where he has set nothing (D11).
@@ -286,25 +286,25 @@ None yet.
 
 Under each permission what it lets a program do, then what no program does; one line a command, with its askers.
 
-- [The commands every app has](capabilities/every-app.md): 65 in each of the 18 apps.
-- [axAutomate](capabilities/axAutomate.md): 57 of its own.
-- [axCalc](capabilities/axCalc.md): 31 of its own.
+- [The commands every app has](capabilities/every-app.md): 67 in each of the 18 apps.
+- [axAutomate](capabilities/axAutomate.md): 55 of its own.
+- [axCalc](capabilities/axCalc.md): 29 of its own.
 - [axChatCloud](capabilities/axChatCloud.md): 77 of its own.
-- [axChatLocal](capabilities/axChatLocal.md): 50 of its own.
-- [axClip](capabilities/axClip.md): 23 of its own.
-- [axDown](capabilities/axDown.md): 84 of its own.
-- [axFile](capabilities/axFile.md): 96 of its own.
-- [axHelp](capabilities/axHelp.md): 19 of its own.
-- [axJSON](capabilities/axJSON.md): 63 of its own.
-- [axMCP](capabilities/axMCP.md): 64 of its own.
-- [axMedia](capabilities/axMedia.md): 65 of its own.
-- [axPass](capabilities/axPass.md): 84 of its own.
-- [axPreview](capabilities/axPreview.md): 57 of its own.
-- [axProcess](capabilities/axProcess.md): 56 of its own.
-- [axStart](capabilities/axStart.md): 25 of its own.
-- [axTask](capabilities/axTask.md): 124 of its own.
-- [axTemplate](capabilities/axTemplate.md): 87 of its own.
-- [axTerminal](capabilities/axTerminal.md): 53 of its own.
+- [axChatLocal](capabilities/axChatLocal.md): 48 of its own.
+- [axClip](capabilities/axClip.md): 21 of its own.
+- [axDown](capabilities/axDown.md): 82 of its own.
+- [axFile](capabilities/axFile.md): 94 of its own.
+- [axHelp](capabilities/axHelp.md): 17 of its own.
+- [axJSON](capabilities/axJSON.md): 61 of its own.
+- [axMCP](capabilities/axMCP.md): 62 of its own.
+- [axMedia](capabilities/axMedia.md): 63 of its own.
+- [axPass](capabilities/axPass.md): 82 of its own.
+- [axPreview](capabilities/axPreview.md): 55 of its own.
+- [axProcess](capabilities/axProcess.md): 54 of its own.
+- [axStart](capabilities/axStart.md): 23 of its own.
+- [axTask](capabilities/axTask.md): 122 of its own.
+- [axTemplate](capabilities/axTemplate.md): 85 of its own.
+- [axTerminal](capabilities/axTerminal.md): 51 of its own.
 
 ## The tools of axKit Tools
 
@@ -784,7 +784,7 @@ A rule's when holds one list for each field it asks about, and a row passes when
 - Settings its commands change: HotkeySettings.StartWithWindows.
 - Why: A start at sign-in is a change of what will run later without him: never an ordinary program's. A locked workflow's run and a proved axHelp over the trusted path, under password protection, are the two askers that may, with the second confirmation, C-2 (AE-7, AE-8). D6, D10, D40.
 
-### A setting of trust, speech, sound, a program, a folder, the update check or what Read reaches, by its name, 202 commands, CR-9
+### A setting of trust, speech, sound, a program, a folder, the update check or what Read reaches, by its name, 204 commands, CR-9
 
 - When: withheld: setting; name: Actions, Undo | Claude Code, Forget this folder's trust | Context, Add to or remove from Bookmarks | Options, Add a program to Open with | Options, Add a project folder | Options, Check for updates at start | Options, Clear recent files and folders | Options, Clear the history of changes in this list | Options, Conversations, Keep conversations | Options, Conversations, Keep conversations for | Options, General, Go to a question as it arrives while I read the conversation | Options, General, Go to a question as it arrives while I read the terminal | Options, General, Keep recordings and exported conversations out of git | Options, General, Say the first match while typing | Options, General, Show files and folders starting with a period | Options, General, Show hidden files and folders | Options, Hotkey | Options, Keep a log of events | Options, Keep recent files and folders | Options, Keep the conversation ready in the background | Options, KeePassXC's tool | Options, Pause recording | Options, Say each file as it starts | Options, Say why a command is refused | Options, Text, Entry sounds | Options, Text, Say new line | Options, Text, Sound on headings | Options, Text, Sound on opening a window | Options, Word said before a question | Session, Top folder.
 - Gives: no program, N-16. Reach: permissions.
