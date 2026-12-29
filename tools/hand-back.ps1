@@ -48,11 +48,10 @@
     numbers   each window script the work added has a number no other script of its folder has, here or on
               origin/main.
     faults    each test class the work gave a [Trait("Holds", ...)] has its entry in docs\axKit\planted-faults.json,
-              proved by a run; then fault-1, fault-2, ...: each entry the work added or changed, and for a unit of
-              class trust each entry over its files (its holder or its fault in a changed file) always, tried by
-              tools\planted-faults.ps1 -Try, which plants it in a copy and must see the holder fail.
-              The tests' strength is measured at a round's end by tools\mutants.ps1, not here (the maintainer's
-              decision of 2026-12-28).
+              its proof run; nothing is planted or run here. The entries a round added or changed are tried at the
+              round's end by tools\planted-faults.ps1 -Since, and the tests' strength is measured there by
+              tools\mutants.ps1 (docs\axKit\process.json, the moment round-end; the maintainer's decisions of
+              2026-12-28 and 2026-12-29).
     report  the report file is there with the headed parts "Decisions the brief did not make", "Not verified",
               "Looks wrong, not touched" and "Changelog".
     state     the worktree's state is the same at the end as at the start: nothing changed under the checks.
@@ -154,7 +153,6 @@ if (-not (Test-Path -LiteralPath $unitPath -PathType Leaf)) {
     elseif (@($unitData.files | Where-Object { "$_".Trim() }).Count -eq 0) { Add-Check 'unit' $false "the unit file $unitPath names no files." @(); $unitData = $null }
     else { Add-Check 'unit' $true "the unit file $unitPath, $(@($unitData.files).Count) file line(s), class $(if ($unitData.class) { $unitData.class } else { 'ordinary' })." @() }
 }
-$trust = ($null -ne $unitData) -and ("$($unitData.class)".Trim() -ieq 'trust')
 
 # The base: the unit's, when it is a commit here; else the common base with origin/main, else with main.
 $base = ''
@@ -388,71 +386,37 @@ function Get-BaseText([string]$Path) {
     if ($null -eq $bytes) { return '' }
     return (New-Object Text.UTF8Encoding($false)).GetString($bytes)
 }
-# The entries of a version of the record: Reads is false when the text is there and does not read as JSON.
-function Read-FaultEntries([string]$Text) {
-    if (-not $Text) { return [pscustomobject]@{ Reads = $true; Entries = @() } }
-    try { $document = $Text | ConvertFrom-Json -ErrorAction Stop } catch { return [pscustomobject]@{ Reads = $false; Entries = @() } }
-    return [pscustomobject]@{ Reads = $true; Entries = @(@($document.entries) | Where-Object { $null -ne $_ }) }
-}
 $faultLines = @()
 $faultBad = 0
 $recordFile = Join-Path $root 'docs\axKit\planted-faults.json'
+$nowEntries = @()
 $nowText = ''
 if (Test-Path -LiteralPath $recordFile -PathType Leaf) { $nowText = [IO.File]::ReadAllText($recordFile, [Text.Encoding]::UTF8) }
-$nowRead = Read-FaultEntries $nowText
-$baseRead = Read-FaultEntries (Get-BaseText 'docs/axKit/planted-faults.json')
-if (-not $nowRead.Reads) { $faultBad++; $faultLines += 'docs\axKit\planted-faults.json does not read as JSON.' }
-$baseByKey = @{}
-foreach ($entry in @($baseRead.Entries)) { $baseByKey["$($entry.rule)`t$($entry.holder)"] = (ConvertTo-Json -InputObject $entry -Depth 10 -Compress) }
+if ($nowText.Trim()) {
+    try { $nowEntries = @(@(($nowText | ConvertFrom-Json -ErrorAction Stop).entries) | Where-Object { $null -ne $_ }) }
+    catch { $faultBad++; $faultLines += 'docs\axKit\planted-faults.json does not read as JSON.' }
+}
 $nowByKey = @{}
-foreach ($entry in @($nowRead.Entries)) { $nowByKey["$($entry.rule)`t$($entry.holder)"] = $entry }
+foreach ($entry in $nowEntries) { $nowByKey["$($entry.rule)`t$($entry.holder)"] = $entry }
 
 # The new holders: a test class of a changed source under tests whose (rule, class) the base's source lacks.
-$changedHolders = @{}
+$newHolders = 0
 foreach ($path in @($present | Where-Object { $_ -match '^tests/[^/]+/.+\.cs$' })) {
     $project = $path.Split('/')[1]
     $nowHolders = Get-Holders ([IO.File]::ReadAllText((Join-Path $root ($path -replace '/', '\')))) $project
     $wasHolders = Get-Holders (Get-BaseText $path) $project
     foreach ($holder in $nowHolders.Keys) {
-        $changedHolders[$holder] = $true
         foreach ($rule in $nowHolders[$holder]) {
             if ($wasHolders.ContainsKey($holder) -and @($wasHolders[$holder]) -contains $rule) { continue }
+            $newHolders++
             $entry = $nowByKey["$rule`t$holder"]
             if ($null -eq $entry) { $faultBad++; $faultLines += "$holder holds $rule and has no entry in docs\axKit\planted-faults.json: write its planted fault." }
             elseif ("$($entry.proof)" -ne 'run') { $faultBad++; $faultLines += "$holder holds $rule and its entry's proof is '$($entry.proof)': a new holder is proved by a run (proof run), so that it is seen to fail." }
         }
     }
 }
-
-# What is tried: each entry added or changed, and for a unit of class trust each entry over its files.
-$toTry = New-Object System.Collections.ArrayList
-foreach ($key in @(Sort-Ordinal @($nowByKey.Keys))) {
-    $entry = $nowByKey[$key]
-    if ("$($entry.proof)" -ne 'run') { continue }
-    $isNew = (-not $baseByKey.ContainsKey($key)) -or ($baseByKey[$key] -cne (ConvertTo-Json -InputObject $entry -Depth 10 -Compress))
-    $over = $false
-    if ($trust) {
-        $holder = "$($entry.holder)"
-        if ($changed -icontains $holder -or $changedHolders.ContainsKey($holder)) { $over = $true }
-        foreach ($change in @($entry.fault)) { if ($null -ne $change -and $changed -icontains ("$($change.file)".Replace('\', '/'))) { $over = $true } }
-    }
-    # Each key comes once (the keys of a table), so each entry is tried once.
-    if ($isNew -or $over) { [void]$toTry.Add($entry) }
-}
-if ($trust -and $toTry.Count -eq 0) { $faultBad++; $faultLines += 'a unit of class trust tries a planted fault of each check over its files, and no entry of docs\axKit\planted-faults.json is over them: write one.' }
-$faultSaid = "$($toTry.Count) planted fault(s) to try."
-if ($faultBad -gt 0) { Add-Check 'faults' $false "$faultBad thing(s) to mend: $($faultLines -join ' ')" (@($faultLines) + @($toTry | ForEach-Object { "to try: $($_.rule) / $($_.holder)" })) }
-else { Add-Check 'faults' $true $faultSaid @($toTry | ForEach-Object { "to try: $($_.rule) / $($_.holder)" }) }
-$faultNumber = 0
-foreach ($entry in $toTry) {
-    $faultNumber++
-    $entryFile = Join-Path $outFolder "fault-$faultNumber.json"
-    [IO.File]::WriteAllText($entryFile, (ConvertTo-Json -InputObject $entry -Depth 10), (New-Object Text.UTF8Encoding($false)))
-    $tried = Invoke-Child @('-File', (Join-Path $root 'tools\planted-faults.ps1'), '-Try', $entryFile)
-    $label = "$($entry.rule) / $($entry.holder)"
-    if ($tried.Code -eq 0) { Add-Check "fault-$faultNumber" $true "$label failed on its planted fault, as it must." $tried.Lines }
-    else { Add-Check "fault-$faultNumber" $false "$label was not seen to fail on its planted fault (exit $($tried.Code)): its file says how." $tried.Lines }
-}
+if ($faultBad -gt 0) { Add-Check 'faults' $false "$faultBad thing(s) to mend: $($faultLines -join ' ')" $faultLines }
+else { Add-Check 'faults' $true "$newHolders new holder(s), each with its entry; the entries are tried at the round's end (tools\planted-faults.ps1 -Since), not here." @() }
 
 # ---- report ----
 $required = @('Decisions the brief did not make', 'Not verified', 'Looks wrong, not touched', 'Changelog')

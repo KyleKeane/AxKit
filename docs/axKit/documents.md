@@ -333,7 +333,7 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
 - `planted-faults.json`: the planted faults, one entry for every holder `tools\rules.ps1 -List` names (care aside):
   the smallest change that breaks the rule, as data planted in a copy of the repository, the failure the holder must
   then show, and its proof (run, by hand, or not yet with the reason). `tools\planted-faults.ps1` plants and runs them
-  at a release; its `-Check`, in the quick checks, holds the record to the map both ways.
+  at each round's end for the entries the round touched (`-Since`) and all of them at a release; its `-Check`, in the quick checks, holds the record to the map both ways.
 - `measurements.json`: the measurements phase 3 of the framework is judged by (`framework.md` FW-7.6), one dated
   measurement a line, only ever appended, each with its commit and the processors' load: the shape of the code, what a
   new app of each window type writes itself, the counts of scripts, goals, checks and commands, and the starts of

@@ -14,7 +14,7 @@ A builder's work is not done when it is built; it is done when the record says o
 3. No personal data in any file (`PrivacyTests`); no key, passphrase or token anywhere. Never commit, push, merge, or run `tools\item.ps1` against the real list.
 4. Run the tests of what you changed, by class: `.\test.ps1 <Project> -Class <words>` (never a bare `dotnet test`), then `.\tools\pages.ps1 -Check`, and every test line `.\tools\touches.ps1 -Changed` prints for your changes. Send each output to a file under `%TEMP%\axkit-work\tooling\<unit>-*.txt` and read its last line and failing lines, not the whole file. After a bare `dotnet build`, `dotnet build-server shutdown`.
 5. Window scripts you wrote or changed: each played once, by its file, on the hidden desktop (`dotnet run --project tools\AxAutomate -c Release -- <script> --build`), never a folder and never another app's. A probe never takes the maintainer's foreground.
-6. A new test class carries `[Trait("Holds", "<rule id>")]` and an entry in `docs\axKit\planted-faults.json`: a check that cannot fail is not a check; try the planted fault.
+6. A new test class carries `[Trait("Holds", "<rule id>")]` and an entry in `docs\axKit\planted-faults.json`: a check that cannot fail is not a check; the round's end tries its planted fault.
 
 ## The report
 
@@ -30,7 +30,7 @@ A builder's work is not done when it is built; it is done when the record says o
 
 8. From the worktree's root, as one background task (it may wait its turn at the test lock; time limit an hour):
    `.\tools\hand-back.ps1 -Unit <name or unit file> -Report <file>`, as the brief's last line gives it.
-   In order it holds: the changed files are the unit's; none is a file the guard keeps; `pages.ps1 -Check`; each test line of `touches.ps1 -Changed`; the lint of changed window scripts and one play of each; notes limits and free script numbers; for a new holder, and always for class trust, `planted-faults.ps1 -Try`; the report's four sections. It writes the record `%TEMP%\axkit-work\hand-back\<worktree>.json`.
+   In order it holds: the changed files are the unit's; none is a file the guard keeps; `pages.ps1 -Check`; each test line of `touches.ps1 -Changed`; the lint of changed window scripts and one play of each; notes limits and free script numbers; each new holder's entry in `planted-faults.json` with its proof run (the faults themselves are tried at the round's end, `planted-faults.ps1 -Since`); the report's four sections. It writes the record `%TEMP%\axkit-work\hand-back\<worktree>.json`.
 9. Read its last line only: `hand-back: ok`, or `hand-back: refused, <n> to mend`. A refusal lists each failing check; mend that one thing and run it again. Do not weaken a check, edit a file out of your unit to pass, or delete a test.
 10. Two tries, then change the approach (`working-process.md` section 12, rule 1): a problem tried twice the same way is not tried a third time. Stop, write what is ruled out in the report under "Not verified", and hand back the refusal as it is; the bring is the second lock and the coordinator decides.
 11. Any change after an ok makes the record stale (its state is a hash of the worktree). After a late edit, run the check again.

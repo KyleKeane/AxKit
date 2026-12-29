@@ -587,9 +587,9 @@ made up for the occasion.
   record covers runs, and the commit on main runs its tests again); lint (the changed window scripts through `tools/lint-scripts.ps1`, each by its
   path); play (each changed script of `tests/scripts` plays once through `tools/run-scripts.ps1`, one of
   `tests/nvda-scripts` named and not played); notes (within NotesTests' limit); numbers (each added window script's
-  number free here and on origin/main); faults and fault-1, fault-2, ... (each test class the work gave a `Holds`
-  trait has its entry in `planted-faults.json`, proved by a run, and each entry added or changed, for a unit of class
-  trust each over its files, is tried by `tools/planted-faults.ps1 -Try`); report (the report has its four headed
+  number free here and on origin/main); faults (each test class the work gave a `Holds` trait has its entry in
+  `planted-faults.json`, its proof run; no fault is planted here: the round's end tries the round's entries with
+  `tools/planted-faults.ps1 -Since`, the moment `round-end`); report (the report has its four headed
   parts, "Decisions the brief did not make", "Not verified", "Looks wrong, not touched" and "Changelog"); state (the
   worktree did not change under the checks). It writes the record `%TEMP%\axkit-work\hand-back\<worktree>.json`
   (unit, worktree, base, head, state, at, verdict, checks, report, tries: the runs of this worktree for this unit,
@@ -778,11 +778,15 @@ made up for the occasion.
   every row of the assistant's guard says which rule it holds; and the tree: every rule names one value, every
   layer is a list of paths that exist or `none: <why>` (`RulesTreeTests` holds the same). `dotnet test --filter
   Holds=<id>` runs the tests of one rule. `-List` prints one line per rule and holder, for `planted-faults.ps1`.
-- `tools/planted-faults.ps1 [-Rule <id>] [-Holder <words>] [-Check]`: every check that holds a rule seen to fail. It
+- `tools/planted-faults.ps1 [-Rule <id>] [-Holder <words>] [-Since <commit>] [-Check] [-Try <file>]`: every check that holds a rule seen to fail. It
   copies the repository into a run folder under `%TEMP%`, plants each fault of `docs/axKit/planted-faults.json` there
   and runs its holder (a test class, a script, a hook, a row of the guard); an entry passes only when the holder fails
   as expected, and fails when it passes, fails without its fault, or the fault cannot be applied. The checkout is
-  never written. 43 minutes in its first whole run: a step of the release (`process.json`). `-Check` (in the quick checks) runs nothing: every
+  never written. 43 minutes in its first whole run: a step of the release (`process.json`). `-Since <commit>` runs
+  the round's entries alone, each the record added or changed since the commit or whose holder or fault's file
+  changed since it, those matching `-Rule` or `-Holder` when given: a
+  step of the round's end (the moment `round-end`), over the commit the round's units stand on; none to try ends
+  with 0. `-Try <file>` plants one entry from a file, which no record holds yet. `-Check` (in the quick checks) runs nothing: every
   holder of the map has its entry, and every entry names a holder.
 - `tools/mutants.ps1`: the one measure of the tests' strength (the rule `tests-real`), run by the coordinator at a
   round's end over each script the round changed (`process.json`, the moment `round-end`): seeded mutants by the

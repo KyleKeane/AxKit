@@ -217,6 +217,83 @@ public sealed class PlantedFaultsScriptTests
         Assert.Equal(record, File.ReadAllBytes(Path.Combine(repository.Path, RecordFile)));
     }
 
+    /// <summary>
+    /// -Since, the round's end (the maintainer's yes of 2026-12-29: the round's end tries the planted faults the
+    /// hand-back tried before): nothing changed since the commit is nothing to try and no failure; then the entry the
+    /// record changed, the entry the record added, the entry whose script changed, the entry whose test class's source
+    /// is a new untracked file and the entry whose fault's file changed (its holder and its line alike unchanged) are
+    /// tried, and an entry the round left alone is not; -Holder that matches none of the round's entries says so; a
+    /// commit that is not there, or -Since beside -Check, is a usage error.
+    /// </summary>
+    [Fact]
+    public void Since_tries_the_entries_the_round_added_or_changed_and_those_whose_holder_or_fault_file_it_changed()
+    {
+        const string BaseRules = """
+            param([switch]$List)
+            "procedure`tscript`ttools/check-reads.ps1"
+            "procedure`tscript`ttools/check-blind.ps1"
+            "procedure`tscript`ttools/check-other.ps1"
+            "procedure`ttest`tFake.Tests/SomeTests"
+            "procedure`ttest`tFake.Tests/OtherTests"
+            exit 0
+            """;
+        const string OtherCheck = """
+            param([switch]$Check)
+            $root = Split-Path -Parent $PSScriptRoot
+            $text = [IO.File]::ReadAllText((Join-Path $root 'other.txt'))
+            if ($text.Contains('bad')) { Write-Host 'other.txt says bad.'; exit 1 }
+            exit 0
+            """;
+        const string OtherEntry =
+            """{ "rule": "procedure", "holder": "tools/check-other.ps1", "proof": "run", "fault": [{ "file": "other.txt", "find": "good", "put": "bad" }], "expect": "other.txt says bad" }""";
+        const string NewEntry =
+            """{ "rule": "procedure", "holder": "tools/check-new.ps1", "proof": "run", "fault": [{ "file": "data.txt", "find": "good", "put": "bad" }], "expect": "data.txt says bad" }""";
+        static string TestEntry(string name) =>
+            "{ \"rule\": \"procedure\", \"holder\": \"Fake.Tests/" + name + "\", \"proof\": \"run\", \"fault\": [{ \"file\": \"data.txt\", \"find\": \"good\", \"put\": \"bad\" }], \"expect\": \"A_test\" }";
+        static string Record(params string[] entries) =>
+            "{\n  \"about\": \"The record of a test.\",\n  \"entries\": [\n    " + string.Join(",\n    ", entries) + "\n  ]\n}\n";
+        using var repository = Repository(ProvedEntry, BlindEntry, OtherEntry, TestEntry("SomeTests"), TestEntry("OtherTests"));
+        repository.File("tools/rules.ps1", BaseRules);
+        repository.File("tools/check-other.ps1", OtherCheck);
+        repository.File("other.txt", "good\n");
+        repository.File("tests/Fake.Tests/OtherTests.cs", "public sealed class OtherTests\n{\n}\n");
+        Assert.Equal(0, Git(repository.Path, "add", "-A").ExitCode);
+        Assert.Equal(0, Git(repository.Path, "commit", "-q", "-m", "The round's base").ExitCode);
+        var round = Git(repository.Path, "rev-parse", "HEAD").Printed.Trim();
+
+        var nothing = Planted(repository, "-Since", round);
+        var unknown = Planted(repository, "-Since", "no-such-commit");
+        var withCheck = Planted(repository, "-Since", round, "-Check");
+        File.AppendAllText(Path.Combine(repository.Path, "tools", "check-reads.ps1"), "# a line the round added\n");
+        repository.File("tests/Fake.Tests/SomeTests.cs", "public sealed class SomeTests\n{\n}\n");
+        repository.File("other.txt", "good\nand a line the round added\n");
+        repository.File("tools/check-new.ps1", ReadingCheck);
+        repository.File("tools/rules.ps1", BaseRules.Replace("exit 0", "\"procedure`tscript`ttools/check-new.ps1\"\nexit 0", StringComparison.Ordinal));
+        repository.File(RecordFile, Record(ProvedEntry, BlindEntry.Replace("\"expect\": \"bad\"", "\"expect\": \"bad again\"", StringComparison.Ordinal), OtherEntry, TestEntry("SomeTests"), TestEntry("OtherTests"), NewEntry));
+        var filtered = Planted(repository, "-Since", round, "-Holder", "no-such-holder");
+        var tried = Planted(repository, "-Since", round);
+
+        Assert.True(nothing.ExitCode == 0, nothing.Printed + nothing.Error);
+        Assert.Contains($"No entry of the record was added or changed since {round}, and no holder or fault file of one changed: nothing to try.", nothing.Printed);
+        Assert.DoesNotContain("Copying the repository", nothing.Printed);
+        Assert.Equal(2, unknown.ExitCode);
+        Assert.Contains("no-such-commit is no commit of this repository", unknown.Printed);
+        Assert.Equal(2, withCheck.ExitCode);
+        Assert.Contains("Give -Since alone", withCheck.Printed);
+        Assert.True(filtered.ExitCode == 0, filtered.Printed + filtered.Error);
+        Assert.Contains($"No entry of the round matches -Rule or -Holder: 5 entries of the round since {round}, none of them chosen; nothing to try.", filtered.Printed);
+        Assert.DoesNotContain("No entry of the record was added", filtered.Printed);
+        Assert.True(tried.ExitCode == 1, tried.Printed + tried.Error);
+        Assert.Contains($"The round's entries since {round}: procedure / tools/check-reads.ps1; procedure / tools/check-blind.ps1; procedure / tools/check-other.ps1; procedure / Fake.Tests/SomeTests; procedure / tools/check-new.ps1.", tried.Printed);
+        Assert.Contains("proved: procedure / tools/check-reads.ps1: failed, saying 'data.txt says bad'", tried.Printed);
+        Assert.Contains("NOT PROVED: procedure / tools/check-blind.ps1: it passed with the fault planted", tried.Printed);
+        Assert.Contains("proved: procedure / tools/check-other.ps1: failed, saying 'other.txt says bad'", tried.Printed);
+        Assert.Contains("proved: procedure / tools/check-new.ps1: failed, saying 'data.txt says bad'", tried.Printed);
+        Assert.Contains("NOT PROVED: procedure / Fake.Tests/SomeTests", tried.Printed);
+        Assert.DoesNotContain("Fake.Tests/OtherTests", tried.Printed);
+        Assert.Contains("Planted faults: 5 entries, 3 proved, 2 not proved", tried.Printed);
+    }
+
     [Fact]
     public void Check_holds_each_fault_to_the_repository_as_it_is_and_names_a_find_held_twice()
     {

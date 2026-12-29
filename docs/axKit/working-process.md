@@ -467,9 +467,15 @@ by hand.
   hand-back's refusals and about a third of its time): at a round's end the coordinator runs `tools\mutants.ps1` over
   each script the round changed, and each survivor becomes a test in the next round (`docs/axKit/process.json`, the
   moment "round-end"): **by hand**, the score and the survivors each run's own page.
+- The planted faults the round wrote seen to fail at its end, not at each hand-back (the maintainer's yes of
+  2026-12-29 through the broker, after the try was measured at 14 percent of the hand-back's time): the coordinator
+  runs `tools\planted-faults.ps1 -Since <the commit the round's units stand on>`, each entry the round added or
+  changed, or whose holder or fault's file it changed, planted in a copy, and each entry not proved becomes an item of the next
+  round, as a survivor does (the moment "round-end", the step "planted-faults"): **by hand**. Every entry, at a
+  release (section 9.5).
 - A builder's work comes to the checkout only from a hand-back that holds on the state brought (its files its
-  unit's, none kept, the quick checks, its tests, its window scripts linted and played, its new holders' planted
-  faults seen to fail, its report with its parts): **enforced** (`tools\hand-back.ps1` writes the record,
+  unit's, none kept, the quick checks, its tests, its window scripts linted and played, each new holder with its
+  planted fault's entry, its report with its parts): **enforced** (`tools\hand-back.ps1` writes the record,
   `tools\bring.ps1` refuses without it unless `-NoHandBack <why>` is given and kept); a builder kept from stopping
   before it holds: **by hand** until the hook proposed for it is installed.
 - Window scripts of the apps that use what changed, on the hidden desktop: **by hand** at the batch, but a builder's
@@ -641,7 +647,7 @@ without its tool is a defect of this list.
 | A time written into the notes from memory runs ahead of the clock, by as much as an hour in one night | A time is read from the clock (`Get-Date`) in the turn it is written, or is left out |
 | A commit fails on a test class its builder never ran (NotesTests in 18 failed runs of two days), and the brief's "run them" held nothing (2026-12-25) | `tools/hand-back.ps1` runs every test line `tools/touches.ps1 -Changed` names (a line a passed run of `test.ps1` on the same state and head covers is taken as given, and the commit on main runs it again) and writes its record; `tools/bring.ps1` refuses work without a record that holds on its state (`HandBackScriptTests`, `BringScriptTests`) |
 | A builder's report is lost when the conversation is cleared (2026-12-25) | The report is a file with its four headed parts, refused by `tools/hand-back.ps1` without them |
-| Tests that cannot fail are found by second readers, four in one night (2026-12-25) | `tools/hand-back.ps1` tries each planted fault a work added (`tools/planted-faults.ps1 -Try`) and refuses a new holder whose entry is not proved by a run |
+| Tests that cannot fail are found by second readers, four in one night (2026-12-25) | `tools/hand-back.ps1` refuses a new holder without its entry proved by a run, and the round's end tries each entry the round added or changed (`tools/planted-faults.ps1 -Since`, since 2026-12-29; at each hand-back before) |
 | Two mends in two worktrees contradict each other, and the second is taken back (2026-12-25) | Every brief has its `Files:` line (`tools/brief.ps1`); `tools/wave.ps1` refuses a file in two units or in a worktree's work not brought; `tools/bring.ps1 -Look` names a file changed here or by another worktree since the base |
 | 22 builders share two test slots: runs wait 30 minutes and are ended unrun, and nobody knows who holds a slot (2026-12-25) | Each lock keeps a holder file; a run that waits says whom it waits for; `tools/slots.ps1` prints every lock; `tools/wave.ps1` says the builders in flight against the slots before a start (`FrontTests`) |
 | Changes to the maintainer's files written into a report die there (P1 to P7 of 2026-12-24) | `tools/proposals.ps1`: each one a folder with its target, why, item and test, listed until applied and named when it goes stale (`ProposalsScriptTests`) |

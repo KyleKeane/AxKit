@@ -11,8 +11,8 @@ tools\rules.ps1 -List names (care aside), the fault and the failure the holder m
 by this run, was seen once by hand, or was never yet seen fail, with the reason. It holds the rule "procedure" of
 docs\axKit\rules.json.
 
-The whole run (no -Check) is slow (measured 2026-12-21: 43 minutes for its first 114 faults): it belongs to the release (docs/axKit/process.json, the moment "release")
-and never to a commit or a push. It copies the repository's files (git ls-files, tracked and new, ignored ones aside)
+The whole run (no -Check) is slow (measured 2026-12-21: 43 minutes for its first 114 faults): it belongs to the release (docs/axKit/process.json, the moment "release"),
+the round's own entries (-Since) to the round's end, and never to a hand-back, a commit or a push. It copies the repository's files (git ls-files, tracked and new, ignored ones aside)
 into a run folder under %TEMP% (tools\run-folder.ps1), makes the copy a git repository of its own, and for each entry
 whose proof is "run":
   - plants the fault in the copy: each change to one file, "find" and "put" (the first find replaced; a find that is
@@ -34,6 +34,13 @@ then the counts and the time; exit 1 when an entry to be proved was not.
 
   -Rule <id>       the entries of one rule
   -Holder <words>  the entries whose holder's name holds one of the words (several with commas)
+  -Since <commit>  the round's entries (docs/axKit/process.json, the moment "round-end", the step "planted-faults"):
+                   each entry proved by a run that the record added or changed since the commit, or whose holder
+                   changed since it (a script or a hook: its file; a test class: a file of its project under tests
+                   that declares the class), or a file of whose fault changed since it (the try a trust unit's
+                   hand-back made), the working tree and new files included; with -Rule or -Holder, those of them
+                   that match. None is no failure: the run says so and ends with 0. The hand-back tries no entry since 2026-12-29 (the maintainer's yes
+                   through the broker): the round's end does, over the commit the round's units stand on.
 
 -Check runs nothing and builds nothing: it holds the record to tools\rules.ps1 -List, both ways (every holder has
 its entry, every entry names a holder that exists, none is written twice), and each entry to its form (a proof of
@@ -49,8 +56,8 @@ holder, expect, fault, and build, args or input where its kind needs them; proof
 the map and to the repository as -Check holds an entry (its holder given for its rule, every find in its file), then
 planted in the copy and run as the whole run runs an entry, alone; the record itself is neither read for it nor
 written. When the holder fails as expected, the last line gives the entry as JSON for the record. It is the form for a
-fault tried by hand (the inventory of the errors of 2026-12-23: a planted fault tried by hand each time) and for a
-builder's new check, whose entry is handed over as that file, as data, since a builder changes no shared record.
+fault tried by hand (the inventory of the errors of 2026-12-23: a planted fault tried by hand each time) before it
+is written into the record.
 
 -Record <file> and -Copy are for this script's own tests (PlantedFaultsScriptTests): another record, and the run
 folder kept and named at the end.
@@ -59,6 +66,7 @@ folder kept and named at the end.
   .\tools\planted-faults.ps1 -Check                    the record against the map of the rules
   .\tools\planted-faults.ps1 -Holder SecondWindowTests one holder's faults planted and run
   .\tools\planted-faults.ps1 -Try $env:TEMP\axkit-work\fault-handkey.json   one fault from a file, tried alone
+  .\tools\planted-faults.ps1 -Since 674a3d01               the round's entries, at its end
   .\tools\planted-faults.ps1                           every fault, at a release (most of an hour)
 
 .ROLE
@@ -67,7 +75,7 @@ folder kept and named at the end.
   Example: .\tools\planted-faults.ps1 -Holder SecondWindowTests
 #>
 [CmdletBinding()]
-param([switch]$Check, [string]$Rule = '', [string[]]$Holder = @(), [string]$Record = '', [switch]$Copy, [string]$Try = '')
+param([switch]$Check, [string]$Rule = '', [string[]]$Holder = @(), [string]$Record = '', [switch]$Copy, [string]$Try = '', [string]$Since = '')
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
@@ -79,6 +87,7 @@ $entries = @($data.entries)
 
 # -Try: one entry read from a file, in the record's own form, planted and run alone; the record is not read for it.
 $tryEntry = $null
+if ($Since -ne '' -and ($Check -or $Try -ne '')) { Write-Host 'Give -Since alone, or with -Rule or -Holder: it chooses the round''s entries to run, and -Check and -Try run none of the record''s.'; exit 2 }
 if ($Try -ne '') {
     if ($Check) { Write-Host 'Give -Try alone: it plants one fault from a file, and -Check plants none.'; exit 2 }
     if (-not (Test-Path -LiteralPath $Try -PathType Leaf)) { Write-Host "No file $Try with the entry to try."; exit 2 }
@@ -219,10 +228,67 @@ if ($Check) {
 $started = Get-Date
 # -Holder takes several words, each a holder's (a list through powershell.exe -File comes as one text with commas).
 $words = @($Holder | ForEach-Object { "$_" -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+
+# -Since: the round's entries, by their keys "<rule><tab><holder>": each entry proved by a run that the record added
+# or changed since the commit, or whose holder or a file of whose fault changed since it, the working tree and new
+# files counted.
+$roundKeys = $null
+if ($Since -ne '') {
+    . (Join-Path $root 'tools\hand-back-record.ps1')
+    if ($null -eq (Get-GitOutputBytes $root @('rev-parse', '--verify', '--quiet', "$Since^{commit}"))) { Write-Host "$Since is no commit of this repository: give the commit the round's units stand on."; exit 2 }
+    $utf8 = New-Object Text.UTF8Encoding($false)
+    $rootFull = [IO.Path]::GetFullPath($root).TrimEnd('\')
+    $recordRelative = ''
+    if ($recordPath.StartsWith($rootFull + '\', [StringComparison]::OrdinalIgnoreCase)) { $recordRelative = $recordPath.Substring($rootFull.Length + 1).Replace('\', '/') }
+    $wasEntries = @{}
+    $wasBytes = if ($recordRelative) { Get-GitOutputBytes $root @('show', "${Since}:$recordRelative") } else { $null }
+    if ($null -ne $wasBytes -and $wasBytes.Length -gt 0) {
+        foreach ($entry in @(($utf8.GetString($wasBytes) | ConvertFrom-Json).entries)) {
+            if ($null -ne $entry) { $wasEntries["$($entry.rule)`t$($entry.holder)"] = ConvertTo-Json -InputObject $entry -Depth 10 -Compress }
+        }
+    }
+    $changedFiles = @{}
+    foreach ($gitWords in @(@('diff', '--name-only', '--no-renames', $Since), @('ls-files', '--others', '--exclude-standard'))) {
+        $listedBytes = Get-GitOutputBytes $root (@('-c', 'core.quotepath=false') + $gitWords)
+        if ($null -eq $listedBytes) { Write-Host "git $($gitWords[0]) failed: the files changed since $Since cannot be named."; exit 1 }
+        foreach ($line in @($utf8.GetString($listedBytes) -split "`n")) { if ($line.Trim()) { $changedFiles[$line.Trim().Replace('\', '/').ToLowerInvariant()] = $true } }
+    }
+    $roundKeys = @{}
+    foreach ($entry in $entries) {
+        if ("$($entry.proof)" -ne 'run') { continue }
+        $key = "$($entry.rule)`t$($entry.holder)"
+        $holderName = "$($entry.holder)"
+        $ours = (-not $wasEntries.ContainsKey($key)) -or ($wasEntries[$key] -cne (ConvertTo-Json -InputObject $entry -Depth 10 -Compress))
+        if (-not $ours -and $changedFiles.ContainsKey($holderName.Replace('\', '/').ToLowerInvariant())) { $ours = $true }
+        # A fault in a file the round changed: the entry is over the round's files (the try a trust unit's hand-back made).
+        foreach ($change in @(Get-Changes $entry)) {
+            if (-not $ours -and $changedFiles.ContainsKey("$($change.file)".Replace('\', '/').ToLowerInvariant())) { $ours = $true }
+        }
+        if (-not $ours -and $kindOf[$holderName] -eq 'test') {
+            # A test class's source: a changed file of its project under tests that declares the class.
+            $project = $holderName.Split('/')[0]
+            $class = $holderName.Split('/')[-1].Split('.')[0]
+            $prefix = "tests/$project/".ToLowerInvariant()
+            foreach ($file in @($changedFiles.Keys | Where-Object { $_.StartsWith($prefix) -and $_.EndsWith('.cs') })) {
+                $path = Join-Path $root ($file -replace '/', '\')
+                if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { continue }
+                if ([regex]::IsMatch([IO.File]::ReadAllText($path, [Text.Encoding]::UTF8), '\bclass\s+' + [regex]::Escape($class) + '\b')) { $ours = $true; break }
+            }
+        }
+        if ($ours) { $roundKeys[$key] = $true }
+    }
+}
+
 $chosen = @($entries | Where-Object {
     $name = "$($_.holder)"
-    ($Rule -eq '' -or "$($_.rule)" -eq $Rule) -and ($words.Count -eq 0 -or @($words | Where-Object { $name -like "*$_*" }).Count -gt 0)
+    ($Rule -eq '' -or "$($_.rule)" -eq $Rule) -and ($words.Count -eq 0 -or @($words | Where-Object { $name -like "*$_*" }).Count -gt 0) -and
+    ($null -eq $roundKeys -or $roundKeys.ContainsKey("$($_.rule)`t$($_.holder)"))
 })
+if ($null -ne $roundKeys) {
+    if ($chosen.Count -eq 0 -and $roundKeys.Count -gt 0) { Write-Host "No entry of the round matches -Rule or -Holder: $($roundKeys.Count) entries of the round since $Since, none of them chosen; nothing to try."; exit 0 }
+    if ($chosen.Count -eq 0) { Write-Host "No entry of the record was added or changed since $Since, and no holder or fault file of one changed: nothing to try."; exit 0 }
+    Write-Host "The round's entries since ${Since}: $(@($chosen | ForEach-Object { "$($_.rule) / $($_.holder)" }) -join '; ')."
+}
 if ($chosen.Count -eq 0) { Write-Host 'No entry of the record is chosen.'; exit 1 }
 
 $runFolder = Get-RunFolder $root 'axkit-planted'

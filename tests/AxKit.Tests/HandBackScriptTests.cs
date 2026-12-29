@@ -71,9 +71,13 @@ public sealed class HandBackScriptTests
         exit 0
         """;
 
-    /// <summary>A stand-in for <c>tools/planted-faults.ps1 -Try</c>: says which holder; fails for the expect "never-fails".</summary>
+    /// <summary>
+    /// A stand-in for <c>tools/planted-faults.ps1 -Try</c>: leaves planted-started.txt beside the worktree, says which
+    /// holder, and fails for the expect "never-fails". The hand-back starts it no more (2026-12-29).
+    /// </summary>
     private const string FaultsStandIn = """
         param([string]$Try = '')
+        [IO.File]::WriteAllText((Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) 'planted-started.txt'), 'started')
         $entry = [IO.File]::ReadAllText($Try) | ConvertFrom-Json
         "tried $($entry.holder)"
         if ("$($entry.expect)" -eq 'never-fails') { exit 1 }
@@ -342,8 +346,13 @@ public sealed class HandBackScriptTests
         Assert.Contains(printed, line => line.StartsWith("    Assert.Equal()", StringComparison.Ordinal) && line.Length == 304);
     }
 
+    /// <summary>
+    /// The hand-back plants no fault (the maintainer's yes of 2026-12-29: the round's end tries the round's entries): a
+    /// new holder needs its entry, and its entry's proof is run; with it, the hand-back holds though an entry added would
+    /// not fail on its fault (the stand-in fails for "never-fails"), and tools/planted-faults.ps1 is never started.
+    /// </summary>
     [Fact]
-    public void A_new_holder_needs_its_entry_proved_by_a_run_and_each_new_entry_is_tried()
+    public void A_new_holder_needs_its_entry_proved_by_a_run_and_an_entry_not_tried_is_handed_back()
     {
         using var folder = new TempFolder("hand-back-script");
         var (_, worktree) = Make(folder, ("docs/axKit/planted-faults.json", "{\n  \"about\": \"x\",\n  \"entries\": [\n  ]\n}\n"));
@@ -357,17 +366,25 @@ public sealed class HandBackScriptTests
         Assert.Contains("refused: faults: 1 thing(s) to mend: Some.Tests/NewTests holds procedure and has no entry", without.Printed);
 
         Write(worktree, "docs/axKit/planted-faults.json", "{\n  \"about\": \"x\",\n  \"entries\": [\n"
+            + "    { \"rule\": \"procedure\", \"holder\": \"Some.Tests/NewTests\", \"proof\": \"not yet\", \"why\": \"a test\" }\n  ]\n}\n");
+
+        var notYet = HandBack(folder, worktree, report);
+
+        Assert.True(notYet.ExitCode == 1, notYet.Printed + notYet.Error);
+        Assert.Contains("refused: faults: 1 thing(s) to mend: Some.Tests/NewTests holds procedure and its entry's proof is 'not yet'", notYet.Printed);
+
+        Write(worktree, "docs/axKit/planted-faults.json", "{\n  \"about\": \"x\",\n  \"entries\": [\n"
             + "    { \"rule\": \"procedure\", \"holder\": \"Some.Tests/NewTests\", \"proof\": \"run\", \"fault\": [], \"expect\": \"A_test\" },\n"
             + "    { \"rule\": \"procedure\", \"holder\": \"tools/other.ps1\", \"proof\": \"run\", \"fault\": [], \"expect\": \"never-fails\" }\n  ]\n}\n");
 
         var with = HandBack(folder, worktree, report);
 
-        Assert.True(with.ExitCode == 1, with.Printed + with.Error);
-        Assert.Contains("ok: faults: 2 planted fault(s) to try.", with.Printed);
-        Assert.Contains("ok: fault-1: procedure / Some.Tests/NewTests failed on its planted fault", with.Printed);
-        Assert.Contains("tried Some.Tests/NewTests", CheckOutput(folder, "fault-1"));
-        Assert.Contains("refused: fault-2: procedure / tools/other.ps1 was not seen to fail", with.Printed);
-        Assert.Equal("hand-back: refused, 1 to mend", LastLine(with));
+        Assert.True(with.ExitCode == 0, with.Printed + with.Error);
+        Assert.Contains("ok: faults: 1 new holder(s), each with its entry; the entries are tried at the round's end", with.Printed);
+        Assert.DoesNotContain("fault-1", with.Printed);
+        Assert.False(File.Exists(Path.Combine(Records(folder), "worktree", "fault-1.txt")));
+        Assert.False(File.Exists(Path.Combine(folder.Path, "planted-started.txt")));
+        Assert.Equal("hand-back: ok", LastLine(with));
     }
 
     /// <summary>
@@ -699,19 +716,19 @@ public sealed class HandBackScriptTests
     }
 
     /// <summary>
-    /// Round-end mutants, backlog entry 68 (line 438 of hand-back.ps1): a unit of class trust tries the planted fault of
-    /// an entry whose fault lies in a file the unit changed, though the entry is not new and its holder is not changed;
-    /// an entry that is new, or over the unit's files, or both, is tried once; an entry that is neither is not (and a
-    /// unit of another class tries the new entries only).
+    /// A unit of class trust tries no planted fault either, and needs no entry over its files (until 2026-12-29 it
+    /// tried each entry over them and was refused without one): the round's end tries the entries whose holder the
+    /// round changed (tools/planted-faults.ps1 -Since). Entries added or changed, one of them over the unit's files, and
+    /// a trust unit whose files no entry is over: each handed back, with nothing started.
     /// </summary>
     [Fact]
-    public void A_trust_unit_tries_each_entry_over_its_files_once_and_no_entry_that_is_neither_new_nor_over_them()
+    public void A_trust_unit_tries_no_entry_and_needs_none_over_its_files()
     {
         const string Head = "{\n  \"about\": \"x\",\n  \"entries\": [\n";
         const string Tail = "  ]\n}\n";
         const string Faults = "docs/axKit/planted-faults.json";
         static string Entry(string holder, string file) =>
-            "    { \"rule\": \"procedure\", \"holder\": \"" + holder + "\", \"proof\": \"run\", \"fault\": [{ \"file\": \"" + file + "\", \"find\": \"one\", \"put\": \"two\" }], \"expect\": \"A_test\" }";
+            "    { \"rule\": \"procedure\", \"holder\": \"" + holder + "\", \"proof\": \"run\", \"fault\": [{ \"file\": \"" + file + "\", \"find\": \"one\", \"put\": \"two\" }], \"expect\": \"never-fails\" }";
         var atBase = Head + Entry("tools/b.ps1", "untouched.txt") + ",\n" + Entry("tools/c.ps1", "src.txt") + "\n" + Tail;
         var now = Head + Entry("tools/a.ps1", "src.txt") + ",\n" + Entry("tools/b.ps1", "untouched.txt") + ",\n"
             + Entry("tools/c.ps1", "src.txt") + ",\n" + Entry("tools/d.ps1", "untouched.txt") + "\n" + Tail;
@@ -721,25 +738,18 @@ public sealed class HandBackScriptTests
         Write(worktree, Faults, now);
         var report = folder.File("report.md", ReportWhole);
 
-        Unit(folder, "ordinary", "src.txt");
-        var ordinary = HandBack(folder, worktree, report);
-        var ordinaryFirst = CheckOutput(folder, "fault-1");
-        var ordinarySecond = CheckOutput(folder, "fault-2");
-        var ordinaryThird = File.Exists(Path.Combine(Records(folder), "worktree", "fault-3.txt"));
         Unit(folder, "trust", "src.txt");
-        var trust = HandBack(folder, worktree, report);
+        var over = HandBack(folder, worktree, report);
+        Write(worktree, Faults, Head + Entry("tools/b.ps1", "untouched.txt") + "\n" + Tail);
+        var none = HandBack(folder, worktree, report);
 
-        Assert.Equal("hand-back: ok", LastLine(ordinary));
-        Assert.Contains("ok: faults: 2 planted fault(s) to try.", ordinary.Printed);
-        Assert.Contains("tried tools/a.ps1", ordinaryFirst);
-        Assert.Contains("tried tools/d.ps1", ordinarySecond);
-        Assert.False(ordinaryThird);
-        Assert.Equal("hand-back: ok", LastLine(trust));
-        Assert.Contains("ok: faults: 3 planted fault(s) to try.", trust.Printed);
-        Assert.Contains("tried tools/a.ps1", CheckOutput(folder, "fault-1"));
-        Assert.Contains("tried tools/c.ps1", CheckOutput(folder, "fault-2"));
-        Assert.Contains("tried tools/d.ps1", CheckOutput(folder, "fault-3"));
-        Assert.False(File.Exists(Path.Combine(Records(folder), "worktree", "fault-4.txt")));
+        Assert.True(over.ExitCode == 0, over.Printed + over.Error);
+        Assert.Contains("ok: faults: 0 new holder(s), each with its entry", over.Printed);
+        Assert.True(none.ExitCode == 0, none.Printed + none.Error);
+        Assert.DoesNotContain("no entry of docs\\axKit\\planted-faults.json is over them", none.Printed);
+        Assert.Equal("hand-back: ok", LastLine(none));
+        Assert.False(File.Exists(Path.Combine(Records(folder), "worktree", "fault-1.txt")));
+        Assert.False(File.Exists(Path.Combine(folder.Path, "planted-started.txt")));
     }
 
     /// <summary>
