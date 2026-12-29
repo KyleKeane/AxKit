@@ -5,7 +5,7 @@ namespace AxKit.Core;
 /// maintainer: "we should be very strategic and essential about any operation that is blocked from ai tools"). Every
 /// withholding names one (<c>AxKit.Forms/CommandPalette.NeverForAxKitTools</c>; a key with no menu item is
 /// <see cref="KeyAlone"/>), the command inventory writes it on the command's row
-/// (<see cref="CommandCatalogue.Id(WithheldReason)"/>), and <c>tools\withheld.ps1</c> prints every withheld command by its
+/// (<see cref="CommandCatalogue.Id(WithheldReason)"/>), and api.md shows every withheld command by its
 /// reason, in these words, for the maintainer to decide what to open. Data alone: nothing is said to a tool from it,
 /// and the gate decides nothing by it. A new reason is a member here with its summary, which the page prints.
 /// </summary>

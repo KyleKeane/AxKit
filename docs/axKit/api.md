@@ -4,7 +4,7 @@ Written by tools\api-page.ps1 from docs/axKit/window-commands.json, the command 
 docs/axKit/api.json, the closed lists: never by hand (docs/axKit/app-kit.md AK-2.7). One heading an app and one line a
 command: its name, what it takes, what it gives back as data beside its words, its mark, the doors it is reached
 through, and each door it is not with the reason. A reason of axKit Tools and of the command line is a WithheldReason
-of the window's own lock, the same for every outside caller; tools\withheld.ps1 says what each means.
+of the window's own lock, the same for every outside caller; mcp.md MC-7.0 says what each means.
 
 ## The closed lists
 

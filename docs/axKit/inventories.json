@@ -94,10 +94,9 @@
       "id": "friction-review-pilot",
       "name": "The friction review of a pilot round",
       "moment": "pilot-round",
-      "reads": "the same sources as the friction review, since the round began, the development MCP's usage log and the contributors' flags among them; then the pilot's measures (the share of steps done through the server's tools, the failures by tool, the flags by kind and those recurring across agents, the tools never called, the hand-backs per unit) and the measures by round with the stability rule of docs/axKit/scores.json",
+      "reads": "the same sources as the friction review, since the round began, the development MCP's usage log and the contributors' flags among them",
       "tool": "tools/frictions.ps1 -Inventory -Moment pilot-round",
-      "alsoTools": [ "tools/frictions.ps1 -Pilot" ],
-      "governs": [ { "file": "docs/axKit/frictions.json", "section": "kinds" }, { "file": "docs/axKit/scores.json", "section": "stability" } ],
+      "governs": [ { "file": "docs/axKit/frictions.json", "section": "kinds" } ],
       "enforced": { "kind": "unheld", "item": "For developers: the coordinator's reference and the developer's reference, generated from the roles table, process.json and the toolbox, and the friction review at each phase's close" }
     },
     {

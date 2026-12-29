@@ -382,7 +382,7 @@ public static class ApiContract
         Line("docs/axKit/api.json, the closed lists: never by hand (docs/axKit/app-kit.md AK-2.7). One heading an app and one line a");
         Line("command: its name, what it takes, what it gives back as data beside its words, its mark, the doors it is reached");
         Line("through, and each door it is not with the reason. A reason of axKit Tools and of the command line is a WithheldReason");
-        Line("of the window's own lock, the same for every outside caller; tools\\withheld.ps1 says what each means.");
+        Line("of the window's own lock, the same for every outside caller; mcp.md MC-7.0 says what each means.");
         Line();
         Line("## The closed lists");
         Line();

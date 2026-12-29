@@ -406,10 +406,8 @@
     { "script": "tools/quiet-keys.ps1", "why": "It writes the quiet keys' table; a contributor writes no shared list, and its entries go in its report." },
     { "script": "tools/replace.ps1", "why": "A contributor edits with Claude Code's own Edit and Write." },
     { "script": "tools/rules.ps1", "why": "A page of the rules; not among the tools of step 5." },
-    { "script": "tools/scripts-with.ps1", "why": "A search of the window scripts; Claude Code's own Grep reads them." },
     { "script": "tools/slots.ps1", "why": "A page of the test-run locks; run_tests waits its turn by itself." },
-    { "script": "tools/toolbox.ps1", "why": "The page of the tools; the server's own list of tools is a contributor's page." },
-    { "script": "tools/withheld.ps1", "why": "A page of axKit Tools' withheld commands; not among the tools of step 5." }
+    { "script": "tools/toolbox.ps1", "why": "The page of the tools; the server's own list of tools is a contributor's page." }
   ],
   "awaited": []
 }

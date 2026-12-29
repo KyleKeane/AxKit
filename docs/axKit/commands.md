@@ -263,11 +263,6 @@ and the pages it wrote are committed.
   every script. The runner is built into a run folder of its own, removed at the end. The last line is `lint: clean,
   <n> scripts` or the counts; exit 0 clean, 1 a fault, 2 a path that names no script or a runner that does not build.
   `ScriptLintTests` holds the lint; `tools/hand-back.ps1` runs it on a unit's changed scripts, each given by its path.
-- `tools/withheld.ps1 [-Reason <id>] [-App <app>]` prints the catalogue of `mcp.md` MC-7.0 from `window-commands.json`
-  and `src/AxKit.Core/WithheldReason.cs`: the rows a tool may run and those withheld, every withheld command under its
-  reason (the reason's words, the menus, the key and the apps, "every app" for a row all of them have), and by app the
-  keys with no menu item that act. `-Reason` prints one reason (`setting`, `keyAlone`), `-App` one app. It writes
-  nothing; the inventory is as fresh as the last `-Inventory write`.
 - `tools/api-page.ps1 [-Check]` writes `api.md`, every command's contract (`app-kit.md` AK-2.7), from
   `window-commands.json` and `api.json` through `AxAutomate --api`: one heading an app and one line a command, what it
   takes, what it gives back beside its words, its mark, the doors it is reached through and the reason for each it is
@@ -471,10 +466,6 @@ made up for the occasion.
   <words>` adds words at an entry's end, before its `(heard by ...)`, in place of `-Words` (a reason written onto a
   long entry). On the page an entry heard by a script leaves only while git says the script has not changed since
   its pass with NVDA (a commit after the pass, or a change not committed, keeps it until a pass at or after it).
-- `tools/scripts-with.ps1 <words> [-Key <key>] [-App <app>]`: the window scripts (`tests/scripts`) that hold a
-  sentence, a goal or a key press, each line as `<app>/<script>:<line>: <text>  [in Goal: <title>]`; `-Key` finds the
-  `keys` lines that press that key whole, without regard to case; given both, a line must satisfy both. In place of a
-  helper written for the occasion.
 - `tools/families.ps1 add|set -Kind <id> ...`: one kind of event's entry of `docs/axKit/families.json` written from
   its fields (`add -Kind -Family|-After -When -Starts a,b -Words -Apps [-Sounds] [-Note] [-HeardWhen "Sound=when;;..."]`;
   `set -Kind` and the fields to change), as text, refused with the file's own reasons (an action or sound the file
@@ -609,13 +600,9 @@ made up for the occasion.
   phase-close|pilot-round]` counts, by kind, the frictions in the coordinator's and the builders' records since the
   last release's tag (`docs/axKit/frictions.json`: the development MCP's usage log, where a call whose exit code is not
   0 is a `tool-failed`, and the contributors' flags among its sources; the tools never called printed apart) and writes
-  the page to the notes folder's `frictions` folder; `-Pilot [-Since <ISO date>]` prints the pilot's measures: the
-  share of each contributor's steps done through the server's tools (`docs/axKit/scores.json`, `serverSteps`), the
-  failures by tool, the flags by kind and those recurring across agents, the tools never called and the hand-backs per
-  unit, then "By round", each round's measures and whether the stability rule of `scores.json` holds (the one round
-  page); `-Liability -Kind <id> -Words <one line>` prints the item line of a spot fix, refused for anything not a
-  liability of the table; `-Inventories` prints `docs/axKit/inventories.json` by moment; `-Check` holds the three
-  tables (`scores.json` too), among the quick checks. Coordinator only; the records are read as data and every excerpt
+  the page to the notes folder's `frictions` folder; `-Liability -Kind <id> -Words <one line>` prints the item line of
+  a spot fix, refused for anything not a liability of the table; `-Inventories` prints `docs/axKit/inventories.json`
+  by moment; `-Check` holds the three tables (`scores.json`'s flag kinds too), among the quick checks. Coordinator only; the records are read as data and every excerpt
   is cleaned of paths, names, addresses and tokens. `FrictionsScriptTests` holds it.
 - `tools/assign.ps1`: the queue of the builds list, on the states and the collision check of `tools/wave.ps1`
   (dot-sourced). `-Next -Role <builder|writer> -Agent <id> -Worktree <path>` gives the first ready unit to one agent,
@@ -906,13 +893,6 @@ made up for the occasion.
   kind the runs, the median wait and the median length, then the throughput (runs ended per hour over the span of
   those lines) and a line "without inFlight: n"; this is the measurement the number of test slots and of builders at
   once is raised by. `-Since` keeps the lines that started at or after the time.
-- `tools/queue-trial.ps1 -Builders <n> [-Class <word>] [-Window <script file>] [-Roots <folders>]`: a trial of the
-  slots, for the coordinator when the computer is quiet: n (1 to 10) stand-in builders start at once, each its own
-  process running `test.ps1 AxKit -Class <word>` (`PathNameTests` by default, seconds long), with `-Window` one
-  window script run beside them by `run-scripts.ps1`; it waits for all (at most 60 minutes), says how each ended and
-  prints `times.ps1 -Queue` for that trial's lines alone. It changes nothing in the repository; the stand-ins' outputs
-  are in `%TEMP%\axkit-work\queue-trial-<time>\`. Two test runs of one folder never go at once (the checkout's own
-  lock), so for the slots proper `-Roots` gives the worktrees the stand-ins run from, one each.
 - `tools/sync-repos.ps1`: the two repositories beside this one on the maintainer's computer, `..\axkit-reports` (the
   clone of the reports repository) and `..\axkit-management` (the private axTask lists): fetched, the lists committed
   as one dated commit, pulled fast-forward, pushed, one line each, nothing forced. Before the lists are committed,

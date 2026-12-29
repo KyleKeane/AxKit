@@ -310,6 +310,9 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   the mapping table and its checks, the generator, the screen reader's voice first, adaptation to the person, the
   command palette as choices in the place, the measurement, and his open questions; its public page is
   `docs/why/soundscapes.md`. Taken up by the sound design of 7; deleted when the work is built and specified.
+- `removed.md`: what left the repository since the prune of 2026-12-28 (the maintainer's condition of 2026-12-29),
+  each piece with its size, why it left, the commit of `main` that last held it, the one command that brings its files
+  back and what would justify its return. A row is added in the commit that removes a piece.
 - `working-process.md`: how a session and a batch of work run, from the brief to the pushed commit and its second look; what an agent may do; where each thing is the one source.
 - `process.json`: the development procedure as data, the one statement of when tests, window checks and passes run:
   the moments of a change (session, work, push, release), the steps of each with its script, where it runs, its

@@ -21,7 +21,7 @@
   then the throughput: the runs counted, ended per hour over the span from the earliest start of a wait to the latest
   end. A line without inFlight (an older line, the commit step's, the push check's) is left out of the rows and counted
   in one line, "without inFlight: n". -Since <ISO time> keeps only the lines that started at or after that time (with
-  -Queue or without), the way tools\queue-trial.ps1 prints the lines of one trial.
+  -Queue or without).
 
 .EXAMPLE
   .\tools\times.ps1              the page: a median for each kind and each what

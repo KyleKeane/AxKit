@@ -1,19 +1,4 @@
 {
-  "about": "What the pilot's measures read (the maintainer's words of 2026-12-26: points for using the development MCP's tools where one exists and flagging awkward, brittle commands; the points and the trajectory lines were taken out 2026-12-28 as more than the twelve rounds of data could use). flagKinds are the kinds a contributor's flag may have (tools/flag-friction.ps1 reads them); serverSteps are the steps a contributor does through a tool of the development server, whose share tools/frictions.ps1 -Pilot prints; stability is the rule of a stable pilot. The pilot's measures are for the analysis of the tools and the process, never a judgement of a model or an agent. tools/frictions.ps1 -Check holds this file (every flag kind save related a kind of docs/axKit/frictions.json, which is a note on the plan and no friction, and every server step a tool of the development server of docs/axKit/dev-mcp.json).",
-  "flagKinds": ["awkward", "repeated", "brittle", "missing-tool", "related"],
-  "serverSteps": [
-    { "tool": "next_assignment", "step": "take the unit" },
-    { "tool": "read_brief", "step": "read the brief" },
-    { "tool": "run_tests", "step": "run the tests of what changed" },
-    { "tool": "write_report", "step": "write the report" },
-    { "tool": "hand_back", "step": "hand back" }
-  ],
-  "stability": {
-    "about": "The rule of a stable pilot, read by tools/frictions.ps1 -Pilot (its part By round) over the last <rounds> rounds: first try at least firstTryAtLeast of each round's units, no more than readerHighsAtMost Highs from the readers in a round, flags per unit rising as flagsPerUnitRising says (the last round's above the first's of the window), and the backlog shrinking as backlogShrinking says (no round of the window opens more entries than it settles). Its line reads 'Stable by the last <n> rounds: yes', or 'no:' with each condition not held named, or, with fewer rounds, 'not yet judged: <k> of <n> rounds'.",
-    "rounds": 3,
-    "firstTryAtLeast": 0.9,
-    "readerHighsAtMost": 0,
-    "flagsPerUnitRising": false,
-    "backlogShrinking": true
-  }
+  "about": "The kinds a contributor's flag may have (tools/flag-friction.ps1 reads them; the pilot's measures, its server steps and its stability rule were taken out 2026-12-29 as nothing acted on them). related is a note on the plan and no friction. tools/frictions.ps1 -Check holds this file: every flag kind save related is a kind of docs/axKit/frictions.json.",
+  "flagKinds": ["awkward", "repeated", "brittle", "missing-tool", "related"]
 }

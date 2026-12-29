@@ -666,8 +666,8 @@ when he works himself: every door below passes his own work unchanged, and the t
     that opens a field for a text says of what kind, `AxKit.Core/TextTaken` (a path, a name, a free text; a command's
     `Text`, or `CommandPalette.TakingText` for a menu item; the commands MC-7.9 names and no other). All three are data alone: the gate, the doors and the
     words said to a tool are as they were. Each row of the command inventory carries them (`text`, `withheld`,
-    `keyKind`, each only where it holds a word), and `tools/withheld.ps1` prints every withheld command by its reason
-    with its apps and menus, and by app the keys that act. `CommandMarkTests` holds it: a key with no menu item
+    `keyKind`, each only where it holds a word), and `docs/axKit/api.md` shows every command with each door it is
+    not reached through and the reason. `CommandMarkTests` holds it: a key with no menu item
     without its kind fails, a key that acts with no menu command of its window that runs the same fails unless it
     stands in `ActsWithoutCommand` with why (a key of a shared piece is judged in each app whose inventory lists it as
     a key alone that acts, by that app's menus, and one app's key it refuses or runs another way stands in
@@ -1446,7 +1446,7 @@ MC-11.7 are kept below with what replaced or changed each, for the documents tha
   (Run commands for the session alone); what ends a session is a setting of each app, its default the most secure
   value; the plan names these scopes and no limited time, and whether a limited time returns is the maintainer's
   to say (bundle SPEC.md AX-11.16, AX-11.18, AX-11.29).
-- MC-11.6 **The catalogue, built first** (built 2026-12-20: MC-7.0, *The catalogue*, and `tools/withheld.ps1`).
+- MC-11.6 **The catalogue, built first** (built 2026-12-20: MC-7.0, *The catalogue*; its page script left on 2026-12-29, `docs/axKit/removed.md`).
   Every command has a generated row that says its mark, whether it takes a
   text and of which kind, and whether it is withheld from the tools and why, from a closed list of reasons; a key
   bound without a command says in code whether it moves, reads or acts, and one that acts has its command. Tests

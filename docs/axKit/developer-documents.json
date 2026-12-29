@@ -32,6 +32,7 @@
     { "path": "docs/axKit/road-to-6.1.md", "why": "the plan of release 6.1, the order of the work after 6.0.0" },
     { "path": "docs/axKit/local-help.md", "why": "the plan of axHelp as a local assistant, not built yet" },
     { "path": "docs/axKit/soundscapes.md", "why": "the design and implementation notes of parameter-generated soundscapes, not built yet" },
+    { "path": "docs/axKit/removed.md", "why": "what left the repository since the prune of 2026-12-28, each piece with the commit that last held it and the one command that brings it back" },
     { "path": "docs/axKit/inventory.md", "why": "the rules and the questions of an inventory of the repository" },
     { "path": "docs/axKit/api.md", "why": "the commands as a contract (what each takes, gives back and is reached through), a page written from api.json for developers; a user's question about a command is answered from the command lists" },
     { "path": "docs/axKit/capabilities.md", "why": "a proposal, built into no window: every command, tool, kind of step and setting sorted under the seven permissions with the askers who may ask it, a page written from capabilities.json for developers and reviewers; what a program may do today is in the guides" },

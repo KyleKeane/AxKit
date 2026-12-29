@@ -1,9 +1,8 @@
 <#
 .SYNOPSIS
   The friction review and the table of named inventories: counts, by kind, the frictions in the coordinator's and the
-  builders' records since the last release (-Inventory), prints the pilot's measures (-Pilot), files a spot fix only
-  for a liability of the closed list (-Liability), prints the named inventories by moment (-Inventories), and holds
-  the tables in form (-Check).
+  builders' records since the last release (-Inventory), files a spot fix only for a liability of the closed list
+  (-Liability), prints the named inventories by moment (-Inventories), and holds the tables in form (-Check).
 
 .DESCRIPTION
   The maintainer, 2026-12-26: regular inventories of the coordinator's and the builders' conversations and logs, to
@@ -20,9 +19,8 @@
     docs\axKit\inventories.json  the named inventories: each with its moment (session-start, unit-hand-back,
                                  pilot-round, release, phase-close, major-start), what it reads, its tool, the
                                  documents that govern it and what enforces it.
-  And it reads, never writes, docs\axKit\scores.json (what the pilot's measures read: -Pilot takes its flag kinds, its
-  server steps and its stability rule, -Check holds it) and docs\axKit\dev-mcp.json (the development MCP's tools, for
-  the tools never called).
+  And it reads, never writes, docs\axKit\scores.json (the kinds a contributor's flag may have; -Check holds it) and
+  docs\axKit\dev-mcp.json (the development MCP's tools, for the tools never called).
 
   -Inventory [-Since <ISO date>] [-Moment <moment>]
       Reads every source of frictions.json and prints a page: the sources read (a source that is not there, or gh
@@ -46,16 +44,6 @@
       number-above-zero (the records: the log of times, the hand-back records and counts, the record of brings, the
       development MCP's usage log, the contributors' flags); github-failure (gh run list --status failure --created
       >=<since>, read only, at most the newest 1000, said on the page when reached).
-  -Pilot [-Since <ISO date>]
-      Prints the pilot's measures and writes nothing: the share of each contributor's steps (scores.json's
-      serverSteps) done through the development server's tools, a step done when its tool was called for the unit;
-      the failures by tool (a call whose exit code is not 0); the flags by kind, and each kind flagged by more than one
-      agent with each agent's words, cleaned as every excerpt is; the tools never called; and the hand-backs per unit
-      (its hand_back calls and the one that held, its record's last verdict, whether it was brought); and last, "## By
-      round": one line a round, the lowest first (units, first tries, flags and refused tries per unit, the readers'
-      readings, the backlog opened and settled; a unit's round from its unit file, else its worktree contrib-r<N>-...,
-      else the line "No round"), then one line of stability by the block stability of scores.json. -Since as for
-      -Inventory, the newest release tag without it.
   -Liability -Kind <liability id> -Words <one line>
       Refused (exit 1) when the kind is not a liability of frictions.json, with the list: the one way to a spot fix
       between moments; otherwise prints the tools\item.ps1 new line the coordinator files. Nothing is written.
@@ -67,8 +55,7 @@
       row, every tool a script of the repository or "unbuilt" with its item, every document and its heading, id or key
       there, every enforcer there: a test class, a script, a hook's file and the words it must hold, a row of the
       guard, or "unheld" with its item; and each script of a row's alsoTools), scores.json (every flag kind
-      save related a kind of frictions.json, every server step a tool of the development server of dev-mcp.json,
-      its stability block in form), no key in any of them named like a count or a time, and every
+      save related a kind of frictions.json), no key in any of them named like a count or a time, and every
       item named found open in the priorities list beside this repository (read only; where that list is not beside
       it, one line says the titles were not checked). The last line gives the counts. Nothing is written.
 
@@ -83,7 +70,6 @@
 .EXAMPLE
   .\tools\frictions.ps1 -Inventory
   .\tools\frictions.ps1 -Inventory -Since 2026-12-24 -Moment pilot-round
-  .\tools\frictions.ps1 -Pilot -Since 2026-12-27
   .\tools\frictions.ps1 -Liability -Kind main-red -Words 'the build of main fails in NotesTests'
   .\tools\frictions.ps1 -Inventories
   .\tools\frictions.ps1 -Check
@@ -97,7 +83,6 @@
 [CmdletBinding()]
 param(
     [switch]$Inventory,
-    [switch]$Pilot,
     [string]$Since = '',
     [string]$Moment = 'phase-close',
     [switch]$Liability,
@@ -355,42 +340,16 @@ function Get-ServerTools([string]$Server) {
     return @(@($data.servers.$Server.tools) | ForEach-Object { Get-Text $_.name } | Where-Object { $_ })
 }
 
-function Test-WholeNumber($Value) {
-    return ($Value -is [int] -or $Value -is [long])
-}
-
 function Test-Scores($Data, $FrictionKinds, $Faults) {
     $where = 'docs/axKit/scores.json'
     if ($null -eq $Data) { $Faults.Add("${where}: not there or does not read."); return }
-    if (-not (Get-Text $Data.about)) { $Faults.Add("${where}: says in its about what the scores are for, and that they judge no model.") }
-    foreach ($part in @('flagKinds', 'serverSteps')) {
-        if (@($Data.$part | Where-Object { $null -ne $_ }).Count -eq 0) { $Faults.Add("${where}: $part is missing or empty.") }
-    }
+    if (-not (Get-Text $Data.about)) { $Faults.Add("${where}: says in its about what the flag kinds are for.") }
+    if (@($Data.flagKinds | Where-Object { $null -ne $_ }).Count -eq 0) { $Faults.Add("${where}: flagKinds is missing or empty.") }
     Test-TimeKeys $Data $where $Faults
     $flagKinds = @(Get-FlagKinds $Data)
     foreach ($flagKind in $flagKinds) {
         # related is a note on the plan and no friction: the review has no kind for it.
         if ($flagKind -cne 'related' -and $FrictionKinds -notcontains $flagKind) { $Faults.Add("${where}: the flag kind $flagKind is no kind of docs/axKit/frictions.json.") }
-    }
-    $devTools = @(Get-ServerTools 'dev')
-    foreach ($step in @($Data.serverSteps | Where-Object { $null -ne $_ })) {
-        $tool = Get-Text $step.tool
-        if ($devTools -notcontains $tool) { $Faults.Add("${where}: the server step $tool is no tool of the development server of docs/axKit/dev-mcp.json.") }
-        if (-not (Get-Text $step.step)) { $Faults.Add("${where}: the server step $tool says what step it is.") }
-    }
-    $stability = $Data.stability
-    if ($null -eq $stability) { $Faults.Add("${where}: has no block stability (the rule of the stable pilot: rounds, firstTryAtLeast, readerHighsAtMost, flagsPerUnitRising, backlogShrinking).") }
-    else {
-        foreach ($key in @('rounds', 'firstTryAtLeast', 'readerHighsAtMost', 'flagsPerUnitRising', 'backlogShrinking', 'about')) {
-            if (-not $stability.PSObject.Properties[$key]) { $Faults.Add("${where}: the block stability has no key $key.") }
-        }
-        if ($stability.PSObject.Properties['rounds'] -and -not ((Test-WholeNumber $stability.rounds) -and $stability.rounds -ge 1)) { $Faults.Add("${where}: stability rounds is a whole number of at least 1.") }
-        if ($stability.PSObject.Properties['firstTryAtLeast'] -and -not (($stability.firstTryAtLeast -is [int] -or $stability.firstTryAtLeast -is [long] -or $stability.firstTryAtLeast -is [double] -or $stability.firstTryAtLeast -is [decimal]) -and $stability.firstTryAtLeast -ge 0 -and $stability.firstTryAtLeast -le 1)) { $Faults.Add("${where}: stability firstTryAtLeast is a number from 0 to 1.") }
-        if ($stability.PSObject.Properties['readerHighsAtMost'] -and -not ((Test-WholeNumber $stability.readerHighsAtMost) -and $stability.readerHighsAtMost -ge 0)) { $Faults.Add("${where}: stability readerHighsAtMost is a whole number of at least 0.") }
-        foreach ($key in @('flagsPerUnitRising', 'backlogShrinking')) {
-            if ($stability.PSObject.Properties[$key] -and $stability.$key -isnot [bool]) { $Faults.Add("${where}: stability $key is true or false.") }
-        }
-        if ($stability.PSObject.Properties['about'] -and -not (Get-Text $stability.about)) { $Faults.Add("${where}: stability says in its about how the line is worded.") }
     }
 }
 
@@ -431,7 +390,7 @@ function Invoke-Check {
     $liabilityCount = @($frictionsData.liabilities).Count
     $rowCount = @($inventoriesData.inventories).Count
     $momentCount = @($inventoriesData.moments).Count
-    Write-Output "Scores: $(@($scoresData.flagKinds).Count) flag kinds, $(@($scoresData.serverSteps).Count) server steps (docs/axKit/scores.json)."
+    Write-Output "Scores: $(@($scoresData.flagKinds).Count) flag kinds (docs/axKit/scores.json)."
     Write-Output "frictions: the tables hold: $kindCount kinds from $sourceCount sources, $liabilityCount liabilities; $rowCount inventories at $momentCount moments."
     exit 0
 }
@@ -693,10 +652,6 @@ function Get-Places {
         $places['github'] = Join-Path $From 'gh-runs.json'
         $places['usage-log'] = Join-Path $From 'usage-dev-mcp.jsonl'
         $places['reports'] = Join-Path $From 'reports'
-        $places['units'] = Join-Path $From 'units'
-        $places['readings'] = Join-Path $From 'reflection\readings.jsonl'
-        $places['backlog'] = Join-Path $From 'reflection\backlog.jsonl'
-        $places['settled'] = Join-Path $From 'reflection\backlog-settled.jsonl'
     } else {
         $places['transcripts'] = Get-TranscriptFolder
         $places['time-log'] = $(if (Test-Path -LiteralPath (Get-BesideFolder 'axkit-management')) { Get-TimesFile } else { '' })
@@ -705,11 +660,6 @@ function Get-Places {
         $places['github'] = ''
         $places['usage-log'] = Join-Path (Get-OutputsFolder) 'usage-dev-mcp.jsonl'
         $places['reports'] = Join-Path (Get-OutputsFolder) 'reports'
-        $places['units'] = Join-Path (Get-OutputsFolder) 'units'
-        $reflection = Join-Path (Get-BesideFolder 'axkit-management') 'reflection'
-        $places['readings'] = Join-Path $reflection 'readings.jsonl'
-        $places['backlog'] = Join-Path $reflection 'backlog.jsonl'
-        $places['settled'] = Join-Path $reflection 'backlog-settled.jsonl'
     }
     return $places
 }
@@ -875,178 +825,12 @@ function Invoke-Inventory {
     exit 0
 }
 
-# ---- -Pilot ----
-
-# Whether a usage line's exit code is one other than 0 (a call with no script, its exit null, is not a failure).
-function Test-FailedCall($Data) {
-    $code = Get-Value $Data 'exit'
-    return ($null -ne $code -and "$code" -match '^-?[0-9]+$' -and "$code" -ne '0')
-}
-
-# The lines of "## By round" (one a round, the lowest first; the units of no round on one line) and the line of
-# stability by scores.json's block "stability".
-function Get-RoundLines($Units, $Usage, $Records, $Places, $ScoresData) {
-    $rounds = Get-UnitRounds $Units $Records $Places
-    $noRound = @($rounds.NoRound)
-    $measures = @(Get-RoundMeasures $Units $Usage $Records $Places)
-    $stats = New-Object System.Collections.Generic.List[object]
-    $lines = @()
-    foreach ($one in $measures) {
-        $perUnitFlags = $one.Flags / [double]$one.Units
-        $perUnitRefused = $one.RefusedTries / [double]$one.Units
-        $stats.Add([pscustomobject]@{ Round = $one.Round; Units = $one.Units; First = $one.FirstTry; Flags = $perUnitFlags; High = $one.High; Opened = $one.Opened; Settled = $one.Settled })
-        $lines += "- Round $($one.Round): $($one.Units) unit(s); first try $($one.FirstTry) of $($one.Units); flags per unit $(Format-Number $perUnitFlags); refused tries per unit $(Format-Number $perUnitRefused); readings $($one.Readings) (High $($one.High), Normal $($one.Normal), Low $($one.Low)), not to main $($one.NotToMain); backlog opened $($one.Opened), settled $($one.Settled)."
-    }
-    if ($noRound.Count -gt 0) { $lines += "- No round: $($noRound -join ', ')." }
-    if ($measures.Count -eq 0 -and $noRound.Count -eq 0) { $lines += 'No unit.' }
-
-    $rule = $ScoresData.stability
-    if ($null -eq $rule) { return ($lines + 'Stable: not judged, docs/axKit/scores.json has no stability block.') }
-    $need = [int]$rule.rounds
-    if ($stats.Count -lt $need) { return ($lines + "Stable by the last ${need} rounds: not yet judged: $($stats.Count) of $need rounds") }
-    $last = @($stats.ToArray() | Select-Object -Last $need)
-    $named = @()
-    $lowFirst = @($last | Where-Object { $_.First / [double]$_.Units -lt [double]$rule.firstTryAtLeast } | ForEach-Object { $_.Round })
-    if ($lowFirst.Count -gt 0) { $named += "first try under $(Format-Number ([double]$rule.firstTryAtLeast)) of the units in round $($lowFirst -join ', ')" }
-    $highRounds = @($last | Where-Object { $_.High -gt [int]$rule.readerHighsAtMost } | ForEach-Object { $_.Round })
-    if ($highRounds.Count -gt 0) { $named += "readers' Highs above $([int]$rule.readerHighsAtMost) in round $($highRounds -join ', ')" }
-    $rising = ($last[$last.Count - 1].Flags -gt $last[0].Flags)
-    if ($rising -ne [bool]$rule.flagsPerUnitRising) { $named += $(if ($rising) { 'flags per unit rising' } else { 'flags per unit not rising' }) }
-    $growing = @($last | Where-Object { $_.Opened -gt $_.Settled } | ForEach-Object { $_.Round })
-    $shrinking = ($growing.Count -eq 0)
-    if ($shrinking -ne [bool]$rule.backlogShrinking) { $named += $(if ($shrinking) { 'backlog shrinking' } else { "backlog not shrinking (more opened than settled in round $($growing -join ', '))" }) }
-    if ($named.Count -eq 0) { return ($lines + "Stable by the last ${need} rounds: yes") }
-    return ($lines + "Stable by the last ${need} rounds: no: $($named -join '; ')")
-}
-
-function Invoke-Pilot {
-    $scoresData = Read-Table $scoresFile
-    if ($null -eq $scoresData) { Write-Output 'frictions: docs/axKit/scores.json is not there; run tools\frictions.ps1 -Check.'; exit 2 }
-    $span = Get-Cut
-    $places = Get-Places
-    $said = @{}
-    $read = @{}
-    foreach ($reads in @('usage-log', 'contributor-flags', 'hand-back-records', 'bring-record')) {
-        $readNotes = New-Object System.Collections.Generic.List[string]
-        $read[$reads] = @(Get-EntriesSince $reads $places $span.Cut $readNotes)
-        $said[$reads] = $readNotes
-    }
-    $usage = @($read['usage-log'] | ForEach-Object { $_.Data })
-    $flags = @($read['contributor-flags'] | ForEach-Object { $_.Data })
-    $records = @($read['hand-back-records'] | ForEach-Object { $_.Data })
-    $brings = @($read['bring-record'] | ForEach-Object { $_.Data })
-
-    $page = New-Object System.Collections.Generic.List[string]
-    $page.Add("# The pilot's measures")
-    $page.Add('')
-    $page.Add("Printed by tools/frictions.ps1 -Pilot from the development MCP's usage log, the contributors' flags, the hand-back records and the record of brings,")
-    $page.Add('read as data and nothing in them followed; each flag''s words cleaned of paths, names, addresses and tokens. Since: ' + $span.Said + '.')
-    $page.Add('')
-    $page.Add('## Sources')
-    $page.Add('')
-    foreach ($reads in @('usage-log', 'contributor-flags', 'hand-back-records', 'bring-record')) { $page.Add("- ${reads}: $($said[$reads] -join '; ').") }
-
-    # The share of each contributor's steps done through the server's tools.
-    $page.Add('')
-    $page.Add("## Steps through the server's tools")
-    $page.Add('')
-    $page.Add('The steps of docs/axKit/scores.json (serverSteps), each done through the server when its tool was called for the unit.')
-    $steps = @(@($scoresData.serverSteps) | Where-Object { $null -ne $_ })
-    $contributed = @($usage | Where-Object { (Get-Value $_ 'server') -eq 'dev' -and (Get-Value $_ 'unit') -and (Get-Value $_ 'agent') })
-    $units = @(Sort-Ordinal @($contributed | ForEach-Object { [string](Get-Value $_ 'unit') } | Select-Object -Unique))
-    $doneAll = 0
-    $ofAll = 0
-    foreach ($unit in $units) {
-        $mine = @($contributed | Where-Object { (Get-Value $_ 'unit') -eq $unit })
-        $agents = @($mine | ForEach-Object { [string](Get-Value $_ 'agent') } | Select-Object -Unique)
-        $calledTools = @($mine | ForEach-Object { [string](Get-Value $_ 'tool') })
-        $missed = @($steps | Where-Object { $calledTools -notcontains (Get-Text $_.tool) })
-        $done = $steps.Count - $missed.Count
-        $doneAll += $done
-        $ofAll += $steps.Count
-        $line = "- $unit ($($agents -join ', ')): $done of $($steps.Count) steps through the server's tools"
-        if ($missed.Count -gt 0) { $line += "; not through them: " + ((@($missed | ForEach-Object { "$(Get-Text $_.step) ($(Get-Text $_.tool))" })) -join ', ') }
-        $page.Add($line + '.')
-    }
-    if ($ofAll -eq 0) { $page.Add("No contributor's unit in the usage log.") }
-    else { $page.Add("In all: $doneAll of $ofAll steps, $([int][Math]::Round(100.0 * $doneAll / $ofAll)) percent.") }
-
-    # The failures by tool.
-    $page.Add('')
-    $page.Add('## Failures by tool')
-    $page.Add('')
-    $page.Add('A call fails when its script ended with an exit code other than 0.')
-    $byTool = @(Sort-Ordinal @($usage | ForEach-Object { "$(Get-Value $_ 'tool') ($(Get-Value $_ 'server'))" } | Select-Object -Unique))
-    foreach ($name in $byTool) {
-        $calls = @($usage | Where-Object { "$(Get-Value $_ 'tool') ($(Get-Value $_ 'server'))" -eq $name })
-        $failed = @($calls | Where-Object { Test-FailedCall $_ })
-        $page.Add("- ${name}: $($failed.Count) of $($calls.Count) calls failed.")
-    }
-    if ($byTool.Count -eq 0) { $page.Add('No call in the usage log.') }
-
-    # The flags by kind, and the kinds that recur across agents.
-    $page.Add('')
-    $page.Add('## Flags by kind')
-    $page.Add('')
-    $recurring = @()
-    foreach ($flagKind in @(Get-FlagKinds $scoresData)) {
-        $mine = @($flags | Where-Object { (Get-Value $_ 'kind') -eq $flagKind })
-        $agents = @(Sort-Ordinal @($mine | ForEach-Object { [string](Get-Value $_ 'agent') } | Where-Object { $_ } | Select-Object -Unique))
-        $page.Add("- ${flagKind}: $($mine.Count)" + $(if ($mine.Count -gt 0) { ", from $($agents.Count) agent(s)." } else { '.' }))
-        if ($agents.Count -gt 1) {
-            $flagWords = @($mine | ForEach-Object { "$(Get-Value $_ 'agent'): $(ConvertTo-Clean ([string](Get-Value $_ 'words')))" })
-            $recurring += "- ${flagKind}: $($flagWords -join '; ')"
-        }
-    }
-    $page.Add('')
-    $page.Add('Recurring across agents (a kind flagged by more than one agent):')
-    if ($recurring.Count -eq 0) { $page.Add('- none.') } else { foreach ($line in $recurring) { $page.Add($line) } }
-
-    # The tools never called.
-    $page.Add('')
-    $page.Add('## Tools never called')
-    $page.Add('')
-    foreach ($line in @(Get-NeverCalledLines $read['usage-log'] ($said['usage-log'] -notcontains 'not there'))) { $page.Add($line) }
-
-    # The hand-backs per unit.
-    $page.Add('')
-    $page.Add('## Hand-backs per unit')
-    $page.Add('')
-    $allUnits = @(Sort-Ordinal (@(@($usage | Where-Object { (Get-Value $_ 'server') -eq 'dev' } | ForEach-Object { [string](Get-Value $_ 'unit') }) + @($records | ForEach-Object { [string](Get-Value $_ 'unit') })) | Where-Object { $_ } | Select-Object -Unique))
-    foreach ($unit in $allUnits) {
-        $handBacks = Get-HandBacks (Select-RanHandBacks @($usage | Where-Object { (Get-Value $_ 'server') -eq 'dev' -and (Get-Value $_ 'unit') -eq $unit }))
-        $parts = @()
-        if ($handBacks.Count -eq 0) { $parts += 'no hand-back call through the server' }
-        else { $parts += "$($handBacks.Count) hand-back call(s), " + $(if ($null -ne $handBacks.HeldAt) { "held at call $($handBacks.HeldAt)" } else { 'none held' }) }
-        $record = Get-NewestRecord $records $unit
-        if ($null -eq $record) { $parts += 'no hand-back record'; $parts += 'not brought' }
-        else {
-            $parts += "its record's last verdict $(Get-Value $record 'verdict')"
-            $mineBrought = @(Get-UnitBrings $brings (Get-Text (Get-Value $record 'worktree')))
-            if ($mineBrought.Count -eq 0) { $parts += 'not brought' }
-            elseif (Test-Mended $mineBrought) { $parts += 'brought, settled by hand' }
-            else { $parts += 'brought' }
-        }
-        $page.Add("- ${unit}: $($parts -join '; ').")
-    }
-    if ($allUnits.Count -eq 0) { $page.Add('No unit in the usage log or the hand-back records.') }
-
-    $page.Add('')
-    $page.Add('## By round')
-    $page.Add('')
-    foreach ($line in @(Get-RoundLines $allUnits $usage $records $places $scoresData)) { $page.Add($line) }
-
-    foreach ($line in $page) { Write-Output $line }
-    exit 0
-}
-
-$chosen = @(@($Inventory, $Pilot, $Liability, $Inventories, $Check) | Where-Object { $_ }).Count
+$chosen = @(@($Inventory, $Liability, $Inventories, $Check) | Where-Object { $_ }).Count
 if ($chosen -ne 1) {
-    Write-Output 'frictions: name one of -Inventory, -Pilot, -Liability, -Inventories or -Check.'
+    Write-Output 'frictions: name one of -Inventory, -Liability, -Inventories or -Check.'
     exit 2
 }
 if ($Check) { Invoke-Check }
-if ($Pilot) { Invoke-Pilot }
 if ($Inventories) { Show-Inventories }
 if ($Liability) { Invoke-Liability }
 Invoke-Inventory

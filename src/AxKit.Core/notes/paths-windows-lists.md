@@ -136,7 +136,7 @@
   `"moves": true` only where it is true; a key alone is never either, its kind says what it does.
 - `KeyKind`, `TextTaken`, `WithheldReason` and `CommandCatalogue` (mcp.md MC-7.0, *The catalogue*): closed lists, data
   alone, which nothing decides by. `WithheldReason` holds the reasons the code gave on 2026-12-20, each member's
-  summary its words (`tools/withheld.ps1` prints them); a new reason is a member with its summary.
+  summary its words (`docs/axKit/api.md` shows them); a new reason is a member with its summary.
   `CommandMarkTests` holds every withholding to a member and every member to a use.
 - `TextMatch` (AX-10.3): whether a name holds every word of a typed text, case and accents folded away (`Fold`,
   `Words`), and its `Rank` by the first word (the name starts with it, a word does, anywhere), null when a word is

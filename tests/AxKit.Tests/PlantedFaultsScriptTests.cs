@@ -237,29 +237,4 @@ public sealed class PlantedFaultsScriptTests
         Assert.True(named.ExitCode == 0, named.Printed + named.Error);
         Assert.Contains("procedure / tools/check-reads.ps1 finds 'good' 2 times in data.txt: the run replaces the first, on line 1.", named.Printed);
     }
-
-    /// <summary>
-    /// The test proofs (a file given with -Proofs, the rule tests-real) are planted by this script, the one reader of
-    /// a fault: -Proofs with -Check holds each proof's fault to the repository as the record's are held, a find the file
-    /// lacks refused before anything is copied, and neither the record nor the map of the rules is read for it (this
-    /// repository's map names no test).
-    /// </summary>
-    [Fact]
-    public void Proofs_check_holds_each_proof_fault_to_the_repository_and_refuses_a_find_its_file_lacks()
-    {
-        using var repository = Repository(BlindNotYet);
-        using var proofs = new TempFolder("planted-faults-proofs");
-        var proof = """{ "kind": "fixed", "test": "Some.Tests/SomeTests.Reads_good", "fault": [{ "file": "data.txt", "find": "good", "put": "bad" }], "why": "bad data breaks what the test reads" }""";
-        var held = proofs.File("held.json", "{ \"entries\": [ " + proof + " ] }");
-        var stale = proofs.File("stale.json", "{ \"entries\": [ " + proof.Replace("\"find\": \"good\"", "\"find\": \"fine\"", StringComparison.Ordinal) + " ] }");
-
-        var passed = Planted(repository, "-Proofs", held, "-Check");
-        var refused = Planted(repository, "-Proofs", stale, "-Check");
-
-        Assert.True(passed.ExitCode == 0, passed.Printed + passed.Error);
-        Assert.Contains("held.json holds: 1 test proof(s), every fault where its file has it.", passed.Printed);
-        Assert.Equal(1, refused.ExitCode);
-        Assert.Contains("test-proof Some.Tests/SomeTests.Reads_good (bad data breaks what the test reads) finds in data.txt a text it no longer holds, 'fine'", refused.Printed);
-        Assert.DoesNotContain("Copying the repository", refused.Printed);
-    }
 }

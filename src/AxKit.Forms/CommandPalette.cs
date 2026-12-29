@@ -223,7 +223,7 @@ public static class CommandPalette
     /// <summary>
     /// Withholds a menu or an item from axKit Tools, with everything under it (AK-2.6, exception 3: the switches of axKit
     /// Tools themselves), for <paramref name="why"/>, one of the closed list of <see cref="WithheldReason"/>, which the
-    /// command inventory writes on the item's row and <c>tools\withheld.ps1</c> prints (mcp.md MC-7.0, *The catalogue*).
+    /// command inventory writes on the item's row (mcp.md MC-7.0, *The catalogue*).
     /// Returns the item.
     /// </summary>
     public static ToolStripMenuItem NeverForAxKitTools(ToolStripMenuItem item, WithheldReason why)
