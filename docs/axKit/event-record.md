@@ -19,8 +19,9 @@ page is written again from the record's data when the record is built.
 ## 1. What axKit is, in three sentences
 
 axKit is a set of Windows apps for a blind user of the NVDA screen reader. Everything an app tells its user is
-one of a closed list of 55 kinds of event (you landed somewhere, nothing was found, a line arrived, a program asks,
-the turn is done), and every kind goes through one place in the code, which gives it a short sound, words for the
+one of a closed list of kinds of event, `docs/axKit/families.json` (you landed somewhere, nothing was found, a line
+arrived, a program asks, the turn is done), and every kind goes through one place in the code, which gives it a
+short sound, words for the
 screen reader, both, or neither. A record of this page is what passed through that place: exactly what the
 speakers and the screen reader were given, and nothing they were not.
 
@@ -126,7 +127,8 @@ Words that are never sent (section 5):
 
 ## 4. The sounds
 
-axKit makes its 24 sounds itself, as short waves, and names them: `Click`, `Tool`, `Edge`, `Heading`, `NavKey`,
+The counts of this section are of 2026-12-18; the sounds and kinds of today are in `docs/axKit/families.json`. On
+that day axKit made its 24 sounds itself, as short waves, and named them: `Click`, `Tool`, `Edge`, `Heading`, `NavKey`,
 `Nothing`, `Unassigned`, `Recall`, `FormOpen`, `ListOpen`, `FieldOpen`, `TextOpen`, `Ready`, `Sent`,
 `Responding`, `Done`, `Question`, `Notice`, `Offer`, `Alert`, `Music`, `BackgroundStart`, `BackgroundFinish`,
 `BackgroundChord`. What each sounds like, in words, and which kinds play it, is in `docs/axKit/families.md`. Of

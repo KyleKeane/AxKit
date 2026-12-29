@@ -115,8 +115,9 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   window's commands, the key map, the sounds and the kinds of event, the cases, privacy and the changelog are embedded
   in the program already (`AxKit.Core.csproj`); today they are written into Claude's working folder for Claude to
   search (`AiDocumentation`, ai-help.md AH-7).
-- LH-3.2 **The commands.** `docs/axKit/window-commands.json`: 2,185 commands of 18 apps, each with its label, menu,
-  key and mark (read, open, change, act), and whether it is never run for a tool. A command is found by its name by
+- LH-3.2 **The commands.** `docs/axKit/window-commands.json`: every command of every app (2,185 of 18 apps on
+  2026-12-19), each with its label, menu, key and mark (read, open, change, act), and whether it is never run for a
+  tool. A command is found by its name by
   one rule (`command-language.md` section 5, `CommandNames`).
 - LH-3.3 **The goals.** The window scripts hold about 800 goals, each a user's aim in a sentence with the keys that
   reach it and what is heard (`user-workflows.md` WF-3; the pages `docs/axKit/workflows/<app>.md`). There is no one

@@ -2833,7 +2833,10 @@ AX-11.16 to AX-11.29 are the specification of the permissions as the maintainer 
 reshaped them on 2026-12-24 and settled them in the security sitting of that afternoon, after the whole design had
 been reviewed for security a second time, and in his answers of the same day on the readings the editor of that
 sitting had made beyond his words (`docs/axKit/plan.md`, "The permissions, decided 2026-12-23 and reshaped
-2026-12-24", whose statements are the source; a number in brackets here is the plan's statement). **Nothing of them is
+2026-12-24", where they were first written as numbered statements; a number in brackets here is the plan's
+statement). These sections are the one source of those decisions since 2026-12-29: the plan keeps each statement's
+number, with one line that points here, and keeps whole only the statements these sections do not carry in full
+(48a, 74a, 75, 76a, 78, 79 and 89). **Nothing of them is
 built.** Until each part is built, what is built stands as it is written: the door of each standard app with its two
 switches, read and control (`docs/axKit/mcp.md` MC-6.1, MC-7.2), a sensitive window's door in its Session menu
 (MC-4.6), the gate and the questions of MC-7.0 and MC-7.3, the window's title (AX-9.6), and the rules of the security
@@ -2862,7 +2865,9 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   Session menu's new session or restart. What is given for a session, its permissions and every answer of an alert,
   is held in the window's memory and never written; no restore of a window brings it back. When it ends is a setting
   of each app, kept in the settings store of layer d and changed by the user's hands alone, and its default is the
-  most secure value: what was given for a session ends as well when Windows locks, when the computer sleeps, when the
+  most secure value (the maintainer's answer of 2026-12-24: "make this a user setting for each app. have the
+  default be the most secure option"): what was given for a session ends as well when Windows locks, when the
+  computer sleeps, when the
   user signs out or switches user, when a remote session ends, and when a hotkey window is put away (the list of
   SR-4, for every window; a remote session's end is in the default at the maintainer's answer of 2026-12-24, its
   cost heard: for a user who works over a remote session, each disconnect ends what was given for the session);
@@ -2879,7 +2884,10 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   which is no asker of a program's: it carries the answer the user's own key gave in the inbox to the window that
   asked, and asks no window to do anything else (AX-11.21, AX-11.24). And a fourth, an axKit window (his answer
   of the night of 2026-12-25, decided and not built): any axKit window, proved, may ask axHome one thing, whether
-  this exact kept command line is approved, and gets yes or no (AX-11.21). The table of trust
+  this exact kept command line is approved, and gets yes or no (AX-11.21). So the roles are four, axHelp, a run,
+  the inbox and an axKit window, each with a closed list of what it may ask; the inbox's list is built and tested
+  at the gate in layer b, and its window in layer c, after the run key, so that every answer it carries ships at
+  once under both keys (his words: "a third proved role of the handshake, all at once"). The table of trust
   (`docs/axKit/trust.json`) lists the four with the acts kept for each. The record of a call's origin (the door,
   the proved role, the path and the consent, from which the asker is worked out and which no request states) and
   the closed list of a call's outcomes are tables of layer a, decided that night and not built
@@ -2913,8 +2921,9 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     between axKit's own processes (`AppMessage`) is no door of the permissions and carries no asker (AX-11.13):
     nothing an exception allows is ever done on a hand-over's word. A test fails when a request from one of these
     doors is judged as another asker.
-  - **The handshake** (10a; the maintainer's answer of 2026-12-24: "the project is opensource so cannot rely on
-    secrets ... a salted and hashed key derived by some mechanism that knowing the protocol would not allow someone
+  - **The handshake** (10a; the maintainer's answer of 2026-12-24: "we should handle this through some secure
+    handshake ... the project is opensource so cannot rely on secrets ... a salted and hashed key derived by some
+    mechanism that knowing the protocol would not allow someone
     to fake"; its protocol decided by his answers of 2026-12-25 on the design written for his review). The window
     makes a fresh random key for each connection, and a connection carries one request. It asks Windows which
     process is at the other end of the pipe: that process must run the same program file as the window's own, and
@@ -2925,8 +2934,9 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     with the connection. Both must hold, Windows' word about the process and the proof of the key. From layer c a
     second key stands beside the first: the run key of the one background process, made at its start, held in
     memory only and handed only to the processes that process starts itself, by an inherited handle, so that a
-    proof needs both keys (the maintainer's choice against the recommendation that the key of one connection stand
-    alone; its implication, heard: from layer c every start goes through the background process, and a window or
+    proof needs both keys (the maintainer's choice, "Per connection plus a run key", against the recommendation that
+    the key of one connection stand alone; its implication, heard: from layer c every start goes through the
+    background process, and a window or
     an axHelp that the background process did not start knows no one). A proof that fails is an ordinary
     program's request: the window says nothing of it, ever, and judges the request as any program's; axHelp tells
     the user in one sentence. It is built with the gate, in layer a, and read a second time in full: at layer a it
@@ -2942,7 +2952,8 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     an outside program's request; the exceptions are the local, proved axHelp's. Its rows, decided, each working
     only with the proof: what it adds goes in directly, past the inbox (AX-11.24), whether the user asked for it in
     so many words or not, a kept command line apart, which nobody writes past the user's answer (AX-11.21); it
-    adds no MCP server and no other outside thing for now (his words of 2026-12-25; one path for parsers and
+    adds no MCP server and no other outside thing for now (his words of 2026-12-25: "i think axhelp should not
+    allow mcps or any other things to be added for now"; one path for parsers and
     outside things may come later, and his thought, no decision, is that what axHelp runs in axTerminal becomes
     the mechanism by which a command reaches an outside handler); it may ask for a change of a permission (AX-11.21), and where Ask is off it may request
     that the user turn Ask on (AX-11.18); and it reads an encrypted database only while it is unlocked and after
@@ -2974,14 +2985,18 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   loss nothing brings back above all), that app's operation is a **named exclusion**, kept as data with its reason:
   the box never covers it, and it asks as a grave alert (AX-11.20). The boxes are kept by the maintainer's choice of
   2026-12-24 against the recommendation that nothing be approved ahead ("having to go find a window to approve a
-  request is going to be confusing and not very secure because i will be disorientated possibly"); its implication,
+  request is going to be confusing and not very secure because i will be disorientated possibly so i am thinking
+  we should allow pre-consent with information about implications. but if there is the ability for one path to do
+  destructive things that are not meant to be allowed at that tier then we need to bump that up to the next tier
+  or add an exclusion for that particular operation in a particular app"); its implication,
   which the form says: an act a box covers happens before the user has heard a single request for it. The user sets
   the permissions in the **Permissions form**, one kind of form reached from three places, each inheriting from the
   one before: Permissions in the axKit menu (the defaults every window takes), Permissions in the Options menu (this
   app, across all sessions) and Permissions in the Session menu (this session alone, the **Session form**). The form
   has one heading, "Programs may", and under it a checkbox for each permission with its boxes under it; what he hears
-  is the heading and the phrase. It is the inheritance of the settings store (`docs/axKit/plan.md`, phase 3, layer
-  d), built in that layer after the protected store, since by the maintainer's answer of 2026-12-25 what it
+  is the heading and the phrase. It is the inheritance of the settings store, the same as the font size's and the
+  other settings' to be unified (`docs/axKit/plan.md`, phase 3, layer d), built in that layer after the protected
+  store, since by the maintainer's answer of 2026-12-25 what it
   writes, his agreements and permission grants, rests in that store (AX-11.25; decided, not
   built; his answer named the store's signed record, and since nothing is signed, where they rest is the
   assistant's reading there). Until then the two switches of today stay as they are, and past them only the alert gives a
@@ -3020,14 +3035,16 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     first start asks once whether Ask is on for all of axKit, never starting on yes (it joins AX-11.15's forms when
     it is built; the maintainer's answer of 2026-12-24, "Off at first"). One bundle key, Alt+F1, the same in every
     axKit window, turns Ask on and off in that window and says the new state, "Programs may ask this window: on" or
-    "Programs may ask this window: off"; it joins the bundle's key table with the menus and keys of layer a; in a
+    "Programs may ask this window: off", so that a person who is stuck can be told one key, after which axHelp
+    can help through the alerts; it joins the bundle's key table with the menus and keys of layer a; in a
     protected app it turns nothing on and says "This app is protected: programs cannot ask it" (AX-11.25). Alt+F1 to
     Alt+F12, never Alt+F4 (Windows' Close), are one family of toggles and cycles, the same in every axKit window and
     inside axKit's windows alone, never system-wide; each key of it but Alt+F1 is given out when its setting comes,
     at layer d's sitting (the maintainer's answer of 2026-12-24). No program turns Ask on or off, in any window
     (AX-11.21), and no proved asker does either: a proved axHelp and a locked workflow may only request that the
     user turn it on, as above. No boxes; all three scopes.
-  - **Read**, "Programs may read" (28 to 30): the program sees what the window shows and holds, its state and what it
+  - **Read**, "Programs may read" (28 to 30): nothing changes; the program sees what the window shows and holds,
+    its state and what it
     said, and a closed list of the app's switches and values through that app's own window, each app's list in the
     table of capabilities. A setting's value is read by the setting's name, and the settings of consent and of
     access are never read (the maintainer's answer of 2026-12-25). Command lines the user typed, folder lists, agreements, the word said before a question
@@ -3045,9 +3062,12 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     Unticked, each such Save, copy or cut asks every time. A paste by a program asks every time; no box covers it. A
     program's copy or cut is said as it happens, with its first words and that it took the place of what the
     clipboard held; a paste's alert shows the whole text that would go in (SR-8); a clip marked private (SR-83) is
-    never pasted by a program. In an item window (axTask first, then axTemplate, axAutomate and axMCP's list), a
-    program's change goes to the inbox (AX-11.24), and the Save box is not offered there. Of little use without Read;
-    the boxes need Edit here. Edit here: all three scopes; its boxes, placed at the role Assistant: the session or
+    never pasted by a program. In an item window of an ordinary app (axTask first; axTemplate as well until it folds
+    into axPass), a program's change goes to the standard inbox (AX-11.24), and the Save box is not offered there:
+    the inbox is its save. Two item windows left that list on 2026-12-25: axAutomate, a protected app, where what a
+    program proposes is a secure request (AX-11.24), and axMCP's list of servers, whose rows are kept command lines
+    (AX-11.21). Of little use without Read, since the program changes what it cannot see; the boxes need Edit
+    here. Edit here: all three scopes; its boxes, placed at the role Assistant: the session or
     one app.
   - **Move my focus**, "Programs may move my focus" (35): the user is moved: his focus, caret or row, a filter, an
     opening inside the window, and so what NVDA says next (root rule 1 is the reason for this boundary). It is his
@@ -3208,7 +3228,8 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     to that window as a third proved role of the handshake (AX-11.17). The inbox answers nothing by itself and is
     no asker of a program's; a grave alert takes the same special gesture there as in its window, to allow and to
     deny. So "no answer arrives on a pipe" is not the rule to build or to test: the rule is that an answer comes
-    from his own key, in the window or carried by the proved inbox, and from nothing else.
+    from his own key, in the window or carried by the proved inbox, and from nothing else, and a test holds that
+    no answer arrives at a gate any other way.
   - **No asker writes a kept command line past his answer** (48a; the maintainer's answer of 2026-12-25 on the
     analysis he asked for, decided and not built). A kept command line is anything stored that axKit will start
     again: a shell of axTerminal, a server of axMCP, an Open with program of axFile, an action of a list of
@@ -3271,7 +3292,8 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     SR-29); closing it is not ending axKit's process. How the same program is known again, his answer of the same
     day (decided, not built): only a proved opener, an axKit window, a proved axHelp or a locked workflow's run,
     gets a closing token for the window it opened, and a window that any other program asked for behaves as one
-    the user opened himself, which no program closes. Such a close never discards unsaved work: the window asks as
+    the user opened himself, which no program closes. No identity is claimed for an outside program, which is a
+    new connection at every call. Such a close never discards unsaved work: the window asks as
     it asks the user, and that question is his alone.
   - **One limit**, said plainly here and in the form: a text sent to a shell or an agent with Run without asking
     ticked is not judged, and a shell reaches axKit's own files directly, so nothing of this section holds against
@@ -3281,9 +3303,12 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   files and nothing else of that kind. Every other file, another program's settings and history among them, is an
   ordinary file under the permissions, with the third confirmation for a loss nothing brings back; this takes the
   place of the guard of the files Claude Code obeys and of git's files (SR-25, SR-26) when the gate is built. The hooks
-  and settings of git and of Claude Code are ordinary files too: writing a file is writing a file, under Send to my
-  apps and its box, while what a program does to a window is what axKit manages (the maintainer's answer of
-  2026-12-24: "i do not want to have a list of protected files that we manage"; asked again the same day after the
+  and settings of git and of Claude Code are ordinary files too, and no second confirmation covers them: writing a
+  file is writing a file, under Send to my apps and its box, while what a program does to a window is what axKit
+  manages (the maintainer's answer of 2026-12-24: "writing any file is just writing a file. but direct influence
+  over the window is managed by us in axkit... i do not want to have a list of protected files that we manage. we
+  can use something like gitignore in the future to let users do that for themselves"; asked again the same day
+  after the
   security review, and kept against the recommendation that these places stay out of a program's reach). So a
   program that may write files through axKit can change what Claude Code, Git, a shell or the screen reader runs at
   its next start; the permissions do not hold against that, and the consent screens say so. axChatCloud itself
@@ -3306,8 +3331,9 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   transcript, Clear history, Clear queue, Remove), and each clearing gets an undo held in memory, so that everything a
   program does under Edit here the user can take back; the undo is the user's way back from what a program cleared,
   so no program's Undo brings back what the user's own hands cleared or removed, or what a form cleared at his
-  answer, and in a protected app a clearing by his hands keeps nothing to undo (axClip CP-4.4); until those undos are
-  built, a clearing stays as MC-7.0's gate marks it. No program composes in a field where the user's Enter has a
+  answer, and in a protected app a clearing by his hands keeps nothing to undo (axClip CP-4.4). The undo moved out
+  of 6 on 2026-12-25 (`docs/axKit/plan.md`, "Moved out of 6 on 2026-12-25"); until those undos are built, a
+  clearing stays as MC-7.0's gate marks it. No program composes in a field where the user's Enter has a
   large consequence (axTerminal's command field, a message field his Enter sends): it puts the line on the clipboard
   and he pastes it himself. A text or a selection a program places where his own next key sends it or acts on it is
   judged by what that key will do with it.
@@ -3359,7 +3385,8 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     for a session, each of which he can end (that view moved out of 6, to 7.0, on the evening of 2026-12-25; the
     one command of AX-11.19 still ends them all); and of a secure request it says only that one waits, from whom and in
     which app, never its content, and Enter there opens that app's own list. A request that waits has no timer:
-    it ends by his answer, by his command that ends every answer, by the session's end or by the asker leaving.
+    it ends by his answer, by his command that ends every answer, by the session's end or by the asker leaving,
+    and by nothing else.
     Its id, the window's id and a count, is in the log, in the alert's record and in the answer, and is not
     spoken in the quick review; every request has a details page, a full-page form with all its details in a
     read-only Markdown pane and a button for every action, reporting included (his answers of the night of
@@ -3464,11 +3491,14 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   user's secrets. Its window says in one sentence what this protects against and what not: a program running as the
   user reads an unlocked app. Until its content is sealed, a protected window's sentence says that as well (his
   yes of the night of 2026-12-25): "axAutomate is protected: closed to programs. Its workflows are not encrypted
-  yet." Its pipe is served for a proved role alone, each role with a closed list of what it may ask (AX-11.17),
+  yet." No window is the exception: what axHelp and axAutomate read of an unlocked database, they read from the
+  database and never through a window (below). Its pipe is served for a proved role alone, each role with a closed
+  list of what it may ask (AX-11.17),
   and every other connection is answered nothing, the same in every state, so that nothing tells locked from
   unlocked; the way a program hands in a secure request is a seat of that door, not built until 7.0 (his
   answers of that night on the protected door; `docs/axKit/plan.md`, "The designs owed before layer a"). No program starts a protected app or hands it a file (SR-5 stands), and no step of a
-  workflow reaches a protected app's window (`docs/axAutomate/SPEC.md` AU-6b.10 stands); a workflow is given no
+  workflow reaches a protected app's window, and a workflow that names one cannot run (`docs/axAutomate/SPEC.md`
+  AU-6b.10 stands); a workflow is given no
   speech of a protected app (AX-11.27). Its free-form commands (sending, pasting into another program, opening an
   address, and their kind) are the user's hands only.
   - **Who reads an unlocked database, and when the password is asked** (76a; the maintainer's answers of the
@@ -3565,12 +3595,14 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
 - AX-11.26 **The caution of root rule 11** (80). The caution of root rule 11 (`AiCaution`, AX-11.12) stands in full
   beside Run commands and its box when the user turns them on, and on the role Delegate; it comes first in every
   confirmation and every question of Run commands; and each act is said as a program's as it happens, where the user
-  is (MC-7.5a). Every change of a permission, of Ask or of a role is said in its window and written in the log,
+  is: an act that is not a read, in a window that is not in front, is said in the axKit window in front, or is not
+  done (MC-7.5a). Every change of a permission, of Ask or of a role is said in its window and written in the log,
   whoever made it, the user's hands among them. Root rule 11 and AX-11.12 carry the caution's sentence since the
   maintainer's yes of 2026-12-25 on the root notes, and with it the one exception to "running is never where a list starts",
   the grave alert's start on allow (AX-11.20); the words come from `AiCaution`, never written afresh.
 - AX-11.27 **A workflow's consents and its lock** (9, 11 to 15, 82). A workflow of axAutomate may do anything but what
-  no program does (AX-11.21) and what AX-11.25 and this section keep from it; cutting the most dangerous acts later,
+  no program does (AX-11.21) and what AX-11.25 and this section keep from it; it is detected and the user is
+  informed before he runs it. Cutting the most dangerous acts later,
   and shipping set-up scripts inside axKit, stay possible. Its privileges are the user's consent at its start: the
   statement of the workflow with its warning and checkbox, and a second consent that lists each act of it that a
   confirmation covers (AX-11.20) and each change of a permission it will request of the user in a window the run
@@ -3597,12 +3629,15 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
     operation, for the session, or a timed choice), and before it none runs. A window that a
     locked workflow's run asks believes a proved axAutomate, by the handshake (AX-11.17), and verifies nothing
     itself. A plain JSON workflow file still runs, unlocked,
-    acting only in the windows its own run started (the maintainer's answer of 2026-12-25). Given up with the
+    acting only in the windows its own run started (the maintainer's answer of 2026-12-25), so the window scripts
+    of the repository keep running as they do. Given up with the
     signature: a run before the session's first unlock, such as one at sign-in; private workflows that run at
     sign-in, under an administrator mode that trusts an unchanged script, moved out of 6
     (`docs/axKit/plan.md`, "Moved out of 6 on 2026-12-25"). Only his hands change a stored workflow, in
-    axAutomate's window, while the database is unlocked. His answer of the night of 2026-12-25 ("Field, and ask after a
-    change"), decided and not built: a stored workflow is trusted by a field inside the database that his hands
+    axAutomate's window, while the database is unlocked. The analysis read the lock as a field inside the sealed
+    database, set by his hands, where his words named the store itself. His answer of the night of 2026-12-25
+    ("Field, and ask after a change"), decided and not built: a stored workflow is trusted by a field inside the
+    database that his hands
     set, and any change to the workflow clears the field until he sets it again; everything a trusted workflow
     runs or reads as instructions rests inside the database, and a step that points at a file outside it asks
     him at each run; and a trusted workflow or script that tries to use one that is not trusted asks him, even
@@ -3656,7 +3691,8 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   The statement of a workflow takes the place of axAutomate's present rule of consent; until it is built,
   axAutomate's specification and its guide's warning stand.
 - AX-11.28 **The tools that name no window, and the roles** (81, 83 to 87). The tools of axKit Tools that name no window
-  (opening an app, listing the apps, drafting a report) are judged by the permissions set for all of axKit: what is
+  (opening an app, listing the apps, drafting a report) are judged by the permissions set for all of axKit, in the
+  Permissions form of layer d: what is
   set for every app as Read; opening an app counts as Send to my apps, which is never set for all of axKit, so
   `axkit_open` always asks; and a drafted report is sent only by the user's own Send. Opening an app that runs a
   program is a start as well and asks as Run commands says (SR-6); opening any app on a path asks with the full path
@@ -3680,8 +3716,9 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   it, each keeping its name, its sentence and its dependency; after a checkbox changes, the list says the role with
   the change, and the window's state is exactly the checkboxes. Delegate carries the caution of rule 11 and a warning
   with a checkbox before it applies. A protected app has no form and no role (AX-11.25).
-- AX-11.29 **The order of the build, and what is open** (89 to 91). The table of capabilities, sorted under the seven
-  permissions (its undecided rows settled), and these sections come before anything of layer a's gate; the gate of layer a judges a
+- AX-11.29 **The order of the build, and what is open** (89 to 91). The table of capabilities (step 3 of phase 3),
+  sorted under the seven permissions (its undecided rows settled), and these sections come before anything of layer
+  a's gate; the gate of layer a judges a
   program's calls by the seven permissions and their boxes, and the handshake (AX-11.17) is built and tested with
   it; until layer b brings the alert a call past them is refused or asked as today; the alert, the grave alert and
   the command that ends every answer for a session come with layer b, and the confirmations with them: until then
@@ -3689,12 +3726,15 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   Ask and each app's setting for what ends a session come with the settings store, in layer d, and a program's
   change of a setting no earlier; the protected store and its unlock in layer d as well, beside the settings store
   (AX-11.25), and inside that layer the Permissions form after the store, since his agreements and permission
-  grants rest in it; of the inboxes (AX-11.24), the gate's side in layer b, the inbox's window in layer c after the run
+  grants rest in it, and the kept command lines' yeses move into axHome's encrypted database there (AX-11.21); of
+  the inboxes (AX-11.24), the gate's side in layer b, the inbox's window in layer c after the run
   key, while the standard inbox of the item windows and the protected apps' component for secure requests are
   no longer of 6; the lock of a workflow, which is axAutomate's encrypted
   database of stored workflows, with
-  axAutomate's change, after layer b and on layer d's unlock by axPass's master password; an ordinary app's
-  encrypted databases, and the window closed whole while one is unlocked in it, in layer e; the fold of
+  axAutomate's change, after layer b and on layer d's unlock by axPass's master password (the assistant's plan: in
+  layer e, so that it is built once); an ordinary app's encrypted databases, and the window closed whole while one
+  is unlocked in it, in layer e; what axHelp and axAutomate read of an unlocked database (AX-11.25) with each
+  program's own change, axHelp's in phase 4; the fold of
   axTemplate into axPass after phase 4, inside 6; and axKit's own handling of the KeePass format after 6 (the
   maintainer's answers of 2026-12-25; `docs/axKit/plan.md`, "Moved out of 6 on 2026-12-25", is the one list of
   what left 6 for 7).
@@ -3710,12 +3750,16 @@ grave alert's sound waits for the maintainer's ear (AX-11.20).
   where a decision of the maintainer's says so by name. Every rule of the record keeps its text and its tests until
   the layer that builds what replaces it, and the window scripts of `tests/scripts/mcp` pass unchanged at the close
   of layer a. No build sets a permission the window's title cannot say: the title's answer is settled before layer
-  d's forms ship, and from layer a the axKit menu shows Ask's state as a checked item, so that it is heard without
-  being changed.
+  d's forms ship, and from layer a the Session menu shows Ask's state as a checked item, Programs may ask this
+  window, so that it is heard without being changed (AX-9.1; the axKit menu was planned for it until the
+  maintainer's answer of the night of 2026-12-25: Session is the window and its access).
   Before the gate ships, each held by its tests: a check that no asker reads a protected app or a secret (AX-11.21,
   AX-11.25); the handshake, and a test that a request without its proof is judged as a program's; the change of the
-  protected apps, with the door they keep until the gate (AX-11.25); and the sentence of AX-11.26 in rule 11 and
-  AX-11.12. Conditions on rows, whatever the layer: a clearing stays as MC-7.0's gate marks it until its undo is
+  protected apps, made once and from the table of trust (axHelp and axAutomate in, axChatLocal out, axTemplate
+  staying ordinary), in code, specifications, security rules, the table and its tests together, with the door they
+  keep until the gate (AX-11.25). (The sentence of AX-11.26 stood here as owed: root rule 11 and AX-11.12 carry it
+  since 2026-12-25.) Conditions on rows, whatever the layer: a clearing stays as MC-7.0's gate marks it until its
+  undo is
   built; an outside program's change in an item window stays as MC-7.0 and MC-8 say until the inbox is built; a
   program's edit of a workflow and its Save of a `.workflow.json` stay refused or asked as today until the lock of
   AX-11.27 is built.

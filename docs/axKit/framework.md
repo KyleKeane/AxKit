@@ -350,10 +350,8 @@ No point is open.
 From the sittings before phase 3's layer a (`plan.md`, "The sittings before layer a, held 2026-12-25"). Each is
 built with its layer; until then everything above stands as built.
 
-1. **The place picker**, a shared component (layer b): axFile's address field and folder list as one component
-   of `AxKit.Forms`. In a New form it is a field with axFile's address keys and a button that expands it, in the
-   same window, into the address and the item list, filtered by kind; it stands in every Open and Save as, in
-   place of Windows' folder and file pickers.
+1. **The place picker**, a shared component of `AxKit.Forms` made of axFile's address field and folder list
+   (layer b): what it is and where it stands is SPEC AX-7.2, "Decided and not built".
 2. **Every New of a thing with properties opens a form** (his words: "every app that creates a new thing that
    has any properties that can be set should open a form"), as a new chat's does.
 3. **Session is the window and its access; the contents commands are in Actions.** No menu is added to the bar

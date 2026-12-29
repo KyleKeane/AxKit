@@ -41,8 +41,8 @@ notice:
 ## Where the difference is large
 
 1. Reading straight through a text costs a listener little more than it costs a reader.
-2. The large differences occur wherever the eye would have jumped: to a place on the screen, to the one value that
-   stands out, or to a change that nothing spoke.
+2. The large differences occur wherever the eye would have jumped, as [the rationale](rationale.md), section 2,
+   statement 6, says.
 3. The tasks a person does at a computer, and how far axKit reaches each, are set out as
    [the goals](goals.md).
 

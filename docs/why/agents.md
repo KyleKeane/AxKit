@@ -64,15 +64,8 @@ I share the third of those properties with every agent I start. Neither of us ca
    real setting (see [What disability is](disability.md)).
 2. Capacity, applied: a model can do a task in principle.
 3. Performance, applied: whether the unit is done here, with these tools, in a reasonable time.
-4. A first count of frictions, from the coordinator's records of 2026-12-24 to 2026-12-26 (not published):
-   - 264 tool calls retried.
-   - 102 waits for a test run.
-   - 84 rescues by hand by the coordinator.
-   - 63 refusals by the guard.
-   - 60 refusals by Claude Code's permission check.
-   - 11 refused brings.
-   - 7 refused hand-backs.
-   - 2 failed builds on GitHub.
+4. A first count of frictions, from the coordinator's records of 2026-12-24 to 2026-12-26 (not published), is
+   statement 4 of [the agents who build axKit](for-agents.md#the-agents-who-build-axkit), for agents.
 5. These counts are a baseline for later counts. They are not a judgement of any agent.
 
 ## Tasks depend on tasks

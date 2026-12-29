@@ -42,7 +42,8 @@ What the audit of the code and of the scaffolding weighed, as the reasons of the
   reminder, not a wall: the walls are GitHub's build, a release at the maintainer's word, and his ear.
 
 Found by the audit, with no decision on it: axGIT's allow-list of 58 settings refuses a repository with its own
-user.name or user.email, which is ordinary; the refusal is the rule of `docs/axGIT/SPEC.md` (axGIT is parked).
+user.name or user.email, which is ordinary; the refusal is the rule of axGIT's specification, in git at commit
+89dd6d88 (axGIT is parked).
 
 The assistant proposed five changes. The maintainer decided the first, the second and the fourth as decisions 1, 3
 and 4 below, and the third by decision 2 (two apps, in place of one entry in axChat that opens the Claude Code

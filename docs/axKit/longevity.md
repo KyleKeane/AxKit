@@ -35,9 +35,9 @@ the calendar. It is kept with the code like the specs.
 - **The tests run as the program runs.** The executable runs with invariant globalization, and so do the tests, so
   that a defect that shows only there is not hidden (`Accents`). `tests/Directory.Build.props` sets it, and a test
   asserts it.
-- **The .NET version is one property**, `AxKitDotNet` in `Directory.Build.props`, from which every project's
-  `TargetFramework` is built; the SDK band is `global.json`, which the workflows read too (`setup-dotnet` with
-  `global-json-file`). The move to the next LTS is those two files, a run of the tests and a release.
+- **The .NET version is one property** and the SDK band one file, as `docs/axKit/SPEC.md` section 5.1 says; the
+  workflows read `global.json` through `setup-dotnet` with `global-json-file`. The move to the next LTS is those two
+  files, a run of the tests and a release.
 - **The release notes name the SDK** that built the release, so that a rebuild years later knows what to reproduce.
 - **`InventoryTests`** fails when an app lacks one of its places.
 - **The NVDA record asks for the environment** of a pass (the NVDA version, the synthesizer, the Windows build), so

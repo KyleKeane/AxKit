@@ -66,8 +66,7 @@ this (RP-D2). A reporter account can come later, with an organization, without a
   when its copy of the list has run out: with its next report, or when the user opens Your reports. A request to be
   unblocked comes as an issue of `KyleKeane/AxKit-blocklist`, with the install id in it; answer and close it there.
   Such an issue is public and written under the asker's own GitHub account: the id in it names an install, nobody.
-- **Copies up to 5.8.0** ask for the list at its old address in the reports repository, which answers "not found"
-  since that repository is private: their own check finds an empty list, and only the workflow stops them.
+- **Copies up to 5.8.0** find an empty list and are stopped by the workflow alone: `docs/axKit/reports.md` RP-6.4.
 - **The token leaked or abused.** Delete it on GitHub (Settings → Developer settings → Fine-grained tokens → the token);
   make a new one; replace the environment secret; release a new version. Every earlier version then gets GitHub's 401
   and says "This version can no longer send reports: update axKit from the Help menu, or copy the report" (RP-6.4).

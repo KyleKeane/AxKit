@@ -5,6 +5,7 @@
 - axKit: Options has Keep recent files and folders, off at first on a new computer, and Clear recent files and folders, which asks first and empties every app's Open recent and the Window menu's Recently closed.
 - axKit: AI help reads only in Claude's working folder and the folders you allowed; a lasting yes once given in that folder's own Claude Code no longer widens it.
 - axKit: the log of axKit Tools names the program that called, and any path in a call's words, by its kind and the length of its name, like every other log; the full names only while Options, Developer, Detailed log is on.
+- For developers: the permissions are written once, in the bundle specification; the plan points to it, and stale counts in the documents are dated or point at the table that holds them.
 - For developers: the wave and brief tools and the test runs lose the leftovers of the assignment queue and the queue trial, which nothing read any more.
 - For developers: the hand-back's branch for a contributor's add-only entry lists is gone with the route, and stale words about the friction scripts are out of the tools.
 - For developers: a builder's hand-back no longer tries planted faults; the round's end tries the ones the round added or changed, or whose files it changed.

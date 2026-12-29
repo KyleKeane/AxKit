@@ -155,10 +155,8 @@ the collections stage's specification (section 8); axPreview's OCR moves onto it
 
 ## 6. What is defended, and by whom
 
-- **The threat model** (the maintainer's decision of 2026-12-02; bundle SPEC AX-11.13): axKit does not defend against
-  code already running as the user: such code reads what the user reads. axKit keeps secrets from other accounts
-  (DPAPI), from the network, and from its own logs, reports and axKit Tools. Windows holds the rest: the firewall,
-  BitLocker, the account's boundary.
+- **The threat model**: axKit does not defend against code already running as the user, and Windows holds the rest;
+  in full in `docs/axKit/threat-model.md` and bundle SPEC AX-11.13 (the maintainer's decision of 2026-12-02).
 - **What axChatLocal does for the server it starts** (`SPEC.md` CH-10): the exact options of section 4 and no other, a clean
   environment, a new random key for each start, 127.0.0.1 alone, a Windows job that ends the server and its model
   processes with the window, and one check once the server answers: its port listens on this computer alone, else it

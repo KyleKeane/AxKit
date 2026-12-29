@@ -54,7 +54,8 @@ the maintainer's word alone.
 
 ### Stage 1: speed
 
-What a change costs today (measured on the development computer, 7 GB): the tests of the shared code 9 to 13 minutes,
+What a change cost on 2026-12-15, when this plan was written (measured on the development computer, 7 GB): the
+tests of the shared code 9 to 13 minutes,
 every test project about 20, the push check about 25, the window checks of nineteen apps about 2 hours, the pass with
 NVDA about 4.
 
@@ -124,7 +125,8 @@ No window changes in this stage, so no window checks are owed for it.
    still name audits that were deleted, and are replaced in the same work. Done when deleting a guarded line fails a
    test that says the rule's reason. Four rounds, and two for a proof that the five highest rules bite. After 1 and
    2. The proofs for every rule go to the stability release. Built on 2026-12-17, the first round: `security.json`
-   with 83 rules (SR-1 on) under the rules of `rules.json`, a `// Security rule SR-n:` comment at each place in `src`
+   with the 83 rules of that day (SR-1 on) under the rules of `rules.json`, a `// Security rule SR-n:` comment at
+   each place in `src`
    that holds one, `tools/security.ps1` with its page `security.md`, and `SecurityRecordTests`, which holds the file
    and the comments both ways, says a removed comment's rule and reason, and fails on an id of the deleted audits,
    every one of which was replaced. The second round, the same day, after a second reading: each sentence brought to
@@ -271,13 +273,16 @@ Each is asked once, through the question form, when its stage begins. The assist
   tests and with the privacy scan of the pushed commits (`tools\privacy-scan.ps1`), 81 seconds where it took about
   25 minutes; `test.ps1` without the quick checks and without the slow set unless `-All`; `release.ps1` without a
   test run of its own. Step 3 of stage 1, the stamp, is therefore not built. Left of stage 1, in this order: the map
-  of which check holds which rule, before any check is pruned or merged (89 test classes and 17 quick checks read
-  the repository itself, and some rules have three holders); the scripts consolidated (tests are run five ways, the
+  of which check holds which rule, before any check is pruned or merged (on that day 89 test classes and 17 quick
+  checks read the repository itself, and some rules had three holders); the scripts consolidated (tests are run
+  five ways, the
   window scripts through four front ends, GitHub's build awaited by three loops); one script that sets up and
   checks a new computer, with the working notes and the assistant's memory moved into the management repository;
   the reuse measure of the window framework, from which the first slice of the framework work is placed.
-- 2026-12-16: two of the four parts left of stage 1 are built. The map: `rules.json`, a closed list of 26 rules, and
-  a line on each of 125 test classes that says which rule it holds; `tools\rules.ps1` prints it, answers before a
+- 2026-12-16: two of the four parts left of stage 1 are built. The map: `rules.json`, a closed list of rules (26
+  that day;
+  `tools\rules.ps1` prints today's), and a line on each of the 125 test classes of that day that says which rule it
+  holds; `tools\rules.ps1` prints it, answers before a
   prune what a check holds and what else holds the same, and in the quick checks fails on a test class that reads
   the repository, a script with `-Check`, a hook or a row of the guard that names no rule. What it showed at once:
   rule 2 (no second window) is held by one test class alone, and rule 3 (the window's thread never waits) by one test
