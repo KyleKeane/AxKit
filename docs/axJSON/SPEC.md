@@ -79,7 +79,7 @@ otherwise. Native fields mean NVDA reads them by itself, and the caret cannot le
   In navigation mode (Ctrl+Space, bundle AX-8.13, axDown AD-5.3: the same shell) the letters alone do what Ctrl with
   them does here: k, j, l, i, e, and with Shift the previous one; nothing changes the text, and Format from the menu
   plays the edge sound and says "Navigation mode: press Ctrl+Space to edit".
-- AJ-2.3 **Format**, Edit → Format (Ctrl+R): the document written out again with two spaces per level, one member
+- AJ-2.3 **Format**, Actions → Format (Ctrl+R): the document written out again with two spaces per level, one member
   or item per line, keys and strings in double quotes with JSON's escapes, the keys in their order, the text's own line
   ending and one at the end; empty containers as `{}` and `[]`. The repairs of AJ-2.2 are made on the way and named:
   "Formatted, repaired: 1 trailing comma, 1 unquoted key" (each kind with its count). "Formatted" when nothing needed
@@ -112,7 +112,7 @@ otherwise. Native fields mean NVDA reads them by itself, and the caret cannot le
 
 ### AJ-4 Menus, keys, texts
 
-- AJ-4.1 The menus are the shell's (AD-4) with axJSON's additions: Edit → Format (Ctrl+R) after the control's
+- AJ-4.1 The menus are the shell's (AD-4) with axJSON's additions: Actions → Format (Ctrl+R) after the control's
   own items, then Choose a value… and Add a member… (AJ-5), then Insert template ▸, axTemplate's templates checked for
   axJSON or for every axKit app (the editor shell's templates, docs/axDown/SPEC.md AD-13; axJSON has none of its
   own yet), with Options, General, Templates in axTemplate; Actions → Move ▸ with the twelve moves of AJ-6.1; Navigate → Next and Previous with the kinds of AJ-2.2, then the six siblings of AJ-6.2; Help → JSON resources ▸ (JSON syntax,
@@ -153,7 +153,7 @@ not know has nothing to offer. JSON Schema stays a non-goal (G3).
   keys are not Alt with an arrow: Alt with an arrow acts on the unit, here the moves of AJ-6.1, and with Shift on its
   parent; Ctrl with an arrow moves by the unit and Ctrl+Shift by the parent (bundle AX-8.18, the unit and its
   parent; `docs/axKit/key-families.json`, "Alt with an arrow").
-- AJ-5.2 **Choose a value**, Edit → Choose a value… (Ctrl+P).
+- AJ-5.2 **Choose a value**, Actions → Choose a value… (Ctrl+P).
   With the caret on a member, on its key, in its value or just after it: a list in place of the Go to line field,
   named with the member and what it is ("type: What the field holds"), its lines the values, starting on the one
   that stands there. Enter writes the chosen value in place of the old one, quoted as the value needs, as one undo
@@ -161,12 +161,12 @@ not know has nothing to offer. JSON Schema stays a non-goal (G3).
   list, one sentence and nothing else: "title takes any value. The field's name, as it is shown and said", "No list
   of values here: put the caret on a member that has one, such as type or does", "axJSON has no options for this
   file: it has them for a list's configuration and for an item of a list", or "Not valid JSON: line 12, …".
-- AJ-5.2a **Next value and Previous value**, Edit → Next value (Ctrl+D) and Previous value (Ctrl+Shift+D). The value of
+- AJ-5.2a **Next value and Previous value**, Actions → Next value (Ctrl+D) and Previous value (Ctrl+Shift+D). The value of
   the member at the caret is written in line as the next or the previous of its values, as one undo step, the
   caret staying on it, and said with its place: "type: date, 4 of 8". At the last or the first value nothing
   changes: the edge sound and "type: link, the last of 8". A value that is none of the member's goes to the first,
   or from the other side to the last. Where there are no values, the sentences of AJ-5.2 and no sound.
-- AJ-5.3 **Add a member**, Edit → Add a member… (Ctrl+M). With the caret in an object: a list of the members
+- AJ-5.3 **Add a member**, Actions → Add a member… (Ctrl+M). With the caret in an object: a list of the members
   that kind of object can have and does not have yet, each line the name and what it is ("key: The key that runs
   it; without one it runs from the menu"), the list named for the object ("Add a member to an action of the list").
   Enter adds the member as the object's last, with its first value: on a line of its own, indented as the member
@@ -318,8 +318,7 @@ submenu's). Not built: structured mode (AJ-3, AJ-3.5 with it) and the caret's pa
 is the maintainer's to settle. The test plan is `docs/axJSON/nvda-test-plan.md`. What every NVDA pass found is
 `docs/axKit/nvda-test-record.md`; what is owed a hearing is what `tools\owed.ps1` prints.
 
-**Decided and not built** (the maintainer, 2026-12-25; `docs/axKit/plan.md`, phase 3, layers a and b). Nothing
-above changes until it is built. In layer a Actions, Insert template leaves this window's menu (his yes of
-2026-12-25; `docs/axTemplate/SPEC.md`, section 9, point 3), and a template is put in through axTemplate's own
-launcher and its keys. In layer b the place picker of `AxKit.Forms` takes the place of the Windows file picker in
-Open and Save as, as in every editor window, at his word when it is built.
+**Decided and not built** (the maintainer, 2026-12-25; `docs/axKit/plan.md`, phase 3, layers a and b): the same
+two changes as every editor's, Insert template leaving this window's menu and the place picker taking the Windows
+file picker's place in Open and Save as, written once in `docs/axDown/SPEC.md`, section 10. Nothing above changes until
+it is built.

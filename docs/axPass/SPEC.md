@@ -390,30 +390,22 @@ each is built; each is designed first, for his review.
    third state: finer control is another database. A database that is not encrypted is plain files. The field
    type password inside a database stays as PW-6.2 has it, hidden everywhere. The words plain, locked and
    private as three states of an item, written earlier that day, are dropped.
-3. While an encrypted database is unlocked, axHelp and axAutomate may read it, each only after the user's
-   master password typed in that program, for as long as the unlock's type says (point 4). Only his own hands
-   change it, in axPass's window.
-   Nothing else reaches it, ever: no tool of axKit Tools and no other app. A password field stays hidden from
-   axHelp's text. Neither reads a KeePass database until axKit handles that format itself (point 5).
-4. The master password is asked only after his own key, in the app he is in, at the moment he opens something
-   encrypted, and never at an app's start. Every unlock has a type (his words of the night of 2026-12-25): for
-   this operation, for the session, or one of a few timed choices, which are a setting of axKit and of each
-   app; he picks the type and then types the password. His answers of the same night, at the sitting on the
-   databases (`docs/axKit/plan.md`, "The sittings before layer a, held 2026-12-25"): a window with an unlocked
-   database is in use, said as "Bank unlocked. Window in use: programs are refused until you lock it."; the
-   database commands have the same names in every app and stand in Actions (New, Add from elsewhere, Remove
-   from the list, Encrypt, Remove encryption, Lock, Export a copy); a New database opens a form that asks its
-   place every time; and an encrypted database is one sealed file. The words of a database's row and of its
-   password prompt are left to his ear.
+3. Who reads an unlocked database, when the master password is asked and the type of every unlock (this
+   operation, the session, a timed choice) are bundle SPEC.md AX-11.25 and AX-11.13, and `docs/axKit/trust.md`
+   names which apps are protected; axPass keeps only its own part: a password field stays hidden from axHelp's
+   text, and neither reads a KeePass database until axKit handles that format itself (point 5).
+4. The sitting on the databases of 2026-12-25 (`docs/axKit/plan.md`, "The sittings before layer a, held
+   2026-12-25"): a window with an unlocked database is in use ("Bank unlocked. Window in use: programs are
+   refused until you lock it."), the database commands (New, Add from elsewhere, Remove from the list,
+   Encrypt, Remove encryption, Lock, Export a copy) stand in Actions with the same names in every app, a New
+   database opens a form that asks its place every time, and an encrypted database is one sealed file (AX-11.25).
+   The words of a database's row and of its password prompt are left to his ear.
 5. After 6 (his answer of 2026-12-25): axKit's own handling of the KeePass format, which takes the place of
    KeePassXC's program (G3 and PW-D1 above are superseded by it), aimed at compatibility with KeePassium Pro on a
    phone, in stages. A `.kdbx` is then one kind of database in axPass.
-6. After phase 4, inside 6, with the store and before the KeePass format: axTemplate folds into axPass, under
-   the name axPass ("it is about passing data"). The merge waits for the protected store and is designed first;
-   until then axTemplate is an ordinary
-   app and its templates are plain files (`docs/axTemplate/SPEC.md`, section 9). After it a database of
-   templates that is not encrypted works from sign-in with no password, and an encrypted one he opted in gives
-   no rows until it is unlocked. axPass stays an app of its own on the item window, no part of axFile, where an
+6. The fold of axTemplate into axPass, under the name axPass ("it is about passing data"), after phase 4,
+   inside 6, with the store and before the KeePass format, is written once, in `docs/axTemplate/SPEC.md`,
+   section 9 (point 1 there). axPass stays an app of its own on the item window, no part of axFile, where an
    encrypted database is one file and Enter on it opens axPass (the analysis's recommendation, not asked as a
    question). The analysis written for that
    merge assumed that KeePassXC's program stays the engine of a KeePass database; point 5 replaces that

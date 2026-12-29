@@ -265,7 +265,7 @@ The menus are short: every setting lives in a submenu for what it is about, in O
 
 Ctrl+O is no command of axChatCloud's: the stream has no detailed view to open (D14).
 
-Status bar (F9, the bundle's Say the status, AX-7.10; NVDA+End, or NVDA+Shift+End in NVDA's laptop layout): `Claude: starting | ready | working | waiting for your answer | stopped`, then `1 message waiting` while Claude Code has not taken a message up (FR-4.7), the number of things running in the background in plain words while any run (FR-7.10: `1 shell in the background`, `3 in the background: 1 shell, 2 agents`; FR-1.7), the permission mode Claude Code named, `full permission on` while full permission is on in the folder (FR-14.7), and the full project path (stream-mode.md SM-6.3: no spinner text, no session name). The state word is chosen in that order (FR-10.2). `working` is the stream's word: from the turn's start to its end line (stream-mode.md SM-4.6). Everything else in the window that asks whether Claude is busy or idle reads the same word: the close and restart questions, the model and effort commands and Clear the conversation (FR-2.13).
+- FR-10.2: Status bar (F9, the bundle's Say the status, AX-7.10; NVDA+End, or NVDA+Shift+End in NVDA's laptop layout): `Claude: starting | ready | working | waiting for your answer | stopped`, then `1 message waiting` while Claude Code has not taken a message up (FR-4.7), the number of things running in the background in plain words while any run (FR-7.10: `1 shell in the background`, `3 in the background: 1 shell, 2 agents`; FR-1.7), the permission mode Claude Code named, `full permission on` while full permission is on in the folder (FR-14.7), and the full project path (stream-mode.md SM-6.3: no spinner text, no session name). The state word is chosen in that order (FR-10.2). `working` is the stream's word: from the turn's start to its end line (stream-mode.md SM-4.6). Everything else in the window that asks whether Claude is busy or idle reads the same word: the close and restart questions, the model and effort commands and Clear the conversation (FR-2.13).
 
 ### FR-11 Keys sent to Claude
 
@@ -636,13 +636,12 @@ Claude Code is on the owed page (`tools\owed.ps1`, from `docs/axKit/owed.json` a
 which are not shown over the stream, `stream-mode.md` section 6, among them).
 
 Decided and not built (the maintainer, 2026-12-25; `docs/axKit/plan.md`, "The decisions of 2026-12-25"):
-axChatCloud and axChatLocal become one axChat. Claude Code is one kind of connection beside a local server, read
-through its adapter as today (root rules 12 and 13); a conversation never moves between a local and a cloud
-connection; the two backends stay two projects that never reference each other; the design is made now, each
-layer of phase 3 writes its table once for axChat, and the two windows merge at layer e. A cloud conversation
-cannot rest in an encrypted database, as a local one may (his answer of the evening of 2026-12-25; bundle SPEC.md
-AX-11.25): Claude Code keeps it in its own files, which axKit cannot seal. In layer a Actions, Insert template
-leaves this window's menu (his yes of 2026-12-25; `docs/axTemplate/SPEC.md`, section 9, point 3). Until the merge this app, its
+axChatCloud and axChatLocal become one axChat at layer e of phase 3, the merge written once in
+`docs/axChatLocal/SPEC.md`, section 8's "Decided and not built" (the plan: `docs/axKit/plan.md`, phase 3), with
+Claude Code read through its adapter as today (root rules 12 and 13). A cloud conversation cannot rest in an
+encrypted database, as a local one may (his answer of the evening of 2026-12-25; bundle SPEC.md AX-11.25): Claude
+Code keeps it in its own files, which axKit cannot seal. In layer a Actions, Insert template leaves this window's
+menu (his yes of 2026-12-25; `docs/axTemplate/SPEC.md`, section 9, point 3). Until the merge this app, its
 folders and this document are as written above.
 
 ## Appendix A — Control sequences

@@ -84,7 +84,7 @@ folder of the file or project in hand, and sends back. It works entirely offline
   current directory cannot be renamed or moved while that process runs (Windows' "being used by another process"),
   so a file manager holds none, and the apps it starts inherit none (AF-4.5).
 - AF-1.3 **To and from the other windows.** axChatCloud's Session → Show current folder in ▸ **axFile**, the editors'
-  File → Show current file in ▸ **axFile** (the file's folder, the file selected), axTerminal's Session → Show current folder in ▸ **axFile** and axMedia's Queue → Show
+  Session → Show current file in ▸ **axFile** (the file's folder, the file selected), axTerminal's Session → Show current folder in ▸ **axFile** and axMedia's Session → Show
   current file in ▸ **axFile** each start a new axFile window (`WindowMenu.Start`, found again in the axKit menu, AX-9.3).
   From axFile, Session → Show current folder in ▸ **File Explorer** (no key), **axChatCloud**, **axTerminal** (bundle AX-9.10;
   "Folder missing" when the folder shown is gone);

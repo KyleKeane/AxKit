@@ -79,7 +79,7 @@ it, so that every file shows something and the details say what it is.
   nothing; the starting process ends once the message is taken. A file handed over by a start for a run through
   axKit Tools (the message's mark, AM-1.3) joins no recent list, and Recently closed does not name it when the window
   leaves it or closes (bundle docs/axKit/mcp.md MC-7.0).
-- AP-1.4 Ways out: File → Edit in axDown / Edit in axJSON (Ctrl+E; the editor by the file's kind, `.json` to axJSON,
+- AP-1.4 Ways out: Session → Edit in axDown / Edit in axJSON (Ctrl+E; the editor by the file's kind, `.json` to axJSON,
   anything else to axDown, a new editor window on the file with the caret put on the viewer's line through the
   editor's own Go to line argument, §9 until the editors take one), Show current file in ▸ File Explorer (no key),
   axFile (the file selected in its folder), axTerminal (its folder); "File
@@ -119,7 +119,7 @@ it, so that every file shows something and the details say what it is.
   says the line, "Line 12 of 40"; **F12** Go to line, the field in the question area under the text (axDown
   AD-6.4). **Ctrl+F**, **F3**, **Shift+F3** find (axDown AD-6.3). JSON files are text here; JSON's own keys come
   when axJSON's outline is shared (§9).
-- AP-2.4 **Reload** (File → Reload, F5): the file read again, the caret on the same line and column, "Reloaded"; and
+- AP-2.4 **Reload** (Session → Reload, F5): the file read again, the caret on the same line and column, "Reloaded"; and
   on coming back to the window, when the file's write time moved, the same by itself, "Reloaded, <name> changed on
   disk" (axDown AD-3.6, the branch with nothing unsaved, since nothing is ever unsaved here). Reload is act: for a
   picture it starts Windows PowerShell to read its text (AP-7.2, item 4), a program, so an AI assistant's run of it

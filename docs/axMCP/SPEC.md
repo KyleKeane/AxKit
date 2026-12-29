@@ -345,11 +345,9 @@ Built: MP-1 to MP-10. Its NVDA pass runs through `nvda-pass.ps1 axMCP`; what eve
 permissions' statement 48a and "The designs owed before layer a"). Nothing above changes until it is built.
 
 1. axMCP stays an ordinary app under the permissions of phase 3 (his answer on the analysis he asked for).
-2. A server's starting line is a kept command line (bundle SPEC.md AX-11.21). It is added, changed and removed by
-   his own hands; a program's change of one raises, in 6, a grave alert that he answers on the spot, and the seat
-   of the secure request fills in 7.0. The first start of a line is his hands' alone, and the yes to it rests in
-   an encrypted database of axHome, the main app, which this window asks: while that database is locked, the
-   window asks him for that one start. A line that a program proposed says so in its row for good.
+2. A server's starting line is a kept command line: who may change it, the grave alert of a program's change,
+   the first start that is his hands' alone and the yes kept in axHome's encrypted database, which this window
+   asks, are bundle SPEC.md AX-11.21. axMCP's own part: a line that a program proposed says so in its row for good.
 3. The question before a server's start (MP-2.1a) says where the server's definition came from, a folder's own
    file among them; and an agreement to start a server counts for one client alone, so that a model given that
    server asks again (his yes to both, the night of 2026-12-25).

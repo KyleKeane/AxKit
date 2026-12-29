@@ -119,7 +119,7 @@ selected ones (TK-4.4, TK-4.7).
   focus comes back to that field after it; the detail pane keeps its one-key changes (Space, Right and Left), and
   Enter on a list's own details still changes the one detail in a notice. Not in the search's level, where Enter
   opens the found item where it lives (TK-7b.4), and not on an item whose configuration is not there, which Enter
-  shows in its fields in the detail pane. The rules are `AxTask.Core/ItemFormRules`; the window's side is
+  shows in its fields in the detail pane. The rules are `AxKit.Core/ItemFormRules`; the window's side is
   `TaskForm.ItemForm.cs`.
 - **TK-4.0b One way to change an item by name** (`forms-framework.md` section 15, AF-15). Every
   value of an item changes through `AxKit.Core/ItemChange`: the form and the detail pane's one-key changes, Ctrl+Enter's
@@ -1157,8 +1157,8 @@ now: "Build it now". Code: `src/AxTask/TaskForm.QuickAdd.cs`, the pure half `AxT
    choices), picked before the password is typed; a window with an unlocked sealed list is said to be in use;
    and the database commands (New, Add from elsewhere, Remove from the list, Encrypt, Remove encryption, Lock,
    Export a copy) stand in Actions under the names every app uses.
-3. An action of a list is a kept command line (AX-11.21): its yes rests in an encrypted database of axHome, the
-   main app, which this window asks; while that database is locked, the window asks him for that one start.
+3. An action of a list is a kept command line: its yes, kept in axHome's encrypted database, which this window
+   asks, and the question while that database is locked are bundle SPEC.md AX-11.21.
 4. One editor at a time (his answers of the same night; the same section of the plan): a program's change of an
    item he holds with unsaved edits is refused at once with the outcome "held by his edit" and logged, so that
    the program may try again after his save; a list gone out of date stays still and says so with one short

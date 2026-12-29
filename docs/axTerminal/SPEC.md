@@ -54,7 +54,7 @@ gets its page shown in place of the transcript while it holds the screen, and no
 5. Alt+Down: the window's recent commands as a list, the newest first; Enter puts `dotnet test` back in the field, Enter
    again runs it. Or `i` in the view finds `# Input 1`, `2` twice finds `## Command`, Down, and Enter on the command line copies it into the field.
 6. `cd ..`: the title and the status bar follow the shell's directory. Alt+S, I, F: axFile on that folder.
-7. In axDown on `notes.md`, Alt+F, I, T: a terminal in the file's folder.
+7. In axDown on `notes.md`, Session, Show current file in, axTerminal: a terminal in the file's folder.
 
 ## 4. Functional requirements
 
@@ -222,7 +222,7 @@ gets its page shown in place of the transcript while it holds the screen, and no
   Ctrl+Shift+R starts it again" (axChatCloud FR-2.1). Closing the window ends the shell and whatever runs in it; while a
   command runs the notice "A command is still running" asks first, with **Close anyway** (Enter) and **Keep running**
   (Escape), as axChatCloud asks for Claude (axChatCloud FR-1.7); Close anyway terminates the command at once. After Update
-  and restart (bundle AX-3.5) the notice adds that the updated axTerminal starts again, and Keep running keeps the
+  and restart (bundle AX-3.2) the notice adds that the updated axTerminal starts again, and Keep running keeps the
   window on the old program file and says "Update installed. It starts with the next axTerminal", as axChatCloud's Keep
   working does.
 - AT-1.8 The console is 240 columns by 50 rows (`ptyColumns`, `ptyRows`; axChatCloud D9), so that programs wrap little;

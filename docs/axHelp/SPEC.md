@@ -482,9 +482,8 @@ until it is built.
    phase 3 ships, in the change that takes axChatLocal out. A window knows a proved axHelp from every other
    program by the handshake (bundle SPEC.md AX-11.17), built and tested with layer a's gate.
 3. It adds no MCP server and no other outside thing for now (his words of 2026-12-25).
-4. While an encrypted database is unlocked, axHelp may read it, only after his master password typed in axHelp,
-   for as long as the unlock's type says (for this operation, for the session, or one of a few timed choices);
-   it opens the sealed file itself, read-only, changes none, and a password field stays hidden from its text
-   (his answers of the evening and the night of 2026-12-25; bundle SPEC.md AX-11.25).
+4. An encrypted database that is unlocked may be read by axHelp, read-only, after his master password typed in
+   axHelp, and a password field stays hidden from its text: written once in bundle SPEC.md AX-11.25 (his answers
+   of the evening and the night of 2026-12-25).
 5. Its two global keys come from the one background process of layer c, as every key that works in any program
    does.

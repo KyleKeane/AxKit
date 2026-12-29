@@ -217,7 +217,7 @@ internal sealed partial class TerminalForm : ConsoleForm
     /// <summary>
     /// AT-1.7: closing now ends the command in the middle of its work: the question first, inside the window (AX-7.2).
     /// After Update and restart, Keep running keeps the installed update for the next start and says so, as axChatCloud's
-    /// Keep working does (bundle AX-3.5), so that the restart is never dropped without a word.
+    /// Keep working does (bundle AX-3.2), so that the restart is never dropped without a word.
     /// </summary>
     protected override ConsoleQuestion? ClosingQuestion()
     {

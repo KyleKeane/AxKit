@@ -113,14 +113,14 @@ top of the window. It works entirely offline (bundle G6).
 - AM-3.1 **In the list:** Enter plays the file under the selection ("Playing <name>"); Delete takes it out ("Removed
   <name>"; the one playing goes on to the next, or stops at the end); F8 says the file's place, "03 Chapter
   3.mp3, 3 of 12", with the position while it is the one playing ("…, playing, 12:52 of 45:30"); Ctrl+F finds by name
-  (the bundle's find, AX-8.2). Queue → Clear queue empties it and stops, "Queue cleared". The queue has no undo, so
+  (the bundle's find, AX-8.2). Session → Clear queue empties it and stops, "Queue cleared". The queue has no undo, so
   an AI assistant's run of Clear queue or of Context, Remove through axKit Tools asks the user first (bundle
   `docs/axKit/mcp.md` MC-7.0); Clear queue empties the whole queue wherever the selection is, so its question names
   no file and its Yes is not refused because the selection moved (MC-7.3).
-- AM-3.2 **Adding:** Queue → Add files… (Ctrl+O), the Windows file picker on the media kinds, several at once,
-  appended in the picker's order, "Added 3"; Queue → Add folder… (Ctrl+Shift+O), the Windows folder picker, the
+- AM-3.2 **Adding:** Session → Add files… (Ctrl+O), the Windows file picker on the media kinds, several at once,
+  appended in the picker's order, "Added 3"; Session → Add folder… (Ctrl+Shift+O), the Windows folder picker, the
   folder's media files appended in name order, hidden ones left out, "Added 12", "No sound or video files in
-  <folder>" when none; Queue → Open recent ▸, the last ten files and folders added by command or handed over as
+  <folder>" when none; Session → Open recent ▸, the last ten files and folders added by command or handed over as
   one path (a start, a play or an add from axFile), "1. name (path)" (AX-9.5), one chosen appended again; never the
   path of a start for a run through axKit Tools (`axkit_open`), this window's own or one handed over (the message's
   mark, AM-1.3), since the user's own hands did not name it, and Recently closed does not name a file so queued when

@@ -483,7 +483,7 @@ keys in place of its words on a line:
     start with, in 1 start line.", "The start line, in the workflow's own text, on the next line, 74 characters
     long:", the line "start chatcloud the run's folder\proj --claude the run's folder\claude.cmd", then "Such a window runs that program on
     your computer, or can change those settings.". A window on a file of the run's folder beside the home is not
-    named: 237 of the 305 scripts of `tests/scripts` start one (`start down {temp}\a.md`), and a question asked of
+    named: on 2026-12-23, 237 of the 305 scripts of `tests/scripts` started one (`start down {temp}\a.md`), and a question asked of
     nearly every workflow is answered unheard. The options that name a program are `ScriptLines.ProgramOptions`.
     The words of a line are read as Windows splits them, with two exceptions that the code does not follow, both
     of a quote that Windows keeps as a character of the word (`ScriptLines.SplitUncertain`). After a backslash,

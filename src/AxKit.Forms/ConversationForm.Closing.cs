@@ -21,7 +21,7 @@ public abstract partial class ConversationForm
     /// close is cancelled; the window's <c>OnFormClosing</c> asks this before it stops anything. Windows' own close and
     /// Close all windows ask nothing. Close anyway closes without asking again (<see cref="CloseConfirmed"/>); the
     /// other button keeps the window, and after Update and restart keeps the installed update for the next start and
-    /// says so (bundle AX-3.5).
+    /// says so (bundle AX-3.2).
     /// </summary>
     protected bool AskedBeforeClosing(FormClosingEventArgs e)
     {
