@@ -65,9 +65,7 @@
   And what tools\hand-back.ps1 and tools\wave.ps1 both read of a unit (moved here on that second use, 2026-12-26):
   Get-EntryListPaths, the JSON lists every builder adds an entry to (bring.ps1 keeps its own fuller table of them,
   the changelog included, for settling them), and Get-UnitPaths <unit data>, a unit file's lines as paths of the
-  repository. Get-EntryListLosses <base text> <text now>: the lines of an entry list at the unit's base that its text
-  now lacks, which tools\hand-back.ps1 refuses, since a unit only adds entries (the maintainer's decision of
-  2026-12-27: no contributor changes or drops another unit's entry).
+  repository.
 
 .ROLE
   Group: helper
@@ -335,27 +333,6 @@ function Read-KeptEntries([string]$file) {
 # The JSON lists every builder adds an entry to: a unit need not name them, and the bring settles them entry by entry.
 function Get-EntryListPaths {
     return @('docs/axKit/owed.json', 'docs/axKit/quiet-keys.json', 'docs/axKit/planted-faults.json', 'docs/axKit/developer-documents.json')
-}
-
-# The lines of an entry list's base text that its text now lacks, in the base's order: each line compared without the
-# blanks around it and a closing comma (an entry added after the last one gives that one its comma), exactly, case
-# included, and counted, so that a line the base has twice and the text now once is named once. A blank line is
-# passed over. Pure: the two texts are given.
-function Get-EntryListLosses([string]$Before, [string]$Now) {
-    $have = New-Object 'System.Collections.Generic.Dictionary[string,int]' ([StringComparer]::Ordinal)
-    foreach ($line in ($Now -split "`r?`n")) {
-        $key = $line.Trim().TrimStart([char]0xFEFF).TrimEnd(',').TrimEnd()
-        if (-not $key) { continue }
-        if ($have.ContainsKey($key)) { $have[$key] = $have[$key] + 1 } else { $have[$key] = 1 }
-    }
-    $lost = New-Object System.Collections.Generic.List[string]
-    foreach ($line in ($Before -split "`r?`n")) {
-        $key = $line.Trim().TrimStart([char]0xFEFF).TrimEnd(',').TrimEnd()
-        if (-not $key) { continue }
-        if ($have.ContainsKey($key) -and $have[$key] -gt 0) { $have[$key] = $have[$key] - 1; continue }
-        $lost.Add($key)
-    }
-    return $lost.ToArray()
 }
 
 # A unit file's lines as paths of the repository, with forward slashes: each line's first word, backticks and a closing

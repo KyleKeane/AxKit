@@ -22,12 +22,7 @@
     files     every changed file is one of the unit's files (a path, a pattern with * and **, or a folder ending in
               /), a generated page (tools\pages.ps1 -Written) or a list every builder adds one entry to
               (docs\axKit\owed.json, quiet-keys.json, planted-faults.json, developer-documents.json, which the
-              bring joins entry by entry); and in a contributor's hand-back
-              (AXKIT_CONTRIBUTOR set, tools\contributor.ps1) such a list, unless the unit's files name it, is only
-              added to: every line it had at the base is still there, unchanged (a closing comma aside), else the
-              line's list and start are named, and a base text that does not read refuses too (the maintainer's
-              decision of 2026-12-27; Get-EntryListLosses). A builder's own tools change entries (owed.ps1,
-              quiet-keys.ps1), so its hand-back is not held to it.
+              bring joins entry by entry).
     kept      no changed file is one the guard's table keeps (tools\hooks\claude-guard.json, read as the bring reads
               it: an ask, a deny for everyone, a deny for a subagent).
     pages     tools\pages.ps1 -Check passes.
@@ -189,33 +184,8 @@ if ($null -eq $unitData) {
     $outside = @($changed | Where-Object { -not (Test-AnyMatch $_ $unitPatterns) -and -not (Test-AnyMatch $_ $pagePatterns) -and ($entryLists -inotcontains $_) })
     $notes = @()
     if ($written.Code -ne 0) { $notes += 'tools\pages.ps1 -Written did not answer: no changed file was taken for a generated page.' }
-    # A contributor's entry list is only added to: each line it had at the base is still there, unchanged
-    # (Get-EntryListLosses). A builder's own tools change entries (owed.ps1, quiet-keys.ps1), and a list the unit's
-    # files name is the unit's to change.
-    $listLines = @()
-    $unitNamed = @(@($unitData.files) | ForEach-Object { ("$_".Trim() -split '\s+')[0].Trim('`', ',', ';').Replace('\', '/') })
-    $addOnly = @()
-    if ("$env:AXKIT_CONTRIBUTOR".Trim()) { $addOnly = @($changed | Where-Object { $entryLists -icontains $_ -and $unitNamed -inotcontains $_ -and -not (Test-AnyMatch $_ $unitPatterns) }) }
-    foreach ($list in $addOnly) {
-        $wasBytes = Get-GitOutputBytes $root @('show', "${base}:$list")
-        if ($null -eq $wasBytes) {
-            & git -C $root cat-file -e "${base}:$list" 2>$null
-            if ($LASTEXITCODE -eq 0) { $listLines += "$list`: its text at the base does not read"; continue }
-        }
-        $was = if ($null -eq $wasBytes) { '' } else { (New-Object Text.UTF8Encoding($false)).GetString($wasBytes) }
-        $listFile = Join-Path $root ($list -replace '/', '\')
-        $now = if (Test-Path -LiteralPath $listFile -PathType Leaf) { [IO.File]::ReadAllText($listFile, [Text.Encoding]::UTF8) } else { '' }
-        foreach ($lostLine in @(Get-EntryListLosses $was $now)) {
-            $lineStart = if ($lostLine.Length -gt 60) { $lostLine.Substring(0, 60) + '...' } else { $lostLine }
-            $listLines += "$list`: $lineStart"
-        }
-    }
-    $listSaid = ''
-    if ($listLines.Count -gt 0) { $listSaid = "$($listLines.Count) line(s) of an entry list changed or removed, where a unit only adds entries: $($listLines -join '; '); put each back as the base has it." }
     if ($outside.Count -gt 0) {
-        Add-Check 'files' $false ("$($outside.Count) changed file(s) not the unit's: $($outside -join ', '); take each back, or ask the coordinator to name it in the unit. " + $listSaid).Trim() (@($notes) + @($outside) + @($listLines))
-    } elseif ($listLines.Count -gt 0) {
-        Add-Check 'files' $false $listSaid (@($notes) + @($listLines))
+        Add-Check 'files' $false "$($outside.Count) changed file(s) not the unit's: $($outside -join ', '); take each back, or ask the coordinator to name it in the unit." (@($notes) + @($outside))
     } else {
         Add-Check 'files' $true "all $($changed.Count) changed file(s) are the unit's, a generated page or an entry list." (@($notes) + @($changed))
     }

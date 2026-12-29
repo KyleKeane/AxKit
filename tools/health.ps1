@@ -45,9 +45,6 @@
   word, never a fault, the summary stays ok), and appWindowLines and sharedLines when they changed at all, either way,
   and called nothing of. A line of the file without these numbers still reads (the number is not compared).
 
-  The swarm's own page (indicators, control charts, trends, early warnings) was taken out: the pilot's rounds are read
-  as "By round" of tools\frictions.ps1 -Pilot.
-
   -Root, -Management and -Outputs name the repository, the management folder and the outputs folder (tests plant all
   three); by default the repository
   holding this script and the folder beside it. The script stays ASCII (Windows PowerShell 5.1 reads it as ANSI).

@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
-  The readers of records that tools\frictions.ps1 and tools\flaky.ps1 use: JSON lines and JSON files, a record's
-  count, and the list of flag kinds.
+  The readers of records that tools\flaky.ps1 uses: JSON lines and JSON files, and a record's
+  count.
 
 .DESCRIPTION
   Dot-source it after tools\ordinal.ps1 and the other helpers. Functions only: nothing runs when it is read. The script
@@ -14,7 +14,6 @@
   Read-JsonLines <file>               the dictionaries of a file of JSON lines; a line that does not read is passed over.
   Read-JsonFile <file>                a JSON file's document, $null when it is not there or does not read.
   Get-Count <dictionary> <name>       a record's count: a whole number, else 0.
-  Get-FlagKinds <scores table>        the flags' kinds, as docs\axKit\scores.json names them (flagKinds).
 
 .ROLE
   Group: helper
@@ -69,8 +68,4 @@ function Get-Count($Data, [string]$Name) {
     $value = Get-Value $Data $Name
     if ($value -is [int] -or $value -is [long]) { return [int]$value }
     return 0
-}
-
-function Get-FlagKinds($ScoresData) {
-    return @(@($ScoresData.flagKinds) | Where-Object { $null -ne $_ } | ForEach-Object { Get-Text $_ })
 }
