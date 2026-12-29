@@ -1607,18 +1607,24 @@ public sealed class ItemScriptTests
         Assert.Equal(3, OrderOf("Iota notices"));
     }
 
+    /// <summary>The limit, in seconds, of each wait of the lock test for an event (a writer holding the lock, the other saying it waits, an end): generous, for a loaded computer.</summary>
+    private const int EventLimitSeconds = 60;
+
     [Fact]
-    public void Two_writers_of_the_lists_take_turns_through_one_lock_and_the_second_says_it_waits()
+    public async Task Two_writers_of_the_lists_take_turns_through_one_lock_and_the_second_says_it_waits()
     {
         using var temp = new TempFolder("axkit-item-script");
         var lists = Path.Combine(temp.Path, "priorities");
         Assert.Equal(0, NewItem(lists, Title).ExitCode);
         var held = Path.Combine(temp.Path, "held.txt");
         var freed = Path.Combine(temp.Path, "freed.txt");
+        var release = Path.Combine(temp.Path, "release.txt");
         static string Quoted(string text) => "'" + text.Replace("'", "''", StringComparison.Ordinal) + "'";
 
-        // Another writer takes the lock as item.ps1 does, holds it four seconds, writes that it frees it, and frees it.
-        var command = $". {Quoted(Path.Combine(SourceTexts.RepositoryRoot(), "tools", "items.ps1"))}; $lock = Enter-ListLock {Quoted(lists)}; Set-Content -LiteralPath {Quoted(held)} -Value held; Start-Sleep -Seconds 4; Set-Content -LiteralPath {Quoted(freed)} -Value freed; Exit-ListLock $lock";
+        // Another writer takes the lock as item.ps1 does and holds it until the test says the second writer has said it waits
+        // (a file, never a time: a loaded start of Windows PowerShell can take longer than any fixed hold), then writes that it
+        // frees it, and frees it. Its own wait for that word is only a limit, so that it never stays for ever.
+        var command = $". {Quoted(Path.Combine(SourceTexts.RepositoryRoot(), "tools", "items.ps1"))}; $lock = Enter-ListLock {Quoted(lists)}; Set-Content -LiteralPath {Quoted(held)} -Value held; $limit = [Diagnostics.Stopwatch]::StartNew(); while (-not (Test-Path -LiteralPath {Quoted(release)}) -and $limit.Elapsed.TotalSeconds -lt {EventLimitSeconds}) {{ Start-Sleep -Milliseconds 50 }}; Set-Content -LiteralPath {Quoted(freed)} -Value freed; Exit-ListLock $lock";
         var start = new ProcessStartInfo(SystemPrograms.PowerShell) { UseShellExecute = false, CreateNoWindow = true };
         foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", command })
         {
@@ -1627,22 +1633,37 @@ public sealed class ItemScriptTests
 
         using var holder = Process.Start(start)!;
         var waited = Stopwatch.StartNew();
-        while (!File.Exists(held) && !holder.HasExited && waited.Elapsed < TimeSpan.FromSeconds(60))
+        while (!File.Exists(held) && !holder.HasExited && waited.Elapsed < TimeSpan.FromSeconds(EventLimitSeconds))
         {
             Thread.Sleep(50);
         }
 
         Assert.True(File.Exists(held), "the other writer did not take the lock");
 
-        // The note waits for it, says so in one line, and is written once it is freed.
-        var note = Script("item.ps1", lists, "note", "-Name", "says its length", "-Text", "Written after the other writer.");
-        Assert.True(note.ExitCode == 0, note.Output);
-        var lines = Lines(note);
+        // The note waits for it and says so in one line; only when that line is read is the lock freed, and the note is written then.
+        var noteStart = new ProcessStartInfo(SystemPrograms.PowerShell) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(SourceTexts.RepositoryRoot(), "tools", "item.ps1"), "note", "-Name", "says its length", "-Text", "Written after the other writer.", "-Lists", lists })
+        {
+            noteStart.ArgumentList.Add(argument);
+        }
+
+        using var noteProcess = Process.Start(noteStart)!;
+        var noteErrors = noteProcess.StandardError.ReadToEndAsync();
+        var firstLine = noteProcess.StandardOutput.ReadLineAsync();
+        var said = await Task.WhenAny(firstLine, Task.Delay(TimeSpan.FromSeconds(EventLimitSeconds))) == firstLine;
+        Assert.False(File.Exists(freed), "the other writer freed the lock before the note said it waits");
+        File.WriteAllText(release, "release");
+        Assert.True(said, "the note did not say that it waits");
+        var rest = noteProcess.StandardOutput.ReadToEndAsync();
+        Assert.True(noteProcess.WaitForExit(EventLimitSeconds * 1000), "the note did not end");
+        var output = await firstLine + "\n" + await rest;
+        Assert.True(noteProcess.ExitCode == 0, output + await noteErrors);
+        var lines = output.ReplaceLineEndings("\n").Split('\n').Select(line => line.TrimEnd()).Where(line => line.Length > 0).ToArray();
         Assert.StartsWith("Waiting: another writer of the lists holds their lock", lines[0], StringComparison.Ordinal);
         Assert.StartsWith("Priorities list, note of ", lines[1], StringComparison.Ordinal);
         Assert.True(File.Exists(freed), "the note was written before the other writer freed the lock");
         Assert.Contains("Written after the other writer.", Field(Path.Combine(temp.Path, "priorities", ItemFiles.FileStem(Title) + ".json"), "Notes").GetString(), StringComparison.Ordinal);
-        Assert.True(holder.WaitForExit(60_000), "the other writer did not end");
+        Assert.True(holder.WaitForExit(EventLimitSeconds * 1000), "the other writer did not end");
         Assert.Equal(0, holder.ExitCode);
 
         // Free again, a write takes the lock at once and says nothing of it.
