@@ -108,10 +108,27 @@ public sealed class TouchesScriptTests
         Assert.Contains(tool, line => line.StartsWith(@".\test.ps1 AxKit -Class ", StringComparison.Ordinal) && line.Contains("PagesScriptTests", StringComparison.Ordinal));
 
         var picture = Page(@"src\AxPreview.Core\PictureText.cs");
-        Assert.Contains("class HandKeyTests (AxKit.Tests)", picture);
-        Assert.Contains(picture, line => line.StartsWith(@".\test.ps1 AxKit -Class ", StringComparison.Ordinal) && line.Contains("HandKeyTests", StringComparison.Ordinal));
+        // HandKeyTests names the file and walks every file of src: it stays owed, on the line of the classes that walk.
+        Assert.Contains(picture, line => line.StartsWith("the classes of AxKit.Tests that read every file under src (", StringComparison.Ordinal) && line.Contains("HandKeyTests", StringComparison.Ordinal));
+        Assert.Contains(picture, line => line.StartsWith(@".\test.ps1 AxKit", StringComparison.Ordinal));
         // A class named only inside a test's string (a planted source) is no class to run.
         Assert.DoesNotContain(picture, line => line.Contains("class KnownTests", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// A class of another project that only names the file (a ratchet list, a text of the file) is counted in one line
+    /// and neither named nor run: GitHub's build runs it at the push (the record of 2026-12-29, runs that name a class of
+    /// the tools took 42.8 of 60.2 test hours). tools/brief.ps1 is named by ToolTableTests of AxDevMcp.Tests alone there.
+    /// </summary>
+    [Fact]
+    public void A_class_of_another_project_that_only_names_the_file_is_counted_and_not_run()
+    {
+        var page = Page(@"tools\brief.ps1");
+        Assert.Contains(page, line => line.EndsWith("only name it: GitHub's build runs them at the push", StringComparison.Ordinal));
+        Assert.DoesNotContain(page, line => line.Contains("ToolTableTests", StringComparison.Ordinal));
+        Assert.DoesNotContain(page, line => line.StartsWith(@".\test.ps1 AxDevMcp", StringComparison.Ordinal));
+        // The class that runs the script keeps its line.
+        Assert.Contains(page, line => line.StartsWith(@".\test.ps1 AxKit -Class ", StringComparison.Ordinal) && line.Contains("BriefScriptTests", StringComparison.Ordinal));
     }
 
     /// <summary>

@@ -50,7 +50,7 @@ Decides:
 - What is brought, committed and pushed, and when.
 - Every decision that is not the owner's, recorded on the return page with how to turn it back.
 
-May run: `Read`, `Grep`, `Glob`, `PowerShell`, `Bash`, `Edit`, `Write`, `Monitor`, `TaskStop`, `ToolSearch`, `Skill`, `TodoWrite`, `Agent`, `AskUserQuestion`, `skill:accessibility-review`, `skill:alignment-pass`, `skill:bring-and-commit`, `skill:push-and-clear-point`, `skill:record-fixture`, `skill:start-a-builder`, `skill:write-items`, `group:find`, `group:test`, `group:window`, `group:check`, `group:write`, `group:coordinator`, `group:release`, `group:session`, `group:measure`, `group:make`, `group:helper`.
+May run: `Read`, `Grep`, `Glob`, `PowerShell`, `Bash`, `Edit`, `Write`, `Monitor`, `TaskStop`, `ToolSearch`, `Skill`, `TodoWrite`, `Agent`, `AskUserQuestion`, `skill:accessibility-review`, `skill:bring-and-commit`, `skill:push-and-clear-point`, `skill:record-fixture`, `skill:start-a-builder`, `skill:write-items`, `group:find`, `group:test`, `group:window`, `group:check`, `group:write`, `group:coordinator`, `group:release`, `group:session`, `group:measure`, `group:make`, `group:helper`.
 
 May write: `{repo}/**`, `{beside}/axkit-management/**`, `{temp}/**`.
 

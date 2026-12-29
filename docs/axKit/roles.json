@@ -39,7 +39,7 @@
       ],
       "mayRun": [
         "Read", "Grep", "Glob", "PowerShell", "Bash", "Edit", "Write", "Monitor", "TaskStop", "ToolSearch", "Skill", "TodoWrite", "Agent", "AskUserQuestion",
-        "skill:accessibility-review", "skill:alignment-pass", "skill:bring-and-commit", "skill:push-and-clear-point", "skill:record-fixture", "skill:start-a-builder", "skill:write-items",
+        "skill:accessibility-review", "skill:bring-and-commit", "skill:push-and-clear-point", "skill:record-fixture", "skill:start-a-builder", "skill:write-items",
         "group:find", "group:test", "group:window", "group:check", "group:write", "group:coordinator", "group:release", "group:session", "group:measure", "group:make", "group:helper"
       ],
       "mayWrite": [ "{repo}/**", "{beside}/axkit-management/**", "{temp}/**" ],

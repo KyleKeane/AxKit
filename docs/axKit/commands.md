@@ -494,10 +494,11 @@ made up for the occasion.
   (`security.json`, `data-map.json`), the tests to run with the ready `test.ps1` line (for a shared file also the
   test project of each app reached whose tests name the file's type, with the ready `-Test` list of the commit
   step; `TouchesScriptTests`), the classes a plain run of those leaves out, each with its `test.ps1 -Class` line: the
-  slow classes that hold a file, another project's classes that name it, and, for a file under `src` or `tests`,
-  another project's classes that read every file of that folder (a ratchet over all the code, a check of words, notes
+  slow classes that hold a file, the classes that start a changed script ("Runs it"), and, for a file under `src` or
+  `tests`, another project's classes that read every file of that folder (a ratchet over all the code, a check of words, notes
   or tests, such as `HandKeyTests`, `CasesTests` and `TempFolderTests`; for axKit's own tests the line is
-  `.\test.ps1 AxKit`, the whole project), the window scripts owed (when six apps or fewer are reached, also each app's scripts
+  `.\test.ps1 AxKit`, the whole project); the classes of other projects that only name the file are counted in one
+  line and left to GitHub's build at the push (the record of 2026-12-29), the window scripts owed (when six apps or fewer are reached, also each app's scripts
   under `tests\nvda-scripts` as owed a pass with NVDA; an app is reached by its second window type as well, as
   `components.json` names it, so a change to the hotkey window reaches axTemplate), the
   documents and the open items that name the file. Read before a change; `-Changed` takes the files changed against

@@ -5,6 +5,7 @@
 - axKit: Options has Keep recent files and folders, off at first on a new computer, and Clear recent files and folders, which asks first and empties every app's Open recent and the Window menu's Recently closed.
 - axKit: AI help reads only in Claude's working folder and the folders you allowed; a lasting yes once given in that folder's own Claude Code no longer widens it.
 - axKit: the log of axKit Tools names the program that called, and any path in a call's words, by its kind and the length of its name, like every other log; the full names only while Options, Developer, Detailed log is on.
+- For developers: the page of what a change owes no longer lists test classes that only name a changed file; it counts them and leaves them to GitHub's build at the push. The alignment-pass skill is gone.
 - For developers: two unused window pieces are gone, the form radio list and the item window's text pane.
 - For developers: three one-occasion scripts (the queue trial, the withheld list, the window-script search), the friction review's pilot measures and the planted-faults proofs option are gone; each removed piece is listed in docs/axKit/removed.md with the commit to bring it back from.
 - For developers: the hand-back no longer asks for a planted-fault proof of each new test; mutation testing at each round's end measures the tests instead, its survivors becoming tests in the next round.
