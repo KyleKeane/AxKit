@@ -14,10 +14,10 @@
   holder is the folder of the worktree or checkout the run came from, its last part alone (letters, digits, dots,
   dashes and underscores; never a path), and inFlight is how many test slots and window locks were held, its own
   aside, at the moment the run took its lock (Get-LocksInFlight of tools\test-slot.ps1). Each is left out when not
-  given, and a line without them (an older line, the commit step's, the push check's) still reads everywhere: the
-  queue page of tools\times.ps1 counts it as "without inFlight". The commit step and the push check, being
-  protected files, would pass -Holder (Split-Path -Leaf $root) to their Write-TimeLine call; neither holds a lock, so
-  they pass no -InFlight.
+  given, and a line without them still reads everywhere. Since 2026-12-29 only tools\window-passes.ps1 -Run passes
+  -InFlight, and nothing reads the key (the queue page of tools\times.ps1 left with the queue trial); the parameter
+  stays while that script passes it. The commit step and the push check, being protected files, would pass -Holder
+  (Split-Path -Leaf $root) to their Write-TimeLine call.
   kind is one of: test (test.ps1), window (window-passes.ps1 -Run), commit (the commit step), push (the push check),
   builder (bring.ps1: a builder's worktree from its making to its bring).
   what holds names of projects, classes and apps and nothing else: any other character is dropped, so that no path and

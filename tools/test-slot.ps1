@@ -34,8 +34,9 @@
   ASCII.
 
   Get-LocksInFlight [<own names>] counts the locks held at this moment, the test slots and the window lock, its own
-  aside, each tried without waiting (Test-LockFree): test.ps1 and the window runs write it as inFlight into their
-  line of times.
+  aside, each tried without waiting (Test-LockFree). Since 2026-12-29 only tools\window-passes.ps1 -Run asks it, for
+  the inFlight of its line of times, which nothing reads any more (the queue page of tools\times.ps1 left with the
+  queue trial); test.ps1 and tools\run-scripts.ps1 no longer write it. It stays while window-passes.ps1 calls it.
 
 .ROLE
   Group: helper
@@ -72,8 +73,8 @@ function Test-LockFree([string]$LockName) {
 }
 
 # How many locks are held at this moment, the names given aside (the caller's own): the test slots and the window
-# lock, each tried without waiting as Test-LockFree does. The caller asks it the moment it has its lock, for the
-# inFlight of its line of times (tools\time-log.ps1).
+# lock, each tried without waiting as Test-LockFree does: the inFlight of a window pass's line of times
+# (tools\window-passes.ps1, tools\time-log.ps1).
 function Get-LocksInFlight([string[]]$OwnNames = @()) {
     $held = 0
     foreach ($lockName in (@(1..$testRuns | ForEach-Object { Get-TestSlotName $_ }) + @($windowRunLock))) {

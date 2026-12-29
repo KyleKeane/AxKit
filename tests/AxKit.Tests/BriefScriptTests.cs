@@ -462,78 +462,33 @@ public sealed class BriefScriptTests
     }
 
     /// <summary>
-    /// The optional lines of the list builds: "Hours:" goes into the unit file as a number and "Strand:" as its text; a brief
-    /// without them writes neither (no time limit is picked for it); hours that are no number above nought are refused.
+    /// The lines "Hours:", "Strand:" and "Round:" of the assignment queue and the pilot, read by nothing since
+    /// 2026-12-29: a brief that still has them, in any form, is not refused, and its unit file holds none of them.
     /// </summary>
     [Fact]
-    public void The_optional_lines_Hours_and_Strand_go_into_the_unit_file_and_hours_that_are_no_number_are_refused()
+    public void The_old_lines_Hours_Strand_and_Round_are_passed_over_never_refused_and_never_in_the_unit_file()
     {
         using var repository = Repository();
         using var briefs = new TempFolder("brief-folder");
-        briefs.File("brief-timed.md", Brief.Replace("Unit: u1", "Unit: timed", StringComparison.Ordinal) + "Hours: 2.5\nStrand: spine.\n");
-        briefs.File("brief-untimed.md", Brief.Replace("Unit: u1", "Unit: untimed", StringComparison.Ordinal));
-        briefs.File("brief-vague.md", Brief.Replace("Unit: u1", "Unit: vague", StringComparison.Ordinal) + "Hours: a few\n");
-        briefs.File("brief-nought.md", Brief.Replace("Unit: u1", "Unit: nought", StringComparison.Ordinal) + "Hours: 0\n");
-
-        var timed = Run(repository, briefs, "timed");
-        var untimed = Run(repository, briefs, "untimed");
-        var vague = Run(repository, briefs, "vague");
-        var nought = Run(repository, briefs, "nought");
-
-        Assert.Equal(0, timed.ExitCode);
-        var unit = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(briefs.Path, "units", "timed.json"))).RootElement;
-        Assert.Equal(2.5, unit.GetProperty("hours").GetDouble());
-        Assert.Equal("spine", unit.GetProperty("strand").GetString());
-        Assert.Equal(0, untimed.ExitCode);
-        var plain = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(briefs.Path, "units", "untimed.json"))).RootElement;
-        Assert.False(plain.TryGetProperty("hours", out _), "a brief without Hours is given no time limit");
-        Assert.False(plain.TryGetProperty("strand", out _));
-        foreach (var refused in new[] { vague, nought })
+        var olds = new Dictionary<string, string>
         {
-            Assert.Equal(2, refused.ExitCode);
-            Assert.Contains("The brief's line \"Hours:\" is a number of hours above nought", refused.Printed, StringComparison.Ordinal);
-            Assert.DoesNotContain("You are a builder", refused.Printed, StringComparison.Ordinal);
-        }
-
-        Assert.False(File.Exists(Path.Combine(briefs.Path, "units", "vague.json")));
-    }
-
-    /// <summary>
-    /// "Round: n" goes into the unit file as a number, a brief without it writes none, -Widen keeps it, and a round
-    /// that is no whole number from 1 is refused with the other wrong lines (exit 2), nothing written.
-    /// </summary>
-    [Fact]
-    public void The_Round_line_goes_into_the_unit_file_as_a_number_survives_Widen_and_a_bad_round_is_refused()
-    {
-        using var repository = Repository();
-        using var briefs = new TempFolder("brief-folder");
-        briefs.File("brief-ninth.md", Brief.Replace("Unit: u1", "Unit: ninth", StringComparison.Ordinal) + "Round: 9\n");
-        briefs.File("brief-unrounded.md", Brief.Replace("Unit: u1", "Unit: unrounded", StringComparison.Ordinal));
-
-        var ninth = Run(repository, briefs, "ninth");
-        var unrounded = Run(repository, briefs, "unrounded");
-
-        Assert.Equal(0, ninth.ExitCode);
-        var unit = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(briefs.Path, "units", "ninth.json"))).RootElement;
-        Assert.Equal(System.Text.Json.JsonValueKind.Number, unit.GetProperty("round").ValueKind);
-        Assert.Equal(9, unit.GetProperty("round").GetInt32());
-        Assert.Equal(0, unrounded.ExitCode);
-        var plain = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(briefs.Path, "units", "unrounded.json"))).RootElement;
-        Assert.False(plain.TryGetProperty("round", out _), "a brief without Round writes no round");
-
-        Assert.Equal(0, Run(repository, briefs, "ninth", "-Widen", "-Files", "src/New.cs").ExitCode);
-        var widened = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(briefs.Path, "units", "ninth.json"))).RootElement;
-        Assert.Equal(9, widened.GetProperty("round").GetInt32());
-
-        foreach (var bad in new[] { "0", "-1", "two", "1.5", "9 9" })
+            ["timed"] = "Hours: 2.5\nStrand: spine.\nRound: 9\n",
+            ["vague"] = "Hours: a few\nRound: two\n",
+            ["nought"] = "Hours: 0\nRound: 0\n",
+        };
+        foreach (var (name, lines) in olds)
         {
-            var name = "bad" + Math.Abs(bad.GetHashCode());
-            briefs.File($"brief-{name}.md", Brief.Replace("Unit: u1", "Unit: " + name, StringComparison.Ordinal).Replace("Done when: it is built\n", "", StringComparison.Ordinal) + "Round: " + bad + "\n");
-            var refused = Run(repository, briefs, name);
-            Assert.Equal(2, refused.ExitCode);
-            Assert.Contains("missing: Round: a whole number from 1", refused.Printed, StringComparison.Ordinal);
-            Assert.Contains("missing: Done when:", refused.Printed, StringComparison.Ordinal);
-            Assert.False(File.Exists(Path.Combine(briefs.Path, "units", name + ".json")));
+            briefs.File($"brief-{name}.md", Brief.Replace("Unit: u1", "Unit: " + name, StringComparison.Ordinal) + lines);
+
+            var result = Run(repository, briefs, name);
+
+            Assert.True(result.ExitCode == 0, result.Printed);
+            Assert.Contains("You are a builder", result.Printed, StringComparison.Ordinal);
+            var unit = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(briefs.Path, "units", name + ".json"))).RootElement;
+            foreach (var field in new[] { "hours", "strand", "round" })
+            {
+                Assert.False(unit.TryGetProperty(field, out _), $"the unit file of {name} has the field {field}");
+            }
         }
     }
 

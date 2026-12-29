@@ -823,7 +823,7 @@ made up for the occasion.
   beside the repository is said and passed over; no path of the computer is printed. Exit code 0 when nothing is
   asked, 1 otherwise.
 - `tools/health.ps1`: one line of numbers for every commit pushed (tests, owed hearings, rules and security rules held by nothing, open items, the largest file, the lines of source), written by `-Write` into `..\axkit-management\health\health.jsonl` (never into this repository; the sync of every push runs it, and it never fails a push), and printed side by side: the last five lines, one row a number, with the change from the first to the last (`-Last <n>`). `-Summary` is the line of `tools/session-start.ps1`: what rose or fell since the last release, owed, rules held by none and security rules without a test first, ok unless one of those two rose. Five numbers show drift away from the shared code, each read from a tool that computes it: `appsReplaced` (the members of their window types the apps replace, all together, from `tools/components.ps1 -Shape`), `appWindowLines` and `sharedLines` (the lines of the apps' window projects, and of `AxKit.Core` and `AxKit.Forms`, from the same page), `builtByHand` (the member "built by hand" of `docs/axKit/components.json`, which `ComponentsTests` holds to the sources) and `oneUseScripts` (the `.ps1` files directly in `%TEMP%\axkit-work` written since the newest tag `v*`: a script made for one use is a missing tool); the summary says a rise of the first, fourth and fifth at any size and a change of the two lines, calling nothing of them a fault. `pushSeconds` is the seconds of the newest push check that passed, from the log of times (`tools/times.ps1`), left out until the push check writes one. A number whose source does not read is left out of the line, never 0.
-- `tools/times.ps1 [-Last <n>] [-Queue] [-Since <ISO time>]`: the log of times as a page, for estimating work: for each kind of run (test, window,
+- `tools/times.ps1 [-Last <n>]`: the log of times as a page, for estimating work: for each kind of run (test, window,
   commit, push) how many runs, how many passed, and the median seconds of a run that passed and of its wait at the
   locks, and the same under it for each what (the projects, classes or apps named). The lines are one JSON object each,
   `{"kind","what","started","seconds","waited","holder","inFlight","passed"}`, appended by `Write-TimeLine` of `tools/time-log.ps1` (dot-sourced)
@@ -833,11 +833,9 @@ made up for the occasion.
   failure to write is never seen by the run; the page keeps and writes nothing. `health.ps1` reads the newest push line
   that passed as `pushSeconds`. `holder` is the folder of the worktree or checkout the run came from (its last part
   alone) and `inFlight` how many test slots and window locks others held when the run took its lock
-  (`Get-LocksInFlight` of `tools/test-slot.ps1`); a line without them (an older line, the commit step's, the push
-  check's) still reads. `-Queue` prints, instead, the runs that carry `inFlight` grouped by it (0, 1, 2, ...): for each
-  kind the runs, the median wait and the median length, then the throughput (runs ended per hour over the span of
-  those lines) and a line "without inFlight: n"; this is the measurement the number of test slots and of builders at
-  once is raised by. `-Since` keeps the lines that started at or after the time.
+  (`Get-LocksInFlight` of `tools/test-slot.ps1`), written since 2026-12-29 by `window-passes.ps1 -Run` alone and read
+  by nothing (the queue page `-Queue` left with the queue trial); a line without them (an older line, the commit
+  step's, the push check's) still reads.
 - `tools/sync-repos.ps1`: the two repositories beside this one on the maintainer's computer, `..\axkit-reports` (the
   clone of the reports repository) and `..\axkit-management` (the private axTask lists): fetched, the lists committed
   as one dated commit, pulled fast-forward, pushed, one line each, nothing forced. Before the lists are committed,

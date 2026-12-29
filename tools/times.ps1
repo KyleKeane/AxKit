@@ -13,20 +13,12 @@
   medians of the runs that passed only. A line that does not read is passed over. Plain text, nothing written.
 
   -Last <n> keeps only the newest n lines of the file (0, the default, all of them). -File names another file (tests
-  plant one). The script stays ASCII.
-
-  -Queue prints the page of the waits instead: the runs that carry inFlight (how many test slots and window locks
-  others held when the run took its lock; test.ps1 and the window runs write it), grouped by that number (0, 1, 2,
-  ...), and for each number and each kind the runs, the median wait and the median length (every run, passed or not),
-  then the throughput: the runs counted, ended per hour over the span from the earliest start of a wait to the latest
-  end. A line without inFlight (an older line, the commit step's, the push check's) is left out of the rows and counted
-  in one line, "without inFlight: n". -Since <ISO time> keeps only the lines that started at or after that time (with
-  -Queue or without).
+  plant one). A line's other keys (holder, and inFlight in an older line or a window pass's) are not read. The script
+  stays ASCII.
 
 .EXAMPLE
   .\tools\times.ps1              the page: a median for each kind and each what
   .\tools\times.ps1 -Last 50     only the newest fifty runs
-  .\tools\times.ps1 -Queue       the waits and the length by the runs in flight, and the throughput
 
 .ROLE
   Group: measure
@@ -34,7 +26,7 @@
   Example: .\tools\times.ps1 -Last 50
 #>
 [CmdletBinding()]
-param([int]$Last = 0, [string]$File = '', [switch]$Queue, [string]$Since = '')
+param([int]$Last = 0, [string]$File = '')
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'siblings.ps1')
@@ -54,29 +46,13 @@ if (-not (Test-Path -LiteralPath $File)) {
     exit 0
 }
 
-$sinceAt = $null
-if ($Since) {
-    $parsed = [DateTimeOffset]::MinValue
-    if (-not [DateTimeOffset]::TryParse($Since, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::None, [ref]$parsed)) {
-        Write-Output "Times: -Since takes an ISO time (2026-12-26T10:00:00+01:00): '$Since' is none."
-        exit 1
-    }
-    $sinceAt = $parsed
-}
-
 $runs = @()
 foreach ($text in [IO.File]::ReadAllLines($File, [Text.Encoding]::UTF8)) {
     if (-not $text.Trim()) { continue }
     try {
         $one = $text | ConvertFrom-Json
         if ($null -eq $one.kind -or $null -eq $one.seconds) { continue }
-        $startedAt = $null
-        if ($null -ne $one.started) {
-            $startedAt = if ($one.started -is [datetime]) { [DateTimeOffset]$one.started } else { [DateTimeOffset]::Parse("$($one.started)", [Globalization.CultureInfo]::InvariantCulture) }
-        }
-        if ($null -ne $sinceAt -and ($null -eq $startedAt -or $startedAt -lt $sinceAt)) { continue }
-        $inFlight = if ($null -ne $one.inFlight) { [int]$one.inFlight } else { -1 }
-        $runs += [pscustomobject]@{ Kind = "$($one.kind)"; What = "$($one.what)"; Seconds = [double]$one.seconds; Waited = [double]$one.waited; Passed = [bool]$one.passed; InFlight = $inFlight; Started = $startedAt }
+        $runs += [pscustomobject]@{ Kind = "$($one.kind)"; What = "$($one.what)"; Seconds = [double]$one.seconds; Waited = [double]$one.waited; Passed = [bool]$one.passed }
     } catch { }
 }
 if ($Last -gt 0 -and $runs.Count -gt $Last) { $runs = @($runs | Select-Object -Last $Last) }
@@ -89,40 +65,6 @@ function Get-Median([double[]]$Values) {
     $middle = [int][Math]::Floor($sorted.Count / 2)
     if ($sorted.Count % 2 -eq 1) { return $sorted[$middle] }
     return ($sorted[$middle - 1] + $sorted[$middle]) / 2
-}
-
-if ($Queue) {
-    $counted = @($runs | Where-Object { $_.InFlight -ge 0 })
-    $without = $runs.Count - $counted.Count
-    Write-Output "# The queue: $($counted.Count) run(s) by the locks others held when each took its own. Medians of every run, passed or not."
-    $levels = [int[]]@($counted | ForEach-Object { $_.InFlight } | Select-Object -Unique)
-    [Array]::Sort($levels)
-    foreach ($level in $levels) {
-        $atLevel = @($counted | Where-Object { $_.InFlight -eq $level })
-        Write-Output "inFlight ${level}: $($atLevel.Count) run(s)"
-        foreach ($kind in @(Sort-Ordinal @($atLevel | ForEach-Object { $_.Kind } | Select-Object -Unique))) {
-            $ofKind = @($atLevel | Where-Object { $_.Kind -eq $kind })
-            $wait = [long][Math]::Round((Get-Median ([double[]]@($ofKind | ForEach-Object { $_.Waited }))))
-            $length = [long][Math]::Round((Get-Median ([double[]]@($ofKind | ForEach-Object { $_.Seconds }))))
-            Write-Output "  ${kind}: $($ofKind.Count) run(s), median wait $wait s, median length $length s"
-        }
-    }
-    Write-Output "without inFlight: $without"
-    $dated = @($counted | Where-Object { $null -ne $_.Started })
-    if ($dated.Count -eq 0) {
-        Write-Output 'Throughput: no run to count.'
-    } else {
-        $first = ($dated | ForEach-Object { $_.Started.AddSeconds(-$_.Waited).UtcTicks } | Measure-Object -Minimum).Minimum
-        $end = ($dated | ForEach-Object { $_.Started.AddSeconds($_.Seconds).UtcTicks } | Measure-Object -Maximum).Maximum
-        $span = [Math]::Round(($end - $first) / [double][TimeSpan]::TicksPerSecond)
-        if ($span -lt 1) {
-            Write-Output "Throughput: $($dated.Count) run(s) ended within a second."
-        } else {
-            $perHour = [Math]::Round($dated.Count * 3600 / $span, 1).ToString('0.0', [Globalization.CultureInfo]::InvariantCulture)
-            Write-Output "Throughput: $($dated.Count) run(s) ended in $span s, $perHour per hour."
-        }
-    }
-    exit 0
 }
 
 function Get-Row([object[]]$Group) {

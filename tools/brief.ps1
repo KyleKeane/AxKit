@@ -21,14 +21,9 @@
                                 ordinary), "Files:", "Tests:", "Done when:" and "Not in this round:", each at the
                                 start of a line; one without them is refused (exit 2), each missing line named. An
                                 optional "Type: <name>" names the agent type when .claude/agents/<name>.md is there
-                                (the first line says it; else general-purpose). Two more are optional, for the
-                                list builds (tools\wave.ps1 -Status): "Hours: <number>", the unit's time limit in hours
-                                (a number above nought, else refused, exit 2; no default is ever picked), and
-                                "Strand: <name>", the strand it belongs to; each goes into the unit file
-                                (hours, strand) only when the brief has it. A third, "Round: <n>", the unit's round
-                                (a whole number from 1, else refused with the other wrong lines, exit 2), goes into
-                                the unit file as "round": n, a number, only when the brief has it; -Widen keeps it.
-                                The unit file, the record the
+                                (the first line says it; else general-purpose). The lines "Hours:", "Strand:" and
+                                "Round:" of the assignment queue and the pilot, read by nothing since 2026-12-29, are
+                                passed over: never read into the unit file, never refused. The unit file, the record the
                                 hand-back is judged against, is written to %TEMP%\axkit-work\units\<unit>.json (or
                                 -UnitsFolder), and the prompt ends with the hand-back command, which names the
                                 unit file and the report file beside it (reports\<unit>.md). The commit in hand
@@ -397,11 +392,6 @@ $filesLine = Get-BriefLine 'Files'
 $testsLine = Get-BriefLine 'Tests'
 $doneWhen = Get-BriefLine 'Done when'
 $notInRound = Get-BriefLine 'Not in this round'
-# The optional lines of the list builds (tools\wave.ps1 -Status): the unit's time limit, a plain number of hours the brief writes
-# (no default is picked: a unit without it never expires), and its strand.
-$hoursLine = Get-BriefLine 'Hours'
-$strandLine = (Get-BriefLine 'Strand').TrimEnd('.').Trim()
-$roundLine = (Get-BriefLine 'Round').TrimEnd('.').Trim()
 $classValue = ''
 if ($classLine -match '^(?i)(trust|ordinary)\b') { $classValue = $Matches[1].ToLowerInvariant() }
 $refused = New-Object System.Collections.Generic.List[string]
@@ -413,12 +403,6 @@ if (-not $filesLine) { $refused.Add('Files: <the files of the unit>') }
 if (-not $testsLine) { $refused.Add('Tests: <the test classes to run>') }
 if (-not $doneWhen) { $refused.Add('Done when: <what makes the unit done>') }
 if (-not $notInRound) { $refused.Add('Not in this round: <what is left out, or none>') }
-$roundValue = 0
-if ($roundLine -and ($roundLine -notmatch '^[0-9]{1,9}$' -or [int]$roundLine -lt 1)) {
-    $refused.Add('Round: a whole number from 1 (the unit''s round), or no Round line')
-} elseif ($roundLine) {
-    $roundValue = [int]$roundLine
-}
 if ($refused.Count -gt 0) {
     Write-Host "The brief brief-$plain.md lacks or has wrong $($refused.Count) required line(s); each is a line of its own, ""Word: text"":"
     foreach ($one in $refused) { Write-Host "  missing: $one" }
@@ -427,16 +411,6 @@ if ($refused.Count -gt 0) {
 if ($unitName -notmatch '^[A-Za-z0-9._-]+$') {
     Write-Host "The brief's line ""Unit:"" is a name of letters, digits, dots, dashes and underscores alone (it names a file): '$unitName'."
     exit 2
-}
-$hoursValue = $null
-if ($hoursLine) {
-    $number = [double]0
-    $hoursText = $hoursLine.TrimEnd('.').Trim()
-    if (-not [double]::TryParse($hoursText, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$number) -or $number -le 0 -or [double]::IsInfinity($number)) {
-        Write-Host "The brief's line ""Hours:"" is a number of hours above nought and nothing else (the unit's time limit, tools\wave.ps1 -Status): '$hoursLine'."
-        exit 2
-    }
-    $hoursValue = $number
 }
 $pushed = "$(Invoke-Git @('rev-parse', 'origin/main'))".Trim()
 if ($pushed -ne $head) {
@@ -552,9 +526,6 @@ $unitRecord = [ordered]@{
     doneWhen = $doneWhen
     base     = $head
 }
-if ($null -ne $hoursValue) { $unitRecord['hours'] = $hoursValue }
-if ($strandLine) { $unitRecord['strand'] = $strandLine }
-if ($roundValue -ge 1) { $unitRecord['round'] = $roundValue }
 . (Join-Path $PSScriptRoot 'hand-back-record.ps1')
 [IO.File]::WriteAllText($unitPath, (($unitRecord | ConvertTo-Json -Depth 4) + "`r`n"), (New-Object Text.UTF8Encoding($false)))
 
@@ -600,7 +571,7 @@ function Get-NamedOutsideFiles($unitData) {
     foreach ($line in ($briefText -split "`r?`n")) {
         if ($line -match '^#{1,6}[ \t]+(.+?)[ \t]*$') { $heading = $Matches[1] }
         $label = $heading
-        if ($line -match '^[ \t]*(Unit|Item|Model|Type|Class|Files|Tests|Done when|Not in this round|Hours|Strand|Round):') { $label = $Matches[1] }
+        if ($line -match '^[ \t]*(Unit|Item|Model|Type|Class|Files|Tests|Done when|Not in this round):') { $label = $Matches[1] }
         if ($label -eq 'Files') { continue }
         foreach ($path in @(Get-RepositoryPaths $line)) {
             if (-not $seen.Add($path)) { continue }

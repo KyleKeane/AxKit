@@ -218,9 +218,6 @@ $passedHead = ''
 if ($passedRunKept) {
     try { $passedState = Get-WorktreeState $root; $passedHead = Get-WorktreeHead $root } catch { $passedState = ''; $passedHead = '' }
 }
-# How many locks others hold now, this run's own slot aside, for the line of times (queue page of tools\times.ps1).
-$inFlight = -1
-try { $inFlight = Get-LocksInFlight @($slotNames[$slot]) } catch { $inFlight = -1 }
 $runPassed = $false
 # The names of the tests that failed, read from the run's "Failed <name>" lines as they pass by, for the record of a
 # failed run (tools\flaky.ps1 reads it). The lines are passed on unchanged.
@@ -267,7 +264,7 @@ try {
     $timeWhat = if ($Only -eq '') { 'all projects' } else { $Only }
     if ($Class.Count -gt 0) { $timeWhat += "; class $($Class -join ', ')" }
     if ($All) { $timeWhat += '; with the slow set' }
-    if ($timeLogged) { try { Write-TimeLine 'test' $timeWhat $runStarted $runPassed $waitedSeconds -Holder (Split-Path -Leaf $root) -InFlight $inFlight } catch { } }
+    if ($timeLogged) { try { Write-TimeLine 'test' $timeWhat $runStarted $runPassed $waitedSeconds -Holder (Split-Path -Leaf $root) } catch { } }
     # A run that failed leaves one line in test-failures.jsonl beside the records of passed runs, for tools\flaky.ps1:
     # time, worktree, project, classes, the names of the tests that failed, and the worktree's state and head as the run
     # started (a failure whose same state later passed was flaky). In a try, after the run: it never changes the outcome.

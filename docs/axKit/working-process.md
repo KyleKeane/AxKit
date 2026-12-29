@@ -490,8 +490,7 @@ by hand.
   left out is an item or dropped with its reason, what is owed a hearing is in `owed.json`, and the batch's own item
   is marked: **by hand**; that the report is a file with its four headed parts: **enforced** (`tools\hand-back.ps1`).
   Each unit's state, briefed to pushed, is read from the records (`tools\wave.ps1 -Status`), never from a list kept
-  by hand. A wave starts with no file in two units at once (`tools\wave.ps1`); a brief's line `Hours:` is the unit's
-  time limit, and without it a unit never expires.
+  by hand. A wave starts with no file in two units at once (`tools\wave.ps1`).
 
 ### 9.3 Every commit
 
