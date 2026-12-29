@@ -1,3 +1,0 @@
-2 changed file(s) not the unit's: docs/stray.md, tools/other.ps1; take each back, or ask the coordinator to name it in the unit.
-docs/stray.md
-tools/other.ps1

@@ -118,16 +118,16 @@ public sealed class TouchesScriptTests
     /// <summary>
     /// A class of another project that only names the file (a ratchet list, a text of the file) is counted in one line
     /// and neither named nor run: GitHub's build runs it at the push (the record of 2026-12-29, runs that name a class of
-    /// the tools took 42.8 of 60.2 test hours). tools/brief.ps1 is named by ToolTableTests of AxDevMcp.Tests alone there.
+    /// the tools took 42.8 of 60.2 test hours). docs/axKit/commands.md is only named by AiDocumentationTests and NotesTests,
+    /// and read by BriefScriptTests and GuardTests.
     /// </summary>
     [Fact]
     public void A_class_of_another_project_that_only_names_the_file_is_counted_and_not_run()
     {
-        var page = Page(@"tools\brief.ps1");
+        var page = Page(@"docs\axKit\commands.md");
         Assert.Contains(page, line => line.EndsWith("only name it: GitHub's build runs them at the push", StringComparison.Ordinal));
-        Assert.DoesNotContain(page, line => line.Contains("ToolTableTests", StringComparison.Ordinal));
-        Assert.DoesNotContain(page, line => line.StartsWith(@".\test.ps1 AxDevMcp", StringComparison.Ordinal));
-        // The class that runs the script keeps its line.
+        Assert.DoesNotContain(page, line => line.Contains("AiDocumentationTests", StringComparison.Ordinal));
+        // The classes that read the file keep their line.
         Assert.Contains(page, line => line.StartsWith(@".\test.ps1 AxKit -Class ", StringComparison.Ordinal) && line.Contains("BriefScriptTests", StringComparison.Ordinal));
     }
 

@@ -49,9 +49,9 @@
   unit's files. A worktree with no change yet is found by none: its unit stays "briefed" until the builder writes
   its first file.
 
-  The queue (tools\assign.ps1 gives its units to agents, the sprint's step 4 of 2026-12-26) adds three states, read
-  from the unit's entry of the list "builds", over the one above:
-    refused       the entry's State is refused (tools\assign.ps1 -Refuse): never offered again, whatever else holds.
+  The queue (the sprint's step 4 of 2026-12-26) adds three states, read from the unit's entry of the list "builds",
+  over the one above:
+    refused       the entry's State is refused: never offered again, whatever else holds.
     taken         the entry names who took it (Taken by) and no hand-back holds yet: from the take until the
                   hand-back, running included; then handed back, brought and the rest as above.
     ready         briefed, and its files meet none of the units taken, running or handed back nor the changes not
@@ -64,14 +64,12 @@
   management repository's, or -Lists), through tools\items.ps1 and inside the lists' one lock: its title
   "<unit>: <the first words of its Done when>", its fields from the unit file (Role is its type when that is
   builder or writer; Hours and Strand the brief's optional lines), its State, Worktree, Commit, Since (when its State
-  last changed) and Done (pushed); Taken by, Taken at, Why and Order are kept as the entry holds them (tools\assign.ps1
-  writes the first three, the coordinator the Order). An entry is found again by its field Unit and written only when
+  last changed) and Done (pushed); Taken by, Taken at, Why and Order are kept as the entry holds them. An entry is found again by its field Unit and written only when
   a value changed, so that a run that finds nothing new changes no file. A folder with no list.json of the lists'
   format is said and left alone: the list is made from the list.json this unit handed over, never by this script.
 
-  tools\assign.ps1 dot-sources this script for the states, the collision check and the entries (shared code moves on
-  its second use): dot-sourced, it defines its functions and runs nothing; the caller passes its own -Status,
-  -Folder, -UnitsFolder, -RecordFolder and -Lists, which the dot-sourcing sets in the caller's scope.
+  Dot-sourced, it defines its functions and runs nothing; the caller passes its own -Status, -Folder, -UnitsFolder,
+  -RecordFolder and -Lists, which the dot-sourcing sets in the caller's scope.
 
   Other folders, for the tests: -Folder (the briefs, passed to tools\brief.ps1), -UnitsFolder (the unit files),
   -RecordFolder (the hand-back records), -Lists (the list "builds") and -SlotNames (the test-run slots' lock names,
@@ -159,7 +157,7 @@ function Find-Meeting([string[]]$Paths, [string[]]$Patterns) {
 
 # The collision check, one sentence a meeting: the paths of one unit or brief ($Label names it) against the units
 # given ($Others, each with Name, State and Data) and the changes not committed of the worktrees given, those named in
-# $SkipTrees aside. A wave's start and the queue's readiness (tools\assign.ps1) both ask it.
+# $SkipTrees aside. A wave's start and the queue's readiness both ask it.
 function Get-Meetings([string[]]$Paths, [string]$Label, $Others, $Trees, [string[]]$SkipTrees = @()) {
     $found = @()
     if (@($Paths).Count -eq 0) { return $found }
@@ -326,7 +324,7 @@ function Get-TakenTree($Entry) {
 # Worktree (a name, or ''), WorktreePath (the full path a taken entry names, or ''), Commit (a hash, or ''), Data,
 # TakenBy, TakenAt, Refused, Why, Order (a number, or $null) and HeldBack (the meetings that keep a briefed unit from
 # ready). Two steps: what the records say (git, slow), then the queue's states from the entries (Set-QueueStates,
-# quick), which tools\assign.ps1 -Next makes again inside the lists' lock on the entries read there.
+# quick).
 function Get-UnitStates($Units, $Entries = @()) {
     $trees = @(Get-Worktrees)
     $results = @(Get-RecordStates $Units $Entries $trees)
@@ -559,7 +557,7 @@ function Get-BuildsFolder {
     return (Join-Path (Get-BesideFolder 'axkit-management') 'builds')
 }
 
-# -Status, of wave.ps1 and tools\assign.ps1 alike: inside the lists' one lock, each unit's state from the records and
+# -Status: inside the lists' one lock, each unit's state from the records and
 # its entry, one line a unit, then each unit written as its entry; one line says what was written.
 function Invoke-StatusRun($Units, [string]$Where) {
     $config = Get-ListConfig $Where
@@ -586,7 +584,7 @@ function Invoke-StatusRun($Units, [string]$Where) {
     }
 }
 
-# Dot-sourced (tools\assign.ps1): the functions above are the caller's, and nothing below runs.
+# Dot-sourced: the functions above are the caller's, and nothing below runs.
 if ($MyInvocation.InvocationName -eq '.') { return }
 
 # ---- the call ----

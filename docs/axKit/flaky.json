@@ -9,13 +9,6 @@
   ],
   "tests": [
     {
-      "test": "AxDevMcp.Tests.ProgressTests.A_call_with_a_progress_token_is_sent_notices_with_growing_numbers_and_the_scripts_lines_then_its_whole_answer_last",
-      "cause": "timing",
-      "evidence": "the build of 24faf117 on GitHub, 2026-12-28 (run 52266339839): failed at its first attempt and passed at the next, with no change between them; its log: 'The server wrote no line in 30 seconds' at the first wait, the project's tests 3 minutes 8 seconds against 1 minute 24 in the passing run, then the test host crashed on the server thread's write into the output the test had disposed",
-      "mend": "the first line of a call is waited for as the event it is (the script's start, up to three minutes, ending at once when the server ends), each next line for its own 30 seconds; the test's output drops what a server writes after the test ended, so that a failed wait no longer ends the host and every other test of the project",
-      "item": "mended 89f9d8d9"
-    },
-    {
       "test": "AxKit.Tests.ControlAreaKeyMessageTests.The_window_active_again_starts_the_hold_of_its_question_again",
       "cause": "timing",
       "evidence": "the builds of dad101e9 (run 52298726222, 2026-12-28) and of 2026-12-22 (run 50993987697): failed at the first attempt and passed at the next, with no change between them; both logs: 'the list has the focus again as its window comes back', the theory's charged: False case",

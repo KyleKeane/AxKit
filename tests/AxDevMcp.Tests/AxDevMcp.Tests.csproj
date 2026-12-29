@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
-  <ItemGroup>
-    <!-- The program itself: the tests drive its servers in the process, and its built program over standard input. -->
-    <ProjectReference Include="..\..\tools\AxDevMcp\AxDevMcp.csproj" />
-  </ItemGroup>
-
-</Project>

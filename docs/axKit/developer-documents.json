@@ -4,7 +4,6 @@
     { "path": "docs/axKit/SPEC.md", "why": "the bundle's specification" },
     { "path": "docs/axKit/ai-help.md", "why": "the specification of AI help" },
     { "path": "docs/axKit/mcp.md", "why": "the specification of axKit Tools; what a user needs is in the guides" },
-    { "path": "docs/axKit/dev-mcp.md", "why": "the specification of the development MCP; never shipped, nothing a user asks about" },
     { "path": "docs/axKit/threat-model.md", "why": "the threat model, for developers and reviewers; the privacy statement and the guides cover a user's questions" },
     { "path": "docs/axKit/data-map.md", "why": "every place axKit writes, by the code's names and its tests, for developers and reviewers; the privacy statement covers a user's questions" },
     { "path": "docs/axKit/data-flows.md", "why": "what each app writes and reaches outside itself, by the code's names and its tests, for developers and reviewers; the privacy statement covers a user's questions" },

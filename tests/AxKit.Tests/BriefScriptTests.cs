@@ -246,66 +246,20 @@ public sealed class BriefScriptTests
     }
 
     /// <summary>
-    /// DM-10.5 at the brief: a stand-in table of the development server and scripts that dot-source one another. A unit
-    /// on test.ps1, or on a helper it dot-sources, loses run_tests and is for a builder of the coordinator's (contributor
-    /// false); a script a tool starts with &amp; is not in its set; an unrelated script gives a line for its own tool and
-    /// contributor true; a formula such as P/(P + r) names no path; an existing Files path is named with its synopsis.
+    /// A formula such as P/(P + r) names no path, and an existing Files path is named with its synopsis.
     /// </summary>
     [Fact]
-    public void A_unit_on_the_script_of_run_tests_or_a_helper_it_dot_sources_loses_the_tool_and_is_for_the_coordinators_builder()
+    public void A_formula_names_no_path_and_an_existing_Files_path_is_named_with_its_synopsis()
     {
         using var repository = Repository();
         using var briefs = new TempFolder("brief-folder");
-        repository.File("docs/axKit/dev-mcp.json", """
-            { "servers": { "dev": { "tools": [
-              { "name": "run_tests", "kind": "script", "script": "test.ps1" },
-              { "name": "hand_back", "kind": "script", "script": "tools/hand-back.ps1" },
-              { "name": "show", "kind": "script", "script": "tools/show.ps1" },
-              { "name": "read_brief", "kind": "brief", "script": null }
-            ] } } }
-            """);
-        repository.File("test.ps1", "param()\n. (Join-Path $PSScriptRoot 'tools\\testhelp.ps1')\n");
-        repository.File("tools/testhelp.ps1", "# a helper\n");
-        repository.File("tools/hand-back.ps1", "param()\n& (Join-Path $PSScriptRoot 'other.ps1')\n");
-        repository.File("tools/other.ps1", "# started with &\n");
         repository.File("tools/show.ps1", "<#\n.SYNOPSIS\n  Shows a thing.\n#>\n");
-        repository.File("tools/unrelated.ps1", "# unrelated\n");
 
-        string Unit(string name, string files, string doneWhen = "it is built")
-        {
-            briefs.File($"brief-{name}.md", "# Brief: x\n\n" + Required.Replace("Unit: u1", "Unit: " + name, StringComparison.Ordinal).Replace("Files: tools/brief.ps1, tools/siblings.ps1", "Files: " + files, StringComparison.Ordinal).Replace("it is built", doneWhen, StringComparison.Ordinal) + "Model: Sonnet.\n");
-            var result = Run(repository, briefs, name);
-            Assert.True(result.ExitCode == 0, result.Printed + result.Error);
-            return result.Printed;
-        }
+        briefs.File("brief-on-show.md", "# Brief: x\n\n" + Required.Replace("Unit: u1", "Unit: on-show", StringComparison.Ordinal).Replace("Files: tools/brief.ps1, tools/siblings.ps1", "Files: tools/show.ps1", StringComparison.Ordinal).Replace("it is built", "P/(P + r) is the fraction", StringComparison.Ordinal) + "Model: Sonnet.\n");
+        var result = Run(repository, briefs, "on-show");
+        Assert.True(result.ExitCode == 0, result.Printed + result.Error);
+        var onShow = result.Printed;
 
-        bool Contributor(string name) => System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(briefs.Path, "units", name + ".json"))).RootElement.GetProperty("contributor").GetBoolean();
-
-        const string Loses = "# Tools this unit loses on the development server (DM-4.5): ";
-        const string ForCoordinator = "# For a builder of the coordinator's, never a contributor (DM-10.5)";
-
-        var onTest = Unit("on-test", "test.ps1");
-        Assert.Contains(Loses + "run_tests (test.ps1)", onTest, StringComparison.Ordinal);
-        Assert.DoesNotContain(Loses + "hand_back", onTest, StringComparison.Ordinal);
-        Assert.Contains(ForCoordinator, onTest, StringComparison.Ordinal);
-        Assert.False(Contributor("on-test"));
-
-        var onHelper = Unit("on-helper", "tools/testhelp.ps1");
-        Assert.Contains(Loses + "run_tests (tools/testhelp.ps1)", onHelper, StringComparison.Ordinal);
-        Assert.Contains(ForCoordinator, onHelper, StringComparison.Ordinal);
-        Assert.False(Contributor("on-helper"));
-
-        // A script hand-back.ps1 starts with & is not in its set, and an unrelated one is in none.
-        var unrelated = Unit("on-unrelated", "tools/other.ps1, tools/unrelated.ps1");
-        Assert.DoesNotContain(Loses, unrelated, StringComparison.Ordinal);
-        Assert.DoesNotContain(ForCoordinator, unrelated, StringComparison.Ordinal);
-        Assert.True(Contributor("on-unrelated"));
-
-        // A tool that is neither run_tests nor hand_back: its line, and the unit stays a contributor's.
-        var onShow = Unit("on-show", "tools/show.ps1", "P/(P + r) is the fraction");
-        Assert.Contains(Loses + "show (tools/show.ps1)", onShow, StringComparison.Ordinal);
-        Assert.DoesNotContain(ForCoordinator, onShow, StringComparison.Ordinal);
-        Assert.True(Contributor("on-show"));
         Assert.DoesNotContain("P/", onShow.Replace("P/(P + r)", string.Empty, StringComparison.Ordinal), StringComparison.Ordinal);
         Assert.DoesNotContain("not in its Files: P/", onShow, StringComparison.Ordinal);
         Assert.Contains("# In Files, already in the repository: tools/show.ps1: Shows a thing.", onShow, StringComparison.Ordinal);
@@ -508,7 +462,7 @@ public sealed class BriefScriptTests
     }
 
     /// <summary>
-    /// The queue's optional lines: "Hours:" goes into the unit file as a number and "Strand:" as its text; a brief
+    /// The optional lines of the list builds: "Hours:" goes into the unit file as a number and "Strand:" as its text; a brief
     /// without them writes neither (no time limit is picked for it); hours that are no number above nought are refused.
     /// </summary>
     [Fact]

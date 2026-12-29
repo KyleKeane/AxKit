@@ -1,4 +1,0 @@
-{
-  "about": "The kinds a contributor's flag may have (tools/flag-friction.ps1 reads them; the pilot's measures, its server steps and its stability rule were taken out 2026-12-29 as nothing acted on them). related is a note on the plan and no friction. tools/frictions.ps1 -Check holds this file: every flag kind save related is a kind of docs/axKit/frictions.json.",
-  "flagKinds": ["awkward", "repeated", "brittle", "missing-tool", "related"]
-}

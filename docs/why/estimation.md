@@ -86,8 +86,8 @@ read from those records as a band, not guessed as one number. Written as numbere
    [tools/push-and-watch.ps1](https://github.com/KyleKeane/AxKit/blob/main/tools/push-and-watch.ps1) (each push and
    its build) and
    [tools/window-passes.ps1](https://github.com/KyleKeane/AxKit/blob/main/tools/window-passes.ps1) (the window runs).
-   The development server and its log are described in
-   [the development server's document](https://github.com/KyleKeane/AxKit/blob/main/docs/axKit/dev-mcp.md).
+   The development server that wrote the log was part of a contributor route tried in December 2026 and left on
+   2026-12-29; its document is in the repository's history, and the log stays on the development computer.
 3. The figures of this page were measured from those records on 2026-12-29 by an agent of the project, with the
    method of each figure written beside it in its working notes.
 

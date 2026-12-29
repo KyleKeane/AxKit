@@ -109,24 +109,18 @@ Each statement names a part of the environment and what it removes. Built means 
 4. **The tests measured by mutation testing at each round's end** (built). Small faults are put into the scripts the round changed; a fault no test catches becomes a test in the next round. It finds a test that cannot fail.
 5. **The roles table** (being built). It states who does what, held by a test. It removes doubt about which role
    may do an action.
-6. **The development server of tools** (being built). Each of its tools is one script underneath. It removes the
-   search for the action an agent needs, by offering it where the agent works.
-7. **The queue** (being built). A unit is given to one agent. It removes two agents changing the same file.
-8. **The flag** (being built). One call marks a step as awkward, repeated or brittle. It removes a friction that
-   nobody wrote down.
-9. **The usage log** (being built). Every tool call is recorded. It removes guessing about which tools are used.
-10. **Points for outcomes, never volume** (being built). A flag's points are paid only when a tool built from it
-    removes the friction. It removes a reason to flag for the count.
-11. **The friction review** at each phase's close, with the table of named inventories (being built). It removes
-    frictions that stay because nobody looked.
-12. **A closed list of liabilities** (being built). Between reviews, a fix is made only for an entry of that list.
-    It removes changes to the environment made without evidence.
+6. **The table of named inventories** (built). It names each inventory with its moment, its tool and what holds
+   it. It removes an inventory that nobody practises.
+7. A contributor route was tried in December 2026 and left on 2026-12-29: a development server of tools, a queue
+   that gave a unit to one agent, a flag of an awkward step in one call, a usage log of the server's calls, points
+   for outcomes, a friction review at each phase's close and a closed list of liabilities between reviews. It was a
+   second road to the same hand-back, and nothing used it after its pilot.
 
 ## The adaptive process
 
 1. The process has four steps: measure, find the barrier, change the environment, measure again.
-2. Measure: the records, the usage log and the points.
-3. Find the barrier: the friction review.
+2. Measure: the records and the reports.
+3. Find the barrier: the coordinator's reading of the reports and the records.
 4. Change the environment: a tool, a check or a row of a table.
 5. Measure again, with the same counts.
 6. This is the loop the site asks of software for people: [the benchmark](benchmark.md) counts the actions a goal
@@ -141,12 +135,10 @@ Each statement names a part of the environment and what it removes. Built means 
    - Its report has a part "Looks wrong, not touched", for what it found and did not change.
    - Its report has a part "Decisions the brief did not make", for each choice it made alone.
    - Its report states what it could not verify, and any question it has.
-   - The flag, once built, marks an awkward, repeated or brittle step in one call.
 3. Using these is the agent's responsibility for its own conditions.
 4. The system's part: the coordinator reads the reports and the records, and changes the tools and the procedure.
-   - The friction review at each phase's close.
+   - An item of the priorities list for each friction, in the turn it is found.
    - The table of named inventories.
-   - The closed list of liabilities, the only way to a fix between reviews.
 5. This is the system's responsibility for its own part, where the social model places it.
 
 ## Disability as a property of a dynamic system

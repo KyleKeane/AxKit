@@ -15,7 +15,7 @@ namespace AxKit.Tests;
 [Trait("Holds", "procedure")]
 public sealed class FlakyScriptTests
 {
-    private const string Progress = "AxDevMcp.Tests.ProgressTests.A_call_with_a_progress_token";
+    private const string Progress = "AxKit.Tests.ProgressTests.A_call_with_a_progress_token";
 
     private static ProcessResult Flaky(params string[] arguments)
     {

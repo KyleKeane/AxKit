@@ -31,45 +31,41 @@ hard. This page names that process and states how it runs, as of 2026-12-27.
    are changed; and the system settles again.
 6. The bounds stay where they are: the guard, the tests, the hand-back and my decisions. What changes is the
    structure inside them: the tools, the standing words and the protocols between the participants.
-7. The ordinary loop is the work of each unit with the tools as they are. The second loop is the friction review
-   and the changes it leads to.
+7. The ordinary loop is the work of each unit with the tools as they are. The second loop is the change of a tool,
+   a word or a protocol when a unit's report or a refusal shows it failing.
 
 ## The loop as it runs
 
-1. A contributor is an AI agent with no shell. It works in a worktree of its own, through the tools of the
-   development server alone, each tool one script ([the development MCP](../axKit/dev-mcp.md)).
-2. It takes a unit from the queue (`next_assignment`): a brief, the files it may change, the tests that must pass
-   and a "Done when" line.
-3. When a step is awkward, repeated or brittle, or wants a tool that is not there, it flags the step in one call,
-   `flag_friction`, with the steps it took, and goes on; it builds no tool or helper of its own.
-4. Related work it finds goes into its report. The coordinator, not the contributor, writes the priorities list and
-   the plan.
-5. It hands back through `hand_back`, which checks every condition and names what to mend.
-6. The coordinator, the AI assistant in the main session, reads the report, the flags and the diff, and brings the
-   unit into the repository. No contributor commits or pushes.
-7. The coordinator decides what each flag becomes: a tool of the development server or of the coordinator's
-   server, a check, a row of a table, or a change of the standing words every agent is given
-   ([the working process](../axKit/working-process.md), section 3); or it drops the flag with its reason.
-8. The friction review counts the frictions at fixed moments, never by a count or by time elapsed: at each phase's
-   close, and at the two pilot rounds of the development sprint. Its table is
-   [frictions.json](../axKit/frictions.json); its moments, [inventories.json](../axKit/inventories.json).
-9. The review reads the coordinator's own records as well as the agents', and the coordinator's tools are changed
-   by it too. Both sides change.
+1. A builder is an AI agent in a worktree of its own. It works one unit: a brief, the files it may change, the
+   tests that must pass and a "Done when" line.
+2. It hands back through `tools/hand-back.ps1`, which checks every condition and names what to mend.
+3. Its report names what was hard, what it could not check and what looks wrong. The coordinator, not the builder,
+   writes the priorities list and the plan.
+4. The coordinator, the AI assistant in the main session, reads the report and the diff, and brings the unit into
+   the repository. No builder commits or pushes.
+5. The coordinator decides what each friction becomes: an item of the priorities list, a tool, a check, a row of a
+   table, or a change of the standing words every agent is given
+   ([the working process](../axKit/working-process.md), section 3); or it drops it with its reason.
+6. The named inventories and their moments are one table, [inventories.json](../axKit/inventories.json).
+7. The coordinator's own records are read as well as the agents', and the coordinator's tools are changed too. Both
+   sides change.
 
-## Pilot round one
+## The contributor route, tried and left
 
-1. Pilot round one ran on 2026-12-27, the first instance of this loop with a contributor.
-2. One contributor, a Sonnet model, did a real unit through the development server alone.
-3. It flagged that a long hand-back gave no output while it ran, and that its client dropped the call.
-4. It flagged that a shared list it had to add a line to was not named in its brief.
-5. Both were mended: the first with progress notices while a long call runs, the second in the standing words the
-   agents are given.
+1. A contributor route was tried in December 2026 and left on 2026-12-29: an agent with no shell worked a unit
+   through a development server of its own, flagged each awkward step in one call, and the coordinator answered
+   each flag at an intake before the bring; a friction review counted the flags at fixed moments.
+2. Pilot round one ran on 2026-12-27. One contributor, a Sonnet model, did a real unit through the development
+   server alone. It flagged that a long hand-back gave no output while it ran, and that a shared list it had to add
+   a line to was not named in its brief. Both were mended.
+3. The route was a second road to the same hand-back, and nothing used it after its pilot. It left with its server,
+   its flags, the intake and the review.
 
 ## Mutual aid
 
 1. [The agents page](agents.md) applies the models of disability to the agents. This page adds that the support
    runs both ways: I build tools for the agents so that they can build tools for me.
-2. A tool built from one agent's flag serves the agents that come after it.
+2. A tool built from one agent's report serves the agents that come after it.
 3. The network is held stable by its limits, not by any one participant. No agent, the coordinator included, moves
    a limit alone: a change to the guard or to the table of the roles is asked of me.
 

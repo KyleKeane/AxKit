@@ -59,7 +59,6 @@ date, and the road wins.
    runs every test at every push (the maintainer's decision, 2026-12-16), and the push check holds what cannot wait
    for it.
 4. **The work brought to the checkout**, once the report is read whole and the diff of the risky files with it:
-   first the intake, `tools\intake.ps1 <unit>`, one page of the report's parts, the hand-back's verdict, the files outside the unit, each flag and note and the tool calls, each flag and note answered there, sent to the reflection backlog by default, an item only for a true blocker, or dropped with why (the bring refuses while one has no answer); then
    `tools\bring.ps1 <worktree> -Item <words>` stages the builder's work on `main` and leaves out, by name, every file
    the guard keeps. The guard judges a file in a worktree under `.claude\worktrees` as the same file of the
    repository (since 2026-12-18, after a builder had edited `.github` in its worktree unseen), and the script is the
@@ -125,19 +124,6 @@ section in place of retyping it, and adds only what is its own:
 
 - A builder works in the worktree it was started in and writes nowhere else, but for its report and its scratch
   files under `%TEMP%\axkit-work`.
-- A contributor (a local coding agent started by `tools\contributor.ps1`) works through the development server alone
-  (`docs/axKit/dev-mcp.md`): its unit from the queue, its tests, its report, its flags of friction and its hand-back,
-  each a tool of that server; it never sees the coordinator's server, never commits and never pushes.
-- A contributor's bounds (the maintainer's decision of 2026-12-27): its own tools write and edit inside its worktree
-  alone, and read its worktree and the plan alone (the folders `priorities` and `builds` of `..\axkit-management`,
-  read-only, so that it can name related work in its report); the coordinator's notes, the other worktrees, the main
-  checkout and `%TEMP%\axkit-work` stay closed, and its brief comes through the server (`read_brief`). It adds to the
-  entry lists and changes no line already there, but in a list its unit names: `tools\hand-back.ps1` refuses a
-  changed or removed line in a contributor's hand-back. Claude Code's own permissions hold the first
-  (`tools\contributor.ps1`: no settings of the user or the project, a settings file in the mode that refuses what no
-  rule allows, the guard's hook from the main checkout, no tool that runs a program), the hand-back the second. Code
-  the contributor writes and runs through the server (its tests, `docs/axKit/dev-mcp.md` DM-10.4) is not held by
-  these bounds.
 - An agent is started with the prompt `tools\brief.ps1 <name>` prints, never one typed by hand: the brief's
   path, the commit its worktree stands on, this section, the builder's page of tools, the window scripts the brief
   names, the form of its commands and of its one report (the brief's length and report section); a second reader's
@@ -173,8 +159,8 @@ section in place of retyping it, and adds only what is its own:
   build): no build by hand comes before a run, and no `-Exe`. Never a live script, `--live`, `-Live`, `--nvda` or `nvda-pass.ps1`.
 - A probe that shows a window runs it on a desktop of its own (CreateDesktop and SetThreadDesktop on a worker thread),
   never on the user's desktop; never Show, Activate, SetForegroundWindow or SetActiveWindow there.
-- Never edit CHANGELOG.md, the return page or the root CLAUDE.md; never touch `..\axkit-management` (but for a
-  contributor's reading of the plan, above) or run `tools\item.ps1`; never commit, stash, reset or push; never start other agents; download nothing.
+- Never edit CHANGELOG.md, the return page or the root CLAUDE.md; never touch `..\axkit-management` or run
+  `tools\item.ps1`; never commit, stash, reset or push; never start other agents; download nothing.
 - No personal data anywhere; never open `..\axkit-keys` or `approval-passphrase.md`; stop only processes it started, by
   id; exactly one final report, with every decision the brief did not make, what could not be verified, a section
   "looks wrong, not touched", and the changelog in a user's words.
@@ -498,8 +484,8 @@ by hand.
   left out is an item or dropped with its reason, what is owed a hearing is in `owed.json`, and the batch's own item
   is marked: **by hand**; that the report is a file with its four headed parts: **enforced** (`tools\hand-back.ps1`).
   Each unit's state, briefed to pushed, is read from the records (`tools\wave.ps1 -Status`), never from a list kept
-  by hand. An agent takes its unit from the queue (`tools\assign.ps1 -Next`), never two at once and never files
-  another unit holds; a brief's line `Hours:` is the unit's time limit, and without it a unit never expires.
+  by hand. A wave starts with no file in two units at once (`tools\wave.ps1`); a brief's line `Hours:` is the unit's
+  time limit, and without it a unit never expires.
 
 ### 9.3 Every commit
 
@@ -754,17 +740,13 @@ data audit each went so). The repository reads as a tree, clear at the top and m
 refactored toward that at the close of each phase. All of it, the method included, is shared openly.
 
 Reflection is a moment, not a mood. The named inventories are one table, `docs/axKit/inventories.json`: each with its
-moment of the release pipeline (session-start, unit-hand-back, pilot-round, release, phase-close, major-start), what
-it reads, its tool, the documents that govern it and what enforces it, or unbuilt and unheld with its open item,
-since care is never a holder; `tools\frictions.ps1 -Inventories` prints it by moment and `-Check` holds it. The
-friction review at each phase's close (and at the sprint's two pilot rounds) reads the records of
-`docs/axKit/frictions.json` (the coordinator's and the builders' transcripts, the log of times, the hand-back records
-and the hook's counts, the record of brings, GitHub's failed runs, the guard's refusals once it keeps them) and counts
-the frictions of its closed list; each kind with entries becomes a tool of the development or coordinator MCP, a
-check or a table row, or is dropped with its reason, never a sentence added to a brief or a skill. Between moments
-only a liability of the table is spot-fixed: main's build red, a holder broken, personal data, a secret or a trust
-rule exposed, the user's data lost or misplaced, all work blocked; `tools\frictions.ps1 -Liability` refuses every
-other kind. No moment, kind or verdict is decided by a count or by time elapsed.
+moment of the release pipeline (session-start, unit-hand-back, release, phase-close, major-start), what it reads, its
+tool, the documents that govern it and what enforces it, or unbuilt and unheld with its open item, since care is never
+a holder. No moment or verdict is decided by a count or by time elapsed. A friction found in the work is an item of
+the priorities list in the turn it is found (rule 9). The friction review, its script `tools\frictions.ps1` and its
+table, and the contributor route that fed it (a local coding agent working a unit through a development server of its
+own, its flags of friction, the coordinator's intake and the reflection backlog), were tried in December 2026 and left
+on 2026-12-29 (`docs/axKit/removed.md`).
 
 ## 14. The roles and the rules of engagement
 

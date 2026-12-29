@@ -1,9 +1,0 @@
-{
-  "agent": "a1",
-  "type": "builder",
-  "worktree": "C:\\work\\axkit\\.claude\\worktrees\\agent-a1",
-  "refusals": 2,
-  "letGo": true,
-  "why": "no hand-back record",
-  "at": "2026-12-20T10:35:00"
-}
