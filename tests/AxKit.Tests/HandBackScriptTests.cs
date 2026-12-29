@@ -674,6 +674,103 @@ public sealed class HandBackScriptTests
     }
 
     /// <summary>
+    /// Round-end mutants, backlog entry 66: a path with no folder (CLAUDE.md, README.md) is never a notes file though a
+    /// rule names it as its top; a path under a notes folder is, whatever the case of its top; a file one folder under
+    /// the top needs no folder rule to pass, and a folder rule needs a folder between the top and the file.
+    /// </summary>
+    [Fact]
+    public void A_path_with_no_folder_is_no_notes_file_and_a_path_under_a_notes_folder_is()
+    {
+        const string Cases = "$rules = @([pscustomobject]@{ Top = 'CLAUDE.md'; Folder = ''; Pattern = '*.md' }, "
+            + "[pscustomobject]@{ Top = 'README.md'; Folder = ''; Pattern = '*.md' }, "
+            + "[pscustomobject]@{ Top = 'src'; Folder = ''; Pattern = 'CLAUDE.md' }, "
+            + "[pscustomobject]@{ Top = 'docs'; Folder = 'notes*'; Pattern = '*.md' }); "
+            + "@((Test-NotesPath 'CLAUDE.md' $rules), (Test-NotesPath 'README.md' $rules), "
+            + "(Test-NotesPath 'src/AxThing/CLAUDE.md' $rules), (Test-NotesPath 'src/CLAUDE.md' $rules), "
+            + "(Test-NotesPath 'docs/notes-a/x.md' $rules), (Test-NotesPath 'docs/x.md' $rules), "
+            + "(Test-NotesPath 'docs/other/x.md' $rules), (Test-NotesPath 'src/AxThing/README.md' $rules), "
+            + "(Test-NotesPath 'SRC/a/CLAUDE.md' $rules)) -join ' '";
+        using var folder = new TempFolder("hand-back-script");
+        var (_, worktree) = Make(folder);
+
+        var said = InPowerShell(worktree, Cases);
+
+        Assert.Equal("False False True True True False False False True", said);
+    }
+
+    /// <summary>
+    /// Round-end mutants, backlog entry 68 (line 438 of hand-back.ps1): a unit of class trust tries the planted fault of
+    /// an entry whose fault lies in a file the unit changed, though the entry is not new and its holder is not changed;
+    /// an entry that is new, or over the unit's files, or both, is tried once; an entry that is neither is not (and a
+    /// unit of another class tries the new entries only).
+    /// </summary>
+    [Fact]
+    public void A_trust_unit_tries_each_entry_over_its_files_once_and_no_entry_that_is_neither_new_nor_over_them()
+    {
+        const string Head = "{\n  \"about\": \"x\",\n  \"entries\": [\n";
+        const string Tail = "  ]\n}\n";
+        const string Faults = "docs/axKit/planted-faults.json";
+        static string Entry(string holder, string file) =>
+            "    { \"rule\": \"procedure\", \"holder\": \"" + holder + "\", \"proof\": \"run\", \"fault\": [{ \"file\": \"" + file + "\", \"find\": \"one\", \"put\": \"two\" }], \"expect\": \"A_test\" }";
+        var atBase = Head + Entry("tools/b.ps1", "untouched.txt") + ",\n" + Entry("tools/c.ps1", "src.txt") + "\n" + Tail;
+        var now = Head + Entry("tools/a.ps1", "src.txt") + ",\n" + Entry("tools/b.ps1", "untouched.txt") + ",\n"
+            + Entry("tools/c.ps1", "src.txt") + ",\n" + Entry("tools/d.ps1", "untouched.txt") + "\n" + Tail;
+        using var folder = new TempFolder("hand-back-script");
+        var (_, worktree) = Make(folder, (Faults, atBase));
+        Write(worktree, "src.txt", "one\ntwo\n");
+        Write(worktree, Faults, now);
+        var report = folder.File("report.md", ReportWhole);
+
+        Unit(folder, "ordinary", "src.txt");
+        var ordinary = HandBack(folder, worktree, report);
+        var ordinaryFirst = CheckOutput(folder, "fault-1");
+        var ordinarySecond = CheckOutput(folder, "fault-2");
+        var ordinaryThird = File.Exists(Path.Combine(Records(folder), "worktree", "fault-3.txt"));
+        Unit(folder, "trust", "src.txt");
+        var trust = HandBack(folder, worktree, report);
+
+        Assert.Equal("hand-back: ok", LastLine(ordinary));
+        Assert.Contains("ok: faults: 2 planted fault(s) to try.", ordinary.Printed);
+        Assert.Contains("tried tools/a.ps1", ordinaryFirst);
+        Assert.Contains("tried tools/d.ps1", ordinarySecond);
+        Assert.False(ordinaryThird);
+        Assert.Equal("hand-back: ok", LastLine(trust));
+        Assert.Contains("ok: faults: 3 planted fault(s) to try.", trust.Printed);
+        Assert.Contains("tried tools/a.ps1", CheckOutput(folder, "fault-1"));
+        Assert.Contains("tried tools/c.ps1", CheckOutput(folder, "fault-2"));
+        Assert.Contains("tried tools/d.ps1", CheckOutput(folder, "fault-3"));
+        Assert.False(File.Exists(Path.Combine(Records(folder), "worktree", "fault-4.txt")));
+    }
+
+    /// <summary>
+    /// Round-end mutants, backlog entry 68 (line 205 of hand-back.ps1): a list the base does not have at all is a new
+    /// list, never named "its text at the base does not read" (that text is for a list the base has and git cannot
+    /// read, which no test makes: a damaged object stops git diff first), and a contributor's hand-back with one new list
+    /// and one list only added to is handed back.
+    /// </summary>
+    [Fact]
+    public void A_list_the_base_does_not_have_is_new_and_never_one_whose_text_does_not_read()
+    {
+        const string Owed = "docs/axKit/owed.json";
+        const string Quiet = "docs/axKit/quiet-keys.json";
+        using var folder = new TempFolder("hand-back-script");
+        var (_, worktree) = Make(folder, (Owed, "{\n  \"about\": \"x\",\n  \"owed\": [\n    \"hearing: one\"\n  ]\n}\n"));
+        Unit(folder, "ordinary", "src.txt");
+        Write(worktree, "src.txt", "one\ntwo\n");
+        Write(worktree, Owed, "{\n  \"about\": \"x\",\n  \"owed\": [\n    \"hearing: one\",\n    \"hearing: two\"\n  ]\n}\n");
+        Write(worktree, Quiet, "{\n  \"about\": \"x\"\n}\n");
+        var report = folder.File("report.md", ReportWhole);
+        string[] arguments = ["-Unit", "u", "-Report", report, "-UnitFolder", Path.Combine(folder.Path, "units"), "-RecordFolder", Records(folder)];
+
+        var result = HandBackAs("agent-c", worktree, arguments);
+
+        Assert.True(result.ExitCode == 0, result.Printed + result.Error);
+        Assert.Equal("hand-back: ok", LastLine(result));
+        Assert.Contains("ok: files: all 3 changed file(s)", result.Printed);
+        Assert.DoesNotContain("does not read", result.Printed);
+    }
+
+    /// <summary>
     /// Reading 1 of 2026-12-28: a passed run is forged nowhere the guard does not keep. The runs are read from
     /// passed-runs under the hand-back records' folder alone (by default %TEMP%\axkit-work\hand-back\passed-runs, inside
     /// G17), the hand-back takes no folder of its own for them, and its record names the folder it read; Test-HandBack,

@@ -426,7 +426,6 @@ foreach ($path in @($present | Where-Object { $_ -match '^tests/[^/]+/.+\.cs$' }
 
 # What is tried: each entry added or changed, and for a unit of class trust each entry over its files.
 $toTry = New-Object System.Collections.ArrayList
-$tryKeys = @{}
 foreach ($key in @(Sort-Ordinal @($nowByKey.Keys))) {
     $entry = $nowByKey[$key]
     if ("$($entry.proof)" -ne 'run') { continue }
@@ -437,7 +436,8 @@ foreach ($key in @(Sort-Ordinal @($nowByKey.Keys))) {
         if ($changed -icontains $holder -or $changedHolders.ContainsKey($holder)) { $over = $true }
         foreach ($change in @($entry.fault)) { if ($null -ne $change -and $changed -icontains ("$($change.file)".Replace('\', '/'))) { $over = $true } }
     }
-    if (($isNew -or $over) -and -not $tryKeys.ContainsKey($key)) { $tryKeys[$key] = $true; [void]$toTry.Add($entry) }
+    # Each key comes once (the keys of a table), so each entry is tried once.
+    if ($isNew -or $over) { [void]$toTry.Add($entry) }
 }
 if ($trust -and $toTry.Count -eq 0) { $faultBad++; $faultLines += 'a unit of class trust tries a planted fault of each check over its files, and no entry of docs\axKit\planted-faults.json is over them: write one.' }
 $faultSaid = "$($toTry.Count) planted fault(s) to try."
