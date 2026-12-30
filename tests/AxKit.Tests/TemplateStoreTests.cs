@@ -144,6 +144,18 @@ public sealed class TemplateStoreTests : IDisposable
     }
 
     /// <summary>
+    /// The list is read from <c>Dispatch.Apps</c> (<see cref="App.TemplateCheck"/>): these are its eight names in their
+    /// order, as the list itself held them before. A folder's configuration gets its checks in this order, so a row of
+    /// the table that gains or loses the property changes this line too, on purpose.
+    /// </summary>
+    [Fact]
+    public void The_apps_with_a_check_are_these_eight_in_this_order()
+    {
+        Assert.Equal(["axDown", "axJSON", "axTask", "axCalc", "axTerminal", "axPass", "axChatCloud", "axMCP"], TemplateStore.AppsWithField);
+        Assert.Equal(TemplateStore.AppsWithField, Dispatch.Apps.Where(app => app.TemplateCheck).Select(app => app.Name));
+    }
+
+    /// <summary>
     /// TP-2.4: a <c>.json</c> file that is no text (it holds a NUL character, or is too large to read) is one file
     /// that is no template. Otherwise its reading would throw what no reader of the folder catches, and every
     /// template would be gone from the browser, the launcher and the editors' menus without a word.

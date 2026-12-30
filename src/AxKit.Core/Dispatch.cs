@@ -79,6 +79,13 @@ public sealed record App(string Name, string Verb, string Project, AppGroup Grou
     public bool StoreEntry { get; init; }
 
     /// <summary>
+    /// Whether a template has a check of its own for the app (docs/axTemplate/SPEC.md TP-2.2, TP-5.2): an app whose
+    /// window has a field or a text a template is put into, or whose forms are where text is written. The one place
+    /// that says it: <see cref="TemplateStore.AppsWithField"/> is the names of these apps, in the order of <see cref="Dispatch.Apps"/>.
+    /// </summary>
+    public bool TemplateCheck { get; init; }
+
+    /// <summary>
     /// The program an access layer works through ("Claude Code"), empty for a standalone app (AX-11.1): an app that
     /// starts or talks to a program axKit does not include is an access layer, in <see cref="AppGroup.Programs"/>, <see cref="AppGroup.Ai"/> or <see cref="AppGroup.Utilities"/>.
     /// </summary>
@@ -365,13 +372,13 @@ public static class Dispatch
         new("axDown", AxDown, "AxDown", AppGroup.Documents, Opens.Files)
         {
             Data = new(DataClass.Personal, "a document the user opened in it"),
-            Description = "axDown, a plain editor for Markdown and text files", Icon = new("Ad", 31, 110, 70), StoreEntry = true, Window = WindowType.Editor,
+            Description = "axDown, a plain editor for Markdown and text files", Icon = new("Ad", 31, 110, 70), StoreEntry = true, Window = WindowType.Editor, TemplateCheck = true,
             OpenWith = [.. MarkdownOutline.Extensions, ".txt"], TypeName = "Text document (axDown)",
         },
         new("axJSON", AxJSON, "AxJSON", AppGroup.Documents, Opens.Files)
         {
             Data = new(DataClass.Personal, "a document the user opened in it"),
-            Description = "axJSON, an editor for JSON files", Icon = new("Aj", 120, 70, 20), Window = WindowType.Editor,
+            Description = "axJSON, an editor for JSON files", Icon = new("Aj", 120, 70, 20), Window = WindowType.Editor, TemplateCheck = true,
             Types = [".json"], OpenWith = [".json"], TypeName = "JSON document (axJSON)",
         },
         new("axPreview", AxPreview, "AxPreview", AppGroup.Documents, Opens.Files)
@@ -390,13 +397,13 @@ public static class Dispatch
         new("axTask", AxTask, "AxTask", AppGroup.Tools, Opens.Folders)
         {
             Data = new(DataClass.UserContent, "the user's task lists, which axKit Tools read and add to on purpose (MC-8); a passphrase field is secret by its control"),
-            Description = "axTask, tasks and lists", Icon = new("Ak", 30, 120, 80), StoreEntry = true, Window = WindowType.Navigator,
+            Description = "axTask, tasks and lists", Icon = new("Ak", 30, 120, 80), StoreEntry = true, Window = WindowType.Navigator, TemplateCheck = true,
             SecretInMemory = "the approval passphrase and key while a report is signed, and a list action's hidden field",
         },
         new("axCalc", AxCalc, "AxCalc", AppGroup.Tools, Opens.Nothing)
         {
             Data = new(DataClass.NothingPersonal, "sums"),
-            Description = "axCalc, a calculator with a history", Icon = new("Ac", 90, 100, 30), Window = WindowType.Conversation,
+            Description = "axCalc, a calculator with a history", Icon = new("Ac", 90, 100, 30), Window = WindowType.Conversation, TemplateCheck = true,
         },
         new("axProcess", AxProcess, "AxProcess", AppGroup.Tools, Opens.Nothing)
         {
@@ -411,20 +418,20 @@ public static class Dispatch
         new("axTerminal", AxTerminal, "AxTerminal", AppGroup.Programs, Opens.Folders, ShowIn: true)
         {
             Data = new(DataClass.Personal, "a shell's commands and output, which hold whatever a command prints"),
-            AccessLayerFor = "your shell", Description = "axTerminal, access layer for your shell: PowerShell, Command Prompt or Git Bash as a transcript", Icon = new("At", 40, 40, 40), StoreEntry = true, Window = WindowType.Conversation,
+            AccessLayerFor = "your shell", Description = "axTerminal, access layer for your shell: PowerShell, Command Prompt or Git Bash as a transcript", Icon = new("At", 40, 40, 40), StoreEntry = true, Window = WindowType.Conversation, TemplateCheck = true,
             SecretInMemory = "a passphrase or token sent without recording (AT-3.4), and a shell's own command line, which can hold a token",
         },
         new("axPass", AxPass, "AxPass", AppGroup.Programs, Opens.Files)
         {
             Data = new(DataClass.Secret, "a KeePass database's entries, while the master password the user typed holds it open"),
-            AccessLayerFor = "KeePassXC", Description = "axPass, access layer for KeePassXC: a KeePass password database", Icon = new("Aw", 20, 40, 100), Window = WindowType.Navigator,
+            AccessLayerFor = "KeePassXC", Description = "axPass, access layer for KeePassXC: a KeePass password database", Icon = new("Aw", 20, 40, 100), Window = WindowType.Navigator, TemplateCheck = true,
             Types = [".kdbx"], OpenWith = [".kdbx"], TypeName = "KeePass database (axPass)",
             Holds = "This window holds passwords.",
         },
         new("axChatCloud", AxChatCloud, "AxChatCloud", AppGroup.Ai, Opens.Folders, ShowIn: true)
         {
             Data = new(DataClass.Personal, "Claude Code's conversation, which Claude Code sends to Anthropic itself"),
-            AccessLayerFor = "Claude Code", Description = "axChatCloud, access layer for Claude Code: its conversation as plain text", Icon = new("Ax", 31, 78, 121), StoreEntry = true, Window = WindowType.Conversation,
+            AccessLayerFor = "Claude Code", Description = "axChatCloud, access layer for Claude Code: its conversation as plain text", Icon = new("Ax", 31, 78, 121), StoreEntry = true, Window = WindowType.Conversation, TemplateCheck = true,
             ConsentName = Consent.ChatCloudApp,
         },
         new("axChatLocal", AxChatLocal, "AxChatLocal", AppGroup.Ai, Opens.Nothing)
@@ -443,7 +450,7 @@ public static class Dispatch
         new("axMCP", AxMCP, "AxMCP", AppGroup.Utilities, Opens.Folders)
         {
             Data = new(DataClass.Personal, "the MCP servers the user added and what their tools answer"),
-            Description = "axMCP, access layer for MCP servers: the tools, resources and prompts of any MCP server on this computer, started and run by hand", AccessLayerFor = "MCP servers", Icon = new("Mc", 70, 60, 110), Window = WindowType.Navigator,
+            Description = "axMCP, access layer for MCP servers: the tools, resources and prompts of any MCP server on this computer, started and run by hand", AccessLayerFor = "MCP servers", Icon = new("Mc", 70, 60, 110), Window = WindowType.Navigator, TemplateCheck = true,
             SecretInMemory = "the values of an MCP server's environment variables and its command line, which can be tokens",
         },
     ];

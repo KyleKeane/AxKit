@@ -642,7 +642,7 @@ public static class Reference
     {
         var words = Words(step.Value("arguments"));
         var named = words.Count > 0 ? Dispatch.OfVerb(words[0]) : null;
-        var (given, ways, launcher) = Given(named is null ? words : [.. words.Skip(1)], named?.Name);
+        var (given, ways, launcher) = Given(named is null ? words : [.. words.Skip(1)], named?.Verb);
         var what = string.Join(" ", given);
         var opening = named is null ? (what.Length == 0 ? "Open axKit" : $"Open {what}")
             : launcher ? $"Open {named.Name}'s launcher"
@@ -662,7 +662,7 @@ public static class Reference
     /// the list", "in a new window", "titled axHelp", "fed by Claude Code's stream", "handed the command ...";
     /// <c>--launcher</c> is said in the opening. Any other word stands as the script has it.
     /// </summary>
-    private static (List<string> Given, List<string> Ways, bool Launcher) Given(IReadOnlyList<string> words, string? app)
+    private static (List<string> Given, List<string> Ways, bool Launcher) Given(IReadOnlyList<string> words, string? verb)
     {
         var given = new List<string>();
         var ways = new List<string>();
@@ -670,7 +670,7 @@ public static class Reference
         for (var i = 0; i < words.Count; i++)
         {
             var word = words[i];
-            if (word == "--" && (app is "axChatCloud" or "axHelp"))
+            if (word == "--" && (verb is Dispatch.AxChatCloud or Dispatch.AxHelp))
             {
                 if (words.Skip(i + 1).Contains("--continue"))
                 {

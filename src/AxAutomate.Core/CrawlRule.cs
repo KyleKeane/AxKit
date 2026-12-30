@@ -13,13 +13,14 @@ public static class CrawlRule
     private const string ScriptsFolder = "tests/scripts/";
 
     // The folders of tests/scripts whose windows read the computer or the user's session; no script of them is crawled.
+    // An app's folder there has the app's name, read from its line of Dispatch.Apps.
     private static readonly string[] NotCrawledFolders =
     [
-        "axClip",     // the test desktop shares the clipboard with the user's session
-        "axStart",    // the programs installed
-        "axProcess",  // the programs running
-        "axTerminal", // a shell's output
-        "axMedia",    // the sound devices
+        Dispatch.Of(Dispatch.AxClip).Name,     // the test desktop shares the clipboard with the user's session
+        Dispatch.Of(Dispatch.AxStart).Name,    // the programs installed
+        Dispatch.Of(Dispatch.AxProcess).Name,  // the programs running
+        Dispatch.Of(Dispatch.AxTerminal).Name, // a shell's output
+        Dispatch.Of(Dispatch.AxMedia).Name,    // the sound devices
     ];
 
     /// <summary>

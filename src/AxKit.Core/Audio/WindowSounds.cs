@@ -55,38 +55,39 @@ public static class WindowSounds
     public sealed record AppFigure(string App, WindowType Type, string FileName, Func<byte[]> Make);
 
     /// <summary>
-    /// The apps' own figures, one line per app by its name in <c>Dispatch.Apps</c> (axTemplate has two windows, its
-    /// browser and its launcher, and a line for each), in the order the maintainer heard them on 2026-12-20. No two apps
-    /// of one type share a figure (<c>WindowSoundsTests</c>).
+    /// The apps' own figures, one line per app, its name read from its line of <see cref="Dispatch.Apps"/> by its
+    /// verb's constant (axTemplate has two windows, its browser and its launcher, and a line for each), in the order
+    /// the maintainer heard them on 2026-12-20. The third column is a file's name in the user's sounds folder, written
+    /// out: it stays as it is whatever the app is named. No two apps of one type share a figure (<c>WindowSoundsTests</c>).
     /// </summary>
     public static readonly IReadOnlyList<AppFigure> Figures =
     [
         // The item window: three strikes, A5, F5 and D5 in the app's own order.
-        new("axFile", WindowType.Navigator, "axfile-opening", () => Strikes(880, 698.46, 587.33)),
-        new("axTask", WindowType.Navigator, "axtask-opening", () => Strikes(587.33, 698.46, 880)),
-        new("axPass", WindowType.Navigator, "axpass-opening", () => Strikes(880, 587.33, 880)),
-        new("axMCP", WindowType.Navigator, "axmcp-opening", () => Strikes(587.33, 880, 587.33)),
-        new("axAutomate", WindowType.Navigator, "axautomate-opening", () => Strikes(880, 880, 587.33)),
-        new("axMedia", WindowType.Navigator, "axmedia-opening", () => Strikes(587.33, 587.33, 880)),
-        new("axProcess", WindowType.Navigator, "axprocess-opening", () => Strikes(698.46, 698.46, 698.46)),
-        new("axTemplate", WindowType.Navigator, "axtemplate-opening", () => Strikes(880, 698.46, 880)),
+        new(Dispatch.Of(Dispatch.AxFile).Name, WindowType.Navigator, "axfile-opening", () => Strikes(880, 698.46, 587.33)),
+        new(Dispatch.Of(Dispatch.AxTask).Name, WindowType.Navigator, "axtask-opening", () => Strikes(587.33, 698.46, 880)),
+        new(Dispatch.Of(Dispatch.AxPass).Name, WindowType.Navigator, "axpass-opening", () => Strikes(880, 587.33, 880)),
+        new(Dispatch.Of(Dispatch.AxMCP).Name, WindowType.Navigator, "axmcp-opening", () => Strikes(587.33, 880, 587.33)),
+        new(Dispatch.Of(Dispatch.AxAutomate).Name, WindowType.Navigator, "axautomate-opening", () => Strikes(880, 880, 587.33)),
+        new(Dispatch.Of(Dispatch.AxMedia).Name, WindowType.Navigator, "axmedia-opening", () => Strikes(587.33, 587.33, 880)),
+        new(Dispatch.Of(Dispatch.AxProcess).Name, WindowType.Navigator, "axprocess-opening", () => Strikes(698.46, 698.46, 698.46)),
+        new(Dispatch.Of(Dispatch.AxTemplate).Name, WindowType.Navigator, "axtemplate-opening", () => Strikes(880, 698.46, 880)),
 
         // The text editor: E5 held, or two short notes.
-        new("axDown", WindowType.Editor, "axdown-opening", () => WaveTone.Notes(0.5, (659.25, 140))),
-        new("axJSON", WindowType.Editor, "axjson-opening", () => WaveTone.Notes(0.5, (659.25, 70), (783.99, 70))),
-        new("axPreview", WindowType.Editor, "axpreview-opening", () => WaveTone.Notes(0.5, (659.25, 70), (523.25, 70))),
+        new(Dispatch.Of(Dispatch.AxDown).Name, WindowType.Editor, "axdown-opening", () => WaveTone.Notes(0.5, (659.25, 140))),
+        new(Dispatch.Of(Dispatch.AxJSON).Name, WindowType.Editor, "axjson-opening", () => WaveTone.Notes(0.5, (659.25, 70), (783.99, 70))),
+        new(Dispatch.Of(Dispatch.AxPreview).Name, WindowType.Editor, "axpreview-opening", () => WaveTone.Notes(0.5, (659.25, 70), (523.25, 70))),
 
         // The conversation window: two pops, high and low in the app's own order.
-        new("axChatCloud", WindowType.Conversation, "axchatcloud-opening", () => Pops(HighPop, LowPop)),
-        new("axChatLocal", WindowType.Conversation, "axchatlocal-opening", () => Pops(LowPop, HighPop)),
-        new("axTerminal", WindowType.Conversation, "axterminal-opening", () => Pops(HighPop, HighPop)),
-        new("axCalc", WindowType.Conversation, "axcalc-opening", () => Pops(LowPop, LowPop)),
+        new(Dispatch.Of(Dispatch.AxChatCloud).Name, WindowType.Conversation, "axchatcloud-opening", () => Pops(HighPop, LowPop)),
+        new(Dispatch.Of(Dispatch.AxChatLocal).Name, WindowType.Conversation, "axchatlocal-opening", () => Pops(LowPop, HighPop)),
+        new(Dispatch.Of(Dispatch.AxTerminal).Name, WindowType.Conversation, "axterminal-opening", () => Pops(HighPop, HighPop)),
+        new(Dispatch.Of(Dispatch.AxCalc).Name, WindowType.Conversation, "axcalc-opening", () => Pops(LowPop, LowPop)),
 
         // The hotkey window: knocks, nothing between.
-        new("axStart", WindowType.Hotkey, "axstart-opening", () => Knocks(MiddleKnock, MiddleKnock)),
-        new("axClip", WindowType.Hotkey, "axclip-opening", () => Knocks(HighKnock, LowKnock)),
-        new("axHelp", WindowType.Hotkey, "axhelp-opening", () => Knocks(LowKnock, HighKnock)),
-        new("axTemplate", WindowType.Hotkey, "axtemplate-launcher-opening", () => Knocks(MiddleKnock, MiddleKnock, MiddleKnock)),
+        new(Dispatch.Of(Dispatch.AxStart).Name, WindowType.Hotkey, "axstart-opening", () => Knocks(MiddleKnock, MiddleKnock)),
+        new(Dispatch.Of(Dispatch.AxClip).Name, WindowType.Hotkey, "axclip-opening", () => Knocks(HighKnock, LowKnock)),
+        new(Dispatch.Of(Dispatch.AxHelp).Name, WindowType.Hotkey, "axhelp-opening", () => Knocks(LowKnock, HighKnock)),
+        new(Dispatch.Of(Dispatch.AxTemplate).Name, WindowType.Hotkey, "axtemplate-launcher-opening", () => Knocks(MiddleKnock, MiddleKnock, MiddleKnock)),
     ];
 
     /// <summary>The figure of a window of <paramref name="app"/> of <paramref name="type"/>; null when the app has no line of its own for that type, or the window's app or type cannot be told.</summary>
