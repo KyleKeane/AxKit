@@ -864,7 +864,7 @@ public static class Reference
     /// own key text, which is what its menu shows, never passes through here. The goals' counts word their steps with
     /// it too (<see cref="GoalCounts"/>).
     /// </summary>
-    internal static string Keys(string keys) =>
+    public static string Keys(string keys) =>
         string.Join(", ", keys.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(chord => string.Join("+", chord.Split('+').Select(KeyWord))));
 
     private static string KeyWord(string key) => key.ToLowerInvariant() switch

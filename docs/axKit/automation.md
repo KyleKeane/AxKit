@@ -51,7 +51,7 @@ the end unless `--keep` is given; the windows' logs of a script that failed are 
 leaves its exception to read (the newest ten runs stay; `AxAutomate.Core/FailedLogs.cs`).
 
 **A failed script played again alone.** In a run of more than one script, each script that failed is played once
-more after the run's last script, alone, with nothing else of the run going (`AxAutomate.Core/PlayedAgain.cs`, in the
+more after the run's last script, alone, with nothing else of the run going (`tools/AxAutomate/PlayedAgain.cs`, in the
 runner's loop, so `tools\run-scripts.ps1`, `tools\window-passes.ps1 -Run` and a run of the runner by hand all have it).
 On 2026-12-21 four scripts failed twice each at one step while ten agents worked on the computer, a shared window was
 suspected for an hour, and all four passed in the evening's run: the computer's load. The verdict does not change: the
@@ -331,7 +331,7 @@ including while the user works, because nothing takes the foreground.
     string's end comes next. When every string it matches goes on with fixed words, the script writes them, taken from
     the code's string. An expectation that names the run's folder or a path in it (a backslash first) passes; one no
     string matches is listed apart in `CutExpectationsTests` with why, never as passed, and its list of exceptions may
-    only shrink (`AxAutomate.Core/CutExpectations`).
+    only shrink (`tools/AxAutomate/CutExpectations.cs`).
   - `away` (bundle `SPEC.md` AX-7.15, a window left and come back to keeps its focus): the current window left through
     the channel's `leave`, then 300 ms later (`Run.AwayMs`, the step's own moment) activated again by the very
     activation of a `start`, `use` or `adopt` (`Run.BringToFront`). An input step, written alone on its line, with no
@@ -515,7 +515,7 @@ The option `--inventory` of the runner says what a run does with it:
 - `off`: nothing. For a run against a build that is not the repository's, and for `tools\upstream.ps1 -Verify`.
 
 Under `write` and `rewrite` the run also writes the workflow graph, `docs/axKit/workflow-graph.json`
-(`workflow-graph.md` WG-2, `tools/AxAutomate/GraphRun.cs`, `AxAutomate.Core/GraphCrawl.cs`): after the
+(`workflow-graph.md` WG-2, `tools/AxAutomate/GraphRun.cs`, `tools/AxAutomate/GraphCrawl.cs`): after the
 first script of an app that passed and has a `check commands` after the app's `start`, the window is started afresh
 on the hidden desktop as that script starts it, in a folder of its own, and crawled: each place on view is reached,
 and at each every key a command of the window would run there now is pressed, and every key of the bundle's no
@@ -525,7 +525,7 @@ own key, New window, the Context menu's keys (Windows' own popup menu holds the 
 status bar that changed since the place was first reached (a mode left on, a line moved to) brings a fresh start
 before the next key. The crawled apps replace theirs in the file, the others are kept; `tools\map.ps1` prints the map
 from it, and `tools\graph-check.ps1` checks the bounds over it (`-Page` prints them, WG-3.4). By
-rule (`AxAutomate.Core/CrawlRule.MayCrawl`) a window that reads the computer or the user's session is never crawled:
+rule (`tools/AxAutomate/CrawlRule.cs`, `MayCrawl`) a window that reads the computer or the user's session is never crawled:
 no script of `tests/scripts/axClip` (the test desktop shares the clipboard with the user's session), `axStart` (the
 programs installed), `axProcess` (the programs running), `axTerminal` (a shell's output) or
 `axMedia` (the sound devices), none of `tests/nvda-scripts`, and none with a `# Needs:` line; nor axFile and
@@ -646,7 +646,7 @@ Claude Code, no network and no model.
   `stream-standin.log` in the working folder says what it did, kinds and numbers only, and
   what the window answered (`run findstr /c:"the window's answer was allow" <folder>\stream-standin.log`): the
   answer's kind, how many permission updates came back and, in fixed words, whether they are the suggestions the
-  question carried, unchanged, and whether the call's input came back as asked (`AxAutomate.Core/GivenBack`; script
+  question carried, unchanged, and whether the call's input came back as asked (`tools/AxAutomate/GivenBack.cs`; script
   111 holds the lasting yes so). Every
   such script first answers the folder's question (`expect said Start Claude Code in this folder?`, `wait 1500`,
   `keys tab`, `keys enter`), and waits 1500 ms before it answers a question the user did not cause, as a notice's

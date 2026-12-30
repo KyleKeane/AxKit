@@ -453,13 +453,13 @@ public sealed class WorkflowSettingsQuestionTests
         ["--include-partial-messages"] = Others, ["--input-format"] = Others, ["--output-format"] = Others, ["--no-session-persistence"] = Others,
         ["--permission-prompt-tool"] = Others, ["--replay-user-messages"] = Others, ["--verbose"] = Others, ["--mcp-config"] = Others, ["--scope"] = Others,
         ["--settings"] = Others, ["--strict-mcp-config"] = Others,
-        // Handed to winget, to the chat server and to KeePassXC's tool; the window scripts' own command line.
+        // Handed to winget, to the chat server and to KeePassXC's tool (the window scripts' own command line, --no-replay
+        // among its options, is tools/AxAutomate, whose sources are not read here).
         ["--accept-package-agreements"] = Others, ["--accept-source-agreements"] = Others, ["--custom"] = Others, ["--disable-interactivity"] = Others,
         ["--exact"] = Others, ["--id"] = Others, ["--silent"] = Others,
         ["--cors-origins"] = Others, ["--host"] = Others, ["--models-dir"] = Others, ["--models-max"] = Others, ["--models-preset"] = Others,
         ["--no-ui"] = Others, ["--offline"] = Others, ["--port"] = Others,
         ["--notes"] = Others, ["--url"] = Others,
-        ["--no-replay"] = Others,
         // An example in a comment of what a path is not.
         ["--secret"] = Words,
     };

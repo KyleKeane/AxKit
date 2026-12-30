@@ -2,6 +2,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\AxAutomate.Core\AxAutomate.Core.csproj" />
+    <!-- The runner: the files of the engine's namespace that AxKit.exe never runs live there (tools/AxAutomate/CLAUDE.md). -->
+    <ProjectReference Include="..\..\tools\AxAutomate\AxAutomate.Runner.csproj" />
   </ItemGroup>
 
 </Project>

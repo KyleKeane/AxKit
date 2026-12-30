@@ -52,6 +52,46 @@ public sealed class LayoutTests
         Assert.Empty(problems);
     }
 
+    /// <summary>
+    /// Nothing in <c>src</c> references a project outside it: what AxKit.exe is built from stays in <c>src</c>, and the
+    /// runner's own files under <c>tools</c> (<c>tools/AxAutomate/CLAUDE.md</c>) never come into the executable by a
+    /// reference. The rule is proved on planted references first, so that it cannot pass by reading nothing.
+    /// </summary>
+    [Fact]
+    public void No_project_of_src_references_one_outside_src()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var src = Path.Combine(root, "src");
+        Assert.True(OutsideSrc(Path.Combine(src, "AxDemo", "AxDemo.csproj"), @"..\..\tools\AxAutomate\AxAutomate.Runner.csproj", src));
+        Assert.False(OutsideSrc(Path.Combine(src, "AxDemo", "AxDemo.csproj"), @"..\AxKit.Core\AxKit.Core.csproj", src));
+        Assert.False(OutsideSrc(Path.Combine(src, "AxKit", "AxKit.csproj"), @"..\*\*.csproj", src));
+
+        var problems = new List<string>();
+        var read = 0;
+        foreach (var file in Directory.GetFiles(src, "*.csproj", SearchOption.AllDirectories))
+        {
+            foreach (var element in XDocument.Load(file).Descendants("ProjectReference"))
+            {
+                read++;
+                var include = (string?)element.Attribute("Include") ?? "";
+                if (OutsideSrc(file, include, src))
+                {
+                    problems.Add($"{Path.GetFileNameWithoutExtension(file)} references {include}: a project of src references nothing outside src.");
+                }
+            }
+        }
+
+        Assert.True(read > 0, "No project reference was read under src.");
+        Assert.Empty(problems);
+    }
+
+    /// <summary>Whether a reference written in a project file resolves to a place outside <paramref name="src"/>.</summary>
+    private static bool OutsideSrc(string projectFile, string include, string src)
+    {
+        var target = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(projectFile)!, include.Replace('\\', Path.DirectorySeparatorChar)));
+        return !target.StartsWith(Path.GetFullPath(src) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary><c>AxDown.Core</c> and <c>axDown</c> are both the app axDown.</summary>
     private static string AppOf(string project) =>
         project.EndsWith(".Core", StringComparison.Ordinal) ? project[..^".Core".Length] : project;

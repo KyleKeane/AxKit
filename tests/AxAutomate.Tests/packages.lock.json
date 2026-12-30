@@ -87,6 +87,13 @@
           "xunit.extensibility.core": "[2.9.3]"
         }
       },
+      "AxAutomate": {
+        "type": "Project",
+        "dependencies": {
+          "AxAutomate.Core": "[1.0.0, )",
+          "LlamaStandIn": "[1.0.0, )"
+        }
+      },
       "axautomate.core": {
         "type": "Project",
         "dependencies": {
@@ -94,6 +101,9 @@
         }
       },
       "axkit.core": {
+        "type": "Project"
+      },
+      "llamastandin": {
         "type": "Project"
       }
     }

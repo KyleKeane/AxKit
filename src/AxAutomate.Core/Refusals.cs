@@ -322,7 +322,7 @@ public static class Refusals
     private static bool Worded(string text) => text.Count(char.IsLetter) >= 2;
 
     /// <summary>A menu's text as it is shown: a single <c>&amp;</c> taken away, a doubled one made single.</summary>
-    internal static string Unmarked(string text) => text.Replace("&&", "\u0001", StringComparison.Ordinal).Replace("&", string.Empty, StringComparison.Ordinal).Replace('\u0001', '&');
+    public static string Unmarked(string text) => text.Replace("&&", "\u0001", StringComparison.Ordinal).Replace("&", string.Empty, StringComparison.Ordinal).Replace('\u0001', '&');
 
     /// <summary>Whether a file lies under a bin or obj folder of the repository.</summary>
     private static bool Built(string root, string file)

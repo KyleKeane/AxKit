@@ -379,7 +379,7 @@ public static class CommandInventory
     /// The form <c>AxKitWindows.Label</c> gives an entry of a list, "1. notes.md, axDown, C:\notes\notes.md" once plain: one character of 1
     /// to 9 or a to z, a full stop, a space, then text (WF-D-12).
     /// </summary>
-    internal static bool IsNumberedEntry(string label)
+    public static bool IsNumberedEntry(string label)
     {
         var plain = CommandNames.Plain(label);
         return plain.Length > 3 && (plain[0] is (>= '1' and <= '9') or (>= 'a' and <= 'z')) && plain[1] == '.' && plain[2] == ' ';
@@ -444,7 +444,7 @@ public static class CommandInventory
     private static string Backslashed(string text) => text.Replace('/', '\\');
 
     /// <summary>A row of keys alone whose label a menu row of the same app also has: the menu row's command (WF-2.11).</summary>
-    internal static bool PassedOver(IReadOnlyList<ListedCommand> rows, ListedCommand row) =>
+    public static bool PassedOver(IReadOnlyList<ListedCommand> rows, ListedCommand row) =>
         row.KeyOnly && rows.Any(other => !other.KeyOnly && SameText(other.Label, row.Label));
 
     /// <summary>The resolver over an app's rows with the rows of keys alone that are passed over left out; the answer's indexes count in <paramref name="rows"/>.</summary>
