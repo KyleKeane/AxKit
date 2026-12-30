@@ -34,12 +34,6 @@ public static class WindowInFront
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct RECT
-    {
-        public int Left, Top, Right, Bottom;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
     private struct GUITHREADINFO
     {
         public int cbSize;

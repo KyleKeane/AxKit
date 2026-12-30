@@ -1,5 +1,5 @@
-using System.Runtime.InteropServices;
 using AxKit.Core;
+using static AxKit.Forms.User32;
 
 namespace AxKit.Forms;
 
@@ -93,42 +93,4 @@ public static class RowOutline
     }
 
     private const int WM_GETFONT = 0x0031;
-
-    /// <summary>The text metric of a font, its height first (the rest only for the structure's size).</summary>
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    private struct TEXTMETRICW
-    {
-        public int tmHeight;
-        public int tmAscent;
-        public int tmDescent;
-        public int tmInternalLeading;
-        public int tmExternalLeading;
-        public int tmAveCharWidth;
-        public int tmMaxCharWidth;
-        public int tmWeight;
-        public int tmOverhang;
-        public int tmDigitizedAspectX;
-        public int tmDigitizedAspectY;
-        public char tmFirstChar;
-        public char tmLastChar;
-        public char tmDefaultChar;
-        public char tmBreakChar;
-        public byte tmItalic;
-        public byte tmUnderlined;
-        public byte tmStruckOut;
-        public byte tmPitchAndFamily;
-        public byte tmCharSet;
-    }
-
-    [DllImport("user32.dll")]
-    private static extern IntPtr GetDC(IntPtr hWnd);
-
-    [DllImport("user32.dll")]
-    private static extern int ReleaseDC(IntPtr hWnd, IntPtr hdc);
-
-    [DllImport("gdi32.dll")]
-    private static extern IntPtr SelectObject(IntPtr hdc, IntPtr gdiObject);
-
-    [DllImport("gdi32.dll", CharSet = CharSet.Unicode)]
-    private static extern bool GetTextMetricsW(IntPtr hdc, out TEXTMETRICW metrics);
 }

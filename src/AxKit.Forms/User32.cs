@@ -47,7 +47,7 @@ public static class User32
         GetWindowRect(window, out var rect) ? new ScreenArea(rect.Left, rect.Top, rect.Right, rect.Bottom) : null;
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct RECT
+    internal struct RECT
     {
         public int Left;
         public int Top;
@@ -62,6 +62,10 @@ public static class User32
     [DllImport("user32.dll")]
     public static extern nint GetFocus();
 
+    /// <summary>The window above a window by <paramref name="flags"/> (GA_ROOT, 2: the top-level window it is in).</summary>
+    [DllImport("user32.dll")]
+    internal static extern nint GetAncestor(nint hWnd, uint flags);
+
     /// <summary>A window's long value by its index (a style, GWL_STYLE -16, GWL_EXSTYLE -20).</summary>
     [DllImport("user32.dll")]
     public static extern nint GetWindowLongPtrW(nint hWnd, int index);
@@ -70,6 +74,10 @@ public static class User32
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool GetKeyboardState(byte[] state);
+
+    /// <summary>The calling thread's keyboard state set, as a control's key handling reads it: the text box's own Left in <c>PlaceCaret</c> (put back at once after it), the automation channel's held keys.</summary>
+    [DllImport("user32.dll")]
+    internal static extern bool SetKeyboardState(byte[] state);
 
     /// <summary>Whether the calling thread is inside a message another thread or another program sent (the user's moment, <see cref="MessageCount"/>).</summary>
     [DllImport("user32.dll")]
@@ -121,4 +129,44 @@ public static class User32
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool FlashWindowEx(ref FlashInfo info);
+
+    // ---- a font as a control holds it, measured (the text box's scroll step, a list's row height) ----
+
+    /// <summary>The text metric of a font (the fields nobody reads are there for the structure's size).</summary>
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    internal struct TEXTMETRICW
+    {
+        public int tmHeight;
+        public int tmAscent;
+        public int tmDescent;
+        public int tmInternalLeading;
+        public int tmExternalLeading;
+        public int tmAveCharWidth;
+        public int tmMaxCharWidth;
+        public int tmWeight;
+        public int tmOverhang;
+        public int tmDigitizedAspectX;
+        public int tmDigitizedAspectY;
+        public char tmFirstChar;
+        public char tmLastChar;
+        public char tmDefaultChar;
+        public char tmBreakChar;
+        public byte tmItalic;
+        public byte tmUnderlined;
+        public byte tmStruckOut;
+        public byte tmPitchAndFamily;
+        public byte tmCharSet;
+    }
+
+    [DllImport("user32.dll")]
+    internal static extern IntPtr GetDC(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    internal static extern int ReleaseDC(IntPtr hWnd, IntPtr hdc);
+
+    [DllImport("gdi32.dll")]
+    internal static extern IntPtr SelectObject(IntPtr hdc, IntPtr gdiObject);
+
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode)]
+    internal static extern bool GetTextMetricsW(IntPtr hdc, out TEXTMETRICW metrics);
 }

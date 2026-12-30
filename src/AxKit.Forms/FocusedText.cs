@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using AxKit.Core;
+using static AxKit.Forms.User32;
 
 namespace AxKit.Forms;
 
@@ -288,9 +289,6 @@ public static class FocusedText
 
         return null;
     }
-
-    [DllImport("user32.dll")]
-    private static extern nint GetAncestor(nint hWnd, uint flags);
 
     // The UI Automation client's interfaces, declared in vtable order (UIAutomationClient.h); a method this class
     // never calls holds its slot with no arguments.

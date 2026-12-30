@@ -553,9 +553,6 @@ internal sealed class AutomationChannel : IMessageFilter
     private const uint GA_ROOT = 2;
 
     [DllImport("user32.dll")]
-    private static extern nint GetAncestor(nint window, uint flags);
-
-    [DllImport("user32.dll")]
     private static extern bool PostMessageW(nint window, int message, nint wParam, nint lParam);
 
     /// <summary>
@@ -879,9 +876,4 @@ internal sealed class AutomationChannel : IMessageFilter
 
     [DllImport("user32.dll")]
     private static extern nint SetWinEventHook(uint eventMin, uint eventMax, nint module, WinEventProc callback, uint processId, uint threadId, uint flags);
-
-
-
-    [DllImport("user32.dll")]
-    private static extern bool SetKeyboardState(byte[] state);
 }

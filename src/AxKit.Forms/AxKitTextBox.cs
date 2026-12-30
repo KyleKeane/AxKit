@@ -296,7 +296,7 @@ public class AxKitTextBox : TextBox
             none[key] = 0;
         }
 
-        SetKeyboardState(none);
+        User32.SetKeyboardState(none);
         try
         {
             // Straight to the control's own procedure: never a key of the user's to the window's handlers or the
@@ -306,7 +306,7 @@ public class AxKitTextBox : TextBox
         }
         finally
         {
-            SetKeyboardState(held);
+            User32.SetKeyboardState(held);
         }
 
         if (SelectionStart != position || SelectionLength != 0)
@@ -383,7 +383,7 @@ public class AxKitTextBox : TextBox
     /// </summary>
     protected bool? CaretShownOnRow(int position)
     {
-        if (!GetCaretPos(out var caret) || caret.X <= HiddenCaret || PointOf(position) is not { } at)
+        if (!EditKeys.GetCaretPos(out var caret) || caret.X <= HiddenCaret || PointOf(position) is not { } at)
         {
             return null;
         }
@@ -402,21 +402,6 @@ public class AxKitTextBox : TextBox
         var point = (long)User32.SendMessage(Handle, EM_POSFROMCHAR, position, IntPtr.Zero);
         return point == -1 ? null : ((short)(point & 0xFFFF), (short)((point >> 16) & 0xFFFF));
     }
-
-    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
-    private struct CaretPoint
-    {
-        public int X;
-        public int Y;
-    }
-
-    /// <summary>The thread's caret's point in the client area of the window that owns it.</summary>
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern bool GetCaretPos(out CaretPoint point);
-
-    /// <summary>The thread's keyboard state set, as the control's key handling reads it: put back at once after the control's own Left in <see cref="PlaceCaret"/>.</summary>
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern bool SetKeyboardState(byte[] state);
 
     // ---- a move to another line by the user's own key (AX-7.9) ----
 

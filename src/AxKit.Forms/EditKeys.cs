@@ -402,64 +402,19 @@ public static class EditKeys
     private const byte TMPF_FIXED_PITCH = 0x01;
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct POINT
+    internal struct POINT
     {
         public int X;
         public int Y;
     }
 
-    [StructLayout(LayoutKind.Sequential)]
-    private struct RECT
-    {
-        public int Left;
-        public int Top;
-        public int Right;
-        public int Bottom;
-    }
-
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    private struct TEXTMETRICW
-    {
-        public int tmHeight;
-        public int tmAscent;
-        public int tmDescent;
-        public int tmInternalLeading;
-        public int tmExternalLeading;
-        public int tmAveCharWidth;
-        public int tmMaxCharWidth;
-        public int tmWeight;
-        public int tmOverhang;
-        public int tmDigitizedAspectX;
-        public int tmDigitizedAspectY;
-        public char tmFirstChar;
-        public char tmLastChar;
-        public char tmDefaultChar;
-        public char tmBreakChar;
-        public byte tmItalic;
-        public byte tmUnderlined;
-        public byte tmStruckOut;
-        public byte tmPitchAndFamily;
-        public byte tmCharSet;
-    }
-
+    /// <summary>The thread's caret's point in the client area of the window that owns it.</summary>
     [DllImport("user32.dll")]
-    private static extern bool GetCaretPos(out POINT point);
+    internal static extern bool GetCaretPos(out POINT point);
 
     /// <summary>SendMessage with a rectangle to fill: EM_GETRECT, the control's formatting rectangle.</summary>
     [DllImport("user32.dll", EntryPoint = "SendMessageW")]
     private static extern IntPtr SendRect(IntPtr hWnd, int msg, IntPtr wParam, out RECT lParam);
-
-    [DllImport("user32.dll")]
-    private static extern IntPtr GetDC(IntPtr hWnd);
-
-    [DllImport("user32.dll")]
-    private static extern int ReleaseDC(IntPtr hWnd, IntPtr hdc);
-
-    [DllImport("gdi32.dll")]
-    private static extern IntPtr SelectObject(IntPtr hdc, IntPtr gdiObject);
-
-    [DllImport("gdi32.dll", CharSet = CharSet.Unicode)]
-    private static extern bool GetTextMetricsW(IntPtr hdc, out TEXTMETRICW metrics);
 
     /// <summary>The size of a string in the selected font; its X is the width (a POINT stands in for SIZE, the same two ints).</summary>
     [DllImport("gdi32.dll", CharSet = CharSet.Unicode)]
