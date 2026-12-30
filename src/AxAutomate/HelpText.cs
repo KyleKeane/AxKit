@@ -8,7 +8,7 @@ namespace AxAutomate;
 public static class HelpText
 {
     /// <summary>The F1 text (SPEC.md AU-4.4): a first line naming the text's own keys, then one Markdown heading per group (bundle AX-7.2): the bundle-wide keys, the navigator, the detail pane, the keys that work everywhere, then the bundle's Notices section. The first line, the bundle's section and the Notices section come from <c>BundleHelp</c>; every key with its command follows from the window's own list (AX-7.2a), so this part says only what a key does in context.</summary>
-    public static readonly string Shortcuts = BundleHelp.Section("axAutomate", []) + $"""
+    public static readonly string Shortcuts = BundleHelp.Section(AxAutomateApp.Name, []) + $"""
         ## The navigator, on the left
           Up, Down, Home and End move through the rows, and the edge sound plays at an end. Type the start of a name to jump to it; Shift with a letter goes backwards.
           A folder of workflows lists its folders, then its workflows, each with how many steps it has and, after a run, "passed", "failed at step 3" or "cannot run".
@@ -46,7 +46,7 @@ public static class HelpText
           The last run's report holds how the run ended, every step played with what the runner saw, and the timeline of what was said and focused, as a text with the reading keys and find. It is kept until the window closes.
           A run reads its file again by itself; {BundleKeys.Text(ItemKeys.Refresh)}, Session, Refresh reads the folder or the workflow again.
           This version views and runs the workflows; changing them comes later, and the keys that would change one say so.
-        """ + BundleHelp.FilterAndSortSection() + BundleHelp.NoticesSection("axAutomate", "the panes");
+        """ + BundleHelp.FilterAndSortSection() + BundleHelp.NoticesSection(AxAutomateApp.Name, "the panes");
 
     /// <summary>docs/axAutomate/user-guide.md, embedded by AxAutomate.csproj.</summary>
     public static string UserGuide() => EmbeddedText.Read(Assembly.GetExecutingAssembly(), "UserGuide.md", "docs/axAutomate/user-guide.md");

@@ -32,7 +32,7 @@ public sealed class ChatSettings : SignalSettings
         WorkingMusic = true;
     }
 
-    public static string DefaultPath => AppPaths.SettingsFile("axChatLocal");
+    public static string DefaultPath => AppPaths.SettingsFile(Dispatch.Of(Dispatch.AxChatLocal).Name);
 
     /// <summary>
     /// Options, Speech (CH-4.4): how much of a reply is spoken as it arrives, axChatCloud's three choices; every line at

@@ -12,7 +12,7 @@ namespace AxClip;
 /// </summary>
 public static class AxClipApp
 {
-    public const string Name = "axClip";
+    public static readonly string Name = Dispatch.Of(Dispatch.AxClip).Name;
 
     public const string Usage = """
         Usage: axKit clip [--hidden]
@@ -43,7 +43,7 @@ public static class AxClipApp
         // Security rule SR-124: Every other app that holds a secret in memory asks Windows to leave the heap out of its crash report.
         // First, before AppHost.Run makes anything: the history in memory can hold passwords (AX-11.14a).
         CrashReport.LeaveHeapOut();
-        AppHost.Run(Name, "axClip", Usage, args, arguments =>
+        AppHost.Run(Name, Name, Usage, args, arguments =>
         {
             var hidden = false;
 #if AXKIT_TEST_BUILD

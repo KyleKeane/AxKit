@@ -11,7 +11,7 @@ namespace AxPass;
 /// </summary>
 public static class AxPassApp
 {
-    public const string Name = "axPass";
+    public static readonly string Name = Dispatch.Of(Dispatch.AxPass).Name;
 
     public const string Usage = """
         Usage: axKit pass [<database>]
@@ -26,7 +26,7 @@ public static class AxPassApp
         // Security rule SR-85: axPass asks Windows to leave the heap out of its crash report.
         // A crash report of this process never carries its memory, which can hold a password (AxKit.Core/CrashReport).
         CrashReport.LeaveHeapOut();
-        AppHost.Run(Name, "axPass", Usage, args, arguments =>
+        AppHost.Run(Name, Name, Usage, args, arguments =>
         {
             if (!AppHost.OnePath(Name, "database", Usage, arguments, out var path))
             {

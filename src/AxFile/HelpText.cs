@@ -11,7 +11,7 @@ public static class HelpText
     private static string K(Keys key) => BundleKeys.Text(key).TrimEnd('.');
 
     /// <summary>The F1 text (SPEC.md AF-6.3): a first line naming the text's own keys, then one Markdown heading per group (bundle AX-7.2): the bundle-wide keys, then axFile's own by what they do. The first line and the bundle's section come from <c>BundleHelp</c>; every key with its command follows from the window's own list (AX-7.2a), so this part says only what a key does in context, each key it names from <see cref="AxFileKeys"/>, <see cref="BundleKeys"/> and <see cref="SelectionKeys"/>.</summary>
-    public static readonly string Shortcuts = BundleHelp.Section("axFile", []) + $"""
+    public static readonly string Shortcuts = BundleHelp.Section(AxFileApp.Name, []) + $"""
         ## Moving around
           Arrow keys, Home, End, Page Up and Page Down move through the entries. At the first or the last entry, a key that cannot move plays one short low note.
           Type the start of a name, the letters within a second of each other, to go to the first name starting with it, as in File Explorer; the same letter again goes to the next such name, and Shift with a letter backwards. The low note plays when no name starts with it.
@@ -60,7 +60,7 @@ public static class HelpText
           {K(AxFileKeys.Bookmark)} in the folder list, beside {K(SelectionKeys.Select)} that selects, makes the entry you are on, a folder, a file or a drive, a bookmark, or takes it out again; not the folder you are in. In the address field it does so to the place the field names, the folder you are in while nothing is typed there, and the focus and the text stay. With entries selected it adds those that are not bookmarks yet, "Added 3 to Bookmarks", or, when all are, takes them out, "Removed 3 from Bookmarks". A bookmark reads "bookmark" after its type: "Music, folder, bookmark", and a small bright bell plays as you land on it, in a folder you go into and in the address field's matches. Adding plays two bells going up, taking out two going down.
           {K(AxFileKeys.Bookmarks)} opens the bookmarks from anywhere: a field, and under it every bookmark by its name alone, "Music", in order by name. Type to keep the bookmarks whose names hold every word typed; Down and Up move among them, saying each name. {K(AxFileKeys.Open)} shows a folder in the folder list, or a file in its folder, selected, with the focus there; nothing is opened. {K(AxFileKeys.Delete)} or {K(AxFileKeys.Bookmark)} takes the bookmark out, and the folder or file itself stays; {K(AxFileKeys.Information)} says its full path. Escape closes it, and from the address field gives the focus back to it with what you typed. With no bookmark yet it says so, and nothing opens.
           Navigation, Bookmarks has the same places by number, in order by name, after Bookmarks... first.
-        """ + BundleHelp.FilterAndSortSection("Name, Date or Size, folders first") + BundleHelp.NoticesSection("axFile", "the list");
+        """ + BundleHelp.FilterAndSortSection("Name, Date or Size, folders first") + BundleHelp.NoticesSection(AxFileApp.Name, "the list");
 
     /// <summary>docs/axFile/user-guide.md, embedded by AxFile.csproj.</summary>
     public static string UserGuide() => EmbeddedText.Read(Assembly.GetExecutingAssembly(), "UserGuide.md", "docs/axFile/user-guide.md");

@@ -8,7 +8,7 @@ namespace AxMedia;
 public static class HelpText
 {
     /// <summary>The F1 text (SPEC.md AM-5.3): a first line naming the text's own keys, then one Markdown heading per group (bundle AX-7.2): the bundle-wide keys, then axMedia's own. The first line and the bundle's section come from <c>BundleHelp</c>; every key with its command follows from the window's own list (AX-7.2a), so this part says only what a key does in context.</summary>
-    public static readonly string Shortcuts = BundleHelp.Section("axMedia", []) + $"""
+    public static readonly string Shortcuts = BundleHelp.Section(AxMediaApp.Name, []) + $"""
         ## The queue
           Up, Down, Home, End, Page Up and Page Down move through the files; type the start of a name to jump to it, Shift with a letter backwards. The one playing reads "(playing)" after its name.
           Right, Left and Backspace play the edge sound: a queue has no list to go into and no level above.
@@ -28,7 +28,7 @@ public static class HelpText
           What is playing says what is playing, where it is, and the speed.
           Options, Say each file as it starts says the next file's name when the queue moves on, the one thing axMedia says on its own.
           The volume is Windows' own: your keyboard's volume keys.
-        """ + BundleHelp.FilterAndSortSection("Name puts the queue itself in the order of the names, so that the files play in that order; The order added puts it back") + BundleHelp.NoticesSection("axMedia", "the list");
+        """ + BundleHelp.FilterAndSortSection("Name puts the queue itself in the order of the names, so that the files play in that order; The order added puts it back") + BundleHelp.NoticesSection(AxMediaApp.Name, "the list");
 
     /// <summary>docs/axMedia/user-guide.md, embedded by AxMedia.csproj.</summary>
     public static string UserGuide() => EmbeddedText.Read(Assembly.GetExecutingAssembly(), "UserGuide.md", "docs/axMedia/user-guide.md");

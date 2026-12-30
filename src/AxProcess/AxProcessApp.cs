@@ -1,3 +1,4 @@
+using AxKit.Core;
 using AxKit.Forms;
 using AxProcess.Core;
 
@@ -10,7 +11,7 @@ namespace AxProcess;
 /// </summary>
 public static class AxProcessApp
 {
-    public const string Name = "axProcess";
+    public static readonly string Name = Dispatch.Of(Dispatch.AxProcess).Name;
 
     public const string Usage = """
         Usage: axKit process
@@ -20,7 +21,7 @@ public static class AxProcessApp
         """;
 
     public static void Run(string[] args) =>
-        AppHost.Run(Name, "axProcess", Usage, args, arguments =>
+        AppHost.Run(Name, Name, Usage, args, arguments =>
         {
             if (arguments.Length > 0)
             {

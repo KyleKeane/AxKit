@@ -172,6 +172,7 @@ New-TextFile "src\$Project\$Project.csproj" @'
 if ($Opens -eq 'Nothing') {
     New-TextFile "src\$Project\${Project}App.cs" @'
 using {{Project}}.Core;
+using AxKit.Core;
 using AxKit.Forms;
 
 namespace {{Project}};
@@ -183,7 +184,7 @@ namespace {{Project}};
 /// </summary>
 public static class {{Project}}App
 {
-    public const string Name = "{{Name}}";
+    public static readonly string Name = Dispatch.Of(Dispatch.{{Constant}}).Name;
 
     public const string Usage = """
         Usage: AxKit {{Verb}}
@@ -193,7 +194,7 @@ public static class {{Project}}App
         """;
 
     public static void Run(string[] args) =>
-        AppHost.Run(Name, "{{Name}}", Usage, args, arguments =>
+        AppHost.Run(Name, Name, Usage, args, arguments =>
         {
             if (arguments.Length > 0)
             {
@@ -209,6 +210,7 @@ public static class {{Project}}App
 } else {
     New-TextFile "src\$Project\${Project}App.cs" @'
 using {{Project}}.Core;
+using AxKit.Core;
 using AxKit.Forms;
 
 namespace {{Project}};
@@ -220,7 +222,7 @@ namespace {{Project}};
 /// </summary>
 public static class {{Project}}App
 {
-    public const string Name = "{{Name}}";
+    public static readonly string Name = Dispatch.Of(Dispatch.{{Constant}}).Name;
 
     public const string Usage = """
         Usage: AxKit {{Verb}} {{Args}}
@@ -231,7 +233,7 @@ public static class {{Project}}App
         """;
 
     public static void Run(string[] args) =>
-        AppHost.Run(Name, "{{Name}}", Usage, args, arguments =>
+        AppHost.Run(Name, Name, Usage, args, arguments =>
         {
             if (!AppHost.OnePath(Name, "{{OpensWhat}}", Usage, arguments, out var path))
             {
@@ -356,13 +358,13 @@ public static class HelpText
 {
     /// <summary>The F1 text (SPEC.md {{P}}-7): a first line naming the text's own keys, then one Markdown heading per group (bundle AX-7.2): the bundle-wide keys, then {{Name}}'s own, then the bundle's Notices section. The first line, the bundle's section and the Notices section come from <c>BundleHelp</c>.</summary>
     public static readonly string Shortcuts = BundleHelp.Section(
-        "{{Name}}",
+        {{Project}}App.Name,
         [
             $"{BundleKeys.Text(BundleKeys.Find)}: find a line in the list. {BundleKeys.Text(BundleKeys.FindNext)} and {BundleKeys.Text(BundleKeys.FindPrevious)}: next or previous match",
         ]) + """
         ## {{Name}}
           Up and Down: the lines of the list
-        """ + BundleHelp.NoticesSection("{{Name}}", "the list");
+        """ + BundleHelp.NoticesSection({{Project}}App.Name, "the list");
 
     /// <summary>docs/{{Name}}/user-guide.md, embedded by {{Project}}.csproj.</summary>
     public static string UserGuide() => EmbeddedText.Read(Assembly.GetExecutingAssembly(), "UserGuide.md", "docs/{{Name}}/user-guide.md");
@@ -427,7 +429,7 @@ namespace {{Project}}.Core;
 /// </summary>
 public sealed class {{Short}}Settings : WindowSettings
 {
-    public static string DefaultPath => AppPaths.SettingsFile("{{Name}}");
+    public static string DefaultPath => AppPaths.SettingsFile(Dispatch.Of(Dispatch.{{Constant}}).Name);
 
     public static {{Short}}Settings Load(string path, out string? error)
     {

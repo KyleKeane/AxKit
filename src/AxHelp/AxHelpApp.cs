@@ -13,7 +13,7 @@ namespace AxHelp;
 /// </summary>
 public static class AxHelpApp
 {
-    public const string Name = "axHelp";
+    public static readonly string Name = Dispatch.Of(Dispatch.AxHelp).Name;
 
     /// <summary>
     /// The title of axHelp's own window, by which a second start finds it (HE-1.2): not "axHelp", which is the
@@ -47,7 +47,7 @@ public static class AxHelpApp
 #endif
 
     public static void Run(string[] args) =>
-        AppHost.Run(Name, "axHelp", Usage, args, arguments =>
+        AppHost.Run(Name, Name, Usage, args, arguments =>
         {
             var hidden = false;
             string? picture = null;

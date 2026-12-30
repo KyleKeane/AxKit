@@ -7,9 +7,13 @@ namespace AxPreview;
 /// <summary>The texts axPreview shows as notices: the keyboard shortcuts (F1) and the user guide; About is the bundle's (<c>AxKit.Core.BundleAbout</c>).</summary>
 public static class HelpText
 {
+    // From the table itself, not AxPreviewApp.Name: that class's App reads the texts below as it is made, so a first
+    // read of this class through it would hand App a Shortcuts not yet made, null.
+    private static readonly string Name = Dispatch.Of(Dispatch.AxPreview).Name;
+
     /// <summary>The F1 text (SPEC.md AP-3.3): a first line naming the text's own keys, then one Markdown heading per group (bundle AX-7.2): the bundle-wide keys, then axPreview's own. The first line and the bundle's section come from <c>BundleHelp</c>; every key with its command follows from the window's own list (AX-7.2a), so this part says only what a key does in context.</summary>
     public static readonly string Shortcuts = BundleHelp.Section(
-        "axPreview",
+        Name,
         [],
         navigateMenu: true) + $"""
         ## axPreview
@@ -35,7 +39,7 @@ public static class HelpText
           Arrow keys and letters move through the lines.
           Copy the detail's value copies it without its name.
           Enter on the Folder line shows the folder in axFile, with the file selected.
-        """ + BundleHelp.NoticesSection("axPreview", "the text", navigateMenu: true);
+        """ + BundleHelp.NoticesSection(Name, "the text", navigateMenu: true);
 
     /// <summary>docs/axPreview/user-guide.md, embedded by AxPreview.csproj.</summary>
     public static string UserGuide() => EmbeddedText.Read(Assembly.GetExecutingAssembly(), "UserGuide.md", "docs/axPreview/user-guide.md");

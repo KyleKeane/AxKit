@@ -13,7 +13,7 @@ namespace AxChatLocal;
 /// </summary>
 public static class AxChatLocalApp
 {
-    public const string Name = "axChatLocal";
+    public static readonly string Name = Dispatch.Of(Dispatch.AxChatLocal).Name;
 
     public const string Usage = """
         Usage: AxKit chatlocal [connection title]
@@ -30,7 +30,7 @@ public static class AxChatLocalApp
         // Security rule SR-124: Every other app that holds a secret in memory asks Windows to leave the heap out of its crash report.
         // First, before AppHost.Run makes anything: the conversation and a server's key (AX-11.14a).
         CrashReport.LeaveHeapOut();
-        AppHost.Run(Name, "axChatLocal", Usage, args, arguments =>
+        AppHost.Run(Name, Name, Usage, args, arguments =>
         {
             if (arguments.Length > 1 || (arguments.Length == 1 && arguments[0].StartsWith('-')))
             {

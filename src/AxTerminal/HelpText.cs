@@ -9,7 +9,7 @@ public static class HelpText
 {
     /// <summary>The F1 text (SPEC.md AT-6.2): a first line naming the text's own keys, then one Markdown heading per group, so that the heading letters walk it (bundle AX-7.2). The first line and the bundle's section come from <c>BundleHelp</c>; every key with its command follows from the window's own list (AX-7.2a), so this part says only what a key does in context, and the terminal's letters, which no command carries.</summary>
     public static readonly string Shortcuts = BundleHelp.Section(
-        "axTerminal",
+        AxTerminalApp.Name,
         [
             "Alt+1 and Alt+2, the command field and the terminal, say where you are, also when you are there already.",
             "Tab, Shift+Tab or F6 moves between the command field, or the recent commands list in its place, and the terminal.",
@@ -55,7 +55,7 @@ public static class HelpText
           Keys to the program: every key goes to the program as a terminal sends it, but {BundleKeys.Text(BundleKeys.ToggleMode)}, {BundleKeys.Text(BundleKeys.CommandPalette)} and the key that closes the window; the caret stands on the program's cursor. Alt alone opens axTerminal's menus.
           Reading the screen: the keys read the screen, and axTerminal's keys work; nothing reaches the program. Find searches the screen's rows; {BundleKeys.Text(AxTerminalKeys.GoToField)}, {BundleKeys.Text(AxTerminalKeys.GoToTerminal)} and {BundleKeys.Text(AxTerminalKeys.LatestOutput)} say that the field and the terminal come back when the program leaves the screen.
           An open menu's selected entry, or a dialog's button in focus, is said once when it moves.
-        """ + BundleHelp.NoticesSection("axTerminal", "the terminal");
+        """ + BundleHelp.NoticesSection(AxTerminalApp.Name, "the terminal");
 
     public static string UserGuide() => EmbeddedText.Read(Assembly.GetExecutingAssembly(), "UserGuide.md", "docs/axTerminal/user-guide.md");
 }

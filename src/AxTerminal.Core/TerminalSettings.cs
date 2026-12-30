@@ -48,7 +48,7 @@ public sealed class TerminalSettings : ConsoleSettings
     /// </summary>
     public bool AnnounceDone { get; set; } = true;
 
-    public static string DefaultPath => AppPaths.SettingsFile("axTerminal");
+    public static string DefaultPath => AppPaths.SettingsFile(Dispatch.Of(Dispatch.AxTerminal).Name);
 
     public static TerminalSettings Load(string path, out string? error)
     {

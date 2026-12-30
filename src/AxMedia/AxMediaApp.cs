@@ -12,7 +12,7 @@ namespace AxMedia;
 /// </summary>
 public static class AxMediaApp
 {
-    public const string Name = "axMedia";
+    public static readonly string Name = Dispatch.Of(Dispatch.AxMedia).Name;
 
     public const string Usage = """
         Usage: axKit media [<file or folder>...] [--add] [--new]
@@ -27,7 +27,7 @@ public static class AxMediaApp
         """;
 
     public static void Run(string[] args) =>
-        AppHost.Run(Name, "axMedia", Usage, args, arguments =>
+        AppHost.Run(Name, Name, Usage, args, arguments =>
         {
             var paths = new List<string>();
             var add = false;

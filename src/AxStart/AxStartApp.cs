@@ -12,7 +12,7 @@ namespace AxStart;
 /// </summary>
 public static class AxStartApp
 {
-    public const string Name = "axStart";
+    public static readonly string Name = Dispatch.Of(Dispatch.AxStart).Name;
 
     public const string Usage = """
         Usage: axKit start [--hidden]
@@ -53,7 +53,7 @@ public static class AxStartApp
 #endif
 
     public static void Run(string[] args) =>
-        AppHost.Run(Name, "axStart", Usage, args, arguments =>
+        AppHost.Run(Name, Name, Usage, args, arguments =>
         {
             var hidden = false;
 #if AXKIT_TEST_BUILD

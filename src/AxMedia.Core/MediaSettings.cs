@@ -24,7 +24,7 @@ public sealed class MediaSettings : WindowSettings
     /// <summary>The files and folders added by command (Add files, Add folder), newest first, for Queue → Open recent (AM-3.2).</summary>
     public List<string> Recent { get; set; } = [];
 
-    public static string DefaultPath => AppPaths.SettingsFile("axMedia");
+    public static string DefaultPath => AppPaths.SettingsFile(Dispatch.Of(Dispatch.AxMedia).Name);
 
     public static MediaSettings Load(string path, out string? error)
     {

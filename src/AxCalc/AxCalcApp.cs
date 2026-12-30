@@ -1,4 +1,5 @@
 using AxCalc.Core;
+using AxKit.Core;
 using AxKit.Forms;
 
 namespace AxCalc;
@@ -10,7 +11,7 @@ namespace AxCalc;
 /// </summary>
 public static class AxCalcApp
 {
-    public const string Name = "axCalc";
+    public static readonly string Name = Dispatch.Of(Dispatch.AxCalc).Name;
 
     public const string Usage = """
         Usage: axKit calc
@@ -20,7 +21,7 @@ public static class AxCalcApp
         """;
 
     public static void Run(string[] args) =>
-        AppHost.Run(Name, "axCalc", Usage, args, arguments =>
+        AppHost.Run(Name, Name, Usage, args, arguments =>
         {
             if (arguments.Length > 0)
             {

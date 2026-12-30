@@ -10,7 +10,7 @@ public static class HelpText
 {
     /// <summary>The F1 text (SPEC.md §6.3): a first line naming the text's own keys, then one Markdown heading per group, so that the heading letters walk it (bundle AX-7.2). The first line and the bundle's section come from <c>BundleHelp</c>; every key with its command follows from the window's own list (AX-7.2a), so this part says only what a key does in context, and the conversation's letters, which no command carries.</summary>
     public static readonly string Shortcuts = BundleHelp.Section(
-        "axChatCloud",
+        AxChatCloudApp.Name,
         [
             "axChatCloud talks to Claude Code over its stream. Typing /login asks to sign in to Claude Code, which opens your browser.",
             "Alt+1 and Alt+2, the message field and the conversation, say where you are, also when you are there already.",
@@ -73,7 +73,7 @@ public static class HelpText
         ## Claude Code itself
           Type /help in the message field and press Enter for these keyboard shortcuts.
           The Help menu opens the Claude Code documentation in your browser.
-        """ + BundleHelp.NoticesSection("axChatCloud", "the conversation");
+        """ + BundleHelp.NoticesSection(AxChatCloudApp.Name, "the conversation");
 
     /// <summary>docs/axChatCloud/user-guide.md, embedded in the executable at build time.</summary>
     public static string UserGuide() => EmbeddedText.Read(Assembly.GetExecutingAssembly(), "UserGuide.md", "docs/axChatCloud/user-guide.md");

@@ -20,7 +20,7 @@ public static class HelpText
 
     /// <summary>The F1 text (SPEC.md HE-6): the bundle-wide keys, then axHelp's own, then the bundle's Notices section; every key with its command follows from the window's own list (AX-7.2a), so this part says only what a key does in context and the hotkeys, which no command carries.</summary>
     public static readonly string Shortcuts = BundleHelp.Section(
-        "axHelp",
+        AxHelpApp.Name,
         [
             $"{BundleKeys.Text(BundleKeys.Save)} has nothing to save here, and axHelp says so.",
         ],
@@ -37,7 +37,7 @@ public static class HelpText
         ## In this window
           Put a picture file into the conversation takes a .png, .jpg, .jpeg, .gif or .webp file of yours, as the screenshot is put in.
           Open the last screenshot in axPreview has its text read by Windows' own reader.
-        """ + BundleHelp.NoticesSection("axHelp", "the text");
+        """ + BundleHelp.NoticesSection(AxHelpApp.Name, "the text");
 
     /// <summary>docs/axHelp/user-guide.md, embedded by AxHelp.csproj.</summary>
     public static string UserGuide() => EmbeddedText.Read(Assembly.GetExecutingAssembly(), "UserGuide.md", "docs/axHelp/user-guide.md");

@@ -48,7 +48,7 @@ public sealed class StartSettings : HotkeySettings
     /// <summary>Each program's display name and how often axStart started it (AS-2.2).</summary>
     public Dictionary<string, int> Starts { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
-    public static string DefaultPath => AppPaths.SettingsFile("axStart");
+    public static string DefaultPath => AppPaths.SettingsFile(Dispatch.Of(Dispatch.AxStart).Name);
 
     public static StartSettings Load(string path, out string? error)
     {

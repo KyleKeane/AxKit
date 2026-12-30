@@ -22,7 +22,7 @@ public sealed class MCPSettings : WindowSettings
 {
     public List<OwnServer> Servers { get; set; } = [];
 
-    public static string DefaultPath => AppPaths.SettingsFile("axMCP");
+    public static string DefaultPath => AppPaths.SettingsFile(Dispatch.Of(Dispatch.AxMCP).Name);
 
     public static MCPSettings Load(string path, out string? error)
     {

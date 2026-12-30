@@ -11,7 +11,7 @@ namespace AxMCP;
 /// </summary>
 public static class AxMCPApp
 {
-    public const string Name = "axMCP";
+    public static readonly string Name = Dispatch.Of(Dispatch.AxMCP).Name;
 
     public const string Usage = """
         Usage: AxKit mcpclient [<folder>]
@@ -26,7 +26,7 @@ public static class AxMCPApp
         // Security rule SR-124: Every other app that holds a secret in memory asks Windows to leave the heap out of its crash report.
         // First, before AppHost.Run makes anything: a server's environment values and command line, which can be tokens (AX-11.14a).
         CrashReport.LeaveHeapOut();
-        AppHost.Run(Name, "axMCP", Usage, args, arguments =>
+        AppHost.Run(Name, Name, Usage, args, arguments =>
         {
             if (!AppHost.OnePath(Name, "folder", Usage, arguments, out var path))
             {

@@ -9,7 +9,7 @@ namespace AxTemplate;
 public static class HelpText
 {
     /// <summary>The browser's F1 text (SPEC.md TP-7.1): a first line naming the text's own keys, then one Markdown heading per group (bundle AX-7.2): the bundle-wide keys, then the browser's own, then the bundle's notices. Every key with its command follows from the window's own list (AX-7.2a), so this part says only what a key does in context.</summary>
-    public static readonly string Shortcuts = BundleHelp.Section("axTemplate", []) + $$"""
+    public static readonly string Shortcuts = BundleHelp.Section(AxTemplateApp.Name, []) + $$"""
         ## The navigator, on the left
           Up, Down, Home and End move through the templates, and the edge sound plays at an end. Type the start of a name to jump to it; Shift with a letter goes backwards.
           Enter, Tab or F6 moves to the template's fields.
@@ -31,11 +31,11 @@ public static class HelpText
         ## Everywhere in axTemplate
           Undo takes back the last change: a field, a rename, a new template or a deletion.
           {{BundleKeys.Text(BundleKeys.Save)}} has nothing to save here: a template is kept as you change it.
-        """ + BundleHelp.FilterAndSortSection() + BundleHelp.NoticesSection("axTemplate", "the panes");
+        """ + BundleHelp.FilterAndSortSection() + BundleHelp.NoticesSection(AxTemplateApp.Name, "the panes");
 
     /// <summary>The launcher's F1 text (SPEC.md TP-7.1), as axClip's: the bundle's section with what Alt+F4 does here, then what the launcher's keys do in context; its keys with their commands follow from its own list (AX-7.2a).</summary>
     public static readonly string LauncherShortcuts = BundleHelp.Section(
-        "axTemplate",
+        AxTemplateApp.Name,
         [],
         altF4: "hide the launcher (Quit axTemplate, in its first menu, ends it)") + $$"""
         ## The launcher
@@ -52,7 +52,7 @@ public static class HelpText
           Before a template goes in over the text, the launcher checks that the text is still where it was; if not, nothing is put in.
           {{TemplateSettings.DefaultNewTemplateHotkey}}, New template from the selected text or word, opens a new template's form with that text as its Text; Add and go back returns you to your program, Add and stay in Templates keeps the window.
           Options, Hotkeys changes any of the three keys, or turns one of these two off.
-        """ + BundleHelp.NoticesSection("axTemplate", "the list");
+        """ + BundleHelp.NoticesSection(AxTemplateApp.Name, "the list");
 
     /// <summary>The Help menu's submenu of axTemplate's pages in the browser, the same in both windows (<c>AxKitForm.CreateHelpMenu</c>).</summary>
     public const string ResourcesLabel = "axTemplate &resources";

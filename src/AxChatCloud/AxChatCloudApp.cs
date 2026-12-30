@@ -1,4 +1,5 @@
 using AxChatCloud.Core;
+using AxKit.Core;
 using AxKit.Forms;
 
 namespace AxChatCloud;
@@ -10,8 +11,10 @@ namespace AxChatCloud;
 /// </summary>
 public static class AxChatCloudApp
 {
+    public static readonly string Name = Dispatch.Of(Dispatch.AxChatCloud).Name;
+
     public static void Run(string[] args) =>
-        AppHost.Run("axChatCloud", "axChatCloud", StartupOptions.Usage, args, arguments =>
+        AppHost.Run(Name, Name, StartupOptions.Usage, args, arguments =>
         {
             StartupOptions options;
             try
@@ -20,7 +23,7 @@ public static class AxChatCloudApp
             }
             catch (ArgumentException ex)
             {
-                AppHost.BadCommandLine("axChatCloud", ex.Message, usage: null);
+                AppHost.BadCommandLine(Name, ex.Message, usage: null);
                 return null;
             }
 

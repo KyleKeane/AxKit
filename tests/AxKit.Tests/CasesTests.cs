@@ -169,8 +169,8 @@ public sealed class CasesTests
         }
 
         // The apps' settings classes, WindowSettings and what derives from it: each concrete one has a row of a
-        // settings file for its app, the app read from its AppPaths.SettingsFile("...") line; a class without that
-        // line serves several apps (the editors') and needs a row for all.
+        // settings file for its app, the app read from its AppPaths.SettingsFile(...) line (SettingsApp); a class
+        // without that line serves several apps (the editors') and needs a row for all.
         var classes = SettingsClasses(Sources(Path.Combine(root, "src")));
         Assert.NotEmpty(classes);
         var apps = Dispatch.Apps.Select(app => app.Name).ToHashSet(StringComparer.Ordinal);
@@ -190,6 +190,35 @@ public sealed class CasesTests
         }
 
         Assert.True(problems.Count == 0, string.Join("\n", problems));
+
+        // Planted: the name read from the table by the verb's constant, a constant no app has (named, so that the
+        // loop above says it is no app), the name written out, and a class without the line.
+        Assert.Equal(Dispatch.Of(Dispatch.AxCalc).Name, SettingsApp("public static string DefaultPath => AppPaths.SettingsFile(Dispatch.Of(Dispatch.AxCalc).Name);"));
+        Assert.Equal("Dispatch.Bundle", SettingsApp("public static string DefaultPath => AppPaths.SettingsFile(Dispatch.Of(Dispatch.Bundle).Name);"));
+        Assert.Equal("Dispatch.Apps", SettingsApp("public static string DefaultPath => AppPaths.SettingsFile(Dispatch.Of(Dispatch.Apps).Name);"));
+        Assert.Equal("axThing", SettingsApp("public static string DefaultPath => AppPaths.SettingsFile(\"axThing\");"));
+        Assert.Null(SettingsApp("public static string DefaultPath => AppPaths.BundleSettingsFile;"));
+        Assert.DoesNotContain("Dispatch.Bundle", apps);
+    }
+
+    /// <summary>
+    /// The app a settings class's file is named after, read from its source: the name of the app whose verb the
+    /// constant of <c>AppPaths.SettingsFile(Dispatch.Of(Dispatch.AxCalc).Name)</c> holds, the constant's own words when
+    /// no app has that verb (no app of <see cref="Dispatch.Apps"/>, which the caller says), the name itself where it
+    /// is written out, or null without the line.
+    /// </summary>
+    private static string? SettingsApp(string source)
+    {
+        var read = Regex.Match(source, @"AppPaths\.SettingsFile\(Dispatch\.Of\(Dispatch\.(\w+)\)\.Name\)");
+        if (!read.Success)
+        {
+            var written = Regex.Match(source, @"AppPaths\.SettingsFile\(""(\w+)""\)");
+            return written.Success ? written.Groups[1].Value : null;
+        }
+
+        var constant = read.Groups[1].Value;
+        var verb = typeof(Dispatch).GetField(constant) is { IsLiteral: true } field ? field.GetRawConstantValue() as string : null;
+        return Dispatch.Apps.FirstOrDefault(app => app.Verb == verb)?.Name ?? "Dispatch." + constant;
     }
 
     /// <summary>The concrete classes that derive from WindowSettings, each with the app its settings file is named after, or null.</summary>
@@ -200,8 +229,7 @@ public sealed class CasesTests
         {
             foreach (Match match in Regex.Matches(source, @"public (sealed |abstract )?class (\w+)\s*(?:\([^)]*\))?\s*:\s*(\w+)"))
             {
-                var app = Regex.Match(source, @"AppPaths\.SettingsFile\(""(\w+)""\)");
-                found.Add((match.Groups[2].Value, match.Groups[3].Value, match.Groups[1].Value == "abstract ", app.Success ? app.Groups[1].Value : null));
+                found.Add((match.Groups[2].Value, match.Groups[3].Value, match.Groups[1].Value == "abstract ", SettingsApp(source)));
             }
         }
 

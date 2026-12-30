@@ -46,7 +46,7 @@ public sealed class FileSettings : WindowSettings
     /// <summary>The user's own programs and scripts of Open with a custom program ▸ (AF-4.11), in the order added.</summary>
     public List<UserProgram> Programs { get; set; } = [];
 
-    public static string DefaultPath => AppPaths.SettingsFile("axFile");
+    public static string DefaultPath => AppPaths.SettingsFile(Dispatch.Of(Dispatch.AxFile).Name);
 
     public static FileSettings Load(string path, out string? error)
     {

@@ -13,7 +13,7 @@ public static class HelpText
     /// <c>AiCaution.Replies</c>), the bundle's Notices section. Every key with its command follows from the window's
     /// own list (AX-7.2a), so this part says only what a key does in context.
     /// </summary>
-    public static readonly string Shortcuts = BundleHelp.Section("axChatLocal", []) + $"""
+    public static readonly string Shortcuts = BundleHelp.Section(AxChatLocalApp.Name, []) + $"""
         ## axChatLocal
           {AiCaution.Replies("the model of the server you connected to")}
           The window has the conversation above and the message field under it, as axChatCloud's. At the start the connection used last opens by itself. Session, Saved connections lists your saved connections by title: choosing one connects at once. Session, A new connection takes two steps: the kind of connection, llama.cpp on this computer started by axChatLocal or a server that is already running, then the kind's page; it is also what opens when nothing is saved. Session, Change a saved connection lists them: Enter opens one's page. Enter goes forward and Escape goes back one step; nothing on a page changes until you press one of its buttons.
@@ -32,7 +32,7 @@ public static class HelpText
             Enter quotes the line into the message field; Escape goes back to the field.
             m bookmarks the line; {BundleKeys.Text(AxChatLocalKeys.BookmarkLine)} does the same from the field too. Backspace goes back to the line before a jump.
             Ctrl and Alt with one of the letters, from anywhere, read every line of that kind from the line you are on to the end.
-        """ + BundleHelp.NoticesSection("axChatLocal", "the message field");
+        """ + BundleHelp.NoticesSection(AxChatLocalApp.Name, "the message field");
 
     /// <summary>docs/axChatLocal/user-guide.md, embedded by AxChatLocal.csproj.</summary>
     public static string UserGuide() => EmbeddedText.Read(Assembly.GetExecutingAssembly(), "UserGuide.md", "docs/axChatLocal/user-guide.md");

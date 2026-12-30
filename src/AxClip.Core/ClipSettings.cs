@@ -18,7 +18,7 @@ public sealed class ClipSettings : HotkeySettings
     /// <summary>Windows+Alt+V, Ctrl+Shift+Semicolon and Ctrl+Shift+Apostrophe, defaults of earlier versions (CP-D1): a file that holds one is taken over to the new default.</summary>
     protected override IReadOnlyList<Hotkey> RetiredDefaults => [new(Hotkey.Windows | Hotkey.Alt, 'V'), new(Hotkey.Control | Hotkey.Shift, 0xBA), new(Hotkey.Control | Hotkey.Shift, 0xDE)];
 
-    public static string DefaultPath => AppPaths.SettingsFile("axClip");
+    public static string DefaultPath => AppPaths.SettingsFile(Dispatch.Of(Dispatch.AxClip).Name);
 
     /// <summary>What the window says once, at its first showing, after <see cref="Load"/> removed a kept history (CP-3.4).</summary>
     public const string KeptHistoryRemovedText = "The kept clipboard history was removed: axClip now keeps its history only while it runs.";

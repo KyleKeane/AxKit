@@ -125,7 +125,7 @@ public sealed class AppSettings : ConsoleSettings
     public bool KeepFilesOutOfGit { get; set; } = true;
 
     /// <summary>The settings file, <c>%APPDATA%\AxKit\axChatCloud.json</c>, named after the app (bundle AX-5.1, AX-5.2a).</summary>
-    public static string DefaultPath => AppPaths.SettingsFile("axChatCloud");
+    public static string DefaultPath => AppPaths.SettingsFile(Dispatch.Of(Dispatch.AxChatCloud).Name);
 
     /// <summary>The file the app kept its settings in under its former name, axClaude, read once and never written or deleted (bundle AX-5.2a; <see cref="LoadTakingOver"/>).</summary>
     public static string FormerPath => AppPaths.SettingsFile("axClaude");

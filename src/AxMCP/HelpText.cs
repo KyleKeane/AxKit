@@ -8,7 +8,7 @@ namespace AxMCP;
 public static class HelpText
 {
     /// <summary>The F1 text (SPEC.md MP-6): a first line naming the text's own keys, then one Markdown heading per group (bundle AX-7.2): the bundle-wide keys, the navigator, the detail pane, the keys that work everywhere, then the bundle's Notices section. The first line, the bundle's section and the Notices section come from <c>BundleHelp</c>; every key with its command follows from the window's own list (AX-7.2a), so this part says only what a key does in context.</summary>
-    public static readonly string Shortcuts = BundleHelp.Section("axMCP", []) + $"""
+    public static readonly string Shortcuts = BundleHelp.Section(AxMCPApp.Name, []) + $"""
         ## The navigator, on the left
           Up, Down, Home and End move, and the edge sound plays at an end. Type the start of a name to jump to it; Shift with a letter goes backwards.
           The top level is in sections, each under a header line: Claude Code, the servers of its configuration, and Your servers. The keys for the next and the previous section play the edge sound past the first or the last.
@@ -34,7 +34,7 @@ public static class HelpText
           Undo takes back the last change to Your servers.
           F5 reads the servers again, and a running server's lists again.
           {BundleKeys.Text(BundleKeys.Save)} has nothing to save here: a server of yours is kept as you add it.
-        """ + BundleHelp.FilterAndSortSection() + BundleHelp.NoticesSection("axMCP", "the panes");
+        """ + BundleHelp.FilterAndSortSection() + BundleHelp.NoticesSection(AxMCPApp.Name, "the panes");
 
     /// <summary>docs/axMCP/user-guide.md, embedded by AxMCP.csproj.</summary>
     public static string UserGuide() => EmbeddedText.Read(Assembly.GetExecutingAssembly(), "UserGuide.md", "docs/axMCP/user-guide.md");

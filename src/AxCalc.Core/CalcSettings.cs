@@ -29,7 +29,7 @@ public sealed class CalcSettings : WindowSettings
 
     public Dictionary<string, double> Variables { get; set; } = [];
 
-    public static string DefaultPath => AppPaths.SettingsFile("axCalc");
+    public static string DefaultPath => AppPaths.SettingsFile(Dispatch.Of(Dispatch.AxCalc).Name);
 
     public static CalcSettings Load(string path, out string? error)
     {

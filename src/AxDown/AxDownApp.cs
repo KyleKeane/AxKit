@@ -10,6 +10,9 @@ namespace AxDown;
 /// </summary>
 public static class AxDownApp
 {
+    // Above App, which reads it as the class is made: a field is given its value in the order written.
+    public static readonly string Name = Dispatch.Of(Dispatch.AxDown).Name;
+
     public const string Usage = """
         Usage: axKit down [<file>]
                axdown [<file>]  the same, as the installed console command
@@ -20,9 +23,9 @@ public static class AxDownApp
 
     /// <summary>axDown as the editor shell sees it (bundle AX-6.2, AJ-D4).</summary>
     public static readonly EditorApp App = new(
-        Name: "axDown",
+        Name: Name,
         Verb: Dispatch.AxDown,
-        SettingsName: "axDown",
+        SettingsName: Name,
         FileFilter: "Markdown and text files (*.md;*.markdown;*.txt)|*.md;*.markdown;*.txt|All files (*.*)|*.*",
         DefaultExtension: "md",
         Shortcuts: HelpText.Shortcuts,

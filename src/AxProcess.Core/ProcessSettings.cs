@@ -11,7 +11,7 @@ public sealed class ProcessSettings : WindowSettings
 {
     public ProcessSort SortBy { get; set; } = ProcessSort.Memory;
 
-    public static string DefaultPath => AppPaths.SettingsFile("axProcess");
+    public static string DefaultPath => AppPaths.SettingsFile(Dispatch.Of(Dispatch.AxProcess).Name);
 
     public static ProcessSettings Load(string path, out string? error)
     {

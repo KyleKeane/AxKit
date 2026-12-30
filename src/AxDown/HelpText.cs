@@ -7,9 +7,13 @@ namespace AxDown;
 /// <summary>The texts axDown shows as notices: the keyboard shortcuts (F1) and the user guide; About is the bundle's (<c>AxKit.Core.BundleAbout</c>).</summary>
 public static class HelpText
 {
+    // From the table itself, not AxDownApp.Name: that class's App reads the texts below as it is made, so a first
+    // read of this class through it would hand App a Shortcuts not yet made, null.
+    private static readonly string Name = Dispatch.Of(Dispatch.AxDown).Name;
+
     /// <summary>The F1 text (SPEC.md AD-5): a first line naming the text's own keys, then one Markdown heading per group (bundle AX-7.2): the bundle-wide keys, axDown's own, what the edit control does itself. The first line and the bundle's section come from <c>BundleHelp</c>; every key with its command follows from the window's own list (AX-7.2a), so this part says only what a key does in context.</summary>
     public static readonly string Shortcuts = BundleHelp.Section(
-        "axDown",
+        Name,
         [],
         altF4: "close axDown (asks first when there are unsaved changes)",
         navigateMenu: true) + $$"""
@@ -50,7 +54,7 @@ public static class HelpText
           The letters of the Navigation menu's Ctrl keys work without Ctrl: h and Shift+H heading, 1 to 6 and Shift with them a heading of that level, k link, l list, i list item, q block quote, t table, p paragraph, each the next one and with Shift the previous one.
           The arrows, Home, End, Page Up, Page Down, the line keys and the heading or paragraph keys move, and with Shift select, as in edit mode. Copy, Select all and the Ctrl jumps work too.
           Nothing changes the text: a letter that is no jump, a digit, Space, Enter, Tab, Backspace, Delete, Paste, Cut, Undo and Redo play the edge sound, and from the menus they also say "Navigation mode: press {{BundleKeys.Text(BundleKeys.ToggleMode)}} to edit".
-        """ + BundleHelp.NoticesSection("axDown", "the text", navigateMenu: true);
+        """ + BundleHelp.NoticesSection(Name, "the text", navigateMenu: true);
 
     /// <summary>docs/axDown/user-guide.md, embedded in the executable at build time.</summary>
     public static string UserGuide() => EmbeddedText.Read(Assembly.GetExecutingAssembly(), "UserGuide.md", "docs/axDown/user-guide.md");

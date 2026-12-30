@@ -13,7 +13,8 @@ namespace AxPreview;
 /// </summary>
 public static class AxPreviewApp
 {
-    public const string Name = "axPreview";
+    // Above App, which reads it as the class is made: a field is given its value in the order written.
+    public static readonly string Name = Dispatch.Of(Dispatch.AxPreview).Name;
 
     public const string Usage = """
         Usage: axKit preview [<file>] [--new]
@@ -28,7 +29,7 @@ public static class AxPreviewApp
     public static readonly EditorApp App = new(
         Name: Name,
         Verb: Dispatch.AxPreview,
-        SettingsName: "axPreview",
+        SettingsName: Name,
         FileFilter: "All files (*.*)|*.*|Text files (*.txt;*.md;*.markdown;*.log;*.json)|*.txt;*.md;*.markdown;*.log;*.json",
         DefaultExtension: "txt",
         Shortcuts: HelpText.Shortcuts,
@@ -68,7 +69,7 @@ public static class AxPreviewApp
     }
 
     public static void Run(string[] args) =>
-        AppHost.Run(Name, "axPreview", Usage, args, arguments =>
+        AppHost.Run(Name, Name, Usage, args, arguments =>
         {
             var fresh = arguments.Contains("--new", StringComparer.Ordinal);
             if (!AppHost.OnePath(Name, "file", Usage, arguments.Where(argument => argument != "--new").ToArray(), out var path))

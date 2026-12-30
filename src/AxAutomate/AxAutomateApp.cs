@@ -1,4 +1,5 @@
 using AxAutomate.Core;
+using AxKit.Core;
 using AxKit.Forms;
 
 namespace AxAutomate;
@@ -10,7 +11,7 @@ namespace AxAutomate;
 /// </summary>
 public static class AxAutomateApp
 {
-    public const string Name = "axAutomate";
+    public static readonly string Name = Dispatch.Of(Dispatch.AxAutomate).Name;
 
     public const string Usage = """
         Usage: AxKit automate [<folder>]
@@ -21,7 +22,7 @@ public static class AxAutomateApp
         """;
 
     public static void Run(string[] args) =>
-        AppHost.Run(Name, "axAutomate", Usage, args, arguments =>
+        AppHost.Run(Name, Name, Usage, args, arguments =>
         {
             if (!AppHost.OnePath(Name, "folder", Usage, arguments, out var path))
             {

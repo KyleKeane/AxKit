@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.RegularExpressions;
 using AxKit.Core;
 
@@ -25,16 +26,28 @@ public sealed class CrashReportTests
     private static List<string> Statements(string text) =>
         Regex.Replace(text, @"//[^\n]*", string.Empty).Split('\n').Select(line => line.Trim()).Where(line => line.Length > 0).ToList();
 
+    /// <summary>The name of the constant of <see cref="Dispatch"/> that holds a verb, "AxClip" for axClip's, or null for a verb no constant holds.</summary>
+    private static string? VerbConstant(string verb) =>
+        typeof(Dispatch).GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Where(field => field.IsLiteral && field.FieldType == typeof(string) && (string?)field.GetRawConstantValue() == verb)
+            .Select(field => field.Name)
+            .FirstOrDefault();
+
     /// <summary>
-    /// The problems of an app's entry point: the file is the app's (its <c>Name</c> is the app's name in
-    /// <see cref="Dispatch.Apps"/>), and its <c>Run</c>'s first statement asks the shared piece.
+    /// The problems of an app's entry point: the file is the app's (its <c>Name</c> is read from the app's row of
+    /// <see cref="Dispatch.Apps"/>, found by the constant of its verb), and its <c>Run</c>'s first statement asks the
+    /// shared piece.
     /// </summary>
-    private static List<string> EntryProblems(string source, string name)
+    private static List<string> EntryProblems(string source, string? constant)
     {
         var problems = new List<string>();
-        if (!source.Contains($"public const string Name = \"{name}\";", StringComparison.Ordinal))
+        if (constant is null)
         {
-            problems.Add($"the file's Name is not \"{name}\"");
+            problems.Add("no constant of Dispatch holds the app's verb");
+        }
+        else if (!source.Contains($"public static readonly string Name = Dispatch.Of(Dispatch.{constant}).Name;", StringComparison.Ordinal))
+        {
+            problems.Add($"the file's Name is not read from Dispatch.{constant}'s row");
         }
 
         var run = Regex.Match(source, @"public static void Run\(string\[\] args\)\n\s*\{\n(?<body>(?:.*\n)*?)\s*AppHost\.");
@@ -52,17 +65,23 @@ public sealed class CrashReportTests
     {
         foreach (var app in Dispatch.Apps.Where(app => app.LeavesMemoryOutOfCrashReport))
         {
-            var problems = EntryProblems(Source($"src/{app.Project}/{app.Project}App.cs"), app.Name);
+            var problems = EntryProblems(Source($"src/{app.Project}/{app.Project}App.cs"), VerbConstant(app.Verb));
             Assert.True(problems.Count == 0, $"{Rule}: {app.Name}: " + string.Join("; ", problems));
         }
 
-        // Planted: the call after the host, a statement before it, another app's file, an expression body.
-        const string entry = "public static class AxClipApp\n{\n    public const string Name = \"axClip\";\n\n    public static void Run(string[] args)\n    {\n        // why\n        CrashReport.LeaveHeapOut();\n        AppHost.Run(Name, \"axClip\", Usage, args, arguments => null);\n    }\n}\n";
-        Assert.Empty(EntryProblems(entry, "axClip"));
-        Assert.Equal(["Run does not ask CrashReport.LeaveHeapOut() alone before AppHost"], EntryProblems(entry.Replace("        CrashReport.LeaveHeapOut();\n", "        Log.UseApp(\"x\");\n", StringComparison.Ordinal), "axClip"));
-        Assert.Equal(["Run does not ask CrashReport.LeaveHeapOut() alone before AppHost"], EntryProblems(entry.Replace("        // why\n", "        Log.UseApp(\"x\");\n", StringComparison.Ordinal), "axClip"));
-        Assert.Equal(["the file's Name is not \"axTask\""], EntryProblems(entry, "axTask"));
-        Assert.Equal(["Run does not ask CrashReport.LeaveHeapOut() alone before AppHost"], EntryProblems("public const string Name = \"axClip\";\npublic static void Run(string[] args) =>\n    AppHost.Run(Name, \"axClip\", Usage, args, arguments => null);\n", "axClip"));
+        // Planted: the call after the host, a statement before it, another app's file, the name written out, a verb
+        // no constant holds, an expression body.
+        const string clip = nameof(Dispatch.AxClip);
+        Assert.Equal(clip, VerbConstant(Dispatch.AxClip));
+        Assert.Null(VerbConstant("no app's verb"));
+        const string entry = "public static class AxClipApp\n{\n    public static readonly string Name = Dispatch.Of(Dispatch.AxClip).Name;\n\n    public static void Run(string[] args)\n    {\n        // why\n        CrashReport.LeaveHeapOut();\n        AppHost.Run(Name, Name, Usage, args, arguments => null);\n    }\n}\n";
+        Assert.Empty(EntryProblems(entry, clip));
+        Assert.Equal(["Run does not ask CrashReport.LeaveHeapOut() alone before AppHost"], EntryProblems(entry.Replace("        CrashReport.LeaveHeapOut();\n", "        Log.UseApp(\"x\");\n", StringComparison.Ordinal), clip));
+        Assert.Equal(["Run does not ask CrashReport.LeaveHeapOut() alone before AppHost"], EntryProblems(entry.Replace("        // why\n", "        Log.UseApp(\"x\");\n", StringComparison.Ordinal), clip));
+        Assert.Equal(["the file's Name is not read from Dispatch.AxTask's row"], EntryProblems(entry, nameof(Dispatch.AxTask)));
+        Assert.Equal(["the file's Name is not read from Dispatch.AxClip's row"], EntryProblems(entry.Replace("public static readonly string Name = Dispatch.Of(Dispatch.AxClip).Name;", "public const string Name = \"axClip\";", StringComparison.Ordinal), clip));
+        Assert.Equal(["no constant of Dispatch holds the app's verb"], EntryProblems(entry, null));
+        Assert.Equal(["Run does not ask CrashReport.LeaveHeapOut() alone before AppHost"], EntryProblems("public static readonly string Name = Dispatch.Of(Dispatch.AxClip).Name;\npublic static void Run(string[] args) =>\n    AppHost.Run(Name, Name, Usage, args, arguments => null);\n", clip));
     }
 
     [Fact]

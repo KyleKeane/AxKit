@@ -84,7 +84,7 @@ internal sealed partial class MainForm : ConsoleForm
 
     /// <summary>The model is made first so that the base and this class both hold it: the base as a LineStore, this class as Claude's.</summary>
     private MainForm(StartupOptions options, AppSettings settings, string? settingsError, StreamModel model)
-        : base("axChatCloud", settings, AppSettings.DefaultPath, settingsError, model, AxChatCloudKeys.Transcript, "Conversation", "Message to Claude")
+        : base(AxChatCloudApp.Name, settings, AppSettings.DefaultPath, settingsError, model, AxChatCloudKeys.Transcript, "Conversation", "Message to Claude")
     {
         _options = options;
         _claudeArgs = options.ClaudeArgs is { } given ? [.. given] : null;

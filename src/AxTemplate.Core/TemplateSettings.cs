@@ -84,7 +84,7 @@ public sealed class TemplateSettings : HotkeySettings
     public static string SaidWait(int milliseconds) =>
         milliseconds % 1000 == 0 ? $"{milliseconds / 1000} second{(milliseconds == 1000 ? "" : "s")}" : (milliseconds / 1000.0).ToString("0.0##", System.Globalization.CultureInfo.InvariantCulture) + " seconds";
 
-    public static string DefaultPath => AppPaths.SettingsFile("axTemplate");
+    public static string DefaultPath => AppPaths.SettingsFile(Dispatch.Of(Dispatch.AxTemplate).Name);
 
     public static TemplateSettings Load(string path, out string? error)
     {

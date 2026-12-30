@@ -11,7 +11,7 @@ namespace AxFile;
 /// </summary>
 public static class AxFileApp
 {
-    public const string Name = "axFile";
+    public static readonly string Name = Dispatch.Of(Dispatch.AxFile).Name;
 
     public const string Usage = """
         Usage: axKit file [<folder or file>]
@@ -22,7 +22,7 @@ public static class AxFileApp
         """;
 
     public static void Run(string[] args) =>
-        AppHost.Run(Name, "axFile", Usage, args, arguments =>
+        AppHost.Run(Name, Name, Usage, args, arguments =>
         {
             if (!AppHost.OnePath(Name, "folder or file", Usage, arguments, out var path))
             {

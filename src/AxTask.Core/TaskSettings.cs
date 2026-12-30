@@ -138,7 +138,7 @@ public sealed class TaskSettings : WindowSettings
     /// <summary>The folder a typed or chosen project folder is kept as: full, without its last separator.</summary>
     public static string ProjectFolderOf(string typed) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(typed.Trim().Trim('"')));
 
-    public static string DefaultPath => AppPaths.SettingsFile("axTask");
+    public static string DefaultPath => AppPaths.SettingsFile(Dispatch.Of(Dispatch.AxTask).Name);
 
     /// <summary>The top folder in use: the chosen one, or the default.</summary>
     public string TopFolder => Folder ?? ItemFolder.DefaultFolder;

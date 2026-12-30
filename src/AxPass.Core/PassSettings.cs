@@ -20,7 +20,7 @@ public sealed class PassSettings : WindowSettings
     /// <summary>Minutes without a key or a mouse move before the window locks (PW-4.3); 0 never.</summary>
     public int LockMinutes { get; set; } = DefaultLockMinutes;
 
-    public static string DefaultPath => AppPaths.SettingsFile("axPass");
+    public static string DefaultPath => AppPaths.SettingsFile(Dispatch.Of(Dispatch.AxPass).Name);
 
     public static PassSettings Load(string path, out string? error)
     {

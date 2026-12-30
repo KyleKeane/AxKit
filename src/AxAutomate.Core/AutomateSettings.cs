@@ -12,7 +12,7 @@ public sealed class AutomateSettings : WindowSettings
     /// <summary>The folder of workflows opened last, opened again by a start without a path; null when none.</summary>
     public string? Folder { get; set; }
 
-    public static string DefaultPath => AppPaths.SettingsFile("axAutomate");
+    public static string DefaultPath => AppPaths.SettingsFile(Dispatch.Of(Dispatch.AxAutomate).Name);
 
     public static AutomateSettings Load(string path, out string? error)
     {

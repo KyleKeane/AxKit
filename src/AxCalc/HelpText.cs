@@ -8,7 +8,7 @@ namespace AxCalc;
 public static class HelpText
 {
     /// <summary>The F1 text (SPEC.md AC-7.3): a first line naming the text's own keys, then one Markdown heading per group (bundle AX-7.2): the bundle-wide keys, axCalc's own, what an expression takes. The first line and the bundle's section come from <c>BundleHelp</c>; every key with its command follows from the window's own list (AX-7.2a), so this part says only what a key does in context.</summary>
-    public static readonly string Shortcuts = BundleHelp.Section("axCalc", []) + $"""
+    public static readonly string Shortcuts = BundleHelp.Section(AxCalcApp.Name, []) + $"""
         ## axCalc
           The window has the history, a text with one line for each answer, the newest last, and the expression field under it. The history reads as the conversation in axChatCloud and the terminal in axTerminal.
           In the expression field, Enter says the answer; the line joins the history and the field empties. {BundleKeys.Text(AxCalcKeys.ClearField)} empties the field; Escape there has nothing to go back to and plays the edge sound.
@@ -28,7 +28,7 @@ public static class HelpText
           Functions: sqrt, cbrt, abs, exp, ln, log, log2, sin, cos, tan, asin, acos, atan, floor, ceil, trunc, round, min, max, hypot.
           Names: pi, e, ans (the last answer); name = 5 sets a variable.
           Starting with an operator continues from the last answer: *2 doubles it. A leading minus is a negative number.
-        """ + BundleHelp.NoticesSection("axCalc", "the field and the history");
+        """ + BundleHelp.NoticesSection(AxCalcApp.Name, "the field and the history");
 
     /// <summary>docs/axCalc/user-guide.md, embedded by AxCalc.csproj.</summary>
     public static string UserGuide() => EmbeddedText.Read(Assembly.GetExecutingAssembly(), "UserGuide.md", "docs/axCalc/user-guide.md");

@@ -11,7 +11,7 @@ namespace AxTerminal;
 /// </summary>
 public static class AxTerminalApp
 {
-    public const string Name = "axTerminal";
+    public static readonly string Name = Dispatch.Of(Dispatch.AxTerminal).Name;
 
     public const string Usage = """
         Usage: axKit terminal [<folder>] [--command <program> [<argument> ...]]
@@ -28,7 +28,7 @@ public static class AxTerminalApp
         // Security rule SR-124: Every other app that holds a secret in memory asks Windows to leave the heap out of its crash report.
         // First, before AppHost.Run makes anything: a passphrase sent without recording and a shell's command line can be in memory (AX-11.14a).
         CrashReport.LeaveHeapOut();
-        AppHost.Run(Name, "axTerminal", Usage, args, arguments =>
+        AppHost.Run(Name, Name, Usage, args, arguments =>
         {
             var (folder, command, problem) = HandedCommand.Parse(arguments);
             if (problem is not null)

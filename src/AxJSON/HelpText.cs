@@ -7,9 +7,13 @@ namespace AxJSON;
 /// <summary>The texts axJSON shows as notices: the keyboard shortcuts (F1) and the user guide; About is the bundle's (<c>AxKit.Core.BundleAbout</c>).</summary>
 public static class HelpText
 {
+    // From the table itself, not AxJSONApp.Name: that class's App reads the texts below as it is made, so a first
+    // read of this class through it would hand App a Shortcuts not yet made, null.
+    private static readonly string Name = Dispatch.Of(Dispatch.AxJSON).Name;
+
     /// <summary>The F1 text (SPEC.md AJ-2.2, AJ-2.3): a first line naming the text's own keys, then one Markdown heading per group (bundle AX-7.2): the bundle-wide keys, the editor shell's and axJSON's own, what the edit control does itself. The first line and the bundle's section come from <c>BundleHelp</c>; every key with its command follows from the window's own list (AX-7.2a), so this part says only what a key does in context.</summary>
     public static readonly string Shortcuts = BundleHelp.Section(
-        "axJSON",
+        Name,
         [],
         altF4: "close axJSON (asks first when there are unsaved changes)") + $$"""
         ## axJSON
@@ -35,7 +39,7 @@ public static class HelpText
           In a JSON file the six keys of lines and paragraphs go by value instead, as the axJSON section says.
           Undo goes back as far as the file was opened here. {{BundleKeys.Text(EditorKeys.RedoAlso)}} redoes too.
           Enter makes a new line, and Tab types a tab character. {{BundleKeys.Text(BundleKeys.MainAction)}} saves, as {{BundleKeys.Text(BundleKeys.Save)}} does.
-        """ + BundleHelp.NoticesSection("axJSON", "the text");
+        """ + BundleHelp.NoticesSection(Name, "the text");
 
     /// <summary>docs/axJSON/user-guide.md, embedded by AxJSON.csproj.</summary>
     public static string UserGuide() => EmbeddedText.Read(Assembly.GetExecutingAssembly(), "UserGuide.md", "docs/axJSON/user-guide.md");

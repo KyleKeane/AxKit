@@ -9,7 +9,7 @@ public static class HelpText
 {
     /// <summary>The F1 text: a first line naming the text's own keys, then one Markdown heading per group (bundle AX-7.2). The first line and the bundle's section come from <c>BundleHelp</c>; every key with its command follows from the window's own list (AX-7.2a), so this part says only what a key does in context.</summary>
     public static readonly string Shortcuts = BundleHelp.Section(
-        "axPass",
+        AxPassApp.Name,
         [],
         altF4: "close axPass, which locks it") + $"""
         ## The navigator, on the left
@@ -35,7 +35,7 @@ public static class HelpText
           {BundleKeys.Text(AxPassKeys.OpenUrl)} opens the URL in the browser.
           Lock forgets the master password until you type it again.
           {BundleKeys.Text(BundleKeys.Save)} has nothing to save here: every change is written to the database at once, by KeePassXC's tool.
-        """ + BundleHelp.FilterAndSortSection() + BundleHelp.NoticesSection("axPass", "the panes");
+        """ + BundleHelp.FilterAndSortSection() + BundleHelp.NoticesSection(AxPassApp.Name, "the panes");
 
     /// <summary>docs/axPass/user-guide.md, embedded by AxPass.csproj.</summary>
     public static string UserGuide() => EmbeddedText.Read(Assembly.GetExecutingAssembly(), "UserGuide.md", "docs/axPass/user-guide.md");

@@ -12,7 +12,7 @@ namespace AxTask;
 /// </summary>
 public static class AxTaskApp
 {
-    public const string Name = "axTask";
+    public static readonly string Name = Dispatch.Of(Dispatch.AxTask).Name;
 
     public const string Usage = """
         Usage: axKit task [<folder or item> | --quick-add]
@@ -42,7 +42,7 @@ public static class AxTaskApp
         // Security rule SR-124: Every other app that holds a secret in memory asks Windows to leave the heap out of its crash report.
         // First, before AppHost.Run makes anything: the approval passphrase and a list action's hidden field (AX-11.14a).
         CrashReport.LeaveHeapOut();
-        AppHost.Run(Name, "axTask", Usage, args, arguments =>
+        AppHost.Run(Name, Name, Usage, args, arguments =>
         {
 #if AXKIT_TEST_BUILD
             if (arguments is [Dispatch.TaskQuickAdd] || (AutomationEnvironment.TestSwitchesTaken && arguments is [Dispatch.TaskQuickAdd, SelectionRequest, _]))

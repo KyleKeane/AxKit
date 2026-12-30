@@ -8,7 +8,7 @@ namespace AxTask;
 public static class HelpText
 {
     /// <summary>The F1 text: a first line naming the text's own keys, then one Markdown heading per group (bundle AX-7.2). The first line and the bundle's section come from <c>BundleHelp</c>; every key with its command follows from the window's own list (AX-7.2a), so this part says only what a key does in context.</summary>
-    public static readonly string Shortcuts = BundleHelp.Section("axTask", []) + $"""
+    public static readonly string Shortcuts = BundleHelp.Section(AxTaskApp.Name, []) + $"""
         ## The navigator, on the left
           Up, Down, Home and End move, and the edge sound plays at an end. Type the start of a name to jump to it; Shift with a letter goes backwards.
           The top level is under headings of three levels. Level 1: Your lists, Projects, Smart lists, Date lists, Archived lists. Level 2: your own sections under Your lists, a project folder's projects under Projects, under Smart lists the first word your smart lists share (App for App axDown and App axChatCloud) and Tags. Level 3: under Tags, one heading per symbol, such as @ at sign.
@@ -58,7 +58,7 @@ public static class HelpText
           {BundleKeys.Text(AxTaskKeys.OpenInAxJson)} on a list edits its configuration in axJSON: its details, the fields of its items and its actions, written first when the list has none. On an item or a smart list, it opens its file there. Back in axTask, one line says what the configuration holds now, or that it does not read and at which line.
           A list written by an earlier version of axTask says "earlier format" and is not opened: Enter on it asks to convert it, and a copy is kept among the Archived lists.
           {BundleKeys.Text(BundleKeys.Save)} has nothing to save here: every change is written at once.
-        """ + BundleHelp.FilterAndSortSection("The list's own order, Name, Due date, the items with a date first, the earliest first, in a list whose items have a Due and in a smart list, or Order of work, by priority, each line ending with the day it is expected, in a list whose items have an Estimate") + BundleHelp.NoticesSection("axTask", "the panes");
+        """ + BundleHelp.FilterAndSortSection("The list's own order, Name, Due date, the items with a date first, the earliest first, in a list whose items have a Due and in a smart list, or Order of work, by priority, each line ending with the day it is expected, in a list whose items have an Estimate") + BundleHelp.NoticesSection(AxTaskApp.Name, "the panes");
 
     /// <summary>docs/axTask/user-guide.md, embedded by AxTask.csproj.</summary>
     public static string UserGuide() => EmbeddedText.Read(Assembly.GetExecutingAssembly(), "UserGuide.md", "docs/axTask/user-guide.md");

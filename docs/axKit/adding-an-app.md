@@ -44,7 +44,7 @@ The script writes the three as stubs with the headings below; the words are the 
 The script writes the project, `ThingSettings`, a first pure class (`ThingLines`, the list's lines and the title), their tests and the notes.
 
 - `AxThing.Core.csproj` (net10.0), referencing `AxKit.Core` only. Everything that needs no window goes here.
-- `ThingSettings`: a plain class of properties with defaults, `DefaultPath => AppPaths.SettingsFile("axThing")`,
+- `ThingSettings`: a plain class of properties with defaults, `DefaultPath => AppPaths.SettingsFile(Dispatch.Of(Dispatch.AxThing).Name)` (the name read from the table, never written),
   `Load` through `SettingsFile.Load` plus a `Sanitize`, and `Change` through `SettingsFile.Change` with the same
   `Sanitize` (bundle AX-5.7); the window writes a setting with the base's `ChangeSettings`, where it is set.
 - Tests for every rule in the spec that the pure code carries; the test project references only `AxThing.Core`; its file holds that one reference, since `tests/Directory.Build.props` makes every test project xunit on .NET 10.

@@ -107,7 +107,7 @@ public sealed class HelpSettings : HotkeySettings
     public static bool StartsConversationHidden(bool startedHidden, bool keepReady, bool agreed, bool claudeInstalled) =>
         startedHidden && keepReady && agreed && claudeInstalled;
 
-    public static string DefaultPath => AppPaths.SettingsFile("axHelp");
+    public static string DefaultPath => AppPaths.SettingsFile(Dispatch.Of(Dispatch.AxHelp).Name);
 
     public static HelpSettings Load(string path, out string? error)
     {

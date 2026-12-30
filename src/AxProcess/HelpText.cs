@@ -8,7 +8,7 @@ namespace AxProcess;
 public static class HelpText
 {
     /// <summary>The F1 text (SPEC.md PR-6.3): a first line naming the text's own keys, then one Markdown heading per group (bundle AX-7.2). The first line and the bundle's section come from <c>BundleHelp</c>; every key with its command follows from the window's own list (AX-7.2a), so this part says only what a key does in context.</summary>
-    public static readonly string Shortcuts = BundleHelp.Section("axProcess", []) + $"""
+    public static readonly string Shortcuts = BundleHelp.Section(AxProcessApp.Name, []) + $"""
         ## axProcess
           The window starts in Processes, one of three lists of This computer: Processes, Services and Startup.
           Left or Backspace goes up to This computer, where the three lists are rows. Right or Enter on one goes into it.
@@ -23,7 +23,7 @@ public static class HelpText
             Context, Turn off and Turn on, in Startup: the startup program no longer starts with Windows, or starts again; nothing is deleted.
             Up or Home on the first row, Down or End on the last, Right on a row that is no list, and Left at This computer play the edge sound, since nothing moves.
           {BundleKeys.Text(BundleKeys.Save)} has nothing to save here, and axProcess says so.
-        """ + BundleHelp.FilterAndSortSection("Memory, Processor or Name, the order of the processes") + BundleHelp.NoticesSection("axProcess", "the list");
+        """ + BundleHelp.FilterAndSortSection("Memory, Processor or Name, the order of the processes") + BundleHelp.NoticesSection(AxProcessApp.Name, "the list");
 
     /// <summary>docs/axProcess/user-guide.md, embedded by AxProcess.csproj.</summary>
     public static string UserGuide() => EmbeddedText.Read(Assembly.GetExecutingAssembly(), "UserGuide.md", "docs/axProcess/user-guide.md");

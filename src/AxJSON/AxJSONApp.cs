@@ -12,6 +12,9 @@ namespace AxJSON;
 /// </summary>
 public static class AxJSONApp
 {
+    // Above App, which reads it as the class is made: a field is given its value in the order written.
+    public static readonly string Name = Dispatch.Of(Dispatch.AxJSON).Name;
+
     public const string Usage = """
         Usage: axKit json [<file>]
                axjson [<file>]  the same, as the installed console command
@@ -22,9 +25,9 @@ public static class AxJSONApp
 
     /// <summary>axJSON as the editor shell sees it (bundle AX-6.2, AJ-D4).</summary>
     public static readonly EditorApp App = new(
-        Name: "axJSON",
+        Name: Name,
         Verb: Dispatch.AxJSON,
-        SettingsName: "axJSON",
+        SettingsName: Name,
         FileFilter: "JSON files (*.json;*.jsonc)|*.json;*.jsonc|All files (*.*)|*.*",
         DefaultExtension: "json",
         Shortcuts: HelpText.Shortcuts,

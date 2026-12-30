@@ -14,7 +14,7 @@ namespace AxTemplate;
 /// </summary>
 public static class AxTemplateApp
 {
-    public const string Name = "axTemplate";
+    public static readonly string Name = Dispatch.Of(Dispatch.AxTemplate).Name;
 
     /// <summary>The argument that starts the launcher and not the browser.</summary>
     public const string LauncherArgument = "--launcher";
@@ -65,7 +65,7 @@ public static class AxTemplateApp
         """;
 
     public static void Run(string[] args) =>
-        AppHost.Run(Name, "axTemplate", Usage, args, arguments =>
+        AppHost.Run(Name, Name, Usage, args, arguments =>
         {
             var launcher = false;
             var hidden = false;
