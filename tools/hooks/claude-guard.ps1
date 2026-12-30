@@ -932,47 +932,6 @@ function Test-Except($row) {
     return $false
 }
 
-# The command line a call of the development MCP stands for (docs/axKit/dev-mcp.md DM-4.1, DM-8.1): its tool read from
-# docs/axKit/dev-mcp.json as the server reads it; the script, its fixed words, each fill as a quoted placeholder, then
-# the client's arguments in the table's order, each value single-quoted; '' for a tool the table does not have.
-function Get-McpCommand([string]$server, [string]$name, $arguments) {
-    # The table of the main checkout (docs/axKit/dev-mcp.md DM-3.1), never a worktree's copy a contributor can edit.
-    $mcpCheckout = $repo
-    $mcpGitMark = Join-Path $repo '.git'
-    if (Test-Path -LiteralPath $mcpGitMark -PathType Leaf) {
-        $mcpGitLine = [string](Get-Content -LiteralPath $mcpGitMark -TotalCount 1)
-        if ($mcpGitLine -notmatch '^gitdir:\s*(.+)$') { return '' }
-        $mcpGitDir = $Matches[1].Trim()
-        if (-not [IO.Path]::IsPathRooted($mcpGitDir)) { $mcpGitDir = Join-Path $repo $mcpGitDir }
-        $mcpAt = New-Object IO.DirectoryInfo ([IO.Path]::GetFullPath($mcpGitDir))
-        while ($null -ne $mcpAt -and $mcpAt.Name -ne '.git') { $mcpAt = $mcpAt.Parent }
-        if ($null -eq $mcpAt -or $null -eq $mcpAt.Parent) { return '' }
-        $mcpCheckout = $mcpAt.Parent.FullName
-    }
-    $tableFile = Join-Path $mcpCheckout 'docs\axKit\dev-mcp.json'
-    if (-not (Test-Path -LiteralPath $tableFile -PathType Leaf)) { return '' }
-    $mcpTable = $json.DeserializeObject([IO.File]::ReadAllText($tableFile))
-    $found = $null
-    foreach ($candidate in @($mcpTable['servers'][$server]['tools'])) { if ("$($candidate['name'])" -ceq $name) { $found = $candidate } }
-    if ($null -eq $found) { return '' }
-    if (-not "$($found['script'])") { return "Write-Output '$name'" }
-    $words = New-Object System.Collections.Generic.List[string]
-    $words.Add('.\' + ("$($found['script'])" -replace '/', '\'))
-    foreach ($word in @($found['fixed'])) { $words.Add("$word") }
-    foreach ($fill in @($found['fills'])) { $words.Add("$($fill['parameter'])"); $words.Add("'fill-" + "$($fill['from'])" + "'") }
-    foreach ($arg in @($found['args'])) {
-        $key = "$($arg['name'])"
-        if ($arguments -isnot [Collections.IDictionary] -or $null -eq $arguments[$key]) { continue }
-        $value = $arguments[$key]
-        if ("$($arg['type'])" -eq 'switch') { if ($value -eq $true) { $words.Add("$($arg['parameter'])") }; continue }
-        if ("$($arg['parameter'])") { $words.Add("$($arg['parameter'])") }
-        $values = @(@($value) | ForEach-Object { "$_" })
-        if ("$($arg['type'])" -eq 'joined') { $values = @($values -join ',') }
-        foreach ($one in $values) { $words.Add("'" + $one.Replace("'", "''") + "'") }
-    }
-    return ($words -join ' ')
-}
-
 # The linked worktree that holds a folder: the first folder upward with a .git, when that .git is a file (git's mark of
 # a linked worktree); '' when it is a folder (a main checkout) or there is none.
 function Get-LinkedWorktree([string]$folder) {
@@ -1165,20 +1124,6 @@ try {
 
     # A shell command: Monitor's is run by the same shell as Bash's. One longer than the table's number is not read; a
     # PowerShell here-string's body is not counted, since it is read as one word at once (a commit's long message).
-    # A tool of the development MCP's servers is judged as the command line it stands for (docs/axKit/dev-mcp.md
-    # DM-8.1), so that every row that holds its script by hand holds it through the server; a tool the table does not
-    # have is refused, since its server would not run it either.
-    if ($tool -match '^mcp__(axdev|axcoord)__(\w+)$') {
-        $mcpServer = if ($Matches[1] -eq 'axdev') { 'dev' } else { 'coordinator' }
-        $mcpName = $Matches[2]
-        $mcpLine = Get-McpCommand $mcpServer $mcpName $toolInput
-        if (-not $mcpLine) {
-            $hits.Add([pscustomobject]@{ Refuse = $true; Said = "axKit's guard: $tool is not a tool of docs/axKit/dev-mcp.json, so its server would not run it either." })
-            Exit-Verdict
-        }
-        $tool = 'PowerShell'
-        $toolInput = @{ command = $mcpLine }
-    }
     $shell = $tool -eq 'Bash' -or $tool -eq 'PowerShell' -or $tool -eq 'Monitor'
     $script:where = $cwd
     if ($shell) {

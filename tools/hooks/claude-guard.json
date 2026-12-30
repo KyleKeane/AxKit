@@ -508,15 +508,11 @@
         { "tool": "PowerShell", "command": ".\\tools\\commit -Subject 'x' -ItemNone 'y' -All", "agent_type": "builder" },
         { "tool": "PowerShell", "command": "tools\\push-and-watch", "agent_type": "builder" },
         { "tool": "Write", "file_path": "{profile}/.claude/settings.json", "agent_type": "builder" },
-        { "tool": "Write", "file_path": "{profile}/.claude/agents/helper.md", "agent_type": "writer" },
-        { "tool": "mcp__axcoord__commit", "input": { "subject": "x", "item_none": "y", "all": true }, "agent_type": "builder" },
-        { "tool": "mcp__axcoord__item_note", "input": { "name": "x", "text": "y" }, "agent_type": "builder" },
-        { "tool": "mcp__axcoord__bring", "input": { "worktree": "agent-a1" }, "agent_type": "builder" }
+        { "tool": "Write", "file_path": "{profile}/.claude/agents/helper.md", "agent_type": "writer" }
       ],
       "passed": [
         { "tool": "PowerShell", "command": "git stash list", "agent_type": "builder" },
         { "tool": "PowerShell", "command": ".\\tools\\item.ps1 find -Words 'local coding agents'", "agent_type": "builder" },
-        { "tool": "mcp__axdev__read_item", "input": {}, "agent_type": "builder" },
         { "tool": "Write", "file_path": "{repo}/.claude/agents/builder.md" },
         { "tool": "Edit", "file_path": "{repo}/.claude/skills/hand-back/SKILL.md" },
         { "tool": "PowerShell", "command": "Get-Content .claude\\skills\\hand-back\\SKILL.md", "agent_type": "builder" },
@@ -527,9 +523,7 @@
         { "tool": "Agent", "subagent_type": "general-purpose", "prompt": "Look at it." },
         { "tool": "PowerShell", "command": "git log --grep ' --record' --oneline", "agent_type": "builder" },
         { "tool": "PowerShell", "command": "Set-Content $env:TEMP\\axkit-look\\notes.txt 'y'", "agent_type": "builder" },
-        { "tool": "PowerShell", "command": "Set-Content src\\AxCalc\\notes.txt 'y'", "agent_type": "builder" },
-        { "tool": "mcp__axdev__touches", "input": { "changed": true }, "agent_type": "builder" },
-        { "tool": "mcp__axcoord__commit", "input": { "subject": "x", "item_none": "y", "all": true } }
+        { "tool": "PowerShell", "command": "Set-Content src\\AxCalc\\notes.txt 'y'", "agent_type": "builder" }
       ]
     },
     {
@@ -722,7 +716,6 @@
     { "tool": "Read", "file_path": "{repo}/tests/fixtures/README.md" },
     { "tool": "Edit", "file_path": "{repo}/docs/axKit/commands.md" },
     { "tool": "Grep", "path": "{repo}", "pattern": "EventDoor" },
-    { "tool": "Glob", "path": "{repo}", "pattern": "**/*.csproj" },
-    { "tool": "mcp__axcoord__commit", "input": { "subject": "Say the length", "item_none": "upkeep", "path": "docs/axKit/commands.md" } }
+    { "tool": "Glob", "path": "{repo}", "pattern": "**/*.csproj" }
   ]
 }

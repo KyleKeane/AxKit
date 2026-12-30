@@ -24,8 +24,6 @@ public sealed class GuardTests
 
     /// <summary>The start of axKit Tools' names as Claude Code gives them (mcp__&lt;server&gt;__&lt;tool&gt;): the entry's matcher takes them all by this start, a row names each tool.</summary>
     private const string AxKitTools = "mcp__axkit__";
-    private const string DevMcpTools = "mcp__axdev__";
-    private const string CoordinatorMcpTools = "mcp__axcoord__";
 
     private static string Root => SourceTexts.RepositoryRoot();
 
@@ -114,15 +112,6 @@ public sealed class GuardTests
             {
                 var text = places.Fill(value.GetValue<string>());
                 input[name] = name is "file_path" or "notebook_path" or "path" ? text.Replace('/', '\\') : text;
-            }
-        }
-
-        // A tool of the development MCP takes the arguments of its table (docs/axKit/dev-mcp.json): its example gives them whole.
-        if (example["input"] is JsonObject given)
-        {
-            foreach (var (key, value) in given)
-            {
-                input[key] = value?.DeepClone();
             }
         }
 
@@ -221,12 +210,6 @@ public sealed class GuardTests
                 foreach (var example in examples)
                 {
                     var tool = example?["tool"]?.GetValue<string>();
-                    // A call of the development MCP is judged as the PowerShell line it stands for (dev-mcp.md DM-8.1).
-                    if (tool is not null && (tool.StartsWith(DevMcpTools, StringComparison.Ordinal) || tool.StartsWith(CoordinatorMcpTools, StringComparison.Ordinal)))
-                    {
-                        tool = "PowerShell";
-                    }
-
                     if (tool is null || !tools.Contains(tool))
                     {
                         problems.Add($"{id}: the {kind} example {example?.ToJsonString()} names a tool the row does not look at");
@@ -269,60 +252,11 @@ public sealed class GuardTests
     }
 
     /// <summary>
-    /// A call of the development MCP is judged by the main checkout's table (docs/axKit/dev-mcp.md DM-3.1, DM-8.1): in a
-    /// worktree whose own copy of the table points touches at tools/commit.ps1, a builder's touches is still the
-    /// command line of tools/touches.ps1 and passes; the same copy made the main checkout's is refused by G11.
-    /// </summary>
-    [Fact]
-    public void A_worktrees_changed_table_does_not_change_what_a_call_of_the_development_server_stands_for()
-    {
-        using var folder = new TempFolder("axkit-guard-mcp");
-        var main = Path.Combine(folder.Path, "main");
-        foreach (var file in Directory.GetFiles(Hooks))
-        {
-            folder.File(Path.Combine("main", "tools", "hooks", Path.GetFileName(file)), File.ReadAllText(file));
-        }
-
-        var table = File.ReadAllText(Path.Combine(Root, "docs", "axKit", "dev-mcp.json"));
-        folder.File(Path.Combine("main", "docs", "axKit", "dev-mcp.json"), table);
-        GitIn(main, "init", "-q");
-        GitIn(main, "config", "user.name", "test");
-        GitIn(main, "config", "user.email", "test");
-        GitIn(main, "add", "-A");
-        GitIn(main, "commit", "-q", "-m", "The stand-in");
-        var worktree = Path.Combine(folder.Path, "agent-guard");
-        GitIn(main, "worktree", "add", "-q", "--detach", worktree);
-        var changed = table.Replace("\"script\": \"tools/touches.ps1\"", "\"script\": \"tools/commit.ps1\"", StringComparison.Ordinal);
-        Assert.NotEqual(table, changed);
-        File.WriteAllText(Path.Combine(worktree, "docs", "axKit", "dev-mcp.json"), changed);
-
-        var call = new JsonObject
-        {
-            ["session_id"] = "guard-test",
-            ["hook_event_name"] = "PreToolUse",
-            ["permission_mode"] = "default",
-            ["cwd"] = worktree,
-            ["tool_name"] = "mcp__axdev__touches",
-            ["tool_input"] = new JsonObject { ["changed"] = true },
-            ["tool_use_id"] = "toolu_guard_test",
-            ["agent_id"] = "agent-guard-test",
-            ["agent_type"] = "builder",
-        }.ToJsonString();
-        var guard = Path.Combine(worktree, "tools", "hooks", "claude-guard.ps1");
-        var passed = Guard(call, guard);
-        Assert.True(passed.Code == 0 && passed.Output.Length == 0, $"exit {passed.Code}, output [{passed.Output}], error [{passed.Error}]");
-
-        File.WriteAllText(Path.Combine(main, "docs", "axKit", "dev-mcp.json"), changed);
-        var refused = Guard(call, guard);
-        Assert.True(refused.Code == 2 && refused.Error.Contains("(G11)", StringComparison.Ordinal), $"exit {refused.Code}, output [{refused.Output}], error [{refused.Error}]");
-    }
-
-    /// <summary>
     /// A contributor (docs/axKit/working-process.md section 3; the maintainer's decision of 2026-12-27) is a session of
     /// its own in its worktree, marked by AXKIT_CONTRIBUTOR: its file tools write inside that worktree alone, never its
     /// .git, and read it and the plan's priorities and builds alone; it is judged as a builder, so that a row that asks
-    /// the main session refuses it and a row for subagents holds it; and every builder tool of the development server
-    /// still passes for it. Without the mark the same calls are the main session's: the mark only adds limits.
+    /// the main session refuses it and a row for subagents holds it. Without the mark the same calls are the main
+    /// session's: the mark only adds limits.
     /// </summary>
     [Fact]
     public void A_contributor_writes_in_its_worktree_alone_reads_it_and_the_plan_alone_and_is_judged_as_a_builder()
@@ -334,8 +268,6 @@ public sealed class GuardTests
             folder.File(Path.Combine("axkit", "tools", "hooks", Path.GetFileName(file)), File.ReadAllText(file));
         }
 
-        var devTable = File.ReadAllText(Path.Combine(Root, "docs", "axKit", "dev-mcp.json"));
-        folder.File(Path.Combine("axkit", "docs", "axKit", "dev-mcp.json"), devTable);
         GitIn(main, "init", "-q");
         GitIn(main, "config", "user.name", "test");
         GitIn(main, "config", "user.email", "test");
@@ -397,40 +329,6 @@ public sealed class GuardTests
             Assert.True(verdict.Code == 2 && verdict.Error.Contains("(contributor)", StringComparison.Ordinal), $"must be refused {call}: exit {verdict.Code}, error [{verdict.Error}]");
             var unmarked = Guard(call, guard);
             Assert.False(unmarked.Error.Contains("(contributor)", StringComparison.Ordinal), $"refused without the mark {call}: [{unmarked.Error}]");
-        }
-
-        // Every builder tool of the development server passes for a marked contributor, read_item (tools/item.ps1 find,
-        // which G11 lets every subagent run) among them.
-        var builderTools = JsonText.Parse(devTable)!["servers"]!["dev"]!["tools"]!.AsArray().Select(node => node!.AsObject())
-            .Where(tool => tool["role"]?.GetValue<string>() == "builder").ToList();
-        Assert.Contains(builderTools, tool => tool["name"]!.GetValue<string>() == "read_item");
-        foreach (var tool in builderTools)
-        {
-            var input = new JsonObject();
-            foreach (var arg in (tool["args"] as JsonArray ?? []).Select(node => node!.AsObject()).Where(arg => arg["required"]?.GetValue<bool>() == true))
-            {
-                input[arg["name"]!.GetValue<string>()] = arg["type"]!.GetValue<string>() switch
-                {
-                    "list" or "joined" or "paths" => new JsonArray("word"),
-                    "number" => 1,
-                    "switch" => true,
-                    "file" => "docs/axKit/dev-mcp.json",
-                    _ => "word",
-                };
-            }
-
-            var call = new JsonObject
-            {
-                ["session_id"] = "guard-test",
-                ["hook_event_name"] = "PreToolUse",
-                ["permission_mode"] = "default",
-                ["cwd"] = worktree,
-                ["tool_name"] = DevMcpTools + tool["name"]!.GetValue<string>(),
-                ["tool_input"] = input,
-                ["tool_use_id"] = "toolu_guard_test",
-            }.ToJsonString();
-            var verdict = Guard(call, guard, "agent-c");
-            Assert.True(verdict.Code == 0 && verdict.Output.Length == 0, $"must pass {call}: exit {verdict.Code}, output [{verdict.Output}], error [{verdict.Error}]");
         }
 
         // Judged as a builder: the asking row G10 refuses it, the subagents' row G11 holds it; unmarked, the main session
@@ -553,7 +451,7 @@ public sealed class GuardTests
         var matcher = hook["matcher"]!.GetValue<string>();
         Assert.True(matcher.StartsWith("^(", StringComparison.Ordinal) && matcher.EndsWith(")$", StringComparison.Ordinal), "the matcher is a regular expression anchored at both ends, ^(...)$: " + matcher);
         var matched = matcher[2..^2].Split('|').ToHashSet(StringComparer.Ordinal);
-        Assert.True(matched.SetEquals(Tools.Append(AxKitTools + ".*").Append(DevMcpTools + ".*").Append(CoordinatorMcpTools + ".*")), "the matcher names exactly the tools " + string.Join(", ", Tools) + ", " + AxKitTools + ".*, " + DevMcpTools + ".* and " + CoordinatorMcpTools + ".*");
+        Assert.True(matched.SetEquals(Tools.Append(AxKitTools + ".*")), "the matcher names exactly the tools " + string.Join(", ", Tools) + " and " + AxKitTools + ".*");
         var handler = Assert.Single(hook["hooks"]!.AsArray())!.AsObject();
         Assert.Equal("command", handler["type"]!.GetValue<string>());
         Assert.Equal("powershell.exe", handler["command"]!.GetValue<string>());
