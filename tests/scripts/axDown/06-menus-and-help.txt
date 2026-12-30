@@ -178,7 +178,7 @@ keys enter
 expect said Word wrap, not checked
 expect focus {"name":"a.md","role":"Text","value":"Some text here."}
 expect state Line 3, Column 2 \u00B7
-expect commands "Word wrap, Options, Text, F11","Say new line, Options, Text
+expect commands "Word wrap, Options, Text, F11","Say line numbers, Options, Text","Say new line, Options, Text
 # Check: Word wrap is turned back on for the scripts after
 # Back on: the setting is the run's theme file, which the scripts after this one share (docs/axKit/theme.md TH-6).
 do Word wrap
