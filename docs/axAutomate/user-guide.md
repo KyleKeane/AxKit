@@ -193,7 +193,7 @@ Options, Text sets the font and its size; Options, Check for updates at start, t
 
 ## Updates
 
-One update brings every app of axKit up to date. axAutomate asks for a newer axKit when it starts, unless Options, Check for updates at start is off, and offers it in a notice where Enter and Escape keep the version you have; Help, Check for updates asks at any time.
+One update brings every app of axKit up to date. axAutomate asks for a newer axKit when it starts, unless Options, Check for updates at start is off (one switch for every app; the Microsoft Store's copy has none, since the Store updates it), and offers it in a notice where Enter and Escape keep the version you have; Help, Check for updates asks at any time.
 
 ## If something goes wrong
 

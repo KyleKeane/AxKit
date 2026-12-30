@@ -60,7 +60,7 @@ axClip keeps the font, the text size, the update check, the hotkey, Start with W
 
 ## Updates
 
-One update brings every app of axKit up to date. axClip asks for a newer axKit when it starts, unless Options, Check for updates at start is off, and offers it in a notice where Enter and Escape keep the version you have; Help, Check for updates asks at any time. axClip is started again after an update, and its history starts empty.
+One update brings every app of axKit up to date. axClip asks for a newer axKit when it starts, unless Options, Check for updates at start is off (one switch for every app; the Microsoft Store's copy has none, since the Store updates it), and offers it in a notice where Enter and Escape keep the version you have; Help, Check for updates asks at any time. axClip is started again after an update, and its history starts empty.
 
 ## If something goes wrong
 

@@ -75,7 +75,7 @@ Each menu with its commands and their keys, as the window lists them:
 
 ## Updates
 
-One update brings every app of axKit up to date. axStart asks for a newer axKit when it starts, unless Options, Check for updates at start is off, and offers it in a notice where Enter and Escape keep the version you have; Help, Check for updates asks at any time. An update stops axStart and starts it again in the background.
+One update brings every app of axKit up to date. axStart asks for a newer axKit when it starts, unless Options, Check for updates at start is off (one switch for every app; the Microsoft Store's copy has none, since the Store updates it), and offers it in a notice where Enter and Escape keep the version you have; Help, Check for updates asks at any time. An update stops axStart and starts it again in the background.
 
 ## If something goes wrong
 
