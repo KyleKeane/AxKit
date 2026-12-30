@@ -1849,9 +1849,27 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   Nothing is designed: the item "axKit: app names by the keyboard's ergonomics" holds his words.
 
 - **The rewrite key: an instruction over the selection, run by a command-line program of his choosing** (the
-  maintainer's design of 2026-12-30, from his phone; the name is his to give; a recommendation, nothing built). Its
-  own small piece, not axHelp and not axTemplate, and apart from every local channel, which stays as it is: nothing
-  of axHelp, axChatLocal or a protected app is sent anywhere by it.
+  maintainer's design of 2026-12-30, from his phone; the name is his to give). **Notes for a scoping discussion
+  with him, to be held before anything is done; nothing scheduled, nothing built.** Its own small piece, not axHelp
+  and not axTemplate, and apart from every local channel, which stays as it is: nothing of axHelp, axChatLocal or a
+  protected app is sent anywhere by it. A dedicated path, not a chat: routing it through axChatLocal or axChatCloud
+  and taking the chat's last output into the window was his first thought, and he found it clumsy.
+  - The two refinements of the same day: an optional **context line** under the instruction in the same field,
+    kept between uses (he clears it himself); and a **fixed wrapper** around the instruction, the context and the
+    selection that asks for the replacement text alone (no preamble, no Markdown, no explanation), its words in one
+    table so that they can be tuned and translated; the result is taken as that text alone, and a reply that still
+    starts with a preamble or a code fence is never cut silently: it comes back as a suggestion, even on Ctrl+Enter.
+  - The program choices, recommended: any command line; **"Local model"**, a one-shot verb of axChatLocal to the
+    server he named there (no new network contact); **"Claude Code, cloud"**, Claude Code's print mode started
+    through axChatCloud's launcher, its one place (rule 12), the caution said when it is chosen and with every
+    result. He chooses local or cloud by choosing the program. A key in axChat that sends its last output into the
+    window: recommended dropped, a second and clumsier path to the same insert.
+  - Open questions for the discussion: the scope (in axKit's fields only first, or global from the start; what
+    "cycle through alternatives" needs beyond undo and the key again); the keys (one tenth system-wide key with the
+    two modes in the field, or two system-wide keys; Backquote and Minus as below; which mode Enter gives); which
+    programs are offered ready and what the setting looks like; what is said at each step, and how short the
+    caution of the put-in-place mode may be after its first use; the name.
+  - The recommendations as they stand, each open in the discussion:
   - What it does: text is selected anywhere, in an axKit field or in another program; a system-wide key opens a
     small field, "Instruction", over it; he types "please rewrite this in the first person"; the instruction and the
     selection go to the program he named, and what the program prints comes back. Enter: the result as a suggestion,
