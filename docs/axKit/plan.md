@@ -2141,6 +2141,29 @@ no library dependency (B-10), local first (B-15), on plain files in clear format
 read and change as easily as the app does. The order the user set for any of them: the specification, then the
 infrastructure, then the build.
 
+- **The names of 7, one first letter each** (the maintainer's sitting of 2026-12-30, a draft he is still pondering;
+  nothing renamed before his word, and the renames together at layer e): axAI (every AI conversation, cloud or local,
+  with the MCP tools), axBrowse, axClip, axData (spreadsheets, databases, web requests), axEdit (axDown and axJSON,
+  decided), axFile (with the media player), axHelp, axInbox (every notification), axJournal, axKeep, axList (today's
+  axTask), axMail, axNetwork, axOpen (today's axStart, with the recent files), axPlan (the calendar), axQuiz (interval
+  practice), axRead (axPreview, decided), axSettings (axKit's and Windows', the programs running), axTerminal, axVault
+  (axPass and axTemplate), axWorkflow (today's axAutomate); G, U, X, Y and Z free; axCalc retired in the draft. The
+  item "axKit: app names by the keyboard's ergonomics" holds the draft and the choices still his.
+- **axNetwork, the gate for every network connection** (his idea of 2026-12-30, for 7; designed with him before
+  anything is built): every connection axKit makes goes through it, an AI in the cloud, a chat server on the network,
+  the web reader, mail, web requests, GitHub, the update check, the report sender, the model's download; each one an
+  entry of its list, what it reaches, which app asked, whether it is open, what has crossed; opened by the user's own
+  act and shut at once by closing it; an app whose connection is shut says so and works locally where it can (rule
+  8). His picture: a gate in a wall, "a real world thing to help people think about their vulnerabilities". The
+  Outside call comments (B-17) are the places it would hold at run time; rule 8's statement and its four documents
+  change in the commit that builds it. Windows' own network settings stay in axSettings. Item: "axGate: one gate for
+  every network connection of axKit" (its name axNetwork since).
+- **axKeep, quick capture** (his idea of 2026-12-30, for 7): "something that acts like a simple quick capture app that
+  just becomes a place to stash things like post-it notes". One key from anywhere, type or paste, Enter, and it is
+  kept; the notes in one plain list, newest first, each opened, changed, moved to a list or the journal, or thrown
+  away; local only, in the user's own files. Item: "axKeep: quick capture".
+- **axJournal, a dated journal** (his idea of 2026-12-30, for 7): entries written and read back by date, local only,
+  in the user's own files; nothing designed beyond the name. Item: "axJournal: a dated journal".
 - **axMessage, one window for messaging services** (asked 2026-12-20, far future, after axSettings): "i am being
   locked out of my phone through complex interfaces and i would love a unified messaging app interface here"; he
   asked whether WhatsApp can run from a client of axKit's own. To verify when it is scoped: WhatsApp gives a personal
