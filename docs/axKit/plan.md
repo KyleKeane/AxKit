@@ -1848,6 +1848,51 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   decided on 2026-12-25 (axPass kept for the app axTemplate folds into, axReader, axChat) do not wait for it.
   Nothing is designed: the item "axKit: app names by the keyboard's ergonomics" holds his words.
 
+- **The rewrite key: an instruction over the selection, run by a command-line program of his choosing** (the
+  maintainer's design of 2026-12-30, from his phone; the name is his to give; a recommendation, nothing built). Its
+  own small piece, not axHelp and not axTemplate, and apart from every local channel, which stays as it is: nothing
+  of axHelp, axChatLocal or a protected app is sent anywhere by it.
+  - What it does: text is selected anywhere, in an axKit field or in another program; a system-wide key opens a
+    small field, "Instruction", over it; he types "please rewrite this in the first person"; the instruction and the
+    selection go to the program he named, and what the program prints comes back. Enter: the result as a suggestion,
+    the caution first, then the text, Enter inserts it in place of the selection and Escape declines. Ctrl+Enter
+    (AX-8.10's main action): the result put in place at once. The field keeps the last instruction, selected, so
+    that undo and the key again give another alternative.
+  - The key: one system-wide key, Ctrl+Shift+Backquote (the key left of 1, VK_OEM_3), the two modes being the
+    field's two keys, so that a tenth key and no more is taken. AX-8.11 holds nine and every punctuation key of
+    `Hotkey.Names` is in use; Backquote joins the list, used by no table and by few programs (a terminal in Visual
+    Studio Code). Ctrl+Shift with a letter or a digit is not offered: programs use most of them, and in axKit's
+    windows Ctrl+Shift with a digit is a reverse action (AX-8.18 rule 3). If he wants the two modes as two
+    system-wide keys, the second is Ctrl+Shift+Minus, used by no table; Word's non-breaking hyphen is lost.
+  - The program, by rule 12: one setting, the command line of the program and its arguments, empty at first, so
+    nothing runs until he names one; one launcher in its one place (a `.Core` class of the piece), which starts it
+    with the instruction, a blank line and the selection on its standard input, reads its standard output as the
+    result, its exit code and its first line of errors, with a time limit and a cancel on Escape. Never through a
+    shell; the line carries `Outside call, program start, the command-line program the user named:` (rule 8, B-17),
+    and `PRIVACY.md`, `README.md`, `docs/axKit/README.md` and `SECURITY.md` say it when it is built: axKit makes no
+    request, the program reaches what it reaches, as axTerminal's shell does.
+  - Held apart: the selection is taken only by AX-8.11a's take (UI Automation, no key sent, the clipboard
+    untouched) and refused, with the reason said, from a password field, a console, a protected or sensitive window
+    of axKit's, and any app the table of trust (`trust.json`) marks private; no protected app's text has a path to
+    it, and nothing of the selection, the instruction or the result is in a log, a title or a notification.
+  - Rule 11: the result may be an AI's, so every result is said with `AiCaution`'s words for text an AI may have
+    written (the program named, can be wrong, axKit checked nothing, inserting is his choice): the suggestion first
+    of all, which is the mode Enter gives; Ctrl+Enter's put in place says the caution once each session, at its first
+    use, and its words after each use. A command in a result is text, never run.
+  - Put back: in an axKit field, through the one shared multiline field (`AxKit.Forms/AxKitTextBox`, which every
+    app's field and editor inherits): the hotkey's process hands the window the result by `AppMessage`, and the
+    field replaces the selection as one undo step whose undo gives the original back, selected; no app writes code
+    of its own. In another program: by the clipboard and its paste key, the clipboard given back after, as
+    axTemplate's launcher does (TP-D3), then the result selected with Shift and the arrows where the field is a plain
+    one; undo there is the program's own Ctrl+Z, which most programs take as one step, the original then not
+    always selected; said so in the guide.
+  - Heard: the key says "Instruction, 12 words selected" (or why nothing can be taken); Enter or Ctrl+Enter, the
+    sound of work and "Asking <program>"; a suggestion: the caution, then the text, then "Enter inserts, Escape
+    declines"; in place: "Replaced"; a failure: "<program> ended with an error: <its first line>", or "No program
+    named: Options, Program".
+  - Its place: the hotkey window (HotkeyForm), a background process like axTemplate's launcher. When: after layer c,
+    whose launch sequence and take it rides (FW-6.5); by the rule that new apps wait for 7 it is in 7, unless he
+    moves it to the close of phase 3. Item: "the rewrite key".
 - **axRecent, the recently opened files and workspaces** (the maintainer's idea of 2026-12-18, for 7.0): a window
   that comes by a hotkey from any program and works just like axStart, with one list: what was opened lately in
   axKit's windows, files and workspaces, found by typing and opened again with Enter. It is the other half of his

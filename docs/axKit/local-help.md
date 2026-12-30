@@ -260,28 +260,6 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
 - LH-7.2 axChatLocal keeps its pinned model as the connection offered first (LH-1.7); nothing else of it changes.
 - LH-7.3 The network: axHelp makes no request at all, to this computer or any other. Rule 8's list of the places
   where axKit's own code makes network requests does not grow, and the place that was Claude's for AI help goes.
-- LH-7.4 **Ask over a selection, through a service of his choosing** (his idea of 2026-12-30, sent from his phone; a
-  recommendation, nothing built). A system-wide key opens a proper text field with the selection of the program in
-  front, he types a request or a question, and a service he chose runs it. This is axHelp's own shape, so it lives
-  here, not in a new app or a protected one:
-  - The place: axHelp. Its key, Ctrl+Shift+Semicolon, already opens its field with the selection (AX-8.11a,
-    HE-2.10), and in every axKit window Shift+F1 is AI help (AX-8.11, BundleKeys), so no system-wide key is added:
-    nine are taken, and a family of operations is a list of choices in the one field (LH-4's kinds, LH-6's tools),
-    never a key each. Not axTemplate, axClip or axPass: what they keep is assumed personal (the table of trust,
-    `trust.json`), and a protected or private app gets no route to the cloud, no code path, no setting.
-  - The routes, in order: first the local ones alone, axHelp's rules and retrieval (LH-4 to LH-6) and the hand-over
-    to axChatLocal's model on this computer or the local network (LH-7.1, LH-7.2); the cloud is a second route, off
-    until he turns it on, and is only the hand-over of LH-7.1 to axChatCloud, a separate app and process over Claude
-    Code, the request its first message, sent by his own Enter there, with `AiCaution`'s words first (rule 11). axHelp
-    itself makes no request (LH-7.3).
-  - Kept apart: the take is AX-8.11a's, UI Automation only, refused from a password field, a console and a
-    sensitive window of axKit's (SR-104); a protected app answers no program (LH-6.4); the hand-over is the proved
-    channel of LH-6.5 once it is built.
-  - Heard: the selection is said as typed text is, in the field, selected whole; Enter on a request says the route
-    chosen before its answer ("Locally:", "In axChatCloud, the cloud:"), and every answer a model wrote carries the
-    caution.
-  - When: after layer c's launch sequence (FW-6.5) and with the local axHelp of phase 4 (section 6's stages); its
-    item is in the priorities list, stage 4.
 
 ### LH-8 The exam: how "good enough" is known
 
